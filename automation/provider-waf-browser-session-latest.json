@@ -13735,7 +13735,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "waf_persisted_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 6884,
+      "durationMs": 16687,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
@@ -13778,14 +13778,14 @@
       "transportReceipt": {
         "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
         "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-        "runId": "46188629978",
+        "runId": "46188703248",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
         "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
         "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-        "runId": "46188629978",
+        "runId": "46188703248",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -13942,20 +13942,20 @@
       "contentProfiles": [],
       "transportDiagnosis": "waf_persisted_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 6526,
+      "durationMs": 16488,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
-        "attemptCount": 1,
+        "attemptCount": 2,
         "clientProfileMatrix": [
           {
             "profile": "github-default-browser",
             "outcome": "browser_content_reached",
-            "attemptCount": 1
+            "attemptCount": 2
           },
           {
             "profile": "nuvio-tv-ua-browser",
-            "outcome": "browser_content_reached",
+            "outcome": "browser_timeout",
             "attemptCount": 1
           }
         ],
@@ -13976,7 +13976,6 @@
         },
         "contentProfiles": [
           "github-default-browser",
-          "nuvio-tv-ua-browser",
           "nuvio-tv-direct-http-approx",
           "nuvio-tv-okhttp-jvm",
           "nuvio-desktop-okhttp-jvm"
@@ -13985,14 +13984,14 @@
       "transportReceipt": {
         "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
         "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-        "runId": "46188629978",
+        "runId": "46188703248",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
         "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
         "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-        "runId": "46188629978",
+        "runId": "46188703248",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -15999,7 +15998,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 1,
+    "matchedProviderLanes": 2,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -18517,16 +18516,18 @@
         "providerArtifactSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
         "lane": "movie",
         "status": "no_streams",
-        "debugStage": "provider_waf_challenge",
+        "debugStage": "provider_network_exception",
         "sampleCount": 4,
         "sampleDebugStages": [
+          "provider_network_exception",
           "provider_waf_challenge"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only"
+          "lookup_only",
+          "none"
         ],
         "raw": 0,
         "playable": 0,
@@ -18536,7 +18537,7 @@
         "residentialReplayReceipt": {
           "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
           "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-          "runId": "46188629978",
+          "runId": "46188703248",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -18546,16 +18547,18 @@
         "providerArtifactSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
         "lane": "tv",
         "status": "no_streams",
-        "debugStage": "provider_waf_challenge",
+        "debugStage": "provider_network_exception",
         "sampleCount": 4,
         "sampleDebugStages": [
+          "provider_network_exception",
           "provider_waf_challenge"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only"
+          "lookup_only",
+          "none"
         ],
         "raw": 0,
         "playable": 0,
@@ -18565,7 +18568,7 @@
         "residentialReplayReceipt": {
           "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
           "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-          "runId": "46188629978",
+          "runId": "46188703248",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -18965,26 +18968,26 @@
         "youtitou"
       ],
       "replayedProviders": [
-        "animeonsen"
+        "voirserie"
       ],
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
       "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
-      "runId": "46188701198",
+      "runId": "46188703248",
       "proofAuthority": false,
       "publicationAuthority": false
     },
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
   },
   "lastRefreshProviderFilter": [
-    "animeonsen"
+    "voirserie"
   ],
   "residentialExitNodeLastAttempt": {
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 1,
+    "matchedProviderLanes": 2,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -18995,33 +18998,33 @@
   },
   "freshRunReceipt": {
     "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
-    "runId": "46188701198",
+    "runId": "46188703248",
     "providerCount": 1,
     "proofAuthority": false,
     "publicationAuthority": false
   },
   "currentRefreshProviderCount": 1,
-  "currentRefreshRowCount": 1,
+  "currentRefreshRowCount": 2,
   "currentRefreshCounts": {
-    "browser_content_reached": 1
+    "browser_challenge_persisted": 2
   },
-  "historicalRetainedRowCount": 95,
+  "historicalRetainedRowCount": 94,
   "historicalRetainedCounts": {
     "browser_challenge_observed": 1,
-    "browser_challenge_persisted": 20,
-    "browser_content_reached": 65,
+    "browser_challenge_persisted": 18,
+    "browser_content_reached": 66,
     "browser_inconclusive": 6,
     "browser_timeout": 3
   },
   "staleCurrentRowsSuppressedProviders": [
     "aniflix-uno",
     "animejlprovider",
+    "animeonsen",
     "emnexmovies",
     "ihavenotv",
     "rivestream-app",
     "rivestream-ru",
     "videasy",
-    "voirserie",
     "watch-cartoon-online",
     "waveanime"
   ]
