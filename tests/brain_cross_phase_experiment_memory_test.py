@@ -308,9 +308,13 @@ identity_rotated = plan([identity_frontier, identity_alias_failure], "repair")
 assert identity_rotated["executionOutcomeFailureApplied"] is True, identity_rotated
 assert identity_rotated["executionOutcomePreferredSelected"] is False, identity_rotated
 assert identity_rotated["executionOutcomeStrategySelected"] is True, identity_rotated
-assert identity_rotated["executionOutcomeStrategyProfile"] == "runtime_response_salvage_v1", identity_rotated
-assert identity_rotated["postExhaustionStrategyProfile"] == "runtime_response_salvage_v1", identity_rotated
-assert identity_rotated["allowedProfiles"][0] == "runtime_response_salvage_v1", identity_rotated
+# runtime_response_salvage_v1 is the exact implementation that created the
+# wrong-content streams in identity_frontier. Replaying it on the same parent
+# would violate implementation-scoped negative memory. After the alias strategy
+# also fails, rotate to a genuinely different content-identity mechanism.
+assert identity_rotated["executionOutcomeStrategyProfile"] == "document_request_contract_mining_v1", identity_rotated
+assert identity_rotated["postExhaustionStrategyProfile"] == "document_request_contract_mining_v1", identity_rotated
+assert identity_rotated["allowedProfiles"][0] == "document_request_contract_mining_v1", identity_rotated
 
 with tempfile.TemporaryDirectory() as td:
     td = Path(td)
