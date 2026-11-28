@@ -541,6 +541,8 @@ def main() -> int:
                             "streams_playable_after": playable_stream_count(selected_result),
                             "runtime_errors_before": runtime_error_count(parent_result),
                             "runtime_errors_after": runtime_error_count(selected_result),
+                            "identity_contradictions_before": identity_contradiction_count(parent_result),
+                            "identity_contradictions_after": identity_contradiction_count(selected_result),
                             "network_execution": sanitized_network_execution_summary(selected_result),
                             "network_execution_delta": sanitized_network_execution_delta(parent_result, selected_result),
                         }
@@ -594,6 +596,8 @@ def main() -> int:
                             "streams_playable_after": playable_stream_count(selected_result),
                             "runtime_errors_before": runtime_error_count(parent_result),
                             "runtime_errors_after": runtime_error_count(selected_result),
+                            "identity_contradictions_before": identity_contradiction_count(parent_result),
+                            "identity_contradictions_after": identity_contradiction_count(selected_result),
                         }
                     )
                 elif exploration_ok and is_selected:
@@ -613,6 +617,8 @@ def main() -> int:
                             "streams_playable_after": playable_stream_count(selected_result),
                             "runtime_errors_before": runtime_error_count(parent_result),
                             "runtime_errors_after": runtime_error_count(selected_result),
+                            "identity_contradictions_before": identity_contradiction_count(parent_result),
+                            "identity_contradictions_after": identity_contradiction_count(selected_result),
                             "network_execution": sanitized_network_execution_summary(selected_result),
                             "network_execution_delta": sanitized_network_execution_delta(parent_result, selected_result),
                         }
@@ -651,6 +657,8 @@ def main() -> int:
                             "streams_playable_after": playable_stream_count(selected_result),
                             "runtime_errors_before": runtime_error_count(parent_result),
                             "runtime_errors_after": runtime_error_count(selected_result),
+                            "identity_contradictions_before": identity_contradiction_count(parent_result),
+                            "identity_contradictions_after": identity_contradiction_count(selected_result),
                             "network_execution": sanitized_network_execution_summary(selected_result),
                             "network_execution_delta": sanitized_network_execution_delta(parent_result, selected_result),
                         }
@@ -666,9 +674,18 @@ def main() -> int:
                             "status": result_variant.get("status"),
                             "score": result_variant.get("score"),
                             "reason": rejection_reason,
+                            "exploration_reason": exploration_reason if is_selected else "",
                             "streams_returned": stream_count(result_variant),
+                            "streams_returned_before": stream_count(parent_result),
+                            "streams_returned_after": stream_count(result_variant),
                             "streams_playable": playable_stream_count(result_variant),
+                            "streams_playable_before": playable_stream_count(parent_result),
+                            "streams_playable_after": playable_stream_count(result_variant),
                             "runtime_errors": runtime_error_count(result_variant),
+                            "runtime_errors_before": runtime_error_count(parent_result),
+                            "runtime_errors_after": runtime_error_count(result_variant),
+                            "identity_contradictions_before": identity_contradiction_count(parent_result),
+                            "identity_contradictions_after": identity_contradiction_count(result_variant),
                             "malformed_requests": malformed_request_count(result_variant),
                             "error_summary": result_error_summary(result_variant),
                             "fixture_status_counts": (result_variant.get("evidence") or {}).get("fixture_status_counts") or {},

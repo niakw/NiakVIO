@@ -851,13 +851,70 @@ function memoryAppliesToParent(row, candidate) {
 }
 
 
+function executionOutcomeIdentityFrontier(providerId, candidate, memoryRows) {
+  const provider = stringValue(providerId).toLowerCase();
+  for (const row of memoryRows) {
+    if (
+      stringValue(row.providerId).toLowerCase() !== provider
+      || !memoryAppliesToParent(row, candidate)
+      || row.executionObserved !== true
+      || !["rejected", "exploration_progress_nonpublishable"].includes(stringValue(row.lastOutcome).toLowerCase())
+    ) continue;
+    const observed = asRecord(row.lastExecutionEvidence);
+    const streamsBefore = Math.max(0, finiteNumber(observed.streamsReturnedBefore, 0));
+    const streamsAfter = Math.max(0, finiteNumber(observed.streamsReturnedAfter, 0));
+    const playableAfter = Math.max(0, finiteNumber(observed.streamsPlayableAfter, 0));
+    const identityBefore = Math.max(0, finiteNumber(observed.identityContradictionsBefore, 0));
+    const identityAfter = Math.max(0, finiteNumber(observed.identityContradictionsAfter, 0));
+    if (
+      streamsAfter > streamsBefore
+      && streamsAfter > 0
+      && playableAfter === 0
+      && identityAfter > identityBefore
+    ) {
+      return {
+        applied: true,
+        profile: stringValue(row.profile).toLowerCase(),
+        streamsBefore,
+        streamsAfter,
+        identityBefore,
+        identityAfter,
+        explorationReason: stringValue(observed.explorationReason).toLowerCase(),
+      };
+    }
+  }
+  return {
+    applied: false, profile: "", streamsBefore: 0, streamsAfter: 0,
+    identityBefore: 0, identityAfter: 0, explorationReason: "",
+  };
+}
+
 function buildPlan(item) {
   const candidate = asRecord(item.candidate);
   const result = asRecord(item.result);
   const state = asRecord(item.state);
+  const providerId = stringValue(candidate.canonical_id ?? candidate.upstream_id).toLowerCase();
   const evidence = applyCensusPrior(deriveEvidence(candidate, result), candidate);
   evidence.failureClass = classifyFailure(evidence);
   const derivedFailureClass = canonicalFailureClass(evidence.failureClass);
+  const executionOutcomeFrontier = executionOutcomeIdentityFrontier(
+    providerId, candidate, negativeMemory,
+  );
+  const executionOutcomeRefinable = new Set([
+    "unknown_failure", "provider_transport_gap", "transport_blocked",
+    "route_proven_gap", "search_gap", "chain_terminal_gap", "media_extraction_gap",
+  ]);
+  const executionOutcomeFailureApplied = Boolean(
+    executionOutcomeFrontier.applied
+    && executionOutcomeRefinable.has(derivedFailureClass)
+  );
+  if (executionOutcomeFailureApplied) {
+    evidence.failureClass = "content_identity_gap";
+    evidence.forcedFailureClass = "content_identity_gap";
+    if (pipelineStageRank(evidence.observedPipelineStage) < pipelineStageRank("media")) {
+      evidence.observedPipelineStage = "media";
+    }
+  }
   const learningCausalFailureClass = learningMode
     ? canonicalFailureClass(input.learningCausalFailureClass)
     : "";
@@ -895,7 +952,6 @@ function buildPlan(item) {
     (value) => !healthyTargetCategories.has(value),
   );
   const signature = evidenceSignature(evidence);
-  const providerId = stringValue(candidate.canonical_id ?? candidate.upstream_id).toLowerCase();
   const experiencePrior = asRecord(candidate.experiencePrior);
   const structuredExperiencePriorPresent = (
     experiencePrior.role === "provider-repair-experience-prior"
@@ -918,9 +974,15 @@ function buildPlan(item) {
     finalVariantGeneration,
     finiteNumber(negativeMemoryPolicy.maxLearningGenerationsPerSignature, finalVariantGeneration),
   );
-  const allMemoryMatches = negativeMemory.filter((row) => {
+  const providerCurrentMemory = negativeMemory.filter((row) => {
     if (stringValue(row.providerId).toLowerCase() !== providerId) return false;
     if (!memoryAppliesToParent(row, candidate)) return false;
+    const consecutiveFailures = Math.max(0, finiteNumber(row.consecutiveFailures, 0));
+    const failures = Math.max(0, finiteNumber(row.failures, 0));
+    const successes = Math.max(0, finiteNumber(row.successes, 0));
+    return consecutiveFailures > 0 || (successes === 0 && failures > 0);
+  });
+  const allMemoryMatches = providerCurrentMemory.filter((row) => {
     const failure = stringValue(row.failureClass);
     if (failure && failure !== evidence.failureClass) return false;
     const rowSignature = stringValue(row.signature);
@@ -936,9 +998,7 @@ function buildPlan(item) {
     return consecutiveFailures > 0 || (successes === 0 && failures > 0);
   });
   const currentFailureFamily = LLM_FAILURE_FAMILIES[canonicalFailureClass(evidence.failureClass)] ?? canonicalFailureClass(evidence.failureClass);
-  const causalFamilyMemoryMatches = negativeMemory.filter((row) => {
-    if (stringValue(row.providerId).toLowerCase() !== providerId) return false;
-    if (!memoryAppliesToParent(row, candidate)) return false;
+  const causalFamilyMemoryMatches = providerCurrentMemory.filter((row) => {
     const rowFailure = canonicalFailureClass(row.failureClass);
     const rowFamily = LLM_FAILURE_FAMILIES[rowFailure] ?? rowFailure;
     if (rowFailure && rowFamily !== currentFailureFamily) return false;
@@ -1330,6 +1390,28 @@ function buildPlan(item) {
       )
     : { profile: "", method: "", index: -1 };
 
+  const executionOutcomePreferredProfile = executionOutcomeFailureApplied
+    ? "identity_alias_search_traversal_v1"
+    : "";
+  const executionOutcomeHint = (
+    explorationMode
+    && executionOutcomePreferredProfile
+    && postExhaustionCandidateProfiles.includes(executionOutcomePreferredProfile)
+  )
+    ? postExhaustionStrategyHint(
+        evidence.failureClass,
+        providerCurrentMemory,
+        rotateEvery,
+        executionOutcomePreferredProfile,
+        sourceEligibility,
+        attemptMemory,
+      )
+    : { profile: "", method: "", index: -1 };
+  const executionOutcomePreferredSelected = Boolean(
+    executionOutcomePreferredProfile
+    && executionOutcomeHint.profile === executionOutcomePreferredProfile
+  );
+
   const preEscalationLlmAdvisorHint = (
     explorationMode
     && experimentExhausted
@@ -1354,7 +1436,9 @@ function buildPlan(item) {
   );
   const postExhaustionHint = positiveProgramReplayHint.profile
     ? positiveProgramReplayHint
-    : structuredExperiencePreferredSelected
+    : executionOutcomePreferredSelected
+      ? executionOutcomeHint
+      : structuredExperiencePreferredSelected
       ? structuredExperienceHint
       : forcePreferredSelectedEarly
         ? earlyForceHint
@@ -1640,6 +1724,15 @@ function buildPlan(item) {
     parentAuthority: stringValue(candidate.parentAuthority).toLowerCase(),
     failureClass: stringValue(plan.failureClass, "unknown_failure"),
     derivedFailureClass,
+    executionOutcomeFailureApplied,
+    executionOutcomeFailureClass: executionOutcomeFailureApplied ? "content_identity_gap" : "",
+    executionOutcomeSourceProfile: executionOutcomeFailureApplied ? executionOutcomeFrontier.profile : "",
+    executionOutcomeStreamsBefore: executionOutcomeFrontier.streamsBefore,
+    executionOutcomeStreamsAfter: executionOutcomeFrontier.streamsAfter,
+    executionOutcomeIdentityBefore: executionOutcomeFrontier.identityBefore,
+    executionOutcomeIdentityAfter: executionOutcomeFrontier.identityAfter,
+    executionOutcomePreferredProfile,
+    executionOutcomePreferredSelected,
     learningCausalFailureRequested: learningCausalFailureClass,
     learningCausalFailureApplied,
     repairScope: effectiveRepairTarget.scope,

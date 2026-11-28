@@ -987,6 +987,15 @@ def _learning_experiment_entries() -> list[dict[str, Any]]:
             "executionObserved": execution_observed,
             "causalExerciseObserved": causal_exercise is True,
             "generationAttemptObserved": last_outcome == "not_generated",
+            "lastExecutionEvidence": {
+                "streamsReturnedBefore": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsReturnedBefore") or 0))),
+                "streamsReturnedAfter": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsReturnedAfter") or 0))),
+                "streamsPlayableBefore": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsPlayableBefore") or 0))),
+                "streamsPlayableAfter": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsPlayableAfter") or 0))),
+                "identityContradictionsBefore": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("identityContradictionsBefore") or 0))),
+                "identityContradictionsAfter": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("identityContradictionsAfter") or 0))),
+                "explorationReason": _clip_text((raw.get("lastExecutionEvidence") or {}).get("explorationReason"), 120),
+            } if isinstance(raw.get("lastExecutionEvidence"), dict) else {},
         })
     return out
 
@@ -1029,6 +1038,8 @@ def repair_memory() -> dict[str, Any]:
                     next_row[field] = incoming[field]
             next_row["causalExerciseObserved"] = incoming.get("causalExerciseObserved") is True
             next_row["executionObserved"] = incoming.get("executionObserved") is True
+            if isinstance(incoming.get("lastExecutionEvidence"), dict) and incoming["lastExecutionEvidence"]:
+                next_row["lastExecutionEvidence"] = copy.deepcopy(incoming["lastExecutionEvidence"])
             next_row["experimentVariant"] = incoming["experimentVariant"]
             next_row["experimentGeneration"] = incoming["experimentGeneration"]
             merged[key] = next_row
@@ -1907,6 +1918,33 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
     memory_entries = memory.setdefault("entries", [])
     max_memory_entries = max(1, int(memory_policy.get("maxEntries") or 1000))
 
+    def persist_execution_frontier(mem: dict[str, Any], event: dict[str, Any]) -> None:
+        """Persist only bounded causal deltas from an actually executed child."""
+        def metric(name: str) -> int:
+            try:
+                return max(0, min(10000, int(event.get(name) or 0)))
+            except (TypeError, ValueError, OverflowError):
+                return 0
+
+        evidence = {
+            "streamsReturnedBefore": metric("streams_returned_before"),
+            "streamsReturnedAfter": metric("streams_returned_after"),
+            "streamsPlayableBefore": metric("streams_playable_before"),
+            "streamsPlayableAfter": metric("streams_playable_after"),
+            "identityContradictionsBefore": metric("identity_contradictions_before"),
+            "identityContradictionsAfter": metric("identity_contradictions_after"),
+            "explorationReason": _clip_text(event.get("exploration_reason"), 120),
+        }
+        if any(
+            evidence[key] > 0
+            for key in (
+                "streamsReturnedBefore", "streamsReturnedAfter",
+                "streamsPlayableBefore", "streamsPlayableAfter",
+                "identityContradictionsBefore", "identityContradictionsAfter",
+            )
+        ) or evidence["explorationReason"]:
+            mem["lastExecutionEvidence"] = evidence
+
     def memory_entry(plan: dict[str, Any], profile: str) -> dict[str, Any]:
         provider_id = str(plan.get("providerId") or "").strip().casefold()
         signature = str(plan.get("signature") or "").strip()
@@ -1990,6 +2028,7 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
                         mem["lastOutcome"] = "provisional_quick_candidate_unverified"
                         mem["lastReason"] = _clip_text(accepted.get("reason"), 160)
                         mem["executionObserved"] = True
+                        persist_execution_frontier(mem, accepted)
                     continue
                 provider_id = str(plan.get("providerId") or parent_key.split(":")[-1]).casefold()
                 profile = str(accepted.get("profile") or "")
@@ -2063,6 +2102,7 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
                     mem["consecutiveFailures"] = 0
                     mem["lastOutcome"] = "accepted"
                     mem["executionObserved"] = True
+                    persist_execution_frontier(mem, accepted)
                 accepted_count += 1
 
         # A planner-selected profile can also be structurally unavailable on
@@ -2167,6 +2207,7 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
                     mem["lastOutcome"] = "exploration_progress_nonpublishable"
                     mem["lastReason"] = _clip_text(progress.get("reason"), 160)
                     mem["executionObserved"] = True
+                    persist_execution_frontier(mem, progress)
                     negative_experiment_events += 1
 
         for round_row in report.get("rounds") or []:
@@ -2197,6 +2238,7 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
                     mem["lastOutcome"] = "rejected"
                     mem["lastReason"] = _clip_text(rejected.get("reason"), 160)
                     mem["executionObserved"] = True
+                    persist_execution_frontier(mem, rejected)
                     negative_experiment_events += 1
                 skill_id = learned_skill_id(plan, profile)
                 skill = skills.get(skill_id)

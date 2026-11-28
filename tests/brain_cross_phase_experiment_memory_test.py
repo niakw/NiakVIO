@@ -249,6 +249,81 @@ with tempfile.TemporaryDirectory() as td:
         else:
             os.environ["NUVIO_BRAIN_PLANNER_MODE"] = old_mode
 
+# Exact same-parent runtime evidence may refine the NEXT causal strategy without
+# granting repair/publication authority.
+identity_frontier = {
+    "providerId": "cross-phase-demo",
+    "providerVersion": "*",
+    "failureClass": "transport_blocked",
+    "signature": "historical-route-signature",
+    "profile": "runtime_response_salvage_v1",
+    "experimentVariant": 4,
+    "experimentGeneration": 2,
+    "failures": 1,
+    "consecutiveFailures": 1,
+    "successes": 0,
+    "executionObserved": True,
+    "lastOutcome": "rejected",
+    "lastReason": "required_category_playable_proof:anime",
+    "lastExecutionEvidence": {
+        "streamsReturnedBefore": 0,
+        "streamsReturnedAfter": 11,
+        "streamsPlayableBefore": 0,
+        "streamsPlayableAfter": 0,
+        "identityContradictionsBefore": 0,
+        "identityContradictionsAfter": 20,
+        "explorationReason": "exploration_introduced_identity_contradiction",
+    },
+}
+identity_plan = plan([identity_frontier], "repair")
+assert identity_plan["derivedFailureClass"] == "chain_terminal_gap", identity_plan
+assert identity_plan["failureClass"] == "content_identity_gap", identity_plan
+assert identity_plan["executionOutcomeFailureApplied"] is True, identity_plan
+assert identity_plan["executionOutcomeStreamsAfter"] == 11, identity_plan
+assert identity_plan["executionOutcomeIdentityAfter"] == 20, identity_plan
+assert identity_plan["executionOutcomePreferredSelected"] is True, identity_plan
+assert identity_plan["postExhaustionStrategyProfile"] == "identity_alias_search_traversal_v1", identity_plan
+assert identity_plan["allowedProfiles"][0] == "identity_alias_search_traversal_v1", identity_plan
+
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    prod = td / "prod.json"
+    learn = td / "learn.json"
+    prod.write_text(json.dumps({"schemaVersion": 1, "entries": []}), encoding="utf-8")
+    learn.write_text(json.dumps({
+        "schemaVersion": 1,
+        "publicationAllowed": False,
+        "productionWritesAllowed": False,
+        "experimentMemory": {"schemaVersion": 1, "entries": [identity_frontier]},
+    }), encoding="utf-8")
+    old_base = brain.REPAIR_MEMORY_PATH
+    old_learning = brain.LEARNING_MEMORY_PATH
+    old_mode = os.environ.get("NUVIO_BRAIN_PLANNER_MODE")
+    brain.REPAIR_MEMORY_PATH = prod
+    brain.LEARNING_MEMORY_PATH = learn
+    try:
+        os.environ["NUVIO_BRAIN_PLANNER_MODE"] = "learning"
+        imported = brain.planner_negative_memory("learning")
+        witness = next(x for x in imported if x.get("providerId") == "cross-phase-demo")
+        assert witness["lastExecutionEvidence"]["streamsReturnedAfter"] == 11, witness
+        assert witness["lastExecutionEvidence"]["identityContradictionsAfter"] == 20, witness
+    finally:
+        brain.REPAIR_MEMORY_PATH = old_base
+        brain.LEARNING_MEMORY_PATH = old_learning
+        if old_mode is None:
+            os.environ.pop("NUVIO_BRAIN_PLANNER_MODE", None)
+        else:
+            os.environ["NUVIO_BRAIN_PLANNER_MODE"] = old_mode
+
+deep_source = (ROOT / "scripts" / "deep_repair_loop.py").read_text(encoding="utf-8")
+runtime_source = (ROOT / "scripts" / "brain_repair_runtime.py").read_text(encoding="utf-8")
+planner_source = PLANNER.read_text(encoding="utf-8")
+assert '"identity_contradictions_before": identity_contradiction_count(parent_result)' in deep_source
+assert '"identity_contradictions_after": identity_contradiction_count(result_variant)' in deep_source
+assert "persist_execution_frontier(mem, rejected)" in runtime_source
+assert "executionOutcomeIdentityFrontier" in planner_source
+assert 'evidence.forcedFailureClass = "content_identity_gap"' in planner_source
+
 queue_source = (ROOT / "scripts" / "run_brain_learning_queue.py").read_text(encoding="utf-8")
 lab_source = (ROOT / "engine_v2" / "scripts" / "learning-lab.mjs").read_text(encoding="utf-8")
 assert 'env["NIAKVIO_BRAIN_LEARNING_MEMORY"] = str(previous_state_path)' in queue_source
