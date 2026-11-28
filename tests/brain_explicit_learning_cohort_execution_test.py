@@ -15,7 +15,7 @@ assert "brain_owned_repair, brain_owner_authority = brain_owned_current_repair_p
 assert "learning_scope = repair_learning_scope(" in snippet
 assert "family_deferred = []" not in snippet
 assert "order = unique([*family_frontier, *family_deferred])" in snippet
-assert "fair_handoff = bool(learning_scope) and not bool(args.provider)" in snippet
+assert "fair_handoff = bool(learning_scope) and (not bool(args.provider) or bool(explicit_cohort))" in snippet
 assert 'queue["brainOwnedCurrentRepairProviders"] = brain_owned_repair' in snippet
 assert 'queue["repairLearningScopeProviders"] = learning_scope' in snippet
 assert 'queue["repairLearningDeferredPortfolioProviders"] = portfolio_deferred' in snippet
@@ -33,4 +33,5 @@ assert "if len(order) == 1 or provider_id in set(family_frontier)" in snippet
 assert "strongest representative is the family's causal oracle" in snippet
 workflow = (root / ".github/workflows/brain-learning-lab.yml").read_text(encoding="utf-8")
 assert 'args+=(--provider-filter "$TARGET_PROVIDER_COHORT")' in workflow
+assert "or bool(explicit_cohort)" in snippet
 print("Brain explicit Learning multi-provider cohort contract passed")

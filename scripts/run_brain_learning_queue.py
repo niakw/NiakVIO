@@ -2831,7 +2831,11 @@ def main() -> int:
     # Current Repair debt is the bounded execution scope. The broad catalogue
     # remains observable Learning backlog, but it cannot dilute a repair phase
     # into one provider-local family per catalogue entry.
-    fair_handoff = bool(learning_scope) and not bool(args.provider)
+    # An explicit cohort remains fair-share authority even when its single oracle
+    # is also supplied through --provider (Architecture FORCE / targeted replay).
+    # Otherwise a one-provider cohort silently loses the 240s oracle cap and may
+    # consume the entire multi-hour Learning slot.
+    fair_handoff = bool(learning_scope) and (not bool(args.provider) or bool(explicit_cohort))
     portfolio_deferred = [
         provider_id for provider_id in order if provider_id not in set(learning_scope)
     ] if fair_handoff else []
