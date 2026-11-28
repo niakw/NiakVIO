@@ -1309,6 +1309,15 @@ def planner_negative_memory(_mode: str) -> list[dict[str, Any]]:
             "lastOutcome": _clip_text(raw.get("lastOutcome"), 48),
             "lastReason": _clip_text(raw.get("lastReason"), 240),
             "generationAttemptObserved": str(raw.get("lastOutcome") or "") == "not_generated",
+            "lastExecutionEvidence": {
+                "streamsReturnedBefore": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsReturnedBefore") or 0))),
+                "streamsReturnedAfter": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsReturnedAfter") or 0))),
+                "streamsPlayableBefore": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsPlayableBefore") or 0))),
+                "streamsPlayableAfter": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsPlayableAfter") or 0))),
+                "identityContradictionsBefore": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("identityContradictionsBefore") or 0))),
+                "identityContradictionsAfter": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("identityContradictionsAfter") or 0))),
+                "explorationReason": _clip_text((raw.get("lastExecutionEvidence") or {}).get("explorationReason"), 120),
+            } if isinstance(raw.get("lastExecutionEvidence"), dict) else {},
         })
     return rows
 
