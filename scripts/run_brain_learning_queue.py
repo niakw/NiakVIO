@@ -126,7 +126,11 @@ def ensure_learning_lab_session(
 
 FAIR_HANDOFF_MIN_SECONDS = 30
 FAIR_HANDOFF_MULTI_MAX_SECONDS = 60
-FAIR_HANDOFF_SINGLE_ORACLE_SECONDS = 120
+# Progressive family dispatch gives unproven families one oracle only. A full
+# sandbox + strict Lab commonly consumes 60-100s, so 120s routinely generated
+# a second hypothesis without enough time to execute/validate it. Keep siblings
+# at 60s, but let the isolated oracle finish up to three bounded hypotheses.
+FAIR_HANDOFF_SINGLE_ORACLE_SECONDS = 240
 
 ANOMALY_SCORES = {
     "provider_unreachable": 120,
