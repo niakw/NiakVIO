@@ -206,6 +206,20 @@ with TemporaryDirectory() as td:
     assert merged["lastObservedAt"]==imported["lastObservedAt"],merged
     assert merged["lastReason"]==imported["lastReason"],merged
     repair_path.write_text(json.dumps({"schemaVersion":1,"entries":[]}),encoding="utf-8")
+    # Meta-gap synthesis must see the exact same canonical + read-only Learning
+    # negative overlay as the planner. This closes the direct runtime variant
+    # of the V71 cross-day repeat loop.
+    captured={}
+    original_synth=runtime.synthesize_meta_gap_rows
+    original_force=runtime._latest_local_force_winning_guidance
+    runtime.synthesize_meta_gap_rows=lambda **kwargs: captured.update(kwargs) or []
+    runtime._latest_local_force_winning_guidance=lambda: {}
+    __import__("os").environ["NUVIO_BRAIN_PLANNER_MODE"]="learning"
+    runtime.planner_llm_guidance()
+    assert "memory" in captured,captured
+    assert any(row.get("providerId")=="x" for row in captured["memory"].get("entries",[])),captured
+    runtime.synthesize_meta_gap_rows=original_synth
+    runtime._latest_local_force_winning_guidance=original_force
     canonical_only=runtime.repair_memory(include_learning_overlay=False)["entries"]
     assert not any(row.get("providerId")=="x" for row in canonical_only),canonical_only
     if old_mode is None:

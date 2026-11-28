@@ -1244,7 +1244,15 @@ def planner_llm_guidance() -> list[dict[str, Any]]:
                 confidence_cap=0.84,
             ))
     if planner_mode == "learning" or exploration_chain:
-        out.extend(synthesize_meta_gap_rows(current_sha=current_sha, max_rows=64))
+        # Use the same canonical + sanitized Learning overlay that the
+        # downstream planner consumes. Otherwise synthesis can repeat a
+        # cross-day fingerprint and only discover the duplication after it
+        # has already planned the wrong hypothesis.
+        out.extend(synthesize_meta_gap_rows(
+            memory=repair_memory(),
+            current_sha=current_sha,
+            max_rows=64,
+        ))
 
     deduped: list[dict[str, Any]] = []
     seen: set[tuple[str, str, str, str]] = set()

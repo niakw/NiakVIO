@@ -1,3 +1,9 @@
+## 2026-11-29 — Une seule mémoire causale pour synthèse et planner (0 réparation)
+
+- Base `475ba0e6396828ee471edb93b879b5aa31addd28`. Le chemin direct `planner_llm_guidance()` synthétisait encore les meta-gaps depuis `automation/brain-repair-memory.json` seul, alors que le planner consomme `repair_memory()`, qui fusionne la mémoire canonique et l'overlay Learning sanitizé. C'est la même classe de boucle que V71 : une hypothèse cross-day pouvait être resynthétisée avant d'être filtrée.
+- Le synthétiseur reçoit désormais explicitement `memory=repair_memory()`. L'overlay reste prior-only/read-only et n'acquiert aucune autorité de mutation ou de publication. Test intégré : un négatif présent uniquement dans la mémoire Learning importée doit être visible dans la mémoire passée au synthétiseur.
+- Aucun budget, seuil, provider, manifest ou garde média/identité modifié. **0 réparation certifiée**.
+
 ## 2026-11-29 — Persistance de la composition meta-gap exacte (0 réparation)
 
 - Base `48264c3d21ceca2b399a54d7330e36a52353361d`. Le planner expose déjà `llmAdvisorExperiment` + fingerprint, mais le ledger Learning, le sanitizer et la mémoire Repair ne conservaient que le fingerprint. Le Brain ne pouvait donc pas réutiliser la configuration bornée d'une expérience ayant réellement fait avancer une frontière.
