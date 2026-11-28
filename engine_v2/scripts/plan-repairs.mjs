@@ -529,7 +529,7 @@ function postExhaustionStrategyHint(failureClass, memoryRows, rotateEvery, prefe
   // preference applies only to an installed, causally eligible candidate.
   const preferredInstalled = candidates.some((row) => row.profile === preferred);
   const requestAmplificationStall = (
-    ["route_proven_gap", "search_gap"].includes(failure)
+    ["route_proven_gap", "search_gap", "media_extraction_gap"].includes(failure)
     && memoryRows.some((memory) => (
       memory.executionObserved === true
       && canonicalFailureClass(memory.failureClass) === failure
@@ -538,8 +538,13 @@ function postExhaustionStrategyHint(failureClass, memoryRows, rotateEvery, prefe
     ))
   );
   const stallPriority = new Map([
-    ["runtime_response_salvage_v1", 0],
-    ["document_request_contract_mining_v1", 1],
+    // At player/media depth, request amplification without frontier is a direct
+    // signal to inspect the scripted request contract before issuing more
+    // traversal/player requests. Route/search families do not expose v2, so
+    // their existing salvage -> document ordering is preserved.
+    ["document_request_contract_mining_v2", 0],
+    ["runtime_response_salvage_v1", 1],
+    ["document_request_contract_mining_v1", 2],
   ]);
   const ordered = preferredInstalled
     ? [...candidates.filter((row) => row.profile === preferred),
@@ -1372,7 +1377,7 @@ function buildPlan(item) {
     && !experimentExhausted
     && !forcePreferredProfile
     && !learningPreferredProfile
-    && ["route_proven_gap", "search_gap"].includes(canonicalFailureClass(evidence.failureClass))
+    && ["route_proven_gap", "search_gap", "media_extraction_gap"].includes(canonicalFailureClass(evidence.failureClass))
     && causalFamilyMemoryMatches.some((memory) => (
       memory.executionObserved === true
       && stringValue(memory.lastReason).toLowerCase()

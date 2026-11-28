@@ -75,6 +75,7 @@ def plan(
     exploration_chain=False,
     *,
     candidate_override=None,
+    result_override=None,
     llm_guidance=None,
 ):
     payload={
@@ -85,7 +86,7 @@ def plan(
         "learnedSkills":{},
         "llmGuidance":list(llm_guidance or []),
         "negativeMemory":memory,
-        "items":[{"key":"published:synthetic-generation","candidate":candidate_override or candidate,"result":result,"state":{}}],
+        "items":[{"key":"published:synthetic-generation","candidate":candidate_override or candidate,"result":result_override or result,"state":{}}],
     }
     completed=subprocess.run(
         ["node",str(PLANNER)],cwd=ROOT,input=json.dumps(payload),
@@ -144,6 +145,53 @@ assert early_stall["strategyEscalated"] is True, early_stall
 assert early_stall["postExhaustionStrategyProfile"]=="runtime_response_salvage_v1", early_stall
 assert early_stall["postExhaustionStrategyMethod"]=="successful-runtime-response-salvage", early_stall
 assert early_stall["allowedProfiles"]==["runtime_response_salvage_v1"], early_stall
+
+# The same observed stall now occurs on real media-extraction families
+# (Frembed/Youtitou). Once a player request path is already observed, issuing
+# more player/traversal requests without deeper frontier must pivot directly to
+# scripted request-contract mining instead of spending the remaining base
+# variants on chain/player/adaptive executors.
+media_candidate={
+    **candidate,
+    "censusPrior":{},
+}
+media_result={
+    "status":"no_streams",
+    "evidence":{"streams_playable":0,"streams_returned":0},
+    "tests":[{
+        "fixture":{"mediaType":"anime","category":"anime","title":"Synthetic"},
+        "failure_class":"player_media_missing",
+        "status":"no_streams",
+        "network_observations":[{"stage":"player","status":200,"infrastructure":False}],
+        "streams_playable":0,
+        "stream_count":0,
+    }],
+}
+media_stall_row={
+    "providerId":"synthetic-generation",
+    "failureClass":"media_extraction_gap",
+    "experimentVariant":0,
+    "experimentGeneration":1,
+    "profile":"player_media_extractor_v1",
+    "failures":1,
+    "consecutiveFailures":1,
+    "successes":0,
+    "executionObserved":True,
+    "lastOutcome":"rejected",
+    "lastReason":"exploration_request_amplification_without_frontier",
+}
+media_stall=plan(
+    [media_stall_row],
+    "learning",
+    candidate_override=media_candidate,
+    result_override=media_result,
+)
+assert media_stall["failureClass"]=="media_extraction_gap",media_stall
+assert media_stall["baseExperimentExhausted"] is False,media_stall
+assert media_stall["strategyEscalated"] is True,media_stall
+assert media_stall["postExhaustionStrategyProfile"]=="document_request_contract_mining_v2",media_stall
+assert media_stall["postExhaustionStrategyMethod"]=="scripted-player-request-contract-mining",media_stall
+assert media_stall["allowedProfiles"]==["document_request_contract_mining_v2"],media_stall
 
 stalled_route=[
     *route_base[:-1],
