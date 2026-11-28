@@ -141,6 +141,40 @@ with TemporaryDirectory() as td:
     __import__("os").environ["NUVIO_BRAIN_PLANNER_MODE"]="repair"
     negative=runtime.repair_memory()["entries"]
     assert any(row.get("providerId")=="x" and row.get("profile")=="identity_alias_search_traversal_v1" for row in negative),negative
+
+    # Import must preserve a verified observation date and run identity,
+    # rather than erase them before the exact-identity memory merge.
+    imported=next(row for row in negative if row.get("providerId")=="x")
+    assert imported["lastObservedAt"]=="2026-11-28T21:50:32.100000+00:00",imported
+    assert imported["lastObservedRunId"]==46192936549,imported
+    local={**imported,"lastObservedAt":"2026-11-28T22:00:00+00:00",
+        "lastObservedRunId":46192936550,"lastReason":"newer-local-verdict",
+        "causalExerciseObserved":True,"lastExecutionEvidence":{"explorationReason":"newer-local-verdict"}}
+    repair_path.write_text(json.dumps({"schemaVersion":1,"entries":[local]}),encoding="utf-8")
+    merged=next(row for row in runtime.repair_memory()["entries"] if row["providerId"]=="x")
+    assert merged["lastReason"]=="newer-local-verdict",merged
+    assert merged["lastObservedAt"]==local["lastObservedAt"],merged
+    assert merged["lastExecutionEvidence"]==local["lastExecutionEvidence"],merged
+    assert merged["causalExerciseObserved"] is True,merged
+    # Even an exact matching generation-only Learning row must not erase a
+    # real canonical execution. The read-only import never rewrites disk.
+    no_child={**safe["experimentMemory"]["entries"][0],"executionObserved":False,
+        "lastOutcome":"not_generated","generationAttemptObserved":True,"lastObservedAt":"",
+        "causalExerciseObserved":False}
+    p.write_text(json.dumps({**safe,"experimentMemory":{"entries":[no_child]}}),encoding="utf-8")
+    merged=next(row for row in runtime.repair_memory()["entries"] if row["providerId"]=="x")
+    assert merged["executionObserved"] is True,merged
+    assert merged["lastReason"]=="newer-local-verdict",merged
+    assert merged["generationAttemptObserved"] is True,merged
+    assert json.loads(repair_path.read_text(encoding="utf-8"))["entries"]==[local]
+    # A genuinely newer imported observation is selected for the same key.
+    p.write_text(json.dumps(safe),encoding="utf-8")
+    older={**local,"lastObservedAt":"2026-11-28T21:00:00+00:00"}
+    repair_path.write_text(json.dumps({"schemaVersion":1,"entries":[older]}),encoding="utf-8")
+    merged=next(row for row in runtime.repair_memory()["entries"] if row["providerId"]=="x")
+    assert merged["lastObservedAt"]==imported["lastObservedAt"],merged
+    assert merged["lastReason"]==imported["lastReason"],merged
+    repair_path.write_text(json.dumps({"schemaVersion":1,"entries":[]}),encoding="utf-8")
     canonical_only=runtime.repair_memory(include_learning_overlay=False)["entries"]
     assert not any(row.get("providerId")=="x" for row in canonical_only),canonical_only
     if old_mode is None:

@@ -20,6 +20,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 from brain_negative_memory_retention import select_bounded_negative_memory
+from brain_observation_memory import merge_observation_fields, observation_timestamp
 from repair_promotion_state import durable_accepted_event, provisional_accepted_event
 from brain_positive_program_memory import learned_skills as positive_program_learned_skills
 from brain_layers.declarative_gap_strategy import synthesize_rows as synthesize_meta_gap_rows
@@ -939,6 +940,8 @@ def _learning_experiment_entries() -> list[dict[str, Any]]:
             continue
         last_outcome = _clip_text(raw.get("lastOutcome"), 48)
         execution_observed = (raw.get("executionObserved") is True and str(raw.get("lastOutcome") or "") not in {"not_generated", "profile_unavailable"})
+        observed_at = observation_timestamp(raw.get("lastObservedAt")) if execution_observed else None
+        observed_run = raw.get("lastObservedRunId")
         causal_exercise = raw.get("causalExerciseObserved")
         if not isinstance(causal_exercise, bool):
             causal_exercise = strategy_causal_exercise_observed(
@@ -986,7 +989,11 @@ def _learning_experiment_entries() -> list[dict[str, Any]]:
             "lastReason": _clip_text(raw.get("lastReason"), 240),
             "executionObserved": execution_observed,
             "causalExerciseObserved": causal_exercise is True,
-            "generationAttemptObserved": last_outcome == "not_generated",
+            "generationAttemptObserved": raw.get("generationAttemptObserved") is True or last_outcome == "not_generated",
+            "lastObservedAt": observed_at.isoformat() if observed_at is not None else "",
+            "lastObservedRunId": observed_run if (
+                execution_observed and type(observed_run) is int and 0 < observed_run <= 999999999999
+            ) else 0,
             "lastExecutionEvidence": {
                 "streamsReturnedBefore": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsReturnedBefore") or 0))),
                 "streamsReturnedAfter": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsReturnedAfter") or 0))),
@@ -1034,16 +1041,32 @@ def repair_memory(*, include_learning_overlay: bool = True) -> dict[str, Any]:
                     max(0, int(current.get(field) or 0)),
                     max(0, int(incoming.get(field) or 0)),
                 )
-            for field in (
-                "failureClass", "capabilityStrategy", "observedPipelineStage",
-                "lastOutcome", "lastReason",
-            ):
-                if str(incoming.get(field) or ""):
-                    next_row[field] = incoming[field]
-            next_row["causalExerciseObserved"] = incoming.get("causalExerciseObserved") is True
-            next_row["executionObserved"] = incoming.get("executionObserved") is True
-            if isinstance(incoming.get("lastExecutionEvidence"), dict) and incoming["lastExecutionEvidence"]:
-                next_row["lastExecutionEvidence"] = copy.deepcopy(incoming["lastExecutionEvidence"])
+            nonexecuted_outcomes = {"not_generated", "profile_unavailable"}
+            prior_executed = (
+                current.get("executionObserved") is True
+                and str(current.get("lastOutcome") or "") not in nonexecuted_outcomes
+            )
+            incoming_executed = (
+                incoming.get("executionObserved") is True
+                and str(incoming.get("lastOutcome") or "") not in nonexecuted_outcomes
+            )
+            observation = dict(incoming)
+            if observation_timestamp(observation.get("lastObservedAt")) is None:
+                # Preserve historical sparse-overlay semantics without
+                # granting an undated row fresh execution authority.
+                for field in ("capabilityStrategy", "observedPipelineStage",
+                              "lastOutcome", "lastReason", "lastExecutionEvidence"):
+                    if not observation.get(field):
+                        observation.pop(field, None)
+            merge_observation_fields(
+                next_row, observation, prior_executed=prior_executed,
+                incoming_executed=incoming_executed,
+            )
+            next_row["executionObserved"] = prior_executed or incoming_executed
+            next_row["generationAttemptObserved"] = (
+                current.get("generationAttemptObserved") is True
+                or incoming.get("generationAttemptObserved") is True
+            )
             next_row["experimentVariant"] = incoming["experimentVariant"]
             next_row["experimentGeneration"] = incoming["experimentGeneration"]
             merged[key] = next_row

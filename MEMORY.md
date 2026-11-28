@@ -1,3 +1,9 @@
+## 2026-11-29 — Import Learning → Repair: conserver la provenance exécutée (0 réparation)
+
+- Base `4e64fca6012650ff3d933e40a91f4e7bb64befa5`. Inspection: le sanitizer conservait `lastObservedAt` et `lastObservedRunId`, mais `_learning_experiment_entries` les supprimait; l'overlay pouvait écraser un verdict canonique plus récent ou transformer une exécution en dette sans enfant. Correction ciblée: conserver uniquement les timestamps d'exécution valides et les identifiants bornés, fusionner les métadonnées avec le même module observation utilisé par Learning, préserver l'exécution et la dette de génération séparément. Counters max et clés exactes inchangés; overlay reste lecture seule, canonical-only inchangé.
+- Contrat d'import enrichi: date/run, canonical plus récent, génération seule, overlay plus récent, absence d'écriture disque. Ajout au Workflow Gate; tests intégrés non encore exécutés à ce checkpoint. Module générique déjà testé localement sur six cas au checkpoint précédent.
+- Limite: meta-gap appelle toujours son fichier canonique; étendre l'autorité des priors Learning au synthétiseur exige qualification causale et parent/implémentation. Pas de modification provider/manifeste/réseau/critère de validation. **0 réparation certifiée**.
+
 ## 2026-11-29 — Learning: séparer tentative et observation exécutée (0 réparation)
 
 - Suite du correctif chronologique `8a946608d2a302c6491617634ffa6b30bef67cf7`. Cause confirmée dans `merge_phase_learning_state`: une tentative sans enfant pouvait conserver le verdict rejeté précédent tout en remplaçant sa date, son flag causal et ses métriques; les nouvelles exécutions ne remplaçaient pas systématiquement `lastExecutionEvidence`. Une fusion concurrente pouvait aussi importer de la télémétrie d'une observation plus ancienne.
