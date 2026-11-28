@@ -3519,16 +3519,15 @@
       "statusRepairEligible": true,
       "repairEligible": false,
       "testedThisRun": true,
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
       "networkDifferentialClass": "residential-route-still-blocked",
       "networkDifferentialEvidence": [
         "anime: github-browser=browser_timeout, github-okhttp=okhttp_jvm_http_error, github-desktop-okhttp=okhttp_jvm_http_error, github-direct=direct_http_http_error, residential-browser=browser_timeout, residential-okhttp=okhttp_jvm_http_error, residential-desktop-okhttp=okhttp_jvm_http_error, residential-direct=direct_http_http_error",
@@ -5877,8 +5876,8 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "46187450287-waf-transport",
-  "harnessEvidenceSha": "edc32ba6270f9617dbdd8d9ee2b1647263df0db7",
+  "harnessEvidenceRunId": "46187454172-waf-transport",
+  "harnessEvidenceSha": "e19c8340f37617c205e1503f5b9cdfb3cd521107",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "anikototv",
@@ -5887,7 +5886,6 @@
     "emnexmovies",
     "hianime",
     "moiflix",
-    "rivestream-app",
     "watchott",
     "waveanime",
     "youtitou"
@@ -5911,7 +5909,6 @@
     "emnexmovies",
     "hianime",
     "moiflix",
-    "rivestream-app",
     "watchott",
     "youtitou"
   ],
@@ -5923,7 +5920,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 3,
+    "matchedProviderLanes": 2,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -5936,7 +5933,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 3,
+    "matchedProviderLanes": 2,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -8438,9 +8435,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+          "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
           "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-          "runId": "46187357159",
+          "runId": "46187454172",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8467,9 +8464,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+          "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
           "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-          "runId": "46187357159",
+          "runId": "46187454172",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8872,13 +8869,13 @@
         "youtitou"
       ],
       "replayedProviders": [
-        "watch-cartoon-online"
+        "voirserie"
       ],
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
       "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
-      "runId": "46187450287",
+      "runId": "46187454172",
       "proofAuthority": false,
       "publicationAuthority": false
     },

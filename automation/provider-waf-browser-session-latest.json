@@ -56,8 +56,8 @@
     "exact failed provider GET replay is transport differential evidence only; it cannot grant playback proof"
   ],
   "counts": {
-    "browser_challenge_observed": 1,
-    "browser_challenge_persisted": 21,
+    "browser_challenge_observed": 3,
+    "browser_challenge_persisted": 19,
     "browser_content_reached": 64,
     "browser_inconclusive": 6,
     "browser_timeout": 3
@@ -13422,13 +13422,12 @@
       "challenge": "metadata-search-seed",
       "seedKind": "metadata-search",
       "seedRoute": "/recherche?q={query}",
-      "outcome": "browser_challenge_persisted",
+      "outcome": "browser_challenge_observed",
       "attemptCount": 2,
       "attempts": [
         {
           "attempt": 1,
-          "outcome": "browser_challenge_observed",
-          "exitCode": 0
+          "outcome": "browser_timeout"
         },
         {
           "attempt": 2,
@@ -13442,13 +13441,12 @@
         {
           "profile": "github-default-browser",
           "userAgent": null,
-          "outcome": "browser_challenge_persisted",
+          "outcome": "browser_challenge_observed",
           "attemptCount": 2,
           "attempts": [
             {
               "attempt": 1,
-              "outcome": "browser_challenge_observed",
-              "exitCode": 0
+              "outcome": "browser_timeout"
             },
             {
               "attempt": 2,
@@ -13561,18 +13559,18 @@
         "exitCode": 0
       },
       "contentProfiles": [],
-      "transportDiagnosis": "waf_persisted_cross_transport",
+      "transportDiagnosis": "challenge_observed_unconfirmed",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 9303,
+      "durationMs": 19066,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
-        "attemptCount": 1,
+        "attemptCount": 2,
         "clientProfileMatrix": [
           {
             "profile": "github-default-browser",
             "outcome": "browser_content_reached",
-            "attemptCount": 1
+            "attemptCount": 2
           },
           {
             "profile": "nuvio-tv-ua-browser",
@@ -13604,16 +13602,16 @@
         ]
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+        "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
         "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-        "runId": "46187357159",
+        "runId": "46187454172",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+        "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
         "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-        "runId": "46187357159",
+        "runId": "46187454172",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -13629,13 +13627,12 @@
       "challenge": "metadata-search-seed",
       "seedKind": "metadata-search",
       "seedRoute": "/recherche?q={query}",
-      "outcome": "browser_challenge_persisted",
+      "outcome": "browser_challenge_observed",
       "attemptCount": 2,
       "attempts": [
         {
           "attempt": 1,
-          "outcome": "browser_challenge_observed",
-          "exitCode": 0
+          "outcome": "browser_timeout"
         },
         {
           "attempt": 2,
@@ -13649,13 +13646,12 @@
         {
           "profile": "github-default-browser",
           "userAgent": null,
-          "outcome": "browser_challenge_persisted",
+          "outcome": "browser_challenge_observed",
           "attemptCount": 2,
           "attempts": [
             {
               "attempt": 1,
-              "outcome": "browser_challenge_observed",
-              "exitCode": 0
+              "outcome": "browser_timeout"
             },
             {
               "attempt": 2,
@@ -13768,18 +13764,18 @@
         "exitCode": 0
       },
       "contentProfiles": [],
-      "transportDiagnosis": "waf_persisted_cross_transport",
+      "transportDiagnosis": "challenge_observed_unconfirmed",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 9257,
+      "durationMs": 18993,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
-        "attemptCount": 1,
+        "attemptCount": 2,
         "clientProfileMatrix": [
           {
             "profile": "github-default-browser",
             "outcome": "browser_content_reached",
-            "attemptCount": 1
+            "attemptCount": 2
           },
           {
             "profile": "nuvio-tv-ua-browser",
@@ -13811,16 +13807,16 @@
         ]
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+        "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
         "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-        "runId": "46187357159",
+        "runId": "46187454172",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+        "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
         "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-        "runId": "46187357159",
+        "runId": "46187454172",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -15827,7 +15823,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 3,
+    "matchedProviderLanes": 2,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -18329,9 +18325,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+          "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
           "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-          "runId": "46187357159",
+          "runId": "46187454172",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -18358,9 +18354,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+          "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
           "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-          "runId": "46187357159",
+          "runId": "46187454172",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -18763,26 +18759,26 @@
         "youtitou"
       ],
       "replayedProviders": [
-        "watch-cartoon-online"
+        "voirserie"
       ],
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
       "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
-      "runId": "46187450287",
+      "runId": "46187454172",
       "proofAuthority": false,
       "publicationAuthority": false
     },
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
   },
   "lastRefreshProviderFilter": [
-    "watch-cartoon-online"
+    "voirserie"
   ],
   "residentialExitNodeLastAttempt": {
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 3,
+    "matchedProviderLanes": 2,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -18793,20 +18789,20 @@
   },
   "freshRunReceipt": {
     "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
-    "runId": "46187450287",
+    "runId": "46187454172",
     "providerCount": 1,
     "proofAuthority": false,
     "publicationAuthority": false
   },
   "currentRefreshProviderCount": 1,
-  "currentRefreshRowCount": 3,
+  "currentRefreshRowCount": 2,
   "currentRefreshCounts": {
-    "browser_challenge_persisted": 3
+    "browser_challenge_observed": 2
   },
-  "historicalRetainedRowCount": 92,
+  "historicalRetainedRowCount": 93,
   "historicalRetainedCounts": {
     "browser_challenge_observed": 1,
-    "browser_challenge_persisted": 18,
+    "browser_challenge_persisted": 19,
     "browser_content_reached": 64,
     "browser_inconclusive": 6,
     "browser_timeout": 3
@@ -18820,7 +18816,7 @@
     "rivestream-app",
     "rivestream-ru",
     "videasy",
-    "voirserie",
+    "watch-cartoon-online",
     "waveanime"
   ]
 }
