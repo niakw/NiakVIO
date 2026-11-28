@@ -4266,9 +4266,9 @@
     },
     {
       "provider": "voirserie",
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "underlyingStatus": "",
-      "color": "🟧",
+      "color": "🔵",
       "declaredLanes": [
         "movie",
         "tv"
@@ -4310,9 +4310,18 @@
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": false,
+      "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false
+      "testedThisRun": true,
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+      ],
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
+      "residentialProviderReplayReclassified": true
     },
     {
       "provider": "vostfree",
@@ -5526,8 +5535,8 @@
     "CHAIN REACHED": 22,
     "DISABLED": 37,
     "FULL OK": 6,
-    "HARNESS MISMATCH": 3,
-    "NO PROOF": 28,
+    "HARNESS MISMATCH": 2,
+    "NO PROOF": 29,
     "PROOF REFRESH REQUIRED": 4,
     "PROVIDER NETWORK BLOCKED": 1,
     "REGRESSION PROVIDER": 4,
@@ -5866,8 +5875,8 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "46187357159-waf-transport",
-  "harnessEvidenceSha": "dcf93a02aca9137fa14f87c18aa07dc612363317",
+  "harnessEvidenceRunId": "46187364187-waf-transport",
+  "harnessEvidenceSha": "369fd246a6914955b3d75ab6029b614346615c20",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "anikototv",
@@ -5900,6 +5909,7 @@
     "emnexmovies",
     "hianime",
     "moiflix",
+    "voirserie",
     "watchott",
     "youtitou"
   ],
@@ -5911,7 +5921,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 2,
+    "matchedProviderLanes": 3,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -5924,7 +5934,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 2,
+    "matchedProviderLanes": 3,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -7003,9 +7013,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "2c29e6682881e3de90c04d9b98afc4fb8215b8d2",
+          "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
           "providerBundleSha256": "cb7434dff716bfe36cd6df58ac914edb89dba07954dcf8e215dfc1f6c84eee30",
-          "runId": "46186083034",
+          "runId": "46187364187",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -7032,9 +7042,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "2c29e6682881e3de90c04d9b98afc4fb8215b8d2",
+          "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
           "providerBundleSha256": "cb7434dff716bfe36cd6df58ac914edb89dba07954dcf8e215dfc1f6c84eee30",
-          "runId": "46186083034",
+          "runId": "46187364187",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -7061,9 +7071,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "2c29e6682881e3de90c04d9b98afc4fb8215b8d2",
+          "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
           "providerBundleSha256": "cb7434dff716bfe36cd6df58ac914edb89dba07954dcf8e215dfc1f6c84eee30",
-          "runId": "46186083034",
+          "runId": "46187364187",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8798,7 +8808,7 @@
     },
     "lastAttempt": {
       "available": true,
-      "providerCount": 2,
+      "providerCount": 1,
       "refreshedProviders": [
         "1jour1film0626",
         "67movies",
@@ -8854,14 +8864,13 @@
         "youtitou"
       ],
       "replayedProviders": [
-        "rivestream-ru",
-        "videasy"
+        "emnexmovies"
       ],
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
       "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
-      "runId": "46187359589",
+      "runId": "46187364187",
       "proofAuthority": false,
       "publicationAuthority": false
     },
