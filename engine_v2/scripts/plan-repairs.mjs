@@ -695,7 +695,16 @@ function llmAdvisorStrategyHint(providerId, failureClass, memoryRows, rotateEver
         && (declaredCompatibility === "exact" || declaredCompatibility === "family")
         && LLM_ADVISOR_PROFILES.has(declaredProfile)
       );
-      const metaGapRebound = guidanceKind === "meta-gap-synthesis" && Boolean(metaGapProfile);
+      // An exact synthesized hypothesis already represents the Brain's chosen
+      // executable composition. Rebinding it here mutates the experiment after
+      // synthesis, breaking fingerprint/provenance and making Learning measure
+      // different bytes/logic than it selected. Rebind only when the causal
+      // failure class has actually drifted and the prior must be adapted.
+      const metaGapRebound = (
+        guidanceKind === "meta-gap-synthesis"
+        && Boolean(metaGapProfile)
+        && declaredCompatibility !== "exact"
+      );
       return {
         ...row,
         // Learning may deliberately rotate to another sandboxed executor after

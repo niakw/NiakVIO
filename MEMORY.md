@@ -1,3 +1,9 @@
+## 2026-11-29 — Meta-gap exact: ne plus réécrire l'hypothèse après synthèse (0 réparation)
+
+- Base `08f67e30bdf05f7970d0e249aa97c8ae637ef2d9`. Rupture de causalité confirmée dans `engine_v2/scripts/plan-repairs.mjs`: toute guidance `meta-gap-synthesis`, même exactement compatible avec la panne courante, était passée par `rebindMetaGapExperiment` puis éventuellement `rotateMetaGapExperiment`. Le Brain pouvait donc sélectionner une composition/fingerprint A alors que le planner exécutait une composition B.
+- Correction: une guidance meta-gap avec compatibilité **exacte** traverse désormais le planner sans rebind ni rotation; l'adaptation planner-side reste réservée au drift de classe causale (`family` / rebound). Les barrières d'exécution, d'identité, média terminal, non-régression et publication restent inchangées.
+- Contrat ajouté dans `brain_llm_advisor_execution_test.py`: l'expérience exacte et son fingerprint doivent ressortir identiques, `llmAdvisorMetaGapGeneration=0`. CI exacte à qualifier. Aucun provider/manifeste modifié. **0 réparation certifiée**.
+
 ## 2026-11-29 — Déclenchement re-audit natif des HEAD Nuvio courants (0 réparation)
 
 - Finalizer exact `f34bd53534410fbb2d26e9f9006d8aeb69a1ea1d` bloqué sur `contract_review_required`; aucune ref client n'est promue automatiquement. Drift vérifié: Mobile `322f59447e1df6e18a2c6992ac601a1da946ce40` (+195 commits), Desktop `1ece6d7ae5dbda29d0ab05952375692a56d81078` (+205), TV `452d8997d6bdaff83310c80fc78dc8dde95a545f` (+601), tous descendants linéaires des refs auditées.

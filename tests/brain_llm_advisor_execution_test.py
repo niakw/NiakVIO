@@ -102,6 +102,42 @@ assert learning["llmAdvisorConfidence"]==0.94,learning
 assert learning["llmAdvisorFailureCompatibility"]=="exact",learning
 assert learning["llmAdvisorSourceFailureClass"]=="route_proven_gap",learning
 assert learning["llmAdvisorExperimentFingerprint"]=="a"*64,learning
+
+# Exact deterministic meta-gap guidance must execute the exact experiment that
+# Brain synthesized. Planner-side rebound/rotation is reserved for causal-class
+# drift; otherwise the selected fingerprint would describe a different program
+# from the one actually exercised.
+import hashlib
+exact_meta_experiment={
+    "routePolicy":"owned_plus_peer_generic",
+    "recipePolicy":"current_plus_provider_peer",
+    "roleOrder":["search","detail","player","source","api"],
+    "terminalOnly":False,
+    "aliasSearch":True,
+    "responseSalvage":False,
+    "documentRequestMining":False,
+    "sessionBootstrap":True,
+    "maxDepth":5,
+    "maxPages":24,
+    "maxEmbeds":22,
+    "maxRecipePasses":4,
+}
+exact_meta_fp=hashlib.sha256(
+    json.dumps(exact_meta_experiment,ensure_ascii=True,sort_keys=True,separators=(",",":")).encode("ascii")
+).hexdigest()
+exact_meta_guidance=[{
+    **guidance[0],
+    "guidanceKind":"meta-gap-synthesis",
+    "experiment":exact_meta_experiment,
+    "experimentFingerprint":exact_meta_fp,
+}]
+exact_meta=plan("learning",guidance_rows=exact_meta_guidance)
+assert exact_meta["llmAdvisorApplied"] is True,exact_meta
+assert exact_meta["llmAdvisorFailureCompatibility"]=="exact",exact_meta
+assert exact_meta["llmAdvisorExperiment"]==exact_meta_experiment,exact_meta
+assert exact_meta["llmAdvisorExperimentFingerprint"]==exact_meta_fp,exact_meta
+assert exact_meta["llmAdvisorMetaGapGeneration"]==0,exact_meta
+
 assert learning["llmAdvisorExperiment"]["maxDepth"]==5,learning
 assert learning["allowedProfiles"][0]=="proven_route_terminal_traversal_v1",learning
 
