@@ -537,6 +537,22 @@ def phase_experiment_entries(
         network_execution_delta = sanitize_network_execution_delta(
             network_event.get("network_execution_delta") if isinstance(network_event, dict) else {}
         )
+        causal_exploration_reason = ""
+        if isinstance(network_event, dict):
+            causal_exploration_reason = str(
+                network_event.get("exploration_reason")
+                or (network_event.get("reason") if progress else "")
+                or ""
+            )
+        last_execution_evidence = {
+            "streamsReturnedBefore": max(0, int(network_event.get("streams_returned_before") or 0)) if isinstance(network_event, dict) else 0,
+            "streamsReturnedAfter": max(0, int(network_event.get("streams_returned_after") or 0)) if isinstance(network_event, dict) else 0,
+            "streamsPlayableBefore": max(0, int(network_event.get("streams_playable_before") or 0)) if isinstance(network_event, dict) else 0,
+            "streamsPlayableAfter": max(0, int(network_event.get("streams_playable_after") or 0)) if isinstance(network_event, dict) else 0,
+            "identityContradictionsBefore": max(0, int(network_event.get("identity_contradictions_before") or 0)) if isinstance(network_event, dict) else 0,
+            "identityContradictionsAfter": max(0, int(network_event.get("identity_contradictions_after") or 0)) if isinstance(network_event, dict) else 0,
+            "explorationReason": sanitize_experiment_reason(causal_exploration_reason, limit=120),
+        }
         execution_observed = bool(accepted or rejected or progress)
         causal_exercise = (
             strategy_causal_exercise_observed(profile, network_execution, network_execution_delta)
@@ -620,6 +636,7 @@ def phase_experiment_entries(
             "generationAttemptObserved": bool(not_generated),
             "networkExecutionSummary": network_execution,
             "networkExecutionDelta": network_execution_delta,
+            "lastExecutionEvidence": last_execution_evidence if execution_observed else {},
             "harnessParentContradiction": harness_contradiction is not None,
             "harnessParentContradictionEvidence": harness_contradiction or {},
         })

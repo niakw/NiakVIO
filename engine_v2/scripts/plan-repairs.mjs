@@ -492,6 +492,12 @@ function historicalStrategyHint(providerId, failureClass, generation, memoryRows
   return { profile: "", caseId: "", solutionClass: "" };
 }
 
+function experimentExplorationReason(memory) {
+  const row = asRecord(memory);
+  const execution = asRecord(row.lastExecutionEvidence);
+  return stringValue(execution.explorationReason || row.lastReason).toLowerCase();
+}
+
 function postExhaustionStrategyHint(failureClass, memoryRows, rotateEvery, preferredProfile = "", sourceEligibility = {}, attemptRows = memoryRows) {
   const failure = canonicalFailureClass(failureClass);
   const candidates = postExhaustionCandidates(failure);
@@ -533,7 +539,7 @@ function postExhaustionStrategyHint(failureClass, memoryRows, rotateEvery, prefe
     && memoryRows.some((memory) => (
       memory.executionObserved === true
       && canonicalFailureClass(memory.failureClass) === failure
-      && stringValue(memory.lastReason).toLowerCase()
+      && experimentExplorationReason(memory)
         === "exploration_request_amplification_without_frontier"
     ))
   );
@@ -1383,7 +1389,7 @@ function buildPlan(item) {
     && ["route_proven_gap", "search_gap", "media_extraction_gap", "content_identity_gap"].includes(canonicalFailureClass(evidence.failureClass))
     && causalFamilyMemoryMatches.some((memory) => (
       memory.executionObserved === true
-      && stringValue(memory.lastReason).toLowerCase()
+      && experimentExplorationReason(memory)
         === "exploration_request_amplification_without_frontier"
     ))
   );

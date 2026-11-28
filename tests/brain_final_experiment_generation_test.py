@@ -178,7 +178,10 @@ media_stall_row={
     "successes":0,
     "executionObserved":True,
     "lastOutcome":"rejected",
-    "lastReason":"exploration_request_amplification_without_frontier",
+    "lastReason":"safety_gate:no_playable_proof",
+    "lastExecutionEvidence":{
+        "explorationReason":"exploration_request_amplification_without_frontier",
+    },
 }
 media_stall=plan(
     [media_stall_row],
@@ -231,7 +234,10 @@ identity_stall={
     "successes":0,
     "executionObserved":True,
     "lastOutcome":"rejected",
-    "lastReason":"exploration_request_amplification_without_frontier",
+    "lastReason":"safety_gate:no_playable_proof",
+    "lastExecutionEvidence":{
+        "explorationReason":"exploration_request_amplification_without_frontier",
+    },
 }
 identity_fast=plan(
     [identity_frontier,identity_stall],

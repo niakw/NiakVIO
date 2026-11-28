@@ -433,6 +433,41 @@ assert "fastRepairHandoffMaxEvolvedAttemptsPerProviderThisPhase" in source
 assert "incomplete_entries = phase_experiment_entries(" in source
 assert "strict_lab_not_completed_due_fair_share_budget" in source
 
+# Deep keeps the final safety rejection and the causal exploration verdict as
+# separate facts. The phase ledger must preserve both so same-run replanning
+# can change mechanism without weakening the safety gate.
+amplification_repair = {
+    "attemptedProfiles": ["player_media_extractor_v1_g3"],
+    "report": {"rounds": [{
+        "attempts": [{
+            "profile": "player_media_extractor_v1_g3",
+            "status": "generated",
+            "brain_plan": plan,
+        }],
+        "accepted": [],
+        "exploration_progress": [],
+        "rejected": [{
+            "profile": "player_media_extractor_v1_g3",
+            "reason": "safety_gate:no_playable_proof",
+            "exploration_reason": "exploration_request_amplification_without_frontier",
+            "streams_returned_before": 0,
+            "streams_returned_after": 0,
+            "streams_playable_before": 0,
+            "streams_playable_after": 0,
+            "identity_contradictions_before": 0,
+            "identity_contradictions_after": 0,
+            "brain_plan": plan,
+        }],
+    }]}
+}
+amplification_rows = queue.phase_experiment_entries(
+    "synthetic-ledger", plan, amplification_repair, {"status": "no_streams"},
+)
+assert len(amplification_rows) == 1, amplification_rows
+assert amplification_rows[0]["lastReason"] == "safety_gate:no_playable_proof", amplification_rows
+assert amplification_rows[0]["lastExecutionEvidence"]["explorationReason"] == "exploration_request_amplification_without_frontier", amplification_rows
+assert amplification_rows[0]["executionObserved"] is True, amplification_rows
+
 # A sandbox profile can be selected and fail before child bytes exist. Its
 # generation attempt is useful rotation evidence, but NOT executed-negative
 # authority. Replaying a different executor must not inherit a false failure.
