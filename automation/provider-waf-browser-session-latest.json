@@ -57,8 +57,8 @@
   ],
   "counts": {
     "browser_challenge_observed": 1,
-    "browser_challenge_persisted": 20,
-    "browser_content_reached": 65,
+    "browser_challenge_persisted": 21,
+    "browser_content_reached": 64,
     "browser_inconclusive": 6,
     "browser_timeout": 3
   },
@@ -2183,7 +2183,7 @@
       "challenge": "cloudflare",
       "seedKind": null,
       "seedRoute": null,
-      "outcome": "browser_content_reached",
+      "outcome": "browser_challenge_persisted",
       "attemptCount": 2,
       "attempts": [
         {
@@ -2222,12 +2222,12 @@
         {
           "profile": "nuvio-tv-ua-browser",
           "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-          "outcome": "browser_content_reached",
+          "outcome": "browser_challenge_observed",
           "attemptCount": 1,
           "attempts": [
             {
               "attempt": 1,
-              "outcome": "browser_content_reached",
+              "outcome": "browser_challenge_observed",
               "exitCode": 0
             }
           ],
@@ -2245,19 +2245,19 @@
           "redirects": "enabled",
           "httpStack": "libcurl-not-OkHttp"
         },
-        "outcome": "direct_http_inconclusive",
+        "outcome": "direct_http_challenge_persisted",
         "attemptCount": 2,
         "attempts": [
           {
             "attempt": 1,
-            "outcome": "direct_http_inconclusive",
-            "status": 200,
+            "outcome": "direct_http_challenge_observed",
+            "status": 403,
             "exitCode": 0
           },
           {
             "attempt": 2,
-            "outcome": "direct_http_inconclusive",
-            "status": 200,
+            "outcome": "direct_http_challenge_observed",
+            "status": 403,
             "exitCode": 0
           }
         ],
@@ -2276,18 +2276,18 @@
           "tlsRuntime": "GitHub JVM, not Android Conscrypt/device TLS",
           "safeRequestHeaderCount": 0
         },
-        "outcome": "okhttp_jvm_inconclusive",
+        "outcome": "okhttp_jvm_challenge_persisted",
         "attemptCount": 2,
         "attempts": [
           {
             "attempt": 1,
-            "outcome": "okhttp_jvm_inconclusive",
-            "status": 200
+            "outcome": "okhttp_jvm_challenge_observed",
+            "status": 403
           },
           {
             "attempt": 2,
-            "outcome": "okhttp_jvm_inconclusive",
-            "status": 200
+            "outcome": "okhttp_jvm_challenge_observed",
+            "status": 403
           }
         ],
         "exitCode": 0
@@ -2305,28 +2305,26 @@
           "tlsRuntime": "GitHub JVM, not Android Conscrypt/device TLS",
           "safeRequestHeaderCount": 0
         },
-        "outcome": "okhttp_jvm_inconclusive",
+        "outcome": "okhttp_jvm_challenge_persisted",
         "attemptCount": 2,
         "attempts": [
           {
             "attempt": 1,
-            "outcome": "okhttp_jvm_inconclusive",
-            "status": 200
+            "outcome": "okhttp_jvm_challenge_observed",
+            "status": 403
           },
           {
             "attempt": 2,
-            "outcome": "okhttp_jvm_inconclusive",
-            "status": 200
+            "outcome": "okhttp_jvm_challenge_observed",
+            "status": 403
           }
         ],
         "exitCode": 0
       },
-      "contentProfiles": [
-        "nuvio-tv-ua-browser"
-      ],
-      "transportDiagnosis": "browser_content_native_unproven",
+      "contentProfiles": [],
+      "transportDiagnosis": "waf_persisted_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 20142,
+      "durationMs": 16023,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
@@ -2364,16 +2362,16 @@
         ]
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+        "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
         "providerBundleSha256": "43f50b5bae072c34c544060e8824ab6b2e7319d433b6d3dae904e62e0d4e018c",
-        "runId": "46187350199",
+        "runId": "46187448265",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+        "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
         "providerBundleSha256": "43f50b5bae072c34c544060e8824ab6b2e7319d433b6d3dae904e62e0d4e018c",
-        "runId": "46187350199",
+        "runId": "46187448265",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -15309,7 +15307,7 @@
       ],
       "transportDiagnosis": "browser_content_native_unproven",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 18385,
+      "durationMs": 19082,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
@@ -15347,16 +15345,16 @@
         ]
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+        "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
         "providerBundleSha256": "d1c2e726190b41a924185d57aed8f6156b44a0adebc19f6557a3afa8e521c135",
-        "runId": "46187350199",
+        "runId": "46187448265",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+        "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
         "providerBundleSha256": "d1c2e726190b41a924185d57aed8f6156b44a0adebc19f6557a3afa8e521c135",
-        "runId": "46187350199",
+        "runId": "46187448265",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -15825,7 +15823,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 3,
+    "matchedProviderLanes": 2,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -16245,9 +16243,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+          "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
           "providerBundleSha256": "43f50b5bae072c34c544060e8824ab6b2e7319d433b6d3dae904e62e0d4e018c",
-          "runId": "46187350199",
+          "runId": "46187448265",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -18630,9 +18628,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
+          "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
           "providerBundleSha256": "d1c2e726190b41a924185d57aed8f6156b44a0adebc19f6557a3afa8e521c135",
-          "runId": "46187350199",
+          "runId": "46187448265",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -18699,7 +18697,7 @@
     },
     "lastAttempt": {
       "available": true,
-      "providerCount": 1,
+      "providerCount": 2,
       "refreshedProviders": [
         "1jour1film0626",
         "67movies",
@@ -18755,26 +18753,28 @@
         "youtitou"
       ],
       "replayedProviders": [
-        "emnexmovies"
+        "animeonsen",
+        "waveanime"
       ],
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
-      "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
-      "runId": "46187364187",
+      "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
+      "runId": "46187448265",
       "proofAuthority": false,
       "publicationAuthority": false
     },
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
   },
   "lastRefreshProviderFilter": [
-    "emnexmovies"
+    "animeonsen",
+    "waveanime"
   ],
   "residentialExitNodeLastAttempt": {
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 3,
+    "matchedProviderLanes": 2,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -18784,31 +18784,31 @@
     }
   },
   "freshRunReceipt": {
-    "sourceNiakvioSha": "5a35918063e5c698953974f820be3cb1437cb880",
-    "runId": "46187364187",
-    "providerCount": 1,
+    "sourceNiakvioSha": "62781e651095e22ae6cf6482482632a60a877512",
+    "runId": "46187448265",
+    "providerCount": 2,
     "proofAuthority": false,
     "publicationAuthority": false
   },
-  "currentRefreshProviderCount": 1,
-  "currentRefreshRowCount": 3,
+  "currentRefreshProviderCount": 2,
+  "currentRefreshRowCount": 2,
   "currentRefreshCounts": {
-    "browser_content_reached": 3
+    "browser_challenge_persisted": 1,
+    "browser_content_reached": 1
   },
-  "historicalRetainedRowCount": 92,
+  "historicalRetainedRowCount": 93,
   "historicalRetainedCounts": {
     "browser_challenge_observed": 1,
     "browser_challenge_persisted": 20,
-    "browser_content_reached": 62,
+    "browser_content_reached": 63,
     "browser_inconclusive": 6,
     "browser_timeout": 3
   },
   "staleCurrentRowsSuppressedProviders": [
-    "animeonsen",
+    "emnexmovies",
     "rivestream-ru",
     "videasy",
     "voirserie",
-    "watch-cartoon-online",
-    "waveanime"
+    "watch-cartoon-online"
   ]
 }
