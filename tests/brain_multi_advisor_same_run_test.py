@@ -164,7 +164,7 @@ with tempfile.TemporaryDirectory() as tmp:
         exact=mod.untried_advisor_fingerprints(
             ["moviebox"],guidance,{"moviebox":"route_proven_gap"}
         )
-        assert exact=={("search_contract_inference_v1",source_fp)},exact
+        assert exact["moviebox"]=={("search_contract_inference_v1",source_fp)},exact
         memory.write_text(json.dumps({"entries":[{
             "providerId":"moviebox",
             "profile":"search_contract_inference_v1",

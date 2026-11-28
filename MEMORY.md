@@ -1,3 +1,9 @@
+## 2026-11-29 — Fast 46204031778 : scheduler exact correct, assertion de forme corrigée (0 réparation)
+
+- Fast Moiflix [46204031778](https://github.com/niakw/NiakVIO/actions/runs/46204031778), source `c0c42b56228296fb0606d21ff0fd245c8d23121d`, arrêté au préflight **avant Repair**.
+- Le contrat `Brain LLM advisor execution contract passed` a de nouveau réussi. Le test suivant `brain_multi_advisor_same_run_test.py:167` a affiché exactement `{'moviebox': {('search_contract_inference_v1', source_fp)}}`; l'assertion ajoutée comparait par erreur la table entière au set attendu au lieu de `exact['moviebox']`.
+- Correction limitée à cette assertion. Le scheduler et le planner ne changent pas : exact = fingerprint source unique; drift familial = rebonds bornés. Trigger Moiflix retry 70, mêmes budgets et FORCE=false. **0 réparation certifiée**.
+
 ## 2026-11-29 — Fast 46203916646 : exact-meta validé, ancien test 3 rotations supprimé (0 réparation)
 
 - Fast Moiflix [46203916646](https://github.com/niakw/NiakVIO/actions/runs/46203916646), source `19e2a4f1fe80b7a3a77f1bf512ccb4679c031046`, s'est encore arrêté au préflight **avant Repair**.
