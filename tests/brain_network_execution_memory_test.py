@@ -371,6 +371,81 @@ assert queue.player_response_causal_followup(
     {"experimentMemory": {"entries": [not_advanced]}},
     "lookup-family-representative",
 ) is None
+
+# Repeated successful requests at the already-reached player stage, with no new
+# stage or response kind and an explicit request-amplification verdict, are a
+# response-shape debt rather than a reason to add another request/session pass.
+player_stall = {
+    **player_progress,
+    "providerId": "player-stall-representative",
+    "failureClass": "media_extraction_gap",
+    "profile": "provider_session_bootstrap_replay_v1",
+    "lastOutcome": "rejected",
+    "lastReason": "safety_gate:no_playable_proof",
+    "lastExecutionEvidence": {
+        "streamsReturnedBefore": 0,
+        "streamsReturnedAfter": 0,
+        "streamsPlayableBefore": 0,
+        "streamsPlayableAfter": 0,
+        "identityContradictionsBefore": 0,
+        "identityContradictionsAfter": 0,
+        "explorationReason": "exploration_request_amplification_without_frontier",
+    },
+    "networkExecutionSummary": {
+        **player_progress["networkExecutionSummary"],
+        "providerRequestCount": 57,
+        "successfulProviderRequestCount": 48,
+        "statusBuckets": {"2xx": 48, "3xx": 0, "4xx": 9, "5xx": 0, "network": 0},
+        "responseKinds": ["html", "text"],
+    },
+    "networkExecutionDelta": {
+        **player_progress["networkExecutionDelta"],
+        "providerRequestDelta": 4,
+        "successfulProviderRequestDelta": 4,
+        "statusBucketDelta": {"2xx": 4, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0},
+        "newStages": [],
+        "newResponseKinds": [],
+        "parentDeepestStage": "player",
+        "candidateDeepestStage": "player",
+        "stageRankDelta": 0,
+        "stageAdvanced": False,
+    },
+}
+stall_followup = queue.player_response_causal_followup(
+    {"experimentMemory": {"entries": [player_stall]}},
+    "player-stall-representative",
+)
+assert stall_followup is not None
+assert stall_followup["profile"] == queue.PLAYER_RESPONSE_FOLLOWUP_PROFILE
+assert stall_followup["failureClass"] == "media_extraction_gap"
+assert stall_followup["reason"] == "player_requests_succeeded_without_stage_or_response_shape_progress"
+assert stall_followup["sourceProfile"] == "provider_session_bootstrap_replay_v1"
+assert stall_followup["providerRequestDelta"] == "4"
+assert stall_followup["successfulProviderRequestDelta"] == "4"
+
+stall_with_new_shape = {
+    **player_stall,
+    "networkExecutionDelta": {
+        **player_stall["networkExecutionDelta"],
+        "newResponseKinds": ["json"],
+    },
+}
+assert queue.player_response_causal_followup(
+    {"experimentMemory": {"entries": [stall_with_new_shape]}},
+    "player-stall-representative",
+) is None
+
+stall_without_causal_reason = {
+    **player_stall,
+    "lastExecutionEvidence": {
+        **player_stall["lastExecutionEvidence"],
+        "explorationReason": "",
+    },
+}
+assert queue.player_response_causal_followup(
+    {"experimentMemory": {"entries": [stall_without_causal_reason]}},
+    "player-stall-representative",
+) is None
 already_media = {
     **player_progress,
     "networkExecutionSummary": {

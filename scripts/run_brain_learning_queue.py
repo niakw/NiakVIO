@@ -794,29 +794,34 @@ def player_response_causal_followup(
     state: dict[str, Any],
     provider_id: str,
 ) -> dict[str, str] | None:
-    """Reclassify a proven search-to-player gain as terminal response debt.
+    """Route causal player evidence to response-shape inference.
 
-    A search repair that causally advances into a successful player response has
-    already disproved "search is the deepest missing capability". If that child
-    still exposes no terminal media, the next bounded experiment must inspect the
-    response shape rather than rotate another search/route variant.
+    Two evidence shapes can own only the next sandbox hypothesis:
+    (1) search causally advances into a successful player response without media;
+    (2) media extraction is already at player, adds successful 2xx requests, but
+    advances neither stage nor response kind and is explicitly rejected as
+    request amplification without frontier.
 
-    This remains diagnostic-only: no playback, proof, mutation or publication
-    authority is inferred from aggregate network telemetry.
+    The second shape means more session/request/traversal work is weaker than
+    inspecting the response already returned. Aggregate telemetry remains
+    diagnostic-only and grants no playback, proof, mutation or publication
+    authority.
     """
     memory = state.get("experimentMemory") if isinstance(state.get("experimentMemory"), dict) else {}
     rows = [
         row for row in memory.get("entries") or []
         if isinstance(row, dict)
         and norm(row.get("providerId")) == norm(provider_id)
-        and str(row.get("failureClass") or "").strip().casefold() == "search_gap"
+        and str(row.get("failureClass") or "").strip().casefold() in {
+            "search_gap", "media_extraction_gap",
+        }
         and row.get("executionObserved") is True
         and row.get("causalExerciseObserved") is not False
         and str(row.get("lastOutcome") or "") in {
             "rejected", "exploration_progress_nonpublishable",
         }
     ]
-    candidates: list[dict[str, Any]] = []
+    candidates: list[tuple[dict[str, Any], str]] = []
     for row in rows:
         summary = sanitize_network_execution_summary(row.get("networkExecutionSummary"))
         delta = sanitize_network_execution_delta(row.get("networkExecutionDelta"))
@@ -835,27 +840,45 @@ def player_response_causal_followup(
         parent_deepest = str(delta.get("parentDeepestStage") or "none")
         if deepest != "player" or candidate_deepest != "player":
             continue
-        if delta.get("stageAdvanced") is not True or int(delta.get("stageRankDelta") or 0) <= 0:
-            continue
-        if parent_deepest not in {"none", "search", "content_lookup", "detail", "episode"}:
-            continue
         if requests <= 0 or successful <= 0 or two_xx <= 0:
             continue
         if request_delta <= 0 or successful_delta <= 0 or two_xx_delta <= 0:
             continue
         if successful * 2 < requests or network_failures >= successful:
             continue
-        if "media" in kinds or "json" not in kinds:
+        if not kinds or "media" in kinds or kinds - {"html", "json", "text"}:
             continue
-        if kinds - {"html", "json", "text"}:
+
+        failure = str(row.get("failureClass") or "").strip().casefold()
+        if failure == "search_gap":
+            if delta.get("stageAdvanced") is not True or int(delta.get("stageRankDelta") or 0) <= 0:
+                continue
+            if parent_deepest not in {"none", "search", "content_lookup", "detail", "episode"}:
+                continue
+            if "json" not in kinds:
+                continue
+            candidates.append((row, "search-to-player"))
             continue
-        candidates.append(row)
+
+        execution = row.get("lastExecutionEvidence") if isinstance(row.get("lastExecutionEvidence"), dict) else {}
+        exploration_reason = str(
+            execution.get("explorationReason") or row.get("lastReason") or ""
+        ).strip().casefold()
+        if exploration_reason != "exploration_request_amplification_without_frontier":
+            continue
+        if parent_deepest != "player":
+            continue
+        if delta.get("stageAdvanced") is True or int(delta.get("stageRankDelta") or 0) != 0:
+            continue
+        if delta.get("newStages") or delta.get("newResponseKinds"):
+            continue
+        candidates.append((row, "player-response-stall"))
 
     if not candidates:
         return None
-    source = sorted(
+    source, mode = sorted(
         candidates,
-        key=lambda row: str(row.get("lastSeenAt") or ""),
+        key=lambda item: str(item[0].get("lastSeenAt") or ""),
         reverse=True,
     )[0]
     summary = sanitize_network_execution_summary(source.get("networkExecutionSummary"))
@@ -863,7 +886,11 @@ def player_response_causal_followup(
     return {
         "profile": PLAYER_RESPONSE_FOLLOWUP_PROFILE,
         "failureClass": PLAYER_RESPONSE_FOLLOWUP_FAILURE,
-        "reason": "search_candidate_reached_successful_player_response_without_terminal_media",
+        "reason": (
+            "player_requests_succeeded_without_stage_or_response_shape_progress"
+            if mode == "player-response-stall"
+            else "search_candidate_reached_successful_player_response_without_terminal_media"
+        ),
         "sourceProfile": str(source.get("profile") or ""),
         "providerRequestCount": str(int(summary.get("providerRequestCount") or 0)),
         "successfulProviderRequestCount": str(int(summary.get("successfulProviderRequestCount") or 0)),
