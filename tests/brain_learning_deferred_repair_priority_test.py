@@ -192,16 +192,36 @@ fresh_rows, stale_rows = mod.current_handoff_rows(
             "owner": "LEARN", "status": "pending",
             "sourceCensusRunId": "current-run", "sourceCensusSha": "a" * 40,
         },
+        "same-digest-remat": {
+            "owner": "LEARN", "status": "pending",
+            "reason": "remat-candidate-unverified", "sourceLane": "REMAT_TEST",
+            "sourceCensusRunId": "old-run", "sourceCensusSha": "b" * 40,
+            "sourceProviderArtifactSha256": "c" * 64,
+        },
+        "drifted-remat": {
+            "owner": "LEARN", "status": "pending",
+            "reason": "remat-candidate-unverified", "sourceLane": "REMAT_TEST",
+            "sourceCensusRunId": "old-run", "sourceCensusSha": "b" * 40,
+            "sourceProviderArtifactSha256": "d" * 64,
+        },
         "old-one": {
             "owner": "LEARN", "status": "pending",
             "sourceCensusRunId": "old-run", "sourceCensusSha": "b" * 40,
         },
         "legacy-one": {"owner": "LEARN", "status": "pending"},
     },
-    {"runId": "current-run", "triggerSha": "a" * 40},
+    {
+        "runId": "current-run",
+        "triggerSha": "a" * 40,
+        "repairQueue": ["same-digest-remat", "drifted-remat"],
+    },
+    {
+        "same-digest-remat": {"sha256": "c" * 64},
+        "drifted-remat": {"sha256": "e" * 64},
+    },
 )
-assert set(fresh_rows) == {"fresh-one"}, fresh_rows
-assert stale_rows == ["legacy-one", "old-one"], stale_rows
+assert set(fresh_rows) == {"fresh-one", "same-digest-remat"}, fresh_rows
+assert stale_rows == ["drifted-remat", "legacy-one", "old-one"], stale_rows
 
 scope_info = {
     "wookafr": {"status": "no_streams"},
@@ -282,7 +302,7 @@ assert "brainOwnedCurrentRepairProviders" in source
 assert "brainOwnedCurrentRepairAuthority" in source
 assert "current_handoff_rows(" in source
 assert "staleRepairHandoffProviders" in source
-assert "exact-current-census-run-and-sha" in source
+assert "exact-current-census-or-exact-remat-provider-digest" in source
 assert "repairLearningScopeProviders" in source
 assert "repairLearningDeferredPortfolioProviders" in source
 assert "provider-repair-learn-handoff-v1.json" in source

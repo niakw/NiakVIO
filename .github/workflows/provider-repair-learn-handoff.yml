@@ -1,6 +1,16 @@
 name: Provider Repair to LEARN Handoff
 
 on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Exact Remat source run id
+        required: true
+        type: string
+      source_sha:
+        description: Exact source run head SHA
+        required: true
+        type: string
   workflow_run:
     workflows:
       - "Provider Repair Parallel Batch Proof"
@@ -15,7 +25,7 @@ permissions:
 jobs:
   handoff:
     name: persist-sanitized-learn-handoff
-    if: github.event.workflow_run.head_repository.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -27,14 +37,54 @@ jobs:
           python-version: "3.12"
       - name: Security policy preflight
         run: python tests/workflow_security_policy_test.py
+      - name: Resolve and verify exact source run
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH_RUN_ID: ${{ inputs.source_run_id || '' }}
+          DISPATCH_SHA: ${{ inputs.source_sha || '' }}
+          EVENT_RUN_ID: ${{ github.event.workflow_run.id || '' }}
+          EVENT_SHA: ${{ github.event.workflow_run.head_sha || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            source_run_id="$DISPATCH_RUN_ID"
+            source_sha="$DISPATCH_SHA"
+          else
+            source_run_id="$EVENT_RUN_ID"
+            source_sha="$EVENT_SHA"
+          fi
+          [[ "$source_run_id" =~ ^[0-9]+$ ]]
+          [[ "$source_sha" =~ ^[0-9a-f]{40}$ ]]
+          meta="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$source_run_id")"
+          observed_repo="$(jq -r '.head_repository.full_name // ""' <<<"$meta")"
+          observed_sha="$(jq -r '.head_sha // ""' <<<"$meta")"
+          observed_name="$(jq -r '.name // ""' <<<"$meta")"
+          [ "$observed_repo" = "$GITHUB_REPOSITORY" ]
+          [ "$observed_sha" = "$source_sha" ]
+          case "$observed_name" in
+            "PROVIDERS - Remat Test"|"Provider Repair Parallel Batch Proof") ;;
+            *) echo "unexpected source workflow: $observed_name" >&2; exit 1 ;;
+          esac
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            [ "$observed_name" = "PROVIDERS - Remat Test" ]
+          fi
+          if [ "$observed_name" = "PROVIDERS - Remat Test" ]; then
+            jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$source_run_id/jobs?per_page=100")"
+            jq -e '[.jobs[] | select(.name=="remat-test" and .conclusion=="success")] | length > 0' <<<"$jobs" >/dev/null
+          fi
+          echo "run_id=$source_run_id" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
+          echo "FIELD_PROVIDER_REPAIR_LEARN_HANDOFF_SOURCE run=$source_run_id workflow=$observed_name exact_sha=true"
       - name: Download completed repair proof artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          # One completed source run is selected by run-id, so the broad
+          # One exact source run is selected by verified run-id, so the broad
           # provider-* name cannot mix evidence from another workflow run.
-          pattern: provider-*-${{ github.event.workflow_run.id }}
+          pattern: provider-*-${{ steps.source.outputs.run_id }}
           path: repair-proof-artifacts
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
       - name: Merge sanitized unresolved providers into LEARN ownership
@@ -56,7 +106,7 @@ jobs:
           done
           python scripts/provider_repair_learn_handoff_v1.py \
             --registry automation/provider-repair-learn-handoff-v1.json \
-            --run-id "${{ github.event.workflow_run.id }}" \
+            --run-id "${{ steps.source.outputs.run_id }}" \
             "${args[@]}"
           python tests/provider_repair_learn_handoff_v1_test.py
       - name: Commit sanitized LEARN handoff only

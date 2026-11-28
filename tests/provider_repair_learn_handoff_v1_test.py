@@ -103,6 +103,11 @@ remat_summary = {
             "nextRequiredAction": "stay_in_remat",
         },
     },
+    "before": {
+        "french-manga": {"sha256": "c" * 64},
+        "strict-now": {"sha256": "d" * 64},
+        "no-candidate-proof": {"sha256": "e" * 64},
+    },
     "publicationAllowed": False,
 }
 remat_base = {
@@ -119,6 +124,7 @@ assert remat["providers"]["french-manga"]["sourceLane"] == "REMAT_TEST", remat
 assert remat["providers"]["french-manga"]["publicationAllowed"] is False
 assert remat["providers"]["french-manga"]["sourceCensusRunId"] == "run-current"
 assert remat["providers"]["french-manga"]["sourceCensusSha"] == "a" * 40
+assert remat["providers"]["french-manga"]["sourceProviderArtifactSha256"] == "c" * 64
 assert remat["providers"]["no-candidate-proof"]["reason"] == "keep-owner", remat
 serialized_remat = json.dumps(remat).casefold()
 for forbidden in ("http://", "https://", "authorization", "cookie", "requestbody",
@@ -127,7 +133,18 @@ for forbidden in ("http://", "https://", "authorization", "cookie", "requestbody
 
 workflow = (ROOT / ".github/workflows/provider-repair-learn-handoff.yml").read_text(encoding="utf-8")
 assert '"PROVIDERS - Remat Test"' in workflow
+assert "workflow_dispatch:" in workflow and "source_run_id:" in workflow and "source_sha:" in workflow
+assert "FIELD_PROVIDER_REPAIR_LEARN_HANDOFF_SOURCE" in workflow
+assert "steps.source.outputs.run_id" in workflow
+assert 'select(.name=="remat-test" and .conclusion=="success")' in workflow
 assert "provider-remat-test-latest.json" in workflow
-assert "pattern: provider-*-" in workflow and "github.event.workflow_run.id" in workflow
+assert "pattern: provider-*-" in workflow
+
+remat_workflow = (ROOT / ".github/workflows/provider-remat-test.yml").read_text(encoding="utf-8")
+assert "dispatch-remat-learn-handoff" in remat_workflow
+assert "actions: write" in remat_workflow
+assert "gh workflow run provider-repair-learn-handoff.yml" in remat_workflow
+assert '-f source_run_id="$GITHUB_RUN_ID"' in remat_workflow
+assert '-f source_sha="$GITHUB_SHA"' in remat_workflow
 
 print("provider repair/remat -> LEARN lane-aware handoff tests passed")

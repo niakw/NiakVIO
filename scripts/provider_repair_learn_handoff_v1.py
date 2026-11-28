@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 PROVIDER_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,95}$")
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
 LANES = {"movie", "tv", "anime"}
 
 
@@ -71,6 +72,11 @@ def merge_summary(
         and isinstance(summary.get("statusesAfterRemat"), dict)
     )
     fast_summary = selected_summary and not remat_summary
+    remat_before = (
+        summary.get("before")
+        if remat_summary and isinstance(summary.get("before"), dict)
+        else {}
+    )
     targeted = [
         provider
         for provider in (
@@ -172,7 +178,7 @@ def merge_summary(
             else "FAST_REPAIR" if fast_summary
             else "TARGETED_REPAIR"
         )
-        providers[provider] = {
+        handoff_row = {
             "owner": "LEARN",
             "status": "pending",
             "reason": reason,
@@ -185,6 +191,16 @@ def merge_summary(
             "repairObservations": observations,
             "publicationAllowed": False,
         }
+        if remat_summary:
+            before_row = remat_before.get(provider)
+            digest = (
+                str(before_row.get("sha256") or "").strip().casefold()
+                if isinstance(before_row, dict)
+                else ""
+            )
+            if SHA256.fullmatch(digest):
+                handoff_row["sourceProviderArtifactSha256"] = digest
+        providers[provider] = handoff_row
 
     return {
         "schemaVersion": 1,

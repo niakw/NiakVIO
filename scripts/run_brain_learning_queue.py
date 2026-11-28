@@ -1670,10 +1670,22 @@ def exhausted_repair_providers(memory: dict[str, Any], policy: dict[str, Any]) -
 def current_handoff_rows(
     handoff_rows: dict[str, Any],
     census: dict[str, Any],
+    staged_candidates: dict[str, dict[str, Any]],
 ) -> tuple[dict[str, Any], list[str]]:
-    """Only exact current-census LEARN handoffs may override causal ownership."""
+    """Admit exact-census handoff or exact-byte Remat reconstruction debt.
+
+    Ordinary Repair/Learning ownership remains bound to the exact census run+SHA.
+    A Remat "missing exact candidate program" handoff may survive a census refresh
+    only while the provider is still in Repair and the exact published Provider
+    v3 digest staged now equals the digest consumed by that Remat run.
+    """
     current_run = str(census.get("runId") or "").strip()
     current_sha = str(census.get("triggerSha") or "").strip().casefold()
+    current_repair = {
+        norm(value)
+        for value in census.get("repairQueue") or []
+        if norm(value)
+    }
     current: dict[str, Any] = {}
     stale: list[str] = []
     for raw_provider, row in handoff_rows.items():
@@ -1684,8 +1696,28 @@ def current_handoff_rows(
             continue
         row_run = str(row.get("sourceCensusRunId") or "").strip()
         row_sha = str(row.get("sourceCensusSha") or "").strip().casefold()
-        if (current_run and re.fullmatch(r"[0-9a-f]{40}", current_sha)
-                and row_run == current_run and row_sha == current_sha):
+        exact_census = bool(
+            current_run
+            and re.fullmatch(r"[0-9a-f]{40}", current_sha)
+            and row_run == current_run
+            and row_sha == current_sha
+        )
+        staged = staged_candidates.get(provider_id)
+        staged_digest = (
+            str(staged.get("sha256") or "").strip().casefold()
+            if isinstance(staged, dict)
+            else ""
+        )
+        handoff_digest = str(row.get("sourceProviderArtifactSha256") or "").strip().casefold()
+        exact_remat_bytes = bool(
+            provider_id in current_repair
+            and str(row.get("sourceLane") or "") == "REMAT_TEST"
+            and str(row.get("reason") or "") == "remat-candidate-unverified"
+            and re.fullmatch(r"[0-9a-f]{64}", handoff_digest)
+            and re.fullmatch(r"[0-9a-f]{64}", staged_digest)
+            and handoff_digest == staged_digest
+        )
+        if exact_census or exact_remat_bytes:
             current[provider_id] = row
         else:
             stale.append(provider_id)
@@ -2676,7 +2708,9 @@ def main() -> int:
     )
     handoff_state = load_json(ROOT / "automation" / "provider-repair-learn-handoff-v1.json", {})
     handoff_rows = handoff_state.get("providers") if isinstance(handoff_state.get("providers"), dict) else {}
-    current_handoff, stale_handoff = current_handoff_rows(handoff_rows, census_authority)
+    current_handoff, stale_handoff = current_handoff_rows(
+        handoff_rows, census_authority, staged_candidates
+    )
     current_repair_set = set(census_repair)
     handoff_exhausted = exhausted_handoff_repair_providers(
         current_handoff,
@@ -2790,7 +2824,7 @@ def main() -> int:
     queue["fastRepairHandoffProviderCount"] = len(handoff_priority)
     queue["staleRepairHandoffProviders"] = stale_handoff
     queue["staleRepairHandoffProviderCount"] = len(stale_handoff)
-    queue["repairHandoffFreshnessAuthority"] = "exact-current-census-run-and-sha"
+    queue["repairHandoffFreshnessAuthority"] = "exact-current-census-or-exact-remat-provider-digest"
     queue["fastRepairHandoffAuthority"] = "provider-repair-learn-handoff-v1.json"
     queue["fastRepairExhaustedHandoffProviders"] = handoff_exhausted
     queue["fastRepairExhaustedHandoffProviderCount"] = len(handoff_exhausted)

@@ -132,3 +132,25 @@ jobs:
             providers/
           retention-days: 14
           if-no-files-found: warn
+  dispatch-learn-handoff:
+    name: dispatch-remat-learn-handoff
+    needs: remat-test
+    if: ${{ always() && needs.remat-test.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Dispatch exact Remat LEARN handoff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run provider-repair-learn-handoff.yml \
+            --repo "$GITHUB_REPOSITORY" \
+            --ref main \
+            -f source_run_id="$GITHUB_RUN_ID" \
+            -f source_sha="$GITHUB_SHA"
+          echo "FIELD_PROVIDER_REMAT_LEARN_HANDOFF_DISPATCH source_run=$GITHUB_RUN_ID exact_sha=true"
