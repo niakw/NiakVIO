@@ -1,3 +1,10 @@
+## 2026-11-29 — Learning: séparer tentative et observation exécutée (0 réparation)
+
+- Suite du correctif chronologique `8a946608d2a302c6491617634ffa6b30bef67cf7`. Cause confirmée dans `merge_phase_learning_state`: une tentative sans enfant pouvait conserver le verdict rejeté précédent tout en remplaçant sa date, son flag causal et ses métriques; les nouvelles exécutions ne remplaçaient pas systématiquement `lastExecutionEvidence`. Une fusion concurrente pouvait aussi importer de la télémétrie d'une observation plus ancienne.
+- Nouveau module générique `scripts/brain_observation_memory.py`: le writer Learning renseigne `lastObservedAt` uniquement pour une exécution; `lastSeenAt` reste la date de tentative. La fusion conserve un verdict exécuté et ses données associées devant une génération seule et choisit une observation datée plus récente indépendamment de l'ordre de livraison. Les backfills concurrents ne remplacent plus la télémétrie d'un autre timestamp. Compteurs cumulatifs et garde-fous produit inchangés; pas de reconstruction de dates historiques.
+- Test du module isolé sous Python : six cas passés (deux ordres génération/exécution, deux ordres d'exécution, date invalide, absence de détail). Test du writer/merge ajouté au ledger existant et module ajouté au Workflow Gate; intégration complète et runtime à qualifier sur SHA exact.
+- Limites : import/overlay Repair doit encore transporter et comparer systématiquement ce timestamp; les lignes historiques non datées et les empreintes manquantes restent une dette. Pas de changement provider, manifest, réseau, règles d'acceptation ou autorité de publication. **0 réparation certifiée**.
+
 ## 2026-11-29 — Chronologie des observations meta-gap (0 réparation)
 
 - Base inspectée `f23f0c6392efa15e8574a366f843d92198a79f72`. Le sélecteur de cause privilégiait génération/variante/compteurs au lieu du verdict d'exécution daté. Le writer Repair `persist_execution_frontier` renseigne déjà `lastObservedAt` pour les enfants exécutés. En revanche `lastSeenAt` côté Learning peut être rafraîchi par une tentative sans enfant ; il n'est donc pas utilisé comme date d'exécution.

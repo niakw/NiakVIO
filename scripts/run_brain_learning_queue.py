@@ -23,6 +23,7 @@ SCRIPTS = ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 from brain_negative_memory_retention import select_bounded_negative_memory
+from brain_observation_memory import merge_observation_fields
 from repair_promotion_state import durable_accepted_event, provisional_accepted_event
 from fill_brain_learning_guidance_gaps import (
     attested_source_contract_frontier,
@@ -627,6 +628,7 @@ def phase_experiment_entries(
             "lastOutcome": outcome,
             "lastReason": sanitize_experiment_reason(reason),
             "lastSeenAt": now,
+            "lastObservedAt": now if execution_observed else "",
             "memoryRole": "fair-share-exact-experiment-ledger",
             # A generated-and-retested child is distinct from an attempt that
             # never produced executable bytes. Do not poison runtime-negative
@@ -1125,18 +1127,10 @@ def merge_phase_learning_state(
             row.get("executionObserved") is True
             and str(row.get("lastOutcome") or "") not in nonexecuted_outcomes
         )
-        for field in (
-            "lastOutcome", "lastReason", "lastSeenAt", "memoryRole",
-            "capabilityStrategy", "observedPipelineStage",
-            "llmAdvisorGuidanceKind", "llmAdvisorMetaGapGeneration",
-            "causalExerciseObserved",
-            "networkExecutionSummary",
-            "networkExecutionDelta",
-            "harnessParentContradiction",
-            "harnessParentContradictionEvidence",
-        ):
-            if field in row and (incoming_executed or not prior_executed or field not in {"lastOutcome", "lastReason"}):
-                current[field] = row[field]
+        merge_observation_fields(
+            current, row, prior_executed=prior_executed,
+            incoming_executed=incoming_executed,
+        )
         current["executionObserved"] = prior_executed or incoming_executed
         current["generationAttemptObserved"] = (
             current.get("generationAttemptObserved") is True

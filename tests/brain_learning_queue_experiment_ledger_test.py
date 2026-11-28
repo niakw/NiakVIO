@@ -513,6 +513,26 @@ for first, second in ((generation_rows, rows), (rows, generation_rows)):
     assert test_state["publicationAllowed"] is False
     assert test_state["productionWritesAllowed"] is False
 
+
+# The writer dates only an executed child; generation-only debt cannot alter
+# that date, verdict, causal flag or evidence even when merged afterwards.
+assert not generation_rows[0]["lastObservedAt"], generation_rows
+assert rows[0]["lastObservedAt"], rows
+dated_execution = {**rows[0], "lastSeenAt": "2026-11-28T08:00:00Z",
+    "lastObservedAt": "2026-11-28T08:00:00Z", "causalExerciseObserved": True,
+    "lastExecutionEvidence": {"explorationReason": "synthetic-executed"}}
+dated_generation = {**generation_rows[0], "lastSeenAt": "2026-11-28T12:00:00Z",
+    "causalExerciseObserved": False, "lastExecutionEvidence": {}}
+for first, second in ((dated_execution, dated_generation), (dated_generation, dated_execution)):
+    result = queue.merge_phase_learning_state({}, [first])
+    result = queue.merge_phase_learning_state(result, [second])
+    stored = result["experimentMemory"]["entries"][0]
+    assert stored["lastObservedAt"] == dated_execution["lastObservedAt"], stored
+    assert stored["lastSeenAt"] == dated_generation["lastSeenAt"], stored
+    assert stored["lastExecutionEvidence"] == dated_execution["lastExecutionEvidence"], stored
+    assert stored["causalExerciseObserved"] is True, stored
+    assert stored["lastOutcome"] == dated_execution["lastOutcome"], stored
+
 # Legacy no-child memory incorrectly marked executionObserved=true. It cannot
 # turn repeated generation-only failures into fake terminal replay evidence.
 legacy_state = {

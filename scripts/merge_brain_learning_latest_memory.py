@@ -23,6 +23,7 @@ SCRIPTS = Path(__file__).resolve().parent
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
+from brain_observation_memory import observation_timestamp
 from run_brain_learning_queue import (
     _phase_experiment_key,
     apply_diagnostic_network_backfill,
@@ -283,10 +284,18 @@ def merge_latest(
             else []
         )
         key = _phase_experiment_key(backfill)
-        if any(
-            isinstance(row, dict) and _phase_experiment_key(row) == key
-            for row in merged_rows
-        ):
+        target = next((
+            row for row in merged_rows
+            if isinstance(row, dict) and _phase_experiment_key(row) == key
+        ), None)
+        if target is not None:
+            # Telemetry from an older concurrent execution must not overwrite
+            # the frontier of a newer one. Untimed legacy backfills retain
+            # their existing behaviour only when the target is also untimed.
+            target_stamp = observation_timestamp(target.get("lastObservedAt"))
+            backfill_stamp = observation_timestamp(backfill.get("lastObservedAt"))
+            if target_stamp != backfill_stamp:
+                continue
             merged_state = apply_diagnostic_network_backfill(
                 merged_state,
                 backfill,
