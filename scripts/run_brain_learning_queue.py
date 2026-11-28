@@ -24,6 +24,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 from brain_negative_memory_retention import select_bounded_negative_memory
 from brain_observation_memory import merge_observation_fields
+from brain_llm_experiment import validated_public_or_empty
 from repair_promotion_state import durable_accepted_event, provisional_accepted_event
 from fill_brain_learning_guidance_gaps import (
     attested_source_contract_frontier,
@@ -605,6 +606,10 @@ def phase_experiment_entries(
             "llmAdvisorExperimentFingerprint": str(
                 effective_plan.get("llmAdvisorExperimentFingerprint") or ""
             ).strip().casefold(),
+            "llmAdvisorExperiment": validated_public_or_empty(
+                effective_plan.get("llmAdvisorExperiment"),
+                effective_plan.get("llmAdvisorExperimentFingerprint"),
+            ),
             "llmAdvisorGuidanceKind": str(
                 effective_plan.get("llmAdvisorGuidanceKind") or ""
             ).strip().casefold(),

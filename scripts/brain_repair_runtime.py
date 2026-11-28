@@ -21,6 +21,7 @@ if str(SCRIPTS) not in sys.path:
 
 from brain_negative_memory_retention import select_bounded_negative_memory
 from brain_observation_memory import merge_observation_fields, observation_timestamp
+from brain_llm_experiment import validated_public_or_empty
 from repair_promotion_state import durable_accepted_event, provisional_accepted_event
 from brain_positive_program_memory import learned_skills as positive_program_learned_skills
 from brain_layers.declarative_gap_strategy import synthesize_rows as synthesize_meta_gap_rows
@@ -976,6 +977,16 @@ def _learning_experiment_entries() -> list[dict[str, Any]]:
             "llmAdvisorExperimentFingerprint": _clip_text(
                 raw.get("llmAdvisorExperimentFingerprint"), 64
             ).casefold(),
+            "llmAdvisorExperiment": validated_public_or_empty(
+                raw.get("llmAdvisorExperiment"),
+                raw.get("llmAdvisorExperimentFingerprint"),
+            ),
+            "llmAdvisorGuidanceKind": _clip_text(
+                raw.get("llmAdvisorGuidanceKind"), 64
+            ).casefold(),
+            "llmAdvisorMetaGapGeneration": max(
+                0, min(1000, int(raw.get("llmAdvisorMetaGapGeneration") or 0))
+            ),
             "experimentVariant": max(0, int(raw.get("experimentVariant") or 0)),
             "experimentGeneration": max(1, int(raw.get("experimentGeneration") or 1)),
             "capabilityStrategy": _clip_text(raw.get("capabilityStrategy"), 96).casefold(),
@@ -1055,7 +1066,8 @@ def repair_memory(*, include_learning_overlay: bool = True) -> dict[str, Any]:
                 # Preserve historical sparse-overlay semantics without
                 # granting an undated row fresh execution authority.
                 for field in ("capabilityStrategy", "observedPipelineStage",
-                              "lastOutcome", "lastReason", "lastExecutionEvidence"):
+                              "lastOutcome", "lastReason", "lastExecutionEvidence",
+                              "llmAdvisorExperiment"):
                     if not observation.get(field):
                         observation.pop(field, None)
             merge_observation_fields(
@@ -1324,6 +1336,16 @@ def planner_negative_memory(_mode: str) -> list[dict[str, Any]]:
             "llmAdvisorExperimentFingerprint": _clip_text(
                 raw.get("llmAdvisorExperimentFingerprint"), 64
             ).casefold(),
+            "llmAdvisorExperiment": validated_public_or_empty(
+                raw.get("llmAdvisorExperiment"),
+                raw.get("llmAdvisorExperimentFingerprint"),
+            ),
+            "llmAdvisorGuidanceKind": _clip_text(
+                raw.get("llmAdvisorGuidanceKind"), 64
+            ).casefold(),
+            "llmAdvisorMetaGapGeneration": max(
+                0, min(1000, int(raw.get("llmAdvisorMetaGapGeneration") or 0))
+            ),
             "experimentVariant": max(0, int(raw.get("experimentVariant") or 0)),
             "experimentGeneration": max(1, int(raw.get("experimentGeneration") or 1)),
             "capabilityStrategy": _clip_text(raw.get("capabilityStrategy"), 96).casefold(),
@@ -2032,6 +2054,9 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
         llm_experiment_fingerprint = str(
             plan.get("llmAdvisorExperimentFingerprint") or ""
         ).strip().casefold()
+        llm_experiment = validated_public_or_empty(
+            plan.get("llmAdvisorExperiment"), llm_experiment_fingerprint
+        )
         for row in memory_entries:
             if not isinstance(row, dict):
                 continue
@@ -2047,6 +2072,8 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
                 and int(row.get("experimentVariant") or 0) == max(0, int(plan.get("experimentVariant") or 0))
                 and max(1, int(row.get("experimentGeneration") or 1)) == max(1, int(plan.get("experimentGeneration") or 1))
             ):
+                if llm_experiment:
+                    row["llmAdvisorExperiment"] = copy.deepcopy(llm_experiment)
                 return row
         row = {
             "providerId": provider_id,
@@ -2059,6 +2086,13 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
             "positiveProgramFingerprint": positive_program_fingerprint,
             "strategyImplementationFingerprint": strategy_implementation_fingerprint,
             "llmAdvisorExperimentFingerprint": llm_experiment_fingerprint,
+            "llmAdvisorExperiment": copy.deepcopy(llm_experiment),
+            "llmAdvisorGuidanceKind": str(
+                plan.get("llmAdvisorGuidanceKind") or ""
+            ).strip().casefold(),
+            "llmAdvisorMetaGapGeneration": max(
+                0, int(plan.get("llmAdvisorMetaGapGeneration") or 0)
+            ),
             "experimentVariant": max(0, int(plan.get("experimentVariant") or 0)),
             "experimentGeneration": max(1, int(plan.get("experimentGeneration") or 1)),
             "capabilityStrategy": str(plan.get("capabilityStrategy") or "").casefold(),

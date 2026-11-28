@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import copy
 import importlib.util
 from pathlib import Path
 
@@ -136,6 +137,44 @@ assert len(meta_rows) == 1, meta_rows
 assert meta_rows[0]["llmAdvisorExperimentFingerprint"] == "a" * 64, meta_rows
 assert meta_rows[0]["llmAdvisorGuidanceKind"] == "meta-gap-synthesis", meta_rows
 assert meta_rows[0]["llmAdvisorMetaGapGeneration"] == 0, meta_rows
+assert meta_rows[0]["llmAdvisorExperiment"] == {}, meta_rows
+
+from brain_llm_experiment import fingerprint as experiment_fingerprint
+valid_meta_experiment = {
+    "routePolicy": "owned_plus_peer",
+    "recipePolicy": "current_plus_provider",
+    "roleOrder": ["api", "search", "detail", "player", "source", "episode", "other"],
+    "terminalOnly": False,
+    "aliasSearch": True,
+    "responseSalvage": True,
+    "documentRequestMining": True,
+    "sessionBootstrap": True,
+    "maxDepth": 5,
+    "maxPages": 24,
+    "maxEmbeds": 24,
+    "maxRecipePasses": 5,
+}
+valid_meta_fp = experiment_fingerprint(valid_meta_experiment)
+valid_meta_plan = {
+    **meta_plan,
+    "llmAdvisorExperimentFingerprint": valid_meta_fp,
+    "llmAdvisorExperiment": valid_meta_experiment,
+}
+valid_meta_repair = copy.deepcopy(meta_repair)
+for bucket in ("attempts", "rejected"):
+    valid_meta_repair["report"]["rounds"][0][bucket][0]["brain_plan"] = valid_meta_plan
+valid_meta_rows = queue.phase_experiment_entries(
+    "synthetic-ledger", valid_meta_plan, valid_meta_repair, {"status": "no_streams"},
+)
+assert valid_meta_rows[0]["llmAdvisorExperiment"] == valid_meta_experiment, valid_meta_rows
+mismatch_plan = {**valid_meta_plan, "llmAdvisorExperimentFingerprint": "f" * 64}
+mismatch_repair = copy.deepcopy(valid_meta_repair)
+for bucket in ("attempts", "rejected"):
+    mismatch_repair["report"]["rounds"][0][bucket][0]["brain_plan"] = mismatch_plan
+mismatch_rows = queue.phase_experiment_entries(
+    "synthetic-ledger", mismatch_plan, mismatch_repair, {"status": "no_streams"},
+)
+assert mismatch_rows[0]["llmAdvisorExperiment"] == {}, mismatch_rows
 
 meta_plan_2 = {
     **meta_plan,

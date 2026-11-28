@@ -19,6 +19,7 @@ def observation_timestamp(raw: object) -> datetime | None:
 OBSERVATION_FIELDS = (
     "lastOutcome", "lastReason", "memoryRole", "capabilityStrategy",
     "observedPipelineStage", "llmAdvisorGuidanceKind", "llmAdvisorMetaGapGeneration",
+    "llmAdvisorExperiment",
     "causalExerciseObserved", "networkExecutionSummary", "networkExecutionDelta",
     "harnessParentContradiction", "harnessParentContradictionEvidence",
     "lastExecutionEvidence", "lastObservedAt", "lastObservedRunId",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Shared bounded experiment contract for Brain-LLM -> NiakVIO guidance."""
 from __future__ import annotations
-import hashlib, json
+import hashlib, json, re
 from typing import Any
 
 ROLES=("search","detail","episode","player","source","api","other")
@@ -65,3 +65,11 @@ def validate_public(value:Any,expected_fingerprint:str="")->tuple[dict[str,Any],
  clean=dict(value);fp=fingerprint(clean)
  if expected_fingerprint and str(expected_fingerprint).casefold()!=fp: raise ValueError("experiment fingerprint mismatch")
  return clean,fp
+def validated_public_or_empty(value:Any,expected_fingerprint:Any)->dict[str,Any]:
+ expected=str(expected_fingerprint or "").strip().casefold()
+ if not re.fullmatch(r"[0-9a-f]{64}",expected): return {}
+ try:
+  clean,_=validate_public(value,expected)
+ except (TypeError,ValueError):
+  return {}
+ return clean

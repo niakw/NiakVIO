@@ -13,8 +13,13 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
+
+SCRIPTS=Path(__file__).resolve().parent
+if str(SCRIPTS) not in sys.path:sys.path.insert(0,str(SCRIPTS))
+from brain_llm_experiment import validated_public_or_empty
 
 URLISH = re.compile(r"(?i)(?:https?://|\b(?:authorization|cookie|token|secret)\s*[:=])")
 
@@ -74,6 +79,8 @@ def sanitize_experiment(raw: object) -> dict[str, Any] | None:
         positive_fp=clean_text(raw.get("positiveProgramFingerprint"),256).casefold()
         strategy_fp=clean_text(raw.get("strategyImplementationFingerprint"),256).casefold()
         llm_fp=clean_text(raw.get("llmAdvisorExperimentFingerprint"),64).casefold()
+        llm_experiment=validated_public_or_empty(raw.get("llmAdvisorExperiment"),llm_fp)
+        llm_kind=clean_text(raw.get("llmAdvisorGuidanceKind"),64).casefold()
         capability=clean_text(raw.get("capabilityStrategy"),96).casefold()
         stage=clean_text(raw.get("observedPipelineStage"),64).casefold()
         version=clean_text(raw.get("providerVersion") or "*",64)
@@ -110,6 +117,9 @@ def sanitize_experiment(raw: object) -> dict[str, Any] | None:
         "positiveProgramFingerprint":positive_fp,
         "strategyImplementationFingerprint":strategy_fp,
         "llmAdvisorExperimentFingerprint":llm_fp,
+        "llmAdvisorExperiment":llm_experiment,
+        "llmAdvisorGuidanceKind":llm_kind,
+        "llmAdvisorMetaGapGeneration":safe_int(raw.get("llmAdvisorMetaGapGeneration"),1000),
         "experimentVariant":safe_int(raw.get("experimentVariant"),1000),
         "experimentGeneration":max(1,safe_int(raw.get("experimentGeneration"),1000)),
         "capabilityStrategy":capability,

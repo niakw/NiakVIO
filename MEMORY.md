@@ -1,3 +1,10 @@
+## 2026-11-29 — Persistance de la composition meta-gap exacte (0 réparation)
+
+- Base `48264c3d21ceca2b399a54d7330e36a52353361d`. Le planner expose déjà `llmAdvisorExperiment` + fingerprint, mais le ledger Learning, le sanitizer et la mémoire Repair ne conservaient que le fingerprint. Le Brain ne pouvait donc pas réutiliser la configuration bornée d'une expérience ayant réellement fait avancer une frontière.
+- Le contrat partagé `brain_llm_experiment` ajoute un validateur fail-closed : la composition n'est conservée que si les 12 champs publics sont exacts et si leur SHA-256 correspond au fingerprint déclaré. Aucune URL, requête/réponse, cookie, token ou code provider n'est persisté dans ce champ.
+- La composition exacte traverse désormais plan → ledger Learning → merge d'observation → sanitizer → overlay Learning/Repair → mémoire Repair → negative-memory planner. Le type de guidance et la génération meta-gap sont également conservés. Une tentative sans enfant ne peut toujours pas écraser la composition d'une exécution datée plus récente.
+- Les anciens négatifs sans composition restent valides comme historique, mais aucune composition n'est reconstruite. Tests intégrés ajoutés pour round-trip exact et mismatch fail-closed. Aucune règle d'acceptation/publication, provider ou manifest modifié. **0 réparation certifiée**.
+
 ## 2026-11-29 — Meta-gap exact: ne plus réécrire l'hypothèse après synthèse (0 réparation)
 
 - Base `08f67e30bdf05f7970d0e249aa97c8ae637ef2d9`. Rupture de causalité confirmée dans `engine_v2/scripts/plan-repairs.mjs`: toute guidance `meta-gap-synthesis`, même exactement compatible avec la panne courante, était passée par `rebindMetaGapExperiment` puis éventuellement `rotateMetaGapExperiment`. Le Brain pouvait donc sélectionner une composition/fingerprint A alors que le planner exécutait une composition B.

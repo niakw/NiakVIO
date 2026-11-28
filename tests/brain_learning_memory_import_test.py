@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import copy
 import importlib.util
 import json
 from pathlib import Path
@@ -12,6 +13,24 @@ san_spec=importlib.util.spec_from_file_location("sanitize_learning", ROOT/"scrip
 assert san_spec and san_spec.loader
 san=importlib.util.module_from_spec(san_spec)
 san_spec.loader.exec_module(san)
+
+from brain_llm_experiment import fingerprint as experiment_fingerprint
+
+VALID_EXPERIMENT={
+    "routePolicy":"owned_plus_peer_generic",
+    "recipePolicy":"current_plus_provider_peer",
+    "roleOrder":["search","detail","api","episode","player","source","other"],
+    "terminalOnly":False,
+    "aliasSearch":True,
+    "responseSalvage":True,
+    "documentRequestMining":True,
+    "sessionBootstrap":False,
+    "maxDepth":5,
+    "maxPages":28,
+    "maxEmbeds":18,
+    "maxRecipePasses":5,
+}
+VALID_EXPERIMENT_FP=experiment_fingerprint(VALID_EXPERIMENT)
 
 runtime_spec=importlib.util.spec_from_file_location("brain_runtime_learning", ROOT/"scripts"/"brain_repair_runtime.py")
 assert runtime_spec and runtime_spec.loader
@@ -64,6 +83,10 @@ raw={
             "failureClass":"content_identity_gap",
             "signature":"sig-x",
             "profile":"identity_alias_search_traversal_v1",
+            "llmAdvisorExperimentFingerprint":VALID_EXPERIMENT_FP,
+            "llmAdvisorExperiment":VALID_EXPERIMENT,
+            "llmAdvisorGuidanceKind":"meta-gap-synthesis",
+            "llmAdvisorMetaGapGeneration":2,
             "experimentVariant":1,
             "experimentGeneration":2,
             "failures":1,
@@ -102,6 +125,12 @@ assert safe["experimentMemory"]["entries"][0]["providerId"]=="x",safe
 assert safe["experimentMemory"]["entries"][0]["lastExecutionEvidence"]["identityContradictionsBefore"]==20,safe
 assert safe["experimentMemory"]["entries"][0]["lastObservedRunId"]==46192936549,safe
 assert safe["experimentMemory"]["entries"][0]["lastObservedAt"].startswith("2026-11-28T21:50:32"),safe
+assert safe["experimentMemory"]["entries"][0]["llmAdvisorExperiment"]==VALID_EXPERIMENT,safe
+assert safe["experimentMemory"]["entries"][0]["llmAdvisorGuidanceKind"]=="meta-gap-synthesis",safe
+bad_experiment_raw=copy.deepcopy(raw)
+bad_experiment_raw["experimentMemory"]["entries"][0]["llmAdvisorExperimentFingerprint"]="0"*64
+bad_experiment_safe=san.sanitize(bad_experiment_raw)
+assert bad_experiment_safe["experimentMemory"]["entries"][0]["llmAdvisorExperiment"]=={},bad_experiment_safe
 assert safe["learnedSkills"]["trusted-demo"]["autoApply"] is False
 assert safe["learnedSkills"]["candidate-demo"]["signatures"] == ["sig-candidate"]
 assert safe["learnedSkills"]["candidate-demo"]["capabilityStrategies"] == ["mixed_embed_resolver"]
@@ -147,6 +176,8 @@ with TemporaryDirectory() as td:
     imported=next(row for row in negative if row.get("providerId")=="x")
     assert imported["lastObservedAt"]=="2026-11-28T21:50:32.100000+00:00",imported
     assert imported["lastObservedRunId"]==46192936549,imported
+    assert imported["llmAdvisorExperiment"]==VALID_EXPERIMENT,imported
+    assert imported["llmAdvisorGuidanceKind"]=="meta-gap-synthesis",imported
     local={**imported,"lastObservedAt":"2026-11-28T22:00:00+00:00",
         "lastObservedRunId":46192936550,"lastReason":"newer-local-verdict",
         "causalExerciseObserved":True,"lastExecutionEvidence":{"explorationReason":"newer-local-verdict"}}
