@@ -161,6 +161,22 @@ with tempfile.TemporaryDirectory() as tmp:
     mod.REPAIR_MEMORY=memory
     try:
         memory.write_text(json.dumps({"entries":[]}),encoding="utf-8")
+        exact=mod.untried_advisor_fingerprints(
+            ["moviebox"],guidance,{"moviebox":"route_proven_gap"}
+        )
+        assert exact=={("search_contract_inference_v1",source_fp)},exact
+        memory.write_text(json.dumps({"entries":[{
+            "providerId":"moviebox",
+            "profile":"search_contract_inference_v1",
+            "llmAdvisorExperimentFingerprint":source_fp,
+            "consecutiveFailures":1,
+            "executionObserved":True,
+        }]}),encoding="utf-8")
+        assert mod.untried_advisor_fingerprints(
+            ["moviebox"],guidance,{"moviebox":"route_proven_gap"}
+        )=={}
+        memory.write_text(json.dumps({"entries":[]}),encoding="utf-8")
+
         executable=mod.untried_advisor_fingerprints(
             ["moviebox"],guidance,{"moviebox":"transport_blocked"}
         )

@@ -1,3 +1,9 @@
+## 2026-11-29 — Parité scheduler/planner sur l'identité meta-gap (0 réparation)
+
+- Base `57ea13bec07a76f9cf70b7d8dc5e456ca3fae450`. Après la correction planner exact-meta, le scheduler Python calculait encore trois fingerprints rebind/rotation pour toute guidance meta-gap. Pour une classe causale exactement identique, il pouvait donc réserver des vagues à des expériences que le planner JS n'exécuterait jamais.
+- `_meta_gap_scheduler_fingerprints` retourne désormais le fingerprint source unique lorsque `failureClass` est exactement la classe courante. Le rebind borné à trois générations reste inchangé pour un drift de classe (même famille ou cross-family) afin de refléter le comportement Node.
+- Test ajouté sur le cas Moviebox synthétique : exact route-proven = un fingerprint; après exécution il est épuisé; route-proven → transport-blocked conserve les trois fingerprints dérivés historiques. Aucun budget global ni garde produit relâché. **0 réparation certifiée**.
+
 ## 2026-11-29 — Une seule mémoire causale pour synthèse et planner (0 réparation)
 
 - Base `475ba0e6396828ee471edb93b879b5aa31addd28`. Le chemin direct `planner_llm_guidance()` synthétisait encore les meta-gaps depuis `automation/brain-repair-memory.json` seul, alors que le planner consomme `repair_memory()`, qui fusionne la mémoire canonique et l'overlay Learning sanitizé. C'est la même classe de boucle que V71 : une hypothèse cross-day pouvait être resynthétisée avant d'être filtrée.

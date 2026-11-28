@@ -420,8 +420,20 @@ def _meta_gap_scheduler_fingerprints(
 ) -> set[tuple[str, str]]:
     profile = _meta_gap_scheduler_profile(row, current_failure)
     experiment = row.get("experiment") if isinstance(row.get("experiment"), dict) else {}
+    source_failure = _canon_failure(row.get("failureClass"))
+    current = _canon_failure(current_failure)
+    source_fingerprint = str(row.get("experimentFingerprint") or "").strip().casefold()
     if not profile or not experiment:
         return set()
+    # Node executes an exactly compatible meta-gap experiment as synthesized:
+    # no planner-side rebind and no generation rotation. Mirror that identity
+    # here so scheduler wave accounting cannot invent three phantom attempts.
+    if (
+        source_failure == current
+        and len(source_fingerprint) == 64
+        and all(ch in "0123456789abcdef" for ch in source_fingerprint)
+    ):
+        return {(profile, source_fingerprint)}
     output: set[tuple[str, str]] = set()
     for generation in range(3):
         rotated = _rotate_meta_gap_experiment(experiment, current_failure, generation)
