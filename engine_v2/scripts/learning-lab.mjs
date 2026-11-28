@@ -657,6 +657,7 @@ function sanitizeMemoryEntry(raw) {
     : -1;
   const networkExecutionSummary = sanitizeNetworkExecutionSummary(raw.networkExecutionSummary);
   const networkExecutionDelta = sanitizeNetworkExecutionDelta(raw.networkExecutionDelta);
+  const lastExecutionEvidence = sanitizeLastExecutionEvidence(raw.lastExecutionEvidence);
   const parentArtifactSha256Raw = String(raw.parentArtifactSha256 || '').trim().toLowerCase();
   const parentArtifactSha256 = /^[0-9a-f]{64}$/.test(parentArtifactSha256Raw)
     ? parentArtifactSha256Raw
@@ -695,6 +696,7 @@ function sanitizeMemoryEntry(raw) {
     generationAttemptObserved: lastOutcome === 'not_generated' || raw.generationAttemptObserved === true,
     ...(networkExecutionSummary ? { networkExecutionSummary } : {}),
     ...(networkExecutionDelta ? { networkExecutionDelta } : {}),
+    ...(lastExecutionEvidence ? { lastExecutionEvidence } : {}),
   };
 }
 function memoryKey(row) {
@@ -713,6 +715,25 @@ function memoryKey(row) {
   ].join('::');
 }
 function providerFromKey(value) { const raw = String(value || '').split('::', 1)[0]; const parts = raw.split(':'); return parts.length > 1 ? parts.slice(1).join(':') : raw; }
+function sanitizeLastExecutionEvidence(raw) {
+  if (!isRecord(raw)) return null;
+  const bounded = (value) => Math.min(10000, nonNegative(value));
+  return {
+    streamsReturnedBefore: bounded(raw.streamsReturnedBefore),
+    streamsReturnedAfter: bounded(raw.streamsReturnedAfter),
+    streamsPlayableBefore: bounded(raw.streamsPlayableBefore),
+    streamsPlayableAfter: bounded(raw.streamsPlayableAfter),
+    identityContradictionsBefore: bounded(raw.identityContradictionsBefore),
+    identityContradictionsAfter: bounded(raw.identityContradictionsAfter),
+    explorationReason: sanitizeReason(raw.explorationReason || '').slice(0, 120),
+    proofAuthority: false,
+    publicationAuthority: false,
+    rawAddressRetained: false,
+    headersRetained: false,
+    bodyRetained: false,
+  };
+}
+
 function sanitizeNetworkExecutionSummary(raw) {
   if (!isRecord(raw)) return null;
   const bucketNames = ['2xx', '3xx', '4xx', '5xx', 'network'];

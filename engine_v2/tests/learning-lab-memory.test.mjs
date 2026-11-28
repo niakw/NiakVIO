@@ -91,6 +91,18 @@ write(previous, {
     // unavailable before any candidate bytes were produced.
     lastOutcome: 'rejected', lastReason: 'required_category_playable_proof:anime',
     lastSeenAt: '2026-08-16T00:00:00Z', executionObserved: true,
+    lastExecutionEvidence: {
+      streamsReturnedBefore: 0,
+      streamsReturnedAfter: 4,
+      streamsPlayableBefore: 0,
+      streamsPlayableAfter: 0,
+      identityContradictionsBefore: 0,
+      identityContradictionsAfter: 2,
+      explorationReason: 'exploration_request_amplification_without_frontier',
+      url: 'https://secret.example/player?token=private',
+      headers: { authorization: 'secret' },
+      body: 'private evidence body',
+    },
   }, {
     providerId: 'generation-then-executed', providerVersion: '*',
     signature: 'sig-generator', failureClass: 'route_proven_gap',
@@ -147,6 +159,18 @@ write(runtimeMemory, {
     attempts: 1, failures: 1, consecutiveFailures: 1, successes: 0,
     lastOutcome: 'rejected', lastReason: 'safety_gate:no_playable_proof',
     lastSeenAt: '2026-11-27T01:00:00Z', executionObserved: true,
+    lastExecutionEvidence: {
+      streamsReturnedBefore: 1,
+      streamsReturnedAfter: 7,
+      streamsPlayableBefore: 0,
+      streamsPlayableAfter: 0,
+      identityContradictionsBefore: 0,
+      identityContradictionsAfter: 3,
+      explorationReason: 'exploration_request_amplification_without_frontier https://secret.example/private token=secret',
+      url: 'https://secret.example/signed?token=private',
+      headers: { authorization: 'secret' },
+      body: 'private execution body',
+    },
     networkExecutionSummary: {
       schemaVersion: 99,
       providerRequestCount: 3,
@@ -256,6 +280,20 @@ assert.ok(executedEvolved, 'actually executed evolved-strategy evidence must be 
 assert.equal(executedEvolved.executionObserved, true);
 assert.equal(executedEvolved.lastOutcome, 'rejected');
 assert.equal(executedEvolved.lastReason, 'required_category_playable_proof:anime');
+assert.deepEqual(executedEvolved.lastExecutionEvidence, {
+  streamsReturnedBefore: 0,
+  streamsReturnedAfter: 4,
+  streamsPlayableBefore: 0,
+  streamsPlayableAfter: 0,
+  identityContradictionsBefore: 0,
+  identityContradictionsAfter: 2,
+  explorationReason: 'exploration_request_amplification_without_frontier',
+  proofAuthority: false,
+  publicationAuthority: false,
+  rawAddressRetained: false,
+  headersRetained: false,
+  bodyRetained: false,
+}, 'later not_generated attempt must not erase executed causal evidence');
 assert.equal(executedEvolved.generationAttemptObserved, true,
   'later failed generation must remain recorded without erasing executed rejection');
 const laterExecuted = latest.experimentMemory.entries.find(row =>
@@ -293,6 +331,20 @@ assert.deepEqual(llmA.networkExecutionSummary, {
   headersRetained: false,
   bodyRetained: false,
 });
+assert.deepEqual(llmA.lastExecutionEvidence, {
+  streamsReturnedBefore: 1,
+  streamsReturnedAfter: 7,
+  streamsPlayableBefore: 0,
+  streamsPlayableAfter: 0,
+  identityContradictionsBefore: 0,
+  identityContradictionsAfter: 3,
+  explorationReason: 'exploration_request_amplification_without_frontier <url> credential=<redacted>',
+  proofAuthority: false,
+  publicationAuthority: false,
+  rawAddressRetained: false,
+  headersRetained: false,
+  bodyRetained: false,
+});
 assert.deepEqual(llmA.networkExecutionDelta, {
   schemaVersion: 1,
   providerRequestDelta: 2,
@@ -315,6 +367,7 @@ assert.deepEqual(llmA.networkExecutionDelta, {
 assert.equal(JSON.stringify(llmA).includes('secret.example'), false);
 assert.equal(JSON.stringify(llmA).includes('private body'), false);
 assert.equal(JSON.stringify(llmA).includes('private delta body'), false);
+assert.equal(JSON.stringify(llmA).includes('private execution body'), false);
 assert.equal(JSON.stringify(llmA).includes('DELETE'), false);
 assert.equal(JSON.stringify(llmA).includes('credential_theft'), false);
 assert.equal(JSON.stringify(llmA).includes('private_blob'), false);
