@@ -82,7 +82,14 @@ def row(variant: int, generation: int = 1) -> dict:
         "lastReason": "required_category_playable_proof:anime",
     }
 
-def plan(memory: list[dict], mode: str) -> dict:
+def plan(
+    memory: list[dict],
+    mode: str,
+    *,
+    item_candidate: dict | None = None,
+    item_result: dict | None = None,
+    extra: dict | None = None,
+) -> dict:
     payload = {
         "mode": mode,
         "policy": policy,
@@ -91,11 +98,12 @@ def plan(memory: list[dict], mode: str) -> dict:
         "negativeMemory": memory,
         "items": [{
             "key": "published:cross-phase-demo",
-            "candidate": candidate,
-            "result": result,
+            "candidate": item_candidate or candidate,
+            "result": item_result or result,
             "state": {},
         }],
     }
+    payload.update(extra or {})
     completed = subprocess.run(
         ["node", str(PLANNER)],
         cwd=ROOT,
@@ -345,6 +353,45 @@ with tempfile.TemporaryDirectory() as td:
             os.environ.pop("NUVIO_BRAIN_PLANNER_MODE", None)
         else:
             os.environ["NUVIO_BRAIN_PLANNER_MODE"] = old_mode
+
+# Exact causal Learning evidence from successful player-depth requests must not
+# be reset to a fresh transport family merely because one later local probe is
+# labelled blocked. This reproduces the Shuttletv 54/54 successful-request
+# frontier: keep media-extraction ownership, but grant no proof/publication.
+transport_candidate = {
+    **candidate,
+    "censusPrior": {},
+}
+transport_result = {
+    "status": "blocked",
+    "evidence": {"streams_playable": 0, "streams_returned": 0},
+    "tests": [{
+        "fixture": {"mediaType": "anime", "category": "anime", "title": "Synthetic"},
+        "failure_class": "provider_http_blocked",
+        "status": "blocked",
+        "network_observations": [{"status": 403, "infrastructure": False}],
+        "streams_playable": 0,
+        "stream_count": 0,
+    }],
+}
+causal_transport_plan = plan(
+    [],
+    "learning",
+    item_candidate=transport_candidate,
+    item_result=transport_result,
+    extra={
+        "learningCausalFailureClass": "media_extraction_gap",
+        "learningPreferredStrategy": "media_response_shape_inference_v1",
+        "learningPreferredFailureClass": "media_extraction_gap",
+    },
+)
+assert causal_transport_plan["derivedFailureClass"] in {
+    "provider_transport_gap", "transport_blocked"
+}, causal_transport_plan
+assert causal_transport_plan["learningCausalFailureApplied"] is True, causal_transport_plan
+assert causal_transport_plan["failureClass"] == "media_extraction_gap", causal_transport_plan
+assert causal_transport_plan["learningPreferredFailureClass"] == "media_extraction_gap", causal_transport_plan
+assert causal_transport_plan["allowedProfiles"][0] == "media_response_shape_inference_v1", causal_transport_plan
 
 deep_source = (ROOT / "scripts" / "deep_repair_loop.py").read_text(encoding="utf-8")
 runtime_source = (ROOT / "scripts" / "brain_repair_runtime.py").read_text(encoding="utf-8")

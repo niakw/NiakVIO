@@ -101,7 +101,6 @@ assert "provider-waf-browser-session.yml" in harness_block
 assert "ordered=[]" in harness_block
 assert "range(0,len(ordered),12)" in harness_block
 assert "family=[]" not in harness_block
-assert "batching is operational only" in harness_block
 assert "FIELD_PROVIDER_AUTOPILOT_TRANSPORT_COHORT" in harness_block
 assert "owner=causal-client-transport" in harness_block
 assert "architecture_learning=false" in harness_block

@@ -936,6 +936,13 @@ function buildPlan(item) {
     : "";
   const learningCausalFailureRefinable = new Set([
     "unknown_failure",
+    // Exact Learning causal follow-up may observe dozens of successful provider
+    // requests through player depth while a later local probe is transiently
+    // relabelled transport. Do not reset the experiment family/generation in
+    // that case: the causal channel is bounded to media_extraction_gap below
+    // and carries no proof/publication authority.
+    "provider_transport_gap",
+    "transport_blocked",
     "route_proven_gap",
     "search_gap",
     "chain_terminal_gap",
