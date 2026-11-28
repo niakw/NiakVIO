@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -384,8 +385,22 @@ def _observed_executable_child(row: dict[str, Any]) -> bool:
     )
 
 
+def _observation_time(row: dict[str, Any]) -> datetime | None:
+    # Repair writes lastObservedAt only at its executed-child boundary.
+    # Learning lastSeenAt can also be refreshed by a generation-only attempt.
+    raw = row.get("lastObservedAt")
+    if not isinstance(raw, str) or not 10 <= len(raw) <= 40:
+        return None
+    try:
+        stamp = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        return stamp.astimezone(timezone.utc) if stamp.tzinfo is not None else None
+    except (ValueError, OverflowError):
+        return None
+
+
 def _latest_failure_by_provider(memory: dict[str, Any]) -> dict[str, str]:
-    ranked: dict[str, tuple[tuple[int, int, int, int], str]] = {}
+    dated: dict[str, tuple[datetime, set[str]]] = {}
+    legacy: dict[str, tuple[tuple[int, int, int, int], str]] = {}
     rows = []
     if isinstance(memory.get("entries"), list):
         rows.extend(memory.get("entries") or [])
@@ -395,21 +410,41 @@ def _latest_failure_by_provider(memory: dict[str, Any]) -> dict[str, str]:
     for row in rows:
         if not isinstance(row, dict) or not _observed_executable_child(row):
             continue
+        if row.get("causalExerciseObserved") is False or row.get("harnessParentContradiction") is True:
+            continue
         provider = _provider(row.get("providerId"))
         failure = _canon(row.get("failureClass"))
-        if not provider or failure not in FAILURE_EXECUTORS:
+        outcome = _canon(row.get("lastOutcome"))
+        if not provider or failure not in FAILURE_EXECUTORS or outcome == "executed_inconclusive":
             continue
-        # Only executed Repair observations may outrank a coarse census status.
-        # profile_unavailable / proposal-only rows carry no causal authority.
+        stamp = _observation_time(row)
+        if outcome in {"accepted", "verified", "success"}:
+            # A successful newer observation retires the old failure prior.
+            failure = ""
+        if stamp is not None:
+            previous = dated.get(provider)
+            if previous is None or stamp > previous[0]:
+                dated[provider] = (stamp, {failure})
+            elif stamp == previous[0]:
+                previous[1].add(failure)
+            continue
+        if not failure:
+            continue
+        # Untimed historical evidence retains its old fallback ordering; it
+        # must never override an explicitly timed execution.
         score = (
             int(row.get("experimentGeneration") or 0),
             int(row.get("experimentVariant") or 0),
             int(row.get("failures") or 0),
             int(row.get("progresses") or 0),
         )
-        if provider not in ranked or score >= ranked[provider][0]:
-            ranked[provider] = (score, failure)
-    return {provider: value[1] for provider, value in ranked.items()}
+        if provider not in legacy or score >= legacy[provider][0]:
+            legacy[provider] = (score, failure)
+    result = {provider: value[1] for provider, value in legacy.items() if provider not in dated}
+    for provider, (_, failures) in dated.items():
+        if len(failures) == 1 and (failure := next(iter(failures))):
+            result[provider] = failure
+    return result
 
 
 def _failed_fingerprints(memory: dict[str, Any]) -> set[tuple[str, str, str]]:

@@ -182,6 +182,34 @@ nonexecuted=synthesize_rows(
 omega_nonexecuted=next(r for r in nonexecuted if r["providerId"]=="omega")
 assert omega_nonexecuted["failureClass"]=="route_proven_gap",omega_nonexecuted
 
+
+# Chronological executed-child evidence must beat arbitrary experiment generations.
+from brain_layers.declarative_gap_strategy import _latest_failure_by_provider
+
+old={"providerId":"alpha","failureClass":"chain_terminal_gap","executionObserved":True,"experimentGeneration":5,"lastOutcome":"rejected","lastObservedAt":"2026-11-28T08:00:00Z"}
+new={**old,"failureClass":"content_identity_gap","experimentGeneration":1,"lastObservedAt":"2026-11-28T10:00:00+01:00"}
+def choose(*rows):
+    return _latest_failure_by_provider({"entries":list(rows)})
+
+assert choose(old,new)==choose(new,old)=={"alpha":"content_identity_gap"}
+assert choose({**old,"lastObservedAt":"invalid","experimentGeneration":99},new)=={"alpha":"content_identity_gap"}
+assert choose(old,{**new,"lastOutcome":"not_generated"})=={"alpha":"chain_terminal_gap"}
+assert choose(old,{**new,"causalExerciseObserved":False})=={"alpha":"chain_terminal_gap"}
+assert choose(old,{**new,"harnessParentContradiction":True})=={"alpha":"chain_terminal_gap"}
+assert choose(old,{**new,"lastOutcome":"executed_inconclusive"})=={"alpha":"chain_terminal_gap"}
+assert choose(old,{**new,"lastOutcome":"accepted"})=={}
+assert choose(old,{**new,"lastObservedAt":"2026-11-28T09:00:00+01:00"})=={}
+assert choose(old,{**new,"lastObservedAt":"2026-11-28T09:00:00"})=={"alpha":"chain_terminal_gap"}
+assert choose({**old,"lastObservedAt":""},{**new,"lastObservedAt":""})=={"alpha":"chain_terminal_gap"}
+assert choose({**old,"lastObservedAt":""},{**new,"lastObservedAt":"","lastSeenAt":"2026-11-29T09:00:00Z"})=={"alpha":"chain_terminal_gap"}
+
+# Exercise the actual meta-gap synthesis caller as well as the selector.
+for order in ([old,new],[new,old]):
+    chronological=synthesize_rows(census=census,memory={"entries":order},current_sha="a"*40)
+    assert next(r for r in chronological if r["providerId"]=="alpha")["failureClass"]=="content_identity_gap"
+ambiguous=synthesize_rows(census=census,memory={"entries":[old,{**new,"lastObservedAt":"2026-11-28T08:00:00Z"}]},current_sha="a"*40)
+assert next(r for r in ambiguous if r["providerId"]=="alpha")["failureClass"]=="chain_terminal_gap"
+
 print("Brain declarative meta-gap strategy tests passed")
 
 # Runtime integration is covered separately; this generator remains pure.

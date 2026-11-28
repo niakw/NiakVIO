@@ -1,3 +1,10 @@
+## 2026-11-29 — Chronologie des observations meta-gap (0 réparation)
+
+- Base inspectée `f23f0c6392efa15e8574a366f843d92198a79f72`. Le sélecteur de cause privilégiait génération/variante/compteurs au lieu du verdict d'exécution daté. Le writer Repair `persist_execution_frontier` renseigne déjà `lastObservedAt` pour les enfants exécutés. En revanche `lastSeenAt` côté Learning peut être rafraîchi par une tentative sans enfant ; il n'est donc pas utilisé comme date d'exécution.
+- `scripts/brain_layers/declarative_gap_strategy.py` privilégie désormais la date d'observation explicite avec fuseau; un succès daté retire le prior de panne, un conflit simultané retombe sur le census, les lignes explicitement inconclusives/non exercées/contradictoires n'imposent pas de cause. Fallback historique sans date conservé, jamais promu à une preuve fraîche. Le classement reste un prior; aucune règle de validation ou de publication n'a changé.
+- 11 assertions isolées sur le nouveau sélecteur passées sous Python dans un environnement local sans dépôt complet. Contrat intégré au test meta-gap existant et au Workflow Gate; qualification intégrée et runtime non exécutées à ce checkpoint.
+- Limites: provenance parent/implémentation et chronologie des lignes Learning restent incomplètes; la fusion Learning peut encore mélanger les métadonnées d'une tentative sans enfant avec une ancienne exécution. Ne pas réinterpréter les dates historiques. Prochaine étape: séparer l'événement de génération du verdict exécuté à travers writer, merge et import, puis mesurer la composition causale du Brain réel. Aucun provider/manifeste modifié; **0 réparation certifiée**.
+
 ## 2026-11-29 — Contrôle indépendant de composition causale (aucune réparation provider)
 
 - Audit du code sur `dd85aad4c16ac7fa52a481bc0232eda0c2bcb7b6`: la variation meta-gap dépend de l'identifiant et de la génération; le classement latest_failure privilégie génération/variante/compteurs plutôt que fraîcheur. Learning: 45 compétences validées déclarées, 0 trusted, 15 lignes avec les deux empreintes et résultat détaillé sur 2403 déclarées exécutées.
