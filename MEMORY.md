@@ -1,3 +1,9 @@
+## 2026-11-29 — Déclenchement re-audit natif des HEAD Nuvio courants (0 réparation)
+
+- Finalizer exact `f34bd53534410fbb2d26e9f9006d8aeb69a1ea1d` bloqué sur `contract_review_required`; aucune ref client n'est promue automatiquement. Drift vérifié: Mobile `322f59447e1df6e18a2c6992ac601a1da946ce40` (+195 commits), Desktop `1ece6d7ae5dbda29d0ab05952375692a56d81078` (+205), TV `452d8997d6bdaff83310c80fc78dc8dde95a545f` (+601), tous descendants linéaires des refs auditées.
+- Ne pas contourner le garde: les workflows Native savent volontairement résoudre et tester le dernier HEAD officiel même sous `contract_review_required`. Le trigger commun de validation cinq plateformes est relancé avec les trois HEAD attendus explicitement enregistrés. Objectif: produire la preuve réelle Android TV, Android Mobile, iOS, macOS et Windows avant toute promotion de compatibilité.
+- Aucun `verified_ref`, `accepted_ref`, provider, manifest ou règle d'acceptation modifié. Le finalizer reste fail-closed jusqu'à audit/proof. **0 réparation certifiée**.
+
 ## 2026-11-29 — Import Learning → Repair: conserver la provenance exécutée (0 réparation)
 
 - Base `4e64fca6012650ff3d933e40a91f4e7bb64befa5`. Inspection: le sanitizer conservait `lastObservedAt` et `lastObservedRunId`, mais `_learning_experiment_entries` les supprimait; l'overlay pouvait écraser un verdict canonique plus récent ou transformer une exécution en dette sans enfant. Correction ciblée: conserver uniquement les timestamps d'exécution valides et les identifiants bornés, fusionner les métadonnées avec le même module observation utilisé par Learning, préserver l'exécution et la dette de génération séparément. Counters max et clés exactes inchangés; overlay reste lecture seule, canonical-only inchangé.
