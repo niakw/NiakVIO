@@ -196,6 +196,33 @@ assert media_stall["postExhaustionStrategyProfile"]=="document_request_contract_
 assert media_stall["postExhaustionStrategyMethod"]=="scripted-player-request-contract-mining",media_stall
 assert media_stall["allowedProfiles"]==["document_request_contract_mining_v2"],media_stall
 
+# Cross-provider no-causal-exercise memory is advisory family context only.
+# It must not veto a strategy never executed on this exact provider/parent.
+foreign_doc_no_exercise={
+    "providerId":"anime-sama",
+    "failureClass":"media_extraction_gap",
+    "experimentVariant":4,
+    "experimentGeneration":3,
+    "profile":"document_request_contract_mining_v2",
+    "failures":1,
+    "consecutiveFailures":1,
+    "successes":0,
+    "executionObserved":True,
+    "causalExerciseObserved":False,
+    "lastOutcome":"rejected",
+    "lastReason":"safety_gate:no_playable_proof",
+    "strategyImplementationFingerprint":media_stall["strategyImplementationFingerprint"],
+}
+media_stall_with_foreign_negative=plan(
+    [foreign_doc_no_exercise,media_stall_row],
+    "learning",
+    candidate_override=media_candidate,
+    result_override=media_result,
+)
+assert media_stall_with_foreign_negative["postExhaustionStrategyProfile"]=="document_request_contract_mining_v2",media_stall_with_foreign_negative
+assert media_stall_with_foreign_negative["allowedProfiles"]==["document_request_contract_mining_v2"],media_stall_with_foreign_negative
+
+
 # Fast Repair must use the same exact execution-negative pivot. A player
 # mutation that creates wrong-content streams first forces content identity;
 # once identity_alias itself only amplifies requests without frontier, the next

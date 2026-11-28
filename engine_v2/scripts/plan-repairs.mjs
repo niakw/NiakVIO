@@ -990,6 +990,13 @@ function buildPlan(item) {
     finalVariantGeneration,
     finiteNumber(negativeMemoryPolicy.maxLearningGenerationsPerSignature, finalVariantGeneration),
   );
+  // Generation/no-causal-exercise attempts may veto only the exact provider
+  // and parent bytes that produced them. A sibling non-applicability result
+  // is useful family context, not authority to ban a never-tried executor.
+  const providerAttemptMemory = attemptMemory.filter((row) => (
+    stringValue(row.providerId).toLowerCase() === providerId
+    && memoryAppliesToParent(row, candidate)
+  ));
   const providerCurrentMemory = negativeMemory.filter((row) => {
     if (stringValue(row.providerId).toLowerCase() !== providerId) return false;
     if (!memoryAppliesToParent(row, candidate)) return false;
@@ -1286,7 +1293,7 @@ function buildPlan(item) {
   const earlyForceHint = forcePreferredEligible
     ? postExhaustionStrategyHint(
         evidence.failureClass, causalFamilyMemoryMatches, rotateEvery,
-        forcePreferredProfile, sourceEligibility, attemptMemory,
+        forcePreferredProfile, sourceEligibility, providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
   const learningPreferredEligible = (
@@ -1298,7 +1305,7 @@ function buildPlan(item) {
   const earlyLearningHint = learningPreferredEligible
     ? postExhaustionStrategyHint(
         learningPreferredFailureClass, causalFamilyMemoryMatches, rotateEvery,
-        learningPreferredProfile, sourceEligibility, attemptMemory,
+        learningPreferredProfile, sourceEligibility, providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
   const learningPreferredSelectedEarly = (
@@ -1331,7 +1338,7 @@ function buildPlan(item) {
         rotateEvery,
         structuredSearchBindingProfile,
         sourceEligibility,
-        attemptMemory,
+        providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
   const structuredSearchBindingSelected = Boolean(
@@ -1357,7 +1364,7 @@ function buildPlan(item) {
         rotateEvery,
         structuredRequestProgramProfile,
         sourceEligibility,
-        attemptMemory,
+        providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
   const structuredRequestProgramSelected = Boolean(
@@ -1405,7 +1412,7 @@ function buildPlan(item) {
         rotateEvery,
         "",
         sourceEligibility,
-        attemptMemory,
+        providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
 
@@ -1422,7 +1429,7 @@ function buildPlan(item) {
         rotateEvery,
         executionOutcomePreferredProfile,
         sourceEligibility,
-        attemptMemory,
+        providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
   const executionOutcomeStrategySelected = Boolean(executionOutcomeHint.profile);
@@ -1472,7 +1479,7 @@ function buildPlan(item) {
                   rotateEvery,
                   forcePreferredProfile || learningPreferredProfile,
                   sourceEligibility,
-                  attemptMemory,
+                  providerAttemptMemory,
                 )
               : { profile: "", method: "", index: -1 };
   // The requested executor can also be selected AFTER base exhaustion.
