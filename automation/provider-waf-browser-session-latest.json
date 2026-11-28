@@ -2773,7 +2773,7 @@
       ],
       "transportDiagnosis": "content_reached_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 14625,
+      "durationMs": 17652,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
@@ -2816,14 +2816,14 @@
       "transportReceipt": {
         "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
         "providerBundleSha256": "2f1cc40ad5d59301eefb70aab7dfb32af085ce04f2e2210ff49c4efeb389b9ee",
-        "runId": "46188638055",
+        "runId": "46188710944",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
         "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
         "providerBundleSha256": "2f1cc40ad5d59301eefb70aab7dfb32af085ce04f2e2210ff49c4efeb389b9ee",
-        "runId": "46188638055",
+        "runId": "46188710944",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -15998,7 +15998,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 2,
+    "matchedProviderLanes": 1,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -16071,7 +16071,6 @@
       "youtitou"
     ],
     "rawProviders": [
-      "anisama",
       "purstream",
       "vostfree"
     ],
@@ -16474,29 +16473,29 @@
         "provider": "anisama",
         "providerArtifactSha256": "2f1cc40ad5d59301eefb70aab7dfb32af085ce04f2e2210ff49c4efeb389b9ee",
         "lane": "anime",
-        "status": "returned_unplayable",
-        "debugStage": "provider_returned_streams",
-        "sampleCount": 2,
+        "status": "timeout",
+        "debugStage": "timeout",
+        "sampleCount": 3,
         "sampleDebugStages": [
-          "provider_returned_streams",
+          "provider_zero_before_provider_network",
           "timeout"
         ],
         "sampleStatuses": [
-          "returned_unplayable",
+          "no_streams",
           "timeout"
         ],
         "sampleProgressStages": [
-          "chain_reached"
+          "none"
         ],
-        "raw": 1,
+        "raw": 0,
         "playable": 0,
         "verified": 0,
         "contradictions": 0,
-        "identitySafe": true,
+        "identitySafe": false,
         "residentialReplayReceipt": {
           "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
           "providerBundleSha256": "2f1cc40ad5d59301eefb70aab7dfb32af085ce04f2e2210ff49c4efeb389b9ee",
-          "runId": "46188638055",
+          "runId": "46188710944",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -18924,6 +18923,7 @@
         "animesalt",
         "animesultra",
         "animevost-fr",
+        "anisama",
         "arrowtv",
         "chillflix",
         "cinegram",
@@ -18968,26 +18968,26 @@
         "youtitou"
       ],
       "replayedProviders": [
-        "voirserie"
+        "anisama"
       ],
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
       "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
-      "runId": "46188703248",
+      "runId": "46188710944",
       "proofAuthority": false,
       "publicationAuthority": false
     },
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
   },
   "lastRefreshProviderFilter": [
-    "voirserie"
+    "anisama"
   ],
   "residentialExitNodeLastAttempt": {
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 2,
+    "matchedProviderLanes": 1,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -18998,21 +18998,21 @@
   },
   "freshRunReceipt": {
     "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
-    "runId": "46188703248",
+    "runId": "46188710944",
     "providerCount": 1,
     "proofAuthority": false,
     "publicationAuthority": false
   },
   "currentRefreshProviderCount": 1,
-  "currentRefreshRowCount": 2,
+  "currentRefreshRowCount": 1,
   "currentRefreshCounts": {
-    "browser_challenge_persisted": 2
+    "browser_content_reached": 1
   },
-  "historicalRetainedRowCount": 94,
+  "historicalRetainedRowCount": 95,
   "historicalRetainedCounts": {
     "browser_challenge_observed": 1,
-    "browser_challenge_persisted": 18,
-    "browser_content_reached": 66,
+    "browser_challenge_persisted": 20,
+    "browser_content_reached": 65,
     "browser_inconclusive": 6,
     "browser_timeout": 3
   },
@@ -19025,6 +19025,7 @@
     "rivestream-app",
     "rivestream-ru",
     "videasy",
+    "voirserie",
     "watch-cartoon-online",
     "waveanime"
   ]

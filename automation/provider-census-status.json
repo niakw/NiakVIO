@@ -816,7 +816,7 @@
       "testedThisRun": true,
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
-        "anime: status=returned_unplayable, stage=provider_returned_streams, raw=1, playable=0, verified=0, identitySafe=true"
+        "anime: status=timeout, stage=timeout, raw=0, playable=0, verified=0, identitySafe=false"
       ],
       "networkDifferentialClass": "github-native-route-reachable",
       "networkDifferentialEvidence": [
@@ -5877,8 +5877,8 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "46188703248-waf-transport",
-  "harnessEvidenceSha": "1067b0be50509765c5e4bf54992265598fb8e68d",
+  "harnessEvidenceRunId": "46188710944-waf-transport",
+  "harnessEvidenceSha": "78fc97c4137ae03b33a44f34f234d1cc65a269f0",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "anikototv",
@@ -5918,7 +5918,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 2,
+    "matchedProviderLanes": 1,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -5931,7 +5931,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 2,
+    "matchedProviderLanes": 1,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -6004,7 +6004,6 @@
       "youtitou"
     ],
     "rawProviders": [
-      "anisama",
       "purstream",
       "vostfree"
     ],
@@ -6407,29 +6406,29 @@
         "provider": "anisama",
         "providerArtifactSha256": "2f1cc40ad5d59301eefb70aab7dfb32af085ce04f2e2210ff49c4efeb389b9ee",
         "lane": "anime",
-        "status": "returned_unplayable",
-        "debugStage": "provider_returned_streams",
-        "sampleCount": 2,
+        "status": "timeout",
+        "debugStage": "timeout",
+        "sampleCount": 3,
         "sampleDebugStages": [
-          "provider_returned_streams",
+          "provider_zero_before_provider_network",
           "timeout"
         ],
         "sampleStatuses": [
-          "returned_unplayable",
+          "no_streams",
           "timeout"
         ],
         "sampleProgressStages": [
-          "chain_reached"
+          "none"
         ],
-        "raw": 1,
+        "raw": 0,
         "playable": 0,
         "verified": 0,
         "contradictions": 0,
-        "identitySafe": true,
+        "identitySafe": false,
         "residentialReplayReceipt": {
           "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
           "providerBundleSha256": "2f1cc40ad5d59301eefb70aab7dfb32af085ce04f2e2210ff49c4efeb389b9ee",
-          "runId": "46188638055",
+          "runId": "46188710944",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8857,6 +8856,7 @@
         "animesalt",
         "animesultra",
         "animevost-fr",
+        "anisama",
         "arrowtv",
         "chillflix",
         "cinegram",
@@ -8901,13 +8901,13 @@
         "youtitou"
       ],
       "replayedProviders": [
-        "voirserie"
+        "anisama"
       ],
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
       "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
-      "runId": "46188703248",
+      "runId": "46188710944",
       "proofAuthority": false,
       "publicationAuthority": false
     },
