@@ -1753,12 +1753,15 @@ def main() -> int:
     waves = max(requested_waves, advisor_hypotheses)
     # Advisor guidance can synthesize a new, distinct executable fingerprint
     # only after a prior hypothesis has been observed under current bytes.
-    # Keep normal caller waves unchanged, but when current memory proves that
-    # another advisor/meta-gap hypothesis is pending, allow the same Fast run to
-    # continue up to the engine's existing hard wave cap (6). The portfolio time
-    # budget remains the real execution cutoff; do not mislabel a wave-3 cutoff
-    # as "no_new_repair_experiment" while advisorRotationPending is non-empty.
-    advisor_dynamic_wave_ceiling = max(requested_waves, 6)
+    # Three bounded fingerprints may be consumed by one advisor executor and
+    # three more by its meta-gap fallback. Reserve ONE additional convergence
+    # wave after that six-wave advisor budget so the freshly exhausted memory can
+    # actually select and execute the first coded post-exhaustion Bloc. Without
+    # this wave, real runs stop exactly when postExhaustionCandidateProfiles first
+    # become eligible (Moiflix 46176069840), converting evidence into handoff
+    # instead of a new executable hypothesis. The portfolio time budget remains
+    # the hard runtime cutoff.
+    advisor_dynamic_wave_ceiling = max(requested_waves, 7)
     if advisor_hypotheses > requested_waves:
         print(
             "FIELD_PROVIDER_BRAIN_ADVISOR_ROTATION "
@@ -2290,6 +2293,7 @@ def main() -> int:
             "requestedWaves": requested_waves,
             "advisorHypothesisWaveBudget": advisor_hypotheses,
             "advisorDynamicWaveCeiling": advisor_dynamic_wave_ceiling,
+            "postAdvisorConvergenceWaveReserved": advisor_dynamic_wave_ceiling >= 7,
             "effectiveWaves": waves,
             "initialStatuses": {
                 provider: str((rows.get(provider) or {}).get("status") or "unknown")
