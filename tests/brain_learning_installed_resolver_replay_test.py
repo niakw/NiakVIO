@@ -66,6 +66,10 @@ after_negative=plan(
 )
 assert after_negative["learningPreferredRequested"]=="catalogue_inline_token_resolver_v2",after_negative
 assert after_negative["learningPreferredSelected"] is False,after_negative
+assert after_negative["learningPreferredFallbackSelected"] is True,after_negative
+assert after_negative["learningPreferredFallbackProfile"],after_negative
+assert after_negative["postExhaustionStrategyProfile"]==after_negative["learningPreferredFallbackProfile"],after_negative
+assert after_negative["allowedProfiles"][0]==after_negative["learningPreferredFallbackProfile"],after_negative
 assert after_negative["postExhaustionStrategyProfile"]!="catalogue_inline_token_resolver_v2",after_negative
 assert "catalogue_inline_token_resolver_v2" not in after_negative["allowedProfiles"],after_negative
 
@@ -186,6 +190,10 @@ request_contract_after_negative=plan(
 )
 assert request_contract_after_negative["learningPreferredRequested"]=="document_request_contract_mining_v2",request_contract_after_negative
 assert request_contract_after_negative["learningPreferredSelected"] is False,request_contract_after_negative
+assert request_contract_after_negative["learningPreferredFallbackSelected"] is True,request_contract_after_negative
+assert request_contract_after_negative["learningPreferredFallbackProfile"],request_contract_after_negative
+assert request_contract_after_negative["postExhaustionStrategyProfile"]==request_contract_after_negative["learningPreferredFallbackProfile"],request_contract_after_negative
+assert request_contract_after_negative["allowedProfiles"][0]==request_contract_after_negative["learningPreferredFallbackProfile"],request_contract_after_negative
 assert request_contract_after_negative["postExhaustionStrategyProfile"]!="document_request_contract_mining_v2",request_contract_after_negative
 assert "document_request_contract_mining_v2" not in request_contract_after_negative["allowedProfiles"],request_contract_after_negative
 
@@ -220,6 +228,10 @@ session_after_negative=plan(
  negative_memory=[*request_contract_negative,*session_negative],
 )
 assert session_after_negative["learningPreferredSelected"] is False,session_after_negative
+assert session_after_negative["learningPreferredFallbackSelected"] is True,session_after_negative
+assert session_after_negative["learningPreferredFallbackProfile"],session_after_negative
+assert session_after_negative["postExhaustionStrategyProfile"]==session_after_negative["learningPreferredFallbackProfile"],session_after_negative
+assert session_after_negative["allowedProfiles"][0]==session_after_negative["learningPreferredFallbackProfile"],session_after_negative
 assert session_after_negative["postExhaustionStrategyProfile"]!=queue.SESSION_BOOTSTRAP_FOLLOWUP_PROFILE,session_after_negative
 assert queue.SESSION_BOOTSTRAP_FOLLOWUP_PROFILE not in session_after_negative["allowedProfiles"],session_after_negative
 

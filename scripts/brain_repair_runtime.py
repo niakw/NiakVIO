@@ -1554,6 +1554,33 @@ def _execute_planner(
                     f"profile={row.get('postExhaustionStrategyProfile') or 'none'}",
                     flush=True,
                 )
+            if payload["learningPreferredStrategy"]:
+                requested = payload["learningPreferredStrategy"]
+                requested_failure = payload["learningPreferredFailureClass"]
+                reported = str(row.get("learningPreferredRequested") or "").strip().casefold()
+                reported_failure = str(row.get("learningPreferredFailureClass") or "").strip().casefold()
+                if reported != requested or reported_failure != requested_failure:
+                    print(
+                        "FIELD_BRAIN_LEARNING_PLANNER_INTENT_MISMATCH "
+                        f"requested={requested} returned={reported or 'none'} "
+                        f"failure={requested_failure} returned_failure={reported_failure or 'none'}",
+                        flush=True,
+                    )
+                    raise RuntimeError("Brain planner dropped explicitly requested Learning strategy")
+                selected = row.get("learningPreferredSelected") is True
+                fallback_selected = row.get("learningPreferredFallbackSelected") is True
+                final_profile = str(row.get("postExhaustionStrategyProfile") or "").strip().casefold()
+                if selected and final_profile != requested:
+                    raise RuntimeError("Brain planner reported preferred Learning selection with mismatched profile")
+                if fallback_selected and (not final_profile or final_profile == requested):
+                    raise RuntimeError("Brain planner reported invalid Learning preferred fallback")
+                print(
+                    "FIELD_BRAIN_LEARNING_PLANNER_SELECTION "
+                    f"requested={requested} selected={str(selected).lower()} "
+                    f"fallback={str(fallback_selected).lower()} "
+                    f"profile={final_profile or 'none'}",
+                    flush=True,
+                )
             PLANS[str(key)] = row
     return PLANS
 
@@ -1794,6 +1821,8 @@ def _plan_snapshot(plan: dict[str, Any]) -> dict[str, Any]:
         "learningPreferredRequested": str(plan.get("learningPreferredRequested") or ""),
         "learningPreferredFailureClass": str(plan.get("learningPreferredFailureClass") or ""),
         "learningPreferredSelected": plan.get("learningPreferredSelected") is True,
+        "learningPreferredFallbackProfile": str(plan.get("learningPreferredFallbackProfile") or ""),
+        "learningPreferredFallbackSelected": plan.get("learningPreferredFallbackSelected") is True,
         "structuredExperiencePriorPresent": plan.get("structuredExperiencePriorPresent") is True,
         "structuredSearchTransitionGapEligible": plan.get("structuredSearchTransitionGapEligible") is True,
         "structuredExperiencePreferredProfile": str(plan.get("structuredExperiencePreferredProfile") or ""),

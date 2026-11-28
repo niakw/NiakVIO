@@ -1311,9 +1311,19 @@ function buildPlan(item) {
   const learningPreferredSelectedEarly = (
     learningPreferredEligible && earlyLearningHint.profile === learningPreferredProfile
   );
-  // An executed-negative preferred strategy may rotate to a sibling inside
-  // the selector, but BEFORE base exhaustion that fallback is not authorized
-  // by the explicit replay contract. Never silently test a different profile.
+  const learningPreferredFallbackSelectedEarly = Boolean(
+    learningPreferredEligible
+    && earlyLearningHint.profile
+    && earlyLearningHint.profile !== learningPreferredProfile
+  );
+  const learningPreferredStrategySelectedEarly = Boolean(
+    learningPreferredSelectedEarly || learningPreferredFallbackSelectedEarly
+  );
+  // The preferred executor is one-shot authority, not a permanent lock. Once
+  // exact provider/parent negative memory proves that implementation failed,
+  // postExhaustionStrategyHint() may return the next causally eligible sibling.
+  // Preserve that sibling immediately instead of wasting base variants before
+  // reaching the same fallback at final-generation exhaustion.
   const forcePreferredSelectedEarly = (
     forcePreferredEligible && earlyForceHint.profile === forcePreferredProfile
   );
@@ -1468,7 +1478,7 @@ function buildPlan(item) {
       ? structuredExperienceHint
       : forcePreferredSelectedEarly
         ? earlyForceHint
-        : learningPreferredSelectedEarly
+        : learningPreferredStrategySelectedEarly
           ? earlyLearningHint
           : immediateCausalMethodHint.profile
             ? immediateCausalMethodHint
@@ -1788,6 +1798,13 @@ function buildPlan(item) {
     learningPreferredRequested: learningPreferredProfile,
     learningPreferredFailureClass,
     learningPreferredSelected,
+    learningPreferredFallbackProfile: (
+      learningPreferredFallbackSelectedEarly ? stringValue(earlyLearningHint.profile) : ""
+    ),
+    learningPreferredFallbackSelected: (
+      learningPreferredFallbackSelectedEarly
+      && postExhaustionHint.profile === earlyLearningHint.profile
+    ),
     structuredExperiencePriorPresent,
     structuredSearchTransitionGapEligible,
     structuredExperiencePreferredProfile,
