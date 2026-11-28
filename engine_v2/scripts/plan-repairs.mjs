@@ -1394,8 +1394,7 @@ function buildPlan(item) {
     ? "identity_alias_search_traversal_v1"
     : "";
   const executionOutcomeHint = (
-    explorationMode
-    && executionOutcomePreferredProfile
+    executionOutcomePreferredProfile
     && postExhaustionCandidateProfiles.includes(executionOutcomePreferredProfile)
   )
     ? postExhaustionStrategyHint(
