@@ -1420,6 +1420,7 @@ function buildPlan(item) {
         attemptMemory,
       )
     : { profile: "", method: "", index: -1 };
+  const executionOutcomeStrategySelected = Boolean(executionOutcomeHint.profile);
   const executionOutcomePreferredSelected = Boolean(
     executionOutcomePreferredProfile
     && executionOutcomeHint.profile === executionOutcomePreferredProfile
@@ -1449,7 +1450,7 @@ function buildPlan(item) {
   );
   const postExhaustionHint = positiveProgramReplayHint.profile
     ? positiveProgramReplayHint
-    : executionOutcomePreferredSelected
+    : executionOutcomeStrategySelected
       ? executionOutcomeHint
       : structuredExperiencePreferredSelected
       ? structuredExperienceHint
@@ -1746,6 +1747,8 @@ function buildPlan(item) {
     executionOutcomeIdentityAfter: executionOutcomeFrontier.identityAfter,
     executionOutcomePreferredProfile,
     executionOutcomePreferredSelected,
+    executionOutcomeStrategyProfile: stringValue(executionOutcomeHint.profile),
+    executionOutcomeStrategySelected,
     learningCausalFailureRequested: learningCausalFailureClass,
     learningCausalFailureApplied,
     repairScope: effectiveRepairTarget.scope,

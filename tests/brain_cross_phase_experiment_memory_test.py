@@ -285,6 +285,33 @@ assert identity_plan["executionOutcomePreferredSelected"] is True, identity_plan
 assert identity_plan["postExhaustionStrategyProfile"] == "identity_alias_search_traversal_v1", identity_plan
 assert identity_plan["allowedProfiles"][0] == "identity_alias_search_traversal_v1", identity_plan
 
+# Once the preferred identity alias executor itself is executed-negative, retain
+# the exact runtime identity frontier and rotate to the next causal identity
+# strategy. Do not discard the selector's valid fallback and regress to generic
+# adaptive runtime recovery.
+identity_alias_failure = {
+    "providerId": "cross-phase-demo",
+    "providerVersion": "*",
+    "failureClass": "content_identity_gap",
+    "signature": identity_plan["signature"],
+    "profile": "identity_alias_search_traversal_v1",
+    "experimentVariant": 0,
+    "experimentGeneration": 1,
+    "failures": 1,
+    "consecutiveFailures": 1,
+    "successes": 0,
+    "executionObserved": True,
+    "lastOutcome": "rejected",
+    "lastReason": "exploration_request_amplification_without_frontier",
+}
+identity_rotated = plan([identity_frontier, identity_alias_failure], "repair")
+assert identity_rotated["executionOutcomeFailureApplied"] is True, identity_rotated
+assert identity_rotated["executionOutcomePreferredSelected"] is False, identity_rotated
+assert identity_rotated["executionOutcomeStrategySelected"] is True, identity_rotated
+assert identity_rotated["executionOutcomeStrategyProfile"] == "search_contract_inference_v1", identity_rotated
+assert identity_rotated["postExhaustionStrategyProfile"] == "search_contract_inference_v1", identity_rotated
+assert identity_rotated["allowedProfiles"][0] == "search_contract_inference_v1", identity_rotated
+
 with tempfile.TemporaryDirectory() as td:
     td = Path(td)
     prod = td / "prod.json"
