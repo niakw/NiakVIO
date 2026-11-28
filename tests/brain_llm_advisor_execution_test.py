@@ -131,7 +131,31 @@ exact_meta_guidance=[{
     "experiment":exact_meta_experiment,
     "experimentFingerprint":exact_meta_fp,
 }]
-exact_meta=plan("learning",guidance_rows=exact_meta_guidance)
+# Meta-gap guidance is intentionally post-exhaustion authority. Exercise that
+# boundary before asserting exact planner identity; never make synthesized
+# guidance bypass the ordinary base-experiment budget.
+exact_meta_exhausted_memory=[
+    {
+        "providerId":"synthetic-llm-advisor",
+        "failureClass":"route_proven_gap",
+        "experimentVariant":variant,
+        "experimentGeneration":2 if variant==4 else 1,
+        "profile":"proven_route_terminal_traversal_v1" if variant==4 else "adaptive_runtime_recovery",
+        "failures":1,
+        "consecutiveFailures":1,
+        "successes":0,
+        "executionObserved":True,
+        "lastOutcome":"rejected",
+        "lastReason":"executed_candidate_failed_validation",
+    }
+    for variant in range(5)
+]
+exact_meta=plan(
+    "learning",
+    memory=exact_meta_exhausted_memory,
+    guidance_rows=exact_meta_guidance,
+)
+assert exact_meta["baseExperimentExhausted"] is True,exact_meta
 assert exact_meta["llmAdvisorApplied"] is True,exact_meta
 assert exact_meta["llmAdvisorFailureCompatibility"]=="exact",exact_meta
 assert exact_meta["llmAdvisorExperiment"]==exact_meta_experiment,exact_meta

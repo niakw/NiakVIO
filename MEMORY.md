@@ -1,3 +1,10 @@
+## 2026-11-29 — Fast 46203579788 : préflight correctement bloqué, test meta-gap corrigé (0 réparation)
+
+- Fast Moiflix [46203579788](https://github.com/niakw/NiakVIO/actions/runs/46203579788), source `a3918e89021ad5484bd8dddbef9f92a87f53d612`, n'a exécuté **aucun Repair** : `Validate fast lane contracts` a échoué dans `brain_llm_advisor_execution_test.py:135`.
+- Les contrats précédents ont toutefois passé, notamment le ledger exact Learning et l'import Learning→Repair de la composition. Cause exacte de l'échec : le nouveau test exact-meta demandait `llmAdvisorApplied=true` avant épuisement des variantes de base. Le planner a correctement refusé cette autorité prématurée.
+- Correction du **test**, pas du garde produit : le scénario exact-meta fournit maintenant cinq variantes de base réellement exécutées/rejetées, dont la génération finale v4, puis vérifie que la guidance meta-gap devient éligible et que son expérience/fingerprint restent strictement identiques. Le comportement post-exhaustion du Brain est conservé.
+- Trigger Moiflix réarmé retry 67 avec les mêmes 3 vagues / 1200 s / 3 rounds, FORCE=false. **0 réparation certifiée** avant nouveau run.
+
 ## 2026-11-29 — Qualification réelle de composition causale : Moiflix lancé (0 réparation au lancement)
 
 - Source de test: composition cumulative `8fd7e0f970c366a0b82f26816be5102b62fe5b5b`, census courant `46194220517` / `5837c6ce15ed17c56f05a5df84bf5cd6ed203994`. Trigger Fast ciblé uniquement sur **Moiflix**, 3 vagues, 1200 s, 3 rounds/batch, FORCE désactivé, publication uniquement après les gates ordinaires.
