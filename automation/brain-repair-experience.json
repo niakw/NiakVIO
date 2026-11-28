@@ -4526,7 +4526,7 @@
     "film-a-revoir": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=chain_reached"
+        "movie=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -4551,7 +4551,7 @@
       "routeTemplates": [
         "/search?q={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "flemmix": {
@@ -5902,7 +5902,7 @@
         "/?s={query}",
         "/?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "html_scraper"
     },
     "ilmiv": {
@@ -6476,7 +6476,7 @@
         "/api/v2",
         "/api/trpc/catalog.anilistInfo,episodes.source,episodes.source?batch=1&input="
       ],
-      "status": "REGRESSION PROVIDER",
+      "status": "PROOF REFRESH REQUIRED",
       "strategy": "html_scraper"
     },
     "latestmovies": {
@@ -9038,7 +9038,7 @@
     "rarefilmm": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=chain_reached"
+        "movie=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -9063,7 +9063,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "reanime-to": {
@@ -9166,7 +9166,7 @@
         "/api/search?query={query}",
         "/api/search-with-title?query={query}"
       ],
-      "status": "PROVIDER NETWORK BLOCKED",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "rivestream-ru": {
@@ -10886,7 +10886,7 @@
       "routeTemplates": [
         "/recherche?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "vostfree": {
@@ -10965,9 +10965,9 @@
     "vuflix": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none",
-        "movie=none",
-        "tv=none"
+        "anime=chain_reached",
+        "movie=chain_reached",
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -10996,7 +10996,7 @@
         "/search?q={query}",
         "/search?keyword={query}"
       ],
-      "status": "PROVIDER NETWORK BLOCKED",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "watch-cartoon-online": {
@@ -11031,7 +11031,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "watchott": {
@@ -11947,7 +11947,7 @@
         "/?s={query}",
         "/index.php?do=search&subaction=search&story={query}"
       ],
-      "status": "REGRESSION PROVIDER",
+      "status": "REGRESSION PROVIDER JS",
       "strategy": "mixed_embed_resolver"
     },
     "zone-telechargement": {
@@ -12006,8 +12006,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "46177965276",
-  "sourceSha": "352c01ecf90cb9bb28407f0f390f7e6bc39241eb",
+  "sourceRunId": "46191856807",
+  "sourceSha": "4083b65728b8ff2907557722711ad8c5c4f3b34d",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12031,12 +12031,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "other",
           "supportRatio": 0.3333
         },
         {
           "providerSupport": 1,
-          "role": "other",
+          "role": "search",
           "supportRatio": 0.3333
         }
       ]
@@ -12071,17 +12071,17 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "player",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
           "role": "detail",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
           "role": "episode",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
+          "role": "player",
           "supportRatio": 1.0
         },
         {
