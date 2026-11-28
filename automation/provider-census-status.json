@@ -4304,7 +4304,12 @@
       "testedThisRun": true,
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": []
+      "targetedTransportEvidence": [],
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "movie: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
+      ]
     },
     {
       "provider": "vostfree",
@@ -5855,8 +5860,8 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "46188629978-waf-transport",
-  "harnessEvidenceSha": "7104ba254b7182ca79d8db143ccc93c49d7ed300",
+  "harnessEvidenceRunId": "46188638055-waf-transport",
+  "harnessEvidenceSha": "e33a3478d06d9e99da73db2def7a4e8b30b13a61",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "anikototv",
@@ -5897,7 +5902,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 2,
+    "matchedProviderLanes": 1,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -5910,7 +5915,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 2,
+    "matchedProviderLanes": 1,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -5922,7 +5927,7 @@
   "residentialProviderReplay": {
     "available": true,
     "profile": "tailscale-residential-exit",
-    "providerCount": 56,
+    "providerCount": 57,
     "providers": [
       "1jour1film0626",
       "67movies",
@@ -5935,6 +5940,7 @@
       "animesalt",
       "animesultra",
       "animevost-fr",
+      "anisama",
       "arrowtv",
       "boredflix",
       "chillflix",
@@ -5982,6 +5988,7 @@
       "youtitou"
     ],
     "rawProviders": [
+      "anisama",
       "purstream",
       "vostfree"
     ],
@@ -6379,6 +6386,37 @@
         "verified": 0,
         "contradictions": 0,
         "identitySafe": true
+      },
+      {
+        "provider": "anisama",
+        "providerArtifactSha256": "2f1cc40ad5d59301eefb70aab7dfb32af085ce04f2e2210ff49c4efeb389b9ee",
+        "lane": "anime",
+        "status": "returned_unplayable",
+        "debugStage": "provider_returned_streams",
+        "sampleCount": 2,
+        "sampleDebugStages": [
+          "provider_returned_streams",
+          "timeout"
+        ],
+        "sampleStatuses": [
+          "returned_unplayable",
+          "timeout"
+        ],
+        "sampleProgressStages": [
+          "chain_reached"
+        ],
+        "raw": 1,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
+          "providerBundleSha256": "2f1cc40ad5d59301eefb70aab7dfb32af085ce04f2e2210ff49c4efeb389b9ee",
+          "runId": "46188638055",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
       },
       {
         "provider": "arrowtv",
@@ -8800,6 +8838,7 @@
         "animesalt",
         "animesultra",
         "animevost-fr",
+        "anisama",
         "arrowtv",
         "chillflix",
         "cinegram",
