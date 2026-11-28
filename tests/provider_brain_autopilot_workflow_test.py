@@ -98,7 +98,10 @@ assert '      - "automation/execution-phase.json"' in workflow_gate
 harness_start = autopilot.index('if [ -n "$HARNESS" ]; then')
 harness_block = autopilot[harness_start:autopilot.index("      - uses: actions/upload-artifact@", harness_start)]
 assert "provider-waf-browser-session.yml" in harness_block
-assert "range(0,len(family),12)" in harness_block
+assert "ordered=[]" in harness_block
+assert "range(0,len(ordered),12)" in harness_block
+assert "family=[]" not in harness_block
+assert "batching is operational only" in harness_block
 assert "FIELD_PROVIDER_AUTOPILOT_TRANSPORT_COHORT" in harness_block
 assert "owner=causal-client-transport" in harness_block
 assert "architecture_learning=false" in harness_block

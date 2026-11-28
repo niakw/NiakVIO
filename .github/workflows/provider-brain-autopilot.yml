@@ -277,9 +277,11 @@ jobs:
             echo "FIELD_PROVIDER_AUTOPILOT dispatch=BRAIN_LEARNING providers=$LEARNING immediate=true budget_minutes=90 force=$FORCE_MODE publish_proposal=$publish_proposal owner=parallel-family-learning"
           fi
 
-          # Harness/Core-client transport debt is split by the exact causal
-          # execution-plan family. Each browser-session cohort is capped at 12;
-          # targeted workflow concurrency isolates cohorts instead of cancelling siblings.
+          # Harness/Core-client transport probes remain provider-local evidence.
+          # Schedule them in packed cohorts of at most 12 across execution-plan
+          # families: batching is operational only and MUST NOT imply a shared
+          # cause. This keeps browser/OkHttp/Tailscale probes parallel while
+          # avoiding one main-writing WAF workflow per tiny causal family.
           if [ -n "$HARNESS" ]; then
             cohort_file="$RUNNER_TEMP/autopilot-transport-cohorts.txt"
             HARNESS_CSV="$HARNESS" PLAN_PATH="$RUNNER_TEMP/provider-execution-plan.json" python - "$cohort_file" <<'PY'
@@ -287,22 +289,19 @@ jobs:
           from pathlib import Path
           eligible={x.strip().lower() for x in os.environ.get("HARNESS_CSV","").split(",") if x.strip()}
           plan=json.loads(Path(os.environ["PLAN_PATH"]).read_text(encoding="utf-8"))
-          lines=[]
+          ordered=[]
           seen=set()
           for row in plan.get("executions") or []:
               if row.get("lane")!="CORE_CLIENT_LEARNING":
                   continue
-              family=[]
               for raw in row.get("providers") or []:
                   provider=str(raw or "").strip().lower()
                   if provider in eligible and provider not in seen:
-                      seen.add(provider); family.append(provider)
-              for start in range(0,len(family),12):
-                  chunk=family[start:start+12]
-                  if chunk: lines.append(",".join(chunk))
-          missing=sorted(eligible-seen)
-          for start in range(0,len(missing),12):
-              chunk=missing[start:start+12]
+                      seen.add(provider); ordered.append(provider)
+          ordered.extend(sorted(eligible-seen))
+          lines=[]
+          for start in range(0,len(ordered),12):
+              chunk=ordered[start:start+12]
               if chunk: lines.append(",".join(chunk))
           Path(sys.argv[1]).write_text("\n".join(lines)+("\n" if lines else ""),encoding="utf-8")
           PY
