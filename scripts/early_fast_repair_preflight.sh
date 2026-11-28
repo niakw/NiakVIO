@@ -27,20 +27,79 @@ executable_paths=(
   automation/brain-repair-memory.json
   automation/brain-positive-program-memory.json
   automation/brain-repair-experience.json
-  automation/provider-repair-batch-plan-latest.json
   automation/provider-repair-batch-refined-latest.json
   automation/provider-repair-candidate-evidence.json
   provider-v3-quick-yield.json
   .github/workflows/provider-fast-repair.yml
 )
+base_executable_stable=false
 if git merge-base --is-ancestor "$GITHUB_SHA" "$remote_main" \
    && git diff --quiet "$GITHUB_SHA" "$remote_main" -- "${executable_paths[@]}"; then
-  echo "FIELD_PROVIDER_FAST_REPAIR_EARLY_SOURCE current=false executable_drift=false source=$GITHUB_SHA remote=$remote_main action=continue"
-  exit 0
+  base_executable_stable=true
 fi
 
 target_provider="${DISPATCH_PROVIDER:-}"
 target_providers="${DISPATCH_PROVIDERS:-}"
+
+# A regenerated global batch plan is census evidence, not executable code. For
+# an exact targeted Fast run, requeue only when that target's causal family
+# slice changed. Non-targeted runs remain fail-closed.
+if [ "$base_executable_stable" = "true" ]; then
+  if git diff --quiet "$GITHUB_SHA" "$remote_main" -- automation/provider-repair-batch-plan-latest.json; then
+    echo "FIELD_PROVIDER_FAST_REPAIR_EARLY_SOURCE current=false executable_drift=false causal_plan_drift=false source=$GITHUB_SHA remote=$remote_main action=continue"
+    exit 0
+  fi
+
+  early_targets="$target_providers"
+  if [ -z "$early_targets" ] && [ -n "$target_provider" ]; then
+    early_targets="$target_provider"
+  fi
+  if [ -z "$early_targets" ] && [ "$GITHUB_EVENT_NAME" = "push" ]; then
+    early_targets="$(git show "$GITHUB_SHA:.github/triggers/provider-fast-repair.json" 2>/dev/null \
+      | jq -r '[.targetProviders[]? | tostring | ascii_downcase | gsub("_"; "-")] | join(",")' \
+      || true)"
+  fi
+  early_targets="$(printf '%s' "$early_targets" | tr '[:upper:]_' '[:lower:]-' | sed 's/[[:space:]]//g')"
+
+  causal_plan_slice() {
+    local ref="$1"
+    git show "$ref:automation/provider-repair-batch-plan-latest.json" 2>/dev/null \
+      | jq -c --arg csv "$early_targets" '
+          ($csv | split(",") | map(select(length > 0)) | unique | sort) as $targets
+          | [
+              .groups[]?
+              | ([.providers[]? as $p | select($targets | index($p)) | $p] | unique | sort) as $matched
+              | select(($matched | length) > 0)
+              | {
+                  groupId: (.groupId // ""),
+                  repairScope: (.repairScope // ""),
+                  capabilityStrategy: (.capabilityStrategy // ""),
+                  runtimeFamilySignature: (.runtimeFamilySignature // ""),
+                  causalIssueSignature: (.causalIssueSignature // ""),
+                  evidenceDepthSignature: (.evidenceDepthSignature // ""),
+                  transportSignature: (.transportSignature // ""),
+                  selectionAuthorities: ((.selectionAuthorities // []) | sort),
+                  targetProviders: $matched,
+                  dynamicVariantTargetProviders: (
+                    [.dynamicVariantProviders[]? as $p | select($targets | index($p)) | $p]
+                    | unique | sort
+                  )
+                }
+            ]
+          | sort_by(.groupId)
+        ' 2>/dev/null
+  }
+
+  if [ -n "$early_targets" ]; then
+    old_plan_slice="$(causal_plan_slice "$GITHUB_SHA" || true)"
+    new_plan_slice="$(causal_plan_slice "$remote_main" || true)"
+    if [ -n "$old_plan_slice" ] && [ "$old_plan_slice" = "$new_plan_slice" ]; then
+      echo "FIELD_PROVIDER_FAST_REPAIR_EARLY_CAUSAL_PLAN targets=$early_targets changed=false authority=target-family-slice"
+      echo "FIELD_PROVIDER_FAST_REPAIR_EARLY_SOURCE current=false executable_drift=false causal_plan_drift=false source=$GITHUB_SHA remote=$remote_main action=continue"
+      exit 0
+    fi
+  fi
+fi
 waves="${DISPATCH_WAVES:-1}"
 budget="${DISPATCH_BUDGET:-1200}"
 rounds="${DISPATCH_MAX_ROUNDS:-3}"
