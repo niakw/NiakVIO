@@ -1274,6 +1274,61 @@ def unexecutable_llm_advisor_handoff(
             break
     return out
 
+def executed_evolved_strategy_rotation_pending(
+    brain_summary: dict[str, Any],
+) -> set[str]:
+    """Return providers whose coded post-exhaustion Bloc really ran and failed.
+
+    This is scheduler evidence only. The next wave must replan from the freshly
+    persisted negative memory; it does not inherit the current profile and it
+    grants no acceptance/publication authority. A generated child SHA plus a
+    rejected/progress observation is required so proposals/not_generated rows
+    cannot keep Repair alive.
+    """
+    attempts = [
+        row for row in brain_summary.get("attemptDiagnostics") or []
+        if isinstance(row, dict)
+    ]
+    out: set[str] = set()
+    for plan in (brain_summary.get("plans") or {}).values():
+        if not isinstance(plan, dict):
+            continue
+        provider = cid(plan.get("providerId"))
+        profile = str(plan.get("postExhaustionStrategyProfile") or "").strip().casefold()
+        inventory = {
+            str(value).strip().casefold()
+            for value in plan.get("postExhaustionCandidateProfiles") or []
+            if str(value).strip()
+        }
+        if not (
+            provider
+            and profile
+            and plan.get("strategyEscalated") is True
+            and str(plan.get("repairType") or "") == "evolved_strategy"
+            and str(plan.get("learningDisposition") or "") == "execute_bounded_evolved_strategy"
+            and any(candidate != profile for candidate in inventory)
+        ):
+            continue
+        generated = any(
+            cid(row.get("provider")) == provider
+            and str(row.get("profile") or "").strip().casefold() == profile
+            and str(row.get("phase") or "") == "attempts"
+            and str(row.get("status") or "") == "generated"
+            and bool(re.fullmatch(r"[a-f0-9]{64}", str(row.get("repairSha256") or "").strip().casefold()))
+            for row in attempts
+        )
+        observed_negative = any(
+            cid(row.get("provider")) == provider
+            and str(row.get("profile") or "").strip().casefold() == profile
+            and str(row.get("phase") or "") in {"rejected", "exploration_progress"}
+            and bool(str(row.get("status") or "").strip())
+            for row in attempts
+        )
+        if generated and observed_negative:
+            out.add(provider)
+    return out
+
+
 def exhausted_from_negative_memory(brain_summary: dict[str, Any]) -> set[str]:
     """Reclassify signatures that became exhausted during the just-finished wave."""
     policy = load(BRAIN_POLICY, {})
@@ -1761,7 +1816,11 @@ def main() -> int:
     # become eligible (Moiflix 46176069840), converting evidence into handoff
     # instead of a new executable hypothesis. The portfolio time budget remains
     # the hard runtime cutoff.
-    advisor_dynamic_wave_ceiling = max(requested_waves, 7)
+    # Keep room for at most three actually executed coded post-exhaustion
+    # Blocs after the six bounded advisor fingerprints. Per-provider counters
+    # below stop rotation after three coded attempts even when the run begins
+    # with already-persisted advisor debt.
+    advisor_dynamic_wave_ceiling = max(requested_waves, 9)
     if advisor_hypotheses > requested_waves:
         print(
             "FIELD_PROVIDER_BRAIN_ADVISOR_ROTATION "
@@ -1820,6 +1879,8 @@ def main() -> int:
     processed_providers: set[str] = set()
     sandbox_exploration_carryover: dict[str, dict[str, Any]] = {}
     advisor_rotation_priority: set[str] = set()
+    evolved_rotation_priority: set[str] = set()
+    evolved_rotation_counts: dict[str, int] = {}
     family_frontier_deferred_seen: set[str] = set()
     started_monotonic = time.monotonic()
     deadline_monotonic = started_monotonic + time_budget_seconds
@@ -1843,7 +1904,7 @@ def main() -> int:
             memory_before = repair_memory_fingerprint()
             frontier = repair_wave_frontier(
                 remaining,
-                pinned=advisor_rotation_priority,
+                pinned=advisor_rotation_priority | evolved_rotation_priority,
                 rows=rows,
             )
             wave_input = list(frontier.get("providers") or [])
@@ -2004,7 +2065,24 @@ def main() -> int:
                     if provider in untried_advisor
                     or provider in dynamic_advisor_rotation
                 }
+
+                # A real coded post-exhaustion child must be allowed to replan
+                # from its freshly persisted negative result. Otherwise the
+                # base v0-v3 debt plus this one final-variant failure makes
+                # exhausted_from_negative_memory() hand the provider to Learning
+                # exactly before the planner can select the next installed Bloc.
+                executed_evolved = (
+                    executed_evolved_strategy_rotation_pending(brain_summary)
+                    - harness_differential
+                )
+                evolved_rotation_pending: set[str] = set()
+                for provider in sorted(executed_evolved):
+                    count = evolved_rotation_counts.get(provider, 0) + 1
+                    evolved_rotation_counts[provider] = count
+                    if count < 3:
+                        evolved_rotation_pending.add(provider)
                 deferred.difference_update(advisor_rotation_pending)
+                deferred.difference_update(evolved_rotation_pending)
 
                 accepted_providers = {
                     cid(row.get("provider"))
@@ -2048,6 +2126,11 @@ def main() -> int:
                     "genericLearningHandoff": sorted(generic_learning_handoff),
                     "unexecutableLlmHandoff": sorted(unexecutable_llm_handoff),
                     "advisorRotationPending": sorted(advisor_rotation_pending),
+                    "evolvedStrategyRotationPending": sorted(evolved_rotation_pending),
+                    "evolvedStrategyExecutedCounts": {
+                        provider: evolved_rotation_counts.get(provider, 0)
+                        for provider in sorted(executed_evolved)
+                    },
                     "crossWaveExplorationCarryoverApplied": sorted(carryover_applied),
                     "crossWaveExplorationCarryoverCaptured": sorted(captured_carryover),
                     "advisorRemainingFingerprintCounts": {
@@ -2114,6 +2197,12 @@ def main() -> int:
                 )
             ]
             advisor_rotation_priority = set(advisor_rotation_this_wave)
+            evolved_rotation_priority = {
+                provider
+                for row in batch_reports
+                for provider in row.get("evolvedStrategyRotationPending") or []
+                if cid(provider)
+            }
             memory_after = repair_memory_fingerprint()
             experiment_memory_advanced = memory_after != memory_before
             wave_reports.append({
@@ -2140,6 +2229,8 @@ def main() -> int:
                 "deferredToLearningCount": len(deferred_this_wave),
                 "deferredToLearning": sorted(deferred_this_wave),
                 "advisorRotationPending": sorted(advisor_rotation_this_wave),
+                "evolvedStrategyRotationPending": sorted(evolved_rotation_priority),
+                "evolvedStrategyExecutedCounts": dict(sorted(evolved_rotation_counts.items())),
                 "remainingProviderCount": len(remaining),
                 "experimentMemoryAdvanced": experiment_memory_advanced,
                 "batches": batch_reports,
@@ -2150,20 +2241,30 @@ def main() -> int:
                     materialize(materialize_targets_this_wave)
                 break
 
+            rotation_pending = advisor_rotation_this_wave | evolved_rotation_priority
             if (
-                advisor_rotation_this_wave
+                rotation_pending
                 and wave >= waves
                 and waves < advisor_dynamic_wave_ceiling
             ):
                 previous_waves = waves
                 waves += 1
-                print(
-                    "FIELD_PROVIDER_BRAIN_ADVISOR_DYNAMIC_EXTENSION "
-                    f"wave={wave} previous_waves={previous_waves} effective_waves={waves} "
-                    f"ceiling={advisor_dynamic_wave_ceiling} "
-                    f"providers={','.join(sorted(advisor_rotation_this_wave))}",
-                    flush=True,
-                )
+                if advisor_rotation_this_wave:
+                    print(
+                        "FIELD_PROVIDER_BRAIN_ADVISOR_DYNAMIC_EXTENSION "
+                        f"wave={wave} previous_waves={previous_waves} effective_waves={waves} "
+                        f"ceiling={advisor_dynamic_wave_ceiling} "
+                        f"providers={','.join(sorted(advisor_rotation_this_wave))}",
+                        flush=True,
+                    )
+                if evolved_rotation_priority:
+                    print(
+                        "FIELD_PROVIDER_BRAIN_EVOLVED_DYNAMIC_EXTENSION "
+                        f"wave={wave} previous_waves={previous_waves} effective_waves={waves} "
+                        f"ceiling={advisor_dynamic_wave_ceiling} max_coded_attempts=3 "
+                        f"providers={','.join(sorted(evolved_rotation_priority))}",
+                        flush=True,
+                    )
 
             stalled_frontier = repeated_wave_no_frontier(
                 wave=wave,
@@ -2172,12 +2273,14 @@ def main() -> int:
                 exploration_progress_count=sum(
                     int(row.get("causalProgressCount") or 0) for row in batch_reports
                 ),
-                advisor_rotation_pending=bool(advisor_rotation_this_wave),
+                advisor_rotation_pending=bool(
+                    advisor_rotation_this_wave or evolved_rotation_priority
+                ),
                 observation_complete=bool(batch_reports) and all(
                     row.get("causalProgressObserved") is True for row in batch_reports
                 ),
             )
-            if advisor_rotation_this_wave and wave < waves:
+            if (advisor_rotation_this_wave or evolved_rotation_priority) and wave < waves:
                 decision = "rotate"
             elif stalled_frontier:
                 # Updating negative-memory counters is not evidence of a new
@@ -2294,6 +2397,7 @@ def main() -> int:
             "advisorHypothesisWaveBudget": advisor_hypotheses,
             "advisorDynamicWaveCeiling": advisor_dynamic_wave_ceiling,
             "postAdvisorConvergenceWaveReserved": advisor_dynamic_wave_ceiling >= 7,
+            "maxCodedPostExhaustionAttemptsPerProvider": 3,
             "effectiveWaves": waves,
             "initialStatuses": {
                 provider: str((rows.get(provider) or {}).get("status") or "unknown")

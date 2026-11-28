@@ -699,6 +699,51 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         mod.REPAIR_MEMORY,mod.BRAIN_POLICY=old_memory,old_policy
 
+# A generated + rejected coded post-exhaustion Bloc is not final portfolio
+# exhaustion. It must earn one bounded replan so the Node planner can choose
+# the next installed Bloc from fresh negative memory. Proposals/not_generated
+# rows and inventories with no alternate candidate remain closed.
+evolved_summary={
+    "attemptDiagnostics":[
+        {
+            "provider":"a","phase":"attempts","profile":"transport_request_differential_v1",
+            "status":"generated","repairSha256":"a"*64,
+        },
+        {
+            "provider":"a","phase":"rejected","profile":"transport_request_differential_v1",
+            "status":"no_streams","reasonCode":"required_category_playable_proof",
+        },
+    ],
+    "plans":{
+        "published:a":{
+            "providerId":"a",
+            "repairType":"evolved_strategy",
+            "learningDisposition":"execute_bounded_evolved_strategy",
+            "strategyEscalated":True,
+            "postExhaustionStrategyProfile":"transport_request_differential_v1",
+            "postExhaustionCandidateProfiles":[
+                "transport_request_differential_v1",
+                "provider_session_bootstrap_replay_v1",
+            ],
+        }
+    },
+}
+assert mod.executed_evolved_strategy_rotation_pending(evolved_summary)=={"a"}
+assert mod.executed_evolved_strategy_rotation_pending({
+    **evolved_summary,
+    "attemptDiagnostics":[{
+        **evolved_summary["attemptDiagnostics"][0],
+        "status":"not_generated","repairSha256":"",
+    }],
+})==set()
+assert mod.executed_evolved_strategy_rotation_pending({
+    **evolved_summary,
+    "plans":{"published:a":{
+        **evolved_summary["plans"]["published:a"],
+        "postExhaustionCandidateProfiles":["transport_request_differential_v1"],
+    }},
+})==set()
+
 source=SCRIPT.read_text(encoding="utf-8")
 assert '"healthConcurrency": health_concurrency_setting' in source
 assert '"healthConcurrencyMode": "fixed" if health_concurrency_setting else "auto-per-batch"' in source
@@ -723,6 +768,9 @@ for required in (
     "deferredToLearning",
     "experimentExhausted",
     "learningDisposition",
+    "executed_evolved_strategy_rotation_pending",
+    "FIELD_PROVIDER_BRAIN_EVOLVED_DYNAMIC_EXTENSION",
+    "maxCodedPostExhaustionAttemptsPerProvider",
     "repairQueue",
     "time_budget_exhausted",
     "resumeRecommended",
