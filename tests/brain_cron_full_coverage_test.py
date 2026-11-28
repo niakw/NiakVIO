@@ -263,7 +263,9 @@ def main() -> int:
     assert '--output-stage staging-learning' in workflow
     assert '--stage "${NIAKVIO_LEARNING_EXECUTION_STAGE:-staging-reconstruction}"' in workflow
     assert "brain_learning_published_parent_stage_test.py" in workflow
-    assert "seen_method_sets" in queue_source, "Learning must stop repeating an exhausted method set"
+    assert "seen_experiment_identities" in queue_source, "Learning must stop repeating an exact exhausted experiment identity"
+    assert "learning_attempt_identity(" in queue_source, "Learning anti-loop guard lost exact variant/generation/fingerprint identity"
+    assert "FIELD_BRAIN_EXPERIMENT_REPEAT_GUARD" in queue_source, "Learning anti-loop stop telemetry disappeared"
     assert "retryProviders" in queue_source and "pendingProviders" in queue_source, "cross-day queue persistence disappeared"
     assert "interleave(" in queue_source, "retry work must not starve unseen providers"
     assert '"tv,desktop,mobile"' not in queue_source, "legacy per-command Lab CLI returned"
