@@ -1,3 +1,10 @@
+## 2026-11-29 — Fast 46203783945 : Learning g2→g5 respecté dans le test (0 réparation)
+
+- Fast Moiflix [46203783945](https://github.com/niakw/NiakVIO/actions/runs/46203783945), source `84dc2b7c604e258cd7bab227d2bbc6788bf47ff7`, a de nouveau été arrêté **avant Repair** par le préflight. Les contrats ledger/import ont repassé.
+- Nouvelle assertion : le fixture exact-meta n'épuisait que `v4/g2`; en mode Learning, la policy du test fixe `maxLearningGenerationsPerSignature=5`. Le planner a donc correctement choisi `v4/g3` et refusé l'autorité meta-gap.
+- Fixture corrigé pour reproduire le vrai budget : v0-v3 exécutés négatifs + v4/g2, g3, g4 et g5 avec les profils générationnels correspondants. Aucun changement du planner, des budgets ou des gates produit.
+- Trigger Moiflix réarmé retry 68, mêmes 3 vagues / 1200 s / 3 rounds, FORCE=false. **0 réparation certifiée**.
+
 ## 2026-11-29 — Fast 46203579788 : préflight correctement bloqué, test meta-gap corrigé (0 réparation)
 
 - Fast Moiflix [46203579788](https://github.com/niakw/NiakVIO/actions/runs/46203579788), source `a3918e89021ad5484bd8dddbef9f92a87f53d612`, n'a exécuté **aucun Repair** : `Validate fast lane contracts` a échoué dans `brain_llm_advisor_execution_test.py:135`.

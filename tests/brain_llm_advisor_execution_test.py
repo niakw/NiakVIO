@@ -139,8 +139,8 @@ exact_meta_exhausted_memory=[
         "providerId":"synthetic-llm-advisor",
         "failureClass":"route_proven_gap",
         "experimentVariant":variant,
-        "experimentGeneration":2 if variant==4 else 1,
-        "profile":"proven_route_terminal_traversal_v1" if variant==4 else "adaptive_runtime_recovery",
+        "experimentGeneration":1,
+        "profile":"adaptive_runtime_recovery",
         "failures":1,
         "consecutiveFailures":1,
         "successes":0,
@@ -148,7 +148,26 @@ exact_meta_exhausted_memory=[
         "lastOutcome":"rejected",
         "lastReason":"executed_candidate_failed_validation",
     }
-    for variant in range(5)
+    for variant in range(4)
+] + [
+    {
+        "providerId":"synthetic-llm-advisor",
+        "failureClass":"route_proven_gap",
+        "experimentVariant":4,
+        "experimentGeneration":generation,
+        "profile":(
+            "proven_route_terminal_traversal_v1"
+            if generation <= 2
+            else f"proven_route_terminal_traversal_v1_g{generation}"
+        ),
+        "failures":1,
+        "consecutiveFailures":1,
+        "successes":0,
+        "executionObserved":True,
+        "lastOutcome":"rejected",
+        "lastReason":"executed_candidate_failed_validation",
+    }
+    for generation in range(2, 6)
 ]
 exact_meta=plan(
     "learning",
