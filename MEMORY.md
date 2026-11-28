@@ -1,3 +1,9 @@
+## 2026-11-28 — V97.1 : contrat Fast aligné avant replay multi-Bloc
+
+- Fast auto [46181591391](https://github.com/niakw/NiakVIO/actions/runs/46181591391), SHA `c660159f`, n'a exécuté **aucun Repair** : la phase `Validate fast lane contracts` a échoué sur une assertion littérale obsolète de `brain_multi_advisor_same_run_test.py` qui attendait encore `advisor_dynamic_wave_ceiling=7`.
+- Ce rejet est un garde d'infrastructure correct, pas un échec provider. `01657637` aligne le contrat sur V97 : plafond 9, `maxCodedPostExhaustionAttemptsPerProvider=3`, télémétrie `FIELD_PROVIDER_BRAIN_EVOLVED_DYNAMIC_EXTENSION` et état `evolved_rotation_priority` obligatoires. Les règles d'acceptation média/identité restent inchangées.
+- Le Non-Regression de `3befa4ca` était déjà SUCCESS [46181417524](https://github.com/niakw/NiakVIO/actions/runs/46181417524). Le replay V97.1 reste Moiflix seul sur le census courant `46181148848` / `d8aefd830cd3a3a06d1fc2edcbbf944dced8407b`, sans FORCE. **0 réparation** comptée avant exécution réelle.
+
 ## 2026-11-28 — V97 : rotation bornée entre Blocs post-exhaustion
 
 - Replay V96 Fast [46180739343](https://github.com/niakw/NiakVIO/actions/runs/46180739343), SHA `358119ca`, census `46181148848` : **SUCCESS workflow, 0 réparation certifiée**. La persistance de mémoire a évité de repayer les six anciens fingerprints : wave 1 a exécuté un dernier advisor `player_media_extractor_v1`, puis wave 2 a réellement sélectionné `postExhaustionStrategyProfile=transport_request_differential_v1`, `repairType=evolved_strategy`, `strategyEscalated=true`.
