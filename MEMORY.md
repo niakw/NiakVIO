@@ -1,3 +1,8 @@
+## 2026-11-29 — Audit indépendant du rendement Brain (0 réparation)
+
+- Main audité `a99ddee7a03b479631207629491d0e2c8f932441`; mémoire Learning `d5906630e589b5eaadc0c9e052cf830f2142208b`; census 46194220517: 6/111 FULL OK, dernière tentative 46192936549: 0 acceptation. 2749 lignes Learning, 2403 déclarées exécutées; 35 avec les deux empreintes, 47 avec résultat détaillé. Les données historiques sans provenance ne sont pas reconstituées artificiellement.
+- Audit agrégé reproductible : `scripts/audit_brain_yield.mjs`, contrat synthétique `tests/brain_yield_audit_test.mjs`, rapport `automation/brain-yield-audit-2026-11-29.json`, analyse `docs/BRAIN_YIELD_AUDIT_2026-11-29.md`. Pas de modification provider, manifest, règle d'acceptation ou autorité de publication. Le contrat a été vérifié en JS sur fixture synthétique; CI Node exacte à qualifier. Benchmark de capacité réelle sur fixtures autorisées reste à exécuter. Sécurité 46197232314 en échec (455 ouvertes, 78 high/critical courantes), Learning 46195579819 échec d'ancrage FORCE.
+
 ## 2026-11-28 — V98 : verdict causal inter-vagues, REMAT→Learning lié aux bytes exacts
 
 - État produit à ce checkpoint : census courant [46185932681](https://github.com/niakw/NiakVIO/actions/runs/46185932681), source `bd269d120d8ddbafbefae426154f0935d0a7a846` : **6/111 FULL OK**, repairQueue **12**, **0 nouvelle réparation certifiée**. Les succès CI/Repair ci-dessous ne changent pas ce compteur sans média terminal/playable + identité correcte + non-régression.

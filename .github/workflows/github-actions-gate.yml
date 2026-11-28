@@ -245,6 +245,9 @@ jobs:
           python3 tests/platform_runtime_projection_authority_test.py
           python3 tests/nuvio_portable_stream_result_contract_test.py
 
+      - name: Validate read-only Brain yield audit accounting
+        run: node tests/brain_yield_audit_test.mjs
+
       - name: Validate workflow architecture contracts
         run: |
           python3 tests/workflow_security_policy_test.py
