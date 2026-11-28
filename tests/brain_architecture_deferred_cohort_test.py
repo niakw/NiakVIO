@@ -286,13 +286,17 @@ with tempfile.TemporaryDirectory() as force_td:
         "--summary", str(force_summary),
         "--markdown", str(force_markdown),
     ]
-    subprocess.run(
+    force_completed = subprocess.run(
         force_cmd,
         cwd=ROOT,
         capture_output=True,
         text=True,
-        check=True,
         timeout=20,
+    )
+    assert force_completed.returncode == 0, (
+        "architecture FORCE exact-target builder failed\n"
+        f"stdout:\n{force_completed.stdout}\n"
+        f"stderr:\n{force_completed.stderr}"
     )
     forced = json.loads(force_summary.read_text(encoding="utf-8"))
     assert forced["architectureForce"] is True, forced
