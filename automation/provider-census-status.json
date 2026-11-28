@@ -3527,16 +3527,15 @@
       "statusRepairEligible": true,
       "repairEligible": false,
       "testedThisRun": true,
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
       "networkDifferentialClass": "residential-route-still-blocked",
       "networkDifferentialEvidence": [
         "anime: github-browser=browser_timeout, github-okhttp=okhttp_jvm_http_error, github-desktop-okhttp=okhttp_jvm_http_error, github-direct=direct_http_http_error, residential-browser=browser_timeout, residential-okhttp=okhttp_jvm_http_error, residential-desktop-okhttp=okhttp_jvm_http_error, residential-direct=direct_http_http_error",
@@ -5886,8 +5885,8 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "46183148402-waf-transport",
-  "harnessEvidenceSha": "c92792f70db7b3117b8813fd1d7aa83c46f211c3",
+  "harnessEvidenceRunId": "46183150500-waf-transport",
+  "harnessEvidenceSha": "96ac58d024d8302432d27037049856d1115892f3",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "anikototv",
@@ -5895,7 +5894,6 @@
     "emnexmovies",
     "hianime",
     "moiflix",
-    "rivestream-app",
     "watchott",
     "youtitou"
   ],
@@ -5918,7 +5916,6 @@
     "emnexmovies",
     "hianime",
     "moiflix",
-    "rivestream-app",
     "watchott",
     "youtitou"
   ],
@@ -7008,6 +7005,7 @@
         "debugStage": "provider_network_http_error",
         "sampleCount": 4,
         "sampleDebugStages": [
+          "provider_network_exception",
           "provider_network_http_error"
         ],
         "sampleStatuses": [
@@ -7022,9 +7020,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "08f49980eafa60f33625f10d382589c9b26e5d69",
+          "sourceNiakvioSha": "68e5b35de2d4a98ae9888756a3cb8fe3fd4827cb",
           "providerBundleSha256": "cb7434dff716bfe36cd6df58ac914edb89dba07954dcf8e215dfc1f6c84eee30",
-          "runId": "46181634234",
+          "runId": "46183150500",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -7052,9 +7050,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "08f49980eafa60f33625f10d382589c9b26e5d69",
+          "sourceNiakvioSha": "68e5b35de2d4a98ae9888756a3cb8fe3fd4827cb",
           "providerBundleSha256": "cb7434dff716bfe36cd6df58ac914edb89dba07954dcf8e215dfc1f6c84eee30",
-          "runId": "46181634234",
+          "runId": "46183150500",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -7082,9 +7080,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "08f49980eafa60f33625f10d382589c9b26e5d69",
+          "sourceNiakvioSha": "68e5b35de2d4a98ae9888756a3cb8fe3fd4827cb",
           "providerBundleSha256": "cb7434dff716bfe36cd6df58ac914edb89dba07954dcf8e215dfc1f6c84eee30",
-          "runId": "46181634234",
+          "runId": "46183150500",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8872,13 +8870,13 @@
         "youtitou"
       ],
       "replayedProviders": [
-        "rivestream-app"
+        "emnexmovies"
       ],
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
       "sourceNiakvioSha": "68e5b35de2d4a98ae9888756a3cb8fe3fd4827cb",
-      "runId": "46183148402",
+      "runId": "46183150500",
       "proofAuthority": false,
       "publicationAuthority": false
     },
