@@ -1,3 +1,8 @@
+## 2026-11-29 — Contrôle indépendant de composition causale (aucune réparation provider)
+
+- Audit du code sur `dd85aad4c16ac7fa52a481bc0232eda0c2bcb7b6`: la variation meta-gap dépend de l'identifiant et de la génération; le classement latest_failure privilégie génération/variante/compteurs plutôt que fraîcheur. Learning: 45 compétences validées déclarées, 0 trusted, 15 lignes avec les deux empreintes et résultat détaillé sur 2403 déclarées exécutées.
+- Contrôle synthétique hors réseau `tests/brain_causal_composition_benchmark.mjs`: composition causale 4/4 (13 évaluations), variantes isolées 1/4 (17), référence exhaustive 4/4 (54). Holdout négatif et capacité absente rejetés. Rapport `docs/BRAIN_CAUSAL_COMPOSITION_CONTROL_2026-11-29.md`. Ce test ne valide ni le Brain de production ni un provider; aucune règle produit modifiée. CI exacte à vérifier.
+
 ## 2026-11-29 — Audit indépendant du rendement Brain (0 réparation)
 
 - Main audité `a99ddee7a03b479631207629491d0e2c8f932441`; mémoire Learning `d5906630e589b5eaadc0c9e052cf830f2142208b`; census 46194220517: 6/111 FULL OK, dernière tentative 46192936549: 0 acceptation. 2749 lignes Learning, 2403 déclarées exécutées; 35 avec les deux empreintes, 47 avec résultat détaillé. Les données historiques sans provenance ne sont pas reconstituées artificiellement.

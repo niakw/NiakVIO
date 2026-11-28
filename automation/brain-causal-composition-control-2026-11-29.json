@@ -1,0 +1,123 @@
+{
+  "sourceMainSha": "dd85aad4c16ac7fa52a481bc0232eda0c2bcb7b6",
+  "schemaVersion": 1,
+  "scope": "synthetic inventory transformation, offline, no production authority",
+  "outcomes": [
+    {
+      "name": "parse-only",
+      "isolated": {
+        "evaluations": 2,
+        "oraclePass": true,
+        "holdoutPass": true,
+        "retainedStages": []
+      },
+      "guided": {
+        "evaluations": 2,
+        "oraclePass": true,
+        "holdoutPass": true,
+        "retainedStages": [
+          "parse"
+        ]
+      },
+      "exhaustive": {
+        "evaluations": 16,
+        "oraclePass": true,
+        "holdoutPass": true,
+        "retainedStages": []
+      }
+    },
+    {
+      "name": "identity-and-dedup",
+      "isolated": {
+        "evaluations": 5,
+        "oraclePass": false,
+        "holdoutPass": false,
+        "retainedStages": []
+      },
+      "guided": {
+        "evaluations": 3,
+        "oraclePass": true,
+        "holdoutPass": true,
+        "retainedStages": [
+          "identity",
+          "duplicate"
+        ]
+      },
+      "exhaustive": {
+        "evaluations": 6,
+        "oraclePass": true,
+        "holdoutPass": true,
+        "retainedStages": []
+      }
+    },
+    {
+      "name": "parse-and-unit",
+      "isolated": {
+        "evaluations": 5,
+        "oraclePass": false,
+        "holdoutPass": false,
+        "retainedStages": []
+      },
+      "guided": {
+        "evaluations": 3,
+        "oraclePass": true,
+        "holdoutPass": true,
+        "retainedStages": [
+          "parse",
+          "unit"
+        ]
+      },
+      "exhaustive": {
+        "evaluations": 16,
+        "oraclePass": true,
+        "holdoutPass": true,
+        "retainedStages": []
+      }
+    },
+    {
+      "name": "all-four",
+      "isolated": {
+        "evaluations": 5,
+        "oraclePass": false,
+        "holdoutPass": false,
+        "retainedStages": []
+      },
+      "guided": {
+        "evaluations": 5,
+        "oraclePass": true,
+        "holdoutPass": true,
+        "retainedStages": [
+          "parse",
+          "identity",
+          "unit",
+          "duplicate"
+        ]
+      },
+      "exhaustive": {
+        "evaluations": 16,
+        "oraclePass": true,
+        "holdoutPass": true,
+        "retainedStages": []
+      }
+    }
+  ],
+  "unsupported": {
+    "oraclePass": false,
+    "evaluations": 2
+  },
+  "holdoutRejects": true,
+  "totals": {
+    "isolated": {
+      "solved": 1,
+      "evaluations": 17
+    },
+    "guided": {
+      "solved": 4,
+      "evaluations": 13
+    },
+    "exhaustive": {
+      "solved": 4,
+      "evaluations": 54
+    }
+  }
+}
