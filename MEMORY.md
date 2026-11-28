@@ -1,3 +1,9 @@
+## 2026-11-29 — Qualification réelle de composition causale : Moiflix lancé (0 réparation au lancement)
+
+- Source de test: composition cumulative `8fd7e0f970c366a0b82f26816be5102b62fe5b5b`, census courant `46194220517` / `5837c6ce15ed17c56f05a5df84bf5cd6ed203994`. Trigger Fast ciblé uniquement sur **Moiflix**, 3 vagues, 1200 s, 3 rounds/batch, FORCE désactivé, publication uniquement après les gates ordinaires.
+- Le Fast workflow exécute avant Repair les contrats `brain_learning_queue_experiment_ledger_test`, `brain_learning_memory_import_test`, `brain_llm_advisor_execution_test`, `brain_multi_advisor_same_run_test` et `brain_declarative_meta_gap_strategy_test`. Critère mécanisme: fingerprint exact réellement exécuté, persistance de sa composition; si un progrès byte-pinned sans régression apparaît, la vague suivante doit conserver ce seed et changer une seule dimension. Critère produit inchangé: identité correcte + média terminal/playable + retest/non-régression, sinon **0 réparation**.
+- Aucun provider n'est pré-modifié par le trigger. La mutation doit venir du Brain.
+
 ## 2026-11-29 — Composition causale cumulative, byte-pinned (0 réparation)
 
 - Base `5b2485a1fe2dcaeac14b0f590028ee13fc98fa96`. Le synthétiseur meta-gap variait encore plusieurs paramètres via un seed `provider:generation`; il ne pouvait pas conserver proprement une configuration ayant produit un progrès intermédiaire. La nouvelle logique traite génération 0 comme le seed exact puis explore **une seule dimension publique à la fois** (route, recette, ordre de rôle, budget ou capacité booléenne).
