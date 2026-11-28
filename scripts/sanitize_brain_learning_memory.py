@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Sanitize persistent Brain Learning memory for read-only Repair priors.
 
-Only validated learned skill metadata crosses from brain-learning/proposals into
-Fast Repair. Proposals, provider patches, endpoints, native diagnostics and
-publication authority are deliberately discarded.
+Validated learned skill metadata and a bounded, sanitized executed-negative
+experiment ledger cross from brain-learning/proposals into Repair. The ledger is
+prior-only: it may prevent re-running an already rejected hypothesis, but it
+never grants mutation, proof, acceptance, or publication authority. Proposals,
+provider patches, endpoints, native diagnostics and raw execution content are
+deliberately discarded.
 """
 from __future__ import annotations
 
@@ -39,6 +42,91 @@ def clean_list(value: object, limit: int, item_limit: int) -> list[str]:
         if text and text not in out:
             out.append(text)
     return out
+
+
+def safe_int(value: object, limit: int = 1000000) -> int:
+    try:
+        return max(0,min(limit,int(value or 0)))
+    except (TypeError,ValueError,OverflowError):
+        return 0
+
+
+def sanitize_experiment(raw: object) -> dict[str, Any] | None:
+    """Retain only explicit executed/generation-negative evidence, never payloads."""
+    if not isinstance(raw,dict):
+        return None
+    outcome=str(raw.get("lastOutcome") or "").strip().casefold().replace("-","_")
+    execution=raw.get("executionObserved") is True and outcome not in {"not_generated","profile_unavailable"}
+    generation=raw.get("generationAttemptObserved") is True or outcome=="not_generated"
+    if not execution and not generation:
+        return None
+    if outcome in {"accepted","verified","success"}:
+        return None
+    try:
+        provider=clean_text(raw.get("providerId"),160).casefold().replace("_","-")
+        signature=clean_text(raw.get("signature"),160)
+        profile=clean_text(raw.get("profile"),96).casefold()
+        failure=clean_text(raw.get("failureClass"),96).casefold().replace("-","_")
+        if not provider or not signature or not profile:
+            return None
+        parent_sha=clean_text(raw.get("parentArtifactSha256"),64).casefold()
+        parent_authority=clean_text(raw.get("parentAuthority"),80).casefold()
+        positive_fp=clean_text(raw.get("positiveProgramFingerprint"),256).casefold()
+        strategy_fp=clean_text(raw.get("strategyImplementationFingerprint"),256).casefold()
+        llm_fp=clean_text(raw.get("llmAdvisorExperimentFingerprint"),64).casefold()
+        capability=clean_text(raw.get("capabilityStrategy"),96).casefold()
+        stage=clean_text(raw.get("observedPipelineStage"),64).casefold()
+        version=clean_text(raw.get("providerVersion") or "*",64)
+    except ValueError:
+        return None
+
+    try:
+        last_reason=clean_text(raw.get("lastReason"),240)
+    except ValueError:
+        last_reason="unsafe-detail-redacted"
+
+    evidence_raw=raw.get("lastExecutionEvidence") if isinstance(raw.get("lastExecutionEvidence"),dict) else {}
+    try:
+        exploration_reason=clean_text(evidence_raw.get("explorationReason"),120)
+    except ValueError:
+        exploration_reason="unsafe-detail-redacted"
+    evidence={
+        "streamsReturnedBefore":safe_int(evidence_raw.get("streamsReturnedBefore"),10000),
+        "streamsReturnedAfter":safe_int(evidence_raw.get("streamsReturnedAfter"),10000),
+        "streamsPlayableBefore":safe_int(evidence_raw.get("streamsPlayableBefore"),10000),
+        "streamsPlayableAfter":safe_int(evidence_raw.get("streamsPlayableAfter"),10000),
+        "identityContradictionsBefore":safe_int(evidence_raw.get("identityContradictionsBefore"),10000),
+        "identityContradictionsAfter":safe_int(evidence_raw.get("identityContradictionsAfter"),10000),
+        "explorationReason":exploration_reason,
+    }
+    return {
+        "providerId":provider,
+        "providerVersion":version,
+        "parentArtifactSha256":parent_sha,
+        "parentAuthority":parent_authority,
+        "failureClass":failure,
+        "signature":signature,
+        "profile":profile,
+        "positiveProgramFingerprint":positive_fp,
+        "strategyImplementationFingerprint":strategy_fp,
+        "llmAdvisorExperimentFingerprint":llm_fp,
+        "experimentVariant":safe_int(raw.get("experimentVariant"),1000),
+        "experimentGeneration":max(1,safe_int(raw.get("experimentGeneration"),1000)),
+        "capabilityStrategy":capability,
+        "observedPipelineStage":stage,
+        "attempts":safe_int(raw.get("attempts")),
+        "failures":safe_int(raw.get("failures")),
+        "consecutiveFailures":safe_int(raw.get("consecutiveFailures")),
+        "successes":safe_int(raw.get("successes")),
+        "progresses":safe_int(raw.get("progresses")),
+        "lastOutcome":outcome,
+        "lastReason":last_reason,
+        "executionObserved":execution,
+        "causalExerciseObserved":raw.get("causalExerciseObserved") is True,
+        "generationAttemptObserved":generation,
+        "lastExecutionEvidence":evidence,
+        "memoryRole":"sanitized-learning-negative-prior",
+    }
 
 
 def sanitize_skill(raw: object) -> dict[str, Any] | None:
@@ -91,6 +179,12 @@ def sanitize(value: dict[str, Any]) -> dict[str, Any]:
             safe_key=clean_text(key or skill["id"],192)
             if safe_key:
                 skills[safe_key]=skill
+    raw_memory=value.get("experimentMemory") if isinstance(value.get("experimentMemory"),dict) else {}
+    experiments=[]
+    for raw in (raw_memory.get("entries") or [])[:16000]:
+        item=sanitize_experiment(raw)
+        if item is not None:
+            experiments.append(item)
     return {
         "schemaVersion":1,
         "sourceSchemaVersion":max(0,int(value.get("schemaVersion") or 0)),
@@ -99,11 +193,13 @@ def sanitize(value: dict[str, Any]) -> dict[str, Any]:
         "productionWritesAllowed":False,
         "learnedSkills":skills,
         "learnedSkillCount":len(skills),
+        "experimentMemory":{"schemaVersion":1,"entries":experiments},
+        "negativeExperimentCount":len(experiments),
         "discardedFields":[
-            "proposals","experimentMemory","learningQueue","nativeReaderRepairMemory",
-            "historicalTraining","nativeFeedback",
+            "proposals","learningQueue","nativeReaderRepairMemory",
+            "historicalTraining","nativeFeedback","rawExecutionContent",
         ],
-        "policy":"hypothesis-prior-only; ordinary Repair policy and current-byte gates remain authoritative",
+        "policy":"hypothesis-and-negative-prior-only; ordinary Repair policy and current-byte gates remain authoritative",
     }
 
 
@@ -115,7 +211,7 @@ def main() -> int:
     payload=sanitize(load(args.input))
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"FIELD_BRAIN_LEARNING_MEMORY_IMPORT skills={payload['learnedSkillCount']} source_schema={payload['sourceSchemaVersion']}")
+    print(f"FIELD_BRAIN_LEARNING_MEMORY_IMPORT skills={payload['learnedSkillCount']} negative_experiments={payload['negativeExperimentCount']} source_schema={payload['sourceSchemaVersion']}")
     return 0
 
 

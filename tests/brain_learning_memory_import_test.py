@@ -57,12 +57,47 @@ raw={
         },
     },
     "proposals":[{"danger":"must not cross"}],
-    "experimentMemory":{"entries":[{"providerId":"x"}]},
+    "experimentMemory":{"entries":[
+        {
+            "providerId":"x",
+            "providerVersion":"*",
+            "failureClass":"content_identity_gap",
+            "signature":"sig-x",
+            "profile":"identity_alias_search_traversal_v1",
+            "experimentVariant":1,
+            "experimentGeneration":2,
+            "failures":1,
+            "consecutiveFailures":1,
+            "executionObserved":True,
+            "lastOutcome":"rejected",
+            "lastReason":"exploration_request_amplification_without_frontier",
+            "lastExecutionEvidence":{
+                "streamsReturnedBefore":11,
+                "streamsReturnedAfter":0,
+                "streamsPlayableBefore":0,
+                "streamsPlayableAfter":0,
+                "identityContradictionsBefore":20,
+                "identityContradictionsAfter":0,
+                "explorationReason":"exploration_request_amplification_without_frontier",
+            },
+        },
+        {
+            "providerId":"ignored",
+            "signature":"not-executed",
+            "profile":"adaptive_runtime_recovery",
+            "executionObserved":False,
+            "lastOutcome":"rejected",
+            "failures":99,
+        },
+    ]},
 }
 safe=san.sanitize(raw)
 assert safe["learnedSkillCount"]==2,safe
 assert "proposals" not in safe,safe
-assert "experimentMemory" not in safe,safe
+assert safe["negativeExperimentCount"]==1,safe
+assert len(safe["experimentMemory"]["entries"])==1,safe
+assert safe["experimentMemory"]["entries"][0]["providerId"]=="x",safe
+assert safe["experimentMemory"]["entries"][0]["lastExecutionEvidence"]["identityContradictionsBefore"]==20,safe
 assert safe["learnedSkills"]["trusted-demo"]["autoApply"] is False
 assert safe["learnedSkills"]["candidate-demo"]["signatures"] == ["sig-candidate"]
 assert safe["learnedSkills"]["candidate-demo"]["capabilityStrategies"] == ["mixed_embed_resolver"]
@@ -72,6 +107,10 @@ with TemporaryDirectory() as td:
     p=Path(td)/"learning.json"
     p.write_text(json.dumps(safe),encoding="utf-8")
     runtime.LEARNING_MEMORY_PATH=p
+    repair_path=Path(td)/"repair.json"
+    repair_path.write_text(json.dumps({"schemaVersion":1,"entries":[]}),encoding="utf-8")
+    old_repair_path=runtime.REPAIR_MEMORY_PATH
+    runtime.REPAIR_MEMORY_PATH=repair_path
     skills=runtime.learned_skills()
     assert "trusted-demo" in skills,skills
     assert "candidate-demo" in skills,skills
@@ -94,6 +133,15 @@ with TemporaryDirectory() as td:
     assert "trusted-demo" in production,production
     assert "candidate-demo" in production,production
     assert production["candidate-demo"]["familyPriorOnly"] is True,production
+    old_mode=__import__("os").environ.get("NUVIO_BRAIN_PLANNER_MODE")
+    __import__("os").environ["NUVIO_BRAIN_PLANNER_MODE"]="repair"
+    negative=runtime.repair_memory()["entries"]
+    assert any(row.get("providerId")=="x" and row.get("profile")=="identity_alias_search_traversal_v1" for row in negative),negative
+    if old_mode is None:
+        __import__("os").environ.pop("NUVIO_BRAIN_PLANNER_MODE",None)
+    else:
+        __import__("os").environ["NUVIO_BRAIN_PLANNER_MODE"]=old_mode
+    runtime.REPAIR_MEMORY_PATH=old_repair_path
     runtime.policy=original_policy
 
 unsafe=dict(raw)

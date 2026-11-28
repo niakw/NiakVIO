@@ -82,7 +82,9 @@ try:
                 "executionObserved": True,
             }]},
         }), encoding="utf-8")
-        os.environ["NUVIO_BRAIN_PLANNER_MODE"] = "learning"
+        # Fast/Canonical Repair must inherit the sanitized executed-negative
+        # Learning ledger too; otherwise every SHA drift can replay old failures.
+        os.environ["NUVIO_BRAIN_PLANNER_MODE"] = "repair"
         runtime.POLICY_PATH.write_text(
             json.dumps({"production": {"negativeExperimentMemory": {"maxEntries": 1000}}}),
             encoding="utf-8",
@@ -93,7 +95,7 @@ try:
             r.get("providerId") == "animekai"
             and r.get("signature") == "new-executed-evidence"
             for r in with_new
-        ), "new Learning evidence lost to a pre-merge array slice"
+        ), "new Learning evidence was not imported into production Repair memory"
         runtime.POLICY_PATH.write_text(
             json.dumps({"production": {"negativeExperimentMemory": {"maxEntries": 16000}}}),
             encoding="utf-8",

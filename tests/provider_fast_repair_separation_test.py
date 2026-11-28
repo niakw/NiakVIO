@@ -110,6 +110,7 @@ assert "FIELD_PROVIDER_FAST_REPAIR_REQUEUE skipped=no_executable_or_causal_evide
 assert 'git merge-base --is-ancestor "$GITHUB_SHA" "$remote_main"' in workflow
 assert 'git diff --quiet "$GITHUB_SHA" "$remote_main" --' in workflow
 assert "automation/brain-repair-memory.json" in workflow
+assert '--negative-memory "$RUNNER_TEMP/brain-learning-fast-repair.json"' in workflow
 assert "automation/brain-positive-program-memory.json" in workflow
 assert "automation/provider-repair-candidate-evidence.json" in workflow
 assert "automation/provider-repair-batch-refined-latest.json" in workflow

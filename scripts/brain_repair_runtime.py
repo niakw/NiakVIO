@@ -1007,15 +1007,19 @@ def repair_memory() -> dict[str, Any]:
     capacity = _negative_memory_capacity()
     entries = [row for row in (value.get("entries") or []) if isinstance(row, dict)]
 
-    # Production Repair remains anchored to automation/brain-repair-memory.json.
-    # Only the isolated Learning planner may overlay the read-only sanitized
-    # experiment memory published by the previous Learning phase.
-    if str(os.environ.get("NUVIO_BRAIN_PLANNER_MODE") or "").strip().casefold() == "learning":
+    # Production Repair remains anchored to automation/brain-repair-memory.json,
+    # but Fast/Canonical Repair may also consume the read-only SANITIZED negative
+    # experiment ledger imported from brain-learning/proposals. This ledger has no
+    # success/publication authority: it only prevents re-running exact hypotheses
+    # that Learning already executed and rejected. Learning mode uses the same
+    # merge, so both lanes reason from one bounded negative history.
+    learning_entries = _learning_experiment_entries()
+    if learning_entries:
         merged: dict[tuple[Any, ...], dict[str, Any]] = {
             _memory_entry_key(row): copy.deepcopy(row)
             for row in entries
         }
-        for incoming in _learning_experiment_entries():
+        for incoming in learning_entries:
             key = _memory_entry_key(incoming)
             current = merged.get(key)
             if current is None:
