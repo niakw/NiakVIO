@@ -1335,21 +1335,45 @@ jobs:
 
       - name: Materialize Brain self-architecture proposal
         shell: bash
+        env:
+          ARCHITECTURE_FORCE: ${{ steps.learning-slot.outputs.architecture_force }}
+          TARGET_PROVIDER: ${{ steps.learning-slot.outputs.target_provider }}
+          TARGET_PROVIDERS: ${{ steps.learning-slot.outputs.target_providers }}
         run: |
           set -euo pipefail
-          python scripts/build_brain_architecture_proposal.py \
-            --learning-state brain-learning-output/latest.json \
-            --policy engine_v2/config/brain-policy.json \
-            --self-config engine_v2/config/brain-self-evolution.json \
-            --workflow .github/workflows/brain-learning-lab.yml \
-            --targeted-lab brain-sandbox/health-output/targeted-lab-summary.json \
-            --queue-summary brain-sandbox/health-output/learning-queue-summary.json \
-            --queue-state brain-sandbox/health-output/learning-queue-state.json \
-            --batch-plan automation/provider-repair-batch-plan-latest.json \
-            --llm-batch brain-sandbox/brain-llm/batch.jsonl \
-            --output-policy brain-learning-output/brain-policy.proposed.json \
-            --summary brain-learning-output/brain-architecture-proposal.json \
-            --markdown brain-learning-output/brain-architecture-proposal.md
+          batch_plan="automation/provider-repair-batch-plan-latest.json"
+          if [ -s /tmp/current-learning-repair-batch-plan.json ]; then
+            batch_plan="/tmp/current-learning-repair-batch-plan.json"
+          fi
+          args=(python scripts/build_brain_architecture_proposal.py
+            --learning-state brain-learning-output/latest.json
+            --policy engine_v2/config/brain-policy.json
+            --self-config engine_v2/config/brain-self-evolution.json
+            --workflow .github/workflows/brain-learning-lab.yml
+            --targeted-lab brain-sandbox/health-output/targeted-lab-summary.json
+            --queue-summary brain-sandbox/health-output/learning-queue-summary.json
+            --queue-state brain-sandbox/health-output/learning-queue-state.json
+            --batch-plan "$batch_plan"
+            --llm-batch brain-sandbox/brain-llm/batch.jsonl
+            --output-policy brain-learning-output/brain-policy.proposed.json
+            --summary brain-learning-output/brain-architecture-proposal.json
+            --markdown brain-learning-output/brain-architecture-proposal.md)
+          if [ "${ARCHITECTURE_FORCE:-false}" = "true" ]; then
+            force_target="${TARGET_PROVIDER:-}"
+            if [ -z "$force_target" ]; then
+              force_target="${TARGET_PROVIDERS:-}"
+              if [[ "$force_target" == *,* ]]; then
+                echo "architecture FORCE requires exactly one provider target" >&2
+                exit 1
+              fi
+            fi
+            [ -n "$force_target" ] || {
+              echo "architecture FORCE requires one exact provider target" >&2
+              exit 1
+            }
+            args+=(--architecture-force --force-target-provider "$force_target")
+          fi
+          "${args[@]}"
           node -e "const x=require('./brain-learning-output/brain-architecture-proposal.json'); if(x.policy?.publicationAllowed!==false||x.policy?.productionWritesAllowed!==false||x.policy?.pullRequestOnly!==true||x.policy?.requiresHumanMerge!==true) process.exit(1)"
 
       - name: Materialize executable Brain architecture FORCE patch

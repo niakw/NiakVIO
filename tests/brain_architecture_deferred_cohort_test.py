@@ -246,6 +246,88 @@ with tempfile.TemporaryDirectory(prefix="niakvio-arch-cohort-") as tmp:
 
 
 
+# Explicit architecture FORCE may bridge the exact target into known-family
+# evolution before its ordinary deferred flag flips. It may not widen generic
+# deferred cohorts or bypass executed-negative evidence/current-plan membership.
+with tempfile.TemporaryDirectory() as force_td:
+    force_td = Path(force_td)
+    force_queue_summary = force_td / "queue-summary.json"
+    force_queue_state = force_td / "queue-state.json"
+    force_out_policy = force_td / "brain-policy.proposed.json"
+    force_summary = force_td / "brain-architecture-proposal.json"
+    force_markdown = force_td / "brain-architecture-proposal.md"
+    force_queue_summary.write_text(json.dumps({
+        "processedProviderCount": 3,
+        "deferredRepairProviders": ["alpha", "beta"],
+        "providers": [
+            {"provider": "alpha", "attempts": []},
+            {"provider": "beta", "attempts": []},
+            {"provider": "gamma", "attempts": []},
+        ],
+    }), encoding="utf-8")
+    force_queue_state.write_text(json.dumps({
+        "remainingProviderCount": 1,
+        "deferredRepairProviders": ["alpha", "beta"],
+    }), encoding="utf-8")
+    force_cmd = [
+        sys.executable,
+        str(SCRIPT),
+        "--learning-state", str(state),
+        "--policy", str(policy),
+        "--self-config", str(self_config),
+        "--workflow", str(workflow),
+        "--targeted-lab", str(targeted),
+        "--queue-summary", str(force_queue_summary),
+        "--queue-state", str(force_queue_state),
+        "--batch-plan", str(batch_plan),
+        "--architecture-force",
+        "--force-target-provider", "gamma",
+        "--output-policy", str(force_out_policy),
+        "--summary", str(force_summary),
+        "--markdown", str(force_markdown),
+    ]
+    subprocess.run(
+        force_cmd,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=20,
+    )
+    forced = json.loads(force_summary.read_text(encoding="utf-8"))
+    assert forced["architectureForce"] is True, forced
+    assert forced["architectureForceTarget"] == "gamma", forced
+    assert forced["deferredRepairProviders"] == ["alpha", "beta"], forced
+    assert "gamma" in forced["knownFamilyEscalationProviders"], forced
+    forced_identity = next(
+        item for item in forced["strategyBlueprints"]
+        if item["strategyId"] == "identity_alias_search_traversal_v2"
+    )
+    assert forced_identity["providers"] == ["gamma"], forced_identity
+    assert forced_identity["forcePromotionEligible"] is True, forced_identity
+
+    missing = subprocess.run(
+        [*force_cmd[:-6],
+         "--architecture-force", "--force-target-provider", "ghost",
+         "--output-policy", str(force_out_policy),
+         "--summary", str(force_summary),
+         "--markdown", str(force_markdown)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert missing.returncode != 0, missing
+    assert "absent from the exact current batch plan" in missing.stderr, missing.stderr
+
+workflow_force_source = (ROOT / ".github" / "workflows" / "brain-learning-lab.yml").read_text(encoding="utf-8")
+architecture_builder_step = workflow_force_source.split(
+    "      - name: Materialize Brain self-architecture proposal", 1
+)[1].split("      - name: Materialize executable Brain architecture FORCE patch", 1)[0]
+assert "/tmp/current-learning-repair-batch-plan.json" in architecture_builder_step
+assert "--architecture-force --force-target-provider" in architecture_builder_step
+assert "architecture FORCE requires exactly one provider target" in architecture_builder_step
+
 # A strategy already executed unsuccessfully for a provider cannot be recycled
 # as a "new" architecture blueprint for that same provider.
 spec = importlib.util.spec_from_file_location(

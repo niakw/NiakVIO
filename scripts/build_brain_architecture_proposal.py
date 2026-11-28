@@ -915,6 +915,8 @@ def main() -> int:
     p.add_argument("--queue-summary", type=Path)
     p.add_argument("--queue-state", type=Path)
     p.add_argument("--batch-plan", type=Path)
+    p.add_argument("--architecture-force", action="store_true")
+    p.add_argument("--force-target-provider", default="")
     p.add_argument("--repair-negative-memory", type=Path, default=SCRIPTS.parent / "automation" / "brain-repair-memory.json")
     p.add_argument("--llm-batch", type=Path)
     p.add_argument("--output-policy", type=Path, required=True)
@@ -935,6 +937,23 @@ def main() -> int:
     queue_state = load_optional(a.queue_state)
     batch_plan = load_optional(a.batch_plan)
     llm_batch = load_jsonl(a.llm_batch)
+    raw_force_target = str(a.force_target_provider or "").strip().casefold().replace("_", "-")
+    if raw_force_target and not a.architecture_force:
+        raise ValueError("--force-target-provider requires --architecture-force")
+    if a.architecture_force and not raw_force_target:
+        raise ValueError("--architecture-force requires one exact --force-target-provider")
+    batch_plan_providers = {
+        str(provider or "").strip().casefold().replace("_", "-")
+        for group in batch_plan.get("groups") or []
+        if isinstance(group, dict)
+        for provider in group.get("providers") or []
+        if str(provider or "").strip()
+    }
+    if raw_force_target and raw_force_target not in batch_plan_providers:
+        raise ValueError(
+            "architecture FORCE target is absent from the exact current batch plan: "
+            + raw_force_target
+        )
     selection = queue_summary or load_optional(a.target_selection)
     route_report = load_optional(a.route_report)
     route_fallback = load_optional(a.route_fallback)
@@ -1130,10 +1149,17 @@ def main() -> int:
         deferred_set,
         failed_profiles_by_provider,
     )
+    known_family_targets = set(deferred_set)
+    if raw_force_target:
+        # Explicit architecture FORCE may inspect exactly one current-plan
+        # representative before the ordinary deferred flag flips. The builder
+        # still requires execution-observed negatives and an exhausted installed
+        # mechanism; this grants architecture-generation authority only.
+        known_family_targets.add(raw_force_target)
     known_family_blueprints = build_known_family_exhaustion_blueprints(
         entries,
         repair_negative_memory,
-        deferred_set,
+        known_family_targets,
     )
     for candidate in known_family_blueprints:
         candidate_providers = set(candidate.get("providers") or [])
@@ -1343,6 +1369,9 @@ def main() -> int:
         "allowedTargets": allowed,
         "architectureChecks": architecture_checks,
         "targetProvider": target_provider or None,
+        "architectureForce": bool(a.architecture_force),
+        "architectureForceTarget": raw_force_target or None,
+        "knownFamilyEscalationProviders": sorted(known_family_targets),
         "deferredRepairProviders": deferred_repair_providers,
         "deferredRepairProviderCount": len(deferred_repair_providers),
         "strategyBlueprintCount": len(strategy_blueprints),
