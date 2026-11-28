@@ -107,50 +107,77 @@ PY
     echo "FIELD_BRAIN_DISPATCH_LEDGER_MARK provider=$dispatch_provider cohort=${dispatch_cohort:-none} fingerprint=${dispatch_fingerprint:0:12} execution=successful-sandbox"
   fi
 
+  stale_source_receipt_only=false
   if [ -n "$existing_guidance_source" ] && [ "$candidate_guidance_source" != "$existing_guidance_source" ]; then
     if git merge-base --is-ancestor "$candidate_guidance_source" "$existing_guidance_source"; then
-      echo "FIELD_BRAIN_MEMORY_PUBLISH skipped=stale-source candidate=$candidate_guidance_source existing=$existing_guidance_source"
-      echo "published=false" >> "$GITHUB_OUTPUT"
-      exit 0
+      if [ -z "$dispatch_fingerprint" ]; then
+        echo "FIELD_BRAIN_MEMORY_PUBLISH skipped=stale-source candidate=$candidate_guidance_source existing=$existing_guidance_source receipt_only=false"
+        echo "published=false" >> "$GITHUB_OUTPUT"
+        exit 0
+      fi
+      # A successful sandbox dispatch is durable anti-replay evidence even when
+      # main advances while it runs. Preserve the exact current remote memory
+      # and guidance, and merge only the sanitized dispatch receipt.
+      test -s "$RUNNER_TEMP/brain-learning-existing.json" || {
+        echo "refusing stale-source dispatch receipt without current Learning memory" >&2
+        exit 1
+      }
+      test -s "$RUNNER_TEMP/brain-learning-existing-guidance.json" || {
+        echo "refusing stale-source dispatch receipt without current guidance" >&2
+        exit 1
+      }
+      git cat-file -e "refs/remotes/origin/$BRANCH:engine_v2/learning/latest.md" 2>/dev/null || {
+        echo "refusing stale-source dispatch receipt without current Learning markdown" >&2
+        exit 1
+      }
+      cp "$RUNNER_TEMP/brain-learning-existing.json" brain-learning-output/latest.json
+      git show "refs/remotes/origin/$BRANCH:engine_v2/learning/latest.md" > brain-learning-output/latest.md
+      cp "$RUNNER_TEMP/brain-learning-existing-guidance.json" brain-sandbox/brain-llm/guidance.json
+      stale_source_receipt_only=true
+      echo "FIELD_BRAIN_MEMORY_PUBLISH stale_source_receipt_only=true candidate=$candidate_guidance_source existing=$existing_guidance_source provider=$dispatch_provider fingerprint=${dispatch_fingerprint:0:12}"
+    else
+      git merge-base --is-ancestor "$existing_guidance_source" "$candidate_guidance_source" || {
+        echo "refusing divergent Learning guidance sources candidate=$candidate_guidance_source existing=$existing_guidance_source" >&2
+        exit 1
+      }
     fi
-    git merge-base --is-ancestor "$existing_guidance_source" "$candidate_guidance_source" || {
-      echo "refusing divergent Learning guidance sources candidate=$candidate_guidance_source existing=$existing_guidance_source" >&2
-      exit 1
-    }
   fi
 
   candidate_older=false
-  if [ -n "$existing_ms" ] && [ "$candidate_ms" -le "$existing_ms" ]; then
-    candidate_older=true
-    echo "FIELD_BRAIN_MEMORY_PUBLISH stale_generated_state=true candidate_ms=$candidate_ms existing_ms=$existing_ms action=merge-experiment-delta attempt=$attempt"
-  fi
-
-  if [ -s "$RUNNER_TEMP/brain-learning-existing.json" ]; then
-    python scripts/merge_brain_learning_latest_memory.py \
-      --base brain-learning-input/previous.json \
-      --previous "$RUNNER_TEMP/brain-learning-existing.json" \
-      --current brain-learning-output/latest.json \
-      --output brain-learning-output/latest.json
-    if [ "$candidate_older" = "true" ] && git cat-file -e "refs/remotes/origin/$BRANCH:engine_v2/learning/latest.md" 2>/dev/null; then
-      git show "refs/remotes/origin/$BRANCH:engine_v2/learning/latest.md" > brain-learning-output/latest.md
+  if [ "$stale_source_receipt_only" != "true" ]; then
+    if [ -n "$existing_ms" ] && [ "$candidate_ms" -le "$existing_ms" ]; then
+      candidate_older=true
+      echo "FIELD_BRAIN_MEMORY_PUBLISH stale_generated_state=true candidate_ms=$candidate_ms existing_ms=$existing_ms action=merge-experiment-delta attempt=$attempt"
     fi
-  elif [ "$candidate_older" = "true" ]; then
-    echo "FIELD_BRAIN_MEMORY_PUBLISH skipped=stale-without-three-way-base candidate_ms=$candidate_ms existing_ms=$existing_ms"
-    echo "published=false" >> "$GITHUB_OUTPUT"
-    exit 0
-  fi
 
-  if [ -s "$RUNNER_TEMP/brain-learning-existing-guidance.json" ]; then
-    python scripts/merge_brain_llm_guidance_memory.py \
-      --previous "$RUNNER_TEMP/brain-learning-existing-guidance.json" \
-      --current brain-sandbox/brain-llm/guidance.json \
+    if [ -s "$RUNNER_TEMP/brain-learning-existing.json" ]; then
+      python scripts/merge_brain_learning_latest_memory.py \
+        --base brain-learning-input/previous.json \
+        --previous "$RUNNER_TEMP/brain-learning-existing.json" \
+        --current brain-learning-output/latest.json \
+        --output brain-learning-output/latest.json
+      if [ "$candidate_older" = "true" ] && git cat-file -e "refs/remotes/origin/$BRANCH:engine_v2/learning/latest.md" 2>/dev/null; then
+        git show "refs/remotes/origin/$BRANCH:engine_v2/learning/latest.md" > brain-learning-output/latest.md
+      fi
+    elif [ "$candidate_older" = "true" ]; then
+      echo "FIELD_BRAIN_MEMORY_PUBLISH skipped=stale-without-three-way-base candidate_ms=$candidate_ms existing_ms=$existing_ms"
+      echo "published=false" >> "$GITHUB_OUTPUT"
+      exit 0
+    fi
+
+    if [ -s "$RUNNER_TEMP/brain-learning-existing-guidance.json" ]; then
+      python scripts/merge_brain_llm_guidance_memory.py \
+        --previous "$RUNNER_TEMP/brain-learning-existing-guidance.json" \
+        --current brain-sandbox/brain-llm/guidance.json \
+        --output brain-sandbox/brain-llm/guidance.json \
+        --repo-root "$GITHUB_WORKSPACE"
+    fi
+    python scripts/filter_brain_learning_guidance.py \
+      --input brain-sandbox/brain-llm/guidance.json \
       --output brain-sandbox/brain-llm/guidance.json \
-      --repo-root "$GITHUB_WORKSPACE"
+      --negative-memory automation/brain-repair-memory.json
+
   fi
-  python scripts/filter_brain_learning_guidance.py \
-    --input brain-sandbox/brain-llm/guidance.json \
-    --output brain-sandbox/brain-llm/guidance.json \
-    --negative-memory automation/brain-repair-memory.json
 
   expected_sha=""
   if git rev-parse --verify "refs/remotes/origin/$BRANCH" >/dev/null 2>&1; then
@@ -177,8 +204,16 @@ PY
   }
 
   if git push --force-with-lease="$BRANCH:$expected_sha" origin HEAD:"$BRANCH"; then
-    echo "FIELD_BRAIN_MEMORY_PUBLISH mode=orphan-memory-only files=4 attempt=$attempt lease_retry=true dispatch_marked=$([ -n "$dispatch_fingerprint" ] && echo true || echo false)"
-    echo "published=true" >> "$GITHUB_OUTPUT"
+    echo "FIELD_BRAIN_MEMORY_PUBLISH mode=orphan-memory-only files=4 attempt=$attempt lease_retry=true dispatch_marked=$([ -n "$dispatch_fingerprint" ] && echo true || echo false) receipt_only=$stale_source_receipt_only"
+    if [ "$stale_source_receipt_only" = "true" ]; then
+      # The receipt closes automatic replay only. It must not resume Repair or
+      # trigger Architecture FORCE from stale Learning content.
+      echo "published=false" >> "$GITHUB_OUTPUT"
+      echo "receipt_published=true" >> "$GITHUB_OUTPUT"
+    else
+      echo "published=true" >> "$GITHUB_OUTPUT"
+      echo "receipt_published=$([ -n "$dispatch_fingerprint" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+    fi
     exit 0
   fi
 

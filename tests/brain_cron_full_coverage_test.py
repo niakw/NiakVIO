@@ -229,6 +229,14 @@ def main() -> int:
     assert "dispatch_fingerprint:" in workflow
     assert "brain-sandbox/brain-llm/guidance.json" in workflow
     assert "FIELD_BRAIN_MEMORY_PUBLISH skipped=stale" in memory_publisher
+    assert "stale_source_receipt_only=true" in memory_publisher
+    assert 'if [ -z "$dispatch_fingerprint" ]; then' in memory_publisher
+    assert 'cp "$RUNNER_TEMP/brain-learning-existing.json" brain-learning-output/latest.json' in memory_publisher
+    assert 'git show "refs/remotes/origin/$BRANCH:engine_v2/learning/latest.md" > brain-learning-output/latest.md' in memory_publisher
+    assert 'cp "$RUNNER_TEMP/brain-learning-existing-guidance.json" brain-sandbox/brain-llm/guidance.json' in memory_publisher
+    assert 'if [ "$stale_source_receipt_only" != "true" ]; then' in memory_publisher
+    assert 'echo "receipt_published=true" >> "$GITHUB_OUTPUT"' in memory_publisher
+    assert 'receipt_only=$stale_source_receipt_only' in memory_publisher
     assert "candidate_ms=" in memory_publisher and "existing_ms=" in memory_publisher
     assert 'for attempt in $(seq 1 "$MAX_ATTEMPTS")' in memory_publisher
     assert "retry=true" in memory_publisher
