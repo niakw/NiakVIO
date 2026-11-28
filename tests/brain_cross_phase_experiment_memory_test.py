@@ -308,9 +308,9 @@ identity_rotated = plan([identity_frontier, identity_alias_failure], "repair")
 assert identity_rotated["executionOutcomeFailureApplied"] is True, identity_rotated
 assert identity_rotated["executionOutcomePreferredSelected"] is False, identity_rotated
 assert identity_rotated["executionOutcomeStrategySelected"] is True, identity_rotated
-assert identity_rotated["executionOutcomeStrategyProfile"] == "search_contract_inference_v1", identity_rotated
-assert identity_rotated["postExhaustionStrategyProfile"] == "search_contract_inference_v1", identity_rotated
-assert identity_rotated["allowedProfiles"][0] == "search_contract_inference_v1", identity_rotated
+assert identity_rotated["executionOutcomeStrategyProfile"] == "runtime_response_salvage_v1", identity_rotated
+assert identity_rotated["postExhaustionStrategyProfile"] == "runtime_response_salvage_v1", identity_rotated
+assert identity_rotated["allowedProfiles"][0] == "runtime_response_salvage_v1", identity_rotated
 
 with tempfile.TemporaryDirectory() as td:
     td = Path(td)

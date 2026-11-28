@@ -552,18 +552,23 @@ function postExhaustionStrategyHint(failureClass, memoryRows, rotateEvery, prefe
     ["runtime_response_salvage_v1", 1],
     ["document_request_contract_mining_v1", 2],
   ]);
+  const stallOrdered = (rows) => rows
+    .map((row, originalIndex) => ({ row, originalIndex }))
+    .sort((left, right) => (
+      (stallPriority.get(left.row.profile) ?? 100)
+      - (stallPriority.get(right.row.profile) ?? 100)
+      || left.originalIndex - right.originalIndex
+    ))
+    .map(({ row }) => row);
+  const preferredRows = candidates.filter((row) => row.profile === preferred);
+  const fallbackRows = candidates.filter((row) => row.profile !== preferred);
   const ordered = preferredInstalled
-    ? [...candidates.filter((row) => row.profile === preferred),
-       ...candidates.filter((row) => row.profile !== preferred)]
+    ? [
+        ...preferredRows,
+        ...(requestAmplificationStall ? stallOrdered(fallbackRows) : fallbackRows),
+      ]
     : requestAmplificationStall
-      ? candidates
-        .map((row, originalIndex) => ({ row, originalIndex }))
-        .sort((left, right) => (
-          (stallPriority.get(left.row.profile) ?? 100)
-          - (stallPriority.get(right.row.profile) ?? 100)
-          || left.originalIndex - right.originalIndex
-        ))
-        .map(({ row }) => row)
+      ? stallOrdered(candidates)
       : candidates;
   for (let index = 0; index < ordered.length; index += 1) {
     const row = ordered[index];
