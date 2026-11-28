@@ -2234,18 +2234,43 @@ jobs:
       - publish-architecture-proposal
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    concurrency:
+      # Parallel family Learning runs finish independently. Serialize only their
+      # convergence finalizers so the first N-1 can observe siblings still active
+      # and the last one dispatches a single fresh census for the whole wave.
+      group: niakvio-brain-cloud-convergence-main
+      cancel-in-progress: false
     permissions:
       actions: write
       contents: read
     steps:
-      - name: Dispatch persistent unresolved census
+      - name: Dispatch persistent unresolved census once per Learning wave
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
+          active_json="$(gh run list \
+            --repo "$GITHUB_REPOSITORY" \
+            --workflow brain-learning-lab.yml \
+            --limit 100 \
+            --json databaseId,status)"
+          active_siblings="$(jq --arg current "$GITHUB_RUN_ID" '
+            [
+              .[]
+              | select(
+                  (.status == "in_progress" or .status == "queued" or .status == "requested" or .status == "waiting")
+                  and ((.databaseId | tostring) != $current)
+                )
+            ]
+            | length
+          ' <<<"$active_json")"
+          if [ "$active_siblings" -gt 0 ]; then
+            echo "FIELD_BRAIN_CLOUD_CONVERGENCE deferred=census active_learning=$active_siblings source_run=${GITHUB_RUN_ID}"
+            exit 0
+          fi
           gh workflow run provider-census-sharded.yml \
             --repo "$GITHUB_REPOSITORY" --ref main \
             -f scope=unresolved -f persist=true
-          echo "FIELD_BRAIN_CLOUD_CONVERGENCE next=census source_run=${GITHUB_RUN_ID}"
+          echo "FIELD_BRAIN_CLOUD_CONVERGENCE next=census active_learning=0 source_run=${GITHUB_RUN_ID}"
 

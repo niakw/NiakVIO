@@ -176,7 +176,12 @@ assert 'PUBLISH_PROPOSAL="${PUBLISH_PROPOSAL:-false}"' in dispatch
 assert 'MAX_COHORTS="${MAX_COHORTS:-8}"' in dispatch
 assert 'family_deferred=' in dispatch
 assert 'complete-cloud-convergence:' in learn
-assert 'FIELD_BRAIN_CLOUD_CONVERGENCE next=census' in learn
+assert 'group: niakvio-brain-cloud-convergence-main' in learn
+assert 'cancel-in-progress: false' in learn
+assert '--workflow brain-learning-lab.yml' in learn
+assert '--json databaseId,status' in learn
+assert 'FIELD_BRAIN_CLOUD_CONVERGENCE deferred=census active_learning=' in learn
+assert 'FIELD_BRAIN_CLOUD_CONVERGENCE next=census active_learning=0' in learn
 assert '-f scope=unresolved -f persist=true' in learn
 assert '-f architecture_force="$ARCHITECTURE_FORCE"' in learn
 assert 'FIELD_SHARDED_CENSUS_LIFECYCLE event_driven=false' in census
