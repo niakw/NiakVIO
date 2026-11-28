@@ -141,6 +141,15 @@ assert 'prior_fast_run_id="${DISPATCH_PRIOR_FAST_RUN_ID:-}"' in early
 assert 'args+=(-f prior_fast_run_id="$prior_fast_run_id")' in early
 assert 'DISPATCH_PRIOR_FAST_RUN_ID: ${{ inputs.prior_fast_run_id || \'\' }}' in workflow
 assert 'git diff --quiet "$GITHUB_SHA" "$remote_main"' in early
+assert 'base_executable_stable=false' in early
+assert 'causal_plan_slice()' in early
+assert 'FIELD_PROVIDER_FAST_REPAIR_EARLY_CAUSAL_PLAN' in early
+assert 'authority=target-family-slice' in early
+assert 'automation/provider-repair-batch-plan-latest.json' in early
+assert 'runtimeFamilySignature' in early and 'causalIssueSignature' in early and 'evidenceDepthSignature' in early
+assert 'dynamicVariantTargetProviders' in early
+assert 'if [ -n "$early_targets" ]; then' in early
+assert 'old_plan_slice" = "$new_plan_slice"' in early
 assert ".github/workflows/provider-fast-repair.yml" in early
 assert workflow.index("Requeue stale executable source before expensive Repair") < workflow.index("Install locked Node tooling")
 assert workflow.index("Requeue stale executable source before expensive Repair") < workflow.index("Run provider-local Brain Repair")
