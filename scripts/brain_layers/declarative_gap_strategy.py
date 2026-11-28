@@ -15,7 +15,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from brain_llm_experiment import fingerprint as experiment_fingerprint
+from brain_llm_experiment import (
+    fingerprint as experiment_fingerprint,
+    validated_public_or_empty,
+)
+from brain_observation_memory import observation_timestamp
 
 ROOT = Path(__file__).resolve().parents[2]
 CENSUS = ROOT / "automation" / "provider-census-status.json"
@@ -496,24 +500,204 @@ def _executed_profile_fingerprints(memory: dict[str, Any]) -> dict[tuple[str, st
             observed.setdefault((provider, _failure_family(failure), profile), set()).add(fp)
     return observed
 
-def _variant(base: dict[str, Any], provider: str, generation: int) -> dict[str, Any]:
+def _memory_rows(memory: dict[str, Any]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    if isinstance(memory.get("entries"), list):
+        rows.extend(row for row in memory.get("entries") or [] if isinstance(row, dict))
+    exp = memory.get("experimentMemory") if isinstance(memory.get("experimentMemory"), dict) else {}
+    if isinstance(exp.get("entries"), list):
+        rows.extend(row for row in exp.get("entries") or [] if isinstance(row, dict))
+    return rows
+
+
+def _published_provider_digests(provider_ids: set[str]) -> dict[str, str]:
+    """Hash exact active Global/VF provider bytes from this checkout.
+
+    Global and VF may project the same identity. Reuse is allowed only when all
+    active projections resolve to one identical providers/*.js digest.
+    """
+    requested = {_provider(value) for value in provider_ids if _provider(value)}
+    observed: dict[str, set[str]] = {}
+    invalid: set[str] = set()
+    root = ROOT.resolve()
+    for manifest_path in (ROOT / "manifest.json", ROOT / "vf" / "manifest.json"):
+        payload = _load(manifest_path)
+        for row in payload.get("scrapers") or []:
+            if not isinstance(row, dict) or row.get("enabled") is False:
+                continue
+            provider = _provider(row.get("id"))
+            if provider not in requested:
+                continue
+            filename = str(row.get("filename") or "").strip()
+            if not filename:
+                invalid.add(provider)
+                continue
+            source = (manifest_path.parent / filename).resolve()
+            try:
+                relative = source.relative_to(root)
+            except ValueError:
+                invalid.add(provider)
+                continue
+            if (
+                not relative.parts
+                or relative.parts[0] != "providers"
+                or source.suffix != ".js"
+                or not source.is_file()
+            ):
+                invalid.add(provider)
+                continue
+            try:
+                digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            except OSError:
+                invalid.add(provider)
+                continue
+            observed.setdefault(provider, set()).add(digest)
+    return {
+        provider: next(iter(digests))
+        for provider, digests in observed.items()
+        if provider not in invalid and len(digests) == 1
+    }
+
+
+def _frontier_progress(evidence: object) -> bool:
+    if not isinstance(evidence, dict):
+        return False
+    def metric(name: str) -> int:
+        try:
+            return max(0, int(evidence.get(name) or 0))
+        except (TypeError, ValueError, OverflowError):
+            return 0
+    streams_before = metric("streamsReturnedBefore")
+    streams_after = metric("streamsReturnedAfter")
+    playable_before = metric("streamsPlayableBefore")
+    playable_after = metric("streamsPlayableAfter")
+    identity_before = metric("identityContradictionsBefore")
+    identity_after = metric("identityContradictionsAfter")
+    reason = _canon(evidence.get("explorationReason"))
+    if any(token in reason for token in (
+        "without_frontier",
+        "wrong_content",
+        "identity_mismatch",
+        "introduced_identity_contradiction",
+    )):
+        return False
+    if identity_after > identity_before:
+        return False
+    if playable_after > playable_before:
+        return True
+    if streams_after > streams_before:
+        return True
+    return (
+        identity_before > 0
+        and identity_after < identity_before
+        and streams_after >= streams_before
+        and playable_after >= playable_before
+    )
+
+
+def _progress_seed_experiment(
+    memory: dict[str, Any],
+    *,
+    provider: str,
+    failure: str,
+    profile: str,
+    current_parent_sha256: str,
+) -> dict[str, Any]:
+    current_parent = str(current_parent_sha256 or "").strip().casefold()
+    if len(current_parent) != 64 or any(ch not in "0123456789abcdef" for ch in current_parent):
+        return {}
+    family = _failure_family(failure)
+    best_stamp: datetime | None = None
+    best_fp = ""
+    best: dict[str, Any] = {}
+    ambiguous = False
+    for row in _memory_rows(memory):
+        if (
+            not _observed_executable_child(row)
+            or _provider(row.get("providerId")) != provider
+            or _failure_family(row.get("failureClass")) != family
+            or str(row.get("profile") or "").strip().casefold() != profile
+            or row.get("causalExerciseObserved") is not True
+            or row.get("harnessParentContradiction") is True
+            or _canon(row.get("lastOutcome")) != "exploration_progress_nonpublishable"
+            or int(row.get("progresses") or 0) < 1
+            or str(row.get("parentArtifactSha256") or "").strip().casefold() != current_parent
+            or not _frontier_progress(row.get("lastExecutionEvidence"))
+        ):
+            continue
+        fp = str(row.get("llmAdvisorExperimentFingerprint") or "").strip().casefold()
+        experiment = validated_public_or_empty(row.get("llmAdvisorExperiment"), fp)
+        stamp = observation_timestamp(row.get("lastObservedAt"))
+        if not experiment or stamp is None:
+            continue
+        if best_stamp is None or stamp > best_stamp:
+            best_stamp, best_fp, best, ambiguous = stamp, fp, experiment, False
+        elif stamp == best_stamp and fp != best_fp:
+            ambiguous = True
+    return {} if ambiguous else copy.deepcopy(best)
+
+
+def _next_choice(current: object, choices: tuple[str, ...], offset: int) -> str:
+    value = str(current or "")
+    try:
+        index = choices.index(value)
+    except ValueError:
+        index = -1
+    return choices[(index + max(1, offset)) % len(choices)]
+
+
+def _variant(base: dict[str, Any], failure: str, generation: int) -> dict[str, Any]:
+    """One-coordinate experiment around the current causal seed.
+
+    Generation 0 is the exact seed. Later generations each change one public
+    dimension only. A non-publishable frontier gain may therefore become the
+    next seed without dragging unrelated random mutations with it.
+    """
     value = copy.deepcopy(base)
-    seed = int(hashlib.sha256(f"{provider}:{generation}".encode("utf-8")).hexdigest()[:8], 16)
-    route_choices = ("owned_only", "owned_plus_peer", "owned_plus_peer_generic")
-    recipe_choices = ("current_only", "current_plus_provider", "current_plus_provider_peer")
-    value["routePolicy"] = route_choices[(seed + generation) % len(route_choices)]
-    value["recipePolicy"] = recipe_choices[((seed >> 3) + generation) % len(recipe_choices)]
-    roles = list(value["roleOrder"])
-    rotate = generation % max(1, len(roles))
-    value["roleOrder"] = roles[rotate:] + roles[:rotate]
-    value["aliasSearch"] = bool(value["aliasSearch"] or generation % 3 == 1)
-    value["responseSalvage"] = bool(value["responseSalvage"] or generation % 2 == 0)
-    value["documentRequestMining"] = bool(value["documentRequestMining"] or generation % 3 == 2)
-    value["sessionBootstrap"] = bool(value["sessionBootstrap"] or generation % 4 == 3)
-    value["maxDepth"] = min(6, max(2, int(value["maxDepth"]) + generation // 3))
-    value["maxPages"] = min(36, max(6, int(value["maxPages"]) + (generation % 4) * 2))
-    value["maxEmbeds"] = min(36, max(6, int(value["maxEmbeds"]) + (generation % 5)))
-    value["maxRecipePasses"] = min(6, max(1, int(value["maxRecipePasses"]) + generation // 4))
+    step = max(0, int(generation))
+    if step == 0:
+        assert set(value) == PUBLIC_KEYS
+        return value
+
+    routes = ("owned_only", "owned_plus_peer", "owned_plus_peer_generic")
+    recipes = ("current_only", "current_plus_provider", "current_plus_provider_peer")
+    op = step
+    if op == 1:
+        value["routePolicy"] = _next_choice(value["routePolicy"], routes, 1)
+    elif op == 2:
+        value["recipePolicy"] = _next_choice(value["recipePolicy"], recipes, 1)
+    elif op == 3:
+        roles = list(value["roleOrder"])
+        if len(roles) > 1:
+            value["roleOrder"] = roles[1:] + roles[:1]
+    elif op == 4:
+        value["routePolicy"] = _next_choice(value["routePolicy"], routes, 2)
+    elif op == 5:
+        value["recipePolicy"] = _next_choice(value["recipePolicy"], recipes, 2)
+    elif op == 6:
+        roles = list(value["roleOrder"])
+        if len(roles) > 2:
+            value["roleOrder"] = roles[2:] + roles[:2]
+    elif op == 7:
+        value["maxPages"] = min(36, max(6, int(value["maxPages"]) + 4))
+    elif op == 8:
+        value["maxEmbeds"] = min(36, max(6, int(value["maxEmbeds"]) + 4))
+    elif op == 9:
+        value["maxDepth"] = min(6, max(2, int(value["maxDepth"]) + 1))
+    elif op == 10:
+        value["maxRecipePasses"] = min(6, max(1, int(value["maxRecipePasses"]) + 1))
+    elif op == 11:
+        value["aliasSearch"] = True
+    elif op == 12:
+        value["responseSalvage"] = True
+    elif op == 13:
+        value["documentRequestMining"] = True
+    elif op == 14:
+        value["sessionBootstrap"] = True
+    else:
+        # Last bounded alternative keeps the same semantics and expands one
+        # request-budget dimension only.
+        value["maxPages"] = min(36, max(6, int(value["maxPages"]) + 8))
     assert set(value) == PUBLIC_KEYS
     return value
 
@@ -524,10 +708,20 @@ def synthesize_rows(
     memory: dict[str, Any] | None = None,
     current_sha: str = "",
     max_rows: int = 64,
+    provider_artifact_sha256: dict[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     census = census if isinstance(census, dict) else _load(CENSUS)
     memory = memory if isinstance(memory, dict) else _load(MEMORY)
     repair_queue = {_provider(x) for x in census.get("repairQueue") or [] if _provider(x)}
+    current_digests = (
+        {
+            _provider(provider): str(digest or "").strip().casefold()
+            for provider, digest in provider_artifact_sha256.items()
+            if _provider(provider)
+        }
+        if isinstance(provider_artifact_sha256, dict)
+        else _published_provider_digests(repair_queue)
+    )
     provider_rows = {
         _provider(row.get("provider")): row
         for row in census.get("providers") or []
@@ -563,8 +757,16 @@ def synthesize_rows(
             attempts = len(executed.get((provider, _failure_family(failure), profile), set()))
             if attempts >= MAX_EXECUTED_EXPERIMENTS_PER_EXECUTOR:
                 continue
+            progress_seed = _progress_seed_experiment(
+                memory,
+                provider=provider,
+                failure=failure,
+                profile=profile,
+                current_parent_sha256=current_digests.get(provider, ""),
+            )
+            experiment_seed = progress_seed or base
             for generation in range(16):
-                experiment = _variant(base, provider, generation)
+                experiment = _variant(experiment_seed, failure, generation)
                 fp = experiment_fingerprint(experiment)
                 if (provider, profile, fp) not in failed:
                     chosen = profile, strategy, experiment, fp

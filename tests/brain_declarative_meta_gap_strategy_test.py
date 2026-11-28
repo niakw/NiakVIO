@@ -4,6 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from brain_layers.declarative_gap_strategy import synthesize_rows
+from brain_llm_experiment import fingerprint as experiment_fingerprint
 
 census={
     "repairQueue":["alpha","beta","gamma","delta","epsilon","zeta"],
@@ -209,6 +210,107 @@ for order in ([old,new],[new,old]):
     assert next(r for r in chronological if r["providerId"]=="alpha")["failureClass"]=="content_identity_gap"
 ambiguous=synthesize_rows(census=census,memory={"entries":[old,{**new,"lastObservedAt":"2026-11-28T08:00:00Z"}]},current_sha="a"*40)
 assert next(r for r in ambiguous if r["providerId"]=="alpha")["failureClass"]=="chain_terminal_gap"
+
+
+# A measured frontier gain on the exact current provider bytes becomes the
+# next composition seed. The next hypothesis changes one coordinate only and
+# retains unrelated beneficial settings.
+alpha_initial=next(
+    row for row in synthesize_rows(
+        census=census, memory={"entries":[]}, current_sha="a"*40,
+        provider_artifact_sha256={"alpha":"a"*64},
+    )
+    if row["providerId"]=="alpha"
+)
+progress_experiment={
+    **alpha_initial["experiment"],
+    "routePolicy":"owned_only",
+    "documentRequestMining":False,
+    "maxPages":31,
+}
+progress_fp=experiment_fingerprint(progress_experiment)
+progress_row={
+    "providerId":"alpha",
+    "parentArtifactSha256":"a"*64,
+    "failureClass":"chain_terminal_gap",
+    "profile":"chain_terminal_extractor_v1",
+    "llmAdvisorExperimentFingerprint":progress_fp,
+    "llmAdvisorExperiment":progress_experiment,
+    "executionObserved":True,
+    "causalExerciseObserved":True,
+    "progresses":1,
+    "failures":1,
+    "consecutiveFailures":1,
+    "lastOutcome":"exploration_progress_nonpublishable",
+    "lastObservedAt":"2026-11-29T00:10:00+00:00",
+    "lastExecutionEvidence":{
+        "streamsReturnedBefore":0,"streamsReturnedAfter":4,
+        "streamsPlayableBefore":0,"streamsPlayableAfter":0,
+        "identityContradictionsBefore":0,"identityContradictionsAfter":0,
+        "explorationReason":"sandbox_diagnostic_progress",
+    },
+}
+composed=next(
+    row for row in synthesize_rows(
+        census=census, memory={"entries":[progress_row]}, current_sha="a"*40,
+        provider_artifact_sha256={"alpha":"a"*64},
+    )
+    if row["providerId"]=="alpha"
+)
+assert composed["experimentFingerprint"] != progress_fp, composed
+assert composed["experiment"]["routePolicy"] != progress_experiment["routePolicy"], composed
+assert composed["experiment"]["documentRequestMining"] is False, composed
+assert composed["experiment"]["maxPages"] == 31, composed
+
+# A stale parent digest cannot seed current-byte composition.
+stale=next(
+    row for row in synthesize_rows(
+        census=census, memory={"entries":[progress_row]}, current_sha="a"*40,
+        provider_artifact_sha256={"alpha":"b"*64},
+    )
+    if row["providerId"]=="alpha"
+)
+assert stale["experiment"]["documentRequestMining"] is True, stale
+assert stale["experiment"]["maxPages"] == 24, stale
+
+# More streams with new identity contradictions is not a reusable frontier.
+wrong_content={**progress_row,
+    "lastObservedAt":"2026-11-29T00:11:00+00:00",
+    "lastExecutionEvidence":{
+        **progress_row["lastExecutionEvidence"],
+        "identityContradictionsAfter":2,
+        "explorationReason":"exploration_introduced_identity_contradiction",
+    },
+}
+wrong_content_result=next(
+    row for row in synthesize_rows(
+        census=census, memory={"entries":[wrong_content]}, current_sha="a"*40,
+        provider_artifact_sha256={"alpha":"a"*64},
+    )
+    if row["providerId"]=="alpha"
+)
+assert wrong_content_result["experiment"]["documentRequestMining"] is True, wrong_content_result
+
+# Identity contradiction reduction that loses all streams (Moiflix-like shape)
+# also cannot become a composition seed.
+identity_but_lost_streams={**progress_row,
+    "lastObservedAt":"2026-11-29T00:12:00+00:00",
+    "lastExecutionEvidence":{
+        "streamsReturnedBefore":11,"streamsReturnedAfter":0,
+        "streamsPlayableBefore":0,"streamsPlayableAfter":0,
+        "identityContradictionsBefore":20,"identityContradictionsAfter":0,
+        "explorationReason":"identity_alias_search_completed",
+    },
+}
+lost_result=next(
+    row for row in synthesize_rows(
+        census=census, memory={"entries":[identity_but_lost_streams]}, current_sha="a"*40,
+        provider_artifact_sha256={"alpha":"a"*64},
+    )
+    if row["providerId"]=="alpha"
+)
+assert lost_result["experiment"]["documentRequestMining"] is True, lost_result
+
 
 print("Brain declarative meta-gap strategy tests passed")
 

@@ -1,3 +1,10 @@
+## 2026-11-29 — Composition causale cumulative, byte-pinned (0 réparation)
+
+- Base `5b2485a1fe2dcaeac14b0f590028ee13fc98fa96`. Le synthétiseur meta-gap variait encore plusieurs paramètres via un seed `provider:generation`; il ne pouvait pas conserver proprement une configuration ayant produit un progrès intermédiaire. La nouvelle logique traite génération 0 comme le seed exact puis explore **une seule dimension publique à la fois** (route, recette, ordre de rôle, budget ou capacité booléenne).
+- Un seed de progrès n'est admis que si l'enfant a réellement été exécuté, `causalExerciseObserved=true`, résultat `exploration_progress_nonpublishable`, configuration publique + fingerprint exacts, timestamp valide, même famille/profile, et surtout `parentArtifactSha256` égal au SHA-256 recalculé depuis les fichiers `providers/*.js` actifs du checkout courant. Global/VF doivent converger vers les mêmes bytes.
+- Le progrès doit être mesurable et non régressif : playable en hausse, streams en hausse sans hausse des contradictions d'identité, ou contradictions en baisse sans perte de streams/playable. Les motifs `without_frontier`, wrong-content/identity mismatch et introduction de contradiction sont refusés comme seed.
+- Tests synthétiques intégrés : conservation d'un progrès 0→4 streams, rejet d'un parent stale, rejet d'un gain avec contradictions d'identité et rejet du cas type Moiflix 11→0 streams malgré 20→0 contradictions. Aucune règle de publication/acceptation, provider ou manifest modifié. **0 réparation certifiée**.
+
 ## 2026-11-29 — Parité scheduler/planner sur l'identité meta-gap (0 réparation)
 
 - Base `57ea13bec07a76f9cf70b7d8dc5e456ca3fae450`. Après la correction planner exact-meta, le scheduler Python calculait encore trois fingerprints rebind/rotation pour toute guidance meta-gap. Pour une classe causale exactement identique, il pouvait donc réserver des vagues à des expériences que le planner JS n'exécuterait jamais.
