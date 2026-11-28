@@ -196,6 +196,207 @@ def merge_executed_repair_negatives(
             merged.setdefault(provider, set()).add(profile)
     return merged
 
+
+EXECUTABLE_FAILURE_REPAIR_SCOPES = {
+    "provider_transport_gap": "transport",
+    "transport_blocked": "transport",
+    "route_proven_gap": "route-to-terminal",
+    "search_gap": "search",
+    "content_identity_gap": "content-identity",
+    "chain_terminal_gap": "terminal-extraction",
+    "candidate_replay_gap": "candidate-replay",
+    "variant_coverage_gap": "variant-coverage",
+    "media_extraction_gap": "media-extraction",
+}
+
+EXECUTABLE_FAILURE_PRIORITY = (
+    "content_identity_gap",
+    "variant_coverage_gap",
+    "media_extraction_gap",
+    "chain_terminal_gap",
+    "search_gap",
+    "route_proven_gap",
+    "candidate_replay_gap",
+    "provider_transport_gap",
+    "transport_blocked",
+)
+
+
+def planner_failure_profiles(root: Path = SCRIPTS.parent) -> dict[str, list[str]]:
+    """Return current executable profile order for each planner failure class."""
+    try:
+        source = (root / "engine_v2/scripts/plan-repairs.mjs").read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    begin = source.find("const POST_EXHAUSTION_STRATEGIES = {")
+    end = source.find("\n};", begin)
+    if begin < 0 or end < 0:
+        return {}
+    block = source[begin:end]
+    result: dict[str, list[str]] = {}
+    for failure in EXECUTABLE_FAILURE_REPAIR_SCOPES:
+        match = re.search(
+            rf"(?ms)^  {re.escape(failure)}: \[\n(?P<body>.*?)^  \],",
+            block,
+        )
+        if match is None:
+            continue
+        result[failure] = re.findall(
+            r'''profile:\s*["']([a-z][a-z0-9_]*_v\d+)["']''',
+            match.group("body"),
+        )
+    return result
+
+
+def build_known_family_exhaustion_blueprints(
+    learning_entries: list[dict[str, Any]],
+    repair_memory: dict[str, Any],
+    deferred_providers: set[str],
+    *,
+    existing_executable_profiles: set[str] | None = None,
+    root: Path = SCRIPTS.parent,
+) -> list[dict[str, Any]]:
+    """Escalate execution-observed known-family negatives into executable evolution.
+
+    A learning repair scope is scheduling metadata and previously produced no
+    architecture blueprint. This path is anchored to the planner failure family
+    and an installed profile that was actually executed and rejected.
+    """
+    deferred = {
+        str(value or "").strip().casefold()
+        for value in deferred_providers
+        if str(value or "").strip()
+    }
+    if not deferred:
+        return []
+    installed = (
+        fully_installed_repair_profiles(root)
+        if existing_executable_profiles is None
+        else set(existing_executable_profiles)
+    )
+    planner_profiles = planner_failure_profiles(root)
+    rows = [
+        *[row for row in learning_entries if isinstance(row, dict)],
+        *[
+            row for row in repair_memory.get("entries") or []
+            if isinstance(row, dict)
+        ],
+    ]
+    failed: dict[str, dict[str, set[str]]] = {}
+    for row in rows:
+        if row.get("executionObserved") is not True:
+            continue
+        provider = str(row.get("providerId") or "").strip().casefold()
+        failure = str(row.get("failureClass") or "").strip().casefold().replace("-", "_")
+        profile = str(row.get("profile") or "").strip()
+        if (
+            provider not in deferred
+            or failure not in EXECUTABLE_FAILURE_REPAIR_SCOPES
+            or not re.fullmatch(r"[a-z][a-z0-9_]*_v\d+", profile)
+        ):
+            continue
+        try:
+            failures = max(
+                int(row.get("failures") or 0),
+                int(row.get("consecutiveFailures") or 0),
+            )
+            successes = int(row.get("successes") or 0)
+            consecutive = int(row.get("consecutiveFailures") or 0)
+        except (TypeError, ValueError):
+            continue
+        if failures <= 0 or (successes > 0 and consecutive <= 0):
+            continue
+        failed.setdefault(provider, {}).setdefault(failure, set()).add(profile)
+
+    grouped: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    for provider in sorted(failed):
+        selected: tuple[str, str, str, str, set[str]] | None = None
+        for failure in EXECUTABLE_FAILURE_PRIORITY:
+            provider_failed = failed[provider].get(failure, set())
+            ordered = planner_profiles.get(failure) or []
+            executed_parents = [
+                profile for profile in ordered
+                if profile in provider_failed and profile in installed
+            ]
+            if not executed_parents:
+                continue
+            parent = executed_parents[0]
+            match = re.fullmatch(r"(.+)_v(\d+)", parent)
+            if match is None:
+                continue
+            base = match.group(1)
+            family_versions = sorted(
+                (
+                    (int(version.group(1)), profile)
+                    for profile in installed
+                    if (version := re.fullmatch(rf"{re.escape(base)}_v(\d+)", profile))
+                ),
+                key=lambda item: item[0],
+            )
+            # Never generate over a newer installed implementation that this
+            # provider has not execution-negatively exercised yet.
+            if any(profile not in provider_failed for _, profile in family_versions):
+                continue
+            next_version = (
+                family_versions[-1][0] if family_versions else int(match.group(2))
+            ) + 1
+            selected = (
+                failure,
+                parent,
+                f"{base}_v{next_version}",
+                EXECUTABLE_FAILURE_REPAIR_SCOPES[failure],
+                provider_failed,
+            )
+            break
+        if selected is None:
+            continue
+        failure, parent, target, repair_scope, provider_failed = selected
+        key = (failure, parent, target, repair_scope)
+        group = grouped.setdefault(key, {"providers": set(), "failedProfiles": set()})
+        group["providers"].add(provider)
+        group["failedProfiles"].update(provider_failed)
+
+    output: list[dict[str, Any]] = []
+    for (failure, parent, target, repair_scope), state in sorted(grouped.items()):
+        providers = sorted(state["providers"])
+        failed_profiles = sorted(state["failedProfiles"])
+        diagnosis = diagnose_gap(
+            failure_class=failure,
+            profile=parent,
+            exhausted_profiles=failed_profiles,
+        )
+        if not diagnosis.needs_new_strategy or diagnosis.gap_kind != "known_family_exhausted":
+            continue
+        row = synthesize_gap_blueprint(providers, diagnosis)
+        row.update({
+            "strategyId": target,
+            "evolvesFromStrategyId": parent,
+            "groupId": f"known-family-exhaustion|{failure}|{parent}",
+            "repairScope": repair_scope,
+            "failureClass": failure,
+            "gapKind": "known_family_exhausted",
+            "requiresNewExecutableRepairProfile": True,
+            "existingExecutableRepairProfile": False,
+            "forcePromotionEligible": True,
+            "forcePromotionReason": "execution-observed-known-family-exhaustion",
+            "exhaustedStrategyIds": failed_profiles,
+            "causalTrigger": (
+                "An explicitly deferred Repair representative has execution-observed "
+                f"negative evidence for installed {failure} mechanisms, including {parent}; "
+                "no newer installed implementation of that mechanism family remains untried."
+            ),
+            "method": (
+                f"derive a semantically new executable child {target} from {parent}; "
+                "change evidence or transition primitives rather than numeric budgets, preserve "
+                "the causal failure family, and require applied-byte playback and identity proof "
+                "before sibling transfer"
+            ),
+            "requiresHumanMerge": True,
+        })
+        output.append(row)
+    return output
+
+
 def build_strategy_blueprints(
     batch_plan: dict[str, Any],
     deferred_providers: set[str],
@@ -920,14 +1121,30 @@ def main() -> int:
             # the most recent request signature. Otherwise an exhausted profile
             # can be incorrectly recycled when the active signature rotates.
             failed_profiles_by_provider.setdefault(provider_id, set()).add(profile)
+    repair_negative_memory = load_optional(a.repair_negative_memory)
     failed_profiles_by_provider = merge_executed_repair_negatives(
-        failed_profiles_by_provider, load_optional(a.repair_negative_memory), deferred_set,
+        failed_profiles_by_provider, repair_negative_memory, deferred_set,
     )
     strategy_blueprints = build_strategy_blueprints(
         batch_plan,
         deferred_set,
         failed_profiles_by_provider,
     )
+    known_family_blueprints = build_known_family_exhaustion_blueprints(
+        entries,
+        repair_negative_memory,
+        deferred_set,
+    )
+    for candidate in known_family_blueprints:
+        candidate_providers = set(candidate.get("providers") or [])
+        duplicate = any(
+            str(existing.get("strategyId") or "") == str(candidate.get("strategyId") or "")
+            and bool(candidate_providers & set(existing.get("providers") or []))
+            for existing in strategy_blueprints
+            if isinstance(existing, dict)
+        )
+        if not duplicate:
+            strategy_blueprints.append(candidate)
     source_blueprint = source_contract_resolver_blueprint(queue_state, queue_summary)
     if source_blueprint is None:
         source_blueprint = source_contract_family_blueprint(queue_state, queue_summary)

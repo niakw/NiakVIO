@@ -228,6 +228,9 @@ evolved_ctx = mod.source_context(
     evolved_patterns,
 )
 assert set(evolved_ctx) == set(mod.NEW_REPAIR_PROFILE_SURFACES), evolved_ctx
+assert mod.PLANNER_FAILURE_BY_REPAIR_SCOPE["content-identity"] == "content_identity_gap"
+assert mod.PLANNER_FAILURE_BY_REPAIR_SCOPE["search"] == "search_gap"
+assert mod.PLANNER_FAILURE_BY_REPAIR_SCOPE["media-extraction"] == "media_extraction_gap"
 assert "route_transition_graph_v1" in evolved_ctx[
     "scripts/adaptive_runtime/runtime_repair.py"
 ]

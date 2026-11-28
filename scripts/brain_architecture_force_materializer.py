@@ -722,6 +722,17 @@ NEW_REPAIR_PROFILE_SURFACES = (
     "scripts/adaptive_runtime/runtime_repair.py",
 )
 
+PLANNER_FAILURE_BY_REPAIR_SCOPE = {
+    "route-to-terminal": "route_proven_gap",
+    "search": "search_gap",
+    "content-identity": "content_identity_gap",
+    "terminal-extraction": "chain_terminal_gap",
+    "candidate-replay": "candidate_replay_gap",
+    "transport": "provider_transport_gap",
+    "variant-coverage": "variant_coverage_gap",
+    "media-extraction": "media_extraction_gap",
+}
+
 
 def _numeric_erased_strategy_body(statements: list[ast.stmt]) -> str:
     """Fingerprint *behavior*, not numeric search quotas or raw source text."""
@@ -2293,7 +2304,7 @@ def _novel_recovery_lego_menu(
     chosen: set[str] = set()
     programs: list[dict[str, Any]] = []
     scope = str(blueprint.get("repairScope") or "").strip().casefold()
-    terminal_first = scope in {"terminal-extraction", "candidate-replay"}
+    terminal_first = scope in {"terminal-extraction", "candidate-replay", "media-extraction"}
     search_choices = (
         [["configured", "learned", "peer"], ["configured", "generic"],
          ["configured", "learned", "generic"], ["configured", "peer", "generic"]]
@@ -2816,13 +2827,9 @@ def complete_evolved_profile_wiring(
         })
     if planner_path not in paths:
         source = (root / planner_path).read_text(encoding="utf-8")
-        family = {
-            "route-to-terminal": "route_proven_gap",
-            "terminal-extraction": "chain_terminal_gap",
-            "candidate-replay": "candidate_replay_gap",
-            "transport": "provider_transport_gap",
-            "variant-coverage": "variant_coverage_gap",
-        }.get(str(blueprint.get("repairScope") or "").strip().casefold())
+        family = PLANNER_FAILURE_BY_REPAIR_SCOPE.get(
+            str(blueprint.get("repairScope") or "").strip().casefold()
+        )
         if not family:
             raise ValueError("architecture FORCE unknown planner repair scope")
         group = re.search(

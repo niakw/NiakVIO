@@ -50,6 +50,18 @@ with tempfile.TemporaryDirectory(prefix="niakvio-arch-cohort-") as tmp:
         "consecutiveFailures": 1,
         "executionObserved": True,
     })
+    entries.append({
+        "providerId": "gamma",
+        "failureClass": "content_identity_gap",
+        "signature": "identity-terminal-composition",
+        "profile": "identity_alias_search_traversal_v1",
+        "experimentVariant": 4,
+        "experimentGeneration": 2,
+        "successes": 0,
+        "failures": 1,
+        "consecutiveFailures": 1,
+        "executionObserved": True,
+    })
     state.write_text(json.dumps({
         "unresolvedFailureCounts": {},
         "proposals": [],
@@ -94,16 +106,17 @@ with tempfile.TemporaryDirectory(prefix="niakvio-arch-cohort-") as tmp:
     )
     targeted.write_text(json.dumps({"providers": []}), encoding="utf-8")
     queue_summary.write_text(json.dumps({
-        "processedProviderCount": 2,
-        "deferredRepairProviders": ["alpha", "beta"],
+        "processedProviderCount": 3,
+        "deferredRepairProviders": ["alpha", "beta", "gamma"],
         "results": [
             {"provider": "alpha", "attempts": [{"attemptedMethods": ["alpha|shared-terminal-signature|g3|v4|adaptive_runtime_recovery,chain_terminal_extractor_v1"]}]},
             {"provider": "beta", "attempts": [{"attemptedMethods": ["beta|shared-terminal-signature|g3|v4|adaptive_runtime_recovery"]}]},
+            {"provider": "gamma", "attempts": [{"attemptedMethods": ["gamma|identity-terminal-composition|g2|v4|identity_alias_search_traversal_v1"]}]},
         ],
     }), encoding="utf-8")
     queue_state.write_text(json.dumps({
-        "remainingProviderCount": 2,
-        "deferredRepairProviders": ["alpha", "beta"],
+        "remainingProviderCount": 3,
+        "deferredRepairProviders": ["alpha", "beta", "gamma"],
     }), encoding="utf-8")
 
     batch_plan.write_text(json.dumps({
@@ -131,6 +144,14 @@ with tempfile.TemporaryDirectory(prefix="niakvio-arch-cohort-") as tmp:
                 "capabilityStrategy": "html_scraper",
                 "harnessTransportClasses": ["native-policy-reachable"],
                 "providers": ["not-deferred"],
+            },
+            {
+                "groupId": "learning|mixed_embed_resolver|identity",
+                "repairScope": "learning",
+                "capabilityStrategy": "mixed_embed_resolver",
+                "runtimeFamilies": ["family-c"],
+                "dominantIssues": ["content_identity_gap"],
+                "providers": ["gamma"],
             },
         ],
     }), encoding="utf-8")
@@ -165,22 +186,23 @@ with tempfile.TemporaryDirectory(prefix="niakvio-arch-cohort-") as tmp:
     assert len(cohort) == 1, result
     row = cohort[0]
     assert row["priority"] == "critical", row
-    assert row["evidence"]["deferredProviderCount"] == 2, row
-    assert row["evidence"]["providers"] == ["alpha", "beta"], row
+    assert row["evidence"]["deferredProviderCount"] == 3, row
+    assert row["evidence"]["providers"] == ["alpha", "beta", "gamma"], row
     assert row["evidence"]["failureCohorts"]["chain_terminal_gap"] == ["alpha", "beta"], row
     assert row["evidence"]["failedProfileCohorts"]["adaptive_runtime_recovery"] == ["alpha", "beta"], row
     assert row["evidence"]["repeatedSignatureCount"] == 2, row
     assert "engine_v2/src/repair-brain.mjs" in row["targets"], row
-    assert result["deferredRepairProviderCount"] == 2, result
-    assert result["deferredRepairProviders"] == ["alpha", "beta"], result
+    assert result["deferredRepairProviderCount"] == 3, result
+    assert result["deferredRepairProviders"] == ["alpha", "beta", "gamma"], result
     assert "do not recycle the exhausted bounded g2..g5 family" in row["recommendation"].casefold(), row
     assert "requiresHumanMerge" in row and row["requiresHumanMerge"] is True, row
     blueprints = result["strategyBlueprints"]
-    assert result["strategyBlueprintCount"] == 3, result
+    assert result["strategyBlueprintCount"] == 4, result
     assert {item["strategyId"] for item in blueprints} == {
         "terminal_transition_graph_v2",
         "transport_request_differential_v1",
         "representative_native_transport_alignment_v1",
+        "identity_alias_search_traversal_v2",
     }, blueprints
     terminal = next(item for item in blueprints if item["strategyId"] == "terminal_transition_graph_v2")
     assert terminal["providers"] == ["alpha"], terminal
@@ -209,6 +231,15 @@ with tempfile.TemporaryDirectory(prefix="niakvio-arch-cohort-") as tmp:
     assert harness["targetLayer"] == "harness", harness
     assert terminal["forcePromotionReason"] == "already-installed-profile-replay-first", terminal
     assert harness["forcePromotionReason"] == "diagnostic-only-or-no-exhaustion-proof", harness
+    identity = next(item for item in blueprints if item["strategyId"] == "identity_alias_search_traversal_v2")
+    assert identity["providers"] == ["gamma"], identity
+    assert identity["evolvesFromStrategyId"] == "identity_alias_search_traversal_v1", identity
+    assert identity["repairScope"] == "content-identity", identity
+    assert identity["failureClass"] == "content_identity_gap", identity
+    assert identity["gapKind"] == "known_family_exhausted", identity
+    assert identity["requiresNewExecutableRepairProfile"] is True, identity
+    assert identity["forcePromotionEligible"] is True, identity
+    assert identity["forcePromotionReason"] == "execution-observed-known-family-exhaustion", identity
     assert all(item["productionWritesAllowed"] is False for item in blueprints)
     assert all(item["requiresHumanMerge"] is True for item in blueprints)
     assert row["evidence"]["strategyBlueprints"] == blueprints, row
