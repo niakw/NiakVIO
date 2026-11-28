@@ -1450,20 +1450,7 @@
       "testedThisRun": true,
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_network_http_error, raw=0, playable=0, verified=0, identitySafe=true",
-        "movie: status=no_streams, stage=provider_network_http_error, raw=0, playable=0, verified=0, identitySafe=true",
-        "tv: status=no_streams, stage=provider_network_exception, raw=0, playable=0, verified=0, identitySafe=true"
-      ],
-      "networkDifferentialClass": "github-native-route-reachable",
-      "networkDifferentialEvidence": [
-        "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
-        "movie: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
-        "tv: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
-      ],
-      "residentialProviderReplayReclassified": true
+      "targetedTransportEvidence": []
     },
     {
       "provider": "fawesome",
@@ -3587,7 +3574,19 @@
       "testedThisRun": true,
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": []
+      "targetedTransportEvidence": [],
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
+        "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+      ],
+      "networkDifferentialClass": "network-route-inconclusive",
+      "networkDifferentialEvidence": [
+        "anime: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error",
+        "movie: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error",
+        "tv: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error"
+      ]
     },
     {
       "provider": "sadisflix",
@@ -3926,7 +3925,17 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": true
+      "testedThisRun": true,
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "movie: status=no_streams, stage=provider_network_exception, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_network_exception, raw=0, playable=0, verified=0, identitySafe=true"
+      ],
+      "networkDifferentialClass": "network-route-inconclusive",
+      "networkDifferentialEvidence": [
+        "movie: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error",
+        "tv: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error"
+      ]
     },
     {
       "provider": "vidfast",
@@ -5855,12 +5864,11 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "46188705200-waf-transport",
-  "harnessEvidenceSha": "020136d1cee955b35514de82a7ee4f88c705bba7",
+  "harnessEvidenceRunId": "46188709200-waf-transport",
+  "harnessEvidenceSha": "e0afed494dc08a4c1dd1022432ad3fc833540b07",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "anikototv",
-    "emnexmovies",
     "hianime",
     "moiflix",
     "watch-cartoon-online",
@@ -5870,17 +5878,17 @@
   "networkDifferentialUpdatedProviders": [
     "anikototv",
     "anisama",
-    "emnexmovies",
     "hianime",
     "moiflix",
     "rivestream-app",
+    "rivestream-ru",
+    "videasy",
     "watchott",
     "youtitou"
   ],
   "residentialProviderReplayPromotedProviders": [],
   "residentialProviderReplayReclassifiedProviders": [
     "anikototv",
-    "emnexmovies",
     "hianime",
     "moiflix",
     "watchott",
@@ -5894,7 +5902,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 5,
+    "matchedProviderLanes": 3,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -5907,7 +5915,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 5,
+    "matchedProviderLanes": 3,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -7024,7 +7032,7 @@
         "residentialReplayReceipt": {
           "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
           "providerBundleSha256": "cb7434dff716bfe36cd6df58ac914edb89dba07954dcf8e215dfc1f6c84eee30",
-          "runId": "46188635894",
+          "runId": "46188709200",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -7053,7 +7061,7 @@
         "residentialReplayReceipt": {
           "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
           "providerBundleSha256": "cb7434dff716bfe36cd6df58ac914edb89dba07954dcf8e215dfc1f6c84eee30",
-          "runId": "46188635894",
+          "runId": "46188709200",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -7063,10 +7071,9 @@
         "providerArtifactSha256": "cb7434dff716bfe36cd6df58ac914edb89dba07954dcf8e215dfc1f6c84eee30",
         "lane": "tv",
         "status": "no_streams",
-        "debugStage": "provider_network_exception",
+        "debugStage": "provider_network_http_error",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_exception",
           "provider_network_http_error"
         ],
         "sampleStatuses": [
@@ -7083,7 +7090,7 @@
         "residentialReplayReceipt": {
           "sourceNiakvioSha": "0b74466f267b990fa07a622f9956ab90c88d3a1d",
           "providerBundleSha256": "cb7434dff716bfe36cd6df58ac914edb89dba07954dcf8e215dfc1f6c84eee30",
-          "runId": "46188635894",
+          "runId": "46188709200",
           "proofAuthority": false,
           "publicationAuthority": false
         }
