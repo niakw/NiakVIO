@@ -1,3 +1,10 @@
+## 2026-11-29 — Fast 46203916646 : exact-meta validé, ancien test 3 rotations supprimé (0 réparation)
+
+- Fast Moiflix [46203916646](https://github.com/niakw/NiakVIO/actions/runs/46203916646), source `19e2a4f1fe80b7a3a77f1bf512ccb4679c031046`, s'est encore arrêté au préflight **avant Repair**.
+- Cette fois, le log confirme explicitement **`Brain LLM advisor execution contract passed`** : l'épuisement Learning g2→g5 puis l'exécution du meta-gap exact sont donc validés dans le contrat.
+- L'échec suivant, ligne 936, venait d'un ancien scénario transport qui attendait encore trois fingerprints rebind/rotation pour une guidance `transport_blocked` exactement compatible. Cette attente contredit désormais volontairement le planner et le scheduler : exact = un seul fingerprint; après rejet exact, fallback vers le prochain Bloc codé. Le test est aligné sur ce contrat et vérifie aussi `llmAdvisorMetaGapGeneration=0`.
+- Trigger Moiflix réarmé retry 69, 3 vagues / 1200 s / 3 rounds, FORCE=false. Aucun provider n'a encore été exécuté par ces trois runs de qualification. **0 réparation certifiée**.
+
 ## 2026-11-29 — Fast 46203783945 : Learning g2→g5 respecté dans le test (0 réparation)
 
 - Fast Moiflix [46203783945](https://github.com/niakw/NiakVIO/actions/runs/46203783945), source `84dc2b7c604e258cd7bab227d2bbc6788bf47ff7`, a de nouveau été arrêté **avant Repair** par le préflight. Les contrats ledger/import ont repassé.

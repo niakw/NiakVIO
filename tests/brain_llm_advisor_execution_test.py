@@ -916,49 +916,44 @@ transport_exhausted_memory=[
 ]
 transport_memory=list(transport_exhausted_memory)
 
-# Fresh fingerprinted meta-gap/advisor experiments own the first bounded turns
-# after base exhaustion. The selector itself limits one executor family to
-# three genuinely executed fingerprints; only then may coded post-exhaustion
-# strategies consume the remaining causal-family budget.
-transport_advisor_fingerprints=set()
-for _advisor_attempt in range(3):
-    transport_payload={
-        **transport_base_payload,
-        "llmGuidance":transport_guidance,
-        "negativeMemory":transport_memory,
-    }
-    transport_completed=subprocess.run(
-        ["node",str(PLANNER)],
-        cwd=ROOT,input=json.dumps(transport_payload),capture_output=True,text=True,check=True,timeout=20,
-    )
-    transport_plan=next(iter((json.loads(transport_completed.stdout).get("plans") or {}).values()))
-    assert transport_plan["baseExperimentExhausted"] is True,transport_plan
-    assert transport_plan["strategyEscalated"] is False,transport_plan
-    assert transport_plan["metaGapEscalated"] is True,transport_plan
-    assert transport_plan["llmAdvisorApplied"] is True,transport_plan
-    assert transport_plan["llmAdvisorProfile"]=="search_contract_inference_v1",transport_plan
-    assert transport_plan["postExhaustionStrategyProfile"]=="",transport_plan
-    fingerprint=transport_plan["llmAdvisorExperimentFingerprint"]
-    assert len(fingerprint)==64 and fingerprint not in transport_advisor_fingerprints,transport_plan
-    transport_advisor_fingerprints.add(fingerprint)
-    transport_memory.append({
-        "providerId":"synthetic-transport-executor-choice",
-        "failureClass":"transport_blocked",
-        "signature":transport_signature,
-        "experimentVariant":4,
-        "experimentGeneration":2,
-        "profile":"search_contract_inference_v1",
-        "llmAdvisorExperimentFingerprint":fingerprint,
-        "failures":1,
-        "consecutiveFailures":1,
-        "successes":0,
-        "executionObserved":True,
-        "lastOutcome":"rejected",
-        "lastReason":"synthetic_advisor_experiment_failed",
-    })
-assert len(transport_advisor_fingerprints)==3,transport_advisor_fingerprints
+# An exactly compatible meta-gap row is one synthesized hypothesis with one
+# exact fingerprint. It gets one bounded execution; planner-side multi-generation
+# rotation is reserved for causal-class drift, not an exact current failure.
+transport_payload={
+    **transport_base_payload,
+    "llmGuidance":transport_guidance,
+    "negativeMemory":transport_memory,
+}
+transport_completed=subprocess.run(
+    ["node",str(PLANNER)],
+    cwd=ROOT,input=json.dumps(transport_payload),capture_output=True,text=True,check=True,timeout=20,
+)
+transport_plan=next(iter((json.loads(transport_completed.stdout).get("plans") or {}).values()))
+assert transport_plan["baseExperimentExhausted"] is True,transport_plan
+assert transport_plan["strategyEscalated"] is False,transport_plan
+assert transport_plan["metaGapEscalated"] is True,transport_plan
+assert transport_plan["llmAdvisorApplied"] is True,transport_plan
+assert transport_plan["llmAdvisorProfile"]=="search_contract_inference_v1",transport_plan
+assert transport_plan["postExhaustionStrategyProfile"]=="",transport_plan
+assert transport_plan["llmAdvisorExperimentFingerprint"]=="9"*64,transport_plan
+assert transport_plan["llmAdvisorMetaGapGeneration"]==0,transport_plan
+transport_memory.append({
+    "providerId":"synthetic-transport-executor-choice",
+    "failureClass":"transport_blocked",
+    "signature":transport_signature,
+    "experimentVariant":4,
+    "experimentGeneration":2,
+    "profile":"search_contract_inference_v1",
+    "llmAdvisorExperimentFingerprint":"9"*64,
+    "failures":1,
+    "consecutiveFailures":1,
+    "successes":0,
+    "executionObserved":True,
+    "lastOutcome":"rejected",
+    "lastReason":"synthetic_exact_advisor_experiment_failed",
+})
 
-# The fourth plan can no longer reopen the exhausted advisor executor. It must
+# The next plan can no longer reopen the exact rejected advisor fingerprint. It must
 # fall back to a coded post-exhaustion strategy and preserve exact
 # implementation-fingerprint rotation across same-family failure labels.
 transport_fallback_payload={
