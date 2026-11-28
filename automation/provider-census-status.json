@@ -300,7 +300,11 @@
       "testedThisRun": true,
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": []
+      "targetedTransportEvidence": [],
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+      ]
     },
     {
       "provider": "anikototv",
@@ -495,7 +499,11 @@
       "testedThisRun": true,
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": []
+      "targetedTransportEvidence": [],
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+      ]
     },
     {
       "provider": "animekai",
@@ -2274,7 +2282,12 @@
       "testedThisRun": true,
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": []
+      "targetedTransportEvidence": [],
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+      ]
     },
     {
       "provider": "kehflix",
@@ -5870,8 +5883,8 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "46183137033-waf-transport",
-  "harnessEvidenceSha": "99e5a03fb1708c8430064739c2dfd37946c4e1d9",
+  "harnessEvidenceRunId": "46183144517-waf-transport",
+  "harnessEvidenceSha": "8fb00c990499314a295dc587150389e6f6612d00",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "anikototv",
@@ -5912,7 +5925,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 4,
+    "matchedProviderLanes": 3,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -5925,7 +5938,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 4,
+    "matchedProviderLanes": 3,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -7180,9 +7193,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "c660159fc76c7264542512a1d91327ca7e8e5822",
+          "sourceNiakvioSha": "68e5b35de2d4a98ae9888756a3cb8fe3fd4827cb",
           "providerBundleSha256": "26c63ad4e882429d9ab7f7e03db08a8a68acc9a6f37c57fae0d89ecf97583c32",
-          "runId": "46181628661",
+          "runId": "46183144517",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8423,9 +8436,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "c660159fc76c7264542512a1d91327ca7e8e5822",
+          "sourceNiakvioSha": "68e5b35de2d4a98ae9888756a3cb8fe3fd4827cb",
           "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-          "runId": "46181628661",
+          "runId": "46183144517",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8452,9 +8465,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "c660159fc76c7264542512a1d91327ca7e8e5822",
+          "sourceNiakvioSha": "68e5b35de2d4a98ae9888756a3cb8fe3fd4827cb",
           "providerBundleSha256": "ca7f0ac1d251258c9b8bb08ef1bef9b36acc69afc17733c466e3069b0564e73e",
-          "runId": "46181628661",
+          "runId": "46183144517",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8798,7 +8811,7 @@
     },
     "lastAttempt": {
       "available": true,
-      "providerCount": 1,
+      "providerCount": 2,
       "refreshedProviders": [
         "1jour1film0626",
         "67movies",
@@ -8854,13 +8867,14 @@
         "youtitou"
       ],
       "replayedProviders": [
-        "watch-cartoon-online"
+        "film-a-revoir",
+        "voirserie"
       ],
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
       "sourceNiakvioSha": "68e5b35de2d4a98ae9888756a3cb8fe3fd4827cb",
-      "runId": "46183140974",
+      "runId": "46183144517",
       "proofAuthority": false,
       "publicationAuthority": false
     },
