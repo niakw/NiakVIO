@@ -529,7 +529,7 @@ function postExhaustionStrategyHint(failureClass, memoryRows, rotateEvery, prefe
   // preference applies only to an installed, causally eligible candidate.
   const preferredInstalled = candidates.some((row) => row.profile === preferred);
   const requestAmplificationStall = (
-    ["route_proven_gap", "search_gap", "media_extraction_gap"].includes(failure)
+    ["route_proven_gap", "search_gap", "media_extraction_gap", "content_identity_gap"].includes(failure)
     && memoryRows.some((memory) => (
       memory.executionObserved === true
       && canonicalFailureClass(memory.failureClass) === failure
@@ -1372,12 +1372,15 @@ function buildPlan(item) {
   // replay and an explicit architecture-FORCE preferred profile remain stronger
   // authorities.
   const immediateRequestAmplificationStall = (
+    // Fast Repair and Learning both execute sandbox-only candidates behind the
+    // same playable/publication gates. Exact executed evidence that a strategy
+    // only amplifies requests is therefore strong enough to change the NEXT
+    // hypothesis in either lane; it never grants acceptance authority.
     explorationMode
-    && learningMode
     && !experimentExhausted
     && !forcePreferredProfile
     && !learningPreferredProfile
-    && ["route_proven_gap", "search_gap", "media_extraction_gap"].includes(canonicalFailureClass(evidence.failureClass))
+    && ["route_proven_gap", "search_gap", "media_extraction_gap", "content_identity_gap"].includes(canonicalFailureClass(evidence.failureClass))
     && causalFamilyMemoryMatches.some((memory) => (
       memory.executionObserved === true
       && stringValue(memory.lastReason).toLowerCase()

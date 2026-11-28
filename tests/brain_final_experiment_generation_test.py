@@ -193,6 +193,58 @@ assert media_stall["postExhaustionStrategyProfile"]=="document_request_contract_
 assert media_stall["postExhaustionStrategyMethod"]=="scripted-player-request-contract-mining",media_stall
 assert media_stall["allowedProfiles"]==["document_request_contract_mining_v2"],media_stall
 
+# Fast Repair must use the same exact execution-negative pivot. A player
+# mutation that creates wrong-content streams first forces content identity;
+# once identity_alias itself only amplifies requests without frontier, the next
+# bounded sandbox hypothesis must change mechanism instead of falling back to
+# adaptive_runtime_recovery.
+identity_frontier={
+    "providerId":"synthetic-generation",
+    "failureClass":"transport_blocked",
+    "experimentVariant":4,
+    "experimentGeneration":2,
+    "profile":"player_media_extractor_v1",
+    "failures":1,
+    "consecutiveFailures":1,
+    "successes":0,
+    "executionObserved":True,
+    "lastOutcome":"rejected",
+    "lastReason":"required_category_playable_proof:anime",
+    "lastExecutionEvidence":{
+        "streamsReturnedBefore":0,
+        "streamsReturnedAfter":11,
+        "streamsPlayableBefore":0,
+        "streamsPlayableAfter":0,
+        "identityContradictionsBefore":0,
+        "identityContradictionsAfter":30,
+        "explorationReason":"exploration_introduced_identity_contradiction",
+    },
+}
+identity_stall={
+    "providerId":"synthetic-generation",
+    "failureClass":"content_identity_gap",
+    "experimentVariant":0,
+    "experimentGeneration":1,
+    "profile":"identity_alias_search_traversal_v1",
+    "failures":1,
+    "consecutiveFailures":1,
+    "successes":0,
+    "executionObserved":True,
+    "lastOutcome":"rejected",
+    "lastReason":"exploration_request_amplification_without_frontier",
+}
+identity_fast=plan(
+    [identity_frontier,identity_stall],
+    "repair",
+    exploration_chain=True,
+)
+assert identity_fast["failureClass"]=="content_identity_gap",identity_fast
+assert identity_fast["executionOutcomeFailureApplied"] is True,identity_fast
+assert identity_fast["executionOutcomePreferredSelected"] is False,identity_fast
+assert identity_fast["strategyEscalated"] is True,identity_fast
+assert identity_fast["postExhaustionStrategyProfile"]=="runtime_response_salvage_v1",identity_fast
+assert identity_fast["allowedProfiles"]==["runtime_response_salvage_v1"],identity_fast
+
 stalled_route=[
     *route_base[:-1],
     route_row(4,5,"exploration_request_amplification_without_frontier"),
