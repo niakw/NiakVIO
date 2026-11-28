@@ -869,6 +869,7 @@ function memoryAppliesToParent(row, candidate) {
 
 function executionOutcomeIdentityFrontier(providerId, candidate, memoryRows) {
   const provider = stringValue(providerId).toLowerCase();
+  const candidates = [];
   for (const row of memoryRows) {
     if (
       stringValue(row.providerId).toLowerCase() !== provider
@@ -888,16 +889,41 @@ function executionOutcomeIdentityFrontier(providerId, candidate, memoryRows) {
       && playableAfter === 0
       && identityAfter > identityBefore
     ) {
-      return {
-        applied: true,
-        profile: stringValue(row.profile).toLowerCase(),
+      const observedAtMs = Date.parse(stringValue(row.lastObservedAt));
+      candidates.push({
+        row,
         streamsBefore,
         streamsAfter,
         identityBefore,
         identityAfter,
-        explorationReason: stringValue(observed.explorationReason).toLowerCase(),
-      };
+        runId: Math.max(0, finiteNumber(row.lastObservedRunId, 0)),
+        observedAtMs: Number.isFinite(observedAtMs) ? observedAtMs : 0,
+        implementationFingerprint: stringValue(row.strategyImplementationFingerprint).toLowerCase(),
+      });
     }
+  }
+  if (candidates.length > 0) {
+    // Retention order is provider-fair, not chronological. Select the frontier
+    // explicitly so JSON order cannot become hidden causal authority.
+    candidates.sort((a, b) => (
+      b.runId - a.runId
+      || b.observedAtMs - a.observedAtMs
+      || Number(Boolean(b.implementationFingerprint)) - Number(Boolean(a.implementationFingerprint))
+      || (b.identityAfter - b.identityBefore) - (a.identityAfter - a.identityBefore)
+      || (b.streamsAfter - b.streamsBefore) - (a.streamsAfter - a.streamsBefore)
+      || stringValue(a.row.profile).localeCompare(stringValue(b.row.profile))
+      || a.implementationFingerprint.localeCompare(b.implementationFingerprint)
+    ));
+    const selected = candidates[0];
+    return {
+      applied: true,
+      profile: stringValue(selected.row.profile).toLowerCase(),
+      streamsBefore: selected.streamsBefore,
+      streamsAfter: selected.streamsAfter,
+      identityBefore: selected.identityBefore,
+      identityAfter: selected.identityAfter,
+      explorationReason: stringValue(asRecord(selected.row.lastExecutionEvidence).explorationReason).toLowerCase(),
+    };
   }
   return {
     applied: false, profile: "", streamsBefore: 0, streamsAfter: 0,

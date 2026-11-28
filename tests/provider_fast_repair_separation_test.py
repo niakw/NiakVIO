@@ -184,6 +184,10 @@ assert 'provider-overrides.json engine_v2 provider-v3-quick-yield.json' in workf
 assert 'scripts \' :(exclude)' not in workflow
 assert "executable-or-provider-byte-drift" in workflow
 assert "provider-fast-repair-$prior" in workflow
+fast_artifact_block = workflow.split("name: provider-fast-repair-${{ github.run_id }}",1)[1].split("retention-days:",1)[0]
+assert "automation/brain-repair-memory.json" in fast_artifact_block
+assert "\n            providers/\n" not in fast_artifact_block
+assert "\n            provider-bases/\n" not in fast_artifact_block
 
 assert "arm_learning_trigger" not in workflow
 assert "cat > .github/triggers/brain-learning-reconstruction" not in workflow

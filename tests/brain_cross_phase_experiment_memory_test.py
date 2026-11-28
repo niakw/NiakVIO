@@ -283,6 +283,30 @@ identity_frontier = {
         "explorationReason": "exploration_introduced_identity_contradiction",
     },
 }
+# Retention order is not chronological. A newer exact-implementation frontier
+# must win even when an older/no-fingerprint row appears first.
+older_identity_frontier = {
+    **identity_frontier,
+    "profile": "player_media_extractor_v1",
+    "strategyImplementationFingerprint": "",
+    "lastObservedRunId": 46180000000,
+    "lastObservedAt": "2026-11-28T20:00:00+00:00",
+    "lastExecutionEvidence": {
+        **identity_frontier["lastExecutionEvidence"],
+        "identityContradictionsAfter": 28,
+    },
+}
+newer_identity_frontier = {
+    **identity_frontier,
+    "profile": "route_transition_graph_v2",
+    "strategyImplementationFingerprint": "a" * 64,
+    "lastObservedRunId": 46192936549,
+    "lastObservedAt": "2026-11-28T21:50:32+00:00",
+}
+ranked_identity = plan([older_identity_frontier, newer_identity_frontier], "repair")
+assert ranked_identity["executionOutcomeSourceProfile"] == "route_transition_graph_v2", ranked_identity
+assert ranked_identity["executionOutcomeIdentityAfter"] == 20, ranked_identity
+
 identity_plan = plan([identity_frontier], "repair")
 assert identity_plan["derivedFailureClass"] == "chain_terminal_gap", identity_plan
 assert identity_plan["failureClass"] == "content_identity_gap", identity_plan

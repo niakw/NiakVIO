@@ -1000,7 +1000,7 @@ def _learning_experiment_entries() -> list[dict[str, Any]]:
     return out
 
 
-def repair_memory() -> dict[str, Any]:
+def repair_memory(*, include_learning_overlay: bool = True) -> dict[str, Any]:
     value = _load_json(REPAIR_MEMORY_PATH, {})
     if not isinstance(value, dict):
         value = {}
@@ -1013,7 +1013,7 @@ def repair_memory() -> dict[str, Any]:
     # success/publication authority: it only prevents re-running exact hypotheses
     # that Learning already executed and rejected. Learning mode uses the same
     # merge, so both lanes reason from one bounded negative history.
-    learning_entries = _learning_experiment_entries()
+    learning_entries = _learning_experiment_entries() if include_learning_overlay else []
     if learning_entries:
         merged: dict[tuple[Any, ...], dict[str, Any]] = {
             _memory_entry_key(row): copy.deepcopy(row)
@@ -1956,7 +1956,10 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
         runtime["learned_skills"] = skills
     maturity = current_policy.get("skillMaturity") or {}
     memory_policy = production.get("negativeExperimentMemory") if isinstance(production.get("negativeExperimentMemory"), dict) else {}
-    memory = repair_memory()
+    # Learning negative memory is a read-only cross-lane overlay. Canonical
+    # Repair writes must start from canonical Repair memory only; otherwise one
+    # Fast run copies the entire Learning ledger into automation/brain-repair-memory.json.
+    memory = repair_memory(include_learning_overlay=False)
     memory_entries = memory.setdefault("entries", [])
     max_memory_entries = max(1, int(memory_policy.get("maxEntries") or 1000))
 
@@ -1986,6 +1989,12 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
             )
         ) or evidence["explorationReason"]:
             mem["lastExecutionEvidence"] = evidence
+        run_id = str(__import__("os").environ.get("GITHUB_RUN_ID") or "").strip()
+        if run_id.isdigit():
+            mem["lastObservedRunId"] = int(run_id)
+        mem["lastObservedAt"] = __import__("datetime").datetime.now(
+            __import__("datetime").timezone.utc
+        ).isoformat()
 
     def memory_entry(plan: dict[str, Any], profile: str) -> dict[str, Any]:
         provider_id = str(plan.get("providerId") or "").strip().casefold()

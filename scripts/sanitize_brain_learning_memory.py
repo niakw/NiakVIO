@@ -125,6 +125,12 @@ def sanitize_experiment(raw: object) -> dict[str, Any] | None:
         "causalExerciseObserved":raw.get("causalExerciseObserved") is True,
         "generationAttemptObserved":generation,
         "lastExecutionEvidence":evidence,
+        "lastObservedRunId":safe_int(raw.get("lastObservedRunId"),999999999999),
+        "lastObservedAt":(
+            str(raw.get("lastObservedAt") or "")[:40]
+            if re.fullmatch(r"[0-9T:+.\\-Z]{10,40}",str(raw.get("lastObservedAt") or ""))
+            else ""
+        ),
         "memoryRole":"sanitized-learning-negative-prior",
     }
 

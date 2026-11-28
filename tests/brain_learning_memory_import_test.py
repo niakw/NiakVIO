@@ -71,6 +71,8 @@ raw={
             "executionObserved":True,
             "lastOutcome":"rejected",
             "lastReason":"exploration_request_amplification_without_frontier",
+            "lastObservedRunId":46192936549,
+            "lastObservedAt":"2026-11-28T21:50:32.100000+00:00",
             "lastExecutionEvidence":{
                 "streamsReturnedBefore":11,
                 "streamsReturnedAfter":0,
@@ -98,6 +100,8 @@ assert safe["negativeExperimentCount"]==1,safe
 assert len(safe["experimentMemory"]["entries"])==1,safe
 assert safe["experimentMemory"]["entries"][0]["providerId"]=="x",safe
 assert safe["experimentMemory"]["entries"][0]["lastExecutionEvidence"]["identityContradictionsBefore"]==20,safe
+assert safe["experimentMemory"]["entries"][0]["lastObservedRunId"]==46192936549,safe
+assert safe["experimentMemory"]["entries"][0]["lastObservedAt"].startswith("2026-11-28T21:50:32"),safe
 assert safe["learnedSkills"]["trusted-demo"]["autoApply"] is False
 assert safe["learnedSkills"]["candidate-demo"]["signatures"] == ["sig-candidate"]
 assert safe["learnedSkills"]["candidate-demo"]["capabilityStrategies"] == ["mixed_embed_resolver"]
@@ -137,6 +141,8 @@ with TemporaryDirectory() as td:
     __import__("os").environ["NUVIO_BRAIN_PLANNER_MODE"]="repair"
     negative=runtime.repair_memory()["entries"]
     assert any(row.get("providerId")=="x" and row.get("profile")=="identity_alias_search_traversal_v1" for row in negative),negative
+    canonical_only=runtime.repair_memory(include_learning_overlay=False)["entries"]
+    assert not any(row.get("providerId")=="x" for row in canonical_only),canonical_only
     if old_mode is None:
         __import__("os").environ.pop("NUVIO_BRAIN_PLANNER_MODE",None)
     else:

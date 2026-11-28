@@ -34,6 +34,21 @@ with tempfile.TemporaryDirectory() as tmp:
 
     mod.OVERRIDES_PATH = root / "provider-overrides.json"
     mod.REPAIR_MEMORY_PATH = root / "brain-repair-memory.json"
+    mod.LEARNING_MEMORY_PATH = root / "learning-overlay.json"
+    mod.LEARNING_MEMORY_PATH.write_text(json.dumps({
+        "schemaVersion":5,
+        "publicationAllowed":False,
+        "productionWritesAllowed":False,
+        "experimentMemory":{"entries":[{
+            "providerId":"learning-only",
+            "signature":"learning-sig",
+            "profile":"adaptive_runtime_recovery",
+            "executionObserved":True,
+            "failures":1,
+            "consecutiveFailures":1,
+            "lastOutcome":"rejected",
+        }]},
+    }),encoding="utf-8")
     mod.OVERRIDES_PATH.write_text(json.dumps({
         "runtime_repair": {"learned_skills": {}}
     }), encoding="utf-8")
@@ -70,6 +85,7 @@ with tempfile.TemporaryDirectory() as tmp:
     memory = json.loads(mod.REPAIR_MEMORY_PATH.read_text(encoding="utf-8"))
     entries = memory.get("entries") or []
     assert len(entries) == 1, entries
+    assert not any(row.get("providerId")=="learning-only" for row in entries),entries
     row = entries[0]
     assert row["providerId"] == "showbox", row
     assert row["failureClass"] == "route_proven_gap", row
