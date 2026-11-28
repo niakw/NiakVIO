@@ -4272,7 +4272,7 @@
       "routeTemplates": [
         "/results.php?search={query}"
       ],
-      "status": "NO PROOF",
+      "status": "ROUTE PROVEN",
       "strategy": "html_scraper"
     },
     "dotriv": {
@@ -4526,7 +4526,7 @@
     "film-a-revoir": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=lookup_only"
+        "movie=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -4551,7 +4551,7 @@
       "routeTemplates": [
         "/search?q={query}"
       ],
-      "status": "ROUTE PROVEN",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "flemmix": {
@@ -6476,7 +6476,7 @@
         "/api/v2",
         "/api/trpc/catalog.anilistInfo,episodes.source,episodes.source?batch=1&input="
       ],
-      "status": "PROOF REFRESH REQUIRED",
+      "status": "REGRESSION PROVIDER",
       "strategy": "html_scraper"
     },
     "latestmovies": {
@@ -6719,8 +6719,8 @@
     "moviebox": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=chain_reached",
-        "tv=chain_reached"
+        "movie=lookup_only",
+        "tv=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -7048,7 +7048,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "PROVIDER JS BROKEN",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "movy": {
@@ -8066,7 +8066,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "PROVIDER JS BROKEN",
       "strategy": "mixed_embed_resolver"
     },
     "neko-sama": {
@@ -10965,9 +10965,9 @@
     "vuflix": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=chain_reached",
+        "anime=none",
         "movie=none",
-        "tv=chain_reached"
+        "tv=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -10996,7 +10996,7 @@
         "/search?q={query}",
         "/search?keyword={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "PROVIDER NETWORK BLOCKED",
       "strategy": "mixed_embed_resolver"
     },
     "watch-cartoon-online": {
@@ -12006,8 +12006,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "46174131939",
-  "sourceSha": "b6df9175fe6cff338a0a6e101c8ca7f705127ceb",
+  "sourceRunId": "46177965276",
+  "sourceSha": "352c01ecf90cb9bb28407f0f390f7e6bc39241eb",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12051,12 +12051,12 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "detail",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "detail",
+          "role": "search",
           "supportRatio": 1.0
         }
       ]
@@ -12071,11 +12071,6 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "search",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
           "role": "player",
           "supportRatio": 1.0
         },
@@ -12087,6 +12082,11 @@
         {
           "providerSupport": 1,
           "role": "episode",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
+          "role": "search",
           "supportRatio": 1.0
         }
       ]
@@ -12101,12 +12101,12 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "source",
+          "role": "other",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "other",
+          "role": "source",
           "supportRatio": 1.0
         }
       ]
