@@ -1,18 +1,19 @@
-Brain Learning targeted reconstruction — Shuttletv response-shape identity correlation.
-requested_at: 2026-11-29T02:06:00+01:00
+Brain Learning targeted reconstruction — Shuttletv field-aware response-shape extraction.
+requested_at: 2026-11-29T01:30:00+01:00
 budget_minutes: 45
 execution_mode: targeted-learning-causal-replay
 target_provider: shuttletv
 target_providers:
 architecture_force: false
-source_fast_run: 46208613374
-source_learning_run: 46207469483
-source_census_run: 46208002421
-source_census_sha: 6563ab3dc2dff0eedf564c17fbfc6cfe69e1a725
+source_fast_run: 46209922853
+source_learning_run: 46209709815
+source_census_run: 46211136592
+source_census_sha: 92a11226eea84f2461f997524265eff442ac5035
+source_brain_sha: bf641682010594a4a8d900296a4712b27bdb609f
 causal_frontier: media_extraction_gap
 required_scope: learning-only
-required_evidence: exact-current-provider;executed-negative-memory;player-2xx-response-shape;identity-safe-terminal-media;non-regression
+required_evidence: exact-current-provider;executed-negative-memory;player-2xx-response-shape;field-aware-media-keys;identity-safe-terminal-media;non-regression
 requested_strategy: media_response_shape_inference_v1
-causal_change: Current Bloc now consumes bounded runtime response bodies and, for structured JSON, scopes extraction to requested title plus explicit year and season/episode before URL extraction. Generic salvage remains unchanged.
-proof_goal: Execute the evolved response-shape implementation on Shuttletv. First require no wrong-content regression. Then require terminal media and playable identity proof before any repair can be accepted. Zero playable remains 0 repair.
+causal_change: After title/year/episode scoping, response-shape salvage now accepts only media/player/source/server/stream fields and rejects poster/image/subtitle/trailer/preview/detail-link auxiliaries. Generic runtime salvage remains unchanged.
+proof_goal: Execute the newly fingerprinted field-aware response-shape implementation on Shuttletv. First require zero auxiliary/wrong-content regression and zero identity contradiction. Then require terminal media and playable identity proof before any repair can be accepted. Zero playable remains 0 repair.
 publication_policy: Learning only. No Architecture FORCE. No provider publication without canonical exact-byte validation.
