@@ -268,3 +268,21 @@ assert(
   "Learning root must be initialized before registry lookup",
 );
 console.log("Brain installed strategy registry synchronization contract passed");
+
+// External script fetch must not refresh historical V2/V3/session fingerprints.
+assert(generator.includes("async function externalPlayerScriptBootstrap("));
+const externalOld=generator.replace("function externalScriptUrls(","function externalScriptUrls(/*test*/");
+assert.notEqual(generatorMaterial(generator,"external_player_script_request_bootstrap_v1"),
+  generatorMaterial(externalOld,"external_player_script_request_bootstrap_v1"));
+for(const older of ["document_request_contract_mining_v2","document_request_contract_mining_v3","provider_session_bootstrap_replay_v1"]){
+  assert(!generatorMaterial(generator,older).includes("async function externalPlayerScriptBootstrap("));
+  assert.equal(generatorMaterial(generator,older),generatorMaterial(externalOld,older));
+}
+const runtimeWithoutExternal=liveV2Runtime.replaceAll(
+ '        or new_strategy_id == "external_player_script_request_bootstrap_v1"\n',"");
+for(const older of ["document_request_contract_mining_v2","document_request_contract_mining_v3","provider_session_bootstrap_replay_v1"]){
+ assert.equal(material(liveV2Runtime,older),material(runtimeWithoutExternal,older));
+}
+assert.notEqual(material(liveV2Runtime,"external_player_script_request_bootstrap_v1"),
+ material(runtimeWithoutExternal,"external_player_script_request_bootstrap_v1"));
+console.log("Brain external player-script fingerprint isolation passed");

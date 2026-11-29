@@ -2520,12 +2520,14 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         new_strategy_id in {"document_request_contract_mining_v1", "document_request_contract_mining_v2"}
         or generated_document_request
         or session_bootstrap_media_followup
+        or new_strategy_id == "external_player_script_request_bootstrap_v1"
         or llm_experiment.get("documentRequestMining") is True
     )
     scripted_request_mining = (
         new_strategy_id == "document_request_contract_mining_v2"
         or generated_document_request
         or session_bootstrap_media_followup
+        or new_strategy_id == "external_player_script_request_bootstrap_v1"
     )
     session_bootstrap = new_strategy_id == "provider_session_bootstrap_replay_v1" or llm_experiment.get("sessionBootstrap") is True
 

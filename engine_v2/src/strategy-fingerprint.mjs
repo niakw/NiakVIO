@@ -13,8 +13,12 @@ export function profileRuntimeFingerprintMaterial(source, profile) {
   const keepsScriptedRequestComposition = generatedDocumentRequest || new Set([
     "document_request_contract_mining_v2",
     "provider_session_bootstrap_replay_v1",
+    "external_player_script_request_bootstrap_v1",
   ]).has(wanted);
   let raw = original;
+  if (wanted !== "external_player_script_request_bootstrap_v1") {
+    raw = raw.replaceAll('        or new_strategy_id == "external_player_script_request_bootstrap_v1"\n', "");
+  }
   if (!keepsResponseShapeSalvage) {
     // The response-shape profile now enables an existing shared runtime
     // response-salvage capability. That behavior change belongs only to this
@@ -156,6 +160,22 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
   const raw = String(source || "").replace(/\r\n/g, "\n");
   const wanted = String(profile || "").trim().toLowerCase();
   let scoped = raw;
+  if (wanted !== "external_player_script_request_bootstrap_v1") {
+    const begin = "/* NIAKVIO_EXTERNAL_PLAYER_SCRIPT_START */";
+    const end = "/* NIAKVIO_EXTERNAL_PLAYER_SCRIPT_END */";
+    while (true) {
+      const start = scoped.indexOf(begin);
+      if (start < 0) break;
+      const finish = scoped.indexOf(end, start + begin.length);
+      if (finish < 0) throw new Error("unterminated external player-script implementation marker");
+      const following = scoped[finish + end.length] === "\n" ? 1 : 0;
+      scoped = scoped.slice(0, start) + scoped.slice(finish + end.length + following);
+    }
+    scoped = scoped.replace(
+      'redirect:c.newStrategyId==="external_player_script_request_bootstrap_v1"?"manual":"follow"',
+      'redirect:"follow"',
+    );
+  }
   if (wanted !== "media_response_shape_inference_v1") {
     const startMarker = "/* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_START */";
     const endMarker = "/* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_END */";
