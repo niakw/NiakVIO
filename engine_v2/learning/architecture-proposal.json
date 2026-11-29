@@ -1,9 +1,31 @@
 {
   "schemaVersion": 2,
-  "proposalCount": 0,
+  "proposalCount": 1,
   "policyChanged": false,
   "policyChanges": [],
-  "proposals": [],
+  "proposals": [
+    {
+      "type": "brain_architecture_evolution",
+      "evolutionKind": "method_exhaustion",
+      "priority": "high",
+      "reason": "2 repeatedly failing repair profile(s) show that known methods are not solving the provider.",
+      "targets": [
+        "scripts/run_brain_learning_sandbox.py",
+        "tests/brain_*"
+      ],
+      "recommendation": "Propose a genuinely different repair/evidence capability or compose existing capabilities differently; do not widen an arbitrary retry counter.",
+      "evidence": {
+        "providerId": "shuttletv",
+        "failedProfiles": [
+          "adaptive_runtime_recovery",
+          "document_request_contract_mining_v1"
+        ]
+      },
+      "requiresHumanMerge": true,
+      "productionWritesAllowed": false,
+      "publicationAllowed": false
+    }
+  ],
   "allowedTargets": [
     ".github/workflows/brain-learning-lab.yml",
     "engine_v2/config/brain-policy.json",
@@ -43,7 +65,7 @@
   ],
   "deferredRepairProviders": [],
   "deferredRepairProviderCount": 0,
-  "strategyBlueprintCount": 7,
+  "strategyBlueprintCount": 6,
   "strategyBlueprints": [
     {
       "strategyId": "representative_native_transport_alignment_v1",
@@ -158,9 +180,10 @@
       "transportSignature": "browser-profile-only",
       "capabilityStrategy": "mixed_embed_resolver",
       "providers": [
+        "animeonsen",
         "waveanime"
       ],
-      "providerCount": 1,
+      "providerCount": 2,
       "runtimeFamilies": [
         "mixed_embed_resolver"
       ],
@@ -229,46 +252,6 @@
         "browser or native transport reachability is not promoted to playback",
         "provider JS mutation remains forbidden without implementation evidence"
       ],
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-browser-reachable",
-      "repairScope": "harness-compatibility",
-      "targetLayer": "harness",
-      "forcePromotionEligible": false,
-      "requiresNewExecutableRepairProfile": false,
-      "forcePromotionReason": "diagnostic-only-or-no-exhaustion-proof",
-      "transportSignature": "residential-exit-browser-reachable",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "providers": [
-        "animeonsen"
-      ],
-      "providerCount": 1,
-      "runtimeFamilies": [
-        "mixed_embed_resolver"
-      ],
-      "dominantIssues": [
-        "waf_challenge"
-      ],
-      "harnessTransportClasses": [
-        "residential-exit-browser-reachable"
-      ],
-      "negativeMemorySignature": "strategy:representative_native_transport_alignment_v1|scope:harness-compatibility|capability:mixed_embed_resolver|transport:residential-exit-browser-reachable",
-      "reentryPolicy": "proposal -> executable harness contract -> native differential proof -> census refresh",
-      "productionWritesAllowed": false,
-      "requiresHumanMerge": true
-    },
-    {
-      "strategyId": "representative_native_transport_alignment_v1",
-      "causalTrigger": "GitHub Node/browser transport is challenged or diverges before provider-code breakage is established",
-      "method": "use census harnessTransportClass to replay provider-owned safe routes under the closest audited native TV/mobile HTTP policy; classify native-policy-reachable, browser-profile-only, native-policy-inconclusive or all-transports-challenged before any provider mutation",
-      "requiredEvidence": [
-        "sanitized provider-owned route",
-        "GitHub browser/profile matrix",
-        "audited native transport policy result"
-      ],
-      "acceptanceProof": [
-        "harness/client divergence classified",
-        "browser or native transport reachability is not promoted to playback",
-        "provider JS mutation remains forbidden without implementation evidence"
-      ],
       "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable",
       "repairScope": "harness-compatibility",
       "targetLayer": "harness",
@@ -296,7 +279,7 @@
       "requiresHumanMerge": true
     },
     {
-      "strategyId": "document_request_contract_mining_v3",
+      "strategyId": "document_request_contract_mining_v4",
       "failureFamily": "terminal_media",
       "targetLayer": "provider",
       "gapKind": "known_family_exhausted",
@@ -305,7 +288,7 @@
       ],
       "providerCount": 1,
       "causalTrigger": "A deferred or explicitly FORCE-targeted Repair representative has execution-observed negative evidence for installed media_extraction_gap mechanisms, including document_request_contract_mining_v2; no newer installed implementation of that mechanism family remains untried.",
-      "method": "derive a semantically new executable child document_request_contract_mining_v3 from document_request_contract_mining_v2; change evidence or transition primitives rather than numeric budgets, preserve the causal failure family, and require applied-byte playback and identity proof before sibling transfer",
+      "method": "derive a semantically new executable child document_request_contract_mining_v4 from document_request_contract_mining_v2; change evidence or transition primitives rather than numeric budgets, preserve the causal failure family, and require applied-byte playback and identity proof before sibling transfer",
       "requiredEvidence": [
         "sanitized failing observation",
         "current pipeline stage and causal boundary",
@@ -331,8 +314,8 @@
       "existingExecutableRepairProfile": false,
       "forcePromotionReason": "execution-observed-known-family-exhaustion",
       "exhaustedStrategyIds": [
-        "document_request_contract_mining_v1",
         "document_request_contract_mining_v2",
+        "document_request_contract_mining_v3",
         "media_response_shape_inference_v1",
         "player_media_extractor_v1",
         "player_protocol_family_replay_v1",

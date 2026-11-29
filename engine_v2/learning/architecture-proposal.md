@@ -2,9 +2,20 @@
 
 Review-only self-evolution proposal generated from sanitized Learning evidence.
 
-- Proposals: 0
+- Proposals: 1
 - Policy changed: false
 - Human merge required: true
+
+## method_exhaustion
+
+Priority: high
+
+2 repeatedly failing repair profile(s) show that known methods are not solving the provider.
+
+Recommendation:
+Propose a genuinely different repair/evidence capability or compose existing capabilities differently; do not widen an arbitrary retry counter.
+
+Targets: scripts/run_brain_learning_sandbox.py, tests/brain_*
 
 ## New strategy blueprints
 
@@ -30,7 +41,7 @@ Acceptance: harness/client divergence classified; browser or native transport re
 
 ### browser_session_transport_bridge_v1 — harness-compatibility|mixed_embed_resolver|harness:browser-profile-only
 
-Providers: waveanime
+Providers: animeonsen, waveanime
 
 Trigger: a real browser session reaches provider content while direct/native-like fetch remains challenged or inconclusive
 
@@ -48,16 +59,6 @@ Method: use census harnessTransportClass to replay provider-owned safe routes un
 
 Acceptance: harness/client divergence classified; browser or native transport reachability is not promoted to playback; provider JS mutation remains forbidden without implementation evidence
 
-### representative_native_transport_alignment_v1 — harness-compatibility|mixed_embed_resolver|harness:residential-exit-browser-reachable
-
-Providers: animeonsen
-
-Trigger: GitHub Node/browser transport is challenged or diverges before provider-code breakage is established
-
-Method: use census harnessTransportClass to replay provider-owned safe routes under the closest audited native TV/mobile HTTP policy; classify native-policy-reachable, browser-profile-only, native-policy-inconclusive or all-transports-challenged before any provider mutation
-
-Acceptance: harness/client divergence classified; browser or native transport reachability is not promoted to playback; provider JS mutation remains forbidden without implementation evidence
-
 ### representative_native_transport_alignment_v1 — harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable
 
 Providers: voirserie
@@ -68,12 +69,12 @@ Method: use census harnessTransportClass to replay provider-owned safe routes un
 
 Acceptance: harness/client divergence classified; browser or native transport reachability is not promoted to playback; provider JS mutation remains forbidden without implementation evidence
 
-### document_request_contract_mining_v3 — known-family-exhaustion|media_extraction_gap|document_request_contract_mining_v2
+### document_request_contract_mining_v4 — known-family-exhaustion|media_extraction_gap|document_request_contract_mining_v2
 
 Providers: shuttletv
 
 Trigger: A deferred or explicitly FORCE-targeted Repair representative has execution-observed negative evidence for installed media_extraction_gap mechanisms, including document_request_contract_mining_v2; no newer installed implementation of that mechanism family remains untried.
 
-Method: derive a semantically new executable child document_request_contract_mining_v3 from document_request_contract_mining_v2; change evidence or transition primitives rather than numeric budgets, preserve the causal failure family, and require applied-byte playback and identity proof before sibling transfer
+Method: derive a semantically new executable child document_request_contract_mining_v4 from document_request_contract_mining_v2; change evidence or transition primitives rather than numeric budgets, preserve the causal failure family, and require applied-byte playback and identity proof before sibling transfer
 
 Acceptance: new capability is causally distinguishable from existing families; bounded executable implementation exists; targeted test proves progress or resolution; identity/content safety is preserved; green-lane non-regression passes
