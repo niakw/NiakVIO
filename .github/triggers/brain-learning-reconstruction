@@ -1,19 +1,19 @@
-Brain Learning targeted reconstruction — Shuttletv field-aware response-shape extraction.
-requested_at: 2026-11-29T01:30:00+01:00
+Brain Learning targeted reconstruction — Shuttletv player-response schema acquisition.
+requested_at: 2026-11-29T03:18:00+01:00
 budget_minutes: 45
 execution_mode: targeted-learning-causal-replay
 target_provider: shuttletv
 target_providers:
 architecture_force: false
-source_fast_run: 46209922853
-source_learning_run: 46209709815
-source_census_run: 46211136592
-source_census_sha: 92a11226eea84f2461f997524265eff442ac5035
-source_brain_sha: bf641682010594a4a8d900296a4712b27bdb609f
+source_fast_run: 46214197065
+source_learning_run: 46211694640
+source_census_run: 46212925976
+source_census_sha: 54ad1f1ed48537e57af1a081e8b51a169de2c07c
+source_brain_sha: 9fa19115b29f1b779d6e7b1ce4aeb7244e062f11
 causal_frontier: media_extraction_gap
 required_scope: learning-only
-required_evidence: exact-current-provider;executed-negative-memory;player-2xx-response-shape;field-aware-media-keys;identity-safe-terminal-media;non-regression
+required_evidence: exact-current-provider;executed-negative-memory;player-2xx-response-shape;sanitized-player-response-fields;field-aware-media-keys;identity-safe-terminal-media;non-regression
 requested_strategy: media_response_shape_inference_v1
-causal_change: After title/year/episode scoping, response-shape salvage now accepts only media/player/source/server/stream fields and rejects poster/image/subtitle/trailer/preview/detail-link auxiliaries. Generic runtime salvage remains unchanged.
-proof_goal: Execute the newly fingerprinted field-aware response-shape implementation on Shuttletv. First require zero auxiliary/wrong-content regression and zero identity contradiction. Then require terminal media and playable identity proof before any repair can be accepted. Zero playable remains 0 repair.
+causal_change: Deep now carries bounded playerResponseFields/newPlayerResponseFields (path + primitive type only) through Learning memory into Repair. Re-execute the current field-aware response-shape implementation so the next Brain decision can consume the real player JSON schema instead of replaying generic extraction.
+proof_goal: Persist the actual sanitized player response field paths for Shuttletv on current bytes. Zero auxiliary/wrong-content and zero identity contradiction are mandatory. Terminal media + playable identity proof are required for a repair; schema acquisition alone remains 0 repair.
 publication_policy: Learning only. No Architecture FORCE. No provider publication without canonical exact-byte validation.

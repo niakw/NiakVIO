@@ -1,3 +1,10 @@
+## 2026-11-29 — Shuttletv : acquisition du schéma player réel après transport Deep→Learning (0 réparation au lancement)
+
+- Main vérifié `9fa19115b29f1b779d6e7b1ce4aeb7244e062f11`; census courant `46212925976`: Shuttletv reste **NO PROOF**, 0 stream sur anime/movie/tv, Repair-éligible. Le dernier Learning field-aware `46211694640` a supprimé les faux flux/contradictions (0 stream / 0 playable / 0 contradiction), mais avait été exécuté avant que `playerResponseFields/newPlayerResponseFields` traversent durablement Deep → Learning → Repair.
+- Défaut Brain restant confirmé: la mémoire sait désormais conserver les chemins structuraux player, mais le routeur causal ne les consomme pas encore; il renvoie toujours `media_response_shape_inference_v1` sans paramétrage de schéma. Avant de générer une nouvelle capacité, il faut une observation réelle post-transport.
+- Reconstruction Learning ciblée relancée sur **Shuttletv seul**, sans FORCE et sans publication, source census `46212925976`. But: exécuter le fingerprint field-aware actuel et persister les chemins JSON player bornés (path + type primitif uniquement, aucune valeur/URL/header/body/token). Un schéma observé sans média terminal reste **0 réparation**.
+- Étape suivante conditionnelle: si des chemins player structurés sont observés, les convertir côté Brain/Core en hints d'extraction bornés et génériques; ne pas coder de clé/host provider spécifique. Sibling seulement après preuve sur Shuttletv.
+
 ## 2026-11-29 — Player response schema traverse enfin Deep → Learning → Repair (0 réparation)
 
 - Oracle réel Shuttletv : Learning 46211694640 sur `80c1e999b1a24f4c1a22fcfdd228bfe234ba68e3` a exécuté le nouveau fingerprint field-aware de `media_response_shape_inference_v1`. Résultat : **0 stream / 0 playable / 0 contradiction d'identité**, contre 2 streams faux / 2 contradictions avec l'ancienne extraction. Le faux positif est supprimé, mais le média terminal reste absent : **0 réparation**.
