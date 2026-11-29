@@ -233,10 +233,28 @@ assert row["strategyImplementationFingerprint"] == fingerprint
 assert row["executionObserved"] is True
 assert row["lastOutcome"] == "rejected"
 persisted = row["networkExecutionSummary"]
-expected_persisted = {**summary, "playerResponseFields": ["results[].servers[].embed:string"]}
+expected_persisted = {
+    **summary,
+    "playerResponseFields": ["results[].servers[].embed:string"],
+    "playerScriptResourceCount": 256,
+    "playerInlineFieldCount": 256,
+    "playerScriptResourceKinds": ["root_relative_url"],
+    "playerScriptResourceRoles": ["chunk"],
+    "playerScriptResourceLocations": ["src_attribute"],
+    "playerScriptResourceOrigins": ["same_origin"],
+}
 assert persisted == expected_persisted, (persisted, expected_persisted)
 persisted_delta = row["networkExecutionDelta"]
-expected_persisted_delta = {**expected_delta, "newPlayerResponseFields": ["results[].servers[].embed:string"]}
+expected_persisted_delta = {
+    **expected_delta,
+    "newPlayerResponseFields": ["results[].servers[].embed:string"],
+    "playerScriptResourceDelta": 256,
+    "playerInlineFieldDelta": 256,
+    "newPlayerScriptResourceKinds": ["root_relative_url"],
+    "newPlayerScriptResourceRoles": ["chunk"],
+    "newPlayerScriptResourceLocations": ["src_attribute"],
+    "newPlayerScriptResourceOrigins": ["same_origin"],
+}
 assert persisted_delta == expected_persisted_delta, (persisted_delta, expected_persisted_delta)
 for forbidden in ("must-not-survive", "cookie", "secret body", "DELETE", "credential_theft", "private_blob"):
     assert forbidden not in repr(persisted), (forbidden, persisted)

@@ -1,3 +1,9 @@
+## 2026-11-29 — Contrat télémétrie player corrigé; replay Shuttletv réarmé (0 réparation)
+
+- Workflow Gate `46300942192` et Learning `46300942201` ont échoué avant tout replay Shuttletv sur un **faux rouge de test**: le sanitizer bornait correctement `playerScriptResourceCount/playerInlineFieldCount` à 256 et filtrait les enums vers les allowlists, mais `brain_network_execution_memory_test.py` attendait encore les anciennes valeurs zéro.
+- Le test exige désormais explicitement les valeurs **bornées et filtrées** (`root_relative_url/chunk/src_attribute/same_origin`) ainsi que les deltas bornés; les valeurs privées/URL/headers/body/tokens restent interdites. Aucun code de production, provider, manifest, seuil playback/identité ou règle de publication n'est modifié.
+- Le trigger Learning Shuttletv reste Learning-only et est réarmé pour acquérir les enums structurels current-byte. Tant que cette exécution n'observe pas une ressource script externe same-origin, `external_player_script_request_bootstrap_v1` reste non éligible. **0 réparation certifiée**.
+
 ## 2026-11-29 — Fast/Repair : --waves redevient un vrai cap (0 réparation au commit)
 
 - Fast `46300314896` a été lancé avec **`--waves 1`**, mais `run_provider_brain_repair.py` a exécuté **9 vagues** (`wave=1..9`) : 4 sélectionnés, 3 traités, 0 candidat, 0 validé. Cause: la rotation advisor/evolved remplaçait silencieusement le budget appelant par un plafond dynamique de 9.
