@@ -153,4 +153,110 @@ with tempfile.TemporaryDirectory() as tmp:
     assert followup["candidateAttempts"][-1]["validatedRepair"] is False
     assert followup["candidateAttempts"][-1]["publicationAllowed"] is False
 
-print("Brain native V29/V30 candidate verdict persistence contract passed")
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    artifacts = root / "artifacts"
+    artifacts.mkdir()
+    ledger = root / "ledger.json"
+    provider = "french-manga"
+    source_fp = "8" * 64
+    transfer_fp = "9" * 64
+    source_baseline = "2" * 64
+    target_baseline = "7" * 64
+    source_candidate = "6" * 64
+    target_candidate = "5" * 64
+    source_candidate_sha = "3" * 40
+    target_source_sha = "4" * 40
+    source_run = "44753273273"
+    target_run = "49999999991"
+    provider64 = base64.b64encode(provider.encode()).decode().rstrip("=")
+    source_plan = {
+        "experimentFingerprint": source_fp,
+        "experimentType": "native-hls-master-receipt-dedupe-v31",
+        "providerId": provider, "fixture": "jujutsu-kaisen-s01e01",
+        "requestType": "anime", "providerArtifactSha256": source_baseline,
+        "candidateOnly": True, "generatedByBrain": True,
+        "proofAuthority": False, "publicationAuthority": False,
+        "nativePlaybackAuthority": False, "providerMutationAuthority": False,
+        "candidateAttempts": [{
+            "candidateRunId": source_run,
+            "candidateExperimentType": "native-hls-master-receipt-dedupe-v31",
+            "candidateSourceSha": source_candidate_sha,
+            "candidateJsSha256": source_candidate,
+            "candidateExecutionObserved": True,
+            "candidateRuntimeReturnedCount": 2,
+            "candidateRestoredObserved": True,
+            "candidateExtractionNonEmpty": True,
+            "candidateTerminalReaderHealthy": True,
+            "candidateDecodedVideoObserved": True,
+            "candidateAudioLanguages": [],
+            "candidateSubtitleLanguages": [],
+            "candidateFrAudioObserved": False,
+            "candidateVerdict": "candidate_terminal_decode_observed",
+            "validatedRepair": False,
+            "publicationAllowed": False,
+        }],
+    }
+    ledger.write_text(json.dumps({
+        "schemaVersion": 1, "authority": "candidate-only",
+        "publicationAuthority": False, "providerMutationAuthority": False,
+        "rows": [{
+            "providerId": provider,
+            "providerArtifactSha256": source_baseline,
+            "candidateFollowUpExperiments": [source_plan],
+        }],
+    }), encoding="utf-8")
+    (artifacts / "native-candidate-remat-proof.json").write_text(json.dumps({
+        "provider": provider, "sourceNiakvioSha": target_source_sha,
+        "publishedBaselineJsSha256": target_baseline,
+        "candidateJsSha256": target_candidate,
+        "candidateByteChanged": True, "generatedByBrain": True,
+        "generatedByProviderBase": True,
+        "brainExperimentFingerprint": transfer_fp,
+        "brainExperimentType": "native-hls-master-receipt-dedupe-v31",
+        "brainObservedBaselineJsSha256": target_baseline,
+        "brainTransferKind": "same-provider-current-parent-v31-positive",
+        "brainTransferSourceExperimentFingerprint": source_fp,
+        "brainTransferSourceCandidateRunId": source_run,
+        "brainTransferSourceCandidateSourceSha": source_candidate_sha,
+        "brainTransferSourceCandidateJsSha256": source_candidate,
+        "officialTvTestAssetByteMatched": True,
+        "productionPlaybackVerified": False, "publicationAllowed": False,
+    }), encoding="utf-8")
+    (artifacts / "tv-native-corpus-test.log").write_text(
+        f"FIELD_NATIVE_CANDIDATE_RUNTIME_BYTE_CHECK client=tv provider64={provider64} sha256={target_candidate} matched=true runtime=official_plugin_manager production_playback_authority=false\n"
+        f"FIELD_NATIVE_CANDIDATE_RUNTIME_RESULT client=tv provider64={provider64} sha256={target_candidate} count=2 runtime=official_plugin_manager authority=diagnostic_only\n"
+        f"FIELD_NATIVE_CANDIDATE_RESTORED client=tv provider64={provider64} exact_previous_state=true diagnostic_only=true\n",
+        encoding="utf-8",
+    )
+    (artifacts / "tv-native-corpus-test-brain.json").write_text(json.dumps({
+        "schemaVersion": 5,
+        "extractionHealthyObservations": [{
+            "client": "tv", "provider": provider, "fixture": "jujutsu-kaisen-s01e01",
+            "requestType": "anime", "returnedCount": 2,
+        }],
+        "observations": [{
+            "client": "tv", "provider": provider, "fixture": "jujutsu-kaisen-s01e01",
+            "requestType": "anime", "observationLayer": "player", "failureClass": "healthy",
+            "playerVideoFormatObserved": True,
+            "playerAudioTrackLanguages": "fr", "transportAudioTrackLanguages": "",
+            "playerSubtitleTrackLanguages": "", "transportSubtitleTrackLanguages": "",
+        }],
+    }), encoding="utf-8")
+    transfer_attempt = persist_verdict(
+        artifacts, ledger, target_source_sha, target_run
+    )
+    assert transfer_attempt["candidateVerdict"] == "candidate_terminal_decode_observed"
+    assert transfer_attempt["candidateFrAudioObserved"] is True
+    assert transfer_attempt["candidateTransferKind"] == "same-provider-current-parent-v31-positive"
+    updated = json.loads(ledger.read_text(encoding="utf-8"))
+    persisted_source = updated["rows"][0]["candidateFollowUpExperiments"][0]
+    assert persisted_source["candidateAttempts"][0]["candidateRunId"] == source_run
+    assert persisted_source["candidateTransferAttempts"][-1]["candidateRunId"] == target_run
+    assert persisted_source["candidateTransferAttempts"][-1]["targetProviderArtifactSha256"] == target_baseline
+    assert persisted_source["lastTransferValidatedRepair"] is False
+    assert "http://" not in ledger.read_text(encoding="utf-8")
+    assert "https://" not in ledger.read_text(encoding="utf-8")
+
+print("Brain native V29/V30/V31-transfer candidate verdict persistence contract passed")

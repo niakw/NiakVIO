@@ -242,6 +242,8 @@ def _select_persisted_brain_hls_receipt_experiment(provider: str, baseline_sha: 
 V31_MARKER = "NIAKVIO_PROVIDER_NATIVE_HLS_RECEIPT_DEDUPE_V31"
 V31_EXPERIMENT_TYPE = "native-hls-master-receipt-dedupe-v31"
 V31_EVIDENCE_PATTERN = "v30-zero-after-same-hls-root-2xx-403-first-wins-dedupe"
+V31_TRANSFER_KIND = "same-provider-current-parent-v31-positive"
+V31_TRANSFER_EVIDENCE_PATTERN = "prior-v31-terminal-decode-current-parent-structural-replay"
 V31_FINGERPRINT_KEYS = (
     "experimentType", "providerId", "fixture", "requestType",
     "sourceNiakvioSha", "sourceRunId", "providerArtifactSha256",
@@ -249,23 +251,76 @@ V31_FINGERPRINT_KEYS = (
     "parentExperimentFingerprint", "priorCandidateRunId",
     "priorCandidateSourceSha", "priorCandidateJsSha256",
 )
+V31_TRANSFER_FINGERPRINT_KEYS = (
+    "experimentType", "providerId", "fixture", "requestType",
+    "sourceNiakvioSha", "providerArtifactSha256", "runtimeScope",
+    "evidencePattern", "transferKind",
+    "transferSourceExperimentFingerprint", "transferSourceCandidateRunId",
+    "transferSourceCandidateSourceSha", "transferSourceCandidateJsSha256",
+)
 
 
-def _validate_brain_hls_dedupe_experiment(raw: str, provider: str, baseline_sha: str) -> dict:
-    """Fail closed unless V31 follows exactly one executed/restored V30 zero."""
+def _v31_positive_attempt(plan: dict, attempt: dict) -> bool:
+    return bool(
+        plan.get("experimentType") == V31_EXPERIMENT_TYPE
+        and plan.get("candidateOnly") is True
+        and plan.get("generatedByBrain") is True
+        and all(plan.get(flag) is False for flag in (
+            "proofAuthority", "publicationAuthority",
+            "nativePlaybackAuthority", "providerMutationAuthority",
+        ))
+        and isinstance(attempt, dict)
+        and attempt.get("candidateExperimentType") == V31_EXPERIMENT_TYPE
+        and attempt.get("candidateExecutionObserved") is True
+        and attempt.get("candidateRestoredObserved") is True
+        and attempt.get("candidateExtractionNonEmpty") is True
+        and attempt.get("candidateTerminalReaderHealthy") is True
+        and attempt.get("candidateDecodedVideoObserved") is True
+        and attempt.get("candidateVerdict") == "candidate_terminal_decode_observed"
+        and attempt.get("validatedRepair") is False
+        and attempt.get("publicationAllowed") is False
+    )
+
+
+def _v31_transfer_structure_compatible(source: str) -> bool:
+    """Current parent must still expose the exact generic failure shape."""
+    if V31_MARKER in source or "__nuvioCoreMediaProofV1" not in source:
+        return False
+    first_wins = re.compile(
+        r"function\s+_dedupeStreamRows\(rows\)\s*\{"
+        r"[\s\S]{0,900}?const\s+seen\s*=\s*new\s+Set\(\);"
+        r"[\s\S]{0,1800}?seen\.has\(key\)[\s\S]{0,160}?continue;",
+        re.M,
+    )
+    return first_wins.search(source) is not None
+
+
+def _validate_brain_hls_dedupe_experiment(
+    raw: str,
+    provider: str,
+    baseline_sha: str,
+    *,
+    target_source_sha: str = "",
+) -> dict:
+    """Validate exact-source V31 or a candidate-only transfer to a new parent."""
     value = json.loads(raw)
-    permitted = set(V31_FINGERPRINT_KEYS) | {
+    if not isinstance(value, dict):
+        raise ValueError("Brain V31 object must be a JSON object")
+    transfer = value.get("transferKind") == V31_TRANSFER_KIND
+    common = {
         "schemaVersion", "experimentFingerprint", "candidateOnly",
         "generatedByBrain", "modelExecuted", "proofAuthority",
         "publicationAuthority", "nativePlaybackAuthority",
         "providerMutationAuthority", "brainSha",
     }
-    if not isinstance(value, dict) or set(value) - permitted:
+    keys = V31_TRANSFER_FINGERPRINT_KEYS if transfer else V31_FINGERPRINT_KEYS
+    if set(value) - (set(keys) | common):
         raise ValueError("Brain V31 object contains unknown/private fields")
+    expected_pattern = V31_TRANSFER_EVIDENCE_PATTERN if transfer else V31_EVIDENCE_PATTERN
     if (
         value.get("schemaVersion") != 1
         or value.get("experimentType") != V31_EXPERIMENT_TYPE
-        or value.get("evidencePattern") != V31_EVIDENCE_PATTERN
+        or value.get("evidencePattern") != expected_pattern
         or value.get("runtimeScope") != BRAIN_RUNTIME_SCOPE
         or value.get("providerId") != provider
         or value.get("providerArtifactSha256") != baseline_sha
@@ -278,6 +333,80 @@ def _validate_brain_hls_dedupe_experiment(raw: str, provider: str, baseline_sha:
         ))
     ):
         raise ValueError("Brain V31 provenance or authority mismatch")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,95}", str(value.get("fixture") or "")):
+        raise ValueError("Brain V31 fixture invalid")
+    if value.get("requestType") not in {"anime", "tv", "movie"}:
+        raise ValueError("Brain V31 request type invalid")
+    brain_sha = str(value.get("brainSha") or "")
+    if brain_sha and not SHA40.fullmatch(brain_sha):
+        raise ValueError("Brain V31 validated Brain SHA invalid")
+
+    ledger = json.loads(BRAIN_LEDGER.read_text(encoding="utf-8"))
+    if (
+        ledger.get("authority") != "candidate-only"
+        or ledger.get("publicationAuthority") is not False
+        or ledger.get("providerMutationAuthority") is not False
+    ):
+        raise ValueError("Brain V31 ledger authority invalid")
+
+    if transfer:
+        if not SHA40.fullmatch(str(value.get("sourceNiakvioSha") or "")):
+            raise ValueError("Brain V31 transfer target source SHA invalid")
+        if target_source_sha and value.get("sourceNiakvioSha") != target_source_sha:
+            raise ValueError("Brain V31 transfer targets a different source SHA")
+        for key in (
+            "providerArtifactSha256", "transferSourceExperimentFingerprint",
+            "transferSourceCandidateJsSha256",
+        ):
+            if not SHA64.fullmatch(str(value.get(key) or "")):
+                raise ValueError("Brain V31 transfer artifact/fingerprint invalid")
+        if not SHA40.fullmatch(str(value.get("transferSourceCandidateSourceSha") or "")):
+            raise ValueError("Brain V31 transfer source SHA invalid")
+        if not re.fullmatch(r"[0-9]{8,20}", str(value.get("transferSourceCandidateRunId") or "")):
+            raise ValueError("Brain V31 transfer source run invalid")
+        expected = hashlib.sha256(json.dumps(
+            {key: value.get(key) for key in V31_TRANSFER_FINGERPRINT_KEYS},
+            sort_keys=True, separators=(",", ":"),
+        ).encode("ascii")).hexdigest()
+        if value.get("experimentFingerprint") != expected:
+            raise ValueError("Brain V31 transfer fingerprint mismatch")
+        witnesses = []
+        for parent in (ledger.get("rows") or [])[:512]:
+            if not isinstance(parent, dict) or parent.get("providerId") != provider:
+                continue
+            for plan in (parent.get("candidateFollowUpExperiments") or [])[:16]:
+                if (
+                    not isinstance(plan, dict)
+                    or plan.get("experimentType") != V31_EXPERIMENT_TYPE
+                    or plan.get("transferKind")
+                    or plan.get("experimentFingerprint") != value.get("transferSourceExperimentFingerprint")
+                    or plan.get("providerArtifactSha256") == baseline_sha
+                ):
+                    continue
+                for attempt in (plan.get("candidateAttempts") or [])[-8:]:
+                    if (
+                        _v31_positive_attempt(plan, attempt)
+                        and str(attempt.get("candidateRunId") or "") == str(value.get("transferSourceCandidateRunId"))
+                        and attempt.get("candidateSourceSha") == value.get("transferSourceCandidateSourceSha")
+                        and attempt.get("candidateJsSha256") == value.get("transferSourceCandidateJsSha256")
+                    ):
+                        witnesses.append((parent, plan, attempt))
+        if len(witnesses) != 1:
+            raise ValueError("Brain V31 transfer lacks one exact positive historical witness")
+        return {
+            **{key: value.get(key) for key in V31_TRANSFER_FINGERPRINT_KEYS},
+            "schemaVersion": 1,
+            "experimentFingerprint": expected,
+            "brainSha": brain_sha,
+            "candidateOnly": True,
+            "generatedByBrain": True,
+            "modelExecuted": False,
+            "proofAuthority": False,
+            "publicationAuthority": False,
+            "nativePlaybackAuthority": False,
+            "providerMutationAuthority": False,
+        }
+
     for key in ("sourceNiakvioSha", "officialClientSha", "priorCandidateSourceSha"):
         if not SHA40.fullmatch(str(value.get(key) or "")):
             raise ValueError("Brain V31 source/client SHA invalid")
@@ -293,18 +422,6 @@ def _validate_brain_hls_dedupe_experiment(raw: str, provider: str, baseline_sha:
     ).encode("ascii")).hexdigest()
     if value.get("experimentFingerprint") != expected:
         raise ValueError("Brain V31 deterministic fingerprint mismatch")
-    brain_sha = str(value.get("brainSha") or "")
-    if brain_sha and not SHA40.fullmatch(brain_sha):
-        raise ValueError("Brain V31 validated Brain SHA invalid")
-    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,95}", str(value.get("fixture") or "")):
-        raise ValueError("Brain V31 fixture invalid")
-    if value.get("requestType") not in {"anime", "tv", "movie"}:
-        raise ValueError("Brain V31 request type invalid")
-    ledger = json.loads(BRAIN_LEDGER.read_text(encoding="utf-8"))
-    if (ledger.get("authority") != "candidate-only"
-        or ledger.get("publicationAuthority") is not False
-        or ledger.get("providerMutationAuthority") is not False):
-        raise ValueError("Brain V31 ledger authority invalid")
     witnesses = []
     for parent in (ledger.get("rows") or [])[:512]:
         if not isinstance(parent, dict) or any(
@@ -348,16 +465,29 @@ def _validate_brain_hls_dedupe_experiment(raw: str, provider: str, baseline_sha:
                     witnesses.append((parent, follow, a))
     if len(witnesses) != 1:
         raise ValueError("Brain V31 lacks unique V30 executed/restored zero witness")
-    return {**{key: value.get(key) for key in V31_FINGERPRINT_KEYS},
-            "schemaVersion": 1, "experimentFingerprint": expected,
-            "brainSha": brain_sha, "candidateOnly": True,
-            "generatedByBrain": True, "modelExecuted": False,
-            "proofAuthority": False, "publicationAuthority": False,
-            "nativePlaybackAuthority": False, "providerMutationAuthority": False}
+    return {
+        **{key: value.get(key) for key in V31_FINGERPRINT_KEYS},
+        "schemaVersion": 1,
+        "experimentFingerprint": expected,
+        "brainSha": brain_sha,
+        "candidateOnly": True,
+        "generatedByBrain": True,
+        "modelExecuted": False,
+        "proofAuthority": False,
+        "publicationAuthority": False,
+        "nativePlaybackAuthority": False,
+        "providerMutationAuthority": False,
+    }
 
 
-def _select_persisted_brain_hls_dedupe_experiment(provider: str, baseline_sha: str) -> dict:
-    """Compile only one never-executed persisted V31 follow-up."""
+def _select_persisted_brain_hls_dedupe_experiment(
+    provider: str,
+    baseline_sha: str,
+    *,
+    source_sha: str = "",
+    published_source: str = "",
+) -> dict:
+    """Prefer an exact unexecuted V31, otherwise replay a proven V31 on a new parent."""
     ledger = json.loads(BRAIN_LEDGER.read_text(encoding="utf-8"))
     plans = []
     for parent in (ledger.get("rows") or [])[:512]:
@@ -366,7 +496,7 @@ def _select_persisted_brain_hls_dedupe_experiment(provider: str, baseline_sha: s
         for plan in (parent.get("candidateFollowUpExperiments") or [])[:8]:
             if not isinstance(plan, dict) or plan.get("experimentType") != V31_EXPERIMENT_TYPE:
                 continue
-            if plan.get("candidateAttempts"):
+            if plan.get("transferKind") or plan.get("candidateAttempts"):
                 continue
             try:
                 checked = _validate_brain_hls_dedupe_experiment(
@@ -376,9 +506,85 @@ def _select_persisted_brain_hls_dedupe_experiment(provider: str, baseline_sha: s
                 continue
             if SHA40.fullmatch(str(checked.get("brainSha") or "")):
                 plans.append(checked)
-    if len(plans) != 1:
-        raise ValueError("Brain V31 requires unique persisted, unexecuted Core experiment")
-    return plans[0]
+    if len(plans) == 1:
+        return plans[0]
+    if len(plans) > 1:
+        raise ValueError("Brain V31 exact experiment selection is ambiguous")
+
+    if not SHA40.fullmatch(source_sha) or not _v31_transfer_structure_compatible(published_source):
+        raise ValueError("Brain V31 current parent lacks transferable structural signature")
+
+    candidates: list[tuple[int, str, dict, dict]] = []
+    already_attempted = False
+    for parent in (ledger.get("rows") or [])[:512]:
+        if not isinstance(parent, dict) or parent.get("providerId") != provider:
+            continue
+        for plan in (parent.get("candidateFollowUpExperiments") or [])[:16]:
+            if (
+                not isinstance(plan, dict)
+                or plan.get("experimentType") != V31_EXPERIMENT_TYPE
+                or plan.get("transferKind")
+                or str(plan.get("providerArtifactSha256") or "") == baseline_sha
+            ):
+                continue
+            for transfer_attempt in (plan.get("candidateTransferAttempts") or [])[-8:]:
+                if (
+                    isinstance(transfer_attempt, dict)
+                    and transfer_attempt.get("targetProviderArtifactSha256") == baseline_sha
+                    and transfer_attempt.get("candidateSourceSha") == source_sha
+                ):
+                    already_attempted = True
+            for attempt in (plan.get("candidateAttempts") or [])[-8:]:
+                if not _v31_positive_attempt(plan, attempt):
+                    continue
+                try:
+                    run_id = int(str(attempt.get("candidateRunId") or "0"))
+                except ValueError:
+                    continue
+                candidates.append((
+                    run_id,
+                    str(plan.get("experimentFingerprint") or ""),
+                    plan,
+                    attempt,
+                ))
+    if already_attempted:
+        raise ValueError("Brain V31 transfer already executed for current parent")
+    if not candidates:
+        raise ValueError("Brain V31 has no positive same-provider skill to transfer")
+    candidates.sort(key=lambda item: (item[0], item[1]))
+    _run, source_fp, source_plan, source_attempt = candidates[-1]
+    transfer = {
+        "schemaVersion": 1,
+        "experimentType": V31_EXPERIMENT_TYPE,
+        "providerId": provider,
+        "fixture": str(source_plan.get("fixture") or ""),
+        "requestType": str(source_plan.get("requestType") or ""),
+        "sourceNiakvioSha": source_sha,
+        "providerArtifactSha256": baseline_sha,
+        "runtimeScope": BRAIN_RUNTIME_SCOPE,
+        "evidencePattern": V31_TRANSFER_EVIDENCE_PATTERN,
+        "transferKind": V31_TRANSFER_KIND,
+        "transferSourceExperimentFingerprint": source_fp,
+        "transferSourceCandidateRunId": str(source_attempt.get("candidateRunId") or ""),
+        "transferSourceCandidateSourceSha": str(source_attempt.get("candidateSourceSha") or ""),
+        "transferSourceCandidateJsSha256": str(source_attempt.get("candidateJsSha256") or ""),
+        "brainSha": str(source_plan.get("brainSha") or ""),
+        "candidateOnly": True,
+        "generatedByBrain": True,
+        "modelExecuted": False,
+        "proofAuthority": False,
+        "publicationAuthority": False,
+        "nativePlaybackAuthority": False,
+        "providerMutationAuthority": False,
+    }
+    transfer["experimentFingerprint"] = hashlib.sha256(json.dumps(
+        {key: transfer.get(key) for key in V31_TRANSFER_FINGERPRINT_KEYS},
+        sort_keys=True, separators=(",", ":"),
+    ).encode("ascii")).hexdigest()
+    return _validate_brain_hls_dedupe_experiment(
+        json.dumps(transfer, sort_keys=True), provider, baseline_sha,
+        target_source_sha=source_sha,
+    )
 
 
 def _select_persisted_brain_experiment(provider: str, baseline_sha: str) -> dict:
@@ -533,7 +739,8 @@ def main() -> None:
     if args.brain_experiment_json.strip():
         if required_marker == V31_MARKER:
             brain_experiment = _validate_brain_hls_dedupe_experiment(
-                args.brain_experiment_json, provider, baseline_sha
+                args.brain_experiment_json, provider, baseline_sha,
+                target_source_sha=source_sha,
             )
         elif required_marker == V30_MARKER:
             brain_experiment = _validate_brain_hls_receipt_experiment(
@@ -549,9 +756,19 @@ def main() -> None:
     elif required_marker == V30_MARKER:
         brain_experiment = _select_persisted_brain_hls_receipt_experiment(provider, baseline_sha)
     elif required_marker == V31_MARKER:
-        brain_experiment = _select_persisted_brain_hls_dedupe_experiment(provider, baseline_sha)
+        brain_experiment = _select_persisted_brain_hls_dedupe_experiment(
+            provider, baseline_sha, source_sha=source_sha,
+            published_source=local_js.read_text(encoding="utf-8"),
+        )
     else:
         brain_experiment = None
+    if (
+        brain_experiment
+        and required_marker == V31_MARKER
+        and brain_experiment.get("transferKind") == V31_TRANSFER_KIND
+        and not _v31_transfer_structure_compatible(local_js.read_text(encoding="utf-8"))
+    ):
+        raise ValueError("Brain V31 transfer current-parent structure changed before materialization")
     if brain_experiment and required_marker not in {BRAIN_MARKER, V30_MARKER, V31_MARKER}:
         raise ValueError("Brain native experiment requires its source-owned Core marker")
     if not brain_experiment and required_marker in {BRAIN_MARKER, V30_MARKER, V31_MARKER}:
@@ -618,6 +835,21 @@ def main() -> None:
         ),
         "brainObservedBaselineJsSha256": (
             str(brain_experiment.get("providerArtifactSha256") or "") if brain_experiment else ""
+        ),
+        "brainTransferKind": (
+            str(brain_experiment.get("transferKind") or "") if brain_experiment else ""
+        ),
+        "brainTransferSourceExperimentFingerprint": (
+            str(brain_experiment.get("transferSourceExperimentFingerprint") or "") if brain_experiment else ""
+        ),
+        "brainTransferSourceCandidateRunId": (
+            str(brain_experiment.get("transferSourceCandidateRunId") or "") if brain_experiment else ""
+        ),
+        "brainTransferSourceCandidateSourceSha": (
+            str(brain_experiment.get("transferSourceCandidateSourceSha") or "") if brain_experiment else ""
+        ),
+        "brainTransferSourceCandidateJsSha256": (
+            str(brain_experiment.get("transferSourceCandidateJsSha256") or "") if brain_experiment else ""
         ),
         "officialTvTestAssetByteMatched": False, "productionPlaybackVerified": False,
         "publicationAllowed": False,

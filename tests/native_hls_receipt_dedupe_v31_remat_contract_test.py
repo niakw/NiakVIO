@@ -169,4 +169,117 @@ materializer = (ROOT / "scripts/materialize_provider_v3_one.py").read_text()
 assert "NIAKVIO_NATIVE_BRAIN_HLS_RECEIPT_DEDUPE" in materializer
 assert "apply_native_hls_dedupe(base)" in materializer
 assert "nativeHlsReceiptDedupeV31" in materializer
-print("V31 Brain source-pinned V30 negative, ProviderBase candidate-only materialization and no-repeat contract passed")
+
+# A previously successful V31 mechanism may be replayed on a *different current
+# parent* only when the same provider still exposes the generic first-wins
+# dedupe + transient HLS-receipt shape. Historical success is prior, not proof.
+current_baseline = "9" * 64
+current_source_sha = "8" * 40
+compatible_current = """
+const __nuvioCoreMediaProofV1 = {};
+function _dedupeStreamRows(rows) {
+  const out = [];
+  const seen = new Set();
+  for (const row of rows || []) {
+    const key = _streamPlaybackKey(row);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(row);
+  }
+  return out;
+}
+"""
+transfer = native._select_persisted_brain_hls_dedupe_experiment(
+    parent["providerId"], current_baseline,
+    source_sha=current_source_sha,
+    published_source=compatible_current,
+)
+assert transfer["transferKind"] == native.V31_TRANSFER_KIND, transfer
+assert transfer["providerArtifactSha256"] == current_baseline, transfer
+assert transfer["sourceNiakvioSha"] == current_source_sha, transfer
+assert transfer["transferSourceExperimentFingerprint"] == next(
+    x["experimentFingerprint"] for x in parent["candidateFollowUpExperiments"]
+    if x.get("experimentType") == native.V31_EXPERIMENT_TYPE
+), transfer
+assert transfer["experimentFingerprint"] != transfer["transferSourceExperimentFingerprint"]
+checked_transfer = native._validate_brain_hls_dedupe_experiment(
+    json.dumps(transfer), parent["providerId"], current_baseline,
+    target_source_sha=current_source_sha,
+)
+assert checked_transfer["experimentFingerprint"] == transfer["experimentFingerprint"]
+
+for changed in (
+    {**transfer, "sourceNiakvioSha": "7" * 40},
+    {**transfer, "providerArtifactSha256": "7" * 64},
+    {**transfer, "transferSourceExperimentFingerprint": "7" * 64},
+    {**transfer, "publicationAuthority": True},
+):
+    try:
+        native._validate_brain_hls_dedupe_experiment(
+            json.dumps(changed), parent["providerId"], current_baseline,
+            target_source_sha=current_source_sha,
+        )
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("forged V31 current-parent transfer accepted")
+
+try:
+    native._select_persisted_brain_hls_dedupe_experiment(
+        parent["providerId"], current_baseline,
+        source_sha=current_source_sha,
+        published_source="function _dedupeStreamRows(rows){return rows}",
+    )
+except ValueError:
+    pass
+else:
+    raise AssertionError("V31 transfer accepted without current structural signature")
+
+with tempfile.TemporaryDirectory() as d:
+    transfer_ledger = copy.deepcopy(ledger)
+    source_plan = next(
+        plan
+        for row in transfer_ledger["rows"]
+        if row.get("providerId") == parent["providerId"]
+        for plan in row.get("candidateFollowUpExperiments") or []
+        if plan.get("experimentFingerprint") == transfer["transferSourceExperimentFingerprint"]
+    )
+    source_plan["candidateTransferAttempts"] = [{
+        "candidateRunId": "49999999999",
+        "candidateSourceSha": current_source_sha,
+        "targetProviderArtifactSha256": current_baseline,
+    }]
+    transfer_path = Path(d) / "ledger.json"
+    transfer_path.write_text(json.dumps(transfer_ledger), encoding="utf-8")
+    original_ledger = native.BRAIN_LEDGER
+    try:
+        native.BRAIN_LEDGER = transfer_path
+        try:
+            native._select_persisted_brain_hls_dedupe_experiment(
+                parent["providerId"], current_baseline,
+                source_sha=current_source_sha,
+                published_source=compatible_current,
+            )
+        except ValueError as exc:
+            assert "already executed" in str(exc), exc
+        else:
+            raise AssertionError("V31 current-parent transfer repeated same target")
+    finally:
+        native.BRAIN_LEDGER = original_ledger
+
+
+# Keep the transfer gate anchored to the exact current published parent shape.
+# This is test-only evidence; executable transfer logic remains provider-agnostic.
+production_manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+french_manga_row = next(
+    row for row in production_manifest.get("scrapers") or []
+    if isinstance(row, dict) and str(row.get("id") or "").strip().casefold() == "french-manga"
+)
+current_provider_path = ROOT / str(french_manga_row["filename"])
+current_provider_source = current_provider_path.read_text(encoding="utf-8")
+assert native._v31_transfer_structure_compatible(current_provider_source), (
+    current_provider_path,
+    "current French-Manga parent no longer has the transferable V31 signature",
+)
+
+print("V31 Brain source-pinned V30 negative, current-parent skill transfer, ProviderBase candidate-only materialization and no-repeat contract passed")

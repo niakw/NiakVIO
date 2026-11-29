@@ -1,3 +1,19 @@
+## Current-parent replay of a learned native HLS receipt-dedupe capability
+
+A successful historical candidate does not become proof for later provider bytes. The
+native candidate rematerializer may, however, reuse the generic V31 HLS receipt-dedupe
+mechanism as a **candidate-only learned skill** for the same provider when the current
+published bytes still exhibit both structural prerequisites: first-wins playback-key
+deduplication and the transient HLS-root receipt path. The historical V31 must have
+been executed and restored with non-empty extraction, a healthy official-TV reader
+and decoded-video telemetry. The target provider artifact and NiakVIO source SHA are
+new fingerprint inputs, and a prior attempt for the same target blocks repetition.
+
+Transfer verdicts are stored separately from the original experiment attempts. They
+grant no proof, playback, mutation or publication authority. Exact staged bytes,
+official-client execution, terminal reader evidence, identity, audio/subtitle facts,
+pixels where required, and non-regression remain fresh gates on the new parent.
+
 ## Learning causal handoff: explicit subprocess contract
 
 When Learning derives a causal successor from executed evidence, that successor must be

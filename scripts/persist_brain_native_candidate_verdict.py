@@ -105,7 +105,66 @@ def persist_verdict(
         raise ValueError("candidate experiment ledger authority mismatch")
     rows = [row for row in (ledger.get("rows") or []) if isinstance(row, dict)]
     experiment_type = str(proof.get("brainExperimentType") or "native-blocking-player-origin-priority")
-    if experiment_type in {"native-hls-master-receipt-v30", "native-hls-master-receipt-dedupe-v31"}:
+    transfer_kind = str(proof.get("brainTransferKind") or "")
+    transfer_mode = (
+        experiment_type == "native-hls-master-receipt-dedupe-v31"
+        and transfer_kind == "same-provider-current-parent-v31-positive"
+    )
+    if transfer_mode:
+        source_fp = str(proof.get("brainTransferSourceExperimentFingerprint") or "").lower()
+        source_run = str(proof.get("brainTransferSourceCandidateRunId") or "")
+        source_sha = str(proof.get("brainTransferSourceCandidateSourceSha") or "").lower()
+        source_js = str(proof.get("brainTransferSourceCandidateJsSha256") or "").lower()
+        if (
+            not SHA64.fullmatch(source_fp)
+            or not RUN_ID.fullmatch(source_run)
+            or not SHA40.fullmatch(source_sha)
+            or not SHA64.fullmatch(source_js)
+            or source_fp == fingerprint
+        ):
+            raise ValueError("V31 transfer proof provenance invalid")
+        matches = [
+            (parent, followup, attempt)
+            for parent in rows
+            if parent.get("providerId") == provider
+            for followup in (parent.get("candidateFollowUpExperiments") or [])
+            if isinstance(followup, dict)
+            and followup.get("experimentType") == experiment_type
+            and str(followup.get("experimentFingerprint") or "").lower() == source_fp
+            and str(followup.get("providerArtifactSha256") or "").lower() != baseline_sha
+            and followup.get("candidateOnly") is True
+            and followup.get("generatedByBrain") is True
+            and all(followup.get(k) is False for k in (
+                "proofAuthority", "publicationAuthority",
+                "nativePlaybackAuthority", "providerMutationAuthority",
+            ))
+            for attempt in (followup.get("candidateAttempts") or [])
+            if isinstance(attempt, dict)
+            and str(attempt.get("candidateRunId") or "") == source_run
+            and attempt.get("candidateSourceSha") == source_sha
+            and attempt.get("candidateJsSha256") == source_js
+            and attempt.get("candidateExperimentType") == experiment_type
+            and attempt.get("candidateExecutionObserved") is True
+            and attempt.get("candidateRestoredObserved") is True
+            and attempt.get("candidateExtractionNonEmpty") is True
+            and attempt.get("candidateTerminalReaderHealthy") is True
+            and attempt.get("candidateDecodedVideoObserved") is True
+            and attempt.get("candidateVerdict") == "candidate_terminal_decode_observed"
+            and attempt.get("validatedRepair") is False
+            and attempt.get("publicationAllowed") is False
+        ]
+        if len(matches) != 1:
+            raise ValueError("V31 transfer lost unique positive source witness")
+        parent, row, _source_attempt = matches[0]
+        duplicates = [
+            item for item in (row.get("candidateTransferAttempts") or [])
+            if isinstance(item, dict)
+            and item.get("targetProviderArtifactSha256") == baseline_sha
+            and item.get("candidateSourceSha") == candidate_source_sha
+        ]
+        if duplicates:
+            raise ValueError("V31 transfer verdict already persisted for current parent")
+    elif experiment_type in {"native-hls-master-receipt-v30", "native-hls-master-receipt-dedupe-v31"}:
         matches = [
             (parent, followup)
             for parent in rows
@@ -177,7 +236,7 @@ def persist_verdict(
     request_type = str(row.get("requestType") or "").strip().lower()
     if (
         str(row.get("providerId") or "").strip().lower() != provider
-        or str(row.get("providerArtifactSha256") or "").strip().lower() != baseline_sha
+        or (not transfer_mode and str(row.get("providerArtifactSha256") or "").strip().lower() != baseline_sha)
         or row.get("candidateOnly") is not True
         or row.get("generatedByBrain") is not True
         or any(row.get(flag) is not False for flag in (
@@ -298,22 +357,47 @@ def persist_verdict(
         "validatedRepair": False,
         "publicationAllowed": False,
     }
-    attempts = [
-        item for item in (row.get("candidateAttempts") or [])
-        if isinstance(item, dict) and str(item.get("candidateRunId") or "") != candidate_run_id
-    ]
-    attempts.append(attempt)
-    row["candidateAttempts"] = attempts[-8:]
-    row["lastCandidateRunId"] = candidate_run_id
-    row["lastCandidateSourceSha"] = candidate_source_sha
-    row["lastCandidateJsSha256"] = candidate_sha
-    row["lastCandidateVerdict"] = verdict
-    row["lastCandidateExecutionObserved"] = execution_observed
-    row["lastCandidateExtractionNonEmpty"] = extraction_nonempty
-    row["lastCandidateTerminalReaderHealthy"] = reader_healthy
-    row["lastCandidateDecodedVideoObserved"] = decoded_video
-    row["lastCandidateFrAudioObserved"] = "fr" in audio_languages
-    row["lastCandidateValidatedRepair"] = False
+    if transfer_mode:
+        attempt["candidateTransferKind"] = transfer_kind
+        attempt["transferExperimentFingerprint"] = fingerprint
+        attempt["transferSourceExperimentFingerprint"] = str(
+            proof.get("brainTransferSourceExperimentFingerprint") or ""
+        ).lower()
+        attempt["targetProviderArtifactSha256"] = baseline_sha
+        transfers = [
+            item for item in (row.get("candidateTransferAttempts") or [])
+            if isinstance(item, dict) and str(item.get("candidateRunId") or "") != candidate_run_id
+        ]
+        transfers.append(attempt)
+        row["candidateTransferAttempts"] = transfers[-8:]
+        row["lastTransferRunId"] = candidate_run_id
+        row["lastTransferSourceSha"] = candidate_source_sha
+        row["lastTransferTargetProviderArtifactSha256"] = baseline_sha
+        row["lastTransferExperimentFingerprint"] = fingerprint
+        row["lastTransferVerdict"] = verdict
+        row["lastTransferExecutionObserved"] = execution_observed
+        row["lastTransferExtractionNonEmpty"] = extraction_nonempty
+        row["lastTransferReaderHealthy"] = reader_healthy
+        row["lastTransferDecodedVideoObserved"] = decoded_video
+        row["lastTransferFrAudioObserved"] = "fr" in audio_languages
+        row["lastTransferValidatedRepair"] = False
+    else:
+        attempts = [
+            item for item in (row.get("candidateAttempts") or [])
+            if isinstance(item, dict) and str(item.get("candidateRunId") or "") != candidate_run_id
+        ]
+        attempts.append(attempt)
+        row["candidateAttempts"] = attempts[-8:]
+        row["lastCandidateRunId"] = candidate_run_id
+        row["lastCandidateSourceSha"] = candidate_source_sha
+        row["lastCandidateJsSha256"] = candidate_sha
+        row["lastCandidateVerdict"] = verdict
+        row["lastCandidateExecutionObserved"] = execution_observed
+        row["lastCandidateExtractionNonEmpty"] = extraction_nonempty
+        row["lastCandidateTerminalReaderHealthy"] = reader_healthy
+        row["lastCandidateDecodedVideoObserved"] = decoded_video
+        row["lastCandidateFrAudioObserved"] = "fr" in audio_languages
+        row["lastCandidateValidatedRepair"] = False
 
     ledger_path.write_text(json.dumps(ledger, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return attempt
