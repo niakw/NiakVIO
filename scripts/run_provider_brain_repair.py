@@ -1974,6 +1974,11 @@ def main() -> int:
     )
     parser.add_argument("--force-preferred-profile", default="", help="Approved one-provider Brain architecture FORCE profile")
     parser.add_argument("--waves", type=int, default=5)
+    parser.add_argument(
+        "--strict-wave-cap",
+        action="store_true",
+        help="Treat --waves as a hard caller-owned cap; Fast/Repair use this and hand remaining hypotheses to Learning.",
+    )
     parser.add_argument("--batch-size", type=int, default=48)
     parser.add_argument("--health-concurrency", type=int, default=0, help="0 = auto per packed batch (1..8)")
     parser.add_argument("--max-rounds-per-batch", type=int, default=3, help="Deep repair rounds per packed batch. Fast Repair sets 1; Learning/deep lanes keep the multi-round default.")
@@ -2003,7 +2008,7 @@ def main() -> int:
     waves = requested_waves
     batch_size = max(4, min(int(args.batch_size), 96))
     time_budget_seconds = max(300, min(int(args.time_budget_seconds), 14400))
-    min_start_batch_seconds = max(120, min(int(args.min_start_batch_seconds), time_budget_seconds))
+    min_start_batch_seconds = max(60, min(int(args.min_start_batch_seconds), time_budget_seconds))
     max_rounds_per_batch = max(1, min(int(args.max_rounds_per_batch), 5))
 
     # Recover any strict positive program prior lost by an evidence-only commit or
@@ -2044,7 +2049,18 @@ def main() -> int:
         architecture_force=args.architecture_force,
     )
     advisor_hypotheses = advisor_wave_budget(selected)
-    waves = max(requested_waves, advisor_hypotheses)
+    if args.strict_wave_cap:
+        waves = requested_waves
+        advisor_dynamic_wave_ceiling = requested_waves
+        print(
+            "FIELD_PROVIDER_BRAIN_STRICT_WAVE_CAP "
+            f"requested_waves={requested_waves} advisor_hypotheses={advisor_hypotheses} "
+            f"providers={','.join(selected)}",
+            flush=True,
+        )
+    else:
+        waves = max(requested_waves, advisor_hypotheses)
+        advisor_dynamic_wave_ceiling = max(requested_waves, 9)
     # Advisor guidance can synthesize a new, distinct executable fingerprint
     # only after a prior hypothesis has been observed under current bytes.
     # Three bounded fingerprints may be consumed by one advisor executor and
@@ -2059,8 +2075,7 @@ def main() -> int:
     # Blocs after the six bounded advisor fingerprints. Per-provider counters
     # below stop rotation after three coded attempts even when the run begins
     # with already-persisted advisor debt.
-    advisor_dynamic_wave_ceiling = max(requested_waves, 9)
-    if advisor_hypotheses > requested_waves:
+    if advisor_hypotheses > requested_waves and not args.strict_wave_cap:
         print(
             "FIELD_PROVIDER_BRAIN_ADVISOR_ROTATION "
             f"requested_waves={requested_waves} effective_waves={waves} "
@@ -2633,6 +2648,7 @@ def main() -> int:
             "selectedProviderCount": len(selected),
             "selectedProviders": selected,
             "requestedWaves": requested_waves,
+            "strictWaveCap": bool(args.strict_wave_cap),
             "advisorHypothesisWaveBudget": advisor_hypotheses,
             "advisorDynamicWaveCeiling": advisor_dynamic_wave_ceiling,
             "postAdvisorConvergenceWaveReserved": advisor_dynamic_wave_ceiling >= 7,

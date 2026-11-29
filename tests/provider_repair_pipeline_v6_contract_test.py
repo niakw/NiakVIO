@@ -74,6 +74,8 @@ assert 'else 360 if targeted_force' not in pipeline_current
 assert '"--time-budget-seconds", str(brain_time_budget_seconds)' in pipeline_current
 assert 'brain_min_start_batch_seconds = 60 if targeted_force else 150' in pipeline_current
 assert '"--min-start-batch-seconds", str(brain_min_start_batch_seconds)' in pipeline_current
+assert 'if args.mode == "repair" or targeted_force:' in pipeline_current
+assert 'brain_cmd.append("--strict-wave-cap")' in pipeline_current
 assert 'targeted_only=args.mode in {"repair", "force"}' in pipeline_current
 assert "def route_recovery_outer_timeout(" in pipeline_current
 assert "def portfolio_probe_timeout(" in pipeline_current

@@ -268,6 +268,10 @@ assert "FIELD_PROVIDER_BRAIN_ADVISOR_ROTATION" in source
 assert "FIELD_PROVIDER_BRAIN_ADVISOR_DYNAMIC_EXTENSION" in source
 assert "waves = max(requested_waves, advisor_hypotheses)" in source
 assert "advisor_dynamic_wave_ceiling = max(requested_waves, 9)" in source
+assert "if args.strict_wave_cap:" in source
+assert "advisor_dynamic_wave_ceiling = requested_waves" in source
+assert "FIELD_PROVIDER_BRAIN_STRICT_WAVE_CAP" in source
+assert '"strictWaveCap": bool(args.strict_wave_cap)' in source
 assert '"postAdvisorConvergenceWaveReserved": advisor_dynamic_wave_ceiling >= 7' in source
 assert '"maxCodedPostExhaustionAttemptsPerProvider": 3' in source
 assert "FIELD_PROVIDER_BRAIN_EVOLVED_DYNAMIC_EXTENSION" in source

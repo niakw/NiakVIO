@@ -89,6 +89,7 @@ for required in (
     "acceptedProgramCompiledProviders",
     "fixedInLabProviders",
     "--max-rounds-per-batch",
+    "--strict-wave-cap",
     "default=1",
     "--architecture-force",
     "dynamicVariantProviders",

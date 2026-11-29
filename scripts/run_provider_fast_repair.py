@@ -228,6 +228,7 @@ def main() -> int:
         sys.executable,
         "scripts/run_provider_brain_repair.py",
         "--waves", str(max(1, min(args.waves, 6))),
+        "--strict-wave-cap",
         "--batch-size", str(max(4, min(args.batch_size, 96))),
         "--time-budget-seconds", str(max(300, min(args.time_budget_seconds, 14400))),
         "--min-start-batch-seconds", str(max(120, min(args.min_start_batch_seconds, args.time_budget_seconds))),

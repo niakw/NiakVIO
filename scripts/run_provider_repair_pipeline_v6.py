@@ -1086,6 +1086,8 @@ def main() -> int:
             f"min_start_batch_seconds={brain_min_start_batch_seconds} targeted_force={str(targeted_force).lower()}",
             flush=True,
         )
+        if args.mode == "repair" or targeted_force:
+            brain_cmd.append("--strict-wave-cap")
         if args.mode == "force":
             # A FORCE replay must include the same architecture-failure
             # catalogue used by the Brain, not silently downgrade to Repair.

@@ -1,3 +1,10 @@
+## 2026-11-29 — Fast/Repair : --waves redevient un vrai cap (0 réparation au commit)
+
+- Fast `46300314896` a été lancé avec **`--waves 1`**, mais `run_provider_brain_repair.py` a exécuté **9 vagues** (`wave=1..9`) : 4 sélectionnés, 3 traités, 0 candidat, 0 validé. Cause: la rotation advisor/evolved remplaçait silencieusement le budget appelant par un plafond dynamique de 9.
+- Nouveau contrat: `--strict-wave-cap` rend `--waves` dur. Fast Repair le passe toujours; Repair canonique et FORCE représentatif le passent aussi. Les lanes Learning profondes qui n'utilisent pas ce flag gardent la rotation advisor/meta-gap jusqu'au plafond existant.
+- Le même moteur remontait aussi `--min-start-batch-seconds 60` à 120; le plancher passe à 60 pour que le FORCE ciblé respecte réellement son scheduler. Les budgets/temps maximums, gates média/identité et publication restent inchangés.
+- Effet attendu: Fast `waves=1` = une vraie vague puis handoff Learning; Repair/representative FORCE = hypothèse exacte une fois; aucune consommation de 9 vagues pour 0 gain. **0 réparation certifiée** au commit.
+
 ## 2026-11-29 — Shuttletv : replay structure player armé, sans Architecture FORCE (0 réparation au lancement)
 
 - Main `ca0a158f79a25e2a50964c1690f591ad5f4a4c52`: Provider Non-Regression `46300717185` et Reverse Engineering Oracle `46300717259` sont déjà verts; Workflow Gate/CodeQL continuent. Le census `46299863244` conserve Shuttletv **NO PROOF**, 0 stream sur anime/movie/tv et Repair-éligible.
