@@ -2975,7 +2975,7 @@
     "anisama": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -3002,7 +3002,7 @@
         "/?s={query}",
         "/recherche?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "arrowtv": {
@@ -4526,7 +4526,7 @@
     "film-a-revoir": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=none"
+        "movie=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -4551,7 +4551,7 @@
       "routeTemplates": [
         "/search?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "ROUTE PROVEN",
       "strategy": "mixed_embed_resolver"
     },
     "flemmix": {
@@ -4907,7 +4907,7 @@
         "/?s={query}",
         "/?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "french-manga": {
@@ -5598,7 +5598,7 @@
     "hianime": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -5625,7 +5625,7 @@
         "/?s={query}",
         "/search?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "hindmoviez": {
@@ -6476,7 +6476,7 @@
         "/api/v2",
         "/api/trpc/catalog.anilistInfo,episodes.source,episodes.source?batch=1&input="
       ],
-      "status": "REGRESSION PROVIDER",
+      "status": "PROOF REFRESH REQUIRED",
       "strategy": "html_scraper"
     },
     "latestmovies": {
@@ -6675,7 +6675,7 @@
       "routeTemplates": [
         "/search/{slug}"
       ],
-      "status": "ROUTE PROVEN",
+      "status": "PROVIDER NETWORK BLOCKED",
       "strategy": "mixed_embed_resolver"
     },
     "moviebite": {
@@ -8850,9 +8850,9 @@
     "pstream": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none",
-        "movie=none",
-        "tv=none"
+        "anime=lookup_only",
+        "movie=lookup_only",
+        "tv=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -8879,7 +8879,7 @@
       "routeTemplates": [
         "/media/anilist-anime-113415-{slug}"
       ],
-      "status": "PROVIDER NETWORK BLOCKED",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "purstream": {
@@ -9419,9 +9419,9 @@
     "shuttletv": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=lookup_only",
-        "movie=lookup_only",
-        "tv=lookup_only"
+        "anime=none",
+        "movie=none",
+        "tv=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -9450,7 +9450,7 @@
         "/recherche?q={query}",
         "/recherche?query={query}"
       ],
-      "status": "NO PROOF",
+      "status": "PROVIDER JS BROKEN",
       "strategy": "mixed_embed_resolver"
     },
     "skstream": {
@@ -9483,7 +9483,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "NO PROOF",
+      "status": "PROVIDER NETWORK BLOCKED",
       "strategy": "mixed_embed_resolver"
     },
     "stigstream": {
@@ -12006,8 +12006,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "46278793825",
-  "sourceSha": "519457b7aeb7badd0b2b280a966f961c6414d5c4",
+  "sourceRunId": "46281039622-post-repair-candidate",
+  "sourceSha": "b9ab5d4da652d929e27ba10b2d7215341279a217",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12076,12 +12076,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "detail",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "detail",
+          "role": "search",
           "supportRatio": 1.0
         },
         {
