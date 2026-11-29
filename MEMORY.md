@@ -1,3 +1,9 @@
+## 2026-11-29 — Empreinte response-shape isolée du reste des Blocs (0 réparation)
+
+- Suite du commit response-shape: le comportement ajouté était dans la finalisation commune de `runtime_response_salvage`. Sans normalisation, `profileRuntimeFingerprintMaterial` aurait modifié l'empreinte de profils dont le comportement n'a pas changé et aurait pu les faire réapparaître comme hypothèses fraîches.
+- `engine_v2/src/strategy-fingerprint.mjs` retire désormais cette seule ligne lors du calcul des profils autres que `media_response_shape_inference_v1`. Le profil response-shape garde la ligne et reçoit bien une nouvelle empreinte d'implémentation.
+- Contrat ajouté: l'ancien/nouveau matériau doit différer pour response-shape et rester identique pour runtime-salvage, player-media, document-request V1 et route-transition V2. Aucun seuil, budget, provider, manifest ou autorité de publication modifié. **0 réparation certifiée**.
+
 ## 2026-11-29 — Bloc response-shape: observer réellement les réponses runtime (0 réparation au commit)
 
 - Base `93969fbb025cc7fb892474aff57015cd58e990d8`. Les Learning réels skstream/shuttletv/hianime convergent vers `media_extraction_gap` après réponses player réussies, mais `media_response_shape_inference_v1` n'activait pas `runtime_response_salvage`. Le générateur contient déjà une capture bornée des réponses `fetch` réussies et `salvageRuntimeResponses()`; le profil supposé inférer la forme de réponse ne consommait donc pas les corps runtime qu'il devait analyser.

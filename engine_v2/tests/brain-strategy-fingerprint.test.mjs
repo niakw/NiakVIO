@@ -53,6 +53,37 @@ for (const existing of [
   assert.equal(material(live, existing), material(extra, existing),
     `live ${existing} fingerprint changed because of unrelated sibling`);
 }
+
+// A behavior flag added to the shared option-finalization block must refresh
+// only the profile whose behavior actually changed. Otherwise one new
+// response-shape capability would make unrelated exhausted strategies appear
+// novel and replay them without a causal implementation change.
+const responseShapeOld = live.replace(
+  '            "runtime_response_salvage_v1",\n'
+    + '            "media_response_shape_inference_v1",\n'
+    + '            "terminal_transition_graph_v1",',
+  '            "runtime_response_salvage_v1",\n'
+    + '            "terminal_transition_graph_v1",',
+);
+assert.notEqual(
+  material(responseShapeOld, "media_response_shape_inference_v1"),
+  material(live, "media_response_shape_inference_v1"),
+  "response-shape salvage behavior must refresh response-shape provenance",
+);
+for (const unaffected of [
+  "runtime_response_salvage_v1",
+  "player_media_extractor_v1",
+  "document_request_contract_mining_v1",
+  "route_transition_graph_v2",
+]) {
+  assert.equal(
+    material(responseShapeOld, unaffected),
+    material(live, unaffected),
+    `response-shape-only behavior change must not resurrect ${unaffected}`,
+  );
+}
+console.log("Brain response-shape fingerprint isolation passed");
+
 console.log("Brain scoped implementation fingerprint contract passed");
 
 

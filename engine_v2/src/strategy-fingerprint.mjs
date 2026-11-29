@@ -5,11 +5,25 @@
 export function profileRuntimeFingerprintMaterial(source, profile) {
   const original = String(source || "").replace(/\r\n/g, "\n");
   const wanted = String(profile || "").trim().toLowerCase();
+  const keepsResponseShapeSalvage = wanted === "media_response_shape_inference_v1";
   const keepsScriptedRequestComposition = new Set([
     "document_request_contract_mining_v2",
     "provider_session_bootstrap_replay_v1",
   ]).has(wanted);
   let raw = original;
+  if (!keepsResponseShapeSalvage) {
+    // The response-shape profile now enables an existing shared runtime
+    // response-salvage capability. That behavior change belongs only to this
+    // profile; removing its membership line keeps unrelated strategy
+    // fingerprints stable instead of resurrecting exhausted hypotheses.
+    raw = raw.replace(
+      '            "runtime_response_salvage_v1",\n'
+        + '            "media_response_shape_inference_v1",\n'
+        + '            "terminal_transition_graph_v1",',
+      '            "runtime_response_salvage_v1",\n'
+        + '            "terminal_transition_graph_v1",',
+    );
+  }
   if (!keepsScriptedRequestComposition) {
     const lines = raw.split("\n");
     const compositionStart = lines.indexOf("    session_bootstrap_media_followup = (");
