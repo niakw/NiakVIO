@@ -1,3 +1,9 @@
+## 2026-11-29 — Fast Repair préflight : import Brain local réparé (0 réparation)
+
+- Fast `46216296037` sur `91f24652` a échoué **avant tout Repair** dans `Validate fast lane contracts`: `provider_fast_repair_separation_test.py` charge `run_provider_fast_repair.py` via importlib, mais l’import `brain_network_memory` ajouté au handoff player-schema était exécuté avant l’ajout de `scripts/` au `sys.path`.
+- `run_provider_fast_repair.py` initialise maintenant son `SCRIPT_DIR` avant l’import du module Brain partagé; `ROOT` reste le parent du dossier scripts. Aucun comportement de Repair, provider, manifest, seuil ou publication n’est modifié.
+- Ce défaut explique un run Fast entier sans mutation/exécution provider. Le contrat Fast doit repasser avant d’interpréter les résultats de la cohorte. **0 réparation certifiée**.
+
 ## 2026-11-29 — Causalité response-shape rendue stage-aware (0 réparation)
 
 - L’oracle Shuttletv a révélé une ambiguïté du résumé réseau : `responseKinds` agrégeait toutes les étapes, puis `brain_causal_followup.py` exigeait seulement `deepestStage=player`. Un JSON observé au search/detail pouvait donc faire classer à tort un **player HTML** comme dette JSON et rejouer `media_response_shape_inference_v1`.

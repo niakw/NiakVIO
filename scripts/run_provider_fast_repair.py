@@ -18,9 +18,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
 from brain_network_memory import sanitize_player_response_fields, sanitize_response_kinds
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SCRIPT_DIR.parent
 STATUS = ROOT / "automation" / "provider-census-status.json"
 BRAIN = ROOT / "automation" / "provider-brain-repair-latest.json"
 BATCH_PLAN = ROOT / "automation" / "provider-repair-batch-plan-latest.json"
