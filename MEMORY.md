@@ -1,3 +1,9 @@
+## 2026-11-29 — Correctif digest multi-manifest du ranking causal (0 réparation)
+
+- Relecture du patch `b0403e24` avant qualification : les manifests imbriqués VF/no-anime référencent les bundles par `../providers/...`, pas `providers/...`. Le premier garde de digest aurait donc ignoré ces vues et rendu le prior causal inactif pour une partie du catalogue.
+- Résolution corrigée par rapport au **répertoire propre de chaque manifest**, puis confinement du chemin résolu sous `ROOT/providers`. Les quatre vues doivent toujours converger sur un digest unique avant qu'une observation Learning puisse influencer le choix du représentant.
+- Contrat ajouté sur la structure réelle des manifests. Toujours aucune autorité de playback/publication et **0 réparation certifiée**.
+
 ## 2026-11-29 — Scheduler familial : privilégier la frontière causale exacte (0 réparation au commit)
 
 - Fast `46279600672` a sélectionné 5 providers mais n'en a exécuté que 3 représentants familiaux : AnikotoTV, Moiflix, Nakios; **0 progression / 0 réparation**. PrimeWire, déjà observé jusqu'au player dans Learning, a été différé parce que le ranking familial ne regardait que statut/evidenceDepth census + pression d'essais.

@@ -28,6 +28,22 @@ for count in (1,2,4,8,16):
 
 assert mod.chunks(["a","b","c","d","e"],2)==[["a","b"],["c","d"],["e"]]
 
+# Real catalogue path contract: root manifests use providers/... while nested
+# catalogue views use ../providers/.... Both must converge to the same bytes.
+_manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+_multi = next(
+    (str(row.get("id") or "").strip().casefold()
+     for row in _manifest.get("scrapers") or []
+     if isinstance(row, dict)
+     and str(row.get("filename") or "").startswith("providers/")
+     and (ROOT / "no-anime" / "manifest.json").is_file()),
+    "",
+)
+if _multi:
+    _digests = mod.current_provider_artifact_sha256({_multi})
+    assert _multi in _digests and len(_digests[_multi]) == 64, (_multi, _digests)
+
+
 # A non-publishable Deep exploration parent may cross wave boundaries only
 # inside the same Brain sandbox. Exact bytes + SHA are preserved, publication
 # authority stays false, and the fresh wave will retest it as baseline.

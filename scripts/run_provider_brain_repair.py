@@ -918,9 +918,11 @@ def current_provider_artifact_sha256(provider_ids: set[str] | list[str]) -> dict
             if provider not in wanted:
                 continue
             relative = str(row.get("filename") or "").strip()
-            if not relative.startswith("providers/"):
+            if not relative:
                 continue
-            path = (ROOT / relative).resolve()
+            # Catalogue manifests use paths relative to their own directory:
+            # root -> providers/..., VF/no-anime -> ../providers/....
+            path = (manifest_path.parent / relative).resolve()
             try:
                 path.relative_to(providers_root)
             except ValueError:
