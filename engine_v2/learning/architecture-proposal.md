@@ -69,12 +69,12 @@ Method: use census harnessTransportClass to replay provider-owned safe routes un
 
 Acceptance: harness/client divergence classified; browser or native transport reachability is not promoted to playback; provider JS mutation remains forbidden without implementation evidence
 
-### document_request_contract_mining_v4 — known-family-exhaustion|media_extraction_gap|document_request_contract_mining_v2
+### document_request_contract_mining_v5 — known-family-exhaustion|media_extraction_gap|document_request_contract_mining_v2
 
 Providers: shuttletv
 
 Trigger: A deferred or explicitly FORCE-targeted Repair representative has execution-observed negative evidence for installed media_extraction_gap mechanisms, including document_request_contract_mining_v2; no newer installed implementation of that mechanism family remains untried.
 
-Method: derive a semantically new executable child document_request_contract_mining_v4 from document_request_contract_mining_v2; change evidence or transition primitives rather than numeric budgets, preserve the causal failure family, and require applied-byte playback and identity proof before sibling transfer
+Method: derive a semantically new executable child document_request_contract_mining_v5 from document_request_contract_mining_v2; change evidence or transition primitives rather than numeric budgets, preserve the causal failure family, and require applied-byte playback and identity proof before sibling transfer
 
 Acceptance: new capability is causally distinguishable from existing families; bounded executable implementation exists; targeted test proves progress or resolution; identity/content safety is preserved; green-lane non-regression passes
