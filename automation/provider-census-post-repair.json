@@ -3,16 +3,16 @@
   "requested_scope": "all",
   "resolved_scope": "explicit",
   "selected_providers": [
-    "shuttletv"
+    "primewire"
   ],
   "shard_count": 1,
   "shard_index": 0,
   "environment": "node-adaptive-provider-targeted-first-real-stream-census-with-tmdb-runtime-context",
   "fixture_selection_policy": "retained-proof-first-then-provider-targeted-then-representative-then-three-corpus-rotated",
   "provider_count": 1,
-  "task_count": 3,
-  "probe_count": 12,
-  "rotated_task_count": 3,
+  "task_count": 2,
+  "probe_count": 8,
+  "rotated_task_count": 2,
   "max_samples_per_lane": 4,
   "raw_provider_count": 0,
   "playable_provider_count": 0,
@@ -42,7 +42,7 @@
       "wrong_content": 0
     },
     "anime": {
-      "tasks": 1,
+      "tasks": 0,
       "raw": 0,
       "playable": 0,
       "accepted_playable": 0,
@@ -51,306 +51,28 @@
     }
   },
   "status_counts": {
-    "no_streams": 3
+    "no_streams": 2
   },
   "debug_stage_counts": {
-    "provider_zero_before_provider_network": 3
+    "provider_network_zero_result": 2
   },
   "debug_stage_providers": {
-    "provider_zero_before_provider_network": [
-      "shuttletv"
+    "provider_network_zero_result": [
+      "primewire"
     ]
   },
   "rows": [
     {
-      "provider_id": "shuttletv",
-      "provider_name": "📺 ShuttleTV",
-      "semantic_type": "anime",
-      "fixture_title": "SPY x FAMILY",
-      "fixture": {
-        "slug": "spy-x-family-2022-s01e01",
-        "tmdbId": "120089",
-        "mediaType": "anime",
-        "category": "anime",
-        "title": "SPY x FAMILY",
-        "year": 2022,
-        "season": 1,
-        "episode": 1
-      },
-      "streams_returned": 0,
-      "announced_player_candidates": 0,
-      "announced_variant_candidates": 0,
-      "announced_player_hosts": [],
-      "announced_quality_heights": [],
-      "explored_player_requests": 0,
-      "explored_player_hosts": [],
-      "variant_fanout_state": "not-observed",
-      "status": "no_streams",
-      "debug_stage": "provider_zero_before_provider_network",
-      "debug_model": {
-        "strategy": "mixed_embed_resolver",
-        "source_runtime_family": "catalogue-html-embed",
-        "reconstruction_state": "learning-clean-seed",
-        "identity_mode": "catalog_search",
-        "requires_tmdb_before_run": true,
-        "supported_types": [
-          "movie",
-          "tv",
-          "anime"
-        ],
-        "route_count": 2,
-        "route_kinds": [
-          "search"
-        ],
-        "has_api_recipe": false,
-        "official_site": "https://shuttletv.pk",
-        "official_hub": null,
-        "official_api": null
-      },
-      "debug_fetch_count": 8,
-      "debug_provider_fetch_count": 0,
-      "debug_progress_stage": "none",
-      "debug_fetches": [
-        {
-          "url": "https://api.themoviedb.org/3/tv/120089?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/120089?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/120089?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1802,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/120089?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/120089?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/120089?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1799,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/120089?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/120089?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        }
-      ],
-      "debug_provider_value_trace_v18": null,
-      "debug_provider_value_trace_history_v21": [],
-      "debug_provider_runtime_dispatch_error_v1": null,
-      "debug_identity_reasons": [],
-      "stderr_tail": "FIELD_TMDB_PROBE_CONTEXT state=core_ready credential_visible=false metadata_hydrated=false dynamic=true core_capability=true\n",
-      "raw": 0,
-      "playable": 0,
-      "verified": 0,
-      "contradictions": 0,
-      "identity_safe": true,
-      "duration_ms": 63822,
-      "sample_count": 4,
-      "fanout_fixture_title": "Jujutsu Kaisen",
-      "sample_titles": [
-        "Jujutsu Kaisen",
-        "Black Clover",
-        "Hell Mode: The Hardcore Gamer Dominates in Another World with Garbage Balancing",
-        "SPY x FAMILY"
-      ],
-      "adaptive_rotated": true,
-      "samples": [
-        {
-          "fixture_title": "Jujutsu Kaisen",
-          "fixture": {
-            "tmdbId": "95479",
-            "mediaType": "anime",
-            "category": "anime",
-            "title": "Jujutsu Kaisen",
-            "year": 2020,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14408,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Black Clover",
-          "fixture": {
-            "slug": "black-clover-2017-s01e01",
-            "tmdbId": "73223",
-            "mediaType": "anime",
-            "category": "anime",
-            "title": "Black Clover",
-            "year": 2017,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14411,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Hell Mode: The Hardcore Gamer Dominates in Another World with Garbage Balancing",
-          "fixture": {
-            "slug": "health-anime-280049-s1e1",
-            "tmdbId": "280049",
-            "mediaType": "anime",
-            "title": "Hell Mode: The Hardcore Gamer Dominates in Another World with Garbage Balancing",
-            "year": 2026,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14417,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "SPY x FAMILY",
-          "fixture": {
-            "slug": "spy-x-family-2022-s01e01",
-            "tmdbId": "120089",
-            "mediaType": "anime",
-            "category": "anime",
-            "title": "SPY x FAMILY",
-            "year": 2022,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14416,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        }
-      ],
-      "provider_budget_seconds": 90,
-      "provider_budget_exhausted": false
-    },
-    {
-      "provider_id": "shuttletv",
-      "provider_name": "📺 ShuttleTV",
+      "provider_id": "primewire",
+      "provider_name": "🔗 PrimeWire",
       "semantic_type": "movie",
-      "fixture_title": "Mad Max: Fury Road",
+      "fixture_title": "Interstellar",
       "fixture": {
-        "slug": "mad-max-fury-road-2015",
-        "tmdbId": "76341",
+        "tmdbId": "157336",
         "mediaType": "movie",
         "category": "movie",
-        "title": "Mad Max: Fury Road",
-        "year": 2015
+        "title": "Interstellar",
+        "year": 2014
       },
       "streams_returned": 0,
       "announced_player_candidates": 0,
@@ -361,118 +83,153 @@
       "explored_player_hosts": [],
       "variant_fanout_state": "not-observed",
       "status": "no_streams",
-      "debug_stage": "provider_zero_before_provider_network",
+      "debug_stage": "provider_network_zero_result",
       "debug_model": {
         "strategy": "mixed_embed_resolver",
         "source_runtime_family": "catalogue-html-embed",
         "reconstruction_state": "learning-clean-seed",
-        "identity_mode": "catalog_search",
-        "requires_tmdb_before_run": true,
+        "identity_mode": "tmdb_direct",
+        "requires_tmdb_before_run": false,
         "supported_types": [
           "movie",
-          "tv",
-          "anime"
+          "tv"
         ],
-        "route_count": 2,
+        "route_count": 3,
         "route_kinds": [
-          "search"
+          "detail"
         ],
-        "has_api_recipe": false,
-        "official_site": "https://shuttletv.pk",
+        "has_api_recipe": true,
+        "official_site": "https://primewire.pw",
         "official_hub": null,
         "official_api": null
       },
-      "debug_fetch_count": 8,
-      "debug_provider_fetch_count": 0,
-      "debug_progress_stage": "none",
+      "debug_fetch_count": 2,
+      "debug_provider_fetch_count": 1,
+      "debug_progress_stage": "chain_reached",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/movie/76341?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://api.themoviedb.org/3/movie/157336?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/movie/157336?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "belongs_to_collection",
+              "budget",
+              "genres",
+              "homepage",
+              "id",
+              "imdb_id",
+              "origin_country",
+              "original_language",
+              "original_title",
+              "overview",
+              "popularity",
+              "poster_path",
+              "production_companies",
+              "production_countries"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 115
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/76341?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://primewire.gd/movie/157336",
+          "response_url": "https://primewire.gd/movie/157336",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "accept-language": "fr-FR,fr,en-US,en",
+            "user-agent": "Mozilla/5.0 NiakVIO/3, Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1799,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/76341?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/76341?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1799,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/76341?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/76341?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/76341?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/76341?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 334
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -485,17 +242,96 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 63866,
+      "duration_ms": 2113,
       "sample_count": 4,
-      "fanout_fixture_title": "Interstellar",
+      "fanout_fixture_title": "The Dark Knight",
       "sample_titles": [
-        "Interstellar",
-        "Spider-Man: Homecoming",
-        "Dune",
-        "Mad Max: Fury Road"
+        "The Dark Knight",
+        "Deadpool & Wolverine",
+        "Oppenheimer",
+        "Interstellar"
       ],
       "adaptive_rotated": true,
       "samples": [
+        {
+          "fixture_title": "The Dark Knight",
+          "fixture": {
+            "slug": "health-movie-155",
+            "tmdbId": "155",
+            "mediaType": "movie",
+            "title": "The Dark Knight",
+            "year": 2008
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 495,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Deadpool & Wolverine",
+          "fixture": {
+            "slug": "deadpool-wolverine-2024",
+            "tmdbId": "533535",
+            "mediaType": "movie",
+            "category": "movie",
+            "title": "Deadpool & Wolverine",
+            "year": 2024
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 474,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Oppenheimer",
+          "fixture": {
+            "slug": "health-movie-872585",
+            "tmdbId": "872585",
+            "mediaType": "movie",
+            "title": "Oppenheimer",
+            "year": 2023
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 456,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
         {
           "fixture_title": "Interstellar",
           "fixture": {
@@ -506,94 +342,13 @@
             "year": 2014
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14415,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Spider-Man: Homecoming",
-          "fixture": {
-            "slug": "spider-man-homecoming-2017",
-            "tmdbId": "315635",
-            "mediaType": "movie",
-            "category": "movie",
-            "title": "Spider-Man: Homecoming",
-            "year": 2017
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14413,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Dune",
-          "fixture": {
-            "slug": "dune-2021",
-            "tmdbId": "438631",
-            "mediaType": "movie",
-            "category": "movie",
-            "title": "Dune",
-            "year": 2021
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14413,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Mad Max: Fury Road",
-          "fixture": {
-            "slug": "mad-max-fury-road-2015",
-            "tmdbId": "76341",
-            "mediaType": "movie",
-            "category": "movie",
-            "title": "Mad Max: Fury Road",
-            "year": 2015
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14410,
+          "duration_ms": 457,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -608,17 +363,16 @@
       "provider_budget_exhausted": false
     },
     {
-      "provider_id": "shuttletv",
-      "provider_name": "📺 ShuttleTV",
+      "provider_id": "primewire",
+      "provider_name": "🔗 PrimeWire",
       "semantic_type": "tv",
-      "fixture_title": "Peaky Blinders",
+      "fixture_title": "Breaking Bad",
       "fixture": {
-        "slug": "peaky-blinders-2013-s01e01",
-        "tmdbId": "60574",
+        "tmdbId": "1396",
         "mediaType": "tv",
         "category": "tv",
-        "title": "Peaky Blinders",
-        "year": 2013,
+        "title": "Breaking Bad",
+        "year": 2008,
         "season": 1,
         "episode": 1
       },
@@ -631,118 +385,153 @@
       "explored_player_hosts": [],
       "variant_fanout_state": "not-observed",
       "status": "no_streams",
-      "debug_stage": "provider_zero_before_provider_network",
+      "debug_stage": "provider_network_zero_result",
       "debug_model": {
         "strategy": "mixed_embed_resolver",
         "source_runtime_family": "catalogue-html-embed",
         "reconstruction_state": "learning-clean-seed",
-        "identity_mode": "catalog_search",
-        "requires_tmdb_before_run": true,
+        "identity_mode": "tmdb_direct",
+        "requires_tmdb_before_run": false,
         "supported_types": [
           "movie",
-          "tv",
-          "anime"
+          "tv"
         ],
-        "route_count": 2,
+        "route_count": 3,
         "route_kinds": [
-          "search"
+          "detail"
         ],
-        "has_api_recipe": false,
-        "official_site": "https://shuttletv.pk",
+        "has_api_recipe": true,
+        "official_site": "https://primewire.pw",
         "official_hub": null,
         "official_api": null
       },
-      "debug_fetch_count": 8,
-      "debug_provider_fetch_count": 0,
-      "debug_progress_stage": "none",
+      "debug_fetch_count": 2,
+      "debug_provider_fetch_count": 1,
+      "debug_progress_stage": "chain_reached",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/tv/60574?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://api.themoviedb.org/3/tv/1396?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/tv/1396?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "created_by",
+              "episode_run_time",
+              "first_air_date",
+              "genres",
+              "homepage",
+              "id",
+              "in_production",
+              "languages",
+              "last_air_date",
+              "last_episode_to_air",
+              "name",
+              "next_episode_to_air",
+              "networks",
+              "number_of_episodes"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 106
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/60574?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://primewire.gd/movie/1396",
+          "response_url": "https://primewire.gd/movie/1396",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "accept-language": "fr-FR,fr,en-US,en",
+            "user-agent": "Mozilla/5.0 NiakVIO/3, Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/60574?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
           },
-          "status": 0,
-          "duration_ms": 1802,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/60574?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/60574?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/60574?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/60574?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/60574?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 356
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -755,17 +544,103 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 63869,
+      "duration_ms": 2253,
       "sample_count": 4,
-      "fanout_fixture_title": "Breaking Bad",
+      "fanout_fixture_title": "Adolescence",
       "sample_titles": [
-        "Breaking Bad",
-        "House of the Dragon",
-        "The Walking Dead",
-        "Peaky Blinders"
+        "Adolescence",
+        "Stranger Things",
+        "IT: Welcome to Derry",
+        "Breaking Bad"
       ],
       "adaptive_rotated": true,
       "samples": [
+        {
+          "fixture_title": "Adolescence",
+          "fixture": {
+            "slug": "adolescence-2025-s01e01",
+            "tmdbId": "249042",
+            "mediaType": "tv",
+            "category": "tv",
+            "title": "Adolescence",
+            "year": 2025,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 534,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Stranger Things",
+          "fixture": {
+            "slug": "health-tv-66732-s1e1",
+            "tmdbId": "66732",
+            "mediaType": "tv",
+            "title": "Stranger Things",
+            "year": 2016,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 493,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "IT: Welcome to Derry",
+          "fixture": {
+            "slug": "it-welcome-to-derry-2025-s01e01",
+            "tmdbId": "200875",
+            "mediaType": "tv",
+            "category": "tv",
+            "title": "IT: Welcome to Derry",
+            "year": 2025,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 492,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
         {
           "fixture_title": "Breaking Bad",
           "fixture": {
@@ -778,99 +653,13 @@
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14410,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "House of the Dragon",
-          "fixture": {
-            "slug": "house-of-the-dragon-2022-s01e01",
-            "tmdbId": "94997",
-            "mediaType": "tv",
-            "category": "tv",
-            "title": "House of the Dragon",
-            "year": 2022,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14413,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "The Walking Dead",
-          "fixture": {
-            "slug": "health-tv-1402-s1e1",
-            "tmdbId": "1402",
-            "mediaType": "tv",
-            "title": "The Walking Dead",
-            "year": 2010,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14413,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Peaky Blinders",
-          "fixture": {
-            "slug": "peaky-blinders-2013-s01e01",
-            "tmdbId": "60574",
-            "mediaType": "tv",
-            "category": "tv",
-            "title": "Peaky Blinders",
-            "year": 2013,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14417,
+          "duration_ms": 474,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
