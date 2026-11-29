@@ -126,6 +126,14 @@ followups = [
 assert len(followups) == 1, new
 assert followups[0]["body"] == '{"session":"runtime-only-session"}', new
 assert followups[0]["referer"] == "https://player.example/api/session", new
+# The continuation executor must not auto-follow a same-origin request into
+# arbitrary cross-origin locations while forwarding a player's request context.
+assert followups[0]["redirect"] == "manual", new
+session_calls = [
+    row for row in new["calls"]
+    if row["url"] == "https://player.example/api/session" and row["method"] == "POST"
+]
+assert len(session_calls) == 1 and session_calls[0]["redirect"] == "manual", new
 assert not any(
     "evil.example" in row["url"] or "/login" in row["url"]
     for row in new["calls"]
