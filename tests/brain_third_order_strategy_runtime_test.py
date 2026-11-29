@@ -137,6 +137,22 @@ assert scripted_options and scripted_options["document_request_mining"] is True,
 assert scripted_options["scripted_request_mining"] is True, scripted_options
 assert scripted_options["new_strategy_id"] == "document_request_contract_mining_v2", scripted_options
 
+# Architecture-generated children of document-request v2 must preserve the
+# family's proven mining/resolver primitives while adding their own branch.
+generated_scripted_options = runtime._adaptive_runtime_options(
+    candidate("document_request_contract_mining_v3", "media_extraction_gap", "CHAIN REACHED"),
+    config,
+)
+assert generated_scripted_options, generated_scripted_options
+assert generated_scripted_options["new_strategy_id"] == "document_request_contract_mining_v3", generated_scripted_options
+assert generated_scripted_options["document_request_mining"] is True, generated_scripted_options
+assert generated_scripted_options["scripted_request_mining"] is True, generated_scripted_options
+assert generated_scripted_options["inline_token_resolver_contract"] == "same-origin-api-lien-j-l-v1", generated_scripted_options
+assert runtime._generated_document_request_profile_preserves_v2_capabilities("document_request_contract_mining_v3")
+assert runtime._generated_document_request_profile_preserves_v2_capabilities("document_request_contract_mining_v27")
+assert not runtime._generated_document_request_profile_preserves_v2_capabilities("document_request_contract_mining_v2")
+assert not runtime._generated_document_request_profile_preserves_v2_capabilities("other_v3")
+
 session_options = runtime._adaptive_runtime_options(
     candidate("provider_session_bootstrap_replay_v1", "provider_transport_gap", "PROVIDER NETWORK BLOCKED"),
     config,

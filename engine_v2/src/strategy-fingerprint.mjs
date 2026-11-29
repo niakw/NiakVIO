@@ -6,7 +6,11 @@ export function profileRuntimeFingerprintMaterial(source, profile) {
   const original = String(source || "").replace(/\r\n/g, "\n");
   const wanted = String(profile || "").trim().toLowerCase();
   const keepsResponseShapeSalvage = wanted === "media_response_shape_inference_v1";
-  const keepsScriptedRequestComposition = new Set([
+  const documentRequestVersion = /^document_request_contract_mining_v([0-9]+)$/.exec(wanted);
+  const generatedDocumentRequest = Boolean(
+    documentRequestVersion && Number(documentRequestVersion[1]) >= 3,
+  );
+  const keepsScriptedRequestComposition = generatedDocumentRequest || new Set([
     "document_request_contract_mining_v2",
     "provider_session_bootstrap_replay_v1",
   ]).has(wanted);
@@ -166,7 +170,14 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
       .replace("\n\nfunction jsonUrls(", "\nfunction jsonUrls(")
       .replace("rows=[];\n\nif(body&&typeof body", "rows=[];if(body&&typeof body");
   }
-  if (["document_request_contract_mining_v2", "provider_session_bootstrap_replay_v1"].includes(wanted)) return scoped;
+  const documentRequestVersion = /^document_request_contract_mining_v([0-9]+)$/.exec(wanted);
+  const generatedDocumentRequest = Boolean(
+    documentRequestVersion && Number(documentRequestVersion[1]) >= 3,
+  );
+  if (
+    generatedDocumentRequest
+    || ["document_request_contract_mining_v2", "provider_session_bootstrap_replay_v1"].includes(wanted)
+  ) return scoped;
 
   let trimmed = scoped.replace(
     /^\s*"scriptedRequestMining": bool\(cfg\.get\("scripted_request_mining", False\)\),\n/m,

@@ -1177,12 +1177,21 @@ def _new_strategy_id(failure_class: str, variant: int, generation: int = 1) -> s
 
 
 def _generated_route_profile_preserves_v2_capabilities(profile_name: str) -> bool:
-    """Future Brain-generated route v3+ must inherit its v2 media/owned-route Lego.
+    """Future Brain-generated route v3+ must inherit its v2 media/owned-route capabilities.
 
     This flag changes only generic runtime composition. A provider still needs
     identity-matched, actually playable media before any publication.
     """
     matched = re.fullmatch(r"route_transition_graph_v([0-9]+)", str(profile_name or ""))
+    return bool(matched and int(matched.group(1)) >= 3)
+
+
+def _generated_document_request_profile_preserves_v2_capabilities(profile_name: str) -> bool:
+    """A generated document-request v3+ evolves v2 instead of silently dropping it."""
+    matched = re.fullmatch(
+        r"document_request_contract_mining_v([0-9]+)",
+        str(profile_name or ""),
+    )
     return bool(matched and int(matched.group(1)) >= 3)
 
 
@@ -2459,13 +2468,23 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         new_strategy_id == "provider_session_bootstrap_replay_v1"
         and experiment_failure == "media_extraction_gap"
     )
+    generated_document_request = (
+        _generated_document_request_profile_preserves_v2_capabilities(new_strategy_id)
+    )
+    if generated_document_request and experiment_failure == "media_extraction_gap":
+        # v2 established the player/source resolver composition for this family.
+        # New architecture-generated children add a distinct request strategy;
+        # they must not accidentally regress the inherited resolver primitive.
+        inline_token_resolver_contract = "same-origin-api-lien-j-l-v1"
     document_request_mining = (
         new_strategy_id in {"document_request_contract_mining_v1", "document_request_contract_mining_v2"}
+        or generated_document_request
         or session_bootstrap_media_followup
         or llm_experiment.get("documentRequestMining") is True
     )
     scripted_request_mining = (
         new_strategy_id == "document_request_contract_mining_v2"
+        or generated_document_request
         or session_bootstrap_media_followup
     )
     session_bootstrap = new_strategy_id == "provider_session_bootstrap_replay_v1" or llm_experiment.get("sessionBootstrap") is True

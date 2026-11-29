@@ -121,6 +121,12 @@ for (const existing of [
 }
 assert(!generatorMaterial(generator, "document_request_contract_mining_v1").includes("function bootstrapMediaIntent("));
 assert(generatorMaterial(generator, "document_request_contract_mining_v2").includes("function bootstrapMediaIntent("));
+assert(generatorMaterial(generator, "document_request_contract_mining_v3").includes("function bootstrapMediaIntent("));
+assert.notEqual(
+  generatorMaterial(generator, "document_request_contract_mining_v3"),
+  generatorMaterial(generatorChanged, "document_request_contract_mining_v3"),
+  "generated document-request children must fingerprint inherited scripted request primitives",
+);
 assert(generatorMaterial(generator, "provider_session_bootstrap_replay_v1").includes("function bootstrapMediaIntent("));
 function withoutResponseShapeCorrelation(input) {
   const startMarker = "/* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_START */";
@@ -177,6 +183,7 @@ assert(liveV2Runtime.includes('session_bootstrap_media_followup = ('));
 assert(liveV2Runtime.includes('new_strategy_id == "document_request_contract_mining_v2"'));
 assert(!material(liveV2Runtime, "document_request_contract_mining_v1").includes("session_bootstrap_media_followup ="));
 assert(material(liveV2Runtime, "document_request_contract_mining_v2").includes("scripted_request_mining ="));
+assert(material(liveV2Runtime, "document_request_contract_mining_v3").includes("scripted_request_mining ="));
 assert(material(liveV2Runtime, "provider_session_bootstrap_replay_v1").includes("session_bootstrap_media_followup"));
 const liveV2RuntimeChanged = liveV2Runtime.replace(
   'new_strategy_id == "document_request_contract_mining_v2"\n        or session_bootstrap_media_followup',
@@ -191,6 +198,11 @@ assert.notEqual(
   material(liveV2Runtime, "document_request_contract_mining_v2"),
   material(liveV2RuntimeChanged, "document_request_contract_mining_v2"),
   "V2 runtime change must refresh V2 provenance",
+);
+assert.notEqual(
+  material(liveV2Runtime, "document_request_contract_mining_v3"),
+  material(liveV2RuntimeChanged, "document_request_contract_mining_v3"),
+  "generated document-request children must inherit V2 runtime provenance",
 );
 assert.notEqual(
   material(liveV2Runtime, "provider_session_bootstrap_replay_v1"),

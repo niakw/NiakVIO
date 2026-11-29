@@ -1,3 +1,10 @@
+## 2026-11-29 — Les enfants document-request v3+ héritent réellement des capacités v2 (0 réparation au commit)
+
+- Préflight du FORCE Shuttletv: le générateur d'architecture peut ajouter un nouveau branch `document_request_contract_mining_v3`, mais le runtime activait encore `document_request_mining`, `scripted_request_mining` et le resolver player/media par égalités explicites v1/v2. Un v3 pouvait donc être enregistré/compilé tout en perdant les primitives mêmes que son parent v2 avait établies.
+- Correction générique par famille: tout `document_request_contract_mining_vN` avec N>=3 conserve les primitives v2 de request mining/scripted mining et, sur `media_extraction_gap`, le contrat resolver player déjà validé comme composition de la famille. Le nouveau branch généré reste responsable de sa stratégie distincte; cet héritage ne lui donne aucune preuve produit.
+- L'empreinte de stratégie est alignée: les enfants v3+ incluent désormais le code partagé scripted-request côté runtime et générateur, afin qu'une modification de cette capacité rafraîchisse leur fingerprint sans ressusciter v1 ou les profils non concernés.
+- Régressions ajoutées sur v3 et version future v27. Aucun provider/manifeste/seuil/publication modifié. Le FORCE Shuttletv doit encore générer, compiler, appliquer et exécuter un v3 distinct; sans playback identité-correcte, **0 réparation certifiée**.
+
 ## 2026-11-29 — Handoff causal Learning rendu exécutable dans le même run (0 réparation au commit)
 
 - Oracle réel Shuttletv `46216984888`: le Brain a calculé deux fois le bon successeur `document_request_contract_mining_v2` après une progression jusqu'au player, et le parent a loggé `FIELD_BRAIN_LEARNING_PREFERRED_HANDOFF`. Pourtant l'enfant n'a produit **aucun** `FIELD_BRAIN_LEARNING_PLANNER_INPUT` et a exécuté `player_media_extractor_v1` puis g3. La preuve démontre une perte d'intention entre queue et sandbox, suivie d'exploration large.
