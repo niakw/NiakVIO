@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "requestedAt": "2026-11-29",
+  "requestedAt": "2026-11-30",
   "device": "tv",
   "targetProviders": [
     "french-manga"
   ],
   "targetFixture": "jujutsu-kaisen-s01e01",
   "residentialExit": false,
-  "reason": "Replay the learned generic V31 HLS receipt-dedupe mechanism on the exact current French-Manga parent. Historical V31 evidence is prior only; this run must prove current official-TV extraction, player reach, decoded video and audio before any publication.",
-  "requestVersion": 46,
-  "retryCause": "Parent 419e88882512d514c9b690b7a184844ea20552de75d382251281f21578badfe8 is still current in provider-v3-materialization.json. Re-arm exact candidate-only official-TV replay because no recent NATIVE - Device Corpus Tests run is present for the current trigger.",
+  "reason": "Source-pinned official NuvioTV differential on French-Manga: observe true Media3 manifest-type error, HLS multivariant-to-media child and audio/variant preservation; never count HTTP200 or a candidate URL as decoded playback.",
+  "requestVersion": 47,
+  "retryCause": "Historical native run 46284493663 screenshot exposed ERROR_CODE_PARSING_MANIFEST_MALFORMED while previous harness logged READER_TIMEOUT and transport ok. Retry only with corrected common native diagnostic code at current source SHA; candidate V31 remains diagnostic-only until actual decoded video+audio.",
   "sourceImplementationSha": "a18b71045fe2d96182e889563372a01875bdb9a3",
   "candidateRematerialize": true,
   "candidateRequiredMarker": "NIAKVIO_PROVIDER_NATIVE_HLS_RECEIPT_DEDUPE_V31",
