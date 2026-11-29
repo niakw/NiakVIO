@@ -416,7 +416,8 @@ assert '"identity_contradictions_before": identity_contradiction_count(parent_re
 assert '"identity_contradictions_after": identity_contradiction_count(result_variant)' in deep_source
 assert "persist_execution_frontier(mem, rejected)" in runtime_source
 assert "executionOutcomeIdentityFrontier" in planner_source
-assert 'evidence.forcedFailureClass = "content_identity_gap"' in planner_source
+assert "const executionOutcomeFailureApplied = false;" in planner_source
+assert 'evidence.forcedFailureClass = "content_identity_gap"' not in planner_source
 
 queue_source = (ROOT / "scripts" / "run_brain_learning_queue.py").read_text(encoding="utf-8")
 lab_source = (ROOT / "engine_v2" / "scripts" / "learning-lab.mjs").read_text(encoding="utf-8")

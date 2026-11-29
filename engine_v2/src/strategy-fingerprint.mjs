@@ -151,9 +151,24 @@ export function postExhaustionStrategyProfiles(source) {
 export function profileGeneratorFingerprintMaterial(source, profile) {
   const raw = String(source || "").replace(/\r\n/g, "\n");
   const wanted = String(profile || "").trim().toLowerCase();
-  if (["document_request_contract_mining_v2", "provider_session_bootstrap_replay_v1"].includes(wanted)) return raw;
+  let scoped = raw;
+  if (wanted !== "media_response_shape_inference_v1") {
+    const startMarker = "/* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_START */";
+    const endMarker = "/* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_END */";
+    while (true) {
+      const start = scoped.indexOf(startMarker);
+      if (start < 0) break;
+      const end = scoped.indexOf(endMarker, start + startMarker.length);
+      if (end < 0) break;
+      scoped = scoped.slice(0, start) + scoped.slice(end + endMarker.length);
+    }
+    scoped = scoped
+      .replace("\n\nfunction jsonUrls(", "\nfunction jsonUrls(")
+      .replace("rows=[];\n\nif(body&&typeof body", "rows=[];if(body&&typeof body");
+  }
+  if (["document_request_contract_mining_v2", "provider_session_bootstrap_replay_v1"].includes(wanted)) return scoped;
 
-  let trimmed = raw.replace(
+  let trimmed = scoped.replace(
     /^\s*"scriptedRequestMining": bool\(cfg\.get\("scripted_request_mining", False\)\),\n/m,
     "",
   );

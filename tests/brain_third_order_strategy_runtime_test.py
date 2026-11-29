@@ -249,6 +249,9 @@ salvage_js = generator.apply(
 
 shape_js = generator.apply(base_salvage, shape_options)
 assert '"runtimeResponseSalvage":true' in shape_js, shape_js
+assert "function responseIdentityScope(" in shape_js, shape_js
+assert "function responseIdentityYear(" in shape_js, shape_js
+assert 'c.newStrategyId==="media_response_shape_inference_v1"' in shape_js, shape_js
 
 def run_node(module_source: str, scenario: str) -> dict:
     with tempfile.TemporaryDirectory() as td:
@@ -278,12 +281,19 @@ function response(body,type="text/html",status=200){
 globalThis.fetch=async function(url,init){
   url=String(url);
   if(url.includes("api.themoviedb.org")){
-    return response(JSON.stringify({
+    if(scenario==="alias") return response(JSON.stringify({
       title:"La Colonie",
       original_title:"The Colony",
       release_date:"2021-08-27",
       alternative_titles:{titles:[{title:"The Colony"}]},
       external_ids:{imdb_id:"tt6506264"}
+    }),"application/json");
+    return response(JSON.stringify({
+      title:"Interstellar",
+      original_title:"Interstellar",
+      release_date:"2014-11-05",
+      alternative_titles:{titles:[]},
+      external_ids:{imdb_id:"tt0816692"}
     }),"application/json");
   }
   if(scenario==="alias"){
@@ -293,13 +303,27 @@ globalThis.fetch=async function(url,init){
     if(url.includes("/the-colony-2021/")) return response('<a href="https://cdn.example/the-colony.m3u8">Play</a>');
   }
   if(scenario==="salvage"&&url.includes("/api/current")){
-    return response(JSON.stringify({title:"Interstellar",source:"https://cdn.example/interstellar.m3u8"}),"application/json");
+    return response(JSON.stringify({title:"Interstellar",year:2014,source:"https://cdn.example/interstellar.m3u8"}),"application/json");
+  }
+  if(scenario==="shape"&&url.includes("/api/current")){
+    return response(JSON.stringify({results:[
+      {title:"Interstellar",year:2023,source:"https://cdn.example/remake-wrong-year.m3u8"},
+      {title:"Unrelated Movie",year:2020,source:"https://cdn.example/wrong.m3u8"},
+      {title:"Interstellar",year:2014,source:"https://cdn.example/interstellar.m3u8"}
+    ]}),"application/json");
+  }
+  if(scenario==="shape-miss"&&url.includes("/api/current")){
+    return response(JSON.stringify({results:[
+      {title:"Interstellar",year:2023,source:"https://cdn.example/remake-wrong-year.m3u8"},
+      {title:"Unrelated Movie",year:2020,source:"https://cdn.example/wrong.m3u8"}
+    ]}),"application/json");
   }
   return response("not found","text/plain",404);
 };
 (async()=>{
   const provider=require(process.argv[3]);
-  const rows=await provider.getStreams({tmdbId:"157336",mediaType:"movie",title:scenario==="salvage"?"Interstellar":"",year:scenario==="salvage"?2014:0});
+  const identityScenario=scenario==="salvage"||scenario==="shape"||scenario==="shape-miss";
+  const rows=await provider.getStreams({tmdbId:"157336",mediaType:"movie",title:identityScenario?"Interstellar":"",year:identityScenario?2014:0});
   process.stdout.write(JSON.stringify(rows));
 })().catch(e=>{console.error(e&&e.stack||e);process.exit(1)});
 ''',
@@ -324,8 +348,12 @@ assert any(str(row.get("url") or "").endswith("/the-colony.m3u8") for row in ali
 salvage_result = run_node(salvage_js, "salvage")
 assert any(str(row.get("url") or "").endswith("/interstellar.m3u8") for row in salvage_result["rows"]), salvage_result
 
-shape_result = run_node(shape_js, "salvage")
+shape_result = run_node(shape_js, "shape")
 assert any(str(row.get("url") or "").endswith("/interstellar.m3u8") for row in shape_result["rows"]), shape_result
+assert not any(str(row.get("url") or "").endswith("/wrong.m3u8") for row in shape_result["rows"]), shape_result
+assert not any(str(row.get("url") or "").endswith("/remake-wrong-year.m3u8") for row in shape_result["rows"]), shape_result
+shape_miss = run_node(shape_js, "shape-miss")
+assert shape_miss["rows"] == [], shape_miss
 
 # Real execution proof 3: a CHAIN REACHED provider stops after a valid detail
 # response. The Brain must use provider-owned route templates as recognition

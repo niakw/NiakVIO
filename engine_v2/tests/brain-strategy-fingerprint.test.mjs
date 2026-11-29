@@ -122,6 +122,53 @@ for (const existing of [
 assert(!generatorMaterial(generator, "document_request_contract_mining_v1").includes("function bootstrapMediaIntent("));
 assert(generatorMaterial(generator, "document_request_contract_mining_v2").includes("function bootstrapMediaIntent("));
 assert(generatorMaterial(generator, "provider_session_bootstrap_replay_v1").includes("function bootstrapMediaIntent("));
+function withoutResponseShapeCorrelation(input) {
+  const startMarker = "/* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_START */";
+  const endMarker = "/* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_END */";
+  let out = input;
+  while (true) {
+    const start = out.indexOf(startMarker);
+    if (start < 0) break;
+    const end = out.indexOf(endMarker, start + startMarker.length);
+    assert(end >= 0, "unterminated response-shape correlation marker");
+    out = out.slice(0, start) + out.slice(end + endMarker.length);
+  }
+  return out
+    .replace("\n\nfunction jsonUrls(", "\nfunction jsonUrls(")
+    .replace("rows=[];\n\nif(body&&typeof body", "rows=[];if(body&&typeof body");
+}
+const responseShapeGeneratorOld = withoutResponseShapeCorrelation(generator);
+assert.notEqual(
+  generatorMaterial(responseShapeGeneratorOld, "media_response_shape_inference_v1"),
+  generatorMaterial(generator, "media_response_shape_inference_v1"),
+  "response-shape identity correlation must refresh response-shape provenance",
+);
+for (const unaffected of [
+  "runtime_response_salvage_v1",
+  "player_media_extractor_v1",
+  "document_request_contract_mining_v1",
+  "document_request_contract_mining_v2",
+  "provider_session_bootstrap_replay_v1",
+]) {
+  assert.equal(
+    generatorMaterial(responseShapeGeneratorOld, unaffected),
+    generatorMaterial(generator, unaffected),
+    `initial response-shape feature must not resurrect ${unaffected}`,
+  );
+}
+const responseShapeGeneratorChanged = generator.replace(
+  "function responseIdentityScope(value,m,q,depth){",
+  "function responseIdentityScope(value,m,q,depth){/* response-shape-correlation-change */",
+);
+assert.notEqual(
+  generatorMaterial(generator, "media_response_shape_inference_v1"),
+  generatorMaterial(responseShapeGeneratorChanged, "media_response_shape_inference_v1"),
+);
+for (const unaffected of ["runtime_response_salvage_v1","document_request_contract_mining_v2"]) {
+  assert.equal(generatorMaterial(generator, unaffected), generatorMaterial(responseShapeGeneratorChanged, unaffected));
+}
+console.log("Brain response-shape generator fingerprint isolation passed");
+
 console.log("Brain scripted request-contract V2 fingerprint isolation passed");
 
 
