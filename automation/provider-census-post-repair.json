@@ -54,10 +54,10 @@
     "no_streams": 3
   },
   "debug_stage_counts": {
-    "provider_network_zero_result": 3
+    "provider_zero_before_provider_network": 3
   },
   "debug_stage_providers": {
-    "provider_network_zero_result": [
+    "provider_zero_before_provider_network": [
       "shuttletv"
     ]
   },
@@ -66,14 +66,13 @@
       "provider_id": "shuttletv",
       "provider_name": "📺 ShuttleTV",
       "semantic_type": "anime",
-      "fixture_title": "Hell Teacher: Jigoku Sensei Nube",
+      "fixture_title": "Hell Mode: The Hardcore Gamer Dominates in Another World with Garbage Balancing",
       "fixture": {
-        "slug": "hell-teacher-nube-2025-s01e01",
-        "tmdbId": "259544",
+        "slug": "health-anime-280049-s1e1",
+        "tmdbId": "280049",
         "mediaType": "anime",
-        "category": "anime",
-        "title": "Hell Teacher: Jigoku Sensei Nube",
-        "year": 2025,
+        "title": "Hell Mode: The Hardcore Gamer Dominates in Another World with Garbage Balancing",
+        "year": 2026,
         "season": 1,
         "episode": 1
       },
@@ -86,7 +85,7 @@
       "explored_player_hosts": [],
       "variant_fanout_state": "not-observed",
       "status": "no_streams",
-      "debug_stage": "provider_network_zero_result",
+      "debug_stage": "provider_zero_before_provider_network",
       "debug_model": {
         "strategy": "mixed_embed_resolver",
         "source_runtime_family": "catalogue-html-embed",
@@ -107,1216 +106,97 @@
         "official_hub": null,
         "official_api": null
       },
-      "debug_fetch_count": 9,
-      "debug_provider_fetch_count": 8,
+      "debug_fetch_count": 8,
+      "debug_provider_fetch_count": 0,
       "debug_progress_stage": "lookup_only",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/tv/259544?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "https://api.themoviedb.org/3/tv/259544?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/tv/280049?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "application/json",
-          "challenge": "",
-          "response_shape": {
-            "kind": "json",
-            "top": "object",
-            "keys": [
-              "adult",
-              "backdrop_path",
-              "created_by",
-              "episode_run_time",
-              "first_air_date",
-              "genres",
-              "homepage",
-              "id",
-              "in_production",
-              "languages",
-              "last_air_date",
-              "last_episode_to_air",
-              "name",
-              "next_episode_to_air",
-              "networks",
-              "number_of_episodes"
-            ]
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 52
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?q=%E5%9C%B0%E7%8D%84%E5%85%88%E7%94%9F%E3%81%AC%EF%BD%9E%E3%81%B9%EF%BD%9E",
-          "response_url": "https://shuttletv.pk/recherche?q=%E5%9C%B0%E7%8D%84%E5%85%88%E7%94%9F%E3%81%AC%EF%BD%9E%E3%81%B9%EF%BD%9E",
+          "url": "https://api.themoviedb.org/3/movie/280049?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63531,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 571
+          "status": 0,
+          "duration_ms": 1799,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?query=%E5%9C%B0%E7%8D%84%E5%85%88%E7%94%9F%E3%81%AC%EF%BD%9E%E3%81%B9%EF%BD%9E",
-          "response_url": "https://shuttletv.pk/recherche?query=%E5%9C%B0%E7%8D%84%E5%85%88%E7%94%9F%E3%81%AC%EF%BD%9E%E3%81%B9%EF%BD%9E",
+          "url": "https://api.themoviedb.org/3/tv/280049?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63547,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 161
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?q=Jigoku%20Sensei%20Nube%202025",
-          "response_url": "https://shuttletv.pk/recherche?q=Jigoku%20Sensei%20Nube%202025",
+          "url": "https://api.themoviedb.org/3/tv/280049?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63469,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 200
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?query=Jigoku%20Sensei%20Nube%202025",
-          "response_url": "https://shuttletv.pk/recherche?query=Jigoku%20Sensei%20Nube%202025",
+          "url": "https://api.themoviedb.org/3/movie/280049?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63485,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 177
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?q=%E3%81%AC%E3%83%BC%E3%81%B9%E3%83%BC%E3%82%A2%E3%83%8B%E3%83%A1",
-          "response_url": "https://shuttletv.pk/recherche?q=%E3%81%AC%E3%83%BC%E3%81%B9%E3%83%BC%E3%82%A2%E3%83%8B%E3%83%A1",
+          "url": "https://api.themoviedb.org/3/tv/280049?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63511,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 168
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?query=%E3%81%AC%E3%83%BC%E3%81%B9%E3%83%BC%E3%82%A2%E3%83%8B%E3%83%A1",
-          "response_url": "https://shuttletv.pk/recherche?query=%E3%81%AC%E3%83%BC%E3%81%B9%E3%83%BC%E3%82%A2%E3%83%8B%E3%83%A1",
+          "url": "https://api.themoviedb.org/3/movie/280049?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63527,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 166
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?q=%E5%9C%B0%E7%8D%84%E5%85%88%E7%94%9F%E3%81%AC%EF%BD%9E%E3%81%B9%EF%BD%9E",
-          "response_url": "https://shuttletv.pk/recherche?q=%E5%9C%B0%E7%8D%84%E5%85%88%E7%94%9F%E3%81%AC%EF%BD%9E%E3%81%B9%EF%BD%9E",
+          "url": "https://api.themoviedb.org/3/tv/280049?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63531,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 171
-        },
-        {
-          "url": "https://shuttletv.pk/recherche?query=%E5%9C%B0%E7%8D%84%E5%85%88%E7%94%9F%E3%81%AC%EF%BD%9E%E3%81%B9%EF%BD%9E",
-          "response_url": "https://shuttletv.pk/recherche?query=%E5%9C%B0%E7%8D%84%E5%85%88%E7%94%9F%E3%81%AC%EF%BD%9E%E3%81%B9%EF%BD%9E",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63547,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 167
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -1329,14 +209,14 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 9201,
+      "duration_ms": 62941,
       "sample_count": 4,
       "fanout_fixture_title": "Jujutsu Kaisen",
       "sample_titles": [
         "Jujutsu Kaisen",
-        "Hunter x Hunter",
-        "One Piece",
-        "Hell Teacher: Jigoku Sensei Nube"
+        "Gachiakuta",
+        "Super Dragon Ball Heroes",
+        "Hell Mode: The Hardcore Gamer Dominates in Another World with Garbage Balancing"
       ],
       "adaptive_rotated": true,
       "samples": [
@@ -1358,7 +238,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 2922,
+          "duration_ms": 15048,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -1369,82 +249,82 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Hunter x Hunter",
+          "fixture_title": "Gachiakuta",
           "fixture": {
-            "slug": "hunter-x-hunter-2011-s01e01",
-            "tmdbId": "46298",
+            "slug": "gachiakuta-2025-s01e01",
+            "tmdbId": "256721",
             "mediaType": "anime",
             "category": "anime",
-            "title": "Hunter x Hunter",
-            "year": 2011,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 1977,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "One Piece",
-          "fixture": {
-            "slug": "health-anime-37854-s1e1",
-            "tmdbId": "37854",
-            "mediaType": "anime",
-            "title": "One Piece",
-            "year": 1999,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 2223,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Hell Teacher: Jigoku Sensei Nube",
-          "fixture": {
-            "slug": "hell-teacher-nube-2025-s01e01",
-            "tmdbId": "259544",
-            "mediaType": "anime",
-            "category": "anime",
-            "title": "Hell Teacher: Jigoku Sensei Nube",
+            "title": "Gachiakuta",
             "year": 2025,
             "season": 1,
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 1863,
+          "duration_ms": 14409,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Super Dragon Ball Heroes",
+          "fixture": {
+            "slug": "super-dragon-ball-heroes-2018-s01e01",
+            "tmdbId": "80020",
+            "mediaType": "anime",
+            "category": "anime",
+            "title": "Super Dragon Ball Heroes",
+            "year": 2018,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 14408,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Hell Mode: The Hardcore Gamer Dominates in Another World with Garbage Balancing",
+          "fixture": {
+            "slug": "health-anime-280049-s1e1",
+            "tmdbId": "280049",
+            "mediaType": "anime",
+            "title": "Hell Mode: The Hardcore Gamer Dominates in Another World with Garbage Balancing",
+            "year": 2026,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 14408,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -1462,14 +342,14 @@
       "provider_id": "shuttletv",
       "provider_name": "📺 ShuttleTV",
       "semantic_type": "movie",
-      "fixture_title": "Captain America: Civil War",
+      "fixture_title": "Captain America: The First Avenger",
       "fixture": {
-        "slug": "captain-america-civil-war-2016",
-        "tmdbId": "271110",
+        "slug": "captain-america-the-first-avenger-2011",
+        "tmdbId": "1771",
         "mediaType": "movie",
         "category": "movie",
-        "title": "Captain America: Civil War",
-        "year": 2016
+        "title": "Captain America: The First Avenger",
+        "year": 2011
       },
       "streams_returned": 0,
       "announced_player_candidates": 0,
@@ -1480,7 +360,7 @@
       "explored_player_hosts": [],
       "variant_fanout_state": "not-observed",
       "status": "no_streams",
-      "debug_stage": "provider_network_zero_result",
+      "debug_stage": "provider_zero_before_provider_network",
       "debug_model": {
         "strategy": "mixed_embed_resolver",
         "source_runtime_family": "catalogue-html-embed",
@@ -1501,1216 +381,97 @@
         "official_hub": null,
         "official_api": null
       },
-      "debug_fetch_count": 9,
-      "debug_provider_fetch_count": 8,
+      "debug_fetch_count": 8,
+      "debug_provider_fetch_count": 0,
       "debug_progress_stage": "lookup_only",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/movie/271110?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "https://api.themoviedb.org/3/movie/271110?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/movie/1771?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "application/json",
-          "challenge": "",
-          "response_shape": {
-            "kind": "json",
-            "top": "object",
-            "keys": [
-              "adult",
-              "backdrop_path",
-              "belongs_to_collection",
-              "budget",
-              "genres",
-              "homepage",
-              "id",
-              "imdb_id",
-              "origin_country",
-              "original_language",
-              "original_title",
-              "overview",
-              "popularity",
-              "poster_path",
-              "production_companies",
-              "production_countries"
-            ]
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 54
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?q=Captain%20America%20%3A%20Civil%20War",
-          "response_url": "https://shuttletv.pk/recherche?q=Captain%20America%20%3A%20Civil%20War",
+          "url": "https://api.themoviedb.org/3/tv/1771?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63491,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 580
+          "status": 0,
+          "duration_ms": 1799,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?query=Captain%20America%20%3A%20Civil%20War",
-          "response_url": "https://shuttletv.pk/recherche?query=Captain%20America%20%3A%20Civil%20War",
+          "url": "https://api.themoviedb.org/3/movie/1771?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63507,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 177
+          "status": 0,
+          "duration_ms": 1799,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?q=Captain%20America%3A%20Civil%20War",
-          "response_url": "https://shuttletv.pk/recherche?q=Captain%20America%3A%20Civil%20War",
+          "url": "https://api.themoviedb.org/3/movie/1771?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63485,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 167
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?query=Captain%20America%3A%20Civil%20War",
-          "response_url": "https://shuttletv.pk/recherche?query=Captain%20America%3A%20Civil%20War",
+          "url": "https://api.themoviedb.org/3/tv/1771?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63501,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 168
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?q=Marvel%27s%20Captain%20America%3A%20Civil%20War",
-          "response_url": "https://shuttletv.pk/recherche?q=Marvel%27s%20Captain%20America%3A%20Civil%20War",
+          "url": "https://api.themoviedb.org/3/movie/1771?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63525,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 175
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?query=Marvel%27s%20Captain%20America%3A%20Civil%20War",
-          "response_url": "https://shuttletv.pk/recherche?query=Marvel%27s%20Captain%20America%3A%20Civil%20War",
+          "url": "https://api.themoviedb.org/3/tv/1771?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63541,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 201
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?q=Captain%20America%20%3A%20Civil%20War",
-          "response_url": "https://shuttletv.pk/recherche?q=Captain%20America%20%3A%20Civil%20War",
+          "url": "https://api.themoviedb.org/3/movie/1771?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63491,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 177
-        },
-        {
-          "url": "https://shuttletv.pk/recherche?query=Captain%20America%20%3A%20Civil%20War",
-          "response_url": "https://shuttletv.pk/recherche?query=Captain%20America%20%3A%20Civil%20War",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63507,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 169
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -2723,14 +484,14 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 8689,
+      "duration_ms": 48663,
       "sample_count": 4,
       "fanout_fixture_title": "Interstellar",
       "sample_titles": [
         "Interstellar",
-        "Spider-Man: No Way Home",
-        "Spider-Man: Homecoming",
-        "Captain America: Civil War"
+        "Thor",
+        "Tenet",
+        "Captain America: The First Avenger"
       ],
       "adaptive_rotated": true,
       "samples": [
@@ -2744,13 +505,13 @@
             "year": 2014
           },
           "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 2933,
+          "duration_ms": 14411,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -2761,14 +522,14 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Spider-Man: No Way Home",
+          "fixture_title": "Thor",
           "fixture": {
-            "slug": "spider-man-no-way-home-2021",
-            "tmdbId": "634649",
+            "slug": "thor-2011",
+            "tmdbId": "10195",
             "mediaType": "movie",
             "category": "movie",
-            "title": "Spider-Man: No Way Home",
-            "year": 2021
+            "title": "Thor",
+            "year": 2011
           },
           "status": "no_streams",
           "debug_stage": "provider_network_zero_result",
@@ -2777,7 +538,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 1839,
+          "duration_ms": 9286,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -2788,14 +549,13 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Spider-Man: Homecoming",
+          "fixture_title": "Tenet",
           "fixture": {
-            "slug": "spider-man-homecoming-2017",
-            "tmdbId": "315635",
+            "slug": "health-movie-577922",
+            "tmdbId": "577922",
             "mediaType": "movie",
-            "category": "movie",
-            "title": "Spider-Man: Homecoming",
-            "year": 2017
+            "title": "Tenet",
+            "year": 2020
           },
           "status": "no_streams",
           "debug_stage": "provider_network_zero_result",
@@ -2804,7 +564,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 1810,
+          "duration_ms": 6381,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -2815,23 +575,23 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Captain America: Civil War",
+          "fixture_title": "Captain America: The First Avenger",
           "fixture": {
-            "slug": "captain-america-civil-war-2016",
-            "tmdbId": "271110",
+            "slug": "captain-america-the-first-avenger-2011",
+            "tmdbId": "1771",
             "mediaType": "movie",
             "category": "movie",
-            "title": "Captain America: Civil War",
-            "year": 2016
+            "title": "Captain America: The First Avenger",
+            "year": 2011
           },
           "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 1895,
+          "duration_ms": 14407,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -2849,14 +609,13 @@
       "provider_id": "shuttletv",
       "provider_name": "📺 ShuttleTV",
       "semantic_type": "tv",
-      "fixture_title": "Black Mirror",
+      "fixture_title": "The Last of Us",
       "fixture": {
-        "slug": "black-mirror-2011-s01e01",
-        "tmdbId": "42009",
+        "slug": "health-tv-100088-s1e1",
+        "tmdbId": "100088",
         "mediaType": "tv",
-        "category": "tv",
-        "title": "Black Mirror",
-        "year": 2011,
+        "title": "The Last of Us",
+        "year": 2023,
         "season": 1,
         "episode": 1
       },
@@ -2869,7 +628,7 @@
       "explored_player_hosts": [],
       "variant_fanout_state": "not-observed",
       "status": "no_streams",
-      "debug_stage": "provider_network_zero_result",
+      "debug_stage": "provider_zero_before_provider_network",
       "debug_model": {
         "strategy": "mixed_embed_resolver",
         "source_runtime_family": "catalogue-html-embed",
@@ -2890,1216 +649,97 @@
         "official_hub": null,
         "official_api": null
       },
-      "debug_fetch_count": 9,
-      "debug_provider_fetch_count": 8,
-      "debug_progress_stage": "lookup_only",
+      "debug_fetch_count": 8,
+      "debug_provider_fetch_count": 0,
+      "debug_progress_stage": "none",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/tv/42009?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "https://api.themoviedb.org/3/tv/42009?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/tv/100088?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "application/json",
-          "challenge": "",
-          "response_shape": {
-            "kind": "json",
-            "top": "object",
-            "keys": [
-              "adult",
-              "backdrop_path",
-              "created_by",
-              "episode_run_time",
-              "first_air_date",
-              "genres",
-              "homepage",
-              "id",
-              "in_production",
-              "languages",
-              "last_air_date",
-              "last_episode_to_air",
-              "name",
-              "next_episode_to_air",
-              "networks",
-              "number_of_episodes"
-            ]
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 110
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?q=Black%20Mirror",
-          "response_url": "https://shuttletv.pk/recherche?q=Black%20Mirror",
+          "url": "https://api.themoviedb.org/3/movie/100088?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63408,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 579
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?query=Black%20Mirror",
-          "response_url": "https://shuttletv.pk/recherche?query=Black%20Mirror",
+          "url": "https://api.themoviedb.org/3/tv/100088?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63424,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 166
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?q=%D8%A8%D9%84%D8%A7%D9%83%20%D9%85%D9%8A%D8%B1%D9%88%D8%B1",
-          "response_url": "https://shuttletv.pk/recherche?q=%D8%A8%D9%84%D8%A7%D9%83%20%D9%85%D9%8A%D8%B1%D9%88%D8%B1",
+          "url": "https://api.themoviedb.org/3/tv/100088?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63503,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 163
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?query=%D8%A8%D9%84%D8%A7%D9%83%20%D9%85%D9%8A%D8%B1%D9%88%D8%B1",
-          "response_url": "https://shuttletv.pk/recherche?query=%D8%A8%D9%84%D8%A7%D9%83%20%D9%85%D9%8A%D8%B1%D9%88%D8%B1",
+          "url": "https://api.themoviedb.org/3/movie/100088?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63519,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 157
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?q=Qara%20g%C3%BCzg%C3%BC",
-          "response_url": "https://shuttletv.pk/recherche?q=Qara%20g%C3%BCzg%C3%BC",
+          "url": "https://api.themoviedb.org/3/tv/100088?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63420,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 180
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?query=Qara%20g%C3%BCzg%C3%BC",
-          "response_url": "https://shuttletv.pk/recherche?query=Qara%20g%C3%BCzg%C3%BC",
+          "url": "https://api.themoviedb.org/3/movie/100088?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63449,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 161
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.pk/recherche?q=Black%20Mirror",
-          "response_url": "https://shuttletv.pk/recherche?q=Black%20Mirror",
+          "url": "https://api.themoviedb.org/3/tv/100088?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63408,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 200
-        },
-        {
-          "url": "https://shuttletv.pk/recherche?query=Black%20Mirror",
-          "response_url": "https://shuttletv.pk/recherche?query=Black%20Mirror",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 63424,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 38,
-            "anchors": 6,
-            "classTokens": [
-              "items-center",
-              "flex",
-              "hidden",
-              "pointer-events-none",
-              "absolute",
-              "flex-col",
-              "duration-300",
-              "top-0",
-              "transition-colors",
-              "fixed",
-              "font-semibold",
-              "gap-2",
-              "inset-x-0",
-              "mb-4",
-              "opacity-90",
-              "relative"
-            ],
-            "idTokens": [],
-            "classFacts": [
-              {
-                "token": "items-center",
-                "count": 11,
-                "tags": [
-                  "div",
-                  "a",
-                  "span"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 18,
-                "signals": []
-              },
-              {
-                "token": "flex",
-                "count": 10,
-                "tags": [
-                  "div",
-                  "a",
-                  "nav"
-                ],
-                "selfHref": 2,
-                "nestedAnchors": 16,
-                "signals": []
-              },
-              {
-                "token": "hidden",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 9,
-                "signals": []
-              },
-              {
-                "token": "pointer-events-none",
-                "count": 7,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 12,
-                "signals": []
-              },
-              {
-                "token": "absolute",
-                "count": 6,
-                "tags": [
-                  "div",
-                  "svg"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 8,
-                "signals": []
-              },
-              {
-                "token": "flex-col",
-                "count": 6,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 6,
-                "signals": []
-              },
-              {
-                "token": "duration-300",
-                "count": 5,
-                "tags": [
-                  "g"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 13,
-                "signals": []
-              },
-              {
-                "token": "top-0",
-                "count": 4,
-                "tags": [
-                  "div",
-                  "svg",
-                  "nav"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 5,
-                "signals": []
-              }
-            ],
-            "markers": [
-              "player"
-            ]
-          },
-          "declared_player_candidate_count": 3,
-          "declared_url_player_candidate_count": 3,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [
-            "shuttletv.cr",
-            "shuttletv.pk"
-          ],
-          "declared_quality_heights": [
-            1080
-          ],
-          "duration_ms": 170
+          "status": 0,
+          "duration_ms": 1799,
+          "error": "TimeoutError"
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -4112,14 +752,14 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 9438,
+      "duration_ms": 63701,
       "sample_count": 4,
       "fanout_fixture_title": "Breaking Bad",
       "sample_titles": [
         "Breaking Bad",
-        "IT: Welcome to Derry",
         "Pablo Escobar: The Drug Lord",
-        "Black Mirror"
+        "Peaky Blinders",
+        "The Last of Us"
       ],
       "adaptive_rotated": true,
       "samples": [
@@ -4135,42 +775,13 @@
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 2929,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "IT: Welcome to Derry",
-          "fixture": {
-            "slug": "it-welcome-to-derry-2025-s01e01",
-            "tmdbId": "200875",
-            "mediaType": "tv",
-            "category": "tv",
-            "title": "IT: Welcome to Derry",
-            "year": 2025,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 2163,
+          "duration_ms": 14409,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -4193,13 +804,13 @@
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 2203,
+          "duration_ms": 14408,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -4210,25 +821,53 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Black Mirror",
+          "fixture_title": "Peaky Blinders",
           "fixture": {
-            "slug": "black-mirror-2011-s01e01",
-            "tmdbId": "42009",
+            "slug": "peaky-blinders-2013-s01e01",
+            "tmdbId": "60574",
             "mediaType": "tv",
             "category": "tv",
-            "title": "Black Mirror",
-            "year": 2011,
+            "title": "Peaky Blinders",
+            "year": 2013,
             "season": 1,
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 1913,
+          "duration_ms": 14411,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "The Last of Us",
+          "fixture": {
+            "slug": "health-tv-100088-s1e1",
+            "tmdbId": "100088",
+            "mediaType": "tv",
+            "title": "The Last of Us",
+            "year": 2023,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 14410,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
