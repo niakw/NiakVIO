@@ -1,3 +1,9 @@
+## 2026-11-29 — FORCE exécutable : un strategyBlueprint compte désormais comme changement d'architecture (0 réparation)
+
+- Run Shuttletv `46221003973`: Learning SUCCESS, self-architecture SUCCESS et matérialisation FORCE SUCCESS. L'artefact contient bien `document_request_contract_mining_v3`, `editCount=3`, programme typé distinct et patch sur `plan-repairs.mjs`, `brain_repair_runtime.py` et `adaptive_runtime/runtime_repair.py`.
+- Pourtant le job `LEARNING - Validate Brain architecture evolution` a terminé SUCCESS en **skippant** `Materialize architecture proposal` et `Promote FORCE architecture directly on main`. Cause: `has_changes` était dérivé uniquement de `proposalCount`; les évolutions exécutables de familles sont dans `strategyBlueprints` et peuvent légitimement avoir `proposalCount=0`.
+- Correction générique du workflow: `has_changes=true` si `proposalCount>0` **ou** si au moins un `strategyBlueprint.forcePromotionEligible=true`. Le compteur FORCE est exposé séparément. Régression statique ajoutée au test de promotion. Les garde-fous restent inchangés: rapport FORCE non vide, patch allowlisté, `git apply --check`, tests architecture, rebase guard, frontière provider/manifeste interdite, puis replay du représentant exact.
+- Aucun provider/manifeste modifié; le v3 déjà généré n'est toujours pas une réparation tant qu'il n'est pas promu et exécuté sur Shuttletv. **0 réparation certifiée**.
 ## 2026-11-29 — V31 appris réexécuté sur le parent French-Manga courant (0 réparation au commit)
 
 - Le meilleur levier court n'est plus Shuttletv mais French-Manga: census courant **CANDIDATE OK**, un flux playable mais non vérifié, et l'oracle Android TV historique a déjà démontré la signature HLS racine 2xx→403. Le V31 historique a retourné 2 flux et un lecteur/format vidéo positif, mais sans pixels d'épisode ni audio FR certifiés; il est resté candidate-only et a été rollbacké.

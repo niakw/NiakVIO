@@ -1794,6 +1794,8 @@ jobs:
           const fs=require('fs');
           const x=JSON.parse(fs.readFileSync('brain-learning-output/brain-architecture-proposal.json','utf8'));
           const count=Number(x.proposalCount||0);
+          const forceBlueprintCount=(Array.isArray(x.strategyBlueprints)?x.strategyBlueprints:[])
+            .filter(row => row && row.forcePromotionEligible === true).length;
           if (x.policy?.publicationAllowed !== false ||
               x.policy?.productionWritesAllowed !== false ||
               x.policy?.pullRequestOnly !== true ||
@@ -1803,9 +1805,10 @@ jobs:
             throw new Error('unsafe Brain architecture proposal policy');
           }
           fs.appendFileSync(process.env.GITHUB_OUTPUT, 'proposal_count='+count+'\n');
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'has_changes='+(count>0?'true':'false')+'\n');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'force_blueprint_count='+forceBlueprintCount+'\n');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'has_changes='+((count>0||forceBlueprintCount>0)?'true':'false')+'\n');
           fs.appendFileSync(process.env.GITHUB_OUTPUT, 'policy_changed='+(x.policyChanged===true?'true':'false')+'\n');
-          console.log('FIELD_BRAIN_ARCH_PR_CANDIDATE proposals='+count+' policy_changed='+(x.policyChanged===true));
+          console.log('FIELD_BRAIN_ARCH_PR_CANDIDATE proposals='+count+' force_blueprints='+forceBlueprintCount+' policy_changed='+(x.policyChanged===true));
           NODE
 
       - name: Materialize architecture proposal

@@ -46,6 +46,14 @@ assert 'engine_v2/config/brain-self-evolution.json "${{ steps.materialize-archit
 assert "if architecture_force and not has_executable:" in LEARN
 assert "architecture_force=" in LEARN and "executable=" in LEARN
 assert "architecture FORCE crossed provider/publication boundary" in LEARN
+assert "const forceBlueprintCount=" in LEARN
+assert "row.forcePromotionEligible === true" in LEARN
+assert "count>0||forceBlueprintCount>0" in LEARN
+assert "force_blueprint_count=" in LEARN
+# Executable FORCE blueprints are architecture changes even when the ordinary
+# policy/proposal counter is zero. Otherwise a valid generated executor is
+# silently discarded before materialization/promotion.
+assert "has_changes='+((count>0||forceBlueprintCount>0)?'true':'false')" in LEARN
 
 assert "-f architecture_force=true" in REPAIR
 assert "-f publish_proposal=false" in REPAIR
