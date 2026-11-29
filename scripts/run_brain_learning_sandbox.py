@@ -289,6 +289,52 @@ def _arg_value(name: str, default: str = "") -> str:
     return str(args[index + 1])
 
 
+def _consume_learning_handoff_args(argv: list[str]) -> tuple[list[str], dict[str, str]]:
+    """Consume explicit queue -> sandbox causal handoff flags and return planner env."""
+    mapping = {
+        "--learning-preferred-profile": "NUVIO_BRAIN_LEARNING_PREFERRED_PROFILE",
+        "--learning-preferred-failure-class": "NUVIO_BRAIN_LEARNING_PREFERRED_FAILURE_CLASS",
+        "--learning-causal-failure-class": "NUVIO_BRAIN_LEARNING_CAUSAL_FAILURE_CLASS",
+    }
+    passthrough = [argv[0]] if argv else []
+    values: dict[str, str] = {}
+    index = 1
+    while index < len(argv):
+        flag = str(argv[index])
+        key = mapping.get(flag)
+        if key is None:
+            passthrough.append(argv[index])
+            index += 1
+            continue
+        if key in values or index + 1 >= len(argv):
+            raise ValueError(f"invalid or duplicated Learning handoff flag: {flag}")
+        value = str(argv[index + 1] or "").strip().casefold()
+        values[key] = value
+        index += 2
+    profile = values.get("NUVIO_BRAIN_LEARNING_PREFERRED_PROFILE", "")
+    failure = values.get("NUVIO_BRAIN_LEARNING_PREFERRED_FAILURE_CLASS", "")
+    causal = values.get("NUVIO_BRAIN_LEARNING_CAUSAL_FAILURE_CLASS", "")
+    if bool(profile) != bool(failure):
+        raise ValueError("Learning preferred strategy requires profile and causal failure class together")
+    if profile and not re.fullmatch(r"[a-z][a-z0-9_]*_v[0-9]+", profile):
+        raise ValueError("invalid Learning preferred profile")
+    for name, value in (("preferred failure", failure), ("causal failure", causal)):
+        if value and not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", value):
+            raise ValueError(f"invalid Learning {name} class")
+    return passthrough, values
+
+
+def _learning_preferred_plan_locked(plan: dict[str, Any]) -> bool:
+    """A planner-selected preferred/fallback executor owns this sandbox attempt."""
+    return bool(
+        str(plan.get("learningPreferredRequested") or "").strip()
+        and (
+            plan.get("learningPreferredSelected") is True
+            or plan.get("learningPreferredFallbackSelected") is True
+        )
+    )
+
+
 def _learning_quick_argv(argv: list[str]) -> list[str]:
     """Give Learning a bounded multi-step sandbox without changing production authority."""
     out = list(argv)
@@ -298,6 +344,19 @@ def _learning_quick_argv(argv: list[str]) -> list[str]:
 
 
 def main() -> int:
+    passthrough_argv, handoff_env = _consume_learning_handoff_args(list(sys.argv))
+    sys.argv[:] = passthrough_argv
+    for key, value in handoff_env.items():
+        os.environ[key] = value
+    if handoff_env:
+        print(
+            "FIELD_BRAIN_LEARNING_HANDOFF_TRANSPORT "
+            f"preferred={handoff_env.get('NUVIO_BRAIN_LEARNING_PREFERRED_PROFILE') or 'none'} "
+            f"failure={handoff_env.get('NUVIO_BRAIN_LEARNING_PREFERRED_FAILURE_CLASS') or 'none'} "
+            f"causal={handoff_env.get('NUVIO_BRAIN_LEARNING_CAUSAL_FAILURE_CLASS') or 'none'} "
+            "transport=argv proof_authority=false",
+            file=sys.stderr,
+        )
     state = _load_state()
     negative = _negative_entries(state)
     restored_skills = _restore_positive_skills(state)
@@ -350,6 +409,17 @@ def main() -> int:
             counters["suppressedProfiles"] += len(suppressed)
             plan["suppressedProfiles"] = sorted(set([*(plan.get("suppressedProfiles") or []), *suppressed]))
             plan["negativeMemoryApplied"] = True
+
+        if _learning_preferred_plan_locked(plan):
+            # The causal successor selected by the planner is a one-shot
+            # experiment. Do not dilute it with broad sandbox exploration
+            # before its exact implementation has actually executed.
+            plan["learningExplorationApplied"] = False
+            plan["learningExploratoryProfiles"] = []
+            if routine and not kept:
+                plan["action"] = "collect-more-evidence"
+                plan["exitReason"] = "sandbox_repeated_failed_preferred_profile"
+            return list(dict.fromkeys(kept))
 
         exploratory_pool = [
             profile for profile in broad

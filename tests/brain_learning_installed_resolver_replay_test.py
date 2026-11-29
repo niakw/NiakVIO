@@ -6,9 +6,13 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 PLANNER=ROOT/"engine_v2/scripts/plan-repairs.mjs"
 QUEUE=ROOT/"scripts/run_brain_learning_queue.py"
+SANDBOX=ROOT/"scripts/run_brain_learning_sandbox.py"
 spec=importlib.util.spec_from_file_location("learning_queue_resolver_handoff",QUEUE)
 assert spec and spec.loader
 queue=importlib.util.module_from_spec(spec); spec.loader.exec_module(queue)
+sandbox_spec=importlib.util.spec_from_file_location("learning_sandbox_handoff",SANDBOX)
+assert sandbox_spec and sandbox_spec.loader
+sandbox=importlib.util.module_from_spec(sandbox_spec); sandbox_spec.loader.exec_module(sandbox)
 
 env=queue.learning_preferred_env("catalogue_inline_token_resolver_v2","chain_terminal_gap")
 assert env=={
@@ -23,6 +27,45 @@ for args in [
  try: queue.learning_preferred_env(*args)
  except ValueError: pass
  else: raise AssertionError("invalid Learning preferred handoff accepted")
+
+handoff_cli=queue.learning_handoff_cli(
+ "document_request_contract_mining_v2","media_extraction_gap","media_extraction_gap"
+)
+assert handoff_cli==[
+ "--learning-preferred-profile","document_request_contract_mining_v2",
+ "--learning-preferred-failure-class","media_extraction_gap",
+ "--learning-causal-failure-class","media_extraction_gap",
+],handoff_cli
+passthrough,handoff_env=sandbox._consume_learning_handoff_args([
+ "sandbox.py","--stage","staging",*handoff_cli,"--output","out"
+])
+assert passthrough==["sandbox.py","--stage","staging","--output","out"],passthrough
+assert handoff_env=={
+ "NUVIO_BRAIN_LEARNING_PREFERRED_PROFILE":"document_request_contract_mining_v2",
+ "NUVIO_BRAIN_LEARNING_PREFERRED_FAILURE_CLASS":"media_extraction_gap",
+ "NUVIO_BRAIN_LEARNING_CAUSAL_FAILURE_CLASS":"media_extraction_gap",
+},handoff_env
+assert sandbox._learning_preferred_plan_locked({
+ "learningPreferredRequested":"document_request_contract_mining_v2",
+ "learningPreferredSelected":True,
+}) is True
+assert sandbox._learning_preferred_plan_locked({
+ "learningPreferredRequested":"document_request_contract_mining_v2",
+ "learningPreferredFallbackSelected":True,
+}) is True
+assert sandbox._learning_preferred_plan_locked({
+ "learningPreferredRequested":"",
+ "learningPreferredSelected":True,
+}) is False
+for bad_argv in [
+ ["sandbox.py","--learning-preferred-profile","document_request_contract_mining_v2"],
+ ["sandbox.py","--learning-causal-failure-class","bad-class!"],
+ ["sandbox.py","--learning-preferred-profile","x_v1","--learning-preferred-profile","x_v1",
+  "--learning-preferred-failure-class","media_extraction_gap"],
+]:
+ try: sandbox._consume_learning_handoff_args(bad_argv)
+ except ValueError: pass
+ else: raise AssertionError(("invalid explicit Learning subprocess handoff accepted",bad_argv))
 
 policy={"production":{
  "negativeExperimentMemory":{"rotateExperimentAfterFailures":1,"maxVariantsPerSignature":5,"finalVariantGeneration":2,"maxLearningGenerationsPerSignature":5},

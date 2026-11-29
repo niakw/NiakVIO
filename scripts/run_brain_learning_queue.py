@@ -2214,6 +2214,29 @@ def learning_preferred_env(profile: str = "", failure_class: str = "") -> dict[s
     }
 
 
+def learning_handoff_cli(
+    profile: str = "",
+    failure_class: str = "",
+    causal_failure_class: str = "",
+) -> list[str]:
+    """Build the explicit parent -> Learning sandbox causal handoff contract."""
+    preferred = learning_preferred_env(profile, failure_class)
+    causal = str(causal_failure_class or "").strip().casefold()
+    if causal and not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", causal):
+        raise ValueError("invalid Learning causal failure class")
+    args: list[str] = []
+    if preferred:
+        args.extend([
+            "--learning-preferred-profile",
+            preferred["NUVIO_BRAIN_LEARNING_PREFERRED_PROFILE"],
+            "--learning-preferred-failure-class",
+            preferred["NUVIO_BRAIN_LEARNING_PREFERRED_FAILURE_CLASS"],
+        ])
+    if causal:
+        args.extend(["--learning-causal-failure-class", causal])
+    return args
+
+
 def repair_attempt(
     provider_id: str,
     stage: Path,
@@ -2230,16 +2253,15 @@ def repair_attempt(
     env = os.environ.copy()
     env["NUVIO_BRAIN_TARGET_PROVIDER"] = provider_id
     preferred = learning_preferred_env(preferred_profile, preferred_failure_class)
-    env.update(preferred)
+    handoff_cli = learning_handoff_cli(
+        preferred_profile, preferred_failure_class, causal_failure_class,
+    )
     causal_failure_class = str(causal_failure_class or "").strip().casefold()
     if causal_failure_class:
-        if not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", causal_failure_class):
-            raise ValueError("invalid Learning causal failure class")
-        env["NUVIO_BRAIN_LEARNING_CAUSAL_FAILURE_CLASS"] = causal_failure_class
         print(
             "FIELD_BRAIN_LEARNING_CAUSAL_HANDOFF "
             f"provider={provider_id} failure={causal_failure_class} "
-            "proof_authority=false mutation_authority=false",
+            "proof_authority=false mutation_authority=false transport=argv",
             flush=True,
         )
     if preferred:
@@ -2247,7 +2269,7 @@ def repair_attempt(
             "FIELD_BRAIN_LEARNING_PREFERRED_HANDOFF "
             f"provider={provider_id} profile={preferred['NUVIO_BRAIN_LEARNING_PREFERRED_PROFILE']} "
             f"failure={preferred['NUVIO_BRAIN_LEARNING_PREFERRED_FAILURE_CLASS']} "
-            "proof_authority=false",
+            "proof_authority=false transport=argv",
             flush=True,
         )
     if require_published_parent_parity:
@@ -2289,6 +2311,7 @@ def repair_attempt(
         sys.executable, str(SCRIPTS / "run_brain_learning_sandbox.py"),
         "--stage", str(stage), "--registry", str(registry_path),
         "--output", str(output), "--max-rounds", "0",
+        *handoff_cli,
     ], env=env, deadline=deadline, allow_fail=True)
     health_path = output / "health-results.json"
     repair_path = output / "repair-report.json"

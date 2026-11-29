@@ -1,3 +1,16 @@
+## Learning causal handoff: explicit subprocess contract
+
+When Learning derives a causal successor from executed evidence, that successor must be
+executed before broad exploratory siblings. The queue passes the preferred executor,
+its causal failure class and the effective causal failure class as explicit sandbox
+arguments. The sandbox validates and converts that bounded contract into planner
+context, then strips the private flags before the ordinary Quick/Deep argparse path.
+A planner-selected preferred executor (or its explicit negative-memory fallback)
+locks the current sandbox attempt against broad profile injection. Environment
+variables remain internal planner representation, not the queue-to-child transport
+authority. This contract grants no proof, mutation acceptance or publication
+authority; terminal media, identity, playback and non-regression gates remain final.
+
 ## 2026-11-19 — Archived native TV evidence replay feeds the Brain without an emulator rerun
 
 `.github/workflows/brain-replay-archived-tv-evidence.yml` is an evidence-only, source-pinned bridge for a **completed official TV run**. It validates GitHub run provenance and immutable native source SHA, downloads an archived raw Android log into runner-temporary storage, executes the **current trusted** `engine_v2/scripts/diagnose-native-reader.mjs` (which accepts bounded HTTP reason tokens such as `200 OK`/`403 Forbidden`), verifies a sanitized causal signature, and reuses `scripts/ingest_brain_android_tv_emulator.py` to refresh the exact JS SHA/run/fixture receipt in `automation/brain-android-tv-emulator-history.json`. The Brain-LLM router runs **read-only** against the original source checkout, emits a bounded non-authoritative diagnostic artifact, and persists only sanitized history through the same serial evidence lock as live TV feedback. No raw media URL, headers, tokens or full log are uploaded/committed. Source and client SHAs remain separate.
