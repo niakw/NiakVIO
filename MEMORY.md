@@ -1,3 +1,10 @@
+## 2026-11-29 — Replay exact du Bloc externe sur Shuttletv, sans nouvelle variante (0 réparation au déclenchement)
+
+- HEAD audité `d8514a9af9582fad06148c9cf55e1edf15bb2800`, census `46312545332`, parent publié Shuttletv toujours `f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac`. Les trois lanes restent 0 stream/playable et `NO PROOF`.
+- Le dernier vrai FORCE `46310655480` a transmis `external_player_script_request_bootstrap_v1` en CLI, mais Deep a sélectionné `identity_alias_search_traversal_v1`: **0 exécution du Bloc demandé**, 0 réparation. Le code actuel porte la correction ultérieure de sélection sur prior exact-parent/player/script same-origin; les tests unitaires étaient verts, mais le replay réel post-correctif manque.
+- Un unique FORCE Shuttletv est redéclenché via le trigger de production, 1 vague, profil externe explicite, sans publication. Gates: sélection exacte, génération, compilation, bytes appliqués/rematérialisés, exécution sur ces bytes, média terminal + identité, non-régression. Si profil non sélectionné, état explicitement non testé; si player atteint sans média, **0 réparation**. Pas de répétition aveugle du même profil en cas de nouveau négatif.
+- Aucun provider/manifest, contrat de lecture, seuil de sécurité ou donnée réseau privée n'est modifié par ce commit.
+
 ## 2026-11-29 — FORCE Shuttletv : le prior player exact gouverne enfin le choix d'exécuteur (0 réparation au commit)
 
 - FORCE réel `46307786786` sur `499f0385`: `--mode force --preferred-profile external_player_script_request_bootstrap_v1` traverse correctement la CLI jusqu'au planner, mais le dernier census `NO PROOF/search_gap` efface la frontière antérieure player et sélectionne `route_transition_graph_v2`. Résultat de cette mauvaise sélection: 11 streams sans playable, 20 contradictions d'identité, **0 réparation**. Le profil externe n'a PAS été exercé sur Shuttletv.
