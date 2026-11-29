@@ -1,3 +1,9 @@
+## 2026-11-29 — Architecture FORCE armé sur la nouvelle famille player-script (0 réparation au lancement)
+
+- Le cap de méthode est sur main `857341afce639943099ba1f8ccc2fbc2855a9aca`: après trois enfants exécutés négatifs de `document_request_contract_mining`, Architecture doit proposer `player_script_request_bootstrap_v1` au lieu d'un nouveau vN.
+- Trigger Learning réorienté vers **Shuttletv seul**, `architecture_force=true`, source Learning `46293213631`, census `46294824332`. La capacité demandée est distincte : analyse statique bornée des appels fetch/XHR/axios/ajax du HTML/JS player, résolution de cibles provider-owned sûres, replay dans le contexte session/headers déjà connu, puis validation média/identité existante.
+- Le run doit démontrer : blueprint distinct → matérialisation allowlistée → compilation/tests → wiring Brain/planner/runtime → replay current-byte Shuttletv. Une progression réseau/player sans média terminal reste **0 réparation**. Aucun provider/manifeste n'est autorisé à publier par cette étape.
+
 ## 2026-11-29 — Architecture : cap de méthode et bascule player-script (0 réparation au commit)
 
 - État réel : Shuttletv a déjà exécuté négativement plusieurs enfants de la même méthode `document_request_contract_mining` (v3/v4/v5) et le runtime contient désormais v6. Le planner borne déjà `brain-evolved-executable-transition` à **3 implémentations exécutées**, mais le builder Architecture continuait à fabriquer v6/v7... dès que la version précédente échouait.
