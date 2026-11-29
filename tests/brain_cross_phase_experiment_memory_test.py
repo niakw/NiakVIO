@@ -335,8 +335,9 @@ wrong_parent_result = {
     }],
 }
 wrong_parent = plan([], "repair", item_result=wrong_parent_result)
-assert wrong_parent["derivedFailureClass"] == "content_identity_gap", wrong_parent
-assert wrong_parent["failureClass"] == "content_identity_gap", wrong_parent
+assert wrong_parent["derivedFailureClass"] == "identity_mismatch", wrong_parent
+assert wrong_parent["failureClass"] == "identity_mismatch", wrong_parent
+assert wrong_parent["repairType"] == "media_identity_guard", wrong_parent
 assert wrong_parent["executionOutcomeFailureApplied"] is False, wrong_parent
 
 with tempfile.TemporaryDirectory() as td:
