@@ -1528,7 +1528,7 @@
     "anime-sama": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -2975,7 +2975,7 @@
     "anisama": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -3002,7 +3002,7 @@
         "/?s={query}",
         "/recherche?q={query}"
       ],
-      "status": "PROVIDER NETWORK BLOCKED",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "arrowtv": {
@@ -4839,7 +4839,7 @@
         "/?s={query}",
         "/recherche?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "frembed": {
@@ -5554,7 +5554,7 @@
         "/voir-anime/{slug}",
         "/voir-anime/{slug}/episode/{episode}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "hexa": {
@@ -9166,7 +9166,7 @@
         "/api/search?query={query}",
         "/api/search-with-title?query={query}"
       ],
-      "status": "NO PROOF",
+      "status": "PROVIDER NETWORK BLOCKED",
       "strategy": "html_scraper"
     },
     "rivestream-ru": {
@@ -9213,7 +9213,7 @@
         "/api/search?query={query}",
         "/api/search-with-title?query={query}"
       ],
-      "status": "NO PROOF",
+      "status": "PROVIDER NETWORK BLOCKED",
       "strategy": "html_scraper"
     },
     "sadisflix": {
@@ -9387,7 +9387,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "movie=chain_reached",
-        "tv=none"
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -10886,7 +10886,7 @@
       "routeTemplates": [
         "/recherche?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "vostfree": {
@@ -11169,7 +11169,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "movie=lookup_only",
-        "tv=lookup_only"
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -12006,8 +12006,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "46208002421",
-  "sourceSha": "6563ab3dc2dff0eedf564c17fbfc6cfe69e1a725",
+  "sourceRunId": "46212925976",
+  "sourceSha": "cb70a3df4dc69db0469234077725390a3fb3aebe",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12051,12 +12051,12 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "detail",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "detail",
+          "role": "search",
           "supportRatio": 1.0
         }
       ]
@@ -12071,7 +12071,7 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "player",
+          "role": "detail",
           "supportRatio": 1.0
         },
         {
@@ -12081,12 +12081,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "episode",
+          "role": "player",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "detail",
+          "role": "episode",
           "supportRatio": 1.0
         }
       ]
