@@ -1,3 +1,10 @@
+## 2026-11-29 — Shuttletv : v2 exécuté dans le même run, rotation v3 requise (0 réparation)
+
+- Learning réel `46268353397` : la chaîne causale fonctionne enfin dans un même run. `runtime_response_salvage_v1` a atteint player mais produit 2 streams avec 2 contradictions d'identité; le Brain a calculé `document_request_contract_mining_v2`, transporté le handoff via argv, puis **exécuté v2 réellement**.
+- Verdict v2 : 0 stream, 0 playable, 0 contradiction; `exploration_request_amplification_without_frontier`. Donc la correction d'orchestration porte ses fruits mécaniquement, mais **pas encore fonctionnellement : 0 réparation certifiée**.
+- Mémoire Learning durable contient le négatif v2 exact; `document_request_contract_mining_v3` est maintenant installé dans Core/Brain. Nouvelle reconstruction ciblée Shuttletv, Learning-only, demande que le planner saute le fingerprint v2 exécuté et exécute v3. Aucun FORCE, provider ou manifest modifié.
+- Critère: v3 doit générer des bytes, être exécuté sur les bytes exacts et gagner média terminal/playable identité-correcte. Sinon rester à **0 réparation** et classer la nouvelle cause depuis son exécution réelle.
+
 ## 2026-11-29 — Shuttletv : 44 routes prouvées, projection à réconcilier (0 réparation)
 
 - FORCE `46224941927` n'a pas encore exécuté v3, mais la route-prerequisite a produit une vraie avancée: **44 routes Shuttletv prouvées**, DATA persistée dans `provider-overrides.json` + `automation/provider-v3-static-knowledge.json` au commit `40b09eb182070d05a9e2f7f420fb9c86a7b04b4c`.
