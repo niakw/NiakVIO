@@ -11,7 +11,9 @@ text = BASE.read_text(encoding="utf-8")
 marker = "/* NIAKVIO_PROVIDER_PACKED_PLAYER_V18_6 */"
 assert text.count(marker) == 1, text.count(marker)
 assert "const decodedPlayerText = _spv186UnpackPackedPlayer(playerText);" in text
-assert "urls = _extractUrls(decodedPlayerText, responseUrl);" in text
+assert "const explicitPlayerUrls = _spv241ExplicitPlayerPayloadUrls(decodedPlayerText, responseUrl);" in text
+assert "const ordinaryPlayerUrls = _extractUrls(decodedPlayerText, responseUrl);" in text
+assert "urls = _uniq(explicitPlayerUrls.concat(ordinaryPlayerUrls));" in text
 
 section = text.split(marker, 1)[1].split("async function _crawlDirectMedia", 1)[0]
 lower = section.casefold()

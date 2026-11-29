@@ -1,3 +1,9 @@
+## 2026-11-29 — Parallel Batch Proof : deux régressions de contrat réparées (0 réparation)
+
+- Parallel Batch Proof `46282386246` a échoué sur toutes les vagues pour deux causes indépendantes du réseau/provider : `run_provider_repair_fast_targeted_v1.py::write_summary` appelait l'ancien symbole `visible_provider_ids()` après migration vers `current_provider_scope.projection_visible_provider_ids`; et le contrat V18.6 attendait encore l'ancienne ligne `urls = _extractUrls(...)`.
+- Le résumé Fast utilise désormais explicitement `projection_visible_provider_ids()`. Le test packed-player vérifie le comportement courant plus strict : extraction player explicite, extraction ordinaire séparée, puis fusion dédupliquée. Aucun ancien comportement n'est réintroduit.
+- Ces erreurs avaient empêché le batch proof d'atteindre son verdict, sans constituer des échecs providers. Aucun manifest/provider/seuil produit modifié. **0 réparation certifiée**.
+
 ## 2026-11-29 — Premier vrai replay FORCE Shuttletv v3 réarmé (0 réparation au lancement)
 
 - Autopsie des runs `46278768516` et `46281039622`: malgré leur contexte FORCE attendu, le Repair canonique a été lancé avec `--mode repair --provider shuttletv`, `PREFERRED_BRAIN_PROFILE` vide et `forcePreferredRequested=""`. `document_request_contract_mining_v3` **n'a donc jamais été exécuté** dans ces runs. Le dernier a exécuté `proven_route_terminal_traversal_v1`, 0 stream/playable, puis a persisté le census; son échec workflow sur le four-version floor n'est pas un verdict v3.

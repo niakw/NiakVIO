@@ -156,7 +156,7 @@ def write_summary(
         "sourceCensusSha": census.get("triggerSha"),
         "publicationAllowed": False,
         "fullPortfolioGateRequired": True,
-        "catalogueProviderCount": len(visible_provider_ids()),
+        "catalogueProviderCount": len(projection_visible_provider_ids()),
         "targetedProviders": targets,
         "targetedProviderCount": len(targets),
         "maxAttemptsPerTask": attempts,
