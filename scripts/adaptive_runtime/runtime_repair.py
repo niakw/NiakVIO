@@ -2233,10 +2233,32 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         if experiment_failure == "media_extraction_gap":
             inline_token_resolver_contract = "same-origin-api-lien-j-l-v1"
     elif new_strategy_id == "external_player_script_request_bootstrap_v1":
-        search_paths = _unique_routes(configured_search, learned_search, peer_search, limit=10)
-        direct_paths = _unique_routes(configured_direct, learned_direct, [route for route in peer_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"episode"}], limit=5)
-        request_recipes = _unique_request_recipes(current_request_recipes, provider_request_recipes, historical_provider_request_recipes, peer_request_recipes, limit=20)
-        second_order_role_preferences = ["source", "api", "player", "episode", "detail", "other"]
+        # The FORCE planner may have accepted an exact-parent, identity-safe
+        # player frontier even when the fresh census still says search_gap.
+        # Preserve the V2 player-reaching resolver and current-owned request
+        # contracts in that narrowly proven case; otherwise the new script
+        # parser can never see the player page it is meant to analyze.
+        external_player_followup = (
+            brain_plan.get("forcePreferredSelected") is True
+            and str(brain_plan.get("postExhaustionSourceFailureClass") or "") == "media_extraction_gap"
+        )
+        if external_player_followup:
+            search_paths = _unique_routes(learned_search, configured_search, limit=12)
+            direct_paths = _unique_routes(
+                [route for route in learned_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"detail", "episode"}],
+                [route for route in configured_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"detail", "episode"}],
+                limit=32,
+            )
+            request_recipes = _unique_request_recipes(
+                current_request_recipes, provider_request_recipes, positive_request_recipes, limit=40
+            )
+            second_order_role_preferences = ["player", "source", "api", "episode", "detail", "other"]
+            inline_token_resolver_contract = "same-origin-api-lien-j-l-v1"
+        else:
+            search_paths = _unique_routes(configured_search, learned_search, peer_search, limit=10)
+            direct_paths = _unique_routes(configured_direct, learned_direct, [route for route in peer_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"episode"}], limit=5)
+            request_recipes = _unique_request_recipes(current_request_recipes, provider_request_recipes, historical_provider_request_recipes, peer_request_recipes, limit=20)
+            second_order_role_preferences = ["source", "api", "player", "episode", "detail", "other"]
     elif new_strategy_id == "player_script_request_bootstrap_v1":
         search_paths = _unique_routes(configured_search, learned_search, peer_search, limit=10)
         direct_paths = _unique_routes(configured_direct, learned_direct, [route for route in peer_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"episode"}], limit=10)
