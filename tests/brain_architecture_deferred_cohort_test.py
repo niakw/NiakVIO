@@ -617,6 +617,114 @@ assert crossing_switch[0]["strategyId"] == "player_script_request_bootstrap_v1",
 assert crossing_switch[0]["failureClass"] == "media_extraction_gap", crossing_switch
 assert crossing_switch[0]["sameMethodExecutedChildCount"] == 3, crossing_switch
 
+
+# Real artefact shape: v3/v4/v5 reached player on the same parent; a newer
+# transport replay reached only content_lookup, then an even newer fallback
+# reached player while introducing wrong-content streams. Neither may regress
+# the established identity-safe player frontier.
+same_parent = "a" * 64
+same_parent_saturated = [
+    {
+        **row,
+        "parentArtifactSha256": same_parent,
+        "networkExecutionSummary": {"deepestStage": "player"},
+    }
+    for row in saturated_rows
+]
+shallow_newer = {
+    "providerId": "shuttletv",
+    "failureClass": "search_gap",
+    "profile": "transport_request_differential_v2",
+    "executionObserved": True,
+    "causalExerciseObserved": True,
+    "lastOutcome": "rejected",
+    "lastSeenAt": "2026-11-29T18:47:13+00:00",
+    "generationAttemptObserved": False,
+    "successes": 0,
+    "failures": 1,
+    "consecutiveFailures": 1,
+    "parentArtifactSha256": same_parent,
+    "lastExecutionEvidence": {
+        "identityContradictionsBefore": 0,
+        "identityContradictionsAfter": 0,
+    },
+    "networkExecutionSummary": {
+        "deepestStage": "content_lookup",
+        "providerRequestCount": 54,
+        "successfulProviderRequestCount": 54,
+        "statusBuckets": {"2xx": 54},
+        "responseKinds": ["html", "json"],
+    },
+    "networkExecutionDelta": {
+        "parentDeepestStage": "search",
+        "candidateDeepestStage": "content_lookup",
+        "stageAdvanced": True,
+        "stageRankDelta": 1,
+        "providerRequestDelta": 30,
+        "successfulProviderRequestDelta": 30,
+        "statusBucketDelta": {"2xx": 30},
+    },
+}
+wrong_identity_newer = {
+    **player_crossing_rows[-1],
+    "lastSeenAt": "2026-11-29T18:53:55+00:00",
+    "parentArtifactSha256": same_parent,
+    "lastExecutionEvidence": {
+        "identityContradictionsBefore": 0,
+        "identityContradictionsAfter": 2,
+        "streamsReturnedBefore": 0,
+        "streamsReturnedAfter": 2,
+        "streamsPlayableAfter": 0,
+    },
+}
+real_frontier_switch = builder.build_known_family_exhaustion_blueprints(
+    [*same_parent_saturated, shallow_newer, wrong_identity_newer],
+    {},
+    {"shuttletv"},
+    existing_executable_profiles={
+        "document_request_contract_mining_v1",
+        "document_request_contract_mining_v2",
+        "document_request_contract_mining_v3",
+        "document_request_contract_mining_v4",
+        "document_request_contract_mining_v5",
+        "document_request_contract_mining_v6",
+        "transport_request_differential_v2",
+        "provider_origin_failover_v1",
+        "identity_alias_search_traversal_v1",
+    },
+)
+assert len(real_frontier_switch) == 1, real_frontier_switch
+assert real_frontier_switch[0]["failureClass"] == "media_extraction_gap", real_frontier_switch
+assert real_frontier_switch[0]["strategyId"] == "player_script_request_bootstrap_v1", real_frontier_switch
+assert real_frontier_switch[0]["sameMethodExecutedChildCount"] == 3, real_frontier_switch
+
+# A genuinely new parent resets the frontier: never transfer old player depth
+# or its exhausted method budget across materially different provider bytes.
+new_parent_shallow = {
+    **shallow_newer,
+    "parentArtifactSha256": "b" * 64,
+    "lastSeenAt": "2026-11-29T18:55:00+00:00",
+}
+new_parent_result = builder.build_known_family_exhaustion_blueprints(
+    [*same_parent_saturated, new_parent_shallow],
+    {},
+    {"shuttletv"},
+    existing_executable_profiles={
+        "document_request_contract_mining_v1",
+        "document_request_contract_mining_v2",
+        "document_request_contract_mining_v3",
+        "document_request_contract_mining_v4",
+        "document_request_contract_mining_v5",
+        "document_request_contract_mining_v6",
+        "transport_request_differential_v2",
+        "identity_alias_search_traversal_v1",
+    },
+)
+assert not any(
+    row.get("strategyId") == "player_script_request_bootstrap_v1"
+    for row in new_parent_result
+), new_parent_result
+
 # Once the distinct executor is installed, Architecture waits for its real
 # representative replay; it must not create a second copy or reopen stale debt.
 distinct_installed = builder.build_known_family_exhaustion_blueprints(

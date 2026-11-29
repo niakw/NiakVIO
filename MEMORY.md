@@ -1,3 +1,10 @@
+## 2026-11-29 — Architecture : parent exact + profondeur monotone (0 réparation)
+
+- Artefact Learning 46297402947 : les négatifs v3/v4/v5 sont bien présents. La reclassification search→player déjà intégrée sur main est correcte, mais ne suffit pas : transport_request_differential_v2 (18:47) est identity-safe mais seulement content_lookup, puis provider_origin_failover_v1 (18:53) atteint player en introduisant 2 contradictions. Tous partagent le même parentArtifactSha256 f36855c1… que v5.
+- Correction Brain/Core : le builder détermine d'abord le parent artifact courant depuis la dernière exécution. Les négatifs d'autres parents deviennent historiques et ne peuvent plus autoriser une évolution. Sur le parent courant, seules les observations sans régression d'identité possèdent le frontier; la profondeur réseau observée prime sur la date, qui ne départage que des profondeurs égales.
+- Résultat attendu sur la forme exacte Shuttletv : v3/v4/v5 identity-safe au player restent la frontière media_extraction_gap malgré les deux replays plus récents; le cap de trois enfants doit donc produire player_script_request_bootstrap_v1. Si le parent SHA change, l'ancien player et son budget d'épuisement ne sont pas transférés.
+- Aucun provider/manifeste, seuil de playback/identité ou autorité de publication n'est modifié. **0 réparation certifiée** jusqu'à matérialisation et replay current-byte.
+
 ## 2026-11-29 — Architecture FORCE Shuttletv réarmé sur frontier causal corrigé (0 réparation au lancement)
 
 - Correctif Brain `fa3c8ead3b88240c81d64290620c3216ce591e15` publié: Architecture ne traite plus une exécution `search_gap` ayant réellement avancé jusqu'au player comme une dette search. Signature réelle du run `46297402947`: 54/54 requêtes provider 2xx, search→player, HTML+JSON, 0 média, 0 contradiction ajoutée.

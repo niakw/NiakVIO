@@ -277,6 +277,69 @@ def planner_failure_profiles(root: Path = SCRIPTS.parent) -> dict[str, list[str]
     return result
 
 
+
+ARCHITECTURE_STAGE_RANK = {
+    "search": 1,
+    "lookup": 1,
+    "lookup_only": 1,
+    "content_lookup": 1,
+    "catalogue": 1,
+    "detail": 2,
+    "content_detail": 2,
+    "metadata": 2,
+    "episode": 3,
+    "season": 3,
+    "embed": 4,
+    "player": 4,
+    "source": 5,
+    "stream": 5,
+    "sources": 5,
+    "manifest": 6,
+    "segment": 6,
+    "terminal": 6,
+    "media": 6,
+}
+
+
+def architecture_frontier_stage_rank(row: dict[str, Any]) -> int:
+    summary = (
+        row.get("networkExecutionSummary")
+        if isinstance(row.get("networkExecutionSummary"), dict)
+        else {}
+    )
+    delta = (
+        row.get("networkExecutionDelta")
+        if isinstance(row.get("networkExecutionDelta"), dict)
+        else {}
+    )
+    stage = str(
+        summary.get("deepestStage")
+        or delta.get("candidateDeepestStage")
+        or row.get("observedPipelineStage")
+        or ""
+    ).strip().casefold().replace("-", "_")
+    return ARCHITECTURE_STAGE_RANK.get(stage, 0)
+
+
+def architecture_parent_artifact(row: dict[str, Any]) -> str:
+    value = str(row.get("parentArtifactSha256") or "").strip().casefold()
+    return value if re.fullmatch(r"[0-9a-f]{64}", value) else ""
+
+
+def architecture_frontier_safe(row: dict[str, Any], failure: str) -> bool:
+    evidence = (
+        row.get("lastExecutionEvidence")
+        if isinstance(row.get("lastExecutionEvidence"), dict)
+        else {}
+    )
+    try:
+        before = max(0, int(evidence.get("identityContradictionsBefore") or 0))
+        after = max(0, int(evidence.get("identityContradictionsAfter") or 0))
+    except (TypeError, ValueError):
+        before = after = 0
+    return failure == "content_identity_gap" or after <= before
+
+
 def build_known_family_exhaustion_blueprints(
     learning_entries: list[dict[str, Any]],
     repair_memory: dict[str, Any],
@@ -313,15 +376,29 @@ def build_known_family_exhaustion_blueprints(
     ]
     failed: dict[str, dict[str, set[str]]] = {}
     failure_recency: dict[str, dict[str, Any]] = {}
+    negative_rows: list[tuple[str, str, str, Any, str, dict[str, Any]]] = []
+    latest_parent: dict[str, tuple[Any, str]] = {}
+
     for row in rows:
         if row.get("executionObserved") is not True:
             continue
         provider = str(row.get("providerId") or "").strip().casefold()
+        if provider not in deferred:
+            continue
+
+        stamp = observation_timestamp(row.get("lastObservedAt"))
+        if stamp is None and row.get("generationAttemptObserved") is not True:
+            stamp = observation_timestamp(row.get("lastSeenAt"))
+        parent_artifact = architecture_parent_artifact(row)
+        if stamp is not None and parent_artifact:
+            previous_parent = latest_parent.get(provider)
+            if previous_parent is None or stamp > previous_parent[0]:
+                latest_parent[provider] = (stamp, parent_artifact)
+
         failure = effective_causal_failure_class(row)
         profile = str(row.get("profile") or "").strip()
         if (
-            provider not in deferred
-            or failure not in EXECUTABLE_FAILURE_REPAIR_SCOPES
+            failure not in EXECUTABLE_FAILURE_REPAIR_SCOPES
             or not re.fullmatch(r"[a-z][a-z0-9_]*_v\d+", profile)
         ):
             continue
@@ -336,14 +413,33 @@ def build_known_family_exhaustion_blueprints(
             continue
         if failures <= 0 or (successes > 0 and consecutive <= 0):
             continue
+        negative_rows.append(
+            (provider, failure, profile, stamp, parent_artifact, row)
+        )
+
+    frontier_rows: dict[str, list[tuple[int, Any, str]]] = {}
+    for provider, failure, profile, stamp, parent_artifact, row in negative_rows:
+        current_parent = latest_parent.get(provider, (None, ""))[1]
+        # Once an exact current parent is known, old/legacy parent negatives are
+        # history only. They cannot authorize Architecture on materially
+        # different provider bytes.
+        if current_parent and parent_artifact != current_parent:
+            continue
         failed.setdefault(provider, {}).setdefault(failure, set()).add(profile)
-        # Prefer the causal family exercised most recently. lastObservedAt is
-        # authoritative when present. lastSeenAt is a legacy fallback only when
-        # that row was not later refreshed by a generation-only attempt.
-        stamp = observation_timestamp(row.get("lastObservedAt"))
-        if stamp is None and row.get("generationAttemptObserved") is not True:
-            stamp = observation_timestamp(row.get("lastSeenAt"))
-        if stamp is not None:
+        if stamp is None or not architecture_frontier_safe(row, failure):
+            continue
+        frontier_rows.setdefault(provider, []).append(
+            (architecture_frontier_stage_rank(row), stamp, failure)
+        )
+
+    # Within one exact parent, depth is monotone: a later search/content replay
+    # cannot erase an earlier player/source frontier. Timestamp is only a
+    # tiebreaker among observations at the same deepest stage.
+    for provider, candidates in frontier_rows.items():
+        deepest = max(rank for rank, _stamp, _failure in candidates)
+        for rank, stamp, failure in candidates:
+            if rank != deepest:
+                continue
             previous = failure_recency.setdefault(provider, {}).get(failure)
             if previous is None or stamp > previous:
                 failure_recency[provider][failure] = stamp
