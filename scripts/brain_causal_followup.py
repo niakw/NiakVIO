@@ -9,10 +9,11 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from brain_network_memory import sanitize_player_response_fields
+from brain_network_memory import sanitize_player_response_fields, sanitize_response_kinds
 
 TOKEN = re.compile(r"^[a-z][a-z0-9_]{0,95}$")
 PLAYER_RESPONSE_FOLLOWUP_PROFILE = "media_response_shape_inference_v1"
+PLAYER_DOCUMENT_FOLLOWUP_PROFILE = "document_request_contract_mining_v2"
 PLAYER_RESPONSE_FOLLOWUP_FAILURE = "media_extraction_gap"
 FOLLOWUP_REASONS = {
     "search_candidate_reached_successful_player_response_without_terminal_media",
@@ -22,9 +23,11 @@ SAFE_STAGES = {"none", "search", "content_lookup", "detail", "episode", "player"
 _COUNTER_FIELDS = (
     "providerRequestCount",
     "successfulProviderRequestCount",
+    "successfulPlayerResponseCount",
     "fourXxCount",
     "providerRequestDelta",
     "successfulProviderRequestDelta",
+    "successfulPlayerResponseDelta",
     "fourXxDelta",
 )
 
@@ -70,6 +73,10 @@ def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
     for field in _COUNTER_FIELDS:
         if field in value:
             out[field] = _bounded_int(value.get(field))
+    for field in ("playerResponseKinds", "newPlayerResponseKinds"):
+        kinds = sanitize_response_kinds(value.get(field))
+        if kinds:
+            out[field] = kinds
     for field in ("playerResponseFields", "newPlayerResponseFields"):
         safe_fields = sanitize_player_response_fields(value.get(field))
         if safe_fields:
@@ -83,7 +90,7 @@ def player_response_followup(
 ) -> dict[str, Any] | None:
     """Derive one response-shape follow-up from executed sanitized telemetry."""
     provider = _provider(provider_id)
-    candidates: list[tuple[str, int, dict[str, Any], str]] = []
+    candidates: list[tuple[str, int, dict[str, Any], str, str]] = []
     for index, row in enumerate(rows):
         if not isinstance(row, dict) or _provider(row.get("providerId")) != provider:
             continue
@@ -120,6 +127,10 @@ def player_response_followup(
             for value in summary.get("responseKinds") or []
             if str(value or "").strip()
         }
+        player_kinds = set(sanitize_response_kinds(summary.get("playerResponseKinds")))
+        player_fields = sanitize_player_response_fields(summary.get("playerResponseFields"))
+        if not player_kinds and player_fields:
+            player_kinds.add("json")
         deepest = str(summary.get("deepestStage") or "none").strip().casefold()
         candidate_deepest = str(delta.get("candidateDeepestStage") or "none").strip().casefold()
         parent_deepest = str(delta.get("parentDeepestStage") or "none").strip().casefold()
@@ -131,18 +142,24 @@ def player_response_followup(
             continue
         if successful * 2 < requests or network_failures >= successful:
             continue
-        if not kinds or "media" in kinds or kinds - {"html", "json", "text"}:
+        if not kinds or "media" in kinds or kinds - {"html", "json", "javascript", "text"}:
             continue
 
         mode = ""
+        followup_profile = ""
         if failure == "search_gap":
             if delta.get("stageAdvanced") is not True or int(delta.get("stageRankDelta") or 0) <= 0:
                 continue
             if parent_deepest not in {"none", "search", "content_lookup", "detail", "episode"}:
                 continue
-            if "json" not in kinds:
+            if "json" in player_kinds:
+                followup_profile = PLAYER_RESPONSE_FOLLOWUP_PROFILE
+                mode = "search-to-player-json"
+            elif player_kinds & {"html", "javascript"}:
+                followup_profile = PLAYER_DOCUMENT_FOLLOWUP_PROFILE
+                mode = "search-to-player-document"
+            else:
                 continue
-            mode = "search-to-player"
         else:
             execution = row.get("lastExecutionEvidence") if isinstance(row.get("lastExecutionEvidence"), dict) else {}
             exploration_reason = str(
@@ -159,14 +176,23 @@ def player_response_followup(
                 continue
             if delta.get("newStages") or delta.get("newResponseKinds"):
                 continue
-            mode = "player-response-stall"
+            if "json" in player_kinds:
+                followup_profile = PLAYER_RESPONSE_FOLLOWUP_PROFILE
+                mode = "player-response-json-stall"
+            elif player_kinds & {"html", "javascript"}:
+                followup_profile = PLAYER_DOCUMENT_FOLLOWUP_PROFILE
+                mode = "player-response-document-stall"
+            else:
+                continue
 
         stamp = str(row.get("lastSeenAt") or row.get("lastObservedAt") or "")
-        candidates.append((stamp, index, row, mode))
+        candidates.append((stamp, index, row, mode, followup_profile))
 
     if not candidates:
         return None
-    _stamp, _index, source, mode = sorted(candidates, key=lambda item: (item[0], item[1]))[-1]
+    _stamp, _index, source, mode, followup_profile = sorted(
+        candidates, key=lambda item: (item[0], item[1])
+    )[-1]
     summary = source.get("networkExecutionSummary")
     if not isinstance(summary, dict):
         summary = source.get("network_execution") or {}
@@ -176,21 +202,25 @@ def player_response_followup(
     buckets = summary.get("statusBuckets") if isinstance(summary.get("statusBuckets"), dict) else {}
     delta_buckets = delta.get("statusBucketDelta") if isinstance(delta.get("statusBucketDelta"), dict) else {}
     return sanitize_followup_metadata({
-        "profile": PLAYER_RESPONSE_FOLLOWUP_PROFILE,
+        "profile": followup_profile,
         "failureClass": PLAYER_RESPONSE_FOLLOWUP_FAILURE,
         "reason": (
             "player_requests_succeeded_without_stage_or_response_shape_progress"
-            if mode == "player-response-stall"
+            if mode.startswith("player-response-")
             else "search_candidate_reached_successful_player_response_without_terminal_media"
         ),
         "sourceProfile": source.get("profile"),
         "providerRequestCount": summary.get("providerRequestCount"),
         "successfulProviderRequestCount": summary.get("successfulProviderRequestCount"),
+        "successfulPlayerResponseCount": summary.get("successfulPlayerResponseCount"),
         "fourXxCount": buckets.get("4xx"),
         "providerRequestDelta": delta.get("providerRequestDelta"),
         "successfulProviderRequestDelta": delta.get("successfulProviderRequestDelta"),
+        "successfulPlayerResponseDelta": delta.get("successfulPlayerResponseDelta"),
         "fourXxDelta": delta_buckets.get("4xx"),
         "deepestStage": summary.get("deepestStage"),
+        "playerResponseKinds": summary.get("playerResponseKinds"),
+        "newPlayerResponseKinds": delta.get("newPlayerResponseKinds"),
         "playerResponseFields": summary.get("playerResponseFields"),
         "newPlayerResponseFields": delta.get("newPlayerResponseFields"),
     })

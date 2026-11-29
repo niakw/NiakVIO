@@ -60,8 +60,12 @@ fast_summary = {
             "deepestStage": "player",
             "providerRequestCount": 54,
             "successfulProviderRequestCount": 54,
+            "successfulPlayerResponseCount": 12,
+            "playerResponseKinds": ["json", "PRIVATE"],
             "providerRequestDelta": 30,
             "successfulProviderRequestDelta": 30,
+            "successfulPlayerResponseDelta": 12,
+            "newPlayerResponseKinds": ["json", "PRIVATE"],
             "playerResponseFields":[
                 "results:array","results[].servers:array",
                 "results[].servers[].embed:string","results[].token:string",
@@ -83,6 +87,10 @@ assert fast["providers"]["exhausted"]["preferredProfile"]=="media_response_shape
 assert fast["providers"]["exhausted"]["preferredFailureClass"]=="media_extraction_gap",fast
 assert fast["providers"]["exhausted"]["preferredDeepestStage"]=="player",fast
 assert fast["providers"]["exhausted"]["preferredProviderRequestDelta"]==30,fast
+assert fast["providers"]["exhausted"]["preferredSuccessfulPlayerResponseCount"]==12,fast
+assert fast["providers"]["exhausted"]["preferredPlayerResponseKinds"]==["json"],fast
+assert fast["providers"]["exhausted"]["preferredSuccessfulPlayerResponseDelta"]==12,fast
+assert fast["providers"]["exhausted"]["preferredNewPlayerResponseKinds"]==["json"],fast
 assert fast["providers"]["exhausted"]["preferredPlayerResponseFields"]==[
     "results:array","results[].servers:array","results[].servers[].embed:string",
 ],fast

@@ -214,8 +214,12 @@ def merge_summary(
                     "preferredDeepestStage": str(preferred.get("deepestStage") or ""),
                     "preferredProviderRequestCount": int(preferred.get("providerRequestCount") or 0),
                     "preferredSuccessfulProviderRequestCount": int(preferred.get("successfulProviderRequestCount") or 0),
+                    "preferredSuccessfulPlayerResponseCount": int(preferred.get("successfulPlayerResponseCount") or 0),
                     "preferredProviderRequestDelta": int(preferred.get("providerRequestDelta") or 0),
                     "preferredSuccessfulProviderRequestDelta": int(preferred.get("successfulProviderRequestDelta") or 0),
+                    "preferredSuccessfulPlayerResponseDelta": int(preferred.get("successfulPlayerResponseDelta") or 0),
+                    "preferredPlayerResponseKinds": list(preferred.get("playerResponseKinds") or []),
+                    "preferredNewPlayerResponseKinds": list(preferred.get("newPlayerResponseKinds") or []),
                     "preferredPlayerResponseFields": list(preferred.get("playerResponseFields") or []),
                     "preferredNewPlayerResponseFields": list(preferred.get("newPlayerResponseFields") or []),
                 })

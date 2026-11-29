@@ -721,8 +721,10 @@ def player_response_causal_followup(
     # Preserve the historical Learning API used by logs/tests while the shared
     # persistence form uses numeric bounded counters.
     for field in (
-        "providerRequestCount", "successfulProviderRequestCount", "fourXxCount",
-        "providerRequestDelta", "successfulProviderRequestDelta", "fourXxDelta",
+        "providerRequestCount", "successfulProviderRequestCount",
+        "successfulPlayerResponseCount", "fourXxCount",
+        "providerRequestDelta", "successfulProviderRequestDelta",
+        "successfulPlayerResponseDelta", "fourXxDelta",
     ):
         if field in followup:
             followup[field] = str(int(followup[field]))

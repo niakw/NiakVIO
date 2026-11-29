@@ -1,3 +1,9 @@
+## 2026-11-29 — Causalité response-shape rendue stage-aware (0 réparation)
+
+- L’oracle Shuttletv a révélé une ambiguïté du résumé réseau : `responseKinds` agrégeait toutes les étapes, puis `brain_causal_followup.py` exigeait seulement `deepestStage=player`. Un JSON observé au search/detail pouvait donc faire classer à tort un **player HTML** comme dette JSON et rejouer `media_response_shape_inference_v1`.
+- Deep sépare maintenant `playerResponseKinds` + `successfulPlayerResponseCount` et leurs deltas. Ces champs sont sanitizés/persistés jusqu’au handoff Fast→Learning, sans valeur ni adresse. Le routeur causal sélectionne `media_response_shape_inference_v1` uniquement si le player lui-même a du JSON (ou des champs JSON player déjà prouvés); un player HTML/JavaScript passe au Bloc installé `document_request_contract_mining_v2`. Text/binary seuls restent sans inférence automatique.
+- Tests ajoutés: JSON global + player HTML ne peut plus déclencher response-shape; JSON player garde response-shape; stall player HTML choisit request-contract; compteurs/kinds stage-spécifiques traversent mémoire et handoff; valeurs/kinds inconnus sont rejetés. Aucun provider/manifeste/seuil produit modifié. **0 réparation certifiée**.
+
 ## 2026-11-29 — Replay Shuttletv armé sur observateur JSON racine-tableau (0 réparation au lancement)
 
 - Trigger Learning réarmé sur `9d6d657c7ffa4c7d605454eceaf577000a21fe38` après preuve `46215407588` que les réponses player JSON atteignaient Deep mais aboutissaient encore à `playerResponseFields=[]`.

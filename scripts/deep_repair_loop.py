@@ -94,8 +94,10 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
     stages: set[str] = set()
     methods: set[str] = set()
     response_kinds: set[str] = set()
+    player_response_kinds: set[str] = set()
     player_response_fields: set[str] = set()
     successful = 0
+    successful_player_responses = 0
     network_failures = 0
 
     for row in observations:
@@ -130,15 +132,19 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
         kind = str(shape.get("kind") or "").strip().casefold() if isinstance(shape, dict) else ""
         if kind in {"html", "json", "javascript", "text", "binary", "media"}:
             response_kinds.add(kind)
-        if stage == "player" and 200 <= code < 400 and kind == "json" and isinstance(shape, dict):
-            for field in (shape.get("fields") or [])[:64]:
-                if not isinstance(field, dict):
-                    continue
-                token = response_field_token(field.get("path"), field.get("type"))
-                if token:
-                    player_response_fields.add(token)
-                    if len(player_response_fields) >= 64:
-                        break
+        if stage == "player" and 200 <= code < 400:
+            successful_player_responses += 1
+            if kind in {"html", "json", "javascript", "text", "binary", "media"}:
+                player_response_kinds.add(kind)
+            if kind == "json" and isinstance(shape, dict):
+                for field in (shape.get("fields") or [])[:64]:
+                    if not isinstance(field, dict):
+                        continue
+                    token = response_field_token(field.get("path"), field.get("type"))
+                    if token:
+                        player_response_fields.add(token)
+                        if len(player_response_fields) >= 64:
+                            break
 
     deepest = max(
         stages,
@@ -155,6 +161,8 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
         "stages": sorted(stages, key=lambda value: (_NETWORK_STAGE_ORDER.get(value, 0), value)),
         "deepestStage": deepest,
         "responseKinds": sorted(response_kinds),
+        "successfulPlayerResponseCount": successful_player_responses,
+        "playerResponseKinds": sorted(player_response_kinds),
         "playerResponseFields": sorted(player_response_fields)[:64],
         "proofAuthority": False,
         "publicationAuthority": False,
@@ -184,6 +192,8 @@ def sanitized_network_execution_delta(
     candidate_stages = set(candidate.get("stages") or [])
     parent_kinds = set(parent.get("responseKinds") or [])
     candidate_kinds = set(candidate.get("responseKinds") or [])
+    parent_player_kinds = set(parent.get("playerResponseKinds") or [])
+    candidate_player_kinds = set(candidate.get("playerResponseKinds") or [])
     parent_fields = set(parent.get("playerResponseFields") or [])
     candidate_fields = set(candidate.get("playerResponseFields") or [])
     parent_deepest = str(parent.get("deepestStage") or "none")
@@ -200,6 +210,10 @@ def sanitized_network_execution_delta(
             int(candidate.get("successfulProviderRequestCount") or 0)
             - int(parent.get("successfulProviderRequestCount") or 0)
         ),
+        "successfulPlayerResponseDelta": (
+            int(candidate.get("successfulPlayerResponseCount") or 0)
+            - int(parent.get("successfulPlayerResponseCount") or 0)
+        ),
         "networkFailureDelta": (
             int(candidate.get("networkFailureCount") or 0)
             - int(parent.get("networkFailureCount") or 0)
@@ -211,6 +225,7 @@ def sanitized_network_execution_delta(
             key=lambda value: (_NETWORK_STAGE_ORDER.get(value, 0), value),
         ),
         "newResponseKinds": sorted(candidate_kinds - parent_kinds),
+        "newPlayerResponseKinds": sorted(candidate_player_kinds - parent_player_kinds),
         "newPlayerResponseFields": sorted(candidate_fields - parent_fields)[:64],
         "parentDeepestStage": parent_deepest,
         "candidateDeepestStage": candidate_deepest,

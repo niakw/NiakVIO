@@ -668,6 +668,7 @@ causal_event={
         "providerRequestCount":12,"successfulProviderRequestCount":12,
         "networkFailureCount":0,"statusBuckets":{"2xx":12,"4xx":0},
         "responseKinds":["json"],"deepestStage":"player",
+        "successfulPlayerResponseCount":5,"playerResponseKinds":["json"],
         "playerResponseFields":[
             "$:array","$[].servers:array","$[].servers[].embed:string",
             "$[].token:string",
@@ -679,6 +680,7 @@ causal_event={
         "parentDeepestStage":"search","candidateDeepestStage":"player",
         "stageRankDelta":2,"stageAdvanced":True,
         "newStages":["player"],"newResponseKinds":["json"],
+        "successfulPlayerResponseDelta":5,"newPlayerResponseKinds":["json"],
         "newPlayerResponseFields":[
             "$[].servers[].embed:string","$[].session:string",
         ],
@@ -690,12 +692,31 @@ assert causal["demo"]["profile"]=="media_response_shape_inference_v1",causal
 assert causal["demo"]["failureClass"]=="media_extraction_gap",causal
 assert causal["demo"]["deepestStage"]=="player",causal
 assert causal["demo"]["providerRequestDelta"]==5,causal
+assert causal["demo"]["successfulPlayerResponseCount"]==5,causal
+assert causal["demo"]["playerResponseKinds"]==["json"],causal
 assert causal["demo"]["playerResponseFields"]==[
     "$:array","$[].servers:array","$[].servers[].embed:string",
 ],causal
 assert causal["demo"]["newPlayerResponseFields"]==["$[].servers[].embed:string"],causal
 assert causal["demo"]["proofAuthority"] is False and causal["demo"]["publicationAuthority"] is False
 assert "http" not in json.dumps(causal).casefold()
+html_player_event={
+    **causal_event,
+    "parent_key":"published:html-demo",
+    "network_execution":{
+        **causal_event["network_execution"],
+        "responseKinds":["html","json"],
+        "playerResponseKinds":["html"],
+        "playerResponseFields":[],
+    },
+    "network_execution_delta":{
+        **causal_event["network_execution_delta"],
+        "newPlayerResponseKinds":["html"],
+        "newPlayerResponseFields":[],
+    },
+}
+html_causal=mod.sanitized_brain({"rounds":[{"round":1,"exploration_progress":[html_player_event]}]})["learningPreferredHandoffs"]
+assert html_causal["html-demo"]["profile"]=="document_request_contract_mining_v2",html_causal
 already_executed={
     **causal_report,
     "rounds":[{

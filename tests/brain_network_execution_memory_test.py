@@ -55,6 +55,8 @@ assert summary["methods"] == ["GET", "POST"], summary
 assert summary["stages"] == ["episode", "media"], summary
 assert summary["deepestStage"] == "media", summary
 assert summary["responseKinds"] == ["html", "json"], summary
+assert summary["successfulPlayerResponseCount"] == 0, summary
+assert summary["playerResponseKinds"] == [], summary
 assert summary["proofAuthority"] is False
 assert summary["publicationAuthority"] is False
 for forbidden in ("secret.example", "do-not-keep", "authorization", "private", "api.themoviedb.org"):
@@ -75,11 +77,15 @@ field_result = {
     }]}],
 }
 field_summary = deep.sanitized_network_execution_summary(field_result)
+assert field_summary["successfulPlayerResponseCount"] == 1, field_summary
+assert field_summary["playerResponseKinds"] == ["json"], field_summary
 assert field_summary["playerResponseFields"] == [
     "results:array", "results[].poster:string",
     "results[].servers:array", "results[].servers[].embed:string",
 ], field_summary
 field_delta = deep.sanitized_network_execution_delta({"tests":[]}, field_result)
+assert field_delta["successfulPlayerResponseDelta"] == 1, field_delta
+assert field_delta["newPlayerResponseKinds"] == ["json"], field_delta
 assert field_delta["newPlayerResponseFields"] == field_summary["playerResponseFields"], field_delta
 assert "bad url" not in repr(field_summary) and "secret" not in repr(field_summary)
 
@@ -352,6 +358,8 @@ player_progress = {
         "stages": ["search", "content_lookup", "episode", "player"],
         "deepestStage": "player",
         "responseKinds": ["html", "json"],
+        "successfulPlayerResponseCount": 12,
+        "playerResponseKinds": ["json"],
         "proofAuthority": False,
         "publicationAuthority": False,
         "rawAddressRetained": False,
@@ -367,6 +375,8 @@ player_progress = {
         "newMethods": [],
         "newStages": ["content_lookup", "episode", "player"],
         "newResponseKinds": ["json"],
+        "successfulPlayerResponseDelta": 12,
+        "newPlayerResponseKinds": ["json"],
         "parentDeepestStage": "search",
         "candidateDeepestStage": "player",
         "stageRankDelta": 3,
@@ -431,6 +441,8 @@ player_stall = {
         "successfulProviderRequestCount": 48,
         "statusBuckets": {"2xx": 48, "3xx": 0, "4xx": 9, "5xx": 0, "network": 0},
         "responseKinds": ["html", "text"],
+        "successfulPlayerResponseCount": 16,
+        "playerResponseKinds": ["html"],
     },
     "networkExecutionDelta": {
         **player_progress["networkExecutionDelta"],
@@ -439,6 +451,8 @@ player_stall = {
         "statusBucketDelta": {"2xx": 4, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0},
         "newStages": [],
         "newResponseKinds": [],
+        "successfulPlayerResponseDelta": 4,
+        "newPlayerResponseKinds": [],
         "parentDeepestStage": "player",
         "candidateDeepestStage": "player",
         "stageRankDelta": 0,
@@ -450,12 +464,14 @@ stall_followup = queue.player_response_causal_followup(
     "player-stall-representative",
 )
 assert stall_followup is not None
-assert stall_followup["profile"] == queue.PLAYER_RESPONSE_FOLLOWUP_PROFILE
+assert stall_followup["profile"] == queue.PLAYER_REQUEST_CONTRACT_PROFILE
 assert stall_followup["failureClass"] == "media_extraction_gap"
 assert stall_followup["reason"] == "player_requests_succeeded_without_stage_or_response_shape_progress"
 assert stall_followup["sourceProfile"] == "provider_session_bootstrap_replay_v1"
 assert stall_followup["providerRequestDelta"] == "4"
 assert stall_followup["successfulProviderRequestDelta"] == "4"
+assert stall_followup["successfulPlayerResponseDelta"] == "4"
+assert stall_followup["playerResponseKinds"] == ["html"]
 
 stall_with_new_shape = {
     **player_stall,
@@ -480,6 +496,27 @@ assert queue.player_response_causal_followup(
     {"experimentMemory": {"entries": [stall_without_causal_reason]}},
     "player-stall-representative",
 ) is None
+global_json_but_html_player = {
+    **player_progress,
+    "networkExecutionSummary": {
+        **player_progress["networkExecutionSummary"],
+        "responseKinds": ["html", "json"],
+        "playerResponseKinds": ["html"],
+        "successfulPlayerResponseCount": 12,
+    },
+    "networkExecutionDelta": {
+        **player_progress["networkExecutionDelta"],
+        "newPlayerResponseKinds": ["html"],
+        "successfulPlayerResponseDelta": 12,
+    },
+}
+html_followup = queue.player_response_causal_followup(
+    {"experimentMemory": {"entries": [global_json_but_html_player]}},
+    "lookup-family-representative",
+)
+assert html_followup is not None
+assert html_followup["profile"] == queue.PLAYER_REQUEST_CONTRACT_PROFILE, html_followup
+
 already_media = {
     **player_progress,
     "networkExecutionSummary": {

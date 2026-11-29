@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from brain_network_memory import sanitize_player_response_fields
+from brain_network_memory import sanitize_player_response_fields, sanitize_response_kinds
 
 ROOT = Path(__file__).resolve().parents[1]
 STATUS = ROOT / "automation" / "provider-census-status.json"
@@ -78,14 +78,20 @@ def brain_learning_preferred_handoffs(
         if stage in {"none", "search", "content_lookup", "detail", "episode", "player"}:
             safe["deepestStage"] = stage
         for field in (
-            "providerRequestCount", "successfulProviderRequestCount", "fourXxCount",
-            "providerRequestDelta", "successfulProviderRequestDelta", "fourXxDelta",
+            "providerRequestCount", "successfulProviderRequestCount",
+            "successfulPlayerResponseCount", "fourXxCount",
+            "providerRequestDelta", "successfulProviderRequestDelta",
+            "successfulPlayerResponseDelta", "fourXxDelta",
         ):
             if field in row:
                 try:
                     safe[field] = max(0, min(int(row.get(field) or 0), 100000))
                 except (TypeError, ValueError):
                     safe[field] = 0
+        for field in ("playerResponseKinds", "newPlayerResponseKinds"):
+            kinds = sanitize_response_kinds(row.get(field))
+            if kinds:
+                safe[field] = kinds
         for field in ("playerResponseFields", "newPlayerResponseFields"):
             fields = sanitize_player_response_fields(row.get(field))
             if fields:
