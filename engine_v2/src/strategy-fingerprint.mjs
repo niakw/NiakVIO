@@ -14,10 +14,14 @@ export function profileRuntimeFingerprintMaterial(source, profile) {
     "document_request_contract_mining_v2",
     "provider_session_bootstrap_replay_v1",
     "external_player_script_request_bootstrap_v1",
+    "player_response_continuation_v1",
   ]).has(wanted);
   let raw = original;
   if (wanted !== "external_player_script_request_bootstrap_v1") {
     raw = raw.replaceAll('        or new_strategy_id == "external_player_script_request_bootstrap_v1"\n', "");
+  }
+  if (wanted !== "player_response_continuation_v1") {
+    raw = raw.replaceAll('        or new_strategy_id == "player_response_continuation_v1"\n', "");
   }
   if (!keepsResponseShapeSalvage) {
     // The response-shape profile now enables an existing shared runtime
@@ -160,7 +164,8 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
   const raw = String(source || "").replace(/\r\n/g, "\n");
   const wanted = String(profile || "").trim().toLowerCase();
   let scoped = raw;
-  if (wanted !== "external_player_script_request_bootstrap_v1") {
+  if (wanted !== "external_player_script_request_bootstrap_v1"
+      && wanted !== "player_response_continuation_v1") {
     const begin = "/* NIAKVIO_EXTERNAL_PLAYER_SCRIPT_START */";
     const end = "/* NIAKVIO_EXTERNAL_PLAYER_SCRIPT_END */";
     while (true) {
@@ -175,6 +180,18 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
       'redirect:c.newStrategyId==="external_player_script_request_bootstrap_v1"?"manual":"follow"',
       'redirect:"follow"',
     );
+  }
+  if (wanted !== "player_response_continuation_v1") {
+    const begin = "/* NIAKVIO_PLAYER_RESPONSE_CONTINUATION_START */";
+    const end = "/* NIAKVIO_PLAYER_RESPONSE_CONTINUATION_END */";
+    while (true) {
+      const start = scoped.indexOf(begin);
+      if (start < 0) break;
+      const finish = scoped.indexOf(end, start + begin.length);
+      if (finish < 0) throw new Error("unterminated response-continuation Bloc marker");
+      const following = scoped[finish + end.length] === "\n" ? 1 : 0;
+      scoped = scoped.slice(0, start) + scoped.slice(finish + end.length + following);
+    }
   }
   if (wanted !== "media_response_shape_inference_v1") {
     const startMarker = "/* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_START */";
@@ -197,7 +214,8 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
   if (
     generatedDocumentRequest
     || ["document_request_contract_mining_v2", "provider_session_bootstrap_replay_v1",
-        "external_player_script_request_bootstrap_v1"].includes(wanted)
+        "external_player_script_request_bootstrap_v1",
+        "player_response_continuation_v1"].includes(wanted)
   ) return scoped;
 
   let trimmed = scoped.replace(
