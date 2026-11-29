@@ -947,6 +947,30 @@ def validate_blueprint_implementation(
             "architecture FORCE new Repair profile must wire planner/runtime surfaces: "
             + ",".join(missing_changed)
         )
+    # Semantic gate: route recipe reshuffles cannot impersonate a new
+    # response-continuation Bloc. FORCE 46322985681 previously promoted
+    # a registry + quota-only change with both mining flags disabled.
+    if strategy_id == "player_response_continuation_v1":
+        generator = root / "scripts/adaptive_runtime/runtime_recovery_generator.py"
+        gen_source = generator.read_text(encoding="utf-8") if generator.is_file() else ""
+        runtime = root / "scripts/adaptive_runtime/runtime_repair.py"
+        runtime_source = runtime.read_text(encoding="utf-8") if runtime.is_file() else ""
+        for required in (
+            "function playerResponseContinuationRows(",
+            "async function playerResponseContinuation(",
+            "var rows=playerResponseContinuationRows(doc)",
+            'if(c.newStrategyId==="player_response_continuation_v1"&&docs.length<6)',
+        ):
+            if required not in gen_source:
+                raise ValueError(
+                    "architecture FORCE response continuation lacks executable "
+                    "response-body-to-followup-request operation: " + required
+                )
+        if runtime_source.count('or new_strategy_id == "player_response_continuation_v1"') < 2:
+            raise ValueError(
+                "architecture FORCE response continuation selected but "
+                "document/scripted request mining remains disabled"
+            )
     missing_strategy = []
     for path in NEW_REPAIR_PROFILE_SURFACES:
         target = root / path
