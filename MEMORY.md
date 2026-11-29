@@ -1,3 +1,10 @@
+## 2026-11-29 — Shuttletv v3 : relance FORCE représentative après correction du scope (0 réparation au lancement)
+
+- Preuve Learning `46268353397`: le handoff same-run est désormais fonctionnel et exécute réellement `document_request_contract_mining_v2`; verdict v2 = **0 stream / 0 playable**, `exploration_request_amplification_without_frontier`. La mémoire durable contient ce négatif exact.
+- `document_request_contract_mining_v3` est installé comme enfant exécutable de v2 et conserve `document_request_mining` + `scripted_request_mining` via `generated_document_request`. Il n'a encore aucune exécution durable sur Shuttletv.
+- Cause du précédent FORCE raté: le replay v3 n'atteignait pas Deep Repair car le candidate gate global pouvait échouer sur un provider hors cible (`movieshunt`). Le workflow courant scope désormais `check_provider_non_regression_v1.py --candidate-gate` au représentant unique quand `mode=force + preferred_profile + target_provider`.
+- Trigger FORCE relancé sur `94fafe39c1478247116a4d8d86f9a4561b598597`, census `46269068949`, cible unique Shuttletv, profil exact v3. Critère inchangé: génération → bytes appliqués → exécution → média terminal/playable identité-correcte → non-régression scoped. Sinon **0 réparation certifiée**. Aucun provider/manifeste modifié au lancement.
+
 ## 2026-11-29 — Shuttletv : v2 exécuté dans le même run, rotation v3 requise (0 réparation)
 
 - Learning réel `46268353397` : la chaîne causale fonctionne enfin dans un même run. `runtime_response_salvage_v1` a atteint player mais produit 2 streams avec 2 contradictions d'identité; le Brain a calculé `document_request_contract_mining_v2`, transporté le handoff via argv, puis **exécuté v2 réellement**.
