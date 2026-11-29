@@ -85,9 +85,11 @@ assert profile not in blocked["allowedProfiles"], blocked
 wrong_parent=plan({**candidate,"parentArtifactSha256":"a"*64})
 assert wrong_parent["forcePlayerResponseContinuationBridge"] is False,wrong_parent
 assert wrong_parent["forcePreferredSelected"] is False,wrong_parent
+assert profile not in wrong_parent["allowedProfiles"],wrong_parent
 wrong_provider=plan({**candidate,"canonical_id":"other"})
 assert wrong_provider["forcePlayerResponseContinuationBridge"] is False,wrong_provider
 assert wrong_provider["forcePreferredSelected"] is False,wrong_provider
+assert profile not in wrong_provider["allowedProfiles"],wrong_provider
 ordinary=plan(mode="repair", explore=False)
 assert ordinary["forcePlayerResponseContinuationBridge"] is False,ordinary
 assert ordinary["forcePreferredSelected"] is False,ordinary

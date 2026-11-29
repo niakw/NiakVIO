@@ -1432,10 +1432,17 @@ function buildPlan(item) {
   const forcePlayerResponseContinuationBridge = (
     explorationMode && !learningMode
     && forcePreferredProfile === "player_response_continuation_v1"
-    && canonicalFailureClass(evidence.failureClass) !== "media_extraction_gap"
     && historicallyAttestedPlayerResponseContinuation(
       providerId, candidate.parentArtifactSha256,
     )
+  );
+  // A source-attested response continuation is not interchangeable with other
+  // terminal-media executors. Family membership alone cannot authorize an
+  // explicit FORCE replay against a different provider or parent digest.
+  // Keep this guard even when the base experiment budget is exhausted.
+  const forcePreferredProvenanceReady = (
+    forcePreferredProfile !== "player_response_continuation_v1"
+    || forcePlayerResponseContinuationBridge
   );
   const forcePreferredMediaBridge = (
     forcePlayerScriptCausalBridge || forcePlayerResponseContinuationBridge
@@ -1447,6 +1454,7 @@ function buildPlan(item) {
     .filter(Boolean);
   const forcePreferredEligible = (
     explorationMode && !learningMode
+    && forcePreferredProvenanceReady
     && (!experimentExhausted || forcePreferredMediaBridge)
     && Boolean(forcePreferredProfile)
     && forcePreferredCandidateProfiles.includes(forcePreferredProfile)
@@ -1648,7 +1656,8 @@ function buildPlan(item) {
           ? earlyLearningHint
           : immediateCausalMethodHint.profile
             ? immediateCausalMethodHint
-            : (explorationMode && experimentExhausted && !preEscalationLlmExecutable)
+            : (explorationMode && experimentExhausted && !preEscalationLlmExecutable
+               && forcePreferredProvenanceReady)
               ? postExhaustionStrategyHint(
                   learningPreferredProfile ? learningPreferredFailureClass : evidence.failureClass,
                   causalFamilyMemoryMatches,
@@ -1662,6 +1671,7 @@ function buildPlan(item) {
   // Record the exact final selection, not just the pre-exhaustion branch.
   const forcePreferredSelected = Boolean(
     explorationMode && !learningMode && forcePreferredProfile
+    && forcePreferredProvenanceReady
     && postExhaustionHint.profile === forcePreferredProfile
   );
   const learningPreferredSelected = Boolean(
