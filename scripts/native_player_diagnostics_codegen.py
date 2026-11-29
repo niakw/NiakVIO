@@ -240,6 +240,26 @@ TV_HELPERS = PROBE_MODEL + r'''
         }
     }
 
+    private fun visibleTvPlayerError(
+        instrumentation: android.app.Instrumentation,
+    ): Pair<String, String>? {
+        // DataStore can remain Pending while the production Compose player
+        // already renders a typed terminal Media3 error. Observe only exact
+        // public error-code enums: never read or persist URL/headers/UI text.
+        val ui = UiDevice.getInstance(instrumentation)
+        val allowed = listOf(
+            "ERROR_CODE_PARSING_MANIFEST_MALFORMED" to "parser",
+            "ERROR_CODE_PARSING_CONTAINER_MALFORMED" to "parser",
+            "ERROR_CODE_IO_BAD_HTTP_STATUS" to "http_response",
+            "ERROR_CODE_DECODER_INIT_FAILED" to "decoder",
+        )
+        for ((code, stage) in allowed) {
+            val found = runCatching { ui.findObject(By.textContains(code)) }.getOrNull()
+            if (found != null) return code to stage
+        }
+        return null
+    }
+
     private fun probeNativePlayer(
         url: String,
         headers: Map<String, String>?,
@@ -346,7 +366,15 @@ TV_HELPERS = PROBE_MODEL + r'''
                 )
             } else result
         } catch (error: kotlinx.coroutines.TimeoutCancellationException) {
-            NativePlayerProbe("timeout", "nuvio-tv-production", error::class.qualifiedName.orEmpty(), "READER_TIMEOUT", 0, "timeout", host, null)
+            val visible = runCatching { visibleTvPlayerError(instrumentation) }.getOrNull()
+            if (visible != null) {
+                NativePlayerProbe(
+                    "error", "nuvio-tv-production", "NuvioTVVisiblePlayerError",
+                    visible.first, 0, visible.second, host, null,
+                )
+            } else {
+                NativePlayerProbe("timeout", "nuvio-tv-production", error::class.qualifiedName.orEmpty(), "READER_TIMEOUT", 0, "timeout", host, null)
+            }
         } catch (error: Throwable) {
             NativePlayerProbe("error", "nuvio-tv-production", error::class.qualifiedName.orEmpty(), sanitizeDiag(error.message), 0, "player_setup", host, null)
         } finally {
@@ -512,7 +540,7 @@ MOBILE_HELPERS = PROBE_MODEL + r'''
 
 OLD_ANDROID_PROBE_BLOCK = '''                rows.firstOrNull()?.let { row ->
                     val probe = probeTransport(row.url, row.headers)
-                    emit("FIELD_NATIVE_TRANSPORT client=__CLIENT__ fixture=$fixtureSlug provider64=${b64(provider.id)} state=${probe.state} kind=${probe.kind} status=${probe.status} content_type64=${b64(probe.contentType)} extm3u=${probe.extm3u} audio_track_count=${probe.audioTrackCount} audio_track_languages64=${b64(probe.audioTrackLanguages)} subtitle_track_count=${probe.subtitleTrackCount} subtitle_track_languages64=${b64(probe.subtitleTrackLanguages)} audio_variant_matrix64=${b64(probe.audioVariantMatrix)} subtitle_variant_matrix64=${b64(probe.subtitleVariantMatrix)} variant_heights64=${b64(probe.variantHeights)} variant_codecs64=${b64(probe.variantCodecs)} duration_seconds=${probe.durationSeconds ?: 0.0} host64=${b64(probe.host)} media_hint64=${b64(probe.mediaHint)}")
+                    emit("FIELD_NATIVE_TRANSPORT client=__CLIENT__ fixture=$fixtureSlug provider64=${b64(provider.id)} state=${probe.state} kind=${probe.kind} status=${probe.status} content_type64=${b64(probe.contentType)} extm3u=${probe.extm3u} hls_root_kind=${probe.rootPlaylistKind} hls_child_kind=${probe.childPlaylistKind} hls_chain_reason=${probe.hlsChainReason} audio_track_count=${probe.audioTrackCount} audio_track_languages64=${b64(probe.audioTrackLanguages)} subtitle_track_count=${probe.subtitleTrackCount} subtitle_track_languages64=${b64(probe.subtitleTrackLanguages)} audio_variant_matrix64=${b64(probe.audioVariantMatrix)} subtitle_variant_matrix64=${b64(probe.subtitleVariantMatrix)} variant_heights64=${b64(probe.variantHeights)} variant_codecs64=${b64(probe.variantCodecs)} duration_seconds=${probe.durationSeconds ?: 0.0} host64=${b64(probe.host)} media_hint64=${b64(probe.mediaHint)}")
                 }
 '''
 
@@ -540,7 +568,7 @@ NEW_ANDROID_PROBE_BLOCK = '''                rows.take(__MAX_PROBES__).forEachIn
                     val reader = probeNativePlayer(row.url, row.headers, row.type, __EXPECTED_MINUTES__)
                     emit("FIELD_NATIVE_PLAYER client=__CLIENT__ fixture=$fixtureSlug provider64=${b64(provider.id)} index=$index state=${reader.state} engine=${reader.engine} production_surface=true advertised_quality64=${b64(row.quality)} http_status=${reader.httpStatus} failure_stage=${reader.failureStage} duration_seconds=${reader.durationSeconds ?: 0.0} video_width=${reader.videoWidth} video_height=${reader.videoHeight} diagnostic_first_frame_ms=${reader.diagnosticFirstFrameMs} diagnostic_played=${reader.diagnosticPlayed} diagnostic_late_format=${reader.diagnosticLateFormat} host64=${b64(reader.host)} error_class64=${b64(reader.errorClass)} error_code64=${b64(reader.errorCode)} exception_chain64=${b64(reader.exceptionChain)} response_header_names64=${b64(reader.responseHeaderNames)} load_bytes=${reader.loadBytes} load_duration_ms=${reader.loadDurationMs} media_data_type=${reader.mediaDataType} track_type=${reader.trackType} audio_track_count=${reader.audioTrackCount} audio_track_languages64=${b64(reader.audioTrackLanguages)} subtitle_track_count=${reader.subtitleTrackCount} subtitle_track_languages64=${b64(reader.subtitleTrackLanguages)} subtitle_track_labels64=${b64(reader.subtitleTrackLabels)}")
 __ENGINE_COMPARE_BLOCK__                    val transport = probeTransport(row.url, row.headers)
-                    emit("FIELD_NATIVE_TRANSPORT client=__CLIENT__ fixture=$fixtureSlug provider64=${b64(provider.id)} index=$index state=${transport.state} kind=${transport.kind} status=${transport.status} content_type64=${b64(transport.contentType)} extm3u=${transport.extm3u} audio_track_count=${transport.audioTrackCount} audio_track_languages64=${b64(transport.audioTrackLanguages)} subtitle_track_count=${transport.subtitleTrackCount} subtitle_track_languages64=${b64(transport.subtitleTrackLanguages)} audio_variant_matrix64=${b64(transport.audioVariantMatrix)} subtitle_variant_matrix64=${b64(transport.subtitleVariantMatrix)} variant_heights64=${b64(transport.variantHeights)} variant_codecs64=${b64(transport.variantCodecs)} duration_seconds=${transport.durationSeconds ?: 0.0} host64=${b64(transport.host)} media_hint64=${b64(transport.mediaHint)}")
+                    emit("FIELD_NATIVE_TRANSPORT client=__CLIENT__ fixture=$fixtureSlug provider64=${b64(provider.id)} index=$index state=${transport.state} kind=${transport.kind} status=${transport.status} content_type64=${b64(transport.contentType)} extm3u=${transport.extm3u} hls_root_kind=${transport.rootPlaylistKind} hls_child_kind=${transport.childPlaylistKind} hls_chain_reason=${transport.hlsChainReason} audio_track_count=${transport.audioTrackCount} audio_track_languages64=${b64(transport.audioTrackLanguages)} subtitle_track_count=${transport.subtitleTrackCount} subtitle_track_languages64=${b64(transport.subtitleTrackLanguages)} audio_variant_matrix64=${b64(transport.audioVariantMatrix)} subtitle_variant_matrix64=${b64(transport.subtitleVariantMatrix)} variant_heights64=${b64(transport.variantHeights)} variant_codecs64=${b64(transport.variantCodecs)} duration_seconds=${transport.durationSeconds ?: 0.0} host64=${b64(transport.host)} media_hint64=${b64(transport.mediaHint)}")
                 }
 '''
 

@@ -386,4 +386,23 @@ for text, expected in (
 assert r'\\s*${key}' not in attribute_regex.group(1)
 assert r'RESOLUTION\\s*' not in height_regex.group(1)
 
+# A 200 OK for the multivariant manifest alone is *not* terminal
+# transport health. The generated native client must reject master->master
+# and reserve media-playlist success for the actual first variant.
+for required in (
+    'private fun hlsPlaylistKind(body: String): String',
+    'it.startsWith("#EXT-X-STREAM-INF:", ignoreCase = true)',
+    'it.startsWith("#EXTINF:", ignoreCase = true)',
+    'chainReason = "child_unexpected_multivariant"',
+    'chainState = "dead"',
+    'chainReason = "child_http_unverified"',
+    'chainReason = "child_probe_unverified"',
+    'rootPlaylistKind = rootKind',
+    'childPlaylistKind = childKind',
+    'hlsChainReason = chainReason',
+):
+    assert required in transport_source, required
+assert transport_source.index("val child = firstVariant(body, url)") < transport_source.index('chainReason = "media_playlist_child"')
+assert 'if (duration == null && body.contains("#EXT-X-STREAM-INF"' not in transport_source
+
 print("full native human UX evidence contract tests passed")

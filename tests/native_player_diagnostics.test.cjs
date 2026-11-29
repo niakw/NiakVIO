@@ -40,6 +40,15 @@ assert.equal(readerFailureClass({ ...tvUnattributed, loadBytes: 2048 }), 'playba
 assert.equal(readerFailureClass({ ...tvUnattributed, client: 'mobile' }), 'playback_timeout');
 assert.equal(readerFailureClass({ ...tvUnattributed, errorCode: 'ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT' }), 'playback_timeout');
 assert.equal(readerFailureClass({ state: 'error', failureStage: 'parser' }), 'playback_parser');
+const tvVisibleParser = {
+  client: 'tv', state: 'error', failureStage: 'parser',
+  errorClass: 'NuvioTVVisiblePlayerError',
+  errorCode: 'ERROR_CODE_PARSING_MANIFEST_MALFORMED',
+};
+assert.equal(readerFailureClass(tvVisibleParser), 'playback_parser');
+assert.equal(readerFailureDomain(tvVisibleParser), 'unresolved_media');
+assert.equal(providerMutationEligible(tvVisibleParser), false);
+assert.equal(readerFailureDomain({ ...tvVisibleParser, errorClass: 'PlayerRuntimeController' }), 'provider_stream');
 assert.equal(readerFailureClass({ state: 'error', failureStage: 'decoder' }), 'playback_decoder');
 assert.equal(isReaderFailure({ state: 'ready' }), false);
 assert.equal(isReaderFailure({ state: 'error', httpStatus: 403 }), true);

@@ -123,6 +123,11 @@ TRANSPORT_HELPERS = r'''
         val subtitleVariantMatrix: String = "",
         val variantHeights: String = "",
         val variantCodecs: String = "",
+        // Independent playlist inspection is never native decode authority.
+        // Keep only static enums: signed playlist/segment URLs are not logged.
+        val rootPlaylistKind: String = "none",
+        val childPlaylistKind: String = "none",
+        val hlsChainReason: String = "none",
     )
 
     data class LogoProbe(
@@ -328,6 +333,22 @@ TRANSPORT_HELPERS = r'''
         )
     }
 
+    private fun hlsPlaylistKind(body: String): String {
+        val rows = body.lineSequence().map { it.trim() }.filter { it.isNotBlank() }.toList()
+        if (rows.firstOrNull()?.equals("#EXTM3U", ignoreCase = true) != true) return "invalid"
+        // Media3 expects a media playlist at the child of EXT-X-STREAM-INF.
+        // An EXT-M3U 200 or a second multivariant is NOT a successful child.
+        if (rows.any { it.startsWith("#EXT-X-STREAM-INF:", ignoreCase = true) }) {
+            return "multivariant"
+        }
+        if (rows.any {
+            it.startsWith("#EXTINF:", ignoreCase = true) ||
+            it.startsWith("#EXT-X-PART:", ignoreCase = true) ||
+            it.startsWith("#EXT-X-TARGETDURATION:", ignoreCase = true)
+        }) return "media"
+        return "unknown"
+    }
+
     private fun hlsDuration(body: String): Double? {
         var total = 0.0
         var count = 0
@@ -355,16 +376,50 @@ TRANSPORT_HELPERS = r'''
                 if (!extm3u) TransportProbe("dead", "hls", status, contentType, false, null, host, hint)
                 else {
                     var duration = hlsDuration(body)
-                    if (duration == null && body.contains("#EXT-X-STREAM-INF", ignoreCase = true)) {
+                    val rootKind = hlsPlaylistKind(body)
+                    var childKind = "none"
+                    var chainState = if (rootKind == "media") "ok" else "unknown"
+                    var chainReason = if (rootKind == "media") "media_playlist_root" else "unverified"
+                    if (rootKind == "multivariant") {
                         val child = firstVariant(body, url)
-                        if (child.isNotBlank()) {
-                            val (childStatus, _, childBody) = requestText(child, headers)
-                            if (childStatus in 200..299 && childBody.trimStart().startsWith("#EXTM3U", ignoreCase = true)) duration = hlsDuration(childBody)
+                        if (child.isBlank()) {
+                            chainReason = "missing_variant_uri"
+                        } else {
+                            // This independent GET runs AFTER the official player
+                            // attempt and cannot certify a one-shot/signed URL's
+                            // prior playback behavior. Never preconsume it.
+                            try {
+                                val (childStatus, _, childBody) = requestText(child, headers)
+                                childKind = if (childStatus in 200..299) hlsPlaylistKind(childBody) else "unavailable"
+                                when (childKind) {
+                                    "media" -> {
+                                        chainState = "ok"
+                                        chainReason = "media_playlist_child"
+                                        duration = hlsDuration(childBody)
+                                    }
+                                    "multivariant" -> {
+                                        chainState = "dead"
+                                        chainReason = "child_unexpected_multivariant"
+                                    }
+                                    "invalid", "unknown" -> {
+                                        chainState = "unknown"
+                                        chainReason = "child_not_media_playlist"
+                                    }
+                                    else -> chainReason = "child_http_unverified"
+                                }
+                            } catch (_: Throwable) {
+                                chainReason = "child_probe_unverified"
+                            }
                         }
+                    } else if (rootKind != "media") {
+                        chainReason = "root_missing_media_tags"
                     }
                     val topology = hlsTrackTopology(body)
                     TransportProbe(
-                        "ok", "hls", status, contentType, true, duration, host, hint,
+                        chainState, "hls", status, contentType, true, duration, host, hint,
+                        rootPlaylistKind = rootKind,
+                        childPlaylistKind = childKind,
+                        hlsChainReason = chainReason,
                         audioTrackCount = topology.audioTrackCount,
                         audioTrackLanguages = topology.audioTrackLanguages,
                         subtitleTrackCount = topology.subtitleTrackCount,

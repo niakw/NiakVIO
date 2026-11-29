@@ -158,6 +158,14 @@ function readerFailureDomain(row = {}) {
   if (cls === 'healthy') return 'healthy';
   if (HARNESS_OBSERVATION_FAILURE_CLASSES.has(cls)) return 'harness_observation';
   if (UNRESOLVED_MEDIA_FAILURE_CLASSES.has(cls)) return 'unresolved_media';
+  // UI-observed Media3 malformed manifest is real native reader evidence,
+  // but without the exact child/segment chain it does not establish whether
+  // the provider, upstream CDN or redirected variant owns the defect.
+  if (cls === 'playback_parser'
+      && String(row.errorClass ?? row.error_class ?? '') === 'NuvioTVVisiblePlayerError'
+      && String(row.errorCode ?? row.error_code ?? '') === 'ERROR_CODE_PARSING_MANIFEST_MALFORMED') {
+    return 'unresolved_media';
+  }
 
   if (CLIENT_RUNTIME_FAILURE_CLASSES.has(cls)) return 'client_runtime';
   const details = [

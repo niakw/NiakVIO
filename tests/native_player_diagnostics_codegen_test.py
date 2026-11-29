@@ -330,4 +330,21 @@ except ValueError:
 else:
     raise AssertionError("unknown targeted provider must fail closed")
 
+# Real NuvioTV can render a typed Media3 error in Compose while the
+# persisted diagnostics flow remains Pending; no generic timeout may erase
+# a visible official parser failure.
+for required in (
+    "private fun visibleTvPlayerError(",
+    'UiDevice.getInstance(instrumentation)',
+    'By.textContains(code)',
+    '"ERROR_CODE_PARSING_MANIFEST_MALFORMED" to "parser"',
+    '"ERROR_CODE_IO_BAD_HTTP_STATUS" to "http_response"',
+    '"NuvioTVVisiblePlayerError"',
+    'if (visible != null)',
+    '"READER_TIMEOUT"',
+    'hls_chain_reason=${transport.hlsChainReason}',
+):
+    assert required in tv, required
+assert tv.index('val visible = runCatching { visibleTvPlayerError(instrumentation) }') < tv.index('NativePlayerProbe("timeout", "nuvio-tv-production"')
+
 print("native player diagnostics codegen tests passed")
