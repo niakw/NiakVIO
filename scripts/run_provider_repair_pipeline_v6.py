@@ -1058,10 +1058,14 @@ def main() -> int:
         # multiplies the same work and obscures attribution.
         brain_rounds_per_batch = 1
         targeted_force = args.mode == "force" and len(targets) <= 2
-        brain_waves = 1 if args.mode == "repair" else 3
+        # Automatic Repair and representative FORCE are both one-hypothesis
+        # qualification lanes. A targeted FORCE already names the exact new
+        # executor to prove; spending later waves on fallbacks both obscures
+        # attribution and can consume the whole budget before that verdict is
+        # persisted. Broader FORCE cohorts retain bounded three-wave rotation.
+        brain_waves = 1 if args.mode == "repair" or targeted_force else 3
         brain_time_budget_seconds = (
-            600 if args.mode == "repair"
-            else 360 if targeted_force
+            600 if args.mode == "repair" or targeted_force
             else 900
         )
         brain_min_start_batch_seconds = 60 if targeted_force else 150

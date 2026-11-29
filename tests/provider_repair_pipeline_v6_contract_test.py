@@ -65,11 +65,12 @@ for old, new in compat_replacements.items():
     source = source.replace(old, new, 1)
 
 pipeline_current = (ROOT / "scripts" / "run_provider_repair_pipeline_v6.py").read_text(encoding="utf-8")
-assert 'brain_waves = 1 if args.mode == "repair" else 3' in pipeline_current, "automatic Repair must execute the learned/current hypothesis once"
+assert 'brain_waves = 1 if args.mode == "repair" or targeted_force else 3' in pipeline_current, "automatic Repair and representative FORCE must execute one exact hypothesis wave"
 assert '"--waves", str(brain_waves)' in pipeline_current
 assert 'targeted_force = args.mode == "force" and len(targets) <= 2' in pipeline_current
-assert 'else 360 if targeted_force' in pipeline_current
+assert '600 if args.mode == "repair" or targeted_force' in pipeline_current
 assert 'else 900' in pipeline_current
+assert 'else 360 if targeted_force' not in pipeline_current
 assert '"--time-budget-seconds", str(brain_time_budget_seconds)' in pipeline_current
 assert 'brain_min_start_batch_seconds = 60 if targeted_force else 150' in pipeline_current
 assert '"--min-start-batch-seconds", str(brain_min_start_batch_seconds)' in pipeline_current

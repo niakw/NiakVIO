@@ -1,3 +1,10 @@
+## 2026-11-29 — FORCE représentatif : 1 vague exacte / 600 s (0 réparation au commit)
+
+- État avant changement : dernier Repair publié `46278768516` = **1 sélectionné, 0 traité, 0 candidat, 0 validé**, verdict `time_budget_exhausted_during_batch`; census toujours **6/111 FULL OK**. Le scheduler donnait pourtant à un FORCE ciblé jusqu'à 2 providers **3 vagues** mais seulement **360 s**.
+- Correction Brain/Repair : un FORCE représentatif ciblé utilise désormais **1 vague** comme Repair automatique, avec **600 s** de budget. L'objectif est de qualifier le Bloc explicitement demandé une fois jusqu'au retest, pas de lancer des fallbacks dans le même run. Les FORCE de cohorte non ciblés gardent 3 vagues / 900 s.
+- Les limites Deep restent inchangées : 1 round par batch, identity gate, playable/media terminal, non-régression et publication fail-closed. Aucun provider, manifest, seuil ou règle réseau relâché.
+- Contrats statiques mis à jour pour interdire le retour du couple 3 vagues / 360 s sur un FORCE représentatif. Qualification CI et replay réel du profil `document_request_contract_mining_v3` encore requis. **0 réparation certifiée**.
+
 ## 2026-11-29 — FORCE: le refresh de routes redémarre désormais le représentant exact (0 réparation)
 
 - FORCE Shuttletv `46278629349` sur `519457b7` n'a toujours **pas exécuté v3**. Le prérequis de routes a trouvé un changement, puis `main` a avancé concurremment; le workflow a correctement posé `restart_required=true` mais n'a jamais redéclenché le FORCE. Les étapes suivantes ont donc vu un ledger stale, sauté le Repair canonique puis échoué en persistance/sélection.

@@ -15,17 +15,20 @@ spec.loader.exec_module(pipeline)
 for required in (
     'brain_rounds_per_batch = 1',
     '"--max-rounds-per-batch", str(brain_rounds_per_batch)',
-    'brain_waves = 1 if args.mode == "repair" else 3',
+    'brain_waves = 1 if args.mode == "repair" or targeted_force else 3',
     '"--waves", str(brain_waves)',
     'targeted_only=args.mode in {"repair", "force"}',
     '"FIELD_PROVIDER_REPAIR_BRAIN_ROUNDS "',
 ):
     assert required in source, required
 
-# Automatic Learning -> canonical Repair should execute the freshly learned
-# hypothesis once. Explicit Force keeps the deeper three-round exploration.
-assert 'args.mode == "repair"' in source
+# Automatic Learning -> canonical Repair and representative FORCE both execute
+# the exact selected hypothesis once. Only broader FORCE cohorts retain the
+# three-wave rotation budget.
+assert 'args.mode == "repair" or targeted_force' in source
 assert 'else 3' in source
+assert '600 if args.mode == "repair" or targeted_force' in source
+assert 'else 360 if targeted_force' not in source
 
 all_scope = {"mode": "all", "providers": [], "reasons": ["global:scripts/provider_base_store.py"]}
 selected = pipeline.effective_repair_materialization_scope(
