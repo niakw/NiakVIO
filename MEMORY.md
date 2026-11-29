@@ -1,3 +1,9 @@
+## 2026-11-29 — PrimeWire : replay de convergence chain→media armé (0 réparation au lancement)
+
+- Census `46284446497`: PrimeWire reste **CHAIN REACHED**, movie/tv = 0 stream, Repair-éligible. Fast `46284168770` a démontré le nouveau choix familial exact-current (PrimeWire choisi, Corsflix différé) puis un progrès player; Learning `46284435106` a évité v2 et obtenu au 3e essai `player_protocol_family_replay_v1` → player, 54/54 requêtes provider, 18 réponses player 2xx HTML, 0 stream/playable.
+- Deux causes de perte same-run sont maintenant corrigées sur main : `chain_terminal_gap → player` devient un follow-up `media_extraction_gap`, et un progrès causal au 3e essai d'un oracle isolé réserve exactement **une** 4e tentative de convergence (jamais une 5e).
+- Learning ciblé PrimeWire réarmé pour démontrer la boucle complète dans un seul run : follow-up causal → réserve convergence → successeur media/document-request réellement généré/exécuté/retesté. Aucun seuil d'identité/playback ou publication n'est relâché. **0 réparation au lancement**.
+
 ## 2026-11-29 — Learning : réserve de convergence après progrès au 3e essai (0 réparation au commit)
 
 - Preuve réelle PrimeWire : Fast `46284168770` a correctement choisi PrimeWire devant Corsflix, puis `document_request_contract_mining_v2` a produit un progrès non publiable jusqu'au player. Learning `46284435106` a ensuite **évité de rejouer v2** et exécuté trois hypothèses distinctes : `provider_origin_failover_v1` (aucun gain), `provider_session_bootstrap_replay_v1` (amplification sans frontière), puis `player_protocol_family_replay_v1` qui a de nouveau obtenu `sandbox_diagnostic_progress:provider-frontier:player,provider-requests`. Le run s'est arrêté immédiatement après ce troisième essai : 0 stream/playable, 0 proposition provider.
