@@ -189,6 +189,7 @@ const POST_EXHAUSTION_STRATEGIES = {
   ],
   media_extraction_gap: [
     { profile: "document_request_contract_mining_v2", method: "scripted-player-request-contract-mining" },
+    { profile: "document_request_contract_mining_v6", method: "brain-evolved-executable-transition" },
     { profile: "document_request_contract_mining_v5", method: "brain-evolved-executable-transition" },
     { profile: "document_request_contract_mining_v4", method: "brain-evolved-executable-transition" },
     { profile: "document_request_contract_mining_v3", method: "brain-evolved-executable-transition" },

@@ -49,6 +49,16 @@ Method: isolate the minimal browser-only requirement (JavaScript execution, cook
 
 Acceptance: same provider route succeeds through the bounded bridge; cookies/session remain provider-scoped; no provider-code mutation; playback proof required before status promotion
 
+### representative_native_transport_alignment_v1 — harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable
+
+Providers: film-a-revoir, voirserie
+
+Trigger: GitHub Node/browser transport is challenged or diverges before provider-code breakage is established
+
+Method: use census harnessTransportClass to replay provider-owned safe routes under the closest audited native TV/mobile HTTP policy; classify native-policy-reachable, browser-profile-only, native-policy-inconclusive or all-transports-challenged before any provider mutation
+
+Acceptance: harness/client divergence classified; browser or native transport reachability is not promoted to playback; provider JS mutation remains forbidden without implementation evidence
+
 ### representative_native_transport_alignment_v1 — harness-compatibility|mixed_embed_resolver|harness:native-policy-inconclusive
 
 Providers: watch-cartoon-online
@@ -59,22 +69,12 @@ Method: use census harnessTransportClass to replay provider-owned safe routes un
 
 Acceptance: harness/client divergence classified; browser or native transport reachability is not promoted to playback; provider JS mutation remains forbidden without implementation evidence
 
-### representative_native_transport_alignment_v1 — harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable
-
-Providers: voirserie
-
-Trigger: GitHub Node/browser transport is challenged or diverges before provider-code breakage is established
-
-Method: use census harnessTransportClass to replay provider-owned safe routes under the closest audited native TV/mobile HTTP policy; classify native-policy-reachable, browser-profile-only, native-policy-inconclusive or all-transports-challenged before any provider mutation
-
-Acceptance: harness/client divergence classified; browser or native transport reachability is not promoted to playback; provider JS mutation remains forbidden without implementation evidence
-
-### document_request_contract_mining_v5 — known-family-exhaustion|media_extraction_gap|document_request_contract_mining_v2
+### document_request_contract_mining_v6 — known-family-exhaustion|media_extraction_gap|document_request_contract_mining_v2
 
 Providers: shuttletv
 
 Trigger: A deferred or explicitly FORCE-targeted Repair representative has execution-observed negative evidence for installed media_extraction_gap mechanisms, including document_request_contract_mining_v2; no newer installed implementation of that mechanism family remains untried.
 
-Method: derive a semantically new executable child document_request_contract_mining_v5 from document_request_contract_mining_v2; change evidence or transition primitives rather than numeric budgets, preserve the causal failure family, and require applied-byte playback and identity proof before sibling transfer
+Method: derive a semantically new executable child document_request_contract_mining_v6 from document_request_contract_mining_v2; change evidence or transition primitives rather than numeric budgets, preserve the causal failure family, and require applied-byte playback and identity proof before sibling transfer
 
 Acceptance: new capability is causally distinguishable from existing families; bounded executable implementation exists; targeted test proves progress or resolution; identity/content safety is preserved; green-lane non-regression passes
