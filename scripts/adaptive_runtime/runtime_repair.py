@@ -2261,10 +2261,20 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
             request_recipes = _unique_request_recipes(current_request_recipes, provider_request_recipes, historical_provider_request_recipes, peer_request_recipes, limit=20)
             second_order_role_preferences = ["source", "api", "player", "episode", "detail", "other"]
     elif new_strategy_id == "player_response_continuation_v1":
-        search_paths = _unique_routes(configured_search, learned_search, peer_search, limit=5)
-        direct_paths = _unique_routes(configured_direct, learned_direct, [route for route in peer_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"episode"}], limit=5)
-        request_recipes = _unique_request_recipes(current_request_recipes, provider_request_recipes, historical_provider_request_recipes, peer_request_recipes, limit=10)
-        second_order_role_preferences = ["source", "api", "player", "episode", "detail", "other"]
+        # Preserve the observed player frontier; unlike the old route-only
+        # clone, the generator now executes response->request continuation.
+        search_paths = _unique_routes(learned_search, configured_search, limit=12)
+        direct_paths = _unique_routes(
+            [route for route in learned_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"detail", "episode"}],
+            [route for route in configured_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"detail", "episode"}],
+            limit=32,
+        )
+        request_recipes = _unique_request_recipes(
+            current_request_recipes, provider_request_recipes, positive_request_recipes, limit=40
+        )
+        second_order_role_preferences = ["player", "source", "api", "episode", "detail", "other"]
+        if experiment_failure == "media_extraction_gap":
+            inline_token_resolver_contract = "same-origin-api-lien-j-l-v1"
     elif new_strategy_id == "player_script_request_bootstrap_v1":
         search_paths = _unique_routes(configured_search, learned_search, peer_search, limit=10)
         direct_paths = _unique_routes(configured_direct, learned_direct, [route for route in peer_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"episode"}], limit=10)
@@ -2549,6 +2559,7 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         or generated_document_request
         or session_bootstrap_media_followup
         or new_strategy_id == "external_player_script_request_bootstrap_v1"
+        or new_strategy_id == "player_response_continuation_v1"
         or llm_experiment.get("documentRequestMining") is True
     )
     scripted_request_mining = (
@@ -2556,6 +2567,7 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         or generated_document_request
         or session_bootstrap_media_followup
         or new_strategy_id == "external_player_script_request_bootstrap_v1"
+        or new_strategy_id == "player_response_continuation_v1"
     )
     session_bootstrap = new_strategy_id == "provider_session_bootstrap_replay_v1" or llm_experiment.get("sessionBootstrap") is True
 
