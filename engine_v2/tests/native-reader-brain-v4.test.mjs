@@ -9,6 +9,7 @@ const cases = [
   [{ stages: { reader: { attempted: true, state: 'error', httpStatus: 404, failureStage: 'http_gone' } } }, 'playback_http_gone', 'refresh-terminal-media-candidate'],
   [{ stages: { reader: { attempted: true, state: 'error', httpStatus: 429, failureStage: 'http_rate_limit' } } }, 'playback_rate_limited', 'respect-media-rate-limit'],
   [{ stages: { reader: { attempted: true, state: 'timeout', failureStage: 'timeout' } } }, 'playback_timeout', 'diagnose-native-reader-timeout'],
+  [{ stages: { reader: { attempted: true, state: 'timeout', failureStage: 'timeout', failureClass: 'playback_telemetry_unresolved' } } }, 'playback_telemetry_unresolved', 'trace-native-playback-before-provider-repair'],
   [{ stages: { reader: { attempted: true, state: 'error', failureStage: 'dns' } } }, 'playback_dns', 'repair-media-host-resolution'],
   [{ stages: { reader: { attempted: true, state: 'error', failureStage: 'tls' } } }, 'playback_tls', 'repair-media-tls-path'],
   [{ stages: { reader: { attempted: true, state: 'error', failureStage: 'parser' } } }, 'playback_parser', 'resolve-real-media-not-wrapper'],

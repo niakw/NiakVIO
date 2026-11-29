@@ -27,6 +27,18 @@ assert.equal(readerFailureClass({ state: 'error', failureStage: 'http_access', h
 assert.equal(readerFailureClass({ state: 'error', httpStatus: 404 }), 'playback_http_gone');
 assert.equal(readerFailureClass({ state: 'error', httpStatus: 429 }), 'playback_rate_limited');
 assert.equal(readerFailureClass({ state: 'timeout' }), 'playback_timeout');
+const tvUnattributed = {
+  client: 'tv', state: 'timeout', failureStage: 'timeout',
+  errorCode: 'READER_TIMEOUT', httpStatus: 0, loadBytes: 0,
+  videoWidth: 0, videoHeight: 0, mediaDataType: -1,
+};
+assert.equal(readerFailureClass(tvUnattributed), 'playback_telemetry_unresolved');
+assert.equal(readerFailureDomain(tvUnattributed), 'unresolved_media');
+assert.equal(providerMutationEligible(tvUnattributed), false);
+assert.equal(isReaderFailure(tvUnattributed), true);
+assert.equal(readerFailureClass({ ...tvUnattributed, loadBytes: 2048 }), 'playback_timeout');
+assert.equal(readerFailureClass({ ...tvUnattributed, client: 'mobile' }), 'playback_timeout');
+assert.equal(readerFailureClass({ ...tvUnattributed, errorCode: 'ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT' }), 'playback_timeout');
 assert.equal(readerFailureClass({ state: 'error', failureStage: 'parser' }), 'playback_parser');
 assert.equal(readerFailureClass({ state: 'error', failureStage: 'decoder' }), 'playback_decoder');
 assert.equal(isReaderFailure({ state: 'ready' }), false);

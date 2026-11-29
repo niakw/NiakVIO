@@ -45,6 +45,7 @@ const UNRESOLVED_MEDIA_FAILURE_CLASSES = new Set([
   'playback_audio_languages_unverified',
   'playback_subtitle_tracks_unverified',
   'playback_subtitle_languages_unverified',
+  'playback_telemetry_unresolved',
 ]);
 
 const HARNESS_OBSERVATION_FAILURE_CLASSES = new Set([
@@ -113,6 +114,20 @@ function readerFailureClass(row = {}) {
   // A nominal READY event cannot override a *typed* terminal failure.
   if (state === 'short_media') return 'short_media';
   if (state === 'duration_unknown') return 'playback_duration_unknown';
+  // Official Android TV timed out waiting for LastPlaybackDiagnostics, but
+  // emitted no player HTTP/load/video telemetry. This cannot distinguish
+  // a stuck player route/observer from a stalled HLS segment. Do not assign
+  // provider ownership until an actual native-reader failure is captured.
+  if (String(row.client || '').trim().toLowerCase() === 'tv'
+      && state === 'timeout' && stage === 'timeout'
+      && String(row.errorCode ?? row.error_code ?? '') === 'READER_TIMEOUT'
+      && status === 0
+      && Number(row.loadBytes ?? row.load_bytes ?? -1) === 0
+      && Number(row.videoWidth ?? row.video_width ?? -1) === 0
+      && Number(row.videoHeight ?? row.video_height ?? -1) === 0
+      && Number(row.mediaDataType ?? row.media_data_type ?? 0) === -1) {
+    return 'playback_telemetry_unresolved';
+  }
   if (READER_FAILURE_CLASSES[stage]) return READER_FAILURE_CLASSES[stage];
   if ([401, 403, 407, 451].includes(status)) return 'playback_http_access';
   if ([404, 410].includes(status)) return 'playback_http_gone';
