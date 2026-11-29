@@ -88,6 +88,18 @@ salvage_options = runtime._adaptive_runtime_options(
 )
 assert salvage_options and salvage_options["runtime_response_salvage"] is True, salvage_options
 
+# Response-shape inference is specifically selected after successful player
+# responses still yield no terminal media. It must therefore capture the
+# provider's already-issued successful response bodies and run the bounded
+# recursive media inference over those bytes; otherwise this Bloc only changes
+# route ordering while never observing the response shape it claims to infer.
+shape_options = runtime._adaptive_runtime_options(
+    candidate("media_response_shape_inference_v1", "media_extraction_gap", "CHAIN REACHED"),
+    config,
+)
+assert shape_options and shape_options["runtime_response_salvage"] is True, shape_options
+assert shape_options["new_strategy_id"] == "media_response_shape_inference_v1", shape_options
+
 terminal_options = runtime._adaptive_runtime_options(
     candidate("terminal_transition_graph_v1", "chain_terminal_gap", "CHAIN REACHED"),
     {
@@ -235,6 +247,9 @@ salvage_js = generator.apply(
     },
 )
 
+shape_js = generator.apply(base_salvage, shape_options)
+assert '"runtimeResponseSalvage":true' in shape_js, shape_js
+
 def run_node(module_source: str, scenario: str) -> dict:
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
@@ -308,6 +323,9 @@ assert any(str(row.get("url") or "").endswith("/the-colony.m3u8") for row in ali
 
 salvage_result = run_node(salvage_js, "salvage")
 assert any(str(row.get("url") or "").endswith("/interstellar.m3u8") for row in salvage_result["rows"]), salvage_result
+
+shape_result = run_node(shape_js, "salvage")
+assert any(str(row.get("url") or "").endswith("/interstellar.m3u8") for row in shape_result["rows"]), shape_result
 
 # Real execution proof 3: a CHAIN REACHED provider stops after a valid detail
 # response. The Brain must use provider-owned route templates as recognition

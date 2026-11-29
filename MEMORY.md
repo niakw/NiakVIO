@@ -1,3 +1,10 @@
+## 2026-11-29 — Bloc response-shape: observer réellement les réponses runtime (0 réparation au commit)
+
+- Base `93969fbb025cc7fb892474aff57015cd58e990d8`. Les Learning réels skstream/shuttletv/hianime convergent vers `media_extraction_gap` après réponses player réussies, mais `media_response_shape_inference_v1` n'activait pas `runtime_response_salvage`. Le générateur contient déjà une capture bornée des réponses `fetch` réussies et `salvageRuntimeResponses()`; le profil supposé inférer la forme de réponse ne consommait donc pas les corps runtime qu'il devait analyser.
+- Correction générique dans `scripts/adaptive_runtime/runtime_repair.py`: `media_response_shape_inference_v1` active désormais cette capture/salvage existante. Aucun nouveau domaine, endpoint, cookie, token, bypass WAF ou route provider-spécifique n'est ajouté. Les mêmes limites de taille, nombre de réponses, profondeur, identité, terminal media, retest et publication restent en vigueur.
+- Contrat renforcé dans `brain_third_order_strategy_runtime_test.py`: options du Bloc = salvage actif, puis exécution Node réelle d'un provider qui reçoit un JSON 2xx contenant un média mais retourne `[]`; le profil response-shape doit récupérer le média terminal via le mécanisme partagé. Ce test doit être qualifié en CI exacte avant de compter le mécanisme comme démontré.
+- Cible causale immédiate: famille `player response 2xx -> 0 terminal media` représentée par skstream/shuttletv/hianime. **0 réparation certifiée** à ce checkpoint.
+
 ## 2026-11-29 — Fast 46204031778 : scheduler exact correct, assertion de forme corrigée (0 réparation)
 
 - Fast Moiflix [46204031778](https://github.com/niakw/NiakVIO/actions/runs/46204031778), source `c0c42b56228296fb0606d21ff0fd245c8d23121d`, arrêté au préflight **avant Repair**.

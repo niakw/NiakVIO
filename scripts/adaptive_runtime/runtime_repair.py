@@ -2448,6 +2448,7 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
     runtime_response_salvage = (
         new_strategy_id in {
             "runtime_response_salvage_v1",
+            "media_response_shape_inference_v1",
             "terminal_transition_graph_v1",
             "route_transition_graph_v2",
         }
