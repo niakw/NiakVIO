@@ -652,6 +652,74 @@ function postExhaustionStrategyHint(failureClass, memoryRows, rotateEvery, prefe
   return { profile: "", method: "", index: -1, sourceFailureClass: "", strategyImplementationFingerprint: "" };
 }
 
+
+function historicallyAttestedPlayerResponseContinuation(providerId, parentSha256) {
+  // Only an exact-parent, prior SOURCE-GENERATED execution may turn an old
+  // census search_gap into a one-shot media-extraction scheduling hypothesis.
+  // Read source-pinned, sanitized FORCE reports already persisted by Repair.
+  // No URL, headers, cookies, response bodies, or candidate source are loaded.
+  const parent = stringValue(parentSha256).toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(parent) || !providerId) return false;
+  let names = [];
+  try {
+    names = fs.readdirSync("automation")
+      .filter((name) => /^provider-brain-repair-[0-9]{8,18}\.json$/.test(name))
+      .sort((a, b) => Number(b.match(/[0-9]{8,18}/)?.[0] || 0) - Number(a.match(/[0-9]{8,18}/)?.[0] || 0))
+      .slice(0, 64);
+  } catch (_error) { return false; }
+  for (const name of names) {
+    let report;
+    try { report = JSON.parse(fs.readFileSync("automation/" + name, "utf8")); }
+    catch (_error) { continue; }
+    if (!isRecord(report) || finiteNumber(report.acceptedRepairCount, -1) !== 0) continue;
+    const identity = asRecord(report.experienceMemory);
+    const runId = name.match(/[0-9]{8,18}/)?.[0] || "";
+    if (stringValue(identity.sourceRunId) !== runId + "-pre-repair"
+      || stringValue(report.sourceCensusRunId) !== identity.sourceRunId
+      || !/^[0-9a-f]{40}$/.test(stringValue(identity.sourceSha).toLowerCase())
+      || !stringArray(report.selectedProviders).some((id) => id.toLowerCase() === providerId)
+      || !stringArray(report.deferredLearningProviders).some((id) => id.toLowerCase() === providerId)) continue;
+    const hint = asRecord(asRecord(report.learningPreferredHandoffs)[providerId]);
+    if (hint.proofAuthority !== false || hint.publicationAuthority !== false
+      || stringValue(hint.failureClass) !== "media_extraction_gap"
+      || stringValue(hint.deepestStage) !== "player"
+      || stringValue(hint.profile) !== "document_request_contract_mining_v2"
+      || stringValue(hint.sourceProfile) !== "external_player_script_request_bootstrap_v1"
+      || finiteNumber(hint.successfulPlayerResponseCount, 0) <= 0
+      || finiteNumber(hint.successfulPlayerResponseDelta, 0) <= 0
+      || finiteNumber(hint.providerRequestDelta, 0) <= 0
+      || !stringArray(hint.playerResponseKinds).includes("html")) continue;
+    for (const wave of asArray(report.waves)) {
+      for (const batch of asArray(asRecord(wave).batches)) {
+        if (!isRecord(batch) || batch.causalProgressObserved !== true
+          || !stringArray(batch.providers).some((id) => id.toLowerCase() === providerId)) continue;
+        const brain = asRecord(batch.brain);
+        const bounded = asRecord(asRecord(brain.learningPreferredHandoffs)[providerId]);
+        if (stringValue(bounded.profile) !== stringValue(hint.profile)
+          || finiteNumber(bounded.successfulPlayerResponseDelta, 0)
+            !== finiteNumber(hint.successfulPlayerResponseDelta, 0)) continue;
+        const attempts = asArray(brain.attemptDiagnostics).filter(isRecord);
+        const generated = new Set(attempts.filter((row) => (
+          stringValue(row.provider).toLowerCase() === providerId
+          && stringValue(row.phase) === "attempts"
+          && stringValue(row.status) === "generated"
+          && stringValue(row.profile) === hint.sourceProfile
+          && stringValue(row.parentSha256).toLowerCase() === parent
+          && /^[0-9a-f]{64}$/.test(stringValue(row.repairSha256).toLowerCase())
+        )).map((row) => stringValue(row.repairSha256).toLowerCase()));
+        if (!generated.size) continue;
+        if (attempts.some((row) => (
+          stringValue(row.provider).toLowerCase() === providerId
+          && stringValue(row.phase) === "exploration_progress"
+          && stringValue(row.profile) === hint.sourceProfile
+          && generated.has(stringValue(row.repairSha256).toLowerCase())
+        ))) return true;
+      }
+    }
+  }
+  return false;
+}
+
 function canonicalFailureClass(value) {
   return stringValue(value).toLowerCase().replaceAll("-", "_");
 }
@@ -1356,21 +1424,37 @@ function buildPlan(item) {
           <= finiteNumber(execution.identityContradictionsBefore, 0);
     })
   );
-  const forcePreferredCausalFailureClass = forcePlayerScriptCausalBridge
+  // The distinct response-continuation executor requires real *previous*
+  // external-script player HTML, not a census classification or a FORCE label.
+  // The reports are bound to current parent bytes, generated child bytes, and
+  // a matching sandbox-only causal progression. Exact implementation negative
+  // memory is still enforced by postExhaustionStrategyHint below.
+  const forcePlayerResponseContinuationBridge = (
+    explorationMode && !learningMode
+    && forcePreferredProfile === "player_response_continuation_v1"
+    && canonicalFailureClass(evidence.failureClass) !== "media_extraction_gap"
+    && historicallyAttestedPlayerResponseContinuation(
+      providerId, candidate.parentArtifactSha256,
+    )
+  );
+  const forcePreferredMediaBridge = (
+    forcePlayerScriptCausalBridge || forcePlayerResponseContinuationBridge
+  );
+  const forcePreferredCausalFailureClass = forcePreferredMediaBridge
     ? "media_extraction_gap" : evidence.failureClass;
   const forcePreferredCandidateProfiles = postExhaustionCandidates(forcePreferredCausalFailureClass)
     .map((row) => stringValue(row.profile))
     .filter(Boolean);
   const forcePreferredEligible = (
     explorationMode && !learningMode
-    && (!experimentExhausted || forcePlayerScriptCausalBridge)
+    && (!experimentExhausted || forcePreferredMediaBridge)
     && Boolean(forcePreferredProfile)
     && forcePreferredCandidateProfiles.includes(forcePreferredProfile)
   );
   const earlyForceHint = forcePreferredEligible
     ? postExhaustionStrategyHint(
         forcePreferredCausalFailureClass,
-        forcePlayerScriptCausalBridge ? providerCurrentMemory : causalFamilyMemoryMatches,
+        forcePreferredMediaBridge ? providerCurrentMemory : causalFamilyMemoryMatches,
         rotateEvery, forcePreferredProfile, sourceEligibility, providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
@@ -1877,7 +1961,8 @@ function buildPlan(item) {
     strategyEscalated,
     forcePreferredRequested: forcePreferredProfile,
     forcePreferredSelected,
-    forcePreferredCausalBridge: forcePlayerScriptCausalBridge,
+    forcePreferredCausalBridge: forcePreferredMediaBridge,
+    forcePlayerResponseContinuationBridge,
     forcePreferredCausalFailureClass: stringValue(forcePreferredCausalFailureClass),
     learningPreferredRequested: learningPreferredProfile,
     learningPreferredFailureClass,
