@@ -4027,6 +4027,108 @@
         "/direct/index.php?url=aHR0cHM6Ly9teS5nZHNpeHRlZW4zNTNqb3NobW92aWVzY29tLndvcmtlcnMuZGV2LzA6L3dlYi9Ib3VzZS5PZi5UaGUuRHJhZ29uL1MwMy8yMTYwcC54MjY0L0hvdXNlLk9mLlRoZS5EcmFnb24uUzAzRTAxLjIxNjBwLkhpbmRpLkVuZ2xpc2guRXN1YnMubWt2&redirectid=1788991013"
       ]
     },
+    "kurage": {
+      "source": {
+        "kind": "upstream",
+        "sourceId": "aio",
+        "sha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+        "providerUrl": "https://raw.githubusercontent.com/NuvioPlugin/All-in-One-Nuvio/refs/heads/main/providers/kurage.js",
+        "wantedSha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+        "capturedAt": "2026-09-01T19:53:09+00:00",
+        "currentSha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+        "mode": "lkg-current-byte-exact"
+      },
+      "routeData": [
+        {
+          "route": "/meta/series/tt3909224.json",
+          "origin": "https://v3-cinemeta.strem.io",
+          "role": "detail",
+          "method": "GET",
+          "semanticType": "anime",
+          "fixture": "the-seven-deadly-sins-2014-s01e01",
+          "requestIndex": 2,
+          "providerValueCorrelation": false,
+          "externalIdentityCorrelation": false,
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "accept": "application/json, text/plain, */*",
+              "accept-language": "en-US,en;q=0.9",
+              "origin": "https://kurage.live",
+              "referer": "https://kurage.live/",
+              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            }
+          },
+          "requestSpecReusable": true,
+          "requestSpecSubstitutions": [],
+          "requestSpecResidue": [],
+          "proofBodyKind": "none",
+          "proofBodyValues": {},
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "proofModelVersion": 5,
+          "source": {
+            "kind": "upstream",
+            "sourceId": "aio",
+            "sha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+            "providerUrl": "https://raw.githubusercontent.com/NuvioPlugin/All-in-One-Nuvio/refs/heads/main/providers/kurage.js",
+            "wantedSha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+            "capturedAt": "2026-09-01T19:53:09+00:00",
+            "currentSha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+            "mode": "lkg-current-byte-exact"
+          },
+          "taskStreamCount": 2,
+          "taskRawStreamCount": 2,
+          "taskLastRequestIndex": 4
+        },
+        {
+          "route": "/api/trpc/catalog.anilistInfo,episodes.source,episodes.source?batch=1&input={%220%22:{%22json%22:{%22id%22:20789}}%2C%221%22:{%22json%22:{%22animeId%22:20789%2C%22episode%22:1%2C%22language%22:%22sub%22}}%2C%222%22:{%22json%22:{%22animeId%22:20789%2C%22episode%22:1%2C%22language%22:%22dub%22}}}",
+          "origin": "https://kurage.live",
+          "role": "api",
+          "method": "GET",
+          "semanticType": "anime",
+          "fixture": "the-seven-deadly-sins-2014-s01e01",
+          "requestIndex": 4,
+          "providerValueCorrelation": false,
+          "externalIdentityCorrelation": false,
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "accept": "application/json, text/plain, */*",
+              "accept-language": "en-US,en;q=0.9",
+              "origin": "https://kurage.live",
+              "referer": "https://kurage.live/",
+              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            }
+          },
+          "requestSpecReusable": true,
+          "requestSpecSubstitutions": [],
+          "requestSpecResidue": [],
+          "proofBodyKind": "none",
+          "proofBodyValues": {},
+          "status": 200,
+          "contentType": "application/json",
+          "proofModelVersion": 5,
+          "source": {
+            "kind": "upstream",
+            "sourceId": "aio",
+            "sha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+            "providerUrl": "https://raw.githubusercontent.com/NuvioPlugin/All-in-One-Nuvio/refs/heads/main/providers/kurage.js",
+            "wantedSha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+            "capturedAt": "2026-09-01T19:53:09+00:00",
+            "currentSha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+            "mode": "lkg-current-byte-exact"
+          },
+          "taskStreamCount": 2,
+          "taskRawStreamCount": 2,
+          "taskLastRequestIndex": 4
+        }
+      ],
+      "routes": [
+        "/meta/series/tt3909224.json",
+        "/api/trpc/catalog.anilistInfo,episodes.source,episodes.source?batch=1&input={%220%22:{%22json%22:{%22id%22:20789}}%2C%221%22:{%22json%22:{%22animeId%22:20789%2C%22episode%22:1%2C%22language%22:%22sub%22}}%2C%222%22:{%22json%22:{%22animeId%22:20789%2C%22episode%22:1%2C%22language%22:%22dub%22}}}"
+      ]
+    },
     "movies4u": {
       "source": {
         "kind": "upstream",
@@ -5026,19 +5128,87 @@
     },
     "neko-sama": {
       "source": {
-        "kind": "upstream",
+        "kind": "upstream-current",
         "sourceId": "gowaru",
-        "sha256": "495ca8a7bf58d51cd3dbf2b1257e8cf5e1048c4f975eedc78716f70dbeab0aa6",
-        "providerUrl": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/refs/heads/main/providers/neko-sama.js",
-        "wantedSha256": "495ca8a7bf58d51cd3dbf2b1257e8cf5e1048c4f975eedc78716f70dbeab0aa6",
-        "capturedAt": "2026-09-01T19:52:18+00:00",
-        "currentSha256": "495ca8a7bf58d51cd3dbf2b1257e8cf5e1048c4f975eedc78716f70dbeab0aa6",
-        "mode": "lkg-current-byte-exact"
+        "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/neko-sama.js",
+        "sha256": "0c3513c70f19eabedc1da7444c410518dac6962d99252a35568ffa7002c2e96e"
       },
       "routeData": [
         {
-          "route": "/wp-content/themes/animestream-child/player/?source=embed&url=KVoJ9Uaxww4br46EcrpCuRn2zgvrXmIZXHYBJkYI7gFq1CPRr48GFmCaAXSLnEey0CnIPZDAFiffQHibasMvBjl8u77WYl6e/KAC8Iq1bgc%3D",
-          "origin": "https://animes-sama.su",
+          "route": "/fr/data/search.json",
+          "origin": "https://neko-sama.fr",
+          "role": "detail",
+          "method": "GET",
+          "semanticType": "anime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestIndex": 3,
+          "providerValueCorrelation": false,
+          "externalIdentityCorrelation": false,
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+              "accept-language": "fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            }
+          },
+          "requestSpecReusable": true,
+          "requestSpecSubstitutions": [],
+          "requestSpecResidue": [],
+          "proofBodyKind": "none",
+          "proofBodyValues": {},
+          "status": 200,
+          "contentType": "application/json",
+          "proofModelVersion": 5,
+          "source": {
+            "kind": "upstream-current",
+            "sourceId": "gowaru",
+            "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/neko-sama.js",
+            "sha256": "0c3513c70f19eabedc1da7444c410518dac6962d99252a35568ffa7002c2e96e"
+          },
+          "taskStreamCount": 4,
+          "taskRawStreamCount": 4,
+          "taskLastRequestIndex": 12
+        },
+        {
+          "route": "/anime/{slug}",
+          "origin": "https://neko-sama.fr",
+          "role": "detail",
+          "method": "GET",
+          "semanticType": "anime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestIndex": 4,
+          "providerValueCorrelation": true,
+          "externalIdentityCorrelation": false,
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+              "accept-language": "fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            }
+          },
+          "requestSpecReusable": true,
+          "requestSpecSubstitutions": [],
+          "requestSpecResidue": [],
+          "proofBodyKind": "none",
+          "proofBodyValues": {},
+          "status": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "proofModelVersion": 5,
+          "source": {
+            "kind": "upstream-current",
+            "sourceId": "gowaru",
+            "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/neko-sama.js",
+            "sha256": "0c3513c70f19eabedc1da7444c410518dac6962d99252a35568ffa7002c2e96e"
+          },
+          "taskStreamCount": 4,
+          "taskRawStreamCount": 4,
+          "taskLastRequestIndex": 12
+        },
+        {
+          "route": "/embed-k1vb0xfb5gpe.html",
+          "origin": "https://ansembed.net",
           "role": "player",
           "method": "GET",
           "semanticType": "anime",
@@ -5050,8 +5220,9 @@
             "method": "GET",
             "headers": {
               "accept-language": "fr-FR,fr,en-US,en",
-              "referer": "https://animes-sama.su/",
-              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+              "origin": "https://ansembed.net/",
+              "referer": "https://ansembed.net/",
+              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
             }
           },
           "requestSpecReusable": true,
@@ -5060,25 +5231,21 @@
           "proofBodyKind": "none",
           "proofBodyValues": {},
           "status": 200,
-          "contentType": "text/html; charset=UTF-8",
+          "contentType": "text/html; charset=utf-8",
           "proofModelVersion": 5,
           "source": {
-            "kind": "upstream",
+            "kind": "upstream-current",
             "sourceId": "gowaru",
-            "sha256": "495ca8a7bf58d51cd3dbf2b1257e8cf5e1048c4f975eedc78716f70dbeab0aa6",
-            "providerUrl": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/refs/heads/main/providers/neko-sama.js",
-            "wantedSha256": "495ca8a7bf58d51cd3dbf2b1257e8cf5e1048c4f975eedc78716f70dbeab0aa6",
-            "capturedAt": "2026-09-01T19:52:18+00:00",
-            "currentSha256": "495ca8a7bf58d51cd3dbf2b1257e8cf5e1048c4f975eedc78716f70dbeab0aa6",
-            "mode": "lkg-current-byte-exact"
+            "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/neko-sama.js",
+            "sha256": "0c3513c70f19eabedc1da7444c410518dac6962d99252a35568ffa7002c2e96e"
           },
-          "taskStreamCount": 2,
-          "taskRawStreamCount": 2,
-          "taskLastRequestIndex": 6
+          "taskStreamCount": 4,
+          "taskRawStreamCount": 4,
+          "taskLastRequestIndex": 12
         },
         {
-          "route": "/wp-content/themes/animestream-child/player/?source=embed&url=KVoJ9Uaxww4br46EcrpCuRn2zgvrXmIZXHYBJkYI7gGVQMKSb11/jElLZKNcb2qvFq%2B6EWsefFQlmhq2QNyqpOEk4ylwQWyDjUqNd2Xvrn8%3D",
-          "origin": "https://animes-sama.su",
+          "route": "/embed-hg9srndukcud.html",
+          "origin": "https://ansembed.net",
           "role": "player",
           "method": "GET",
           "semanticType": "anime",
@@ -5090,8 +5257,9 @@
             "method": "GET",
             "headers": {
               "accept-language": "fr-FR,fr,en-US,en",
-              "referer": "https://animes-sama.su/",
-              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+              "origin": "https://ansembed.net/",
+              "referer": "https://ansembed.net/",
+              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
             }
           },
           "requestSpecReusable": true,
@@ -5100,26 +5268,24 @@
           "proofBodyKind": "none",
           "proofBodyValues": {},
           "status": 200,
-          "contentType": "text/html; charset=UTF-8",
+          "contentType": "text/html; charset=utf-8",
           "proofModelVersion": 5,
           "source": {
-            "kind": "upstream",
+            "kind": "upstream-current",
             "sourceId": "gowaru",
-            "sha256": "495ca8a7bf58d51cd3dbf2b1257e8cf5e1048c4f975eedc78716f70dbeab0aa6",
-            "providerUrl": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/refs/heads/main/providers/neko-sama.js",
-            "wantedSha256": "495ca8a7bf58d51cd3dbf2b1257e8cf5e1048c4f975eedc78716f70dbeab0aa6",
-            "capturedAt": "2026-09-01T19:52:18+00:00",
-            "currentSha256": "495ca8a7bf58d51cd3dbf2b1257e8cf5e1048c4f975eedc78716f70dbeab0aa6",
-            "mode": "lkg-current-byte-exact"
+            "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/neko-sama.js",
+            "sha256": "0c3513c70f19eabedc1da7444c410518dac6962d99252a35568ffa7002c2e96e"
           },
-          "taskStreamCount": 2,
-          "taskRawStreamCount": 2,
-          "taskLastRequestIndex": 6
+          "taskStreamCount": 4,
+          "taskRawStreamCount": 4,
+          "taskLastRequestIndex": 12
         }
       ],
       "routes": [
-        "/wp-content/themes/animestream-child/player/?source=embed&url=KVoJ9Uaxww4br46EcrpCuRn2zgvrXmIZXHYBJkYI7gFq1CPRr48GFmCaAXSLnEey0CnIPZDAFiffQHibasMvBjl8u77WYl6e/KAC8Iq1bgc%3D",
-        "/wp-content/themes/animestream-child/player/?source=embed&url=KVoJ9Uaxww4br46EcrpCuRn2zgvrXmIZXHYBJkYI7gGVQMKSb11/jElLZKNcb2qvFq%2B6EWsefFQlmhq2QNyqpOEk4ylwQWyDjUqNd2Xvrn8%3D"
+        "/fr/data/search.json",
+        "/anime/{slug}",
+        "/embed-k1vb0xfb5gpe.html",
+        "/embed-hg9srndukcud.html"
       ]
     },
     "netmirror": {
