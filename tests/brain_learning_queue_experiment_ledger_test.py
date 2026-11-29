@@ -390,6 +390,17 @@ assert queue.should_continue_bounded_oracle(
 assert queue.should_continue_bounded_oracle(
     ordinary_oracle, 3, isolated_oracle=True
 ) is False
+# A real causal frontier on attempt three earns one—and only one—same-run
+# convergence attempt. Ordinary/no-progress and sibling work remain unchanged.
+assert queue.should_continue_bounded_oracle(
+    ordinary_oracle, 3, isolated_oracle=True, last_attempt_causal_progress=True
+) is True
+assert queue.should_continue_bounded_oracle(
+    ordinary_oracle, 4, isolated_oracle=True, last_attempt_causal_progress=True
+) is False
+assert queue.should_continue_bounded_oracle(
+    ordinary_oracle, 3, isolated_oracle=False, last_attempt_causal_progress=True
+) is False
 assert queue.should_continue_bounded_oracle(
     ordinary_oracle, 1, isolated_oracle=False
 ) is False
@@ -758,6 +769,14 @@ assert queue.repair_executable_mutation_observed({
         "accepted": [], "rejected": [], "exploration_progress": [],
     }]},
 }) is False
+
+assert queue.repair_causal_progress_observed({
+    "report": {"rounds": [{"exploration_progress": [{"reason": "sandbox_diagnostic_progress:provider-frontier:player"}]}]}
+}) is True
+assert queue.repair_causal_progress_observed({
+    "report": {"rounds": [{"exploration_progress": [], "rejected": [{"reason": "no_playable"}]}]}
+}) is False
+
 assert queue.repair_executable_mutation_observed({
     "validationStatus": "rejected_incomplete_child",
     "report": {"rounds": [{

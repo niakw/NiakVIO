@@ -1,3 +1,10 @@
+## 2026-11-29 — Learning : réserve de convergence après progrès au 3e essai (0 réparation au commit)
+
+- Preuve réelle PrimeWire : Fast `46284168770` a correctement choisi PrimeWire devant Corsflix, puis `document_request_contract_mining_v2` a produit un progrès non publiable jusqu'au player. Learning `46284435106` a ensuite **évité de rejouer v2** et exécuté trois hypothèses distinctes : `provider_origin_failover_v1` (aucun gain), `provider_session_bootstrap_replay_v1` (amplification sans frontière), puis `player_protocol_family_replay_v1` qui a de nouveau obtenu `sandbox_diagnostic_progress:provider-frontier:player,provider-requests`. Le run s'est arrêté immédiatement après ce troisième essai : 0 stream/playable, 0 proposition provider.
+- Correction Brain-first : les oracles familiaux isolés gardent 3 essais normaux. **Uniquement si le 3e essai contient un vrai `exploration_progress` Deep**, une 4e tentative de convergence est autorisée pour exécuter le successeur rendu visible par la mémoire de phase. Il n'existe jamais de 5e essai; siblings/multi-provider restent à 1 et un 3e échec sans progrès reste terminal.
+- La tranche isolée passe de 240 à 360 s afin que cette 4e hypothèse conditionnelle puisse réellement être retestée au lieu de déclencher un second workflow. Aucun seuil playback/identité, provider, manifest, FORCE ou autorité de publication n'est relâché.
+- Tests ajoutés : 3e sans progrès = stop; 3e avec progrès = une convergence; 4e = stop; non-isolé = stop; détection `exploration_progress` explicite. **0 réparation certifiée au commit**.
+
 ## 2026-11-29 — PrimeWire : chain→player devient média-extraction dans le même run (0 réparation au commit)
 
 - Preuve réelle Learning `46284435106`, artefact `niakvio-brain-learning-state`: `player_protocol_family_replay_v1` sur PrimeWire a avancé **episode → player** sur le parent courant `81ee0287ce650b13b19434df9509b2264489a65560cfe96fec3b3351dea3e602`, avec **54/54 requêtes provider 2xx**, **18 réponses player 2xx**, `playerResponseKinds=[html]`, 0 stream/playable et 0 contradiction. Malgré cela aucun `FIELD_BRAIN_NETWORK_CAUSAL_FOLLOWUP` n'était produit.

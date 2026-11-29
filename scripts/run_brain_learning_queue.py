@@ -136,8 +136,11 @@ FAIR_HANDOFF_MULTI_MAX_SECONDS = 60
 # Progressive family dispatch gives unproven families one oracle only. A full
 # sandbox + strict Lab commonly consumes 60-100s, so 120s routinely generated
 # a second hypothesis without enough time to execute/validate it. Keep siblings
-# at 60s, but let the isolated oracle finish up to three bounded hypotheses.
-FAIR_HANDOFF_SINGLE_ORACLE_SECONDS = 240
+# at 60s. An isolated oracle normally stops after three bounded hypotheses,
+# but one third-attempt causal frontier gain may reserve a single convergence
+# attempt; 360s gives that exact successor time to execute instead of forcing a
+# second workflow while keeping the family oracle bounded.
+FAIR_HANDOFF_SINGLE_ORACLE_SECONDS = 360
 
 ANOMALY_SCORES = {
     "provider_unreachable": 120,
@@ -1146,24 +1149,33 @@ def should_continue_bounded_oracle(
     *,
     isolated_oracle: bool,
     max_attempts: int = 3,
+    last_attempt_causal_progress: bool = False,
 ) -> bool:
     """Spend an isolated family's oracle slice on bounded distinct hypotheses.
 
     Multi-provider/fanout phases still rotate after one ordinary experiment.
-    An isolated oracle may consume up to three attempts while current phase
-    memory advances variants/generations. Exact evolved-frontier continuation
-    remains available under the existing stricter rules.
+    An isolated oracle normally consumes up to three attempts. If—and only if—
+    attempt three produced an actual causal exploration frontier, reserve one
+    final convergence attempt so phase memory can execute the newly unlocked
+    successor in the same workflow. There is never a fifth attempt.
     """
+    base_limit = max(2, int(max_attempts))
+    convergence_attempt = bool(
+        isolated_oracle
+        and last_attempt_causal_progress
+        and int(attempts_this_phase) >= base_limit
+    )
+    effective_limit = base_limit + (1 if convergence_attempt else 0)
     if should_continue_evolved_frontier(
         plan,
         attempts_this_phase,
-        max_attempts=max_attempts,
+        max_attempts=effective_limit,
     ):
         return True
     if not isolated_oracle:
         return False
     if not (
-        1 <= int(attempts_this_phase) < max(2, int(max_attempts))
+        1 <= int(attempts_this_phase) < effective_limit
         and isinstance(plan, dict)
         and str(plan.get("action") or "") == "probe-targeted-repair"
         and bool([value for value in plan.get("allowedProfiles") or [] if str(value).strip()])
@@ -2416,6 +2428,17 @@ def repair_executable_mutation_observed(repair: dict[str, Any]) -> bool:
     return False
 
 
+def repair_causal_progress_observed(repair: dict[str, Any]) -> bool:
+    """Return only Deep's explicit safe causal-progress verdict for this attempt."""
+    report = repair.get("report") if isinstance(repair.get("report"), dict) else {}
+    for round_row in report.get("rounds") or []:
+        if not isinstance(round_row, dict):
+            continue
+        if any(isinstance(row, dict) for row in round_row.get("exploration_progress") or []):
+            return True
+    return False
+
+
 def source_contract_provider_states(
     order: list[str],
     frontier: set[str] | dict[str, Any],
@@ -3359,6 +3382,19 @@ def main() -> int:
                 state["lastFixture"] = final_lab.get("fixtureSlug")
                 state["lastClients"] = final_lab.get("clients")
                 attempts_this_phase += 1
+                last_attempt_causal_progress = repair_causal_progress_observed(repair)
+                if (
+                    isolated_family_oracle
+                    and attempts_this_phase == oracle_max_attempts
+                    and last_attempt_causal_progress
+                ):
+                    print(
+                        "FIELD_BRAIN_ORACLE_CONVERGENCE_RESERVE "
+                        f"provider={provider_id} attempts={attempts_this_phase} "
+                        "extra_attempts=1 reason=third-attempt-causal-progress "
+                        "proof_authority=false publication=false",
+                        flush=True,
+                    )
 
                 if provider_plan:
                     attempt_entries = phase_experiment_entries(
@@ -3413,19 +3449,20 @@ def main() -> int:
                         provider_plan,
                         attempts_this_phase,
                         isolated_oracle=isolated_family_oracle,
+                        last_attempt_causal_progress=last_attempt_causal_progress,
                     ):
                         break
                     continue
 
                 # Multi-provider Fast-Handoff still rotates after one complete
-                # ordinary experiment. An isolated family oracle may spend the
-                # rest of its 120 s slice on at most three phase-memory-advanced
-                # hypotheses; evolved post-g5 continuation stays bounded by the
-                # same limit.
+                # ordinary experiment. An isolated family oracle normally spends
+                # at most three hypotheses; one third-attempt causal gain may
+                # reserve exactly one convergence attempt for its successor.
                 if fair_handoff and attempts_this_phase >= 1 and not should_continue_bounded_oracle(
                     provider_plan,
                     attempts_this_phase,
                     isolated_oracle=isolated_family_oracle,
+                    last_attempt_causal_progress=last_attempt_causal_progress,
                 ):
                     break
     

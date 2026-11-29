@@ -25,7 +25,9 @@ assert "fastRepairHandoffParallelExecutionEnabled" in snippet
 assert "if fair_handoff and attempts_this_phase >= 1" in snippet
 assert "FAIR_HANDOFF_MIN_SECONDS = 30" in source
 assert "FAIR_HANDOFF_MULTI_MAX_SECONDS = 60" in source
-assert "FAIR_HANDOFF_SINGLE_ORACLE_SECONDS = 240" in source
+assert "FAIR_HANDOFF_SINGLE_ORACLE_SECONDS = 360" in source
+assert "FIELD_BRAIN_ORACLE_CONVERGENCE_RESERVE" in snippet
+assert "last_attempt_causal_progress=last_attempt_causal_progress" in snippet
 assert "FAIR_HANDOFF_MIN_SECONDS" in snippet
 assert "FAIR_HANDOFF_MULTI_MAX_SECONDS" in snippet
 assert "FAIR_HANDOFF_SINGLE_ORACLE_SECONDS" in snippet
