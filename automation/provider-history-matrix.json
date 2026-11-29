@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "providerCount": 140,
+  "providerCount": 132,
   "currentManifestVersion": "5.21.184",
   "snapshotRefs": {
     "tag_5_21_0": {
@@ -24,11 +24,11 @@
     "CANDIDATE_GREEN": 2,
     "CURRENT_RED": 6,
     "HISTORICAL_GREEN_UNRETESTED": 3,
-    "LEARN": 22,
+    "LEARN": 18,
     "PARTIAL": 1,
-    "PARTIAL_PROTECT": 2,
+    "PARTIAL_PROTECT": 1,
     "PROTECT": 2,
-    "UNVERIFIED": 101,
+    "UNVERIFIED": 98,
     "UPSTREAM_DRIFT": 1
   },
   "desktopMacFieldObservation": "No provider returned a visible result on Desktop macOS in the user's current field test.",
@@ -660,130 +660,6 @@
       "externalDriftAccepted": false
     },
     {
-      "provider": "allanime",
-      "name": "🌐 AllAnime",
-      "types": [
-        "anime"
-      ],
-      "languages": [
-        "en",
-        "ja"
-      ],
-      "family": "tmdb-direct-api",
-      "snapshots": {
-        "5.21.0": "1.0.21 / `7947316d3cbed215`",
-        "5.21.16": "1.0.23 / `7947316d3cbed215`",
-        "5.21.36": "1.0.30 / `4309c59ca0f5eaa8`",
-        "5.21.184": "1.0.77 / `0539ecc5f76224b0`"
-      },
-      "retainedGenerationCount": 0,
-      "publishedBaselineRetained": false,
-      "historical52136": {
-        "anime": "zero"
-      },
-      "currentPublishedGuard": {},
-      "currentTvField": [],
-      "learnOwned": true,
-      "priority": false,
-      "vfRegressionGuard": false,
-      "classification": "LEARN",
-      "historyVerdict": "Residual repair debt is already handed to LEARN.",
-      "action": "Do not spend manual Repair loops unless a shared family fix is proven.",
-      "snapshotStates": {
-        "5.21.0": {
-          "icon": "⚪",
-          "label": "provider-unreachable/inconclusive",
-          "source": "5.21.0 availability-report"
-        },
-        "5.21.16": {
-          "icon": "⚪",
-          "label": "provider-unreachable/inconclusive",
-          "source": "5.21.16 availability-report"
-        },
-        "5.21.36": {
-          "icon": "🔴",
-          "label": "no-streams",
-          "source": "5.21.36 provider-v3-quick-yield"
-        },
-        "5.21.184": {
-          "icon": "🟠",
-          "label": "learn-debt",
-          "source": "repair-handoff"
-        }
-      },
-      "regressionWatch": false,
-      "historicalPositiveVersions": [],
-      "historicalVerifiedLanes": [],
-      "currentVerifiedLanes": [],
-      "explicitCurrentFailedLanes": [],
-      "missingHistoricalVerifiedLanes": [],
-      "contractDrift": {
-        "historicalSemanticTypes": {
-          "5.21.0": [],
-          "5.21.16": [
-            "anime"
-          ],
-          "5.21.36": [
-            "anime"
-          ]
-        },
-        "historicalSemanticTypeSources": {
-          "5.21.0": "5.21.0-fixture-types-unproven-transport-only",
-          "5.21.16": "canonicalSupportedTypes",
-          "5.21.36": "canonicalSupportedTypes"
-        },
-        "historicalTransportTypes": {
-          "5.21.0": [
-            "anime"
-          ],
-          "5.21.16": [
-            "anime",
-            "movie",
-            "tv"
-          ],
-          "5.21.36": [
-            "anime",
-            "movie",
-            "tv"
-          ]
-        },
-        "semanticTypeFloor": [
-          "anime"
-        ],
-        "currentSemanticTypes": [
-          "anime"
-        ],
-        "currentSemanticTypeSource": "canonicalSupportedTypes",
-        "lostSemanticTypes": [],
-        "blockingLostSemanticTypes": [],
-        "unprovedSemanticReclassificationTypes": [],
-        "historicalFormats": [
-          "m3u8",
-          "mkv",
-          "mp4"
-        ],
-        "currentFormats": [
-          "m3u8",
-          "mkv",
-          "mp4"
-        ],
-        "hlsM3u8Lost": false,
-        "historicalLanguages": [
-          "en",
-          "ja"
-        ],
-        "currentLanguages": [
-          "en",
-          "ja"
-        ],
-        "lostLanguages": [],
-        "disabledAfterHistoricalEnabled": false
-      },
-      "nonRegressionStatus": "NO_HISTORICAL_GREEN",
-      "publicationProofRequired": false,
-      "externalDriftAccepted": false
-    },
-    {
       "provider": "allwish",
       "name": "🌟 All-Wish",
       "types": [
@@ -1150,12 +1026,12 @@
       },
       "currentPublishedGuard": {},
       "currentTvField": [],
-      "learnOwned": false,
+      "learnOwned": true,
       "priority": false,
       "vfRegressionGuard": false,
-      "classification": "UNVERIFIED",
-      "historyVerdict": "No current positive evidence is recorded.",
-      "action": "Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts.",
+      "classification": "LEARN",
+      "historyVerdict": "Residual repair debt is already handed to LEARN.",
+      "action": "Do not spend manual Repair loops unless a shared family fix is proven.",
       "snapshotStates": {
         "5.21.0": {
           "icon": "🟢",
@@ -1173,12 +1049,12 @@
           "source": "5.21.36 provider-v3-quick-yield"
         },
         "5.21.184": {
-          "icon": "⚪",
-          "label": "current-unverified",
-          "source": "no-current-proof"
+          "icon": "🟠",
+          "label": "learn-debt",
+          "source": "repair-handoff"
         }
       },
-      "regressionWatch": false,
+      "regressionWatch": true,
       "historicalPositiveVersions": [
         "5.21.0"
       ],
@@ -1244,7 +1120,7 @@
         "lostLanguages": [],
         "disabledAfterHistoricalEnabled": false
       },
-      "nonRegressionStatus": "REVALIDATION_REQUIRED",
+      "nonRegressionStatus": "HARD_REGRESSION",
       "publicationProofRequired": true,
       "externalDriftAccepted": false
     },
@@ -2273,124 +2149,6 @@
         ],
         "lostLanguages": [],
         "disabledAfterHistoricalEnabled": true
-      },
-      "nonRegressionStatus": "NO_HISTORICAL_GREEN",
-      "publicationProofRequired": false,
-      "externalDriftAccepted": false
-    },
-    {
-      "provider": "animevost-fr",
-      "name": "🇫🇷 AnimeVOST.fr",
-      "types": [
-        "anime"
-      ],
-      "languages": [
-        "fr"
-      ],
-      "family": "catalogue-html-embed",
-      "snapshots": {
-        "5.21.0": "—",
-        "5.21.16": "0.0.25 / `644a80e107ed66cc`",
-        "5.21.36": "0.0.39 / `80fa3a00000fc600`",
-        "5.21.184": "0.0.81 / `a47f44cd69693435`"
-      },
-      "retainedGenerationCount": 0,
-      "publishedBaselineRetained": false,
-      "historical52136": {
-        "anime": "zero",
-        "tv": "zero"
-      },
-      "currentPublishedGuard": {},
-      "currentTvField": [],
-      "learnOwned": true,
-      "priority": false,
-      "vfRegressionGuard": false,
-      "classification": "LEARN",
-      "historyVerdict": "Residual repair debt is already handed to LEARN.",
-      "action": "Do not spend manual Repair loops unless a shared family fix is proven.",
-      "snapshotStates": {
-        "5.21.0": {
-          "icon": "⚪",
-          "label": "no-report",
-          "source": "5.21.0 availability-report"
-        },
-        "5.21.16": {
-          "icon": "⚪",
-          "label": "provider-unreachable/inconclusive",
-          "source": "5.21.16 availability-report"
-        },
-        "5.21.36": {
-          "icon": "🔴",
-          "label": "no-streams",
-          "source": "5.21.36 provider-v3-quick-yield"
-        },
-        "5.21.184": {
-          "icon": "🟠",
-          "label": "learn-debt",
-          "source": "repair-handoff"
-        }
-      },
-      "regressionWatch": false,
-      "historicalPositiveVersions": [],
-      "historicalVerifiedLanes": [],
-      "currentVerifiedLanes": [],
-      "explicitCurrentFailedLanes": [],
-      "missingHistoricalVerifiedLanes": [],
-      "contractDrift": {
-        "historicalSemanticTypes": {
-          "5.21.0": [],
-          "5.21.16": [
-            "anime"
-          ],
-          "5.21.36": [
-            "anime"
-          ]
-        },
-        "historicalSemanticTypeSources": {
-          "5.21.0": "unproven-transport-only",
-          "5.21.16": "canonicalSupportedTypes",
-          "5.21.36": "canonicalSupportedTypes+anime-transport-alias-normalized"
-        },
-        "historicalTransportTypes": {
-          "5.21.0": [],
-          "5.21.16": [
-            "anime",
-            "movie",
-            "tv"
-          ],
-          "5.21.36": [
-            "anime",
-            "movie",
-            "tv"
-          ]
-        },
-        "semanticTypeFloor": [
-          "anime"
-        ],
-        "currentSemanticTypes": [
-          "anime"
-        ],
-        "currentSemanticTypeSource": "canonicalSupportedTypes",
-        "lostSemanticTypes": [],
-        "blockingLostSemanticTypes": [],
-        "unprovedSemanticReclassificationTypes": [],
-        "historicalFormats": [
-          "m3u8",
-          "mp4"
-        ],
-        "currentFormats": [
-          "m3u8",
-          "mp4"
-        ],
-        "hlsM3u8Lost": false,
-        "historicalLanguages": [
-          "fr"
-        ],
-        "currentLanguages": [
-          "fr"
-        ],
-        "lostLanguages": [],
-        "disabledAfterHistoricalEnabled": false
       },
       "nonRegressionStatus": "NO_HISTORICAL_GREEN",
       "publicationProofRequired": false,
@@ -7953,127 +7711,6 @@
       "externalDriftAccepted": false
     },
     {
-      "provider": "mallumv",
-      "name": "🌴 MalluMV",
-      "types": [
-        "movie"
-      ],
-      "languages": [
-        "ta",
-        "te",
-        "hi",
-        "ml",
-        "kn"
-      ],
-      "family": "catalogue-html-embed",
-      "snapshots": {
-        "5.21.0": "1.0.33 / `b4938cac084eca0e`",
-        "5.21.16": "1.0.64 / `863118576415a522`",
-        "5.21.36": "1.0.77 / `4b24dd9528fa01a3`",
-        "5.21.184": "1.0.131 / `2f3b735df87106ef`"
-      },
-      "retainedGenerationCount": 0,
-      "publishedBaselineRetained": false,
-      "historical52136": {
-        "movie": "zero"
-      },
-      "currentPublishedGuard": {},
-      "currentTvField": [],
-      "learnOwned": true,
-      "priority": false,
-      "vfRegressionGuard": false,
-      "classification": "LEARN",
-      "historyVerdict": "Residual repair debt is already handed to LEARN.",
-      "action": "Do not spend manual Repair loops unless a shared family fix is proven.",
-      "snapshotStates": {
-        "5.21.0": {
-          "icon": "🔴",
-          "label": "no-streams",
-          "source": "5.21.0 availability-report"
-        },
-        "5.21.16": {
-          "icon": "🔴",
-          "label": "unavailable",
-          "source": "5.21.16 availability-report"
-        },
-        "5.21.36": {
-          "icon": "🔴",
-          "label": "no-streams",
-          "source": "5.21.36 provider-v3-quick-yield"
-        },
-        "5.21.184": {
-          "icon": "🟠",
-          "label": "learn-debt",
-          "source": "repair-handoff"
-        }
-      },
-      "regressionWatch": false,
-      "historicalPositiveVersions": [],
-      "historicalVerifiedLanes": [],
-      "currentVerifiedLanes": [],
-      "explicitCurrentFailedLanes": [],
-      "missingHistoricalVerifiedLanes": [],
-      "contractDrift": {
-        "historicalSemanticTypes": {
-          "5.21.0": [],
-          "5.21.16": [],
-          "5.21.36": []
-        },
-        "historicalSemanticTypeSources": {
-          "5.21.0": "5.21.0-fixture-types-unproven-transport-only",
-          "5.21.16": "unproven-transport-only",
-          "5.21.36": "unproven-transport-only"
-        },
-        "historicalTransportTypes": {
-          "5.21.0": [
-            "movie"
-          ],
-          "5.21.16": [
-            "movie"
-          ],
-          "5.21.36": [
-            "movie"
-          ]
-        },
-        "semanticTypeFloor": [],
-        "currentSemanticTypes": [
-          "movie"
-        ],
-        "currentSemanticTypeSource": "supportedTypes-current-fallback",
-        "lostSemanticTypes": [],
-        "blockingLostSemanticTypes": [],
-        "unprovedSemanticReclassificationTypes": [],
-        "historicalFormats": [
-          "mkv",
-          "mp4"
-        ],
-        "currentFormats": [
-          "mkv",
-          "mp4"
-        ],
-        "hlsM3u8Lost": false,
-        "historicalLanguages": [
-          "hi",
-          "kn",
-          "ml",
-          "ta",
-          "te"
-        ],
-        "currentLanguages": [
-          "hi",
-          "kn",
-          "ml",
-          "ta",
-          "te"
-        ],
-        "lostLanguages": [],
-        "disabledAfterHistoricalEnabled": false
-      },
-      "nonRegressionStatus": "NO_HISTORICAL_GREEN",
-      "publicationProofRequired": false,
-      "externalDriftAccepted": false
-    },
-    {
       "provider": "meowtv",
       "name": "📺 MeowTV",
       "types": [
@@ -8195,12 +7832,12 @@
       "historical52136": {},
       "currentPublishedGuard": {},
       "currentTvField": [],
-      "learnOwned": false,
+      "learnOwned": true,
       "priority": false,
       "vfRegressionGuard": false,
-      "classification": "UNVERIFIED",
-      "historyVerdict": "No current positive evidence is recorded.",
-      "action": "Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts.",
+      "classification": "LEARN",
+      "historyVerdict": "Residual repair debt is already handed to LEARN.",
+      "action": "Do not spend manual Repair loops unless a shared family fix is proven.",
       "snapshotStates": {
         "5.21.0": {
           "icon": "⚪",
@@ -8218,9 +7855,9 @@
           "source": "5.21.36 provider-v3-quick-yield"
         },
         "5.21.184": {
-          "icon": "⚪",
-          "label": "current-unverified",
-          "source": "no-current-proof"
+          "icon": "🟠",
+          "label": "learn-debt",
+          "source": "repair-handoff"
         }
       },
       "regressionWatch": false,
@@ -8932,106 +8569,6 @@
         "historicalLanguages": [],
         "currentLanguages": [
           "fr"
-        ],
-        "lostLanguages": [],
-        "disabledAfterHistoricalEnabled": false
-      },
-      "nonRegressionStatus": "NO_HISTORICAL_GREEN",
-      "publicationProofRequired": false,
-      "externalDriftAccepted": false
-    },
-    {
-      "provider": "movy",
-      "name": "🔗 Movy",
-      "types": [
-        "movie",
-        "tv",
-        "anime"
-      ],
-      "languages": [
-        "en"
-      ],
-      "family": "—",
-      "snapshots": {
-        "5.21.0": "—",
-        "5.21.16": "—",
-        "5.21.36": "—",
-        "5.21.184": "1.0.12 / `66c4187eda282cd2`"
-      },
-      "retainedGenerationCount": 0,
-      "publishedBaselineRetained": false,
-      "historical52136": {},
-      "currentPublishedGuard": {},
-      "currentTvField": [],
-      "learnOwned": true,
-      "priority": false,
-      "vfRegressionGuard": false,
-      "classification": "LEARN",
-      "historyVerdict": "Residual repair debt is already handed to LEARN.",
-      "action": "Do not spend manual Repair loops unless a shared family fix is proven.",
-      "snapshotStates": {
-        "5.21.0": {
-          "icon": "⚪",
-          "label": "no-report",
-          "source": "5.21.0 availability-report"
-        },
-        "5.21.16": {
-          "icon": "⚪",
-          "label": "no-report",
-          "source": "5.21.16 availability-report"
-        },
-        "5.21.36": {
-          "icon": "⚪",
-          "label": "no-proof",
-          "source": "5.21.36 provider-v3-quick-yield"
-        },
-        "5.21.184": {
-          "icon": "🟠",
-          "label": "learn-debt",
-          "source": "repair-handoff"
-        }
-      },
-      "regressionWatch": false,
-      "historicalPositiveVersions": [],
-      "historicalVerifiedLanes": [],
-      "currentVerifiedLanes": [],
-      "explicitCurrentFailedLanes": [],
-      "missingHistoricalVerifiedLanes": [],
-      "contractDrift": {
-        "historicalSemanticTypes": {
-          "5.21.0": [],
-          "5.21.16": [],
-          "5.21.36": []
-        },
-        "historicalSemanticTypeSources": {
-          "5.21.0": "unproven-transport-only",
-          "5.21.16": "unproven-transport-only",
-          "5.21.36": "unproven-transport-only"
-        },
-        "historicalTransportTypes": {
-          "5.21.0": [],
-          "5.21.16": [],
-          "5.21.36": []
-        },
-        "semanticTypeFloor": [],
-        "currentSemanticTypes": [
-          "anime",
-          "movie",
-          "tv"
-        ],
-        "currentSemanticTypeSource": "supportedTypes-current-fallback",
-        "lostSemanticTypes": [],
-        "blockingLostSemanticTypes": [],
-        "unprovedSemanticReclassificationTypes": [],
-        "historicalFormats": [],
-        "currentFormats": [
-          "m3u8",
-          "mp4"
-        ],
-        "hlsM3u8Lost": false,
-        "historicalLanguages": [],
-        "currentLanguages": [
-          "en"
         ],
         "lostLanguages": [],
         "disabledAfterHistoricalEnabled": false
@@ -11317,7 +10854,7 @@
         "5.21.36": "—",
         "5.21.184": "1.0.0 / `80121809ed3d3735`"
       },
-      "retainedGenerationCount": 10,
+      "retainedGenerationCount": 0,
       "publishedBaselineRetained": false,
       "historical52136": {},
       "currentPublishedGuard": {},
@@ -11393,127 +10930,6 @@
         ],
         "lostLanguages": [],
         "disabledAfterHistoricalEnabled": false
-      },
-      "nonRegressionStatus": "NO_HISTORICAL_GREEN",
-      "publicationProofRequired": false,
-      "externalDriftAccepted": false
-    },
-    {
-      "provider": "sekai",
-      "name": "🌏 Sekai",
-      "types": [
-        "anime"
-      ],
-      "languages": [
-        "fr"
-      ],
-      "family": "slug-saga-inline-media",
-      "snapshots": {
-        "5.21.0": "1.0.48 / `7947316d3cbed215`",
-        "5.21.16": "1.0.50 / `7947316d3cbed215`",
-        "5.21.36": "1.0.68 / `cbb4ec48dfa2c28d`",
-        "5.21.184": "1.0.140 / `2b380ed1d91b6bc5`"
-      },
-      "retainedGenerationCount": 0,
-      "publishedBaselineRetained": false,
-      "historical52136": {
-        "anime": "zero",
-        "movie": "zero"
-      },
-      "currentPublishedGuard": {},
-      "currentTvField": [],
-      "learnOwned": true,
-      "priority": false,
-      "vfRegressionGuard": false,
-      "classification": "LEARN",
-      "historyVerdict": "Residual repair debt is already handed to LEARN.",
-      "action": "Do not spend manual Repair loops unless a shared family fix is proven.",
-      "snapshotStates": {
-        "5.21.0": {
-          "icon": "⚪",
-          "label": "provider-unreachable/inconclusive",
-          "source": "5.21.0 availability-report"
-        },
-        "5.21.16": {
-          "icon": "⚪",
-          "label": "provider-unreachable/inconclusive",
-          "source": "5.21.16 availability-report"
-        },
-        "5.21.36": {
-          "icon": "🔴",
-          "label": "no-streams",
-          "source": "5.21.36 provider-v3-quick-yield"
-        },
-        "5.21.184": {
-          "icon": "🟠",
-          "label": "learn-debt",
-          "source": "repair-handoff"
-        }
-      },
-      "regressionWatch": false,
-      "historicalPositiveVersions": [],
-      "historicalVerifiedLanes": [],
-      "currentVerifiedLanes": [],
-      "explicitCurrentFailedLanes": [],
-      "missingHistoricalVerifiedLanes": [],
-      "contractDrift": {
-        "historicalSemanticTypes": {
-          "5.21.0": [],
-          "5.21.16": [
-            "anime"
-          ],
-          "5.21.36": [
-            "anime"
-          ]
-        },
-        "historicalSemanticTypeSources": {
-          "5.21.0": "5.21.0-fixture-types-unproven-transport-only",
-          "5.21.16": "canonicalSupportedTypes+anime-transport-alias-normalized",
-          "5.21.36": "canonicalSupportedTypes+anime-transport-alias-normalized"
-        },
-        "historicalTransportTypes": {
-          "5.21.0": [
-            "anime",
-            "movie"
-          ],
-          "5.21.16": [
-            "anime",
-            "movie",
-            "tv"
-          ],
-          "5.21.36": [
-            "anime",
-            "movie",
-            "tv"
-          ]
-        },
-        "semanticTypeFloor": [
-          "anime"
-        ],
-        "currentSemanticTypes": [
-          "anime"
-        ],
-        "currentSemanticTypeSource": "canonicalSupportedTypes",
-        "lostSemanticTypes": [],
-        "blockingLostSemanticTypes": [],
-        "unprovedSemanticReclassificationTypes": [],
-        "historicalFormats": [
-          "mkv",
-          "mp4"
-        ],
-        "currentFormats": [
-          "mkv",
-          "mp4"
-        ],
-        "hlsM3u8Lost": false,
-        "historicalLanguages": [
-          "fr"
-        ],
-        "currentLanguages": [
-          "fr"
-        ],
-        "lostLanguages": [],
-        "disabledAfterHistoricalEnabled": true
       },
       "nonRegressionStatus": "NO_HISTORICAL_GREEN",
       "publicationProofRequired": false,
@@ -12036,151 +11452,6 @@
       "externalDriftAccepted": false
     },
     {
-      "provider": "streamzo",
-      "name": "🌊 StreamZo",
-      "types": [
-        "movie",
-        "tv",
-        "anime"
-      ],
-      "languages": [
-        "fr"
-      ],
-      "family": "catalogue-html",
-      "snapshots": {
-        "5.21.0": "1.0.62 / `0e0695a6398a6732`",
-        "5.21.16": "1.0.75 / `664cd45915ac001c`",
-        "5.21.36": "1.0.89 / `3ab1767966d7a1bc`",
-        "5.21.184": "1.0.177 / `583a1fdc826d779c`"
-      },
-      "retainedGenerationCount": 0,
-      "publishedBaselineRetained": false,
-      "historical52136": {
-        "anime": "zero",
-        "movie": "verified",
-        "tv": "wrong-content"
-      },
-      "currentPublishedGuard": {
-        "anime": "zero",
-        "movie": "verified",
-        "tv": "wrong-content"
-      },
-      "currentTvField": [
-        {
-          "fixture": "Interstellar",
-          "semanticType": "movie"
-        }
-      ],
-      "learnOwned": true,
-      "priority": false,
-      "vfRegressionGuard": true,
-      "classification": "PARTIAL_PROTECT",
-      "historyVerdict": "Movie is field/current green; TV wrong-content is reproduced by historical 5.21.36 bytes.",
-      "action": "P0 TV identity in LEARN; freeze movie path.",
-      "snapshotStates": {
-        "5.21.0": {
-          "icon": "🟢",
-          "label": "healthy",
-          "source": "5.21.0 availability-report"
-        },
-        "5.21.16": {
-          "icon": "🟡",
-          "label": "provider-unreachable/playable-host",
-          "source": "5.21.16 availability-report"
-        },
-        "5.21.36": {
-          "icon": "🟡",
-          "label": "partial",
-          "source": "5.21.36 provider-v3-quick-yield"
-        },
-        "5.21.184": {
-          "icon": "🟡",
-          "label": "field-green/partial",
-          "source": "field+published-guard"
-        }
-      },
-      "regressionWatch": false,
-      "historicalPositiveVersions": [
-        "5.21.0"
-      ],
-      "historicalVerifiedLanes": [
-        "movie"
-      ],
-      "currentVerifiedLanes": [
-        "movie"
-      ],
-      "explicitCurrentFailedLanes": [
-        "anime",
-        "tv"
-      ],
-      "missingHistoricalVerifiedLanes": [],
-      "contractDrift": {
-        "historicalSemanticTypes": {
-          "5.21.0": [],
-          "5.21.16": [],
-          "5.21.36": [
-            "anime",
-            "movie",
-            "tv"
-          ]
-        },
-        "historicalSemanticTypeSources": {
-          "5.21.0": "5.21.0-fixture-types-unproven-transport-only",
-          "5.21.16": "unproven-transport-only",
-          "5.21.36": "canonicalSupportedTypes"
-        },
-        "historicalTransportTypes": {
-          "5.21.0": [
-            "anime",
-            "movie",
-            "tv"
-          ],
-          "5.21.16": [
-            "anime",
-            "movie",
-            "tv"
-          ],
-          "5.21.36": [
-            "anime",
-            "movie",
-            "tv"
-          ]
-        },
-        "semanticTypeFloor": [
-          "anime",
-          "movie",
-          "tv"
-        ],
-        "currentSemanticTypes": [
-          "anime",
-          "movie",
-          "tv"
-        ],
-        "currentSemanticTypeSource": "supportedTypes-current-fallback",
-        "lostSemanticTypes": [],
-        "blockingLostSemanticTypes": [],
-        "unprovedSemanticReclassificationTypes": [],
-        "historicalFormats": [
-          "m3u8"
-        ],
-        "currentFormats": [
-          "m3u8"
-        ],
-        "hlsM3u8Lost": false,
-        "historicalLanguages": [
-          "fr"
-        ],
-        "currentLanguages": [
-          "fr"
-        ],
-        "lostLanguages": [],
-        "disabledAfterHistoricalEnabled": true
-      },
-      "nonRegressionStatus": "PARTIAL_REGRESSION",
-      "publicationProofRequired": true,
-      "externalDriftAccepted": false
-    },
-    {
       "provider": "svstream",
       "name": "▶️ SvStream",
       "types": [
@@ -12274,125 +11545,6 @@
           "en"
         ],
         "lostLanguages": [],
-        "disabledAfterHistoricalEnabled": false
-      },
-      "nonRegressionStatus": "NO_HISTORICAL_GREEN",
-      "publicationProofRequired": false,
-      "externalDriftAccepted": false
-    },
-    {
-      "provider": "topcartoons",
-      "name": "🧸 TopCartoons",
-      "types": [
-        "movie",
-        "tv"
-      ],
-      "languages": [],
-      "family": "—",
-      "snapshots": {
-        "5.21.0": "1.0.14 / `820bdd5a5604e3c7`",
-        "5.21.16": "1.0.20 / `2c3468e6b56c3c83`",
-        "5.21.36": "1.0.27 / `bab4a32d76b15bdc`",
-        "5.21.184": "1.0.29 / `c7702656d086e3fa`"
-      },
-      "retainedGenerationCount": 0,
-      "publishedBaselineRetained": false,
-      "historical52136": {
-        "movie": "zero",
-        "tv": "zero"
-      },
-      "currentPublishedGuard": {},
-      "currentTvField": [],
-      "learnOwned": false,
-      "priority": false,
-      "vfRegressionGuard": false,
-      "classification": "UNVERIFIED",
-      "historyVerdict": "No current positive evidence is recorded.",
-      "action": "Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts.",
-      "snapshotStates": {
-        "5.21.0": {
-          "icon": "🟡",
-          "label": "provider-unreachable/playable-host",
-          "source": "5.21.0 availability-report"
-        },
-        "5.21.16": {
-          "icon": "🟡",
-          "label": "provider-unreachable/playable-host",
-          "source": "5.21.16 availability-report"
-        },
-        "5.21.36": {
-          "icon": "🔴",
-          "label": "no-streams",
-          "source": "5.21.36 provider-v3-quick-yield"
-        },
-        "5.21.184": {
-          "icon": "⚪",
-          "label": "current-unverified",
-          "source": "no-current-proof"
-        }
-      },
-      "regressionWatch": false,
-      "historicalPositiveVersions": [],
-      "historicalVerifiedLanes": [],
-      "currentVerifiedLanes": [],
-      "explicitCurrentFailedLanes": [],
-      "missingHistoricalVerifiedLanes": [],
-      "contractDrift": {
-        "historicalSemanticTypes": {
-          "5.21.0": [],
-          "5.21.16": [],
-          "5.21.36": [
-            "movie",
-            "tv"
-          ]
-        },
-        "historicalSemanticTypeSources": {
-          "5.21.0": "5.21.0-fixture-types-unproven-transport-only",
-          "5.21.16": "unproven-transport-only",
-          "5.21.36": "canonicalSupportedTypes"
-        },
-        "historicalTransportTypes": {
-          "5.21.0": [
-            "movie",
-            "tv"
-          ],
-          "5.21.16": [
-            "movie",
-            "tv"
-          ],
-          "5.21.36": [
-            "movie",
-            "tv"
-          ]
-        },
-        "semanticTypeFloor": [
-          "movie",
-          "tv"
-        ],
-        "currentSemanticTypes": [
-          "movie",
-          "tv"
-        ],
-        "currentSemanticTypeSource": "supportedTypes-current-fallback",
-        "lostSemanticTypes": [],
-        "blockingLostSemanticTypes": [],
-        "unprovedSemanticReclassificationTypes": [],
-        "historicalFormats": [
-          "m3u8",
-          "mp4"
-        ],
-        "currentFormats": [
-          "m3u8",
-          "mp4"
-        ],
-        "hlsM3u8Lost": false,
-        "historicalLanguages": [
-          "en"
-        ],
-        "currentLanguages": [],
-        "lostLanguages": [
-          "en"
-        ],
         "disabledAfterHistoricalEnabled": false
       },
       "nonRegressionStatus": "NO_HISTORICAL_GREEN",
@@ -14761,127 +13913,6 @@
       "externalDriftAccepted": false
     },
     {
-      "provider": "yflix",
-      "name": "🇾 YFlix",
-      "types": [
-        "movie",
-        "tv"
-      ],
-      "languages": [
-        "en"
-      ],
-      "family": "catalogue-html-embed",
-      "snapshots": {
-        "5.21.0": "1.1.21 / `5bc4a93d15c1f685`",
-        "5.21.16": "1.1.27 / `f6ff420bc7d5882a`",
-        "5.21.36": "1.1.41 / `e76f97e3ced0e815`",
-        "5.21.184": "1.1.84 / `d9a87c04b9e1aa32`"
-      },
-      "retainedGenerationCount": 0,
-      "publishedBaselineRetained": false,
-      "historical52136": {
-        "movie": "zero",
-        "tv": "zero"
-      },
-      "currentPublishedGuard": {},
-      "currentTvField": [],
-      "learnOwned": true,
-      "priority": false,
-      "vfRegressionGuard": false,
-      "classification": "LEARN",
-      "historyVerdict": "Residual repair debt is already handed to LEARN.",
-      "action": "Do not spend manual Repair loops unless a shared family fix is proven.",
-      "snapshotStates": {
-        "5.21.0": {
-          "icon": "🔴",
-          "label": "no-streams",
-          "source": "5.21.0 availability-report"
-        },
-        "5.21.16": {
-          "icon": "🔴",
-          "label": "no-streams",
-          "source": "5.21.16 availability-report"
-        },
-        "5.21.36": {
-          "icon": "🔴",
-          "label": "no-streams",
-          "source": "5.21.36 provider-v3-quick-yield"
-        },
-        "5.21.184": {
-          "icon": "🟠",
-          "label": "learn-debt",
-          "source": "repair-handoff"
-        }
-      },
-      "regressionWatch": false,
-      "historicalPositiveVersions": [],
-      "historicalVerifiedLanes": [],
-      "currentVerifiedLanes": [],
-      "explicitCurrentFailedLanes": [],
-      "missingHistoricalVerifiedLanes": [],
-      "contractDrift": {
-        "historicalSemanticTypes": {
-          "5.21.0": [],
-          "5.21.16": [],
-          "5.21.36": [
-            "movie",
-            "tv"
-          ]
-        },
-        "historicalSemanticTypeSources": {
-          "5.21.0": "5.21.0-fixture-types-unproven-transport-only",
-          "5.21.16": "unproven-transport-only",
-          "5.21.36": "canonicalSupportedTypes"
-        },
-        "historicalTransportTypes": {
-          "5.21.0": [
-            "movie",
-            "tv"
-          ],
-          "5.21.16": [
-            "movie",
-            "tv"
-          ],
-          "5.21.36": [
-            "movie",
-            "tv"
-          ]
-        },
-        "semanticTypeFloor": [
-          "movie",
-          "tv"
-        ],
-        "currentSemanticTypes": [
-          "movie",
-          "tv"
-        ],
-        "currentSemanticTypeSource": "supportedTypes-current-fallback",
-        "lostSemanticTypes": [],
-        "blockingLostSemanticTypes": [],
-        "unprovedSemanticReclassificationTypes": [],
-        "historicalFormats": [
-          "m3u8",
-          "mp4"
-        ],
-        "currentFormats": [
-          "m3u8",
-          "mp4"
-        ],
-        "hlsM3u8Lost": false,
-        "historicalLanguages": [
-          "en"
-        ],
-        "currentLanguages": [
-          "en"
-        ],
-        "lostLanguages": [],
-        "disabledAfterHistoricalEnabled": true
-      },
-      "nonRegressionStatus": "NO_HISTORICAL_GREEN",
-      "publicationProofRequired": false,
-      "externalDriftAccepted": false
-    },
-    {
       "provider": "youtitou",
       "name": "🔗 YouTitou",
       "types": [
@@ -15184,6 +14215,7 @@
     "⚪": "no reliable live proof or inconclusive snapshot"
   },
   "regressionWatchProviders": [
+    "anikototv",
     "kehflix",
     "movieshunt",
     "purstream"
@@ -15205,24 +14237,21 @@
     "publicationRule": "changed historical-positive providers must reproduce their historical/current accepted proof floor; shared Core changes imply portfolio-wide proof"
   },
   "nonRegressionStatusCounts": {
-    "HARD_REGRESSION": 3,
-    "NO_HISTORICAL_GREEN": 129,
-    "PARTIAL_REGRESSION": 1,
+    "HARD_REGRESSION": 4,
+    "NO_HISTORICAL_GREEN": 122,
     "PARTIAL_REVALIDATION": 1,
     "PRESERVED": 1,
-    "REVALIDATION_REQUIRED": 5
+    "REVALIDATION_REQUIRED": 4
   },
   "hardRegressionProviders": [
+    "anikototv",
     "kehflix",
     "movieshunt",
     "purstream"
   ],
-  "partialRegressionProviders": [
-    "streamzo"
-  ],
+  "partialRegressionProviders": [],
   "revalidationRequiredProviders": [
     "allwish",
-    "anikototv",
     "french-manga",
     "playimdb",
     "videasy",
@@ -15237,7 +14266,6 @@
     "movieshunt",
     "playimdb",
     "purstream",
-    "streamzo",
     "videasy",
     "wookafr"
   ]
