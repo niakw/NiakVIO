@@ -1,3 +1,10 @@
+## 2026-11-29 — FORCE route prerequisite : conserver les routes à travers le churn provider-neutre (0 réparation au commit)
+
+- Shuttletv FORCE `46284207026` puis `46285087430` ont retrouvé les mêmes **2 routes prouvées**, mais n'ont toujours pas exécuté `document_request_contract_mining_v3`: à chaque fois `main` avait avancé pour une modification provider-neutre et le workflow jetait sa mutation route dès que `route_data_changed=true`, puis redémarrait. Cela crée une boucle potentiellement infinie sous activité CI.
+- Cause orchestration: le garde stale-main utilisait `provider_drift_mode != none OR route_data_changed`. Or une route-data nouvelle sur des bytes provider inchangés est justement une mutation qu'il faut conserver; la jeter garantit qu'elle sera redécouverte au run suivant.
+- Correction fail-closed: drift provider réel => abandon + restart. Drift provider-neutre => conservation des DATA route via `git rebase --autostash origin/main`, restage, commit. Si `main` rebouge pendant le push, jusqu'à 3 rebases sont permis uniquement si le diff depuis le SHA source reste provider-neutre. Conflit de rebase ou churn non stabilisé => échec explicite, jamais faux succès.
+- Aucune route n'est acceptée sur des bytes provider modifiés; aucune règle média/identité/publication n'est relâchée. Test de workflow renforcé pour interdire le retour de `route_data_changed` comme motif de discard sous drift neutre. **0 réparation certifiée** jusqu'au replay v3 réel.
+
 ## 2026-11-29 — PrimeWire : replay de convergence chain→media armé (0 réparation au lancement)
 
 - Census `46284446497`: PrimeWire reste **CHAIN REACHED**, movie/tv = 0 stream, Repair-éligible. Fast `46284168770` a démontré le nouveau choix familial exact-current (PrimeWire choisi, Corsflix différé) puis un progrès player; Learning `46284435106` a évité v2 et obtenu au 3e essai `player_protocol_family_replay_v1` → player, 54/54 requêtes provider, 18 réponses player 2xx HTML, 0 stream/playable.

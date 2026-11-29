@@ -77,6 +77,13 @@ assert 'echo "restart_required=false" >> "$GITHUB_OUTPUT"' in route_block
 assert 'echo "restart_required=true" >> "$GITHUB_OUTPUT"' in route_block
 assert "action=continue-force-no-route-data" in route_block
 assert "FIELD_FORCE_ROUTE_PREREQUISITE_CONCURRENT neutral=true" in route_block
+assert 'if [ "$provider_drift_mode" != "none" ]; then' in route_block
+assert '|| [ "$route_data_changed" = "true" ]' not in route_block
+assert "git rebase --autostash origin/main" in route_block
+assert "FIELD_FORCE_ROUTE_PREREQUISITE_REBASE neutral=true" in route_block
+assert "route_data_preserved=true" in route_block
+assert "concurrent-provider-drift-during-push" in route_block
+assert "concurrent-main-never-stabilized" in route_block
 assert "scripts/apply_brain_llm_force_mutations.py" not in route_block
 
 # Explicit FORCE remains provider-local, isolated and current-byte gated.

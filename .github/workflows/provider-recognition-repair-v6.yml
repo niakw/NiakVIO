@@ -809,15 +809,34 @@ jobs:
           print(str(data.get("mode") or "all"))
           PY
             )"
-            if [ "$provider_drift_mode" != "none" ] || [ "$route_data_changed" = "true" ]; then
+            if [ "$provider_drift_mode" != "none" ]; then
               echo "restart_required=true" >> "$GITHUB_OUTPUT"
-              echo "FIELD_FORCE_ROUTE_PREREQUISITE_PERSIST skipped=true reason=stale-main provider_drift=$provider_drift_mode route_data_changed=$route_data_changed source=$GITHUB_SHA remote=$remote_sha action=restart"
+              echo "FIELD_FORCE_ROUTE_PREREQUISITE_PERSIST skipped=true reason=stale-provider-main provider_drift=$provider_drift_mode route_data_changed=$route_data_changed source=$GITHUB_SHA remote=$remote_sha action=restart"
               git reset -- "$report" provider-overrides.json automation/provider-v3-static-knowledge.json
               git restore -- "$report" provider-overrides.json automation/provider-v3-static-knowledge.json || true
-              echo "FIELD_FORCE_ROUTE_PREREQUISITE_RESTART required=true reason=provider-or-route-state-changed"
+              echo "FIELD_FORCE_ROUTE_PREREQUISITE_RESTART required=true reason=provider-state-changed"
               exit 0
             fi
-            echo "FIELD_FORCE_ROUTE_PREREQUISITE_CONCURRENT neutral=true mode=none source=$GITHUB_SHA remote=$remote_sha action=continue-force"
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_CONCURRENT neutral=true mode=none source=$GITHUB_SHA remote=$remote_sha route_data_changed=$route_data_changed action=preserve-route-data"
+            if [ "$route_data_changed" = "true" ]; then
+              # The route observation belongs to unchanged provider bytes. Keep
+              # it across metadata/evidence-only main churn instead of throwing
+              # it away and rediscovering the same routes forever.
+              set +e
+              git rebase --autostash origin/main
+              route_rebase_rc=$?
+              set -e
+              if [ "$route_rebase_rc" -ne 0 ]; then
+                git rebase --abort >/dev/null 2>&1 || true
+                echo "FIELD_FORCE_ROUTE_PREREQUISITE_REBASE failed=true reason=neutral-rebase-conflict source=$GITHUB_SHA remote=$remote_sha" >&2
+                exit 1
+              fi
+              git add "$report"
+              for path in provider-overrides.json automation/provider-v3-static-knowledge.json; do
+                [ ! -f "$path" ] || git add "$path"
+              done
+              echo "FIELD_FORCE_ROUTE_PREREQUISITE_REBASE neutral=true source=$GITHUB_SHA remote=$remote_sha route_data_preserved=true"
+            fi
           fi
           if [ "$route_data_changed" != "true" ]; then
             git reset -- "$report" provider-overrides.json automation/provider-v3-static-knowledge.json
@@ -836,8 +855,46 @@ jobs:
           else
             git commit -m "data(recognition): persist pre-FORCE route candidates for $csv"
           fi
-          git push origin HEAD:main
-          recognition_sha="$(git rev-parse HEAD)"
+          recognition_sha=""
+          for persist_attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              recognition_sha="$(git rev-parse HEAD)"
+              break
+            fi
+            git fetch --quiet origin main
+            retry_remote="$(git rev-parse origin/main)"
+            retry_scope="$RUNNER_TEMP/route-prerequisite-persist-retry-$persist_attempt.json"
+            python3 scripts/select_provider_materialization_scope.py \
+              --base "$GITHUB_SHA" \
+              --head "$retry_remote" \
+              --committed-only \
+              --output "$retry_scope"
+            retry_mode="$(python3 - "$retry_scope" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1],encoding="utf-8"))
+          print(str(data.get("mode") or "all"))
+          PY
+            )"
+            if [ "$retry_mode" != "none" ]; then
+              echo "restart_required=true" >> "$GITHUB_OUTPUT"
+              echo "FIELD_FORCE_ROUTE_PREREQUISITE_PERSIST skipped=true reason=concurrent-provider-drift-during-push provider_drift=$retry_mode source=$GITHUB_SHA remote=$retry_remote action=restart"
+              exit 0
+            fi
+            set +e
+            git rebase origin/main
+            retry_rebase_rc=$?
+            set -e
+            if [ "$retry_rebase_rc" -ne 0 ]; then
+              git rebase --abort >/dev/null 2>&1 || true
+              echo "FIELD_FORCE_ROUTE_PREREQUISITE_REBASE failed=true reason=retry-rebase-conflict attempt=$persist_attempt remote=$retry_remote" >&2
+              exit 1
+            fi
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_REBASE neutral=true retry=$persist_attempt remote=$retry_remote route_data_preserved=true"
+          done
+          if [ -z "$recognition_sha" ]; then
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_PERSIST failed=true reason=concurrent-main-never-stabilized attempts=3" >&2
+            exit 1
+          fi
           echo "refreshed=true" >> "$GITHUB_OUTPUT"
           echo "restart_required=true" >> "$GITHUB_OUTPUT"
           echo "FIELD_FORCE_ROUTE_PREREQUISITE_PERSIST changed=true proven_routes=$proven_routes providers=$csv sha=$recognition_sha"
