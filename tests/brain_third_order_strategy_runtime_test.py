@@ -251,6 +251,7 @@ shape_js = generator.apply(base_salvage, shape_options)
 assert '"runtimeResponseSalvage":true' in shape_js, shape_js
 assert "function responseIdentityScope(" in shape_js, shape_js
 assert "function responseIdentityYear(" in shape_js, shape_js
+assert "function responseMediaRows(" in shape_js, shape_js
 assert 'c.newStrategyId==="media_response_shape_inference_v1"' in shape_js, shape_js
 
 def run_node(module_source: str, scenario: str) -> dict:
@@ -318,11 +319,22 @@ globalThis.fetch=async function(url,init){
       {title:"Unrelated Movie",year:2020,source:"https://cdn.example/wrong.m3u8"}
     ]}),"application/json");
   }
+  if(scenario==="shape-auxiliary"&&url.includes("/api/current")){
+    return response(JSON.stringify({results:[{
+      title:"Interstellar",year:2014,
+      poster:"https://cdn.example/interstellar-poster.jpg",
+      trailer:"https://cdn.example/wrong-trailer.m3u8",
+      url:"https://provider.example/movie/interstellar",
+      assets:{thumbnail:"https://cdn.example/thumb.jpg"},
+      servers:[{name:"Server A",embed:"https://player.example/embed/interstellar"}],
+      source:"https://cdn.example/interstellar.m3u8"
+    }]}),"application/json");
+  }
   return response("not found","text/plain",404);
 };
 (async()=>{
   const provider=require(process.argv[3]);
-  const identityScenario=scenario==="salvage"||scenario==="shape"||scenario==="shape-miss";
+  const identityScenario=scenario==="salvage"||scenario==="shape"||scenario==="shape-miss"||scenario==="shape-auxiliary";
   const rows=await provider.getStreams({tmdbId:"157336",mediaType:"movie",title:identityScenario?"Interstellar":"",year:identityScenario?2014:0});
   process.stdout.write(JSON.stringify(rows));
 })().catch(e=>{console.error(e&&e.stack||e);process.exit(1)});
@@ -354,6 +366,11 @@ assert not any(str(row.get("url") or "").endswith("/wrong.m3u8") for row in shap
 assert not any(str(row.get("url") or "").endswith("/remake-wrong-year.m3u8") for row in shape_result["rows"]), shape_result
 shape_miss = run_node(shape_js, "shape-miss")
 assert shape_miss["rows"] == [], shape_miss
+shape_auxiliary = run_node(shape_js, "shape-auxiliary")
+assert any(str(row.get("url") or "").endswith("/interstellar.m3u8") for row in shape_auxiliary["rows"]), shape_auxiliary
+assert not any("wrong-trailer.m3u8" in str(row.get("url") or "") for row in shape_auxiliary["rows"]), shape_auxiliary
+assert not any("interstellar-poster" in str(row.get("url") or "") for row in shape_auxiliary["rows"]), shape_auxiliary
+assert not any(str(row.get("url") or "").endswith("/movie/interstellar") for row in shape_auxiliary["rows"]), shape_auxiliary
 
 # Real execution proof 3: a CHAIN REACHED provider stops after a valid detail
 # response. The Brain must use provider-owned route templates as recognition
