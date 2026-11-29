@@ -167,6 +167,7 @@ POST_EXHAUSTION_STRATEGY_PROFILES = {
     "catalogue_inline_token_resolver_v2",
     "document_request_contract_mining_v1",
     "document_request_contract_mining_v2",
+    "document_request_contract_mining_v3",
     "provider_session_bootstrap_replay_v1",
 }
 
