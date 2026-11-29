@@ -1,3 +1,9 @@
+## 2026-11-29 — Mémoire player entièrement additive sur les lignes legacy (0 réparation)
+
+- Gate `46217748396` a dépassé les faux compteurs/kinds puis révélé la même dette pour `playerResponseFields`: le sanitizer ajoutait encore `[]` aux télémétries historiques qui ne possédaient pas ce champ.
+- Les trois familles de preuve player sont désormais strictement additives: count, kind et fields (ainsi que leurs deltas) ne sont sérialisés que si l’observation productrice les fournit. Une exécution Deep actuelle les fournit explicitement; une ligne historique reste byte-for-byte sémantiquement inchangée.
+- Contrat concurrent étendu aux fields/deltas absents. Aucun provider, manifest, seuil ou autorité produit modifié. **0 réparation certifiée**.
+
 ## 2026-11-29 — Architecture evolution: un ancien v1 ne bloque plus un v2 réellement épuisé (0 réparation au commit)
 
 - Preuve réelle Shuttletv Learning `46216984888`: le player courant est HTML (54 requêtes provider / 54 succès; 1 réponse player HTML sur le progrès causal), et le routeur choisit correctement `document_request_contract_mining_v2`. La mémoire durable montre cependant que ce v2 a déjà été exécuté avec exercice causal et sans playable; le planner évite donc correctement de le rejouer. Les fallbacks `player_media_extractor_v1`/g3 restent eux aussi à 0 stream / 0 playable. **0 réparation**.

@@ -97,7 +97,6 @@ def sanitize_network_execution_summary(value: Any) -> dict[str, Any]:
         "stages": stages,
         "deepestStage": deepest,
         "responseKinds": response_kinds,
-        "playerResponseFields": sanitize_player_response_fields(value.get("playerResponseFields")),
         "proofAuthority": False,
         "publicationAuthority": False,
         "rawAddressRetained": False,
@@ -110,6 +109,8 @@ def sanitize_network_execution_summary(value: Any) -> dict[str, Any]:
         out["successfulPlayerResponseCount"] = _bounded(value.get("successfulPlayerResponseCount"))
     if "playerResponseKinds" in value:
         out["playerResponseKinds"] = sanitize_response_kinds(value.get("playerResponseKinds"))
+    if "playerResponseFields" in value:
+        out["playerResponseFields"] = sanitize_player_response_fields(value.get("playerResponseFields"))
     return out
 
 
@@ -132,7 +133,6 @@ def sanitize_network_execution_delta(value: Any) -> dict[str, Any]:
         "newMethods": sorted({str(item).upper() for item in value.get("newMethods") or [] if str(item).upper() in _ALLOWED_METHODS}),
         "newStages": sorted({str(item).strip().casefold() for item in value.get("newStages") or [] if str(item).strip().casefold() in _ALLOWED_STAGES}),
         "newResponseKinds": sanitize_response_kinds(value.get("newResponseKinds")),
-        "newPlayerResponseFields": sanitize_player_response_fields(value.get("newPlayerResponseFields")),
         "parentDeepestStage": parent,
         "candidateDeepestStage": candidate,
         "stageRankDelta": _signed(value.get("stageRankDelta"), 16),
@@ -147,4 +147,6 @@ def sanitize_network_execution_delta(value: Any) -> dict[str, Any]:
         out["successfulPlayerResponseDelta"] = _signed(value.get("successfulPlayerResponseDelta"))
     if "newPlayerResponseKinds" in value:
         out["newPlayerResponseKinds"] = sanitize_response_kinds(value.get("newPlayerResponseKinds"))
+    if "newPlayerResponseFields" in value:
+        out["newPlayerResponseFields"] = sanitize_player_response_fields(value.get("newPlayerResponseFields"))
     return out

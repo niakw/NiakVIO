@@ -171,6 +171,7 @@ assert got3["failures"] == 5, got3
 assert got3["networkExecutionSummary"] == telemetry, got3
 assert "successfulPlayerResponseCount" not in got3["networkExecutionSummary"], got3
 assert "playerResponseKinds" not in got3["networkExecutionSummary"], got3
+assert "playerResponseFields" not in got3["networkExecutionSummary"], got3
 assert merged3["concurrentMemoryMerge"]["deltaRows"] == 0
 assert merged3["concurrentMemoryMerge"]["telemetryDeltaRows"] == 1
 
@@ -220,6 +221,7 @@ assert got4["attempts"] == 9, got4
 assert got4["failures"] == 5, got4
 assert got4["networkExecutionSummary"] == telemetry, got4
 assert got4["networkExecutionDelta"] == delta_only, got4
+assert "newPlayerResponseFields" not in got4["networkExecutionDelta"], got4
 assert merged4["concurrentMemoryMerge"]["deltaRows"] == 0
 assert merged4["concurrentMemoryMerge"]["telemetryDeltaRows"] == 1
 
