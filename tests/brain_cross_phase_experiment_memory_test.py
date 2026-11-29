@@ -257,8 +257,8 @@ with tempfile.TemporaryDirectory() as td:
         else:
             os.environ["NUVIO_BRAIN_PLANNER_MODE"] = old_mode
 
-# Exact same-parent runtime evidence may refine the NEXT causal strategy without
-# granting repair/publication authority.
+# Exact same-parent child regressions remain diagnostic negative evidence only.
+# They must not reclassify the unchanged parent bytes.
 identity_frontier = {
     "providerId": "cross-phase-demo",
     "providerVersion": "*",
@@ -309,44 +309,35 @@ assert ranked_identity["executionOutcomeIdentityAfter"] == 20, ranked_identity
 
 identity_plan = plan([identity_frontier], "repair")
 assert identity_plan["derivedFailureClass"] == "chain_terminal_gap", identity_plan
-assert identity_plan["failureClass"] == "content_identity_gap", identity_plan
-assert identity_plan["executionOutcomeFailureApplied"] is True, identity_plan
+assert identity_plan["failureClass"] == "chain_terminal_gap", identity_plan
+assert identity_plan["executionOutcomeFailureApplied"] is False, identity_plan
 assert identity_plan["executionOutcomeStreamsAfter"] == 11, identity_plan
 assert identity_plan["executionOutcomeIdentityAfter"] == 20, identity_plan
-assert identity_plan["executionOutcomePreferredSelected"] is True, identity_plan
-assert identity_plan["postExhaustionStrategyProfile"] == "identity_alias_search_traversal_v1", identity_plan
-assert identity_plan["allowedProfiles"][0] == "identity_alias_search_traversal_v1", identity_plan
+assert identity_plan["executionOutcomeSourceProfile"] == "runtime_response_salvage_v1", identity_plan
+assert identity_plan["executionOutcomePreferredSelected"] is False, identity_plan
+assert "identity_alias_search_traversal_v1" not in identity_plan["allowedProfiles"], identity_plan
 
-# Once the preferred identity alias executor itself is executed-negative, retain
-# the exact runtime identity frontier and rotate to the next causal identity
-# strategy. Do not discard the selector's valid fallback and regress to generic
-# adaptive runtime recovery.
-identity_alias_failure = {
-    "providerId": "cross-phase-demo",
-    "providerVersion": "*",
-    "failureClass": "content_identity_gap",
-    "signature": identity_plan["signature"],
-    "profile": "identity_alias_search_traversal_v1",
-    "experimentVariant": 0,
-    "experimentGeneration": 1,
-    "failures": 1,
-    "consecutiveFailures": 1,
-    "successes": 0,
-    "executionObserved": True,
-    "lastOutcome": "rejected",
-    "lastReason": "exploration_request_amplification_without_frontier",
+# The ordinary current-byte classifier still owns genuine identity failures.
+wrong_parent_result = {
+    **result,
+    "status": "degraded",
+    "evidence": {
+        "streams_playable": 0,
+        "streams_returned": 2,
+        "identity_contradiction_count": 2,
+    },
+    "tests": [{
+        **result["tests"][0],
+        "status": "degraded",
+        "failure_class": "content_identity_mismatch",
+        "stream_count": 2,
+        "streams_playable": 0,
+    }],
 }
-identity_rotated = plan([identity_frontier, identity_alias_failure], "repair")
-assert identity_rotated["executionOutcomeFailureApplied"] is True, identity_rotated
-assert identity_rotated["executionOutcomePreferredSelected"] is False, identity_rotated
-assert identity_rotated["executionOutcomeStrategySelected"] is True, identity_rotated
-# runtime_response_salvage_v1 is the exact implementation that created the
-# wrong-content streams in identity_frontier. Replaying it on the same parent
-# would violate implementation-scoped negative memory. After the alias strategy
-# also fails, rotate to a genuinely different content-identity mechanism.
-assert identity_rotated["executionOutcomeStrategyProfile"] == "document_request_contract_mining_v1", identity_rotated
-assert identity_rotated["postExhaustionStrategyProfile"] == "document_request_contract_mining_v1", identity_rotated
-assert identity_rotated["allowedProfiles"][0] == "document_request_contract_mining_v1", identity_rotated
+wrong_parent = plan([], "repair", item_result=wrong_parent_result)
+assert wrong_parent["derivedFailureClass"] == "content_identity_gap", wrong_parent
+assert wrong_parent["failureClass"] == "content_identity_gap", wrong_parent
+assert wrong_parent["executionOutcomeFailureApplied"] is False, wrong_parent
 
 with tempfile.TemporaryDirectory() as td:
     td = Path(td)

@@ -410,6 +410,8 @@ Repair ownership is assigned from the current census before semantic depth. A pr
 
 `provider_returned_wrong_content`, `wrong_content`, `content_identity_mismatch` and equivalent identity contradictions form the generic `content_identity_gap` family. This failure outranks CHAIN/terminal depth: reaching a player or playable media for the wrong title/season/episode is not terminal progress. The primary executor is `identity_alias_search_traversal_v1`, with bounded search/detail/API/episode traversal and existing playback/identity gates. Terminal extraction remains downstream and never repairs identity by itself.
 
+This authority applies to the **current parent bytes** being diagnosed. A sandbox child that starts from a zero-stream parent, creates streams, and simultaneously introduces new identity contradictions is rejected negative evidence against that child implementation. Because those child bytes are discarded, the observation must not relabel the unchanged parent as `content_identity_gap` or force an identity Bloc on the next attempt. Cumulative composition may carry only non-regressive progress; genuine parent wrong-content remains classified normally from the parent observation itself.
+
 NiakVIO-Brain-LLM uses the same causal prior (`content-identity-gap` → provider layer → bind catalogue result to requested identity), bounded alias-first advisor experiment and guidance mapping. Model guidance is prior-only: it still requires compilation, materialization, execution of the exact resulting bytes, correct content identity, playable terminal media, non-regression and persisted experience before publication.
 ## 2026-11-14 — Disabled recovery requires terminal identity proof per declared lane
 

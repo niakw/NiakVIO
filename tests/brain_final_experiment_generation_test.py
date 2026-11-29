@@ -223,11 +223,9 @@ assert media_stall_with_foreign_negative["postExhaustionStrategyProfile"]=="docu
 assert media_stall_with_foreign_negative["allowedProfiles"]==["document_request_contract_mining_v2"],media_stall_with_foreign_negative
 
 
-# Fast Repair must use the same exact execution-negative pivot. A player
-# mutation that creates wrong-content streams first forces content identity;
-# once identity_alias itself only amplifies requests without frontier, the next
-# bounded sandbox hypothesis must change mechanism instead of falling back to
-# adaptive_runtime_recovery.
+# Fast Repair must not turn a rejected child-only identity regression into the
+# parent failure class. The wrong streams disappear with the discarded child;
+# the unchanged parent remains on its current terminal-media cause.
 identity_frontier={
     "providerId":"synthetic-generation",
     "failureClass":"transport_blocked",
@@ -271,12 +269,12 @@ identity_fast=plan(
     "repair",
     exploration_chain=True,
 )
-assert identity_fast["failureClass"]=="content_identity_gap",identity_fast
-assert identity_fast["executionOutcomeFailureApplied"] is True,identity_fast
+assert identity_fast["derivedFailureClass"]=="chain_terminal_gap",identity_fast
+assert identity_fast["failureClass"]=="chain_terminal_gap",identity_fast
+assert identity_fast["executionOutcomeFailureApplied"] is False,identity_fast
+assert identity_fast["executionOutcomeSourceProfile"]=="player_media_extractor_v1",identity_fast
 assert identity_fast["executionOutcomePreferredSelected"] is False,identity_fast
-assert identity_fast["strategyEscalated"] is True,identity_fast
-assert identity_fast["postExhaustionStrategyProfile"]=="runtime_response_salvage_v1",identity_fast
-assert identity_fast["allowedProfiles"]==["runtime_response_salvage_v1"],identity_fast
+assert "identity_alias_search_traversal_v1" not in identity_fast["allowedProfiles"],identity_fast
 
 stalled_route=[
     *route_base[:-1],

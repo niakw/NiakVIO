@@ -951,21 +951,13 @@ function buildPlan(item) {
   const executionOutcomeFrontier = executionOutcomeIdentityFrontier(
     providerId, candidate, negativeMemory,
   );
-  const executionOutcomeRefinable = new Set([
-    "unknown_failure", "provider_transport_gap", "transport_blocked",
-    "route_proven_gap", "search_gap", "chain_terminal_gap", "media_extraction_gap",
-  ]);
-  const executionOutcomeFailureApplied = Boolean(
-    executionOutcomeFrontier.applied
-    && executionOutcomeRefinable.has(derivedFailureClass)
-  );
-  if (executionOutcomeFailureApplied) {
-    evidence.failureClass = "content_identity_gap";
-    evidence.forcedFailureClass = "content_identity_gap";
-    if (pipelineStageRank(evidence.observedPipelineStage) < pipelineStageRank("media")) {
-      evidence.observedPipelineStage = "media";
-    }
-  }
+  // A child that creates streams only by introducing identity contradictions is
+  // a rejected implementation, not evidence that the unchanged parent bytes
+  // have become an identity failure. Cumulative composition also refuses such
+  // regressions as seeds, so reclassifying the parent here would chase a defect
+  // that exists only in discarded child bytes. Current-parent wrong-content
+  // remains classified normally by deriveEvidence()/classifyFailure().
+  const executionOutcomeFailureApplied = false;
   const learningCausalFailureClass = learningMode
     ? canonicalFailureClass(input.learningCausalFailureClass)
     : "";
@@ -1804,7 +1796,7 @@ function buildPlan(item) {
     derivedFailureClass,
     executionOutcomeFailureApplied,
     executionOutcomeFailureClass: executionOutcomeFailureApplied ? "content_identity_gap" : "",
-    executionOutcomeSourceProfile: executionOutcomeFailureApplied ? executionOutcomeFrontier.profile : "",
+    executionOutcomeSourceProfile: executionOutcomeFrontier.applied ? executionOutcomeFrontier.profile : "",
     executionOutcomeStreamsBefore: executionOutcomeFrontier.streamsBefore,
     executionOutcomeStreamsAfter: executionOutcomeFrontier.streamsAfter,
     executionOutcomeIdentityBefore: executionOutcomeFrontier.identityBefore,

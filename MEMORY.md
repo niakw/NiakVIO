@@ -1,3 +1,10 @@
+## 2026-11-29 — Régression d'identité enfant ≠ panne identité du parent (0 réparation)
+
+- Fast Shuttletv [46206895057](https://github.com/niakw/NiakVIO/actions/runs/46206895057), source `aa0042059948932970414677a68f1c45b348f01c`: workflow SUCCESS mais produit **0 candidat / 0 validé / 0 réparation**. Le nouveau `media_response_shape_inference_v1` n'a pas été exécuté. Le planner a d'abord conservé une frontière player sans stream, puis des enfants adaptive/identity ont créé 5 puis 2 streams **avec** respectivement 10 puis 4 contradictions d'identité; ces enfants ont été rejetés.
+- Cause pipeline: `executionOutcomeIdentityFrontier()` transformait pourtant cette régression créée par un enfant rejeté en `content_identity_gap` du parent. C'est incohérent avec la composition cumulative, qui refuse déjà `exploration_introduced_identity_contradiction` comme seed: les mauvais streams disparaissent avec les bytes enfant rejetés, donc il n'existe aucun progrès à conserver sur le parent.
+- Correction générique: ces observations restent visibles comme diagnostics/mémoire négative mais n'ont plus autorité pour réécrire `failureClass` du parent ni prioriser `identity_alias_search_traversal_v1`. La détection actuelle d'un **parent lui-même** wrong-content reste inchangée et est explicitement couverte par test.
+- Contrats mis à jour: ranking diagnostique conservé, parent CHAIN reste `chain_terminal_gap` après une régression enfant, current-parent avec `identity_contradiction_count>0` reste `content_identity_gap`. Aucun seuil de publication, budget, provider ou manifest modifié. Prochaine preuve: replan Shuttletv doit pouvoir atteindre le nouveau Bloc response-shape au lieu de poursuivre une erreur créée par un enfant. **0 réparation certifiée**.
+
 ## 2026-11-29 — Empreinte response-shape isolée du reste des Blocs (0 réparation)
 
 - Suite du commit response-shape: le comportement ajouté était dans la finalisation commune de `runtime_response_salvage`. Sans normalisation, `profileRuntimeFingerprintMaterial` aurait modifié l'empreinte de profils dont le comportement n'a pas changé et aurait pu les faire réapparaître comme hypothèses fraîches.
