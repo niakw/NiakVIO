@@ -1,3 +1,9 @@
+## 2026-11-29 — Replay Shuttletv armé sur observateur JSON racine-tableau (0 réparation au lancement)
+
+- Trigger Learning réarmé sur `9d6d657c7ffa4c7d605454eceaf577000a21fe38` après preuve `46215407588` que les réponses player JSON atteignaient Deep mais aboutissaient encore à `playerResponseFields=[]`.
+- Nouveau run doit distinguer trois cas sans approximation : (1) champs `$[]...` observés → le blind spot racine-tableau était réel et le Brain peut consommer la forme; (2) `$:array/$[]:<primitive>` seulement → player JSON est une liste primitive nécessitant résolution runtime; (3) toujours vide malgré `responseKinds=json` → il faut corriger l’attachement `response_structure`/stage plutôt que créer un extracteur arbitraire.
+- Aucune mutation provider, aucun manifest, aucun FORCE. **0 réparation certifiée** tant qu’un média terminal identité-correcte n’est pas réellement validé.
+
 ## 2026-11-29 — Observer JSON player : tableaux racine enfin représentables (0 réparation)
 
 - Oracle réel Shuttletv `46215407588` sur parent exact `689bc4f0...`: le Brain atteint toujours `player` avec des réponses JSON/HTML mais `playerResponseFields=[]` sur toutes les exécutions, y compris le Bloc response-shape. L’artefact post-transport prouve donc que la perte ne se situe plus entre Deep/Learning/Repair.
