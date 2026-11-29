@@ -148,6 +148,7 @@ POST_EXHAUSTION_STRATEGY_PROFILES = {
     "catalogue_inline_token_resolver_v2",
     "document_request_contract_mining_v1",
     "document_request_contract_mining_v2",
+    "player_script_request_bootstrap_v1",
     "document_request_contract_mining_v6",
     "document_request_contract_mining_v5",
     "document_request_contract_mining_v4",
@@ -2230,6 +2231,11 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         # frontier instead of silently falling back to the published parent path.
         if experiment_failure == "media_extraction_gap":
             inline_token_resolver_contract = "same-origin-api-lien-j-l-v1"
+    elif new_strategy_id == "player_script_request_bootstrap_v1":
+        search_paths = _unique_routes(configured_search, learned_search, peer_search, limit=10)
+        direct_paths = _unique_routes(configured_direct, learned_direct, [route for route in peer_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"episode"}], limit=10)
+        request_recipes = _unique_request_recipes(current_request_recipes, provider_request_recipes, positive_request_recipes, limit=20)
+        second_order_role_preferences = ["source", "api", "player", "episode", "detail", "other"]
     elif new_strategy_id == "document_request_contract_mining_v6":
         search_paths = _unique_routes(configured_search, learned_search, peer_search, limit=12)
         direct_paths = _unique_routes(configured_direct, learned_direct, positive_program_routes(provider_id), peer_direct, limit=16)

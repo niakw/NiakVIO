@@ -69,12 +69,12 @@ Method: use census harnessTransportClass to replay provider-owned safe routes un
 
 Acceptance: harness/client divergence classified; browser or native transport reachability is not promoted to playback; provider JS mutation remains forbidden without implementation evidence
 
-### document_request_contract_mining_v6 — known-family-exhaustion|media_extraction_gap|document_request_contract_mining_v2
+### player_script_request_bootstrap_v1 — known-family-exhaustion|media_extraction_gap|document_request_contract_mining_v2
 
 Providers: shuttletv
 
-Trigger: A deferred or explicitly FORCE-targeted Repair representative has execution-observed negative evidence for installed media_extraction_gap mechanisms, including document_request_contract_mining_v2; no newer installed implementation of that mechanism family remains untried.
+Trigger: Three distinct executable children of document_request_contract_mining_v2 were execution-negatively exercised without terminal media. Successful player documents are still reached, so another route/recipe permutation is no longer the right hypothesis.
 
-Method: derive a semantically new executable child document_request_contract_mining_v6 from document_request_contract_mining_v2; change evidence or transition primitives rather than numeric budgets, preserve the causal failure family, and require applied-byte playback and identity proof before sibling transfer
+Method: add a distinct bounded player-script request-bootstrap executor: statically inspect successful player HTML/JS for fetch, XHR, axios or ajax request programs; resolve only literal or statically-resolvable provider-owned request targets and safe bindings; replay them with the existing provider session/header context; then pass successful responses through the existing media/identity validators. Never execute arbitrary page script, persist response bodies/tokens, or grant playback/publication authority from request discovery alone.
 
 Acceptance: new capability is causally distinguishable from existing families; bounded executable implementation exists; targeted test proves progress or resolution; identity/content safety is preserved; green-lane non-regression passes
