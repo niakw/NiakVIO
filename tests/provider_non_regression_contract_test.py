@@ -67,7 +67,12 @@ assert "--history automation/provider-census-proof-history.json" in _nonreg_work
 # Full/global drift validation remains fail-closed.
 import importlib.util
 import json
+import sys
 import tempfile
+
+_scripts_dir = str(ROOT / "scripts")
+if _scripts_dir not in sys.path:
+    sys.path.insert(0, _scripts_dir)
 
 _gate_spec = importlib.util.spec_from_file_location(
     "provider_non_regression_scoped_gate",

@@ -1,3 +1,9 @@
+## 2026-11-29 — Replay v3 : faux rouge de test importlib corrigé (0 réparation)
+
+- Replay FORCE Shuttletv `46224127860` n'a exécuté **aucun Repair**. Les contrats ont échoué dans `provider_non_regression_contract_test.py`: le nouveau test chargeait `check_provider_non_regression_v1.py` par `importlib` sans ajouter `scripts/` au `sys.path`, donc l'import `current_provider_scope` levait `ModuleNotFoundError`.
+- Fixture corrigé en ajoutant explicitement le dossier scripts avant le chargement du module. Aucun code du gate, provider, manifest ou critère d'acceptation n'est modifié.
+- Le même trigger Shuttletv/`document_request_contract_mining_v3` est réarmé. Tant que v3 n'est pas généré/exécuté puis validé sur média terminal + identité, **0 réparation certifiée**.
+
 ## 2026-11-29 — Replay réel Shuttletv v3 armé après isolation du candidate gate (0 réparation au lancement)
 
 - Le scope de non-régression représentatif est désormais utilisable aussi par le chemin **push** audité, pas seulement `workflow_dispatch`. Le trigger est accepté comme représentatif uniquement si `mode=force`, un seul `targetProviders` et un `preferredProfile` versionné sont présents; sinon le candidate gate reste global `--all`.
