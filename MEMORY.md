@@ -1,3 +1,9 @@
+## 2026-11-29 — Replay FORCE Shuttletv du nouveau Bloc exécutable (0 réparation au lancement)
+
+- Source `ba75fdbed8bca50c0c08cd61eef78848aeba0be6` : le profil Architecture `external_player_script_request_bootstrap_v1` a désormais du code d'exécution statique borné (fetch JS externe same-origin + requête média). Le Provider Non-Regression du commit précédent `46305494017` est SUCCESS; l'Oracle HTML `46305494015` est SUCCESS; le Workflow Gate et le test différentiel final restent en qualification au déclenchement.
+- Le trigger V6 cible **un seul provider** (`shuttletv`), en mode `force` avec `preferredProfile=external_player_script_request_bootstrap_v1`, source census `46303753457`, 1 vague/600 s, sans publication automatique et sans mutation manuelle provider.
+- Preuve exigée : planner et Deep doivent afficher le profil exact, produire une mutation Brain, compiler, appliquer/rematérialiser les mêmes bytes, exécuter le player JS externe observé, atteindre média terminal identité correcte, puis non-régression et preuve native/decoded si disponible. Un HTTP 200, player 2xx, une URL ou un CI vert restent **0 réparation**.
+
 ## 2026-11-29 — Brain/Core : script externe same-origin devient une exécution distincte (0 réparation à ce stade)
 
 - Dernier census `46303753457`: **6/111 FULL OK**, 0 réparation; Fast `46303155041`: 4 sélectionnés/3 exécutés/0 candidat; Learning `46303167914` Shuttletv: 7 réponses HTML player, 14 scripts, same-origin observé. Le parseur V2 ne lit actuellement que la source inline HTML.
