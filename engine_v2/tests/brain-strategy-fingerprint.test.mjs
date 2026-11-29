@@ -186,9 +186,10 @@ assert(material(liveV2Runtime, "document_request_contract_mining_v2").includes("
 assert(material(liveV2Runtime, "document_request_contract_mining_v3").includes("scripted_request_mining ="));
 assert(material(liveV2Runtime, "provider_session_bootstrap_replay_v1").includes("session_bootstrap_media_followup"));
 const liveV2RuntimeChanged = liveV2Runtime.replace(
-  'new_strategy_id == "document_request_contract_mining_v2"\n        or session_bootstrap_media_followup',
-  'new_strategy_id == "document_request_contract_mining_v2"\n        or session_bootstrap_media_followup /* composed-v2-change */',
+  'or generated_document_request\n        or session_bootstrap_media_followup',
+  'or generated_document_request /* composed-document-request-change */\n        or session_bootstrap_media_followup',
 );
+assert.notEqual(liveV2RuntimeChanged, liveV2Runtime, "fingerprint fixture must mutate current composition bytes");
 assert.equal(
   material(liveV2Runtime, "document_request_contract_mining_v1"),
   material(liveV2RuntimeChanged, "document_request_contract_mining_v1"),

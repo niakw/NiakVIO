@@ -1,3 +1,8 @@
+## 2026-11-29 — Fingerprint test aligné sur l'héritage document-request (0 réparation)
+
+- Workflow Gate `46219845646` a exécuté les régressions du nouveau contrat et échoué uniquement dans le fixture d'empreinte: le test remplaçait encore l'ancienne séquence directe v2→session, désormais séparée par `generated_document_request`; son `replace()` ne mutait donc aucun byte et l'assertion de changement était artificiellement rouge.
+- Le fixture modifie maintenant explicitement la composition partagée courante et vérifie d'abord que les bytes ont réellement changé. Les attentes restent: v1 isolé, v2 rafraîchi, v3+ rafraîchi, session composée rafraîchie. Aucun runtime/provider/manifeste/seuil modifié par ce correctif de test. **0 réparation certifiée**.
+
 ## 2026-11-29 — Les enfants document-request v3+ héritent réellement des capacités v2 (0 réparation au commit)
 
 - Préflight du FORCE Shuttletv: le générateur d'architecture peut ajouter un nouveau branch `document_request_contract_mining_v3`, mais le runtime activait encore `document_request_mining`, `scripted_request_mining` et le resolver player/media par égalités explicites v1/v2. Un v3 pouvait donc être enregistré/compilé tout en perdant les primitives mêmes que son parent v2 avait établies.
