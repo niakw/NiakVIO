@@ -1,3 +1,9 @@
+## 2026-11-29 — Requalification de la transition domain-proof → Brain FORCE et gate de test (0 réparation au lancement)
+
+- Correctif `c141d51d9b8b7aa098f4007d04410dcb5dc62475` installé, baseline actualisée au census `46315757508` : Shuttletv toujours NO PROOF, parent publié attendu `f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac`.
+- Le test d'autorité live prouvée est ajouté à CORE Workflow Gate en plus de V6 Repair, pour valider les deux chemins (exact parent conservé; stale/absence de preuve et pin explicite toujours stricts). Un unique FORCE représentatif est relancé sur main, sans nouvelle version de Bloc ni publication.
+- Verdict attendu observable : `FIELD_PROVIDER_PROOF_OWNED_DOMAIN_PRESERVED` pour le SHA parent exact, puis `FIELD_BRAIN_FORCE_ADAPTIVE_SELECTION selected=true profile=external_player_script_request_bootstrap_v1`, puis exécution/rematérialisation/résultat média. Un run vert sans média reste **0 réparation**.
+
 ## 2026-11-29 — Diagnostic exact parent Shuttletv + réparation générique du rollback domaine (0 réparation)
 
 - FORCE `46313831320` sur `2c32be2c27a85157c24382312df2c6587542fbb7`: CLI a correctement demandé `external_player_script_request_bootstrap_v1`, mais Deep a sélectionné `transport_request_differential_v1`, 0 playable et 0 réparation. Le bloc demandé n'a pas été exécuté. Artefact exact `provider-recognition-repair-v6-46313831320` et Learning `46311930459` inspectés, sans republier d'URL sensible.
