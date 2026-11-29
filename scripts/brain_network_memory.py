@@ -87,7 +87,7 @@ def sanitize_network_execution_summary(value: Any) -> dict[str, Any]:
     deepest = str(value.get("deepestStage") or "none").strip().casefold()
     if deepest not in _ALLOWED_STAGES | {"none"}:
         deepest = "none"
-    return {
+    out = {
         "schemaVersion": 1,
         "providerRequestCount": _bounded(value.get("providerRequestCount")),
         "successfulProviderRequestCount": _bounded(value.get("successfulProviderRequestCount")),
@@ -97,8 +97,6 @@ def sanitize_network_execution_summary(value: Any) -> dict[str, Any]:
         "stages": stages,
         "deepestStage": deepest,
         "responseKinds": response_kinds,
-        "successfulPlayerResponseCount": _bounded(value.get("successfulPlayerResponseCount")),
-        "playerResponseKinds": sanitize_response_kinds(value.get("playerResponseKinds")),
         "playerResponseFields": sanitize_player_response_fields(value.get("playerResponseFields")),
         "proofAuthority": False,
         "publicationAuthority": False,
@@ -106,6 +104,13 @@ def sanitize_network_execution_summary(value: Any) -> dict[str, Any]:
         "headersRetained": False,
         "bodyRetained": False,
     }
+    # Do not rewrite legacy observations with synthetic zero/empty values. The
+    # stage-specific fields only exist when the producing runtime measured them.
+    if "successfulPlayerResponseCount" in value:
+        out["successfulPlayerResponseCount"] = _bounded(value.get("successfulPlayerResponseCount"))
+    if "playerResponseKinds" in value:
+        out["playerResponseKinds"] = sanitize_response_kinds(value.get("playerResponseKinds"))
+    return out
 
 
 def sanitize_network_execution_delta(value: Any) -> dict[str, Any]:
@@ -118,17 +123,15 @@ def sanitize_network_execution_delta(value: Any) -> dict[str, Any]:
         parent = "none"
     if candidate not in _ALLOWED_STAGES | {"none"}:
         candidate = "none"
-    return {
+    out = {
         "schemaVersion": 1,
         "providerRequestDelta": _signed(value.get("providerRequestDelta")),
         "successfulProviderRequestDelta": _signed(value.get("successfulProviderRequestDelta")),
-        "successfulPlayerResponseDelta": _signed(value.get("successfulPlayerResponseDelta")),
         "networkFailureDelta": _signed(value.get("networkFailureDelta")),
         "statusBucketDelta": {name: _signed(raw_buckets.get(name)) for name in ("2xx", "3xx", "4xx", "5xx", "network")},
         "newMethods": sorted({str(item).upper() for item in value.get("newMethods") or [] if str(item).upper() in _ALLOWED_METHODS}),
         "newStages": sorted({str(item).strip().casefold() for item in value.get("newStages") or [] if str(item).strip().casefold() in _ALLOWED_STAGES}),
         "newResponseKinds": sanitize_response_kinds(value.get("newResponseKinds")),
-        "newPlayerResponseKinds": sanitize_response_kinds(value.get("newPlayerResponseKinds")),
         "newPlayerResponseFields": sanitize_player_response_fields(value.get("newPlayerResponseFields")),
         "parentDeepestStage": parent,
         "candidateDeepestStage": candidate,
@@ -140,3 +143,8 @@ def sanitize_network_execution_delta(value: Any) -> dict[str, Any]:
         "headersRetained": False,
         "bodyRetained": False,
     }
+    if "successfulPlayerResponseDelta" in value:
+        out["successfulPlayerResponseDelta"] = _signed(value.get("successfulPlayerResponseDelta"))
+    if "newPlayerResponseKinds" in value:
+        out["newPlayerResponseKinds"] = sanitize_response_kinds(value.get("newPlayerResponseKinds"))
+    return out

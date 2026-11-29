@@ -1,3 +1,9 @@
+## 2026-11-29 — Mémoire stage-aware rétrocompatible : pas de faux zéros historiques (0 réparation)
+
+- Workflow Gate `46216872822` a passé la syntaxe puis échoué dans le contrat de merge concurrent : le nouveau sanitizer ajoutait `successfulPlayerResponseCount=0` et `playerResponseKinds=[]` aux anciennes observations qui n’avaient jamais mesuré ces champs. Cela modifiait artificiellement l’historique et cassait l’égalité de télémétrie.
+- Les champs stage-spécifiques restent désormais **absents** sur les lignes legacy et ne sont persistés que si le producteur les a réellement fournis. Même règle pour `successfulPlayerResponseDelta/newPlayerResponseKinds`. Les nouvelles exécutions Deep les émettent explicitement, donc l’autorité diagnostique stage-aware reste intacte sans réécriture rétroactive.
+- Contrat concurrent renforcé : une télémétrie historique importée ne doit pas gagner de faux champs player. Aucun provider, manifest, seuil ou autorité produit modifié. **0 réparation certifiée**.
+
 ## 2026-11-29 — Fast Repair préflight : import Brain local réparé (0 réparation)
 
 - Fast `46216296037` sur `91f24652` a échoué **avant tout Repair** dans `Validate fast lane contracts`: `provider_fast_repair_separation_test.py` charge `run_provider_fast_repair.py` via importlib, mais l’import `brain_network_memory` ajouté au handoff player-schema était exécuté avant l’ajout de `scripts/` au `sys.path`.

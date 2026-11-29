@@ -169,6 +169,8 @@ got3 = merged3["experimentMemory"]["entries"][0]
 assert got3["attempts"] == 9, got3
 assert got3["failures"] == 5, got3
 assert got3["networkExecutionSummary"] == telemetry, got3
+assert "successfulPlayerResponseCount" not in got3["networkExecutionSummary"], got3
+assert "playerResponseKinds" not in got3["networkExecutionSummary"], got3
 assert merged3["concurrentMemoryMerge"]["deltaRows"] == 0
 assert merged3["concurrentMemoryMerge"]["telemetryDeltaRows"] == 1
 
