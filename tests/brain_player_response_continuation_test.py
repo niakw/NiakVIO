@@ -57,7 +57,11 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(url.includes('api.themoviedb.org'))return response(url,'application/json',
     JSON.stringify({title:'Synthetic Movie',original_title:'Synthetic Movie',release_date:'2020-02-02'}));
   if(url==='https://player.example/watch/fixture')return response(url,'text/html',
-    '<html><script src="/assets/reader.js"></script><script src="https://evil.example/redirect.js"></script></html>');
+    '<html><script>'+
+    Array.from({length:6},(_,i)=>'fetch("/api/noise-'+i+'",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:"fixture-id"})});').join('')+
+    '</script><script src="/assets/reader.js"></script><script src="https://evil.example/redirect.js"></script></html>');
+  if(/^https:\/\/player\.example\/api\/noise-\d+$/.test(url))
+    return response(url,'text/html','<html>noise-only</html>');
   if(url==='https://player.example/assets/reader.js')return response(url,'application/javascript',
     'fetch("/api/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:"fixture-id"})})');
   if(url==='https://player.example/api/session')return method==='POST'&&body==='{"file":"fixture-id"}'
@@ -124,6 +128,9 @@ followups = [
     and row["method"] == "POST"
 ]
 assert len(followups) == 1, new
+noise = [row for row in new["calls"] if "/api/noise-" in row["url"]]
+assert len({row["url"] for row in noise}) == 6, new
+assert all(row["method"] == "POST" and row["redirect"] == "manual" for row in noise), new
 assert followups[0]["body"] == '{"session":"runtime-only-session"}', new
 assert followups[0]["referer"] == "https://player.example/api/session", new
 # The continuation executor must not auto-follow a same-origin request into
@@ -142,5 +149,6 @@ print(
     "FIELD_BRAIN_PLAYER_RESPONSE_CONTINUATION "
     "external_only_media=0 response_continuation_media=1 "
     "post_bound=true same_origin=true bounded=true "
+    "saturated_inline_six_still_continues=true "
     "remote_js_execution=false runtime_token_not_persisted=true"
 )
