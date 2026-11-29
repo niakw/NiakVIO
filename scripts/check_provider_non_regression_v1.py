@@ -90,7 +90,10 @@ def _exact_commit_sha(value: object) -> bool:
     return True
 
 
-def load_upstream_drift(path: Path = DEFAULT_UPSTREAM_DRIFT) -> dict[str, dict[str, Any]]:
+def load_upstream_drift(
+    path: Path = DEFAULT_UPSTREAM_DRIFT,
+    provider_scope: set[str] | None = None,
+) -> dict[str, dict[str, Any]]:
     if not path.exists():
         return {}
     doc = load(path)
@@ -103,8 +106,14 @@ def load_upstream_drift(path: Path = DEFAULT_UPSTREAM_DRIFT) -> dict[str, dict[s
         raise ValueError("upstream drift providers must be an object")
     out: dict[str, dict[str, Any]] = {}
     allowed_stages = {"provider_waf_challenge", "provider_network_http_error", "provider_network_exception", "timeout"}
+    scoped = {canon(value) for value in (provider_scope or set()) if canon(value)}
     for raw_pid, raw_row in raw.items():
         pid = canon(raw_pid)
+        # A representative candidate gate validates only evidence that can
+        # affect that exact provider. Full/global gates retain the historical
+        # fail-closed validation of every active drift row.
+        if provider_scope is not None and pid not in scoped:
+            continue
         if not pid or not isinstance(raw_row, dict):
             raise ValueError("upstream drift provider row invalid")
         if raw_row.get("active") is not True:
@@ -309,8 +318,21 @@ GLOBAL_EXACT = {
 }
 
 
-def changed_scope(matrix: dict[str, Any], base_ref: str, force_all: bool) -> tuple[list[str], list[str], bool]:
+def changed_scope(
+    matrix: dict[str, Any],
+    base_ref: str,
+    force_all: bool,
+    provider_scope: list[str] | None = None,
+) -> tuple[list[str], list[str], bool]:
     ids = provider_ids(matrix)
+    requested = sorted({canon(value) for value in (provider_scope or []) if canon(value)})
+    if force_all and requested:
+        raise ValueError("--all and --provider-scope are mutually exclusive")
+    if requested:
+        unknown = sorted(set(requested) - set(ids))
+        if unknown:
+            raise ValueError("candidate provider scope contains unknown provider(s): " + ",".join(unknown))
+        return requested, ["--provider-scope=" + ",".join(requested)], False
     if force_all:
         return ids, ["--all"], True
 
@@ -372,15 +394,20 @@ def ledger_failures(matrix: dict[str, Any]) -> list[str]:
 def candidate_gate(
     matrix: dict[str, Any], candidate: dict[str, Any], base_ref: str,
     force_all: bool,
+    provider_scope: list[str] | None = None,
 ) -> dict[str, Any]:
     rows = matrix_rows(matrix)
-    scope, changed, global_scope = changed_scope(matrix, base_ref, force_all)
+    scope, changed, global_scope = changed_scope(
+        matrix, base_ref, force_all, provider_scope,
+    )
     candidate_statuses = lane_statuses_from_quick(candidate)
     candidate_lanes = verified_lanes_from_quick(candidate)
     baseline_lanes = verified_lanes_from_quick(git_json(base_ref, "provider-v3-quick-yield.json"))
     activation_debt = current_activation_debt()
     invalidations = load_proof_invalidations()
-    upstream_drifts = load_upstream_drift()
+    upstream_drifts = load_upstream_drift(
+        provider_scope=set(scope) if provider_scope else None,
+    )
 
     obligations: dict[str, Any] = {}
     failures: list[dict[str, Any]] = []
@@ -554,6 +581,12 @@ def main() -> int:
     parser.add_argument("--base-ref", default="HEAD^")
     parser.add_argument("--candidate-gate", action="store_true")
     parser.add_argument("--all", action="store_true", dest="force_all")
+    parser.add_argument(
+        "--provider-scope",
+        action="append",
+        default=[],
+        help="Candidate-gate-only exact provider scope; repeatable and mutually exclusive with --all.",
+    )
     args = parser.parse_args()
 
     matrix_path = Path(args.matrix)
@@ -598,7 +631,13 @@ def main() -> int:
     if not candidate_path.is_absolute():
         candidate_path = ROOT / candidate_path
     candidate = load(candidate_path)
-    result = candidate_gate(matrix, candidate, args.base_ref, args.force_all)
+    provider_scope = [canon(value) for value in args.provider_scope if canon(value)]
+    if args.force_all and provider_scope:
+        raise SystemExit("--all and --provider-scope are mutually exclusive")
+    result = candidate_gate(
+        matrix, candidate, args.base_ref, args.force_all,
+        provider_scope or None,
+    )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(

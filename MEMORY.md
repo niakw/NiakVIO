@@ -1,3 +1,10 @@
+## 2026-11-29 — FORCE représentatif : non-régression bornée au provider exact (0 réparation)
+
+- Architecture FORCE Shuttletv `46222500337` a généré/matérialisé puis promu la capacité Brain/Core `document_request_contract_mining_v3`, mais son replay représentatif a été bloqué avant preuve produit par le candidate gate appelé avec `--all`: une ligne upstream-drift **Movieshunt**, sans rapport avec les bytes Shuttletv, était incohérente (`baselineFailureStage != candidateFailureStage`) et faisait échouer l'audit des 132 providers.
+- Correction fail-closed ciblée: `check_provider_non_regression_v1.py` accepte désormais `--provider-scope` uniquement au candidate gate, mutuellement exclusif avec `--all`. Le workflow ne l'utilise que pour un `workflow_dispatch` FORCE avec un seul `target_provider` et un `preferred_profile` versionné; tous les autres Repair/push/gates restent `--all`. Les obligations historiques/lane/identité du provider ciblé restent inchangées.
+- Le loader upstream-drift valide seulement les lignes du scope explicite dans ce mode; sans scope il reste strict sur toutes les lignes. Régression ajoutée: Shuttletv valide malgré un Movieshunt tiers malformé, tandis que l'appel global doit toujours lever l'erreur; `--all + --provider-scope` est refusé.
+- Aucun provider/manifeste/seuil d'acceptation modifié. Cette correction doit seulement permettre d'exécuter le replay exact v3; sans média terminal playable et identité correcte, **0 réparation certifiée**.
+
 ## 2026-11-29 — FORCE exécutable : un strategyBlueprint compte désormais comme changement d'architecture (0 réparation)
 
 - Run Shuttletv `46221003973`: Learning SUCCESS, self-architecture SUCCESS et matérialisation FORCE SUCCESS. L'artefact contient bien `document_request_contract_mining_v3`, `editCount=3`, programme typé distinct et patch sur `plan-repairs.mjs`, `brain_repair_runtime.py` et `adaptive_runtime/runtime_repair.py`.

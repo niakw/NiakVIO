@@ -60,3 +60,80 @@ _census_step = _nonreg_workflow.index("Run real rematerialized current-provider 
 assert _baseline_step < _seed_step < _census_step
 assert "git show \"$BASE_REF:provider-v3-quick-yield.json\"" in _nonreg_workflow
 assert "--history automation/provider-census-proof-history.json" in _nonreg_workflow
+
+
+# Representative Architecture FORCE must be able to validate its exact provider
+# without treating unrelated upstream-drift evidence as part of that candidate.
+# Full/global drift validation remains fail-closed.
+import importlib.util
+import json
+import tempfile
+
+_gate_spec = importlib.util.spec_from_file_location(
+    "provider_non_regression_scoped_gate",
+    ROOT / "scripts" / "check_provider_non_regression_v1.py",
+)
+assert _gate_spec and _gate_spec.loader
+_gate = importlib.util.module_from_spec(_gate_spec)
+_gate_spec.loader.exec_module(_gate)
+
+with tempfile.TemporaryDirectory() as _tmp:
+    _drift = Path(_tmp) / "drift.json"
+    _valid = {
+        "active": True,
+        "lanes": ["movie"],
+        "baselineRef": "1" * 40,
+        "candidateRef": "2" * 40,
+        "baselineAsset": "providers/shuttletv.js",
+        "baselineAttempts": 2,
+        "candidateAttempts": 2,
+        "baselineVerified": False,
+        "candidateVerified": False,
+        "baselineFailureStage": "timeout",
+        "candidateFailureStage": "timeout",
+        "verdict": "external_drift_both_fail",
+        "evidenceRefs": ["run:1", "artifact:1"],
+        "artifactDigest": "sha256:" + "a" * 64,
+    }
+    _bad_unrelated = {
+        **_valid,
+        "baselineAsset": "providers/movieshunt.js",
+        "baselineFailureStage": "timeout",
+        "candidateFailureStage": "provider_network_http_error",
+    }
+    _drift.write_text(json.dumps({
+        "schemaVersion": 1,
+        "authority": "provider-upstream-drift-v1",
+        "providers": {
+            "shuttletv": _valid,
+            "movieshunt": _bad_unrelated,
+        },
+    }), encoding="utf-8")
+    _scoped = _gate.load_upstream_drift(_drift, {"shuttletv"})
+    assert set(_scoped) == {"shuttletv"}, _scoped
+    try:
+        _gate.load_upstream_drift(_drift)
+    except ValueError as _exc:
+        assert "movieshunt" in str(_exc), _exc
+    else:
+        raise AssertionError("global upstream drift validation stopped failing closed")
+
+_scope_matrix = json.loads(
+    (ROOT / "automation" / "provider-history-matrix.json").read_text(encoding="utf-8")
+)
+assert "shuttletv" in _gate.provider_ids(_scope_matrix), _gate.provider_ids(_scope_matrix)
+_scope, _changed, _global = _gate.changed_scope(
+    _scope_matrix, "HEAD", False, ["shuttletv"],
+)
+assert _scope == ["shuttletv"] and _global is False, (_scope, _changed, _global)
+try:
+    _gate.changed_scope(_scope_matrix, "HEAD", True, ["shuttletv"])
+except ValueError:
+    pass
+else:
+    raise AssertionError("--all plus provider scope must fail closed")
+
+_workflow_force = (ROOT / ".github/workflows/provider-recognition-repair-v6.yml").read_text(encoding="utf-8")
+assert 'gate_args+=(--provider-scope "$TARGET_PROVIDER")' in _workflow_force
+assert 'gate_args+=(--all)' in _workflow_force
+assert "FIELD_PROVIDER_NON_REGRESSION_SCOPE mode=representative-force" in _workflow_force
