@@ -1,3 +1,10 @@
+## 2026-11-29 — Architecture FORCE relancé sur parent exact/profondeur monotone (0 réparation au lancement)
+
+- Le précédent trigger est parti avant le correctif `e6c6b17c496d77fbf859985af055c476f2d9fef0`. Ce correctif reproduit l'artefact Shuttletv réel : v3/v4/v5 négatifs identity-safe ont atteint player sur le même `parentArtifactSha256`; un replay plus récent n'atteint que content_lookup et un autre atteint player avec **2 contradictions d'identité**. Ni l'un ni l'autre ne doit effacer le frontier media identity-safe déjà établi.
+- Architecture sélectionne maintenant d'abord le **parent exact courant**, puis la profondeur causale sûre (player > episode > detail > search), et utilise le timestamp uniquement à profondeur égale. Un nouveau parent remet le budget d'épuisement à zéro; aucune preuve n'est transférée entre bytes différents.
+- Trigger Shuttletv Architecture FORCE réarmé sur ce code. Premier verdict attendu : `player_script_request_bootstrap_v1` dans `strategyBlueprints` avec `forcePromotionEligible=true`. Ensuite seulement : matérialisation, autowiring, compilation, replay current-byte.
+- Aucun provider/manifeste/seuil playback/identité/publication modifié. **0 réparation certifiée** tant que média terminal playable identité-correcte n'est pas démontré.
+
 ## 2026-11-29 — Architecture : parent exact + profondeur monotone (0 réparation)
 
 - Artefact Learning 46297402947 : les négatifs v3/v4/v5 sont bien présents. La reclassification search→player déjà intégrée sur main est correcte, mais ne suffit pas : transport_request_differential_v2 (18:47) est identity-safe mais seulement content_lookup, puis provider_origin_failover_v1 (18:53) atteint player en introduisant 2 contradictions. Tous partagent le même parentArtifactSha256 f36855c1… que v5.
