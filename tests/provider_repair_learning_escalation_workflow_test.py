@@ -45,7 +45,12 @@ for required in (
     "FIELD_FORCE_ROUTE_PREREQUISITE_RESTART",
 ):
     assert required in route_block, required
-assert "steps.route-prerequisite.outputs.attempted != 'true'" in workflow
+assert "steps.route-prerequisite.outputs.restart_required != 'true'" in workflow
+assert "steps.route-prerequisite.outputs.attempted != 'true'" not in workflow
+assert 'echo "restart_required=false" >> "$GITHUB_OUTPUT"' in route_block
+assert 'echo "restart_required=true" >> "$GITHUB_OUTPUT"' in route_block
+assert "action=continue-force-no-route-data" in route_block
+assert "FIELD_FORCE_ROUTE_PREREQUISITE_CONCURRENT neutral=true" in route_block
 assert "scripts/apply_brain_llm_force_mutations.py" not in route_block
 
 # Explicit FORCE remains provider-local, isolated and current-byte gated.

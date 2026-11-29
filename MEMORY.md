@@ -1,3 +1,10 @@
+## 2026-11-29 — FORCE route prerequisite : tentative ≠ restart (0 réparation)
+
+- Replay Shuttletv `46224444588` a passé les contrats statiques et le candidate gate scoped, mais **aucun Repair n'a été exécuté** : le simple bit `attempted=true` de la route-prerequisite interdisait FORCE/canonical même sans modification de DATA route.
+- Le contrôle distingue désormais `attempted`, `refreshed` et `restart_required`. Une tentative sans changement de `provider-overrides.json` / static knowledge continue vers FORCE dans le même run. Un drift concurrent classé provider-neutral (`mode=none`) continue aussi si aucune DATA route locale n'a changé.
+- Un vrai changement de route ou un vrai drift provider reste fail-closed : `restart_required=true`, état local jeté, nouveau run requis. Les reports diagnostics seuls ne sont plus commités sur `main` uniquement pour provoquer un restart.
+- Les deux consommateurs FORCE/canonical dépendent de `restart_required != true`. Le contrat workflow vérifie cette séparation. **0 réparation certifiée** tant que `document_request_contract_mining_v3` n'a pas été réellement exécuté puis validé.
+
 ## 2026-11-29 — Ownership test aligné sur le candidate gate dual-scope (0 réparation)
 
 - Replay Shuttletv `46224319125` a de nouveau été bloqué **avant Repair**. Le nouveau test scoped passe, mais `provider_v3_workflow_ownership_test.py` exigeait encore littéralement l'ancienne commande monolithique `--candidate-gate --all --base-ref HEAD`.
