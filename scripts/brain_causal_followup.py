@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from brain_network_memory import sanitize_player_response_fields
+
 TOKEN = re.compile(r"^[a-z][a-z0-9_]{0,95}$")
 PLAYER_RESPONSE_FOLLOWUP_PROFILE = "media_response_shape_inference_v1"
 PLAYER_RESPONSE_FOLLOWUP_FAILURE = "media_extraction_gap"
@@ -68,6 +70,10 @@ def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
     for field in _COUNTER_FIELDS:
         if field in value:
             out[field] = _bounded_int(value.get(field))
+    for field in ("playerResponseFields", "newPlayerResponseFields"):
+        safe_fields = sanitize_player_response_fields(value.get(field))
+        if safe_fields:
+            out[field] = safe_fields
     return out
 
 
@@ -185,4 +191,6 @@ def player_response_followup(
         "successfulProviderRequestDelta": delta.get("successfulProviderRequestDelta"),
         "fourXxDelta": delta_buckets.get("4xx"),
         "deepestStage": summary.get("deepestStage"),
+        "playerResponseFields": summary.get("playerResponseFields"),
+        "newPlayerResponseFields": delta.get("newPlayerResponseFields"),
     })

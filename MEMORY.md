@@ -1,3 +1,9 @@
+## 2026-11-29 — Fast→Learning conserve désormais le schéma player sanitizé (0 réparation)
+
+- Base `6442f1bfafc65be130cec4bde4f38bfff307c760`. Le transport Deep→Learning/Repair conservait déjà `playerResponseFields/newPlayerResponseFields`, mais le handoff causal Fast→Learning les supprimait encore et ne gardait que profil/stage/compteurs. La preuve structurale pouvait donc être mémorisée puis perdue au passage de lane.
+- `brain_causal_followup.py`, `run_provider_fast_repair.py` et `provider_repair_learn_handoff_v1.py` transportent désormais ces deux listes via le sanitizer partagé. Format uniquement `path:type`, maximum borné, aucune valeur/URL/host/header/body/cookie; les noms sensibles `token/session/auth/secret/...` sont supprimés. Les champs restent diagnostic-only: proof/publication authority = false.
+- Tests renforcés sur le chemin réel Deep report → causal handoff → Fast summary → LEARN registry, incluant rejet explicite de `token` et `session`. Aucun provider/manifeste/seuil d'acceptation modifié. Le Learning Shuttletv `46215407588` reste l'oracle requis pour obtenir la première forme réelle post-transport; **0 réparation certifiée**.
+
 ## 2026-11-29 — Shuttletv : acquisition du schéma player réel après transport Deep→Learning (0 réparation au lancement)
 
 - Main vérifié `9fa19115b29f1b779d6e7b1ce4aeb7244e062f11`; census courant `46212925976`: Shuttletv reste **NO PROOF**, 0 stream sur anime/movie/tv, Repair-éligible. Le dernier Learning field-aware `46211694640` a supprimé les faux flux/contradictions (0 stream / 0 playable / 0 contradiction), mais avait été exécuté avant que `playerResponseFields/newPlayerResponseFields` traversent durablement Deep → Learning → Repair.

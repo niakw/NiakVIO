@@ -216,6 +216,8 @@ def merge_summary(
                     "preferredSuccessfulProviderRequestCount": int(preferred.get("successfulProviderRequestCount") or 0),
                     "preferredProviderRequestDelta": int(preferred.get("providerRequestDelta") or 0),
                     "preferredSuccessfulProviderRequestDelta": int(preferred.get("successfulProviderRequestDelta") or 0),
+                    "preferredPlayerResponseFields": list(preferred.get("playerResponseFields") or []),
+                    "preferredNewPlayerResponseFields": list(preferred.get("newPlayerResponseFields") or []),
                 })
         if remat_summary:
             before_row = remat_before.get(provider)

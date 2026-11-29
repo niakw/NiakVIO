@@ -18,6 +18,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from brain_network_memory import sanitize_player_response_fields
+
 ROOT = Path(__file__).resolve().parents[1]
 STATUS = ROOT / "automation" / "provider-census-status.json"
 BRAIN = ROOT / "automation" / "provider-brain-repair-latest.json"
@@ -84,6 +86,10 @@ def brain_learning_preferred_handoffs(
                     safe[field] = max(0, min(int(row.get(field) or 0), 100000))
                 except (TypeError, ValueError):
                     safe[field] = 0
+        for field in ("playerResponseFields", "newPlayerResponseFields"):
+            fields = sanitize_player_response_fields(row.get(field))
+            if fields:
+                safe[field] = fields
         out[provider] = safe
     return out
 

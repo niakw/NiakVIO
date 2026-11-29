@@ -37,6 +37,12 @@ safe_handoffs=mod.brain_learning_preferred_handoffs({
             "sourceProfile":"search_contract_inference_v1",
             "deepestStage":"player",
             "providerRequestCount":12,
+            "playerResponseFields":[
+                "results:array","results[].servers[].embed:string","results[].token:string",
+            ],
+            "newPlayerResponseFields":[
+                "results[].servers[].embed:string","results[].session:string",
+            ],
         },
         "b":{
             "profile":"https://invalid.example",
@@ -47,6 +53,12 @@ safe_handoffs=mod.brain_learning_preferred_handoffs({
 },{"a","b"})
 assert set(safe_handoffs)=={"a"},safe_handoffs
 assert safe_handoffs["a"]["publicationAuthority"] is False
+assert safe_handoffs["a"]["playerResponseFields"]==[
+    "results:array","results[].servers[].embed:string",
+],safe_handoffs
+assert safe_handoffs["a"]["newPlayerResponseFields"]==[
+    "results[].servers[].embed:string",
+],safe_handoffs
 assert mod.selected_targets(
     status, {"c"}, architecture_force=True, completeness={"c"}
 ) == ["c"]
