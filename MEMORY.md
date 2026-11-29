@@ -1,3 +1,9 @@
+## 2026-11-29 — ShuttleTV: passage au Learning ciblé du Bloc response-shape (0 réparation)
+
+- Fast [46208613374](https://github.com/niakw/NiakVIO/actions/runs/46208613374) a terminé SUCCESS mais produit **0 candidat / 0 validé / 0 réparation**. Il n'a pas exécuté `media_response_shape_inference_v1`: la lane Fast s'est arrêtée après adaptive/runtime-salvage/route-transition/search-contract et a remis ShuttleTV en handoff Learning.
+- Le Learning [46207469483](https://github.com/niakw/NiakVIO/actions/runs/46207469483) avait, lui, exécuté l'ancien response-shape avec capture runtime: 54/54 réponses provider 2xx au player, puis 0→2 streams, 0 playable, 0→2 contradictions. Cette preuve a motivé le filtre structuré titre+année+épisode désormais sur main.
+- Reconstruction ciblée demandée via `.github/triggers/brain-learning-reconstruction`: `target_provider=shuttletv`, 45 min, `architecture_force=false`. Critère causal: la nouvelle implémentation doit être exécutée; supprimer seulement les faux flux est un progrès diagnostique mais **pas une réparation**; publication interdite sans média terminal, identité correcte, lecture et non-régression.
+
 ## 2026-11-29 — Response-shape : identité structurée avant extraction URL (0 réparation)
 
 - Learning Shuttletv [46207469483](https://github.com/niakw/NiakVIO/actions/runs/46207469483) a exécuté le nouveau `media_response_shape_inference_v1`: 54 requêtes provider / 54 succès 2xx, frontier player, puis **0→2 streams, 0 playable, 0→2 contradictions d'identité**. `terminal_transition_graph_v1` reproduit 0→2 / 0→2. L'absence de capture des corps est donc falsifiée; le défaut suivant est l'extraction de médias non corrélés à l'identité.
