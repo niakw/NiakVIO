@@ -400,6 +400,72 @@ assert player_followup["providerRequestCount"] == "54"
 assert player_followup["successfulProviderRequestCount"] == "54"
 assert player_followup["deepestStage"] == "player"
 
+
+# A chain-terminal hypothesis that advances from episode to a real 2xx player
+# surface has crossed the old terminal boundary. Treat it as media-extraction
+# debt in the same run instead of leaving the provider stranded in the old
+# failure class. This is the sanitized PrimeWire-shaped regression: 54/54
+# provider requests succeeded, 18 player responses succeeded, no media or
+# identity contradiction was produced.
+chain_player_progress = {
+    **player_progress,
+    "providerId": "chain-player-representative",
+    "failureClass": "chain_terminal_gap",
+    "profile": "player_protocol_family_replay_v1",
+    "lastOutcome": "exploration_progress_nonpublishable",
+    "lastReason": "sandbox_diagnostic_progress:provider-frontier:player,provider-requests",
+    "networkExecutionSummary": {
+        **player_progress["networkExecutionSummary"],
+        "providerRequestCount": 54,
+        "successfulProviderRequestCount": 54,
+        "successfulPlayerResponseCount": 18,
+        "playerResponseKinds": ["html"],
+    },
+    "networkExecutionDelta": {
+        **player_progress["networkExecutionDelta"],
+        "providerRequestDelta": 45,
+        "successfulProviderRequestDelta": 45,
+        "successfulPlayerResponseDelta": 18,
+        "newStages": ["player", "search"],
+        "newResponseKinds": ["json"],
+        "newPlayerResponseKinds": ["html"],
+        "parentDeepestStage": "episode",
+        "candidateDeepestStage": "player",
+        "stageRankDelta": 1,
+        "stageAdvanced": True,
+    },
+}
+chain_player_followup = queue.player_response_causal_followup(
+    {"experimentMemory": {"schemaVersion": 1, "entries": [chain_player_progress]}},
+    "chain-player-representative",
+)
+assert chain_player_followup is not None, chain_player_followup
+assert chain_player_followup["profile"] == queue.PLAYER_REQUEST_CONTRACT_PROFILE, chain_player_followup
+assert chain_player_followup["failureClass"] == "media_extraction_gap", chain_player_followup
+assert chain_player_followup["sourceProfile"] == "player_protocol_family_replay_v1", chain_player_followup
+assert chain_player_followup["providerRequestCount"] == "54", chain_player_followup
+assert chain_player_followup["successfulProviderRequestCount"] == "54", chain_player_followup
+assert chain_player_followup["successfulPlayerResponseCount"] == "18", chain_player_followup
+assert chain_player_followup["deepestStage"] == "player", chain_player_followup
+assert chain_player_followup["reason"] == "chain_candidate_reached_successful_player_response_without_terminal_media", chain_player_followup
+
+# Merely relabelling a chain-terminal row is not enough: without a causal stage
+# advance from a shallower parent, the same aggregate player surface must not
+# manufacture a new follow-up.
+chain_not_advanced = {
+    **chain_player_progress,
+    "networkExecutionDelta": {
+        **chain_player_progress["networkExecutionDelta"],
+        "parentDeepestStage": "player",
+        "stageRankDelta": 0,
+        "stageAdvanced": False,
+    },
+}
+assert queue.player_response_causal_followup(
+    {"experimentMemory": {"entries": [chain_not_advanced]}},
+    "chain-player-representative",
+) is None
+
 # A player-shaped aggregate that the candidate did not causally advance to is
 # not enough, nor is a response set that already contains terminal media.
 not_advanced = {

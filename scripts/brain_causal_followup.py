@@ -17,6 +17,7 @@ PLAYER_DOCUMENT_FOLLOWUP_PROFILE = "document_request_contract_mining_v2"
 PLAYER_RESPONSE_FOLLOWUP_FAILURE = "media_extraction_gap"
 FOLLOWUP_REASONS = {
     "search_candidate_reached_successful_player_response_without_terminal_media",
+    "chain_candidate_reached_successful_player_response_without_terminal_media",
     "player_requests_succeeded_without_stage_or_response_shape_progress",
 }
 SAFE_STAGES = {"none", "search", "content_lookup", "detail", "episode", "player"}
@@ -95,7 +96,7 @@ def player_response_followup(
         if not isinstance(row, dict) or _provider(row.get("providerId")) != provider:
             continue
         failure = _token(row.get("failureClass"))
-        if failure not in {"search_gap", "media_extraction_gap"}:
+        if failure not in {"search_gap", "chain_terminal_gap", "media_extraction_gap"}:
             continue
         if row.get("executionObserved") is not True or row.get("causalExerciseObserved") is False:
             continue
@@ -147,17 +148,18 @@ def player_response_followup(
 
         mode = ""
         followup_profile = ""
-        if failure == "search_gap":
+        if failure in {"search_gap", "chain_terminal_gap"}:
             if delta.get("stageAdvanced") is not True or int(delta.get("stageRankDelta") or 0) <= 0:
                 continue
             if parent_deepest not in {"none", "search", "content_lookup", "detail", "episode"}:
                 continue
+            prefix = "search" if failure == "search_gap" else "chain"
             if "json" in player_kinds:
                 followup_profile = PLAYER_RESPONSE_FOLLOWUP_PROFILE
-                mode = "search-to-player-json"
+                mode = prefix + "-to-player-json"
             elif player_kinds & {"html", "javascript"}:
                 followup_profile = PLAYER_DOCUMENT_FOLLOWUP_PROFILE
-                mode = "search-to-player-document"
+                mode = prefix + "-to-player-document"
             else:
                 continue
         else:
@@ -207,6 +209,8 @@ def player_response_followup(
         "reason": (
             "player_requests_succeeded_without_stage_or_response_shape_progress"
             if mode.startswith("player-response-")
+            else "chain_candidate_reached_successful_player_response_without_terminal_media"
+            if mode.startswith("chain-to-player-")
             else "search_candidate_reached_successful_player_response_without_terminal_media"
         ),
         "sourceProfile": source.get("profile"),

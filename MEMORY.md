@@ -1,3 +1,10 @@
+## 2026-11-29 — PrimeWire : chain→player devient média-extraction dans le même run (0 réparation au commit)
+
+- Preuve réelle Learning `46284435106`, artefact `niakvio-brain-learning-state`: `player_protocol_family_replay_v1` sur PrimeWire a avancé **episode → player** sur le parent courant `81ee0287ce650b13b19434df9509b2264489a65560cfe96fec3b3351dea3e602`, avec **54/54 requêtes provider 2xx**, **18 réponses player 2xx**, `playerResponseKinds=[html]`, 0 stream/playable et 0 contradiction. Malgré cela aucun `FIELD_BRAIN_NETWORK_CAUSAL_FOLLOWUP` n'était produit.
+- Cause Brain/Core: `brain_causal_followup.player_response_followup()` rejetait d'entrée tout `chain_terminal_gap`; seules les classes `search_gap` et `media_extraction_gap` pouvaient exploiter une preuve player. La preuve était donc correctement observée/persistée puis jetée avant le prochain choix.
+- Correction générique: un `chain_terminal_gap` exécuté qui prouve une vraie avancée d'un parent plus superficiel vers `player`, avec nouveaux 2xx et réponse player HTML/JSON sans média, est reclassé **`media_extraction_gap` dans le même run**. JSON route vers response-shape; HTML/JS route vers document-request. Le planner conserve l'autorité de sauter un fingerprint déjà exécuté-négatif vers le sibling suivant.
+- Régression ajoutée avec la signature 54/54 + 18 player du cas PrimeWire et un contre-test sans `stageAdvanced`. Aucun provider, manifest, seuil d'identité/playback ou autorité de publication modifié. **0 réparation certifiée** tant que le follow-up n'a pas produit de média terminal current-byte.
+
 ## 2026-11-29 — French-Manga V31 current-parent TV replay réarmé (0 réparation au lancement)
 
 - Parent courant revérifié dans `provider-v3-materialization.json`: `419e88882512d514c9b690b7a184844ea20552de75d382251281f21578badfe8`, identique au trigger V31. Aucun drift de bytes n'invalide donc le transfert de compétence.
