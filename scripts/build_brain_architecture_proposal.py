@@ -336,6 +336,15 @@ def build_known_family_exhaustion_blueprints(
             if failure_recency.get(provider, {}).get(failure) is not None else 0.0,
             priority_rank[failure],
         ))
+        # A timestamped executed frontier is causal state, not merely another
+        # candidate in a static priority list. If its newest installed child is
+        # still untried, stop there; falling back to an older historical failure
+        # would regress the architecture layer and reopen already-surpassed debt.
+        if (
+            provider_failures
+            and failure_recency.get(provider, {}).get(provider_failures[0]) is not None
+        ):
+            provider_failures = provider_failures[:1]
         for failure in provider_failures:
             provider_failed = failed[provider].get(failure, set())
             ordered = planner_profiles.get(failure) or []

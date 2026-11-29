@@ -511,6 +511,14 @@ blocked_by_newer = builder.build_known_family_exhaustion_blueprints(
 )
 assert blocked_by_newer == [], blocked_by_newer
 
+# The same rule must remain monotonic if an older family has an executable
+# negative: an untried v3 blocks media evolution, it must not reopen stale
+# content-identity architecture debt.
+assert all(
+    row.get("failureClass") != "content_identity_gap"
+    for row in blocked_by_newer
+), blocked_by_newer
+
 workflow_source = (ROOT / ".github" / "workflows" / "brain-learning-lab.yml").read_text(encoding="utf-8")
 architecture_job = workflow_source.split("  publish-architecture-proposal:", 1)[1].split("  continue-learning-slot:", 1)[0]
 architecture_if = architecture_job.split("    needs:", 1)[0]

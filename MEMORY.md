@@ -1,3 +1,9 @@
+## 2026-11-29 — Frontier architecture daté rendu monotone (0 réparation)
+
+- Workflow Gate `46220439504` a confirmé que la première sélection Shuttletv produit bien `document_request_contract_mining_v3`. Le rouge venait du contre-cas suivant: quand un v3 est déjà installé mais pas encore exercé, la famille media est correctement bloquée, puis la boucle retombait à tort sur l'ancienne dette `content_identity_gap` et proposait `identity_alias_search_traversal_v2`.
+- Correction générique: dès qu'un provider possède une famille négative **datée et exécutée** la plus récente, cette famille devient le frontier architecture exclusif. Si une version plus récente y reste non testée, l'évolution s'arrête; aucune famille historique plus ancienne n'est rouverte. Les lignes sans chronologie conservent le fallback statique historique.
+- Régression maintenue: media récent + identity ancien => v3; v3 installé/non exercé => aucun nouveau blueprint, jamais identity-v2. Aucun provider/manifeste/seuil de publication modifié. **0 réparation certifiée**.
+
 ## 2026-11-29 — Fingerprint test aligné sur l'héritage document-request (0 réparation)
 
 - Workflow Gate `46219845646` a exécuté les régressions du nouveau contrat et échoué uniquement dans le fixture d'empreinte: le test remplaçait encore l'ancienne séquence directe v2→session, désormais séparée par `generated_document_request`; son `replace()` ne mutait donc aucun byte et l'assertion de changement était artificiellement rouge.
