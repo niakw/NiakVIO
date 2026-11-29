@@ -10,14 +10,14 @@
     "shuttletv"
   ],
   "effectiveWaves": 1,
-  "elapsedSeconds": 144.044,
+  "elapsedSeconds": 83.411,
   "executionModel": "family-batched-multi-wave-brain-repair",
   "experienceMemory": {
     "operationalProviderCount": 6,
     "providerCount": 142,
     "schemaVersion": 2,
-    "sourceRunId": "46313831320-pre-repair",
-    "sourceSha": "2c32be2c27a85157c24382312df2c6587542fbb7",
+    "sourceRunId": "46316433575-pre-repair",
+    "sourceSha": "00b6f7366b79d696de6acfd57b43124929dfaa89",
     "strategyCount": 4
   },
   "familyFrontierPendingProviders": [],
@@ -48,7 +48,7 @@
     "durableProviders": [],
     "durableRecordCount": 0,
     "recoveredRecordCount": 0,
-    "reportCount": 140
+    "reportCount": 141
   },
   "postAdvisorConvergenceWaveReserved": false,
   "processedProviderCount": 1,
@@ -84,7 +84,7 @@
   "shardCount": 1,
   "shardIndex": 0,
   "skippedEnvironmentProviders": [],
-  "sourceCensusRunId": "46313831320-pre-repair",
+  "sourceCensusRunId": "46316433575-pre-repair",
   "strictWaveCap": true,
   "timeBudgetExhausted": false,
   "timeBudgetSeconds": 600,
@@ -105,19 +105,19 @@
           "brain": {
             "attemptDiagnostics": [
               {
-                "parentSha256": "305cd1ffe29fc15b09d92f63406ecfe66a47447a485785c91a9bbfbcd13e9b6d",
+                "parentSha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
                 "phase": "attempts",
-                "profile": "transport_request_differential_v1",
+                "profile": "external_player_script_request_bootstrap_v1",
                 "provider": "shuttletv",
                 "reasonCode": "",
-                "repairSha256": "2f6c14322156d22e741f113caaf49ddc1aa037debddb9ac91a13b55f23aafe0c",
+                "repairSha256": "f888b0a9a8896464079eaea2ecc4b671343de17fca2a52bdd33882870023a957",
                 "round": 1,
                 "status": "generated"
               },
               {
                 "parentSha256": "",
                 "phase": "rejected",
-                "profile": "transport_request_differential_v1",
+                "profile": "external_player_script_request_bootstrap_v1",
                 "provider": "shuttletv",
                 "reasonCode": "required_category_playable_proof",
                 "repairSha256": "",
@@ -132,19 +132,19 @@
               "published:shuttletv": {
                 "action": "probe-targeted-repair",
                 "allowedProfiles": [
-                  "transport_request_differential_v1"
+                  "external_player_script_request_bootstrap_v1"
                 ],
-                "baseExperimentExhausted": true,
+                "baseExperimentExhausted": false,
                 "exitReason": null,
                 "experimentExhausted": false,
-                "experimentGeneration": 2,
-                "experimentVariant": 4,
+                "experimentGeneration": 1,
+                "experimentVariant": 0,
                 "experimentVariantCount": 5,
                 "explorationChainEnabled": true,
                 "explorationModeEnabled": true,
                 "failureClass": "search_gap",
                 "forcePreferredRequested": "external_player_script_request_bootstrap_v1",
-                "forcePreferredSelected": false,
+                "forcePreferredSelected": true,
                 "hypotheses": [
                   {
                     "confidence": 0,
@@ -176,7 +176,7 @@
                 "llmAdvisorSourceFailureClass": "",
                 "llmAdvisorStrategy": "",
                 "metaGapEscalated": false,
-                "negativeMemoryMatches": 18,
+                "negativeMemoryMatches": 0,
                 "positiveProgramFingerprint": "",
                 "postExhaustionCandidateProfiles": [
                   "route_transition_graph_v2",
@@ -204,9 +204,9 @@
                   "route_transition_graph_v16",
                   "route_transition_graph_v17"
                 ],
-                "postExhaustionSourceFailureClass": "provider_transport_gap",
-                "postExhaustionStrategyMethod": "provider-owned-request-differential",
-                "postExhaustionStrategyProfile": "transport_request_differential_v1",
+                "postExhaustionSourceFailureClass": "media_extraction_gap",
+                "postExhaustionStrategyMethod": "brain-evolved-executable-transition",
+                "postExhaustionStrategyProfile": "external_player_script_request_bootstrap_v1",
                 "providerId": "shuttletv",
                 "providerPositiveProgramProductionRescue": false,
                 "providerPositiveProgramReplay": false,
