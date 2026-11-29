@@ -693,6 +693,42 @@ try {
     assert.equal(JSON.stringify(terminal.terminalTransportDiagnostics).includes(secret), false);
   }
 
+  // A 200 multivariant master is not valid terminal HLS if its first
+  // variant returns another multivariant. This independent observation is
+  // diagnosis only; it cannot authorize provider changes or certify decoding.
+  const malformedLog = path.join(tmp, 'tv-hls-master-child-type.log');
+  const malformedOutput = path.join(tmp, 'tv-hls-master-child-type.json');
+  fs.writeFileSync(malformedLog, [
+    ...common,
+    'FIELD_NATIVE_TRANSPORT client=tv fixture=sinners-2025 provider64='
+      + b64('MOVIESDRIVE')
+      + ' request_type=movie route_mode=declared index=0 state=dead kind=hls'
+      + ' status=200 extm3u=true hls_root_kind=multivariant'
+      + ' hls_child_kind=multivariant hls_chain_reason=child_unexpected_multivariant'
+      + ' host64=' + b64('PRIVATE.example')
+      + ' url=https://PRIVATE.example/?token=SECRET headers=Bearer',
+  ].join('\n') + '\n');
+  const malformedRun = spawnSync(process.execPath,
+    [script, '--output', malformedOutput, malformedLog],
+    { cwd: root, encoding: 'utf8',
+      env: { ...process.env, NIAKVIO_BRAIN_NONBLOCKING: '1' } });
+  assert.equal(malformedRun.status, 0, malformedRun.stderr + malformedRun.stdout);
+  const malformed = JSON.parse(fs.readFileSync(malformedOutput, 'utf8'));
+  assert.equal(malformed.terminalTransportDiagnosticObserved, 1);
+  const chain = malformed.terminalTransportDiagnostics[0];
+  assert.equal(chain.httpStatus, 200);
+  assert.equal(chain.state, 'dead');
+  assert.equal(chain.hlsRootKind, 'multivariant');
+  assert.equal(chain.hlsChildKind, 'multivariant');
+  assert.equal(chain.hlsChainReason, 'child_unexpected_multivariant');
+  assert.equal(chain.failureClass, 'hls_independent_child_manifest_type_mismatch');
+  assert.equal(chain.proofAuthority, false);
+  assert.equal(chain.nativePlaybackAuthority, false);
+  assert.equal(chain.providerJsMutationAllowed, false);
+  for (const privateValue of ['PRIVATE.example', 'Bearer', 'SECRET', 'https://']) {
+    assert.equal(JSON.stringify(malformed.terminalTransportDiagnostics).includes(privateValue), false);
+  }
+
   // The provider runtime may consume a signed HLS root twice before returning
   // rows to the app. Detect 2xx -> 403 on the exact in-memory URL, but persist
   // only a route-bound boolean pattern — never the signed URL/token.
