@@ -779,6 +779,79 @@ assert all(
     for row in blocked_by_newer
 ), blocked_by_newer
 
+# Exact FORCE: installed external player-script bootstrap has now truly run
+# and reached successful HTML player responses. Only then may Architecture
+# synthesize a distinct response-continuation Bloc instead of numeric vN.
+parent_sha = "a" * 64
+external_negative = {
+    "providerId": "shuttletv",
+    "failureClass": "media_extraction_gap",
+    "profile": "external_player_script_request_bootstrap_v1",
+    "parentArtifactSha256": parent_sha,
+    "executionObserved": True,
+    "causalExerciseObserved": True,
+    "lastOutcome": "exploration_progress_nonpublishable",
+    "lastSeenAt": "2026-11-29T23:00:00+00:00",
+    "successes": 0,
+    "failures": 1,
+    "consecutiveFailures": 1,
+    "networkExecutionSummary": {
+        "deepestStage": "player",
+        "playerResponseKinds": ["html"],
+        "successfulPlayerResponseCount": 18,
+    },
+    "lastExecutionEvidence": {
+        "identityContradictionsBefore": 0,
+        "identityContradictionsAfter": 0,
+    },
+}
+same_parent_script_rows = [
+    {**row, "parentArtifactSha256": parent_sha}
+    for row in resource_saturated_rows
+]
+installed_with_external = {
+    "document_request_contract_mining_v1",
+    "document_request_contract_mining_v2",
+    "document_request_contract_mining_v3",
+    "document_request_contract_mining_v4",
+    "document_request_contract_mining_v5",
+    "document_request_contract_mining_v6",
+    "external_player_script_request_bootstrap_v1",
+}
+response_continuation = builder.build_known_family_exhaustion_blueprints(
+    [*same_parent_script_rows, external_negative],
+    {}, {"shuttletv"},
+    existing_executable_profiles=installed_with_external,
+)
+assert len(response_continuation) == 1, response_continuation
+assert response_continuation[0]["strategyId"] == "player_response_continuation_v1", response_continuation
+assert response_continuation[0]["evolvesFromStrategyId"] == "external_player_script_request_bootstrap_v1"
+assert response_continuation[0]["forcePromotionEligible"] is True
+assert "response" in response_continuation[0]["method"].casefold()
+assert "execute untrusted page JavaScript" in response_continuation[0]["method"]
+assert response_continuation[0]["productionWritesAllowed"] is False
+
+# Never make a new proposal merely because the external strategy exists.
+without_execution = builder.build_known_family_exhaustion_blueprints(
+    same_parent_script_rows, {}, {"shuttletv"},
+    existing_executable_profiles=installed_with_external,
+)
+assert without_execution == [], without_execution
+without_html = builder.build_known_family_exhaustion_blueprints(
+    [*same_parent_script_rows, {
+        **external_negative,
+        "networkExecutionSummary": {"deepestStage": "player", "playerResponseKinds": ["json"], "successfulPlayerResponseCount": 18},
+    }], {}, {"shuttletv"},
+    existing_executable_profiles=installed_with_external,
+)
+assert without_html == [], without_html
+wrong_parent = builder.build_known_family_exhaustion_blueprints(
+    [*same_parent_script_rows, {**external_negative, "parentArtifactSha256": "b" * 64}],
+    {}, {"shuttletv"},
+    existing_executable_profiles=installed_with_external,
+)
+assert wrong_parent == [], wrong_parent
+
 workflow_source = (ROOT / ".github" / "workflows" / "brain-learning-lab.yml").read_text(encoding="utf-8")
 architecture_job = workflow_source.split("  publish-architecture-proposal:", 1)[1].split("  continue-learning-slot:", 1)[0]
 architecture_if = architecture_job.split("    needs:", 1)[0]

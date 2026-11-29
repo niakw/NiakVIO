@@ -229,6 +229,31 @@ EXECUTABLE_FAILURE_PRIORITY = (
 # research direction even when its route ordering is source-distinct.
 MAX_EXECUTED_CHILDREN_PER_METHOD = 3
 
+# Distinct post-script method: consume already successful player *responses*
+# through static request/response continuation rather than replaying request
+# recipes or minting another document_request_contract_mining_vN.
+PLAYER_RESPONSE_CONTINUATION_ESCALATION = {
+    "strategyId": "player_response_continuation_v1",
+    "evidenceRequirement": "executed_external_script_html_player_response",
+    "causalTrigger": (
+        "The previous external-script bootstrap was generated and executed on "
+        "the exact published provider bytes. It reached HTML player responses "
+        "but no terminal playable medium. Replaying a weaker request-contract "
+        "miner or rotating routes cannot advance this established frontier."
+    ),
+    "method": (
+        "create a provider-neutral bounded player-response continuation Bloc: "
+        "statically infer response-body-to-next-request bindings from already "
+        "retrieved provider-owned HTML/JSON and script contracts; retain the "
+        "successful external-script and session/reader context, verify the "
+        "follow-on request has terminal media intent before replay, and stop "
+        "on no new response shape. Do not execute untrusted page JavaScript, "
+        "crawl arbitrary origins, guess tokens, or persist URLs, headers or "
+        "response bodies. Preserve same-work identity and require terminal "
+        "segment plus native decoded playback before acceptance."
+    ),
+}
+
 SATURATED_METHOD_ESCALATIONS: dict[tuple[str, str], dict[str, str]] = {
     ("media_extraction_gap", "document_request_contract_mining"): {
         "strategyId": "external_player_script_request_bootstrap_v1",
@@ -341,6 +366,76 @@ def architecture_frontier_safe(row: dict[str, Any], failure: str) -> bool:
     return failure == "content_identity_gap" or after <= before
 
 
+
+def exact_force_architecture_prior(
+    force_report: dict[str, Any],
+    materialization: dict[str, Any],
+    census: dict[str, Any],
+    target_provider: str,
+) -> list[dict[str, Any]]:
+    """Source-pinned FORCE observation, usable for *architecture diagnosis only*.
+
+    Same validator as Learning. No runtime repair candidate is promoted and
+    no synthetic stream/identity success is inferred from HTML responses.
+    """
+    if not target_provider:
+        return []
+    from run_brain_learning_queue import exact_force_learning_followups
+
+    candidates = {
+        str(row.get("provider") or "").strip().casefold(): {"sha256": row.get("sha256")}
+        for row in materialization.get("providers") or []
+        if isinstance(row, dict)
+    }
+    current = {
+        str(value or "").strip().casefold().replace("_", "-")
+        for value in census.get("repairQueue") or []
+    }
+    admitted = exact_force_learning_followups(
+        force_report, candidates, current & {target_provider},
+    )
+    row = admitted.get(target_provider)
+    if not isinstance(row, dict):
+        return []
+    if (
+        row.get("sourceProfile") != "external_player_script_request_bootstrap_v1"
+        or row.get("profile") != "document_request_contract_mining_v2"
+        or "html" not in row.get("playerResponseKinds", [])
+        or int(row.get("successfulPlayerResponseDelta") or 0) <= 0
+    ):
+        return []
+    return [{
+        "providerId": target_provider,
+        "providerVersion": "*",
+        "parentArtifactSha256": row["parentArtifactSha256"],
+        "parentAuthority": "published-exact-current-candidate",
+        "sourceForceRunId": row["sourceRepairRunId"],
+        "failureClass": "media_extraction_gap",
+        "signature": "source-pinned-force-player-html-without-terminal",
+        "profile": row["sourceProfile"],
+        "executionObserved": True,
+        "generationAttemptObserved": False,
+        "causalExerciseObserved": True,
+        "successes": 0,
+        "failures": 1,
+        "consecutiveFailures": 1,
+        "lastOutcome": "exploration_progress_nonpublishable",
+        "networkExecutionSummary": {
+            "deepestStage": "player",
+            "providerRequestCount": int(row["providerRequestCount"]),
+            "successfulPlayerResponseCount": int(row["successfulPlayerResponseCount"]),
+            "playerResponseKinds": list(row["playerResponseKinds"]),
+        },
+        "networkExecutionDelta": {
+            "providerRequestDelta": int(row["providerRequestDelta"]),
+            "successfulPlayerResponseDelta": int(row["successfulPlayerResponseDelta"]),
+        },
+        "publicationAllowed": False,
+        "productionWritesAllowed": False,
+        "proofAuthority": False,
+    }]
+
+
 def build_known_family_exhaustion_blueprints(
     learning_entries: list[dict[str, Any]],
     repair_memory: dict[str, Any],
@@ -446,6 +541,7 @@ def build_known_family_exhaustion_blueprints(
                 failure_recency[provider][failure] = stamp
 
     player_script_resource_evidence: set[str] = set()
+    external_player_response_exhausted: set[str] = set()
     for provider, failure, _profile, _stamp, parent_artifact, row in negative_rows:
         if failure != "media_extraction_gap":
             continue
@@ -455,6 +551,20 @@ def build_known_family_exhaustion_blueprints(
         summary = row.get("networkExecutionSummary")
         if not isinstance(summary, dict):
             continue
+        if (
+            _profile == "external_player_script_request_bootstrap_v1"
+            and str(row.get("lastOutcome") or "") in {
+                "rejected", "exploration_progress_nonpublishable",
+            }
+            and str(summary.get("deepestStage") or "") == "player"
+            and "html" in {
+                str(v or "").casefold()
+                for v in summary.get("playerResponseKinds") or []
+            }
+            and int(summary.get("successfulPlayerResponseCount") or 0) > 0
+            and architecture_frontier_safe(row, failure)
+        ):
+            external_player_response_exhausted.add(provider)
         try:
             count = max(0, int(summary.get("playerScriptResourceCount") or 0))
         except (TypeError, ValueError, OverflowError):
@@ -545,6 +655,26 @@ def build_known_family_exhaustion_blueprints(
                 # its next decision. Never keep minting request-contract vN
                 # children or reopen an older causal family behind it.
                 if target in installed:
+                    # A distinct external-script executor was *actually*
+                    # exercised and returned successful player HTML without
+                    # media. Only then consider a new response-continuation
+                    # capability. Installed-but-untried remains a strict veto.
+                    if (
+                        target == "external_player_script_request_bootstrap_v1"
+                        and target in provider_failed
+                        and provider in player_script_resource_evidence
+                        and provider in external_player_response_exhausted
+                        and PLAYER_RESPONSE_CONTINUATION_ESCALATION["strategyId"] not in installed
+                    ):
+                        selected = (
+                            failure,
+                            target,
+                            PLAYER_RESPONSE_CONTINUATION_ESCALATION["strategyId"],
+                            EXECUTABLE_FAILURE_REPAIR_SCOPES[failure],
+                            provider_failed,
+                            PLAYER_RESPONSE_CONTINUATION_ESCALATION,
+                            len(executed_children),
+                        )
                     break
                 selected = (
                     failure,
@@ -1421,8 +1551,24 @@ def main() -> int:
         # still requires execution-observed negatives and an exhausted installed
         # mechanism; this grants architecture-generation authority only.
         known_family_targets.add(raw_force_target)
+    force_architecture_priors: list[dict[str, Any]] = []
+    if raw_force_target:
+        force_architecture_priors = exact_force_architecture_prior(
+            load_optional(SCRIPTS.parent / "automation/provider-brain-repair-latest.json"),
+            load_optional(SCRIPTS.parent / "provider-v3-materialization.json"),
+            load_optional(SCRIPTS.parent / "automation/provider-census-status.json"),
+            raw_force_target,
+        )
+        if force_architecture_priors:
+            print(
+                "FIELD_BRAIN_ARCH_FORCE_EXACT_FRONTIER "
+                f"provider={raw_force_target} "
+                f"source_run={force_architecture_priors[0]['sourceForceRunId']} "
+                "proof_authority=false publication=false",
+                flush=True,
+            )
     known_family_blueprints = build_known_family_exhaustion_blueprints(
-        entries,
+        [*entries, *force_architecture_priors],
         repair_negative_memory,
         known_family_targets,
     )
