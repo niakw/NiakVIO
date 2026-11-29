@@ -1,3 +1,9 @@
+## 2026-11-29 — Ownership test aligné sur le candidate gate dual-scope (0 réparation)
+
+- Replay Shuttletv `46224319125` a de nouveau été bloqué **avant Repair**. Le nouveau test scoped passe, mais `provider_v3_workflow_ownership_test.py` exigeait encore littéralement l'ancienne commande monolithique `--candidate-gate --all --base-ref HEAD`.
+- Le contrat exige désormais trois éléments distincts: candidate gate canonique avec `--base-ref HEAD`, branche globale `--all`, et branche représentative `--provider-scope "$representative_scope"`. Il ne relaxe aucun gate; il décrit le nouveau contrat dual-scope.
+- Trigger v3 Shuttletv réarmé. **0 réparation certifiée**, car les deux derniers replays n'ont toujours pas atteint l'exécution provider.
+
 ## 2026-11-29 — Replay v3 : faux rouge de test importlib corrigé (0 réparation)
 
 - Replay FORCE Shuttletv `46224127860` n'a exécuté **aucun Repair**. Les contrats ont échoué dans `provider_non_regression_contract_test.py`: le nouveau test chargeait `check_provider_non_regression_v1.py` par `importlib` sans ajouter `scripts/` au `sys.path`, donc l'import `current_provider_scope` levait `ModuleNotFoundError`.
