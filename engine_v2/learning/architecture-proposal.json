@@ -8,18 +8,14 @@
       "type": "brain_architecture_evolution",
       "evolutionKind": "method_exhaustion",
       "priority": "high",
-      "reason": "2 repeatedly failing repair profile(s) show that known methods are not solving the provider.",
+      "reason": "6 repeated failed method/signature observations indicate the current toolbox may be too narrow.",
       "targets": [
         "scripts/run_brain_learning_sandbox.py",
         "tests/brain_*"
       ],
-      "recommendation": "Propose a genuinely different repair/evidence capability or compose existing capabilities differently; do not widen an arbitrary retry counter.",
+      "recommendation": "Propose a different method or capability type instead of repeating a known failed method.",
       "evidence": {
-        "providerId": "shuttletv",
-        "failedProfiles": [
-          "adaptive_runtime_recovery",
-          "document_request_contract_mining_v1"
-        ]
+        "repeatedMethodSignals": 6
       },
       "requiresHumanMerge": true,
       "productionWritesAllowed": false,
@@ -57,7 +53,7 @@
     "conditionalRouteSearch": true,
     "selfArchitecturePr": true
   },
-  "targetProvider": "shuttletv",
+  "targetProvider": null,
   "architectureForce": true,
   "architectureForceTarget": "shuttletv",
   "knownFamilyEscalationProviders": [
@@ -96,10 +92,11 @@
         "cinetimes",
         "dulourd",
         "fexini",
+        "film-a-revoir",
         "franime",
         "fullanime"
       ],
-      "providerCount": 8,
+      "providerCount": 9,
       "runtimeFamilies": [
         "mixed_embed_resolver"
       ],
@@ -318,16 +315,16 @@
       "requiresHumanMerge": true
     },
     {
-      "strategyId": "external_player_script_request_bootstrap_v1",
-      "failureFamily": "terminal_media",
+      "strategyId": "player_response_continuation_v1",
+      "failureFamily": "dynamic_javascript",
       "targetLayer": "provider",
       "gapKind": "known_family_exhausted",
       "providers": [
         "shuttletv"
       ],
       "providerCount": 1,
-      "causalTrigger": "Three distinct executable children of document_request_contract_mining_v2 were execution-negatively exercised without terminal media. Successful player documents are still reached, so another route/recipe permutation is no longer the right hypothesis.",
-      "method": "add a distinct bounded external-player-script request bootstrap: only after sanitized player evidence proves same-origin script src/import resources, fetch a small bounded set of those provider-owned script resources, statically inspect their bytes with the existing request-program parser, replay only statically resolvable provider-owned requests with the existing session/header context, and pass responses through existing media/identity validators. Never execute page script or persist script text, addresses, response bodies, tokens or secrets.",
+      "causalTrigger": "The previous external-script bootstrap was generated and executed on the exact published provider bytes. It reached HTML player responses but no terminal playable medium. Replaying a weaker request-contract miner or rotating routes cannot advance this established frontier.",
+      "method": "create a provider-neutral bounded player-response continuation Bloc: statically infer response-body-to-next-request bindings from already retrieved provider-owned HTML/JSON and script contracts; retain the successful external-script and session/reader context, verify the follow-on request has terminal media intent before replay, and stop on no new response shape. Do not execute untrusted page JavaScript, crawl arbitrary origins, guess tokens, or persist URLs, headers or response bodies. Preserve same-work identity and require terminal segment plus native decoded playback before acceptance.",
       "requiredEvidence": [
         "sanitized failing observation",
         "current pipeline stage and causal boundary",
@@ -341,12 +338,12 @@
         "identity/content safety is preserved",
         "green-lane non-regression passes"
       ],
-      "negativeMemorySignature": "family:terminal_media|layer:provider|profile:document_request_contract_mining_v2",
+      "negativeMemorySignature": "family:dynamic_javascript|layer:provider|profile:external_player_script_request_bootstrap_v1",
       "productionWritesAllowed": false,
       "providerPublicationAuthority": false,
       "forcePromotionEligible": true,
-      "evolvesFromStrategyId": "document_request_contract_mining_v2",
-      "groupId": "known-family-exhaustion|media_extraction_gap|document_request_contract_mining_v2",
+      "evolvesFromStrategyId": "external_player_script_request_bootstrap_v1",
+      "groupId": "known-family-exhaustion|media_extraction_gap|external_player_script_request_bootstrap_v1",
       "repairScope": "media-extraction",
       "failureClass": "media_extraction_gap",
       "requiresNewExecutableRepairProfile": true,
@@ -358,6 +355,7 @@
         "document_request_contract_mining_v3",
         "document_request_contract_mining_v4",
         "document_request_contract_mining_v5",
+        "external_player_script_request_bootstrap_v1",
         "identity_alias_search_traversal_v1",
         "media_response_shape_inference_v1",
         "player_media_extractor_v1",

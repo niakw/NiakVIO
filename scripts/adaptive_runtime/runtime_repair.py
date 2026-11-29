@@ -149,6 +149,7 @@ POST_EXHAUSTION_STRATEGY_PROFILES = {
     "document_request_contract_mining_v1",
     "document_request_contract_mining_v2",
     "external_player_script_request_bootstrap_v1",
+    "player_response_continuation_v1",
     "player_script_request_bootstrap_v1",
     "document_request_contract_mining_v6",
     "document_request_contract_mining_v5",
@@ -2259,6 +2260,11 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
             direct_paths = _unique_routes(configured_direct, learned_direct, [route for route in peer_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"episode"}], limit=5)
             request_recipes = _unique_request_recipes(current_request_recipes, provider_request_recipes, historical_provider_request_recipes, peer_request_recipes, limit=20)
             second_order_role_preferences = ["source", "api", "player", "episode", "detail", "other"]
+    elif new_strategy_id == "player_response_continuation_v1":
+        search_paths = _unique_routes(configured_search, learned_search, peer_search, limit=5)
+        direct_paths = _unique_routes(configured_direct, learned_direct, [route for route in peer_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"episode"}], limit=5)
+        request_recipes = _unique_request_recipes(current_request_recipes, provider_request_recipes, historical_provider_request_recipes, peer_request_recipes, limit=10)
+        second_order_role_preferences = ["source", "api", "player", "episode", "detail", "other"]
     elif new_strategy_id == "player_script_request_bootstrap_v1":
         search_paths = _unique_routes(configured_search, learned_search, peer_search, limit=10)
         direct_paths = _unique_routes(configured_direct, learned_direct, [route for route in peer_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"episode"}], limit=10)

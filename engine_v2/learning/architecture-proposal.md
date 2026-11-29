@@ -10,10 +10,10 @@ Review-only self-evolution proposal generated from sanitized Learning evidence.
 
 Priority: high
 
-2 repeatedly failing repair profile(s) show that known methods are not solving the provider.
+6 repeated failed method/signature observations indicate the current toolbox may be too narrow.
 
 Recommendation:
-Propose a genuinely different repair/evidence capability or compose existing capabilities differently; do not widen an arbitrary retry counter.
+Propose a different method or capability type instead of repeating a known failed method.
 
 Targets: scripts/run_brain_learning_sandbox.py, tests/brain_*
 
@@ -21,7 +21,7 @@ Targets: scripts/run_brain_learning_sandbox.py, tests/brain_*
 
 ### representative_native_transport_alignment_v1 — harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable
 
-Providers: 1jour1film0626, arrowtv, cinegram, cinetimes, dulourd, fexini, franime, fullanime
+Providers: 1jour1film0626, arrowtv, cinegram, cinetimes, dulourd, fexini, film-a-revoir, franime, fullanime
 
 Trigger: GitHub Node/browser transport is challenged or diverges before provider-code breakage is established
 
@@ -79,12 +79,12 @@ Method: use census harnessTransportClass to replay provider-owned safe routes un
 
 Acceptance: harness/client divergence classified; browser or native transport reachability is not promoted to playback; provider JS mutation remains forbidden without implementation evidence
 
-### external_player_script_request_bootstrap_v1 — known-family-exhaustion|media_extraction_gap|document_request_contract_mining_v2
+### player_response_continuation_v1 — known-family-exhaustion|media_extraction_gap|external_player_script_request_bootstrap_v1
 
 Providers: shuttletv
 
-Trigger: Three distinct executable children of document_request_contract_mining_v2 were execution-negatively exercised without terminal media. Successful player documents are still reached, so another route/recipe permutation is no longer the right hypothesis.
+Trigger: The previous external-script bootstrap was generated and executed on the exact published provider bytes. It reached HTML player responses but no terminal playable medium. Replaying a weaker request-contract miner or rotating routes cannot advance this established frontier.
 
-Method: add a distinct bounded external-player-script request bootstrap: only after sanitized player evidence proves same-origin script src/import resources, fetch a small bounded set of those provider-owned script resources, statically inspect their bytes with the existing request-program parser, replay only statically resolvable provider-owned requests with the existing session/header context, and pass responses through existing media/identity validators. Never execute page script or persist script text, addresses, response bodies, tokens or secrets.
+Method: create a provider-neutral bounded player-response continuation Bloc: statically infer response-body-to-next-request bindings from already retrieved provider-owned HTML/JSON and script contracts; retain the successful external-script and session/reader context, verify the follow-on request has terminal media intent before replay, and stop on no new response shape. Do not execute untrusted page JavaScript, crawl arbitrary origins, guess tokens, or persist URLs, headers or response bodies. Preserve same-work identity and require terminal segment plus native decoded playback before acceptance.
 
 Acceptance: new capability is causally distinguishable from existing families; bounded executable implementation exists; targeted test proves progress or resolution; identity/content safety is preserved; green-lane non-regression passes

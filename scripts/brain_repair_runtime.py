@@ -168,6 +168,7 @@ POST_EXHAUSTION_STRATEGY_PROFILES = {
     "document_request_contract_mining_v1",
     "document_request_contract_mining_v2",
     "external_player_script_request_bootstrap_v1",
+    "player_response_continuation_v1",
     "player_script_request_bootstrap_v1",
     "document_request_contract_mining_v6",
     "document_request_contract_mining_v5",
