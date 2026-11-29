@@ -1373,8 +1373,12 @@ function buildPlan(item) {
         rotateEvery, forcePreferredProfile, sourceEligibility, providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
+  // Exact-source preferred Learning handoffs remain eligible after base
+  // generations exhaust. postExhaustionStrategyHint still checks the current
+  // implementation fingerprint and negative memory: exhausted *base* profiles
+  // must not suppress a never-executed causally distinct successor.
   const learningPreferredEligible = (
-    learningMode && !experimentExhausted
+    learningMode
     && Boolean(learningPreferredProfile)
     && Boolean(learningPreferredFailureClass)
     && learningPreferredCandidateProfiles.includes(learningPreferredProfile)

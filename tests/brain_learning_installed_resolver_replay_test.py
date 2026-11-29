@@ -288,4 +288,68 @@ prod_causal=plan(mode="repair",causal_failure="media_extraction_gap")
 assert prod_causal["learningCausalFailureRequested"]=="",prod_causal
 assert prod_causal["learningCausalFailureApplied"] is False,prod_causal
 assert "catalogue_inline_token_resolver_v2" not in prod["allowedProfiles"],prod
+
+
+# An exhausted base family must not suppress an *untried*, exact-parent
+# preferred successor. An executed negative with the same implementation
+# remains a veto, even when preferred guidance is supplied explicitly.
+exhausted_media = [
+    {
+        "providerId": "resolver-representative",
+        "failureClass": "media_extraction_gap",
+        "signature": "",
+        "profile": (
+            "adaptive_runtime_recovery" if variant < 4
+            else ("player_media_extractor_v1" if generation <= 2
+                  else f"player_media_extractor_v1_g{generation}")
+        ),
+        "experimentVariant": variant,
+        "experimentGeneration": generation,
+        "attempts": 1,
+        "successes": 0,
+        "failures": 1,
+        "consecutiveFailures": 1,
+        "executionObserved": True,
+        "lastOutcome": "rejected",
+    }
+    for variant, generation in [
+        (0, 1), (1, 1), (2, 1), (3, 1),
+        (4, 2), (4, 3), (4, 4), (4, 5),
+    ]
+]
+exhausted_preferred = plan(
+    profile=queue.PLAYER_REQUEST_CONTRACT_PROFILE,
+    failure=queue.PLAYER_REQUEST_CONTRACT_FAILURE,
+    causal_failure="media_extraction_gap",
+    negative_memory=exhausted_media,
+)
+assert exhausted_preferred["baseExperimentExhausted"] is True, exhausted_preferred
+assert exhausted_preferred["learningPreferredSelected"] is True, exhausted_preferred
+assert exhausted_preferred["postExhaustionStrategyProfile"] == queue.PLAYER_REQUEST_CONTRACT_PROFILE, exhausted_preferred
+assert exhausted_preferred["allowedProfiles"] == [queue.PLAYER_REQUEST_CONTRACT_PROFILE], exhausted_preferred
+assert exhausted_preferred["action"] == "probe-targeted-repair", exhausted_preferred
+same_executed = {
+    "providerId": "resolver-representative",
+    "failureClass": "media_extraction_gap",
+    "signature": "",
+    "profile": queue.PLAYER_REQUEST_CONTRACT_PROFILE,
+    "strategyImplementationFingerprint": exhausted_preferred["strategyImplementationFingerprint"],
+    "experimentVariant": 4,
+    "experimentGeneration": 5,
+    "attempts": 1,
+    "successes": 0,
+    "failures": 1,
+    "consecutiveFailures": 1,
+    "executionObserved": True,
+    "lastOutcome": "rejected",
+}
+exhausted_after_negative = plan(
+    profile=queue.PLAYER_REQUEST_CONTRACT_PROFILE,
+    failure=queue.PLAYER_REQUEST_CONTRACT_FAILURE,
+    causal_failure="media_extraction_gap",
+    negative_memory=[*exhausted_media, same_executed],
+)
+assert exhausted_after_negative["learningPreferredSelected"] is False, exhausted_after_negative
+assert queue.PLAYER_REQUEST_CONTRACT_PROFILE not in exhausted_after_negative["allowedProfiles"], exhausted_after_negative
+
 print("Learning installed resolver replay contract passed")

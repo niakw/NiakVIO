@@ -24,7 +24,10 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 from brain_negative_memory_retention import select_bounded_negative_memory
 from brain_observation_memory import merge_observation_fields
-from brain_causal_followup import player_response_followup as shared_player_response_followup
+from brain_causal_followup import (
+    player_response_followup as shared_player_response_followup,
+    sanitize_followup_metadata,
+)
 from brain_network_memory import (
     sanitize_network_execution_delta as shared_sanitize_network_execution_delta,
     sanitize_network_execution_summary as shared_sanitize_network_execution_summary,
@@ -732,6 +735,109 @@ def player_response_causal_followup(
         if field in followup:
             followup[field] = str(int(followup[field]))
     return followup
+
+
+def exact_force_learning_followups(
+    report: dict[str, Any],
+    staged_candidates: dict[str, dict[str, Any]],
+    repair_providers: set[str],
+) -> dict[str, dict[str, Any]]:
+    """Admit a persisted FORCE frontier only for the exact *current* parent bytes.
+
+    This supplies scheduling evidence, never validation or mutation authority.
+    A generic Learning run must not trust a previous FORCE summary just because
+    it names the same provider: verify generated and exploratory byte identities,
+    same-parent materialization, the currently repairable census, and bounded
+    sanitized player-response deltas. No request URLs or private data are read.
+    """
+    if not isinstance(report, dict) or int(report.get("acceptedRepairCount") or 0) != 0:
+        return {}
+    source = report.get("experienceMemory")
+    if not isinstance(source, dict):
+        return {}
+    run_id = str(source.get("sourceRunId") or "")
+    source_sha = str(source.get("sourceSha") or "").casefold()
+    if not re.fullmatch(r"[0-9]{8,18}-pre-repair", run_id):
+        return {}
+    if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+        return {}
+    if str(report.get("sourceCensusRunId") or "") != run_id:
+        return {}
+    selected = {norm(value) for value in report.get("selectedProviders") or []}
+    deferred = {norm(value) for value in report.get("deferredLearningProviders") or []}
+    handoffs = report.get("learningPreferredHandoffs")
+    if not isinstance(handoffs, dict):
+        return {}
+
+    admitted: dict[str, dict[str, Any]] = {}
+    for key, raw in handoffs.items():
+        provider = norm(key)
+        candidate = staged_candidates.get(provider)
+        if (provider not in selected or provider not in deferred
+                or provider not in repair_providers
+                or not isinstance(candidate, dict)
+                or not isinstance(raw, dict)
+                or raw.get("proofAuthority") is not False
+                or raw.get("publicationAuthority") is not False):
+            continue
+        parent_sha = str(candidate.get("sha256") or "").casefold()
+        if not re.fullmatch(r"[0-9a-f]{64}", parent_sha):
+            continue
+        metadata = sanitize_followup_metadata(raw)
+        if (not metadata or metadata.get("deepestStage") != "player"
+                or metadata.get("failureClass") != "media_extraction_gap"
+                or int(metadata.get("providerRequestDelta") or 0) <= 0
+                or int(metadata.get("successfulProviderRequestDelta") or 0) <= 0
+                or int(metadata.get("successfulPlayerResponseDelta") or 0) <= 0
+                or int(metadata.get("successfulPlayerResponseCount") or 0) <= 0):
+            continue
+
+        # The report must bind its preferred follow-up to one actually generated
+        # candidate and its matching nonpublishable exploration, not a profile
+        # label or a stale provider observation from another parent.
+        exact_generated: set[str] = set()
+        exact_progress: set[str] = set()
+        for wave in report.get("waves") or []:
+            if not isinstance(wave, dict):
+                continue
+            for batch in wave.get("batches") or []:
+                if not isinstance(batch, dict) or norm(provider) not in {
+                    norm(value) for value in batch.get("providers") or []
+                }:
+                    continue
+                if batch.get("causalProgressObserved") is not True:
+                    continue
+                brain = batch.get("brain") or {}
+                if not isinstance(brain, dict):
+                    continue
+                confirmed = sanitize_followup_metadata(
+                    (brain.get("learningPreferredHandoffs") or {}).get(provider)
+                )
+                if confirmed != metadata:
+                    continue
+                for row in brain.get("attemptDiagnostics") or []:
+                    if not isinstance(row, dict) or norm(row.get("provider")) != provider:
+                        continue
+                    digest = str(row.get("repairSha256") or "").casefold()
+                    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+                        continue
+                    if (str(row.get("phase") or "") == "attempts"
+                            and str(row.get("status") or "") == "generated"
+                            and str(row.get("parentSha256") or "").casefold() == parent_sha
+                            and str(row.get("profile") or "") == metadata.get("sourceProfile")):
+                        exact_generated.add(digest)
+                    if (str(row.get("phase") or "") == "exploration_progress"
+                            and str(row.get("profile") or "") == metadata.get("sourceProfile")):
+                        exact_progress.add(digest)
+        if not exact_generated.intersection(exact_progress):
+            continue
+        admitted[provider] = {
+            **metadata,
+            "sourceRepairRunId": run_id.split("-", 1)[0],
+            "parentArtifactSha256": parent_sha,
+        }
+    return admitted
+
 
 def diagnostic_replay_memory(
     state: dict[str, Any],
@@ -2622,6 +2728,18 @@ def main() -> int:
         handoff_rows, census_authority, staged_candidates
     )
     current_repair_set = set(census_repair)
+    force_followups = exact_force_learning_followups(
+        load_json(ROOT / "automation" / "provider-brain-repair-latest.json", {}),
+        staged_candidates,
+        current_repair_set,
+    )
+    if force_followups:
+        print(
+            "FIELD_BRAIN_FORCE_EXACT_FOLLOWUP_ADMITTED "
+            f"providers={','.join(sorted(force_followups))} "
+            "proof_authority=false publication=false",
+            flush=True,
+        )
     handoff_exhausted = exhausted_handoff_repair_providers(
         current_handoff,
         current_repair_set,
@@ -3134,6 +3252,22 @@ def main() -> int:
                         followup = player_response_causal_followup(
                             phase_learning_state,
                             provider_id,
+                        )
+                    # One newly persisted FORCE frontier outranks the older
+                    # Learning memory for the first phase attempt only. Later
+                    # attempts use current phase memory and rotate normally.
+                    exact_force = force_followups.get(provider_id)
+                    if (exact_force is not None and attempts_this_phase == 0
+                            and not resolver_replay and not request_contract_replay):
+                        followup = exact_force
+                        print(
+                            "FIELD_BRAIN_FORCE_EXACT_FOLLOWUP_CONSUMED "
+                            f"provider={provider_id} run={exact_force['sourceRepairRunId']} "
+                            f"parent={exact_force['parentArtifactSha256'][:12]} "
+                            f"profile={exact_force['profile']} "
+                            f"successful_player_delta={int(exact_force['successfulPlayerResponseDelta'])} "
+                            "proof_authority=false publication=false",
+                            flush=True,
                         )
                     if followup is not None:
                         preferred_profile = followup["profile"]
