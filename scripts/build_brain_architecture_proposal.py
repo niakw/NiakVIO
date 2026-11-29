@@ -14,6 +14,7 @@ SCRIPTS = Path(__file__).resolve().parent
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
+from brain_observation_memory import observation_timestamp
 from brain_meta_learning import (
     ARCHITECTURE_LAYERS,
     FAILURE_FAMILY_TAXONOMY,
@@ -283,6 +284,7 @@ def build_known_family_exhaustion_blueprints(
         ],
     ]
     failed: dict[str, dict[str, set[str]]] = {}
+    failure_recency: dict[str, dict[str, Any]] = {}
     for row in rows:
         if row.get("executionObserved") is not True:
             continue
@@ -307,11 +309,34 @@ def build_known_family_exhaustion_blueprints(
         if failures <= 0 or (successes > 0 and consecutive <= 0):
             continue
         failed.setdefault(provider, {}).setdefault(failure, set()).add(profile)
+        # Prefer the causal family exercised most recently. lastObservedAt is
+        # authoritative when present. lastSeenAt is a legacy fallback only when
+        # that row was not later refreshed by a generation-only attempt.
+        stamp = observation_timestamp(row.get("lastObservedAt"))
+        if stamp is None and row.get("generationAttemptObserved") is not True:
+            stamp = observation_timestamp(row.get("lastSeenAt"))
+        if stamp is not None:
+            previous = failure_recency.setdefault(provider, {}).get(failure)
+            if previous is None or stamp > previous:
+                failure_recency[provider][failure] = stamp
 
     grouped: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    priority_rank = {
+        failure: index for index, failure in enumerate(EXECUTABLE_FAILURE_PRIORITY)
+    }
     for provider in sorted(failed):
         selected: tuple[str, str, str, str, set[str]] | None = None
-        for failure in EXECUTABLE_FAILURE_PRIORITY:
+        provider_failures = [
+            failure for failure in EXECUTABLE_FAILURE_PRIORITY
+            if failed[provider].get(failure)
+        ]
+        provider_failures.sort(key=lambda failure: (
+            0 if failure_recency.get(provider, {}).get(failure) is not None else 1,
+            -failure_recency[provider][failure].timestamp()
+            if failure_recency.get(provider, {}).get(failure) is not None else 0.0,
+            priority_rank[failure],
+        ))
+        for failure in provider_failures:
             provider_failed = failed[provider].get(failure, set())
             ordered = planner_profiles.get(failure) or []
             executed_parents = [

@@ -2816,14 +2816,31 @@ def complete_evolved_profile_wiring(
         if begin < 0 or end < 0:
             raise ValueError("architecture FORCE registry profile set missing")
         parent_line = f'    "{parent_id}",\n'
-        replacement = parent_line + f'    "{target_id}",\n'
-        if source[begin:end + 1].count(parent_line) != 1 or source.count(parent_line) != 1:
+        child_line = f'    "{target_id}",\n'
+        block = source[begin:end + 1]
+        if block.count(parent_line) != 1:
+            raise ValueError("architecture FORCE registry parent anchor ambiguous")
+        row_start = block.index(parent_line)
+        row_end = row_start + len(parent_line)
+        find = parent_line
+        # The same profile id can legitimately appear in other registries
+        # (advisor allowlists, causal maps, etc.). Widen backwards only inside
+        # POST_EXHAUSTION_STRATEGY_PROFILES until the replacement anchor is
+        # unique in the source, just like the planner autowiring below.
+        while source.count(find) != 1 and row_start > 0:
+            previous_newline = block.rfind("\n", 0, max(0, row_start - 1))
+            next_start = previous_newline + 1
+            if next_start >= row_start or row_end - next_start > MAX_FIND:
+                break
+            row_start = next_start
+            find = block[row_start:row_end]
+        if len(find) > MAX_FIND or source.count(find) != 1:
             raise ValueError("architecture FORCE registry parent anchor ambiguous")
         result.append({
             "operation": "replace",
             "path": registry_path,
-            "find": parent_line,
-            "replace": replacement,
+            "find": find,
+            "replace": find + child_line,
         })
     if planner_path not in paths:
         source = (root / planner_path).read_text(encoding="utf-8")

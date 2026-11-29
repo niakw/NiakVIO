@@ -632,6 +632,9 @@ with tempfile.TemporaryDirectory(prefix="brain-force-autowire-runtime-only-") as
     root = Path(tmp)
     baseline = {
         "scripts/brain_repair_runtime.py": (
+            'OTHER_PROFILE_PRIORITY = {\n'
+            '    "route_transition_graph_v1",\n'
+            '}\n'
             'POST_EXHAUSTION_STRATEGY_PROFILES = {\n'
             '    "route_transition_graph_v1",\n'
             '}\n'

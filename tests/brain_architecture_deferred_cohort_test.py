@@ -463,6 +463,20 @@ media_rows = [{
     "executionObserved": True,
     "causalExerciseObserved": True,
     "lastOutcome": "exploration_progress_nonpublishable",
+    "lastSeenAt": "2026-11-29T03:05:45+00:00",
+    "generationAttemptObserved": False,
+    "successes": 0,
+    "failures": 1,
+    "consecutiveFailures": 1,
+}, {
+    # Stale Repair memory can carry a higher static failure priority. It must
+    # not steal architecture evolution from the current executed frontier.
+    "providerId": "shuttletv",
+    "failureClass": "content_identity_gap",
+    "profile": "identity_alias_search_traversal_v1",
+    "executionObserved": True,
+    "causalExerciseObserved": True,
+    "lastOutcome": "rejected",
     "successes": 0,
     "failures": 1,
     "consecutiveFailures": 1,
@@ -474,6 +488,7 @@ media_v3 = builder.build_known_family_exhaustion_blueprints(
     existing_executable_profiles={
         "document_request_contract_mining_v1",
         "document_request_contract_mining_v2",
+        "identity_alias_search_traversal_v1",
     },
 )
 assert len(media_v3) == 1, media_v3
@@ -491,6 +506,7 @@ blocked_by_newer = builder.build_known_family_exhaustion_blueprints(
         "document_request_contract_mining_v1",
         "document_request_contract_mining_v2",
         "document_request_contract_mining_v3",
+        "identity_alias_search_traversal_v1",
     },
 )
 assert blocked_by_newer == [], blocked_by_newer

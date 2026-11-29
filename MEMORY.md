@@ -1,3 +1,10 @@
+## 2026-11-29 — FORCE Shuttletv : choisir le frontier courant et autowirer un registre non ambigu (0 réparation)
+
+- Architecture FORCE `46218269070` a franchi la synthèse: `architectureForce=true`, cible exacte Shuttletv, et un blueprint force-promotable a été produit. Mais il a choisi **`identity_alias_search_traversal_v2`** depuis une vieille dette `content_identity_gap`, alors que le run courant est identité-safe et que les dernières exécutions négatives sont `media_extraction_gap` (jusqu'à `player_media_extractor_v1_g5` à 03:05 UTC). Le builder utilisait une priorité statique de familles sur toute la mémoire au lieu du frontier récemment exécuté.
+- Correction: pour les lignes réellement exécutées/négatives, la famille d'architecture est maintenant ordonnée par `lastObservedAt`, puis par `lastSeenAt` legacy seulement si la ligne n'a pas été rafraîchie par une tentative generation-only. La priorité statique ne départage plus que les preuves sans chronologie. Régression Shuttletv synthétique: ancien content-identity + media-extraction récent doit produire `document_request_contract_mining_v3`.
+- Le même FORCE a ensuite échoué avant application sur `architecture FORCE registry parent anchor ambiguous`: `identity_alias_search_traversal_v1` apparaît légitimement dans plusieurs registres. L'autowiring exigeait à tort que la ligne parent soit unique dans tout `brain_repair_runtime.py`. Il construit désormais une ancre bornée et unique **à l'intérieur de `POST_EXHAUSTION_STRATEGY_PROFILES`**, sans modifier les autres registres. Test fixture avec duplicate externe ajouté.
+- Aucun provider/manifeste/seuil produit modifié. Le prochain FORCE reste Shuttletv-only et doit matérialiser une capacité Brain/Core exécutable; sans playback identité-correcte, **0 réparation certifiée**.
+
 ## 2026-11-29 — Mémoire player entièrement additive sur les lignes legacy (0 réparation)
 
 - Gate `46217748396` a dépassé les faux compteurs/kinds puis révélé la même dette pour `playerResponseFields`: le sanitizer ajoutait encore `[]` aux télémétries historiques qui ne possédaient pas ce champ.
