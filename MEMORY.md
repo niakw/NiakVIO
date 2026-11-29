@@ -1,3 +1,10 @@
+## 2026-11-29 — Architecture FORCE Shuttletv réarmé sur frontier causal corrigé (0 réparation au lancement)
+
+- Correctif Brain `fa3c8ead3b88240c81d64290620c3216ce591e15` publié: Architecture ne traite plus une exécution `search_gap` ayant réellement avancé jusqu'au player comme une dette search. Signature réelle du run `46297402947`: 54/54 requêtes provider 2xx, search→player, HTML+JSON, 0 média, 0 contradiction ajoutée.
+- Le précédent Architecture FORCE `46297402947` a terminé SUCCESS mais son artefact contenait **0 blueprint force-promotable** et `brain-architecture-force-report.json = skipped:no-force-promotable-blueprint`, car ce faux frontier search masquait les négatifs v3/v4/v5.
+- Trigger réarmé sur Learning `46297402947`, census `46297939106`, Brain source `fa3c8ead...`, Shuttletv seul, `architecture_force=true`. Premier critère obligatoire : `strategyBlueprints` doit contenir `player_script_request_bootstrap_v1` avec `forcePromotionEligible=true`; ensuite seulement matérialisation/compilation/replay current-byte.
+- Aucun provider/manifeste/seuil d'identité/playback/publication modifié. **0 réparation certifiée** tant que le nouveau Bloc n'a pas produit média terminal playable identité-correcte.
+
 ## 2026-11-29 — Architecture: le frontier search→player ne masque plus la saturation média (0 réparation au commit)
 
 - Artefact réel Learning `46297402947` inspecté: Architecture FORCE sur Shuttletv a fini **SUCCESS mais sans exécuteur**, `brain-architecture-force-report.json = skipped:no-force-promotable-blueprint`. La proposition contient seulement `method_exhaustion`; aucun `player_script_request_bootstrap_v1` dans `strategyBlueprints`.
