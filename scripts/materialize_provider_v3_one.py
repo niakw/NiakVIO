@@ -219,11 +219,96 @@ def _current_authority_hosts(model: dict[str, object]) -> set[str]:
     return {_host(value) for value in values if _host(value)}
 
 
+
+def _published_provider_parent_sha256(manifest: dict[str, object], provider_id: str) -> str:
+    """Hash the *currently published* manifest bytes before targeted remat.
+
+    An old route proof tied to a previous JS generation cannot outrank current
+    static Domain Refresh DATA. Never trust a ledger SHA without checking bytes.
+    """
+    for row in manifest.get("scrapers") or []:
+        if not isinstance(row, dict) or allmat.canonical_id(str(row.get("id") or "")) != provider_id:
+            continue
+        relative = Path(str(row.get("filename") or "").strip())
+        if len(relative.parts) != 2 or relative.parts[0] != "providers" or relative.suffix != ".js":
+            return ""
+        candidate = (ROOT / relative).resolve()
+        if not candidate.is_relative_to((ROOT / "providers").resolve()) or not candidate.is_file():
+            return ""
+        try:
+            return hashlib.sha256(candidate.read_bytes()).hexdigest()
+        except OSError:
+            return ""
+    return ""
+
+
+def _current_proof_owned_site(
+    patch: dict[str, object],
+    model: dict[str, object],
+    published_parent_sha256: str,
+    explicit_current_site: str,
+) -> str:
+    """Preserve only proven current-parent domain transitions, never old aliases.
+
+    The static model is a useful baseline, but it can lag a successful
+    provider-owned route proof and incorrectly delete all domain substitutions
+    during Repair preflight. A route proof grants routing precedence only when
+    its source is the exact *current published* bundle and the three independent
+    mapping surfaces agree. It never grants playback or publication proof.
+    """
+    proof = patch.get("route_proof")
+    if not isinstance(proof, dict) or int(patch.get("route_proof_version") or 0) < 5:
+        return ""
+    source = proof.get("providerSource")
+    last_probe = proof.get("lastRepairProbe")
+    if (
+        str(proof.get("authority") or "") != "observed-provider-http-request"
+        or int(proof.get("version") or 0) < 5
+        or int(proof.get("genericExecutionRouteCount") or 0) < 1
+        or int(proof.get("provenRouteCount") or 0) < 1
+        or not isinstance(source, dict)
+        or str(source.get("kind") or "") != "niakvio-native-current"
+        or not isinstance(last_probe, dict)
+        or last_probe.get("status") != "proven"
+        or last_probe.get("positiveExecutionEvidence") is not True
+        or not re.fullmatch(r"[0-9a-f]{64}", published_parent_sha256)
+        or str(source.get("sha256") or "").casefold() != published_parent_sha256
+    ):
+        return ""
+    current_site = str(patch.get("official_site") or "").strip().rstrip("/")
+    if not current_site.startswith("https://"):
+        return ""
+    target_host = _host(current_site)
+    if not target_host or (explicit_current_site and _host(explicit_current_site) != target_host):
+        return ""
+    model_hosts = {
+        _host(model.get("knownSite")), _host(model.get("officialSite"))
+    } - {""}
+    if not model_hosts or len(model_hosts) > 2 or target_host in model_hosts and len(model_hosts) == 1:
+        return ""
+    source_hosts = model_hosts - {target_host}
+    if len(source_hosts) != 1:
+        return ""
+    old_host = next(iter(source_hosts))
+    # The published provider must retain a consistent old->new mapping across
+    # all three projections. One speculative alias cannot override static DATA.
+    for key in ("replacements", "runtime_domain_replacements", "domain_substitutions"):
+        mapping = patch.get(key)
+        if not isinstance(mapping, dict):
+            return ""
+        matching = {_host(k): _host(v) for k, v in mapping.items()}
+        if matching.get(old_host) != target_host:
+            return ""
+    return current_site
+
+
 def reconcile_provider_authority(
     overrides: dict[str, object],
     static_knowledge: dict[str, object],
     provider_id: str,
     registry: dict[str, object] | None = None,
+    *,
+    published_parent_sha256: str = "",
 ) -> list[str]:
     """Project current canonical Provider DATA over stale historical overrides.
 
@@ -256,6 +341,20 @@ def reconcile_provider_authority(
     if explicit_current_site:
         model["knownSite"] = explicit_current_site
         model["officialSite"] = explicit_current_site
+
+    proof_owned_site = _current_proof_owned_site(
+        patch, model, published_parent_sha256, explicit_current_site,
+    )
+    if proof_owned_site:
+        # Route proof on exactly the current JS bytes outranks stale static
+        # domain discovery. Explicit current/operator pins still win.
+        model["knownSite"] = proof_owned_site
+        model["officialSite"] = proof_owned_site
+        print(
+            "FIELD_PROVIDER_PROOF_OWNED_DOMAIN_PRESERVED "
+            f"provider={canonical_id} parent_sha256={published_parent_sha256} "
+            "route_only=true playback_authority=false", flush=True,
+        )
 
     changed = False
 
@@ -695,6 +794,7 @@ def materialize_one(
             static_knowledge,
             provider_id,
             registry,
+            published_parent_sha256=_published_provider_parent_sha256(manifest, provider_id),
         )
         changed_domains = reconcile_domain_substitutions(
             overrides,

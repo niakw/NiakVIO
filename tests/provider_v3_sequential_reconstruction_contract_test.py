@@ -336,6 +336,79 @@ assert vidlove_recipe["base"] == "https://api.vidlove.cc", vidlove_recipe
 assert vidlove_recipe["referer"] == "https://player.vidlove.cc/", vidlove_recipe
 assert vidlove_recipe["directRoute"].startswith("/{media}?id={tmdbId}"), vidlove_recipe
 
+
+# Live route authority outranks an older static host only when the proof
+# belongs to the exact bytes published by the manifest, not an old candidate.
+# This reproduces the Shuttletv 46313831320 drift (.gd -> .pk) without any
+# provider-specific logic in the materializer.
+from copy import deepcopy as _deepcopy
+exact_sha = "a" * 64
+proof_owned_overrides = {
+    "provider_patches": {
+        "sample": {
+            "official_site": "https://new.example",
+            "replacements": {"old.example": "new.example"},
+            "runtime_domain_replacements": {"old.example": "new.example"},
+            "domain_substitutions": {"old.example": "new.example"},
+            "route_proof_version": 5,
+            "route_proof": {
+                "version": 5,
+                "authority": "observed-provider-http-request",
+                "genericExecutionRouteCount": 2,
+                "provenRouteCount": 20,
+                "providerSource": {
+                    "kind": "niakvio-native-current",
+                    "sha256": exact_sha,
+                },
+                "lastRepairProbe": {
+                    "status": "proven", "positiveExecutionEvidence": True,
+                },
+            },
+        },
+    },
+}
+older_static = {
+    "providers": {
+        "sample": {
+            "model": {
+                "knownSite": "https://old.example",
+                "officialSite": "https://old.example",
+            },
+        },
+    },
+}
+preserved = _deepcopy(proof_owned_overrides)
+assert module.reconcile_provider_authority(
+    preserved, older_static, "sample", published_parent_sha256=exact_sha
+) == []
+assert preserved == proof_owned_overrides, preserved
+assert module.reconcile_provider_authority(
+    preserved, older_static, "sample", published_parent_sha256=exact_sha
+) == []
+# A stale or absent parent proof, an incomplete domain mapping, or absent
+# executed network evidence cannot borrow any current-byte route authority.
+for mode in ("stale", "missing", "unproved", "single-map"):
+    negative = _deepcopy(proof_owned_overrides)
+    if mode == "unproved":
+        negative["provider_patches"]["sample"]["route_proof"]["lastRepairProbe"]["positiveExecutionEvidence"] = False
+    if mode == "single-map":
+        negative["provider_patches"]["sample"]["runtime_domain_replacements"].clear()
+    parent_sha = "" if mode == "missing" else ("b" * 64 if mode == "stale" else exact_sha)
+    assert module.reconcile_provider_authority(
+        negative, older_static, "sample", published_parent_sha256=parent_sha
+    ) == ["sample"], (mode, negative)
+    patch = negative["provider_patches"]["sample"]
+    assert patch["official_site"] == "https://old.example", (mode, patch)
+    assert not patch["domain_substitutions"], (mode, patch)
+# Explicit current/operator authority is stronger even than matching proof.
+explicit = _deepcopy(proof_owned_overrides)
+assert module.reconcile_provider_authority(
+    explicit, older_static, "sample",
+    {"providers": {"sample": {"direct": "https://old.example", "direct_authority": "operator_pin"}}},
+    published_parent_sha256=exact_sha,
+) == ["sample"]
+assert explicit["provider_patches"]["sample"]["official_site"] == "https://old.example"
+
 print(
     "Provider v3 sequential reconstruction contract passed: candidate N materialize -> "
     "live proof -> DATA finalize -> final N materialize -> final JS live proof -> only then N+1; "
