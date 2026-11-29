@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -33,6 +34,58 @@ def load(path: Path) -> dict[str, Any]:
 
 def cid(value: object) -> str:
     return str(value or "").strip().casefold().replace("_", "-")
+
+
+def brain_learning_preferred_handoffs(
+    brain: dict[str, Any],
+    providers: set[str],
+) -> dict[str, dict[str, Any]]:
+    """Filter already-sanitized causal handoffs to the exact LEARN boundary."""
+    raw = brain.get("learningPreferredHandoffs")
+    if not isinstance(raw, dict):
+        return {}
+    allowed_reasons = {
+        "search_candidate_reached_successful_player_response_without_terminal_media",
+        "player_requests_succeeded_without_stage_or_response_shape_progress",
+    }
+    out: dict[str, dict[str, Any]] = {}
+    for provider in sorted(providers):
+        row = raw.get(provider)
+        if not isinstance(row, dict):
+            continue
+        profile = str(row.get("profile") or "").strip().casefold()
+        failure = str(row.get("failureClass") or "").strip().casefold()
+        reason = str(row.get("reason") or "").strip().casefold()
+        if (
+            not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", profile)
+            or not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", failure)
+            or reason not in allowed_reasons
+        ):
+            continue
+        safe = {
+            "profile": profile,
+            "failureClass": failure,
+            "reason": reason,
+            "proofAuthority": False,
+            "publicationAuthority": False,
+        }
+        source = str(row.get("sourceProfile") or "").strip().casefold()
+        if re.fullmatch(r"[a-z][a-z0-9_]{0,95}", source):
+            safe["sourceProfile"] = source
+        stage = str(row.get("deepestStage") or "").strip().casefold()
+        if stage in {"none", "search", "content_lookup", "detail", "episode", "player"}:
+            safe["deepestStage"] = stage
+        for field in (
+            "providerRequestCount", "successfulProviderRequestCount", "fourXxCount",
+            "providerRequestDelta", "successfulProviderRequestDelta", "fourXxDelta",
+        ):
+            if field in row:
+                try:
+                    safe[field] = max(0, min(int(row.get(field) or 0), 100000))
+                except (TypeError, ValueError):
+                    safe[field] = 0
+        out[provider] = safe
+    return out
 
 
 def run(*args: str, timeout: int | None = None) -> None:
@@ -231,6 +284,7 @@ def main() -> int:
         )
         - set(validated)
     )
+    preferred_handoffs = brain_learning_preferred_handoffs(brain, set(learn_handoff))
     payload = {
         "schemaVersion": 2,
         "sourceCensusRunId": status_before.get("runId"),
@@ -249,6 +303,7 @@ def main() -> int:
         "brainDeferredLearningProviders": deferred_learning,
         "brainRemainingProviders": remaining_brain,
         "learnHandoffProviders": learn_handoff,
+        "brainLearningPreferredHandoffs": preferred_handoffs,
         "brainNoProgressReason": brain.get("noProgressReason"),
         "brainTimeBudgetExhausted": brain.get("timeBudgetExhausted") is True,
         "repairQueueAfter": list(status_after.get("repairQueue") or []),

@@ -51,9 +51,33 @@ fast_summary = {
     "brainDeferredLearningProviders": ["EXHAUSTED"],
     "brainRemainingProviders": ["remaining-one"],
     "learnHandoffProviders": ["EXHAUSTED", "remaining-one"],
+    "brainLearningPreferredHandoffs": {
+        "exhausted": {
+            "profile": "media_response_shape_inference_v1",
+            "failureClass": "media_extraction_gap",
+            "reason": "search_candidate_reached_successful_player_response_without_terminal_media",
+            "sourceProfile": "search_contract_inference_v1",
+            "deepestStage": "player",
+            "providerRequestCount": 54,
+            "successfulProviderRequestCount": 54,
+            "providerRequestDelta": 30,
+            "successfulProviderRequestDelta": 30,
+        },
+        "remaining-one": {
+            "profile": "https://must-not-survive.invalid",
+            "failureClass": "media_extraction_gap",
+            "reason": "search_candidate_reached_successful_player_response_without_terminal_media",
+        },
+    },
 }
 fast = module.merge_summary({"schemaVersion":1,"providers":{}}, fast_summary, run_id="777")
 assert set(fast["providers"]) == {"exhausted", "remaining-one"}, fast
+assert fast["providers"]["exhausted"]["preferredProfile"]=="media_response_shape_inference_v1",fast
+assert fast["providers"]["exhausted"]["preferredFailureClass"]=="media_extraction_gap",fast
+assert fast["providers"]["exhausted"]["preferredDeepestStage"]=="player",fast
+assert fast["providers"]["exhausted"]["preferredProviderRequestDelta"]==30,fast
+assert "preferredProfile" not in fast["providers"]["remaining-one"],fast
+assert "http" not in json.dumps(fast).casefold(),fast
 
 
 # Fast Repair schema v2 may intentionally leave family siblings unvisited. The

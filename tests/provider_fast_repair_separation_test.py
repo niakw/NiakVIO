@@ -28,6 +28,25 @@ assert mod.selected_targets(
     status, {"c"}, allow_stale_requested=True
 ) == []
 assert mod.dynamic_completeness_targets(status, {"dynamicVariantProviders":["c"]}) == {"c"}
+safe_handoffs=mod.brain_learning_preferred_handoffs({
+    "learningPreferredHandoffs":{
+        "a":{
+            "profile":"media_response_shape_inference_v1",
+            "failureClass":"media_extraction_gap",
+            "reason":"search_candidate_reached_successful_player_response_without_terminal_media",
+            "sourceProfile":"search_contract_inference_v1",
+            "deepestStage":"player",
+            "providerRequestCount":12,
+        },
+        "b":{
+            "profile":"https://invalid.example",
+            "failureClass":"media_extraction_gap",
+            "reason":"search_candidate_reached_successful_player_response_without_terminal_media",
+        },
+    }
+},{"a","b"})
+assert set(safe_handoffs)=={"a"},safe_handoffs
+assert safe_handoffs["a"]["publicationAuthority"] is False
 assert mod.selected_targets(
     status, {"c"}, architecture_force=True, completeness={"c"}
 ) == ["c"]

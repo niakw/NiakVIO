@@ -1,3 +1,10 @@
+## 2026-11-29 — Fast→LEARN : conserver le prochain Bloc causal exact (0 réparation au commit)
+
+- Base code `3b9306bf44e7ffbb4e381ec57cb0cdea2c559b9a`, census courant observé ensuite sur une branche principale mobile. Le Fast Shuttletv 46208613374 avait prouvé un progrès `search_contract_inference_v1` jusqu'au player, mais son registre handoff ne persistait que `brain-strategy-exhausted`; le prochain Learning devait redériver ou recevoir un trigger ciblé pour choisir `media_response_shape_inference_v1`. C'était un défaut de montée en charge du pipeline, pas un provider individuel.
+- Nouveau contrat générique `scripts/brain_causal_followup.py`: la même règle sanitizée search→player / player-stall est partagée entre Learning et Fast. Deep ne publie qu'un follow-up allowlisté (profil, classe, motif, stage et compteurs bornés), jamais URL/header/body/cookie/payload. Un follow-up est supprimé si son profil a déjà réellement été exécuté dans le même run; l'agrégateur inter-vagues le retire également après exécution ultérieure.
+- `run_provider_fast_repair.py` filtre ce follow-up à l'exact `learnHandoffProviders`; `provider_repair_learn_handoff_v1.py` le conserve comme prior d'ordre sans autorité; `run_brain_learning_queue.py` ne le consomme que via `current_handoff_rows`, donc census exact (ou règle Remat existante) et les preuves Learning fraîches peuvent toujours le remplacer.
+- Contrats étendus: dérivation search→player, suppression après exécution, filtrage Fast, rejet d'un profil URL/invalide, persistance safe, rejet stale. Aucun provider/manifeste/seuil de validation modifié. Le replay Shuttletv 46210551034 et le Fast 46209922853 étaient encore en cours au checkpoint; **0 réparation certifiée**.
+
 ## 2026-11-29 — ShuttleTV: passage au Learning ciblé du Bloc response-shape (0 réparation)
 
 - Fast [46208613374](https://github.com/niakw/NiakVIO/actions/runs/46208613374) a terminé SUCCESS mais produit **0 candidat / 0 validé / 0 réparation**. Il n'a pas exécuté `media_response_shape_inference_v1`: la lane Fast s'est arrêtée après adaptive/runtime-salvage/route-transition/search-contract et a remis ShuttleTV en handoff Learning.

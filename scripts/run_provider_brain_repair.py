@@ -38,6 +38,7 @@ from compile_brain_accepted_program_v3 import apply_compiled, compile_program
 from brain_positive_program_memory import MEMORY_PATH as DEFAULT_POSITIVE_MEMORY, merge_records as merge_positive_program_records, positive_record
 from recover_brain_positive_program_memory import recover as recover_positive_program_memory
 from import_external_brain_llm_guidance import is_executed_negative_experiment
+from brain_causal_followup import player_response_followup, sanitize_followup_metadata
 STATUS = ROOT / "automation" / "provider-census-status.json"
 DEFAULT_OUTPUT = ROOT / "automation" / "provider-brain-repair-latest.json"
 DEFAULT_WORK = ROOT / "automation" / ".provider-brain-repair-work"
@@ -1528,11 +1529,113 @@ def sanitized_brain_attempts(report: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
+def sanitized_learning_preferred_handoffs(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Derive safe Fast -> Learning follow-ups from actually executed Deep events.
+
+    The handoff is suppressed when the proposed next profile already executed
+    in this same Deep report. Only inert decision metadata is returned.
+    """
+    rows: list[dict[str, Any]] = []
+    executed: dict[str, set[str]] = {}
+    providers: set[str] = set()
+    sequence = 0
+    for raw_round in (report.get("rounds") or [])[:5]:
+        if not isinstance(raw_round, dict):
+            continue
+        for phase in ("exploration_progress", "rejected"):
+            for raw in (raw_round.get(phase) or [])[:80]:
+                if not isinstance(raw, dict):
+                    continue
+                parent = str(raw.get("parent_key") or "")
+                provider = cid(parent.rsplit(":", 1)[-1])
+                profile = str(raw.get("profile") or "").strip().casefold()
+                if not provider or not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", profile):
+                    continue
+                providers.add(provider)
+                executed.setdefault(provider, set()).add(profile)
+                plan = raw.get("brain_plan") if isinstance(raw.get("brain_plan"), dict) else {}
+                failure = str(plan.get("failureClass") or "").strip().casefold()
+                sequence += 1
+                rows.append({
+                    "providerId": provider,
+                    "failureClass": failure,
+                    "profile": profile,
+                    "executionObserved": True,
+                    "causalExerciseObserved": True,
+                    "lastOutcome": (
+                        "exploration_progress_nonpublishable"
+                        if phase == "exploration_progress" else "rejected"
+                    ),
+                    "lastReason": str(raw.get("exploration_reason") or raw.get("reason") or ""),
+                    "lastExecutionEvidence": {
+                        "explorationReason": str(raw.get("exploration_reason") or ""),
+                    },
+                    "networkExecutionSummary": copy.deepcopy(
+                        raw.get("network_execution") if isinstance(raw.get("network_execution"), dict) else {}
+                    ),
+                    "networkExecutionDelta": copy.deepcopy(
+                        raw.get("network_execution_delta") if isinstance(raw.get("network_execution_delta"), dict) else {}
+                    ),
+                    "observationSequence": sequence,
+                })
+    out: dict[str, dict[str, Any]] = {}
+    for provider in sorted(providers):
+        followup = player_response_followup(rows, provider)
+        if not followup:
+            continue
+        profile = str(followup.get("profile") or "")
+        if profile in executed.get(provider, set()):
+            continue
+        safe = sanitize_followup_metadata(followup)
+        if safe:
+            out[provider] = safe
+    return out
+
+
+def aggregate_learning_preferred_handoffs(
+    waves: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """Keep only still-unexecuted causal handoffs across ordered Repair waves."""
+    out: dict[str, dict[str, Any]] = {}
+    executed: dict[str, set[str]] = {}
+    for wave in waves:
+        if not isinstance(wave, dict):
+            continue
+        for batch in wave.get("batches") or []:
+            if not isinstance(batch, dict):
+                continue
+            brain = batch.get("brain") if isinstance(batch.get("brain"), dict) else {}
+            for row in brain.get("attemptDiagnostics") or []:
+                if not isinstance(row, dict) or str(row.get("phase") or "") not in {
+                    "rejected", "exploration_progress",
+                }:
+                    continue
+                provider = cid(row.get("provider"))
+                profile = str(row.get("profile") or "").strip().casefold()
+                if provider and re.fullmatch(r"[a-z][a-z0-9_]{0,95}", profile):
+                    executed.setdefault(provider, set()).add(profile)
+                    if str((out.get(provider) or {}).get("profile") or "") == profile:
+                        out.pop(provider, None)
+            handoffs = brain.get("learningPreferredHandoffs")
+            if not isinstance(handoffs, dict):
+                continue
+            for raw_provider, raw in handoffs.items():
+                provider = cid(raw_provider)
+                safe = sanitize_followup_metadata(raw)
+                if (
+                    provider and safe
+                    and str(safe.get("profile") or "") not in executed.get(provider, set())
+                ):
+                    out[provider] = safe
+    return dict(sorted(out.items()))
+
+
 def sanitized_brain(report: dict[str, Any]) -> dict[str, Any]:
     brain = report.get("brain") if isinstance(report.get("brain"), dict) else {}
     plans = brain.get("plans") if isinstance(brain.get("plans"), dict) else {}
     return {
         "attemptDiagnostics": sanitized_brain_attempts(report),
+        "learningPreferredHandoffs": sanitized_learning_preferred_handoffs(report),
         "learnedEvents": int(brain.get("learnedEvents") or 0),
         "validatedRepairLearningExecuted": bool(brain.get("validatedRepairLearningExecuted")),
         "harnessDifferentialProviders": sorted({
@@ -2428,6 +2531,7 @@ def main() -> int:
             "harnessDifferentialProviderCount": len(all_harness_differential),
             "deferredLearningProviders": sorted(all_deferred - all_harness_differential),
             "learningHandoffProviders": sorted(all_deferred - all_harness_differential),
+            "learningPreferredHandoffs": aggregate_learning_preferred_handoffs(wave_reports),
             "remainingProviders": remaining,
             "noProgressReason": no_progress_reason,
             "waves": wave_reports,

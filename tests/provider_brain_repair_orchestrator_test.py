@@ -655,6 +655,57 @@ assert plan["llmAdvisorExperimentFingerprint"]=="d"*64,plan
 assert plan["llmAdvisorExperiment"]["maxDepth"]==5,plan
 assert plan["llmAdvisorFailureCompatibility"]=="exact",plan
 
+# A real search->player JSON frontier must become one sanitized causal handoff.
+# If the proposed follow-up itself already executed in the same Deep report,
+# that handoff is suppressed instead of replayed.
+causal_event={
+    "parent_key":"published:demo",
+    "profile":"search_contract_inference_v1",
+    "brain_plan":{"failureClass":"search_gap"},
+    "reason":"sandbox_diagnostic_progress:provider-frontier:player",
+    "exploration_reason":"sandbox_diagnostic_progress:provider-frontier:player",
+    "network_execution":{
+        "providerRequestCount":12,"successfulProviderRequestCount":12,
+        "networkFailureCount":0,"statusBuckets":{"2xx":12,"4xx":0},
+        "responseKinds":["json"],"deepestStage":"player",
+    },
+    "network_execution_delta":{
+        "providerRequestDelta":5,"successfulProviderRequestDelta":5,
+        "statusBucketDelta":{"2xx":5,"4xx":0},
+        "parentDeepestStage":"search","candidateDeepestStage":"player",
+        "stageRankDelta":2,"stageAdvanced":True,
+        "newStages":["player"],"newResponseKinds":["json"],
+    },
+}
+causal_report={"rounds":[{"round":1,"exploration_progress":[causal_event]}]}
+causal=mod.sanitized_brain(causal_report)["learningPreferredHandoffs"]
+assert causal["demo"]["profile"]=="media_response_shape_inference_v1",causal
+assert causal["demo"]["failureClass"]=="media_extraction_gap",causal
+assert causal["demo"]["deepestStage"]=="player",causal
+assert causal["demo"]["providerRequestDelta"]==5,causal
+assert causal["demo"]["proofAuthority"] is False and causal["demo"]["publicationAuthority"] is False
+assert "http" not in json.dumps(causal).casefold()
+already_executed={
+    **causal_report,
+    "rounds":[{
+        "round":1,
+        "exploration_progress":[causal_event],
+        "rejected":[{
+            "parent_key":"published:demo",
+            "profile":"media_response_shape_inference_v1",
+            "brain_plan":{"failureClass":"media_extraction_gap"},
+            "reason":"safety_gate:no_playable_proof",
+            "network_execution":{},
+            "network_execution_delta":{},
+        }],
+    }],
+}
+assert mod.sanitized_brain(already_executed)["learningPreferredHandoffs"]=={}
+waves=[{"batches":[{"brain":mod.sanitized_brain(causal_report)}]}]
+assert mod.aggregate_learning_preferred_handoffs(waves)["demo"]["profile"]=="media_response_shape_inference_v1"
+waves.append({"batches":[{"brain":mod.sanitized_brain(already_executed)}]})
+assert mod.aggregate_learning_preferred_handoffs(waves)=={}
+
 with tempfile.TemporaryDirectory() as tmp:
     old_memory,old_policy=mod.REPAIR_MEMORY,mod.BRAIN_POLICY
     try:

@@ -223,6 +223,30 @@ fresh_rows, stale_rows = mod.current_handoff_rows(
 assert set(fresh_rows) == {"fresh-one", "same-digest-remat"}, fresh_rows
 assert stale_rows == ["drifted-remat", "legacy-one", "old-one"], stale_rows
 
+# Exact-census Fast handoff metadata is hypothesis ordering only and remains
+# bound to current_handoff_rows; stale rows never reach the provider loop.
+causal_current, causal_stale = mod.current_handoff_rows(
+    {
+        "causal-now": {
+            "owner":"LEARN","status":"pending","reason":"brain-strategy-exhausted",
+            "sourceCensusRunId":"current-run","sourceCensusSha":"a"*40,
+            "preferredProfile":"media_response_shape_inference_v1",
+            "preferredFailureClass":"media_extraction_gap",
+            "preferredReason":"search_candidate_reached_successful_player_response_without_terminal_media",
+        },
+        "causal-stale": {
+            "owner":"LEARN","status":"pending","reason":"brain-strategy-exhausted",
+            "sourceCensusRunId":"old-run","sourceCensusSha":"b"*40,
+            "preferredProfile":"media_response_shape_inference_v1",
+            "preferredFailureClass":"media_extraction_gap",
+        },
+    },
+    {"runId":"current-run","triggerSha":"a"*40,"repairQueue":["causal-now","causal-stale"]},
+    {"causal-now":{"sha256":"c"*64},"causal-stale":{"sha256":"d"*64}},
+)
+assert causal_current["causal-now"]["preferredProfile"]=="media_response_shape_inference_v1"
+assert causal_stale==["causal-stale"],causal_stale
+
 scope_info = {
     "wookafr": {"status": "no_streams"},
     "transport-brain": {"status": "no_streams"},

@@ -10,8 +10,14 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+from brain_causal_followup import sanitize_followup_metadata
 
 PROVIDER_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,95}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -191,6 +197,26 @@ def merge_summary(
             "repairObservations": observations,
             "publicationAllowed": False,
         }
+        if fast_summary:
+            preferred_map = summary.get("brainLearningPreferredHandoffs")
+            preferred_raw = (
+                preferred_map.get(provider)
+                if isinstance(preferred_map, dict)
+                else None
+            )
+            preferred = sanitize_followup_metadata(preferred_raw)
+            if preferred:
+                handoff_row.update({
+                    "preferredProfile": preferred["profile"],
+                    "preferredFailureClass": preferred["failureClass"],
+                    "preferredReason": preferred["reason"],
+                    "preferredSourceProfile": str(preferred.get("sourceProfile") or ""),
+                    "preferredDeepestStage": str(preferred.get("deepestStage") or ""),
+                    "preferredProviderRequestCount": int(preferred.get("providerRequestCount") or 0),
+                    "preferredSuccessfulProviderRequestCount": int(preferred.get("successfulProviderRequestCount") or 0),
+                    "preferredProviderRequestDelta": int(preferred.get("providerRequestDelta") or 0),
+                    "preferredSuccessfulProviderRequestDelta": int(preferred.get("successfulProviderRequestDelta") or 0),
+                })
         if remat_summary:
             before_row = remat_before.get(provider)
             digest = (
@@ -204,7 +230,7 @@ def merge_summary(
 
     return {
         "schemaVersion": 1,
-        "policy": "Residual targeted repair failures, exhausted Fast Brain strategies, and Remat candidates whose exact executable program is absent are LEARN-owned; automatic repair/remat must not repeat exhausted evidence until LEARN produces a materially new strategy or validated evidence.",
+        "policy": "Residual targeted repair failures, exhausted Fast Brain strategies, and Remat candidates whose exact executable program is absent are LEARN-owned; an exact-census sanitized causal preferred profile may order the next Learning hypothesis but grants no proof, mutation or publication authority.",
         "providerCount": len(providers),
         "providers": dict(sorted(providers.items())),
         "publicationAllowed": False,
