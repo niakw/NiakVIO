@@ -511,6 +511,71 @@ blocked_by_newer = builder.build_known_family_exhaustion_blueprints(
 )
 assert blocked_by_newer == [], blocked_by_newer
 
+
+# After three execution-negative children of the same request-contract method,
+# Architecture must change method family instead of minting v6/v7... forever.
+saturated_rows = list(media_rows)
+for version, stamp in ((3, "2026-11-29T04:00:00+00:00"),
+                       (4, "2026-11-29T05:00:00+00:00"),
+                       (5, "2026-11-29T06:00:00+00:00")):
+    saturated_rows.append({
+        "providerId": "shuttletv",
+        "failureClass": "media_extraction_gap",
+        "profile": f"document_request_contract_mining_v{version}",
+        "executionObserved": True,
+        "causalExerciseObserved": True,
+        "lastOutcome": "rejected",
+        "lastObservedAt": stamp,
+        "successes": 0,
+        "failures": 1,
+        "consecutiveFailures": 1,
+    })
+
+method_switch = builder.build_known_family_exhaustion_blueprints(
+    saturated_rows,
+    {},
+    {"shuttletv"},
+    existing_executable_profiles={
+        "document_request_contract_mining_v1",
+        "document_request_contract_mining_v2",
+        "document_request_contract_mining_v3",
+        "document_request_contract_mining_v4",
+        "document_request_contract_mining_v5",
+        # v6 may already have been materialized by an older run. The saturation
+        # decision is based on executed children, so an untried v6 must not
+        # force Architecture to keep the same method family.
+        "document_request_contract_mining_v6",
+        "identity_alias_search_traversal_v1",
+    },
+)
+assert len(method_switch) == 1, method_switch
+assert method_switch[0]["strategyId"] == "player_script_request_bootstrap_v1", method_switch
+assert method_switch[0]["evolvesFromStrategyId"] == "document_request_contract_mining_v2", method_switch
+assert method_switch[0]["methodFamilySaturated"] is True, method_switch
+assert method_switch[0]["sameMethodExecutedChildCount"] == 3, method_switch
+assert method_switch[0]["forcePromotionReason"] == "execution-observed-method-family-exhaustion", method_switch
+assert "fetch, XHR, axios or ajax" in method_switch[0]["method"], method_switch
+assert method_switch[0]["strategyId"] != "document_request_contract_mining_v7", method_switch
+
+# Once the distinct executor is installed, Architecture waits for its real
+# representative replay; it must not create a second copy or reopen stale debt.
+distinct_installed = builder.build_known_family_exhaustion_blueprints(
+    saturated_rows,
+    {},
+    {"shuttletv"},
+    existing_executable_profiles={
+        "document_request_contract_mining_v1",
+        "document_request_contract_mining_v2",
+        "document_request_contract_mining_v3",
+        "document_request_contract_mining_v4",
+        "document_request_contract_mining_v5",
+        "document_request_contract_mining_v6",
+        "player_script_request_bootstrap_v1",
+        "identity_alias_search_traversal_v1",
+    },
+)
+assert distinct_installed == [], distinct_installed
+
 # The same rule must remain monotonic if an older family has an executable
 # negative: an untried v3 blocks media evolution, it must not reopen stale
 # content-identity architecture debt.

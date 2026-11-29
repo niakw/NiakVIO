@@ -222,6 +222,33 @@ EXECUTABLE_FAILURE_PRIORITY = (
     "transport_blocked",
 )
 
+# Keep Architecture aligned with the planner's causal-method budget. Three
+# genuinely executed children are enough to decide whether one method family
+# works on a representative; a fourth/fifth numeric generation is not a new
+# research direction even when its route ordering is source-distinct.
+MAX_EXECUTED_CHILDREN_PER_METHOD = 3
+
+SATURATED_METHOD_ESCALATIONS: dict[tuple[str, str], dict[str, str]] = {
+    ("media_extraction_gap", "document_request_contract_mining"): {
+        "strategyId": "player_script_request_bootstrap_v1",
+        "causalTrigger": (
+            "Three distinct executable children of document_request_contract_mining_v2 "
+            "were execution-negatively exercised without terminal media. Successful player "
+            "documents are still reached, so another route/recipe permutation is no longer "
+            "the right hypothesis."
+        ),
+        "method": (
+            "add a distinct bounded player-script request-bootstrap executor: statically "
+            "inspect successful player HTML/JS for fetch, XHR, axios or ajax request programs; "
+            "resolve only literal or statically-resolvable provider-owned request targets and "
+            "safe bindings; replay them with the existing provider session/header context; "
+            "then pass successful responses through the existing media/identity validators. "
+            "Never execute arbitrary page script, persist response bodies/tokens, or grant "
+            "playback/publication authority from request discovery alone."
+        ),
+    },
+}
+
 
 def planner_failure_profiles(root: Path = SCRIPTS.parent) -> dict[str, list[str]]:
     """Return current executable profile order for each planner failure class."""
@@ -325,7 +352,9 @@ def build_known_family_exhaustion_blueprints(
         failure: index for index, failure in enumerate(EXECUTABLE_FAILURE_PRIORITY)
     }
     for provider in sorted(failed):
-        selected: tuple[str, str, str, str, set[str]] | None = None
+        selected: tuple[
+            str, str, str, str, set[str], dict[str, str] | None, int
+        ] | None = None
         provider_failures = [
             failure for failure in EXECUTABLE_FAILURE_PRIORITY
             if failed[provider].get(failure)
@@ -367,12 +396,39 @@ def build_known_family_exhaustion_blueprints(
                 ),
                 key=lambda item: item[0],
             )
+            parent_version = int(match.group(2))
+            executed_children = [
+                profile
+                for version, profile in family_versions
+                if version > parent_version and profile in provider_failed
+            ]
+            saturated = SATURATED_METHOD_ESCALATIONS.get((failure, base))
+            if (
+                saturated is not None
+                and len(executed_children) >= MAX_EXECUTED_CHILDREN_PER_METHOD
+            ):
+                target = saturated["strategyId"]
+                # Once the distinct method exists, replay/negative memory owns
+                # its next decision. Never keep minting request-contract vN
+                # children or reopen an older causal family behind it.
+                if target in installed:
+                    break
+                selected = (
+                    failure,
+                    parent,
+                    target,
+                    EXECUTABLE_FAILURE_REPAIR_SCOPES[failure],
+                    provider_failed,
+                    saturated,
+                    len(executed_children),
+                )
+                break
+
             # Never generate over a NEWER installed implementation that this
             # provider has not execution-negatively exercised yet. Older
             # superseded versions are not a prerequisite: requiring v1 to fail
             # after v2 has already been causally exercised creates a deadlock
             # where the newest mechanism can never evolve.
-            parent_version = int(match.group(2))
             if any(
                 version > parent_version and profile not in provider_failed
                 for version, profile in family_versions
@@ -387,15 +443,29 @@ def build_known_family_exhaustion_blueprints(
                 f"{base}_v{next_version}",
                 EXECUTABLE_FAILURE_REPAIR_SCOPES[failure],
                 provider_failed,
+                None,
+                len(executed_children),
             )
             break
         if selected is None:
             continue
-        failure, parent, target, repair_scope, provider_failed = selected
+        (
+            failure, parent, target, repair_scope, provider_failed,
+            saturated_escalation, same_method_count,
+        ) = selected
         key = (failure, parent, target, repair_scope)
-        group = grouped.setdefault(key, {"providers": set(), "failedProfiles": set()})
+        group = grouped.setdefault(key, {
+            "providers": set(),
+            "failedProfiles": set(),
+            "saturatedEscalation": saturated_escalation,
+            "sameMethodExecutedChildCount": 0,
+        })
         group["providers"].add(provider)
         group["failedProfiles"].update(provider_failed)
+        group["sameMethodExecutedChildCount"] = max(
+            int(group.get("sameMethodExecutedChildCount") or 0),
+            int(same_method_count),
+        )
 
     output: list[dict[str, Any]] = []
     for (failure, parent, target, repair_scope), state in sorted(grouped.items()):
@@ -409,6 +479,11 @@ def build_known_family_exhaustion_blueprints(
         if not diagnosis.needs_new_strategy or diagnosis.gap_kind != "known_family_exhausted":
             continue
         row = synthesize_gap_blueprint(providers, diagnosis)
+        saturated_escalation = (
+            state.get("saturatedEscalation")
+            if isinstance(state.get("saturatedEscalation"), dict)
+            else None
+        )
         row.update({
             "strategyId": target,
             "evolvesFromStrategyId": parent,
@@ -419,18 +494,34 @@ def build_known_family_exhaustion_blueprints(
             "requiresNewExecutableRepairProfile": True,
             "existingExecutableRepairProfile": False,
             "forcePromotionEligible": True,
-            "forcePromotionReason": "execution-observed-known-family-exhaustion",
+            "forcePromotionReason": (
+                "execution-observed-method-family-exhaustion"
+                if saturated_escalation is not None
+                else "execution-observed-known-family-exhaustion"
+            ),
             "exhaustedStrategyIds": failed_profiles,
+            "methodFamilySaturated": saturated_escalation is not None,
+            "sameMethodExecutedChildCount": int(
+                state.get("sameMethodExecutedChildCount") or 0
+            ),
             "causalTrigger": (
-                "A deferred or explicitly FORCE-targeted Repair representative has execution-observed "
-                f"negative evidence for installed {failure} mechanisms, including {parent}; "
-                "no newer installed implementation of that mechanism family remains untried."
+                saturated_escalation["causalTrigger"]
+                if saturated_escalation is not None
+                else (
+                    "A deferred or explicitly FORCE-targeted Repair representative has execution-observed "
+                    f"negative evidence for installed {failure} mechanisms, including {parent}; "
+                    "no newer installed implementation of that mechanism family remains untried."
+                )
             ),
             "method": (
-                f"derive a semantically new executable child {target} from {parent}; "
-                "change evidence or transition primitives rather than numeric budgets, preserve "
-                "the causal failure family, and require applied-byte playback and identity proof "
-                "before sibling transfer"
+                saturated_escalation["method"]
+                if saturated_escalation is not None
+                else (
+                    f"derive a semantically new executable child {target} from {parent}; "
+                    "change evidence or transition primitives rather than numeric budgets, preserve "
+                    "the causal failure family, and require applied-byte playback and identity proof "
+                    "before sibling transfer"
+                )
             ),
             "requiresHumanMerge": True,
         })
