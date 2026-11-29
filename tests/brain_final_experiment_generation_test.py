@@ -802,3 +802,116 @@ with tempfile.TemporaryDirectory() as td:
         orch.REPAIR_MEMORY,orch.BRAIN_POLICY=original_mem,original_policy
 
 print("Brain final experiment generation contract passed")
+
+# FORCE never turns a search-only census into a permanent search-only
+# executor when the exact SAME parent already proved a safe player/script
+# frontier. This is executable choice only, not media/proof authority.
+force_parent = "a" * 64
+force_profile = "external_player_script_request_bootstrap_v1"
+force_candidate = {
+    **candidate,
+    "parentArtifactSha256": force_parent,
+    "parentAuthority": "published-exact-current-bytes",
+    "censusPrior": {
+        "status": "NO PROOF", "dominantIssue": "provider_network_zero_result",
+        "evidenceDepth": ["anime=lookup_only"],
+    },
+}
+force_result = {
+    "status": "no_streams",
+    "evidence": {"streams_playable": 0, "streams_returned": 0},
+    "tests": [{
+        "fixture": {"mediaType": "anime", "category": "anime", "title": "Synthetic"},
+        "failure_class": "content_lookup_completed_no_streams",
+        "status": "no_streams",
+        "network_observations": [{"stage": "search", "status": 200, "infrastructure": False}],
+        "streams_playable": 0,
+        "stream_count": 0,
+    }],
+}
+safe_player_prior = {
+    "providerId": "synthetic-generation",
+    "parentArtifactSha256": force_parent,
+    "parentAuthority": "published-exact-current-bytes",
+    "failureClass": "media_extraction_gap",
+    "profile": "player_media_extractor_v1",
+    "lastObservedAt": "2026-11-29T20:00:00+00:00",
+    "lastOutcome": "exploration_progress_nonpublishable",
+    "failures": 1, "consecutiveFailures": 1, "successes": 0,
+    "executionObserved": True, "causalExerciseObserved": True,
+    "lastExecutionEvidence": {
+        "identityContradictionsBefore": 0,
+        "identityContradictionsAfter": 0,
+    },
+    "networkExecutionSummary": {
+        "deepestStage": "player", "successfulPlayerResponseCount": 7,
+        "playerScriptResourceCount": 14,
+        "playerScriptResourceOrigins": ["same_origin", "cross_origin"],
+        "playerScriptResourceLocations": ["src_attribute"],
+    },
+}
+# Validate the real Python Learning→JS memory boundary, including privacy.
+import sys as _force_sys
+from unittest.mock import patch as _force_patch
+_force_sys.path.insert(0, str(ROOT / "scripts"))
+import brain_repair_runtime as _force_brain
+with _force_patch.object(_force_brain, "repair_memory", return_value={
+    "entries": [{**safe_player_prior, "networkExecutionSummary": {
+        **safe_player_prior["networkExecutionSummary"],
+        "privateScriptUrl": "https://private.invalid/script?token=private",
+    }}],
+}):
+    bridged_memory = _force_brain.planner_negative_memory("deep")
+assert len(bridged_memory) == 1, bridged_memory
+assert "privateScriptUrl" not in json.dumps(bridged_memory), bridged_memory
+assert bridged_memory[0]["networkExecutionSummary"]["successfulPlayerResponseCount"] == 7
+
+def force_replay(rows, *, mode="deep", explore=True):
+    return plan(rows, mode, preferred_profile=force_profile,
+                exploration_chain=explore, candidate_override=force_candidate,
+                result_override=force_result)
+
+selected_force = force_replay(bridged_memory)
+assert selected_force["forcePreferredRequested"] == force_profile, selected_force
+assert selected_force["forcePreferredCausalBridge"] is True, selected_force
+assert selected_force["forcePreferredSelected"] is True, selected_force
+assert selected_force["postExhaustionStrategyProfile"] == force_profile, selected_force
+assert selected_force["allowedProfiles"] == [force_profile], selected_force
+assert selected_force["postExhaustionSourceFailureClass"] == "media_extraction_gap", selected_force
+
+for invalid in [
+    {**safe_player_prior, "parentArtifactSha256": "b" * 64},
+    {**safe_player_prior, "executionObserved": False},
+    {**safe_player_prior, "lastObservedAt": ""},
+    {**safe_player_prior, "networkExecutionSummary": {
+        **safe_player_prior["networkExecutionSummary"],
+        "playerScriptResourceOrigins": ["cross_origin"],
+    }},
+    {**safe_player_prior, "networkExecutionSummary": {
+        **safe_player_prior["networkExecutionSummary"],
+        "successfulPlayerResponseCount": 0,
+    }},
+    {**safe_player_prior, "lastExecutionEvidence": {
+        "identityContradictionsBefore": 0,
+        "identityContradictionsAfter": 2,
+    }},
+]:
+    refused = force_replay([invalid])
+    assert refused["forcePreferredCausalBridge"] is False, refused
+    assert refused["forcePreferredSelected"] is False, refused
+    assert force_profile not in refused["allowedProfiles"], refused
+normal = force_replay(bridged_memory, mode="repair", explore=False)
+assert normal["forcePreferredSelected"] is False, normal
+assert force_profile not in normal["allowedProfiles"], normal
+# An executed negative with the SAME implementation remains blocked.
+negative_same_impl = {
+    **safe_player_prior,
+    "profile": force_profile, "lastOutcome": "rejected",
+    "strategyImplementationFingerprint": selected_force["strategyImplementationFingerprint"],
+}
+blocked_force = force_replay([*bridged_memory, negative_same_impl])
+assert blocked_force["forcePreferredSelected"] is False, blocked_force
+assert force_profile not in blocked_force["allowedProfiles"], blocked_force
+print("FIELD_BRAIN_FORCE_PLAYER_FRONTIER_BRIDGE exact_parent=true same_origin=true "
+      "identity_safe=true prefer_executable=true negative_memory_veto=true "
+      "normal_repair_unchanged=true playback_authority=false")

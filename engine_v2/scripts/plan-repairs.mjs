@@ -1325,15 +1325,52 @@ function buildPlan(item) {
         .map((row) => stringValue(row.profile))
         .filter(Boolean)
     : [];
+  // Canonical census may still report search_gap while exact current-parent
+  // Learning has already reached an identity-safe HTML player containing an
+  // owned external script. A one-shot explicit FORCE of the installed external
+  // script executor must use THAT observed causal frontier, not rerun search.
+  // This is scheduling evidence only, NEVER playback/mutation authority.
+  const forcePlayerScriptCausalBridge = (
+    explorationMode && !learningMode
+    && forcePreferredProfile === "external_player_script_request_bootstrap_v1"
+    && canonicalFailureClass(evidence.failureClass) !== "media_extraction_gap"
+    && /^[0-9a-f]{64}$/.test(stringValue(candidate.parentArtifactSha256).toLowerCase())
+    && providerCurrentMemory.some((memory) => {
+      const summary = asRecord(memory.networkExecutionSummary);
+      const execution = asRecord(memory.lastExecutionEvidence);
+      return memory.executionObserved === true
+        && memory.causalExerciseObserved !== false
+        && /^[0-9a-f]{64}$/.test(stringValue(memory.parentArtifactSha256).toLowerCase())
+        && stringValue(memory.parentArtifactSha256).toLowerCase()
+          === stringValue(candidate.parentArtifactSha256).toLowerCase()
+        && /^\d{4}-\d{2}-\d{2}T/.test(stringValue(memory.lastObservedAt))
+        && stringValue(summary.deepestStage).toLowerCase() === "player"
+        && finiteNumber(summary.successfulPlayerResponseCount, 0) > 0
+        && finiteNumber(summary.playerScriptResourceCount, 0) > 0
+        && stringArray(summary.playerScriptResourceOrigins).includes("same_origin")
+        && stringArray(summary.playerScriptResourceLocations)
+          .some((location) => ["src_attribute", "inline_import"].includes(location))
+        && Number.isFinite(Number(execution.identityContradictionsAfter))
+        && finiteNumber(execution.identityContradictionsAfter, 0)
+          <= finiteNumber(execution.identityContradictionsBefore, 0);
+    })
+  );
+  const forcePreferredCausalFailureClass = forcePlayerScriptCausalBridge
+    ? "media_extraction_gap" : evidence.failureClass;
+  const forcePreferredCandidateProfiles = postExhaustionCandidates(forcePreferredCausalFailureClass)
+    .map((row) => stringValue(row.profile))
+    .filter(Boolean);
   const forcePreferredEligible = (
-    explorationMode && !learningMode && !experimentExhausted
+    explorationMode && !learningMode
+    && (!experimentExhausted || forcePlayerScriptCausalBridge)
     && Boolean(forcePreferredProfile)
-    && postExhaustionCandidateProfiles.includes(forcePreferredProfile)
+    && forcePreferredCandidateProfiles.includes(forcePreferredProfile)
   );
   const earlyForceHint = forcePreferredEligible
     ? postExhaustionStrategyHint(
-        evidence.failureClass, causalFamilyMemoryMatches, rotateEvery,
-        forcePreferredProfile, sourceEligibility, providerAttemptMemory,
+        forcePreferredCausalFailureClass,
+        forcePlayerScriptCausalBridge ? providerCurrentMemory : causalFamilyMemoryMatches,
+        rotateEvery, forcePreferredProfile, sourceEligibility, providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
   const learningPreferredEligible = (
@@ -1835,6 +1872,8 @@ function buildPlan(item) {
     strategyEscalated,
     forcePreferredRequested: forcePreferredProfile,
     forcePreferredSelected,
+    forcePreferredCausalBridge: forcePlayerScriptCausalBridge,
+    forcePreferredCausalFailureClass: stringValue(forcePreferredCausalFailureClass),
     learningPreferredRequested: learningPreferredProfile,
     learningPreferredFailureClass,
     learningPreferredSelected,

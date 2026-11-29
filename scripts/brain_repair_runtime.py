@@ -1376,6 +1376,19 @@ def planner_negative_memory(_mode: str) -> list[dict[str, Any]]:
             "causalExerciseObserved": causal_exercise,
             "lastOutcome": _clip_text(raw.get("lastOutcome"), 48),
             "lastReason": _clip_text(raw.get("lastReason"), 240),
+            "lastObservedAt": _clip_text(raw.get("lastObservedAt"), 48) if execution_observed else "",
+            # Only schema/counters are carried to the planner. Never persist or
+            # pass player URLs, script sources, headers, response bodies or tokens.
+            "networkExecutionSummary": {
+                key: value for key, value in sanitize_network_execution_summary(
+                    raw.get("networkExecutionSummary")
+                ).items()
+                if key in {
+                    "deepestStage", "successfulPlayerResponseCount",
+                    "playerScriptResourceCount", "playerScriptResourceOrigins",
+                    "playerScriptResourceLocations",
+                }
+            } if execution_observed else {},
             "generationAttemptObserved": str(raw.get("lastOutcome") or "") == "not_generated",
             "lastExecutionEvidence": {
                 "streamsReturnedBefore": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsReturnedBefore") or 0))),
