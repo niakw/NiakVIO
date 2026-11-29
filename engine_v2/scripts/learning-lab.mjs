@@ -503,13 +503,20 @@ function mergeExperimentMemory(previousMemory, runtimeMemory, report, planMap, l
       map.set(key, row);
       continue;
     }
-    // The latest sandbox can fail to generate a child after a previous
-    // run actually executed and rejected one. Such an attempt is useful
-    // rotation evidence, but MUST NOT erase the executed-negative verdict.
+    // Generation-only retries are scheduling evidence, not a new execution.
+    // Keep the executed verdict and all of its causal telemetry as one atomic
+    // observation. When both sides were executed, an explicitly timestamped
+    // newer observation wins; an undated row can never overwrite a dated one.
     const priorExecuted = current.executionObserved === true;
     const incomingExecuted = row.executionObserved === true;
-    const retainExecuted = priorExecuted && !incomingExecuted;
-    map.set(key, {
+    const priorObserved = observationMillis(current.lastObservedAt);
+    const incomingObserved = observationMillis(row.lastObservedAt);
+    const retainExecuted = priorExecuted && (
+      !incomingExecuted
+      || (priorObserved !== null && (incomingObserved === null || incomingObserved < priorObserved))
+    );
+    const observationSource = retainExecuted ? current : row;
+    const merged = {
       ...current,
       ...row,
       attempts: Math.max(nonNegative(current.attempts), nonNegative(row.attempts)),
@@ -520,13 +527,23 @@ function mergeExperimentMemory(previousMemory, runtimeMemory, report, planMap, l
         nonNegative(row.consecutiveFailures),
       ),
       progresses: Math.max(nonNegative(current.progresses), nonNegative(row.progresses)),
-      lastOutcome: retainExecuted ? current.lastOutcome : (row.lastOutcome || current.lastOutcome),
-      lastReason: retainExecuted ? current.lastReason : (row.lastReason || current.lastReason),
       lastSeenAt: row.lastSeenAt || current.lastSeenAt,
       executionObserved: priorExecuted || incomingExecuted,
       generationAttemptObserved: current.generationAttemptObserved === true
         || row.generationAttemptObserved === true,
-    });
+    };
+    for (const field of [
+      'lastOutcome', 'lastReason', 'causalExerciseObserved',
+      'networkExecutionSummary', 'networkExecutionDelta', 'lastExecutionEvidence',
+      'lastObservedAt', 'lastObservedRunId',
+    ]) {
+      if (Object.prototype.hasOwnProperty.call(observationSource, field)) {
+        merged[field] = observationSource[field];
+      } else {
+        delete merged[field];
+      }
+    }
+    map.set(key, merged);
   }
 
   // Legacy/fallback path for older sandbox reports that do not expose a
@@ -664,6 +681,8 @@ function sanitizeMemoryEntry(raw) {
     : '';
   const parentAuthority = String(raw.parentAuthority || '')
     .trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '').slice(0, 80);
+  const lastObservedAt = executionObserved ? sanitizeObservedAt(raw.lastObservedAt) : '';
+  const lastObservedRunId = executionObserved ? sanitizeObservedRunId(raw.lastObservedRunId) : 0;
   return {
     providerId,
     providerVersion: String(raw.providerVersion || '*').trim().slice(0, 64) || '*',
@@ -689,6 +708,8 @@ function sanitizeMemoryEntry(raw) {
     lastOutcome,
     lastReason: raw.lastReason ? sanitizeReason(raw.lastReason) : null,
     lastSeenAt: raw.lastSeenAt ? String(raw.lastSeenAt).slice(0, 48) : null,
+    ...(lastObservedAt ? { lastObservedAt } : {}),
+    ...(lastObservedRunId ? { lastObservedRunId } : {}),
     executionObserved,
     ...(typeof raw.causalExerciseObserved === 'boolean'
       ? { causalExerciseObserved: raw.causalExerciseObserved }
@@ -743,6 +764,28 @@ function sanitizePlayerResponseFields(raw) {
     .filter((value) => value.length <= 192 && pattern.test(value) && !sensitive.test(value.split(':', 1)[0])))].sort().slice(0, 64);
 }
 
+function sanitizeObservedAt(raw) {
+  const value = String(raw || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return '';
+  return Number.isFinite(Date.parse(value)) ? value.slice(0, 48) : '';
+}
+function observationMillis(raw) {
+  const value = sanitizeObservedAt(raw);
+  if (!value) return null;
+  const stamp = Date.parse(value);
+  return Number.isFinite(stamp) ? stamp : null;
+}
+function sanitizeObservedRunId(raw) {
+  const value = Number(raw);
+  return Number.isSafeInteger(value) && value > 0 && value <= 999999999999 ? value : 0;
+}
+function sanitizeEnumList(raw, allowed, limit = 16) {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.slice(0, 256)
+    .map((value) => String(value || '').trim().toLowerCase())
+    .filter((value) => allowed.has(value)))].sort().slice(0, limit);
+}
+
 function sanitizeNetworkExecutionSummary(raw) {
   if (!isRecord(raw)) return null;
   const bucketNames = ['2xx', '3xx', '4xx', '5xx', 'network'];
@@ -772,6 +815,30 @@ function sanitizeNetworkExecutionSummary(raw) {
     deepestStage,
     responseKinds,
     playerResponseFields: sanitizePlayerResponseFields(raw.playerResponseFields),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'successfulPlayerResponseCount')
+      ? { successfulPlayerResponseCount: Math.min(256, nonNegative(raw.successfulPlayerResponseCount)) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerResponseKinds')
+      ? { playerResponseKinds: sanitizeEnumList(raw.playerResponseKinds, new Set(['html', 'json', 'javascript', 'text', 'binary', 'media']), 8) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerScriptResourceCount')
+      ? { playerScriptResourceCount: Math.min(256, nonNegative(raw.playerScriptResourceCount)) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerInlineFieldCount')
+      ? { playerInlineFieldCount: Math.min(256, nonNegative(raw.playerInlineFieldCount)) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerScriptResourceKinds')
+      ? { playerScriptResourceKinds: sanitizeEnumList(raw.playerScriptResourceKinds, new Set(['absolute_url', 'protocol_relative_url', 'root_relative_url', 'relative_path']), 8) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerScriptResourceRoles')
+      ? { playerScriptResourceRoles: sanitizeEnumList(raw.playerScriptResourceRoles, new Set(['app_entry', 'start_entry', 'chunk', 'other_script']), 8) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerScriptResourceLocations')
+      ? { playerScriptResourceLocations: sanitizeEnumList(raw.playerScriptResourceLocations, new Set(['src_attribute', 'inline_import']), 8) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerScriptResourceOrigins')
+      ? { playerScriptResourceOrigins: sanitizeEnumList(raw.playerScriptResourceOrigins, new Set(['same_origin', 'cross_origin', 'unknown']), 8) }
+      : {}),
     proofAuthority: false,
     publicationAuthority: false,
     rawAddressRetained: false,
@@ -816,6 +883,30 @@ function sanitizeNetworkExecutionDelta(raw) {
     newStages,
     newResponseKinds,
     newPlayerResponseFields: sanitizePlayerResponseFields(raw.newPlayerResponseFields),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'successfulPlayerResponseDelta')
+      ? { successfulPlayerResponseDelta: signed(raw.successfulPlayerResponseDelta, 256) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'newPlayerResponseKinds')
+      ? { newPlayerResponseKinds: sanitizeEnumList(raw.newPlayerResponseKinds, new Set(['html', 'json', 'javascript', 'text', 'binary', 'media']), 8) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerScriptResourceDelta')
+      ? { playerScriptResourceDelta: signed(raw.playerScriptResourceDelta, 256) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerInlineFieldDelta')
+      ? { playerInlineFieldDelta: signed(raw.playerInlineFieldDelta, 256) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'newPlayerScriptResourceKinds')
+      ? { newPlayerScriptResourceKinds: sanitizeEnumList(raw.newPlayerScriptResourceKinds, new Set(['absolute_url', 'protocol_relative_url', 'root_relative_url', 'relative_path']), 8) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'newPlayerScriptResourceRoles')
+      ? { newPlayerScriptResourceRoles: sanitizeEnumList(raw.newPlayerScriptResourceRoles, new Set(['app_entry', 'start_entry', 'chunk', 'other_script']), 8) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'newPlayerScriptResourceLocations')
+      ? { newPlayerScriptResourceLocations: sanitizeEnumList(raw.newPlayerScriptResourceLocations, new Set(['src_attribute', 'inline_import']), 8) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'newPlayerScriptResourceOrigins')
+      ? { newPlayerScriptResourceOrigins: sanitizeEnumList(raw.newPlayerScriptResourceOrigins, new Set(['same_origin', 'cross_origin', 'unknown']), 8) }
+      : {}),
     parentDeepestStage,
     candidateDeepestStage,
     stageRankDelta: signed(raw.stageRankDelta, 16),

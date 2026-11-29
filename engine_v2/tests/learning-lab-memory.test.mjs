@@ -90,7 +90,9 @@ write(previous, {
     // An actually replayed and rejected child is distinct from a profile
     // unavailable before any candidate bytes were produced.
     lastOutcome: 'rejected', lastReason: 'required_category_playable_proof:anime',
-    lastSeenAt: '2026-08-16T00:00:00Z', executionObserved: true,
+    lastSeenAt: '2026-08-16T00:00:00Z',
+    lastObservedAt: '2026-08-16T00:00:00Z', lastObservedRunId: 111,
+    executionObserved: true,
     lastExecutionEvidence: {
       streamsReturnedBefore: 0,
       streamsReturnedAfter: 4,
@@ -147,7 +149,51 @@ write(runtimeMemory, {
     experimentGeneration: 1, attempts: 2, failures: 1,
     consecutiveFailures: 1, successes: 0,
     lastOutcome: 'rejected', lastReason: 'required_category_playable_proof:movie',
-    lastSeenAt: '2026-11-07T00:00:00Z', executionObserved: true,
+    lastSeenAt: '2026-11-07T00:00:00Z',
+    lastObservedAt: '2026-11-07T00:00:00+00:00', lastObservedRunId: 222,
+    executionObserved: true,
+  }, {
+    providerId: 'structure-memory', providerVersion: '*',
+    signature: 'sig-structure', failureClass: 'media_extraction_gap',
+    profile: 'provider_session_bootstrap_replay_v1',
+    experimentVariant: 4, experimentGeneration: 5,
+    attempts: 1, failures: 0, consecutiveFailures: 0, successes: 0, progresses: 1,
+    lastOutcome: 'exploration_progress_nonpublishable',
+    lastReason: 'sandbox_diagnostic_progress:provider-frontier:player,provider-requests',
+    lastSeenAt: '2026-11-29T19:40:41.699872+00:00',
+    lastObservedAt: '2026-11-29T19:40:41.699872+00:00',
+    lastObservedRunId: 46301949306,
+    executionObserved: true, causalExerciseObserved: true,
+    networkExecutionSummary: {
+      providerRequestCount: 54, successfulProviderRequestCount: 54, networkFailureCount: 0,
+      statusBuckets: { '2xx': 54, '3xx': 0, '4xx': 0, '5xx': 0, network: 0, secret: 99 },
+      methods: ['GET', 'DELETE'], stages: ['content_lookup', 'player', 'credential_theft'],
+      deepestStage: 'player', responseKinds: ['html', 'private_blob'],
+      successfulPlayerResponseCount: 999,
+      playerResponseKinds: ['html', 'private_blob'],
+      playerResponseFields: [],
+      playerScriptResourceCount: 999, playerInlineFieldCount: 999,
+      playerScriptResourceKinds: ['root_relative_url', 'https://secret.example/private.js'],
+      playerScriptResourceRoles: ['chunk', 'other_script', 'private_role'],
+      playerScriptResourceLocations: ['src_attribute', 'private_location'],
+      playerScriptResourceOrigins: ['same_origin', 'https://secret.example'],
+      url: 'https://secret.example/player?token=private', body: 'private body',
+    },
+    networkExecutionDelta: {
+      providerRequestDelta: 30, successfulProviderRequestDelta: 30, networkFailureDelta: 0,
+      statusBucketDelta: { '2xx': 30, '3xx': 0, '4xx': 0, '5xx': 0, network: 0 },
+      newMethods: [], newStages: ['player'], newResponseKinds: [],
+      newPlayerResponseFields: [], parentDeepestStage: 'search', candidateDeepestStage: 'player',
+      stageRankDelta: 3, stageAdvanced: true,
+      successfulPlayerResponseDelta: 999,
+      newPlayerResponseKinds: ['html', 'private_blob'],
+      playerScriptResourceDelta: 999, playerInlineFieldDelta: 999,
+      newPlayerScriptResourceKinds: ['root_relative_url', 'private_kind'],
+      newPlayerScriptResourceRoles: ['chunk', 'other_script', 'private_role'],
+      newPlayerScriptResourceLocations: ['src_attribute', 'private_location'],
+      newPlayerScriptResourceOrigins: ['same_origin', 'private_origin'],
+      url: 'https://secret.example/delta?token=private', body: 'private delta body',
+    },
   }, {
     providerId: 'llm-memory', providerVersion: '*',
     signature: 'sig-llm', failureClass: 'variant_coverage_gap',
@@ -290,6 +336,8 @@ assert.ok(executedEvolved, 'actually executed evolved-strategy evidence must be 
 assert.equal(executedEvolved.executionObserved, true);
 assert.equal(executedEvolved.lastOutcome, 'rejected');
 assert.equal(executedEvolved.lastReason, 'required_category_playable_proof:anime');
+assert.equal(executedEvolved.lastObservedAt, '2026-08-16T00:00:00Z');
+assert.equal(executedEvolved.lastObservedRunId, 111);
 assert.deepEqual(executedEvolved.lastExecutionEvidence, {
   streamsReturnedBefore: 0,
   streamsReturnedAfter: 4,
@@ -312,7 +360,48 @@ assert.ok(laterExecuted, 'new executed child must be retained after prior no-chi
 assert.equal(laterExecuted.executionObserved, true);
 assert.equal(laterExecuted.lastOutcome, 'rejected');
 assert.equal(laterExecuted.lastReason, 'required_category_playable_proof:movie');
+assert.equal(laterExecuted.lastObservedAt, '2026-11-07T00:00:00+00:00');
+assert.equal(laterExecuted.lastObservedRunId, 222);
 assert.equal(laterExecuted.generationAttemptObserved, true);
+const structureMemory = latest.experimentMemory.entries.find(row => row.providerId === 'structure-memory');
+assert.ok(structureMemory, 'player structure observation must survive cross-day Learning memory');
+assert.equal(structureMemory.lastObservedAt, '2026-11-29T19:40:41.699872+00:00');
+assert.equal(structureMemory.lastObservedRunId, 46301949306);
+assert.equal(structureMemory.executionObserved, true);
+assert.equal(structureMemory.causalExerciseObserved, true);
+assert.deepEqual(structureMemory.networkExecutionSummary, {
+  schemaVersion: 1,
+  providerRequestCount: 54, successfulProviderRequestCount: 54, networkFailureCount: 0,
+  statusBuckets: { '2xx': 54, '3xx': 0, '4xx': 0, '5xx': 0, network: 0 },
+  methods: ['GET'], stages: ['content_lookup', 'player'], deepestStage: 'player',
+  responseKinds: ['html'], playerResponseFields: [],
+  successfulPlayerResponseCount: 256, playerResponseKinds: ['html'],
+  playerScriptResourceCount: 256, playerInlineFieldCount: 256,
+  playerScriptResourceKinds: ['root_relative_url'],
+  playerScriptResourceRoles: ['chunk', 'other_script'],
+  playerScriptResourceLocations: ['src_attribute'],
+  playerScriptResourceOrigins: ['same_origin'],
+  proofAuthority: false, publicationAuthority: false,
+  rawAddressRetained: false, headersRetained: false, bodyRetained: false,
+});
+assert.deepEqual(structureMemory.networkExecutionDelta, {
+  schemaVersion: 1,
+  providerRequestDelta: 30, successfulProviderRequestDelta: 30, networkFailureDelta: 0,
+  statusBucketDelta: { '2xx': 30, '3xx': 0, '4xx': 0, '5xx': 0, network: 0 },
+  newMethods: [], newStages: ['player'], newResponseKinds: [], newPlayerResponseFields: [],
+  successfulPlayerResponseDelta: 256, newPlayerResponseKinds: ['html'],
+  playerScriptResourceDelta: 256, playerInlineFieldDelta: 256,
+  newPlayerScriptResourceKinds: ['root_relative_url'],
+  newPlayerScriptResourceRoles: ['chunk', 'other_script'],
+  newPlayerScriptResourceLocations: ['src_attribute'],
+  newPlayerScriptResourceOrigins: ['same_origin'],
+  parentDeepestStage: 'search', candidateDeepestStage: 'player',
+  stageRankDelta: 3, stageAdvanced: true,
+  proofAuthority: false, publicationAuthority: false,
+  rawAddressRetained: false, headersRetained: false, bodyRetained: false,
+});
+assert.equal(JSON.stringify(structureMemory).includes('secret.example'), false);
+assert.equal(JSON.stringify(structureMemory).includes('private_'), false);
 const llmRows = latest.experimentMemory.entries.filter(row =>
   row.providerId === 'llm-memory'
   && row.profile === 'chain_terminal_extractor_v1'
