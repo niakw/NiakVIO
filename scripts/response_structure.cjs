@@ -394,7 +394,22 @@ function responseStructure(value, options = {}) {
     function walk(node, path, depth) {
       if (depth > 5 || fields.length >= 48 || node == null) return;
       if (Array.isArray(node)) {
-        for (const item of node.slice(0, 2)) walk(item, path + '[]', depth + 1);
+        const arrayPath = path ? path + '[]' : '$[]';
+        if (!path && !seen.has('$') && fields.length < 48) {
+          seen.add('$');
+          fields.push({ path: '$', type: 'array' });
+        }
+        for (const item of node.slice(0, 2)) {
+          if ((item == null || typeof item !== 'object')
+              && !seen.has(arrayPath) && fields.length < 48) {
+            seen.add(arrayPath);
+            fields.push({
+              path: arrayPath,
+              type: item === null ? 'null' : typeof item,
+            });
+          }
+          walk(item, arrayPath, depth + 1);
+        }
       } else if (typeof node === 'object') {
         for (const [name, item] of Object.entries(node).slice(0, 64)) {
           if (!IDENTIFIER.test(name) || SENSITIVE.test(name)) continue;

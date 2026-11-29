@@ -8,6 +8,22 @@ assert.ok(result.fields.some(row => row.path === 'data.sources[].file' && row.ty
 assert.ok(!JSON.stringify(result).includes('PRIVATE'));
 assert.doesNotMatch(JSON.stringify(result), /example\.test/i);
 assert.ok(!JSON.stringify(result).includes('token'));
+const rootArray = responseStructure(JSON.stringify([{
+  title: 'PRIVATE',
+  servers: [{ embed: 'https://private.test/embed/PRIVATE', token: 'PRIVATE' }],
+}]));
+assert.equal(rootArray.kind, 'json');
+assert.ok(rootArray.fields.some(row => row.path === '$' && row.type === 'array'));
+assert.ok(rootArray.fields.some(row => row.path === '$[].title' && row.type === 'string'));
+assert.ok(rootArray.fields.some(row => row.path === '$[].servers' && row.type === 'array'));
+assert.ok(rootArray.fields.some(row => row.path === '$[].servers[].embed' && row.type === 'string'));
+assert.ok(!rootArray.fields.some(row => row.path.includes('token')));
+assert.ok(!JSON.stringify(rootArray).includes('PRIVATE'));
+assert.doesNotMatch(JSON.stringify(rootArray), /private\.test/i);
+const primitiveRootArray = responseStructure(JSON.stringify(['PRIVATE', 'PRIVATE_2']));
+assert.ok(primitiveRootArray.fields.some(row => row.path === '$' && row.type === 'array'));
+assert.ok(primitiveRootArray.fields.some(row => row.path === '$[]' && row.type === 'string'));
+assert.ok(!JSON.stringify(primitiveRootArray).includes('PRIVATE'));
 const html = responseStructure('<html><iframe data-src="PRIVATE" src="about:blank"></iframe><script>var players = "PRIVATE"; const authToken="PRIVATE";</script></html>');
 assert.ok(html.tags.some(row => row.tag === 'iframe' && row.attributes.includes('data-src')));
 assert.deepEqual(html.variables, ['players']);

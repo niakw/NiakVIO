@@ -669,8 +669,8 @@ causal_event={
         "networkFailureCount":0,"statusBuckets":{"2xx":12,"4xx":0},
         "responseKinds":["json"],"deepestStage":"player",
         "playerResponseFields":[
-            "results:array","results[].servers:array",
-            "results[].servers[].embed:string","results[].token:string",
+            "$:array","$[].servers:array","$[].servers[].embed:string",
+            "$[].token:string",
         ],
     },
     "network_execution_delta":{
@@ -680,7 +680,7 @@ causal_event={
         "stageRankDelta":2,"stageAdvanced":True,
         "newStages":["player"],"newResponseKinds":["json"],
         "newPlayerResponseFields":[
-            "results[].servers[].embed:string","results[].session:string",
+            "$[].servers[].embed:string","$[].session:string",
         ],
     },
 }
@@ -691,9 +691,9 @@ assert causal["demo"]["failureClass"]=="media_extraction_gap",causal
 assert causal["demo"]["deepestStage"]=="player",causal
 assert causal["demo"]["providerRequestDelta"]==5,causal
 assert causal["demo"]["playerResponseFields"]==[
-    "results:array","results[].servers:array","results[].servers[].embed:string",
+    "$:array","$[].servers:array","$[].servers[].embed:string",
 ],causal
-assert causal["demo"]["newPlayerResponseFields"]==["results[].servers[].embed:string"],causal
+assert causal["demo"]["newPlayerResponseFields"]==["$[].servers[].embed:string"],causal
 assert causal["demo"]["proofAuthority"] is False and causal["demo"]["publicationAuthority"] is False
 assert "http" not in json.dumps(causal).casefold()
 already_executed={

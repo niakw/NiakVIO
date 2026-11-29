@@ -1,3 +1,9 @@
+## 2026-11-29 — Observer JSON player : tableaux racine enfin représentables (0 réparation)
+
+- Oracle réel Shuttletv `46215407588` sur parent exact `689bc4f0...`: le Brain atteint toujours `player` avec des réponses JSON/HTML mais `playerResponseFields=[]` sur toutes les exécutions, y compris le Bloc response-shape. L’artefact post-transport prouve donc que la perte ne se situe plus entre Deep/Learning/Repair.
+- Inspection de `response_structure.cjs`: un JSON racine tableau produisait des chemins `[].field`, ensuite rejetés par le sanitizer qui exige un identifiant initial. Les tableaux racine sont désormais représentés par `$:array` puis `$[].field:type`; un tableau racine de primitives expose uniquement `$[]:<type>`. Aucun scalaire, URL, host, body, token ou valeur n’est conservé.
+- Tests producer + handoff couvrent racine tableau d’objets, tableau de chaînes et suppression de champs sensibles `token/session`. Ce changement ne répare aucun provider; il restaure uniquement l’observation structurale nécessaire au Brain. Nouveau replay Shuttletv requis sur ce fingerprint d’observation. **0 réparation certifiée**.
+
 ## 2026-11-29 — Fast→Learning conserve désormais le schéma player sanitizé (0 réparation)
 
 - Base `6442f1bfafc65be130cec4bde4f38bfff307c760`. Le transport Deep→Learning/Repair conservait déjà `playerResponseFields/newPlayerResponseFields`, mais le handoff causal Fast→Learning les supprimait encore et ne gardait que profil/stage/compteurs. La preuve structurale pouvait donc être mémorisée puis perdue au passage de lane.
