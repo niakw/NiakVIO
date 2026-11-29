@@ -556,6 +556,16 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
           transportSubtitleTrackLanguages: decode(t.subtitle_track_languages64),
         });
       }
+      // The independent HLS GET may see HTTP 200 but a malformed
+      // master -> master chain. Retain this exact route-scoped *shape*
+      // without inferring provider ownership or a decoded terminal media.
+      const malformedHlsChild = (
+        kind === 'hls' && state === 'dead'
+        && status >= 200 && status <= 299
+        && t.hls_root_kind === 'multivariant'
+        && t.hls_child_kind === 'multivariant'
+        && t.hls_chain_reason === 'child_unexpected_multivariant'
+      );
       if (t.client === 'tv' && t.route_mode === 'declared'
           && /^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
           && /^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
@@ -563,11 +573,18 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
           && TERMINAL_TRANSPORT_STATES.has(state)
           && TERMINAL_TRANSPORT_KINDS.has(kind)
           && Number.isInteger(index) && index >= 0 && index <= 40
-          && Number.isInteger(status) && status >= 400 && status <= 599) {
+          && Number.isInteger(status)
+          && ((status >= 400 && status <= 599) || malformedHlsChild)) {
         terminalTransportDiagnostics.push({
           client: 'tv', fixture, provider, requestType, index,
           source: 'independent-terminal-transport-probe',
           state, kind, httpStatus: status,
+          ...(malformedHlsChild ? {
+            hlsRootKind: 'multivariant',
+            hlsChildKind: 'multivariant',
+            hlsChainReason: 'child_unexpected_multivariant',
+            failureClass: 'hls_independent_child_manifest_type_mismatch',
+          } : {}),
           proofAuthority: false, publicationAuthority: false,
           nativePlaybackAuthority: false, providerJsMutationAllowed: false,
         });
