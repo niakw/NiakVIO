@@ -1,3 +1,9 @@
+## 2026-11-29 — Preuve familiale Corsflix/PrimeWire lancée (0 réparation au lancement)
+
+- Artefact Learning PrimeWire `46214960639` inspecté directement : `player_protocol_family_replay_v1` a produit un progrès non publiable **episode → player**, 54 requêtes provider / 54 succès, parent SHA-256 `81ee0287ce650b13b19434df9509b2264489a65560cfe96fec3b3351dea3e602`. Le ledger de matérialisation courant porte exactement le même SHA pour PrimeWire.
+- Le batch plan courant place `corsflix,primewire` dans la même famille `terminal-extraction|mixed_embed_resolver|...|depth:chain`. Le nouveau ranking causal doit donc sélectionner PrimeWire comme oracle exact-current tant que cette preuve est présente dans l'overlay Learning.
+- Fast ciblé armé sur ces deux siblings, 1 vague / 1 round / 1200 s, sans FORCE. Premier verdict attendu : **sélection réelle de PrimeWire**. Une réparation ne sera comptée que si média playable + identité + retest current-byte passent; sinon **0 réparation**.
+
 ## 2026-11-29 — Parallel Batch Proof : deux régressions de contrat réparées (0 réparation)
 
 - Parallel Batch Proof `46282386246` a échoué sur toutes les vagues pour deux causes indépendantes du réseau/provider : `run_provider_repair_fast_targeted_v1.py::write_summary` appelait l'ancien symbole `visible_provider_ids()` après migration vers `current_provider_scope.projection_visible_provider_ids`; et le contrat V18.6 attendait encore l'ancienne ligne `urls = _extractUrls(...)`.
