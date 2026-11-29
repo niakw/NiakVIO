@@ -451,6 +451,50 @@ assert needs_new_graph[0]["existingExecutableRepairProfile"] is False, needs_new
 assert needs_new_graph[0]["forcePromotionEligible"] is True, needs_new_graph
 assert needs_new_graph[0]["requiresNewExecutableRepairProfile"] is True, needs_new_graph
 
+
+# A causally exercised latest mechanism may evolve even when an OLDER superseded
+# implementation was inconclusive. Only an installed NEWER version may block
+# evolution. This is the exact deadlock found on Shuttletv: v2 was exercised
+# negatively while legacy v1 had no causal verdict.
+media_rows = [{
+    "providerId": "shuttletv",
+    "failureClass": "media_extraction_gap",
+    "profile": "document_request_contract_mining_v2",
+    "executionObserved": True,
+    "causalExerciseObserved": True,
+    "lastOutcome": "exploration_progress_nonpublishable",
+    "successes": 0,
+    "failures": 1,
+    "consecutiveFailures": 1,
+}]
+media_v3 = builder.build_known_family_exhaustion_blueprints(
+    media_rows,
+    {},
+    {"shuttletv"},
+    existing_executable_profiles={
+        "document_request_contract_mining_v1",
+        "document_request_contract_mining_v2",
+    },
+)
+assert len(media_v3) == 1, media_v3
+assert media_v3[0]["strategyId"] == "document_request_contract_mining_v3", media_v3
+assert media_v3[0]["evolvesFromStrategyId"] == "document_request_contract_mining_v2", media_v3
+assert media_v3[0]["failureClass"] == "media_extraction_gap", media_v3
+assert media_v3[0]["forcePromotionEligible"] is True, media_v3
+assert media_v3[0]["requiresNewExecutableRepairProfile"] is True, media_v3
+
+blocked_by_newer = builder.build_known_family_exhaustion_blueprints(
+    media_rows,
+    {},
+    {"shuttletv"},
+    existing_executable_profiles={
+        "document_request_contract_mining_v1",
+        "document_request_contract_mining_v2",
+        "document_request_contract_mining_v3",
+    },
+)
+assert blocked_by_newer == [], blocked_by_newer
+
 workflow_source = (ROOT / ".github" / "workflows" / "brain-learning-lab.yml").read_text(encoding="utf-8")
 architecture_job = workflow_source.split("  publish-architecture-proposal:", 1)[1].split("  continue-learning-slot:", 1)[0]
 architecture_if = architecture_job.split("    needs:", 1)[0]

@@ -333,12 +333,19 @@ def build_known_family_exhaustion_blueprints(
                 ),
                 key=lambda item: item[0],
             )
-            # Never generate over a newer installed implementation that this
-            # provider has not execution-negatively exercised yet.
-            if any(profile not in provider_failed for _, profile in family_versions):
+            # Never generate over a NEWER installed implementation that this
+            # provider has not execution-negatively exercised yet. Older
+            # superseded versions are not a prerequisite: requiring v1 to fail
+            # after v2 has already been causally exercised creates a deadlock
+            # where the newest mechanism can never evolve.
+            parent_version = int(match.group(2))
+            if any(
+                version > parent_version and profile not in provider_failed
+                for version, profile in family_versions
+            ):
                 continue
             next_version = (
-                family_versions[-1][0] if family_versions else int(match.group(2))
+                family_versions[-1][0] if family_versions else parent_version
             ) + 1
             selected = (
                 failure,
@@ -381,7 +388,7 @@ def build_known_family_exhaustion_blueprints(
             "forcePromotionReason": "execution-observed-known-family-exhaustion",
             "exhaustedStrategyIds": failed_profiles,
             "causalTrigger": (
-                "An explicitly deferred Repair representative has execution-observed "
+                "A deferred or explicitly FORCE-targeted Repair representative has execution-observed "
                 f"negative evidence for installed {failure} mechanisms, including {parent}; "
                 "no newer installed implementation of that mechanism family remains untried."
             ),
