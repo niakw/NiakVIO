@@ -1,3 +1,10 @@
+## 2026-11-29 — Shuttletv : replay structure player armé, sans Architecture FORCE (0 réparation au lancement)
+
+- Main `ca0a158f79a25e2a50964c1690f591ad5f4a4c52`: Provider Non-Regression `46300717185` et Reverse Engineering Oracle `46300717259` sont déjà verts; Workflow Gate/CodeQL continuent. Le census `46299863244` conserve Shuttletv **NO PROOF**, 0 stream sur anime/movie/tv et Repair-éligible.
+- La nouvelle chaîne Deep→Learning transporte désormais uniquement la structure player bornée: count/kind/role/location/origin des ressources script et count de champs inline. Aucun script, URL, header, cookie, body ou token n'est persisté.
+- L'ancien Architecture FORCE est supersédé: `bootstrapRows()/executeBootstrap()` pour fetch/axios/ajax/XHR était déjà présent avec le même blob `b970f201196b4d5ace003f8013cba03e1a662e9a` sur les runs v2→v5; le promouvoir sous un nouveau nom aurait été un faux progrès.
+- Trigger Learning-only Shuttletv réarmé sur le census `46299863244`, `architecture_force=false`, profil player-reaching `transport_request_differential_v1`. Objectif unique: persister les enums structurels réels du player current-byte. Si same-origin external script est observé, la prochaine capacité Core sera un fetch statique borné de script externe; sinon le prochain Bloc sera choisi à partir de la structure observée. **0 réparation certifiée** tant que média terminal playable identité-correcte n'est pas prouvé.
+
 ## 2026-11-29 — Stop faux Bloc player-script : preuve structurelle Deep→Brain (0 réparation au commit)
 
 - Vérification historique des bytes: `scripts/adaptive_runtime/runtime_recovery_generator.py` a exactement le même blob Git `b970f201196b4d5ace003f8013cba03e1a662e9a` sur les runs Shuttletv v2 (`694e3831`), v3 (`54fb4083`), v4 (`1c197e27`), v5 (`483782e7`) et le main courant. Ce code contient déjà `bootstrapRows()` + `executeBootstrap()` pour inspection statique/replay de fetch, axios, ajax et XHR. Promouvoir `player_script_request_bootstrap_v1` comme nouvelle méthode aurait donc recyclé une primitive déjà négative.
