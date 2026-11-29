@@ -60,6 +60,29 @@ assert summary["publicationAuthority"] is False
 for forbidden in ("secret.example", "do-not-keep", "authorization", "private", "api.themoviedb.org"):
     assert forbidden not in repr(summary), (forbidden, summary)
 
+field_result = {
+    "tests": [{"network_observations": [{
+        "stage": "player", "method": "GET", "status": 200, "infrastructure": False,
+        "response_structure": {"kind": "json", "fields": [
+            {"path": "results", "type": "array"},
+            {"path": "results[].servers", "type": "array"},
+            {"path": "results[].servers[].embed", "type": "string"},
+            {"path": "results[].poster", "type": "string"},
+            {"path": "bad url", "type": "string"},
+            {"path": "token", "type": "string"},
+            {"path": "authorization", "type": "string"},
+        ]},
+    }]}],
+}
+field_summary = deep.sanitized_network_execution_summary(field_result)
+assert field_summary["playerResponseFields"] == [
+    "results:array", "results[].poster:string",
+    "results[].servers:array", "results[].servers[].embed:string",
+], field_summary
+field_delta = deep.sanitized_network_execution_delta({"tests":[]}, field_result)
+assert field_delta["newPlayerResponseFields"] == field_summary["playerResponseFields"], field_delta
+assert "bad url" not in repr(field_summary) and "secret" not in repr(field_summary)
+
 parent_result = {
     "tests": [{
         "network_observations": [{
@@ -105,6 +128,11 @@ poisoned = {
     "methods": [*summary["methods"], "DELETE"],
     "stages": [*summary["stages"], "credential_theft"],
     "responseKinds": [*summary["responseKinds"], "private_blob"],
+    "playerResponseFields": [
+        "results[].servers[].embed:string",
+        "https://must-not-survive.example/private:string",
+        "results[].token:secret",
+    ],
 }
 poisoned_delta = {
     **expected_delta,
@@ -114,6 +142,10 @@ poisoned_delta = {
     "newMethods": [*expected_delta["newMethods"], "DELETE"],
     "newStages": [*expected_delta["newStages"], "credential_theft"],
     "newResponseKinds": [*expected_delta["newResponseKinds"], "private_blob"],
+    "newPlayerResponseFields": [
+        "results[].servers[].embed:string",
+        "https://must-not-survive.example/private:string",
+    ],
 }
 repair = {
     "attemptedProfiles": [profile],
@@ -149,9 +181,11 @@ assert row["strategyImplementationFingerprint"] == fingerprint
 assert row["executionObserved"] is True
 assert row["lastOutcome"] == "rejected"
 persisted = row["networkExecutionSummary"]
-assert persisted == summary, (persisted, summary)
+expected_persisted = {**summary, "playerResponseFields": ["results[].servers[].embed:string"]}
+assert persisted == expected_persisted, (persisted, expected_persisted)
 persisted_delta = row["networkExecutionDelta"]
-assert persisted_delta == expected_delta, (persisted_delta, expected_delta)
+expected_persisted_delta = {**expected_delta, "newPlayerResponseFields": ["results[].servers[].embed:string"]}
+assert persisted_delta == expected_persisted_delta, (persisted_delta, expected_persisted_delta)
 for forbidden in ("must-not-survive", "cookie", "secret body", "DELETE", "credential_theft", "private_blob"):
     assert forbidden not in repr(persisted), (forbidden, persisted)
     assert forbidden not in repr(persisted_delta), (forbidden, persisted_delta)
@@ -159,8 +193,8 @@ for forbidden in ("must-not-survive", "cookie", "secret body", "DELETE", "creden
 state = queue.merge_phase_learning_state({}, entries)
 saved = state["experimentMemory"]["entries"][0]
 assert saved["strategyImplementationFingerprint"] == fingerprint
-assert saved["networkExecutionSummary"] == summary
-assert saved["networkExecutionDelta"] == expected_delta
+assert saved["networkExecutionSummary"] == expected_persisted
+assert saved["networkExecutionDelta"] == expected_persisted_delta
 assert state["publicationAllowed"] is False
 assert state["productionWritesAllowed"] is False
 

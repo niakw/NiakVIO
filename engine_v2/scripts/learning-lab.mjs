@@ -734,6 +734,15 @@ function sanitizeLastExecutionEvidence(raw) {
   };
 }
 
+function sanitizePlayerResponseFields(raw) {
+  if (!Array.isArray(raw)) return [];
+  const pattern = /^[A-Za-z_$][\w$-]{0,47}(?:\[\])?(?:\.[A-Za-z_$][\w$-]{0,47}(?:\[\])?){0,5}:(?:string|number|boolean|object|array|null)$/;
+  const sensitive = /key|token|auth|signature|secret|password|cookie|session|nonce/i;
+  return [...new Set(raw.slice(0, 256)
+    .map((value) => String(value || '').trim())
+    .filter((value) => value.length <= 192 && pattern.test(value) && !sensitive.test(value.split(':', 1)[0])))].sort().slice(0, 64);
+}
+
 function sanitizeNetworkExecutionSummary(raw) {
   if (!isRecord(raw)) return null;
   const bucketNames = ['2xx', '3xx', '4xx', '5xx', 'network'];
@@ -762,6 +771,7 @@ function sanitizeNetworkExecutionSummary(raw) {
     stages,
     deepestStage,
     responseKinds,
+    playerResponseFields: sanitizePlayerResponseFields(raw.playerResponseFields),
     proofAuthority: false,
     publicationAuthority: false,
     rawAddressRetained: false,
@@ -805,6 +815,7 @@ function sanitizeNetworkExecutionDelta(raw) {
     newMethods: methods,
     newStages,
     newResponseKinds,
+    newPlayerResponseFields: sanitizePlayerResponseFields(raw.newPlayerResponseFields),
     parentDeepestStage,
     candidateDeepestStage,
     stageRankDelta: signed(raw.stageRankDelta, 16),

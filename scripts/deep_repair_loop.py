@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from apply_provider_overrides import load_overrides
+from brain_network_memory import response_field_token
 from repair_identity_gate import automatic_repair_identity_gate
 from runtime_repair import (
     compare_exploration_progress,
@@ -93,6 +94,7 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
     stages: set[str] = set()
     methods: set[str] = set()
     response_kinds: set[str] = set()
+    player_response_fields: set[str] = set()
     successful = 0
     network_failures = 0
 
@@ -128,6 +130,15 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
         kind = str(shape.get("kind") or "").strip().casefold() if isinstance(shape, dict) else ""
         if kind in {"html", "json", "javascript", "text", "binary", "media"}:
             response_kinds.add(kind)
+        if stage == "player" and 200 <= code < 400 and kind == "json" and isinstance(shape, dict):
+            for field in (shape.get("fields") or [])[:64]:
+                if not isinstance(field, dict):
+                    continue
+                token = response_field_token(field.get("path"), field.get("type"))
+                if token:
+                    player_response_fields.add(token)
+                    if len(player_response_fields) >= 64:
+                        break
 
     deepest = max(
         stages,
@@ -144,6 +155,7 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
         "stages": sorted(stages, key=lambda value: (_NETWORK_STAGE_ORDER.get(value, 0), value)),
         "deepestStage": deepest,
         "responseKinds": sorted(response_kinds),
+        "playerResponseFields": sorted(player_response_fields)[:64],
         "proofAuthority": False,
         "publicationAuthority": False,
         "rawAddressRetained": False,
@@ -172,6 +184,8 @@ def sanitized_network_execution_delta(
     candidate_stages = set(candidate.get("stages") or [])
     parent_kinds = set(parent.get("responseKinds") or [])
     candidate_kinds = set(candidate.get("responseKinds") or [])
+    parent_fields = set(parent.get("playerResponseFields") or [])
+    candidate_fields = set(candidate.get("playerResponseFields") or [])
     parent_deepest = str(parent.get("deepestStage") or "none")
     candidate_deepest = str(candidate.get("deepestStage") or "none")
     parent_rank = _NETWORK_STAGE_ORDER.get(parent_deepest, 0)
@@ -197,6 +211,7 @@ def sanitized_network_execution_delta(
             key=lambda value: (_NETWORK_STAGE_ORDER.get(value, 0), value),
         ),
         "newResponseKinds": sorted(candidate_kinds - parent_kinds),
+        "newPlayerResponseFields": sorted(candidate_fields - parent_fields)[:64],
         "parentDeepestStage": parent_deepest,
         "candidateDeepestStage": candidate_deepest,
         "stageRankDelta": candidate_rank - parent_rank,

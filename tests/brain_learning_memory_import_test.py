@@ -96,6 +96,40 @@ raw={
             "lastReason":"exploration_request_amplification_without_frontier",
             "lastObservedRunId":46192936549,
             "lastObservedAt":"2026-11-28T21:50:32.100000+00:00",
+            "networkExecutionSummary":{
+                "schemaVersion":99,
+                "providerRequestCount":54,
+                "successfulProviderRequestCount":54,
+                "networkFailureCount":0,
+                "statusBuckets":{"2xx":54,"3xx":0,"4xx":0,"5xx":0,"network":0,"secret":9},
+                "methods":["GET","DELETE"],
+                "stages":["player","credential_theft"],
+                "deepestStage":"player",
+                "responseKinds":["json","private_blob"],
+                "playerResponseFields":[
+                    "results[].servers[].embed:string",
+                    "https://secret.invalid/private:string",
+                    "results[].poster:secret"
+                ],
+                "url":"https://secret.invalid/private",
+            },
+            "networkExecutionDelta":{
+                "providerRequestDelta":30,
+                "successfulProviderRequestDelta":30,
+                "networkFailureDelta":0,
+                "statusBucketDelta":{"2xx":30,"3xx":0,"4xx":0,"5xx":0,"network":0},
+                "newMethods":["GET","DELETE"],
+                "newStages":["player","credential_theft"],
+                "newResponseKinds":["json","private_blob"],
+                "newPlayerResponseFields":[
+                    "results[].servers[].embed:string",
+                    "https://secret.invalid/private:string"
+                ],
+                "parentDeepestStage":"search",
+                "candidateDeepestStage":"player",
+                "stageRankDelta":3,
+                "stageAdvanced":True,
+            },
             "lastExecutionEvidence":{
                 "streamsReturnedBefore":11,
                 "streamsReturnedAfter":0,
@@ -127,6 +161,14 @@ assert safe["experimentMemory"]["entries"][0]["lastObservedRunId"]==46192936549,
 assert safe["experimentMemory"]["entries"][0]["lastObservedAt"].startswith("2026-11-28T21:50:32"),safe
 assert safe["experimentMemory"]["entries"][0]["llmAdvisorExperiment"]==VALID_EXPERIMENT,safe
 assert safe["experimentMemory"]["entries"][0]["llmAdvisorGuidanceKind"]=="meta-gap-synthesis",safe
+safe_entry=safe["experimentMemory"]["entries"][0]
+assert safe_entry["networkExecutionSummary"]["methods"]==["GET"],safe_entry
+assert safe_entry["networkExecutionSummary"]["stages"]==["player"],safe_entry
+assert safe_entry["networkExecutionSummary"]["responseKinds"]==["json"],safe_entry
+assert safe_entry["networkExecutionSummary"]["playerResponseFields"]==["results[].servers[].embed:string"],safe_entry
+assert safe_entry["networkExecutionDelta"]["newPlayerResponseFields"]==["results[].servers[].embed:string"],safe_entry
+assert "secret.invalid" not in json.dumps(safe_entry),safe_entry
+assert "credential_theft" not in json.dumps(safe_entry),safe_entry
 bad_experiment_raw=copy.deepcopy(raw)
 bad_experiment_raw["experimentMemory"]["entries"][0]["llmAdvisorExperimentFingerprint"]="0"*64
 bad_experiment_safe=san.sanitize(bad_experiment_raw)
@@ -178,6 +220,8 @@ with TemporaryDirectory() as td:
     assert imported["lastObservedRunId"]==46192936549,imported
     assert imported["llmAdvisorExperiment"]==VALID_EXPERIMENT,imported
     assert imported["llmAdvisorGuidanceKind"]=="meta-gap-synthesis",imported
+    assert imported["networkExecutionSummary"]["playerResponseFields"]==["results[].servers[].embed:string"],imported
+    assert imported["networkExecutionDelta"]["newPlayerResponseFields"]==["results[].servers[].embed:string"],imported
     local={**imported,"lastObservedAt":"2026-11-28T22:00:00+00:00",
         "lastObservedRunId":46192936550,"lastReason":"newer-local-verdict",
         "causalExerciseObserved":True,"lastExecutionEvidence":{"explorationReason":"newer-local-verdict"}}

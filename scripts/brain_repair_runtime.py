@@ -22,6 +22,7 @@ if str(SCRIPTS) not in sys.path:
 from brain_negative_memory_retention import select_bounded_negative_memory
 from brain_observation_memory import merge_observation_fields, observation_timestamp
 from brain_llm_experiment import validated_public_or_empty
+from brain_network_memory import sanitize_network_execution_delta, sanitize_network_execution_summary
 from repair_promotion_state import durable_accepted_event, provisional_accepted_event
 from brain_positive_program_memory import learned_skills as positive_program_learned_skills
 from brain_layers.declarative_gap_strategy import synthesize_rows as synthesize_meta_gap_rows
@@ -943,6 +944,8 @@ def _learning_experiment_entries() -> list[dict[str, Any]]:
         execution_observed = (raw.get("executionObserved") is True and str(raw.get("lastOutcome") or "") not in {"not_generated", "profile_unavailable"})
         observed_at = observation_timestamp(raw.get("lastObservedAt")) if execution_observed else None
         observed_run = raw.get("lastObservedRunId")
+        network_summary = sanitize_network_execution_summary(raw.get("networkExecutionSummary"))
+        network_delta = sanitize_network_execution_delta(raw.get("networkExecutionDelta"))
         causal_exercise = raw.get("causalExerciseObserved")
         if not isinstance(causal_exercise, bool):
             causal_exercise = strategy_causal_exercise_observed(
@@ -1005,6 +1008,8 @@ def _learning_experiment_entries() -> list[dict[str, Any]]:
             "lastObservedRunId": observed_run if (
                 execution_observed and type(observed_run) is int and 0 < observed_run <= 999999999999
             ) else 0,
+            "networkExecutionSummary": network_summary,
+            "networkExecutionDelta": network_delta,
             "lastExecutionEvidence": {
                 "streamsReturnedBefore": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsReturnedBefore") or 0))),
                 "streamsReturnedAfter": max(0, min(10000, int((raw.get("lastExecutionEvidence") or {}).get("streamsReturnedAfter") or 0))),

@@ -20,6 +20,7 @@ from typing import Any
 SCRIPTS=Path(__file__).resolve().parent
 if str(SCRIPTS) not in sys.path:sys.path.insert(0,str(SCRIPTS))
 from brain_llm_experiment import validated_public_or_empty
+from brain_network_memory import sanitize_network_execution_delta, sanitize_network_execution_summary
 
 URLISH = re.compile(r"(?i)(?:https?://|\b(?:authorization|cookie|token|secret)\s*[:=])")
 
@@ -106,6 +107,8 @@ def sanitize_experiment(raw: object) -> dict[str, Any] | None:
         "identityContradictionsAfter":safe_int(evidence_raw.get("identityContradictionsAfter"),10000),
         "explorationReason":exploration_reason,
     }
+    network_summary=sanitize_network_execution_summary(raw.get("networkExecutionSummary"))
+    network_delta=sanitize_network_execution_delta(raw.get("networkExecutionDelta"))
     return {
         "providerId":provider,
         "providerVersion":version,
@@ -135,6 +138,8 @@ def sanitize_experiment(raw: object) -> dict[str, Any] | None:
         "causalExerciseObserved":raw.get("causalExerciseObserved") is True,
         "generationAttemptObserved":generation,
         "lastExecutionEvidence":evidence,
+        "networkExecutionSummary":network_summary,
+        "networkExecutionDelta":network_delta,
         "lastObservedRunId":safe_int(raw.get("lastObservedRunId"),999999999999),
         "lastObservedAt":(
             str(raw.get("lastObservedAt") or "")[:40]

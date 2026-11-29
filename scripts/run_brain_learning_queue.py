@@ -25,6 +25,10 @@ if str(SCRIPTS) not in sys.path:
 from brain_negative_memory_retention import select_bounded_negative_memory
 from brain_observation_memory import merge_observation_fields
 from brain_causal_followup import player_response_followup as shared_player_response_followup
+from brain_network_memory import (
+    sanitize_network_execution_delta as shared_sanitize_network_execution_delta,
+    sanitize_network_execution_summary as shared_sanitize_network_execution_summary,
+)
 from brain_llm_experiment import validated_public_or_empty
 from repair_promotion_state import durable_accepted_event, provisional_accepted_event
 from fill_brain_learning_guidance_gaps import (
@@ -222,108 +226,11 @@ def sanitize_experiment_reason(value: Any, limit: int = 180) -> str:
 
 
 def sanitize_network_execution_summary(value: Any) -> dict[str, Any]:
-    """Allow only bounded aggregate execution facts into cross-run memory."""
-    if not isinstance(value, dict):
-        return {}
-    buckets = value.get("statusBuckets") if isinstance(value.get("statusBuckets"), dict) else {}
-    allowed_bucket_names = ("2xx", "3xx", "4xx", "5xx", "network")
-    status_buckets = {
-        name: max(0, min(10000, int(buckets.get(name) or 0)))
-        for name in allowed_bucket_names
-    }
-    allowed_methods = {"GET", "POST", "HEAD"}
-    methods = sorted({
-        str(item).upper()
-        for item in value.get("methods") or []
-        if str(item).upper() in allowed_methods
-    })
-    allowed_stages = {"search", "content_lookup", "detail", "episode", "player", "media", "provider_fetch", "other"}
-    stages = sorted({
-        str(item).strip().casefold()
-        for item in value.get("stages") or []
-        if str(item).strip().casefold() in allowed_stages
-    })
-    allowed_kinds = {"html", "json", "javascript", "text", "binary", "media"}
-    response_kinds = sorted({
-        str(item).strip().casefold()
-        for item in value.get("responseKinds") or []
-        if str(item).strip().casefold() in allowed_kinds
-    })
-    deepest = str(value.get("deepestStage") or "none").strip().casefold()
-    if deepest not in allowed_stages | {"none"}:
-        deepest = "none"
-    return {
-        "schemaVersion": 1,
-        "providerRequestCount": max(0, min(10000, int(value.get("providerRequestCount") or 0))),
-        "successfulProviderRequestCount": max(0, min(10000, int(value.get("successfulProviderRequestCount") or 0))),
-        "networkFailureCount": max(0, min(10000, int(value.get("networkFailureCount") or 0))),
-        "statusBuckets": status_buckets,
-        "methods": methods,
-        "stages": stages,
-        "deepestStage": deepest,
-        "responseKinds": response_kinds,
-        "proofAuthority": False,
-        "publicationAuthority": False,
-        "rawAddressRetained": False,
-        "headersRetained": False,
-        "bodyRetained": False,
-    }
+    return shared_sanitize_network_execution_summary(value)
 
 
 def sanitize_network_execution_delta(value: Any) -> dict[str, Any]:
-    """Allow only bounded signed parent-vs-candidate causal deltas."""
-    if not isinstance(value, dict):
-        return {}
-    bucket_names = ("2xx", "3xx", "4xx", "5xx", "network")
-    raw_buckets = value.get("statusBucketDelta") if isinstance(value.get("statusBucketDelta"), dict) else {}
-    def signed(raw: Any) -> int:
-        try:
-            number = int(raw or 0)
-        except (TypeError, ValueError):
-            number = 0
-        return max(-10000, min(10000, number))
-    allowed_methods = {"GET", "POST", "HEAD"}
-    allowed_stages = {"search", "content_lookup", "detail", "episode", "player", "media", "provider_fetch", "other"}
-    allowed_kinds = {"html", "json", "javascript", "text", "binary", "media"}
-    parent_deepest = str(value.get("parentDeepestStage") or "none").strip().casefold()
-    candidate_deepest = str(value.get("candidateDeepestStage") or "none").strip().casefold()
-    if parent_deepest not in allowed_stages | {"none"}:
-        parent_deepest = "none"
-    if candidate_deepest not in allowed_stages | {"none"}:
-        candidate_deepest = "none"
-    return {
-        "schemaVersion": 1,
-        "providerRequestDelta": signed(value.get("providerRequestDelta")),
-        "successfulProviderRequestDelta": signed(value.get("successfulProviderRequestDelta")),
-        "networkFailureDelta": signed(value.get("networkFailureDelta")),
-        "statusBucketDelta": {name: signed(raw_buckets.get(name)) for name in bucket_names},
-        "newMethods": sorted({
-            str(item).upper()
-            for item in value.get("newMethods") or []
-            if str(item).upper() in allowed_methods
-        }),
-        "newStages": sorted({
-            str(item).strip().casefold()
-            for item in value.get("newStages") or []
-            if str(item).strip().casefold() in allowed_stages
-        }),
-        "newResponseKinds": sorted({
-            str(item).strip().casefold()
-            for item in value.get("newResponseKinds") or []
-            if str(item).strip().casefold() in allowed_kinds
-        }),
-        "parentDeepestStage": parent_deepest,
-        "candidateDeepestStage": candidate_deepest,
-        "stageRankDelta": max(-16, min(16, signed(value.get("stageRankDelta")))),
-        "stageAdvanced": value.get("stageAdvanced") is True,
-        "proofAuthority": False,
-        "publicationAuthority": False,
-        "rawAddressRetained": False,
-        "headersRetained": False,
-        "bodyRetained": False,
-    }
-
-
+    return shared_sanitize_network_execution_delta(value)
 
 def repair_parent_baseline_contradiction(
     published_info: dict[str, Any],
