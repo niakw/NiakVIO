@@ -732,6 +732,23 @@ jobs:
             echo "FIELD_FORCE_ROUTE_PREREQUISITE skipped=true reason=current-route-authority-sufficient"
             exit 0
           }
+          # NO PROOF means no decoded media; it does not invalidate a previously
+          # executed 2xx search route on the exact same provider source bytes.
+          # Route-only priors can satisfy this prerequisite, never playback.
+          route_filter="$(python3 .github/scripts/brain_route_prerequisite_reuse.py \
+            --report automation/provider-route-recognition-prerequisite-latest.json \
+            --root . "${missing[@]}")" || {
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_REUSE failed=true reason=filter-runtime-error" >&2
+            exit 1
+          }
+          missing=()
+          if [ -n "$route_filter" ]; then
+            mapfile -t missing <<< "$route_filter"
+          fi
+          [ "${#missing[@]}" -gt 0 ] || {
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_REUSE exact=true kind=route-only playable_authority=false action=continue-force"
+            exit 0
+          }
 
           csv="$(IFS=,; echo "${missing[*]}")"
           echo "attempted=true" >> "$GITHUB_OUTPUT"

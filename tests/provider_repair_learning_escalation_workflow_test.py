@@ -32,6 +32,9 @@ route_block = workflow[route_prereq:force_eval]
 for required in (
     'status=="NO PROOF"',
     "scripts/recover_provider_routes_from_upstreams.py",
+    ".github/scripts/brain_route_prerequisite_reuse.py",
+    "FIELD_FORCE_ROUTE_PREREQUISITE_REUSE",
+    "reason=filter-runtime-error",
     "--provider",
     "--apply",
     "provider-route-recognition-prerequisite-latest.json",

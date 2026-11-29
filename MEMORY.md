@@ -1,3 +1,10 @@
+## 2026-11-29 — FORCE Shuttletv : route dupliquée + rebase non fusionné ; garde SHA exact (0 réparation)
+
+- FORCE `46306539858` sur `cf6763a1` : le préflight Brain/exécuteur externe est **SUCCESS**. Le reprobe route a ensuite redécouvert les **2 mêmes chemins de recherche**, et `git rebase --autostash origin/main` a terminé avec des fichiers *unmerged*; l'étape a échoué `Committing is not possible because you have unmerged files`. Deep Repair et le profil `external_player_script_request_bootstrap_v1` **n'ont pas été exécutés** dans ce run. Aucun correctif provider validé.
+- Correction générique `.github/scripts/brain_route_prerequisite_reuse.py`: un ledger route `proven` n'est réutilisé que si le fichier JS courant sous `providers/` correspond **exactement** au SHA256 observé, qu'au moins une requête route 2xx du même parent et une tâche worker successful/provider request sont prouvées. Un autre parent, une absence de preuve, un chemin hors des providers ou une erreur du filtre restent **fail-closed**; une exécution déjà prouvée évite la mutation DATA route et le rebase sans valeur.
+- La décision est `route-only`, jamais média/identité, et le processus normal de Repair/Deep conserve tous ses gates. Test Python synthétique exécuté localement sur les cas positifs et négatifs; Workflow Gate/CI exact SHA restent à vérifier après publication.
+- FORCE exact Shuttletv `external_player_script_request_bootstrap_v1` relancé sur main avec `publication=false`. Critère produit: mutation Brain générée, compilation, bytes appliqués et rematérialisés, média terminal identité correcte et preuve native si disponible. **0 réparation certifiée**.
+
 ## 2026-11-29 — Préflight externe : ne pas confondre URL player et média terminal (0 réparation)
 
 - FORCE `46306112247`: **fingerprint isolation SUCCESS** pour le nouveau Bloc et les profils historiques; test différentiel Python a échoué uniquement car le parent V2 retourne une URL player brute `isDirect=false`, et le fixture supposait à tort `rows=[]`. Aucun provider n'a été exécuté dans ce run.
