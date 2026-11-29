@@ -1,3 +1,9 @@
+## 2026-11-29 — Premier vrai replay FORCE Shuttletv v3 réarmé (0 réparation au lancement)
+
+- Autopsie des runs `46278768516` et `46281039622`: malgré leur contexte FORCE attendu, le Repair canonique a été lancé avec `--mode repair --provider shuttletv`, `PREFERRED_BRAIN_PROFILE` vide et `forcePreferredRequested=""`. `document_request_contract_mining_v3` **n'a donc jamais été exécuté** dans ces runs. Le dernier a exécuté `proven_route_terminal_traversal_v1`, 0 stream/playable, puis a persisté le census; son échec workflow sur le four-version floor n'est pas un verdict v3.
+- Le workflow courant contient désormais le redémarrage explicite FORCE après refresh route et le scheduler représentatif `1 vague / 600 s`. Trigger suivi réarmé sur main `7e923a199483f32c8aee0157b54c85171e19af38`, cible unique Shuttletv, profil exact `document_request_contract_mining_v3`.
+- Critère de preuve explicite : les logs doivent montrer `--mode force --preferred-profile document_request_contract_mining_v3`, puis `forcePreferredRequested=document_request_contract_mining_v3`, génération/applied bytes, exécution/retest. Média terminal playable + identité + non-régression restent obligatoires. Sinon **0 réparation**.
+
 ## 2026-11-29 — Correctif digest multi-manifest du ranking causal (0 réparation)
 
 - Relecture du patch `b0403e24` avant qualification : les manifests imbriqués VF/no-anime référencent les bundles par `../providers/...`, pas `providers/...`. Le premier garde de digest aurait donc ignoré ces vues et rendu le prior causal inactif pour une partie du catalogue.
