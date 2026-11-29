@@ -6,46 +6,12 @@
   "targetCount": 96,
   "providerFilter": [],
   "attemptsPerTarget": 2,
-  "clientProfileMatrixEnabled": true,
+  "clientProfileMatrixEnabled": false,
   "clientProfiles": [
     {
       "id": "github-default-browser",
       "transportApproximation": "GitHub-hosted Chromium",
       "userAgent": "browser-default"
-    },
-    {
-      "id": "nuvio-tv-ua-browser",
-      "transportApproximation": "GitHub-hosted Chromium with audited NuvioTV default UA only",
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      "nativeContract": {
-        "httpStack": "OkHttp",
-        "proxyPolicy": "Proxy.NO_PROXY",
-        "dnsPolicy": "IPv4FirstDns",
-        "redirects": "HTTP+SSL enabled"
-      }
-    },
-    {
-      "id": "nuvio-tv-okhttp-jvm",
-      "transportApproximation": "GitHub JVM OkHttp 4.12.0 with audited NuvioTV PluginRuntime policy",
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      "nativeContractApproximation": {
-        "httpStack": "OkHttp 4.12.0",
-        "proxyPolicy": "Proxy.NO_PROXY",
-        "dnsPolicy": "IPv4FirstDns",
-        "redirects": "HTTP+SSL enabled",
-        "tlsRuntime": "GitHub JVM, not Android device"
-      }
-    },
-    {
-      "id": "nuvio-tv-direct-http-approx",
-      "transportApproximation": "GitHub libcurl with IPv4, NO_PROXY, redirects and audited NuvioTV UA",
-      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      "nativeContractApproximation": {
-        "httpStack": "libcurl-not-OkHttp",
-        "proxyPolicy": "NO_PROXY",
-        "dnsPolicy": "IPv4 only",
-        "redirects": "enabled"
-      }
     }
   ],
   "limitations": [
@@ -2442,7 +2408,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "browser_waf_persisted",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 4207,
+      "durationMs": 5455,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_challenge_persisted",
@@ -2526,7 +2492,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "browser_waf_persisted",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 3381
+      "durationMs": 5040
     },
     {
       "provider": "animevost-fr",
@@ -3429,9 +3395,9 @@
     {
       "provider": "chillflix",
       "lane": "movie",
-      "publicUrl": "https://www.chillflix.lol/movie/533535",
+      "publicUrl": "https://www.chillflix.lol/movie/438631",
       "host": "www.chillflix.lol",
-      "path": "/movie/533535",
+      "path": "/movie/438631",
       "method": "GET",
       "fetchStatus": 403,
       "challenge": "cloudflare",
@@ -3480,14 +3446,14 @@
       "contentProfiles": [],
       "transportDiagnosis": "browser_waf_persisted",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 3347
+      "durationMs": 4845
     },
     {
       "provider": "chillflix",
       "lane": "tv",
-      "publicUrl": "https://www.chillflix.lol/tv/210702",
+      "publicUrl": "https://www.chillflix.lol/tv/249042",
       "host": "www.chillflix.lol",
-      "path": "/tv/210702",
+      "path": "/tv/249042",
       "method": "GET",
       "fetchStatus": 403,
       "challenge": "cloudflare",
@@ -3536,7 +3502,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "browser_waf_persisted",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 3232
+      "durationMs": 4524
     },
     {
       "provider": "cinegram",
@@ -18966,58 +18932,15 @@
       "providerCount": 7,
       "refreshedProviders": [
         "1jour1film0626",
-        "67movies",
-        "allwish",
         "aniflix-uno",
-        "anikototv",
         "animejlprovider",
         "animeonsen",
         "animesalt",
         "animesultra",
-        "animevost-fr",
-        "anisama",
         "arrowtv",
         "chillflix",
         "cinegram",
-        "cinetimes",
-        "coflix",
-        "corsflix",
-        "documentary-area",
-        "dulourd",
-        "emnexmovies",
-        "fexini",
-        "film-a-revoir",
-        "flemmix",
-        "flixer",
-        "franime",
-        "french-anime",
-        "fullanime",
-        "hianime",
-        "ihavenotv",
-        "kehflix",
-        "mallumv",
-        "moiflix",
-        "moviebox",
-        "moviesmod",
-        "movy",
-        "primewire",
-        "purstream",
-        "rivestream-app",
-        "rivestream-ru",
-        "sadisflix",
-        "sekai",
-        "shuttletv",
-        "skstream",
-        "videasy",
-        "vidfast",
-        "vidrock",
-        "voirserie",
-        "vostfree",
-        "watch-cartoon-online",
-        "watchott",
-        "waveanime",
-        "yflix",
-        "youtitou"
+        "cinetimes"
       ],
       "replayedProviders": [
         "emnexmovies",
@@ -19039,13 +18962,16 @@
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
   },
   "lastRefreshProviderFilter": [
-    "emnexmovies",
-    "franime",
-    "fullanime",
-    "rivestream-app",
-    "rivestream-ru",
-    "videasy",
-    "voirserie"
+    "1jour1film0626",
+    "aniflix-uno",
+    "animejlprovider",
+    "animeonsen",
+    "animesalt",
+    "animesultra",
+    "arrowtv",
+    "chillflix",
+    "cinegram",
+    "cinetimes"
   ],
   "residentialExitNodeLastAttempt": {
     "enabled": true,
@@ -19067,20 +18993,19 @@
     "proofAuthority": false,
     "publicationAuthority": false
   },
-  "currentRefreshProviderCount": 7,
-  "currentRefreshRowCount": 15,
+  "currentRefreshProviderCount": 10,
+  "currentRefreshRowCount": 16,
   "currentRefreshCounts": {
-    "browser_challenge_persisted": 2,
-    "browser_content_reached": 5,
-    "browser_inconclusive": 5,
-    "browser_timeout": 3
+    "browser_challenge_persisted": 5,
+    "browser_content_reached": 11
   },
-  "historicalRetainedRowCount": 81,
+  "historicalRetainedRowCount": 80,
   "historicalRetainedCounts": {
     "browser_challenge_observed": 1,
-    "browser_challenge_persisted": 19,
-    "browser_content_reached": 60,
-    "browser_inconclusive": 1
+    "browser_challenge_persisted": 16,
+    "browser_content_reached": 54,
+    "browser_inconclusive": 6,
+    "browser_timeout": 3
   },
   "staleCurrentRowsSuppressedProviders": [
     "1jour1film0626",
@@ -19089,11 +19014,6 @@
     "animeonsen",
     "arrowtv",
     "cinegram",
-    "cinetimes",
-    "dulourd",
-    "fexini",
-    "ihavenotv",
-    "watch-cartoon-online",
-    "waveanime"
+    "cinetimes"
   ]
 }
