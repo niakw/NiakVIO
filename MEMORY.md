@@ -1,3 +1,10 @@
+## 2026-11-29 — Scheduler familial : privilégier la frontière causale exacte (0 réparation au commit)
+
+- Fast `46279600672` a sélectionné 5 providers mais n'en a exécuté que 3 représentants familiaux : AnikotoTV, Moiflix, Nakios; **0 progression / 0 réparation**. PrimeWire, déjà observé jusqu'au player dans Learning, a été différé parce que le ranking familial ne regardait que statut/evidenceDepth census + pression d'essais.
+- Le scheduler lit désormais la même vue mémoire fusionnée que le Brain (`repair_memory()`, overlay Learning read-only inclus) et calcule un prior de profondeur **uniquement** pour des observations exécutées, non contradictoires et dont `parentArtifactSha256` correspond exactement aux bytes publiés courants. Ordre causal: terminal/media → player → episode → detail → lookup/search → provider. `CANDIDATE OK` garde la priorité supérieure.
+- La mémoire n'acquiert aucune autorité produit : elle ne fait que choisir le représentant d'une famille; fanout, mutation, playback, identité, non-régression et publication restent inchangés. Une observation stale, non datée sur les bytes courants ou contradictoire ne peut pas influencer ce choix.
+- Tests ajoutés : sibling player exact-current bat un sibling plus superficiel; parent SHA stale est ignoré. Objectif concret : faire travailler les familles sur leurs cas les plus proches du média terminal au lieu de brûler le budget sur le premier sibling opaque. **0 réparation certifiée au commit**.
+
 ## 2026-11-29 — FORCE représentatif : 1 vague exacte / 600 s (0 réparation au commit)
 
 - État avant changement : dernier Repair publié `46278768516` = **1 sélectionné, 0 traité, 0 candidat, 0 validé**, verdict `time_budget_exhausted_during_batch`; census toujours **6/111 FULL OK**. Le scheduler donnait pourtant à un FORCE ciblé jusqu'à 2 providers **3 vagues** mais seulement **360 s**.

@@ -193,6 +193,51 @@ with tempfile.TemporaryDirectory() as tmp:
         assert wrong_cause["deferred"]==["e"],wrong_cause
         assert wrong_cause["fanoutFamilies"]==[],wrong_cause
 
+
+        # Exact-current Learning depth is scheduling evidence: within a family,
+        # prefer a sibling that already reached player over a shallower census
+        # representative. CANDIDATE OK still remains globally first.
+        causal_first=mod.repair_wave_frontier(
+            ["d","e"],
+            trusted_family_keys=set(),
+            causal_depth={"d":5,"e":1},
+        )
+        assert causal_first["providers"]==["e"],causal_first
+        assert causal_first["deferred"]==["d"],causal_first
+
+        pinned_memory={
+            "entries":[
+                {
+                    "providerId":"e",
+                    "executionObserved":True,
+                    "causalExerciseObserved":True,
+                    "lastOutcome":"rejected",
+                    "parentArtifactSha256":"a"*64,
+                    "networkExecutionSummary":{"deepestStage":"player"},
+                },
+                {
+                    "providerId":"d",
+                    "executionObserved":True,
+                    "causalExerciseObserved":True,
+                    "lastOutcome":"rejected",
+                    "parentArtifactSha256":"b"*64,
+                    "networkExecutionSummary":{"deepestStage":"detail"},
+                },
+            ]
+        }
+        exact_depth=mod.provider_causal_frontier_rank_map(
+            {"d","e"},
+            memory=pinned_memory,
+            artifact_sha256={"d":"c"*64,"e":"a"*64},
+        )
+        assert exact_depth=={"e":1},exact_depth
+        stale_depth=mod.provider_causal_frontier_rank_map(
+            {"e"},
+            memory=pinned_memory,
+            artifact_sha256={"e":"f"*64},
+        )
+        assert stale_depth=={},stale_depth
+
         pinned=mod.repair_wave_frontier(
             ["a","b","c","d","e"],
             pinned={"a"},

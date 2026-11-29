@@ -897,6 +897,116 @@ def repair_memory_fingerprint() -> str:
 
 
 
+def current_provider_artifact_sha256(provider_ids: set[str] | list[str]) -> dict[str, str]:
+    """Return an exact published digest only when all active catalogue views agree."""
+    wanted = {cid(value) for value in provider_ids if cid(value)}
+    if not wanted:
+        return {}
+    digests: dict[str, set[str]] = {provider: set() for provider in wanted}
+    providers_root = (ROOT / "providers").resolve()
+    for manifest_path in (
+        ROOT / "manifest.json",
+        ROOT / "vf" / "manifest.json",
+        ROOT / "no-anime" / "manifest.json",
+        ROOT / "vf-no-anime" / "manifest.json",
+    ):
+        manifest = load(manifest_path, {})
+        for row in manifest.get("scrapers") or []:
+            if not isinstance(row, dict):
+                continue
+            provider = cid(row.get("id"))
+            if provider not in wanted:
+                continue
+            relative = str(row.get("filename") or "").strip()
+            if not relative.startswith("providers/"):
+                continue
+            path = (ROOT / relative).resolve()
+            try:
+                path.relative_to(providers_root)
+            except ValueError:
+                continue
+            if not path.is_file():
+                continue
+            digests[provider].add(hashlib.sha256(path.read_bytes()).hexdigest())
+    return {
+        provider: next(iter(values))
+        for provider, values in digests.items()
+        if len(values) == 1
+    }
+
+
+_CAUSAL_FRONTIER_STAGE_RANK = {
+    "terminal": 0,
+    "media": 0,
+    "player": 1,
+    "episode": 2,
+    "detail": 3,
+    "content_lookup": 4,
+    "search": 4,
+    "provider": 5,
+    "none": 6,
+}
+
+
+def provider_causal_frontier_rank_map(
+    provider_ids: set[str] | list[str],
+    *,
+    memory: dict[str, Any] | None = None,
+    artifact_sha256: dict[str, str] | None = None,
+) -> dict[str, int]:
+    """Rank exact-current executed Learning frontiers for family oracle selection.
+
+    This is scheduling evidence only. It never grants playback, mutation, fanout
+    or publication authority.
+    """
+    wanted = {cid(value) for value in provider_ids if cid(value)}
+    if not wanted:
+        return {}
+    if memory is None:
+        try:
+            from brain_repair_runtime import repair_memory as merged_repair_memory
+            memory = merged_repair_memory()
+        except Exception:
+            memory = load(REPAIR_MEMORY, {})
+    current = (
+        {cid(key): str(value or "").strip().casefold() for key, value in artifact_sha256.items()}
+        if isinstance(artifact_sha256, dict)
+        else current_provider_artifact_sha256(wanted)
+    )
+    entries: list[dict[str, Any]] = []
+    if isinstance(memory, dict) and isinstance(memory.get("entries"), list):
+        entries.extend(row for row in memory.get("entries") or [] if isinstance(row, dict))
+    experiment = memory.get("experimentMemory") if isinstance(memory, dict) else None
+    if isinstance(experiment, dict) and isinstance(experiment.get("entries"), list):
+        entries.extend(row for row in experiment.get("entries") or [] if isinstance(row, dict))
+
+    ranks: dict[str, int] = {}
+    for row in entries:
+        provider = cid(row.get("providerId"))
+        if provider not in wanted or row.get("executionObserved") is not True:
+            continue
+        if row.get("harnessParentContradiction") is True or row.get("causalExerciseObserved") is False:
+            continue
+        outcome = str(row.get("lastOutcome") or "").strip().casefold().replace("-", "_")
+        if outcome in {"not_generated", "profile_unavailable", "executed_inconclusive"}:
+            continue
+        parent = str(row.get("parentArtifactSha256") or "").strip().casefold()
+        published = current.get(provider, "")
+        if (
+            not re.fullmatch(r"[0-9a-f]{64}", parent)
+            or not re.fullmatch(r"[0-9a-f]{64}", published)
+            or parent != published
+        ):
+            continue
+        summary = row.get("networkExecutionSummary") if isinstance(row.get("networkExecutionSummary"), dict) else {}
+        stage = str(summary.get("deepestStage") or row.get("observedPipelineStage") or "none").strip().casefold()
+        rank = _CAUSAL_FRONTIER_STAGE_RANK.get(stage, 7)
+        previous = ranks.get(provider)
+        if previous is None or rank < previous:
+            ranks[provider] = rank
+    return ranks
+
+
 def provider_attempt_pressure_map() -> dict[str, int]:
     """Return one O(memory) scheduling snapshot for the whole portfolio."""
     memory = load(REPAIR_MEMORY, {})
@@ -1015,6 +1125,7 @@ def repair_wave_frontier(
     rows: dict[str, dict[str, Any]] | None = None,
     pressure: dict[str, int] | None = None,
     trusted_family_keys: set[tuple[str, str]] | None = None,
+    causal_depth: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     """Run one oracle per causal family until matching transferable trust exists."""
     selected_values = [cid(value) for value in values if cid(value)]
@@ -1051,6 +1162,11 @@ def repair_wave_frontier(
         else trusted_transfer_family_keys()
     )
     pinned_set = {cid(value) for value in (pinned or set()) if cid(value)} & wanted
+    causal = (
+        {cid(key): max(0, int(value)) for key, value in causal_depth.items() if cid(key)}
+        if isinstance(causal_depth, dict)
+        else provider_causal_frontier_rank_map(wanted)
+    )
 
     families: list[dict[str, Any]] = []
     assigned: set[str] = set()
@@ -1083,9 +1199,15 @@ def repair_wave_frontier(
             "members": [provider],
         })
 
-    def provider_rank(provider: str) -> tuple[int, int, int, str]:
+    def provider_rank(provider: str) -> tuple[int, int, int, int, int, str]:
         row = status_rows_map.get(provider) if isinstance(status_rows_map.get(provider), dict) else {}
+        # A current candidate is already closest to product proof. Otherwise an
+        # exact-current executed Brain frontier (player > episode > detail >
+        # lookup) is a stronger repair-oracle prior than census display status.
+        candidate_priority = 0 if str(row.get("status") or "").strip().upper() == "CANDIDATE OK" else 1
         return (
+            candidate_priority,
+            max(0, int(causal.get(provider, 9))),
             _frontier_status_rank(row),
             _frontier_evidence_rank(row),
             max(0, int(attempts.get(provider) or 0)),
@@ -1094,7 +1216,7 @@ def repair_wave_frontier(
 
     families.sort(
         key=lambda family: (
-            min((provider_rank(provider) for provider in family["members"]), default=(9, 9, 999999, "")),
+            min((provider_rank(provider) for provider in family["members"]), default=(9, 9, 9, 9, 999999, "")),
             family["groupId"],
         )
     )
