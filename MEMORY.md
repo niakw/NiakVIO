@@ -1,3 +1,9 @@
+## 2026-11-29 — French-Manga V31 current-parent TV replay réarmé (0 réparation au lancement)
+
+- Parent courant revérifié dans `provider-v3-materialization.json`: `419e88882512d514c9b690b7a184844ea20552de75d382251281f21578badfe8`, identique au trigger V31. Aucun drift de bytes n'invalide donc le transfert de compétence.
+- Le trigger `native-residential-transport-targeted.json` est réarmé en candidate-only sur French-Manga / Jujutsu S01E01, marker `NIAKVIO_PROVIDER_NATIVE_HLS_RECEIPT_DEDUPE_V31`, sans residential exit et sans publication. Le changement de `requestVersion` sert uniquement à déclencher `NATIVE - Device Corpus Tests`.
+- Critère inchangé: extraction candidate non vide + lecteur officiel TV atteint + vidéo décodée + audio observé + identité épisode correcte. Le succès historique V31 reste un prior; il ne vaut pas preuve du parent courant. **0 réparation certifiée au lancement**.
+
 ## 2026-11-29 — Preuve familiale Corsflix/PrimeWire lancée (0 réparation au lancement)
 
 - Artefact Learning PrimeWire `46214960639` inspecté directement : `player_protocol_family_replay_v1` a produit un progrès non publiable **episode → player**, 54 requêtes provider / 54 succès, parent SHA-256 `81ee0287ce650b13b19434df9509b2264489a65560cfe96fec3b3351dea3e602`. Le ledger de matérialisation courant porte exactement le même SHA pour PrimeWire.
