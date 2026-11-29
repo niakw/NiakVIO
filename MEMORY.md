@@ -1,3 +1,9 @@
+## 2026-11-29 — FORCE preflight: empreinte externe corrigée, test d'exécution avancé (0 réparation)
+
+- FORCE exact `46305781676` n'a exécuté aucun provider : échec préflight `brain-strategy-fingerprint.test.mjs:275`. La preuve révèle un défaut réel de provenance: `profileGeneratorFingerprintMaterial` effaçait le corps des helpers request-contract pour tous sauf v2/v3+/session, donc aussi pour le nouveau profil `external_player_script_request_bootstrap_v1`. Une mutation du parser externe ne changeait pas son fingerprint.
+- Correction: ce profil seul conserve intégralement son corps JS externe dans l'empreinte; les profils historiques restent isolés. Le test différentiel Python `brain_external_player_script_request_test.py` est exécuté désormais **dans le préflight FORCE** immédiatement après les empreintes, avant les coûteux diagnostics réseau.
+- FORCE Shuttletv seul réarmé sur le code courant, `preferredProfile=external_player_script_request_bootstrap_v1`. Si le test échoue, arrêt avant provider avec cause explicite. Si les tests passent, exécution du profil courant, rematérialisation et gate média/identité inchangés. **0 réparation certifiée**.
+
 ## 2026-11-29 — Replay FORCE Shuttletv du nouveau Bloc exécutable (0 réparation au lancement)
 
 - Source `ba75fdbed8bca50c0c08cd61eef78848aeba0be6` : le profil Architecture `external_player_script_request_bootstrap_v1` a désormais du code d'exécution statique borné (fetch JS externe same-origin + requête média). Le Provider Non-Regression du commit précédent `46305494017` est SUCCESS; l'Oracle HTML `46305494015` est SUCCESS; le Workflow Gate et le test différentiel final restent en qualification au déclenchement.

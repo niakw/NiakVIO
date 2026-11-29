@@ -196,7 +196,8 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
   );
   if (
     generatedDocumentRequest
-    || ["document_request_contract_mining_v2", "provider_session_bootstrap_replay_v1"].includes(wanted)
+    || ["document_request_contract_mining_v2", "provider_session_bootstrap_replay_v1",
+        "external_player_script_request_bootstrap_v1"].includes(wanted)
   ) return scoped;
 
   let trimmed = scoped.replace(
