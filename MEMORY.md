@@ -1,3 +1,9 @@
+## 2026-11-29 — Préflight externe : ne pas confondre URL player et média terminal (0 réparation)
+
+- FORCE `46306112247`: **fingerprint isolation SUCCESS** pour le nouveau Bloc et les profils historiques; test différentiel Python a échoué uniquement car le parent V2 retourne une URL player brute `isDirect=false`, et le fixture supposait à tort `rows=[]`. Aucun provider n'a été exécuté dans ce run.
+- Critère corrigé: V2 peut retourner une URL player non directe, mais doit avoir **0 média terminal / 0 flux direct**; le profil externe doit, sur le même HTML et JS, produire réellement un objet avec `isDirect=true` et URL HLS opaque résolue par MIME, tout en conservant les interdictions cross-origin / login / redirection.
+- Trigger FORCE Shuttletv exact réarmé. Aucun relâchement de preuve production; **0 réparation**.
+
 ## 2026-11-29 — FORCE preflight: empreinte externe corrigée, test d'exécution avancé (0 réparation)
 
 - FORCE exact `46305781676` n'a exécuté aucun provider : échec préflight `brain-strategy-fingerprint.test.mjs:275`. La preuve révèle un défaut réel de provenance: `profileGeneratorFingerprintMaterial` effaçait le corps des helpers request-contract pour tous sauf v2/v3+/session, donc aussi pour le nouveau profil `external_player_script_request_bootstrap_v1`. Une mutation du parser externe ne changeait pas son fingerprint.

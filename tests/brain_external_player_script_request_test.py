@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as directory:
   results[profile]=json.loads(result.stdout)
 old=results["document_request_contract_mining_v2"]
 new=results["external_player_script_request_bootstrap_v1"]
-assert old["rows"]==[],old
+assert not any(row.get("isDirect") is True or row.get("url","").startswith("https://cdn.example/") for row in old["rows"]),old
 assert not any("player.bundle.js" in x["url"] for x in old["calls"]),old
 assert len(new["rows"])==1,new
 assert new["rows"][0]["url"]=="https://cdn.example/token/opaque",new
