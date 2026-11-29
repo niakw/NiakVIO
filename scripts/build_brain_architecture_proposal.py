@@ -231,7 +231,8 @@ MAX_EXECUTED_CHILDREN_PER_METHOD = 3
 
 SATURATED_METHOD_ESCALATIONS: dict[tuple[str, str], dict[str, str]] = {
     ("media_extraction_gap", "document_request_contract_mining"): {
-        "strategyId": "player_script_request_bootstrap_v1",
+        "strategyId": "external_player_script_request_bootstrap_v1",
+        "evidenceRequirement": "same_origin_player_script_resource",
         "causalTrigger": (
             "Three distinct executable children of document_request_contract_mining_v2 "
             "were execution-negatively exercised without terminal media. Successful player "
@@ -239,13 +240,13 @@ SATURATED_METHOD_ESCALATIONS: dict[tuple[str, str], dict[str, str]] = {
             "the right hypothesis."
         ),
         "method": (
-            "add a distinct bounded player-script request-bootstrap executor: statically "
-            "inspect successful player HTML/JS for fetch, XHR, axios or ajax request programs; "
-            "resolve only literal or statically-resolvable provider-owned request targets and "
-            "safe bindings; replay them with the existing provider session/header context; "
-            "then pass successful responses through the existing media/identity validators. "
-            "Never execute arbitrary page script, persist response bodies/tokens, or grant "
-            "playback/publication authority from request discovery alone."
+            "add a distinct bounded external-player-script request bootstrap: only after "
+            "sanitized player evidence proves same-origin script src/import resources, fetch "
+            "a small bounded set of those provider-owned script resources, statically inspect "
+            "their bytes with the existing request-program parser, replay only statically "
+            "resolvable provider-owned requests with the existing session/header context, and "
+            "pass responses through existing media/identity validators. Never execute page "
+            "script or persist script text, addresses, response bodies, tokens or secrets."
         ),
     },
 }
@@ -444,6 +445,31 @@ def build_known_family_exhaustion_blueprints(
             if previous is None or stamp > previous:
                 failure_recency[provider][failure] = stamp
 
+    player_script_resource_evidence: set[str] = set()
+    for provider, failure, _profile, _stamp, parent_artifact, row in negative_rows:
+        if failure != "media_extraction_gap":
+            continue
+        current_parent = latest_parent.get(provider, (None, ""))[1]
+        if current_parent and parent_artifact != current_parent:
+            continue
+        summary = row.get("networkExecutionSummary")
+        if not isinstance(summary, dict):
+            continue
+        try:
+            count = max(0, int(summary.get("playerScriptResourceCount") or 0))
+        except (TypeError, ValueError, OverflowError):
+            count = 0
+        origins = {
+            str(value or "").strip().casefold()
+            for value in summary.get("playerScriptResourceOrigins") or []
+        }
+        locations = {
+            str(value or "").strip().casefold()
+            for value in summary.get("playerScriptResourceLocations") or []
+        }
+        if count > 0 and "same_origin" in origins and locations & {"src_attribute", "inline_import"}:
+            player_script_resource_evidence.add(provider)
+
     grouped: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     priority_rank = {
         failure: index for index, failure in enumerate(EXECUTABLE_FAILURE_PRIORITY)
@@ -504,6 +530,16 @@ def build_known_family_exhaustion_blueprints(
                 saturated is not None
                 and len(executed_children) >= MAX_EXECUTED_CHILDREN_PER_METHOD
             ):
+                requirement = str(saturated.get("evidenceRequirement") or "")
+                if (
+                    requirement == "same_origin_player_script_resource"
+                    and provider not in player_script_resource_evidence
+                ):
+                    # The method is exhausted, but the proposed successor must
+                    # be chosen from observed player structure rather than from
+                    # a guessed label. Stop vN minting and wait for the bounded
+                    # structural observation to identify the missing primitive.
+                    break
                 target = saturated["strategyId"]
                 # Once the distinct method exists, replay/negative memory owns
                 # its next decision. Never keep minting request-contract vN

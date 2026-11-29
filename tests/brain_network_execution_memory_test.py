@@ -63,6 +63,39 @@ assert summary["publicationAuthority"] is False
 for forbidden in ("secret.example", "do-not-keep", "authorization", "private", "api.themoviedb.org"):
     assert forbidden not in repr(summary), (forbidden, summary)
 
+
+html_player_result = {
+    "tests": [{"network_observations": [{
+        "stage": "player", "method": "GET", "status": 200, "infrastructure": False,
+        "response_structure": {
+            "kind": "html",
+            "script_resources": [
+                {"kind": "root_relative_url", "role": "chunk",
+                 "location": "src_attribute", "origin": "same_origin"},
+                {"kind": "absolute_url", "role": "app_entry",
+                 "location": "src_attribute", "origin": "cross_origin"},
+                {"kind": "PRIVATE", "role": "PRIVATE",
+                 "location": "PRIVATE", "origin": "PRIVATE"},
+            ],
+            "inline_fields": [
+                {"name": "epoch", "type": "number"},
+                {"name": "partB", "type": "string"},
+            ],
+        },
+    }]}],
+}
+html_player_summary = deep.sanitized_network_execution_summary(html_player_result)
+assert html_player_summary["playerScriptResourceCount"] == 2, html_player_summary
+assert html_player_summary["playerScriptResourceKinds"] == ["absolute_url", "root_relative_url"], html_player_summary
+assert html_player_summary["playerScriptResourceRoles"] == ["app_entry", "chunk"], html_player_summary
+assert html_player_summary["playerScriptResourceLocations"] == ["src_attribute"], html_player_summary
+assert html_player_summary["playerScriptResourceOrigins"] == ["cross_origin", "same_origin"], html_player_summary
+assert html_player_summary["playerInlineFieldCount"] == 2, html_player_summary
+html_player_delta = deep.sanitized_network_execution_delta({"tests": []}, html_player_result)
+assert html_player_delta["playerScriptResourceDelta"] == 2, html_player_delta
+assert html_player_delta["playerInlineFieldDelta"] == 2, html_player_delta
+assert html_player_delta["newPlayerScriptResourceOrigins"] == ["cross_origin", "same_origin"], html_player_delta
+
 field_result = {
     "tests": [{"network_observations": [{
         "stage": "player", "method": "GET", "status": 200, "infrastructure": False,
@@ -140,6 +173,12 @@ poisoned = {
         "https://must-not-survive.example/private:string",
         "results[].token:secret",
     ],
+    "playerScriptResourceCount": 999999,
+    "playerInlineFieldCount": 999999,
+    "playerScriptResourceKinds": ["root_relative_url", "PRIVATE"],
+    "playerScriptResourceRoles": ["chunk", "PRIVATE"],
+    "playerScriptResourceLocations": ["src_attribute", "PRIVATE"],
+    "playerScriptResourceOrigins": ["same_origin", "PRIVATE"],
 }
 poisoned_delta = {
     **expected_delta,
@@ -153,6 +192,12 @@ poisoned_delta = {
         "results[].servers[].embed:string",
         "https://must-not-survive.example/private:string",
     ],
+    "playerScriptResourceDelta": 999999,
+    "playerInlineFieldDelta": 999999,
+    "newPlayerScriptResourceKinds": ["root_relative_url", "PRIVATE"],
+    "newPlayerScriptResourceRoles": ["chunk", "PRIVATE"],
+    "newPlayerScriptResourceLocations": ["src_attribute", "PRIVATE"],
+    "newPlayerScriptResourceOrigins": ["same_origin", "PRIVATE"],
 }
 repair = {
     "attemptedProfiles": [profile],

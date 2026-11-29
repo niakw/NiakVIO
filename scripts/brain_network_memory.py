@@ -14,6 +14,10 @@ _ALLOWED_METHODS = {"GET", "POST", "HEAD"}
 _ALLOWED_STAGES = {"search", "content_lookup", "detail", "episode", "player", "media", "provider_fetch", "other"}
 _ALLOWED_KINDS = {"html", "json", "javascript", "text", "binary", "media"}
 _ALLOWED_FIELD_TYPES = {"string", "number", "boolean", "object", "array", "null"}
+_ALLOWED_SCRIPT_RESOURCE_KINDS = {"absolute_url", "protocol_relative_url", "root_relative_url", "relative_path"}
+_ALLOWED_SCRIPT_RESOURCE_ROLES = {"app_entry", "start_entry", "chunk", "other_script"}
+_ALLOWED_SCRIPT_RESOURCE_LOCATIONS = {"src_attribute", "inline_import"}
+_ALLOWED_SCRIPT_RESOURCE_ORIGINS = {"same_origin", "cross_origin", "unknown"}
 _SENSITIVE_FIELD = re.compile(r"key|token|auth|signature|secret|password|cookie|session|nonce", re.IGNORECASE)
 _RESPONSE_FIELD = re.compile(
     r"^[A-Za-z_$][\w$-]{0,47}(?:\[\])?"
@@ -77,6 +81,16 @@ def sanitize_response_kinds(value: object) -> list[str]:
     })
 
 
+def _sanitize_enum_list(value: object, allowed: set[str]) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return sorted({
+        str(item).strip().casefold()
+        for item in value
+        if str(item).strip().casefold() in allowed
+    })
+
+
 def sanitize_network_execution_summary(value: Any) -> dict[str, Any]:
     if not isinstance(value, dict):
         return {}
@@ -111,6 +125,26 @@ def sanitize_network_execution_summary(value: Any) -> dict[str, Any]:
         out["playerResponseKinds"] = sanitize_response_kinds(value.get("playerResponseKinds"))
     if "playerResponseFields" in value:
         out["playerResponseFields"] = sanitize_player_response_fields(value.get("playerResponseFields"))
+    if "playerScriptResourceCount" in value:
+        out["playerScriptResourceCount"] = _bounded(value.get("playerScriptResourceCount"), 256)
+    if "playerInlineFieldCount" in value:
+        out["playerInlineFieldCount"] = _bounded(value.get("playerInlineFieldCount"), 256)
+    if "playerScriptResourceKinds" in value:
+        out["playerScriptResourceKinds"] = _sanitize_enum_list(
+            value.get("playerScriptResourceKinds"), _ALLOWED_SCRIPT_RESOURCE_KINDS
+        )
+    if "playerScriptResourceRoles" in value:
+        out["playerScriptResourceRoles"] = _sanitize_enum_list(
+            value.get("playerScriptResourceRoles"), _ALLOWED_SCRIPT_RESOURCE_ROLES
+        )
+    if "playerScriptResourceLocations" in value:
+        out["playerScriptResourceLocations"] = _sanitize_enum_list(
+            value.get("playerScriptResourceLocations"), _ALLOWED_SCRIPT_RESOURCE_LOCATIONS
+        )
+    if "playerScriptResourceOrigins" in value:
+        out["playerScriptResourceOrigins"] = _sanitize_enum_list(
+            value.get("playerScriptResourceOrigins"), _ALLOWED_SCRIPT_RESOURCE_ORIGINS
+        )
     return out
 
 
@@ -149,4 +183,24 @@ def sanitize_network_execution_delta(value: Any) -> dict[str, Any]:
         out["newPlayerResponseKinds"] = sanitize_response_kinds(value.get("newPlayerResponseKinds"))
     if "newPlayerResponseFields" in value:
         out["newPlayerResponseFields"] = sanitize_player_response_fields(value.get("newPlayerResponseFields"))
+    if "playerScriptResourceDelta" in value:
+        out["playerScriptResourceDelta"] = _signed(value.get("playerScriptResourceDelta"), 256)
+    if "playerInlineFieldDelta" in value:
+        out["playerInlineFieldDelta"] = _signed(value.get("playerInlineFieldDelta"), 256)
+    if "newPlayerScriptResourceKinds" in value:
+        out["newPlayerScriptResourceKinds"] = _sanitize_enum_list(
+            value.get("newPlayerScriptResourceKinds"), _ALLOWED_SCRIPT_RESOURCE_KINDS
+        )
+    if "newPlayerScriptResourceRoles" in value:
+        out["newPlayerScriptResourceRoles"] = _sanitize_enum_list(
+            value.get("newPlayerScriptResourceRoles"), _ALLOWED_SCRIPT_RESOURCE_ROLES
+        )
+    if "newPlayerScriptResourceLocations" in value:
+        out["newPlayerScriptResourceLocations"] = _sanitize_enum_list(
+            value.get("newPlayerScriptResourceLocations"), _ALLOWED_SCRIPT_RESOURCE_LOCATIONS
+        )
+    if "newPlayerScriptResourceOrigins" in value:
+        out["newPlayerScriptResourceOrigins"] = _sanitize_enum_list(
+            value.get("newPlayerScriptResourceOrigins"), _ALLOWED_SCRIPT_RESOURCE_ORIGINS
+        )
     return out

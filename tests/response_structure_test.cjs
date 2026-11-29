@@ -268,7 +268,7 @@ assert.deepEqual(bootstrap.inline_fields, [
   { name: 'negative', type: 'number', key_syntax: 'bare' },
   { name: 'hex', type: 'number', key_syntax: 'bare' },
 ]);
-assert.deepEqual(bootstrap.script_resources, [{ kind: 'relative_path', role: 'app_entry', location: 'inline_import' }]);
+assert.deepEqual(bootstrap.script_resources, [{ kind: 'relative_path', role: 'app_entry', location: 'inline_import', origin: 'unknown' }]);
 assert.ok(!JSON.stringify(bootstrap).includes('PRIVATE'));
 assert.ok(!JSON.stringify(bootstrap.inline_fields).includes('doNotExpose'));
 
@@ -290,15 +290,24 @@ const scripts = responseStructure('<html>' +
   '<script>import "../chunks/PRIVATE.js"; import { part } from "/_app/immutable/entry/app.PRIVATE.js";' +
   'import("//cdn.private.test/_app/immutable/entry/start.PRIVATE.js");</script></html>');
 assert.deepEqual(scripts.script_resources, [
-  { kind: 'absolute_url', role: 'app_entry', location: 'src_attribute' },
-  { kind: 'root_relative_url', role: 'app_entry', location: 'inline_import' },
-  { kind: 'protocol_relative_url', role: 'start_entry', location: 'src_attribute' },
-  { kind: 'protocol_relative_url', role: 'start_entry', location: 'inline_import' },
-  { kind: 'root_relative_url', role: 'chunk', location: 'src_attribute' },
-  { kind: 'relative_path', role: 'chunk', location: 'inline_import' },
-  { kind: 'relative_path', role: 'other_script', location: 'src_attribute' },
+  { kind: 'absolute_url', role: 'app_entry', location: 'src_attribute', origin: 'unknown' },
+  { kind: 'root_relative_url', role: 'app_entry', location: 'inline_import', origin: 'unknown' },
+  { kind: 'protocol_relative_url', role: 'start_entry', location: 'src_attribute', origin: 'unknown' },
+  { kind: 'protocol_relative_url', role: 'start_entry', location: 'inline_import', origin: 'unknown' },
+  { kind: 'root_relative_url', role: 'chunk', location: 'src_attribute', origin: 'unknown' },
+  { kind: 'relative_path', role: 'chunk', location: 'inline_import', origin: 'unknown' },
+  { kind: 'relative_path', role: 'other_script', location: 'src_attribute', origin: 'unknown' },
 ]);
 assert.deepEqual(scripts.inline_fields, []);
+const scopedScripts = responseStructure('<html>' +
+  '<script src="/_app/immutable/chunks/PRIVATE.js"></script>' +
+  '<script src="https://cdn.private.test/_app/immutable/entry/app.PRIVATE.js"></script>' +
+  '<script>import("./local.PRIVATE.js")</script></html>', { baseUrl: 'https://provider.test/watch/1' });
+assert.deepEqual(scopedScripts.script_resources.map(row => row.origin).sort(),
+  ['cross_origin', 'same_origin', 'same_origin']);
+assert.ok(scopedScripts.script_resources.every(row =>
+  ['same_origin', 'cross_origin', 'unknown'].includes(row.origin)));
+assert.ok(!JSON.stringify(scopedScripts).includes('PRIVATE'));
 assert.ok(!JSON.stringify(scripts).includes('PRIVATE'));
 assert.doesNotMatch(JSON.stringify(scripts), /private\.test/i);
 

@@ -548,14 +548,47 @@ method_switch = builder.build_known_family_exhaustion_blueprints(
         "identity_alias_search_traversal_v1",
     },
 )
-assert len(method_switch) == 1, method_switch
-assert method_switch[0]["strategyId"] == "player_script_request_bootstrap_v1", method_switch
-assert method_switch[0]["evolvesFromStrategyId"] == "document_request_contract_mining_v2", method_switch
-assert method_switch[0]["methodFamilySaturated"] is True, method_switch
-assert method_switch[0]["sameMethodExecutedChildCount"] == 3, method_switch
-assert method_switch[0]["forcePromotionReason"] == "execution-observed-method-family-exhaustion", method_switch
-assert "fetch, XHR, axios or ajax" in method_switch[0]["method"], method_switch
-assert method_switch[0]["strategyId"] != "document_request_contract_mining_v7", method_switch
+assert method_switch == [], method_switch
+# The current document-request runtime already contained inline fetch/XHR/axios/ajax
+# bootstrap parsing during v2-v5. Exhaustion alone must therefore stop vN minting,
+# not invent the same mechanism under a new label.
+resource_saturated_rows = [
+    {
+        **row,
+        "networkExecutionSummary": {
+            **(row.get("networkExecutionSummary") or {}),
+            "deepestStage": "player",
+            "playerScriptResourceCount": 2,
+            "playerScriptResourceKinds": ["root_relative_url"],
+            "playerScriptResourceRoles": ["chunk"],
+            "playerScriptResourceLocations": ["src_attribute"],
+            "playerScriptResourceOrigins": ["same_origin"],
+        },
+    }
+    for row in saturated_rows
+]
+method_switch_with_evidence = builder.build_known_family_exhaustion_blueprints(
+    resource_saturated_rows,
+    {},
+    {"shuttletv"},
+    existing_executable_profiles={
+        "document_request_contract_mining_v1",
+        "document_request_contract_mining_v2",
+        "document_request_contract_mining_v3",
+        "document_request_contract_mining_v4",
+        "document_request_contract_mining_v5",
+        "document_request_contract_mining_v6",
+        "identity_alias_search_traversal_v1",
+    },
+)
+assert len(method_switch_with_evidence) == 1, method_switch_with_evidence
+assert method_switch_with_evidence[0]["strategyId"] == "external_player_script_request_bootstrap_v1", method_switch_with_evidence
+assert method_switch_with_evidence[0]["evolvesFromStrategyId"] == "document_request_contract_mining_v2", method_switch_with_evidence
+assert method_switch_with_evidence[0]["methodFamilySaturated"] is True, method_switch_with_evidence
+assert method_switch_with_evidence[0]["sameMethodExecutedChildCount"] == 3, method_switch_with_evidence
+assert method_switch_with_evidence[0]["forcePromotionReason"] == "execution-observed-method-family-exhaustion", method_switch_with_evidence
+assert "same-origin script" in method_switch_with_evidence[0]["method"], method_switch_with_evidence
+assert method_switch_with_evidence[0]["strategyId"] != "document_request_contract_mining_v7", method_switch_with_evidence
 
 
 # Real Shuttletv-shaped regression: a newer row may still be labelled
@@ -612,10 +645,7 @@ crossing_switch = builder.build_known_family_exhaustion_blueprints(
         "identity_alias_search_traversal_v1",
     },
 )
-assert len(crossing_switch) == 1, crossing_switch
-assert crossing_switch[0]["strategyId"] == "player_script_request_bootstrap_v1", crossing_switch
-assert crossing_switch[0]["failureClass"] == "media_extraction_gap", crossing_switch
-assert crossing_switch[0]["sameMethodExecutedChildCount"] == 3, crossing_switch
+assert crossing_switch == [], crossing_switch
 
 
 # Real artefact shape: v3/v4/v5 reached player on the same parent; a newer
@@ -693,10 +723,7 @@ real_frontier_switch = builder.build_known_family_exhaustion_blueprints(
         "identity_alias_search_traversal_v1",
     },
 )
-assert len(real_frontier_switch) == 1, real_frontier_switch
-assert real_frontier_switch[0]["failureClass"] == "media_extraction_gap", real_frontier_switch
-assert real_frontier_switch[0]["strategyId"] == "player_script_request_bootstrap_v1", real_frontier_switch
-assert real_frontier_switch[0]["sameMethodExecutedChildCount"] == 3, real_frontier_switch
+assert real_frontier_switch == [], real_frontier_switch
 
 # A genuinely new parent resets the frontier: never transfer old player depth
 # or its exhausted method budget across materially different provider bytes.
@@ -721,7 +748,7 @@ new_parent_result = builder.build_known_family_exhaustion_blueprints(
     },
 )
 assert not any(
-    row.get("strategyId") == "player_script_request_bootstrap_v1"
+    row.get("strategyId") == "external_player_script_request_bootstrap_v1"
     for row in new_parent_result
 ), new_parent_result
 
@@ -738,7 +765,7 @@ distinct_installed = builder.build_known_family_exhaustion_blueprints(
         "document_request_contract_mining_v4",
         "document_request_contract_mining_v5",
         "document_request_contract_mining_v6",
-        "player_script_request_bootstrap_v1",
+        "external_player_script_request_bootstrap_v1",
         "identity_alias_search_traversal_v1",
     },
 )

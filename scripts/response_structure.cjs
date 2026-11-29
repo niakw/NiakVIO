@@ -251,7 +251,7 @@ function scriptTokens(source) {
   return tokens;
 }
 
-function inlineScriptFacts(text) {
+function inlineScriptFacts(text, baseUrl) {
   const fields = new Map(), resources = new Map();
   function resource(raw, location) {
     if (typeof raw !== 'string' || !raw || raw.length > 4096 || /\s/.test(raw)) return;
@@ -267,7 +267,16 @@ function inlineScriptFacts(text) {
     if (/(?:^|\/)_app\/immutable\/entry\/app\.[A-Za-z0-9_.-]+\.js$/.test(pathname)) role = 'app_entry';
     else if (/(?:^|\/)_app\/immutable\/entry\/start\.[A-Za-z0-9_.-]+\.js$/.test(pathname)) role = 'start_entry';
     else if (/(?:^|\/)(?:_app\/immutable\/)?chunks\/[A-Za-z0-9_.-]+\.js$/.test(pathname)) role = 'chunk';
-    const row = { kind, role, location };
+    let origin = 'unknown';
+    if (baseUrl) {
+      try {
+        const target = new URL(raw, baseUrl), base = new URL(baseUrl);
+        if (/^https?:$/.test(target.protocol) && /^https?:$/.test(base.protocol)) {
+          origin = target.origin === base.origin ? 'same_origin' : 'cross_origin';
+        }
+      } catch {}
+    }
+    const row = { kind, role, location, origin };
     resources.set(JSON.stringify(row), row);
   }
   const scripts = /<!--[\s\S]*?(?:-->|$)|<script\b((?:"[^"]*"|'[^']*'|[^'">]){0,8192})>([\s\S]*?)(?:<\/script\s*>|$)/gi;
@@ -441,7 +450,7 @@ function responseStructure(value, options = {}) {
       .map(row => row[1]).filter(name => !SENSITIVE.test(name)))].slice(0, 16);
     return { kind: 'html', tags: [...tags].map(([tag, attrs]) => ({ tag, attributes: [...attrs].sort() })),
       variables, player_markup: playerMarkup(value, options?.baseUrl, options?.addressRef),
-      ...inlineScriptFacts(text) };
+      ...inlineScriptFacts(text, options?.baseUrl) };
   }
   return { kind: text ? 'text' : 'binary' };
 }

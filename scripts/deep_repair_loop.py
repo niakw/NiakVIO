@@ -96,6 +96,12 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
     response_kinds: set[str] = set()
     player_response_kinds: set[str] = set()
     player_response_fields: set[str] = set()
+    player_script_resource_kinds: set[str] = set()
+    player_script_resource_roles: set[str] = set()
+    player_script_resource_locations: set[str] = set()
+    player_script_resource_origins: set[str] = set()
+    player_script_resource_count = 0
+    player_inline_field_count = 0
     successful = 0
     successful_player_responses = 0
     network_failures = 0
@@ -145,6 +151,32 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
                         player_response_fields.add(token)
                         if len(player_response_fields) >= 64:
                             break
+            if kind == "html" and isinstance(shape, dict):
+                resources = shape.get("script_resources")
+                if isinstance(resources, list):
+                    for resource in resources[:8]:
+                        if not isinstance(resource, dict):
+                            continue
+                        resource_kind = str(resource.get("kind") or "").strip().casefold()
+                        resource_role = str(resource.get("role") or "").strip().casefold()
+                        resource_location = str(resource.get("location") or "").strip().casefold()
+                        resource_origin = str(resource.get("origin") or "").strip().casefold()
+                        valid_kind = resource_kind in {"absolute_url", "protocol_relative_url", "root_relative_url", "relative_path"}
+                        valid_role = resource_role in {"app_entry", "start_entry", "chunk", "other_script"}
+                        valid_location = resource_location in {"src_attribute", "inline_import"}
+                        valid_origin = resource_origin in {"same_origin", "cross_origin", "unknown"}
+                        if not (valid_kind and valid_role and valid_location and valid_origin):
+                            continue
+                        player_script_resource_kinds.add(resource_kind)
+                        player_script_resource_roles.add(resource_role)
+                        player_script_resource_locations.add(resource_location)
+                        player_script_resource_origins.add(resource_origin)
+                        player_script_resource_count = min(256, player_script_resource_count + 1)
+                inline_fields = shape.get("inline_fields")
+                if isinstance(inline_fields, list):
+                    player_inline_field_count = min(
+                        256, player_inline_field_count + min(12, len(inline_fields))
+                    )
 
     deepest = max(
         stages,
@@ -164,6 +196,12 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
         "successfulPlayerResponseCount": successful_player_responses,
         "playerResponseKinds": sorted(player_response_kinds),
         "playerResponseFields": sorted(player_response_fields)[:64],
+        "playerScriptResourceCount": player_script_resource_count,
+        "playerScriptResourceKinds": sorted(player_script_resource_kinds),
+        "playerScriptResourceRoles": sorted(player_script_resource_roles),
+        "playerScriptResourceLocations": sorted(player_script_resource_locations),
+        "playerScriptResourceOrigins": sorted(player_script_resource_origins),
+        "playerInlineFieldCount": player_inline_field_count,
         "proofAuthority": False,
         "publicationAuthority": False,
         "rawAddressRetained": False,
@@ -196,6 +234,14 @@ def sanitized_network_execution_delta(
     candidate_player_kinds = set(candidate.get("playerResponseKinds") or [])
     parent_fields = set(parent.get("playerResponseFields") or [])
     candidate_fields = set(candidate.get("playerResponseFields") or [])
+    parent_script_kinds = set(parent.get("playerScriptResourceKinds") or [])
+    candidate_script_kinds = set(candidate.get("playerScriptResourceKinds") or [])
+    parent_script_roles = set(parent.get("playerScriptResourceRoles") or [])
+    candidate_script_roles = set(candidate.get("playerScriptResourceRoles") or [])
+    parent_script_locations = set(parent.get("playerScriptResourceLocations") or [])
+    candidate_script_locations = set(candidate.get("playerScriptResourceLocations") or [])
+    parent_script_origins = set(parent.get("playerScriptResourceOrigins") or [])
+    candidate_script_origins = set(candidate.get("playerScriptResourceOrigins") or [])
     parent_deepest = str(parent.get("deepestStage") or "none")
     candidate_deepest = str(candidate.get("deepestStage") or "none")
     parent_rank = _NETWORK_STAGE_ORDER.get(parent_deepest, 0)
@@ -227,6 +273,18 @@ def sanitized_network_execution_delta(
         "newResponseKinds": sorted(candidate_kinds - parent_kinds),
         "newPlayerResponseKinds": sorted(candidate_player_kinds - parent_player_kinds),
         "newPlayerResponseFields": sorted(candidate_fields - parent_fields)[:64],
+        "playerScriptResourceDelta": (
+            int(candidate.get("playerScriptResourceCount") or 0)
+            - int(parent.get("playerScriptResourceCount") or 0)
+        ),
+        "playerInlineFieldDelta": (
+            int(candidate.get("playerInlineFieldCount") or 0)
+            - int(parent.get("playerInlineFieldCount") or 0)
+        ),
+        "newPlayerScriptResourceKinds": sorted(candidate_script_kinds - parent_script_kinds),
+        "newPlayerScriptResourceRoles": sorted(candidate_script_roles - parent_script_roles),
+        "newPlayerScriptResourceLocations": sorted(candidate_script_locations - parent_script_locations),
+        "newPlayerScriptResourceOrigins": sorted(candidate_script_origins - parent_script_origins),
         "parentDeepestStage": parent_deepest,
         "candidateDeepestStage": candidate_deepest,
         "stageRankDelta": candidate_rank - parent_rank,
