@@ -46,6 +46,32 @@ for required in (
 ):
     assert required in route_block, required
 assert "steps.route-prerequisite.outputs.restart_required != 'true'" in workflow
+restart_step = workflow[
+    workflow.index("- name: Restart explicit FORCE on current main after route prerequisite refresh"):
+    workflow.index("- name: Import sanitized Brain Learning priors for canonical Repair")
+]
+for required in (
+    "steps.route-prerequisite.outputs.restart_required == 'true'",
+    "gh workflow run provider-recognition-repair-v6.yml",
+    "--ref main",
+    "-f mode=force",
+    '-f target_provider="$target"',
+    '-f preferred_profile="$preferred"',
+    "FIELD_FORCE_ROUTE_RESTART_DISPATCH dispatched=true",
+):
+    assert required in restart_step, required
+assert "target_providers=" not in restart_step
+assert "steps.route-prerequisite.outputs.restart_required != 'true'" in workflow[
+    workflow.index("- name: Enforce four-version floor on repair candidate"):
+    workflow.index("- name: Verify only census symptoms were network re-probed")
+]
+assert "steps.route-prerequisite.outputs.restart_required != 'true'" in workflow[
+    workflow.index("- name: Persist Repair census state"):
+    workflow.index("- name: Verify explicitly requested Brain FORCE representative selection")
+]
+assert "steps.route-prerequisite.outputs.restart_required != 'true'" in workflow[
+    workflow.index("- name: Verify explicitly requested Brain FORCE representative selection"):
+]
 assert "steps.route-prerequisite.outputs.attempted != 'true'" not in workflow
 assert 'echo "restart_required=false" >> "$GITHUB_OUTPUT"' in route_block
 assert 'echo "restart_required=true" >> "$GITHUB_OUTPUT"' in route_block

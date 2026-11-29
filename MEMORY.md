@@ -1,3 +1,10 @@
+## 2026-11-29 — FORCE: le refresh de routes redémarre désormais le représentant exact (0 réparation)
+
+- FORCE Shuttletv `46278629349` sur `519457b7` n'a toujours **pas exécuté v3**. Le prérequis de routes a trouvé un changement, puis `main` a avancé concurremment; le workflow a correctement posé `restart_required=true` mais n'a jamais redéclenché le FORCE. Les étapes suivantes ont donc vu un ledger stale, sauté le Repair canonique puis échoué en persistance/sélection.
+- Le workflow V6 redéclenche maintenant automatiquement **un seul FORCE représentatif** sur le `main` courant lorsque `route-prerequisite.restart_required=true`, en conservant provider, preferred profile et exigences d'autorité. Le run stale ne passe plus le candidate gate, ne persiste plus de faux état Repair et ne vérifie plus une sélection qui n'a pas pu être exécutée.
+- La relance reste bornée : uniquement `mode=force`, exactement un provider et un profil versionné; le prérequis idempotent doit ensuite soit ne plus changer les DATA et continuer, soit produire un nouveau restart explicite. Aucun seuil média/identité, provider, manifest ou budget Brain n'est relâché.
+- État produit au commit : dernier census encore **6/111 FULL OK**, dernier Repair `46279600672` = 0 candidat / 0 validé. **0 réparation certifiée**.
+
 ## 2026-11-29 — Shuttletv v3 : relance FORCE représentative après correction du scope (0 réparation au lancement)
 
 - Preuve Learning `46268353397`: le handoff same-run est désormais fonctionnel et exécute réellement `document_request_contract_mining_v2`; verdict v2 = **0 stream / 0 playable**, `exploration_request_amplification_without_frontier`. La mémoire durable contient ce négatif exact.

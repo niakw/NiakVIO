@@ -847,6 +847,59 @@ jobs:
           echo "FIELD_FORCE_ROUTE_PREREQUISITE_CENSUS_DISPATCH sha=$recognition_sha providers=$csv"
           echo "FIELD_FORCE_ROUTE_PREREQUISITE_RESTART required=true reason=route-state-refreshed-before-runtime-synthesis"
 
+      - name: Restart explicit FORCE on current main after route prerequisite refresh
+        if: ${{ steps.route-prerequisite.outputs.restart_required == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH_MODE: ${{ inputs.mode || '' }}
+          TARGET_PROVIDER: ${{ inputs.target_provider || '' }}
+          PREFERRED_PROFILE: ${{ inputs.preferred_profile || '' }}
+          REQUIRE_EXTERNAL_FORCE_MUTATIONS: ${{ inputs.require_external_force_mutations || 'false' }}
+          REQUIRE_EXTERNAL_BRAIN_GUIDANCE: ${{ inputs.require_external_brain_guidance || 'false' }}
+          PROMOTE_LOCAL_FORCE_CANDIDATES: ${{ inputs.promote_local_force_candidates || 'false' }}
+        run: |
+          set -euo pipefail
+          mode="${DISPATCH_MODE:-}"
+          target="${TARGET_PROVIDER:-}"
+          preferred="${PREFERRED_PROFILE:-}"
+          require_force="${REQUIRE_EXTERNAL_FORCE_MUTATIONS:-false}"
+          require_guidance="${REQUIRE_EXTERNAL_BRAIN_GUIDANCE:-false}"
+          promote_local="${PROMOTE_LOCAL_FORCE_CANDIDATES:-false}"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            mapfile -t force_restart < <(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          cfg=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          targets=[
+              str(value or "").strip().casefold().replace("_","-")
+              for value in cfg.get("targetProviders") or []
+              if str(value or "").strip()
+          ]
+          print(str(cfg.get("mode") or "").strip().casefold())
+          print(targets[0] if len(targets)==1 else "")
+          print(str(cfg.get("preferredProfile") or "").strip().casefold())
+          print("true" if cfg.get("requireExternalForceMutations") is True else "false")
+          print("true" if cfg.get("requireExternalBrainGuidance") is True else "false")
+          print("true" if cfg.get("promoteLocalForceCandidates") is True else "false")
+          PY
+            )
+            mode="${force_restart[0]:-}"
+            target="${force_restart[1]:-}"
+            preferred="${force_restart[2]:-}"
+            require_force="${force_restart[3]:-false}"
+            require_guidance="${force_restart[4]:-false}"
+            promote_local="${force_restart[5]:-false}"
+          fi
+          if [ "$mode" != "force" ]              || ! [[ "$target" =~ ^[a-z0-9][a-z0-9-]{0,95}$ ]]              || ! [[ "$preferred" =~ ^[a-z][a-z0-9_]*_v[0-9]+$ ]]; then
+            echo "FIELD_FORCE_ROUTE_RESTART_DISPATCH skipped=true reason=non-representative-force mode=${mode:-none} target=${target:-none} preferred=${preferred:-none}"
+            exit 0
+          fi
+          git fetch --quiet origin main
+          restart_sha="$(git rev-parse origin/main)"
+          gh workflow run provider-recognition-repair-v6.yml             --repo "$GITHUB_REPOSITORY"             --ref main             -f mode=force             -f target_provider="$target"             -f preferred_profile="$preferred"             -f require_external_force_mutations="$require_force"             -f require_external_brain_guidance="$require_guidance"             -f promote_local_force_candidates="$promote_local"
+          echo "FIELD_FORCE_ROUTE_RESTART_DISPATCH dispatched=true source=$GITHUB_SHA target_sha=$restart_sha provider=$target profile=$preferred"
+
       - name: Import sanitized Brain Learning priors for canonical Repair
         shell: bash
         env:
@@ -1581,7 +1634,7 @@ jobs:
 
       - name: Enforce four-version floor on repair candidate
         id: candidate-gate
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'learn') }}
+        if: ${{ steps.route-prerequisite.outputs.restart_required != 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'learn')) }}
         shell: bash
         env:
           DISPATCH_MODE: ${{ inputs.mode || '' }}
@@ -1713,7 +1766,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Persist Repair census state
-        if: ${{ always() && github.ref == 'refs/heads/main' }}
+        if: ${{ always() && github.ref == 'refs/heads/main' && steps.route-prerequisite.outputs.restart_required != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           DISPATCH_MODE: ${{ inputs.mode || '' }}
@@ -2138,7 +2191,7 @@ jobs:
       # Execute AFTER evidence persistence: an invalid selection remains
       # an observable Brain failure, not a silently successful provider run.
       - name: Verify explicitly requested Brain FORCE representative selection
-        if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.mode == 'force' && inputs.preferred_profile != '') || github.event_name == 'push') }}
+        if: ${{ always() && steps.route-prerequisite.outputs.restart_required != 'true' && ((github.event_name == 'workflow_dispatch' && inputs.mode == 'force' && inputs.preferred_profile != '') || github.event_name == 'push') }}
         shell: bash
         env:
           TARGET_PROVIDER: ${{ inputs.target_provider || '' }}
