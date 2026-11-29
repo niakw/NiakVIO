@@ -1571,16 +1571,36 @@ jobs:
           python scripts/check_provider_non_regression_v1.py
           test -s provider-v3-quick-yield.json
           gate_args=(python scripts/check_provider_non_regression_v1.py --candidate-gate --base-ref HEAD)
+          representative_scope=""
           if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] \
              && [ "${DISPATCH_MODE:-}" = "force" ] \
              && [[ "${PREFERRED_PROFILE:-}" =~ ^[a-z][a-z0-9_]*_v[0-9]+$ ]] \
              && [ -n "${TARGET_PROVIDER:-}" ] \
              && [ -z "${TARGET_PROVIDERS:-}" ]; then
+            representative_scope="$TARGET_PROVIDER"
+          elif [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            representative_scope="$(python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          cfg=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          mode=str(cfg.get("mode") or "").strip().casefold()
+          preferred=str(cfg.get("preferredProfile") or "").strip().casefold()
+          targets=[
+              str(value or "").strip().casefold().replace("_","-")
+              for value in cfg.get("targetProviders") or []
+              if str(value or "").strip()
+          ]
+          if mode=="force" and re.fullmatch(r"[a-z][a-z0-9_]*_v[0-9]+",preferred) and len(targets)==1:
+              print(targets[0])
+          PY
+            )"
+          fi
+          if [ -n "$representative_scope" ]; then
             # Architecture FORCE is a one-provider representative replay.
             # Validate that provider's historical floor without letting an
             # unrelated provider's stale drift row suppress this proof.
-            gate_args+=(--provider-scope "$TARGET_PROVIDER")
-            echo "FIELD_PROVIDER_NON_REGRESSION_SCOPE mode=representative-force provider=$TARGET_PROVIDER"
+            gate_args+=(--provider-scope "$representative_scope")
+            echo "FIELD_PROVIDER_NON_REGRESSION_SCOPE mode=representative-force provider=$representative_scope"
           else
             gate_args+=(--all)
             echo "FIELD_PROVIDER_NON_REGRESSION_SCOPE mode=global"

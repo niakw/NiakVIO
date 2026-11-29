@@ -1,3 +1,9 @@
+## 2026-11-29 — Replay réel Shuttletv v3 armé après isolation du candidate gate (0 réparation au lancement)
+
+- Le scope de non-régression représentatif est désormais utilisable aussi par le chemin **push** audité, pas seulement `workflow_dispatch`. Le trigger est accepté comme représentatif uniquement si `mode=force`, un seul `targetProviders` et un `preferredProfile` versionné sont présents; sinon le candidate gate reste global `--all`.
+- Trigger `provider-recognition-repair-v6.json` réarmé sur Shuttletv seul avec `preferredProfile=document_request_contract_mining_v3`, source census `46223468089` et source code `12bed1208978b27d73ae7cd723b3fe91615b574d`. v3 est déjà présent dans le planner/runtime depuis la promotion Architecture FORCE; ce run doit donc **l'exécuter**, pas le régénérer.
+- Critère de succès inchangé: mutation générée + appliquée + bytes retestés/rematérialisés + média terminal playable + identité correcte + non-régression Shuttletv. Une progression player/réseau sans média reste **0 réparation**. Movieshunt reste à corriger dans le gate global et n'est pas masqué par ce replay ciblé.
+
 ## 2026-11-29 — FORCE représentatif : non-régression bornée au provider exact (0 réparation)
 
 - Architecture FORCE Shuttletv `46222500337` a généré/matérialisé puis promu la capacité Brain/Core `document_request_contract_mining_v3`, mais son replay représentatif a été bloqué avant preuve produit par le candidate gate appelé avec `--all`: une ligne upstream-drift **Movieshunt**, sans rapport avec les bytes Shuttletv, était incohérente (`baselineFailureStage != candidateFailureStage`) et faisait échouer l'audit des 132 providers.

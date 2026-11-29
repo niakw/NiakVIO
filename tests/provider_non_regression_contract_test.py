@@ -134,6 +134,10 @@ else:
     raise AssertionError("--all plus provider scope must fail closed")
 
 _workflow_force = (ROOT / ".github/workflows/provider-recognition-repair-v6.yml").read_text(encoding="utf-8")
-assert 'gate_args+=(--provider-scope "$TARGET_PROVIDER")' in _workflow_force
+assert 'gate_args+=(--provider-scope "$representative_scope")' in _workflow_force
 assert 'gate_args+=(--all)' in _workflow_force
 assert "FIELD_PROVIDER_NON_REGRESSION_SCOPE mode=representative-force" in _workflow_force
+
+assert 'representative_scope="$(python3 - <<\'PY\'' in _workflow_force
+assert 'cfg.get("targetProviders")' in _workflow_force
+assert 'mode=="force"' in _workflow_force
