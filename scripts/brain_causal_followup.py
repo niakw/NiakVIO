@@ -49,6 +49,74 @@ def _bounded_int(value: object) -> int:
         return 0
 
 
+
+def effective_causal_failure_class(row: dict[str, Any]) -> str:
+    """Project an executed search/chain observation onto its deepest causal debt.
+
+    This carries no proof or publication authority. It only prevents later
+    architecture selection from treating a candidate that actually crossed into
+    the player stage as if search/chain were still the missing capability.
+    """
+    if not isinstance(row, dict):
+        return ""
+    failure = _token(row.get("failureClass"))
+    if failure not in {"search_gap", "chain_terminal_gap"}:
+        return failure
+    if row.get("executionObserved") is not True or row.get("causalExerciseObserved") is False:
+        return failure
+    if str(row.get("lastOutcome") or "").strip().casefold() not in {
+        "rejected", "exploration_progress_nonpublishable",
+    }:
+        return failure
+    summary = row.get("networkExecutionSummary")
+    if not isinstance(summary, dict):
+        summary = row.get("network_execution")
+    delta = row.get("networkExecutionDelta")
+    if not isinstance(delta, dict):
+        delta = row.get("network_execution_delta")
+    if not isinstance(summary, dict) or not isinstance(delta, dict):
+        return failure
+
+    requests = _bounded_int(summary.get("providerRequestCount"))
+    successful = _bounded_int(summary.get("successfulProviderRequestCount"))
+    buckets = summary.get("statusBuckets") if isinstance(summary.get("statusBuckets"), dict) else {}
+    delta_buckets = delta.get("statusBucketDelta") if isinstance(delta.get("statusBucketDelta"), dict) else {}
+    two_xx = _bounded_int(buckets.get("2xx"))
+    request_delta = _bounded_int(delta.get("providerRequestDelta"))
+    successful_delta = _bounded_int(delta.get("successfulProviderRequestDelta"))
+    two_xx_delta = _bounded_int(delta_buckets.get("2xx"))
+    network_failures = _bounded_int(summary.get("networkFailureCount"))
+    kinds = {
+        str(value or "").strip().casefold()
+        for value in summary.get("responseKinds") or []
+        if str(value or "").strip()
+    }
+    deepest = str(summary.get("deepestStage") or "none").strip().casefold()
+    candidate_deepest = str(delta.get("candidateDeepestStage") or "none").strip().casefold()
+    parent_deepest = str(delta.get("parentDeepestStage") or "none").strip().casefold()
+    evidence = row.get("lastExecutionEvidence") if isinstance(row.get("lastExecutionEvidence"), dict) else {}
+    identity_before = _bounded_int(evidence.get("identityContradictionsBefore"))
+    identity_after = _bounded_int(evidence.get("identityContradictionsAfter"))
+
+    if deepest != "player" or candidate_deepest != "player":
+        return failure
+    if delta.get("stageAdvanced") is not True or int(delta.get("stageRankDelta") or 0) <= 0:
+        return failure
+    if parent_deepest not in {"none", "search", "content_lookup", "detail", "episode"}:
+        return failure
+    if requests <= 0 or successful <= 0 or two_xx <= 0:
+        return failure
+    if request_delta <= 0 or successful_delta <= 0 or two_xx_delta <= 0:
+        return failure
+    if successful * 2 < requests or network_failures >= successful:
+        return failure
+    if not kinds or "media" in kinds or kinds - {"html", "json", "javascript", "text"}:
+        return failure
+    if identity_after > identity_before:
+        return failure
+    return PLAYER_RESPONSE_FOLLOWUP_FAILURE
+
+
 def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
     """Return the inert allowlisted handoff metadata or an empty object."""
     if not isinstance(value, dict):

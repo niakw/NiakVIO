@@ -15,6 +15,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 from brain_observation_memory import observation_timestamp
+from brain_causal_followup import effective_causal_failure_class
 from brain_meta_learning import (
     ARCHITECTURE_LAYERS,
     FAILURE_FAMILY_TAXONOMY,
@@ -316,7 +317,7 @@ def build_known_family_exhaustion_blueprints(
         if row.get("executionObserved") is not True:
             continue
         provider = str(row.get("providerId") or "").strip().casefold()
-        failure = str(row.get("failureClass") or "").strip().casefold().replace("-", "_")
+        failure = effective_causal_failure_class(row)
         profile = str(row.get("profile") or "").strip()
         if (
             provider not in deferred

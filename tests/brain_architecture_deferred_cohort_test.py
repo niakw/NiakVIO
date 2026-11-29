@@ -557,6 +557,66 @@ assert method_switch[0]["forcePromotionReason"] == "execution-observed-method-fa
 assert "fetch, XHR, axios or ajax" in method_switch[0]["method"], method_switch
 assert method_switch[0]["strategyId"] != "document_request_contract_mining_v7", method_switch
 
+
+# Real Shuttletv-shaped regression: a newer row may still be labelled
+# search_gap even though its executed network delta crossed search -> player.
+# Architecture must project that row onto media_extraction_gap before applying
+# monotone recency, otherwise it masks the saturated v3/v4/v5 family and emits
+# only a non-executable generic method_exhaustion proposal.
+player_crossing_rows = [*saturated_rows, {
+    "providerId": "shuttletv",
+    "failureClass": "search_gap",
+    "profile": "provider_origin_failover_v1",
+    "executionObserved": True,
+    "causalExerciseObserved": True,
+    "lastOutcome": "rejected",
+    "lastSeenAt": "2026-11-29T07:00:00+00:00",
+    "generationAttemptObserved": False,
+    "successes": 0,
+    "failures": 1,
+    "consecutiveFailures": 1,
+    "lastExecutionEvidence": {
+        "identityContradictionsBefore": 0,
+        "identityContradictionsAfter": 0,
+    },
+    "networkExecutionSummary": {
+        "providerRequestCount": 54,
+        "successfulProviderRequestCount": 54,
+        "networkFailureCount": 0,
+        "statusBuckets": {"2xx": 54, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0},
+        "deepestStage": "player",
+        "responseKinds": ["html", "json"],
+    },
+    "networkExecutionDelta": {
+        "providerRequestDelta": 30,
+        "successfulProviderRequestDelta": 30,
+        "statusBucketDelta": {"2xx": 30, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0},
+        "parentDeepestStage": "search",
+        "candidateDeepestStage": "player",
+        "stageRankDelta": 3,
+        "stageAdvanced": True,
+    },
+}]
+crossing_switch = builder.build_known_family_exhaustion_blueprints(
+    player_crossing_rows,
+    {},
+    {"shuttletv"},
+    existing_executable_profiles={
+        "document_request_contract_mining_v1",
+        "document_request_contract_mining_v2",
+        "document_request_contract_mining_v3",
+        "document_request_contract_mining_v4",
+        "document_request_contract_mining_v5",
+        "document_request_contract_mining_v6",
+        "provider_origin_failover_v1",
+        "identity_alias_search_traversal_v1",
+    },
+)
+assert len(crossing_switch) == 1, crossing_switch
+assert crossing_switch[0]["strategyId"] == "player_script_request_bootstrap_v1", crossing_switch
+assert crossing_switch[0]["failureClass"] == "media_extraction_gap", crossing_switch
+assert crossing_switch[0]["sameMethodExecutedChildCount"] == 3, crossing_switch
+
 # Once the distinct executor is installed, Architecture waits for its real
 # representative replay; it must not create a second copy or reopen stale debt.
 distinct_installed = builder.build_known_family_exhaustion_blueprints(

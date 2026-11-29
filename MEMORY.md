@@ -1,3 +1,10 @@
+## 2026-11-29 — Architecture: le frontier search→player ne masque plus la saturation média (0 réparation au commit)
+
+- Artefact réel Learning `46297402947` inspecté: Architecture FORCE sur Shuttletv a fini **SUCCESS mais sans exécuteur**, `brain-architecture-force-report.json = skipped:no-force-promotable-blueprint`. La proposition contient seulement `method_exhaustion`; aucun `player_script_request_bootstrap_v1` dans `strategyBlueprints`.
+- Cause: la mémoire la plus récente (18:53:55Z) conserve `failureClass=search_gap` pour `provider_origin_failover_v1` alors que sa télémétrie prouve **54/54 requêtes 2xx, search→player, stageRankDelta=3, HTML+JSON, 0 média**. Learning sait transformer cette frontière en `media_extraction_gap`, mais Architecture classait la ligne brute par recency; ce faux search frontier masquait v3/v4/v5 négatifs et empêchait la bascule de méthode.
+- Correction Brain/Core: `brain_causal_followup.effective_causal_failure_class()` projette uniquement une exécution search/chain réellement causale jusqu'au player vers `media_extraction_gap`: progression de stage obligatoire, requêtes/2xx et deltas positifs, réponses bornées non-média, pas de nouvelle contradiction d'identité. `build_brain_architecture_proposal.py` utilise cette même projection avant la sélection monotone du frontier.
+- Régressions: signature Shuttletv 54/54 + search→player sans `playerResponseKinds` legacy => media; absence de progression ou nouvelle contradiction => conserve search. Le builder avec v3/v4/v5 négatifs + v6 installé doit maintenant produire **`player_script_request_bootstrap_v1`**, jamais un nouveau vN. Aucun provider/manifeste/seuil/publication modifié. **0 réparation certifiée** jusqu'à matérialisation + replay current-byte.
+
 ## 2026-11-29 — Architecture FORCE armé sur la nouvelle famille player-script (0 réparation au lancement)
 
 - Le cap de méthode est sur main `857341afce639943099ba1f8ccc2fbc2855a9aca`: après trois enfants exécutés négatifs de `document_request_contract_mining`, Architecture doit proposer `player_script_request_bootstrap_v1` au lieu d'un nouveau vN.

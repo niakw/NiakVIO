@@ -11,6 +11,7 @@ if str(SCRIPTS) not in sys.path:
 
 import deep_repair_loop as deep
 import run_brain_learning_queue as queue
+from brain_causal_followup import effective_causal_failure_class
 
 raw_result = {
     "tests": [{
@@ -400,6 +401,46 @@ assert player_followup["providerRequestCount"] == "54"
 assert player_followup["successfulProviderRequestCount"] == "54"
 assert player_followup["deepestStage"] == "player"
 
+
+
+# Architecture consumes the same causal frontier semantics as Learning. A raw
+# search/chain label that actually advanced to a safe 2xx player surface is
+# media-extraction debt even when additive legacy memory lacks player-specific
+# response-kind fields.
+architecture_player_progress = {
+    **player_progress,
+    "profile": "provider_origin_failover_v1",
+    "lastOutcome": "rejected",
+    "networkExecutionSummary": {
+        k: v for k, v in player_progress["networkExecutionSummary"].items()
+        if k not in {"successfulPlayerResponseCount", "playerResponseKinds"}
+    },
+    "networkExecutionDelta": {
+        k: v for k, v in player_progress["networkExecutionDelta"].items()
+        if k not in {"successfulPlayerResponseDelta", "newPlayerResponseKinds"}
+    },
+    "lastExecutionEvidence": {
+        "identityContradictionsBefore": 0,
+        "identityContradictionsAfter": 0,
+    },
+}
+assert effective_causal_failure_class(architecture_player_progress) == "media_extraction_gap"
+assert effective_causal_failure_class({
+    **architecture_player_progress,
+    "networkExecutionDelta": {
+        **architecture_player_progress["networkExecutionDelta"],
+        "stageAdvanced": False,
+        "stageRankDelta": 0,
+        "parentDeepestStage": "player",
+    },
+}) == "search_gap"
+assert effective_causal_failure_class({
+    **architecture_player_progress,
+    "lastExecutionEvidence": {
+        "identityContradictionsBefore": 0,
+        "identityContradictionsAfter": 1,
+    },
+}) == "search_gap"
 
 # A chain-terminal hypothesis that advances from episode to a real 2xx player
 # surface has crossed the old terminal boundary. Treat it as media-extraction
