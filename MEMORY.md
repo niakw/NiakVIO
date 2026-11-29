@@ -1,3 +1,9 @@
+## 2026-11-29 — Shuttletv : 44 routes prouvées, projection à réconcilier (0 réparation)
+
+- FORCE `46224941927` n'a pas encore exécuté v3, mais la route-prerequisite a produit une vraie avancée: **44 routes Shuttletv prouvées**, DATA persistée dans `provider-overrides.json` + `automation/provider-v3-static-knowledge.json` au commit `40b09eb182070d05a9e2f7f420fb9c86a7b04b4c`.
+- Le restart était donc légitime. Le census dispatché a détecté 74 providers de dérive projection et a lancé Projection Reconcile, mais ce run a été rejeté avant travail car son `expected_sha=40b09eb1...` avait été dépassé par le commit census provider-neutral `fdb077885...`.
+- Le trigger Projection Reconcile est réarmé sur le HEAD courant afin de rematérialiser la projection depuis la DATA incluant les 44 routes. Aucune réparation n'est comptée avant replay v3 sur les bytes projetés + média terminal/identité.
+
 ## 2026-11-29 — FORCE route prerequisite : tentative ≠ restart (0 réparation)
 
 - Replay Shuttletv `46224444588` a passé les contrats statiques et le candidate gate scoped, mais **aucun Repair n'a été exécuté** : le simple bit `attempted=true` de la route-prerequisite interdisait FORCE/canonical même sans modification de DATA route.
