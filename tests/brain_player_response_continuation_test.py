@@ -139,6 +139,16 @@ followups = [
 assert len(followups) == 1, new
 noise = [row for row in new["calls"] if "/api/noise-" in row["url"]]
 assert len({row["url"] for row in noise}) == 6, new
+assert new["causal"].get("continuation_external_row_response_404", 0) >= 1, new
+assert new["causal"].get("continuation_external_row_method_get", 0) + new["causal"].get("continuation_external_row_method_post", 0) >= 1, new
+assert sum(new["causal"].get(key, 0) for key in (
+    "continuation_external_row_body_none",
+    "continuation_external_row_body_json",
+    "continuation_external_row_body_form",
+    "continuation_external_row_body_raw",
+    "continuation_external_row_body_other",
+)) == new["causal"].get("continuation_external_row_method_get", 0) + new["causal"].get("continuation_external_row_method_post", 0), new
+assert new["causal"].get("continuation_external_row_cookie_present", 0) + new["causal"].get("continuation_external_row_cookie_absent", 0) == new["causal"].get("continuation_external_row_method_get", 0) + new["causal"].get("continuation_external_row_method_post", 0), new
 assert all(row["method"] == "POST" and row["redirect"] == "manual" for row in noise), new
 handshakes = [
     row for row in new["calls"]

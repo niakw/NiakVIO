@@ -2008,3 +2008,11 @@ La fraîcheur d'une évolution in-place est également évaluée par **provider 
 
 ## 2026-11-30 — Continuation external-row outcome attribution
 After `bounded-player-path-intent-v1` admits previously rejected same-origin player-path rows, the next causal boundary is the response of those exact rows. `player_response_continuation_v1` therefore uses a continuation-local bootstrap executor with the same request semantics as the existing shared executor and emits only bounded counters: 2xx/3xx/4xx/5xx/other, network-error, and for 3xx only same-origin/cross-origin/invalid redirect class. No URL, Location value, header, body, token, cookie or stack is persisted. The shared executor and every non-continuation strategy remain byte/behavior stable; the new diagnostics belong only to the continuation strategy fingerprint and grant no proof/publication authority.
+
+## 2026-11-30 — Continuation : exercice interne séparé de l'autorité du successeur
+
+Une stratégie `player_response_continuation_v1` peut maintenant démontrer un exercice causal réel avant d'émettre elle-même une requête de continuation. L'exécution d'au moins une row externe bornée et role-attributed prouve que le Bloc a franchi son parseur et son ordonnanceur de requêtes ; elle doit donc être conservée comme `causalExerciseObserved=true`. Cela ne suffit toutefois pas à autoriser le Bloc successeur : le handoff suivant reste verrouillé tant qu'une vraie `playerContinuationRequestCount > 0` n'est pas observée.
+
+Cette séparation empêche deux erreurs opposées : qualifier à tort un Bloc exercé comme inconclusif, puis tourner vers des profils sans rapport ; ou, inversement, prendre une simple row externe pour une preuve suffisante du contrat de continuation. Un exact FORCE dont le Bloc source est exercé mais le successeur non autorisé tient désormais le front interne et ne lance pas une nouvelle stratégie voisine pendant cette phase Learning.
+
+Pour les rows externes qui échouent, la télémétrie reste diagnostique et bornée : code 4xx parmi 401/403/404/405/409/422/429/autre, GET/POST, classe de body none/json/form/raw/autre et présence/absence d'un cookie déjà acquis. Aucune URL, valeur de body, cookie, header ou token n'est persistée.

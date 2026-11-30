@@ -186,7 +186,7 @@ STRATEGY_EXECUTION_PROOF = {
     "document_request_contract_mining_v2": "provider_request_delta",
     "provider_session_bootstrap_replay_v1": "provider_request_delta",
     "external_player_script_request_bootstrap_v1": "external_script_bootstrap_request",
-    "player_response_continuation_v1": "player_continuation_request",
+    "player_response_continuation_v1": "player_continuation_activity",
 }
 if not set(STRATEGY_EXECUTION_PROOF).issubset(POST_EXHAUSTION_STRATEGY_PROFILES):
     raise RuntimeError("strategy execution-proof registry escaped installed Brain profiles")
@@ -229,14 +229,48 @@ def strategy_causal_exercise_observed(
             return int(network_summary.get("externalScriptBootstrapRequestCount") or 0) > 0
         except (TypeError, ValueError):
             return None
-    if proof == "player_continuation_request":
+    if proof == "player_continuation_activity":
+        if not isinstance(network_summary, dict):
+            return None
+        if (
+            "playerContinuationRequestCount" not in network_summary
+            and "playerContinuationExternalRowExecutedCount" not in network_summary
+        ):
+            return None
+        try:
+            return (
+                int(network_summary.get("playerContinuationRequestCount") or 0) > 0
+                or int(network_summary.get("playerContinuationExternalRowExecutedCount") or 0) > 0
+            )
+        except (TypeError, ValueError):
+            return None
+    raise RuntimeError(f"unsupported strategy execution proof: {proof}")
+
+
+def strategy_successor_handoff_authorized(
+    profile: object,
+    network_summary: object,
+    network_delta: object = None,
+) -> bool | None:
+    """Return whether an exercised Bloc may authorize its next causal handoff.
+
+    Bloc exercise and successor authority are intentionally different.  The
+    continuation strategy is exercised once its bounded external rows execute,
+    but its document/request successor remains locked until the continuation
+    itself emits a role-attributed request.
+    """
+    exercised = strategy_causal_exercise_observed(profile, network_summary, network_delta)
+    if exercised is not True:
+        return exercised
+    name = str(profile or "").strip().casefold()
+    if name == "player_response_continuation_v1":
         if not isinstance(network_summary, dict) or "playerContinuationRequestCount" not in network_summary:
             return None
         try:
             return int(network_summary.get("playerContinuationRequestCount") or 0) > 0
         except (TypeError, ValueError):
             return None
-    raise RuntimeError(f"unsupported strategy execution proof: {proof}")
+    return True
 
 
 def _load_json(path: Path, default: Any) -> Any:

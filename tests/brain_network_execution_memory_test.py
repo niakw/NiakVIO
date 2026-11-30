@@ -176,6 +176,23 @@ trace_result = {
             "continuation_external_row_response_2xx": 53,
             "continuation_external_row_response_3xx": 54,
             "continuation_external_row_response_4xx": 55,
+            "continuation_external_row_response_401": 62,
+            "continuation_external_row_response_403": 63,
+            "continuation_external_row_response_404": 64,
+            "continuation_external_row_response_405": 65,
+            "continuation_external_row_response_409": 66,
+            "continuation_external_row_response_422": 67,
+            "continuation_external_row_response_429": 68,
+            "continuation_external_row_response_4xx_other": 69,
+            "continuation_external_row_method_get": 70,
+            "continuation_external_row_method_post": 71,
+            "continuation_external_row_body_none": 72,
+            "continuation_external_row_body_json": 73,
+            "continuation_external_row_body_form": 74,
+            "continuation_external_row_body_raw": 75,
+            "continuation_external_row_body_other": 76,
+            "continuation_external_row_cookie_present": 77,
+            "continuation_external_row_cookie_absent": 78,
             "continuation_external_row_response_5xx": 56,
             "continuation_external_row_response_other": 57,
             "continuation_external_row_network_error": 58,
@@ -239,6 +256,23 @@ assert trace_summary["playerContinuationExternalDocumentProducedCount"] == 20, t
 assert trace_summary["playerContinuationExternalRowResponse2xxCount"] == 53, trace_summary
 assert trace_summary["playerContinuationExternalRowResponse3xxCount"] == 54, trace_summary
 assert trace_summary["playerContinuationExternalRowResponse4xxCount"] == 55, trace_summary
+assert trace_summary["playerContinuationExternalRowResponse401Count"] == 62, trace_summary
+assert trace_summary["playerContinuationExternalRowResponse403Count"] == 63, trace_summary
+assert trace_summary["playerContinuationExternalRowResponse404Count"] == 64, trace_summary
+assert trace_summary["playerContinuationExternalRowResponse405Count"] == 65, trace_summary
+assert trace_summary["playerContinuationExternalRowResponse409Count"] == 66, trace_summary
+assert trace_summary["playerContinuationExternalRowResponse422Count"] == 67, trace_summary
+assert trace_summary["playerContinuationExternalRowResponse429Count"] == 68, trace_summary
+assert trace_summary["playerContinuationExternalRowResponse4xxOtherCount"] == 69, trace_summary
+assert trace_summary["playerContinuationExternalRowMethodGetCount"] == 70, trace_summary
+assert trace_summary["playerContinuationExternalRowMethodPostCount"] == 71, trace_summary
+assert trace_summary["playerContinuationExternalRowBodyNoneCount"] == 72, trace_summary
+assert trace_summary["playerContinuationExternalRowBodyJsonCount"] == 73, trace_summary
+assert trace_summary["playerContinuationExternalRowBodyFormCount"] == 74, trace_summary
+assert trace_summary["playerContinuationExternalRowBodyRawCount"] == 75, trace_summary
+assert trace_summary["playerContinuationExternalRowBodyOtherCount"] == 76, trace_summary
+assert trace_summary["playerContinuationExternalRowCookiePresentCount"] == 77, trace_summary
+assert trace_summary["playerContinuationExternalRowCookieAbsentCount"] == 78, trace_summary
 assert trace_summary["playerContinuationExternalRowResponse5xxCount"] == 56, trace_summary
 assert trace_summary["playerContinuationExternalRowResponseOtherCount"] == 57, trace_summary
 assert trace_summary["playerContinuationExternalRowNetworkErrorCount"] == 58, trace_summary
@@ -299,6 +333,23 @@ assert trace_delta["playerContinuationExternalDocumentProducedDelta"] == 20, tra
 assert trace_delta["playerContinuationExternalRowResponse2xxDelta"] == 53, trace_delta
 assert trace_delta["playerContinuationExternalRowResponse3xxDelta"] == 54, trace_delta
 assert trace_delta["playerContinuationExternalRowResponse4xxDelta"] == 55, trace_delta
+assert trace_delta["playerContinuationExternalRowResponse401Delta"] == 62, trace_delta
+assert trace_delta["playerContinuationExternalRowResponse403Delta"] == 63, trace_delta
+assert trace_delta["playerContinuationExternalRowResponse404Delta"] == 64, trace_delta
+assert trace_delta["playerContinuationExternalRowResponse405Delta"] == 65, trace_delta
+assert trace_delta["playerContinuationExternalRowResponse409Delta"] == 66, trace_delta
+assert trace_delta["playerContinuationExternalRowResponse422Delta"] == 67, trace_delta
+assert trace_delta["playerContinuationExternalRowResponse429Delta"] == 68, trace_delta
+assert trace_delta["playerContinuationExternalRowResponse4xxOtherDelta"] == 69, trace_delta
+assert trace_delta["playerContinuationExternalRowMethodGetDelta"] == 70, trace_delta
+assert trace_delta["playerContinuationExternalRowMethodPostDelta"] == 71, trace_delta
+assert trace_delta["playerContinuationExternalRowBodyNoneDelta"] == 72, trace_delta
+assert trace_delta["playerContinuationExternalRowBodyJsonDelta"] == 73, trace_delta
+assert trace_delta["playerContinuationExternalRowBodyFormDelta"] == 74, trace_delta
+assert trace_delta["playerContinuationExternalRowBodyRawDelta"] == 75, trace_delta
+assert trace_delta["playerContinuationExternalRowBodyOtherDelta"] == 76, trace_delta
+assert trace_delta["playerContinuationExternalRowCookiePresentDelta"] == 77, trace_delta
+assert trace_delta["playerContinuationExternalRowCookieAbsentDelta"] == 78, trace_delta
 assert trace_delta["playerContinuationExternalRowResponse5xxDelta"] == 56, trace_delta
 assert trace_delta["playerContinuationExternalRowResponseOtherDelta"] == 57, trace_delta
 assert trace_delta["playerContinuationExternalRowNetworkErrorDelta"] == 58, trace_delta
@@ -406,9 +457,23 @@ assert role_delta_safe["newExternalScriptBootstrapResponseKinds"] == ["javascrip
 assert runtime.strategy_causal_exercise_observed(
     "player_response_continuation_v1", role_summary, role_delta,
 ) is True
+internal_row_summary = {
+    **role_summary,
+    "playerContinuationRequestCount": 0,
+    "playerContinuationExternalRowExecutedCount": 8,
+}
+assert runtime.strategy_causal_exercise_observed(
+    "player_response_continuation_v1", internal_row_summary, role_delta,
+) is True
+assert runtime.strategy_successor_handoff_authorized(
+    "player_response_continuation_v1", internal_row_summary, role_delta,
+) is False
+assert runtime.strategy_successor_handoff_authorized(
+    "player_response_continuation_v1", role_summary, role_delta,
+) is True
 assert runtime.strategy_causal_exercise_observed(
     "player_response_continuation_v1",
-    {**role_summary, "playerContinuationRequestCount": 0},
+    {**role_summary, "playerContinuationRequestCount": 0, "playerContinuationExternalRowExecutedCount": 0},
     role_delta,
 ) is False
 assert runtime.strategy_causal_exercise_observed(
@@ -660,6 +725,33 @@ assert queue.diagnostic_replay_failure_class(
     None,
     "player_response_continuation_v1",
 ) == "search_gap"
+
+exact_internal_row = {
+    "providerId": "shuttletv",
+    "profile": "player_response_continuation_v1",
+    "parentArtifactSha256": "d" * 64,
+    "lastObservedRunId": 9991,
+    "executionObserved": True,
+    "networkExecutionSummary": {
+        **role_summary,
+        "playerContinuationRequestCount": 0,
+        "playerContinuationExternalRowExecutedCount": 8,
+    },
+    "networkExecutionDelta": role_delta,
+}
+exact_internal_force = {
+    "sourceProfile": "player_response_continuation_v1",
+    "parentArtifactSha256": "d" * 64,
+    "sourceRepairRunId": "9991",
+}
+assert queue.exact_force_source_causal_exercise(
+    {"experimentMemory": {"entries": [exact_internal_row]}},
+    "shuttletv", exact_internal_force,
+) is True
+assert queue.exact_force_source_successor_authorized(
+    {"experimentMemory": {"entries": [exact_internal_row]}},
+    "shuttletv", exact_internal_force,
+) is False
 
 
 # Exact FORCE may seed precisely one sanitized Repair negative into phase

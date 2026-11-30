@@ -42,7 +42,10 @@ from fill_brain_learning_guidance_gaps import (
     attested_source_player_structure_frontier,
 )
 from build_provider_execution_plan import build as build_provider_execution_plan
-from brain_repair_runtime import strategy_causal_exercise_observed
+from brain_repair_runtime import (
+    strategy_causal_exercise_observed,
+    strategy_successor_handoff_authorized,
+)
 from brain_source_family_state import (
     RESOLVER_CONTRACT,
     RESOLVER_FAILURE_CLASS,
@@ -1025,6 +1028,50 @@ def exact_force_source_causal_exercise(
         summary = sanitize_network_execution_summary(row.get("networkExecutionSummary"))
         delta = sanitize_network_execution_delta(row.get("networkExecutionDelta"))
         verdict = strategy_causal_exercise_observed(profile, summary, delta)
+        if isinstance(verdict, bool):
+            verdicts.add(verdict)
+    if matched != 1 or len(verdicts) != 1:
+        return None
+    return next(iter(verdicts))
+
+
+def exact_force_source_successor_authorized(
+    state: dict[str, Any],
+    provider_id: str,
+    exact_force: dict[str, Any] | None,
+) -> bool | None:
+    """Return stricter successor authority for one exact FORCE source row."""
+    if not isinstance(state, dict) or not isinstance(exact_force, dict):
+        return None
+    provider = norm(provider_id)
+    profile = str(exact_force.get("sourceProfile") or "").strip().casefold()
+    parent_sha = str(exact_force.get("parentArtifactSha256") or "").strip().casefold()
+    source_run = str(exact_force.get("sourceRepairRunId") or "").strip()
+    if (
+        not provider
+        or not re.fullmatch(r"[a-z][a-z0-9_]*_v[0-9]+", profile)
+        or not re.fullmatch(r"[0-9a-f]{64}", parent_sha)
+        or not source_run.isdigit()
+    ):
+        return None
+    memory = state.get("experimentMemory") if isinstance(state.get("experimentMemory"), dict) else {}
+    verdicts: set[bool] = set()
+    matched = 0
+    for row in memory.get("entries") or []:
+        if not isinstance(row, dict):
+            continue
+        if (
+            norm(row.get("providerId")) != provider
+            or str(row.get("profile") or "").strip().casefold() != profile
+            or str(row.get("parentArtifactSha256") or "").strip().casefold() != parent_sha
+            or str(row.get("lastObservedRunId") or "").strip() != source_run
+            or row.get("executionObserved") is not True
+        ):
+            continue
+        matched += 1
+        summary = sanitize_network_execution_summary(row.get("networkExecutionSummary"))
+        delta = sanitize_network_execution_delta(row.get("networkExecutionDelta"))
+        verdict = strategy_successor_handoff_authorized(profile, summary, delta)
         if isinstance(verdict, bool):
             verdicts.add(verdict)
     if matched != 1 or len(verdicts) != 1:
@@ -3510,9 +3557,14 @@ def main() -> int:
                         provider_id,
                         exact_force,
                     )
+                    exact_force_successor = exact_force_source_successor_authorized(
+                        phase_learning_state,
+                        provider_id,
+                        exact_force,
+                    )
                     if (exact_force is not None and attempts_this_phase == 0
                             and not resolver_replay and not request_contract_replay):
-                        if exact_force_causal is True:
+                        if exact_force_successor is True:
                             followup = exact_force
                             print(
                                 "FIELD_BRAIN_FORCE_EXACT_FOLLOWUP_CONSUMED "
@@ -3520,7 +3572,7 @@ def main() -> int:
                                 f"parent={exact_force['parentArtifactSha256'][:12]} "
                                 f"profile={exact_force['profile']} "
                                 f"successful_player_delta={int(exact_force['successfulPlayerResponseDelta'])} "
-                                "source_causal_exercise=true "
+                                "source_causal_exercise=true successor_authorized=true "
                                 "proof_authority=false publication=false",
                                 flush=True,
                             )
@@ -3539,14 +3591,23 @@ def main() -> int:
                                 causal_failure_class = str(
                                     exact_force.get("failureClass") or causal_failure_class
                                 ).strip().casefold()
+                            hold_internal_frontier = (
+                                exact_force_causal is True and exact_force_successor is False
+                            )
                             print(
                                 "FIELD_BRAIN_FORCE_EXACT_FOLLOWUP_SKIPPED "
                                 f"provider={provider_id} run={exact_force['sourceRepairRunId']} "
                                 f"source_profile={exact_force.get('sourceProfile') or 'none'} "
                                 f"source_causal_exercise={str(exact_force_causal).lower() if isinstance(exact_force_causal, bool) else 'unknown'} "
-                                "action=planner-rotation proof_authority=false publication=false",
+                                f"successor_authorized={str(exact_force_successor).lower() if isinstance(exact_force_successor, bool) else 'unknown'} "
+                                f"action={'hold-source-internal-frontier' if hold_internal_frontier else 'planner-rotation'} "
+                                "proof_authority=false publication=false",
                                 flush=True,
                             )
+                            if hold_internal_frontier:
+                                state["lastStatus"] = "exact_force_internal_frontier_pending"
+                                state["lastAttemptAt"] = datetime.now(timezone.utc).isoformat()
+                                break
                     if followup is not None:
                         preferred_profile = followup["profile"]
                         preferred_failure_class = followup["failureClass"]

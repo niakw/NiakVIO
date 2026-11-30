@@ -375,8 +375,8 @@ for(const older of ["external_player_script_request_bootstrap_v1","document_requ
   assert.equal(generatorMaterial(generator,older),generatorMaterial(continuationIntentTraceChanged,older));
 }
 const continuationRowOutcomeTraceChanged=generator.replace(
-  "continuation_external_row_response_3xx",
-  "continuation_external_row_response_3xx_test",
+  "continuation_external_row_response_403",
+  "continuation_external_row_response_403_test",
 );
 assert.notEqual(continuationRowOutcomeTraceChanged,generator);
 assert.notEqual(generatorMaterial(generator,"player_response_continuation_v1"),generatorMaterial(continuationRowOutcomeTraceChanged,"player_response_continuation_v1"));
