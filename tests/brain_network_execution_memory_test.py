@@ -579,8 +579,23 @@ assert queue.missing_network_diagnostic_negative(
 assert backfill["causalExerciseObserved"] is True, backfill
 assert enriched_row["causalExerciseObserved"] is True, enriched_row
 
-# Generic request telemetry is not sufficient to close a continuation replay:
-# this Bloc's contract specifically requires a player-continuation request.
+# Legacy generic request telemetry is not sufficient to close a continuation
+# replay. Current Deep always emits the role keys, even when their measured
+# value is zero, so construct the legacy fixture by removing those keys rather
+# than confusing "role measured = 0" with "role not measured".
+legacy_summary = {
+    key: value for key, value in summary.items()
+    if not key.startswith(("playerContinuation", "externalScriptBootstrap"))
+}
+legacy_delta = {
+    key: value for key, value in expected_delta.items()
+    if not key.startswith((
+        "playerContinuation", "newPlayerContinuation",
+        "externalScriptBootstrap", "newExternalScriptBootstrap",
+    ))
+}
+assert "playerContinuationRequestCount" not in legacy_summary
+assert "playerContinuationRequestDelta" not in legacy_delta
 continuation_target = {
     **historical_row,
     "providerId": "shuttletv-role-regression",
@@ -589,8 +604,8 @@ continuation_target = {
     "parentArtifactSha256": "d" * 64,
     "failureClass": "media_extraction_gap",
     "causalExerciseObserved": False,
-    "networkExecutionSummary": summary,
-    "networkExecutionDelta": expected_delta,
+    "networkExecutionSummary": legacy_summary,
+    "networkExecutionDelta": legacy_delta,
 }
 continuation_state = {
     "publicationAllowed": False,
