@@ -2112,3 +2112,8 @@
 - HEAD `2c100174` adds continuation-only intent rejection classification (`sensitive/player_path/other`) without changing `bootstrapMediaIntent()` or executing any additional request. Provider Non-Regression [46495539051](https://github.com/niakw/NiakVIO/actions/runs/46495539051) is **SUCCESS**.
 - Provider Overrides Gate [46495538780](https://github.com/niakw/NiakVIO/actions/runs/46495538780) failed only in `engine_v2/tests/learning-lab-memory.test.mjs`: sanitizer output correctly retained the three new bounded counters, while the expected cross-day memory fixture still described the prior schema. Manifest projection parity was `drift=0`; override pipeline tests passed.
 - Updated only the expected summary/delta fixture with the three sanitized counters. No Brain runtime, provider or manifest bytes changed. **0 réparation fonctionnelle** remains authoritative pending CORE qualification and the source-pinned Shuttletv diagnostic replay.
+
+## 2026-11-30 — Shuttletv retry 261 prepared, diagnostic-only intent split
+- Current qualified-target runtime is Brain commit `2c100174`; descendant `5e204ed9` changes only `engine_v2/tests/learning-lab-memory.test.mjs` plus this memory and therefore does not change provider/Brain runtime/manifests.
+- Retry 261 is intentionally diagnostic only: same Shuttletv representative and `player_response_continuation_v1`, but the required new fact is the live split of existing media-intent rejects into `sensitive / player_path / other`. No `watch/embed/play` admission, no new URL evaluator, no provider mutation and no publication is authorized by this trigger.
+- The trigger must be published only after CORE on exact HEAD `5e204ed9` is green. Product status remains **0 nouvelle réparation fonctionnelle certifiée**.
