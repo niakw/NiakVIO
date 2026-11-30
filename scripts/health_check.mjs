@@ -195,6 +195,16 @@ const BRAIN_CAUSAL_EVENT_KEYS = new Set([
   'continuation_row_duplicate_fingerprint',
   'continuation_row_duplicate_url',
   'continuation_row_executed',
+  'continuation_external_script_seen',
+  'continuation_external_fetch_accepted',
+  'continuation_external_length_rejected',
+  'continuation_external_type_rejected',
+  'continuation_external_html_rejected',
+  'continuation_external_code_accepted',
+  'continuation_external_row_extracted',
+  'continuation_external_row_origin_rejected',
+  'continuation_external_row_executed',
+  'continuation_external_doc_produced',
 ]);
 
 function safeBrainCausalEvents(value) {

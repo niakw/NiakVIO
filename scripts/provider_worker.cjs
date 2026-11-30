@@ -34,6 +34,16 @@ const BRAIN_CAUSAL_EVENT_OWNERS = new Map([
   ['continuation_row_duplicate_fingerprint', 'playerResponseContinuation'],
   ['continuation_row_duplicate_url', 'playerResponseContinuation'],
   ['continuation_row_executed', 'playerResponseContinuation'],
+  ['continuation_external_script_seen', 'continuationExternalPlayerScriptBootstrap'],
+  ['continuation_external_fetch_accepted', 'continuationExternalPlayerScriptBootstrap'],
+  ['continuation_external_length_rejected', 'continuationExternalPlayerScriptBootstrap'],
+  ['continuation_external_type_rejected', 'continuationExternalPlayerScriptBootstrap'],
+  ['continuation_external_html_rejected', 'continuationExternalPlayerScriptBootstrap'],
+  ['continuation_external_code_accepted', 'continuationExternalPlayerScriptBootstrap'],
+  ['continuation_external_row_extracted', 'continuationExternalPlayerScriptBootstrap'],
+  ['continuation_external_row_origin_rejected', 'continuationExternalPlayerScriptBootstrap'],
+  ['continuation_external_row_executed', 'continuationExternalPlayerScriptBootstrap'],
+  ['continuation_external_doc_produced', 'continuationExternalPlayerScriptBootstrap'],
 ]);
 const brainCausalEvents = Object.create(null);
 function recordBrainCausalEvent(name) {

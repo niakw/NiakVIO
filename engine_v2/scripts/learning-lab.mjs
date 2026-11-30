@@ -838,6 +838,16 @@ function sanitizeNetworkExecutionSummary(raw) {
       'playerContinuationFingerprintDuplicateCount',
       'playerContinuationUrlDuplicateCount',
       'playerContinuationRowExecutedCount',
+      'playerContinuationExternalScriptCount',
+      'playerContinuationExternalFetchAcceptedCount',
+      'playerContinuationExternalLengthRejectedCount',
+      'playerContinuationExternalTypeRejectedCount',
+      'playerContinuationExternalHtmlRejectedCount',
+      'playerContinuationExternalCodeAcceptedCount',
+      'playerContinuationExternalRowExtractedCount',
+      'playerContinuationExternalOriginRejectedCount',
+      'playerContinuationExternalRowExecutedCount',
+      'playerContinuationExternalDocumentProducedCount',
     ].filter((key) => Object.prototype.hasOwnProperty.call(raw, key))
       .map((key) => [key, Math.min(256, nonNegative(raw[key]))])),
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationStatusBuckets')
@@ -942,6 +952,16 @@ function sanitizeNetworkExecutionDelta(raw) {
       'playerContinuationFingerprintDuplicateDelta',
       'playerContinuationUrlDuplicateDelta',
       'playerContinuationRowExecutedDelta',
+      'playerContinuationExternalScriptDelta',
+      'playerContinuationExternalFetchAcceptedDelta',
+      'playerContinuationExternalLengthRejectedDelta',
+      'playerContinuationExternalTypeRejectedDelta',
+      'playerContinuationExternalHtmlRejectedDelta',
+      'playerContinuationExternalCodeAcceptedDelta',
+      'playerContinuationExternalRowExtractedDelta',
+      'playerContinuationExternalOriginRejectedDelta',
+      'playerContinuationExternalRowExecutedDelta',
+      'playerContinuationExternalDocumentProducedDelta',
     ].filter((key) => Object.prototype.hasOwnProperty.call(raw, key))
       .map((key) => [key, signed(raw[key], 256)])),
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationStatusBucketDelta')

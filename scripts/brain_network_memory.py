@@ -26,6 +26,16 @@ _CONTINUATION_INTERNAL_FIELDS = (
     "playerContinuationFingerprintDuplicateCount",
     "playerContinuationUrlDuplicateCount",
     "playerContinuationRowExecutedCount",
+    "playerContinuationExternalScriptCount",
+    "playerContinuationExternalFetchAcceptedCount",
+    "playerContinuationExternalLengthRejectedCount",
+    "playerContinuationExternalTypeRejectedCount",
+    "playerContinuationExternalHtmlRejectedCount",
+    "playerContinuationExternalCodeAcceptedCount",
+    "playerContinuationExternalRowExtractedCount",
+    "playerContinuationExternalOriginRejectedCount",
+    "playerContinuationExternalRowExecutedCount",
+    "playerContinuationExternalDocumentProducedCount",
 )
 _CONTINUATION_INTERNAL_DELTA_FIELDS = (
     "playerContinuationInvocationDelta",
@@ -35,6 +45,16 @@ _CONTINUATION_INTERNAL_DELTA_FIELDS = (
     "playerContinuationFingerprintDuplicateDelta",
     "playerContinuationUrlDuplicateDelta",
     "playerContinuationRowExecutedDelta",
+    "playerContinuationExternalScriptDelta",
+    "playerContinuationExternalFetchAcceptedDelta",
+    "playerContinuationExternalLengthRejectedDelta",
+    "playerContinuationExternalTypeRejectedDelta",
+    "playerContinuationExternalHtmlRejectedDelta",
+    "playerContinuationExternalCodeAcceptedDelta",
+    "playerContinuationExternalRowExtractedDelta",
+    "playerContinuationExternalOriginRejectedDelta",
+    "playerContinuationExternalRowExecutedDelta",
+    "playerContinuationExternalDocumentProducedDelta",
 )
 _SENSITIVE_FIELD = re.compile(r"key|token|auth|signature|secret|password|cookie|session|nonce", re.IGNORECASE)
 _RESPONSE_FIELD = re.compile(

@@ -163,6 +163,16 @@ trace_result = {
             "continuation_row_duplicate_fingerprint": 2,
             "continuation_row_duplicate_url": 3,
             "continuation_row_executed": 4,
+            "continuation_external_script_seen": 11,
+            "continuation_external_fetch_accepted": 12,
+            "continuation_external_length_rejected": 13,
+            "continuation_external_type_rejected": 14,
+            "continuation_external_html_rejected": 15,
+            "continuation_external_code_accepted": 16,
+            "continuation_external_row_extracted": 17,
+            "continuation_external_row_origin_rejected": 18,
+            "continuation_external_row_executed": 19,
+            "continuation_external_doc_produced": 20,
             "PRIVATE": 999,
         },
     }],
@@ -175,6 +185,16 @@ assert trace_summary["playerContinuationOriginRejectedCount"] == 1, trace_summar
 assert trace_summary["playerContinuationFingerprintDuplicateCount"] == 2, trace_summary
 assert trace_summary["playerContinuationUrlDuplicateCount"] == 3, trace_summary
 assert trace_summary["playerContinuationRowExecutedCount"] == 4, trace_summary
+assert trace_summary["playerContinuationExternalScriptCount"] == 11, trace_summary
+assert trace_summary["playerContinuationExternalFetchAcceptedCount"] == 12, trace_summary
+assert trace_summary["playerContinuationExternalLengthRejectedCount"] == 13, trace_summary
+assert trace_summary["playerContinuationExternalTypeRejectedCount"] == 14, trace_summary
+assert trace_summary["playerContinuationExternalHtmlRejectedCount"] == 15, trace_summary
+assert trace_summary["playerContinuationExternalCodeAcceptedCount"] == 16, trace_summary
+assert trace_summary["playerContinuationExternalRowExtractedCount"] == 17, trace_summary
+assert trace_summary["playerContinuationExternalOriginRejectedCount"] == 18, trace_summary
+assert trace_summary["playerContinuationExternalRowExecutedCount"] == 19, trace_summary
+assert trace_summary["playerContinuationExternalDocumentProducedCount"] == 20, trace_summary
 assert "PRIVATE" not in repr(trace_summary), trace_summary
 trace_delta = deep.sanitized_network_execution_delta({"tests": []}, trace_result)
 assert trace_delta["playerContinuationInvocationDelta"] == 1, trace_delta
@@ -184,19 +204,33 @@ assert trace_delta["playerContinuationOriginRejectedDelta"] == 1, trace_delta
 assert trace_delta["playerContinuationFingerprintDuplicateDelta"] == 2, trace_delta
 assert trace_delta["playerContinuationUrlDuplicateDelta"] == 3, trace_delta
 assert trace_delta["playerContinuationRowExecutedDelta"] == 4, trace_delta
+assert trace_delta["playerContinuationExternalScriptDelta"] == 11, trace_delta
+assert trace_delta["playerContinuationExternalFetchAcceptedDelta"] == 12, trace_delta
+assert trace_delta["playerContinuationExternalLengthRejectedDelta"] == 13, trace_delta
+assert trace_delta["playerContinuationExternalTypeRejectedDelta"] == 14, trace_delta
+assert trace_delta["playerContinuationExternalHtmlRejectedDelta"] == 15, trace_delta
+assert trace_delta["playerContinuationExternalCodeAcceptedDelta"] == 16, trace_delta
+assert trace_delta["playerContinuationExternalRowExtractedDelta"] == 17, trace_delta
+assert trace_delta["playerContinuationExternalOriginRejectedDelta"] == 18, trace_delta
+assert trace_delta["playerContinuationExternalRowExecutedDelta"] == 19, trace_delta
+assert trace_delta["playerContinuationExternalDocumentProducedDelta"] == 20, trace_delta
 trace_safe = sanitize_network_execution_summary({
     **trace_summary,
     "playerContinuationRowExtractedCount": 999999,
+    "playerContinuationExternalFetchAcceptedCount": 999999,
     "PRIVATE": 999,
 })
 assert trace_safe["playerContinuationRowExtractedCount"] == 256, trace_safe
+assert trace_safe["playerContinuationExternalFetchAcceptedCount"] == 256, trace_safe
 assert "PRIVATE" not in repr(trace_safe), trace_safe
 trace_delta_safe = sanitize_network_execution_delta({
     **trace_delta,
     "playerContinuationRowExecutedDelta": -999999,
+    "playerContinuationExternalDocumentProducedDelta": -999999,
     "PRIVATE": 999,
 })
 assert trace_delta_safe["playerContinuationRowExecutedDelta"] == -256, trace_delta_safe
+assert trace_delta_safe["playerContinuationExternalDocumentProducedDelta"] == -256, trace_delta_safe
 assert "PRIVATE" not in repr(trace_delta_safe), trace_delta_safe
 
 role_poisoned = {

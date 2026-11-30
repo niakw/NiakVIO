@@ -76,6 +76,16 @@ _BRAIN_CAUSAL_EVENT_FIELDS = {
     "continuation_row_duplicate_fingerprint": ("playerContinuationFingerprintDuplicateCount", "playerContinuationFingerprintDuplicateDelta"),
     "continuation_row_duplicate_url": ("playerContinuationUrlDuplicateCount", "playerContinuationUrlDuplicateDelta"),
     "continuation_row_executed": ("playerContinuationRowExecutedCount", "playerContinuationRowExecutedDelta"),
+    "continuation_external_script_seen": ("playerContinuationExternalScriptCount", "playerContinuationExternalScriptDelta"),
+    "continuation_external_fetch_accepted": ("playerContinuationExternalFetchAcceptedCount", "playerContinuationExternalFetchAcceptedDelta"),
+    "continuation_external_length_rejected": ("playerContinuationExternalLengthRejectedCount", "playerContinuationExternalLengthRejectedDelta"),
+    "continuation_external_type_rejected": ("playerContinuationExternalTypeRejectedCount", "playerContinuationExternalTypeRejectedDelta"),
+    "continuation_external_html_rejected": ("playerContinuationExternalHtmlRejectedCount", "playerContinuationExternalHtmlRejectedDelta"),
+    "continuation_external_code_accepted": ("playerContinuationExternalCodeAcceptedCount", "playerContinuationExternalCodeAcceptedDelta"),
+    "continuation_external_row_extracted": ("playerContinuationExternalRowExtractedCount", "playerContinuationExternalRowExtractedDelta"),
+    "continuation_external_row_origin_rejected": ("playerContinuationExternalOriginRejectedCount", "playerContinuationExternalOriginRejectedDelta"),
+    "continuation_external_row_executed": ("playerContinuationExternalRowExecutedCount", "playerContinuationExternalRowExecutedDelta"),
+    "continuation_external_doc_produced": ("playerContinuationExternalDocumentProducedCount", "playerContinuationExternalDocumentProducedDelta"),
 }
 
 
@@ -153,7 +163,8 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
         }
         is_player_continuation = "playerResponseContinuation" in function_names
         is_external_script_bootstrap = (
-            "externalPlayerScriptBootstrap" in function_names
+            ("externalPlayerScriptBootstrap" in function_names
+             or "continuationExternalPlayerScriptBootstrap" in function_names)
             and not is_player_continuation
         )
 

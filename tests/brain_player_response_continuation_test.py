@@ -159,6 +159,15 @@ assert new["causal"].get("continuation_invoked", 0) >= 1, new
 assert new["causal"].get("continuation_doc_seen", 0) >= 1, new
 assert new["causal"].get("continuation_row_extracted", 0) >= 2, new
 assert new["causal"].get("continuation_row_executed", 0) >= 2, new
+assert new["causal"].get("continuation_external_script_seen", 0) >= 1, new
+assert new["causal"].get("continuation_external_fetch_accepted", 0) >= 1, new
+assert new["causal"].get("continuation_external_code_accepted", 0) >= 1, new
+assert new["causal"].get("continuation_external_row_extracted", 0) >= 1, new
+assert new["causal"].get("continuation_external_row_executed", 0) >= 1, new
+assert new["causal"].get("continuation_external_doc_produced", 0) >= 1, new
+assert new["causal"].get("continuation_external_length_rejected", 0) == 0, new
+assert new["causal"].get("continuation_external_type_rejected", 0) == 0, new
+assert new["causal"].get("continuation_external_html_rejected", 0) == 0, new
 # Cross-origin rows are normally rejected even earlier by jsStaticUrl(); zero
 # here is valid. The dedicated sanitizer test covers the explicit rejection key.
 assert new["causal"].get("continuation_row_origin_rejected", 0) >= 0, new
