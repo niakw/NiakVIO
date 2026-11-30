@@ -182,6 +182,16 @@ trace_result = {
             "continuation_external_body_rejected": 27,
             "continuation_external_intent_rejected": 28,
             "continuation_external_static_candidate_accepted": 29,
+            "continuation_external_url_value_unresolved": 30,
+            "continuation_external_url_address_rejected": 31,
+            "continuation_external_url_origin_rejected": 32,
+            "continuation_external_url_shape_identifier": 33,
+            "continuation_external_url_shape_member": 34,
+            "continuation_external_url_shape_template": 35,
+            "continuation_external_url_shape_concat": 36,
+            "continuation_external_url_shape_call": 37,
+            "continuation_external_url_shape_conditional": 38,
+            "continuation_external_url_shape_other": 39,
             "PRIVATE": 999,
         },
     }],
@@ -213,6 +223,16 @@ assert trace_summary["playerContinuationExternalStaticUrlRejectedCount"] == 26, 
 assert trace_summary["playerContinuationExternalBodyRejectedCount"] == 27, trace_summary
 assert trace_summary["playerContinuationExternalIntentRejectedCount"] == 28, trace_summary
 assert trace_summary["playerContinuationExternalStaticCandidateAcceptedCount"] == 29, trace_summary
+assert trace_summary["playerContinuationExternalUrlValueUnresolvedCount"] == 30, trace_summary
+assert trace_summary["playerContinuationExternalUrlAddressRejectedCount"] == 31, trace_summary
+assert trace_summary["playerContinuationExternalUrlOriginRejectedCount"] == 32, trace_summary
+assert trace_summary["playerContinuationExternalUrlShapeIdentifierCount"] == 33, trace_summary
+assert trace_summary["playerContinuationExternalUrlShapeMemberCount"] == 34, trace_summary
+assert trace_summary["playerContinuationExternalUrlShapeTemplateCount"] == 35, trace_summary
+assert trace_summary["playerContinuationExternalUrlShapeConcatCount"] == 36, trace_summary
+assert trace_summary["playerContinuationExternalUrlShapeCallCount"] == 37, trace_summary
+assert trace_summary["playerContinuationExternalUrlShapeConditionalCount"] == 38, trace_summary
+assert trace_summary["playerContinuationExternalUrlShapeOtherCount"] == 39, trace_summary
 assert "PRIVATE" not in repr(trace_summary), trace_summary
 trace_delta = deep.sanitized_network_execution_delta({"tests": []}, trace_result)
 assert trace_delta["playerContinuationInvocationDelta"] == 1, trace_delta
@@ -241,27 +261,41 @@ assert trace_delta["playerContinuationExternalStaticUrlRejectedDelta"] == 26, tr
 assert trace_delta["playerContinuationExternalBodyRejectedDelta"] == 27, trace_delta
 assert trace_delta["playerContinuationExternalIntentRejectedDelta"] == 28, trace_delta
 assert trace_delta["playerContinuationExternalStaticCandidateAcceptedDelta"] == 29, trace_delta
+assert trace_delta["playerContinuationExternalUrlValueUnresolvedDelta"] == 30, trace_delta
+assert trace_delta["playerContinuationExternalUrlAddressRejectedDelta"] == 31, trace_delta
+assert trace_delta["playerContinuationExternalUrlOriginRejectedDelta"] == 32, trace_delta
+assert trace_delta["playerContinuationExternalUrlShapeIdentifierDelta"] == 33, trace_delta
+assert trace_delta["playerContinuationExternalUrlShapeMemberDelta"] == 34, trace_delta
+assert trace_delta["playerContinuationExternalUrlShapeTemplateDelta"] == 35, trace_delta
+assert trace_delta["playerContinuationExternalUrlShapeConcatDelta"] == 36, trace_delta
+assert trace_delta["playerContinuationExternalUrlShapeCallDelta"] == 37, trace_delta
+assert trace_delta["playerContinuationExternalUrlShapeConditionalDelta"] == 38, trace_delta
+assert trace_delta["playerContinuationExternalUrlShapeOtherDelta"] == 39, trace_delta
 trace_safe = sanitize_network_execution_summary({
     **trace_summary,
     "playerContinuationRowExtractedCount": 999999,
     "playerContinuationExternalFetchAcceptedCount": 999999,
     "playerContinuationExternalStaticUrlRejectedCount": 999999,
+    "playerContinuationExternalUrlShapeMemberCount": 999999,
     "PRIVATE": 999,
 })
 assert trace_safe["playerContinuationRowExtractedCount"] == 256, trace_safe
 assert trace_safe["playerContinuationExternalFetchAcceptedCount"] == 256, trace_safe
 assert trace_safe["playerContinuationExternalStaticUrlRejectedCount"] == 256, trace_safe
+assert trace_safe["playerContinuationExternalUrlShapeMemberCount"] == 256, trace_safe
 assert "PRIVATE" not in repr(trace_safe), trace_safe
 trace_delta_safe = sanitize_network_execution_delta({
     **trace_delta,
     "playerContinuationRowExecutedDelta": -999999,
     "playerContinuationExternalDocumentProducedDelta": -999999,
     "playerContinuationExternalIntentRejectedDelta": -999999,
+    "playerContinuationExternalUrlValueUnresolvedDelta": -999999,
     "PRIVATE": 999,
 })
 assert trace_delta_safe["playerContinuationRowExecutedDelta"] == -256, trace_delta_safe
 assert trace_delta_safe["playerContinuationExternalDocumentProducedDelta"] == -256, trace_delta_safe
 assert trace_delta_safe["playerContinuationExternalIntentRejectedDelta"] == -256, trace_delta_safe
+assert trace_delta_safe["playerContinuationExternalUrlValueUnresolvedDelta"] == -256, trace_delta_safe
 assert "PRIVATE" not in repr(trace_delta_safe), trace_delta_safe
 
 role_poisoned = {

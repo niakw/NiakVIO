@@ -857,6 +857,16 @@ function sanitizeNetworkExecutionSummary(raw) {
       'playerContinuationExternalBodyRejectedCount',
       'playerContinuationExternalIntentRejectedCount',
       'playerContinuationExternalStaticCandidateAcceptedCount',
+      'playerContinuationExternalUrlValueUnresolvedCount',
+      'playerContinuationExternalUrlAddressRejectedCount',
+      'playerContinuationExternalUrlOriginRejectedCount',
+      'playerContinuationExternalUrlShapeIdentifierCount',
+      'playerContinuationExternalUrlShapeMemberCount',
+      'playerContinuationExternalUrlShapeTemplateCount',
+      'playerContinuationExternalUrlShapeConcatCount',
+      'playerContinuationExternalUrlShapeCallCount',
+      'playerContinuationExternalUrlShapeConditionalCount',
+      'playerContinuationExternalUrlShapeOtherCount',
     ].filter((key) => Object.prototype.hasOwnProperty.call(raw, key))
       .map((key) => [key, Math.min(256, nonNegative(raw[key]))])),
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationStatusBuckets')
@@ -980,6 +990,16 @@ function sanitizeNetworkExecutionDelta(raw) {
       'playerContinuationExternalBodyRejectedDelta',
       'playerContinuationExternalIntentRejectedDelta',
       'playerContinuationExternalStaticCandidateAcceptedDelta',
+      'playerContinuationExternalUrlValueUnresolvedDelta',
+      'playerContinuationExternalUrlAddressRejectedDelta',
+      'playerContinuationExternalUrlOriginRejectedDelta',
+      'playerContinuationExternalUrlShapeIdentifierDelta',
+      'playerContinuationExternalUrlShapeMemberDelta',
+      'playerContinuationExternalUrlShapeTemplateDelta',
+      'playerContinuationExternalUrlShapeConcatDelta',
+      'playerContinuationExternalUrlShapeCallDelta',
+      'playerContinuationExternalUrlShapeConditionalDelta',
+      'playerContinuationExternalUrlShapeOtherDelta',
     ].filter((key) => Object.prototype.hasOwnProperty.call(raw, key))
       .map((key) => [key, signed(raw[key], 256)])),
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationStatusBucketDelta')

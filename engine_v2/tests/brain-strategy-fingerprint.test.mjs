@@ -324,7 +324,8 @@ assert(generator.includes("async function continuationExternalPlayerScriptBootst
 assert(generator.includes("function continuationBootstrapDiagnostics("));
 assert(generatorMaterial(generator,"player_response_continuation_v1").includes("continuation_external_fetch_accepted"));
 assert(!generatorMaterial(generator,"external_player_script_request_bootstrap_v1").includes("continuationExternalPlayerScriptBootstrap"));
-const continuationExternalTraceChanged=generator.replace("continuation_external_static_url_rejected","continuation_external_static_url_rejected_test");
+assert(generator.includes("function continuationUrlRejected("));
+const continuationExternalTraceChanged=generator.replace("continuation_external_url_shape_member","continuation_external_url_shape_member_test");
 assert.notEqual(generatorMaterial(generator,"player_response_continuation_v1"),generatorMaterial(continuationExternalTraceChanged,"player_response_continuation_v1"));
 assert.equal(generatorMaterial(generator,"external_player_script_request_bootstrap_v1"),generatorMaterial(continuationExternalTraceChanged,"external_player_script_request_bootstrap_v1"));
 console.log("Brain continuation diagnostic fingerprint isolation passed");

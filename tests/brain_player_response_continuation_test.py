@@ -64,7 +64,7 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(/^https:\/\/player\.example\/api\/noise-\d+$/.test(url))
     return response(url,'text/html','<html>noise-only</html>');
   if(url==='https://player.example/assets/reader.js')return response(url,'application/javascript',
-    'const e={post:function(){},get:function(){}};e.post("/api/session",{file:"fixture-id"});e.get("/login");e.post("/comment",{video:"fixture-id"});');
+    'const e={post:function(){},get:function(){}};e.post("/api/session",{file:"fixture-id"});e.get("/login");e.post("/comment",{video:"fixture-id"});e.get(runtimeConfig.mediaUrl);');
   if(url==='https://player.example/api/session')return method==='POST'&&body==='{"file":"fixture-id"}'
     ?response(url,'text/html','<html><script>fetch("/api/handshake",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session:"runtime-only-session"})});fetch("https://evil.example/api/stream");fetch("/login");</script></html>')
     :response(url,'application/json','{"error":"bad-session"}',400);
@@ -167,6 +167,8 @@ assert new["causal"].get("continuation_external_member_call_seen", 0) >= 3, new
 assert new["causal"].get("continuation_external_call_seen", 0) >= 3, new
 assert new["causal"].get("continuation_external_static_candidate_accepted", 0) >= 1, new
 assert new["causal"].get("continuation_external_intent_rejected", 0) >= 2, new
+assert new["causal"].get("continuation_external_url_value_unresolved", 0) >= 1, new
+assert new["causal"].get("continuation_external_url_shape_member", 0) >= 1, new
 assert new["causal"].get("continuation_external_row_extracted", 0) >= 1, new
 assert new["causal"].get("continuation_external_row_executed", 0) >= 1, new
 assert new["causal"].get("continuation_external_doc_produced", 0) >= 1, new

@@ -45,6 +45,16 @@ _CONTINUATION_INTERNAL_FIELDS = (
     "playerContinuationExternalBodyRejectedCount",
     "playerContinuationExternalIntentRejectedCount",
     "playerContinuationExternalStaticCandidateAcceptedCount",
+    "playerContinuationExternalUrlValueUnresolvedCount",
+    "playerContinuationExternalUrlAddressRejectedCount",
+    "playerContinuationExternalUrlOriginRejectedCount",
+    "playerContinuationExternalUrlShapeIdentifierCount",
+    "playerContinuationExternalUrlShapeMemberCount",
+    "playerContinuationExternalUrlShapeTemplateCount",
+    "playerContinuationExternalUrlShapeConcatCount",
+    "playerContinuationExternalUrlShapeCallCount",
+    "playerContinuationExternalUrlShapeConditionalCount",
+    "playerContinuationExternalUrlShapeOtherCount",
 )
 _CONTINUATION_INTERNAL_DELTA_FIELDS = (
     "playerContinuationInvocationDelta",
@@ -73,6 +83,16 @@ _CONTINUATION_INTERNAL_DELTA_FIELDS = (
     "playerContinuationExternalBodyRejectedDelta",
     "playerContinuationExternalIntentRejectedDelta",
     "playerContinuationExternalStaticCandidateAcceptedDelta",
+    "playerContinuationExternalUrlValueUnresolvedDelta",
+    "playerContinuationExternalUrlAddressRejectedDelta",
+    "playerContinuationExternalUrlOriginRejectedDelta",
+    "playerContinuationExternalUrlShapeIdentifierDelta",
+    "playerContinuationExternalUrlShapeMemberDelta",
+    "playerContinuationExternalUrlShapeTemplateDelta",
+    "playerContinuationExternalUrlShapeConcatDelta",
+    "playerContinuationExternalUrlShapeCallDelta",
+    "playerContinuationExternalUrlShapeConditionalDelta",
+    "playerContinuationExternalUrlShapeOtherDelta",
 )
 _SENSITIVE_FIELD = re.compile(r"key|token|auth|signature|secret|password|cookie|session|nonce", re.IGNORECASE)
 _RESPONSE_FIELD = re.compile(

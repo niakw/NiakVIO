@@ -95,6 +95,16 @@ _BRAIN_CAUSAL_EVENT_FIELDS = {
     "continuation_external_body_rejected": ("playerContinuationExternalBodyRejectedCount", "playerContinuationExternalBodyRejectedDelta"),
     "continuation_external_intent_rejected": ("playerContinuationExternalIntentRejectedCount", "playerContinuationExternalIntentRejectedDelta"),
     "continuation_external_static_candidate_accepted": ("playerContinuationExternalStaticCandidateAcceptedCount", "playerContinuationExternalStaticCandidateAcceptedDelta"),
+    "continuation_external_url_value_unresolved": ("playerContinuationExternalUrlValueUnresolvedCount", "playerContinuationExternalUrlValueUnresolvedDelta"),
+    "continuation_external_url_address_rejected": ("playerContinuationExternalUrlAddressRejectedCount", "playerContinuationExternalUrlAddressRejectedDelta"),
+    "continuation_external_url_origin_rejected": ("playerContinuationExternalUrlOriginRejectedCount", "playerContinuationExternalUrlOriginRejectedDelta"),
+    "continuation_external_url_shape_identifier": ("playerContinuationExternalUrlShapeIdentifierCount", "playerContinuationExternalUrlShapeIdentifierDelta"),
+    "continuation_external_url_shape_member": ("playerContinuationExternalUrlShapeMemberCount", "playerContinuationExternalUrlShapeMemberDelta"),
+    "continuation_external_url_shape_template": ("playerContinuationExternalUrlShapeTemplateCount", "playerContinuationExternalUrlShapeTemplateDelta"),
+    "continuation_external_url_shape_concat": ("playerContinuationExternalUrlShapeConcatCount", "playerContinuationExternalUrlShapeConcatDelta"),
+    "continuation_external_url_shape_call": ("playerContinuationExternalUrlShapeCallCount", "playerContinuationExternalUrlShapeCallDelta"),
+    "continuation_external_url_shape_conditional": ("playerContinuationExternalUrlShapeConditionalCount", "playerContinuationExternalUrlShapeConditionalDelta"),
+    "continuation_external_url_shape_other": ("playerContinuationExternalUrlShapeOtherCount", "playerContinuationExternalUrlShapeOtherDelta"),
 }
 
 
