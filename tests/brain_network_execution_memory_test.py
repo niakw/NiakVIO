@@ -671,6 +671,44 @@ assert queue.network_diagnostic_complete(
     "player_response_continuation_v1",
 ) is True
 
+exact_role_force = {
+    "sourceProfile": "player_response_continuation_v1",
+    "profile": "document_request_contract_mining_v2",
+    "failureClass": "media_extraction_gap",
+    "sourceRepairRunId": "46332186225",
+    "parentArtifactSha256": "d" * 64,
+}
+true_exact_row = continuation_enriched["experimentMemory"]["entries"][0]
+true_exact_row["lastObservedRunId"] = 46332186225
+false_exact_row = zero_enriched["experimentMemory"]["entries"][0]
+false_exact_row["lastObservedRunId"] = 46332186225
+assert queue.exact_force_source_causal_exercise(
+    {"experimentMemory": {"entries": [true_exact_row]}},
+    "shuttletv-role-regression",
+    exact_role_force,
+) is True
+assert queue.exact_force_source_causal_exercise(
+    {"experimentMemory": {"entries": [false_exact_row]}},
+    "shuttletv-role-regression",
+    exact_role_force,
+) is False
+unknown_exact_row = {
+    **continuation_target,
+    "lastObservedRunId": 46332186225,
+}
+unknown_exact_row.pop("networkExecutionSummary", None)
+unknown_exact_row.pop("networkExecutionDelta", None)
+assert queue.exact_force_source_causal_exercise(
+    {"experimentMemory": {"entries": [unknown_exact_row]}},
+    "shuttletv-role-regression",
+    exact_role_force,
+) is None
+assert queue.exact_force_source_causal_exercise(
+    {"experimentMemory": {"entries": [true_exact_row]}},
+    "shuttletv-role-regression",
+    {**exact_role_force, "sourceRepairRunId": "46332186226"},
+) is None
+
 # Executed network evidence must change the next causal action. A scripted
 # request miner that emitted real requests, received some 2xx responses, but
 # hit a 4xx-heavy HTML-only surface should try the existing session-bootstrap

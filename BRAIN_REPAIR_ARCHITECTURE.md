@@ -1962,3 +1962,6 @@ Le pont exact Repair → Learning ne considère pas un ancien agrégat réseau g
 
 ## 2026-11-30 — Classe causale du replay exact
 Un replay diagnostique d'un `sourceProfile` admis par un FORCE exact-parent utilise la classe causale du handoff FORCE lorsque ce handoff concerne exactement le profil rejoué. La ligne négative Repair reste immuable et peut conserver une classe historique plus superficielle. Cette séparation évite de rejouer un Bloc de media extraction dans une famille planner `search_gap` obsolète, sans transformer le handoff en preuve ni en autorité de mutation. En cas de profil source différent ou de handoff absent, la classe historique reste le fallback fail-closed.
+
+## 2026-11-30 — Autorité du successeur FORCE conditionnée à l'exercice du Bloc source
+Un handoff FORCE exact-parent n'autorise son profil successeur que si la ligne d'expérience exacte du `sourceProfile` porte une télémétrie de rôle suffisante et que `strategy_causal_exercise_observed` vaut `true`. `false` ou inconnu invalide uniquement la préférence successeur issue de ce handoff ; la classe causale raffinée est conservée afin que le planner choisisse une autre capacité installée. Cette règle empêche un simple trafic provider global ou un `executionObserved=true` de faire croire qu'une continuation, un bootstrap de script ou un contrat de requête a réellement été exercé.

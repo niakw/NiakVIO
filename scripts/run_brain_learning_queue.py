@@ -983,6 +983,55 @@ def diagnostic_replay_failure_class(
     return fallback if re.fullmatch(r"[a-z][a-z0-9_]{1,63}", fallback) else "media_extraction_gap"
 
 
+def exact_force_source_causal_exercise(
+    state: dict[str, Any],
+    provider_id: str,
+    exact_force: dict[str, Any] | None,
+) -> bool | None:
+    """Return role-attributed exercise for the exact FORCE source experiment.
+
+    The successor handoff is valid only when its source implementation has been
+    causally exercised on the exact parent/run. Generic provider traffic and a
+    historical execution flag are deliberately insufficient.
+    """
+    if not isinstance(state, dict) or not isinstance(exact_force, dict):
+        return None
+    provider = norm(provider_id)
+    profile = str(exact_force.get("sourceProfile") or "").strip().casefold()
+    parent_sha = str(exact_force.get("parentArtifactSha256") or "").strip().casefold()
+    source_run = str(exact_force.get("sourceRepairRunId") or "").strip()
+    if (
+        not provider
+        or not re.fullmatch(r"[a-z][a-z0-9_]*_v[0-9]+", profile)
+        or not re.fullmatch(r"[0-9a-f]{64}", parent_sha)
+        or not source_run.isdigit()
+    ):
+        return None
+    memory = state.get("experimentMemory") if isinstance(state.get("experimentMemory"), dict) else {}
+    verdicts: set[bool] = set()
+    matched = 0
+    for row in memory.get("entries") or []:
+        if not isinstance(row, dict):
+            continue
+        if (
+            norm(row.get("providerId")) != provider
+            or str(row.get("profile") or "").strip().casefold() != profile
+            or str(row.get("parentArtifactSha256") or "").strip().casefold() != parent_sha
+            or str(row.get("lastObservedRunId") or "").strip() != source_run
+            or row.get("executionObserved") is not True
+        ):
+            continue
+        matched += 1
+        summary = sanitize_network_execution_summary(row.get("networkExecutionSummary"))
+        delta = sanitize_network_execution_delta(row.get("networkExecutionDelta"))
+        verdict = strategy_causal_exercise_observed(profile, summary, delta)
+        if isinstance(verdict, bool):
+            verdicts.add(verdict)
+    if matched != 1 or len(verdicts) != 1:
+        return None
+    return next(iter(verdicts))
+
+
 def diagnostic_replay_memory(
     state: dict[str, Any],
     target: dict[str, Any],
@@ -3451,21 +3500,53 @@ def main() -> int:
                             phase_learning_state,
                             provider_id,
                         )
-                    # One newly persisted FORCE frontier outranks the older
-                    # Learning memory for the first phase attempt only. Later
-                    # attempts use current phase memory and rotate normally.
+                    # One newly persisted FORCE frontier may outrank older
+                    # Learning memory on the first phase attempt only, but its
+                    # successor is not causal authority until role-attributed
+                    # telemetry proves that sourceProfile actually exercised
+                    # its own request capability.
+                    exact_force_causal = exact_force_source_causal_exercise(
+                        phase_learning_state,
+                        provider_id,
+                        exact_force,
+                    )
                     if (exact_force is not None and attempts_this_phase == 0
                             and not resolver_replay and not request_contract_replay):
-                        followup = exact_force
-                        print(
-                            "FIELD_BRAIN_FORCE_EXACT_FOLLOWUP_CONSUMED "
-                            f"provider={provider_id} run={exact_force['sourceRepairRunId']} "
-                            f"parent={exact_force['parentArtifactSha256'][:12]} "
-                            f"profile={exact_force['profile']} "
-                            f"successful_player_delta={int(exact_force['successfulPlayerResponseDelta'])} "
-                            "proof_authority=false publication=false",
-                            flush=True,
-                        )
+                        if exact_force_causal is True:
+                            followup = exact_force
+                            print(
+                                "FIELD_BRAIN_FORCE_EXACT_FOLLOWUP_CONSUMED "
+                                f"provider={provider_id} run={exact_force['sourceRepairRunId']} "
+                                f"parent={exact_force['parentArtifactSha256'][:12]} "
+                                f"profile={exact_force['profile']} "
+                                f"successful_player_delta={int(exact_force['successfulPlayerResponseDelta'])} "
+                                "source_causal_exercise=true "
+                                "proof_authority=false publication=false",
+                                flush=True,
+                            )
+                        else:
+                            # Remove only the same successor preference carried
+                            # by this unproven FORCE handoff. Keep its refined
+                            # failure class so the planner can rotate to another
+                            # installed media-extraction capability.
+                            if (
+                                handoff_valid
+                                and handoff_profile == str(exact_force.get("profile") or "")
+                                and handoff_failure == str(exact_force.get("failureClass") or "")
+                            ):
+                                preferred_profile = ""
+                                preferred_failure_class = ""
+                                causal_failure_class = str(
+                                    exact_force.get("failureClass") or causal_failure_class
+                                ).strip().casefold()
+                            print(
+                                "FIELD_BRAIN_FORCE_EXACT_FOLLOWUP_SKIPPED "
+                                f"provider={provider_id} run={exact_force['sourceRepairRunId']} "
+                                f"source_profile={exact_force.get('sourceProfile') or 'none'} "
+                                f"source_causal_exercise={str(exact_force_causal).lower() if isinstance(exact_force_causal, bool) else 'unknown'} "
+                                "action=planner-rotation proof_authority=false publication=false",
+                                flush=True,
+                            )
                     if followup is not None:
                         preferred_profile = followup["profile"]
                         preferred_failure_class = followup["failureClass"]
