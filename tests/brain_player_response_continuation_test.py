@@ -159,10 +159,7 @@ assert len(session_calls) == 1 and session_calls[0]["redirect"] == "manual", new
 player_path_calls = [row for row in new["calls"] if row["url"] in {
     "https://player.example/watch/bootstrap", "https://player.example/embed/bootstrap",
 }]
-assert {row["url"] for row in player_path_calls} == {
-    "https://player.example/watch/bootstrap", "https://player.example/embed/bootstrap",
-}, new
-assert all(row["method"] == "GET" and row["redirect"] == "manual" for row in player_path_calls), new
+assert not player_path_calls, new
 assert not any(row["url"] == "https://player.example/display" for row in new["calls"]), new
 assert not any(row["url"] == "https://player.example/account/watch/private" for row in new["calls"]), new
 assert session_calls[0]["body"] == '{"file":"fixture-id"}', new
@@ -187,6 +184,9 @@ assert new["causal"].get("continuation_external_url_shape_identifier", 0) >= 1, 
 assert new["causal"].get("continuation_external_url_identifier_collected_unresolved", 0) >= 1, new
 assert new["causal"].get("continuation_external_url_identifier_rhs_member", 0) >= 1, new
 assert new["causal"].get("continuation_external_intent_rejected", 0) >= 2, new
+assert new["causal"].get("continuation_external_intent_player_path_rejected", 0) >= 2, new
+assert new["causal"].get("continuation_external_intent_sensitive_rejected", 0) >= 2, new
+assert new["causal"].get("continuation_external_intent_other_rejected", 0) >= 1, new
 assert new["causal"].get("continuation_external_url_value_unresolved", 0) >= 1, new
 assert new["causal"].get("continuation_external_url_shape_member", 0) >= 1, new
 assert new["causal"].get("continuation_external_row_extracted", 0) >= 1, new

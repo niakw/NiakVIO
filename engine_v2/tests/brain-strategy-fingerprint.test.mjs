@@ -205,20 +205,6 @@ for (const unaffected of ["document_request_contract_mining_v1","player_media_ex
 }
 console.log("Brain bounded conditional URL compiler fingerprint isolation passed");
 
-const playerIntentNeedle = "function bootstrapPlayerPathIntent(path){";
-assert(generator.includes(playerIntentNeedle), "bounded player path intent helper missing from generator");
-const playerIntentChanged = generator.replace(
-  playerIntentNeedle,
-  "function bootstrapPlayerPathIntent(path){/* player-path-intent-change */",
-);
-assert.notEqual(playerIntentChanged, generator);
-for (const affected of ["document_request_contract_mining_v2","document_request_contract_mining_v3","provider_session_bootstrap_replay_v1","external_player_script_request_bootstrap_v1","player_response_continuation_v1"]) {
-  assert.notEqual(generatorMaterial(generator, affected), generatorMaterial(playerIntentChanged, affected), `player path intent change must refresh ${affected}`);
-}
-for (const unaffected of ["document_request_contract_mining_v1","player_media_extractor_v1","runtime_response_salvage_v1"]) {
-  assert.equal(generatorMaterial(generator, unaffected), generatorMaterial(playerIntentChanged, unaffected), `player path intent change must not refresh ${unaffected}`);
-}
-console.log("Brain bounded player-path intent fingerprint isolation passed");
 
 
 const commaDeclaratorNeedle = "function jsStaticDeclarationRows(text){";
@@ -372,10 +358,20 @@ assert(generatorMaterial(generator,"player_response_continuation_v1").includes("
 assert(!generatorMaterial(generator,"external_player_script_request_bootstrap_v1").includes("continuationExternalPlayerScriptBootstrap"));
 assert(generator.includes("function continuationUrlRejected("));
 assert(generator.includes("function continuationIdentifierBinding("));
+assert(generator.includes("function continuationIntentRejected("));
 const continuationUrlShapePrefix = "continuation_external_url_identifier_rhs_";
 assert(generator.includes(continuationUrlShapePrefix), "continuation URL-shape diagnostic prefix must exist in generator source");
 const continuationExternalTraceChanged=generator.replace(continuationUrlShapePrefix,continuationUrlShapePrefix+"test_");
 assert.notEqual(continuationExternalTraceChanged, generator, "continuation URL-shape diagnostic fixture must mutate current generator bytes");
 assert.notEqual(generatorMaterial(generator,"player_response_continuation_v1"),generatorMaterial(continuationExternalTraceChanged,"player_response_continuation_v1"));
 assert.equal(generatorMaterial(generator,"external_player_script_request_bootstrap_v1"),generatorMaterial(continuationExternalTraceChanged,"external_player_script_request_bootstrap_v1"));
+const continuationIntentTraceChanged=generator.replace(
+  "continuation_external_intent_player_path_rejected",
+  "continuation_external_intent_player_path_rejected_test",
+);
+assert.notEqual(continuationIntentTraceChanged, generator);
+assert.notEqual(generatorMaterial(generator,"player_response_continuation_v1"),generatorMaterial(continuationIntentTraceChanged,"player_response_continuation_v1"));
+for(const older of ["external_player_script_request_bootstrap_v1","document_request_contract_mining_v2","provider_session_bootstrap_replay_v1"]){
+  assert.equal(generatorMaterial(generator,older),generatorMaterial(continuationIntentTraceChanged,older));
+}
 console.log("Brain continuation diagnostic fingerprint isolation passed");

@@ -181,6 +181,9 @@ trace_result = {
             "continuation_external_static_url_rejected": 26,
             "continuation_external_body_rejected": 27,
             "continuation_external_intent_rejected": 28,
+            "continuation_external_intent_sensitive_rejected": 50,
+            "continuation_external_intent_player_path_rejected": 51,
+            "continuation_external_intent_other_rejected": 52,
             "continuation_external_static_candidate_accepted": 29,
             "continuation_external_url_value_unresolved": 30,
             "continuation_external_url_address_rejected": 31,
@@ -232,6 +235,9 @@ assert trace_summary["playerContinuationExternalXhrCallCount"] == 25, trace_summ
 assert trace_summary["playerContinuationExternalStaticUrlRejectedCount"] == 26, trace_summary
 assert trace_summary["playerContinuationExternalBodyRejectedCount"] == 27, trace_summary
 assert trace_summary["playerContinuationExternalIntentRejectedCount"] == 28, trace_summary
+assert trace_summary["playerContinuationExternalIntentSensitiveRejectedCount"] == 50, trace_summary
+assert trace_summary["playerContinuationExternalIntentPlayerPathRejectedCount"] == 51, trace_summary
+assert trace_summary["playerContinuationExternalIntentOtherRejectedCount"] == 52, trace_summary
 assert trace_summary["playerContinuationExternalStaticCandidateAcceptedCount"] == 29, trace_summary
 assert trace_summary["playerContinuationExternalUrlValueUnresolvedCount"] == 30, trace_summary
 assert trace_summary["playerContinuationExternalUrlAddressRejectedCount"] == 31, trace_summary
@@ -280,6 +286,9 @@ assert trace_delta["playerContinuationExternalXhrCallDelta"] == 25, trace_delta
 assert trace_delta["playerContinuationExternalStaticUrlRejectedDelta"] == 26, trace_delta
 assert trace_delta["playerContinuationExternalBodyRejectedDelta"] == 27, trace_delta
 assert trace_delta["playerContinuationExternalIntentRejectedDelta"] == 28, trace_delta
+assert trace_delta["playerContinuationExternalIntentSensitiveRejectedDelta"] == 50, trace_delta
+assert trace_delta["playerContinuationExternalIntentPlayerPathRejectedDelta"] == 51, trace_delta
+assert trace_delta["playerContinuationExternalIntentOtherRejectedDelta"] == 52, trace_delta
 assert trace_delta["playerContinuationExternalStaticCandidateAcceptedDelta"] == 29, trace_delta
 assert trace_delta["playerContinuationExternalUrlValueUnresolvedDelta"] == 30, trace_delta
 assert trace_delta["playerContinuationExternalUrlAddressRejectedDelta"] == 31, trace_delta
