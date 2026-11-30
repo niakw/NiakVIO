@@ -1024,8 +1024,25 @@ def main() -> int:
     run(sys.executable, "scripts/validate_published_provider_config.py")
 
     candidate_guard_env = os.environ.copy()
-    if args.mode == "repair":
+    # A representative FORCE is the same isolated/current-byte mutation scope
+    # as targeted Repair. Re-running the portfolio-wide sanitizer on unchanged
+    # source before even reaching Brain costs ~8 minutes per representative.
+    # Preserve the FULL global guard in CORE - Workflow Gate on the SHA, and
+    # never turn a targeted check into all-provider validation authority.
+    scoped_sanitizer_guard = (
+        args.mode == "repair"
+        or (args.mode == "force" and 0 < len(targets) <= 2)
+    )
+    if scoped_sanitizer_guard:
         candidate_guard_env["NUVIO_PROVIDER_FILTER"] = ",".join(targets)
+    print(
+        "FIELD_PROVIDER_SANITIZER_PREFLIGHT "
+        f"mode={args.mode} providers={len(targets)} "
+        f"scope={'targeted' if scoped_sanitizer_guard else 'full'} "
+        "global_nonregression_required=true "
+        "publication_authority=false",
+        flush=True,
+    )
     for test in (
         "tests/provider_js_lego_ownership_test.py",
         "tests/global_stream_output_guard_test.py",

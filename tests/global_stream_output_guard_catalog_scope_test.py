@@ -36,4 +36,13 @@ assert result.returncode == 0, (
     f"stdout={result.stdout[-4000:]}\nstderr={result.stderr[-4000:]}"
 )
 assert "scope=targeted" in result.stdout, result.stdout
+# Full published-catalogue safety remains checked in CORE - Workflow Gate.
+# The single-provider FORCE/Repair precheck must never waste minutes running
+# that same portfolio-wide test before it even generates a candidate.
+pipeline = (ROOT / "scripts/run_provider_repair_pipeline_v6.py").read_text(encoding="utf-8")
+assert 'args.mode == "repair"' in pipeline
+assert 'args.mode == "force" and 0 < len(targets) <= 2' in pipeline
+assert 'candidate_guard_env["NUVIO_PROVIDER_FILTER"] = ",".join(targets)' in pipeline
+core_gate = (ROOT / ".github/workflows/github-actions-gate.yml").read_text(encoding="utf-8")
+assert "python3 tests/global_stream_output_guard_test.py" in core_gate
 print(f"Global stream output guard catalogue scope contract passed target={target} authority=provider_catalog")
