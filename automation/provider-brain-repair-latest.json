@@ -10,14 +10,14 @@
     "shuttletv"
   ],
   "effectiveWaves": 1,
-  "elapsedSeconds": 57.153,
+  "elapsedSeconds": 59.587,
   "executionModel": "family-batched-multi-wave-brain-repair",
   "experienceMemory": {
     "operationalProviderCount": 6,
     "providerCount": 142,
     "schemaVersion": 2,
-    "sourceRunId": "46487674039-pre-repair",
-    "sourceSha": "a8dd30cf69e3170deacab922f2057718cd4bcdb7",
+    "sourceRunId": "46498464045-pre-repair",
+    "sourceSha": "283c32be0963126b3b853179a7b09561f001a5d4",
     "strategyCount": 4
   },
   "familyFrontierPendingProviders": [],
@@ -72,7 +72,7 @@
     "durableProviders": [],
     "durableRecordCount": 0,
     "recoveredRecordCount": 0,
-    "reportCount": 159
+    "reportCount": 160
   },
   "postAdvisorConvergenceWaveReserved": false,
   "processedProviderCount": 1,
@@ -106,7 +106,7 @@
   "shardCount": 1,
   "shardIndex": 0,
   "skippedEnvironmentProviders": [],
-  "sourceCensusRunId": "46487674039-pre-repair",
+  "sourceCensusRunId": "46498464045-pre-repair",
   "strictWaveCap": true,
   "timeBudgetExhausted": false,
   "timeBudgetSeconds": 600,
@@ -132,7 +132,7 @@
                 "profile": "player_response_continuation_v1",
                 "provider": "shuttletv",
                 "reasonCode": "",
-                "repairSha256": "f202c77db761ff04710468054653e7d2b1352a668c01dc26b5121b9e8c46b185",
+                "repairSha256": "884163dd89def17b8ad9e00504a0c3ffb2f7627e222d6608b4866f9b61594370",
                 "round": 1,
                 "status": "generated"
               },
@@ -142,7 +142,7 @@
                 "profile": "player_response_continuation_v1",
                 "provider": "shuttletv",
                 "reasonCode": "sandbox_diagnostic_progress",
-                "repairSha256": "f202c77db761ff04710468054653e7d2b1352a668c01dc26b5121b9e8c46b185",
+                "repairSha256": "884163dd89def17b8ad9e00504a0c3ffb2f7627e222d6608b4866f9b61594370",
                 "round": 1,
                 "status": ""
               }
@@ -217,31 +217,31 @@
                   "documentRequestMining": true,
                   "maxDepth": 6,
                   "maxEmbeds": 36,
-                  "maxPages": 20,
+                  "maxPages": 22,
                   "maxRecipePasses": 6,
-                  "recipePolicy": "current_plus_provider_peer",
+                  "recipePolicy": "current_plus_provider",
                   "responseSalvage": true,
                   "roleOrder": [
-                    "search",
                     "api",
                     "detail",
                     "player",
                     "source",
                     "episode",
-                    "other"
+                    "other",
+                    "search"
                   ],
-                  "routePolicy": "owned_plus_peer_generic",
+                  "routePolicy": "owned_plus_peer",
                   "sessionBootstrap": false,
                   "terminalOnly": false
                 },
-                "llmAdvisorExperimentFingerprint": "f2a2833e94d6b7be4be92e37231150d89e3157e5e62018fca60496728f54cc1d",
+                "llmAdvisorExperimentFingerprint": "a3dfa57ed088d1a3515059308779926d545a36017bf4b66d0f476b51f9893e5d",
                 "llmAdvisorExplorationRescue": false,
                 "llmAdvisorFailureCompatibility": "exact-rebound",
                 "llmAdvisorGuidanceKind": "meta-gap-synthesis",
                 "llmAdvisorProfile": "search_contract_inference_v1",
                 "llmAdvisorRescue": false,
                 "llmAdvisorSourceFailureClass": "search_gap",
-                "llmAdvisorStrategy": "meta-gap-route-terminal-fallback",
+                "llmAdvisorStrategy": "meta_gap_route_terminal_fallback",
                 "metaGapEscalated": false,
                 "negativeMemoryMatches": 7,
                 "positiveProgramFingerprint": "",
