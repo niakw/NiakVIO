@@ -10,14 +10,14 @@
     "shuttletv"
   ],
   "effectiveWaves": 1,
-  "elapsedSeconds": 63.371,
+  "elapsedSeconds": 55.418,
   "executionModel": "family-batched-multi-wave-brain-repair",
   "experienceMemory": {
     "operationalProviderCount": 6,
     "providerCount": 142,
     "schemaVersion": 2,
-    "sourceRunId": "46326217409-pre-repair",
-    "sourceSha": "afab4c68a5abbb4eae71b042c17f8464cfc5f9ed",
+    "sourceRunId": "46332186225-pre-repair",
+    "sourceSha": "3fe8ea15028ea7dbe90e42fcbc7965f33180591b",
     "strategyCount": 4
   },
   "familyFrontierPendingProviders": [],
@@ -43,8 +43,8 @@
     "shuttletv": {
       "deepestStage": "player",
       "failureClass": "media_extraction_gap",
-      "fourXxCount": 0,
-      "fourXxDelta": 0,
+      "fourXxCount": 4,
+      "fourXxDelta": 4,
       "newPlayerResponseKinds": [
         "html"
       ],
@@ -60,8 +60,8 @@
       "sourceProfile": "player_response_continuation_v1",
       "successfulPlayerResponseCount": 2,
       "successfulPlayerResponseDelta": 2,
-      "successfulProviderRequestCount": 296,
-      "successfulProviderRequestDelta": 200
+      "successfulProviderRequestCount": 292,
+      "successfulProviderRequestDelta": 196
     }
   },
   "maxCodedPostExhaustionAttemptsPerProvider": 3,
@@ -72,7 +72,7 @@
     "durableProviders": [],
     "durableRecordCount": 0,
     "recoveredRecordCount": 0,
-    "reportCount": 148
+    "reportCount": 149
   },
   "postAdvisorConvergenceWaveReserved": false,
   "processedProviderCount": 1,
@@ -106,7 +106,7 @@
   "shardCount": 1,
   "shardIndex": 0,
   "skippedEnvironmentProviders": [],
-  "sourceCensusRunId": "46326217409-pre-repair",
+  "sourceCensusRunId": "46332186225-pre-repair",
   "strictWaveCap": true,
   "timeBudgetExhausted": false,
   "timeBudgetSeconds": 600,
@@ -132,7 +132,7 @@
                 "profile": "player_response_continuation_v1",
                 "provider": "shuttletv",
                 "reasonCode": "",
-                "repairSha256": "2085b1b0431e5d7568030b0df18635a523368802cc57d2375979dd7008022689",
+                "repairSha256": "62e025b4fe9f17906a1745445f615178e1b8be7e00255054946805c49bc8f57e",
                 "round": 1,
                 "status": "generated"
               },
@@ -142,7 +142,7 @@
                 "profile": "player_response_continuation_v1",
                 "provider": "shuttletv",
                 "reasonCode": "sandbox_diagnostic_progress",
-                "repairSha256": "2085b1b0431e5d7568030b0df18635a523368802cc57d2375979dd7008022689",
+                "repairSha256": "62e025b4fe9f17906a1745445f615178e1b8be7e00255054946805c49bc8f57e",
                 "round": 1,
                 "status": ""
               }
@@ -153,8 +153,8 @@
               "shuttletv": {
                 "deepestStage": "player",
                 "failureClass": "media_extraction_gap",
-                "fourXxCount": 0,
-                "fourXxDelta": 0,
+                "fourXxCount": 4,
+                "fourXxDelta": 4,
                 "newPlayerResponseKinds": [
                   "html"
                 ],
@@ -170,8 +170,8 @@
                 "sourceProfile": "player_response_continuation_v1",
                 "successfulPlayerResponseCount": 2,
                 "successfulPlayerResponseDelta": 2,
-                "successfulProviderRequestCount": 296,
-                "successfulProviderRequestDelta": 200
+                "successfulProviderRequestCount": 292,
+                "successfulProviderRequestDelta": 196
               }
             },
             "plans": {
@@ -180,7 +180,7 @@
                 "allowedProfiles": [
                   "player_response_continuation_v1"
                 ],
-                "baseExperimentExhausted": false,
+                "baseExperimentExhausted": true,
                 "exitReason": null,
                 "experimentExhausted": false,
                 "experimentGeneration": 2,
@@ -210,19 +210,40 @@
                   }
                 ],
                 "learningDisposition": "execute_bounded_evolved_strategy",
-                "llmAdvisorApplied": false,
-                "llmAdvisorConfidence": 0,
-                "llmAdvisorExperiment": {},
-                "llmAdvisorExperimentFingerprint": "",
+                "llmAdvisorApplied": true,
+                "llmAdvisorConfidence": 0.86,
+                "llmAdvisorExperiment": {
+                  "aliasSearch": true,
+                  "documentRequestMining": true,
+                  "maxDepth": 6,
+                  "maxEmbeds": 36,
+                  "maxPages": 20,
+                  "maxRecipePasses": 6,
+                  "recipePolicy": "current_plus_provider_peer",
+                  "responseSalvage": true,
+                  "roleOrder": [
+                    "search",
+                    "api",
+                    "detail",
+                    "player",
+                    "source",
+                    "episode",
+                    "other"
+                  ],
+                  "routePolicy": "owned_plus_peer_generic",
+                  "sessionBootstrap": false,
+                  "terminalOnly": false
+                },
+                "llmAdvisorExperimentFingerprint": "f2a2833e94d6b7be4be92e37231150d89e3157e5e62018fca60496728f54cc1d",
                 "llmAdvisorExplorationRescue": false,
-                "llmAdvisorFailureCompatibility": "",
-                "llmAdvisorGuidanceKind": "",
-                "llmAdvisorProfile": "",
+                "llmAdvisorFailureCompatibility": "exact-rebound",
+                "llmAdvisorGuidanceKind": "meta-gap-synthesis",
+                "llmAdvisorProfile": "search_contract_inference_v1",
                 "llmAdvisorRescue": false,
-                "llmAdvisorSourceFailureClass": "",
-                "llmAdvisorStrategy": "",
+                "llmAdvisorSourceFailureClass": "search_gap",
+                "llmAdvisorStrategy": "meta-gap-chain-terminal-fallback",
                 "metaGapEscalated": false,
-                "negativeMemoryMatches": 4,
+                "negativeMemoryMatches": 5,
                 "positiveProgramFingerprint": "",
                 "postExhaustionCandidateProfiles": [
                   "route_transition_graph_v2",
