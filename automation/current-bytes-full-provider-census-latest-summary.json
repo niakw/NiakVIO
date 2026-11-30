@@ -2,20 +2,16 @@
   "acceptanceBasis": "aggregate-operational-state-including-carried-evidence",
   "acceptanceReached": false,
   "acceptanceTarget": 84,
-  "acceptedPlayableProviderCount": 13,
+  "acceptedPlayableProviderCount": 9,
   "acceptedPlayableProviders": [
     "cinematheque-de-bretagne",
     "french-manga",
     "kurage",
-    "moviebox",
-    "movix-fr",
-    "nakios",
     "neko-sama",
     "papadustream",
     "purstream",
     "sadisflix",
     "voiranime-homes",
-    "wookafr",
     "zone-streaming"
   ],
   "brainQueue": [
@@ -94,11 +90,12 @@
   ],
   "debugStageCounts": {
     "provider_network_exception": 9,
-    "provider_network_http_error": 29,
-    "provider_network_zero_result": 76,
-    "provider_returned_streams": 17,
-    "provider_waf_challenge": 43,
-    "timeout": 13
+    "provider_network_http_error": 30,
+    "provider_network_zero_result": 74,
+    "provider_returned_streams": 12,
+    "provider_returned_wrong_content": 1,
+    "provider_waf_challenge": 42,
+    "timeout": 19
   },
   "debugStageProviders": {
     "provider_network_exception": [
@@ -120,6 +117,7 @@
       "persianstremio",
       "rivestream-app",
       "showbox",
+      "skstream",
       "vidfast",
       "voiranime-rip",
       "watchott",
@@ -132,7 +130,6 @@
       "allwish",
       "animesama-co",
       "animevostfr",
-      "boredflix",
       "cinemabz",
       "corsflix",
       "fawesome",
@@ -145,6 +142,7 @@
       "kidraz",
       "latestmovies",
       "moviebite",
+      "moviebox",
       "movix-fr",
       "nakios",
       "neobam",
@@ -166,16 +164,15 @@
       "cinematheque-de-bretagne",
       "french-manga",
       "kurage",
-      "moviebox",
-      "movix-fr",
-      "nakios",
       "neko-sama",
       "papadustream",
       "purstream",
       "sadisflix",
       "voiranime-homes",
-      "wookafr",
       "zone-streaming"
+    ],
+    "provider_returned_wrong_content": [
+      "sadisflix"
     ],
     "provider_waf_challenge": [
       "1jour1film0626",
@@ -207,10 +204,14 @@
       "anidb",
       "anime-sama",
       "anisama",
+      "boredflix",
       "flixhq",
       "hianime",
+      "movish",
+      "movix-fr",
+      "nakios",
       "reanime-to",
-      "sadisflix",
+      "showbox",
       "vuflix",
       "zone-streaming"
     ]
@@ -245,28 +246,27 @@
   "partialOkCount": 0,
   "partialOkProviders": [],
   "providerCount": 111,
-  "runId": 46424309497,
+  "runId": 46433814161,
   "schemaVersion": 3,
   "scope": "merged-shards",
   "statusCounts": {
     "CANDIDATE OK": 1,
-    "CHAIN REACHED": 20,
+    "CHAIN REACHED": 21,
     "DISABLED": 37,
     "FULL OK": 6,
     "HARNESS MISMATCH": 10,
-    "NO PROOF": 21,
+    "NO PROOF": 22,
     "PROOF REFRESH REQUIRED": 5,
-    "PROVIDER JS BROKEN": 2,
     "PROVIDER NETWORK BLOCKED": 2,
     "REGRESSION PROVIDER": 2,
     "ROUTE PROVEN": 5
   },
   "testedProviderCount": 95,
-  "triggerSha": "96fbf0ccdc64dbdb9abaaab19052f6ba33fa2c72",
-  "verifiedProviderCount": 1,
-  "verifiedProviders": [
-    "moviebox"
-  ],
-  "wrongContentProviderCount": 0,
-  "wrongContentProviders": []
+  "triggerSha": "6eac131bba9dae7e221e23076c979ad72e2dee4e",
+  "verifiedProviderCount": 0,
+  "verifiedProviders": [],
+  "wrongContentProviderCount": 1,
+  "wrongContentProviders": [
+    "sadisflix"
+  ]
 }
