@@ -114161,6 +114161,262 @@
     {
       "providerId": "shuttletv",
       "providerVersion": "*",
+      "parentArtifactSha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+      "parentAuthority": "",
+      "failureClass": "search_gap",
+      "signature": "a5acf1ae6fc3078e15bcfc89",
+      "profile": "search_contract_inference_v1",
+      "positiveProgramFingerprint": "",
+      "strategyImplementationFingerprint": "",
+      "llmAdvisorExperimentFingerprint": "cd7405ff412e002d7b9c1b24f9f64487b39c93917319de588224e370e5598a61",
+      "llmAdvisorExperiment": {
+        "aliasSearch": true,
+        "documentRequestMining": true,
+        "maxDepth": 6,
+        "maxEmbeds": 36,
+        "maxPages": 20,
+        "maxRecipePasses": 6,
+        "recipePolicy": "current_plus_provider_peer",
+        "responseSalvage": true,
+        "roleOrder": [
+          "search",
+          "api",
+          "detail",
+          "player",
+          "source",
+          "episode",
+          "other"
+        ],
+        "routePolicy": "owned_plus_peer_generic",
+        "sessionBootstrap": false,
+        "terminalOnly": false
+      },
+      "llmAdvisorGuidanceKind": "meta-gap-synthesis",
+      "llmAdvisorMetaGapGeneration": 0,
+      "experimentVariant": 4,
+      "experimentGeneration": 2,
+      "capabilityStrategy": "mixed_embed_resolver",
+      "observedPipelineStage": "detail",
+      "failures": 1,
+      "consecutiveFailures": 1,
+      "successes": 0,
+      "lastOutcome": "rejected",
+      "lastReason": "required_category_playable_proof:anime,movie,tv",
+      "executionObserved": true,
+      "networkExecutionSummary": {
+        "schemaVersion": 1,
+        "providerRequestCount": 336,
+        "successfulProviderRequestCount": 279,
+        "networkFailureCount": 20,
+        "statusBuckets": {
+          "2xx": 279,
+          "3xx": 0,
+          "4xx": 37,
+          "5xx": 0,
+          "network": 20
+        },
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "stages": [
+          "content_lookup",
+          "media",
+          "other",
+          "player",
+          "search"
+        ],
+        "deepestStage": "media",
+        "responseKinds": [
+          "html",
+          "json",
+          "text"
+        ],
+        "proofAuthority": false,
+        "publicationAuthority": false,
+        "rawAddressRetained": false,
+        "headersRetained": false,
+        "bodyRetained": false,
+        "successfulPlayerResponseCount": 96,
+        "playerResponseKinds": [
+          "html",
+          "json"
+        ],
+        "playerResponseFields": [
+          "background_color:string",
+          "description:string",
+          "display:string",
+          "edge_side_panel.preferred_width:number",
+          "edge_side_panel:object",
+          "icons:array",
+          "icons[].sizes:string",
+          "icons[].src:string",
+          "icons[].type:string",
+          "name:string",
+          "ovr_scope_extensions:array",
+          "ovr_scope_extensions[].pattern:string",
+          "prefer_related_applications:boolean",
+          "related_applications:array",
+          "related_applications[].id:string",
+          "related_applications[].platform:string",
+          "related_applications[].url:string",
+          "scope:string",
+          "short_name:string",
+          "start_url:string",
+          "theme_color:string"
+        ],
+        "playerScriptResourceCount": 164,
+        "playerInlineFieldCount": 256,
+        "playerContinuationRequestCount": 0,
+        "playerContinuationStatusBuckets": {
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "network": 0
+        },
+        "playerContinuationResponseKinds": [],
+        "externalScriptBootstrapRequestCount": 0,
+        "externalScriptBootstrapStatusBuckets": {
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "network": 0
+        },
+        "externalScriptBootstrapResponseKinds": [],
+        "playerScriptResourceKinds": [
+          "absolute_url",
+          "root_relative_url"
+        ],
+        "playerScriptResourceRoles": [
+          "chunk",
+          "other_script"
+        ],
+        "playerScriptResourceLocations": [
+          "inline_import",
+          "src_attribute"
+        ],
+        "playerScriptResourceOrigins": [
+          "cross_origin",
+          "same_origin"
+        ]
+      },
+      "networkExecutionDelta": {
+        "schemaVersion": 1,
+        "providerRequestDelta": 240,
+        "successfulProviderRequestDelta": 183,
+        "networkFailureDelta": 20,
+        "statusBucketDelta": {
+          "2xx": 183,
+          "3xx": 0,
+          "4xx": 37,
+          "5xx": 0,
+          "network": 20
+        },
+        "newMethods": [
+          "POST"
+        ],
+        "newStages": [
+          "content_lookup",
+          "media",
+          "other",
+          "player"
+        ],
+        "newResponseKinds": [
+          "json",
+          "text"
+        ],
+        "parentDeepestStage": "search",
+        "candidateDeepestStage": "media",
+        "stageRankDelta": 4,
+        "stageAdvanced": true,
+        "proofAuthority": false,
+        "publicationAuthority": false,
+        "rawAddressRetained": false,
+        "headersRetained": false,
+        "bodyRetained": false,
+        "successfulPlayerResponseDelta": 96,
+        "newPlayerResponseKinds": [
+          "html",
+          "json"
+        ],
+        "newPlayerResponseFields": [
+          "background_color:string",
+          "description:string",
+          "display:string",
+          "edge_side_panel.preferred_width:number",
+          "edge_side_panel:object",
+          "icons:array",
+          "icons[].sizes:string",
+          "icons[].src:string",
+          "icons[].type:string",
+          "name:string",
+          "ovr_scope_extensions:array",
+          "ovr_scope_extensions[].pattern:string",
+          "prefer_related_applications:boolean",
+          "related_applications:array",
+          "related_applications[].id:string",
+          "related_applications[].platform:string",
+          "related_applications[].url:string",
+          "scope:string",
+          "short_name:string",
+          "start_url:string",
+          "theme_color:string"
+        ],
+        "playerScriptResourceDelta": 164,
+        "playerInlineFieldDelta": 256,
+        "playerContinuationRequestDelta": 0,
+        "playerContinuationStatusBucketDelta": {
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "network": 0
+        },
+        "newPlayerContinuationResponseKinds": [],
+        "externalScriptBootstrapRequestDelta": 0,
+        "externalScriptBootstrapStatusBucketDelta": {
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "network": 0
+        },
+        "newExternalScriptBootstrapResponseKinds": [],
+        "newPlayerScriptResourceKinds": [
+          "absolute_url",
+          "root_relative_url"
+        ],
+        "newPlayerScriptResourceRoles": [
+          "chunk",
+          "other_script"
+        ],
+        "newPlayerScriptResourceLocations": [
+          "inline_import",
+          "src_attribute"
+        ],
+        "newPlayerScriptResourceOrigins": [
+          "cross_origin",
+          "same_origin"
+        ]
+      },
+      "causalExerciseObserved": true,
+      "lastExecutionEvidence": {
+        "streamsReturnedBefore": 0,
+        "streamsReturnedAfter": 11,
+        "streamsPlayableBefore": 0,
+        "streamsPlayableAfter": 0,
+        "identityContradictionsBefore": 0,
+        "identityContradictionsAfter": 20,
+        "explorationReason": "exploration_introduced_identity_contradiction"
+      },
+      "lastObservedRunId": 46339184313,
+      "lastObservedAt": "2026-11-30T02:14:53.015645+00:00"
+    },
+    {
+      "providerId": "shuttletv",
+      "providerVersion": "*",
       "parentArtifactSha256": "305cd1ffe29fc15b09d92f63406ecfe66a47447a485785c91a9bbfbcd13e9b6d",
       "parentAuthority": "",
       "failureClass": "search_gap",
