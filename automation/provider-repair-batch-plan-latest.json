@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceRunId": "46350879094-post-repair-candidate",
-  "sourceTriggerSha": "34e98373098b412a3a0eec8e6e47a8337785da2c",
+  "sourceRunId": "46352223904",
+  "sourceTriggerSha": "84273a49d555c5c017294a495bf454686852f6de",
   "unresolvedProviderCount": 66,
   "dynamicVariantProviderCount": 6,
   "dynamicVariantProviders": [
@@ -12,7 +12,9 @@
     "papadustream",
     "stigstream"
   ],
-  "lifecycleSuppressedDynamicProviders": [],
+  "lifecycleSuppressedDynamicProviders": [
+    "moviebox"
+  ],
   "dynamicVariantCurrentObservedProviders": [
     "1jour1film0626",
     "4khdhub",
@@ -33,7 +35,6 @@
     "anisama",
     "arrowtv",
     "boredflix",
-    "castle",
     "chillflix",
     "cinegram",
     "cinemabz",
@@ -59,14 +60,11 @@
     "fullanime",
     "hexa",
     "hianime",
-    "hindmoviez",
     "ihavenotv",
-    "internet-archive",
     "kehflix",
     "kidraz",
     "kurage",
     "latestmovies",
-    "meowtv",
     "moiflix",
     "moviebite",
     "moviebox",
@@ -74,7 +72,6 @@
     "moviesmod",
     "movish",
     "movix-fr",
-    "mugiwarastream",
     "nakios",
     "neko-sama",
     "neobam",
@@ -110,13 +107,12 @@
     "watch-cartoon-online",
     "watchott",
     "waveanime",
-    "webflix",
     "wookafr",
     "youtitou",
     "zone-streaming",
     "zone-telechargement"
   ],
-  "dynamicVariantFallbackUsed": false,
+  "dynamicVariantFallbackUsed": true,
   "groupCount": 29,
   "executionModel": {
     "default": "family/signature batch",
@@ -186,12 +182,14 @@
         "native-policy-reachable"
       ],
       "transportSignature": "native-policy-reachable",
-      "providerCount": 6,
+      "providerCount": 8,
       "providers": [
         "1jour1film0626",
         "arrowtv",
         "cinegram",
         "cinetimes",
+        "dulourd",
+        "fexini",
         "franime",
         "fullanime"
       ],
@@ -257,9 +255,8 @@
       ],
       "harnessTransportClasses": [],
       "transportSignature": "not-applicable",
-      "providerCount": 5,
+      "providerCount": 4,
       "providers": [
-        "anisama",
         "boredflix",
         "hianime",
         "vuflix",
@@ -274,15 +271,15 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:no-transport-evidence",
+      "groupId": "harness-compatibility|html_scraper|harness:native-policy-reachable",
       "repairScope": "harness-compatibility",
       "runtimeFamilies": [
-        "mixed_embed_resolver"
+        "html_scraper"
       ],
       "runtimeFamilySignature": "not-applicable",
       "causalIssueSignature": "not-applicable",
       "evidenceDepthSignature": "not-applicable",
-      "capabilityStrategy": "mixed_embed_resolver",
+      "capabilityStrategy": "html_scraper",
       "evidenceDepths": [
         "none"
       ],
@@ -290,15 +287,14 @@
         "waf_challenge"
       ],
       "harnessTransportClasses": [
-        "no-transport-evidence"
+        "native-policy-reachable"
       ],
-      "transportSignature": "no-transport-evidence",
-      "providerCount": 4,
+      "transportSignature": "native-policy-reachable",
+      "providerCount": 3,
       "providers": [
-        "dulourd",
-        "fexini",
-        "watch-cartoon-online",
-        "waveanime"
+        "aniflix-uno",
+        "animejlprovider",
+        "ihavenotv"
       ],
       "action": "domain/backend authority is unresolved, but current transport evidence must be reproduced through browser/native/residential clients before any Domain or provider mutation",
       "selectionAuthorities": [
@@ -407,15 +403,15 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "harness-compatibility|html_scraper|harness:native-policy-reachable",
+      "groupId": "harness-compatibility|mixed_embed_resolver|harness:browser-profile-only",
       "repairScope": "harness-compatibility",
       "runtimeFamilies": [
-        "html_scraper"
+        "mixed_embed_resolver"
       ],
       "runtimeFamilySignature": "not-applicable",
       "causalIssueSignature": "not-applicable",
       "evidenceDepthSignature": "not-applicable",
-      "capabilityStrategy": "html_scraper",
+      "capabilityStrategy": "mixed_embed_resolver",
       "evidenceDepths": [
         "none"
       ],
@@ -423,13 +419,13 @@
         "waf_challenge"
       ],
       "harnessTransportClasses": [
-        "native-policy-reachable"
+        "browser-profile-only"
       ],
-      "transportSignature": "native-policy-reachable",
+      "transportSignature": "browser-profile-only",
       "providerCount": 2,
       "providers": [
-        "aniflix-uno",
-        "animejlprovider"
+        "animeonsen",
+        "waveanime"
       ],
       "action": "domain/backend authority is unresolved, but current transport evidence must be reproduced through browser/native/residential clients before any Domain or provider mutation",
       "selectionAuthorities": [
@@ -563,39 +559,7 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "harness-compatibility|html_scraper|harness:no-transport-evidence",
-      "repairScope": "harness-compatibility",
-      "runtimeFamilies": [
-        "html_scraper"
-      ],
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "capabilityStrategy": "html_scraper",
-      "evidenceDepths": [
-        "none"
-      ],
-      "dominantIssues": [
-        "waf_challenge"
-      ],
-      "harnessTransportClasses": [
-        "no-transport-evidence"
-      ],
-      "transportSignature": "no-transport-evidence",
-      "providerCount": 1,
-      "providers": [
-        "ihavenotv"
-      ],
-      "action": "domain/backend authority is unresolved, but current transport evidence must be reproduced through browser/native/residential clients before any Domain or provider mutation",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:browser-profile-only",
+      "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-inconclusive",
       "repairScope": "harness-compatibility",
       "runtimeFamilies": [
         "mixed_embed_resolver"
@@ -611,12 +575,12 @@
         "waf_challenge"
       ],
       "harnessTransportClasses": [
-        "browser-profile-only"
+        "native-policy-inconclusive"
       ],
-      "transportSignature": "browser-profile-only",
+      "transportSignature": "native-policy-inconclusive",
       "providerCount": 1,
       "providers": [
-        "animeonsen"
+        "watch-cartoon-online"
       ],
       "action": "domain/backend authority is unresolved, but current transport evidence must be reproduced through browser/native/residential clients before any Domain or provider mutation",
       "selectionAuthorities": [
@@ -767,7 +731,7 @@
         "provider_zero_before_provider_network"
       ],
       "harnessTransportClasses": [
-        "no-transport-evidence"
+        "residential-exit-native-reachable"
       ],
       "transportSignature": "not-applicable",
       "providerCount": 1,
@@ -805,6 +769,36 @@
         "anime-sama"
       ],
       "action": "queue by signature for Brain learning; provider-local repair only after shared profiles fail",
+      "selectionAuthorities": [
+        "provider-census-status.json:brainCheckRequired"
+      ],
+      "dynamicVariantProviders": [],
+      "executionPolicy": "batch-first",
+      "providerLocalFallback": "only-after-shared-profile-failure"
+    },
+    {
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:none",
+      "repairScope": "learning",
+      "runtimeFamilies": [
+        "mixed_embed_resolver"
+      ],
+      "runtimeFamilySignature": "mixed_embed_resolver",
+      "causalIssueSignature": "timeout",
+      "evidenceDepthSignature": "none",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "evidenceDepths": [
+        "none"
+      ],
+      "dominantIssues": [
+        "timeout"
+      ],
+      "harnessTransportClasses": [],
+      "transportSignature": "not-applicable",
+      "providerCount": 1,
+      "providers": [
+        "anisama"
+      ],
+      "action": "domain/backend authority is unresolved but is not a prerequisite for read-only Brain diagnosis; learn from current runtime evidence while keeping production mutation gated",
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
