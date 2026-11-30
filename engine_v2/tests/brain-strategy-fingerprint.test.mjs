@@ -285,4 +285,26 @@ for(const older of ["document_request_contract_mining_v2","document_request_cont
 }
 assert.notEqual(material(liveV2Runtime,"external_player_script_request_bootstrap_v1"),
  material(runtimeWithoutExternal,"external_player_script_request_bootstrap_v1"));
+
 console.log("Brain external player-script fingerprint isolation passed");
+
+// Continuation-only causal diagnostics must refresh only the continuation
+// implementation fingerprint. They are diagnostic bytes, not a reason to
+// resurrect unrelated exhausted strategies.
+assert(generator.includes("function brainCausal("));
+assert(generatorMaterial(generator,"player_response_continuation_v1").includes("function brainCausal("));
+for(const older of ["external_player_script_request_bootstrap_v1","document_request_contract_mining_v2","provider_session_bootstrap_replay_v1"]){
+  assert(!generatorMaterial(generator,older).includes("function brainCausal("));
+}
+const continuationTraceChanged=generator.replace(
+  "function brainCausal(k){",
+  "function brainCausal(k){/* continuation-trace-change */",
+);
+assert.notEqual(
+  generatorMaterial(generator,"player_response_continuation_v1"),
+  generatorMaterial(continuationTraceChanged,"player_response_continuation_v1"),
+);
+for(const older of ["external_player_script_request_bootstrap_v1","document_request_contract_mining_v2","provider_session_bootstrap_replay_v1"]){
+  assert.equal(generatorMaterial(generator,older),generatorMaterial(continuationTraceChanged,older));
+}
+console.log("Brain continuation diagnostic fingerprint isolation passed");
