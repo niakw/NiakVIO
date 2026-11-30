@@ -2164,3 +2164,14 @@
 - Prochaine instrumentation Brain : distinguer 401/403/404/405/409/422/429/autre, GET/POST, body none/json/form/raw/autre et cookie présent/absent, sans valeur réseau persistée. Aucun header/session/cookie n'est ajouté par hypothèse.
 - Défaut Learning associé : malgré 8 rows réellement exécutées, `causalExerciseObserved` restait faux car `player_response_continuation_v1` exigeait historiquement une requête continuation. Le Brain sépare désormais **Bloc exercé** (row externe exécutée ou requête continuation) et **successeur autorisé** (requête continuation réellement émise). Un front interne exercé mais non transmissible est retenu au lieu de tourner vers un profil voisin.
 - Statut produit inchangé : **0 nouvelle réparation fonctionnelle certifiée**.
+
+## 2026-11-30 — Shuttletv retry 265 prepared: 4xx contract attribution
+- Retry 264 established the row-local frontier: **8/8 executed continuation rows return 4xx**, with 0 network error, 0 redirect and 0 document. The next experiment classifies those failures; it does not mutate their requests.
+- Qualified Brain target `e8cccaf4` adds bounded diagnostics only: 401/403/404/405/409/422/429/other, GET/POST, body kind and cookie-present/absent. It also separates **Bloc exercise** from **successor authority** so Learning holds an exercised internal continuation frontier instead of rotating to unrelated profiles.
+- Retry 265 remains publication=false and exact-profile fail-closed. **0 nouvelle réparation fonctionnelle certifiée** remains authoritative.
+
+## 2026-11-30 — French Manga V31 current-parent native replay prepared
+- French Manga remains **CANDIDATE OK**, not a newly repaired provider. Historical V31 evidence reached the official TV player with Played/first-frame/video dimensions/duration, but lacked authoritative in-player pixels plus exact episode/audio identity; it therefore never became a validated repair.
+- On a push trigger, `native-corpus-device-targeted.yml` source-pins to the triggering `github.sha`; the legacy `sourceImplementationSha` JSON field is not used for checkout. V31 may transfer the prior same-provider positive skill to the current parent only if the ProviderBase structural signature is still compatible; otherwise it fails closed.
+- Native requestVersion 49 targets **French Manga / Jujutsu Kaisen S01E01 / official NuvioTV / V31 rematerialization** and requires visual readiness, decoded video/audio, exact identity and terminal HLS evidence. HTTP 200 or player-state alone cannot authorize publication.
+
