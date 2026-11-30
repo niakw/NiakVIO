@@ -565,6 +565,24 @@ def phase_experiment_entries(
     return entries
 
 
+def network_diagnostic_complete(
+    row: dict[str, Any],
+    profile: str,
+) -> bool:
+    """Require telemetry sufficient to prove whether the selected Bloc ran.
+
+    Generic request/status aggregates predate role attribution. They are useful
+    observations but cannot close a diagnostic for a strategy whose execution
+    contract requires a role-specific request counter.
+    """
+    summary = sanitize_network_execution_summary(row.get("networkExecutionSummary"))
+    delta = sanitize_network_execution_delta(row.get("networkExecutionDelta"))
+    if "providerRequestCount" not in summary or "providerRequestDelta" not in delta:
+        return False
+    causal = strategy_causal_exercise_observed(profile, summary, delta)
+    return isinstance(causal, bool)
+
+
 def missing_network_diagnostic_negative(
     state: dict[str, Any],
     provider_id: str,
@@ -590,14 +608,7 @@ def missing_network_diagnostic_negative(
         fingerprint = str(raw.get("strategyImplementationFingerprint") or "").strip().casefold()
         if not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
             continue
-        summary = raw.get("networkExecutionSummary")
-        delta = raw.get("networkExecutionDelta")
-        if (
-            isinstance(summary, dict)
-            and "providerRequestCount" in summary
-            and isinstance(delta, dict)
-            and "providerRequestDelta" in delta
-        ):
+        if network_diagnostic_complete(raw, wanted_profile):
             continue
         candidates.append(raw)
     if not candidates:
@@ -878,6 +889,9 @@ def seed_exact_force_repair_negative(
             or str(raw.get("parentArtifactSha256") or "").strip().casefold() != parent_sha
             or str(raw.get("lastObservedRunId") or "").strip() != source_run
             or raw.get("executionObserved") is not True
+            or str(raw.get("lastOutcome") or "") not in {
+                "rejected", "exploration_progress_nonpublishable",
+            }
         ):
             continue
         safe = sanitize_learning_experiment(raw)
@@ -1019,11 +1033,19 @@ def diagnostic_network_backfill_entry(
     safe_delta = sanitize_network_execution_delta(delta)
     if "providerRequestDelta" not in safe_delta:
         return None
+    causal_exercise = strategy_causal_exercise_observed(
+        target.get("profile"), safe, safe_delta,
+    )
+    if not isinstance(causal_exercise, bool):
+        # A replay that still cannot tell whether the selected Bloc actually
+        # emitted its contract-specific request is not a complete backfill.
+        return None
     row = copy.deepcopy(target)
     row["networkExecutionSummary"] = safe
     row["networkExecutionDelta"] = safe_delta
-    # The replay enriches an already-counted experiment; counters and verdict
-    # intentionally remain byte-for-byte those of the historical row.
+    row["causalExerciseObserved"] = causal_exercise
+    # The replay enriches an already-counted experiment; counters, outcome and
+    # timestamps remain byte-for-byte those of the historical row.
     return row
 
 
@@ -1093,6 +1115,9 @@ def apply_diagnostic_network_backfill(
             row["networkExecutionSummary"] = copy.deepcopy(safe)
         if has_delta:
             row["networkExecutionDelta"] = copy.deepcopy(safe_delta)
+        causal_exercise = backfill.get("causalExerciseObserved")
+        if isinstance(causal_exercise, bool):
+            row["causalExerciseObserved"] = causal_exercise
         matched += 1
     if matched != 1:
         raise ValueError(

@@ -478,6 +478,14 @@ for bad_force in (
     )
     assert bad_seeded is False and not bad_state["experimentMemory"]["entries"], bad_force
 
+bad_outcome_state, bad_outcome_seeded = queue.seed_exact_force_repair_negative(
+    seed_state,
+    {"entries": [{**seed_row, "lastOutcome": "accepted"}]},
+    "shuttletv",
+    seed_force,
+)
+assert bad_outcome_seeded is False and not bad_outcome_state["experimentMemory"]["entries"]
+
 # The diagnostic child report belongs to the source profile, not to the
 # next-strategy recommendation carried by the FORCE handoff.
 diagnostic_repair = {
@@ -542,6 +550,100 @@ assert queue.missing_network_diagnostic_negative(
     "anime-sama",
     profile,
 ) is None, "diagnostic replay must be one-shot once summary and delta telemetry exist"
+assert backfill["causalExerciseObserved"] is True, backfill
+assert enriched_row["causalExerciseObserved"] is True, enriched_row
+
+# Generic request telemetry is not sufficient to close a continuation replay:
+# this Bloc's contract specifically requires a player-continuation request.
+continuation_target = {
+    **historical_row,
+    "providerId": "shuttletv-role-regression",
+    "profile": "player_response_continuation_v1",
+    "strategyImplementationFingerprint": "c" * 64,
+    "parentArtifactSha256": "d" * 64,
+    "failureClass": "media_extraction_gap",
+    "causalExerciseObserved": False,
+    "networkExecutionSummary": summary,
+    "networkExecutionDelta": expected_delta,
+}
+continuation_state = {
+    "publicationAllowed": False,
+    "productionWritesAllowed": False,
+    "experimentMemory": {"schemaVersion": 1, "entries": [continuation_target]},
+}
+continuation_diagnostic = queue.missing_network_diagnostic_negative(
+    continuation_state,
+    "shuttletv-role-regression",
+    "player_response_continuation_v1",
+)
+assert continuation_diagnostic is not None, continuation_state
+assert queue.network_diagnostic_complete(
+    continuation_target, "player_response_continuation_v1",
+) is False
+
+continuation_plan = {
+    **plan,
+    "strategyImplementationFingerprint": "c" * 64,
+}
+continuation_backfill = queue.diagnostic_network_backfill_entry(
+    continuation_diagnostic,
+    continuation_plan,
+    role_summary,
+    role_delta,
+)
+assert continuation_backfill is not None
+assert continuation_backfill["causalExerciseObserved"] is True
+continuation_enriched = queue.apply_diagnostic_network_backfill(
+    continuation_state, continuation_backfill,
+)
+continuation_row = continuation_enriched["experimentMemory"]["entries"][0]
+assert continuation_row["causalExerciseObserved"] is True
+assert continuation_row["attempts"] == continuation_target["attempts"]
+assert continuation_row["failures"] == continuation_target["failures"]
+assert queue.network_diagnostic_complete(
+    continuation_row, "player_response_continuation_v1",
+) is True
+assert queue.missing_network_diagnostic_negative(
+    continuation_enriched,
+    "shuttletv-role-regression",
+    "player_response_continuation_v1",
+) is None
+
+# A diagnostic replay can also prove that the selected Bloc never exercised
+# its own capability. Persist false explicitly so Architecture cannot mistake
+# "executor ran" for "continuation ran".
+zero_role_summary = {
+    **role_summary,
+    "playerContinuationRequestCount": 0,
+    "playerContinuationStatusBuckets": {
+        "2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0,
+    },
+    "playerContinuationResponseKinds": [],
+}
+zero_role_delta = {
+    **role_delta,
+    "playerContinuationRequestDelta": 0,
+    "playerContinuationStatusBucketDelta": {
+        "2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0,
+    },
+    "newPlayerContinuationResponseKinds": [],
+}
+zero_backfill = queue.diagnostic_network_backfill_entry(
+    continuation_diagnostic,
+    continuation_plan,
+    zero_role_summary,
+    zero_role_delta,
+)
+assert zero_backfill is not None
+assert zero_backfill["causalExerciseObserved"] is False
+zero_enriched = queue.apply_diagnostic_network_backfill(
+    continuation_state, zero_backfill,
+)
+assert zero_enriched["experimentMemory"]["entries"][0]["causalExerciseObserved"] is False
+assert queue.network_diagnostic_complete(
+    zero_enriched["experimentMemory"]["entries"][0],
+    "player_response_continuation_v1",
+) is True
 
 # Executed network evidence must change the next causal action. A scripted
 # request miner that emitted real requests, received some 2xx responses, but
