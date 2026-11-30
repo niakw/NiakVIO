@@ -65,9 +65,12 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(url==='https://player.example/assets/reader.js')return response(url,'application/javascript',
     'fetch("/api/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:"fixture-id"})})');
   if(url==='https://player.example/api/session')return method==='POST'&&body==='{"file":"fixture-id"}'
-    ?response(url,'text/html','<html><script>fetch("/api/media",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session:"runtime-only-session"})});fetch("https://evil.example/api/stream");fetch("/login");</script></html>')
+    ?response(url,'text/html','<html><script>fetch("/api/handshake",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session:"runtime-only-session"})});fetch("https://evil.example/api/stream");fetch("/login");</script></html>')
     :response(url,'application/json','{"error":"bad-session"}',400);
-  if(url==='https://player.example/api/media')return method==='POST'&&body==='{"session":"runtime-only-session"}'
+  if(url==='https://player.example/api/handshake')return method==='POST'&&body==='{"session":"runtime-only-session"}'
+    ?response(url,'text/html','<html><script>fetch("/api/media",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ticket:"runtime-only-ticket"})});fetch("https://evil.example/api/stream");fetch("/login");</script></html>')
+    :response(url,'application/json','{"error":"bad-handshake"}',400);
+  if(url==='https://player.example/api/media')return method==='POST'&&body==='{"ticket":"runtime-only-ticket"}'
     ?response(url,'application/json','{"source":"https://cdn.example/token/opaque"}')
     :response(url,'application/json','{"error":"wrong-method"}',405);
   if(url==='https://cdn.example/token/opaque')return response(url,'application/vnd.apple.mpegurl',
@@ -92,6 +95,7 @@ with tempfile.TemporaryDirectory() as directory:
     ):
         source = gen.apply(parent, {**options, "new_strategy_id": profile})
         assert "runtime-only-session" not in source
+        assert "runtime-only-ticket" not in source
         assert "https://evil.example/api/stream" not in source
         if profile == "player_response_continuation_v1":
             assert "function playerResponseContinuationRows(" in source
@@ -131,8 +135,16 @@ assert len(followups) == 1, new
 noise = [row for row in new["calls"] if "/api/noise-" in row["url"]]
 assert len({row["url"] for row in noise}) == 6, new
 assert all(row["method"] == "POST" and row["redirect"] == "manual" for row in noise), new
-assert followups[0]["body"] == '{"session":"runtime-only-session"}', new
-assert followups[0]["referer"] == "https://player.example/api/session", new
+handshakes = [
+    row for row in new["calls"]
+    if row["url"] == "https://player.example/api/handshake"
+]
+assert len(handshakes) == 1 and handshakes[0]["method"] == "POST", new
+assert handshakes[0]["body"] == '{"session":"runtime-only-session"}', new
+assert handshakes[0]["redirect"] == "manual", new
+assert followups[0]["body"] == '{"ticket":"runtime-only-ticket"}', new
+assert handshakes[0]["referer"] == "https://player.example/api/session", new
+assert followups[0]["referer"] == "https://player.example/api/handshake", new
 # The continuation executor must not auto-follow a same-origin request into
 # arbitrary cross-origin locations while forwarding a player's request context.
 assert followups[0]["redirect"] == "manual", new
@@ -148,13 +160,13 @@ assert not any(
 # POST already executed through the static request compiler must not be
 # repeated as a guessed GET while traversing the HTML response.
 assert not any(
-    row["url"] == "https://player.example/api/media" and row["method"] == "GET"
+    row["url"] in {"https://player.example/api/handshake", "https://player.example/api/media"} and row["method"] == "GET"
     for row in new["calls"]
 ), new
 print(
     "FIELD_BRAIN_PLAYER_RESPONSE_CONTINUATION "
     "external_only_media=0 response_continuation_media=1 "
     "post_bound=true same_origin=true bounded=true "
-    "saturated_inline_six_still_continues=true "
+    "saturated_inline_six_still_continues=true two_response_hops=true "
     "remote_js_execution=false runtime_token_not_persisted=true"
 )
