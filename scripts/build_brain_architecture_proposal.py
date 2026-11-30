@@ -299,7 +299,12 @@ def build_existing_repair_primitive_evolution_blueprints(
         if not isinstance(raw, dict):
             continue
         provider = str(raw.get("providerId") or "").strip().casefold()
-        if provider in targets and raw.get("executionObserved") is True:
+        if (
+            provider in targets
+            and raw.get("executionObserved") is True
+            and str(raw.get("profile") or "").strip().casefold()
+                == "player_response_continuation_v1"
+        ):
             try:
                 observed_run = int(raw.get("lastObservedRunId") or 0)
             except (TypeError, ValueError, OverflowError):

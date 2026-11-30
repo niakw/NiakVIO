@@ -933,13 +933,13 @@ for unsafe_summary in (
     )
     assert rejected == [], rejected
 
-stale_primitive = builder.build_existing_repair_primitive_evolution_blueprints(
+unrelated_newer_profile = builder.build_existing_repair_primitive_evolution_blueprints(
     {"entries": [
         primitive_row,
         {
             **primitive_row,
-            "profile": "document_request_contract_mining_v2",
-            "lastObservedRunId": 46498464046,
+            "profile": "runtime_response_salvage_v1",
+            "lastObservedRunId": 46507316347,
             "networkExecutionSummary": {
                 **primitive_row["networkExecutionSummary"],
                 "playerContinuationExternalIntentRejectedCount": 0,
@@ -950,7 +950,24 @@ stale_primitive = builder.build_existing_repair_primitive_evolution_blueprints(
     ]},
     {"shuttletv"}, primitive_installed=False,
 )
-assert stale_primitive == [], stale_primitive
+assert len(unrelated_newer_profile) == 1, unrelated_newer_profile
+assert unrelated_newer_profile[0]["sourceForceRunId"] == "46498464045"
+
+newer_same_primitive = builder.build_existing_repair_primitive_evolution_blueprints(
+    {"entries": [
+        primitive_row,
+        {
+            **primitive_row,
+            "lastObservedRunId": 46507316348,
+            "networkExecutionSummary": {
+                **primitive_row["networkExecutionSummary"],
+                "playerContinuationExternalStaticCandidateAcceptedCount": 1,
+            },
+        },
+    ]},
+    {"shuttletv"}, primitive_installed=False,
+)
+assert newer_same_primitive == [], newer_same_primitive
 assert builder.build_existing_repair_primitive_evolution_blueprints(
     {"entries": [primitive_row]}, {"shuttletv"}, primitive_installed=True,
 ) == []

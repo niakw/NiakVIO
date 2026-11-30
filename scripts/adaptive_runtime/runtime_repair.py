@@ -1459,6 +1459,18 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
     post_exhaustion_strategy_profile = str(
         brain_plan.get("postExhaustionStrategyProfile") or ""
     ).strip()
+    force_preferred_requested = str(
+        brain_plan.get("forcePreferredRequested") or ""
+    ).strip().casefold()
+    if force_preferred_requested and (
+        brain_plan.get("forcePreferredSelected") is not True
+        or post_exhaustion_strategy_profile.casefold() != force_preferred_requested
+    ):
+        # Explicit FORCE is an exact experiment, not a hint. If the planner
+        # vetoes or substitutes the requested profile, generate no child at all.
+        # Keep the rejection as planning evidence instead of executing unrelated
+        # bytes under the requested experiment's provenance.
+        return None
     llm_advisor_profile = str(brain_plan.get("llmAdvisorProfile") or "").strip()
     if (
         brain_plan.get("llmAdvisorApplied") is not True

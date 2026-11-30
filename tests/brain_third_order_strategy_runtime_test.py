@@ -201,31 +201,39 @@ assert continuation_force_options["search_paths"] == external_force_options["sea
 assert continuation_force_options["direct_paths"] == external_force_options["direct_paths"]
 assert continuation_force_options["request_recipes"] == external_force_options["request_recipes"]
 
-# A preferred continuation string alone is not enough. Only an already-refined,
-# exact selected player frontier may compose the resolver into stale search_gap.
-for excluded in (
-    {"forcePreferredSelected": False},
-    {"postExhaustionSourceFailureClass": "search_gap"},
-    {"postExhaustionSourceFailureClass": ""},
+# Explicit FORCE is exact, not advisory. If the planner reports the requested
+# profile as unselected, the runtime must generate no substitute child.
+for profile, selected_plan in (
+    ("player_response_continuation_v1", continuation_force_candidate["brain_repair_plan"]),
+    ("external_player_script_request_bootstrap_v1", external_force_candidate["brain_repair_plan"]),
 ):
-    unproven = candidate("player_response_continuation_v1", "search_gap", "NO PROOF")
-    unproven["brain_repair_plan"].update(continuation_force_candidate["brain_repair_plan"])
-    unproven["brain_repair_plan"].update(excluded)
-    options = runtime._adaptive_runtime_options(unproven, config)
-    assert options and not options["inline_token_resolver_contract"], (excluded, options)
+    refused = candidate(profile, "search_gap", "NO PROOF")
+    refused["brain_repair_plan"].update(selected_plan)
+    refused["brain_repair_plan"]["forcePreferredSelected"] = False
+    assert runtime._adaptive_runtime_options(refused, config) is None, refused
 
-# A missing selected frontier or an unrelated causal family cannot gain this
-# composition solely from a preferred profile string.
-for excluded in (
-    {"forcePreferredSelected": False},
-    {"postExhaustionSourceFailureClass": "search_gap"},
-    {"postExhaustionSourceFailureClass": ""},
+substituted = candidate("runtime_response_salvage_v1", "search_gap", "NO PROOF")
+substituted["brain_repair_plan"].update({
+    "forcePreferredRequested": "player_response_continuation_v1",
+    "forcePreferredSelected": True,
+    "postExhaustionSourceFailureClass": "media_extraction_gap",
+})
+assert runtime._adaptive_runtime_options(substituted, config) is None, substituted
+
+# A selected continuation/external FORCE with an unrelated causal source family
+# may execute the requested profile, but cannot gain the player-frontier bridge.
+for profile, selected_plan in (
+    ("player_response_continuation_v1", continuation_force_candidate["brain_repair_plan"]),
+    ("external_player_script_request_bootstrap_v1", external_force_candidate["brain_repair_plan"]),
 ):
-    unproven = candidate("external_player_script_request_bootstrap_v1", "search_gap", "NO PROOF")
-    unproven["brain_repair_plan"].update(external_force_candidate["brain_repair_plan"])
-    unproven["brain_repair_plan"].update(excluded)
-    options = runtime._adaptive_runtime_options(unproven, config)
-    assert options and not options["inline_token_resolver_contract"], (excluded, options)
+    for source_failure in ("search_gap", ""):
+        unproven = candidate(profile, "search_gap", "NO PROOF")
+        unproven["brain_repair_plan"].update(selected_plan)
+        unproven["brain_repair_plan"]["postExhaustionSourceFailureClass"] = source_failure
+        options = runtime._adaptive_runtime_options(unproven, config)
+        assert options and not options["inline_token_resolver_contract"], (
+            profile, source_failure, options
+        )
 
 session_options = runtime._adaptive_runtime_options(
     candidate("provider_session_bootstrap_replay_v1", "provider_transport_gap", "PROVIDER NETWORK BLOCKED"),
