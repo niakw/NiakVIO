@@ -285,23 +285,33 @@ assert 'python scripts/force_repair_direct_apply_guard.py' in persist_block
 assert 'FIELD_FORCE_REPAIR_PUBLICATION_ELIGIBILITY source=$force_acceptance' in persist_block
 assert '[ "$force_acceptance" = "canonical" ]' in persist_block
 assert '[ "$force_acceptance" = "external" ]' in persist_block
-assert 'and line.strip() not in {".brain-llm-static/", "health-report.json"}' in persist_block
-assert 'and not line.strip().startswith((".brain-llm-static/", "tools/waf-okhttp-probe/target/"))' in persist_block
-assert '["git","diff","--name-only",os.environ["GITHUB_SHA"]]' in persist_block
 assert 'force_eligible=0' in persist_block
 assert 'if [ "$force_eligible" = "1" ]; then' in persist_block
 assert '[ "$canonical_repair_outcome" = "skipped" ]' in persist_block
 
-# A subprocess failure in candidate diff classification must stop publication.
-# Process-substitution under mapfile returned success even when Python raised.
-assert 'python - >"$force_list" <<\'PY\'' in persist_block
+# Candidate-path classification lives in a tested script so the GitHub Actions
+# run block stays below the repository safety budget and classifier failures
+# propagate directly under set -e.
+assert 'python scripts/force_repair_candidate_paths.py --base-sha "$GITHUB_SHA" >"$force_list"' in persist_block
 assert 'mapfile -t force_paths < "$force_list"' in persist_block
-assert 'mapfile -t force_paths < <(python' not in persist_block
-import subprocess
-check = subprocess.run(
-    ['bash', '-c',
-     'set -euo pipefail; file=$(mktemp); python3 -c "raise SystemExit(23)" >"$file"; '
-     'mapfile -t result < "$file"; echo SHOULD_NOT_REACH'],
-    text=True, capture_output=True, check=False,
+assert 'python - >"$force_list" <<\'PY\'' not in persist_block
+from force_repair_candidate_paths import classify_candidate_paths
+
+candidate, evidence = classify_candidate_paths(
+    ['provider-overrides.json', 'automation/provider-census-status.json'],
+    ['.brain-llm-static/', 'health-report.json',
+     'tools/waf-okhttp-probe/target/waf-okhttp-probe.jar',
+     'providers/test-family.js'],
 )
-assert check.returncode == 23 and 'SHOULD_NOT_REACH' not in check.stdout, check
+assert candidate == ['provider-overrides.json', 'providers/test-family.js'], candidate
+assert evidence == ['automation/provider-census-status.json'], evidence
+for tracked, untracked in (
+    (['health-report.json'], []),
+    ([], ['rogue-build-output.bin']),
+):
+    try:
+        classify_candidate_paths(tracked, untracked)
+    except ValueError as exc:
+        assert 'crossed direct-apply boundary' in str(exc)
+    else:
+        raise AssertionError((tracked, untracked))
