@@ -839,6 +839,27 @@ def exact_force_learning_followups(
     return admitted
 
 
+
+def diagnostic_replay_profile(
+    preferred_profile: str,
+    exact_force: dict[str, Any] | None,
+    attempts_this_phase: int,
+) -> str:
+    """Replay the exact executed source Bloc when FORCE telemetry is missing.
+
+    The FORCE handoff's `profile` is the *next* suggested strategy. Its
+    `sourceProfile` is the implementation that actually generated the
+    execution frontier and therefore owns any missing network telemetry.
+    """
+    fallback = str(preferred_profile or "").strip().casefold()
+    if attempts_this_phase != 0 or not isinstance(exact_force, dict):
+        return fallback
+    source = str(exact_force.get("sourceProfile") or "").strip().casefold()
+    if re.fullmatch(r"[a-z][a-z0-9_]*_v[0-9]+", source):
+        return source
+    return fallback
+
+
 def diagnostic_replay_memory(
     state: dict[str, Any],
     target: dict[str, Any],
@@ -3133,14 +3154,23 @@ def main() -> int:
                     # Older executed negatives predate per-experiment network
                     # telemetry. Replay the exact installed implementation once
                     # in a temporary child memory, enrich the historical row,
-                    # and keep its attempts/failures/outcome unchanged.
+                    # and keep its attempts/failures/outcome unchanged. When an
+                    # exact FORCE frontier exists, its sourceProfile owns the
+                    # missing execution telemetry; its profile names the *next*
+                    # strategy and must not steal diagnostic attribution.
+                    exact_force = force_followups.get(provider_id)
+                    diagnostic_profile = diagnostic_replay_profile(
+                        preferred_profile,
+                        exact_force,
+                        attempts_this_phase,
+                    )
                     diagnostic_target = (
                         missing_network_diagnostic_negative(
                             phase_learning_state,
                             provider_id,
-                            preferred_profile,
+                            diagnostic_profile,
                         )
-                        if preferred_profile else None
+                        if diagnostic_profile else None
                     )
                     if diagnostic_target is not None:
                         diagnostic_state = diagnostic_replay_memory(
@@ -3150,6 +3180,12 @@ def main() -> int:
                         diagnostic_state_path = attempt_dir / "diagnostic-learning-state.json"
                         write_json(diagnostic_state_path, diagnostic_state)
                         diagnostic_output = attempt_dir / "diagnostic-network-replay"
+                        diagnostic_failure_class = str(
+                            diagnostic_target.get("failureClass")
+                            or preferred_failure_class
+                            or causal_failure_class
+                            or "media_extraction_gap"
+                        ).strip().casefold()
                         diagnostic_repair = repair_attempt(
                             provider_id,
                             stage,
@@ -3157,9 +3193,9 @@ def main() -> int:
                             diagnostic_output,
                             diagnostic_state_path,
                             provider_deadline,
-                            preferred_profile=preferred_profile,
-                            preferred_failure_class=preferred_failure_class,
-                            causal_failure_class=causal_failure_class,
+                            preferred_profile=diagnostic_profile,
+                            preferred_failure_class=diagnostic_failure_class,
+                            causal_failure_class=diagnostic_failure_class,
                         )
                         # Diagnostic replay never owns the staged registry.
                         write_json(target_path, targeted_registry(full_registry, provider_id))
@@ -3221,7 +3257,7 @@ def main() -> int:
                                 summary = backfill["networkExecutionSummary"]
                                 print(
                                     "FIELD_BRAIN_DIAGNOSTIC_NETWORK_BACKFILL "
-                                    f"provider={provider_id} profile={preferred_profile} "
+                                    f"provider={provider_id} profile={diagnostic_profile} "
                                     f"fingerprint={target_fingerprint[:12]} "
                                     f"requests={int(summary.get('providerRequestCount') or 0)} "
                                     f"successful={int(summary.get('successfulProviderRequestCount') or 0)} "
@@ -3229,6 +3265,13 @@ def main() -> int:
                                     f"deepest={str(summary.get('deepestStage') or 'none')} "
                                     f"request_delta={int((backfill.get('networkExecutionDelta') or {}).get('providerRequestDelta') or 0)} "
                                     f"success_delta={int((backfill.get('networkExecutionDelta') or {}).get('successfulProviderRequestDelta') or 0)} "
+                                    f"continuation_requests={int(summary.get('playerContinuationRequestCount') or 0)} "
+                                    f"continuation_2xx={int((summary.get('playerContinuationStatusBuckets') or {}).get('2xx') or 0)} "
+                                    f"continuation_4xx={int((summary.get('playerContinuationStatusBuckets') or {}).get('4xx') or 0)} "
+                                    f"continuation_network={int((summary.get('playerContinuationStatusBuckets') or {}).get('network') or 0)} "
+                                    f"external_script_requests={int(summary.get('externalScriptBootstrapRequestCount') or 0)} "
+                                    f"external_script_2xx={int((summary.get('externalScriptBootstrapStatusBuckets') or {}).get('2xx') or 0)} "
+                                    f"external_script_4xx={int((summary.get('externalScriptBootstrapStatusBuckets') or {}).get('4xx') or 0)} "
                                     f"stage_advanced={str(bool((backfill.get('networkExecutionDelta') or {}).get('stageAdvanced'))).lower()} "
                                     "attempts_incremented=false failures_incremented=false "
                                     "publication=false",
@@ -3237,7 +3280,7 @@ def main() -> int:
                             else:
                                 print(
                                     "FIELD_BRAIN_DIAGNOSTIC_NETWORK_BACKFILL "
-                                    f"provider={provider_id} profile={preferred_profile} "
+                                    f"provider={provider_id} profile={diagnostic_profile} "
                                     f"fingerprint={target_fingerprint[:12]} "
                                     "status=unavailable reason=fingerprint-or-summary-mismatch "
                                     "publication=false",
@@ -3256,7 +3299,6 @@ def main() -> int:
                     # One newly persisted FORCE frontier outranks the older
                     # Learning memory for the first phase attempt only. Later
                     # attempts use current phase memory and rotate normally.
-                    exact_force = force_followups.get(provider_id)
                     if (exact_force is not None and attempts_this_phase == 0
                             and not resolver_replay and not request_contract_replay):
                         followup = exact_force

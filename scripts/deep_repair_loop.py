@@ -102,6 +102,12 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
     player_script_resource_origins: set[str] = set()
     player_script_resource_count = 0
     player_inline_field_count = 0
+    player_continuation_request_count = 0
+    player_continuation_status_buckets = {"2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0}
+    player_continuation_response_kinds: set[str] = set()
+    external_script_bootstrap_request_count = 0
+    external_script_bootstrap_status_buckets = {"2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0}
+    external_script_bootstrap_response_kinds: set[str] = set()
     successful = 0
     successful_player_responses = 0
     network_failures = 0
@@ -115,29 +121,63 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
         if method in {"GET", "POST", "HEAD"}:
             methods.add(method)
 
+        function_names = {
+            str(value or "").strip()
+            for value in row.get("provider_function_names") or []
+            if isinstance(value, str) and str(value or "").strip()
+        }
+        is_player_continuation = "playerResponseContinuation" in function_names
+        is_external_script_bootstrap = (
+            "externalPlayerScriptBootstrap" in function_names
+            and not is_player_continuation
+        )
+
         status = row.get("status")
         try:
             code = int(status) if status is not None else 0
         except (TypeError, ValueError):
             code = 0
         if 200 <= code < 300:
-            status_buckets["2xx"] += 1
+            bucket = "2xx"
+            status_buckets[bucket] += 1
             successful += 1
         elif 300 <= code < 400:
-            status_buckets["3xx"] += 1
+            bucket = "3xx"
+            status_buckets[bucket] += 1
             successful += 1
         elif 400 <= code < 500:
-            status_buckets["4xx"] += 1
+            bucket = "4xx"
+            status_buckets[bucket] += 1
         elif code >= 500:
-            status_buckets["5xx"] += 1
+            bucket = "5xx"
+            status_buckets[bucket] += 1
         else:
-            status_buckets["network"] += 1
+            bucket = "network"
+            status_buckets[bucket] += 1
             network_failures += 1
+
+        if is_player_continuation:
+            player_continuation_request_count = min(256, player_continuation_request_count + 1)
+            player_continuation_status_buckets[bucket] = min(
+                256, player_continuation_status_buckets[bucket] + 1
+            )
+        elif is_external_script_bootstrap:
+            external_script_bootstrap_request_count = min(
+                256, external_script_bootstrap_request_count + 1
+            )
+            external_script_bootstrap_status_buckets[bucket] = min(
+                256, external_script_bootstrap_status_buckets[bucket] + 1
+            )
 
         shape = row.get("response_structure")
         kind = str(shape.get("kind") or "").strip().casefold() if isinstance(shape, dict) else ""
         if kind in {"html", "json", "javascript", "text", "binary", "media"}:
             response_kinds.add(kind)
+            if 200 <= code < 400:
+                if is_player_continuation:
+                    player_continuation_response_kinds.add(kind)
+                elif is_external_script_bootstrap:
+                    external_script_bootstrap_response_kinds.add(kind)
         if stage == "player" and 200 <= code < 400:
             successful_player_responses += 1
             if kind in {"html", "json", "javascript", "text", "binary", "media"}:
@@ -202,6 +242,12 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
         "playerScriptResourceLocations": sorted(player_script_resource_locations),
         "playerScriptResourceOrigins": sorted(player_script_resource_origins),
         "playerInlineFieldCount": player_inline_field_count,
+        "playerContinuationRequestCount": player_continuation_request_count,
+        "playerContinuationStatusBuckets": player_continuation_status_buckets,
+        "playerContinuationResponseKinds": sorted(player_continuation_response_kinds),
+        "externalScriptBootstrapRequestCount": external_script_bootstrap_request_count,
+        "externalScriptBootstrapStatusBuckets": external_script_bootstrap_status_buckets,
+        "externalScriptBootstrapResponseKinds": sorted(external_script_bootstrap_response_kinds),
         "proofAuthority": False,
         "publicationAuthority": False,
         "rawAddressRetained": False,
@@ -242,6 +288,24 @@ def sanitized_network_execution_delta(
     candidate_script_locations = set(candidate.get("playerScriptResourceLocations") or [])
     parent_script_origins = set(parent.get("playerScriptResourceOrigins") or [])
     candidate_script_origins = set(candidate.get("playerScriptResourceOrigins") or [])
+    parent_continuation_buckets = parent.get("playerContinuationStatusBuckets") or {}
+    candidate_continuation_buckets = candidate.get("playerContinuationStatusBuckets") or {}
+    continuation_bucket_delta = {
+        name: int(candidate_continuation_buckets.get(name) or 0)
+        - int(parent_continuation_buckets.get(name) or 0)
+        for name in bucket_names
+    }
+    parent_external_buckets = parent.get("externalScriptBootstrapStatusBuckets") or {}
+    candidate_external_buckets = candidate.get("externalScriptBootstrapStatusBuckets") or {}
+    external_bucket_delta = {
+        name: int(candidate_external_buckets.get(name) or 0)
+        - int(parent_external_buckets.get(name) or 0)
+        for name in bucket_names
+    }
+    parent_continuation_kinds = set(parent.get("playerContinuationResponseKinds") or [])
+    candidate_continuation_kinds = set(candidate.get("playerContinuationResponseKinds") or [])
+    parent_external_kinds = set(parent.get("externalScriptBootstrapResponseKinds") or [])
+    candidate_external_kinds = set(candidate.get("externalScriptBootstrapResponseKinds") or [])
     parent_deepest = str(parent.get("deepestStage") or "none")
     candidate_deepest = str(candidate.get("deepestStage") or "none")
     parent_rank = _NETWORK_STAGE_ORDER.get(parent_deepest, 0)
@@ -285,6 +349,22 @@ def sanitized_network_execution_delta(
         "newPlayerScriptResourceRoles": sorted(candidate_script_roles - parent_script_roles),
         "newPlayerScriptResourceLocations": sorted(candidate_script_locations - parent_script_locations),
         "newPlayerScriptResourceOrigins": sorted(candidate_script_origins - parent_script_origins),
+        "playerContinuationRequestDelta": (
+            int(candidate.get("playerContinuationRequestCount") or 0)
+            - int(parent.get("playerContinuationRequestCount") or 0)
+        ),
+        "playerContinuationStatusBucketDelta": continuation_bucket_delta,
+        "newPlayerContinuationResponseKinds": sorted(
+            candidate_continuation_kinds - parent_continuation_kinds
+        ),
+        "externalScriptBootstrapRequestDelta": (
+            int(candidate.get("externalScriptBootstrapRequestCount") or 0)
+            - int(parent.get("externalScriptBootstrapRequestCount") or 0)
+        ),
+        "externalScriptBootstrapStatusBucketDelta": external_bucket_delta,
+        "newExternalScriptBootstrapResponseKinds": sorted(
+            candidate_external_kinds - parent_external_kinds
+        ),
         "parentDeepestStage": parent_deepest,
         "candidateDeepestStage": candidate_deepest,
         "stageRankDelta": candidate_rank - parent_rank,

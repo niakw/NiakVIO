@@ -185,6 +185,8 @@ STRATEGY_EXECUTION_PROOF = {
     "document_request_contract_mining_v1": "provider_request_delta",
     "document_request_contract_mining_v2": "provider_request_delta",
     "provider_session_bootstrap_replay_v1": "provider_request_delta",
+    "external_player_script_request_bootstrap_v1": "external_script_bootstrap_request",
+    "player_response_continuation_v1": "player_continuation_request",
 }
 if not set(STRATEGY_EXECUTION_PROOF).issubset(POST_EXHAUSTION_STRATEGY_PROFILES):
     raise RuntimeError("strategy execution-proof registry escaped installed Brain profiles")
@@ -218,6 +220,20 @@ def strategy_causal_exercise_observed(
             return None
         try:
             return int(network_delta.get("providerRequestDelta") or 0) > 0
+        except (TypeError, ValueError):
+            return None
+    if proof == "external_script_bootstrap_request":
+        if not isinstance(network_summary, dict) or "externalScriptBootstrapRequestCount" not in network_summary:
+            return None
+        try:
+            return int(network_summary.get("externalScriptBootstrapRequestCount") or 0) > 0
+        except (TypeError, ValueError):
+            return None
+    if proof == "player_continuation_request":
+        if not isinstance(network_summary, dict) or "playerContinuationRequestCount" not in network_summary:
+            return None
+        try:
+            return int(network_summary.get("playerContinuationRequestCount") or 0) > 0
         except (TypeError, ValueError):
             return None
     raise RuntimeError(f"unsupported strategy execution proof: {proof}")
@@ -2042,12 +2058,32 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
     max_memory_entries = max(1, int(memory_policy.get("maxEntries") or 1000))
 
     def persist_execution_frontier(mem: dict[str, Any], event: dict[str, Any]) -> None:
-        """Persist only bounded causal deltas from an actually executed child."""
+        """Persist bounded causal telemetry from the exact executed child.
+
+        Deep already sanitized network observations before attaching them to an
+        event. Re-sanitize at this durable-memory boundary so URLs, headers,
+        bodies, cookies and tokens can never cross phases even if a malformed
+        caller supplies extra fields.
+        """
         def metric(name: str) -> int:
             try:
                 return max(0, min(10000, int(event.get(name) or 0)))
             except (TypeError, ValueError, OverflowError):
                 return 0
+
+        summary = sanitize_network_execution_summary(event.get("network_execution"))
+        delta = sanitize_network_execution_delta(event.get("network_execution_delta"))
+        if "providerRequestCount" in summary:
+            mem["networkExecutionSummary"] = summary
+        if "providerRequestDelta" in delta:
+            mem["networkExecutionDelta"] = delta
+        causal_exercise = strategy_causal_exercise_observed(
+            event.get("profile") or mem.get("profile"),
+            summary,
+            delta,
+        )
+        if isinstance(causal_exercise, bool):
+            mem["causalExerciseObserved"] = causal_exercise
 
         evidence = {
             "streamsReturnedBefore": metric("streams_returned_before"),

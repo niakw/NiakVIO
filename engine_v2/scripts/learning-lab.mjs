@@ -827,6 +827,32 @@ function sanitizeNetworkExecutionSummary(raw) {
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerInlineFieldCount')
       ? { playerInlineFieldCount: Math.min(256, nonNegative(raw.playerInlineFieldCount)) }
       : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationRequestCount')
+      ? { playerContinuationRequestCount: Math.min(256, nonNegative(raw.playerContinuationRequestCount)) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationStatusBuckets')
+      ? { playerContinuationStatusBuckets: Object.fromEntries(
+        ['2xx', '3xx', '4xx', '5xx', 'network'].map((name) => [
+          name, Math.min(256, nonNegative(isRecord(raw.playerContinuationStatusBuckets) ? raw.playerContinuationStatusBuckets[name] : 0)),
+        ]),
+      ) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationResponseKinds')
+      ? { playerContinuationResponseKinds: sanitizeEnumList(raw.playerContinuationResponseKinds, new Set(['html', 'json', 'javascript', 'text', 'binary', 'media']), 8) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'externalScriptBootstrapRequestCount')
+      ? { externalScriptBootstrapRequestCount: Math.min(256, nonNegative(raw.externalScriptBootstrapRequestCount)) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'externalScriptBootstrapStatusBuckets')
+      ? { externalScriptBootstrapStatusBuckets: Object.fromEntries(
+        ['2xx', '3xx', '4xx', '5xx', 'network'].map((name) => [
+          name, Math.min(256, nonNegative(isRecord(raw.externalScriptBootstrapStatusBuckets) ? raw.externalScriptBootstrapStatusBuckets[name] : 0)),
+        ]),
+      ) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'externalScriptBootstrapResponseKinds')
+      ? { externalScriptBootstrapResponseKinds: sanitizeEnumList(raw.externalScriptBootstrapResponseKinds, new Set(['html', 'json', 'javascript', 'text', 'binary', 'media']), 8) }
+      : {}),
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerScriptResourceKinds')
       ? { playerScriptResourceKinds: sanitizeEnumList(raw.playerScriptResourceKinds, new Set(['absolute_url', 'protocol_relative_url', 'root_relative_url', 'relative_path']), 8) }
       : {}),
@@ -894,6 +920,32 @@ function sanitizeNetworkExecutionDelta(raw) {
       : {}),
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerInlineFieldDelta')
       ? { playerInlineFieldDelta: signed(raw.playerInlineFieldDelta, 256) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationRequestDelta')
+      ? { playerContinuationRequestDelta: signed(raw.playerContinuationRequestDelta, 256) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationStatusBucketDelta')
+      ? { playerContinuationStatusBucketDelta: Object.fromEntries(
+        ['2xx', '3xx', '4xx', '5xx', 'network'].map((name) => [
+          name, signed(isRecord(raw.playerContinuationStatusBucketDelta) ? raw.playerContinuationStatusBucketDelta[name] : 0, 256),
+        ]),
+      ) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'newPlayerContinuationResponseKinds')
+      ? { newPlayerContinuationResponseKinds: sanitizeEnumList(raw.newPlayerContinuationResponseKinds, new Set(['html', 'json', 'javascript', 'text', 'binary', 'media']), 8) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'externalScriptBootstrapRequestDelta')
+      ? { externalScriptBootstrapRequestDelta: signed(raw.externalScriptBootstrapRequestDelta, 256) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'externalScriptBootstrapStatusBucketDelta')
+      ? { externalScriptBootstrapStatusBucketDelta: Object.fromEntries(
+        ['2xx', '3xx', '4xx', '5xx', 'network'].map((name) => [
+          name, signed(isRecord(raw.externalScriptBootstrapStatusBucketDelta) ? raw.externalScriptBootstrapStatusBucketDelta[name] : 0, 256),
+        ]),
+      ) }
+      : {}),
+    ...(Object.prototype.hasOwnProperty.call(raw, 'newExternalScriptBootstrapResponseKinds')
+      ? { newExternalScriptBootstrapResponseKinds: sanitizeEnumList(raw.newExternalScriptBootstrapResponseKinds, new Set(['html', 'json', 'javascript', 'text', 'binary', 'media']), 8) }
       : {}),
     ...(Object.prototype.hasOwnProperty.call(raw, 'newPlayerScriptResourceKinds')
       ? { newPlayerScriptResourceKinds: sanitizeEnumList(raw.newPlayerScriptResourceKinds, new Set(['absolute_url', 'protocol_relative_url', 'root_relative_url', 'relative_path']), 8) }

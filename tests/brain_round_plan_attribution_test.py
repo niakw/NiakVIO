@@ -159,28 +159,81 @@ with tempfile.TemporaryDirectory() as td:
     census.write_text(json.dumps({"providers": []}), encoding="utf-8")
     plan = {
         "providerId": "synthetic-plateau",
-        "failureClass": "provider_transport_gap",
+        "failureClass": "media_extraction_gap",
         "signature": "sig-plateau",
         "experimentVariant": 4,
         "experimentGeneration": 2,
+        "strategyImplementationFingerprint": "c" * 64,
         "capabilityStrategy": "iframe_player",
-        "observedPipelineStage": "provider",
+        "observedPipelineStage": "player",
         "action": "probe-targeted-repair",
-        "allowedProfiles": ["adaptive_runtime_recovery"],
+        "allowedProfiles": ["player_response_continuation_v1"],
         "hypotheses": [],
     }
     progress = {
         "parent_key": "published:synthetic-plateau",
-        "profile": "adaptive_runtime_recovery",
+        "profile": "player_response_continuation_v1",
         "reason": "sandbox_diagnostic_progress:provider-success",
         "brain_plan": plan,
+        "network_execution": {
+            "schemaVersion": 1,
+            "providerRequestCount": 12,
+            "successfulProviderRequestCount": 10,
+            "networkFailureCount": 0,
+            "statusBuckets": {"2xx": 10, "3xx": 0, "4xx": 2, "5xx": 0, "network": 0},
+            "methods": ["GET", "POST"],
+            "stages": ["player"],
+            "deepestStage": "player",
+            "responseKinds": ["html"],
+            "successfulPlayerResponseCount": 2,
+            "playerResponseKinds": ["html"],
+            "playerContinuationRequestCount": 3,
+            "playerContinuationStatusBuckets": {"2xx": 2, "3xx": 0, "4xx": 1, "5xx": 0, "network": 0},
+            "playerContinuationResponseKinds": ["html"],
+            "externalScriptBootstrapRequestCount": 1,
+            "externalScriptBootstrapStatusBuckets": {"2xx": 1, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0},
+            "externalScriptBootstrapResponseKinds": ["javascript"],
+            "proofAuthority": False,
+            "publicationAuthority": False,
+            "rawAddressRetained": False,
+            "headersRetained": False,
+            "bodyRetained": False,
+        },
+        "network_execution_delta": {
+            "schemaVersion": 1,
+            "providerRequestDelta": 8,
+            "successfulProviderRequestDelta": 6,
+            "successfulPlayerResponseDelta": 2,
+            "networkFailureDelta": 0,
+            "statusBucketDelta": {"2xx": 6, "3xx": 0, "4xx": 2, "5xx": 0, "network": 0},
+            "newMethods": ["POST"],
+            "newStages": ["player"],
+            "newResponseKinds": ["html"],
+            "newPlayerResponseKinds": ["html"],
+            "newPlayerResponseFields": [],
+            "playerContinuationRequestDelta": 3,
+            "playerContinuationStatusBucketDelta": {"2xx": 2, "3xx": 0, "4xx": 1, "5xx": 0, "network": 0},
+            "newPlayerContinuationResponseKinds": ["html"],
+            "externalScriptBootstrapRequestDelta": 1,
+            "externalScriptBootstrapStatusBucketDelta": {"2xx": 1, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0},
+            "newExternalScriptBootstrapResponseKinds": ["javascript"],
+            "parentDeepestStage": "search",
+            "candidateDeepestStage": "player",
+            "stageRankDelta": 3,
+            "stageAdvanced": True,
+            "proofAuthority": False,
+            "publicationAuthority": False,
+            "rawAddressRetained": False,
+            "headersRetained": False,
+            "bodyRetained": False,
+        },
     }
     (output / "repair-report.json").write_text(json.dumps({
         "rounds": [{
             "round": 1,
             "attempts": [{
                 "parent_key": "published:synthetic-plateau",
-                "profile": "adaptive_runtime_recovery",
+                "profile": "player_response_continuation_v1",
                 "status": "generated",
                 "brain_plan": plan,
             }],
@@ -206,6 +259,17 @@ with tempfile.TemporaryDirectory() as td:
     assert row["progresses"] == 1, row
     assert row["lastOutcome"] == "exploration_progress_nonpublishable", row
     assert row["lastReason"] == "sandbox_diagnostic_progress:provider-success", row
+    assert row["profile"] == "player_response_continuation_v1", row
+    assert row["strategyImplementationFingerprint"] == "c" * 64, row
+    assert row["executionObserved"] is True, row
+    assert row["causalExerciseObserved"] is True, row
+    assert row["networkExecutionSummary"]["providerRequestCount"] == 12, row
+    assert row["networkExecutionSummary"]["playerContinuationRequestCount"] == 3, row
+    assert row["networkExecutionSummary"]["playerContinuationStatusBuckets"]["4xx"] == 1, row
+    assert row["networkExecutionSummary"]["externalScriptBootstrapRequestCount"] == 1, row
+    assert row["networkExecutionDelta"]["providerRequestDelta"] == 8, row
+    assert row["networkExecutionDelta"]["playerContinuationRequestDelta"] == 3, row
+    assert row["networkExecutionDelta"]["playerContinuationStatusBucketDelta"]["4xx"] == 1, row
     assert report_brain["negativeExperimentEvents"] == 1, report_brain
 
 # The same exploration step is not negative memory when a later round in the

@@ -9,9 +9,11 @@ SCRIPTS = ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
+import brain_repair_runtime as runtime
 import deep_repair_loop as deep
 import run_brain_learning_queue as queue
 from brain_causal_followup import effective_causal_failure_class
+from brain_network_memory import sanitize_network_execution_delta, sanitize_network_execution_summary
 
 raw_result = {
     "tests": [{
@@ -95,6 +97,102 @@ html_player_delta = deep.sanitized_network_execution_delta({"tests": []}, html_p
 assert html_player_delta["playerScriptResourceDelta"] == 2, html_player_delta
 assert html_player_delta["playerInlineFieldDelta"] == 2, html_player_delta
 assert html_player_delta["newPlayerScriptResourceOrigins"] == ["cross_origin", "same_origin"], html_player_delta
+
+# The worker exposes provider function names only as bounded callsite names.
+# Deep must collapse those names into fixed causal-role counters before memory:
+# no raw stack, arbitrary function name, address, body or credential survives.
+role_result = {
+    "tests": [{"network_observations": [
+        {
+            "stage": "player", "method": "POST", "status": 200, "infrastructure": False,
+            "provider_function_names": ["executeBootstrap", "playerResponseContinuation", "secretArbitraryHelper"],
+            "response_structure": {"kind": "html"},
+        },
+        {
+            "stage": "player", "method": "POST", "status": 403, "infrastructure": False,
+            "provider_function_names": ["executeBootstrap", "playerResponseContinuation"],
+            "response_structure": {"kind": "html"},
+        },
+        {
+            "stage": "player", "method": "GET", "status": 200, "infrastructure": False,
+            "provider_function_names": ["externalPlayerScriptBootstrap"],
+            "response_structure": {"kind": "javascript"},
+        },
+        {
+            "stage": "player", "method": "GET", "status": 404, "infrastructure": False,
+            "provider_function_names": ["unrelatedResolver"],
+            "response_structure": {"kind": "text"},
+        },
+    ]}],
+}
+role_summary = deep.sanitized_network_execution_summary(role_result)
+assert role_summary["playerContinuationRequestCount"] == 2, role_summary
+assert role_summary["playerContinuationStatusBuckets"] == {
+    "2xx": 1, "3xx": 0, "4xx": 1, "5xx": 0, "network": 0,
+}, role_summary
+assert role_summary["playerContinuationResponseKinds"] == ["html"], role_summary
+assert role_summary["externalScriptBootstrapRequestCount"] == 1, role_summary
+assert role_summary["externalScriptBootstrapStatusBuckets"] == {
+    "2xx": 1, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0,
+}, role_summary
+assert role_summary["externalScriptBootstrapResponseKinds"] == ["javascript"], role_summary
+for forbidden in ("secretArbitraryHelper", "playerResponseContinuation", "executeBootstrap", "unrelatedResolver"):
+    assert forbidden not in repr(role_summary), (forbidden, role_summary)
+
+role_delta = deep.sanitized_network_execution_delta({"tests": []}, role_result)
+assert role_delta["playerContinuationRequestDelta"] == 2, role_delta
+assert role_delta["playerContinuationStatusBucketDelta"]["4xx"] == 1, role_delta
+assert role_delta["newPlayerContinuationResponseKinds"] == ["html"], role_delta
+assert role_delta["externalScriptBootstrapRequestDelta"] == 1, role_delta
+assert role_delta["externalScriptBootstrapStatusBucketDelta"]["2xx"] == 1, role_delta
+assert role_delta["newExternalScriptBootstrapResponseKinds"] == ["javascript"], role_delta
+
+role_poisoned = {
+    **role_summary,
+    "playerContinuationRequestCount": 999999,
+    "playerContinuationStatusBuckets": {"2xx": 999999, "4xx": 1, "secret": 99},
+    "playerContinuationResponseKinds": ["html", "private_blob"],
+    "externalScriptBootstrapRequestCount": 999999,
+    "externalScriptBootstrapStatusBuckets": {"2xx": 1, "4xx": 999999, "secret": 99},
+    "externalScriptBootstrapResponseKinds": ["javascript", "private_blob"],
+    "provider_function_names": ["secretArbitraryHelper"],
+}
+role_safe = sanitize_network_execution_summary(role_poisoned)
+assert role_safe["playerContinuationRequestCount"] == 256, role_safe
+assert role_safe["playerContinuationStatusBuckets"]["2xx"] == 256, role_safe
+assert role_safe["playerContinuationResponseKinds"] == ["html"], role_safe
+assert role_safe["externalScriptBootstrapRequestCount"] == 256, role_safe
+assert role_safe["externalScriptBootstrapStatusBuckets"]["4xx"] == 256, role_safe
+assert role_safe["externalScriptBootstrapResponseKinds"] == ["javascript"], role_safe
+assert "secret" not in repr(role_safe) and "private_blob" not in repr(role_safe), role_safe
+
+role_delta_safe = sanitize_network_execution_delta({
+    **role_delta,
+    "playerContinuationRequestDelta": 999999,
+    "playerContinuationStatusBucketDelta": {"2xx": 999999, "4xx": -999999, "secret": 99},
+    "newPlayerContinuationResponseKinds": ["html", "private_blob"],
+    "externalScriptBootstrapRequestDelta": -999999,
+    "externalScriptBootstrapStatusBucketDelta": {"2xx": -999999, "4xx": 999999, "secret": 99},
+    "newExternalScriptBootstrapResponseKinds": ["javascript", "private_blob"],
+})
+assert role_delta_safe["playerContinuationRequestDelta"] == 256, role_delta_safe
+assert role_delta_safe["playerContinuationStatusBucketDelta"]["4xx"] == -256, role_delta_safe
+assert role_delta_safe["newPlayerContinuationResponseKinds"] == ["html"], role_delta_safe
+assert role_delta_safe["externalScriptBootstrapRequestDelta"] == -256, role_delta_safe
+assert role_delta_safe["externalScriptBootstrapStatusBucketDelta"]["4xx"] == 256, role_delta_safe
+assert role_delta_safe["newExternalScriptBootstrapResponseKinds"] == ["javascript"], role_delta_safe
+
+assert runtime.strategy_causal_exercise_observed(
+    "player_response_continuation_v1", role_summary, role_delta,
+) is True
+assert runtime.strategy_causal_exercise_observed(
+    "player_response_continuation_v1",
+    {**role_summary, "playerContinuationRequestCount": 0},
+    role_delta,
+) is False
+assert runtime.strategy_causal_exercise_observed(
+    "external_player_script_request_bootstrap_v1", role_summary, role_delta,
+) is True
 
 field_result = {
     "tests": [{"network_observations": [{
@@ -294,6 +392,27 @@ diagnostic_target = queue.missing_network_diagnostic_negative(
 )
 assert diagnostic_target is not None
 assert diagnostic_target["strategyImplementationFingerprint"] == fingerprint
+assert queue.diagnostic_replay_profile(
+    "document_request_contract_mining_v2",
+    {
+        "profile": "document_request_contract_mining_v2",
+        "sourceProfile": "player_response_continuation_v1",
+    },
+    0,
+) == "player_response_continuation_v1"
+assert queue.diagnostic_replay_profile(
+    "document_request_contract_mining_v2",
+    {
+        "profile": "document_request_contract_mining_v2",
+        "sourceProfile": "player_response_continuation_v1",
+    },
+    1,
+) == "document_request_contract_mining_v2"
+assert queue.diagnostic_replay_profile(
+    "document_request_contract_mining_v2",
+    {"sourceProfile": "PRIVATE://not-a-profile"},
+    0,
+) == "document_request_contract_mining_v2"
 masked = queue.diagnostic_replay_memory(historical, diagnostic_target)
 assert masked["experimentMemory"]["entries"] == []
 assert historical["experimentMemory"]["entries"], "source memory must remain immutable"

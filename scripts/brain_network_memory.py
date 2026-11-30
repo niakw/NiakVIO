@@ -91,6 +91,15 @@ def _sanitize_enum_list(value: object, allowed: set[str]) -> list[str]:
     })
 
 
+def _sanitize_status_buckets(value: object, *, signed: bool = False, limit: int = 256) -> dict[str, int]:
+    source = value if isinstance(value, dict) else {}
+    convert = _signed if signed else _bounded
+    return {
+        name: convert(source.get(name), limit)
+        for name in ("2xx", "3xx", "4xx", "5xx", "network")
+    }
+
+
 def sanitize_network_execution_summary(value: Any) -> dict[str, Any]:
     if not isinstance(value, dict):
         return {}
@@ -129,6 +138,30 @@ def sanitize_network_execution_summary(value: Any) -> dict[str, Any]:
         out["playerScriptResourceCount"] = _bounded(value.get("playerScriptResourceCount"), 256)
     if "playerInlineFieldCount" in value:
         out["playerInlineFieldCount"] = _bounded(value.get("playerInlineFieldCount"), 256)
+    if "playerContinuationRequestCount" in value:
+        out["playerContinuationRequestCount"] = _bounded(
+            value.get("playerContinuationRequestCount"), 256
+        )
+    if "playerContinuationStatusBuckets" in value:
+        out["playerContinuationStatusBuckets"] = _sanitize_status_buckets(
+            value.get("playerContinuationStatusBuckets"), limit=256
+        )
+    if "playerContinuationResponseKinds" in value:
+        out["playerContinuationResponseKinds"] = sanitize_response_kinds(
+            value.get("playerContinuationResponseKinds")
+        )
+    if "externalScriptBootstrapRequestCount" in value:
+        out["externalScriptBootstrapRequestCount"] = _bounded(
+            value.get("externalScriptBootstrapRequestCount"), 256
+        )
+    if "externalScriptBootstrapStatusBuckets" in value:
+        out["externalScriptBootstrapStatusBuckets"] = _sanitize_status_buckets(
+            value.get("externalScriptBootstrapStatusBuckets"), limit=256
+        )
+    if "externalScriptBootstrapResponseKinds" in value:
+        out["externalScriptBootstrapResponseKinds"] = sanitize_response_kinds(
+            value.get("externalScriptBootstrapResponseKinds")
+        )
     if "playerScriptResourceKinds" in value:
         out["playerScriptResourceKinds"] = _sanitize_enum_list(
             value.get("playerScriptResourceKinds"), _ALLOWED_SCRIPT_RESOURCE_KINDS
@@ -187,6 +220,30 @@ def sanitize_network_execution_delta(value: Any) -> dict[str, Any]:
         out["playerScriptResourceDelta"] = _signed(value.get("playerScriptResourceDelta"), 256)
     if "playerInlineFieldDelta" in value:
         out["playerInlineFieldDelta"] = _signed(value.get("playerInlineFieldDelta"), 256)
+    if "playerContinuationRequestDelta" in value:
+        out["playerContinuationRequestDelta"] = _signed(
+            value.get("playerContinuationRequestDelta"), 256
+        )
+    if "playerContinuationStatusBucketDelta" in value:
+        out["playerContinuationStatusBucketDelta"] = _sanitize_status_buckets(
+            value.get("playerContinuationStatusBucketDelta"), signed=True, limit=256
+        )
+    if "newPlayerContinuationResponseKinds" in value:
+        out["newPlayerContinuationResponseKinds"] = sanitize_response_kinds(
+            value.get("newPlayerContinuationResponseKinds")
+        )
+    if "externalScriptBootstrapRequestDelta" in value:
+        out["externalScriptBootstrapRequestDelta"] = _signed(
+            value.get("externalScriptBootstrapRequestDelta"), 256
+        )
+    if "externalScriptBootstrapStatusBucketDelta" in value:
+        out["externalScriptBootstrapStatusBucketDelta"] = _sanitize_status_buckets(
+            value.get("externalScriptBootstrapStatusBucketDelta"), signed=True, limit=256
+        )
+    if "newExternalScriptBootstrapResponseKinds" in value:
+        out["newExternalScriptBootstrapResponseKinds"] = sanitize_response_kinds(
+            value.get("newExternalScriptBootstrapResponseKinds")
+        )
     if "newPlayerScriptResourceKinds" in value:
         out["newPlayerScriptResourceKinds"] = _sanitize_enum_list(
             value.get("newPlayerScriptResourceKinds"), _ALLOWED_SCRIPT_RESOURCE_KINDS
