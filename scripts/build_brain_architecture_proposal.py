@@ -621,6 +621,26 @@ def build_known_family_exhaustion_blueprints(
             if match is None:
                 continue
             base = match.group(1)
+            # The external-script bootstrap has one causally distinct successor:
+            # response-derived continuation. A numeric v2 would replay the same
+            # method family and can also bypass exact-parent evidence when an
+            # unrelated newer-parent row becomes the only retained negative.
+            if parent == "external_player_script_request_bootstrap_v1":
+                if (
+                    provider in player_script_resource_evidence
+                    and provider in external_player_response_exhausted
+                    and PLAYER_RESPONSE_CONTINUATION_ESCALATION["strategyId"] not in installed
+                ):
+                    selected = (
+                        failure,
+                        parent,
+                        PLAYER_RESPONSE_CONTINUATION_ESCALATION["strategyId"],
+                        EXECUTABLE_FAILURE_REPAIR_SCOPES[failure],
+                        provider_failed,
+                        PLAYER_RESPONSE_CONTINUATION_ESCALATION,
+                        0,
+                    )
+                break
             family_versions = sorted(
                 (
                     (int(version.group(1)), profile)

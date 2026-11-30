@@ -852,6 +852,22 @@ wrong_parent = builder.build_known_family_exhaustion_blueprints(
 )
 assert wrong_parent == [], wrong_parent
 
+# An external-script negative is not a license to mint a numeric v2. Its
+# semantic successor is response continuation, and only exact-parent structural
+# evidence may authorize that transition.
+external_only = builder.build_known_family_exhaustion_blueprints(
+    [external_negative], {}, {"shuttletv"},
+    existing_executable_profiles=installed_with_external,
+)
+assert external_only == [], external_only
+response_already_installed = builder.build_known_family_exhaustion_blueprints(
+    [*same_parent_script_rows, external_negative], {}, {"shuttletv"},
+    existing_executable_profiles={
+        *installed_with_external, "player_response_continuation_v1",
+    },
+)
+assert response_already_installed == [], response_already_installed
+
 workflow_source = (ROOT / ".github" / "workflows" / "brain-learning-lab.yml").read_text(encoding="utf-8")
 architecture_job = workflow_source.split("  publish-architecture-proposal:", 1)[1].split("  continue-learning-slot:", 1)[0]
 architecture_if = architecture_job.split("    needs:", 1)[0]
