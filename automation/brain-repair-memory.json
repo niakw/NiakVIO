@@ -114014,6 +114014,213 @@
     {
       "providerId": "shuttletv",
       "providerVersion": "*",
+      "parentArtifactSha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+      "parentAuthority": "",
+      "failureClass": "search_gap",
+      "signature": "a5acf1ae6fc3078e15bcfc89",
+      "profile": "player_response_continuation_v1",
+      "positiveProgramFingerprint": "",
+      "strategyImplementationFingerprint": "59cc43c3e16def2dcc6637e14268a072476141ef611d22b34ffb0bb819724637",
+      "llmAdvisorExperimentFingerprint": "a3dfa57ed088d1a3515059308779926d545a36017bf4b66d0f476b51f9893e5d",
+      "llmAdvisorExperiment": {
+        "aliasSearch": true,
+        "documentRequestMining": true,
+        "maxDepth": 6,
+        "maxEmbeds": 36,
+        "maxPages": 22,
+        "maxRecipePasses": 6,
+        "recipePolicy": "current_plus_provider",
+        "responseSalvage": true,
+        "roleOrder": [
+          "api",
+          "detail",
+          "player",
+          "source",
+          "episode",
+          "other",
+          "search"
+        ],
+        "routePolicy": "owned_plus_peer",
+        "sessionBootstrap": false,
+        "terminalOnly": false
+      },
+      "llmAdvisorGuidanceKind": "meta-gap-synthesis",
+      "llmAdvisorMetaGapGeneration": 0,
+      "experimentVariant": 4,
+      "experimentGeneration": 2,
+      "capabilityStrategy": "mixed_embed_resolver",
+      "observedPipelineStage": "detail",
+      "failures": 1,
+      "consecutiveFailures": 1,
+      "successes": 0,
+      "progresses": 1,
+      "lastOutcome": "exploration_progress_nonpublishable",
+      "lastReason": "sandbox_diagnostic_progress:provider-frontier:player,provider-requests",
+      "executionObserved": true,
+      "networkExecutionSummary": {
+        "schemaVersion": 1,
+        "providerRequestCount": 296,
+        "successfulProviderRequestCount": 292,
+        "networkFailureCount": 0,
+        "statusBuckets": {
+          "2xx": 292,
+          "3xx": 0,
+          "4xx": 4,
+          "5xx": 0,
+          "network": 0
+        },
+        "methods": [
+          "GET"
+        ],
+        "stages": [
+          "content_lookup",
+          "player",
+          "search"
+        ],
+        "deepestStage": "player",
+        "responseKinds": [
+          "html",
+          "text"
+        ],
+        "proofAuthority": false,
+        "publicationAuthority": false,
+        "rawAddressRetained": false,
+        "headersRetained": false,
+        "bodyRetained": false,
+        "successfulPlayerResponseCount": 2,
+        "playerResponseKinds": [
+          "html"
+        ],
+        "playerResponseFields": [],
+        "playerScriptResourceCount": 4,
+        "playerInlineFieldCount": 24,
+        "playerContinuationRequestCount": 0,
+        "playerContinuationStatusBuckets": {
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "network": 0
+        },
+        "playerContinuationResponseKinds": [],
+        "externalScriptBootstrapRequestCount": 20,
+        "externalScriptBootstrapStatusBuckets": {
+          "2xx": 20,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "network": 0
+        },
+        "externalScriptBootstrapResponseKinds": [
+          "html",
+          "text"
+        ],
+        "playerScriptResourceKinds": [
+          "root_relative_url"
+        ],
+        "playerScriptResourceRoles": [
+          "chunk",
+          "other_script"
+        ],
+        "playerScriptResourceLocations": [
+          "src_attribute"
+        ],
+        "playerScriptResourceOrigins": [
+          "same_origin"
+        ],
+        "playerContinuationInvocationCount": 26,
+        "playerContinuationDocumentCount": 0,
+        "playerContinuationRowExtractedCount": 0,
+        "playerContinuationOriginRejectedCount": 0,
+        "playerContinuationFingerprintDuplicateCount": 0,
+        "playerContinuationUrlDuplicateCount": 0,
+        "playerContinuationRowExecutedCount": 0
+      },
+      "networkExecutionDelta": {
+        "schemaVersion": 1,
+        "providerRequestDelta": 200,
+        "successfulProviderRequestDelta": 196,
+        "networkFailureDelta": 0,
+        "statusBucketDelta": {
+          "2xx": 196,
+          "3xx": 0,
+          "4xx": 4,
+          "5xx": 0,
+          "network": 0
+        },
+        "newMethods": [],
+        "newStages": [
+          "content_lookup",
+          "player"
+        ],
+        "newResponseKinds": [
+          "text"
+        ],
+        "parentDeepestStage": "search",
+        "candidateDeepestStage": "player",
+        "stageRankDelta": 3,
+        "stageAdvanced": true,
+        "proofAuthority": false,
+        "publicationAuthority": false,
+        "rawAddressRetained": false,
+        "headersRetained": false,
+        "bodyRetained": false,
+        "successfulPlayerResponseDelta": 2,
+        "newPlayerResponseKinds": [
+          "html"
+        ],
+        "newPlayerResponseFields": [],
+        "playerScriptResourceDelta": 4,
+        "playerInlineFieldDelta": 24,
+        "playerContinuationRequestDelta": 0,
+        "playerContinuationStatusBucketDelta": {
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "network": 0
+        },
+        "newPlayerContinuationResponseKinds": [],
+        "externalScriptBootstrapRequestDelta": 20,
+        "externalScriptBootstrapStatusBucketDelta": {
+          "2xx": 20,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0,
+          "network": 0
+        },
+        "newExternalScriptBootstrapResponseKinds": [
+          "html",
+          "text"
+        ],
+        "newPlayerScriptResourceKinds": [
+          "root_relative_url"
+        ],
+        "newPlayerScriptResourceRoles": [
+          "chunk",
+          "other_script"
+        ],
+        "newPlayerScriptResourceLocations": [
+          "src_attribute"
+        ],
+        "newPlayerScriptResourceOrigins": [
+          "same_origin"
+        ],
+        "playerContinuationInvocationDelta": 26,
+        "playerContinuationDocumentDelta": 0,
+        "playerContinuationRowExtractedDelta": 0,
+        "playerContinuationOriginRejectedDelta": 0,
+        "playerContinuationFingerprintDuplicateDelta": 0,
+        "playerContinuationUrlDuplicateDelta": 0,
+        "playerContinuationRowExecutedDelta": 0
+      },
+      "causalExerciseObserved": false,
+      "lastObservedRunId": 46344592516,
+      "lastObservedAt": "2026-11-30T03:07:14.595098+00:00"
+    },
+    {
+      "providerId": "shuttletv",
+      "providerVersion": "*",
       "parentArtifactSha256": "305cd1ffe29fc15b09d92f63406ecfe66a47447a485785c91a9bbfbcd13e9b6d",
       "parentAuthority": "",
       "failureClass": "search_gap",
