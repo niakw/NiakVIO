@@ -175,9 +175,11 @@ for (const unaffected of ["runtime_response_salvage_v1","document_request_contra
 }
 console.log("Brain response-shape generator fingerprint isolation passed");
 
+const memberClientNeedle = String.raw`var member=/\b([A-Za-z_$][A-Za-z0-9_$]*)\s*\.\s*(get|post)\s*\(/gi;`;
+assert(generator.includes(memberClientNeedle), "member-client parser bytes must exist in generator source");
 const memberClientChanged = generator.replace(
-  "var member=/\\\\b([A-Za-z_$][A-Za-z0-9_$]*)\\\\s*\\\\.\\\\s*(get|post)\\\\s*\\\\(/gi;",
-  "var member=/\\\\b([A-Za-z_$][A-Za-z0-9_$]*)\\\\s*\\\\.\\\\s*(get|post)\\\\s*\\\\(/gi;/* member-client-change */",
+  memberClientNeedle,
+  memberClientNeedle + "/* member-client-change */",
 );
 assert.notEqual(memberClientChanged, generator, "member-client fixture must mutate current parser bytes");
 for (const affected of ["document_request_contract_mining_v2","document_request_contract_mining_v3","provider_session_bootstrap_replay_v1","external_player_script_request_bootstrap_v1","player_response_continuation_v1"]) {
