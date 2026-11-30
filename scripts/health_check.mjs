@@ -224,6 +224,16 @@ const BRAIN_CAUSAL_EVENT_KEYS = new Set([
   'continuation_external_url_shape_call',
   'continuation_external_url_shape_conditional',
   'continuation_external_url_shape_other',
+  'continuation_external_url_identifier_collected_unresolved',
+  'continuation_external_url_identifier_declaration_uncollected',
+  'continuation_external_url_identifier_no_declaration',
+  'continuation_external_url_identifier_rhs_identifier',
+  'continuation_external_url_identifier_rhs_member',
+  'continuation_external_url_identifier_rhs_template',
+  'continuation_external_url_identifier_rhs_concat',
+  'continuation_external_url_identifier_rhs_call',
+  'continuation_external_url_identifier_rhs_conditional',
+  'continuation_external_url_identifier_rhs_other',
 ]);
 
 function safeBrainCausalEvents(value) {

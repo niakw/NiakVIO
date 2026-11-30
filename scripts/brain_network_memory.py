@@ -55,6 +55,16 @@ _CONTINUATION_INTERNAL_FIELDS = (
     "playerContinuationExternalUrlShapeCallCount",
     "playerContinuationExternalUrlShapeConditionalCount",
     "playerContinuationExternalUrlShapeOtherCount",
+    "playerContinuationExternalUrlIdentifierCollectedUnresolvedCount",
+    "playerContinuationExternalUrlIdentifierDeclarationUncollectedCount",
+    "playerContinuationExternalUrlIdentifierNoDeclarationCount",
+    "playerContinuationExternalUrlIdentifierRhsIdentifierCount",
+    "playerContinuationExternalUrlIdentifierRhsMemberCount",
+    "playerContinuationExternalUrlIdentifierRhsTemplateCount",
+    "playerContinuationExternalUrlIdentifierRhsConcatCount",
+    "playerContinuationExternalUrlIdentifierRhsCallCount",
+    "playerContinuationExternalUrlIdentifierRhsConditionalCount",
+    "playerContinuationExternalUrlIdentifierRhsOtherCount",
 )
 _CONTINUATION_INTERNAL_DELTA_FIELDS = (
     "playerContinuationInvocationDelta",
@@ -93,6 +103,16 @@ _CONTINUATION_INTERNAL_DELTA_FIELDS = (
     "playerContinuationExternalUrlShapeCallDelta",
     "playerContinuationExternalUrlShapeConditionalDelta",
     "playerContinuationExternalUrlShapeOtherDelta",
+    "playerContinuationExternalUrlIdentifierCollectedUnresolvedDelta",
+    "playerContinuationExternalUrlIdentifierDeclarationUncollectedDelta",
+    "playerContinuationExternalUrlIdentifierNoDeclarationDelta",
+    "playerContinuationExternalUrlIdentifierRhsIdentifierDelta",
+    "playerContinuationExternalUrlIdentifierRhsMemberDelta",
+    "playerContinuationExternalUrlIdentifierRhsTemplateDelta",
+    "playerContinuationExternalUrlIdentifierRhsConcatDelta",
+    "playerContinuationExternalUrlIdentifierRhsCallDelta",
+    "playerContinuationExternalUrlIdentifierRhsConditionalDelta",
+    "playerContinuationExternalUrlIdentifierRhsOtherDelta",
 )
 _SENSITIVE_FIELD = re.compile(r"key|token|auth|signature|secret|password|cookie|session|nonce", re.IGNORECASE)
 _RESPONSE_FIELD = re.compile(

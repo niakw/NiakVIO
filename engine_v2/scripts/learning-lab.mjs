@@ -867,6 +867,16 @@ function sanitizeNetworkExecutionSummary(raw) {
       'playerContinuationExternalUrlShapeCallCount',
       'playerContinuationExternalUrlShapeConditionalCount',
       'playerContinuationExternalUrlShapeOtherCount',
+      'playerContinuationExternalUrlIdentifierCollectedUnresolvedCount',
+      'playerContinuationExternalUrlIdentifierDeclarationUncollectedCount',
+      'playerContinuationExternalUrlIdentifierNoDeclarationCount',
+      'playerContinuationExternalUrlIdentifierRhsIdentifierCount',
+      'playerContinuationExternalUrlIdentifierRhsMemberCount',
+      'playerContinuationExternalUrlIdentifierRhsTemplateCount',
+      'playerContinuationExternalUrlIdentifierRhsConcatCount',
+      'playerContinuationExternalUrlIdentifierRhsCallCount',
+      'playerContinuationExternalUrlIdentifierRhsConditionalCount',
+      'playerContinuationExternalUrlIdentifierRhsOtherCount',
     ].filter((key) => Object.prototype.hasOwnProperty.call(raw, key))
       .map((key) => [key, Math.min(256, nonNegative(raw[key]))])),
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationStatusBuckets')
@@ -1000,6 +1010,16 @@ function sanitizeNetworkExecutionDelta(raw) {
       'playerContinuationExternalUrlShapeCallDelta',
       'playerContinuationExternalUrlShapeConditionalDelta',
       'playerContinuationExternalUrlShapeOtherDelta',
+      'playerContinuationExternalUrlIdentifierCollectedUnresolvedDelta',
+      'playerContinuationExternalUrlIdentifierDeclarationUncollectedDelta',
+      'playerContinuationExternalUrlIdentifierNoDeclarationDelta',
+      'playerContinuationExternalUrlIdentifierRhsIdentifierDelta',
+      'playerContinuationExternalUrlIdentifierRhsMemberDelta',
+      'playerContinuationExternalUrlIdentifierRhsTemplateDelta',
+      'playerContinuationExternalUrlIdentifierRhsConcatDelta',
+      'playerContinuationExternalUrlIdentifierRhsCallDelta',
+      'playerContinuationExternalUrlIdentifierRhsConditionalDelta',
+      'playerContinuationExternalUrlIdentifierRhsOtherDelta',
     ].filter((key) => Object.prototype.hasOwnProperty.call(raw, key))
       .map((key) => [key, signed(raw[key], 256)])),
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationStatusBucketDelta')
