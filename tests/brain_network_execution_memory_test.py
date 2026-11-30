@@ -414,6 +414,32 @@ assert queue.diagnostic_replay_profile(
     0,
 ) == "document_request_contract_mining_v2"
 
+# The exact FORCE frontier may refine the causal class without rewriting the
+# older Repair negative. Replay the source implementation under that current
+# class, otherwise an old search_gap row can make the diagnostic profile
+# incompatible with the planner family it is meant to measure.
+assert queue.diagnostic_replay_failure_class(
+    {"failureClass": "search_gap"},
+    {
+        "sourceProfile": "player_response_continuation_v1",
+        "failureClass": "media_extraction_gap",
+    },
+    "player_response_continuation_v1",
+) == "media_extraction_gap"
+assert queue.diagnostic_replay_failure_class(
+    {"failureClass": "search_gap"},
+    {
+        "sourceProfile": "external_player_script_request_bootstrap_v1",
+        "failureClass": "media_extraction_gap",
+    },
+    "player_response_continuation_v1",
+) == "search_gap"
+assert queue.diagnostic_replay_failure_class(
+    {"failureClass": "search_gap"},
+    None,
+    "player_response_continuation_v1",
+) == "search_gap"
+
 
 # Exact FORCE may seed precisely one sanitized Repair negative into phase
 # Learning so its already-counted execution can receive telemetry backfill.

@@ -947,6 +947,42 @@ def diagnostic_replay_profile(
     return fallback
 
 
+def diagnostic_replay_failure_class(
+    target: dict[str, Any],
+    exact_force: dict[str, Any] | None,
+    diagnostic_profile: str,
+    preferred_failure_class: str = "",
+    causal_failure_class: str = "",
+) -> str:
+    """Use the admitted FORCE frontier class for its exact source replay.
+
+    The historical Repair row intentionally keeps the class observed when it
+    was created. A later exact-parent FORCE handoff can refine that causal
+    frontier (for example search -> media extraction) without rewriting history.
+    """
+    source = (
+        str(exact_force.get("sourceProfile") or "").strip().casefold()
+        if isinstance(exact_force, dict) else ""
+    )
+    force_failure = (
+        str(exact_force.get("failureClass") or "").strip().casefold()
+        if isinstance(exact_force, dict) else ""
+    )
+    profile = str(diagnostic_profile or "").strip().casefold()
+    if (
+        source == profile
+        and re.fullmatch(r"[a-z][a-z0-9_]{1,63}", force_failure)
+    ):
+        return force_failure
+    fallback = str(
+        target.get("failureClass")
+        or preferred_failure_class
+        or causal_failure_class
+        or "media_extraction_gap"
+    ).strip().casefold()
+    return fallback if re.fullmatch(r"[a-z][a-z0-9_]{1,63}", fallback) else "media_extraction_gap"
+
+
 def diagnostic_replay_memory(
     state: dict[str, Any],
     target: dict[str, Any],
@@ -3298,12 +3334,13 @@ def main() -> int:
                         diagnostic_state_path = attempt_dir / "diagnostic-learning-state.json"
                         write_json(diagnostic_state_path, diagnostic_state)
                         diagnostic_output = attempt_dir / "diagnostic-network-replay"
-                        diagnostic_failure_class = str(
-                            diagnostic_target.get("failureClass")
-                            or preferred_failure_class
-                            or causal_failure_class
-                            or "media_extraction_gap"
-                        ).strip().casefold()
+                        diagnostic_failure_class = diagnostic_replay_failure_class(
+                            diagnostic_target,
+                            exact_force,
+                            diagnostic_profile,
+                            preferred_failure_class,
+                            causal_failure_class,
+                        )
                         diagnostic_repair = repair_attempt(
                             provider_id,
                             stage,
