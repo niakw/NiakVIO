@@ -191,6 +191,22 @@ for (const unaffected of ["document_request_contract_mining_v1","player_media_ex
 console.log("Brain scripted request-contract V2 fingerprint isolation passed");
 
 
+const commaDeclaratorNeedle = "function jsStaticDeclarationRows(text){";
+assert(generator.includes(commaDeclaratorNeedle), "bounded comma-declarator collector missing from generator");
+const commaDeclaratorChanged = generator.replace(
+  commaDeclaratorNeedle,
+  "function jsStaticDeclarationRows(text){/* comma-declarator-change */",
+);
+assert.notEqual(commaDeclaratorChanged, generator);
+for (const affected of ["document_request_contract_mining_v2","document_request_contract_mining_v3","provider_session_bootstrap_replay_v1","external_player_script_request_bootstrap_v1","player_response_continuation_v1"]) {
+  assert.notEqual(generatorMaterial(generator, affected), generatorMaterial(commaDeclaratorChanged, affected), `static declaration collector change must refresh ${affected}`);
+}
+for (const unaffected of ["document_request_contract_mining_v1","player_media_extractor_v1","runtime_response_salvage_v1"]) {
+  assert.equal(generatorMaterial(generator, unaffected), generatorMaterial(commaDeclaratorChanged, unaffected), `static declaration collector must not refresh ${unaffected}`);
+}
+console.log("Brain minified comma-declarator fingerprint isolation passed");
+
+
 const liveV2Runtime = fs.readFileSync("scripts/adaptive_runtime/runtime_repair.py", "utf8");
 assert(liveV2Runtime.includes('session_bootstrap_media_followup = ('));
 assert(liveV2Runtime.includes('new_strategy_id == "document_request_contract_mining_v2"'));
