@@ -64,7 +64,7 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(/^https:\/\/player\.example\/api\/noise-\d+$/.test(url))
     return response(url,'text/html','<html>noise-only</html>');
   if(url==='https://player.example/assets/reader.js')return response(url,'application/javascript',
-    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute="/api/session",lateRoute=runtimeConfig.mediaUrl;e.post(mediaRoute,{file:"fixture-id"});e.get("/login");e.post("/comment",{video:"fixture-id"});e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
+    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl;e.post(mediaRoute,{file:"fixture-id"});e.get("/login");e.post("/comment",{video:"fixture-id"});e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
   if(url==='https://player.example/api/session')return method==='POST'&&body==='{"file":"fixture-id"}'
     ?response(url,'text/html','<html><script>fetch("/api/handshake",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session:"runtime-only-session"})});fetch("https://evil.example/api/stream");fetch("/login");</script></html>')
     :response(url,'application/json','{"error":"bad-session"}',400);
@@ -155,6 +155,12 @@ session_calls = [
 ]
 assert len(session_calls) == 1 and session_calls[0]["redirect"] == "manual", new
 assert session_calls[0]["body"] == '{"file":"fixture-id"}', new
+conditional_alt_calls = [
+    row for row in new["calls"]
+    if row["url"] == "https://player.example/api/session-alt" and row["method"] == "POST"
+]
+assert len(conditional_alt_calls) == 1 and conditional_alt_calls[0]["redirect"] == "manual", new
+assert conditional_alt_calls[0]["body"] == '{"file":"fixture-id"}', new
 assert old.get("causal") == {}, old
 assert new["causal"].get("continuation_invoked", 0) >= 1, new
 assert new["causal"].get("continuation_doc_seen", 0) >= 1, new
@@ -196,5 +202,5 @@ print(
     "external_only_media=0 response_continuation_media=1 "
     "post_bound=true same_origin=true bounded=true "
     "saturated_inline_six_still_continues=true two_response_hops=true "
-    "remote_js_execution=false runtime_token_not_persisted=true"
+    "remote_js_execution=false runtime_token_not_persisted=true unknown_conditional_branches=true"
 )

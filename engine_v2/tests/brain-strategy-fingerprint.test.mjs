@@ -190,6 +190,21 @@ for (const unaffected of ["document_request_contract_mining_v1","player_media_ex
 }
 console.log("Brain scripted request-contract V2 fingerprint isolation passed");
 
+const conditionalUrlNeedle = "function jsStaticUrlCandidates(expr,vars,decls,page){";
+assert(generator.includes(conditionalUrlNeedle), "bounded conditional URL compiler missing from generator");
+const conditionalUrlChanged = generator.replace(
+  conditionalUrlNeedle,
+  "function jsStaticUrlCandidates(expr,vars,decls,page){/* conditional-url-change */",
+);
+assert.notEqual(conditionalUrlChanged, generator);
+for (const affected of ["document_request_contract_mining_v2","document_request_contract_mining_v3","provider_session_bootstrap_replay_v1","external_player_script_request_bootstrap_v1","player_response_continuation_v1"]) {
+  assert.notEqual(generatorMaterial(generator, affected), generatorMaterial(conditionalUrlChanged, affected), `conditional URL compiler change must refresh ${affected}`);
+}
+for (const unaffected of ["document_request_contract_mining_v1","player_media_extractor_v1","runtime_response_salvage_v1"]) {
+  assert.equal(generatorMaterial(generator, unaffected), generatorMaterial(conditionalUrlChanged, unaffected), `conditional URL compiler must not refresh ${unaffected}`);
+}
+console.log("Brain bounded conditional URL compiler fingerprint isolation passed");
+
 
 const commaDeclaratorNeedle = "function jsStaticDeclarationRows(text){";
 assert(generator.includes(commaDeclaratorNeedle), "bounded comma-declarator collector missing from generator");
