@@ -8,19 +8,10 @@
 // media/playback verification; those network calls must NOT become Provider
 // route/DATA evidence or distort route coverage.
 // Sensitive values are never emitted.
+const { safeDiagnosticUrl } = require('./diagnostic_url_sanitizer.cjs');
 
-function safeUrl(raw) {
-  try {
-    const url = new URL(String(raw || ''));
-    for (const name of [...url.searchParams.keys()]) {
-      if (/api[_-]?key|token|auth|signature|sig|secret|password/i.test(name)) {
-        url.searchParams.set(name, '<redacted>');
-      }
-    }
-    return url.toString();
-  } catch {
-    return String(raw || '').slice(0, 700);
-  }
+function safeUrl(raw, contentType = '') {
+  return safeDiagnosticUrl(raw, { maxLength: 700, contentType });
 }
 
 function headerNames(input, init) {
@@ -121,8 +112,9 @@ if (typeof originalFetch === 'function') {
     try {
       const response = await originalFetch.call(this, input, init);
       evidence.status = Number(response?.status || 0);
-      evidence.final_url = safeUrl(response?.url || requestUrl);
       try { evidence.content_type = response?.headers?.get?.('content-type') || null; } catch {}
+      evidence.url = safeUrl(requestUrl, evidence.content_type || '');
+      evidence.final_url = safeUrl(response?.url || requestUrl, evidence.content_type || '');
       evidence.duration_ms = Date.now() - started;
       if (phase === 'playback') playbackRequestCount += 1;
       else routeTrace.push(evidence);

@@ -11,6 +11,7 @@ const path = require('node:path');
 const Module = require('node:module');
 const { extractResponseVariantHints } = require('./response_variant_hints.cjs');
 const { challengeKind } = require('./provider_response_challenge.cjs');
+const { safeDiagnosticUrl } = require('./diagnostic_url_sanitizer.cjs');
 
 const key = String(process.env.TMDB_API_KEY || '').trim();
 const token = String(process.env.TMDB_ACCESS_TOKEN || '').trim();
@@ -42,16 +43,8 @@ function clearVisibleCredential() {
   }
 }
 
-function safeUrl(raw) {
-  try {
-    const url = new URL(String(raw || ''));
-    for (const name of [...url.searchParams.keys()]) {
-      if (/api[_-]?key|token|auth|signature|sig|secret/i.test(name)) url.searchParams.set(name, '<redacted>');
-    }
-    return url.toString();
-  } catch {
-    return String(raw || '').slice(0, 500);
-  }
+function safeUrl(raw, contentType = '') {
+  return safeDiagnosticUrl(raw, { maxLength: 500, contentType });
 }
 
 function providerModel(providerPath) {
@@ -349,8 +342,8 @@ if (typeof originalFetch === 'function') {
         });
       }
       trace.push({
-        url,
-        response_url: safeUrl(response?.url || url),
+        url: safeUrl(url, contentType),
+        response_url: safeUrl(response?.url || url, contentType),
         method,
         request_headers: safeReplayRequestHeaders(input, init),
         status,
