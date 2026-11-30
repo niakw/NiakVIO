@@ -44,11 +44,11 @@ options = {
 runner = r"""
 const vm=require('vm'),fs=require('fs');
 const source=fs.readFileSync(process.argv[2],'utf8'),calls=[],causal={};
-function response(url,type,body,status=200){
- const headers={get:key=>key.toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]};
+function response(url,type,body,status=200,extraHeaders={}){
+ const headers={get:key=>{key=String(key||'').toLowerCase();if(key==='content-type')return type;return Object.prototype.hasOwnProperty.call(extraHeaders,key)?extraHeaders[key]:null},getSetCookie:()=>[]};
  return {ok:status>=200&&status<300,status,url,headers,
  text:async()=>String(body),json:async()=>JSON.parse(String(body)),
- clone(){return response(url,type,body,status)}};
+ clone(){return response(url,type,body,status,extraHeaders)}};
 }
 const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortController,setTimeout,clearTimeout,
  __nuvioBrainCausalEvent:name=>{name=String(name||'');causal[name]=(causal[name]||0)+1;return true;},
@@ -64,9 +64,11 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(/^https:\/\/player\.example\/api\/noise-\d+$/.test(url))
     return response(url,'text/html','<html>noise-only</html>');
   if(url==='https://player.example/assets/reader.js')return response(url,'application/javascript',
-    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl;e.post(mediaRoute,{file:"fixture-id"});e.get("/watch/bootstrap");e.get("/embed/bootstrap");e.get("/display");e.get("/account/watch/private");e.get("/login");e.post("/comment",{video:"fixture-id"});e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
+    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl;e.post(mediaRoute,{file:"fixture-id"});e.get("/watch/bootstrap");e.get("/embed/bootstrap");e.get("/play/missing");e.get("/play/redirect");e.get("/display");e.get("/account/watch/private");e.get("/login");e.post("/comment",{video:"fixture-id"});e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
   if(url==='https://player.example/watch/bootstrap'||url==='https://player.example/embed/bootstrap')
     return response(url,'text/html','<html>bootstrap-only</html>');
+  if(url==='https://player.example/play/redirect')
+    return response(url,'text/plain','',302,{'location':'/watch/bootstrap'});
   if(url==='https://player.example/api/session')return method==='POST'&&body==='{"file":"fixture-id"}'
     ?response(url,'text/html','<html><script>fetch("/api/handshake",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session:"runtime-only-session"})});fetch("https://evil.example/api/stream");fetch("/login");</script></html>')
     :response(url,'application/json','{"error":"bad-session"}',400);
@@ -198,6 +200,15 @@ assert new["causal"].get("continuation_external_url_shape_member", 0) >= 1, new
 assert new["causal"].get("continuation_external_row_extracted", 0) >= 1, new
 assert new["causal"].get("continuation_external_row_executed", 0) >= 1, new
 assert new["causal"].get("continuation_external_doc_produced", 0) >= 1, new
+assert new["causal"].get("continuation_external_row_response_2xx", 0) >= 1, new
+assert new["causal"].get("continuation_external_row_response_3xx", 0) >= 1, new
+assert new["causal"].get("continuation_external_row_response_4xx", 0) >= 1, new
+assert new["causal"].get("continuation_external_row_response_5xx", 0) == 0, new
+assert new["causal"].get("continuation_external_row_response_other", 0) == 0, new
+assert new["causal"].get("continuation_external_row_network_error", 0) == 0, new
+assert new["causal"].get("continuation_external_row_redirect_same_origin", 0) >= 1, new
+assert new["causal"].get("continuation_external_row_redirect_cross_origin", 0) == 0, new
+assert new["causal"].get("continuation_external_row_redirect_invalid", 0) == 0, new
 assert new["causal"].get("continuation_external_length_rejected", 0) == 0, new
 assert new["causal"].get("continuation_external_type_rejected", 0) == 0, new
 assert new["causal"].get("continuation_external_html_rejected", 0) == 0, new

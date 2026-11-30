@@ -173,6 +173,15 @@ trace_result = {
             "continuation_external_row_origin_rejected": 18,
             "continuation_external_row_executed": 19,
             "continuation_external_doc_produced": 20,
+            "continuation_external_row_response_2xx": 53,
+            "continuation_external_row_response_3xx": 54,
+            "continuation_external_row_response_4xx": 55,
+            "continuation_external_row_response_5xx": 56,
+            "continuation_external_row_response_other": 57,
+            "continuation_external_row_network_error": 58,
+            "continuation_external_row_redirect_same_origin": 59,
+            "continuation_external_row_redirect_cross_origin": 60,
+            "continuation_external_row_redirect_invalid": 61,
             "continuation_external_call_seen": 21,
             "continuation_external_fetch_call_seen": 22,
             "continuation_external_member_call_seen": 23,
@@ -227,6 +236,15 @@ assert trace_summary["playerContinuationExternalRowExtractedCount"] == 17, trace
 assert trace_summary["playerContinuationExternalOriginRejectedCount"] == 18, trace_summary
 assert trace_summary["playerContinuationExternalRowExecutedCount"] == 19, trace_summary
 assert trace_summary["playerContinuationExternalDocumentProducedCount"] == 20, trace_summary
+assert trace_summary["playerContinuationExternalRowResponse2xxCount"] == 53, trace_summary
+assert trace_summary["playerContinuationExternalRowResponse3xxCount"] == 54, trace_summary
+assert trace_summary["playerContinuationExternalRowResponse4xxCount"] == 55, trace_summary
+assert trace_summary["playerContinuationExternalRowResponse5xxCount"] == 56, trace_summary
+assert trace_summary["playerContinuationExternalRowResponseOtherCount"] == 57, trace_summary
+assert trace_summary["playerContinuationExternalRowNetworkErrorCount"] == 58, trace_summary
+assert trace_summary["playerContinuationExternalRowRedirectSameOriginCount"] == 59, trace_summary
+assert trace_summary["playerContinuationExternalRowRedirectCrossOriginCount"] == 60, trace_summary
+assert trace_summary["playerContinuationExternalRowRedirectInvalidCount"] == 61, trace_summary
 assert trace_summary["playerContinuationExternalCallCount"] == 21, trace_summary
 assert trace_summary["playerContinuationExternalFetchCallCount"] == 22, trace_summary
 assert trace_summary["playerContinuationExternalMemberCallCount"] == 23, trace_summary
@@ -278,6 +296,15 @@ assert trace_delta["playerContinuationExternalRowExtractedDelta"] == 17, trace_d
 assert trace_delta["playerContinuationExternalOriginRejectedDelta"] == 18, trace_delta
 assert trace_delta["playerContinuationExternalRowExecutedDelta"] == 19, trace_delta
 assert trace_delta["playerContinuationExternalDocumentProducedDelta"] == 20, trace_delta
+assert trace_delta["playerContinuationExternalRowResponse2xxDelta"] == 53, trace_delta
+assert trace_delta["playerContinuationExternalRowResponse3xxDelta"] == 54, trace_delta
+assert trace_delta["playerContinuationExternalRowResponse4xxDelta"] == 55, trace_delta
+assert trace_delta["playerContinuationExternalRowResponse5xxDelta"] == 56, trace_delta
+assert trace_delta["playerContinuationExternalRowResponseOtherDelta"] == 57, trace_delta
+assert trace_delta["playerContinuationExternalRowNetworkErrorDelta"] == 58, trace_delta
+assert trace_delta["playerContinuationExternalRowRedirectSameOriginDelta"] == 59, trace_delta
+assert trace_delta["playerContinuationExternalRowRedirectCrossOriginDelta"] == 60, trace_delta
+assert trace_delta["playerContinuationExternalRowRedirectInvalidDelta"] == 61, trace_delta
 assert trace_delta["playerContinuationExternalCallDelta"] == 21, trace_delta
 assert trace_delta["playerContinuationExternalFetchCallDelta"] == 22, trace_delta
 assert trace_delta["playerContinuationExternalMemberCallDelta"] == 23, trace_delta

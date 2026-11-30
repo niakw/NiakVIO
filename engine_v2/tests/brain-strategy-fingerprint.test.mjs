@@ -374,4 +374,13 @@ assert.notEqual(generatorMaterial(generator,"player_response_continuation_v1"),g
 for(const older of ["external_player_script_request_bootstrap_v1","document_request_contract_mining_v2","provider_session_bootstrap_replay_v1"]){
   assert.equal(generatorMaterial(generator,older),generatorMaterial(continuationIntentTraceChanged,older));
 }
+const continuationRowOutcomeTraceChanged=generator.replace(
+  "continuation_external_row_response_3xx",
+  "continuation_external_row_response_3xx_test",
+);
+assert.notEqual(continuationRowOutcomeTraceChanged,generator);
+assert.notEqual(generatorMaterial(generator,"player_response_continuation_v1"),generatorMaterial(continuationRowOutcomeTraceChanged,"player_response_continuation_v1"));
+for(const older of ["external_player_script_request_bootstrap_v1","document_request_contract_mining_v2","provider_session_bootstrap_replay_v1"]){
+  assert.equal(generatorMaterial(generator,older),generatorMaterial(continuationRowOutcomeTraceChanged,older));
+}
 console.log("Brain continuation diagnostic fingerprint isolation passed");
