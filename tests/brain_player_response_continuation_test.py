@@ -43,7 +43,7 @@ options = {
 }
 runner = r"""
 const vm=require('vm'),fs=require('fs');
-const source=fs.readFileSync(process.argv[2],'utf8'),calls=[];
+const source=fs.readFileSync(process.argv[2],'utf8'),calls=[],causal={};
 function response(url,type,body,status=200){
  const headers={get:key=>key.toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]};
  return {ok:status>=200&&status<300,status,url,headers,
@@ -51,6 +51,7 @@ function response(url,type,body,status=200){
  clone(){return response(url,type,body,status)}};
 }
 const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortController,setTimeout,clearTimeout,
+ __nuvioBrainCausalEvent:name=>{name=String(name||'');causal[name]=(causal[name]||0)+1;return true;},
  fetch:async(input,init={})=>{
   const url=String(input),method=String(init.method||'GET').toUpperCase(),body=String(init.body||'');
   calls.push({url,method,body,referer:(init.headers||{}).Referer||'',redirect:init.redirect});
@@ -81,7 +82,7 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
 sandbox.globalThis=sandbox;
 vm.runInNewContext(source,sandbox,{timeout:5000});
 sandbox.module.exports.getStreams({tmdbId:'11',mediaType:'movie',title:'Synthetic Movie',year:2020})
-.then(rows=>process.stdout.write(JSON.stringify({rows,calls})))
+.then(rows=>process.stdout.write(JSON.stringify({rows,calls,causal})))
 .catch(err=>{console.error(err.stack||err);process.exit(1)});
 """
 results = {}
@@ -153,6 +154,14 @@ session_calls = [
     if row["url"] == "https://player.example/api/session" and row["method"] == "POST"
 ]
 assert len(session_calls) == 1 and session_calls[0]["redirect"] == "manual", new
+assert old.get("causal") == {}, old
+assert new["causal"].get("continuation_invoked", 0) >= 1, new
+assert new["causal"].get("continuation_doc_seen", 0) >= 1, new
+assert new["causal"].get("continuation_row_extracted", 0) >= 2, new
+assert new["causal"].get("continuation_row_executed", 0) >= 2, new
+# Cross-origin rows are normally rejected even earlier by jsStaticUrl(); zero
+# here is valid. The dedicated sanitizer test covers the explicit rejection key.
+assert new["causal"].get("continuation_row_origin_rejected", 0) >= 0, new
 assert not any(
     "evil.example" in row["url"] or "/login" in row["url"]
     for row in new["calls"]

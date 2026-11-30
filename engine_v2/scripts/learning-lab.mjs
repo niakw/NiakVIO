@@ -830,6 +830,16 @@ function sanitizeNetworkExecutionSummary(raw) {
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationRequestCount')
       ? { playerContinuationRequestCount: Math.min(256, nonNegative(raw.playerContinuationRequestCount)) }
       : {}),
+    ...Object.fromEntries([
+      'playerContinuationInvocationCount',
+      'playerContinuationDocumentCount',
+      'playerContinuationRowExtractedCount',
+      'playerContinuationOriginRejectedCount',
+      'playerContinuationFingerprintDuplicateCount',
+      'playerContinuationUrlDuplicateCount',
+      'playerContinuationRowExecutedCount',
+    ].filter((key) => Object.prototype.hasOwnProperty.call(raw, key))
+      .map((key) => [key, Math.min(256, nonNegative(raw[key]))])),
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationStatusBuckets')
       ? { playerContinuationStatusBuckets: Object.fromEntries(
         ['2xx', '3xx', '4xx', '5xx', 'network'].map((name) => [
@@ -924,6 +934,16 @@ function sanitizeNetworkExecutionDelta(raw) {
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationRequestDelta')
       ? { playerContinuationRequestDelta: signed(raw.playerContinuationRequestDelta, 256) }
       : {}),
+    ...Object.fromEntries([
+      'playerContinuationInvocationDelta',
+      'playerContinuationDocumentDelta',
+      'playerContinuationRowExtractedDelta',
+      'playerContinuationOriginRejectedDelta',
+      'playerContinuationFingerprintDuplicateDelta',
+      'playerContinuationUrlDuplicateDelta',
+      'playerContinuationRowExecutedDelta',
+    ].filter((key) => Object.prototype.hasOwnProperty.call(raw, key))
+      .map((key) => [key, signed(raw[key], 256)])),
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationStatusBucketDelta')
       ? { playerContinuationStatusBucketDelta: Object.fromEntries(
         ['2xx', '3xx', '4xx', '5xx', 'network'].map((name) => [

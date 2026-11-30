@@ -26,6 +26,32 @@ let activeProviderPath = '';
 const Module = require('node:module');
 
 const networkObservations = [];
+const BRAIN_CAUSAL_EVENT_OWNERS = new Map([
+  ['continuation_invoked', 'playerResponseContinuation'],
+  ['continuation_doc_seen', 'playerResponseContinuation'],
+  ['continuation_row_extracted', 'playerResponseContinuationRows'],
+  ['continuation_row_origin_rejected', 'playerResponseContinuationRows'],
+  ['continuation_row_duplicate_fingerprint', 'playerResponseContinuation'],
+  ['continuation_row_duplicate_url', 'playerResponseContinuation'],
+  ['continuation_row_executed', 'playerResponseContinuation'],
+]);
+const brainCausalEvents = Object.create(null);
+function recordBrainCausalEvent(name) {
+  const key = String(name || '').trim();
+  const owner = BRAIN_CAUSAL_EVENT_OWNERS.get(key);
+  if (!owner || !activeProviderPath) return false;
+  const names = providerCallNames(new DiagnosticError().stack, activeProviderPath);
+  if (!names.includes(owner)) return false;
+  brainCausalEvents[key] = Math.min(256, Number(brainCausalEvents[key] || 0) + 1);
+  return true;
+}
+function safeBrainCausalEvents() {
+  return Object.fromEntries(
+    [...BRAIN_CAUSAL_EVENT_OWNERS.keys()]
+      .filter((key) => Number(brainCausalEvents[key] || 0) > 0)
+      .map((key) => [key, Math.min(256, Number(brainCausalEvents[key] || 0))]),
+  );
+}
 let activeInvocation = null;
 let activeSettingsProfile = null;
 let flushReaderUserAgentProbes = async () => {};
@@ -583,6 +609,7 @@ function installPolyfills(context = {}) {
   if (tmdbAccessToken) defineGlobal('TMDB_ACCESS_TOKEN', tmdbAccessToken);
   if (!globalThis.atob) defineGlobal('atob', (value) => Buffer.from(String(value), 'base64').toString('binary'));
   if (!globalThis.btoa) defineGlobal('btoa', (value) => Buffer.from(String(value), 'binary').toString('base64'));
+  defineGlobal('__nuvioBrainCausalEvent', recordBrainCausalEvent);
 
   const locale = String(context.locale || 'en-US');
   const languages = Array.isArray(context.languages) && context.languages.length
@@ -1318,6 +1345,7 @@ async function main() {
     settings_diagnostics: profileResults,
     invocation_diagnostics: profileResults.flatMap((item) => item.invocation_diagnostics || []),
     runtime_errors: profileErrors,
+    brain_causal_events: safeBrainCausalEvents(),
     network_observations: networkObservations.slice(0, 80),
     network_limits: context.networkLimits || null,
     // A server is accessible when it answered at the HTTP layer, even with a
@@ -1396,7 +1424,8 @@ entry
       invocation_diagnostics: error?.nuvioDetails?.invocation_diagnostics || [],
       stream_count: 0,
       disallowed_stream_count: 0,
-      network_observations: networkObservations.slice(0, 80),
+      brain_causal_events: safeBrainCausalEvents(),
+    network_observations: networkObservations.slice(0, 80),
       provider_server_accessible: networkObservations.some((item) => !item.infrastructure && Number.isInteger(item.status)),
       provider_server_successful_response: networkObservations.some((item) => !item.infrastructure && item.ok),
       provider_server_hosts: [...new Set(networkObservations.filter((item) => !item.infrastructure && item.host).map((item) => item.host))].sort(),

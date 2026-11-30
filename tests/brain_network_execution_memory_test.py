@@ -15,6 +15,11 @@ import run_brain_learning_queue as queue
 from brain_causal_followup import effective_causal_failure_class
 from brain_network_memory import sanitize_network_execution_delta, sanitize_network_execution_summary
 
+worker_source = (ROOT / "scripts/provider_worker.cjs").read_text(encoding="utf-8")
+health_source = (ROOT / "scripts/health_check.mjs").read_text(encoding="utf-8")
+assert "__nuvioBrainCausalEvent" in worker_source
+assert "brain_causal_events: safeBrainCausalEvents(worker.brain_causal_events)" in health_source
+
 raw_result = {
     "tests": [{
         "network_observations": [
@@ -146,6 +151,53 @@ assert role_delta["newPlayerContinuationResponseKinds"] == ["html"], role_delta
 assert role_delta["externalScriptBootstrapRequestDelta"] == 1, role_delta
 assert role_delta["externalScriptBootstrapStatusBucketDelta"]["2xx"] == 1, role_delta
 assert role_delta["newExternalScriptBootstrapResponseKinds"] == ["javascript"], role_delta
+
+trace_result = {
+    "tests": [{
+        "network_observations": [],
+        "brain_causal_events": {
+            "continuation_invoked": 1,
+            "continuation_doc_seen": 8,
+            "continuation_row_extracted": 6,
+            "continuation_row_origin_rejected": 1,
+            "continuation_row_duplicate_fingerprint": 2,
+            "continuation_row_duplicate_url": 3,
+            "continuation_row_executed": 4,
+            "PRIVATE": 999,
+        },
+    }],
+}
+trace_summary = deep.sanitized_network_execution_summary(trace_result)
+assert trace_summary["playerContinuationInvocationCount"] == 1, trace_summary
+assert trace_summary["playerContinuationDocumentCount"] == 8, trace_summary
+assert trace_summary["playerContinuationRowExtractedCount"] == 6, trace_summary
+assert trace_summary["playerContinuationOriginRejectedCount"] == 1, trace_summary
+assert trace_summary["playerContinuationFingerprintDuplicateCount"] == 2, trace_summary
+assert trace_summary["playerContinuationUrlDuplicateCount"] == 3, trace_summary
+assert trace_summary["playerContinuationRowExecutedCount"] == 4, trace_summary
+assert "PRIVATE" not in repr(trace_summary), trace_summary
+trace_delta = deep.sanitized_network_execution_delta({"tests": []}, trace_result)
+assert trace_delta["playerContinuationInvocationDelta"] == 1, trace_delta
+assert trace_delta["playerContinuationDocumentDelta"] == 8, trace_delta
+assert trace_delta["playerContinuationRowExtractedDelta"] == 6, trace_delta
+assert trace_delta["playerContinuationOriginRejectedDelta"] == 1, trace_delta
+assert trace_delta["playerContinuationFingerprintDuplicateDelta"] == 2, trace_delta
+assert trace_delta["playerContinuationUrlDuplicateDelta"] == 3, trace_delta
+assert trace_delta["playerContinuationRowExecutedDelta"] == 4, trace_delta
+trace_safe = sanitize_network_execution_summary({
+    **trace_summary,
+    "playerContinuationRowExtractedCount": 999999,
+    "PRIVATE": 999,
+})
+assert trace_safe["playerContinuationRowExtractedCount"] == 256, trace_safe
+assert "PRIVATE" not in repr(trace_safe), trace_safe
+trace_delta_safe = sanitize_network_execution_delta({
+    **trace_delta,
+    "playerContinuationRowExecutedDelta": -999999,
+    "PRIVATE": 999,
+})
+assert trace_delta_safe["playerContinuationRowExecutedDelta"] == -256, trace_delta_safe
+assert "PRIVATE" not in repr(trace_delta_safe), trace_delta_safe
 
 role_poisoned = {
     **role_summary,

@@ -18,6 +18,24 @@ _ALLOWED_SCRIPT_RESOURCE_KINDS = {"absolute_url", "protocol_relative_url", "root
 _ALLOWED_SCRIPT_RESOURCE_ROLES = {"app_entry", "start_entry", "chunk", "other_script"}
 _ALLOWED_SCRIPT_RESOURCE_LOCATIONS = {"src_attribute", "inline_import"}
 _ALLOWED_SCRIPT_RESOURCE_ORIGINS = {"same_origin", "cross_origin", "unknown"}
+_CONTINUATION_INTERNAL_FIELDS = (
+    "playerContinuationInvocationCount",
+    "playerContinuationDocumentCount",
+    "playerContinuationRowExtractedCount",
+    "playerContinuationOriginRejectedCount",
+    "playerContinuationFingerprintDuplicateCount",
+    "playerContinuationUrlDuplicateCount",
+    "playerContinuationRowExecutedCount",
+)
+_CONTINUATION_INTERNAL_DELTA_FIELDS = (
+    "playerContinuationInvocationDelta",
+    "playerContinuationDocumentDelta",
+    "playerContinuationRowExtractedDelta",
+    "playerContinuationOriginRejectedDelta",
+    "playerContinuationFingerprintDuplicateDelta",
+    "playerContinuationUrlDuplicateDelta",
+    "playerContinuationRowExecutedDelta",
+)
 _SENSITIVE_FIELD = re.compile(r"key|token|auth|signature|secret|password|cookie|session|nonce", re.IGNORECASE)
 _RESPONSE_FIELD = re.compile(
     r"^[A-Za-z_$][\w$-]{0,47}(?:\[\])?"
@@ -178,6 +196,9 @@ def sanitize_network_execution_summary(value: Any) -> dict[str, Any]:
         out["playerScriptResourceOrigins"] = _sanitize_enum_list(
             value.get("playerScriptResourceOrigins"), _ALLOWED_SCRIPT_RESOURCE_ORIGINS
         )
+    for field in _CONTINUATION_INTERNAL_FIELDS:
+        if field in value:
+            out[field] = _bounded(value.get(field), 256)
     return out
 
 
@@ -260,4 +281,7 @@ def sanitize_network_execution_delta(value: Any) -> dict[str, Any]:
         out["newPlayerScriptResourceOrigins"] = _sanitize_enum_list(
             value.get("newPlayerScriptResourceOrigins"), _ALLOWED_SCRIPT_RESOURCE_ORIGINS
         )
+    for field in _CONTINUATION_INTERNAL_DELTA_FIELDS:
+        if field in value:
+            out[field] = _signed(value.get(field), 256)
     return out

@@ -68,6 +68,15 @@ _NETWORK_STAGE_ORDER = {
     "player": 4,
     "media": 5,
 }
+_BRAIN_CAUSAL_EVENT_FIELDS = {
+    "continuation_invoked": ("playerContinuationInvocationCount", "playerContinuationInvocationDelta"),
+    "continuation_doc_seen": ("playerContinuationDocumentCount", "playerContinuationDocumentDelta"),
+    "continuation_row_extracted": ("playerContinuationRowExtractedCount", "playerContinuationRowExtractedDelta"),
+    "continuation_row_origin_rejected": ("playerContinuationOriginRejectedCount", "playerContinuationOriginRejectedDelta"),
+    "continuation_row_duplicate_fingerprint": ("playerContinuationFingerprintDuplicateCount", "playerContinuationFingerprintDuplicateDelta"),
+    "continuation_row_duplicate_url": ("playerContinuationUrlDuplicateCount", "playerContinuationUrlDuplicateDelta"),
+    "continuation_row_executed": ("playerContinuationRowExecutedCount", "playerContinuationRowExecutedDelta"),
+}
 
 
 def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any]:
@@ -89,6 +98,22 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
         for row in test.get("network_observations") or []
         if isinstance(row, dict) and row.get("infrastructure") is not True
     ]
+    brain_causal_counts = {
+        summary_field: 0
+        for summary_field, _delta_field in _BRAIN_CAUSAL_EVENT_FIELDS.values()
+    }
+    for test in tests:
+        events = test.get("brain_causal_events")
+        if not isinstance(events, dict):
+            continue
+        for event, (summary_field, _delta_field) in _BRAIN_CAUSAL_EVENT_FIELDS.items():
+            try:
+                value = max(0, min(256, int(events.get(event) or 0)))
+            except (TypeError, ValueError, OverflowError):
+                value = 0
+            brain_causal_counts[summary_field] = min(
+                256, brain_causal_counts[summary_field] + value
+            )
 
     status_buckets = {"2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0}
     stages: set[str] = set()
@@ -248,6 +273,7 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
         "externalScriptBootstrapRequestCount": external_script_bootstrap_request_count,
         "externalScriptBootstrapStatusBuckets": external_script_bootstrap_status_buckets,
         "externalScriptBootstrapResponseKinds": sorted(external_script_bootstrap_response_kinds),
+        **brain_causal_counts,
         "proofAuthority": False,
         "publicationAuthority": False,
         "rawAddressRetained": False,
@@ -365,6 +391,13 @@ def sanitized_network_execution_delta(
         "newExternalScriptBootstrapResponseKinds": sorted(
             candidate_external_kinds - parent_external_kinds
         ),
+        **{
+            delta_field: (
+                int(candidate.get(summary_field) or 0)
+                - int(parent.get(summary_field) or 0)
+            )
+            for summary_field, delta_field in _BRAIN_CAUSAL_EVENT_FIELDS.values()
+        },
         "parentDeepestStage": parent_deepest,
         "candidateDeepestStage": candidate_deepest,
         "stageRankDelta": candidate_rank - parent_rank,

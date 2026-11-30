@@ -187,6 +187,27 @@ function sanitizeStructuredError(value) {
   };
 }
 
+const BRAIN_CAUSAL_EVENT_KEYS = new Set([
+  'continuation_invoked',
+  'continuation_doc_seen',
+  'continuation_row_extracted',
+  'continuation_row_origin_rejected',
+  'continuation_row_duplicate_fingerprint',
+  'continuation_row_duplicate_url',
+  'continuation_row_executed',
+]);
+
+function safeBrainCausalEvents(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const out = {};
+  for (const key of BRAIN_CAUSAL_EVENT_KEYS) {
+    if (!Object.prototype.hasOwnProperty.call(value, key)) continue;
+    const number = Number(value[key]);
+    out[key] = Number.isFinite(number) ? Math.max(0, Math.min(256, Math.trunc(number))) : 0;
+  }
+  return out;
+}
+
 function median(values) {
   const cleaned = values.filter(Number.isFinite).sort((a, b) => a - b);
   if (!cleaned.length) return null;
@@ -1753,6 +1774,7 @@ async function testCandidate(candidate) {
       provider_server_successful_response: Boolean(worker.provider_server_successful_response),
       provider_server_hosts: Array.isArray(worker.provider_server_hosts) ? worker.provider_server_hosts : [],
       provider_server_http_statuses: Array.isArray(worker.provider_server_http_statuses) ? worker.provider_server_http_statuses : [],
+      brain_causal_events: safeBrainCausalEvents(worker.brain_causal_events),
       network_observations: Array.isArray(worker.network_observations) ? worker.network_observations.map((item) => ({
         ...safeAddressFields(item),
         response_structure: item.response_structure || null,
