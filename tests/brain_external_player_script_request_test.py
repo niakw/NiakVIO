@@ -33,14 +33,14 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(url==='https://player.example/watch/fixture')return response(url,'text/html',
    '<html><script src="/assets/player.bundle.js"></script><script src="https://evil.example/evil.js"></script></html>');
   if(url==='https://player.example/assets/player.bundle.js')return response(url,'application/javascript',
-   'const mediaRoute="/api/source";fetch(mediaRoute,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:"fixture-id",episode:1})});fetch("https://evil.example/api/source");fetch("/login");');
+   'const mediaRoute="/api/source",e={post:function(){},get:function(){}};e.post(mediaRoute,{file:"fixture-id",episode:1});e.get("/login");e.post("/comment",{video:"fixture-id"});fetch("https://evil.example/api/source");');
   if(url==='https://player.example/api/source'){
    if(method!=='POST'||body!=='{"file":"fixture-id","episode":1}')return response(url,'application/json','{"error":"wrong-request"}',400);
    return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
   }
   if(url==='https://cdn.example/token/opaque')return response(url,'application/vnd.apple.mpegurl',
     '#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nseg.ts\n#EXT-X-ENDLIST\n');
-  if(url.startsWith('https://evil.example')||url.includes('/login'))throw Error('forbidden target');
+  if(url.startsWith('https://evil.example')||url.includes('/login')||url.includes('/comment'))throw Error('forbidden target');
   throw Error('unexpected '+method+' '+url);
  }};
 sandbox.globalThis=sandbox;
@@ -76,5 +76,5 @@ assert len(api)==1 and api[0]["method"]=="POST",new
 assert api[0]["body"]=='{"file":"fixture-id","episode":1}',new
 assert api[0]["redirect"]=="manual",new
 assert api[0]["referer"]=="https://player.example/watch/fixture",new
-assert not any("evil.example" in x["url"] or "/login" in x["url"] for x in new["calls"]),new
+assert not any("evil.example" in x["url"] or "/login" in x["url"] or "/comment" in x["url"] for x in new["calls"]),new
 print("FIELD_BRAIN_EXTERNAL_SCRIPT_DIFF inline_v2_media=0 external_script_media=1 same_origin=true static_only=true")

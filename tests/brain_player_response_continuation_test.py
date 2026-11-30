@@ -64,7 +64,7 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(/^https:\/\/player\.example\/api\/noise-\d+$/.test(url))
     return response(url,'text/html','<html>noise-only</html>');
   if(url==='https://player.example/assets/reader.js')return response(url,'application/javascript',
-    'fetch("/api/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:"fixture-id"})})');
+    'const e={post:function(){},get:function(){}};e.post("/api/session",{file:"fixture-id"});e.get("/login");e.post("/comment",{video:"fixture-id"});');
   if(url==='https://player.example/api/session')return method==='POST'&&body==='{"file":"fixture-id"}'
     ?response(url,'text/html','<html><script>fetch("/api/handshake",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session:"runtime-only-session"})});fetch("https://evil.example/api/stream");fetch("/login");</script></html>')
     :response(url,'application/json','{"error":"bad-session"}',400);
@@ -154,6 +154,7 @@ session_calls = [
     if row["url"] == "https://player.example/api/session" and row["method"] == "POST"
 ]
 assert len(session_calls) == 1 and session_calls[0]["redirect"] == "manual", new
+assert session_calls[0]["body"] == '{"file":"fixture-id"}', new
 assert old.get("causal") == {}, old
 assert new["causal"].get("continuation_invoked", 0) >= 1, new
 assert new["causal"].get("continuation_doc_seen", 0) >= 1, new
@@ -172,7 +173,7 @@ assert new["causal"].get("continuation_external_html_rejected", 0) == 0, new
 # here is valid. The dedicated sanitizer test covers the explicit rejection key.
 assert new["causal"].get("continuation_row_origin_rejected", 0) >= 0, new
 assert not any(
-    "evil.example" in row["url"] or "/login" in row["url"]
+    "evil.example" in row["url"] or "/login" in row["url"] or "/comment" in row["url"]
     for row in new["calls"]
 ), new
 # POST already executed through the static request compiler must not be

@@ -175,6 +175,17 @@ for (const unaffected of ["runtime_response_salvage_v1","document_request_contra
 }
 console.log("Brain response-shape generator fingerprint isolation passed");
 
+const memberClientChanged = generator.replace(
+  "var member=/\\\\b([A-Za-z_$][A-Za-z0-9_$]*)\\\\s*\\\\.\\\\s*(get|post)\\\\s*\\\\(/gi;",
+  "var member=/\\\\b([A-Za-z_$][A-Za-z0-9_$]*)\\\\s*\\\\.\\\\s*(get|post)\\\\s*\\\\(/gi;/* member-client-change */",
+);
+assert.notEqual(memberClientChanged, generator, "member-client fixture must mutate current parser bytes");
+for (const affected of ["document_request_contract_mining_v2","document_request_contract_mining_v3","provider_session_bootstrap_replay_v1","external_player_script_request_bootstrap_v1","player_response_continuation_v1"]) {
+  assert.notEqual(generatorMaterial(generator, affected), generatorMaterial(memberClientChanged, affected), `shared member-client parser change must refresh ${affected}`);
+}
+for (const unaffected of ["document_request_contract_mining_v1","player_media_extractor_v1","runtime_response_salvage_v1"]) {
+  assert.equal(generatorMaterial(generator, unaffected), generatorMaterial(memberClientChanged, unaffected), `shared scripted parser change must not refresh ${unaffected}`);
+}
 console.log("Brain scripted request-contract V2 fingerprint isolation passed");
 
 
