@@ -10,18 +10,28 @@ Review-only self-evolution proposal generated from sanitized Learning evidence.
 
 Priority: high
 
-6 repeated failed method/signature observations indicate the current toolbox may be too narrow.
+5 repeatedly failing repair profile(s) show that known methods are not solving the provider.
 
 Recommendation:
-Propose a different method or capability type instead of repeating a known failed method.
+Propose a genuinely different repair/evidence capability or compose existing capabilities differently; do not widen an arbitrary retry counter.
 
 Targets: scripts/run_brain_learning_sandbox.py, tests/brain_*
 
 ## New strategy blueprints
 
+### player_response_continuation_v1 — existing-primitive-evolution|media_extraction_gap|player_response_continuation_v1|bounded-player-path-intent-v1
+
+Providers: shuttletv
+
+Trigger: Exact-parent player_response_continuation_v1 execution reached provider-owned player scripts but the existing media-intent primitive rejected a dominant bounded player-path family before any request row could be admitted.
+
+Method: evolve the shared media-intent primitive in-place: after the existing sensitive-action deny-list, admit only bounded path segments watch/embed/play. Preserve static URL compilation, same-origin enforcement, GET/POST and body validation, request dedupe, row bounds, manual redirects, identity validation and all terminal/native playback gates. Do not execute page JavaScript and do not persist URLs, headers, bodies or tokens.
+
+Acceptance: player-path requests become bounded static candidates; rows are extracted and executed only under existing safety gates; provider-owned response documents or terminal media advance the frontier; identity is not contradicted; native decoded playback remains required for product success
+
 ### representative_native_transport_alignment_v1 — harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable
 
-Providers: 1jour1film0626, arrowtv, cinegram, cinetimes, dulourd, fexini, film-a-revoir, franime, fullanime
+Providers: 1jour1film0626, arrowtv, cinegram, cinetimes, dulourd, fexini, franime, fullanime
 
 Trigger: GitHub Node/browser transport is challenged or diverges before provider-code breakage is established
 
@@ -41,7 +51,7 @@ Acceptance: harness/client divergence classified; browser or native transport re
 
 ### browser_session_transport_bridge_v1 — harness-compatibility|mixed_embed_resolver|harness:browser-profile-only
 
-Providers: waveanime
+Providers: animeonsen, waveanime
 
 Trigger: a real browser session reaches provider content while direct/native-like fetch remains challenged or inconclusive
 
@@ -59,16 +69,6 @@ Method: use census harnessTransportClass to replay provider-owned safe routes un
 
 Acceptance: harness/client divergence classified; browser or native transport reachability is not promoted to playback; provider JS mutation remains forbidden without implementation evidence
 
-### representative_native_transport_alignment_v1 — harness-compatibility|mixed_embed_resolver|harness:residential-exit-browser-reachable
-
-Providers: animeonsen
-
-Trigger: GitHub Node/browser transport is challenged or diverges before provider-code breakage is established
-
-Method: use census harnessTransportClass to replay provider-owned safe routes under the closest audited native TV/mobile HTTP policy; classify native-policy-reachable, browser-profile-only, native-policy-inconclusive or all-transports-challenged before any provider mutation
-
-Acceptance: harness/client divergence classified; browser or native transport reachability is not promoted to playback; provider JS mutation remains forbidden without implementation evidence
-
 ### representative_native_transport_alignment_v1 — harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable
 
 Providers: voirserie
@@ -78,13 +78,3 @@ Trigger: GitHub Node/browser transport is challenged or diverges before provider
 Method: use census harnessTransportClass to replay provider-owned safe routes under the closest audited native TV/mobile HTTP policy; classify native-policy-reachable, browser-profile-only, native-policy-inconclusive or all-transports-challenged before any provider mutation
 
 Acceptance: harness/client divergence classified; browser or native transport reachability is not promoted to playback; provider JS mutation remains forbidden without implementation evidence
-
-### player_response_continuation_v1 — known-family-exhaustion|media_extraction_gap|external_player_script_request_bootstrap_v1
-
-Providers: shuttletv
-
-Trigger: The previous external-script bootstrap was generated and executed on the exact published provider bytes. It reached HTML player responses but no terminal playable medium. Replaying a weaker request-contract miner or rotating routes cannot advance this established frontier.
-
-Method: create a provider-neutral bounded player-response continuation Bloc: statically infer response-body-to-next-request bindings from already retrieved provider-owned HTML/JSON and script contracts; retain the successful external-script and session/reader context, verify the follow-on request has terminal media intent before replay, and stop on no new response shape. Do not execute untrusted page JavaScript, crawl arbitrary origins, guess tokens, or persist URLs, headers or response bodies. Preserve same-work identity and require terminal segment plus native decoded playback before acceptance.
-
-Acceptance: new capability is causally distinguishable from existing families; bounded executable implementation exists; targeted test proves progress or resolution; identity/content safety is preserved; green-lane non-regression passes

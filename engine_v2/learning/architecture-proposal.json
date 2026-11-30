@@ -8,14 +8,21 @@
       "type": "brain_architecture_evolution",
       "evolutionKind": "method_exhaustion",
       "priority": "high",
-      "reason": "6 repeated failed method/signature observations indicate the current toolbox may be too narrow.",
+      "reason": "5 repeatedly failing repair profile(s) show that known methods are not solving the provider.",
       "targets": [
         "scripts/run_brain_learning_sandbox.py",
         "tests/brain_*"
       ],
-      "recommendation": "Propose a different method or capability type instead of repeating a known failed method.",
+      "recommendation": "Propose a genuinely different repair/evidence capability or compose existing capabilities differently; do not widen an arbitrary retry counter.",
       "evidence": {
-        "repeatedMethodSignals": 6
+        "providerId": "shuttletv",
+        "failedProfiles": [
+          "adaptive_runtime_recovery",
+          "document_request_contract_mining_v1",
+          "player_media_extractor_v1",
+          "player_media_extractor_v1_g3",
+          "player_media_extractor_v1_g5"
+        ]
       },
       "requiresHumanMerge": true,
       "productionWritesAllowed": false,
@@ -53,7 +60,7 @@
     "conditionalRouteSearch": true,
     "selfArchitecturePr": true
   },
-  "targetProvider": null,
+  "targetProvider": "shuttletv",
   "architectureForce": true,
   "architectureForceTarget": "shuttletv",
   "knownFamilyEscalationProviders": [
@@ -61,8 +68,59 @@
   ],
   "deferredRepairProviders": [],
   "deferredRepairProviderCount": 0,
-  "strategyBlueprintCount": 7,
+  "strategyBlueprintCount": 6,
   "strategyBlueprints": [
+    {
+      "strategyId": "player_response_continuation_v1",
+      "evolvesFromStrategyId": "player_response_continuation_v1",
+      "groupId": "existing-primitive-evolution|media_extraction_gap|player_response_continuation_v1|bounded-player-path-intent-v1",
+      "repairScope": "media-extraction",
+      "failureClass": "media_extraction_gap",
+      "gapKind": "existing_repair_primitive_gap",
+      "targetLayer": "brain",
+      "providers": [
+        "shuttletv"
+      ],
+      "providerCount": 1,
+      "requiresNewExecutableRepairProfile": false,
+      "requiresExistingRepairPrimitiveEvolution": true,
+      "primitiveCompilerContract": "bounded-player-path-intent-v1",
+      "existingExecutableRepairProfile": true,
+      "forcePromotionEligible": true,
+      "forcePromotionReason": "exact-execution-observed-primitive-frontier",
+      "parentArtifactSha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+      "sourceForceRunId": "46498464045",
+      "causalTrigger": "Exact-parent player_response_continuation_v1 execution reached provider-owned player scripts but the existing media-intent primitive rejected a dominant bounded player-path family before any request row could be admitted.",
+      "method": "evolve the shared media-intent primitive in-place: after the existing sensitive-action deny-list, admit only bounded path segments watch/embed/play. Preserve static URL compilation, same-origin enforcement, GET/POST and body validation, request dedupe, row bounds, manual redirects, identity validation and all terminal/native playback gates. Do not execute page JavaScript and do not persist URLs, headers, bodies or tokens.",
+      "requiredEvidence": [
+        "exact current-parent Repair execution",
+        "player stage reached",
+        "sanitized player-path intent rejection majority",
+        "zero sensitive-path overlap",
+        "zero static request candidate before primitive evolution"
+      ],
+      "acceptanceProof": [
+        "player-path requests become bounded static candidates",
+        "rows are extracted and executed only under existing safety gates",
+        "provider-owned response documents or terminal media advance the frontier",
+        "identity is not contradicted",
+        "native decoded playback remains required for product success"
+      ],
+      "causalEvidence": {
+        "intentRejectedCount": 24,
+        "playerPathRejectedCount": 20,
+        "sensitiveRejectedCount": 0,
+        "otherRejectedCount": 4,
+        "playerPathSharePermille": 833,
+        "externalCodeAcceptedCount": 14,
+        "staticCandidateAcceptedCount": 0,
+        "rowExtractedCount": 0,
+        "documentProducedCount": 0
+      },
+      "productionWritesAllowed": false,
+      "providerPublicationAuthority": false,
+      "requiresHumanMerge": true
+    },
     {
       "strategyId": "representative_native_transport_alignment_v1",
       "causalTrigger": "GitHub Node/browser transport is challenged or diverges before provider-code breakage is established",
@@ -92,11 +150,10 @@
         "cinetimes",
         "dulourd",
         "fexini",
-        "film-a-revoir",
         "franime",
         "fullanime"
       ],
-      "providerCount": 9,
+      "providerCount": 8,
       "runtimeFamilies": [
         "mixed_embed_resolver"
       ],
@@ -177,9 +234,10 @@
       "transportSignature": "browser-profile-only",
       "capabilityStrategy": "mixed_embed_resolver",
       "providers": [
+        "animeonsen",
         "waveanime"
       ],
-      "providerCount": 1,
+      "providerCount": 2,
       "runtimeFamilies": [
         "mixed_embed_resolver"
       ],
@@ -248,46 +306,6 @@
         "browser or native transport reachability is not promoted to playback",
         "provider JS mutation remains forbidden without implementation evidence"
       ],
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-browser-reachable",
-      "repairScope": "harness-compatibility",
-      "targetLayer": "harness",
-      "forcePromotionEligible": false,
-      "requiresNewExecutableRepairProfile": false,
-      "forcePromotionReason": "diagnostic-only-or-no-exhaustion-proof",
-      "transportSignature": "residential-exit-browser-reachable",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "providers": [
-        "animeonsen"
-      ],
-      "providerCount": 1,
-      "runtimeFamilies": [
-        "mixed_embed_resolver"
-      ],
-      "dominantIssues": [
-        "waf_challenge"
-      ],
-      "harnessTransportClasses": [
-        "residential-exit-browser-reachable"
-      ],
-      "negativeMemorySignature": "strategy:representative_native_transport_alignment_v1|scope:harness-compatibility|capability:mixed_embed_resolver|transport:residential-exit-browser-reachable",
-      "reentryPolicy": "proposal -> executable harness contract -> native differential proof -> census refresh",
-      "productionWritesAllowed": false,
-      "requiresHumanMerge": true
-    },
-    {
-      "strategyId": "representative_native_transport_alignment_v1",
-      "causalTrigger": "GitHub Node/browser transport is challenged or diverges before provider-code breakage is established",
-      "method": "use census harnessTransportClass to replay provider-owned safe routes under the closest audited native TV/mobile HTTP policy; classify native-policy-reachable, browser-profile-only, native-policy-inconclusive or all-transports-challenged before any provider mutation",
-      "requiredEvidence": [
-        "sanitized provider-owned route",
-        "GitHub browser/profile matrix",
-        "audited native transport policy result"
-      ],
-      "acceptanceProof": [
-        "harness/client divergence classified",
-        "browser or native transport reachability is not promoted to playback",
-        "provider JS mutation remains forbidden without implementation evidence"
-      ],
       "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable",
       "repairScope": "harness-compatibility",
       "targetLayer": "harness",
@@ -312,63 +330,6 @@
       "negativeMemorySignature": "strategy:representative_native_transport_alignment_v1|scope:harness-compatibility|capability:mixed_embed_resolver|transport:residential-exit-native-reachable",
       "reentryPolicy": "proposal -> executable harness contract -> native differential proof -> census refresh",
       "productionWritesAllowed": false,
-      "requiresHumanMerge": true
-    },
-    {
-      "strategyId": "player_response_continuation_v1",
-      "failureFamily": "dynamic_javascript",
-      "targetLayer": "provider",
-      "gapKind": "known_family_exhausted",
-      "providers": [
-        "shuttletv"
-      ],
-      "providerCount": 1,
-      "causalTrigger": "The previous external-script bootstrap was generated and executed on the exact published provider bytes. It reached HTML player responses but no terminal playable medium. Replaying a weaker request-contract miner or rotating routes cannot advance this established frontier.",
-      "method": "create a provider-neutral bounded player-response continuation Bloc: statically infer response-body-to-next-request bindings from already retrieved provider-owned HTML/JSON and script contracts; retain the successful external-script and session/reader context, verify the follow-on request has terminal media intent before replay, and stop on no new response shape. Do not execute untrusted page JavaScript, crawl arbitrary origins, guess tokens, or persist URLs, headers or response bodies. Preserve same-work identity and require terminal segment plus native decoded playback before acceptance.",
-      "requiredEvidence": [
-        "sanitized failing observation",
-        "current pipeline stage and causal boundary",
-        "negative memory for exhausted strategies",
-        "current-byte or representative-client reproduction"
-      ],
-      "acceptanceProof": [
-        "new capability is causally distinguishable from existing families",
-        "bounded executable implementation exists",
-        "targeted test proves progress or resolution",
-        "identity/content safety is preserved",
-        "green-lane non-regression passes"
-      ],
-      "negativeMemorySignature": "family:dynamic_javascript|layer:provider|profile:external_player_script_request_bootstrap_v1",
-      "productionWritesAllowed": false,
-      "providerPublicationAuthority": false,
-      "forcePromotionEligible": true,
-      "evolvesFromStrategyId": "external_player_script_request_bootstrap_v1",
-      "groupId": "known-family-exhaustion|media_extraction_gap|external_player_script_request_bootstrap_v1",
-      "repairScope": "media-extraction",
-      "failureClass": "media_extraction_gap",
-      "requiresNewExecutableRepairProfile": true,
-      "existingExecutableRepairProfile": false,
-      "forcePromotionReason": "execution-observed-method-family-exhaustion",
-      "exhaustedStrategyIds": [
-        "document_request_contract_mining_v1",
-        "document_request_contract_mining_v2",
-        "document_request_contract_mining_v3",
-        "document_request_contract_mining_v4",
-        "document_request_contract_mining_v5",
-        "external_player_script_request_bootstrap_v1",
-        "identity_alias_search_traversal_v1",
-        "media_response_shape_inference_v1",
-        "player_media_extractor_v1",
-        "player_protocol_family_replay_v1",
-        "provider_session_bootstrap_replay_v1",
-        "runtime_response_salvage_v1",
-        "search_contract_inference_v1",
-        "terminal_request_program_inference_v1",
-        "terminal_transition_graph_v1",
-        "transport_request_differential_v1"
-      ],
-      "methodFamilySaturated": true,
-      "sameMethodExecutedChildCount": 3,
       "requiresHumanMerge": true
     }
   ],
