@@ -33,7 +33,7 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(url==='https://player.example/watch/fixture')return response(url,'text/html',
    '<html><script src="/assets/player.bundle.js"></script><script src="https://evil.example/evil.js"></script></html>');
   if(url==='https://player.example/assets/player.bundle.js')return response(url,'application/javascript',
-   'const mediaRoute="/api/source",e={post:function(){},get:function(){}};e.post(mediaRoute,{file:"fixture-id",episode:1});e.get("/login");e.post("/comment",{video:"fixture-id"});fetch("https://evil.example/api/source");');
+   'const mediaRoute="/api/source";const e={post:function(){},get:function(){}};e.post(mediaRoute,{file:"fixture-id",episode:1});e.get("/login");e.post("/comment",{video:"fixture-id"});fetch("https://evil.example/api/source");');
   if(url==='https://player.example/api/source'){
    if(method!=='POST'||body!=='{"file":"fixture-id","episode":1}')return response(url,'application/json','{"error":"wrong-request"}',400);
    return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
