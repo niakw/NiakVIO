@@ -205,6 +205,21 @@ for (const unaffected of ["document_request_contract_mining_v1","player_media_ex
 }
 console.log("Brain bounded conditional URL compiler fingerprint isolation passed");
 
+const playerIntentNeedle = "function bootstrapPlayerPathIntent(path){";
+assert(generator.includes(playerIntentNeedle), "bounded player path intent helper missing from generator");
+const playerIntentChanged = generator.replace(
+  playerIntentNeedle,
+  "function bootstrapPlayerPathIntent(path){/* player-path-intent-change */",
+);
+assert.notEqual(playerIntentChanged, generator);
+for (const affected of ["document_request_contract_mining_v2","document_request_contract_mining_v3","provider_session_bootstrap_replay_v1","external_player_script_request_bootstrap_v1","player_response_continuation_v1"]) {
+  assert.notEqual(generatorMaterial(generator, affected), generatorMaterial(playerIntentChanged, affected), `player path intent change must refresh ${affected}`);
+}
+for (const unaffected of ["document_request_contract_mining_v1","player_media_extractor_v1","runtime_response_salvage_v1"]) {
+  assert.equal(generatorMaterial(generator, unaffected), generatorMaterial(playerIntentChanged, unaffected), `player path intent change must not refresh ${unaffected}`);
+}
+console.log("Brain bounded player-path intent fingerprint isolation passed");
+
 
 const commaDeclaratorNeedle = "function jsStaticDeclarationRows(text){";
 assert(generator.includes(commaDeclaratorNeedle), "bounded comma-declarator collector missing from generator");

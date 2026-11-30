@@ -64,7 +64,9 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(/^https:\/\/player\.example\/api\/noise-\d+$/.test(url))
     return response(url,'text/html','<html>noise-only</html>');
   if(url==='https://player.example/assets/reader.js')return response(url,'application/javascript',
-    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl;e.post(mediaRoute,{file:"fixture-id"});e.get("/login");e.post("/comment",{video:"fixture-id"});e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
+    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl;e.post(mediaRoute,{file:"fixture-id"});e.get("/watch/bootstrap");e.get("/embed/bootstrap");e.get("/display");e.get("/account/watch/private");e.get("/login");e.post("/comment",{video:"fixture-id"});e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
+  if(url==='https://player.example/watch/bootstrap'||url==='https://player.example/embed/bootstrap')
+    return response(url,'text/html','<html>bootstrap-only</html>');
   if(url==='https://player.example/api/session')return method==='POST'&&body==='{"file":"fixture-id"}'
     ?response(url,'text/html','<html><script>fetch("/api/handshake",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session:"runtime-only-session"})});fetch("https://evil.example/api/stream");fetch("/login");</script></html>')
     :response(url,'application/json','{"error":"bad-session"}',400);
@@ -154,6 +156,15 @@ session_calls = [
     if row["url"] == "https://player.example/api/session" and row["method"] == "POST"
 ]
 assert len(session_calls) == 1 and session_calls[0]["redirect"] == "manual", new
+player_path_calls = [row for row in new["calls"] if row["url"] in {
+    "https://player.example/watch/bootstrap", "https://player.example/embed/bootstrap",
+}]
+assert {row["url"] for row in player_path_calls} == {
+    "https://player.example/watch/bootstrap", "https://player.example/embed/bootstrap",
+}, new
+assert all(row["method"] == "GET" and row["redirect"] == "manual" for row in player_path_calls), new
+assert not any(row["url"] == "https://player.example/display" for row in new["calls"]), new
+assert not any(row["url"] == "https://player.example/account/watch/private" for row in new["calls"]), new
 assert session_calls[0]["body"] == '{"file":"fixture-id"}', new
 conditional_alt_calls = [
     row for row in new["calls"]
