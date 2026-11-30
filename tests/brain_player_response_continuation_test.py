@@ -145,6 +145,12 @@ assert not any(
     "evil.example" in row["url"] or "/login" in row["url"]
     for row in new["calls"]
 ), new
+# POST already executed through the static request compiler must not be
+# repeated as a guessed GET while traversing the HTML response.
+assert not any(
+    row["url"] == "https://player.example/api/media" and row["method"] == "GET"
+    for row in new["calls"]
+), new
 print(
     "FIELD_BRAIN_PLAYER_RESPONSE_CONTINUATION "
     "external_only_media=0 response_continuation_media=1 "
