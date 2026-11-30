@@ -2,12 +2,13 @@
   "acceptanceBasis": "aggregate-operational-state-including-carried-evidence",
   "acceptanceReached": false,
   "acceptanceTarget": 84,
-  "acceptedPlayableProviderCount": 10,
+  "acceptedPlayableProviderCount": 11,
   "acceptedPlayableProviders": [
     "cinematheque-de-bretagne",
     "french-manga",
     "kurage",
     "moviebox",
+    "movix-fr",
     "neko-sama",
     "papadustream",
     "purstream",
@@ -91,11 +92,11 @@
   ],
   "debugStageCounts": {
     "provider_network_exception": 9,
-    "provider_network_http_error": 31,
-    "provider_network_zero_result": 76,
-    "provider_returned_streams": 14,
+    "provider_network_http_error": 30,
+    "provider_network_zero_result": 73,
+    "provider_returned_streams": 15,
     "provider_waf_challenge": 42,
-    "timeout": 15
+    "timeout": 18
   },
   "debugStageProviders": {
     "provider_network_exception": [
@@ -128,7 +129,6 @@
       "4khdhub",
       "67movies",
       "allwish",
-      "anime-sama",
       "animesama-co",
       "animevostfr",
       "cinemabz",
@@ -158,7 +158,6 @@
       "vidlink",
       "vidrock",
       "watchott",
-      "zone-streaming",
       "zone-telechargement"
     ],
     "provider_returned_streams": [
@@ -166,6 +165,7 @@
       "french-manga",
       "kurage",
       "moviebox",
+      "movix-fr",
       "neko-sama",
       "papadustream",
       "purstream",
@@ -202,15 +202,17 @@
     ],
     "timeout": [
       "anidb",
+      "anime-sama",
       "anisama",
       "boredflix",
       "flixhq",
       "hianime",
-      "movix-fr",
       "nakios",
       "reanime-to",
       "sadisflix",
-      "vuflix"
+      "showbox",
+      "vuflix",
+      "zone-streaming"
     ]
   },
   "fullOkCount": 6,
@@ -243,23 +245,23 @@
   "partialOkCount": 0,
   "partialOkProviders": [],
   "providerCount": 111,
-  "runId": 46339209808,
+  "runId": 46340526250,
   "schemaVersion": 3,
   "scope": "merged-shards",
   "statusCounts": {
     "CANDIDATE OK": 1,
-    "CHAIN REACHED": 20,
+    "CHAIN REACHED": 21,
     "DISABLED": 37,
     "FULL OK": 6,
     "HARNESS MISMATCH": 7,
-    "NO PROOF": 27,
+    "NO PROOF": 25,
     "PROOF REFRESH REQUIRED": 5,
+    "PROVIDER JS BROKEN": 1,
     "REGRESSION PROVIDER": 2,
-    "REGRESSION PROVIDER JS": 1,
-    "ROUTE PROVEN": 5
+    "ROUTE PROVEN": 6
   },
   "testedProviderCount": 95,
-  "triggerSha": "2db9bda3747c069889037cac999b05dca9df7eaf",
+  "triggerSha": "6ef2e631007768ae95288dd0f592008329536aa3",
   "verifiedProviderCount": 1,
   "verifiedProviders": [
     "moviebox"
