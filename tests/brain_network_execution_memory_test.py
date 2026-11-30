@@ -413,6 +413,93 @@ assert queue.diagnostic_replay_profile(
     {"sourceProfile": "PRIVATE://not-a-profile"},
     0,
 ) == "document_request_contract_mining_v2"
+
+
+# Exact FORCE may seed precisely one sanitized Repair negative into phase
+# Learning so its already-counted execution can receive telemetry backfill.
+seed_state = {
+    "publicationAllowed": False,
+    "productionWritesAllowed": False,
+    "experimentMemory": {"schemaVersion": 1, "entries": []},
+}
+seed_row = {
+    "providerId": "shuttletv",
+    "providerVersion": "*",
+    "parentArtifactSha256": "a" * 64,
+    "parentAuthority": "published-exact-current-bytes",
+    "failureClass": "media_extraction_gap",
+    "signature": "seed-signature",
+    "profile": "player_response_continuation_v1",
+    "strategyImplementationFingerprint": "b" * 64,
+    "experimentVariant": 4,
+    "experimentGeneration": 2,
+    "capabilityStrategy": "mixed_embed_resolver",
+    "observedPipelineStage": "player",
+    "attempts": 1,
+    "failures": 1,
+    "consecutiveFailures": 1,
+    "successes": 0,
+    "progresses": 1,
+    "lastOutcome": "exploration_progress_nonpublishable",
+    "lastReason": "sandbox_diagnostic_progress:provider-frontier:player",
+    "executionObserved": True,
+    "lastObservedRunId": 46332186225,
+    "lastObservedAt": "2026-11-30T01:04:00+00:00",
+    "unsafeUrl": "https://private.example/token",
+}
+seed_force = {
+    "sourceProfile": "player_response_continuation_v1",
+    "parentArtifactSha256": "a" * 64,
+    "sourceRepairRunId": "46332186225",
+}
+seeded_state, seeded = queue.seed_exact_force_repair_negative(
+    seed_state, {"entries": [seed_row]}, "shuttletv", seed_force,
+)
+assert seeded is True, seeded_state
+seeded_rows = seeded_state["experimentMemory"]["entries"]
+assert len(seeded_rows) == 1, seeded_rows
+assert seeded_rows[0]["profile"] == "player_response_continuation_v1", seeded_rows
+assert seeded_rows[0]["lastObservedRunId"] == 46332186225, seeded_rows
+assert seeded_rows[0]["memoryRole"] == "sanitized-learning-negative-prior", seeded_rows
+assert "unsafeUrl" not in seeded_rows[0] and "private.example" not in repr(seeded_rows[0]), seeded_rows
+
+seeded_again, changed_again = queue.seed_exact_force_repair_negative(
+    seeded_state, {"entries": [seed_row]}, "shuttletv", seed_force,
+)
+assert changed_again is False and len(seeded_again["experimentMemory"]["entries"]) == 1
+
+for bad_force in (
+    {**seed_force, "sourceRepairRunId": "46332186226"},
+    {**seed_force, "parentArtifactSha256": "c" * 64},
+    {**seed_force, "sourceProfile": "document_request_contract_mining_v2"},
+):
+    bad_state, bad_seeded = queue.seed_exact_force_repair_negative(
+        seed_state, {"entries": [seed_row]}, "shuttletv", bad_force,
+    )
+    assert bad_seeded is False and not bad_state["experimentMemory"]["entries"], bad_force
+
+# The diagnostic child report belongs to the source profile, not to the
+# next-strategy recommendation carried by the FORCE handoff.
+diagnostic_repair = {
+    "report": {
+        "rounds": [{
+            "exploration_progress": [{
+                "profile": "player_response_continuation_v1",
+                "network_execution": role_summary,
+                "network_execution_delta": role_delta,
+            }],
+        }],
+    },
+}
+assert queue.repair_network_execution_summary(
+    diagnostic_repair, "player_response_continuation_v1",
+)["playerContinuationRequestCount"] == 2
+assert queue.repair_network_execution_summary(
+    diagnostic_repair, "document_request_contract_mining_v2",
+) == {}
+assert queue.repair_network_execution_delta(
+    diagnostic_repair, "player_response_continuation_v1",
+)["playerContinuationRequestDelta"] == 2
 masked = queue.diagnostic_replay_memory(historical, diagnostic_target)
 assert masked["experimentMemory"]["entries"] == []
 assert historical["experimentMemory"]["entries"], "source memory must remain immutable"

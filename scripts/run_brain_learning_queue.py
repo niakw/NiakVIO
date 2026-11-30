@@ -32,6 +32,7 @@ from brain_network_memory import (
     sanitize_network_execution_delta as shared_sanitize_network_execution_delta,
     sanitize_network_execution_summary as shared_sanitize_network_execution_summary,
 )
+from sanitize_brain_learning_memory import sanitize_experiment as sanitize_learning_experiment
 from brain_llm_experiment import validated_public_or_empty
 from repair_promotion_state import durable_accepted_event, provisional_accepted_event
 from fill_brain_learning_guidance_gaps import (
@@ -838,6 +839,78 @@ def exact_force_learning_followups(
         }
     return admitted
 
+
+
+def seed_exact_force_repair_negative(
+    state: dict[str, Any],
+    repair_memory: dict[str, Any],
+    provider_id: str,
+    exact_force: dict[str, Any] | None,
+) -> tuple[dict[str, Any], bool]:
+    """Import one exact Repair negative into Learning for telemetry backfill only.
+
+    Generic Repair memory is intentionally *not* merged into Learning. The seed
+    must bind the admitted FORCE provider, source implementation, exact current
+    parent digest and source Repair run. The row is re-sanitized through the
+    public Learning-memory contract before it can enter phase state.
+    """
+    if not isinstance(exact_force, dict) or not isinstance(repair_memory, dict):
+        return state, False
+    provider = norm(provider_id)
+    profile = str(exact_force.get("sourceProfile") or "").strip().casefold()
+    parent_sha = str(exact_force.get("parentArtifactSha256") or "").strip().casefold()
+    source_run = str(exact_force.get("sourceRepairRunId") or "").strip()
+    if (
+        not provider
+        or not re.fullmatch(r"[a-z][a-z0-9_]*_v[0-9]+", profile)
+        or not re.fullmatch(r"[0-9a-f]{64}", parent_sha)
+        or not source_run.isdigit()
+    ):
+        return state, False
+
+    matches: list[dict[str, Any]] = []
+    for raw in repair_memory.get("entries") or []:
+        if not isinstance(raw, dict):
+            continue
+        if (
+            norm(raw.get("providerId")) != provider
+            or str(raw.get("profile") or "").strip().casefold() != profile
+            or str(raw.get("parentArtifactSha256") or "").strip().casefold() != parent_sha
+            or str(raw.get("lastObservedRunId") or "").strip() != source_run
+            or raw.get("executionObserved") is not True
+        ):
+            continue
+        safe = sanitize_learning_experiment(raw)
+        if not isinstance(safe, dict):
+            continue
+        fingerprint = str(safe.get("strategyImplementationFingerprint") or "").strip().casefold()
+        if not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
+            continue
+        matches.append(safe)
+    if len(matches) != 1:
+        return state, False
+
+    output = copy.deepcopy(state) if isinstance(state, dict) else {}
+    output["publicationAllowed"] = False
+    output["productionWritesAllowed"] = False
+    memory = output.get("experimentMemory")
+    if not isinstance(memory, dict):
+        memory = {"schemaVersion": 1, "entries": []}
+        output["experimentMemory"] = memory
+    rows = [
+        copy.deepcopy(row)
+        for row in memory.get("entries") or []
+        if isinstance(row, dict)
+    ]
+    seed = matches[0]
+    seed_key = _phase_experiment_key(seed)
+    existing = [row for row in rows if _phase_experiment_key(row) == seed_key]
+    if existing:
+        return output, False
+    rows.append(seed)
+    memory["entries"] = rows
+    memory["schemaVersion"] = max(1, int(memory.get("schemaVersion") or 1))
+    return output, True
 
 
 def diagnostic_replay_profile(
@@ -3000,6 +3073,26 @@ def main() -> int:
     phase_learning_state = copy.deepcopy(previous)
     phase_learning_state["publicationAllowed"] = False
     phase_learning_state["productionWritesAllowed"] = False
+    current_repair_memory = load_json(
+        ROOT / "automation" / "brain-repair-memory.json", {}
+    )
+    for force_provider, force_evidence in sorted(force_followups.items()):
+        phase_learning_state, seeded = seed_exact_force_repair_negative(
+            phase_learning_state,
+            current_repair_memory,
+            force_provider,
+            force_evidence,
+        )
+        if seeded:
+            print(
+                "FIELD_BRAIN_FORCE_DIAGNOSTIC_SEED "
+                f"provider={force_provider} "
+                f"profile={str(force_evidence.get('sourceProfile') or '')} "
+                f"source_run={str(force_evidence.get('sourceRepairRunId') or '')} "
+                "attempts_incremented=false failures_incremented=false "
+                "proof_authority=false publication=false",
+                flush=True,
+            )
     phase_learning_state_path = output / "phase-learning-state.json"
     write_json(phase_learning_state_path, phase_learning_state)
 
@@ -3212,11 +3305,11 @@ def main() -> int:
                                 break
                         diagnostic_summary = repair_network_execution_summary(
                             diagnostic_repair,
-                            preferred_profile,
+                            diagnostic_profile,
                         )
                         diagnostic_delta = repair_network_execution_delta(
                             diagnostic_repair,
-                            preferred_profile,
+                            diagnostic_profile,
                         )
                         target_fingerprint = str(
                             diagnostic_target.get("strategyImplementationFingerprint") or ""
