@@ -228,3 +228,66 @@ assert 'if [ -n "$targets_csv" ]; then' in handoff
 assert 'repair_targets[0]' in handoff
 assert 'group: provider-repair-main-v3' in workflow
 assert 'cancel-in-progress: ${{ github.event_name == \'push\' }}' in workflow
+
+# The FORCE publisher must distinguish exact SHA compiled Brain winners from
+# green aggregate gates and from independent source-pinned external winners.
+import sys
+sys.path.insert(0, str(ROOT / 'scripts'))
+from force_repair_direct_apply_guard import accepted_canonical, accepted_external, acceptance_source
+
+sha = 'a' * 40
+winner = {
+    'experienceMemory': {'sourceSha': sha},
+    'acceptedRepairCount': 1,
+    'acceptedRepairs': [{'provider': 'test-family'}],
+    'acceptedProgramCompiledProviders': ['test-family'],
+}
+assert accepted_canonical(winner, sha)
+assert acceptance_source(winner, None, sha, '') == 'canonical'
+for bad in (
+    {**winner, 'acceptedRepairCount': 0, 'acceptedRepairs': []},
+    {**winner, 'acceptedRepairCount': 1, 'acceptedRepairs': []},
+    {**winner, 'acceptedProgramCompiledProviders': []},
+    {**winner, 'acceptedRepairs': [{'provider':'other-family'}]},
+    {**winner, 'experienceMemory': {'sourceSha': 'b'*40}},
+    {**winner, 'acceptedRepairCount': 2, 'acceptedRepairs': [
+        {'provider':'test-family'}, {'provider':'test-family'}]},
+):
+    assert not accepted_canonical(bad, sha), bad
+
+external = {
+    'currentSha': sha,
+    'appliedProviderCount': 1,
+    'appliedProviders': ['test-family'],
+    'applied': [{'provider': 'test-family'}],
+    'changedFiles': ['provider-overrides.json'],
+    'publicationAuthority': False,
+    'proofAuthority': False,
+}
+assert accepted_external(external, sha, 'test-family')
+assert acceptance_source(None, external, sha, 'test-family') == 'external'
+for bad in (
+    {**external, 'currentSha': 'b'*40},
+    {**external, 'appliedProviderCount': 0},
+    {**external, 'appliedProviders': ['other-family']},
+    {**external, 'applied': []},
+    {**external, 'changedFiles': []},
+    {**external, 'publicationAuthority': True},
+):
+    assert not accepted_external(bad, sha, 'test-family'), bad
+assert acceptance_source(
+    {'experienceMemory': {'sourceSha': sha}, 'acceptedRepairCount': 0,
+     'acceptedRepairs': [], 'acceptedProgramCompiledProviders': []},
+    None, sha, '',
+) == 'none'
+assert "FORCE_EXTERNAL_ACCEPTED: ${{ steps.force-mutations.outputs.accepted_csv || '' }}" in persist_block
+assert 'python scripts/force_repair_direct_apply_guard.py' in persist_block
+assert 'FIELD_FORCE_REPAIR_PUBLICATION_ELIGIBILITY source=$force_acceptance' in persist_block
+assert '[ "$force_acceptance" = "canonical" ]' in persist_block
+assert '[ "$force_acceptance" = "external" ]' in persist_block
+assert 'and line.strip() not in {".brain-llm-static/", "health-report.json"}' in persist_block
+assert 'and not line.strip().startswith((".brain-llm-static/", "tools/waf-okhttp-probe/target/"))' in persist_block
+assert '["git","diff","--name-only",os.environ["GITHUB_SHA"]]' in persist_block
+assert 'force_eligible=0' in persist_block
+assert 'if [ "$force_eligible" = "1" ]; then' in persist_block
+assert '[ "$canonical_repair_outcome" = "skipped" ]' in persist_block
