@@ -848,6 +848,15 @@ function sanitizeNetworkExecutionSummary(raw) {
       'playerContinuationExternalOriginRejectedCount',
       'playerContinuationExternalRowExecutedCount',
       'playerContinuationExternalDocumentProducedCount',
+      'playerContinuationExternalCallCount',
+      'playerContinuationExternalFetchCallCount',
+      'playerContinuationExternalMemberCallCount',
+      'playerContinuationExternalAjaxCallCount',
+      'playerContinuationExternalXhrCallCount',
+      'playerContinuationExternalStaticUrlRejectedCount',
+      'playerContinuationExternalBodyRejectedCount',
+      'playerContinuationExternalIntentRejectedCount',
+      'playerContinuationExternalStaticCandidateAcceptedCount',
     ].filter((key) => Object.prototype.hasOwnProperty.call(raw, key))
       .map((key) => [key, Math.min(256, nonNegative(raw[key]))])),
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationStatusBuckets')
@@ -962,6 +971,15 @@ function sanitizeNetworkExecutionDelta(raw) {
       'playerContinuationExternalOriginRejectedDelta',
       'playerContinuationExternalRowExecutedDelta',
       'playerContinuationExternalDocumentProducedDelta',
+      'playerContinuationExternalCallDelta',
+      'playerContinuationExternalFetchCallDelta',
+      'playerContinuationExternalMemberCallDelta',
+      'playerContinuationExternalAjaxCallDelta',
+      'playerContinuationExternalXhrCallDelta',
+      'playerContinuationExternalStaticUrlRejectedDelta',
+      'playerContinuationExternalBodyRejectedDelta',
+      'playerContinuationExternalIntentRejectedDelta',
+      'playerContinuationExternalStaticCandidateAcceptedDelta',
     ].filter((key) => Object.prototype.hasOwnProperty.call(raw, key))
       .map((key) => [key, signed(raw[key], 256)])),
     ...(Object.prototype.hasOwnProperty.call(raw, 'playerContinuationStatusBucketDelta')

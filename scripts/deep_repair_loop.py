@@ -86,6 +86,15 @@ _BRAIN_CAUSAL_EVENT_FIELDS = {
     "continuation_external_row_origin_rejected": ("playerContinuationExternalOriginRejectedCount", "playerContinuationExternalOriginRejectedDelta"),
     "continuation_external_row_executed": ("playerContinuationExternalRowExecutedCount", "playerContinuationExternalRowExecutedDelta"),
     "continuation_external_doc_produced": ("playerContinuationExternalDocumentProducedCount", "playerContinuationExternalDocumentProducedDelta"),
+    "continuation_external_call_seen": ("playerContinuationExternalCallCount", "playerContinuationExternalCallDelta"),
+    "continuation_external_fetch_call_seen": ("playerContinuationExternalFetchCallCount", "playerContinuationExternalFetchCallDelta"),
+    "continuation_external_member_call_seen": ("playerContinuationExternalMemberCallCount", "playerContinuationExternalMemberCallDelta"),
+    "continuation_external_ajax_call_seen": ("playerContinuationExternalAjaxCallCount", "playerContinuationExternalAjaxCallDelta"),
+    "continuation_external_xhr_call_seen": ("playerContinuationExternalXhrCallCount", "playerContinuationExternalXhrCallDelta"),
+    "continuation_external_static_url_rejected": ("playerContinuationExternalStaticUrlRejectedCount", "playerContinuationExternalStaticUrlRejectedDelta"),
+    "continuation_external_body_rejected": ("playerContinuationExternalBodyRejectedCount", "playerContinuationExternalBodyRejectedDelta"),
+    "continuation_external_intent_rejected": ("playerContinuationExternalIntentRejectedCount", "playerContinuationExternalIntentRejectedDelta"),
+    "continuation_external_static_candidate_accepted": ("playerContinuationExternalStaticCandidateAcceptedCount", "playerContinuationExternalStaticCandidateAcceptedDelta"),
 }
 
 
