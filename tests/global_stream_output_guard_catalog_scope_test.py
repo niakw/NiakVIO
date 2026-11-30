@@ -43,6 +43,7 @@ pipeline = (ROOT / "scripts/run_provider_repair_pipeline_v6.py").read_text(encod
 assert 'args.mode == "repair"' in pipeline
 assert 'args.mode == "force" and 0 < len(targets) <= 2' in pipeline
 assert 'candidate_guard_env["NUVIO_PROVIDER_FILTER"] = ",".join(targets)' in pipeline
+assert 'candidate_guard_env.pop("NUVIO_PROVIDER_FILTER", None)' in pipeline
 core_gate = (ROOT / ".github/workflows/github-actions-gate.yml").read_text(encoding="utf-8")
 assert "python3 tests/global_stream_output_guard_test.py" in core_gate
 print(f"Global stream output guard catalogue scope contract passed target={target} authority=provider_catalog")

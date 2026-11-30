@@ -1024,6 +1024,10 @@ def main() -> int:
     run(sys.executable, "scripts/validate_published_provider_config.py")
 
     candidate_guard_env = os.environ.copy()
+    # Never inherit an ambient filter into a broad FORCE/global validation:
+    # it could turn an advertised portfolio-wide check into a one-provider
+    # success without any explicit causal scope.
+    candidate_guard_env.pop("NUVIO_PROVIDER_FILTER", None)
     # A representative FORCE is the same isolated/current-byte mutation scope
     # as targeted Repair. Re-running the portfolio-wide sanitizer on unchanged
     # source before even reaching Brain costs ~8 minutes per representative.
