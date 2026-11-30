@@ -291,3 +291,17 @@ assert '["git","diff","--name-only",os.environ["GITHUB_SHA"]]' in persist_block
 assert 'force_eligible=0' in persist_block
 assert 'if [ "$force_eligible" = "1" ]; then' in persist_block
 assert '[ "$canonical_repair_outcome" = "skipped" ]' in persist_block
+
+# A subprocess failure in candidate diff classification must stop publication.
+# Process-substitution under mapfile returned success even when Python raised.
+assert 'python - >"$force_list" <<\'PY\'' in persist_block
+assert 'mapfile -t force_paths < "$force_list"' in persist_block
+assert 'mapfile -t force_paths < <(python' not in persist_block
+import subprocess
+check = subprocess.run(
+    ['bash', '-c',
+     'set -euo pipefail; file=$(mktemp); python3 -c "raise SystemExit(23)" >"$file"; '
+     'mapfile -t result < "$file"; echo SHOULD_NOT_REACH'],
+    text=True, capture_output=True, check=False,
+)
+assert check.returncode == 23 and 'SHOULD_NOT_REACH' not in check.stdout, check

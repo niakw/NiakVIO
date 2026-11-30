@@ -1966,7 +1966,8 @@ jobs:
           fi
           if [ "$force_eligible" = "1" ]; then
             direct_force_apply=1
-            mapfile -t force_paths < <(python - <<'PY'
+            force_list="$tmp/force-candidate-verified-paths.txt"
+            python - >"$force_list" <<'PY'
           import os
           import subprocess
           from pathlib import Path
@@ -2022,7 +2023,7 @@ jobs:
           for path in candidate:
               print(path)
           PY
-            )
+            mapfile -t force_paths < "$force_list"
             if [ "${#force_paths[@]}" -gt 0 ]; then
               git config user.name "github-actions[bot]"
               git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
