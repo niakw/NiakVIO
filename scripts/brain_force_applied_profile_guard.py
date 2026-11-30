@@ -21,6 +21,9 @@ from brain_architecture_force_materializer import (
     allowed_patterns,
     path_allowed,
     _source_family_artifact_paths,
+    EXISTING_PRIMITIVE_COMPILER_CONTRACT,
+    EXISTING_PRIMITIVE_RUNTIME_PATH,
+    EXISTING_PRIMITIVE_TEST_PATH,
 )
 from build_brain_architecture_proposal import fully_installed_repair_profiles
 
@@ -35,6 +38,50 @@ def verify(proposal: dict, report: dict, *, root: Path = ROOT) -> str:
     changed = [str(path) for path in (report.get("changedFiles") or [])]
     if not changed or int(report.get("editCount") or 0) <= 0:
         raise ValueError("FORCE executable patch absent")
+    if blueprint.get("requiresExistingRepairPrimitiveEvolution") is True:
+        if (
+            blueprint.get("primitiveCompilerContract")
+            != EXISTING_PRIMITIVE_COMPILER_CONTRACT
+        ):
+            raise ValueError("existing Repair primitive compiler contract mismatch")
+        if report.get("applied") is not True:
+            raise ValueError("existing Repair primitive FORCE not applied")
+        expected = {
+            EXISTING_PRIMITIVE_RUNTIME_PATH,
+            EXISTING_PRIMITIVE_TEST_PATH,
+        }
+        if set(changed) != expected:
+            raise ValueError("existing Repair primitive FORCE changed unexpected paths")
+        digests = report.get("materializedSha256")
+        if not isinstance(digests, dict) or set(digests) != expected:
+            raise ValueError("existing Repair primitive FORCE missing exact digests")
+        for path in changed:
+            target = (root / path).resolve()
+            if (
+                not target.is_relative_to(root.resolve())
+                or not target.is_file()
+                or hashlib.sha256(target.read_bytes()).hexdigest() != digests[path]
+            ):
+                raise ValueError(
+                    "existing Repair primitive FORCE applied byte mismatch: " + path
+                )
+        validate_changed_syntax(changed, root=root)
+        runtime = (root / EXISTING_PRIMITIVE_RUNTIME_PATH).read_text(encoding="utf-8")
+        test = (root / EXISTING_PRIMITIVE_TEST_PATH).read_text(encoding="utf-8")
+        if (
+            "function bootstrapPlayerPathIntent(path){" not in runtime
+            or "||bootstrapPlayerPathIntent(path))return true;" not in runtime
+            or 'row["method"] == "GET" and row["redirect"] == "manual"' not in test
+            or 'continuation_external_intent_player_path_rejected", 0) == 0' not in test
+        ):
+            raise ValueError("existing Repair primitive FORCE implementation incomplete")
+        if (
+            report.get("existingRepairPrimitiveEvolution") is not True
+            or report.get("primitiveCompilerContract")
+                != EXISTING_PRIMITIVE_COMPILER_CONTRACT
+        ):
+            raise ValueError("existing Repair primitive FORCE provenance missing")
+        return strategy
     if blueprint.get("requiresNewSourceFamilyLego") is True:
         if report.get("applied") is not True:
             raise ValueError("source-family FORCE not applied")
@@ -101,7 +148,14 @@ def main() -> int:
     if args.export_patch:
         export_patch(report, args.export_patch)
     blueprint = select_blueprint(proposal, target_provider=str(report.get("targetProvider") or ""))
-    if blueprint.get("requiresNewSourceFamilyLego") is True:
+    if blueprint.get("requiresExistingRepairPrimitiveEvolution") is True:
+        print(
+            "FIELD_BRAIN_FORCE_APPLIED_PRIMITIVE "
+            f"strategy={strategy} "
+            f"contract={blueprint.get('primitiveCompilerContract')} "
+            "bytes=verified playback=false"
+        )
+    elif blueprint.get("requiresNewSourceFamilyLego") is True:
         print(f"FIELD_BRAIN_FORCE_APPLIED_SOURCE_FAMILY strategy={strategy} bytes=verified parser=verified playback=false")
     else:
         print(f"FIELD_BRAIN_FORCE_APPLIED_PROFILE strategy={strategy} selector=verified planner=verified executor=verified")

@@ -868,6 +868,94 @@ response_already_installed = builder.build_known_family_exhaustion_blueprints(
 )
 assert response_already_installed == [], response_already_installed
 
+# Once the installed continuation Bloc has been executed on exact parent bytes,
+# Architecture may evolve a proven sub-primitive in-place rather than minting
+# player_response_continuation_v2.  The historical failureClass may still be
+# search_gap; the sanitized player-stage counters own this narrower decision.
+primitive_row = {
+    "providerId": "shuttletv",
+    "failureClass": "search_gap",
+    "profile": "player_response_continuation_v1",
+    "parentArtifactSha256": "c" * 64,
+    "strategyImplementationFingerprint": "d" * 64,
+    "executionObserved": True,
+    "causalExerciseObserved": False,
+    "lastOutcome": "exploration_progress_nonpublishable",
+    "lastObservedRunId": 46498464045,
+    "networkExecutionSummary": {
+        "deepestStage": "player",
+        "proofAuthority": False,
+        "publicationAuthority": False,
+        "playerContinuationExternalCodeAcceptedCount": 14,
+        "playerContinuationExternalIntentRejectedCount": 24,
+        "playerContinuationExternalIntentSensitiveRejectedCount": 0,
+        "playerContinuationExternalIntentPlayerPathRejectedCount": 20,
+        "playerContinuationExternalIntentOtherRejectedCount": 4,
+        "playerContinuationExternalStaticCandidateAcceptedCount": 0,
+        "playerContinuationExternalRowExtractedCount": 0,
+        "playerContinuationExternalDocumentProducedCount": 0,
+    },
+}
+primitive = builder.build_existing_repair_primitive_evolution_blueprints(
+    {"entries": [primitive_row]}, {"shuttletv"}, primitive_installed=False,
+)
+assert len(primitive) == 1, primitive
+assert primitive[0]["strategyId"] == "player_response_continuation_v1"
+assert primitive[0]["evolvesFromStrategyId"] == "player_response_continuation_v1"
+assert primitive[0]["requiresNewExecutableRepairProfile"] is False
+assert primitive[0]["requiresExistingRepairPrimitiveEvolution"] is True
+assert primitive[0]["primitiveCompilerContract"] == "bounded-player-path-intent-v1"
+assert primitive[0]["forcePromotionEligible"] is True
+assert primitive[0]["targetLayer"] == "brain"
+assert primitive[0]["failureClass"] == "media_extraction_gap"
+assert primitive[0]["causalEvidence"]["playerPathRejectedCount"] == 20
+assert primitive[0]["causalEvidence"]["intentRejectedCount"] == 24
+assert primitive[0]["causalEvidence"]["playerPathSharePermille"] == 833
+assert primitive[0]["providerPublicationAuthority"] is False
+
+# The primitive is not authorized by a minority path signal, sensitive overlap,
+# a stale/no-code observation, or a request row that already crossed the gate.
+for unsafe_summary in (
+    {**primitive_row["networkExecutionSummary"],
+     "playerContinuationExternalIntentPlayerPathRejectedCount": 15,
+     "playerContinuationExternalIntentOtherRejectedCount": 9},
+    {**primitive_row["networkExecutionSummary"],
+     "playerContinuationExternalIntentSensitiveRejectedCount": 1,
+     "playerContinuationExternalIntentPlayerPathRejectedCount": 19},
+    {**primitive_row["networkExecutionSummary"],
+     "playerContinuationExternalCodeAcceptedCount": 0},
+    {**primitive_row["networkExecutionSummary"],
+     "playerContinuationExternalStaticCandidateAcceptedCount": 1},
+):
+    rejected = builder.build_existing_repair_primitive_evolution_blueprints(
+        {"entries": [{**primitive_row, "networkExecutionSummary": unsafe_summary}]},
+        {"shuttletv"}, primitive_installed=False,
+    )
+    assert rejected == [], rejected
+
+stale_primitive = builder.build_existing_repair_primitive_evolution_blueprints(
+    {"entries": [
+        primitive_row,
+        {
+            **primitive_row,
+            "profile": "document_request_contract_mining_v2",
+            "lastObservedRunId": 46498464046,
+            "networkExecutionSummary": {
+                **primitive_row["networkExecutionSummary"],
+                "playerContinuationExternalIntentRejectedCount": 0,
+                "playerContinuationExternalIntentPlayerPathRejectedCount": 0,
+                "playerContinuationExternalIntentOtherRejectedCount": 0,
+            },
+        },
+    ]},
+    {"shuttletv"}, primitive_installed=False,
+)
+assert stale_primitive == [], stale_primitive
+assert builder.build_existing_repair_primitive_evolution_blueprints(
+    {"entries": [primitive_row]}, {"shuttletv"}, primitive_installed=True,
+) == []
+
+
 workflow_source = (ROOT / ".github" / "workflows" / "brain-learning-lab.yml").read_text(encoding="utf-8")
 architecture_job = workflow_source.split("  publish-architecture-proposal:", 1)[1].split("  continue-learning-slot:", 1)[0]
 architecture_if = architecture_job.split("    needs:", 1)[0]

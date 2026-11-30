@@ -254,6 +254,220 @@ PLAYER_RESPONSE_CONTINUATION_ESCALATION = {
     ),
 }
 
+PLAYER_PATH_INTENT_PRIMITIVE_CONTRACT = "bounded-player-path-intent-v1"
+
+
+def player_path_intent_primitive_installed(
+    root: Path = SCRIPTS.parent,
+) -> bool:
+    runtime = root / "scripts/adaptive_runtime/runtime_recovery_generator.py"
+    if not runtime.is_file():
+        return False
+    source = runtime.read_text(encoding="utf-8")
+    return (
+        "function bootstrapPlayerPathIntent(path){" in source
+        and "||bootstrapPlayerPathIntent(path))return true;" in source
+    )
+
+
+def build_existing_repair_primitive_evolution_blueprints(
+    repair_memory: dict[str, Any],
+    target_providers: set[str],
+    *,
+    primitive_installed: bool | None = None,
+    root: Path = SCRIPTS.parent,
+) -> list[dict[str, Any]]:
+    """Promote a proven sub-goulot inside an installed Repair strategy.
+
+    This is deliberately stricter than ordinary known-family exhaustion.  It
+    consumes only sanitized exact-parent Repair execution evidence and evolves
+    an existing Brain primitive; it never invents a numeric strategy version.
+    """
+    targets = {
+        str(value or "").strip().casefold()
+        for value in target_providers
+        if str(value or "").strip()
+    }
+    if primitive_installed is None:
+        primitive_installed = player_path_intent_primitive_installed(root)
+    if primitive_installed or not targets or not isinstance(repair_memory, dict):
+        return []
+
+    latest: dict[str, tuple[int, dict[str, Any]]] = {}
+    latest_observed_run: dict[str, int] = {}
+    for raw in repair_memory.get("entries") or []:
+        if not isinstance(raw, dict):
+            continue
+        provider = str(raw.get("providerId") or "").strip().casefold()
+        if provider in targets and raw.get("executionObserved") is True:
+            try:
+                observed_run = int(raw.get("lastObservedRunId") or 0)
+            except (TypeError, ValueError, OverflowError):
+                observed_run = 0
+            if observed_run > latest_observed_run.get(provider, 0):
+                latest_observed_run[provider] = observed_run
+
+    for raw in repair_memory.get("entries") or []:
+        if not isinstance(raw, dict):
+            continue
+        provider = str(raw.get("providerId") or "").strip().casefold()
+        if (
+            provider not in targets
+            or raw.get("executionObserved") is not True
+            or str(raw.get("profile") or "").strip()
+               != "player_response_continuation_v1"
+            or str(raw.get("lastOutcome") or "") not in {
+                "rejected", "exploration_progress_nonpublishable",
+            }
+        ):
+            continue
+        parent = architecture_parent_artifact(raw)
+        fingerprint = str(
+            raw.get("strategyImplementationFingerprint") or ""
+        ).strip().casefold()
+        if (
+            not parent
+            or not re.fullmatch(r"[0-9a-f]{64}", fingerprint)
+        ):
+            continue
+        summary = (
+            raw.get("networkExecutionSummary")
+            if isinstance(raw.get("networkExecutionSummary"), dict)
+            else {}
+        )
+        try:
+            run_id = int(raw.get("lastObservedRunId") or 0)
+            code_accepted = max(
+                0, int(summary.get("playerContinuationExternalCodeAcceptedCount") or 0)
+            )
+            intent_rejected = max(
+                0, int(summary.get("playerContinuationExternalIntentRejectedCount") or 0)
+            )
+            sensitive = max(
+                0, int(summary.get("playerContinuationExternalIntentSensitiveRejectedCount") or 0)
+            )
+            player_path = max(
+                0, int(summary.get("playerContinuationExternalIntentPlayerPathRejectedCount") or 0)
+            )
+            other = max(
+                0, int(summary.get("playerContinuationExternalIntentOtherRejectedCount") or 0)
+            )
+            static_candidate = max(
+                0, int(summary.get("playerContinuationExternalStaticCandidateAcceptedCount") or 0)
+            )
+            row_extracted = max(
+                0, int(summary.get("playerContinuationExternalRowExtractedCount") or 0)
+            )
+            document_produced = max(
+                0, int(summary.get("playerContinuationExternalDocumentProducedCount") or 0)
+            )
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if (
+            run_id <= 0
+            or str(summary.get("deepestStage") or "").strip().casefold() != "player"
+            or summary.get("proofAuthority") is not False
+            or summary.get("publicationAuthority") is not False
+            or code_accepted <= 0
+            or intent_rejected < 4
+            or player_path < 2
+            or player_path * 3 < intent_rejected * 2
+            or sensitive != 0
+            or player_path + other != intent_rejected
+            or static_candidate != 0
+            or row_extracted != 0
+            or document_produced != 0
+        ):
+            continue
+        if run_id != latest_observed_run.get(provider, 0):
+            continue
+        previous = latest.get(provider)
+        if previous is None or run_id > previous[0]:
+            latest[provider] = (run_id, raw)
+
+    output: list[dict[str, Any]] = []
+    for provider, (run_id, raw) in sorted(latest.items()):
+        summary = raw["networkExecutionSummary"]
+        intent_rejected = int(summary["playerContinuationExternalIntentRejectedCount"])
+        player_path = int(summary["playerContinuationExternalIntentPlayerPathRejectedCount"])
+        sensitive = int(summary["playerContinuationExternalIntentSensitiveRejectedCount"])
+        other = int(summary["playerContinuationExternalIntentOtherRejectedCount"])
+        output.append({
+            "strategyId": "player_response_continuation_v1",
+            "evolvesFromStrategyId": "player_response_continuation_v1",
+            "groupId": (
+                "existing-primitive-evolution|media_extraction_gap|"
+                "player_response_continuation_v1|"
+                + PLAYER_PATH_INTENT_PRIMITIVE_CONTRACT
+            ),
+            "repairScope": "media-extraction",
+            "failureClass": "media_extraction_gap",
+            "gapKind": "existing_repair_primitive_gap",
+            "targetLayer": "brain",
+            "providers": [provider],
+            "providerCount": 1,
+            "requiresNewExecutableRepairProfile": False,
+            "requiresExistingRepairPrimitiveEvolution": True,
+            "primitiveCompilerContract": PLAYER_PATH_INTENT_PRIMITIVE_CONTRACT,
+            "existingExecutableRepairProfile": True,
+            "forcePromotionEligible": True,
+            "forcePromotionReason": "exact-execution-observed-primitive-frontier",
+            "parentArtifactSha256": architecture_parent_artifact(raw),
+            "sourceForceRunId": str(run_id),
+            "causalTrigger": (
+                "Exact-parent player_response_continuation_v1 execution reached "
+                "provider-owned player scripts but the existing media-intent "
+                "primitive rejected a dominant bounded player-path family before "
+                "any request row could be admitted."
+            ),
+            "method": (
+                "evolve the shared media-intent primitive in-place: after the "
+                "existing sensitive-action deny-list, admit only bounded path "
+                "segments watch/embed/play. Preserve static URL compilation, "
+                "same-origin enforcement, GET/POST and body validation, request "
+                "dedupe, row bounds, manual redirects, identity validation and "
+                "all terminal/native playback gates. Do not execute page "
+                "JavaScript and do not persist URLs, headers, bodies or tokens."
+            ),
+            "requiredEvidence": [
+                "exact current-parent Repair execution",
+                "player stage reached",
+                "sanitized player-path intent rejection majority",
+                "zero sensitive-path overlap",
+                "zero static request candidate before primitive evolution",
+            ],
+            "acceptanceProof": [
+                "player-path requests become bounded static candidates",
+                "rows are extracted and executed only under existing safety gates",
+                "provider-owned response documents or terminal media advance the frontier",
+                "identity is not contradicted",
+                "native decoded playback remains required for product success",
+            ],
+            "causalEvidence": {
+                "intentRejectedCount": intent_rejected,
+                "playerPathRejectedCount": player_path,
+                "sensitiveRejectedCount": sensitive,
+                "otherRejectedCount": other,
+                "playerPathSharePermille": (player_path * 1000) // intent_rejected,
+                "externalCodeAcceptedCount": int(
+                    summary.get("playerContinuationExternalCodeAcceptedCount") or 0
+                ),
+                "staticCandidateAcceptedCount": int(
+                    summary.get("playerContinuationExternalStaticCandidateAcceptedCount") or 0
+                ),
+                "rowExtractedCount": int(
+                    summary.get("playerContinuationExternalRowExtractedCount") or 0
+                ),
+                "documentProducedCount": int(
+                    summary.get("playerContinuationExternalDocumentProducedCount") or 0
+                ),
+            },
+            "productionWritesAllowed": False,
+            "providerPublicationAuthority": False,
+            "requiresHumanMerge": True,
+        })
+    return output
+
 SATURATED_METHOD_ESCALATIONS: dict[tuple[str, str], dict[str, str]] = {
     ("media_extraction_gap", "document_request_contract_mining"): {
         "strategyId": "external_player_script_request_bootstrap_v1",
@@ -1587,13 +1801,47 @@ def main() -> int:
                 "proof_authority=false publication=false",
                 flush=True,
             )
+    primitive_evolution_blueprints = build_existing_repair_primitive_evolution_blueprints(
+        repair_negative_memory,
+        known_family_targets,
+    )
+    for candidate in reversed(primitive_evolution_blueprints):
+        candidate_providers = set(candidate.get("providers") or [])
+        strategy_blueprints = [
+            existing for existing in strategy_blueprints
+            if not (
+                isinstance(existing, dict)
+                and str(existing.get("strategyId") or "")
+                    == str(candidate.get("strategyId") or "")
+                and bool(candidate_providers & set(existing.get("providers") or []))
+            )
+        ]
+        strategy_blueprints.insert(0, candidate)
+        print(
+            "FIELD_BRAIN_ARCH_EXISTING_PRIMITIVE_FRONTIER "
+            f"provider={candidate['providers'][0]} "
+            f"contract={candidate['primitiveCompilerContract']} "
+            f"source_run={candidate['sourceForceRunId']} "
+            f"player_path={candidate['causalEvidence']['playerPathRejectedCount']} "
+            f"intent={candidate['causalEvidence']['intentRejectedCount']} "
+            "proof_authority=false publication=false",
+            flush=True,
+        )
+
     known_family_blueprints = build_known_family_exhaustion_blueprints(
         [*entries, *force_architecture_priors],
         repair_negative_memory,
         known_family_targets,
     )
+    primitive_evolution_providers = {
+        provider
+        for row in primitive_evolution_blueprints
+        for provider in row.get("providers") or []
+    }
     for candidate in known_family_blueprints:
         candidate_providers = set(candidate.get("providers") or [])
+        if candidate_providers & primitive_evolution_providers:
+            continue
         duplicate = any(
             str(existing.get("strategyId") or "") == str(candidate.get("strategyId") or "")
             and bool(candidate_providers & set(existing.get("providers") or []))

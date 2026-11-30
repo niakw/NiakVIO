@@ -212,6 +212,89 @@ assert 'new_strategy_id == "route_transition_graph_v1"' in focused_ctx[
     "scripts/adaptive_runtime/runtime_repair.py"
 ]
 
+# A proven sub-goulot inside an installed strategy compiles into the existing
+# shared primitive instead of creating a numeric profile.  Build the baseline
+# from compiler-owned exact anchors so this contract remains testable after the
+# primitive itself is installed on main.
+primitive_blueprint = {
+    "strategyId": "player_response_continuation_v1",
+    "evolvesFromStrategyId": "player_response_continuation_v1",
+    "targetLayer": "brain",
+    "requiresNewExecutableRepairProfile": False,
+    "requiresExistingRepairPrimitiveEvolution": True,
+    "primitiveCompilerContract": mod.EXISTING_PRIMITIVE_COMPILER_CONTRACT,
+    "causalEvidence": {
+        "intentRejectedCount": 24,
+        "playerPathRejectedCount": 20,
+        "sensitiveRejectedCount": 0,
+        "otherRejectedCount": 4,
+    },
+}
+primitive_patterns = [
+    mod.EXISTING_PRIMITIVE_RUNTIME_PATH,
+    "tests/brain_*",
+]
+with tempfile.TemporaryDirectory(prefix="brain-existing-primitive-") as tmp:
+    primitive_root = Path(tmp)
+    fixtures = {
+        mod.EXISTING_PRIMITIVE_RUNTIME_PATH: (
+            "PREFIX = True\n"
+            + mod.EXISTING_PRIMITIVE_RUNTIME_FIND
+            + "\nSUFFIX = True\n"
+        ),
+        mod.EXISTING_PRIMITIVE_TEST_PATH: (
+            mod.EXISTING_PRIMITIVE_TEST_FIND
+            + "\n"
+            + mod.EXISTING_PRIMITIVE_COUNTER_FIND
+            + "\n"
+        ),
+    }
+    for relative, content in fixtures.items():
+        target = primitive_root / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+    primitive_edits = mod._compile_existing_repair_primitive_evolution(
+        primitive_blueprint, root=primitive_root,
+    )
+    assert len(primitive_edits) == 3, primitive_edits
+    assert {row["path"] for row in primitive_edits} == {
+        mod.EXISTING_PRIMITIVE_RUNTIME_PATH,
+        mod.EXISTING_PRIMITIVE_TEST_PATH,
+    }
+    assert all(len(row["find"]) <= mod.MAX_FIND for row in primitive_edits)
+    assert all(len(row["replace"]) <= mod.MAX_REPLACE for row in primitive_edits)
+    mod.validate_edits(primitive_edits, primitive_patterns, root=primitive_root)
+    changed = mod.apply_edits(
+        primitive_edits, root=primitive_root, blueprint=primitive_blueprint,
+    )
+    assert set(changed) == {
+        mod.EXISTING_PRIMITIVE_RUNTIME_PATH,
+        mod.EXISTING_PRIMITIVE_TEST_PATH,
+    }
+    evolved_runtime = (
+        primitive_root / mod.EXISTING_PRIMITIVE_RUNTIME_PATH
+    ).read_text(encoding="utf-8")
+    evolved_test = (
+        primitive_root / mod.EXISTING_PRIMITIVE_TEST_PATH
+    ).read_text(encoding="utf-8")
+    assert "function bootstrapPlayerPathIntent(path){" in evolved_runtime
+    assert "||bootstrapPlayerPathIntent(path))return true;" in evolved_runtime
+    assert 'row["method"] == "GET" and row["redirect"] == "manual"' in evolved_test
+    assert 'continuation_external_intent_player_path_rejected", 0) == 0' in evolved_test
+primitive_provenance = mod._program_provenance(
+    {"primitiveProgram": {
+        "contract": mod.EXISTING_PRIMITIVE_COMPILER_CONTRACT,
+        "strategyId": "player_response_continuation_v1",
+        "causalEvidence": primitive_blueprint["causalEvidence"],
+    }},
+    primitive_blueprint,
+)
+assert primitive_provenance["generatorFormat"] == "existing-repair-primitive-typed-compiler"
+assert primitive_provenance["existingRepairPrimitiveEvolution"] is True
+assert primitive_provenance["primitiveCompilerContract"] == mod.EXISTING_PRIMITIVE_COMPILER_CONTRACT
+assert primitive_provenance["providerMutationAuthority"] is False
+assert primitive_provenance["nativePlaybackAuthority"] is False
+
 evolved_patterns = [
     "scripts/brain_repair_runtime.py",
     "engine_v2/scripts/plan-repairs.mjs",

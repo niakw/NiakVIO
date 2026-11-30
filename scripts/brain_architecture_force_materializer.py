@@ -72,6 +72,28 @@ SOURCE_FAMILY_RUNTIME_ANCHOR = '        source_text = source_bytes.decode("utf-8
 SOURCE_MATRIX_CONTRACT = "reader-matrix-v2"
 SOURCE_RESOLVER_COMPILER_CONTRACT = "opaque-token-resolver-v1"
 SOURCE_RESOLVER_RUNTIME_CONTRACT = "same-origin-api-lien-j-l-v1"
+EXISTING_PRIMITIVE_COMPILER_CONTRACT = "bounded-player-path-intent-v1"
+EXISTING_PRIMITIVE_RUNTIME_PATH = "scripts/adaptive_runtime/runtime_recovery_generator.py"
+EXISTING_PRIMITIVE_TEST_PATH = "tests/brain_player_response_continuation_test.py"
+EXISTING_PRIMITIVE_RUNTIME_FIND = '''function bootstrapMediaIntent(url,body){try{var parsed=new URL(url),path=(parsed.pathname+parsed.search).toLowerCase();if(/(?:login|logout|auth|account|profile|payment|purchase|checkout|delete|remove|comment|report|vote|subscribe|register|password)/i.test(path))return false;if(/(?:api|ajax|source|stream|player|video|link|server|load|resolve|episode|file|media|manifest|playlist)/i.test(path))return true;'''
+EXISTING_PRIMITIVE_RUNTIME_REPLACE = '''function bootstrapPlayerPathIntent(path){return /(?:^|[\\/._-])(?:watch|embed|play)(?:[\\/?#._-]|$)/i.test(s(path))}
+function bootstrapMediaIntent(url,body){try{var parsed=new URL(url),path=(parsed.pathname+parsed.search).toLowerCase();if(/(?:login|logout|auth|account|profile|payment|purchase|checkout|delete|remove|comment|report|vote|subscribe|register|password)/i.test(path))return false;if(/(?:api|ajax|source|stream|player|video|link|server|load|resolve|episode|file|media|manifest|playlist)/i.test(path)||bootstrapPlayerPathIntent(path))return true;'''
+EXISTING_PRIMITIVE_TEST_FIND = '''player_path_calls = [row for row in new["calls"] if row["url"] in {
+    "https://player.example/watch/bootstrap", "https://player.example/embed/bootstrap",
+}]
+assert not player_path_calls, new'''
+EXISTING_PRIMITIVE_TEST_REPLACE = '''player_path_calls = [row for row in new["calls"] if row["url"] in {
+    "https://player.example/watch/bootstrap", "https://player.example/embed/bootstrap",
+}]
+assert {row["url"] for row in player_path_calls} == {
+    "https://player.example/watch/bootstrap", "https://player.example/embed/bootstrap",
+}, new
+assert all(
+    row["method"] == "GET" and row["redirect"] == "manual"
+    for row in player_path_calls
+), new'''
+EXISTING_PRIMITIVE_COUNTER_FIND = 'assert new["causal"].get("continuation_external_intent_player_path_rejected", 0) >= 2, new'
+EXISTING_PRIMITIVE_COUNTER_REPLACE = 'assert new["causal"].get("continuation_external_intent_player_path_rejected", 0) == 0, new'
 SOURCE_MATRIX_RUNTIME_PATH = "scripts/brain_oracles/catalogue_inline_episode_source.py"
 SOURCE_MATRIX_RUNTIME_ANCHOR = (
     '    return {\n'
@@ -1544,10 +1566,30 @@ def _requires_new_source_family_lego(value: dict[str, Any]) -> bool:
     )
 
 
+def _requires_existing_repair_primitive_evolution(value: dict[str, Any]) -> bool:
+    blueprint = value.get("blueprint", value) if isinstance(value, dict) else {}
+    return (
+        isinstance(blueprint, dict)
+        and blueprint.get("requiresExistingRepairPrimitiveEvolution") is True
+        and blueprint.get("primitiveCompilerContract")
+            == EXISTING_PRIMITIVE_COMPILER_CONTRACT
+        and blueprint.get("strategyId") == "player_response_continuation_v1"
+        and blueprint.get("evolvesFromStrategyId")
+            == "player_response_continuation_v1"
+        and blueprint.get("requiresNewExecutableRepairProfile") is False
+        and blueprint.get("targetLayer") == "brain"
+    )
+
+
 def source_context(blueprint: dict[str, Any], patterns: list[str]) -> dict[str, str]:
     layer = str(blueprint.get("targetLayer") or "")
     requires_new_profile = blueprint.get("requiresNewExecutableRepairProfile") is True
-    if _requires_new_source_family_lego(blueprint):
+    if _requires_existing_repair_primitive_evolution(blueprint):
+        candidates = [
+            EXISTING_PRIMITIVE_RUNTIME_PATH,
+            EXISTING_PRIMITIVE_TEST_PATH,
+        ]
+    elif _requires_new_source_family_lego(blueprint):
         candidates = [
             SOURCE_MATRIX_RUNTIME_PATH if _uses_source_matrix_compiler(blueprint) else "scripts/brain_repair_runtime.py",
             "scripts/brain_layers/declarative_gap_strategy.py",
@@ -3269,10 +3311,77 @@ def validated_model_plan(
     raise current_error
 
 
+def _compile_existing_repair_primitive_evolution(
+    blueprint: dict[str, Any], *, root: Path = ROOT,
+) -> list[dict[str, Any]]:
+    """Compile the evidence-selected player-path primitive into exact bytes."""
+    if not _requires_existing_repair_primitive_evolution(blueprint):
+        raise ValueError("unsupported existing Repair primitive evolution")
+    runtime = (root / EXISTING_PRIMITIVE_RUNTIME_PATH).read_text(encoding="utf-8")
+    test = (root / EXISTING_PRIMITIVE_TEST_PATH).read_text(encoding="utf-8")
+
+    runtime_find = EXISTING_PRIMITIVE_RUNTIME_FIND
+    runtime_replace = EXISTING_PRIMITIVE_RUNTIME_REPLACE
+    test_find = EXISTING_PRIMITIVE_TEST_FIND
+    test_replace = EXISTING_PRIMITIVE_TEST_REPLACE
+    counter_find = EXISTING_PRIMITIVE_COUNTER_FIND
+    counter_replace = EXISTING_PRIMITIVE_COUNTER_REPLACE
+
+    for source, needle, label in (
+        (runtime, runtime_find, "runtime media-intent anchor"),
+        (test, test_find, "player-path execution assertion"),
+        (test, counter_find, "player-path causal counter assertion"),
+    ):
+        if source.count(needle) != 1:
+            raise ValueError(f"existing Repair primitive compiler lost exact {label}")
+
+    edits = [
+        {
+            "operation": "replace",
+            "path": EXISTING_PRIMITIVE_RUNTIME_PATH,
+            "find": runtime_find,
+            "replace": runtime_replace,
+        },
+        {
+            "operation": "replace",
+            "path": EXISTING_PRIMITIVE_TEST_PATH,
+            "find": test_find,
+            "replace": test_replace,
+        },
+        {
+            "operation": "replace",
+            "path": EXISTING_PRIMITIVE_TEST_PATH,
+            "find": counter_find,
+            "replace": counter_replace,
+        },
+    ]
+    if any(
+        len(str(edit.get("find") or "")) > MAX_FIND
+        or len(str(edit.get("replace") or "")) > MAX_REPLACE
+        for edit in edits
+    ):
+        raise ValueError("existing Repair primitive compiler exceeded edit bounds")
+    return edits
+
+
 def _program_provenance(
     planned: dict[str, Any], blueprint: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Persist non-sensitive program/diff fingerprints, never private media."""
+    if _requires_existing_repair_primitive_evolution(blueprint or {}):
+        program = planned.get("primitiveProgram")
+        if not isinstance(program, dict):
+            raise ValueError("existing Repair primitive provenance missing typed program")
+        encoded = json.dumps(program, sort_keys=True, separators=(",", ":"))
+        return {
+            "generatorFormat": "existing-repair-primitive-typed-compiler",
+            "primitiveCompilerContract": EXISTING_PRIMITIVE_COMPILER_CONTRACT,
+            "programFingerprint": hashlib.sha256(encoded.encode("utf-8")).hexdigest(),
+            "existingRepairPrimitiveEvolution": True,
+            "providerMutationAuthority": False,
+            "nativePlaybackAuthority": False,
+            "priorOnlyUntilAppliedPlayback": True,
+        }
     if _requires_new_source_family_lego(blueprint or {}):
         if isinstance(planned.get("sourceFamilyProgram"), dict):
             edits = _model_edits(planned, {"blueprint": blueprint or {}})
@@ -3360,7 +3469,22 @@ def main() -> int:
             "requireTargetedTests": True,
         },
     }
-    if a.response_file:
+    if _requires_existing_repair_primitive_evolution(blueprint):
+        if a.response_file:
+            raise SystemExit(
+                "existing Repair primitive evolution is deterministic; response-file forbidden"
+            )
+        planned = {
+            "primitiveProgram": {
+                "contract": EXISTING_PRIMITIVE_COMPILER_CONTRACT,
+                "strategyId": "player_response_continuation_v1",
+                "causalEvidence": copy.deepcopy(blueprint.get("causalEvidence") or {}),
+            }
+        }
+        edits = _compile_existing_repair_primitive_evolution(blueprint)
+        validate_edits(edits, patterns)
+        validate_materialized_edits(edits, blueprint=blueprint)
+    elif a.response_file:
         planned = load(a.response_file)
         if (isinstance(planned.get("recoveryProgram"), dict)
                 or isinstance(planned.get("branchBody"), str)
