@@ -64,11 +64,11 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(/^https:\/\/player\.example\/api\/noise-\d+$/.test(url))
     return response(url,'text/html','<html>noise-only</html>');
   if(url==='https://player.example/assets/reader.js')return response(url,'application/javascript',
-    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl;e.post(mediaRoute,{file:"fixture-id"});e.get("/watch/bootstrap");e.get("/embed/bootstrap");e.get("/play/missing");e.get("/play/redirect");e.get("/display");e.get("/account/watch/private");e.get("/login");e.post("/comment",{video:"fixture-id"});e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
-  if(url==='https://player.example/watch/bootstrap'||url==='https://player.example/embed/bootstrap')
-    return response(url,'text/html','<html>bootstrap-only</html>');
-  if(url==='https://player.example/play/redirect')
-    return response(url,'text/plain','',302,{'location':'/watch/bootstrap'});
+    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl;e.post(mediaRoute,{file:"fixture-id"});e.get("/watch/bootstrap");e.get("/embed/bootstrap");e.get("/display");e.get("/account/watch/private");e.get("/login");e.post("/comment",{video:"fixture-id"});e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
+  if(url==='https://player.example/watch/bootstrap')
+    return response(url,'text/plain','',302,{'location':'/api/session'});
+  if(url==='https://player.example/embed/bootstrap')
+    return response(url,'text/plain','missing',404);
   if(url==='https://player.example/api/session')return method==='POST'&&body==='{"file":"fixture-id"}'
     ?response(url,'text/html','<html><script>fetch("/api/handshake",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session:"runtime-only-session"})});fetch("https://evil.example/api/stream");fetch("/login");</script></html>')
     :response(url,'application/json','{"error":"bad-session"}',400);
