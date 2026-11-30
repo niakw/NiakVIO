@@ -2261,8 +2261,15 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
             request_recipes = _unique_request_recipes(current_request_recipes, provider_request_recipes, historical_provider_request_recipes, peer_request_recipes, limit=20)
             second_order_role_preferences = ["source", "api", "player", "episode", "detail", "other"]
     elif new_strategy_id == "player_response_continuation_v1":
-        # Preserve the observed player frontier; unlike the old route-only
-        # clone, the generator now executes response->request continuation.
+        # Preserve the exact player-reaching capability that authorized this
+        # successor. The fresh census can still report search_gap even though
+        # exact-parent FORCE evidence has refined the causal frontier to
+        # media_extraction_gap. Losing the resolver here makes continuation run
+        # against search/content pages and it can never exercise its own request.
+        continuation_player_followup = (
+            brain_plan.get("forcePreferredSelected") is True
+            and str(brain_plan.get("postExhaustionSourceFailureClass") or "") == "media_extraction_gap"
+        )
         search_paths = _unique_routes(learned_search, configured_search, limit=12)
         direct_paths = _unique_routes(
             [route for route in learned_direct if _route_role(route) in TERMINAL_MEDIA_ROLES | {"detail", "episode"}],
@@ -2273,7 +2280,7 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
             current_request_recipes, provider_request_recipes, positive_request_recipes, limit=40
         )
         second_order_role_preferences = ["player", "source", "api", "episode", "detail", "other"]
-        if experiment_failure == "media_extraction_gap":
+        if experiment_failure == "media_extraction_gap" or continuation_player_followup:
             inline_token_resolver_contract = "same-origin-api-lien-j-l-v1"
     elif new_strategy_id == "player_script_request_bootstrap_v1":
         search_paths = _unique_routes(configured_search, learned_search, peer_search, limit=10)

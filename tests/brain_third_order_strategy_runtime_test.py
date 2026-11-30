@@ -176,6 +176,44 @@ assert external_force_options["search_paths"][:1] == scripted_options["search_pa
 assert external_force_options["direct_paths"][:2] == scripted_options["direct_paths"][:2]
 assert external_force_options["request_recipes"] == scripted_options["request_recipes"]
 
+# The response-continuation successor must inherit the SAME exact-parent player
+# bridge. Real FORCE evidence can refine the causal frontier to media extraction
+# while the census row still says search_gap. Without this composition the
+# continuation executor is generated but runs on search/content_lookup HTML.
+continuation_force_candidate = candidate(
+    "player_response_continuation_v1", "search_gap", "NO PROOF"
+)
+continuation_force_candidate["brain_repair_plan"].update({
+    "forcePreferredRequested": "player_response_continuation_v1",
+    "forcePreferredSelected": True,
+    "postExhaustionSourceFailureClass": "media_extraction_gap",
+})
+continuation_force_options = runtime._adaptive_runtime_options(
+    continuation_force_candidate, config
+)
+assert continuation_force_options, continuation_force_options
+assert continuation_force_options["new_strategy_id"] == "player_response_continuation_v1"
+assert continuation_force_options["experiment_failure_class"] == "search_gap"
+assert continuation_force_options["document_request_mining"] is True
+assert continuation_force_options["scripted_request_mining"] is True
+assert continuation_force_options["inline_token_resolver_contract"] == "same-origin-api-lien-j-l-v1"
+assert continuation_force_options["search_paths"] == external_force_options["search_paths"]
+assert continuation_force_options["direct_paths"] == external_force_options["direct_paths"]
+assert continuation_force_options["request_recipes"] == external_force_options["request_recipes"]
+
+# A preferred continuation string alone is not enough. Only an already-refined,
+# exact selected player frontier may compose the resolver into stale search_gap.
+for excluded in (
+    {"forcePreferredSelected": False},
+    {"postExhaustionSourceFailureClass": "search_gap"},
+    {"postExhaustionSourceFailureClass": ""},
+):
+    unproven = candidate("player_response_continuation_v1", "search_gap", "NO PROOF")
+    unproven["brain_repair_plan"].update(continuation_force_candidate["brain_repair_plan"])
+    unproven["brain_repair_plan"].update(excluded)
+    options = runtime._adaptive_runtime_options(unproven, config)
+    assert options and not options["inline_token_resolver_contract"], (excluded, options)
+
 # A missing selected frontier or an unrelated causal family cannot gain this
 # composition solely from a preferred profile string.
 for excluded in (
