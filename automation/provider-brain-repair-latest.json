@@ -10,14 +10,14 @@
     "shuttletv"
   ],
   "effectiveWaves": 1,
-  "elapsedSeconds": 59.587,
+  "elapsedSeconds": 116.889,
   "executionModel": "family-batched-multi-wave-brain-repair",
   "experienceMemory": {
     "operationalProviderCount": 6,
     "providerCount": 142,
     "schemaVersion": 2,
-    "sourceRunId": "46498464045-pre-repair",
-    "sourceSha": "283c32be0963126b3b853179a7b09561f001a5d4",
+    "sourceRunId": "46507316347-pre-repair",
+    "sourceSha": "44426c65c058c1e3d664ac734cc2810ea3c40112",
     "strategyCount": 4
   },
   "familyFrontierPendingProviders": [],
@@ -39,31 +39,7 @@
   "learningHandoffProviders": [
     "shuttletv"
   ],
-  "learningPreferredHandoffs": {
-    "shuttletv": {
-      "deepestStage": "player",
-      "failureClass": "media_extraction_gap",
-      "fourXxCount": 4,
-      "fourXxDelta": 4,
-      "newPlayerResponseKinds": [
-        "html"
-      ],
-      "playerResponseKinds": [
-        "html"
-      ],
-      "profile": "document_request_contract_mining_v2",
-      "proofAuthority": false,
-      "providerRequestCount": 296,
-      "providerRequestDelta": 200,
-      "publicationAuthority": false,
-      "reason": "search_candidate_reached_successful_player_response_without_terminal_media",
-      "sourceProfile": "player_response_continuation_v1",
-      "successfulPlayerResponseCount": 2,
-      "successfulPlayerResponseDelta": 2,
-      "successfulProviderRequestCount": 292,
-      "successfulProviderRequestDelta": 196
-    }
-  },
+  "learningPreferredHandoffs": {},
   "maxCodedPostExhaustionAttemptsPerProvider": 3,
   "maxRoundsPerBatch": 1,
   "maxWaves": 1,
@@ -72,7 +48,7 @@
     "durableProviders": [],
     "durableRecordCount": 0,
     "recoveredRecordCount": 0,
-    "reportCount": 160
+    "reportCount": 161
   },
   "postAdvisorConvergenceWaveReserved": false,
   "processedProviderCount": 1,
@@ -82,7 +58,9 @@
   "providerSpecificRules": false,
   "rawLabAcceptedCount": 0,
   "rawLabAcceptedRepairs": [],
-  "remainingProviders": [],
+  "remainingProviders": [
+    "shuttletv"
+  ],
   "requestedWaves": 1,
   "resumeRecommended": false,
   "safety": {
@@ -106,7 +84,7 @@
   "shardCount": 1,
   "shardIndex": 0,
   "skippedEnvironmentProviders": [],
-  "sourceCensusRunId": "46498464045-pre-repair",
+  "sourceCensusRunId": "46507316347-pre-repair",
   "strictWaveCap": true,
   "timeBudgetExhausted": false,
   "timeBudgetSeconds": 600,
@@ -129,56 +107,32 @@
               {
                 "parentSha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
                 "phase": "attempts",
-                "profile": "player_response_continuation_v1",
+                "profile": "runtime_response_salvage_v1",
                 "provider": "shuttletv",
                 "reasonCode": "",
-                "repairSha256": "884163dd89def17b8ad9e00504a0c3ffb2f7627e222d6608b4866f9b61594370",
+                "repairSha256": "bef7b5c3c32386ad374e083565e370afd4bd6cd7f15890fdbe36495a18918a07",
                 "round": 1,
                 "status": "generated"
               },
               {
                 "parentSha256": "",
-                "phase": "exploration_progress",
-                "profile": "player_response_continuation_v1",
+                "phase": "rejected",
+                "profile": "runtime_response_salvage_v1",
                 "provider": "shuttletv",
-                "reasonCode": "sandbox_diagnostic_progress",
-                "repairSha256": "884163dd89def17b8ad9e00504a0c3ffb2f7627e222d6608b4866f9b61594370",
+                "reasonCode": "required_category_playable_proof",
+                "repairSha256": "",
                 "round": 1,
-                "status": ""
+                "status": "degraded"
               }
             ],
             "harnessDifferentialProviders": [],
             "learnedEvents": 0,
-            "learningPreferredHandoffs": {
-              "shuttletv": {
-                "deepestStage": "player",
-                "failureClass": "media_extraction_gap",
-                "fourXxCount": 4,
-                "fourXxDelta": 4,
-                "newPlayerResponseKinds": [
-                  "html"
-                ],
-                "playerResponseKinds": [
-                  "html"
-                ],
-                "profile": "document_request_contract_mining_v2",
-                "proofAuthority": false,
-                "providerRequestCount": 296,
-                "providerRequestDelta": 200,
-                "publicationAuthority": false,
-                "reason": "search_candidate_reached_successful_player_response_without_terminal_media",
-                "sourceProfile": "player_response_continuation_v1",
-                "successfulPlayerResponseCount": 2,
-                "successfulPlayerResponseDelta": 2,
-                "successfulProviderRequestCount": 292,
-                "successfulProviderRequestDelta": 196
-              }
-            },
+            "learningPreferredHandoffs": {},
             "plans": {
               "published:shuttletv": {
                 "action": "probe-targeted-repair",
                 "allowedProfiles": [
-                  "player_response_continuation_v1"
+                  "runtime_response_salvage_v1"
                 ],
                 "baseExperimentExhausted": true,
                 "exitReason": null,
@@ -190,7 +144,7 @@
                 "explorationModeEnabled": true,
                 "failureClass": "search_gap",
                 "forcePreferredRequested": "player_response_continuation_v1",
-                "forcePreferredSelected": true,
+                "forcePreferredSelected": false,
                 "hypotheses": [
                   {
                     "confidence": 0,
@@ -271,9 +225,9 @@
                   "route_transition_graph_v16",
                   "route_transition_graph_v17"
                 ],
-                "postExhaustionSourceFailureClass": "media_extraction_gap",
-                "postExhaustionStrategyMethod": "brain-evolved-executable-transition",
-                "postExhaustionStrategyProfile": "player_response_continuation_v1",
+                "postExhaustionSourceFailureClass": "search_gap",
+                "postExhaustionStrategyMethod": "successful-runtime-response-salvage",
+                "postExhaustionStrategyProfile": "runtime_response_salvage_v1",
                 "providerId": "shuttletv",
                 "providerPositiveProgramProductionRescue": false,
                 "providerPositiveProgramReplay": false,
@@ -290,17 +244,17 @@
             "validatedRepairLearningExecuted": true
           },
           "capabilityStrategy": "mixed_embed_resolver",
-          "causalProgressCount": 1,
+          "causalProgressCount": 0,
           "causalProgressObserved": true,
           "crossWaveExplorationCarryoverApplied": [],
-          "crossWaveExplorationCarryoverCaptured": [
+          "crossWaveExplorationCarryoverCaptured": [],
+          "deferredToLearning": [],
+          "evolvedStrategyExecutedCounts": {
+            "shuttletv": 1
+          },
+          "evolvedStrategyRotationPending": [
             "shuttletv"
           ],
-          "deferredToLearning": [
-            "shuttletv"
-          ],
-          "evolvedStrategyExecutedCounts": {},
-          "evolvedStrategyRotationPending": [],
           "familyGroups": [
             {
               "capabilityStrategy": "mixed_embed_resolver",
@@ -324,16 +278,18 @@
           "unexecutableLlmHandoff": []
         }
       ],
-      "causalProgressCount": 1,
+      "causalProgressCount": 0,
       "causalProgressObserved": true,
       "compileRejectedToLearning": [],
-      "deferredToLearning": [
+      "deferredToLearning": [],
+      "deferredToLearningCount": 0,
+      "durableMaterializeTargets": [],
+      "evolvedStrategyExecutedCounts": {
+        "shuttletv": 1
+      },
+      "evolvedStrategyRotationPending": [
         "shuttletv"
       ],
-      "deferredToLearningCount": 1,
-      "durableMaterializeTargets": [],
-      "evolvedStrategyExecutedCounts": {},
-      "evolvedStrategyRotationPending": [],
       "experimentMemoryAdvanced": true,
       "familyFrontierDeferredProviders": [],
       "familyFrontierGroups": [
@@ -349,7 +305,7 @@
       "pinnedAdvisorFamilyGroups": [],
       "rawFixedInLab": [],
       "rawLabAcceptedCount": 0,
-      "remainingProviderCount": 0,
+      "remainingProviderCount": 1,
       "timeBudgetExhausted": false,
       "trustedFamilyFanoutGroups": [],
       "wave": 1
