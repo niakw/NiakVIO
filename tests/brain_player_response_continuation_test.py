@@ -166,7 +166,7 @@ assert new["causal"].get("continuation_external_code_accepted", 0) >= 1, new
 assert new["causal"].get("continuation_external_member_call_seen", 0) >= 3, new
 assert new["causal"].get("continuation_external_call_seen", 0) >= 3, new
 assert new["causal"].get("continuation_external_static_candidate_accepted", 0) >= 1, new
-assert new["causal"].get("continuation_external_url_shape_identifier", 0) >= 1, new
+assert new["causal"].get("continuation_external_url_shape_identifier", 0) == 0, new
 assert new["causal"].get("continuation_external_intent_rejected", 0) >= 2, new
 assert new["causal"].get("continuation_external_url_value_unresolved", 0) >= 1, new
 assert new["causal"].get("continuation_external_url_shape_member", 0) >= 1, new
