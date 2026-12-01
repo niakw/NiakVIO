@@ -178,6 +178,9 @@ for forbidden in ("http://", "https://", "authorization", "cookie", "requestbody
 
 workflow = (ROOT / ".github/workflows/provider-repair-learn-handoff.yml").read_text(encoding="utf-8")
 assert '"PROVIDERS - Remat Test"' in workflow
+assert '"PROVIDERS - Fast Brain Repair"' in workflow
+assert "automation/provider-fast-repair-summary.json" in workflow
+assert "Fast Repair must finish successfully to hand off negative evidence" in workflow
 assert "workflow_dispatch:" in workflow and "source_run_id:" in workflow and "source_sha:" in workflow
 assert "FIELD_PROVIDER_REPAIR_LEARN_HANDOFF_SOURCE" in workflow
 assert "steps.source.outputs.run_id" in workflow

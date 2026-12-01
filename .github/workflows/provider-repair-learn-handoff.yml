@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       source_run_id:
-        description: Exact Remat source run id
+        description: Exact Fast Repair or Remat source run id
         required: true
         type: string
       source_sha:
@@ -15,6 +15,7 @@ on:
     workflows:
       - "Provider Repair Parallel Batch Proof"
       - "PROVIDERS - Remat Test"
+      - "PROVIDERS - Fast Brain Repair"
     types:
       - completed
 
@@ -64,11 +65,14 @@ jobs:
           [ "$observed_repo" = "$GITHUB_REPOSITORY" ]
           [ "$observed_sha" = "$source_sha" ]
           case "$observed_name" in
-            "PROVIDERS - Remat Test"|"Provider Repair Parallel Batch Proof") ;;
+            "PROVIDERS - Remat Test"|"Provider Repair Parallel Batch Proof"|"PROVIDERS - Fast Brain Repair") ;;
             *) echo "unexpected source workflow: $observed_name" >&2; exit 1 ;;
           esac
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            [ "$observed_name" = "PROVIDERS - Remat Test" ]
+            [ "$observed_name" = "PROVIDERS - Remat Test" ] || [ "$observed_name" = "PROVIDERS - Fast Brain Repair" ]
+          fi
+          if [ "$observed_name" = "PROVIDERS - Fast Brain Repair" ]; then
+            [ "$(jq -r '.conclusion // ""' <<<"$meta")" = "success" ] || { echo "Fast Repair must finish successfully to hand off negative evidence" >&2; exit 1; }
           fi
           if [ "$observed_name" = "PROVIDERS - Remat Test" ]; then
             jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$source_run_id/jobs?per_page=100")"
@@ -94,6 +98,7 @@ jobs:
           shopt -s nullglob globstar
           reports=(
             repair-proof-artifacts/**/automation/provider-repair-fast-summary.json
+            repair-proof-artifacts/**/automation/provider-fast-repair-summary.json
             repair-proof-artifacts/**/automation/provider-remat-test-latest.json
           )
           if [ ${#reports[@]} -eq 0 ]; then
