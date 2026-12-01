@@ -146,6 +146,43 @@ assert early_stall["postExhaustionStrategyProfile"]=="runtime_response_salvage_v
 assert early_stall["postExhaustionStrategyMethod"]=="successful-runtime-response-salvage", early_stall
 assert early_stall["allowedProfiles"]==["runtime_response_salvage_v1"], early_stall
 
+# The real six-provider Fast batch 46672022956 generated more adaptive
+# requests without causal frontier progress. The next exact-parent attempt
+# must try a distinct installed causal Bloc BEFORE exhausting five copies
+# of the generic fallback; one stalled profile is not one repaired provider.
+no_gain_generic = route_row(0, 1, "exploration_no_causal_evidence_gain")
+no_gain_plan = plan(
+    [no_gain_generic], "repair", exploration_chain=True,
+    candidate_override=route_candidate,
+)
+assert no_gain_plan["baseExperimentExhausted"] is False, no_gain_plan
+assert no_gain_plan["strategyEscalated"] is True, no_gain_plan
+assert no_gain_plan["postExhaustionStrategyProfile"] == "runtime_response_salvage_v1", no_gain_plan
+assert no_gain_plan["allowedProfiles"] == ["runtime_response_salvage_v1"], no_gain_plan
+
+# Selection is diagnosis only: no candidate is approved, no playback proof is
+# minted, and a negative which did not execute cannot change the planner.
+nonexecuted_generic = {**no_gain_generic, "executionObserved": False}
+nonexecuted_plan = plan(
+    [nonexecuted_generic], "repair", exploration_chain=True,
+    candidate_override=route_candidate,
+)
+assert nonexecuted_plan["baseExperimentExhausted"] is False, nonexecuted_plan
+assert nonexecuted_plan["strategyEscalated"] is False, nonexecuted_plan
+assert "adaptive_runtime_recovery" in nonexecuted_plan["allowedProfiles"], nonexecuted_plan
+
+# A successful or sibling negative cannot suppress current-byte base
+# exploration; only an executed, current-parent negative is causal.
+formerly_successful = {
+    **no_gain_generic, "consecutiveFailures": 0,
+    "failures": 1, "successes": 1,
+}
+positive_plan = plan(
+    [formerly_successful], "repair", exploration_chain=True,
+    candidate_override=route_candidate,
+)
+assert positive_plan["strategyEscalated"] is False, positive_plan
+
 # The same observed stall now occurs on real media-extraction families
 # (Frembed/Youtitou). Once a player request path is already observed, issuing
 # more player/traversal requests without deeper frontier must pivot directly to

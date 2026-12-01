@@ -1618,7 +1618,27 @@ function buildPlan(item) {
         === "exploration_request_amplification_without_frontier"
     ))
   );
-  const immediateCausalMethodHint = immediateRequestAmplificationStall
+  // A real, executed negative of the generic fallback with no causal gain
+  // is a reason to change METHOD, not to burn four more variants of the same
+  // fallback. The prior is exact-provider/parent/failure-family bound above.
+  // Never infer an executable provider mutation from WAF/transport failures,
+  // unexecuted profiles, a sibling's negative memory, or a stale byte SHA.
+  const immediateGenericNoGainStall = (
+    explorationMode
+    && !experimentExhausted
+    && !forcePreferredProfile
+    && !learningPreferredProfile
+    && ["route_proven_gap", "search_gap", "media_extraction_gap", "content_identity_gap"].includes(canonicalFailureClass(evidence.failureClass))
+    && causalFamilyMemoryMatches.some((memory) => (
+      memory.executionObserved === true
+      && stringValue(memory.profile).toLowerCase() === "adaptive_runtime_recovery"
+      && Math.max(0, finiteNumber(memory.consecutiveFailures, 0)) >= rotateEvery
+      && experimentExplorationReason(memory) === "exploration_no_causal_evidence_gain"
+    ))
+  );
+  const immediateCausalMethodHint = (
+    immediateRequestAmplificationStall || immediateGenericNoGainStall
+  )
     ? postExhaustionStrategyHint(
         evidence.failureClass,
         causalFamilyMemoryMatches,
