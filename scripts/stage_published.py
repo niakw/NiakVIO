@@ -174,6 +174,7 @@ def main() -> int:
                 "canonical_id": cid,
                 "local_path": str(destination.relative_to(stage)),
                 "sha256": hashlib.sha256(data).hexdigest(),
+                "published_exact_bytes": True,
                 "bytes": len(data),
                 "metadata": entry,
             }
