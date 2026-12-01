@@ -13,6 +13,8 @@ ANALYZER="${NIAKVIO}/scripts/analyze_native_corpus_collection.cjs"
 READER_GATE="${NIAKVIO}/scripts/gate_native_reader_result.cjs"
 COVERAGE_GATE="${NIAKVIO}/scripts/gate_native_reader_coverage.cjs"
 SMOKE_GATE="${NIAKVIO}/scripts/gate_native_player_reached.cjs"
+IDENTITY_SIDECAR="${NIAKVIO}/scripts/native_provider_identity_sidecar.cjs"
+IDENTITY_PLAYBACK_GATE="${NIAKVIO}/scripts/gate_native_identity_playback_join.cjs"
 RESTAGE="${NIAKVIO}/scripts/restage_native_corpus_client.py"
 ACCEPTANCE_PREPARE="${NIAKVIO}/scripts/prepare_native_reader_acceptance.py"
 INSTRUMENTER="${NIAKVIO}/scripts/instrument_native_client_evidence.py"
@@ -132,6 +134,7 @@ fi
 
 SOFT_FAILURES=0
 READER_FAILURES=0
+IDENTITY_JOIN_FAILURES=0
 PROVIDER_ARGS=()
 if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" ]]; then PROVIDER_ARGS=(--provider "$TARGET_PROVIDER"); fi
 
@@ -181,6 +184,20 @@ for fixture in "${FIXTURES[@]}"; do
   GRADLE_LOG="${FRONT_DIR}/gradle.log"
   mkdir -p "$FRONT_DIR"
   rm -f "$FRONT_LOG" "$GRADLE_LOG" "$LOG"
+  IDENTITY_SIDECAR_FILE="$FRONT_DIR/provider-identity.json"
+  IDENTITY_SIDECAR_STATUS=0
+  if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" ]]; then
+    node "$IDENTITY_SIDECAR" \
+      --root "$NIAKVIO" --manifest "$TARGET_MANIFEST" \
+      --provider "$TARGET_PROVIDER" --fixture "$fixture" \
+      --source-sha "$SOURCE_SHA" --output "$IDENTITY_SIDECAR_FILE" \
+      || IDENTITY_SIDECAR_STATUS=$?
+    if [[ "$IDENTITY_SIDECAR_STATUS" -ne 0 ]]; then
+      echo "FIELD_NATIVE_PROVIDER_IDENTITY_SIDECAR provider=$TARGET_PROVIDER fixture=$fixture status=unavailable playback_authority=false"
+    fi
+  else
+    rm -f "$IDENTITY_SIDECAR_FILE"
+  fi
   adb logcat -c || true
   adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V PluginRuntime:V Plugin:V '*:S' > >(tee "$LOG") 2>&1 &
   LOGCAT_PID=$!
@@ -237,6 +254,17 @@ for fixture in "${FIXTURES[@]}"; do
   fi
   OBSERVED_READER_STATUS=0
   node "$READER_GATE" "$LOG" || OBSERVED_READER_STATUS=$?
+  IDENTITY_JOIN_STATUS=0
+  if [[ -s "$IDENTITY_SIDECAR_FILE" ]]; then
+    node "$IDENTITY_PLAYBACK_GATE" \
+      --sidecar "$IDENTITY_SIDECAR_FILE" --log "$LOG" --client tv \
+      --provider "$TARGET_PROVIDER" --fixture "$fixture" --source-sha "$SOURCE_SHA" \
+      || IDENTITY_JOIN_STATUS=$?
+  elif [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" ]]; then
+    IDENTITY_JOIN_STATUS=2
+    echo "FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=$TARGET_PROVIDER fixture=$fixture complete=false reason=missing_sidecar"
+  fi
+  if [[ "$IDENTITY_JOIN_STATUS" -ne 0 ]]; then IDENTITY_JOIN_FAILURES=$((IDENTITY_JOIN_FAILURES+1)); fi
   python3 "$CHECKPOINT_TOOL" record \
     --checkpoint "$CHECKPOINT" --log "$LOG" --fixture "$fixture" \
     --manifest "$MANIFEST_PATH" --client-root "$TV_ROOT" \
@@ -247,7 +275,7 @@ for fixture in "${FIXTURES[@]}"; do
     SOFT_FAILURES=$((SOFT_FAILURES+1))
   fi
   if [[ "$OBSERVED_READER_STATUS" -ne 0 ]]; then READER_FAILURES=$((READER_FAILURES+1)); fi
-  echo "FIELD_NATIVE_CORPUS_TV_STATUS fixture=$fixture runtime=$RUNTIME_STATUS collection=$ANALYSIS_STATUS coverage=$COVERAGE_STATUS reader_observed=$OBSERVED_READER_STATUS blocking=false stream_scope=$STREAM_SCOPE frontend_dir=$FRONT_DIR"
+  echo "FIELD_NATIVE_CORPUS_TV_STATUS fixture=$fixture runtime=$RUNTIME_STATUS collection=$ANALYSIS_STATUS coverage=$COVERAGE_STATUS reader_observed=$OBSERVED_READER_STATUS identity_join=$IDENTITY_JOIN_STATUS blocking=false stream_scope=$STREAM_SCOPE frontend_dir=$FRONT_DIR"
 done
 
 # One-at-a-time adaptive fallback. Keep the current emulator boot; only clean
@@ -285,7 +313,8 @@ SMOKE_STATUS=0
 node "$SMOKE_GATE" "${LOGS[@]}" || SMOKE_STATUS=$?
 FINAL_STATUS=$SMOKE_STATUS
 if [[ "$MATRIX_STATUS" -ne 0 ]]; then FINAL_STATUS=2; fi
+if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" && "$IDENTITY_JOIN_FAILURES" -gt 0 ]]; then FINAL_STATUS=2; fi
 READER_STATE=healthy
 if [[ "$READER_FAILURES" -gt 0 ]]; then READER_STATE=degraded; fi
-echo "FIELD_NATIVE_CORPUS_TV_SUITE_STATUS status=$FINAL_STATUS soft_failures=$SOFT_FAILURES reader_state=$READER_STATE reader_failures=$READER_FAILURES matrix_status=$MATRIX_STATUS fixtures=${#FIXTURES[@]} clients=1 provider=${TARGET_PROVIDER:-all} configured_acceptance_provider_scope=$CONFIGURED_ACCEPTANCE_PROVIDER_SCOPE manifest=$TARGET_MANIFEST gate=production_player_reached evidence_root=$EVIDENCE_ROOT"
+echo "FIELD_NATIVE_CORPUS_TV_SUITE_STATUS status=$FINAL_STATUS soft_failures=$SOFT_FAILURES reader_state=$READER_STATE reader_failures=$READER_FAILURES identity_join_failures=$IDENTITY_JOIN_FAILURES matrix_status=$MATRIX_STATUS fixtures=${#FIXTURES[@]} clients=1 provider=${TARGET_PROVIDER:-all} configured_acceptance_provider_scope=$CONFIGURED_ACCEPTANCE_PROVIDER_SCOPE manifest=$TARGET_MANIFEST gate=production_player_plus_exact_identity_join evidence_root=$EVIDENCE_ROOT"
 exit "$FINAL_STATUS"

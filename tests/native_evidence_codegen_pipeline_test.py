@@ -84,6 +84,9 @@ with tempfile.TemporaryDirectory() as tmp_raw:
         "subtitle_variant_matrix64=${b64(transport.subtitleVariantMatrix)}",
     ):
         assert required in tv_out, required
+    assert "private fun sha256(value: String): String" in tv_out
+    assert "stream_sha256=${sha256(row.url)}" in tv_out
+    assert "code_sha256=$codeSha256" in tv_out
     assert tv_out.count("FIELD_NATIVE_PLAYER_ENTRY client=tv") == 1
     assert tv_out.count("FIELD_NATIVE_PLAYER_BEGIN client=tv") == 1
     assert "providers.chunked(1)" in tv_out

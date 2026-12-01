@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+'use strict';
+
+const fs=require('node:fs');
+const {readerFailureClass}=require('./native_player_diagnostics.cjs');
+
+function parseArgs(argv){const out={};for(let i=0;i<argv.length;i++){const k=argv[i];if(!k.startsWith('--'))throw new Error('unexpected argument: '+k);const v=argv[++i];if(v==null)throw new Error('missing '+k);out[k.slice(2).replace(/-/g,'_')]=v}return out}
+function decode(value){if(!value)return '';let s=String(value).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';try{return Buffer.from(s,'base64').toString('utf8')}catch{return ''}}
+function fields(line){const out={};const re=/([A-Za-z0-9_]+)=([^\s]+)/g;let m;while((m=re.exec(line))!==null)out[m[1]]=m[2];return out}
+function shaOk(v){return /^[0-9a-f]{64}$/.test(String(v||''))}
+function main(){
+  const a=parseArgs(process.argv.slice(2));
+  const sidecar=JSON.parse(fs.readFileSync(a.sidecar,'utf8'));
+  const sourceSha=String(a.source_sha||'').trim().toLowerCase();
+  const provider=String(a.provider||'').trim().toLowerCase();
+  const fixture=String(a.fixture||'').trim();
+  const client=String(a.client||'tv').trim();
+  if(sidecar.schemaVersion!==1||sidecar.authority!=='current-byte-provider-identity-sidecar')throw new Error('invalid sidecar envelope');
+  if(sidecar.sourceNiakvioSha!==sourceSha||sidecar.provider!==provider||sidecar.fixture!==fixture)throw new Error('sidecar scope mismatch');
+  if(sidecar.proofAuthority!==false||sidecar.publicationAuthority!==false||sidecar.nativePlaybackAuthority!==false||sidecar.rawAddressRetained!==false)throw new Error('sidecar authority mismatch');
+  if(!shaOk(sidecar.providerArtifactSha256))throw new Error('sidecar provider digest missing');
+  const identityByStream=new Map((sidecar.rows||[]).filter(r=>r&&shaOk(r.streamSha256)).map(r=>[r.streamSha256,r]));
+  const lines=fs.readFileSync(a.log,'utf8').split(/\r?\n/);
+  let loadedDigest='';
+  const nativeRows=new Map();
+  const players=new Map();
+  const transports=new Map();
+  for(const line of lines){
+    const f=fields(line);
+    if(line.startsWith('FIELD_NATIVE_PROVIDER_LOAD_RESULT ')){
+      if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
+      if(f.metadata_match!=='true')continue;
+      if(shaOk(f.code_sha256))loadedDigest=f.code_sha256;
+    }else if(line.startsWith('FIELD_NATIVE_ROW ')){
+      if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
+      const index=Number(f.index||-1);
+      if(Number.isInteger(index)&&index>=0&&shaOk(f.stream_sha256))nativeRows.set(index,f.stream_sha256);
+    }else if(line.startsWith('FIELD_NATIVE_PLAYER ')){
+      if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
+      const index=Number(f.index||-1);
+      if(!Number.isInteger(index)||index<0)continue;
+      players.set(index,{
+        client,
+        state:String(f.state||'unknown').toLowerCase(),engine:String(f.engine||''),
+        failureStage:String(f.failure_stage||'none').toLowerCase(),httpStatus:Number(f.http_status||0),
+        videoWidth:Number(f.video_width||0),videoHeight:Number(f.video_height||0),
+        audioTrackCount:Number(f.audio_track_count||-1),diagnosticPlayed:f.diagnostic_played==='true',
+        productionSurface:f.production_surface==='true',
+      });
+    }else if(line.startsWith('FIELD_NATIVE_TRANSPORT ')){
+      if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
+      const index=Number(f.index||0);
+      transports.set(index,{state:String(f.state||'unknown'),kind:String(f.kind||'unknown'),status:Number(f.status||0),extm3u:f.extm3u==='true'});
+    }
+  }
+  if(loadedDigest!==sidecar.providerArtifactSha256)throw new Error('official TV loaded provider digest does not match identity sidecar');
+  const joined=[];
+  for(const [index,streamSha] of nativeRows){
+    const identity=identityByStream.get(streamSha);
+    const player=players.get(index);
+    if(!identity||identity.status!=='match'||!player||!player.productionSurface||!player.diagnosticPlayed||player.videoWidth<=0||player.videoHeight<=0)continue;
+    if(readerFailureClass(player)!=='healthy')continue;
+    joined.push({index,identityReason:identity.reason,transport:transports.get(index)||null});
+  }
+  const transportVerified=joined.some(row=>row.transport&&row.transport.state==='ok'&&row.transport.extm3u===true);
+  const exactStreamJoin=joined.length>0;
+  const complete=exactStreamJoin&&transportVerified;
+  console.log('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider='+provider+' fixture='+fixture+
+    ' exact_provider_bytes=true exact_stream_join='+exactStreamJoin+' identity_matches='+joined.length+
+    ' transport_verified='+transportVerified+' complete='+complete+' raw_address_retained=false');
+  if(!complete)process.exitCode=2;
+}
+try{main()}catch(error){console.error('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN complete=false reason='+String(error&&error.message||error).replace(/\s+/g,'_').slice(0,180));process.exitCode=2}

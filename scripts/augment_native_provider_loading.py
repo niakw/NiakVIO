@@ -255,7 +255,10 @@ def tv_helpers(manifest_url: str, blocked: list[str]) -> str:
                     val loadedTypes = scraper.supportedTypes.map {{ it.lowercase() }}.distinct().sorted()
                     val declaredTypes = transportTypesByProvider[key].orEmpty().sorted()
                     val metadataMatch = scraper.manifestEnabled == provider.enabled && loadedTypes == declaredTypes
-                    emit("FIELD_NATIVE_PROVIDER_LOAD_RESULT client=tv fixture=$fixtureSlugForLoad provider64=${{b64(provider.id)}} manifest_enabled=${{scraper.manifestEnabled}} runtime_enabled=${{scraper.enabled}} supported_types64=${{b64(loadedTypes.joinToString(\",\"))}} metadata_match=$metadataMatch")
+                    val codeSha256 = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(scraper.code.toByteArray(Charsets.UTF_8))
+                        .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+                    emit("FIELD_NATIVE_PROVIDER_LOAD_RESULT client=tv fixture=$fixtureSlugForLoad provider64=${{b64(provider.id)}} manifest_enabled=${{scraper.manifestEnabled}} runtime_enabled=${{scraper.enabled}} code_sha256=$codeSha256 supported_types64=${{b64(loadedTypes.joinToString(\",\"))}} metadata_match=$metadataMatch")
                     if (!metadataMatch) {{
                         emit("FIELD_NATIVE_PROVIDER_LOAD_ERROR client=tv fixture=$fixtureSlugForLoad provider64=${{b64(provider.id)}} reason=metadata_mismatch")
                     }}

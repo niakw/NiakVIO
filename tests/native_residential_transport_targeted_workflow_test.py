@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+import base64
+import json
+import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -248,5 +252,115 @@ for needle in (
     "authority=diagnostic_only",
 ):
     assert needle in tv_loader, needle
+
+# Targeted TV current-byte identity proof is a sidecar, never a private field
+# tunneled through the official Nuvio LocalScraperResult model.
+for needle in (
+    'IDENTITY_SIDECAR="${NIAKVIO}/scripts/native_provider_identity_sidecar.cjs"',
+    'IDENTITY_PLAYBACK_GATE="${NIAKVIO}/scripts/gate_native_identity_playback_join.cjs"',
+    '--source-sha "$SOURCE_SHA"',
+    'identity_join_failures=$IDENTITY_JOIN_FAILURES',
+    'gate=production_player_plus_exact_identity_join',
+):
+    assert needle in tv_suite, needle
+for needle in (
+    'code_sha256=$codeSha256',
+    'java.security.MessageDigest.getInstance("SHA-256")',
+):
+    assert needle in tv_loader, needle
+
+sidecar_source = (ROOT / "scripts/native_provider_identity_sidecar.cjs").read_text(encoding="utf-8")
+join_source = (ROOT / "scripts/gate_native_identity_playback_join.cjs").read_text(encoding="utf-8")
+for needle in (
+    "current-byte-provider-identity-sidecar",
+    "providerArtifactSha256",
+    "streamSha256",
+    "streamIdentity(stream,fixture)",
+    "rawAddressRetained:false",
+    "nativePlaybackAuthority:false",
+):
+    assert needle in sidecar_source, needle
+for forbidden in ("streamUrl", "rawUrl", "mediaUrl"):
+    assert forbidden not in sidecar_source, forbidden
+for needle in (
+    "official TV loaded provider digest does not match identity sidecar",
+    "exact_stream_join=",
+    "transport_verified=",
+    "raw_address_retained=false",
+):
+    assert needle in join_source, needle
+
+def b64(value: str) -> str:
+    return base64.urlsafe_b64encode(value.encode()).decode().rstrip("=")
+
+provider = "french-manga"
+fixture = "jujutsu-kaisen-s01e01"
+source_sha = "1" * 40
+provider_sha = "2" * 64
+stream_sha = "3" * 64
+base_sidecar = {
+    "schemaVersion": 1,
+    "authority": "current-byte-provider-identity-sidecar",
+    "sourceNiakvioSha": source_sha,
+    "provider": provider,
+    "fixture": fixture,
+    "providerArtifactSha256": provider_sha,
+    "workerOk": True,
+    "streamCount": 1,
+    "rows": [{"index": 0, "streamSha256": stream_sha, "status": "match", "reason": "provider_source_coordinate"}],
+    "proofAuthority": False,
+    "publicationAuthority": False,
+    "nativePlaybackAuthority": False,
+    "rawAddressRetained": False,
+    "headersRetained": False,
+    "bodyRetained": False,
+}
+def native_log(*, loaded_sha=provider_sha, row_sha=stream_sha, transport_status=200, extm3u=True):
+    return "\n".join([
+        f"FIELD_NATIVE_PROVIDER_LOAD_RESULT client=tv fixture={fixture} provider64={b64(provider)} "
+        f"manifest_enabled=true runtime_enabled=true code_sha256={loaded_sha} metadata_match=true",
+        f"FIELD_NATIVE_ROW client=tv fixture={fixture} provider64={b64(provider)} index=0 "
+        f"stream_sha256={row_sha} title64={b64('Jujutsu Kaisen')}",
+        f"FIELD_NATIVE_PLAYER client=tv fixture={fixture} provider64={b64(provider)} index=0 "
+        "state=ready engine=nuvio-tv-production production_surface=true diagnostic_played=true "
+        "failure_stage=none http_status=0 video_width=864 video_height=488 audio_track_count=-1",
+        f"FIELD_NATIVE_TRANSPORT client=tv fixture={fixture} provider64={b64(provider)} "
+        f"state={'ok' if transport_status == 200 else 'dead'} kind=hls status={transport_status} extm3u={'true' if extm3u else 'false'}",
+        "",
+    ])
+
+def run_join(sidecar, log):
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        side = root / "identity.json"
+        native = root / "native.log"
+        side.write_text(json.dumps(sidecar), encoding="utf-8")
+        native.write_text(log, encoding="utf-8")
+        return subprocess.run([
+            "node", str(ROOT / "scripts/gate_native_identity_playback_join.cjs"),
+            "--sidecar", str(side), "--log", str(native), "--client", "tv",
+            "--provider", provider, "--fixture", fixture, "--source-sha", source_sha,
+        ], cwd=ROOT, text=True, capture_output=True)
+
+good = run_join(base_sidecar, native_log())
+assert good.returncode == 0, good.stdout + good.stderr
+assert "exact_provider_bytes=true" in good.stdout and "exact_stream_join=true" in good.stdout
+assert "transport_verified=true" in good.stdout and "complete=true" in good.stdout
+
+bad_bundle = run_join(base_sidecar, native_log(loaded_sha="4" * 64))
+assert bad_bundle.returncode != 0
+assert "loaded_provider_digest" in (bad_bundle.stderr + bad_bundle.stdout).replace(" ", "_")
+
+bad_stream = run_join(base_sidecar, native_log(row_sha="5" * 64))
+assert bad_stream.returncode != 0 and "exact_stream_join=false" in bad_stream.stdout
+
+unknown_sidecar = {**base_sidecar, "rows": [{**base_sidecar["rows"][0], "status": "unknown", "reason": "insufficient_identity_metadata"}]}
+unknown = run_join(unknown_sidecar, native_log())
+assert unknown.returncode != 0 and "exact_stream_join=false" in unknown.stdout
+
+transport_dead = run_join(base_sidecar, native_log(transport_status=403, extm3u=False))
+assert transport_dead.returncode != 0
+assert "exact_stream_join=true" in transport_dead.stdout
+assert "transport_verified=false" in transport_dead.stdout and "complete=false" in transport_dead.stdout
 
 print("native targeted residential transport workflow contract passed")
