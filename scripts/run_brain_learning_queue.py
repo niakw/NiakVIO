@@ -2759,6 +2759,43 @@ def learning_stream_probe_policy(stream_cap: int, full_variant_probe: bool) -> t
     return min(bounded, 2), False
 
 
+def quick_candidate_client_parity_gap(
+    repair: dict[str, Any], final_lab: dict[str, Any] | None,
+) -> bool:
+    """A *provisional*, executed Quick gain contradicted by all client replays.
+
+    This is evidence of a harness/fixture/timing differential, not evidence
+    that a provider domain moved or that media was decoded. No child is
+    promoted by this predicate.
+    """
+    if repair.get("validationStatus") != "validated" or not isinstance(final_lab, dict):
+        return False
+    clients = final_lab.get("clients")
+    if not isinstance(clients, dict) or not clients:
+        return False
+    if any(int(row.get("runtimeStreams") or 0) > 0
+           for row in clients.values() if isinstance(row, dict)):
+        return False
+    report = repair.get("report") if isinstance(repair.get("report"), dict) else {}
+    for round_row in report.get("rounds") or []:
+        if not isinstance(round_row, dict):
+            continue
+        for event in round_row.get("accepted") or []:
+            if not isinstance(event, dict):
+                continue
+            if (str(event.get("reason") or "") != "provisional_quick_runtime_improvement"
+                    or event.get("durable_promotion_eligible") is not False):
+                continue
+            try:
+                before = int(event.get("streams_playable_before") or 0)
+                after = int(event.get("streams_playable_after") or 0)
+            except (TypeError, ValueError):
+                continue
+            if 0 <= before < after:
+                return True
+    return False
+
+
 def run_lab(
     session: LearningLabSession,
     provider_id: str,
@@ -2769,7 +2806,13 @@ def run_lab(
     deadline: float,
     stream_cap: int,
     full_variant_probe: bool = False,
+    *,
+    provider_timeout_ms: int = 12000,
 ) -> dict[str, Any]:
+    # The default stays the fast 12s oracle; an already-positive Brain child
+    # can receive a separate, bounded 45s *differential* replay. This changes
+    # only execution time, never stream, identity, or playback acceptance.
+    provider_timeout_ms = max(12000, min(int(provider_timeout_ms), 45000))
     report_path = run_dir / "targeted-lab.json"
     markdown_path = run_dir / "targeted-lab.md"
     stream_probe_cap, probe_all_streams = learning_stream_probe_policy(
@@ -2789,7 +2832,7 @@ def run_lab(
             "season": fixture.get("season"),
             "episode": fixture.get("episode"),
         },
-        "provider_timeout_ms": 12000,
+        "provider_timeout_ms": provider_timeout_ms,
         "retry_provider_timeouts": False,
         "max_settings_profiles": 1,
         "max_streams_per_runtime": stream_probe_cap,
@@ -2810,7 +2853,7 @@ def run_lab(
     summary["commandStatus"] = 0
     summary["labMode"] = "learning-quick"
     summary["warmSession"] = True
-    summary["providerTimeoutMs"] = 12000
+    summary["providerTimeoutMs"] = provider_timeout_ms
     summary["playbackTimeoutMs"] = 5000
     summary["streamProbeCap"] = stream_probe_cap
     summary["probeAllStreams"] = probe_all_streams
@@ -4125,6 +4168,56 @@ def main() -> int:
                         args.stream_safety_cap,
                         requires_full_variant_probe(provider_plan),
                     )
+                    if quick_candidate_client_parity_gap(repair, final_lab):
+                        # Recheck the *same* compiled child, exact fixture and
+                        # runtime identities before allowing a domain-search
+                        # diagnosis. A 12s timeout is shorter than legitimate
+                        # sequential player/external-script fallbacks.
+                        first_lab = copy.deepcopy(final_lab)
+                        if time.time() + 55 < provider_deadline:
+                            parity_dir = attempt_dir / "timed-client-parity"
+                            parity_dir.mkdir(parents=True, exist_ok=True)
+                            try:
+                                parity_lab = run_lab(
+                                    lab_session, provider_id, target_path, stage,
+                                    fixture, parity_dir, provider_deadline,
+                                    args.stream_safety_cap, True,
+                                    provider_timeout_ms=45000,
+                                )
+                                parity_lab["quickClientParity"] = {
+                                    "shortTimeoutMs": 12000,
+                                    "shortStatus": str(first_lab.get("status") or "unknown"),
+                                    "longTimeoutMs": 45000,
+                                    "replayedSameFixture": True,
+                                    "proofAuthority": False,
+                                    "publicationAuthority": False,
+                                    "nativePlaybackAuthority": False,
+                                }
+                                final_lab = parity_lab
+                            except BudgetExhausted:
+                                final_lab["quickClientParity"] = {
+                                    "status": "not_executed_budget",
+                                    "proofAuthority": False,
+                                    "publicationAuthority": False,
+                                    "nativePlaybackAuthority": False,
+                                }
+                        else:
+                            final_lab["quickClientParity"] = {
+                                "status": "not_executed_budget",
+                                "proofAuthority": False,
+                                "publicationAuthority": False,
+                                "nativePlaybackAuthority": False,
+                            }
+                        print(
+                            "FIELD_BRAIN_QUICK_CLIENT_PARITY_REPLAY "
+                            f"provider={provider_id} "
+                            f"short_status={first_lab.get('status') or 'unknown'} "
+                            f"result={final_lab.get('status') or 'unknown'} "
+                            f"long_timeout_ms={int(final_lab.get('providerTimeoutMs') or 0)} "
+                            "same_child=true same_fixture=true source_owned=false "
+                            "proof_authority=false publication=false",
+                            flush=True,
+                        )
                 except BudgetExhausted as error:
                     state["lastStatus"] = "fair_share_slice_exhausted"
                     state["lastAttemptAt"] = datetime.now(timezone.utc).isoformat()
@@ -4275,6 +4368,29 @@ def main() -> int:
                 # independent Lab cannot reach any runtime, challenge the diagnosis
                 # with a route search before abandoning the provider.
                 any_runtime = any(int(x.get("runtimeStreams") or 0) > 0 for x in (final_lab.get("clients") or {}).values())
+                if not any_runtime and quick_candidate_client_parity_gap(repair, final_lab):
+                    # An executable Quick candidate reached terminal media, but
+                    # neither 12s nor timed client replay can reproduce it.
+                    # Rewriting the published site now would confound two
+                    # different causes. Persist the negative as a client-vs-Quick
+                    # differential for Brain; do not mark the provider healthy.
+                    state["lastStatus"] = "quick_candidate_client_parity_gap"
+                    state["lastClientParity"] = {
+                        "status": "quick_candidate_client_parity_gap",
+                        "shortTimeoutMs": 12000,
+                        "longTimeoutMs": int(final_lab.get("providerTimeoutMs") or 12000),
+                        "proofAuthority": False,
+                        "publicationAuthority": False,
+                        "nativePlaybackAuthority": False,
+                    }
+                    print(
+                        "FIELD_BRAIN_QUICK_CLIENT_PARITY_GAP "
+                        f"provider={provider_id} route_refresh=false "
+                        "reason=quick_positive_client_zero_without_domain_causality "
+                        "proof_authority=false publication=false",
+                        flush=True,
+                    )
+                    break
                 player_frontier = repair_has_successful_player_frontier(repair)
                 if not any_runtime and player_frontier:
                     print(

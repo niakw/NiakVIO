@@ -64,12 +64,78 @@ def executed(stage="player", player_success=2, provider_success=3, validated=Tru
         }]},
     }
 
+# A first Quick candidate can return positive streams even if a separate
+# 12s client replay returns zero. This is a parity diagnostic, not permission
+# to update site domains, publish the candidate, or claim decoded playback.
+def provisional_child(*, after=2, reason="provisional_quick_runtime_improvement",
+                      validated=True, promotable=False):
+    return {
+        "validationStatus": "validated" if validated else "failed",
+        "report": {"rounds": [{"accepted": [{
+            "reason": reason, "durable_promotion_eligible": promotable,
+            "streams_playable_before": 0, "streams_playable_after": after,
+        }]}]},
+    }
+empty_client_lab = {
+    "status": "runtime_empty",
+    "clients": {device: {"runtimeStreams": 0} for device in ("tv", "desktop", "mobile")},
+}
+assert mod.quick_candidate_client_parity_gap(
+    provisional_child(), empty_client_lab) is True
+assert mod.quick_candidate_client_parity_gap(
+    provisional_child(after=0), empty_client_lab) is False
+assert mod.quick_candidate_client_parity_gap(
+    provisional_child(reason="no_quick_runtime_improvement"), empty_client_lab) is False
+assert mod.quick_candidate_client_parity_gap(
+    provisional_child(validated=False), empty_client_lab) is False
+assert mod.quick_candidate_client_parity_gap(
+    provisional_child(promotable=True), empty_client_lab) is False
+assert mod.quick_candidate_client_parity_gap(
+    provisional_child(), {"status": "playable",
+                          "clients": {"tv": {"runtimeStreams": 2}}}) is False
+assert mod.quick_candidate_client_parity_gap(
+    provisional_child(), {"status": "runtime_empty", "clients": {}}) is False
+
+# The same exact fixture and candidate JS are exercised under two independently
+# recorded client timeouts; neither outcome changes native-playback authority.
+import tempfile
+class FakeSession:
+    def __init__(self): self.requests = []
+    def request(self, payload, deadline):
+        self.requests.append(payload)
+        return {"report": {"providers": []}, "markdown": ""}
+old_summary = mod.summarize_lab
+mod.summarize_lab = lambda *_args: dict(empty_client_lab)
+try:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        stage = base / "stage"
+        stage.mkdir()
+        registry = stage / "candidates.json"
+        registry.write_text('{"candidates":[]}')
+        target = {"tmdbId":"12345","mediaType":"anime","title":"Test","season":1,"episode":1}
+        session = FakeSession()
+        short = mod.run_lab(session, "example", registry, stage, target,
+                            base / "short", 9999999999.0, 40)
+        long = mod.run_lab(session, "example", registry, stage, target,
+                           base / "long", 9999999999.0, 40, True,
+                           provider_timeout_ms=45000)
+        assert [x["config"]["provider_timeout_ms"] for x in session.requests] == [12000,45000]
+        assert [x["config"]["fixture"] for x in session.requests] == [session.requests[0]["config"]["fixture"]]*2
+        assert short["providerTimeoutMs"]==12000 and long["providerTimeoutMs"]==45000
+        assert long["variantCoverageProbe"] is True
+finally:
+    mod.summarize_lab = old_summary
+
 assert mod.repair_has_successful_player_frontier(executed()) is True
 assert mod.repair_has_successful_player_frontier(executed(stage="content_lookup")) is False
 assert mod.repair_has_successful_player_frontier(executed(player_success=0)) is False
 assert mod.repair_has_successful_player_frontier(executed(provider_success=0)) is False
 assert mod.repair_has_successful_player_frontier(executed(validated=False)) is False
 assert 'not player_frontier and route is None' in queue
+assert 'FIELD_BRAIN_QUICK_CLIENT_PARITY_GAP' in queue
+assert 'state["lastStatus"] = "quick_candidate_client_parity_gap"' in queue
+assert 'provider_timeout_ms=45000' in queue
 assert 'FIELD_BRAIN_ROUTE_REFRESH_SKIPPED' in queue
 
 print("Learning targeted domain-refresh scope contract passed")
