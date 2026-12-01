@@ -15,9 +15,9 @@
     "mugiwarastream"
   ],
   "autoRepair": false,
-  "goal": "Repeat exact published 10-provider Retest on aa4f3056 after rejecting >8 cohort and truncating 17 observations to 8. Persist all 17 lane observations with exact SHA and no playback authority.",
-  "retry": 22,
-  "reason": "fix-10-provider-brain-evidence-export-without-row-truncation",
+  "goal": "Reexecute same ten exact published providers after fixed exporter accepts <=10 IDs and all <=30 lane rows, and rejects out-of-cohort identities. This run must reach sanitized Brain memory persistence.",
+  "retry": 23,
+  "reason": "bounded-ten-provider-lane-export-strict-cohort-consistency",
   "sourceExpectation": "Current main e19aa92c67 exact active bundles, matching materialization and 4 manifests, no regeneration",
   "executionExpectation": "30-row maximum and 10-provider explicit bound, preserve movie/tv/anime lanes, 4 nonverified transport-positive candidates stay not-functional until native playback"
 }
