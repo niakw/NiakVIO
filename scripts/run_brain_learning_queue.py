@@ -752,6 +752,46 @@ def player_response_causal_followup(
     return followup
 
 
+def format_causal_followup_log(provider_id: str, followup: dict[str, Any]) -> str:
+    """Log the allowed causal schema without assuming every Bloc owns 4xx data.
+
+    Transport/session follow-ups expose 4xx counters; the executed external
+    player-script successor does not. Missing evidence is *unobserved*, never
+    fabricated as zero. Logging must not crash or expose raw URL/body fields.
+    """
+    def counter(key: str) -> str:
+        value = followup.get(key)
+        try:
+            number = int(value)
+        except (ValueError, TypeError):
+            return "unobserved"
+        return str(max(0, min(number, 100000))) if value is not None else "unobserved"
+
+    def token(key: str) -> str:
+        value = str(followup.get(key) or "none").strip().casefold()
+        return value if re.fullmatch(r"[a-z][a-z0-9_]{0,95}", value) else "unknown"
+
+    return (
+        "FIELD_BRAIN_NETWORK_CAUSAL_FOLLOWUP "
+        f"provider={norm(provider_id)} "
+        f"source_profile={token('sourceProfile')} "
+        f"profile={token('profile')} "
+        f"failure={token('failureClass')} "
+        f"requests={counter('providerRequestCount')} "
+        f"successful={counter('successfulProviderRequestCount')} "
+        f"four_xx={counter('fourXxCount')} "
+        f"request_delta={counter('providerRequestDelta')} "
+        f"successful_delta={counter('successfulProviderRequestDelta')} "
+        f"four_xx_delta={counter('fourXxDelta')} "
+        f"player_success={counter('successfulPlayerResponseCount')} "
+        f"external_script_2xx={counter('externalScriptBootstrapTwoXxCount')} "
+        f"continuation_requests={counter('playerContinuationRequestCount')} "
+        f"deepest={token('deepestStage')} "
+        f"reason={token('reason')} "
+        "proof_authority=false publication=false"
+    )
+
+
 def exact_force_learning_followups(
     report: dict[str, Any],
     staged_candidates: dict[str, dict[str, Any]],
@@ -3641,20 +3681,7 @@ def main() -> int:
                         preferred_failure_class = followup["failureClass"]
                         causal_failure_class = followup["failureClass"]
                         print(
-                            "FIELD_BRAIN_NETWORK_CAUSAL_FOLLOWUP "
-                            f"provider={provider_id} "
-                            f"source_profile={followup['sourceProfile']} "
-                            f"profile={preferred_profile} "
-                            f"failure={preferred_failure_class} "
-                            f"requests={followup['providerRequestCount']} "
-                            f"successful={followup['successfulProviderRequestCount']} "
-                            f"four_xx={followup['fourXxCount']} "
-                            f"request_delta={followup['providerRequestDelta']} "
-                            f"successful_delta={followup['successfulProviderRequestDelta']} "
-                            f"four_xx_delta={followup['fourXxDelta']} "
-                            f"deepest={followup['deepestStage']} "
-                            f"reason={followup['reason']} "
-                            "proof_authority=false publication=false",
+                            format_causal_followup_log(provider_id, followup),
                             flush=True,
                         )
 

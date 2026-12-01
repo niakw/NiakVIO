@@ -1626,6 +1626,27 @@ assert script_next and script_next["profile"] == "player_response_continuation_v
 assert script_next["sourceProfile"] == "external_player_script_request_bootstrap_v1", script_next
 assert script_next["reason"] == "external_player_script_http_2xx_without_executed_continuation"
 assert script_next["externalScriptBootstrapResponseKinds"] == ["html", "text"]
+# Runtime regression observed on source-pinned run 46699555844: the very
+# causal metadata needed by Learning omitted fourXxCount, so its logger raised
+# KeyError before Repair could execute. The lack of a 4xx field is legitimate
+# for a script-successor Bloc. Keep missing distinct from zero.
+script_log = queue.format_causal_followup_log("script-success-representative", script_next)
+assert "profile=player_response_continuation_v1" in script_log, script_log
+assert "source_profile=external_player_script_request_bootstrap_v1" in script_log, script_log
+assert "four_xx=unobserved" in script_log and "four_xx_delta=unobserved" in script_log, script_log
+assert "external_script_2xx=15" in script_log, script_log
+assert "continuation_requests=0" in script_log, script_log
+assert "proof_authority=false publication=false" in script_log, script_log
+forbidden_log = queue.format_causal_followup_log(
+    "script-success-representative",
+    {**script_next, "providerUrl": "https://sensitive.example/path?token=private"},
+)
+assert "sensitive.example" not in forbidden_log and "token=private" not in forbidden_log
+legacy_log = queue.format_causal_followup_log("script-success-representative", {
+    **script_next, "fourXxCount": "4", "fourXxDelta": "3",
+})
+assert "four_xx=4" in legacy_log and "four_xx_delta=3" in legacy_log, legacy_log
+
 assert script_next["externalScriptBootstrapTwoXxCount"] == 15
 assert script_next["externalScriptBootstrapRequestCount"] == 15
 assert script_next["playerContinuationRequestCount"] == 0
