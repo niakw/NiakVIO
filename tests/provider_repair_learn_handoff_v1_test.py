@@ -225,6 +225,22 @@ frontier_summary={
 }
 frontier=module.merge_summary({"schemaVersion":1,"providers":{}},frontier_summary,run_id="778")
 assert set(frontier["providers"])=={"exhausted"},frontier
+no_handoff=module.merge_summary(
+    {"schemaVersion":1,"providers":{}},
+    {**frontier_summary,"learnHandoffProviders":[]},
+    run_id="779",
+)
+assert no_handoff["providers"]=={},no_handoff
+assert no_handoff["providerCount"]==0,no_handoff
+# A missing explicit handoff field preserves the legacy deferred/remaining
+# compatibility path, whereas a present-but-empty list stays empty.
+legacy_handoff=module.merge_summary(
+    {"schemaVersion":1,"providers":{}},
+    {key:value for key,value in frontier_summary.items()
+     if key!="learnHandoffProviders"},
+    run_id="780",
+)
+assert set(legacy_handoff["providers"])=={"exhausted","sibling-unvisited"},legacy_handoff
 assert frontier["providers"]["exhausted"]["reason"]=="brain-strategy-exhausted",frontier
 assert fast["providers"]["exhausted"]["reason"] == "brain-strategy-exhausted", fast
 assert fast["providers"]["remaining-one"]["reason"] == "brain-unresolved", fast

@@ -155,7 +155,10 @@ def merge_summary(
     attempts = max(0, min(int(summary.get("maxAttemptsPerTask") or 0), 20))
 
     for provider in targeted:
-        if fast_summary and learn_owned and provider not in learn_owned:
+        # Even an explicitly empty Fast handoff is authoritative. The previous
+        # truthiness check admitted ALL selected providers when none had run
+        # an executable oracle, manufacturing Learning debt for unvisited siblings.
+        if fast_summary and provider not in learn_owned:
             continue
         if remat_summary and provider not in verified and provider not in remat_learn:
             # Remat is diagnostic-only. Without an explicit causal handoff in
