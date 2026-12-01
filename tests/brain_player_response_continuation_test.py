@@ -58,14 +58,17 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(url.includes('api.themoviedb.org'))return response(url,'application/json',
     JSON.stringify({title:'Synthetic Movie',original_title:'Synthetic Movie',release_date:'2020-02-02'}));
   if(url==='https://player.example/watch/fixture')return response(url,'text/html',
-    '<html><script>'+
+    '<html><div id="media-slot" data-media-route="/api/dom-media"></div>'+
+    '<div id="cross-origin-slot" data-media-route="https://evil.example/api/media"></div>'+
+    '<div id="login-slot" data-media-route="/login"></div><script>'+
     Array.from({length:6},(_,i)=>'fetch("/api/noise-'+i+'",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:"fixture-id"})});').join('')+
     '</script><script src="/assets/reader.js"></script><script src="https://evil.example/redirect.js"></script></html>');
   if(/^https:\/\/player\.example\/api\/noise-\d+$/.test(url))
     return response(url,'text/html','<html>noise-only</html>');
   if(url==='https://player.example/api/config-media')return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
+  if(url==='https://player.example/api/dom-media')return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
   if(url==='https://player.example/assets/reader.js')return response(url,'application/javascript',
-    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl,safeRoutes={api:{media:"/api/config-media"}},memberRoute=safeRoutes.api.media,badRoutes={media:"https://evil.example/api/media"},badMember=badRoutes.media;e.get(memberRoute);e.get(badMember);e.post(mediaRoute,{file:"fixture-id"});e.get("/watch/bootstrap");e.get("/embed/bootstrap");e.get("/display");e.get("/account/watch/private");e.get("/login");e.post("/comment",{video:"fixture-id"});const joinedPath=["/api/","array-join"].join("");const dynamicJoined=["/api/",unknownRuntime].join("");e.get(joinedPath);e.get(dynamicJoined);e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
+    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl,safeRoutes={api:{media:"/api/config-media"}},memberRoute=safeRoutes.api.media,badRoutes={media:"https://evil.example/api/media"},badMember=badRoutes.media;e.get(memberRoute);e.get(badMember);e.post(mediaRoute,{file:"fixture-id"});e.get("/watch/bootstrap");e.get("/embed/bootstrap");e.get("/display");e.get("/account/watch/private");e.get("/login");e.post("/comment",{video:"fixture-id"});const joinedPath=["/api/","array-join"].join("");const dynamicJoined=["/api/",unknownRuntime].join("");e.get(joinedPath);e.get(dynamicJoined);e.get(lateRoute);e.get(runtimeConfig.mediaUrl);const domRoute=document.querySelector("#media-slot").dataset.mediaRoute;e.get(domRoute);const crossRoute=document.getElementById("cross-origin-slot").getAttribute("data-media-route");e.get(crossRoute);const sensitiveDomRoute=document.getElementById("login-slot").dataset.mediaRoute;e.get(sensitiveDomRoute);');
   if(url==='https://player.example/watch/bootstrap')
     return response(url,'text/plain','',302,{'location':'/api/session'});
   if(url==='https://player.example/embed/bootstrap')
@@ -129,6 +132,10 @@ assert not any("unknownRuntime" in row["url"] for row in new["calls"]), new
 # property or cross-origin literal may be executed.
 assert not any(row["url"] == "https://player.example/api/config-media" for row in old["calls"]), old
 assert len([row for row in new["calls"] if row["url"] == "https://player.example/api/config-media" and row["method"] == "GET"]) == 1, new
+assert not any(row["url"] == "https://player.example/api/dom-media" for row in old["calls"]), old
+assert len([row for row in new["calls"] if row["url"] == "https://player.example/api/dom-media" and row["method"] == "GET"]) == 1, new
+assert new["causal"].get("continuation_external_dom_binding",0) >= 1,new
+assert not any(row["url"].endswith("/login") for row in new["calls"]),new
 assert not any("evil.example" in row["url"] for row in new["calls"]), new
 assert not any(
     str(row.get("url") or "").startswith("https://cdn.example/")
