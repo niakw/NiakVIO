@@ -3,16 +3,16 @@
   "requestedAt": "2026-12-01",
   "device": "tv",
   "targetProviders": [
-    "french-manga"
+    "fsharetv"
   ],
-  "targetFixture": "jujutsu-kaisen-s01e01",
-  "residentialExit": true,
-  "reason": "Controlled official Android TV French Manga transport differential after native run 46649228464: client returned zero streams following failed metadata TLS connections to an IPv6 address, while independently pinned worker found two streams without sufficient content identity. Compare the same published JS on the official TV client using the already-authorized residential egress; do not infer playback from network reachability or suppress decoding/identity gates.",
-  "requestVersion": 52,
-  "retryCause": "Run 46649228464 completed FAILURE: official provider loaded exact sidecar digest, no player reached; failed upstream metadata connections to IPv6. Native logcat identity matcher false-negative fixed at 9adc61b, capture secrecy fixed at 9a8ed886. Experimental residential egress is an environment differential only, not a provider mutation or automatic proof.",
+  "targetFixture": "interstellar",
+  "residentialExit": false,
+  "reason": "Independent source-pinned official Android TV *published baseline* for FshareTV: Learning run 46710792051 observed a non-authoritative 2-stream Quick candidate on The Dark Knight, but produced zero validated provider proposals. Diagnose the existing published JS on a different film in the official NuvioTV client; never attribute this baseline to the unpromoted candidate or treat HTTP/stream URLs as decoded playback.",
+  "requestVersion": 53,
+  "retryCause": "FshareTV Quick candidate has strictReplayRequired; published baseline and client divergence must be measured independently before any promotion.",
   "candidateRematerialize": false,
   "candidateRequiredMarker": "",
-  "provider": "french-manga",
-  "fixture": "jujutsu-kaisen-s01e01",
-  "sourceRef": "fb64ebee16e74c6e5c3466593fb88839c2b4a008"
+  "provider": "fsharetv",
+  "fixture": "interstellar",
+  "sourceRef": "fb3e4877e2cadf9f806b00df2583feae1da349d9"
 }
