@@ -1,3 +1,11 @@
+## 2026-12-01 — Lifecycle publication fixed-point / census materialization
+
+- Fresh census `46730758814` failed in all four shards at `validate_provider_materialization_authority.py`: `67movies` manifest `0e0371370f71a662.js` vs materialization `d4923c727d1936d2.js`. This is a true published-byte authority contradiction; no provider playback conclusion can be derived from this failed census.
+- Verify & Publish `46729589198` on `dc8d79de` failed because current active provider JS is **not** a one-line minimizer fixed point (first 20 names include 67movies, Anime-Sama, Papadustream). `996bae31` lifecycle rematerialized readable bundles and persisted them without the release finalizer's final minimization/reconciliation stage.
+- Root correction on `main`: lifecycle now runs Global and France-only minimizers, synchronizes all 4 manifests, reconciles the complete active materialization ledger and verifies its hashes, published minifier fixed point and final reapply check **before** its atomic publication commit. Failure remains fail-closed. A workflow order contract tests this exact chain. Do not copy stale hashes, bless unminified bytes or count CI as functional playback.
+- Learning oracle `46729109069` on 67movies passed workflow but accepted **0 media**: document-contract v2 amplification with no terminal frontier; runtime response salvage yielded 12 streams but 4 identity contradictions; document-contract v1 diagnostic-only progress; external-script bootstrap no terminal improvement. All are negative/diagnostic evidence, not repairs. Request continuation and exact source/episode identity are the causal bottlenecks.
+- Scope and proof: 0 new functional repairs certified. Next check is lifecycle commit on exact SHA, then a fresh census that consumes those same bytes. Validate native official player and media segments separately.
+
 ## 2026-12-01 — Rotation des oracles de famille sans propagation aveugle
 
 - Analyse de l'artefact Fast Repair `46723014135` sur `41d878ed` : 10 ciblés, 8 visités, 3 vagues, 0 accepté / 0 validé, 7 routés Learning. `corsflix` et `primewire` étaient différés par famille et non visités malgré `timeBudgetExhausted=false`.

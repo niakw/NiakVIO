@@ -96,6 +96,22 @@ jobs:
             python scripts/manage_provider_lifecycle.py --apply
           fi
           python scripts/reapply_published_overrides.py --check
+          # Reapply emits canonical readable JS, not final published bytes. The
+          # lifecycle is also a publication producer and must restore the same
+          # exact-byte fixed point as the release finalizer before committing.
+          python scripts/finalize_provider_v3_minimizer.py
+          python scripts/finalize_provider_v3_minimizer.py --check
+          python scripts/finalize_france_only_provider_v3_minimizer.py
+          python scripts/finalize_france_only_provider_v3_minimizer.py --check
+          # Rebind all 4 manifests, including France-only and no-anime, before
+          # validating the *final* union ledger. Never claim restored bytes by
+          # copying a stale materialization hash or relaxing the read-only gate.
+          python scripts/sync_manifest_projection_rows.py
+          python scripts/sync_manifest_projection_rows.py --check
+          python scripts/reconcile_active_provider_publication.py
+          python scripts/validate_provider_materialization_authority.py
+          python tests/provider_v3_minimizer_published_test.py
+          python scripts/reapply_published_overrides.py --check
           python -m py_compile scripts/manage_provider_lifecycle.py scripts/reactivate_disabled_from_current_census.py scripts/disable_active_wrong_content_from_current_census.py scripts/provider_production_freshness.py scripts/current_provider_scope.py scripts/classify_provider_authority.py
           python tests/production_active_provider_freshness_test.py --allow-proof-debt
           python tests/provider_authority_arbiter_test.py

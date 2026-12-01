@@ -97,6 +97,21 @@ rebuild=workflow.index("python scripts/reapply_published_overrides.py\n",rebuild
 reproject=workflow.index("python scripts/manage_provider_lifecycle.py --apply",rebuild)
 final_fixed_point=workflow.index("python scripts/reapply_published_overrides.py --check",reproject)
 assert second_manage < rebuild_check < rebuild < reproject < final_fixed_point
+# Lifecycle is the producer of these published bytes, not a passive consumer
+# of release-finalizer output. The minimizer, all 4 manifest projections and
+# the exact active-union ledger must converge before its commit/push boundary.
+global_min=workflow.index("python scripts/finalize_provider_v3_minimizer.py",final_fixed_point)
+global_min_check=workflow.index("python scripts/finalize_provider_v3_minimizer.py --check",global_min)
+vf_min=workflow.index("python scripts/finalize_france_only_provider_v3_minimizer.py",global_min_check)
+vf_min_check=workflow.index("python scripts/finalize_france_only_provider_v3_minimizer.py --check",vf_min)
+projection=workflow.index("python scripts/sync_manifest_projection_rows.py",vf_min_check)
+projection_check=workflow.index("python scripts/sync_manifest_projection_rows.py --check",projection)
+union_reconcile=workflow.index("python scripts/reconcile_active_provider_publication.py",projection_check)
+union_validate=workflow.index("python scripts/validate_provider_materialization_authority.py",union_reconcile)
+published_fixed=workflow.index("python tests/provider_v3_minimizer_published_test.py",union_validate)
+reapply_verified=workflow.index("python scripts/reapply_published_overrides.py --check",published_fixed)
+commit_boundary=workflow.index("- name: Commit lifecycle transition if needed",reapply_verified)
+assert final_fixed_point < global_min < global_min_check < vf_min < vf_min_check < projection < projection_check < union_reconcile < union_validate < published_fixed < reapply_verified < commit_boundary
 assert "node-version: '24'" in workflow
 assert "npm ci --ignore-scripts --no-audit --no-fund" in workflow
 assert "provider-policy-changed:" in workflow
