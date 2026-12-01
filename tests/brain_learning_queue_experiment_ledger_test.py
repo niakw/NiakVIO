@@ -295,6 +295,7 @@ provisional_quick = {
             "durable_promotion_eligible": False,
             "identity_strict_reason": "identity_gate:no_positive_content_identity_proof",
             "sha256": "b" * 64,
+            "quickPositiveFixtureCoordinates": ["movie:12345:0:0"],
             "brain_plan": {**plan, "parentArtifactSha256": "a" * 64},
         }],
         "exploration_progress": [],
@@ -342,6 +343,7 @@ strict_quick_child = {**provisional_quick, "validationStatus": "validated"}
 quick_client_zero = {
     "status": "runtime_empty",
     "clients": {device: {"runtimeStreams":0} for device in ("tv","desktop","mobile")},
+    "fixtureCoordinate": "movie:12345:0:0",
 }
 timed_parity = queue.phase_experiment_entries(
     "synthetic-ledger", plan, strict_quick_child,
@@ -365,6 +367,22 @@ pending_parity = queue.phase_experiment_entries(
 assert pending_parity["successes"] == 0 and pending_parity["failures"] == 0, pending_parity
 assert pending_parity["lastOutcome"] == "executed_inconclusive", pending_parity
 assert pending_parity["lastReason"] == "quick_candidate_client_parity_pending_budget", pending_parity
+missing_source = copy.deepcopy(strict_quick_child)
+missing_source["report"]["rounds"][0]["accepted"][0]["quickPositiveFixtureCoordinates"]=[]
+unmatched = queue.phase_experiment_entries(
+    "synthetic-ledger", plan, missing_source,
+    {**quick_client_zero,"quickClientParity":{"longTimeoutMs":45000,"replayedSameFixture":True}},
+)[0]
+assert unmatched["lastOutcome"] == "executed_inconclusive" and unmatched["failures"] == 0
+assert unmatched["lastReason"] == "quick_candidate_fixture_scope_unmatched"
+different_episode = queue.phase_experiment_entries(
+    "synthetic-ledger", plan, strict_quick_child,
+    {**quick_client_zero,"fixtureCoordinate":"movie:54321:0:0",
+     "quickClientParity":{"longTimeoutMs":45000,"replayedSameFixture":True}},
+)[0]
+assert different_episode["lastReason"] == "quick_candidate_fixture_scope_unmatched"
+assert different_episode["failures"] == 0
+
 assert not any("http" in row["lastReason"].casefold()
                for row in (timed_parity, pending_parity))
 

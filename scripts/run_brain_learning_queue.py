@@ -33,6 +33,7 @@ from brain_network_memory import (
     sanitize_network_execution_summary as shared_sanitize_network_execution_summary,
 )
 from sanitize_brain_learning_memory import sanitize_experiment as sanitize_learning_experiment
+from brain_fixture_coordinate import fixture_coordinate
 from brain_llm_experiment import validated_public_or_empty
 from repair_promotion_state import durable_accepted_event, provisional_accepted_event
 from fill_brain_learning_guidance_gaps import (
@@ -550,11 +551,14 @@ def phase_experiment_entries(
                 and parity.get("replayedSameFixture") is True
                 and parity.get("longTimeoutMs") == 45000
             )
-            failures = 1 if timed else 0
+            same_work = quick_source_fixture_matches_lab(repair, final_lab)
+            failures = 1 if timed and same_work else 0
             progresses = 0
-            outcome = "rejected" if timed else "executed_inconclusive"
+            outcome = "rejected" if timed and same_work else "executed_inconclusive"
             reason = (
                 "quick_candidate_client_parity_gap_after_45s"
+                if timed and same_work
+                else "quick_candidate_fixture_scope_unmatched"
                 if timed else "quick_candidate_client_parity_pending_budget"
             )
         elif success_count > 0:
@@ -2781,6 +2785,37 @@ def learning_stream_probe_policy(stream_cap: int, full_variant_probe: bool) -> t
     return min(bounded, 2), False
 
 
+def quick_positive_coordinates(repair: dict[str, Any]) -> set[str]:
+    """Only public fixture IDs of actually positive Deep Quick tests."""
+    report = repair.get("report") if isinstance(repair.get("report"), dict) else {}
+    found: set[str] = set()
+    for round_row in (report.get("rounds") or [])[:12]:
+        if not isinstance(round_row, dict): continue
+        for event in (round_row.get("accepted") or [])[:60]:
+            if (not isinstance(event, dict)
+                    or event.get("reason") != "provisional_quick_runtime_improvement"
+                    or event.get("durable_promotion_eligible") is not False): continue
+            values = event.get("quickPositiveFixtureCoordinates")
+            if isinstance(values, list):
+                found.update(x for x in values[:20] if isinstance(x,str) and len(x)<=50)
+    return found
+
+def quick_source_fixture_matches_lab(repair: dict[str, Any], lab: dict[str, Any] | None) -> bool:
+    key = str(lab.get("fixtureCoordinate") or "") if isinstance(lab,dict) else ""
+    return bool(key and key in quick_positive_coordinates(repair))
+
+def matching_quick_source_fixture(
+    repair: dict[str, Any], config: dict[str, Any], declared_lanes: list[str],
+) -> dict[str, Any] | None:
+    positives = quick_positive_coordinates(repair)
+    pools = config.get("fixtures") if isinstance(config.get("fixtures"),dict) else {}
+    for lane in ("movie","tv","anime"):
+        if lane not in declared_lanes: continue
+        for row in (pools.get(lane) or [])[:40]:
+            if isinstance(row,dict) and fixture_coordinate(row) in positives:
+                return copy.deepcopy(row)
+    return None
+
 def quick_candidate_client_parity_gap(
     repair: dict[str, Any], final_lab: dict[str, Any] | None,
 ) -> bool:
@@ -2876,6 +2911,7 @@ def run_lab(
     summary["labMode"] = "learning-quick"
     summary["warmSession"] = True
     summary["providerTimeoutMs"] = provider_timeout_ms
+    summary["fixtureCoordinate"] = fixture_coordinate(fixture)
     summary["playbackTimeoutMs"] = 5000
     summary["streamProbeCap"] = stream_probe_cap
     summary["probeAllStreams"] = probe_all_streams
@@ -4174,6 +4210,19 @@ def main() -> int:
                     census=census_authority,
                 )
                 fixture = choose_fixture(health_config, state, media_type)
+                allowed_lanes = authoritative_declared_types(
+                    provider_id, candidate, manifest=manifest_authority,
+                    census=census_authority,
+                )
+                matching_fixture = matching_quick_source_fixture(repair, health_config, allowed_lanes)
+                if matching_fixture is not None:
+                    fixture = matching_fixture
+                    print(
+                        "FIELD_BRAIN_QUICK_SOURCE_FIXTURE_SELECTED "
+                        f"provider={provider_id} coordinate={fixture_coordinate(fixture)} "
+                        "same_deep_work=true native_proof=false",
+                        flush=True,
+                    )
                 try:
                     lab_session = ensure_learning_lab_session(
                         lab_session,
@@ -4396,7 +4445,11 @@ def main() -> int:
                     # Rewriting the published site now would confound two
                     # different causes. Persist the negative as a client-vs-Quick
                     # differential for Brain; do not mark the provider healthy.
-                    state["lastStatus"] = "quick_candidate_client_parity_gap"
+                    state["lastStatus"] = (
+                        "quick_candidate_client_parity_gap"
+                        if quick_source_fixture_matches_lab(repair, final_lab)
+                        else "quick_candidate_fixture_scope_unmatched"
+                    )
                     state["lastClientParity"] = {
                         "status": "quick_candidate_client_parity_gap",
                         "shortTimeoutMs": 12000,
@@ -4408,6 +4461,7 @@ def main() -> int:
                     print(
                         "FIELD_BRAIN_QUICK_CLIENT_PARITY_GAP "
                         f"provider={provider_id} route_refresh=false "
+                        f"source_fixture_matched={str(quick_source_fixture_matches_lab(repair, final_lab)).lower()} "
                         "reason=quick_positive_client_zero_without_domain_causality "
                         "proof_authority=false publication=false",
                         flush=True,

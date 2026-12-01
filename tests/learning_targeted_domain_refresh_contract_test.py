@@ -82,6 +82,23 @@ empty_client_lab = {
 }
 assert mod.quick_candidate_client_parity_gap(
     provisional_child(), empty_client_lab) is True
+aligned = provisional_child()
+aligned["report"]["rounds"][0]["accepted"][0]["quickPositiveFixtureCoordinates"]=["anime:12345:1:1"]
+assert mod.quick_source_fixture_matches_lab(
+    aligned,{**empty_client_lab,"fixtureCoordinate":"anime:12345:1:1"})
+assert not mod.quick_source_fixture_matches_lab(
+    aligned,{**empty_client_lab,"fixtureCoordinate":"anime:12345:1:2"})
+assert not mod.quick_source_fixture_matches_lab(provisional_child(),empty_client_lab)
+assert mod.matching_quick_source_fixture(
+    aligned,{"fixtures":{"anime":[
+        {"tmdbId":"12345","mediaType":"anime","season":1,"episode":1},
+        {"tmdbId":"12345","mediaType":"anime","season":1,"episode":2},
+    ]}},["anime"])["episode"]==1
+assert mod.matching_quick_source_fixture(
+    aligned,{"fixtures":{"anime":[
+        {"tmdbId":"12345","mediaType":"anime","season":1,"episode":1},
+    ]}},["movie"]) is None
+
 assert mod.quick_candidate_client_parity_gap(
     provisional_child(after=0), empty_client_lab) is False
 assert mod.quick_candidate_client_parity_gap(
@@ -134,7 +151,8 @@ assert mod.repair_has_successful_player_frontier(executed(provider_success=0)) i
 assert mod.repair_has_successful_player_frontier(executed(validated=False)) is False
 assert 'not player_frontier and route is None' in queue
 assert 'FIELD_BRAIN_QUICK_CLIENT_PARITY_GAP' in queue
-assert 'state["lastStatus"] = "quick_candidate_client_parity_gap"' in queue
+assert '"quick_candidate_client_parity_gap"' in queue
+assert '"quick_candidate_fixture_scope_unmatched"' in queue
 assert 'provider_timeout_ms=45000' in queue
 assert 'FIELD_BRAIN_ROUTE_REFRESH_SKIPPED' in queue
 

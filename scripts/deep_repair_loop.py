@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from brain_fixture_coordinate import positive_fixture_coordinates
 from apply_provider_overrides import load_overrides
 from brain_network_memory import response_field_token
 from repair_identity_gate import automatic_repair_identity_gate
@@ -873,6 +874,7 @@ def main() -> int:
                             "streams_returned_after": stream_count(selected_result),
                             "streams_playable_before": playable_stream_count(parent_result),
                             "streams_playable_after": playable_stream_count(selected_result),
+                            "quickPositiveFixtureCoordinates": positive_fixture_coordinates(selected_result),
                             "runtime_errors_before": runtime_error_count(parent_result),
                             "runtime_errors_after": runtime_error_count(selected_result),
                             "identity_contradictions_before": identity_contradiction_count(parent_result),

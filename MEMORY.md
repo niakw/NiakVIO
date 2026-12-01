@@ -1,3 +1,10 @@
+## 2026-12-01 — Exact Quick-positive TMDB/episode is required before client-negative attribution
+
+- Audited Deep health_check.mjs: Quick samples rotating movie/TV/anime fixtures. The subsequent Learning client Lab may select a *different* work (FrenchStream last used Death Note S01E01), so a Quick-positive aggregate and client-empty result is NOT automatically a verified client mismatch.
+- Added privacy-safe brain_fixture_coordinate.py; Deep accepted events record positive non-contradicted fixture coordinates only (mediaType, numeric TMDB, season, episode; no titles, URLs or credentials). Learning selects matching source-positive fixture when present in its declared semantic-lane pool and records the client fixture coordinate.
+- A completed 45s client negative is counted as a real failed experiment only with exact matching Quick-positive and client media coordinates. Historical/unknown/other-work Quick evidence remains an inconclusive fixture-scope difference and cannot poison negative memory. Source identity, semantic lanes and published-byte guards remain fail-closed. Tests cover positive matching, missing Quick coordinate, unrelated movie/episode and cross-lane rejection.
+- No provider-local manual patches, no native decoded media newly certified, **0 new functional repairs**.
+
 ## 2026-12-01 — Persist Quick/client parity as an exact negative or budget-pending experiment
 
 - Follow-up to 57e00e24: the core phase-experiment ledger previously treated a validated provisional Quick-positive child followed by client runtime_empty as ordinary rejected/no-proof, and then overwrote the causal reason with `causal_capability_not_exercised`. That misattributes a genuine client-vs-Quick divergence to an unexecuted Brain strategy and makes subsequent hypothesis selection repeat the same ineffective experiment.
