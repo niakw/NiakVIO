@@ -449,7 +449,7 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
         "--fixture", fixture, "--client", "tv",
     ]
     for logcat_prefix in ("", "I/NiakvioCorpus( 5296): "):
-        join_log.write_text("\\n".join(logcat_prefix + event for event in synthetic_events) + "\\n", encoding="utf-8")
+        join_log.write_text("\n".join(logcat_prefix + event for event in synthetic_events) + "\n", encoding="utf-8")
         checked = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
         assert checked.returncode == 0, (logcat_prefix, checked.stdout, checked.stderr)
         assert "exact_provider_bytes=true" in checked.stdout, checked.stdout
@@ -457,10 +457,10 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
 
     # A legitimate logcat prefix is not license to accept mismatched bytes.
     wrong_digest = synthetic_events[0].replace(provider_sha, "d" * 64)
-    join_log.write_text("\\n".join(
+    join_log.write_text("\n".join(
         "I/NiakvioCorpus( 5296): " + (wrong_digest if i == 0 else event)
         for i, event in enumerate(synthetic_events)
-    ) + "\\n", encoding="utf-8")
+    ) + "\n", encoding="utf-8")
     refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
     assert refused.returncode != 0, refused.stdout
     assert "loaded_provider_digest_does_not_match_identity_sidecar" in refused.stderr, refused.stderr
