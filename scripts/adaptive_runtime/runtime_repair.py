@@ -2252,8 +2252,16 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         # contracts in that narrowly proven case; otherwise the new script
         # parser can never see the player page it is meant to analyze.
         external_player_followup = (
-            brain_plan.get("forcePreferredSelected") is True
-            and str(brain_plan.get("postExhaustionSourceFailureClass") or "") == "media_extraction_gap"
+            (
+                brain_plan.get("forcePreferredSelected") is True
+                or (
+                    brain_plan.get("learningPreferredSelected") is True
+                    and str(brain_plan.get("learningPreferredFailureClass") or "")
+                    == "media_extraction_gap"
+                )
+            )
+            and str(brain_plan.get("postExhaustionSourceFailureClass") or "")
+            == "media_extraction_gap"
         )
         if external_player_followup:
             search_paths = _unique_routes(learned_search, configured_search, limit=12)

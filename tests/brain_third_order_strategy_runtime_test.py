@@ -176,6 +176,40 @@ assert external_force_options["search_paths"][:1] == scripted_options["search_pa
 assert external_force_options["direct_paths"][:2] == scripted_options["direct_paths"][:2]
 assert external_force_options["request_recipes"] == scripted_options["request_recipes"]
 
+# The same exact player-origin handoff must be composed in independent Learning.
+# A correct selected successor with search-gap census otherwise loses the
+# resolver that produced the successful HTML player + script evidence.
+external_learning_candidate = candidate(
+    "external_player_script_request_bootstrap_v1", "search_gap", "NO PROOF"
+)
+external_learning_candidate["brain_repair_plan"].update({
+    "learningPreferredRequested": "external_player_script_request_bootstrap_v1",
+    "learningPreferredSelected": True,
+    "learningPreferredFailureClass": "media_extraction_gap",
+    "postExhaustionSourceFailureClass": "media_extraction_gap",
+})
+external_learning_options = runtime._adaptive_runtime_options(external_learning_candidate, config)
+assert external_learning_options, external_learning_options
+assert external_learning_options["new_strategy_id"] == "external_player_script_request_bootstrap_v1"
+assert external_learning_options["inline_token_resolver_contract"] == "same-origin-api-lien-j-l-v1"
+assert external_learning_options["search_paths"] == external_force_options["search_paths"]
+assert external_learning_options["direct_paths"] == external_force_options["direct_paths"]
+assert external_learning_options["request_recipes"] == external_force_options["request_recipes"]
+assert external_learning_options["document_request_mining"] is True
+assert external_learning_options["scripted_request_mining"] is True
+
+# No arbitrary mode/claim/unsupported failure can smuggle this resolver bridge.
+for invalid_plan in (
+    {"learningPreferredSelected": False},
+    {"learningPreferredFailureClass": "route_proven_gap"},
+    {"postExhaustionSourceFailureClass": "search_gap"},
+):
+    without = candidate("external_player_script_request_bootstrap_v1", "search_gap", "NO PROOF")
+    without["brain_repair_plan"].update(external_learning_candidate["brain_repair_plan"])
+    without["brain_repair_plan"].update(invalid_plan)
+    options = runtime._adaptive_runtime_options(without, config)
+    assert options and options["inline_token_resolver_contract"] != "same-origin-api-lien-j-l-v1", options
+
 # The response-continuation successor must inherit the SAME exact-parent player
 # bridge. Real FORCE evidence can refine the causal frontier to media extraction
 # while the census row still says search_gap. Without this composition the
