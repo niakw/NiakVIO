@@ -269,7 +269,13 @@ for needle in (
 ):
     assert needle in tv_loader, needle
 
-sidecar_source = (ROOT / "scripts/native_provider_identity_sidecar.cjs").read_text(encoding="utf-8")
+sidecar_path = ROOT / "scripts/native_provider_identity_sidecar.cjs"
+# The last native TV run spent 24 minutes compiling only to discover that
+# the identity sidecar was syntactically invalid before it could run.
+syntax = subprocess.run(["node", "--check", str(sidecar_path)], cwd=ROOT,
+                        capture_output=True, text=True, timeout=15)
+assert syntax.returncode == 0, syntax.stderr
+sidecar_source = sidecar_path.read_text(encoding="utf-8")
 join_source = (ROOT / "scripts/gate_native_identity_playback_join.cjs").read_text(encoding="utf-8")
 for needle in (
     "current-byte-provider-identity-sidecar",

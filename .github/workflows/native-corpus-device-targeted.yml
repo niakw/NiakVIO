@@ -359,6 +359,15 @@ jobs:
           node-version: "24"
           package-manager-cache: false
 
+      - name: Fail fast on native TV sidecar and generated Kotlin contracts
+        if: matrix.device == 'tv'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check niakvio/scripts/native_provider_identity_sidecar.cjs
+          python3 niakvio/tests/native_evidence_codegen_pipeline_test.py
+          echo "FIELD_NATIVE_TV_FAST_PREFLIGHT sidecar_syntax=valid generated_code_contract=valid compilation_attempt=not_started"
+
       - name: Set up Python for native candidate rematerialization
         if: ${{ matrix.candidateRematerialize == true }}
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0

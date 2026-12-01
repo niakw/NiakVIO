@@ -88,6 +88,10 @@ with tempfile.TemporaryDirectory() as tmp_raw:
     assert '.joinToString("") { "%02x".format(it.toInt() and 0xff) }' in tv_out
     assert "stream_sha256=${sha256(row.url)}" in tv_out
     assert "code_sha256=$codeSha256" in tv_out
+    assert "entryPoint.pluginDataStore().getScraperCode(scraper.id).orEmpty()" in tv_out
+    assert "digest(installedCode.toByteArray(Charsets.UTF_8))" in tv_out
+    assert "digest(scraper.code.toByteArray(Charsets.UTF_8))" not in tv_out
+    assert "loadedTypes == declaredTypes && installedCode.isNotBlank()" in tv_out
     assert tv_out.count("FIELD_NATIVE_PLAYER_ENTRY client=tv") == 1
     assert tv_out.count("FIELD_NATIVE_PLAYER_BEGIN client=tv") == 1
     assert "providers.chunked(1)" in tv_out

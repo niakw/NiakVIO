@@ -117,6 +117,6 @@ function main(){
     ' exact_bundle=true raw_address_retained=false playback_authority=false');
 }
 if(require.main===module){
-  try{main()}catch(error){console.error('native provider identity sidecar failed: '+String(error&&error.message||error).replace(/https?:\\/\\/\\S+/g,'[endpoint]').slice(0,500));process.exit(2)}
+  try{main()}catch(error){console.error('native provider identity sidecar failed: '+String(error&&error.message||error).replace(/https?:\/\/\S+/g,'[endpoint]').slice(0,500));process.exit(2)}
 }
 module.exports={findFixture,safeReason,sha256};
