@@ -157,7 +157,7 @@ def proof_first_cohort(
         if isinstance(row, dict) and cid(row.get("provider"))
     }
 
-    def priority(provider: str) -> tuple[int, int, str]:
+    def priority(provider: str) -> tuple[int, int, int, str]:
         row = rows.get(provider) or {}
         state = str(row.get("status") or "").strip().upper()
         issue = str(row.get("dominantIssue") or "").strip().casefold()
