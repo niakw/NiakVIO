@@ -92,9 +92,9 @@ console.log("Brain scoped implementation fingerprint contract passed");
 // that composes V2; unrelated profiles must remain isolated.
 const generator = fs.readFileSync("scripts/adaptive_runtime/runtime_recovery_generator.py", "utf8");
 const literalArrayJoinNeedle = "function jsLiteralArrayJoin(expr,vars){";
-const rhsFallbackNeedle = 'if(c.newStrategyId==="player_response_continuation_v1"){var joined=jsLiteralArrayJoin(rhs,vars);if(joined){var resolved=jsStaticUrl(JSON.stringify(joined),vars,page);if(resolved)return[resolved]}}';
+const rhsFallbackNeedle = 'if(c.newStrategyId==="player_response_continuation_v1"){var member=jsStaticLiteralMember(raw,vars,decls,source);';
 assert(generator.includes(rhsFallbackNeedle), "bounded same-origin RHS fallback absent");
-const fallbackChanged = generator.replace(rhsFallbackNeedle, rhsFallbackNeedle.replace("var joined=", "var joined=/* changed resolver */"));
+const fallbackChanged = generator.replace(rhsFallbackNeedle, rhsFallbackNeedle.replace("var member=", "var member=/* changed resolver */"));
 assert.notEqual(generatorMaterial(generator, "player_response_continuation_v1"),
   generatorMaterial(fallbackChanged, "player_response_continuation_v1"));
 for (const unaffected of [
@@ -127,6 +127,37 @@ for (const unaffected of [
 }
 assert(!generatorMaterial(generator, "external_player_script_request_bootstrap_v1").includes(literalArrayJoinNeedle));
 assert(generatorMaterial(generator, "player_response_continuation_v1").includes(literalArrayJoinNeedle));
+// A continuation-only alias compiler must not reset previously exhausted
+// sibling strategy fingerprints just because a fifth source argument was added.
+assert(generator.includes("function jsStaticLiteralMember(expr,vars,decls,source){"));
+const memberVariant = generator.replace(
+  "function jsStaticLiteralMember(expr,vars,decls,source){",
+  "function jsStaticLiteralMember(expr,vars,decls,source){/* alias-v2 */",
+);
+assert.notEqual(generatorMaterial(generator, "player_response_continuation_v1"),
+  generatorMaterial(memberVariant, "player_response_continuation_v1"));
+const oldSourceArg = generator
+  .replaceAll("jsStaticUrlCandidates(urlExpr,vars,decls,page,source)",
+              "jsStaticUrlCandidates(urlExpr,vars,decls,page)")
+  .replace("function jsStaticUrlCandidates(expr,vars,decls,page,source){",
+           "function jsStaticUrlCandidates(expr,vars,decls,page){");
+for (const sibling of [
+  "external_player_script_request_bootstrap_v1",
+  "document_request_contract_mining_v2",
+  "document_request_contract_mining_v3",
+  "provider_session_bootstrap_replay_v1",
+  "player_media_extractor_v1",
+]) {
+  assert.equal(generatorMaterial(generator, sibling), generatorMaterial(memberVariant, sibling),
+    `continuation-only helper leaked into ${sibling} fingerprint`);
+  assert.equal(generatorMaterial(generator, sibling), generatorMaterial(oldSourceArg, sibling),
+    `continuation-only source parameter leaked into ${sibling} fingerprint`);
+}
+assert.notEqual(generatorMaterial(generator, "player_response_continuation_v1"),
+  generatorMaterial(oldSourceArg, "player_response_continuation_v1"));
+assert(!generatorMaterial(generator, "external_player_script_request_bootstrap_v1")
+  .includes("function jsStaticLiteralMember("));
+console.log("Brain continuation member-alias fingerprint isolation passed");
 console.log("Brain player static array-join fingerprint isolation passed");
 assert(generator.includes("function bootstrapMediaIntent("));
 assert(generator.includes('"scriptedRequestMining": bool(cfg.get("scripted_request_mining", False))'));
@@ -227,11 +258,11 @@ for (const unaffected of ["document_request_contract_mining_v1","player_media_ex
 }
 console.log("Brain scripted request-contract V2 fingerprint isolation passed");
 
-const conditionalUrlNeedle = "function jsStaticUrlCandidates(expr,vars,decls,page){";
+const conditionalUrlNeedle = "function jsStaticUrlCandidates(expr,vars,decls,page,source){";
 assert(generator.includes(conditionalUrlNeedle), "bounded conditional URL compiler missing from generator");
 const conditionalUrlChanged = generator.replace(
   conditionalUrlNeedle,
-  "function jsStaticUrlCandidates(expr,vars,decls,page){/* conditional-url-change */",
+  "function jsStaticUrlCandidates(expr,vars,decls,page,source){/* conditional-url-change */",
 );
 assert.notEqual(conditionalUrlChanged, generator);
 for (const affected of ["document_request_contract_mining_v2","document_request_contract_mining_v3","provider_session_bootstrap_replay_v1","external_player_script_request_bootstrap_v1","player_response_continuation_v1"]) {

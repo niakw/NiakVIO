@@ -212,6 +212,20 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
       scoped = scoped.replace('if(c.newStrategyId==="player_response_continuation_v1"){var joined=jsLiteralArrayJoin(rhs,vars);if(joined){var resolved=jsStaticUrl(JSON.stringify(joined),vars,page);if(resolved)return[resolved]}}', "");
     }
   }
+  if (wanted !== "player_response_continuation_v1") {
+    // The added source context is only used by the continuation-specific RHS.
+    // Normalize it for historical sibling fingerprints; do not make unchanged
+    // external bootstrap and document-mining implementations look new.
+    scoped = scoped
+      .replace(
+        "function jsStaticUrlCandidates(expr,vars,decls,page,source){",
+        "function jsStaticUrlCandidates(expr,vars,decls,page){",
+      )
+      .replaceAll(
+        "jsStaticUrlCandidates(urlExpr,vars,decls,page,source)",
+        "jsStaticUrlCandidates(urlExpr,vars,decls,page)",
+      );
+  }
   if (wanted !== "media_response_shape_inference_v1") {
     const startMarker = "/* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_START */";
     const endMarker = "/* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_END */";
