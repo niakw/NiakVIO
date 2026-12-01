@@ -208,6 +208,14 @@ assert "FIELD_PROVIDER_LIFECYCLE_RELEASE_FINALIZE_DISPATCH sha=$transition_sha" 
 assert 'transition_base="$(git rev-parse HEAD^)"' in commit_block
 assert 'git fetch origin "${{ github.ref_name }}"' in commit_block
 assert "FIELD_PROVIDER_LIFECYCLE_SUPERSEDED" in commit_block
+assert "scripts/lifecycle_concurrent_rebase_guard.py" in commit_block
+assert 'git -c rerere.enabled=false rebase --onto "$remote_sha" "$transition_base"' in commit_block
+assert 'if git push origin HEAD:' in commit_block
+assert 'for attempt in 1 2 3 4 5; do' in commit_block
+assert 'git diff --check HEAD^ HEAD' in commit_block
+assert 'python tests/provider_lifecycle_remote_rebase_gate_test.py' in workflow
+assert 'git push --force' not in commit_block and '--force-with-lease' not in commit_block
+
 assert "gh workflow run provider-disabled-lifecycle.yml" in commit_block
 no_change=commit_block.index("PROVIDER_LIFECYCLE_NO_CHANGE")
 retry=commit_block.index("gh workflow run provider-disabled-lifecycle.yml")

@@ -81,6 +81,7 @@ jobs:
           python scripts/manage_provider_lifecycle.py --apply
           python scripts/classify_provider_authority.py --apply-safe-disables
           python scripts/manage_provider_lifecycle.py --apply
+          python tests/provider_lifecycle_remote_rebase_gate_test.py
           # A lifecycle change may mutate provider-local DATA/hub policies
           # without regenerating the currently published JS. That produces
           # provider-policy-changed:* at the exact-byte CORE fixed-point gate.
@@ -221,17 +222,46 @@ jobs:
           git commit -m 'chore: apply provider disabled retention lifecycle'
           transition_sha="$(git rev-parse HEAD)"
           transition_base="$(git rev-parse HEAD^)"
-          git fetch origin "${{ github.ref_name }}"
-          remote_sha="$(git rev-parse "origin/${{ github.ref_name }}")"
-          if [ "$remote_sha" != "$transition_base" ]; then
-            echo "FIELD_PROVIDER_LIFECYCLE_SUPERSEDED base=$transition_base remote=$remote_sha"
+          committed=false
+          # Continuous census can advance main during a five-minute rebuild.
+          # Rebase only over explicit nonpublication diagnostic changes.
+          # Any provider/Core/build-input drift still forces a fresh run.
+          for attempt in 1 2 3 4 5; do
+            git fetch --quiet origin "${{ github.ref_name }}"
+            remote_sha="$(git rev-parse "origin/${{ github.ref_name }}")"
+            if [ "$remote_sha" != "$transition_base" ]; then
+              if ! python scripts/lifecycle_concurrent_rebase_guard.py \
+                   --base "$transition_base" --remote "$remote_sha"; then
+                echo "FIELD_PROVIDER_LIFECYCLE_SUPERSEDED base=$transition_base remote=$remote_sha cause=provider-or-publisher-drift"
+                break
+              fi
+              echo "FIELD_PROVIDER_LIFECYCLE_NEUTRAL_REBASE attempt=$attempt from=$transition_base onto=$remote_sha"
+              if ! git -c rerere.enabled=false rebase --onto "$remote_sha" "$transition_base"; then
+                git rebase --abort || true
+                echo "FIELD_PROVIDER_LIFECYCLE_SUPERSEDED base=$transition_base remote=$remote_sha cause=rebase-conflict"
+                break
+              fi
+              transition_base="$remote_sha"
+              transition_sha="$(git rev-parse HEAD)"
+              git diff --check HEAD^ HEAD
+              test -z "$(git status --porcelain)"
+              # The source-owned bytes and publisher dependencies cannot be
+              # touched by a neutral-rebase change; the strict fixed-point
+              # was checked before this single publication commit.
+            fi
+            if git push origin HEAD:${{ github.ref_name }}; then
+              committed=true
+              break
+            fi
+            echo "FIELD_PROVIDER_LIFECYCLE_NEUTRAL_PUSH_RACE attempt=$attempt candidate=$transition_sha"
+          done
+          if [ "$committed" != true ]; then
             echo "changed=superseded" >> "$GITHUB_OUTPUT"
             gh workflow run provider-disabled-lifecycle.yml \
               --repo "$GITHUB_REPOSITORY" \
               --ref "${{ github.ref_name }}"
             exit 0
           fi
-          git push origin HEAD:${{ github.ref_name }}
           echo "changed=true" >> "$GITHUB_OUTPUT"
           gh workflow run release-finalize.yml \
             --repo "$GITHUB_REPOSITORY" \
