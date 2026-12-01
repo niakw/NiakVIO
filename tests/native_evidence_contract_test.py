@@ -301,8 +301,10 @@ for required in (
 assert "FIELD_NATIVE_PLAYER_BEGIN" not in player_reach_gate
 for suite in (tv_suite, mobile_suite, desktop_suite):
     assert "soft_failures=" in suite
-    assert "gate=production_player_reached" in suite
     assert "NIAKVIO_BRAIN_NONBLOCKING=1" in suite
+assert "gate=production_player_plus_exact_identity_join" in tv_suite
+for suite in (mobile_suite, desktop_suite):
+    assert "gate=production_player_reached" in suite
 
 # Coverage is fail-closed and PR component proof checks two returned streams; deep/
 # manual diagnostic paths remain exhaustive. This is not human-UX acceptance by itself.
