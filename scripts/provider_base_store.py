@@ -2618,6 +2618,59 @@ function _strictHtmlIdentityOk(html, meta, mediaType) {
     mediaType
   }) === true;
 }
+/* NIAKVIO_PROVIDER_EPISODE_SOURCE_IDENTITY_V36 */
+function _spv36ProviderSourceTitle(html, detailUrl, meta) {
+  const expected = _spv4Titles(meta)
+    .map(function(value){return {raw:_text(value).trim(),slug:_slug(value)}})
+    .filter(function(row){return !!row.slug});
+  if (!expected.length) return "";
+  const candidates = [];
+  function add(value) {
+    value = _text(value).replace(/\s+/g, " ").trim();
+    if (value && value.length <= 500 && candidates.indexOf(value) < 0) candidates.push(value);
+  }
+  const source = _text(html).slice(0, 1048576);
+  for (const re of [
+    /<h1\b[^>]*>([\s\S]{1,800}?)<\/h1>/gi,
+    /<h2\b[^>]*>([\s\S]{1,800}?)<\/h2>/gi,
+    /<title\b[^>]*>([\s\S]{1,800}?)<\/title>/gi
+  ]) {
+    let match, scanned = 0;
+    while ((match = re.exec(source)) !== null && scanned++ < 8) add(_htmlVisibleText(match[1]));
+  }
+  try {
+    const parsed = new URL(_text(detailUrl));
+    const segments = decodeURIComponent(parsed.pathname || "").split("/").filter(Boolean).reverse();
+    for (const segment of segments.slice(0, 4)) add(segment.replace(/\.(?:html?|php)$/i, "").replace(/[-_]+/g, " "));
+  } catch (_) {}
+  for (const candidate of candidates) {
+    const slug = _slug(candidate);
+    if (!slug) continue;
+    if (expected.some(function(row){return row.slug === slug})) return candidate;
+  }
+  return "";
+}
+function _spv36AttachEpisodeIdentity(rows, sourceTitle, mediaType, season, episode) {
+  if (!Array.isArray(rows) || !rows.length || !sourceTitle) return rows;
+  const media = _mediaNamespace(mediaType);
+  if (media !== "tv" && media !== "anime") return rows;
+  if (season == null || episode == null) return rows;
+  const rawSeason = _text(season).trim();
+  const seasonNumber = rawSeason !== "" && Number(rawSeason) === 0 ? 0 : Math.max(1, Number(season) || 1);
+  const episodeNumber = Math.max(1, Number(episode) || 1);
+  return rows.map(function(row) {
+    if (!row || typeof row !== "object") return row;
+    return Object.assign({}, row, {
+      niakvioIdentityAuthority: "provider-source-coordinate-v1",
+      niakvioIdentitySourceTitle: sourceTitle,
+      niakvioIdentityMediaType: media,
+      niakvioIdentitySeason: seasonNumber,
+      niakvioIdentityEpisode: episodeNumber,
+      niakvioPresentationOnly: true
+    });
+  });
+}
+
 /* NIAKVIO_PROVIDER_EPISODE_HOP_V22 */
 function _spv22EpisodeMarker(rawUrl, season, episode) {
   let path = "";
@@ -2711,10 +2764,11 @@ function _spv22EpisodeLinks(html, base, season, episode) {
     .map(row => row.url)
     .slice(0, 16);
 }
-async function _spv22ResolveEpisodeHop(html, detailUrl, mediaType, season, episode) {
+async function _spv22ResolveEpisodeHop(html, detailUrl, mediaType, season, episode, meta) {
   if (_text(mediaType).toLowerCase() === "movie" || season == null || episode == null) return [];
   const episodeLinks = _spv22EpisodeLinks(html, detailUrl, season, episode);
   if (!episodeLinks.length) return [];
+  const sourceTitle = _spv36ProviderSourceTitle(html, detailUrl, meta);
   const fallbacks = [];
   const streams = [];
   for (const episodeUrl of episodeLinks.slice(0, 12)) {
@@ -2745,8 +2799,8 @@ async function _spv22ResolveEpisodeHop(html, detailUrl, mediaType, season, episo
     if (streams.length >= 40) break;
   }
   const deduped = _dedupeStreamRows(streams);
-  if (deduped.length) return deduped.slice(0, 40);
-  return _spv216FallbackStreams(fallbacks).slice(0, 40);
+  if (deduped.length) return _spv36AttachEpisodeIdentity(deduped.slice(0, 40), sourceTitle, mediaType, season, episode);
+  return _spv36AttachEpisodeIdentity(_spv216FallbackStreams(fallbacks).slice(0, 40), sourceTitle, mediaType, season, episode);
 }
 async function _resolveHtml(meta, mediaType, season, episode) {
   if (!meta || (!meta.title && !meta.tmdbId)) return [];
@@ -2787,7 +2841,7 @@ async function _resolveHtml(meta, mediaType, season, episode) {
         ? _spv221EpisodeTableState(html, resolvedDetailUrl, season, episode)
         : { marked: false, matches: false };
       if (episodeTableState.marked && !episodeTableState.matches && !(detailEpisodeMarker.marked && detailEpisodeMarker.matches)) continue;
-      const episodeHop = await _spv22ResolveEpisodeHop(html, resolvedDetailUrl, mediaType, season, episode);
+      const episodeHop = await _spv22ResolveEpisodeHop(html, resolvedDetailUrl, mediaType, season, episode, meta);
       if (episodeHop.length) streams.push(...episodeHop);
       if (episodeTableState.marked && !(detailEpisodeMarker.marked && detailEpisodeMarker.matches)) continue;
       const explicitPlayers = _spv15ExplicitPlayerAttrs(html, resolvedDetailUrl);
@@ -3919,7 +3973,7 @@ async function _resolveProviderValuePlan(meta, mediaType, season, episode) {
         const direct = urls.filter(_directMedia);
         if (direct.length) planStreams.push(..._streams(direct, payload.base || stepUrl));
         if (typeof scopedPayloadValue === "string") {
-          const episodeHop = await _spv22ResolveEpisodeHop(scopedPayloadValue, payload.base || stepUrl, mediaType, season, episode);
+          const episodeHop = await _spv22ResolveEpisodeHop(scopedPayloadValue, payload.base || stepUrl, mediaType, season, episode, meta);
           if (episodeHop.length) planStreams.push(...episodeHop);
         }
         const crawl = urls.filter(_crawlEligible).sort((a,b)=>_crawlUrlScore(b)-_crawlUrlScore(a));
@@ -4848,7 +4902,7 @@ async function _spv4ResolveDetail(detailUrl, meta, mediaType, season, episode, f
   // V24: every proof-backed HTML source family gets the same exact episodic
   // navigation contract before family-specific extraction. This is bounded to
   // same-origin links carrying the requested season/episode identity.
-  const exactEpisodeHop = await _spv22ResolveEpisodeHop(html, base, mediaType, season, episode);
+  const exactEpisodeHop = await _spv22ResolveEpisodeHop(html, base, mediaType, season, episode, meta);
   if (exactEpisodeHop.length) return exactEpisodeHop.slice(0, 40);
 
   if (family === "dle-full-story") {

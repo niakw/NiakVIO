@@ -80,6 +80,7 @@ def prepare_runtime() -> None:
         ROOT / "scripts" / "upgrade_mugiwara_episode_failclosed_v2.py",
         ROOT / "scripts" / "upgrade_manual_tv_live_regressions_v34.py",
         ROOT / "scripts" / "upgrade_provider_route_media_binding_v35.py",
+        ROOT / "scripts" / "upgrade_provider_episode_source_identity_v36.py",
     )
     for script in source_migrations:
         subprocess.run([sys.executable, str(script)], cwd=ROOT, check=True)
@@ -200,6 +201,7 @@ def main() -> int:
     store["provider_media_transport"] = "canonical-anime-v32"
     store["html_search_identity_coverage"] = "v33"
     store["dle_episode_variant_coverage"] = "v34"
+    store["episode_source_identity"] = "v36"
     sanitizer_version = current_stream_sanitizer_version()
     store["stream_sanitizer"] = f"v{sanitizer_version}"
     store["historical_static_knowledge_retained"] = max(0, len(static_rows) - len(current_ids))
@@ -212,7 +214,8 @@ def main() -> int:
         f"provider_js_seed=false upstream_js_seed=false runtime_reader=v{CURRENT_RUNTIME_READER_VERSION} "
         "route_sanitizer=v1 html_text_hardening=deterministic-scanner-v1 "
         f"movie_identity=v21.10 episode_identity=v22.1 manual_tv=v34 mugiwara_episode=v2 "
-        f"provider_media=canonical-anime-v32 html_search=v33 dle_episode_variants=v34 sanitizer=v{sanitizer_version}"
+        f"provider_media=canonical-anime-v32 html_search=v33 dle_episode_variants=v34 "
+        f"episode_source_identity=v36 sanitizer=v{sanitizer_version}"
     )
     return 0
 

@@ -32,8 +32,19 @@ assert.equal(managed.streams[0].niakvioIdentitySeason,1);
 assert.equal(managed.streams[0].niakvioIdentityEpisode,1);
 assert.equal(managed.streams[0].niakvioPresentationOnly,true);
 
+const baseMarkers='/* NIAKVIO_PROVIDER_BASE_OWNED_V3 */\n/* NIAKVIO_PROVIDER_EPISODE_SOURCE_IDENTITY_V36 */';
+const baseManaged=run(baseMarkers,sourceCoordinate);
+assert.equal(baseManaged.streams[0].niakvioIdentityAuthority,'provider-source-coordinate-v1');
+assert.equal(baseManaged.streams[0].niakvioIdentitySourceTitle,'Jujutsu Kaisen');
+assert.equal(baseManaged.streams[0].niakvioIdentitySeason,1);
+assert.equal(baseManaged.streams[0].niakvioIdentityEpisode,1);
+
 const spoofed=run('',sourceCoordinate);
 for(const key of ['niakvioIdentityAuthority','niakvioIdentitySourceTitle','niakvioIdentityMediaType','niakvioIdentitySeason','niakvioIdentityEpisode','niakvioPresentationOnly']) assert.equal(Object.hasOwn(spoofed.streams[0],key),false,key);
+const halfBase=run('/* NIAKVIO_PROVIDER_BASE_OWNED_V3 */',sourceCoordinate);
+assert.equal(Object.hasOwn(halfBase.streams[0],'niakvioIdentityAuthority'),false);
+const halfV36=run('/* NIAKVIO_PROVIDER_EPISODE_SOURCE_IDENTITY_V36 */',sourceCoordinate);
+assert.equal(Object.hasOwn(halfV36.streams[0],'niakvioIdentityAuthority'),false);
 const malformed=run(mugiMarkers,{...sourceCoordinate,niakvioIdentityEpisode:0});
 assert.equal(Object.hasOwn(malformed.streams[0],'niakvioIdentityAuthority'),false);
 

@@ -983,8 +983,16 @@ const MANAGED_IDENTITY_AUTHORITIES = Object.freeze({
     marker: 'NIAKVIO_TICKETED_ENCRYPTED_API_RUNTIME_V1',
   }),
   'provider-source-coordinate-v1': Object.freeze({
-    fix: 'STARTFIX:PROVIDER.MUGIWARASTREAM.PACKED.RUNTIME.V1',
-    marker: 'NIAKVIO_MUGIWARASTREAM_PACKED_RUNTIME_V1',
+    proofs: Object.freeze([
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.MUGIWARASTREAM.PACKED.RUNTIME.V1',
+        marker: 'NIAKVIO_MUGIWARASTREAM_PACKED_RUNTIME_V1',
+      }),
+      Object.freeze({
+        fix: 'NIAKVIO_PROVIDER_BASE_OWNED_V3',
+        marker: 'NIAKVIO_PROVIDER_EPISODE_SOURCE_IDENTITY_V36',
+      }),
+    ]),
   }),
 });
 
@@ -992,7 +1000,8 @@ function managedIdentityAuthorities(sourceText) {
   const text = String(sourceText || '');
   const out = new Set();
   for (const [authority, proof] of Object.entries(MANAGED_IDENTITY_AUTHORITIES)) {
-    if (text.includes(proof.fix) && text.includes(proof.marker)) out.add(authority);
+    const proofs = Array.isArray(proof.proofs) ? proof.proofs : [proof];
+    if (proofs.some((row) => row && text.includes(row.fix) && text.includes(row.marker))) out.add(authority);
   }
   return out;
 }
