@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "authority": "source-pinned-native-observation-only",
+  "sourceNiakvioSha": "13363dc11bd7fb9b3dcc238a9dadc90bac51c5ed",
+  "officialTvClientSha": "5c42715902560eefa80acf689319f095d571c9a6",
+  "sourceRunId": "46768449197",
+  "observationsComplete": false,
+  "observedProviders": 3,
+  "fixtureDisclosure": "canonical fixture slug only, no raw stream URL or request credentials",
+  "testedCases": [
+    {
+      "provider": "neko-sama",
+      "artifactId": 15551958255,
+      "fixture": "demon-slayer-kimetsu-no-yaiba-2019-s01e01",
+      "providerArtifactSha256": "8ab74f99ef736bf855e598b13efd758efe008a421c4a76de0775f24d3f04056e",
+      "sidecar": {
+        "streamCount": 1,
+        "identityMatches": 0,
+        "identityUnknown": 1,
+        "urlSha256": "73f9ec5bc01ef520e4c3f6abab019e076de1796e79a3b25f1dc53ea718d74cf2"
+      },
+      "client": {
+        "streamCount": 1,
+        "urlSha256": "dd3ff2afc3b8977fc1ce774c7e159057428c657ec25d6a88bf5f83e423616887",
+        "readerState": "ready",
+        "diagnosticPlayed": true,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "durationSeconds": 1421.131,
+        "independentHls": {
+          "state": "ok",
+          "httpStatus": 200,
+          "extm3u": true
+        },
+        "insidePlayerLiveCaptureReported": 2,
+        "insidePlayerExportedFrames": 0,
+        "frontendPlayerResultScreenshotSha256": "a548a1f0095a39c5d6c227f8b436f55fcef40fdf6bc0e247f0f0df4f49aa955f"
+      },
+      "observation": "Frontend player-result image shows an island scene with '3 YEARS AGO', inconsistent on visual inspection with expected Demon Slayer S01E01; this is a manual diagnostic hypothesis, not an automatic identity contradiction certificate.",
+      "verdict": "identity_unknown_and_cross_execution_stream_hash_divergence"
+    },
+    {
+      "provider": "french-manga",
+      "artifactId": 15552666783,
+      "fixture": "demon-slayer-kimetsu-no-yaiba-2019-s01e01",
+      "providerArtifactSha256": "208f46671beec8abd134ed416d2fdc4669ce64df8f7703f3766be5cb830f0a10",
+      "sidecar": {
+        "streamCount": 1,
+        "identityMatches": 0,
+        "identityUnknown": 1,
+        "urlSha256": "61028d86594a04a44c38c70f17371d8f9562e9414943b46a85dc9e0bd329bb15"
+      },
+      "client": {
+        "streamCount": 1,
+        "urlSha256": "7994683f03266183f383daa8960b563632c3594db8794d84bfab3803427cf9e6",
+        "readerState": "ready",
+        "diagnosticPlayed": true,
+        "videoWidth": 864,
+        "videoHeight": 488,
+        "durationSeconds": 9288.246,
+        "independentHls": {
+          "state": "dead",
+          "httpStatus": 403,
+          "extm3u": false
+        },
+        "insidePlayerLiveCaptureReported": 2,
+        "insidePlayerExportedFrames": 0,
+        "frontendPlayerResultScreenshotSha256": "d72af212155da13c1d0c40c47452fab58bf8d58627565f0c9d4ef31c8237cf8f"
+      },
+      "observation": "An unrelatedly long 2h34m48s video was read for an episodic 2019 anime target. The subsequent independent HLS probe returned 403 after production playback; classify transport differential separately, do not claim provider failure from post-player GET alone.",
+      "verdict": "identity_unknown_duration_suspicion_cross_execution_hash_drift_and_post_player_transport_differential"
+    },
+    {
+      "provider": "cinematheque-de-bretagne",
+      "artifactId": 15552458686,
+      "fixture": "guardians-of-the-galaxy-vol-2-2017",
+      "providerArtifactSha256": "85cc08570b332993cafc0fa4fd60996ee06ba17811a6664a47fb0d5df24238ac",
+      "sidecar": {
+        "identityMatches": 0,
+        "identityUnknown": 1
+      },
+      "client": {
+        "streamCount": 1,
+        "readerState": "ready",
+        "diagnosticPlayed": true,
+        "videoWidth": 720,
+        "videoHeight": 576,
+        "durationSeconds": 644.928,
+        "independentDirect": {
+          "state": "ok",
+          "httpStatus": 206
+        },
+        "insidePlayerLiveCaptureReported": 2,
+        "insidePlayerExportedFrames": 0,
+        "frontendPlayerResultScreenshotSha256": null
+      },
+      "observation": "Five movie fixtures tested; four returned zero streams. The one positive work requested a feature-length film but yielded a 10m45s archival-style media; captured player-result screenshot showed Android TV launcher rather than a movie frame.",
+      "verdict": "suspect_wrong_work_and_missing_visible_frame"
+    }
+  ],
+  "causalFamilies": {
+    "contentIdentityUnknown": 3,
+    "crossExecutionRawStreamUrlHashDivergence": 2,
+    "postPlayerTransportDifferential": 1,
+    "innerPlayerCaptureExportGap": 3,
+    "observedPlayerReadyNotSufficientForProductCertification": 3
+  },
+  "classificationGuard": {
+    "status": "diagnostic_only",
+    "requireIndependentSourceTitleAndExactEpisode": true,
+    "requireSameExecutionStreamIdentityJoin": true,
+    "requireMediaSegmentVerification": true,
+    "requireOfficialDecodedVisibleFrame": true,
+    "requiresMultipleWorkFixtures": true,
+    "cannotCountReadyOrHttp200AsProductSuccess": true
+  },
+  "productionMutationAuthority": false,
+  "publicationAllowed": false,
+  "nativePlaybackProofAuthority": false,
+  "sourcePrivateContentRetained": false,
+  "rawMediaUrlsRetained": false,
+  "cookiesHeadersTokensRetained": false,
+  "fullOkRepairsCertified": 0
+}

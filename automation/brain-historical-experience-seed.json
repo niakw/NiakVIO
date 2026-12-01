@@ -27,17 +27,23 @@
       "solutionClass": "source_owned_identity_provenance_replay",
       "transferableSignals": [
         "Exact Retest run 46768449284 (source 13363dc1) observed 17 lane rows: 9/10 providers returned transport-playable-looking media, only 2/10 providers had source identity match",
-        "Six positive non-FULL providers have generic media presentation labels, zero identity matches and insufficient_identity_metadata",
+        "Seven positive non-FULL providers have generic media presentation labels, zero identity matches and insufficient_identity_metadata",
         "The independent Retest result playable_unverified is an unknown identity, not wrong-content or FULL OK",
         "Mugiwarastream source-owned episode coordinates and MeowTV direct TMDB route are separate positive controls, not reusable provider host data",
-        "Inspect source-owned detail title plus exact season/episode path before attempting any identity provenance change"
+        "Inspect source-owned detail title plus exact season/episode path before attempting any identity provenance change",
+        "Official Android TV run 46768449197 at source 13363dc1: two independent provider-worker sidecar stream URL hashes differed from hashes actually selected by official client for the exact same fixture, despite identical provider JS SHA; cross-execution URL hashes must not be blindly equated",
+        "On Neko-Sama, native production reader reached READY at 1920x1080 and 23m41s, HLS 200, but source identity remained unknown and player-result image showed an unrelated-looking island scene",
+        "On French-Manga, native reader reached READY at 864x488 but a 2h34m48s stream was returned for a short anime episode; subsequent independent HLS GET was 403, not a basis to claim native failure or correct media",
+        "On Cinémathèque de Bretagne, movie corpus had one short 10m45s video for a feature-length requested work; frontend player-result image was Android TV launcher rather than a media frame"
       ],
       "avoid": [
         "classifying insufficient_identity_metadata as identity_mismatch without independent contradiction",
         "classifying playable_unverified as healthy or proof of a correct film/episode",
         "rewriting a source-backed label to the requested TMDB title and calling it independent proof",
         "loosening episode or season identity, copying arbitrary provider metadata, or unblocking production publication",
-        "replaying a historical strategy fingerprint without a new source-owned causal observation"
+        "replaying a historical strategy fingerprint without a new source-owned causal observation",
+        "assuming deterministic stream URL SHA across two independent provider invocations when session links are volatile; require same-execution correlation",
+        "treating an app player's first-frame READY telemetry as independent proof that the requested work was actually displayed"
       ],
       "evidence": [
         "repo-history"
