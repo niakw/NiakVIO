@@ -66,6 +66,10 @@ def export(report: dict[str, Any], census: dict[str, Any], *,
             or not isinstance(report.get("rows"), list)
             or len(report["rows"]) > MAX_EXPLICIT_LANE_ROWS):
         raise ValueError("only bounded explicit Retest can produce Brain observation")
+    selected_set = set(selected)
+    if any(isinstance(row, dict) and cid(row.get("provider_id")) not in selected_set
+           for row in report["rows"]):
+        raise ValueError("Retest rows may not escape the exact selected-provider cohort")
     census_rows = {
         cid(x.get("provider")): x for x in census.get("providers") or []
         if isinstance(x, dict)
