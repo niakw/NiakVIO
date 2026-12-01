@@ -153,7 +153,7 @@ assert 'playbackHeaders["Range"]' not in tv
 assert "--add-opens" not in tv
 assert "usesCleartextTraffic" not in tv
 
-reader_call = tv.index("val reader = probeNativePlayer(row.url, row.headers, row.type, 137)")
+reader_call = tv.index("val reader = probeNativePlayer(row.url, row.headers, row.type, 137, fixtureSlug)")
 transport_call = tv.index("val transport = probeTransport(row.url, row.headers)")
 assert reader_call < transport_call
 

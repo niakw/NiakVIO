@@ -1,3 +1,9 @@
+## 2026-12-01 — Native source-codegen contract on exact TV fixture argument
+
+- CORE - Workflow Gate run `46761518370` on `754ca7d2` failed at `tests/native_player_diagnostics_codegen_test.py:156`: `ValueError: substring not found` while searching for the obsolete four-argument TV `probeNativePlayer(row.url,row.headers,row.type,137)` call. The actual generated official-TV probe has a **fifth fixtureSlug argument** to bind live-frame capture to the exact requested fixture. Earlier assertions in the same file already checked the new signature and explicitly rejected the old four-argument form. This was an inconsistent test, not a provider decode regression.
+- Correct the ordering assertion to assert the **exact five-argument TV native reader call precedes transport probe**. Preserve all existing live screenshot timing, real production player, identity, secure headers, and mobile client checks. Do not make broad substring match or disable test. Current SHA needs a new gate run after commit.
+- Separate current product evidence: Neko-sama old TV run `46741900141` had Media3 READY and 1080p diagnostics but its sampled screenshots did not prove episode pixels, and retest `46747254012` on different source/fixtures was a live 0-stream failure. 0 new certified functional providers; do not promote.
+
 ## 2026-12-01 — Fingerprint compatibility correction: retain historical exact inputs, no sibling replay
 
 - After initial six-argument repair `7e540535`, comparison against the *prior* strategy-fingerprint module on identical current 109 KB generator bytes exposed a regression: fingerprint material for `external_player_script_request_bootstrap_v1`, `document_request_contract_mining_v2/v3`, and `provider_session_bootstrap_replay_v1` had changed by stripping the `source` argument, despite no executable change. That silently resurrects exhausted profiles and violates the strict Brain negative-memory policy. This was detected before accepting CI as proof.
