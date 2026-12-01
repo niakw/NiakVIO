@@ -135,7 +135,14 @@ def _run_planner_batch(base_payload: dict[str, Any], items: list[dict[str, Any]]
                     f"bridge={str(row.get('forcePlayerResponseContinuationBridge') is True).lower()} "
                     f"scope={str(row.get('forcePlayerResponseContinuationBridgeScope') or '')[:80] or 'none'} "
                     f"neg={max(0, int(row.get('negativeMemoryMatches') or 0))} "
-                    f"causal={str(row.get('forcePreferredCausalFailureClass') or '')[:96] or 'none'}",
+                    f"causal={str(row.get('forcePreferredCausalFailureClass') or '')[:96] or 'none'} "
+                    f"installed={str(row.get('forcePreferredCandidateInstalled') is True).lower()} "
+                    f"eligible={str(row.get('forcePreferredEligible') is True).lower()} "
+                    f"early={str(row.get('forcePreferredEarlyHintProfile') or 'none')[:90]} "
+                    f"early_selected={str(row.get('forcePreferredSelectedEarly') is True).lower()} "
+                    f"current_memory={max(0, int(row.get('forcePreferredProviderCurrentMemoryCount') or 0))} "
+                    f"attempt_memory={max(0, int(row.get('forcePreferredProviderAttemptMemoryCount') or 0))} "
+                    f"positive={str(row.get('forcePreferredPositiveReplayProfile') or 'none')[:90]}",
                     flush=True,
                 )
         return plans

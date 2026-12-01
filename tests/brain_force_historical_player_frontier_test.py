@@ -149,6 +149,45 @@ with tempfile.TemporaryDirectory(prefix="force-published-frontier-") as director
     assert actual_plan["forcePreferredSelected"] is True, actual_plan
     assert actual_plan["postExhaustionStrategyProfile"] == profile, actual_plan
 
+
+    # Exercise the production policy, durable negative memory, learned
+    # skills and historical priors. Synthetic defaults can mask the actual
+    # Deep planner scheduling conflict.
+    import os
+    from brain_repair_runtime import _planner_base_payload
+    production_payload = _planner_base_payload("deep")
+    production_payload.update({
+        "mode": "deep", "explorationChain": True,
+        "forcePreferredStrategy": profile,
+        "items": [{
+            "key": "published:shuttletv",
+            "candidate": planner_parent, "result": result, "state": {}
+        }],
+    })
+    live_input = work / "production-context-planner.json"
+    live_input.write_text(json.dumps(production_payload), encoding="utf-8")
+    live_run = subprocess.run(
+        ["node", str(PLANNER)], cwd=ROOT, input="", text=True,
+        env={**os.environ, "NUVIO_BRAIN_PLANNER_INPUT_FILE": str(live_input)},
+        capture_output=True, timeout=30, check=True,
+    )
+    live_plans = json.loads(live_run.stdout)
+    assert live_plans["plannerErrors"] == 0, live_plans
+    live = next(iter(live_plans["plans"].values()))
+    assert live["parentArtifactSha256"] == actual_digest, live
+    assert live["forcePlayerResponseContinuationBridge"] is True, live
+    assert live["forcePreferredSelected"] is True, {
+        key: live.get(key) for key in (
+            "forcePreferredRequested", "forcePreferredCandidateInstalled",
+            "forcePreferredEligible", "forcePreferredEarlyHintProfile",
+            "forcePreferredSelectedEarly", "forcePreferredSelected",
+            "postExhaustionStrategyProfile", "forcePreferredPositiveReplayProfile",
+            "forcePreferredProviderCurrentMemoryCount",
+            "forcePreferredProviderAttemptMemoryCount",
+            "parentAuthority", "forcePlayerResponseContinuationBridgeScope",
+        )
+    }
+
 print("FIELD_BRAIN_FORCE_RESPONSE_HISTORY exact_parent=true rematerialized_parent_one_shot=true "
       "current_parent_negative_veto=true untrusted_parent_refused=true foreign_provider_refused=true "
-      "real_published_stage_parent=true no_playback_authority=true")
+      "real_published_stage_parent=true production_context_replayed=true no_playback_authority=true")
