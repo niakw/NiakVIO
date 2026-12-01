@@ -161,6 +161,7 @@ for required_trigger in (
     "scripts/apply_provider_overrides.py",
     "scripts/normalize_core_media_policy.py",
     "scripts/provider_base_store.py",
+    "scripts/materialize_provider_base_v3_store.py",
     "scripts/materialize_provider_v3_all.py",
     "scripts/materialize_provider_v3_one.py",
     "scripts/reconcile_provider_static_authority.py",
