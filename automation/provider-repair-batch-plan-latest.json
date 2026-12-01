@@ -2,10 +2,9 @@
   "schemaVersion": 1,
   "sourceRunId": "46665362681",
   "sourceTriggerSha": "02add7c9707c258f878d24cdc92f86196f762dd1",
-  "unresolvedProviderCount": 66,
-  "dynamicVariantProviderCount": 7,
+  "unresolvedProviderCount": 65,
+  "dynamicVariantProviderCount": 6,
   "dynamicVariantProviders": [
-    "hindmoviez",
     "meowtv",
     "movish",
     "movix-fr",
@@ -14,6 +13,7 @@
     "stigstream"
   ],
   "lifecycleSuppressedDynamicProviders": [
+    "hindmoviez",
     "sadisflix"
   ],
   "dynamicVariantCurrentObservedProviders": [
@@ -119,8 +119,8 @@
     "zone-streaming",
     "zone-telechargement"
   ],
-  "dynamicVariantFallbackUsed": true,
-  "groupCount": 27,
+  "dynamicVariantFallbackUsed": false,
+  "groupCount": 26,
   "executionModel": {
     "default": "family/signature batch",
     "liveProbeConcurrency": "audit_provider_quick_yield ThreadPool",
@@ -967,38 +967,6 @@
       ],
       "dynamicVariantProviders": [
         "meowtv"
-      ],
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "variant-coverage|direct_media|runtime:direct_media|issue:provider_returned_wrong_content|depth:lookup",
-      "repairScope": "variant-coverage",
-      "runtimeFamilies": [
-        "direct_media"
-      ],
-      "runtimeFamilySignature": "direct_media",
-      "causalIssueSignature": "provider_returned_wrong_content",
-      "evidenceDepthSignature": "lookup",
-      "capabilityStrategy": "direct_media",
-      "evidenceDepths": [
-        "lookup"
-      ],
-      "dominantIssues": [
-        "provider_returned_wrong_content"
-      ],
-      "harnessTransportClasses": [],
-      "transportSignature": "not-applicable",
-      "providerCount": 1,
-      "providers": [
-        "hindmoviez"
-      ],
-      "action": "current execution proves playable output but fewer variants than the provider announced; keep publication authority unchanged and send completeness repair to Brain Learning",
-      "selectionAuthorities": [
-        "provider-census-sharded-latest.json:dynamic-variant-debt"
-      ],
-      "dynamicVariantProviders": [
-        "hindmoviez"
       ],
       "executionPolicy": "batch-first",
       "providerLocalFallback": "only-after-shared-profile-failure"
