@@ -4,9 +4,11 @@ from __future__ import annotations
 import importlib.util
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
 SCRIPT=ROOT/"scripts/select_native_target_fixtures.py"
 spec=importlib.util.spec_from_file_location("native_target_fixture_selection",SCRIPT)
 assert spec and spec.loader

@@ -365,6 +365,7 @@ jobs:
         run: |
           set -euo pipefail
           node --check niakvio/scripts/native_provider_identity_sidecar.cjs
+          python3 niakvio/tests/native_target_fixture_selection_test.py
           python3 niakvio/tests/native_evidence_codegen_pipeline_test.py
           echo "FIELD_NATIVE_TV_FAST_PREFLIGHT sidecar_syntax=valid generated_code_contract=valid compilation_attempt=not_started"
 
@@ -646,6 +647,8 @@ jobs:
         # declaring provider failure at an arbitrary harness deadline.
         env:
           NIAKVIO_ANDROID_PROVIDER_TIMEOUT_MS: ${{ matrix.provider != 'declared-type' && '60000' || '' }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 31

@@ -271,6 +271,8 @@ for needle in (
 
 sidecar_path = ROOT / "scripts/native_provider_identity_sidecar.cjs"
 assert "select_native_target_fixtures.py" in tv_suite
+assert "python3 niakvio/tests/native_target_fixture_selection_test.py" in workflow
+assert "TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}" in workflow
 assert 'TARGETED_CANONICAL_FILTER=1' in tv_suite
 assert "canonicalFixture(root,fixtureSlug)" in sidecar_path.read_text(encoding="utf-8")
 assert "canonicalFixture(root,fixtureSlug)" in (ROOT / "scripts/analyze_native_corpus_results.cjs").read_text(encoding="utf-8")
