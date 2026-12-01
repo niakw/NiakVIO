@@ -35,8 +35,8 @@ mkdir -p "$FRONT_DIR"
 rm -f "$FRONT_LOG" "$GRADLE_LOG" "$LOG"
 adb logcat -c || true
 # Save only structured official test events. Raw runtime/provider logcat
-  # can contain API credentials and signed media URLs; transient console
-  # diagnostics have a separate, enum-only sanitizer.
+# can contain API credentials and signed media URLs; transient console
+# diagnostics have a separate, enum-only sanitizer.
 adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V '*:S' > >(tee "$LOG") 2>&1 &
 LOGCAT_PID=$!
 bash "$FRONTEND_WATCHER" tv "$FRONT_DIR" "$FRONTEND_CAPTURE" > >(tee "$FRONT_LOG") 2>&1 &
