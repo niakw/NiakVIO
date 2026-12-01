@@ -2218,3 +2218,8 @@
 
 ## 2026-12-01 — Explicit ProviderBase fixed-point proof requested
 - Trigger retry 51 requests a Projection Reconcile on unchanged provider authority after the edge-triggered timestamp fix and semantic-test alignment. Expected authority result: no provider/projection byte delta and no publication solely from `materialized_at` / `clean_reconstruction_verified_at`.
+
+## 2026-12-01 — ProviderBase V36 CORE failure was a stale materializer assertion
+- CORE [46557376431](https://github.com/niakw/NiakVIO/actions/runs/46557376431) on `dafb5676` passed the actual V36 source/runtime checks, including `PROVIDER_EPISODE_SOURCE_IDENTITY_V36_RUNTIME_OK rows=1`, then failed only because `provider_episode_source_identity_v36_test.py` still required the obsolete direct assignment `store["episode_source_identity"] = "v36"`.
+- The current idempotent materializer intentionally records `"episode_source_identity": "v36"` in `desired_store` and commits it through `store.update(desired_store)`; this is the same semantic state and is required by the newer fixed-point timestamp/store architecture.
+- Updated the test to assert the semantic desired-store entry plus the centralized `store.update(desired_store)` application. No ProviderBase runtime, provider, manifest or identity behavior changes. **0 nouvelle réparation fonctionnelle certifiée** remains authoritative pending exact-byte French Manga/native proof.

@@ -131,6 +131,7 @@ assert source.count(", meta);") >= 3
 
 materializer = (ROOT / "scripts/materialize_provider_base_v3_store.py").read_text(encoding="utf-8")
 assert "upgrade_provider_episode_source_identity_v36.py" in materializer
-assert 'store["episode_source_identity"] = "v36"' in materializer
+assert '"episode_source_identity": "v36"' in materializer
+assert "store.update(desired_store)" in materializer
 
 print("ProviderBase V36 exact episode source-identity contract passed")
