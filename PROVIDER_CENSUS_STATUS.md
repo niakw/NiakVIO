@@ -3,7 +3,7 @@
 > Auto-generated from automation/provider-census-status.json. Probe interpretation belongs to Repair; WAF overlays are transport-only.
 
 Latest provider census state: **🟢 5 FULL OK · 🟡 1 PARTIAL OK · 🟦 1 CANDIDATE OK · 🔹 5 PROOF REFRESH REQUIRED · 🟪 6 ROUTE PROVEN · 🟣 22 CHAIN REACHED · 🔵 25 NO PROOF · 🟧 7 HARNESS MISMATCH · 🔴 2 REGRESSION PROVIDER · ⚫ 37 DISABLED** across **111 providers**.
-Evidence authority: Repair census run 46658320197 · SHA 0f377889cb2a · transport overlay 46658387958-waf-transport.
+Evidence authority: Repair census run 46658320197 · SHA 0f377889cb2a · transport overlay 46658940509-waf-transport.
 Playback proof freshness (this census only): FULL tested **5/5** · PARTIAL tested **1/1**. Untested FULL/PARTIAL rows are **carried prior playback evidence**, not a new playable-stream validation on this census SHA. The independent availability check is not interchangeable with decoded playback proof.
 Latest Repair/FORCE attempt: **run 46647043850** · selected **1** · candidates **0** · individual validation **not recorded** (aggregate gates passed) · Learning debt recorded **1** · result **experiment_variants_exhausted** (source census 46647043850-pre-repair; historical attempt, not current census proof).
 Symptomatic providers: **63** · automated repair queue: **11** · lifecycle disabled: **27** · authority rediscovery: **52** · harness/environment queue: **0** · harness mismatch: **0** · client transport gap: **0** · environment blocked: **0**.
