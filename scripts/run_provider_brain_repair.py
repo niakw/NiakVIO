@@ -1792,6 +1792,14 @@ def sanitized_brain(report: dict[str, Any]) -> dict[str, Any]:
                 "positiveProgramFingerprint": row.get("positiveProgramFingerprint"),
                 "forcePreferredRequested": row.get("forcePreferredRequested"),
                 "forcePreferredSelected": row.get("forcePreferredSelected") is True,
+                "forcePreferredCausalBridge": row.get("forcePreferredCausalBridge") is True,
+                "forcePlayerResponseContinuationBridge": row.get("forcePlayerResponseContinuationBridge") is True,
+                "forcePlayerResponseContinuationBridgeScope": str(
+                    row.get("forcePlayerResponseContinuationBridgeScope") or ""
+                ),
+                "forcePreferredCausalFailureClass": str(
+                    row.get("forcePreferredCausalFailureClass") or ""
+                ),
                 "postExhaustionStrategyProfile": row.get("postExhaustionStrategyProfile"),
                 "postExhaustionStrategyMethod": row.get("postExhaustionStrategyMethod"),
                 "postExhaustionSourceFailureClass": row.get("postExhaustionSourceFailureClass"),

@@ -653,20 +653,24 @@ function postExhaustionStrategyHint(failureClass, memoryRows, rotateEvery, prefe
 }
 
 
-function historicallyAttestedPlayerResponseContinuation(providerId, parentSha256) {
-  // Only an exact-parent, prior SOURCE-GENERATED execution may turn an old
-  // census search_gap into a one-shot media-extraction scheduling hypothesis.
-  // Read source-pinned, sanitized FORCE reports already persisted by Repair.
-  // No URL, headers, cookies, response bodies, or candidate source are loaded.
+function playerResponseContinuationHistoricalAttestation(providerId, parentSha256) {
+  // Prior SOURCE-GENERATED player HTML is scheduling evidence for one bounded
+  // continuation replay. Exact-parent evidence is strongest. A deterministic
+  // ProviderBase rematerialization may authorize ONE sandbox replay for the
+  // same provider on exact current published bytes; it transfers no playback
+  // or publication authority.
   const parent = stringValue(parentSha256).toLowerCase();
-  if (!/^[0-9a-f]{64}$/.test(parent) || !providerId) return false;
+  if (!/^[0-9a-f]{64}$/.test(parent) || !providerId) {
+    return { attested: false, scope: "" };
+  }
   let names = [];
   try {
     names = fs.readdirSync("automation")
       .filter((name) => /^provider-brain-repair-[0-9]{8,18}\.json$/.test(name))
       .sort((a, b) => Number(b.match(/[0-9]{8,18}/)?.[0] || 0) - Number(a.match(/[0-9]{8,18}/)?.[0] || 0))
-      .slice(0, 64);
-  } catch (_error) { return false; }
+      .slice(0, 128);
+  } catch (_error) { return { attested: false, scope: "" }; }
+  let sameProviderAttested = false;
   for (const name of names) {
     let report;
     try { report = JSON.parse(fs.readFileSync("automation/" + name, "utf8")); }
@@ -699,25 +703,36 @@ function historicallyAttestedPlayerResponseContinuation(providerId, parentSha256
           || finiteNumber(bounded.successfulPlayerResponseDelta, 0)
             !== finiteNumber(hint.successfulPlayerResponseDelta, 0)) continue;
         const attempts = asArray(brain.attemptDiagnostics).filter(isRecord);
-        const generated = new Set(attempts.filter((row) => (
-          stringValue(row.provider).toLowerCase() === providerId
-          && stringValue(row.phase) === "attempts"
-          && stringValue(row.status) === "generated"
-          && stringValue(row.profile) === hint.sourceProfile
-          && stringValue(row.parentSha256).toLowerCase() === parent
-          && /^[0-9a-f]{64}$/.test(stringValue(row.repairSha256).toLowerCase())
-        )).map((row) => stringValue(row.repairSha256).toLowerCase()));
-        if (!generated.size) continue;
-        if (attempts.some((row) => (
-          stringValue(row.provider).toLowerCase() === providerId
-          && stringValue(row.phase) === "exploration_progress"
-          && stringValue(row.profile) === hint.sourceProfile
-          && generated.has(stringValue(row.repairSha256).toLowerCase())
-        ))) return true;
+        const generated = new Map();
+        for (const row of attempts) {
+          if (stringValue(row.provider).toLowerCase() !== providerId
+            || stringValue(row.phase) !== "attempts"
+            || stringValue(row.status) !== "generated"
+            || stringValue(row.profile) !== hint.sourceProfile) continue;
+          const generatedParent = stringValue(row.parentSha256).toLowerCase();
+          const repair = stringValue(row.repairSha256).toLowerCase();
+          if (/^[0-9a-f]{64}$/.test(generatedParent)
+            && /^[0-9a-f]{64}$/.test(repair)) {
+            generated.set(repair, generatedParent);
+          }
+        }
+        for (const row of attempts) {
+          if (stringValue(row.provider).toLowerCase() !== providerId
+            || stringValue(row.phase) !== "exploration_progress"
+            || stringValue(row.profile) !== hint.sourceProfile) continue;
+          const repair = stringValue(row.repairSha256).toLowerCase();
+          if (!generated.has(repair)) continue;
+          if (generated.get(repair) === parent) {
+            return { attested: true, scope: "exact-parent" };
+          }
+          sameProviderAttested = true;
+        }
       }
     }
   }
-  return false;
+  return sameProviderAttested
+    ? { attested: true, scope: "same-provider-rematerialized" }
+    : { attested: false, scope: "" };
 }
 
 function canonicalFailureClass(value) {
@@ -1429,17 +1444,31 @@ function buildPlan(item) {
   // The reports are bound to current parent bytes, generated child bytes, and
   // a matching sandbox-only causal progression. Exact implementation negative
   // memory is still enforced by postExhaustionStrategyHint below.
-  const forcePlayerResponseContinuationBridge = (
+  const forcePlayerResponseContinuationAttestation = (
     explorationMode && !learningMode
     && forcePreferredProfile === "player_response_continuation_v1"
-    && historicallyAttestedPlayerResponseContinuation(
-      providerId, candidate.parentArtifactSha256,
+  )
+    ? playerResponseContinuationHistoricalAttestation(
+        providerId, candidate.parentArtifactSha256,
+      )
+    : { attested: false, scope: "" };
+  const forcePlayerResponseContinuationBridge = Boolean(
+    forcePlayerResponseContinuationAttestation.attested
+    && (
+      forcePlayerResponseContinuationAttestation.scope === "exact-parent"
+      || (
+        forcePlayerResponseContinuationAttestation.scope === "same-provider-rematerialized"
+        && stringValue(candidate.parentAuthority).toLowerCase()
+          === "published-exact-current-bytes"
+      )
     )
   );
-  // A source-attested response continuation is not interchangeable with other
-  // terminal-media executors. Family membership alone cannot authorize an
-  // explicit FORCE replay against a different provider or parent digest.
-  // Keep this guard even when the base experiment budget is exhausted.
+  const forcePlayerResponseContinuationBridgeScope = forcePlayerResponseContinuationBridge
+    ? stringValue(forcePlayerResponseContinuationAttestation.scope)
+    : "";
+  // Cross-parent attestation authorizes only one sandbox experiment on exact
+  // current published bytes. It does not assert that the old player frontier
+  // survived rematerialization; the replay itself must prove that.
   const forcePreferredProvenanceReady = (
     forcePreferredProfile !== "player_response_continuation_v1"
     || forcePlayerResponseContinuationBridge
@@ -1973,6 +2002,7 @@ function buildPlan(item) {
     forcePreferredSelected,
     forcePreferredCausalBridge: forcePreferredMediaBridge,
     forcePlayerResponseContinuationBridge,
+    forcePlayerResponseContinuationBridgeScope,
     forcePreferredCausalFailureClass: stringValue(forcePreferredCausalFailureClass),
     learningPreferredRequested: learningPreferredProfile,
     learningPreferredFailureClass,
