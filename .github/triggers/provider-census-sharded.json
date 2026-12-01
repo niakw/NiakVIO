@@ -1,17 +1,25 @@
 {
   "schemaVersion": 2,
   "scope": "unresolved",
-  "reason": "Source-pinned current published provider bytes; diagnose Hindmoviez FULL OK->PARTIAL OK historical SHA mismatch and movie returned_unplayable (tv retained OK) with independent MeowTV positive control, without rematerializing or publishing providers.",
+  "reason": "Read-only batch of 10 easiest validation candidates: five historical FULL OK healthy baselines, one anime candidate already returning streams, four PROOF REFRESH REQUIRED with current positive extraction. Prefer fast identity-safe extraction validation first, only next promote native player/terminal media after exact-season/movie/stream correlation; avoid regenerating providers without observed code defect.",
   "requestedAt": "2026-12-01",
-  "validation": "hindmoviez-historical-byte-staleness-vs-current-lane-v1",
+  "validation": "ten-provider-easy-candidate-current-byte-validation-v1",
   "source": "niakvio-brain-causal-proof-refresh",
   "targetProviders": [
-    "hindmoviez",
-    "meowtv"
+    "castle",
+    "internet-archive",
+    "meowtv",
+    "mugiwarastream",
+    "webflix",
+    "french-manga",
+    "kurage",
+    "neko-sama",
+    "papadustream",
+    "purstream"
   ],
   "allowPendingTargets": false,
-  "requiredEvidence": "Record exact current manifest + provider byte SHA, per-lane source fixture identity, returned streams, terminal/reader evidence independently; distinguish skipped stale proof, parsing/extraction and network. Targeted overlay must not supersede fleet SHA/status. Zero playback certification without native player.",
-  "retryRevision": 29,
-  "fullRefreshRevision": 29,
-  "requestedSourceParent": "a75d08c83f6377d876ef4baeca92af3dd5ac5341"
+  "requiredEvidence": "Per-provider sourceRef and SHA of exact manifest JS, per-lane movie/season/episode identity, reliable terminal HTTP and playback/decoder evidence in separate official client replay. No production FULL OK promotion on HTTP 2xx, URL only, counted streams, or lab playable_unverified.",
+  "retryRevision": 30,
+  "fullRefreshRevision": 30,
+  "requestedSourceParent": "fc9660d11dc9bb3a8e86632f8babe5a6fa0742dc"
 }
