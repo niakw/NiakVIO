@@ -136,11 +136,15 @@ const memberVariant = generator.replace(
 );
 assert.notEqual(generatorMaterial(generator, "player_response_continuation_v1"),
   generatorMaterial(memberVariant, "player_response_continuation_v1"));
+// The live generator now has a sixth pageHtml argument for DOM discovery.
+// Removing only the continuation-owned 'source' argument must affect that
+// implementation, while retaining the shared HTML argument on every sibling.
 const oldSourceArg = generator
-  .replaceAll("jsStaticUrlCandidates(urlExpr,vars,decls,page,source)",
-              "jsStaticUrlCandidates(urlExpr,vars,decls,page)")
-  .replace("function jsStaticUrlCandidates(expr,vars,decls,page,source){",
-           "function jsStaticUrlCandidates(expr,vars,decls,page){");
+  .replaceAll("jsStaticUrlCandidates(urlExpr,vars,decls,page,source,documentHtml||html)",
+              "jsStaticUrlCandidates(urlExpr,vars,decls,page,documentHtml||html)")
+  .replace("function jsStaticUrlCandidates(expr,vars,decls,page,source,pageHtml){",
+           "function jsStaticUrlCandidates(expr,vars,decls,page,pageHtml){");
+assert.notEqual(oldSourceArg, generator, "source-argument diagnostic must modify executable generator bytes");
 for (const sibling of [
   "external_player_script_request_bootstrap_v1",
   "document_request_contract_mining_v2",
@@ -277,7 +281,7 @@ for (const unaffected of ["document_request_contract_mining_v1","player_media_ex
 }
 console.log("Brain scripted request-contract V2 fingerprint isolation passed");
 
-const conditionalUrlNeedle = "function jsStaticUrlCandidates(expr,vars,decls,page,source){";
+const conditionalUrlNeedle = "function jsStaticUrlCandidates(expr,vars,decls,page,source,pageHtml){";
 assert(generator.includes(conditionalUrlNeedle), "bounded conditional URL compiler missing from generator");
 const conditionalUrlChanged = generator.replace(
   conditionalUrlNeedle,

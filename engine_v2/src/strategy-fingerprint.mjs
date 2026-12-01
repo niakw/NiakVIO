@@ -237,13 +237,17 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
     // Normalize it for historical sibling fingerprints; do not make unchanged
     // external bootstrap and document-mining implementations look new.
     scoped = scoped
+      // Page HTML is genuinely shared by the scripted parser families;
+      // 'source' is consumed only by continuation's literal RHS recovery.
+      // Normalize that one argument on siblings without dropping pageHtml
+      // (which would incorrectly hide a real shared parser mutation).
       .replace(
-        "function jsStaticUrlCandidates(expr,vars,decls,page,source){",
-        "function jsStaticUrlCandidates(expr,vars,decls,page){",
+        "function jsStaticUrlCandidates(expr,vars,decls,page,source,pageHtml){",
+        "function jsStaticUrlCandidates(expr,vars,decls,page,pageHtml){",
       )
       .replaceAll(
-        "jsStaticUrlCandidates(urlExpr,vars,decls,page,source)",
-        "jsStaticUrlCandidates(urlExpr,vars,decls,page)",
+        "jsStaticUrlCandidates(urlExpr,vars,decls,page,source,documentHtml||html)",
+        "jsStaticUrlCandidates(urlExpr,vars,decls,page,documentHtml||html)",
       );
   }
   if (wanted !== "media_response_shape_inference_v1") {
