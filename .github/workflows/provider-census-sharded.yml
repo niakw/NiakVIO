@@ -706,6 +706,10 @@ jobs:
               batch_args+=(--fallback-sharded-census automation/provider-census-sharded-latest.json)
             fi
             "${batch_args[@]}"
+            # Difficulty scores are regenerated from this same exact census
+            # and the same-run family plan. Never carry scores across SHAs.
+            python scripts/rank_provider_repair_difficulty.py
+            python tests/provider_repair_difficulty_test.py
             if [ -z "$TARGET_PROVIDERS" ]; then
               cp /tmp/provider-authority-status.json automation/provider-authority-status.json
             else
@@ -767,6 +771,8 @@ jobs:
               automation/current-bytes-full-provider-census-latest-summary.json \
               automation/provider-census-status.json \
               automation/provider-repair-batch-plan-latest.json \
+              automation/provider-repair-difficulty-latest.json \
+              docs/PROVIDER_REPAIR_DIFFICULTY.md \
               automation/provider-census-proof-history.json \
               automation/provider-authority-status.json \
               "automation/provider-waf-browser-session-${run_id}.json" \

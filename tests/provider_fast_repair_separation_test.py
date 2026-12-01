@@ -47,6 +47,15 @@ eligible = mod.selected_targets(cohort_status, set())
 chosen, postponed = mod.proof_first_cohort(cohort_status, eligible, limit=10)
 assert len(chosen) == 10 and set(postponed) == {"shuttletv", "french-anime"}, (chosen, postponed)
 assert chosen[:2] == ["french-manga", "papadustream"], chosen
+# Among identical causal tiers, lower current-census difficulty goes first,
+# never grants new Repair eligibility and retains explicit caller scope.
+ordered_tie, deferred_tie = mod.proof_first_cohort(
+    cohort_status, eligible, limit=10,
+    difficulty={"primewire": 1, "nakios": 2, "corsflix": 3},
+)
+assert ordered_tie.index("primewire") < ordered_tie.index("nakios") < ordered_tie.index("corsflix")
+assert set(ordered_tie) | set(deferred_tie) == set(eligible)
+
 assert chosen[2:5] == ["corsflix", "nakios", "primewire"], chosen
 assert chosen[5:7] == ["anikototv", "moiflix"], chosen
 assert set(chosen) | set(postponed) == set(eligible)

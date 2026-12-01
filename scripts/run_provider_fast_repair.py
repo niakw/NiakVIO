@@ -23,6 +23,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from brain_network_memory import sanitize_player_response_fields, sanitize_response_kinds
+from rank_provider_repair_difficulty import grade as provider_difficulty_grade
 
 ROOT = SCRIPT_DIR.parent
 STATUS = ROOT / "automation" / "provider-census-status.json"
@@ -141,6 +142,7 @@ def proof_first_cohort(
     providers: list[str],
     *,
     limit: int = 10,
+    difficulty: dict[str, int] | None = None,
 ) -> tuple[list[str], list[str]]:
     """Select a bounded, reproducible near-proof cohort before complex cases.
 
@@ -182,7 +184,10 @@ def proof_first_cohort(
             tier = 5
         else:
             tier = 6
-        return (tier, -positive_lanes, provider)
+        extra = (difficulty or {}).get(provider)
+        if extra is None:
+            extra = provider_difficulty_grade(row)
+        return (tier, int(extra), -positive_lanes, provider)
 
     ordered = sorted({cid(value) for value in providers if cid(value)}, key=priority)
     cap = max(1, min(int(limit), 10))
@@ -252,9 +257,26 @@ def main() -> int:
     )
     cohort_deferred: list[str] = []
     if not requested:
+        # Difficulty snapshots are only an ordering hint for *eligible* Repair
+        # providers. Reject stale census/SHA; never expand repairQueue.
+        difficulty: dict[str, int] = {}
+        rating_path = ROOT / "automation/provider-repair-difficulty-latest.json"
+        if rating_path.is_file():
+            rating = load(rating_path)
+            if (str(rating.get("sourceCensusRunId") or "") == str(status_before.get("runId") or "")
+                and str(rating.get("sourceCensusSha") or "").casefold() == str(status_before.get("triggerSha") or "").casefold()):
+                difficulty = {
+                    cid(row.get("provider")): int(row.get("difficulty"))
+                    for row in rating.get("providers") or []
+                    if isinstance(row, dict)
+                    and cid(row.get("provider")) in queue_now
+                    and isinstance(row.get("difficulty"), int)
+                    and 1 <= row["difficulty"] <= 10
+                }
         targets, cohort_deferred = proof_first_cohort(
-            status_before, targets, limit=10,
+            status_before, targets, limit=10, difficulty=difficulty,
         )
+        print(f"FIELD_PROVIDER_FAST_REPAIR_DIFFICULTY source={'current-census' if difficulty else 'fallback-live-score'} rated={len(difficulty)} publication_authority=false", flush=True)
         print(
             "FIELD_PROVIDER_FAST_REPAIR_COHORT_TEN "
             f"selected={len(targets)} deferred={len(cohort_deferred)} "
