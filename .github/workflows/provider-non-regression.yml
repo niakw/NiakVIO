@@ -212,6 +212,10 @@ jobs:
           python scripts/reconcile_provider_domain_metadata.py --rebuild
           python scripts/materialize_provider_base_v3_store.py
           python scripts/materialize_provider_v3_all.py
+          # materialize_provider_v3_all rewrites canonical provider filenames in
+          # manifest.json. Reproject Global/VF/no-anime atomically before any
+          # validator reads the Global+France union.
+          python scripts/generate_language_manifests.py --manifest manifest.json --report health-report.json
           python scripts/validate_published_provider_config.py
           python tests/provider_js_lego_ownership_test.py
 

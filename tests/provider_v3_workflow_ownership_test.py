@@ -237,6 +237,12 @@ for required in (
 ):
     assert required in nonreg, f"non-regression ownership missing: {required}"
 assert "pull_request:" in nonreg and "branches: [main]" in nonreg
+_nonreg_materialize = nonreg.index("python scripts/materialize_provider_v3_all.py")
+_nonreg_reproject = nonreg.index("python scripts/generate_language_manifests.py --manifest manifest.json --report health-report.json", _nonreg_materialize)
+_nonreg_validate = nonreg.index("python scripts/validate_published_provider_config.py", _nonreg_reproject)
+assert _nonreg_materialize < _nonreg_reproject < _nonreg_validate, (
+    "non-regression must restore Global/VF/no-anime projection parity before validation"
+)
 # audit_provider_quick_yield has no historical/all switch by design: its complete
 # census is the exact current manifest. Lock that structural ownership instead of
 # requiring a dead CLI flag that the census never accepted.
