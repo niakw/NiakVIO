@@ -383,6 +383,55 @@ assert mod.generic_unadvised_learning_handoff(
     generic_summary,[],{"y"}
 )==set()
 
+# Real 46673555134 cohort: a current-byte candidate classified healthy and a
+# no-profile evidence plan consumed all 3 waves. Neither generated mutations.
+# Send the former to source-pinned player proof, the latter to independent
+# Learning, without pretending either is a repaired provider.
+nonexec_plans = {
+    "plans": {
+        "published:healthy": {
+            "providerId": "healthy", "action": "none",
+            "failureClass": "healthy", "allowedProfiles": [],
+        },
+        "published:evidence": {
+            "providerId": "evidence", "action": "collect-more-evidence",
+            "failureClass": "unknown_failure", "allowedProfiles": [],
+        },
+        "published:empty": {
+            "providerId": "empty", "action": "probe-targeted-repair",
+            "failureClass": "media_extraction_gap", "allowedProfiles": [],
+        },
+        "published:working": {
+            "providerId": "working", "action": "probe-targeted-repair",
+            "failureClass": "media_extraction_gap",
+            "allowedProfiles": ["document_request_contract_mining_v2"],
+        },
+        "published:network": {
+            "providerId": "network", "action": "collect-more-evidence",
+            "failureClass": "transport_blocked", "allowedProfiles": [],
+        },
+        "published:accepted": {
+            "providerId": "accepted", "action": "none",
+            "failureClass": "healthy", "allowedProfiles": [],
+        },
+        "published:fixed": {
+            "providerId": "fixed", "action": "none",
+            "failureClass": "healthy", "allowedProfiles": [],
+        },
+    }
+}
+assert mod.non_executable_plan_disposition(
+    nonexec_plans, [{"provider": "accepted"}], {"fixed"}, {"network"}
+) == ({"healthy"}, {"evidence", "empty"})
+assert mod.non_executable_plan_disposition(
+    nonexec_plans, [{"provider": "healthy"}], {"fixed"}, {"network"}
+) == ({"accepted"}, {"evidence", "empty"})
+assert mod.non_executable_plan_disposition(
+    {"plans": {"x": {"providerId": "network", "action": "deferred_retry"}}},
+    [], set(), {"network"},
+) == (set(), set())
+assert mod.non_executable_plan_disposition({"plans": {}}, [], set()) == (set(), set())
+
 advisor_summary={
     "plans":{
         "published:advisor":{

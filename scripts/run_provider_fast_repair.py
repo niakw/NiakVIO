@@ -388,6 +388,12 @@ def main() -> int:
         "learnHandoffProviders": learn_handoff,
         "brainLearningPreferredHandoffs": preferred_handoffs,
         "brainNoProgressReason": brain.get("noProgressReason"),
+        "proofValidationOnlyProviders": sorted({
+            cid(x) for x in brain.get("proofValidationOnlyProviders") or [] if cid(x)
+        }),
+        "nonExecutableLearningProviders": sorted({
+            cid(x) for x in brain.get("nonExecutableLearningProviders") or [] if cid(x)
+        }),
         "brainTimeBudgetExhausted": brain.get("timeBudgetExhausted") is True,
         "cohortDeferredProviders": cohort_deferred,
         "cohortCapacity": 10,

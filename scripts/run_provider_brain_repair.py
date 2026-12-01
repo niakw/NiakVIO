@@ -1369,6 +1369,53 @@ def generic_unadvised_learning_handoff(
     return out
 
 
+
+def non_executable_plan_disposition(
+    brain_summary: dict[str, Any],
+    accepted: list[dict[str, Any]],
+    fixed: set[str],
+    harness_differential: set[str] | None = None,
+) -> tuple[set[str], set[str]]:
+    """Partition observation-only plans from executable Brain Repair.
+
+    Current-byte healthy/no-action means *player proof still needs validation*,
+    never a newly repaired provider. An absent executable profile/action is
+    independent Learning debt, never an excuse to rerun the same no-op in the
+    next wave. Exclude harness/network differential cases: client transport
+    diagnosis owns those and must not mutate provider code.
+    """
+    # PROVIDER_BRAIN_NO_EXECUTABLE_WAVE_ROTATION_V1
+    accepted_providers = {
+        cid(row.get("provider"))
+        for row in accepted
+        if isinstance(row, dict) and cid(row.get("provider"))
+    }
+    blocked = {cid(value) for value in (harness_differential or set()) if cid(value)}
+    validation_only: set[str] = set()
+    learning_debt: set[str] = set()
+    for plan in (brain_summary.get("plans") or {}).values():
+        if not isinstance(plan, dict):
+            continue
+        provider = cid(plan.get("providerId"))
+        if (
+            not provider or provider in accepted_providers
+            or provider in fixed or provider in blocked
+        ):
+            continue
+        action = str(plan.get("action") or "").strip().casefold()
+        failure = str(plan.get("failureClass") or "").strip().casefold()
+        profiles = [
+            str(value or "").strip()
+            for value in plan.get("allowedProfiles") or []
+            if str(value or "").strip()
+        ]
+        if action == "none" and failure == "healthy" and not profiles:
+            validation_only.add(provider)
+        elif action != "probe-targeted-repair" or not profiles:
+            learning_debt.add(provider)
+    return validation_only, learning_debt
+
+
 def unexecutable_llm_advisor_handoff(
     brain_summary: dict[str, Any],
     *,
@@ -2136,6 +2183,8 @@ def main() -> int:
     all_fixed: set[str] = set()
     all_lab_only: set[str] = set()
     all_deferred: set[str] = set()
+    all_proof_validation_only: set[str] = set()
+    all_non_executable: set[str] = set()
     all_harness_differential: set[str] = set()
     all_compiled_programs: set[str] = set()
     all_program_compile_failures: dict[str, str] = {}
@@ -2164,6 +2213,8 @@ def main() -> int:
             accepted_this_wave: list[dict[str, Any]] = []
             fixed_this_wave: set[str] = set()
             deferred_this_wave: set[str] = set()
+            proof_validation_this_wave: set[str] = set()
+            non_executable_this_wave: set[str] = set()
             advisor_rotation_this_wave: set[str] = set()
             batch_reports: list[dict[str, Any]] = []
             memory_before = repair_memory_fingerprint()
@@ -2300,6 +2351,23 @@ def main() -> int:
                 unexecutable_llm_handoff = unexecutable_llm_advisor_handoff(
                     brain_summary,
                 )
+                validation_only, non_executable_learning = non_executable_plan_disposition(
+                    brain_summary,
+                    accepted,
+                    fixed,
+                    harness_differential,
+                )
+                proof_validation_this_wave.update(validation_only)
+                non_executable_this_wave.update(non_executable_learning)
+                if validation_only or non_executable_learning:
+                    print(
+                        "FIELD_PROVIDER_BRAIN_NO_EXECUTABLE_PLAN "
+                        f"wave={wave} validation_only={','.join(sorted(validation_only)) or 'none'} "
+                        f"learning_debt={','.join(sorted(non_executable_learning)) or 'none'} "
+                        "generated_provider_repair=false",
+                        flush=True,
+                    )
+                deferred.update(non_executable_learning)
                 generic_learning_handoff.difference_update(harness_differential)
                 unexecutable_llm_handoff.difference_update(harness_differential)
                 deferred.update(generic_learning_handoff)
@@ -2327,8 +2395,8 @@ def main() -> int:
                 dynamic_advisor_rotation = executed_advisor_rotation_pending(brain_summary)
                 advisor_rotation_pending = {
                     provider for provider in deferred
-                    if provider in untried_advisor
-                    or provider in dynamic_advisor_rotation
+                    if (provider in untried_advisor or provider in dynamic_advisor_rotation)
+                    and provider not in non_executable_learning
                 }
 
                 # A real coded post-exhaustion child must be allowed to replan
@@ -2359,6 +2427,8 @@ def main() -> int:
                     - accepted_providers
                     - fixed
                     - harness_differential
+                    - validation_only
+                    - non_executable_learning
                 )
                 captured_carryover = capture_cross_wave_exploration_parents(
                     stage,
@@ -2388,6 +2458,8 @@ def main() -> int:
                     "fixedInLab": sorted(fixed),
                     "harnessDifferentialProviders": sorted(harness_differential),
                     "deferredToLearning": sorted(deferred),
+                    "proofValidationOnly": sorted(validation_only),
+                    "nonExecutableLearningHandoff": sorted(non_executable_learning),
                     "genericLearningHandoff": sorted(generic_learning_handoff),
                     "unexecutableLlmHandoff": sorted(unexecutable_llm_handoff),
                     "advisorRotationPending": sorted(advisor_rotation_pending),
@@ -2453,11 +2525,14 @@ def main() -> int:
             all_fixed.update(effective_fixed_this_wave)
             all_lab_only.update(lab_only_this_wave)
             all_deferred.update(deferred_this_wave)
+            all_proof_validation_only.update(proof_validation_this_wave)
+            all_non_executable.update(non_executable_this_wave)
             remaining = [
                 provider for provider in remaining
                 if (
                     provider not in effective_fixed_this_wave
                     and provider not in deferred_this_wave
+                    and provider not in proof_validation_this_wave
                     and provider not in all_harness_differential
                 )
             ]
@@ -2493,6 +2568,8 @@ def main() -> int:
                 "durableMaterializeTargets": sorted(materialize_targets_this_wave),
                 "deferredToLearningCount": len(deferred_this_wave),
                 "deferredToLearning": sorted(deferred_this_wave),
+                "proofValidationOnly": sorted(proof_validation_this_wave),
+                "nonExecutableLearningHandoff": sorted(non_executable_this_wave),
                 "advisorRotationPending": sorted(advisor_rotation_this_wave),
                 "evolvedStrategyRotationPending": sorted(evolved_rotation_priority),
                 "evolvedStrategyExecutedCounts": dict(sorted(evolved_rotation_counts.items())),
@@ -2677,6 +2754,8 @@ def main() -> int:
             "acceptedProgramCompiledProviders": sorted(all_compiled_programs),
             "acceptedProgramCompileFailures": dict(sorted(all_program_compile_failures.items())),
             "fixedInLabProviders": sorted(all_fixed),
+            "proofValidationOnlyProviders": sorted(all_proof_validation_only),
+            "nonExecutableLearningProviders": sorted(all_non_executable),
         "labOnlyWithoutCompiledRepairProviders": sorted(all_lab_only),
             "harnessDifferentialProviders": sorted(all_harness_differential),
             "harnessDifferentialProviderCount": len(all_harness_differential),
@@ -2707,6 +2786,8 @@ def main() -> int:
             f"raw_lab_accepted={len(all_raw_lab_accepted)} "
             f"fixed_lab={len(all_fixed)} harness_differential={len(all_harness_differential)} "
             f"deferred_learning={len(all_deferred - all_harness_differential)} "
+            f"proof_validation_only={len(all_proof_validation_only)} "
+            f"non_executable={len(all_non_executable)} "
             f"remaining={len(remaining)} waves={len(wave_reports)} "
             f"time_budget_exhausted={str(time_budget_exhausted).lower()} "
             f"processed={len(processed_providers)}"
