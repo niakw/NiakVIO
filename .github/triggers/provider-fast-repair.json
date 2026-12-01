@@ -1,17 +1,22 @@
 {
   "schemaVersion": 1,
   "targetProviders": [
-    "corsflix",
-    "primewire"
+    "primewire",
+    "shuttletv",
+    "anime-sama",
+    "anikototv",
+    "moiflix",
+    "frenchstream"
   ],
-  "waves": 1,
-  "timeBudgetSeconds": 1200,
-  "maxRoundsPerBatch": 1,
+  "waves": 3,
+  "timeBudgetSeconds": 2400,
+  "maxRoundsPerBatch": 2,
   "publishValidated": true,
   "architectureForce": false,
-  "reason": "Causal-family scheduler proof on the exact terminal-extraction mixed_embed_resolver sibling pair Corsflix/PrimeWire. PrimeWire has byte-pinned Learning evidence on current published SHA 81ee0287ce650b13...e602 that reached player (54/54 provider requests); the new scheduler must prefer that exact-current causal frontier over a shallower sibling. One wave/one round only; any provider repair still requires playable identity-safe current-byte proof.",
-  "sourceCensusRunId": "46281039622-post-repair-candidate",
-  "sourceCensusSha": "b9ab5d4da652d929e27ba10b2d7215341279a217",
-  "requestedAt": "2026-11-29T16:28:00+01:00",
-  "retry": 76
+  "reason": "Multi-candidate Brain-first cohort with bounded 3 waves x 2 deep rounds, six repairQueue representatives spanning terminal-extraction chain (PrimeWire), lookup continuation (Shuttletv), timeout regression (Anime-Sama), anime HTTP route (AnikotoTV), HTTP/backend route (Moiflix), and search zero-result (FrenchStream). Preserve negative memory, use source-pinned current bytes and causal novelty to rotate, accept only compiled identity-correct current-byte player proofs and current-manifest nonregression. Never treat CI success or mere stream URL as a repair. No manually patched provider and no direct force profile; learning handoff if exhausted.",
+  "sourceCensusRunId": "46668389548",
+  "sourceCensusSha": "7151e36f22db86eba27fc5152c136ef421ef3714",
+  "requestedAt": "2026-12-01T15:22:00+01:00",
+  "retry": 77,
+  "requestedSourceParent": "e0a01e15b453ff950b5e23e056b9feabe2d9ee85"
 }
