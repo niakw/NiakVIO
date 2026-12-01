@@ -6,12 +6,12 @@
   "acceptedPlayableProviders": [
     "cinematheque-de-bretagne",
     "french-manga",
-    "nakios",
     "neko-sama",
     "papadustream",
     "purstream",
     "sadisflix",
     "voiranime-homes",
+    "wookafr",
     "zone-streaming"
   ],
   "brainQueue": [
@@ -92,10 +92,11 @@
   "debugStageCounts": {
     "provider_network_exception": 9,
     "provider_network_http_error": 30,
-    "provider_network_zero_result": 79,
+    "provider_network_zero_result": 74,
     "provider_returned_streams": 12,
-    "provider_waf_challenge": 41,
-    "timeout": 16
+    "provider_returned_wrong_content": 1,
+    "provider_waf_challenge": 43,
+    "timeout": 18
   },
   "debugStageProviders": {
     "provider_network_exception": [
@@ -111,11 +112,11 @@
       "coflix",
       "documentary-area",
       "emnexmovies",
-      "film-a-revoir",
       "kehflix",
       "moiflix",
       "movieshunt",
       "persianstremio",
+      "rarefilmm",
       "rivestream-app",
       "showbox",
       "vidfast",
@@ -130,7 +131,6 @@
       "allwish",
       "animesama-co",
       "animevostfr",
-      "boredflix",
       "cinemabz",
       "corsflix",
       "fawesome",
@@ -144,7 +144,6 @@
       "latestmovies",
       "moviebite",
       "moviebox",
-      "movish",
       "movix-fr",
       "nakios",
       "neobam",
@@ -153,8 +152,6 @@
       "playimdb",
       "primewire",
       "pstream",
-      "rarefilmm",
-      "reanime-to",
       "shuttletv",
       "skstream",
       "uhdmovies",
@@ -166,13 +163,16 @@
     "provider_returned_streams": [
       "cinematheque-de-bretagne",
       "french-manga",
-      "nakios",
       "neko-sama",
       "papadustream",
       "purstream",
       "sadisflix",
       "voiranime-homes",
+      "wookafr",
       "zone-streaming"
+    ],
+    "provider_returned_wrong_content": [
+      "sadisflix"
     ],
     "provider_waf_challenge": [
       "1jour1film0626",
@@ -187,6 +187,7 @@
       "cinetimes",
       "dulourd",
       "fexini",
+      "film-a-revoir",
       "flemmix",
       "franime",
       "french-anime",
@@ -209,8 +210,8 @@
       "hianime",
       "movish",
       "movix-fr",
-      "sadisflix",
-      "showbox",
+      "nakios",
+      "reanime-to",
       "vuflix",
       "zone-streaming"
     ]
@@ -245,25 +246,26 @@
   "partialOkCount": 0,
   "partialOkProviders": [],
   "providerCount": 111,
-  "runId": 46532038509,
+  "runId": 46553345580,
   "schemaVersion": 3,
-  "scope": "merged-shards",
+  "scope": "unresolved",
   "statusCounts": {
     "CANDIDATE OK": 1,
     "CHAIN REACHED": 21,
     "DISABLED": 37,
     "FULL OK": 6,
-    "HARNESS MISMATCH": 11,
-    "NO PROOF": 22,
+    "HARNESS/ENV BLOCKED": 16,
+    "NO PROOF": 13,
     "PROOF REFRESH REQUIRED": 4,
-    "PROVIDER JS BROKEN": 1,
-    "REGRESSION PROVIDER": 3,
-    "ROUTE PROVEN": 5
+    "PROVIDER NETWORK BLOCKED": 8,
+    "REGRESSION PROVIDER": 5
   },
   "testedProviderCount": 95,
-  "triggerSha": "773c1b70ee83768c63aeb4d8d1e5caeef01ecc18",
+  "triggerSha": "c8a0f217f74efe1f672ad5374b35138390474e80",
   "verifiedProviderCount": 0,
   "verifiedProviders": [],
-  "wrongContentProviderCount": 0,
-  "wrongContentProviders": []
+  "wrongContentProviderCount": 1,
+  "wrongContentProviders": [
+    "sadisflix"
+  ]
 }
