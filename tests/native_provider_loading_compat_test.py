@@ -69,6 +69,7 @@ assert "module.exports.getStreams = async function()" in tv_controls
 assert "test_only=true provider_media=false proof_authority=false" in tv_controls
 assert "https://example.invalid/runtime-control.mp4" in tv_controls
 assert "FIELD_NATIVE_TV_PROMISE_CONTROL_ERROR" in tv_controls
+assert '.joinToString("") { "%02x".format(it.toInt() and 0xff) }' in tv_controls
 assert "provider-mutation" not in tv_controls
 assert "NIAKVIO_PROVIDER_BASE_OWNED_V3" not in tv_controls
 
