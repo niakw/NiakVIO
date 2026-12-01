@@ -14,11 +14,13 @@ from brain_network_memory import sanitize_player_response_fields, sanitize_respo
 TOKEN = re.compile(r"^[a-z][a-z0-9_]{0,95}$")
 PLAYER_RESPONSE_FOLLOWUP_PROFILE = "media_response_shape_inference_v1"
 PLAYER_DOCUMENT_FOLLOWUP_PROFILE = "document_request_contract_mining_v2"
+PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE = "external_player_script_request_bootstrap_v1"
 PLAYER_RESPONSE_FOLLOWUP_FAILURE = "media_extraction_gap"
 FOLLOWUP_REASONS = {
     "search_candidate_reached_successful_player_response_without_terminal_media",
     "chain_candidate_reached_successful_player_response_without_terminal_media",
     "player_requests_succeeded_without_stage_or_response_shape_progress",
+    "player_html_has_unfetched_same_origin_script_resources",
 }
 SAFE_STAGES = {"none", "search", "content_lookup", "detail", "episode", "player"}
 _COUNTER_FIELDS = (
@@ -30,6 +32,11 @@ _COUNTER_FIELDS = (
     "successfulProviderRequestDelta",
     "successfulPlayerResponseDelta",
     "fourXxDelta",
+    "playerScriptResourceCount",
+    "playerScriptResourceDelta",
+    "externalScriptBootstrapRequestCount",
+    "externalScriptBootstrapRequestDelta",
+    "playerContinuationRequestCount",
 )
 
 
@@ -146,6 +153,13 @@ def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
         kinds = sanitize_response_kinds(value.get(field))
         if kinds:
             out[field] = kinds
+    # Origins are enum-only; preserve no script URLs, hosts, cookies or JS.
+    raw_origins = value.get("playerScriptResourceOrigins")
+    if isinstance(raw_origins, list):
+        origins = sorted({str(item or "").casefold() for item in raw_origins}
+                         & {"same_origin", "cross_origin"})
+        if origins:
+            out["playerScriptResourceOrigins"] = origins
     for field in ("playerResponseFields", "newPlayerResponseFields"):
         safe_fields = sanitize_player_response_fields(value.get(field))
         if safe_fields:
@@ -214,6 +228,31 @@ def player_response_followup(
         if not kinds or "media" in kinds or kinds - {"html", "json", "javascript", "text"}:
             continue
 
+        # An actually reached HTML player has script resources that can own
+        # the missing terminal request. Generic document mining inspects the
+        # same page again; bootstrap the unexplored, same-origin script first.
+        # This is hypothesis ordering ONLY, not execution or media authority.
+        # Bounded exact-parent Deep evidence must prove player requests, the
+        # source must expose script src attributes, and no script bootstrap may
+        # have been exercised yet. Cross-origin-only or URL-free observations
+        # never authorize this pivot.
+        script_unexplored = bool(
+            "html" in player_kinds
+            and _bounded_int(summary.get("successfulPlayerResponseCount")) > 0
+            and _bounded_int(summary.get("playerScriptResourceCount")) > 0
+            and "same_origin" in {
+                str(x or "").casefold()
+                for x in summary.get("playerScriptResourceOrigins") or []
+            }
+            and "src_attribute" in {
+                str(x or "").casefold()
+                for x in summary.get("playerScriptResourceLocations") or []
+            }
+            and _bounded_int(delta.get("playerScriptResourceDelta")) > 0
+            and _bounded_int(summary.get("externalScriptBootstrapRequestCount")) == 0
+            and _bounded_int(delta.get("externalScriptBootstrapRequestDelta")) == 0
+        )
+
         mode = ""
         followup_profile = ""
         if failure in {"search_gap", "chain_terminal_gap"}:
@@ -226,7 +265,10 @@ def player_response_followup(
                 followup_profile = PLAYER_RESPONSE_FOLLOWUP_PROFILE
                 mode = prefix + "-to-player-json"
             elif player_kinds & {"html", "javascript"}:
-                followup_profile = PLAYER_DOCUMENT_FOLLOWUP_PROFILE
+                followup_profile = (
+                    PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE
+                    if script_unexplored else PLAYER_DOCUMENT_FOLLOWUP_PROFILE
+                )
                 mode = prefix + "-to-player-document"
             else:
                 continue
@@ -250,7 +292,10 @@ def player_response_followup(
                 followup_profile = PLAYER_RESPONSE_FOLLOWUP_PROFILE
                 mode = "player-response-json-stall"
             elif player_kinds & {"html", "javascript"}:
-                followup_profile = PLAYER_DOCUMENT_FOLLOWUP_PROFILE
+                followup_profile = (
+                    PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE
+                    if script_unexplored else PLAYER_DOCUMENT_FOLLOWUP_PROFILE
+                )
                 mode = "player-response-document-stall"
             else:
                 continue
@@ -275,7 +320,9 @@ def player_response_followup(
         "profile": followup_profile,
         "failureClass": PLAYER_RESPONSE_FOLLOWUP_FAILURE,
         "reason": (
-            "player_requests_succeeded_without_stage_or_response_shape_progress"
+            "player_html_has_unfetched_same_origin_script_resources"
+            if followup_profile == PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE
+            else "player_requests_succeeded_without_stage_or_response_shape_progress"
             if mode.startswith("player-response-")
             else "chain_candidate_reached_successful_player_response_without_terminal_media"
             if mode.startswith("chain-to-player-")
@@ -295,4 +342,10 @@ def player_response_followup(
         "newPlayerResponseKinds": delta.get("newPlayerResponseKinds"),
         "playerResponseFields": summary.get("playerResponseFields"),
         "newPlayerResponseFields": delta.get("newPlayerResponseFields"),
+        "playerScriptResourceCount": summary.get("playerScriptResourceCount"),
+        "playerScriptResourceDelta": delta.get("playerScriptResourceDelta"),
+        "externalScriptBootstrapRequestCount": summary.get("externalScriptBootstrapRequestCount"),
+        "externalScriptBootstrapRequestDelta": delta.get("externalScriptBootstrapRequestDelta"),
+        "playerContinuationRequestCount": summary.get("playerContinuationRequestCount"),
+        "playerScriptResourceOrigins": summary.get("playerScriptResourceOrigins"),
     })

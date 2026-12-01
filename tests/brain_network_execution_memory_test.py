@@ -1191,6 +1191,86 @@ assert player_followup["providerRequestCount"] == "54"
 assert player_followup["successfulProviderRequestCount"] == "54"
 assert player_followup["deepestStage"] == "player"
 
+# Causal feedback from the 46677392411 ten-provider cohort: HTML player
+# responses and same-origin external scripts were reached, but NO script
+# bootstrap was attempted. Re-reading HTML with v2 does not exercise the
+# missing dependency; select the installed external-script executor.
+script_player_progress = {
+    **player_progress,
+    "providerId": "script-player-representative",
+    "networkExecutionSummary": {
+        **player_progress["networkExecutionSummary"],
+        "providerRequestCount": 292,
+        "successfulProviderRequestCount": 288,
+        "networkFailureCount": 4,
+        "statusBuckets": {"2xx": 288, "3xx": 0, "4xx": 0, "5xx": 0, "network": 4},
+        "successfulPlayerResponseCount": 80,
+        "playerResponseKinds": ["html"],
+        "playerScriptResourceCount": 80,
+        "playerScriptResourceOrigins": ["same_origin", "cross_origin"],
+        "playerScriptResourceLocations": ["src_attribute"],
+        "externalScriptBootstrapRequestCount": 0,
+        "playerContinuationRequestCount": 0,
+    },
+    "networkExecutionDelta": {
+        **player_progress["networkExecutionDelta"],
+        "providerRequestDelta": 197,
+        "successfulProviderRequestDelta": 193,
+        "successfulPlayerResponseDelta": 80,
+        "newPlayerResponseKinds": ["html"],
+        "playerScriptResourceDelta": 80,
+        "externalScriptBootstrapRequestDelta": 0,
+    },
+}
+def script_causal_choice(value):
+    return queue.player_response_causal_followup(
+        {"experimentMemory": {"entries": [value]}},
+        "script-player-representative",
+    )
+script_handoff = script_causal_choice(script_player_progress)
+assert script_handoff is not None, script_handoff
+assert script_handoff["profile"] == "external_player_script_request_bootstrap_v1", script_handoff
+assert script_handoff["reason"] == "player_html_has_unfetched_same_origin_script_resources"
+assert script_handoff["playerScriptResourceCount"] == 80
+assert script_handoff["playerScriptResourceDelta"] == 80
+assert script_handoff["externalScriptBootstrapRequestCount"] == 0
+assert script_handoff["playerScriptResourceOrigins"] == ["cross_origin", "same_origin"]
+assert script_handoff["proofAuthority"] is False
+assert script_handoff["publicationAuthority"] is False
+# The new preference requires an actual, safe, current-source script signal;
+# cross-origin-only, no src attribute, already-exercised bootstrap, and
+# unexecuted hypotheses all fall back to bounded document analysis or none.
+for forbidden_summary in (
+    {"playerScriptResourceOrigins": ["cross_origin"]},
+    {"playerScriptResourceLocations": ["inline_text"]},
+    {"externalScriptBootstrapRequestCount": 1},
+    {"playerScriptResourceCount": 0},
+):
+    without = {**script_player_progress,
+               "networkExecutionSummary": {
+                   **script_player_progress["networkExecutionSummary"], **forbidden_summary}}
+    follow = script_causal_choice(without)
+    assert follow and follow["profile"] == "document_request_contract_mining_v2", follow
+for forbidden_delta in (
+    {"playerScriptResourceDelta": 0},
+    {"externalScriptBootstrapRequestDelta": 1},
+):
+    without = {**script_player_progress,
+               "networkExecutionDelta": {
+                   **script_player_progress["networkExecutionDelta"], **forbidden_delta}}
+    follow = script_causal_choice(without)
+    assert follow and follow["profile"] == "document_request_contract_mining_v2", follow
+assert script_causal_choice({**script_player_progress, "executionObserved": False}) is None
+assert script_causal_choice({**script_player_progress, "causalExerciseObserved": False}) is None
+# No raw addresses or cookies may survive the causal handoff.
+unsafe_script = {**script_player_progress,
+                 "networkExecutionSummary": {
+                     **script_player_progress["networkExecutionSummary"],
+                     "playerScriptResourceOrigins": ["same_origin", "PRIVATE", "https://secret.example"]}}
+safe_script = script_causal_choice(unsafe_script)
+assert safe_script and safe_script["playerScriptResourceOrigins"] == ["same_origin"]
+assert "https://" not in str(safe_script)
+
 
 
 # Architecture consumes the same causal frontier semantics as Learning. A raw
