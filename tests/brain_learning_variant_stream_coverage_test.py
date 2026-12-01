@@ -31,4 +31,45 @@ assert 'summary["variantCoverageProbe"] = bool(full_variant_probe)' in source
 assert 'requires_full_variant_probe(provider_plan)' in source
 assert 'default=40' in source
 
+# A missing or malformed client report used to return status=playable
+# because the unresolved loop began false and never iterated. That is a
+# dangerous false positive independent of provisional/strict classification.
+fixture = {"tmdbId": "157336", "mediaType": "movie", "title": "Interstellar"}
+assert mod.summarize_lab({"providers": []}, "synthetic", fixture)["status"] == "unresolved"
+assert mod.summarize_lab({"providers": [{"id": "synthetic", "clients": {}}]}, "synthetic", fixture)["status"] == "unresolved"
+good_client = {
+    "verdict": "playable", "runtime_stream_count": 2, "probed_stream_count": 2,
+    "playable_probe_count": 2, "unplayable_probe_count": 0,
+    "inconclusive_probe_count": 0, "identity_contradiction_count": 0,
+    "probe_coverage_complete": True, "identity_status": "verified",
+}
+good = {"providers": [{"id": "synthetic", "clients": {
+    "tv": dict(good_client), "desktop": dict(good_client), "mobile": dict(good_client),
+}}]}
+assert mod.summarize_lab(good, "synthetic", fixture)["status"] == "playable"
+for client in ("tv", "desktop", "mobile"):
+    missing = {"providers": [{"id": "synthetic", "clients": {
+        name: row for name, row in good["providers"][0]["clients"].items() if name != client
+    }}]}
+    assert mod.summarize_lab(missing, "synthetic", fixture)["status"] == "unresolved"
+empty_probes = {"providers": [{"id": "synthetic", "clients": {
+    "tv": {**good_client, "playable_probe_count": 0},
+    "desktop": dict(good_client), "mobile": dict(good_client),
+}}]}
+assert mod.summarize_lab(empty_probes, "synthetic", fixture)["status"] == "unresolved"
+
+fixtures = {"fixtures": {"movie": [
+    {"tmdbId": "157336", "mediaType": "movie", "title": "Interstellar"},
+    {"tmdbId": "577922", "mediaType": "movie", "title": "Tenet"},
+    {"tmdbId": "872585", "mediaType": "movie", "title": "Oppenheimer"},
+]}}
+state = {"fixtureCursor": {"movie": 1}}
+second = mod.independent_learning_fixture(fixtures, state, "movie", fixture)
+assert second["tmdbId"] == "577922" and state["fixtureCursor"]["movie"] == 2, second
+assert mod.independent_learning_fixture(
+    {"fixtures": {"movie": [fixture]}}, state, "movie", fixture,
+) is None
+assert '"FIELD_BRAIN_PROVISIONAL_INDEPENDENT_FIXTURE "' in source
+assert 'args.stream_safety_cap, True,' in source
+
 print("Brain Learning variant stream coverage contract passed")

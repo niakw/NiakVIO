@@ -2581,6 +2581,46 @@ def choose_fixture(config: dict[str, Any], provider_state: dict[str, Any], media
     cursors[media_type] = (index + 1) % len(pool)
     return fixture
 
+def independent_learning_fixture(
+    config: dict[str, Any], provider_state: dict[str, Any],
+    media_type: str, prior_fixture: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Select an independently identified second work for a provisional child.
+
+    The first Quick fixture only establishes a candidate. Use a different
+    TMDB/season/episode tuple and advance the same deterministic cursor.
+    No single-fixture catalogue can fake an independent replay.
+    """
+    fixtures = config.get("fixtures") if isinstance(config.get("fixtures"), dict) else {}
+    pool = fixtures.get(media_type) if isinstance(fixtures.get(media_type), list) else []
+    if len(pool) < 2:
+        return None
+
+    def identity(row: dict[str, Any]) -> tuple[str, str, int, int]:
+        return (
+            str(row.get("tmdbId") or ""),
+            str(row.get("mediaType") or "").strip().casefold(),
+            int(row.get("season") or 0),
+            int(row.get("episode") or 0),
+        )
+
+    prior = identity(prior_fixture)
+    cursors = provider_state.setdefault("fixtureCursor", {})
+    start = int(cursors.get(media_type) or 0) % len(pool)
+    for offset in range(len(pool)):
+        index = (start + offset) % len(pool)
+        row = pool[index]
+        if not isinstance(row, dict):
+            continue
+        if _semantic_type(row.get("mediaType")) != media_type:
+            continue
+        if not str(row.get("tmdbId") or "").isdigit() or identity(row) == prior:
+            continue
+        cursors[media_type] = (index + 1) % len(pool)
+        return copy.deepcopy(row)
+    return None
+
+
 def summarize_lab(report: dict[str, Any], provider_id: str, fixture: dict[str, Any]) -> dict[str, Any]:
     row = next((x for x in report.get("providers") or [] if norm(x.get("id")) == provider_id), None) or {}
     clients: dict[str, Any] = {}
@@ -2594,7 +2634,13 @@ def summarize_lab(report: dict[str, Any], provider_id: str, fixture: dict[str, A
         inconclusive = int(value.get("inconclusive_probe_count") or 0)
         contradictions = int(value.get("identity_contradiction_count") or 0)
         complete = bool(value.get("probe_coverage_complete"))
-        hidden_failure = verdict != "playable" or unplayable > 0 or inconclusive > 0 or contradictions > 0 or not complete
+        hidden_failure = (
+            verdict != "playable"
+            or int(value.get("runtime_stream_count") or 0) <= 0
+            or int(value.get("probed_stream_count") or 0) <= 0
+            or playable <= 0 or unplayable > 0 or inconclusive > 0
+            or contradictions > 0 or not complete
+        )
         unresolved = unresolved or hidden_failure
         clients[name] = {
             "verdict": verdict,
@@ -2608,6 +2654,9 @@ def summarize_lab(report: dict[str, Any], provider_id: str, fixture: dict[str, A
             "probeCoverageComplete": complete,
             "hiddenFailure": hidden_failure,
         }
+    # An empty/missing client report is not a playable video. Require all
+    # intended client paths to actually return positive terminal probes.
+    unresolved = unresolved or not {"tv", "desktop", "mobile"}.issubset(clients)
     return {
         "providerId": provider_id,
         "status": "unresolved" if unresolved else "playable",
@@ -4074,6 +4123,36 @@ def main() -> int:
                     resolved = True
                     break
                 if positive_proof == "provisional":
+                    # Execute one different work and a full variant probe
+                    # before trusting the Quick observation as broadly
+                    # promising. This remains an independent Quick Lab, never
+                    # a strict native or publication authority.
+                    cross_fixture = independent_learning_fixture(
+                        health_config, state, media_type, fixture,
+                    )
+                    cross_lab: dict[str, Any] | None = None
+                    if cross_fixture is not None and time.time() + 30 < provider_deadline:
+                        cross_dir = attempt_dir / "independent-fixture"
+                        cross_dir.mkdir(parents=True, exist_ok=True)
+                        try:
+                            cross_lab = run_lab(
+                                lab_session, provider_id, target_path, stage,
+                                cross_fixture, cross_dir, provider_deadline,
+                                args.stream_safety_cap, True,
+                            )
+                        except BudgetExhausted:
+                            cross_lab = {"status": "not_executed_budget"}
+                        final_lab["independentFixtureLab"] = cross_lab
+                        print(
+                            "FIELD_BRAIN_PROVISIONAL_INDEPENDENT_FIXTURE "
+                            f"provider={provider_id} "
+                            f"media_type={media_type} "
+                            f"status={cross_lab.get('status') or 'unknown'} "
+                            "different_identity=true full_variant_probe=true "
+                            "core_authority=false native_reader_verified=false "
+                            "publication=false",
+                            flush=True,
+                        )
                     # Preserve a potentially good executable candidate without
                     # declaring a provider repaired or re-running identical
                     # quick profiles. Strict identity + official native playback
@@ -4085,6 +4164,10 @@ def main() -> int:
                     state["lastStatus"] = "strict_lab_replay_required"
                     state["strictReplayRequired"] = True
                     state["provisionalCandidate"] = provisional_descriptor or {}
+                    state["independentFixtureQuickResult"] = (
+                        str(cross_lab.get("status") or "unknown") if isinstance(cross_lab, dict)
+                        else "not_executed"
+                    )
                     print(
                         "FIELD_BRAIN_PROVISIONAL_STRICT_REPLAY_PENDING "
                         f"provider={provider_id} "
