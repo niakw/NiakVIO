@@ -22,7 +22,7 @@ FOLLOWUP_REASONS = {
     "chain_candidate_reached_successful_player_response_without_terminal_media",
     "player_requests_succeeded_without_stage_or_response_shape_progress",
     "player_html_has_unfetched_same_origin_script_resources",
-    "external_player_scripts_fetched_without_executed_continuation",
+    "external_player_script_http_2xx_without_executed_continuation",
 }
 SAFE_STAGES = {"none", "search", "content_lookup", "detail", "episode", "player"}
 _COUNTER_FIELDS = (
@@ -152,7 +152,7 @@ def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
     for field in _COUNTER_FIELDS:
         if field in value:
             out[field] = _bounded_int(value.get(field))
-    for field in ("playerResponseKinds", "newPlayerResponseKinds"):
+    for field in ("playerResponseKinds", "newPlayerResponseKinds", "externalScriptBootstrapResponseKinds"):
         kinds = sanitize_response_kinds(value.get(field))
         if kinds:
             out[field] = kinds
@@ -239,7 +239,17 @@ def _external_script_continuation_followup(
         fetched_delta = _bounded_int(delta.get("externalScriptBootstrapRequestDelta"))
         buckets = summary.get("externalScriptBootstrapStatusBuckets")
         fetched_ok = _bounded_int(buckets.get("2xx")) if isinstance(buckets, dict) else 0
-        if fetched <= 0 or fetched_delta <= 0 or fetched_ok <= 0:
+        script_response_kinds = set(sanitize_response_kinds(
+            summary.get("externalScriptBootstrapResponseKinds")
+        ))
+        # HTTP 2xx does not mean JavaScript was served: player script URLs
+        # can return HTML or generic text. Treat these as diagnostic evidence
+        # only; the continuation must still compile a safe static request and
+        # validate the terminal media independently. Unknown/binary bodies
+        # do not justify another parser stage.
+        if (fetched <= 0 or fetched_delta <= 0 or fetched_ok <= 0
+                or not script_response_kinds
+                or script_response_kinds - {"javascript", "html", "text"}):
             continue
         if (_bounded_int(summary.get("playerContinuationRequestCount")) > 0
                 or _bounded_int(delta.get("playerContinuationRequestDelta")) > 0):
@@ -258,7 +268,7 @@ def _external_script_continuation_followup(
         return sanitize_followup_metadata({
             "profile": PLAYER_SCRIPT_CONTINUATION_FOLLOWUP_PROFILE,
             "failureClass": PLAYER_RESPONSE_FOLLOWUP_FAILURE,
-            "reason": "external_player_scripts_fetched_without_executed_continuation",
+            "reason": "external_player_script_http_2xx_without_executed_continuation",
             "sourceProfile": PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE,
             "providerRequestCount": summary.get("providerRequestCount"),
             "successfulProviderRequestCount": summary.get("successfulProviderRequestCount"),
@@ -272,6 +282,7 @@ def _external_script_continuation_followup(
             "externalScriptBootstrapRequestCount": summary.get("externalScriptBootstrapRequestCount"),
             "externalScriptBootstrapRequestDelta": delta.get("externalScriptBootstrapRequestDelta"),
             "externalScriptBootstrapTwoXxCount": buckets.get("2xx"),
+            "externalScriptBootstrapResponseKinds": summary.get("externalScriptBootstrapResponseKinds"),
             "playerContinuationRequestCount": 0,
             "playerScriptResourceOrigins": summary.get("playerScriptResourceOrigins"),
         })

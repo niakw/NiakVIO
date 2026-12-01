@@ -1590,6 +1590,7 @@ source_script_success = {
         "playerScriptResourceOrigins": ["cross_origin", "same_origin"],
         "playerScriptResourceLocations": ["src_attribute"],
         "externalScriptBootstrapRequestCount": 15,
+        "externalScriptBootstrapResponseKinds": ["html", "text"],
         "externalScriptBootstrapStatusBuckets": {
             "2xx": 15, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0,
         },
@@ -1623,7 +1624,8 @@ def script_success_followup(*rows):
 script_next = script_success_followup(source_script_success, later_session)
 assert script_next and script_next["profile"] == "player_response_continuation_v1", script_next
 assert script_next["sourceProfile"] == "external_player_script_request_bootstrap_v1", script_next
-assert script_next["reason"] == "external_player_scripts_fetched_without_executed_continuation"
+assert script_next["reason"] == "external_player_script_http_2xx_without_executed_continuation"
+assert script_next["externalScriptBootstrapResponseKinds"] == ["html", "text"]
 assert script_next["externalScriptBootstrapTwoXxCount"] == 15
 assert script_next["externalScriptBootstrapRequestCount"] == 15
 assert script_next["playerContinuationRequestCount"] == 0
@@ -1638,6 +1640,8 @@ consumed = script_success_followup(source_script_success, later_session, execute
 assert consumed is None or consumed["profile"] != "player_response_continuation_v1", consumed
 for change in (
     lambda x: x["networkExecutionSummary"]["externalScriptBootstrapStatusBuckets"].update({"2xx": 0}),
+    lambda x: x["networkExecutionSummary"].update({"externalScriptBootstrapResponseKinds": []}),
+    lambda x: x["networkExecutionSummary"].update({"externalScriptBootstrapResponseKinds": ["media"]}),
     lambda x: x["networkExecutionDelta"].update({"externalScriptBootstrapRequestDelta": 0}),
     lambda x: x["networkExecutionSummary"].update({"playerContinuationRequestCount": 1}),
     lambda x: x["networkExecutionSummary"].update({"playerScriptResourceOrigins": ["cross_origin"]}),
