@@ -53,7 +53,7 @@ for forbidden in (
 # The operating trigger renamed its descriptive hint to causal_focus.
 # Neither field confers source or mutation authority; the gitlink above
 # remains the only validated source pin. A nonempty causal hint is required.
-assert re.search(r"(?m)^(?:causal_frontier|causal_focus):\\s*\\S+", trigger)
+assert re.search(r"(?m)^(?:causal_frontier|causal_focus):\s*\S+", trigger)
 assert "architecture_force:" in trigger
 assert "target_provider:" in trigger
 
