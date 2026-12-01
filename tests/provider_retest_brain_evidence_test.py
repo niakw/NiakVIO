@@ -95,6 +95,69 @@ with tempfile.TemporaryDirectory() as tmp:
     (root / "providers/demo.js").write_bytes(b"changed-runtime-JS-v2")
     assert mod.export(report, census, root=root, sha=sha, run="12345")["rows"][0]["providerArtifactSha256"] != record["providerArtifactSha256"]
 
+    # Real 10-provider lots may expose 3 independent movie/tv/anime lanes each.
+    # Preserve all 30 exact-byte observations, including the final provider,
+    # while counting distinct provider identities rather than raw lane rows.
+    provider_ids = [f"cohort-{n}" for n in range(10)]
+    for provider_id in provider_ids:
+        (root / f"providers/{provider_id}.js").write_bytes(
+            ("current-byte-" + provider_id).encode("utf-8")
+        )
+    global_manifest["scrapers"] += [
+        {"id": provider_id.upper(), "enabled": True,
+         "filename": f"providers/{provider_id}.js"}
+        for provider_id in provider_ids
+    ]
+    (root / "manifest.json").write_text(json.dumps(global_manifest))
+    cohort_report = {
+        "resolved_scope": "explicit", "selected_providers": provider_ids,
+        "rows": [
+            {
+                **report["rows"][0], "provider_id": provider_id,
+                "semantic_type": lane, "fixture": {
+                    "mediaType": lane, "tmdbId": "12345",
+                    "season": 1 if lane != "movie" else 0,
+                    "episode": 1 if lane != "movie" else 0,
+                },
+            }
+            for provider_id in provider_ids
+            for lane in ("movie", "tv", "anime")
+        ],
+    }
+    cohort_census = {
+        **census,
+        "providers": [
+            {"provider": provider_id, "status": "CANDIDATE OK",
+             "testedThisRun": True}
+            for provider_id in provider_ids
+        ],
+    }
+    cohort = mod.export(cohort_report, cohort_census, root=root, sha=sha, run="12345")
+    assert cohort["providerCount"] == 10 and cohort["observationCount"] == 30, cohort
+    assert len(cohort["rows"]) == 30
+    assert {row["provider"] for row in cohort["rows"]} == set(provider_ids)
+    assert {row["lane"] for row in cohort["rows"]} == {"movie", "tv", "anime"}
+    assert all(row["proofAuthority"] is False
+               and row["nativePlaybackAuthority"] is False
+               and row["publicationAuthority"] is False for row in cohort["rows"])
+    serialized = json.dumps(cohort)
+    for forbidden in ("private.example", "DO_NOT_PERSIST", "SECRET_VALUE",
+                      "secret title", "cookie", "http", "sourceTitle"):
+        assert forbidden not in serialized, forbidden
+    for invalid in (
+        {**cohort_report, "selected_providers": [*provider_ids, "eleventh"]},
+        {**cohort_report, "selected_providers": provider_ids[:9]},
+        {**cohort_report, "resolved_scope": "all"},
+        {**cohort_report, "rows": [*cohort_report["rows"], cohort_report["rows"][0]]},
+    ):
+        try:
+            mod.export(invalid, cohort_census, root=root, sha=sha, run="12345")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unbounded, inconsistent or nonexplicit cohort admitted")
+
+
 workflow = (ROOT / ".github/workflows/provider-retest.yml").read_text()
 runner = (ROOT / "scripts/run_provider_retest.py").read_text()
 assert "provider_retest_brain_evidence_test.py" in workflow

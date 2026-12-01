@@ -9,6 +9,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+# A full representative cohort has 10 distinct providers and at most
+# 3 declared media lanes/provider. Never silently truncate later siblings.
+MAX_EXPLICIT_PROVIDERS = 10
+MAX_EXPLICIT_LANE_ROWS = 3 * MAX_EXPLICIT_PROVIDERS
 SHA40 = re.compile(r"^[a-f0-9]{40}$")
 REASONS = {
     "insufficient_identity_metadata", "duration_incomplete_hls",
@@ -58,7 +62,9 @@ def export(report: dict[str, Any], census: dict[str, Any], *,
         raise ValueError("current census receipt does not match executed Retest")
     selected = [cid(x) for x in report.get("selected_providers") or []]
     if (report.get("resolved_scope") != "explicit" or not selected
-            or len(selected) > 8 or len(set(selected)) != len(selected)):
+            or len(selected) > MAX_EXPLICIT_PROVIDERS or len(set(selected)) != len(selected)
+            or not isinstance(report.get("rows"), list)
+            or len(report["rows"]) > MAX_EXPLICIT_LANE_ROWS):
         raise ValueError("only bounded explicit Retest can produce Brain observation")
     census_rows = {
         cid(x.get("provider")): x for x in census.get("providers") or []
@@ -108,7 +114,8 @@ def export(report: dict[str, Any], census: dict[str, Any], *,
     return {
         "schemaVersion": 1, "authority": "current-retest-observation-only",
         "sourceNiakvioSha": sha, "sourceCensusRunId": run + "-retest",
-        "providerCount": len(rows), "rows": rows[:8],
+        "providerCount": len({row["provider"] for row in rows}),
+        "observationCount": len(rows), "rows": rows,
         "proofAuthority": False, "publicationAuthority": False,
     }
 
