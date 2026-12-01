@@ -280,7 +280,13 @@ def main() -> int:
     assert "nuvio_client_lab_session.cjs" in queue_source, "Learning warm Lab session disappeared"
     assert "subprocess.Popen(" in queue_source, "Learning must keep one Lab process alive"
     assert '"clients": ["tv", "desktop", "mobile"]' in queue_source
-    assert '"provider_timeout_ms": 12000' in queue_source
+    # Ordinary Learning stays at 12s. Only a source-pinned, provisional
+    # Quick-vs-client differential may raise the bounded worker budget to 45s;
+    # neither branch grants native playback or publication authority.
+    assert "provider_timeout_ms: int = 12000" in queue_source
+    assert '"provider_timeout_ms": provider_timeout_ms' in queue_source
+    assert "max(12000, min(int(provider_timeout_ms), 45000))" in queue_source
+    assert "provider_timeout_ms=45000" in queue_source
     assert '"retry_provider_timeouts": False' in queue_source
     assert '"max_settings_profiles": 1' in queue_source
     assert "learning_stream_probe_policy" in queue_source
