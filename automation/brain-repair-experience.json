@@ -4,6 +4,7 @@
     "maxNearestPeers": 3,
     "providerIds": [
       "castle",
+      "hindmoviez",
       "internet-archive",
       "meowtv",
       "mugiwarastream",
@@ -1099,7 +1100,7 @@
       ]
     }
   ],
-  "operationalProviderCount": 5,
+  "operationalProviderCount": 6,
   "providerCount": 142,
   "providers": {
     "1jour1film0626": {
@@ -2163,7 +2164,7 @@
         "/?s={query}",
         "/search?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "animesalt": {
@@ -2352,7 +2353,7 @@
     "animesultra": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -2974,7 +2975,7 @@
     "anisama": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -3001,7 +3002,7 @@
         "/?s={query}",
         "/recherche?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "arrowtv": {
@@ -4368,7 +4369,7 @@
       "routeTemplates": [
         "/index.php?do=search&subaction=search&story={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "emnexmovies": {
@@ -4525,7 +4526,7 @@
     "film-a-revoir": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=lookup_only"
+        "movie=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -4550,7 +4551,7 @@
       "routeTemplates": [
         "/search?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "flemmix": {
@@ -5638,7 +5639,7 @@
       "hasSearchRequestPlan": false,
       "mediaTypes": [],
       "officialHost": "hindmovie.vin",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [
         {
           "body": {},
@@ -5866,7 +5867,7 @@
         "/wp-json/wp/v2/posts?search={query}",
         "/wp-json/wp/v2/posts?search={imdbId}&per_page=100"
       ],
-      "status": "DISABLED",
+      "status": "FULL OK",
       "strategy": "direct_media"
     },
     "ihavenotv": {
@@ -9482,7 +9483,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "NO PROOF",
+      "status": "ROUTE PROVEN",
       "strategy": "mixed_embed_resolver"
     },
     "stigstream": {
@@ -10964,9 +10965,9 @@
     "vuflix": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=chain_reached",
+        "anime=none",
         "movie=chain_reached",
-        "tv=chain_reached"
+        "tv=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -12005,8 +12006,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "46668389548",
-  "sourceSha": "7151e36f22db86eba27fc5152c136ef421ef3714",
+  "sourceRunId": "46753743515",
+  "sourceSha": "c2ee058ffccaeaa6d34cb3a43e58cffde99b93c1",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12030,13 +12031,33 @@
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "other",
           "supportRatio": 0.3333
         },
         {
           "providerSupport": 1,
-          "role": "other",
+          "role": "search",
           "supportRatio": 0.3333
+        }
+      ]
+    },
+    "direct_media": {
+      "commonRequestRecipes": [],
+      "commonRouteTemplates": [],
+      "greenProviderCount": 1,
+      "greenProviders": [
+        "hindmoviez"
+      ],
+      "routeFamilies": [
+        {
+          "providerSupport": 1,
+          "role": "detail",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
+          "role": "search",
+          "supportRatio": 1.0
         }
       ]
     },
@@ -12050,7 +12071,12 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "episode",
+          "role": "detail",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
+          "role": "search",
           "supportRatio": 1.0
         },
         {
@@ -12060,12 +12086,7 @@
         },
         {
           "providerSupport": 1,
-          "role": "detail",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "search",
+          "role": "episode",
           "supportRatio": 1.0
         }
       ]
@@ -12080,12 +12101,12 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "source",
+          "role": "other",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "other",
+          "role": "source",
           "supportRatio": 1.0
         }
       ]
