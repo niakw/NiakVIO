@@ -2785,6 +2785,34 @@ def repair_executable_mutation_observed(repair: dict[str, Any]) -> bool:
     return False
 
 
+def repair_has_successful_player_frontier(repair: dict[str, Any]) -> bool:
+    """Don't rediscover a domain after an executed child has reached its player.
+
+    Zero terminal streams is an extraction gap, not evidence that the site
+    moved. Only source-pinned, validated execution telemetry can suppress the
+    automatic route-refresh fallback; incomplete or network-only evidence
+    retains the original refresh behavior.
+    """
+    if not repair_executable_mutation_observed(repair):
+        return False
+    report = repair.get("report") if isinstance(repair.get("report"), dict) else {}
+    for round_row in report.get("rounds") or []:
+        if not isinstance(round_row, dict):
+            continue
+        for kind in ("accepted", "exploration_progress", "rejected"):
+            for event in round_row.get(kind) or []:
+                if not isinstance(event, dict):
+                    continue
+                summary = sanitize_network_execution_summary(event.get("network_execution"))
+                if (
+                    summary.get("deepestStage") == "player"
+                    and int(summary.get("successfulProviderRequestCount") or 0) > 0
+                    and int(summary.get("successfulPlayerResponseCount") or 0) > 0
+                ):
+                    return True
+    return False
+
+
 def repair_causal_progress_observed(repair: dict[str, Any]) -> bool:
     """Return only Deep's explicit safe causal-progress verdict for this attempt."""
     report = repair.get("report") if isinstance(repair.get("report"), dict) else {}
@@ -3898,7 +3926,16 @@ def main() -> int:
                 # independent Lab cannot reach any runtime, challenge the diagnosis
                 # with a route search before abandoning the provider.
                 any_runtime = any(int(x.get("runtimeStreams") or 0) > 0 for x in (final_lab.get("clients") or {}).values())
-                if not any_runtime and route is None and time.time() < provider_deadline:
+                player_frontier = repair_has_successful_player_frontier(repair)
+                if not any_runtime and player_frontier:
+                    print(
+                        "FIELD_BRAIN_ROUTE_REFRESH_SKIPPED "
+                        f"provider={provider_id} reason=executed_successful_player_frontier "
+                        "next=media_extraction_learning proof_authority=false "
+                        "publication=false",
+                        flush=True,
+                    )
+                if not any_runtime and not player_frontier and route is None and time.time() < provider_deadline:
                     route, route_refresh = route_refresh_with_budget_scope(
                         provider_id,
                         run_dir,

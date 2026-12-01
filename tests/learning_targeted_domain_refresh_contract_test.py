@@ -37,6 +37,41 @@ assert "FIELD_BRAIN_PROVIDER_REFRESH_ISOLATED" in queue
 assert '"isolatedProviderRefreshFailures"' in queue
 assert 'route_refresh.get("ok") is False' in queue
 
+# A child that really fetched its player must not discard that route and
+# chase new domains merely because the native Lab returned no terminal stream.
+# A transport failure, unexecuted mutation or content-only response still
+# qualifies for the original domain refresh.
+import importlib.util
+
+spec = importlib.util.spec_from_file_location("learning_route_guard", ROOT / "scripts/run_brain_learning_queue.py")
+assert spec and spec.loader
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+def executed(stage="player", player_success=2, provider_success=3, validated=True):
+    return {
+        "validationStatus": "validated" if validated else "failed",
+        "report": {"rounds": [{
+            "exploration_progress": [{
+                "profile": "external_player_script_request_bootstrap_v1",
+                "network_execution": {
+                    "deepestStage": stage,
+                    "providerRequestCount": 4,
+                    "successfulProviderRequestCount": provider_success,
+                    "successfulPlayerResponseCount": player_success,
+                },
+            }],
+        }]},
+    }
+
+assert mod.repair_has_successful_player_frontier(executed()) is True
+assert mod.repair_has_successful_player_frontier(executed(stage="content_lookup")) is False
+assert mod.repair_has_successful_player_frontier(executed(player_success=0)) is False
+assert mod.repair_has_successful_player_frontier(executed(provider_success=0)) is False
+assert mod.repair_has_successful_player_frontier(executed(validated=False)) is False
+assert 'not player_frontier and route is None' in queue
+assert 'FIELD_BRAIN_ROUTE_REFRESH_SKIPPED' in queue
+
 print("Learning targeted domain-refresh scope contract passed")
 assert '"--stage", str(stage), "--provider", provider_id' in queue
 validator=(ROOT/"scripts/validate_override_pipeline.py").read_text(encoding="utf-8")
