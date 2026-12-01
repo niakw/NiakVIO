@@ -6,12 +6,46 @@
   "targetCount": 103,
   "providerFilter": [],
   "attemptsPerTarget": 2,
-  "clientProfileMatrixEnabled": false,
+  "clientProfileMatrixEnabled": true,
   "clientProfiles": [
     {
       "id": "github-default-browser",
       "transportApproximation": "GitHub-hosted Chromium",
       "userAgent": "browser-default"
+    },
+    {
+      "id": "nuvio-tv-ua-browser",
+      "transportApproximation": "GitHub-hosted Chromium with audited NuvioTV default UA only",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      "nativeContract": {
+        "httpStack": "OkHttp",
+        "proxyPolicy": "Proxy.NO_PROXY",
+        "dnsPolicy": "IPv4FirstDns",
+        "redirects": "HTTP+SSL enabled"
+      }
+    },
+    {
+      "id": "nuvio-tv-okhttp-jvm",
+      "transportApproximation": "GitHub JVM OkHttp 4.12.0 with audited NuvioTV PluginRuntime policy",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      "nativeContractApproximation": {
+        "httpStack": "OkHttp 4.12.0",
+        "proxyPolicy": "Proxy.NO_PROXY",
+        "dnsPolicy": "IPv4FirstDns",
+        "redirects": "HTTP+SSL enabled",
+        "tlsRuntime": "GitHub JVM, not Android device"
+      }
+    },
+    {
+      "id": "nuvio-tv-direct-http-approx",
+      "transportApproximation": "GitHub libcurl with IPv4, NO_PROXY, redirects and audited NuvioTV UA",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      "nativeContractApproximation": {
+        "httpStack": "libcurl-not-OkHttp",
+        "proxyPolicy": "NO_PROXY",
+        "dnsPolicy": "IPv4 only",
+        "redirects": "enabled"
+      }
     }
   ],
   "limitations": [
@@ -2591,7 +2625,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "browser_waf_persisted",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 4557,
+      "durationMs": 4220,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_challenge_persisted",
@@ -3584,9 +3618,9 @@
     {
       "provider": "chillflix",
       "lane": "movie",
-      "publicUrl": "https://www.chillflix.lol/movie/24428",
+      "publicUrl": "https://www.chillflix.lol/movie/283995",
       "host": "www.chillflix.lol",
-      "path": "/movie/24428",
+      "path": "/movie/283995",
       "method": "GET",
       "fetchStatus": 403,
       "challenge": "cloudflare",
@@ -3635,14 +3669,14 @@
       "contentProfiles": [],
       "transportDiagnosis": "browser_waf_persisted",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 4231
+      "durationMs": 3893
     },
     {
       "provider": "chillflix",
       "lane": "tv",
-      "publicUrl": "https://www.chillflix.lol/tv/94997",
+      "publicUrl": "https://www.chillflix.lol/tv/44217",
       "host": "www.chillflix.lol",
-      "path": "/tv/94997",
+      "path": "/tv/44217",
       "method": "GET",
       "fetchStatus": 403,
       "challenge": "cloudflare",
@@ -3691,7 +3725,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "browser_waf_persisted",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 4479
+      "durationMs": 3400
     },
     {
       "provider": "cinegram",
@@ -5720,7 +5754,8 @@
         },
         {
           "attempt": 2,
-          "outcome": "browser_timeout"
+          "outcome": "browser_content_reached",
+          "exitCode": 0
         }
       ],
       "ordinarySessionReused": true,
@@ -5729,7 +5764,7 @@
         {
           "profile": "github-default-browser",
           "userAgent": null,
-          "outcome": "browser_timeout",
+          "outcome": "browser_content_reached",
           "attemptCount": 2,
           "attempts": [
             {
@@ -5738,7 +5773,8 @@
             },
             {
               "attempt": 2,
-              "outcome": "browser_timeout"
+              "outcome": "browser_content_reached",
+              "exitCode": 0
             }
           ],
           "ordinarySessionReused": true
@@ -5829,13 +5865,14 @@
         "exitCode": 0
       },
       "contentProfiles": [
+        "github-default-browser",
         "nuvio-tv-direct-http-approx",
         "nuvio-tv-okhttp-jvm",
         "nuvio-desktop-okhttp-jvm"
       ],
-      "transportDiagnosis": "okhttp_content_browser_unproven",
+      "transportDiagnosis": "content_reached_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 44565,
+      "durationMs": 35266,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
@@ -5874,16 +5911,16 @@
         ]
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "85a3bb9fdab5c6457c1925d24af727c4725439aa3139d50842713b3762885a95",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "85a3bb9fdab5c6457c1925d24af727c4725439aa3139d50842713b3762885a95",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -5908,7 +5945,8 @@
         },
         {
           "attempt": 2,
-          "outcome": "browser_timeout"
+          "outcome": "browser_content_reached",
+          "exitCode": 0
         }
       ],
       "ordinarySessionReused": true,
@@ -5917,7 +5955,7 @@
         {
           "profile": "github-default-browser",
           "userAgent": null,
-          "outcome": "browser_timeout",
+          "outcome": "browser_content_reached",
           "attemptCount": 2,
           "attempts": [
             {
@@ -5926,7 +5964,8 @@
             },
             {
               "attempt": 2,
-              "outcome": "browser_timeout"
+              "outcome": "browser_content_reached",
+              "exitCode": 0
             }
           ],
           "ordinarySessionReused": true
@@ -6017,13 +6056,14 @@
         "exitCode": 0
       },
       "contentProfiles": [
+        "github-default-browser",
         "nuvio-tv-direct-http-approx",
         "nuvio-tv-okhttp-jvm",
         "nuvio-desktop-okhttp-jvm"
       ],
-      "transportDiagnosis": "okhttp_content_browser_unproven",
+      "transportDiagnosis": "content_reached_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 43950,
+      "durationMs": 33894,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
@@ -6036,7 +6076,7 @@
           },
           {
             "profile": "nuvio-tv-ua-browser",
-            "outcome": "browser_content_reached",
+            "outcome": "browser_timeout",
             "attemptCount": 1
           }
         ],
@@ -6056,23 +6096,22 @@
           "attemptCount": 1
         },
         "contentProfiles": [
-          "nuvio-tv-ua-browser",
           "nuvio-tv-direct-http-approx",
           "nuvio-tv-okhttp-jvm",
           "nuvio-desktop-okhttp-jvm"
         ]
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "85a3bb9fdab5c6457c1925d24af727c4725439aa3139d50842713b3762885a95",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "85a3bb9fdab5c6457c1925d24af727c4725439aa3139d50842713b3762885a95",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -6212,7 +6251,7 @@
       ],
       "transportDiagnosis": "okhttp_content_browser_unproven",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 44464,
+      "durationMs": 44501,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
@@ -6220,7 +6259,7 @@
         "clientProfileMatrix": [
           {
             "profile": "github-default-browser",
-            "outcome": "browser_content_reached",
+            "outcome": "browser_timeout",
             "attemptCount": 2
           },
           {
@@ -6245,23 +6284,22 @@
           "attemptCount": 1
         },
         "contentProfiles": [
-          "github-default-browser",
           "nuvio-tv-direct-http-approx",
           "nuvio-tv-okhttp-jvm",
           "nuvio-desktop-okhttp-jvm"
         ]
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "85a3bb9fdab5c6457c1925d24af727c4725439aa3139d50842713b3762885a95",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "85a3bb9fdab5c6457c1925d24af727c4725439aa3139d50842713b3762885a95",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -7842,7 +7880,7 @@
       ],
       "transportDiagnosis": "okhttp_content_browser_unproven",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 22672,
+      "durationMs": 21511,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
@@ -7881,16 +7919,16 @@
         ]
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "9c2669d84e6f010da3acb7c70c267d28c3d9b416e3c5fa3ff4b7d6b79a9f1d7c",
-        "runId": "46714472814",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "9c2669d84e6f010da3acb7c70c267d28c3d9b416e3c5fa3ff4b7d6b79a9f1d7c",
-        "runId": "46714472814",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -8240,7 +8278,7 @@
       ],
       "transportDiagnosis": "content_reached_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 9109,
+      "durationMs": 9963,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
@@ -8281,16 +8319,16 @@
         ]
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "2008c8d60e2269004928f56533a1a03e3cd87d0a6f39eb773e9040d1fdb0ca27",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "2008c8d60e2269004928f56533a1a03e3cd87d0a6f39eb773e9040d1fdb0ca27",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -11347,7 +11385,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "transport_inconclusive",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 41803,
+      "durationMs": 42166,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_timeout",
@@ -11382,16 +11420,16 @@
         "contentProfiles": []
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "54683f4f4f1413abb9855f3004cdaeea4d1c040d136bd2049f107f1f3e641a8c",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "54683f4f4f1413abb9855f3004cdaeea4d1c040d136bd2049f107f1f3e641a8c",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -11543,7 +11581,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "transport_inconclusive",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 42709,
+      "durationMs": 42226,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_timeout",
@@ -11578,16 +11616,16 @@
         "contentProfiles": []
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "54683f4f4f1413abb9855f3004cdaeea4d1c040d136bd2049f107f1f3e641a8c",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "54683f4f4f1413abb9855f3004cdaeea4d1c040d136bd2049f107f1f3e641a8c",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -11739,7 +11777,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "transport_inconclusive",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 42943,
+      "durationMs": 42286,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_timeout",
@@ -11774,16 +11812,16 @@
         "contentProfiles": []
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "54683f4f4f1413abb9855f3004cdaeea4d1c040d136bd2049f107f1f3e641a8c",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "54683f4f4f1413abb9855f3004cdaeea4d1c040d136bd2049f107f1f3e641a8c",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -11944,7 +11982,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "transport_inconclusive",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 5494,
+      "durationMs": 4746,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_inconclusive",
@@ -11979,16 +12017,16 @@
         "contentProfiles": []
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "1f38edcacd30f4018d8d42a3b114af100bc6ccdf31fe0cf0409592ff7506c66c",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "1f38edcacd30f4018d8d42a3b114af100bc6ccdf31fe0cf0409592ff7506c66c",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -12149,7 +12187,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "transport_inconclusive",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 4602,
+      "durationMs": 3593,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_inconclusive",
@@ -12184,16 +12222,16 @@
         "contentProfiles": []
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "1f38edcacd30f4018d8d42a3b114af100bc6ccdf31fe0cf0409592ff7506c66c",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "1f38edcacd30f4018d8d42a3b114af100bc6ccdf31fe0cf0409592ff7506c66c",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -12354,7 +12392,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "transport_inconclusive",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 4868,
+      "durationMs": 3077,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_inconclusive",
@@ -12389,16 +12427,16 @@
         "contentProfiles": []
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "1f38edcacd30f4018d8d42a3b114af100bc6ccdf31fe0cf0409592ff7506c66c",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "1f38edcacd30f4018d8d42a3b114af100bc6ccdf31fe0cf0409592ff7506c66c",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -13858,7 +13896,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "transport_inconclusive",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 23211,
+      "durationMs": 31239,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_inconclusive",
@@ -13893,16 +13931,16 @@
         "contentProfiles": []
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "bb42d26b9a8e7111a34dc860c06099092112ed0110d8bbe653811bea935cf8a8",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "bb42d26b9a8e7111a34dc860c06099092112ed0110d8bbe653811bea935cf8a8",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -14063,7 +14101,7 @@
       "contentProfiles": [],
       "transportDiagnosis": "transport_inconclusive",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 21368,
+      "durationMs": 29906,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_inconclusive",
@@ -14098,16 +14136,16 @@
         "contentProfiles": []
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "bb42d26b9a8e7111a34dc860c06099092112ed0110d8bbe653811bea935cf8a8",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "bb42d26b9a8e7111a34dc860c06099092112ed0110d8bbe653811bea935cf8a8",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -14585,16 +14623,16 @@
       "contentProfiles": [],
       "transportDiagnosis": "waf_persisted_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 8209,
+      "durationMs": 7041,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
-        "attemptCount": 1,
+        "attemptCount": 2,
         "clientProfileMatrix": [
           {
             "profile": "github-default-browser",
             "outcome": "browser_content_reached",
-            "attemptCount": 1
+            "attemptCount": 2
           },
           {
             "profile": "nuvio-tv-ua-browser",
@@ -14626,16 +14664,16 @@
         ]
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "20594779ce4db345d66edb702a5e0b260dd32965e1cf917b4d41ef6a62cbbc93",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "20594779ce4db345d66edb702a5e0b260dd32965e1cf917b4d41ef6a62cbbc93",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -14792,16 +14830,16 @@
       "contentProfiles": [],
       "transportDiagnosis": "waf_persisted_cross_transport",
       "nativeTvTransportStillUnproven": true,
-      "durationMs": 6230,
+      "durationMs": 7081,
       "residentialExitNodeProfile": {
         "profile": "tailscale-residential-exit",
         "outcome": "browser_content_reached",
-        "attemptCount": 1,
+        "attemptCount": 2,
         "clientProfileMatrix": [
           {
             "profile": "github-default-browser",
             "outcome": "browser_content_reached",
-            "attemptCount": 1
+            "attemptCount": 2
           },
           {
             "profile": "nuvio-tv-ua-browser",
@@ -14833,16 +14871,16 @@
         ]
       },
       "transportReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "20594779ce4db345d66edb702a5e0b260dd32965e1cf917b4d41ef6a62cbbc93",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       },
       "residentialReceipt": {
-        "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+        "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
         "providerBundleSha256": "20594779ce4db345d66edb702a5e0b260dd32965e1cf917b4d41ef6a62cbbc93",
-        "runId": "46714478277",
+        "runId": "46717892941",
         "proofAuthority": false,
         "publicationAuthority": false
       }
@@ -17402,7 +17440,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 23,
+    "matchedProviderLanes": 15,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -18545,9 +18583,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "85a3bb9fdab5c6457c1925d24af727c4725439aa3139d50842713b3762885a95",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -18574,9 +18612,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "85a3bb9fdab5c6457c1925d24af727c4725439aa3139d50842713b3762885a95",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -18603,9 +18641,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "85a3bb9fdab5c6457c1925d24af727c4725439aa3139d50842713b3762885a95",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -18860,16 +18898,16 @@
         "providerArtifactSha256": "9c2669d84e6f010da3acb7c70c267d28c3d9b416e3c5fa3ff4b7d6b79a9f1d7c",
         "lane": "anime",
         "status": "no_streams",
-        "debugStage": "provider_waf_challenge",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_waf_challenge"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
@@ -18877,9 +18915,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "9c2669d84e6f010da3acb7c70c267d28c3d9b416e3c5fa3ff4b7d6b79a9f1d7c",
-          "runId": "46714472814",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -18917,29 +18955,27 @@
         "provider": "fullanime",
         "providerArtifactSha256": "2008c8d60e2269004928f56533a1a03e3cd87d0a6f39eb773e9040d1fdb0ca27",
         "lane": "anime",
-        "status": "timeout",
-        "debugStage": "timeout",
-        "sampleCount": 3,
+        "status": "no_streams",
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_exception",
-          "timeout"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
-          "no_streams",
-          "timeout"
+          "no_streams"
         ],
         "sampleProgressStages": [
-          "chain_reached"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
         "verified": 0,
         "contradictions": 0,
-        "identitySafe": false,
+        "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "2008c8d60e2269004928f56533a1a03e3cd87d0a6f39eb773e9040d1fdb0ca27",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -19621,10 +19657,10 @@
         "providerArtifactSha256": "54683f4f4f1413abb9855f3004cdaeea4d1c040d136bd2049f107f1f3e641a8c",
         "lane": "anime",
         "status": "no_streams",
-        "debugStage": "provider_network_http_error",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_http_error"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
@@ -19638,9 +19674,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "54683f4f4f1413abb9855f3004cdaeea4d1c040d136bd2049f107f1f3e641a8c",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -19650,10 +19686,10 @@
         "providerArtifactSha256": "54683f4f4f1413abb9855f3004cdaeea4d1c040d136bd2049f107f1f3e641a8c",
         "lane": "movie",
         "status": "no_streams",
-        "debugStage": "provider_network_http_error",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_http_error"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
@@ -19667,9 +19703,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "54683f4f4f1413abb9855f3004cdaeea4d1c040d136bd2049f107f1f3e641a8c",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -19679,10 +19715,10 @@
         "providerArtifactSha256": "54683f4f4f1413abb9855f3004cdaeea4d1c040d136bd2049f107f1f3e641a8c",
         "lane": "tv",
         "status": "no_streams",
-        "debugStage": "provider_network_http_error",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_http_error"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
@@ -19696,9 +19732,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "54683f4f4f1413abb9855f3004cdaeea4d1c040d136bd2049f107f1f3e641a8c",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -19708,10 +19744,10 @@
         "providerArtifactSha256": "1f38edcacd30f4018d8d42a3b114af100bc6ccdf31fe0cf0409592ff7506c66c",
         "lane": "anime",
         "status": "no_streams",
-        "debugStage": "provider_network_exception",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_exception"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
@@ -19725,9 +19761,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "1f38edcacd30f4018d8d42a3b114af100bc6ccdf31fe0cf0409592ff7506c66c",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -19737,10 +19773,10 @@
         "providerArtifactSha256": "1f38edcacd30f4018d8d42a3b114af100bc6ccdf31fe0cf0409592ff7506c66c",
         "lane": "movie",
         "status": "no_streams",
-        "debugStage": "provider_network_exception",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_exception"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
@@ -19754,9 +19790,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "1f38edcacd30f4018d8d42a3b114af100bc6ccdf31fe0cf0409592ff7506c66c",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -19766,10 +19802,10 @@
         "providerArtifactSha256": "1f38edcacd30f4018d8d42a3b114af100bc6ccdf31fe0cf0409592ff7506c66c",
         "lane": "tv",
         "status": "no_streams",
-        "debugStage": "provider_network_exception",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_exception"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
@@ -19783,9 +19819,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "1f38edcacd30f4018d8d42a3b114af100bc6ccdf31fe0cf0409592ff7506c66c",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -19989,9 +20025,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "bb42d26b9a8e7111a34dc860c06099092112ed0110d8bbe653811bea935cf8a8",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -20018,9 +20054,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "bb42d26b9a8e7111a34dc860c06099092112ed0110d8bbe653811bea935cf8a8",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -20052,16 +20088,16 @@
         "providerArtifactSha256": "20594779ce4db345d66edb702a5e0b260dd32965e1cf917b4d41ef6a62cbbc93",
         "lane": "movie",
         "status": "no_streams",
-        "debugStage": "provider_waf_challenge",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_waf_challenge"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
@@ -20069,9 +20105,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "20594779ce4db345d66edb702a5e0b260dd32965e1cf917b4d41ef6a62cbbc93",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -20081,16 +20117,16 @@
         "providerArtifactSha256": "20594779ce4db345d66edb702a5e0b260dd32965e1cf917b4d41ef6a62cbbc93",
         "lane": "tv",
         "status": "no_streams",
-        "debugStage": "provider_waf_challenge",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_waf_challenge"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
@@ -20098,9 +20134,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
+          "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
           "providerBundleSha256": "20594779ce4db345d66edb702a5e0b260dd32965e1cf917b4d41ef6a62cbbc93",
-          "runId": "46714478277",
+          "runId": "46717892941",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -20534,19 +20570,65 @@
       "providerCount": 7,
       "refreshedProviders": [
         "1jour1film0626",
+        "67movies",
+        "allwish",
+        "anidb",
         "aniflix-uno",
+        "anikototv",
         "animejlprovider",
         "animeonsen",
         "animesalt",
+        "animesultra",
+        "animevost-fr",
+        "anisama",
         "arrowtv",
         "chillflix",
         "cinegram",
         "cinetimes",
-        "dulourd"
+        "coflix",
+        "corsflix",
+        "documentary-area",
+        "dulourd",
+        "emnexmovies",
+        "fexini",
+        "film-a-revoir",
+        "flemmix",
+        "flixer",
+        "franime",
+        "french-anime",
+        "fullanime",
+        "hianime",
+        "ihavenotv",
+        "kehflix",
+        "mallumv",
+        "moiflix",
+        "moviebox",
+        "moviesmod",
+        "movy",
+        "primewire",
+        "pstream",
+        "purstream",
+        "rivestream-app",
+        "rivestream-ru",
+        "sadisflix",
+        "sekai",
+        "shuttletv",
+        "skstream",
+        "videasy",
+        "vidfast",
+        "vidrock",
+        "voirserie",
+        "vostfree",
+        "watch-cartoon-online",
+        "watchott",
+        "waveanime",
+        "yflix",
+        "youtitou",
+        "zone-streaming"
       ],
       "replayedProviders": [
-        "animeonsen",
         "emnexmovies",
+        "franime",
         "fullanime",
         "rivestream-app",
         "rivestream-ru",
@@ -20556,30 +20638,27 @@
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
-      "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
-      "runId": "46714478277",
+      "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
+      "runId": "46717892941",
       "proofAuthority": false,
       "publicationAuthority": false
     },
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
   },
   "lastRefreshProviderFilter": [
-    "1jour1film0626",
-    "aniflix-uno",
-    "animejlprovider",
-    "animeonsen",
-    "animesalt",
-    "arrowtv",
-    "chillflix",
-    "cinegram",
-    "cinetimes",
-    "dulourd"
+    "emnexmovies",
+    "franime",
+    "fullanime",
+    "rivestream-app",
+    "rivestream-ru",
+    "videasy",
+    "voirserie"
   ],
   "residentialExitNodeLastAttempt": {
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 23,
+    "matchedProviderLanes": 15,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -20589,34 +20668,27 @@
     }
   },
   "freshRunReceipt": {
-    "sourceNiakvioSha": "fb3e4877e2cadf9f806b00df2583feae1da349d9",
-    "runId": "46714478277",
+    "sourceNiakvioSha": "41823d265871f622710bb933079ece37dc801aef",
+    "runId": "46717892941",
     "providerCount": 7,
     "proofAuthority": false,
     "publicationAuthority": false
   },
-  "currentRefreshProviderCount": 10,
-  "currentRefreshRowCount": 17,
+  "currentRefreshProviderCount": 7,
+  "currentRefreshRowCount": 15,
   "currentRefreshCounts": {
-    "browser_challenge_persisted": 3,
-    "browser_content_reached": 14
+    "browser_challenge_persisted": 2,
+    "browser_content_reached": 5,
+    "browser_inconclusive": 5,
+    "browser_timeout": 3
   },
-  "historicalRetainedRowCount": 86,
+  "historicalRetainedRowCount": 88,
   "historicalRetainedCounts": {
     "browser_challenge_observed": 1,
-    "browser_challenge_persisted": 17,
-    "browser_content_reached": 56,
-    "browser_inconclusive": 6,
-    "browser_timeout": 6
+    "browser_challenge_persisted": 18,
+    "browser_content_reached": 65,
+    "browser_inconclusive": 1,
+    "browser_timeout": 3
   },
-  "staleCurrentRowsSuppressedProviders": [
-    "1jour1film0626",
-    "aniflix-uno",
-    "animejlprovider",
-    "animeonsen",
-    "arrowtv",
-    "cinegram",
-    "cinetimes",
-    "dulourd"
-  ]
+  "staleCurrentRowsSuppressedProviders": []
 }
