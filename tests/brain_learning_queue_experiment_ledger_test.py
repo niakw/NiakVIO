@@ -334,6 +334,41 @@ assert queue.provisional_replay_descriptor(
     "synthetic-ledger", plan, provisional_quick, {"status": "unresolved"},
 ) is None
 
+# FrenchStream-style counterexample: 8/2 Quick accepted but all clients empty.
+# The same-child 45s result is an exact negative differential, not a decoded
+# positive or an unexecuted generic causal-capability failure. Before that
+# replay completes, reserve inconclusive debt without poisoning memory.
+strict_quick_child = {**provisional_quick, "validationStatus": "validated"}
+quick_client_zero = {
+    "status": "runtime_empty",
+    "clients": {device: {"runtimeStreams":0} for device in ("tv","desktop","mobile")},
+}
+timed_parity = queue.phase_experiment_entries(
+    "synthetic-ledger", plan, strict_quick_child,
+    {**quick_client_zero, "quickClientParity":{
+        "shortTimeoutMs":12000, "longTimeoutMs":45000,
+        "replayedSameFixture":True, "proofAuthority":False,
+        "publicationAuthority":False, "nativePlaybackAuthority":False,
+    }},
+)[0]
+assert timed_parity["successes"] == 0 and timed_parity["failures"] == 1, timed_parity
+assert timed_parity["lastOutcome"] == "rejected", timed_parity
+assert timed_parity["lastReason"] == "quick_candidate_client_parity_gap_after_45s", timed_parity
+assert timed_parity["executionObserved"] is True, timed_parity
+pending_parity = queue.phase_experiment_entries(
+    "synthetic-ledger", plan, strict_quick_child,
+    {**quick_client_zero, "quickClientParity":{
+        "status":"not_executed_budget", "proofAuthority":False,
+        "publicationAuthority":False, "nativePlaybackAuthority":False,
+    }},
+)[0]
+assert pending_parity["successes"] == 0 and pending_parity["failures"] == 0, pending_parity
+assert pending_parity["lastOutcome"] == "executed_inconclusive", pending_parity
+assert pending_parity["lastReason"] == "quick_candidate_client_parity_pending_budget", pending_parity
+assert not any("http" in row["lastReason"].casefold()
+               for row in (timed_parity, pending_parity))
+
+
 legacy_quick = {**quick_row,
     "successes": 1, "progresses": 0, "lastOutcome": "accepted",
     "lastReason": "provisional_quick_runtime_improvement",

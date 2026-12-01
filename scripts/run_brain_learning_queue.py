@@ -538,6 +538,25 @@ def phase_experiment_entries(
             progresses = len(provisional_accepted)
             outcome = "provisional_quick_candidate_unverified"
             reason = "quick_candidate_requires_strict_identity_and_native_replay"
+        elif provisional_accepted and quick_candidate_client_parity_gap(repair, final_lab):
+            # Learning owns the disagreement between executed positive Quick
+            # bytes and exact-child client replay. Without a completed 45s
+            # differential, do NOT debit a provider failure; with a completed
+            # differential, record the exact failed fixture/client experiment
+            # so the Brain rotates instead of retrying the same profile.
+            parity = final_lab.get("quickClientParity") or {}
+            timed = (
+                isinstance(parity, dict)
+                and parity.get("replayedSameFixture") is True
+                and parity.get("longTimeoutMs") == 45000
+            )
+            failures = 1 if timed else 0
+            progresses = 0
+            outcome = "rejected" if timed else "executed_inconclusive"
+            reason = (
+                "quick_candidate_client_parity_gap_after_45s"
+                if timed else "quick_candidate_client_parity_pending_budget"
+            )
         elif success_count > 0:
             outcome = "accepted"
             reason = str(accepted[-1].get("reason") or "strict_playable_stream_improvement")
@@ -597,7 +616,10 @@ def phase_experiment_entries(
             strategy_causal_exercise_observed(profile, network_execution, network_execution_delta)
             if execution_observed else False
         )
-        if execution_observed and success_count == 0 and not (playable and provisional_accepted) and causal_exercise is not True:
+        if (execution_observed and success_count == 0
+                and not (playable and provisional_accepted)
+                and not (provisional_accepted and quick_candidate_client_parity_gap(repair, final_lab))
+                and causal_exercise is not True):
             # The candidate bytes ran, but the strategy never reached the
             # evidence boundary declared by its Bloc contract. Persist the run
             # as diagnostic/inconclusive rather than poisoning negative memory.
