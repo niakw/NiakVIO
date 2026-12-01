@@ -92,6 +92,19 @@ console.log("Brain scoped implementation fingerprint contract passed");
 // that composes V2; unrelated profiles must remain isolated.
 const generator = fs.readFileSync("scripts/adaptive_runtime/runtime_recovery_generator.py", "utf8");
 const literalArrayJoinNeedle = "function jsLiteralArrayJoin(expr,vars){";
+const rhsFallbackNeedle = 'if(c.newStrategyId==="player_response_continuation_v1"){var joined=jsLiteralArrayJoin(rhs,vars);if(joined){var resolved=jsStaticUrl(JSON.stringify(joined),vars,page);if(resolved)return[resolved]}}';
+assert(generator.includes(rhsFallbackNeedle), "bounded same-origin RHS fallback absent");
+const fallbackChanged = generator.replace(rhsFallbackNeedle, rhsFallbackNeedle.replace("var joined=", "var joined=/* changed resolver */"));
+assert.notEqual(generatorMaterial(generator, "player_response_continuation_v1"),
+  generatorMaterial(fallbackChanged, "player_response_continuation_v1"));
+for (const unaffected of [
+  "external_player_script_request_bootstrap_v1",
+  "document_request_contract_mining_v2",
+  "provider_session_bootstrap_replay_v1",
+  "media_response_shape_inference_v1",
+  "player_media_extractor_v1",
+]) assert.equal(generatorMaterial(generator, unaffected), generatorMaterial(fallbackChanged, unaffected),
+  "isolated continuation RHS fallback must not reopen negative memory for " + unaffected);
 assert(generator.includes(literalArrayJoinNeedle), "bounded literal array-join compiler missing");
 const joinedChanged = generator.replace(
   literalArrayJoinNeedle,
