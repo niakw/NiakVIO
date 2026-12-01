@@ -278,6 +278,40 @@ same_fast, stale_fast = mod.current_handoff_rows({
 assert set(same_fast)=={"fast-same"},(same_fast,stale_fast)
 assert "fast-drift" in stale_fast and "fast-not-current" in stale_fast
 
+# Once script resources were fetched successfully, the exact Fast handoff may
+# not be demoted to the historical "fetch those scripts" frontier. This remains
+# planning only, accepts ONE first attempt, and never exempts stale bytes from
+# the implementation-fingerprint negative memory.
+advanced={
+    **fast_source_row,
+    "preferredProfile":"player_response_continuation_v1",
+    "preferredReason":"external_player_script_http_2xx_without_executed_continuation",
+    "preferredSourceProfile":"external_player_script_request_bootstrap_v1",
+    "preferredExternalScriptBootstrapTwoXxCount":8,
+    "preferredPlayerContinuationRequestCount":0,
+}
+older={"profile":"external_player_script_request_bootstrap_v1",
+       "failureClass":"media_extraction_gap"}
+assert mod.preserve_exact_script_continuation_handoff(
+    advanced,older,attempts_this_phase=0,staged_artifact_sha256="c"*64
+)
+for negative,old_profile,attempt_no,actual_sha in (
+    (advanced,older,1,"c"*64),
+    (advanced,older,0,"e"*64),
+    (advanced,{"profile":"player_response_continuation_v1"},0,"c"*64),
+    ({**advanced,"publicationAllowed":True},older,0,"c"*64),
+    ({**advanced,"preferredExternalScriptBootstrapTwoXxCount":0},older,0,"c"*64),
+    ({**advanced,"preferredPlayerContinuationRequestCount":1},older,0,"c"*64),
+    ({**advanced,"preferredSourceProfile":"document_request_contract_mining_v6"},older,0,"c"*64),
+    ({**advanced,"sourceCensusSha":""},older,0,"c"*64),
+    ({**advanced,"preferredProfile":"https://unsafe.invalid"},older,0,"c"*64),
+    ({**advanced,"proofAuthority":True},older,0,"c"*64),
+):
+    assert not mod.preserve_exact_script_continuation_handoff(
+        negative,old_profile,attempts_this_phase=attempt_no,
+        staged_artifact_sha256=actual_sha,
+    ),negative
+
 scope_info = {
     "wookafr": {"status": "no_streams"},
     "transport-brain": {"status": "no_streams"},

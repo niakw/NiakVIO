@@ -188,6 +188,28 @@ with tempfile.TemporaryDirectory() as td:
         b"published-original-v1").hexdigest()
     assert pinned_row["preferredProfile"]=="external_player_script_request_bootstrap_v1"
     assert pinned_row["publicationAllowed"] is False
+    # The producer must preserve safe executed script/continuation counters
+    # so a later exact-parent Learning run can order the next Bloc correctly.
+    continuation_payload={**pinned_summary,"brainLearningPreferredHandoffs":{
+        "source-pinned":{
+            "profile":"player_response_continuation_v1",
+            "failureClass":"media_extraction_gap",
+            "reason":"external_player_script_http_2xx_without_executed_continuation",
+            "sourceProfile":"external_player_script_request_bootstrap_v1",
+            "externalScriptBootstrapTwoXxCount":8,
+            "playerContinuationRequestCount":0,
+            "requestUrl":"https://hidden.invalid?token=redacted",
+        },
+    }}
+    persisted=module.merge_summary(
+        {"schemaVersion":1,"providers":{}},continuation_payload,
+        run_id="999",root=root,
+    )["providers"]["source-pinned"]
+    assert persisted["preferredExternalScriptBootstrapTwoXxCount"]==8,persisted
+    assert persisted["preferredPlayerContinuationRequestCount"]==0,persisted
+    assert "hidden.invalid" not in json.dumps(persisted)
+    assert persisted["sourceProviderArtifactSha256"]==pinned_row["sourceProviderArtifactSha256"]
+
     wrong_parent=module.merge_summary(
         {"schemaVersion":1,"providers":{}},
         {**pinned_summary, "brainObservedInitialParentSha256ByProvider":{"source-pinned":"f"*64}},

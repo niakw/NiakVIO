@@ -232,6 +232,8 @@ def merge_summary(
                     "preferredPlayerScriptResourceDelta": int(preferred.get("playerScriptResourceDelta") or 0),
                     "preferredExternalScriptBootstrapRequestCount": int(preferred.get("externalScriptBootstrapRequestCount") or 0),
                     "preferredExternalScriptBootstrapRequestDelta": int(preferred.get("externalScriptBootstrapRequestDelta") or 0),
+                    "preferredExternalScriptBootstrapTwoXxCount": int(preferred.get("externalScriptBootstrapTwoXxCount") or 0),
+                    "preferredPlayerContinuationRequestCount": int(preferred.get("playerContinuationRequestCount") or 0),
                     "preferredPlayerScriptResourceOrigins": list(preferred.get("playerScriptResourceOrigins") or []),
                 })
         if remat_summary:

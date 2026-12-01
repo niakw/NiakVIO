@@ -742,6 +742,62 @@ def missing_network_diagnostic_negative(
     )[0])
 
 
+def preserve_exact_script_continuation_handoff(
+    handoff: dict[str, Any],
+    historical_followup: dict[str, Any] | None,
+    *,
+    attempts_this_phase: int,
+    staged_artifact_sha256: str,
+) -> bool:
+    """Do not regress an executed player-script frontier to an older fetch.
+
+    This is scheduling only. The handoff MUST already have been admitted by
+    current_handoff_rows; independently re-check the executed published parent,
+    bounded script 2xx/zero continuation counters, provenance and publication
+    flags. Historical negative memory still governs implementation selection.
+    """
+    if attempts_this_phase != 0 or not isinstance(handoff, dict):
+        return False
+    if not isinstance(historical_followup, dict):
+        return False
+    if str(historical_followup.get("profile") or "") not in {
+        "external_player_script_request_bootstrap_v1",
+        "document_request_contract_mining_v2",
+        "media_response_shape_inference_v1",
+    }:
+        return False
+    if (
+        handoff.get("owner") != "LEARN" or handoff.get("status") != "pending"
+        or handoff.get("sourceLane") != "FAST_REPAIR"
+        or handoff.get("reason") not in {"brain-strategy-exhausted", "brain-unresolved"}
+        or handoff.get("publicationAllowed") is not False
+        or handoff.get("proofAuthority") is True
+        or handoff.get("publicationAuthority") is True
+        or handoff.get("nativePlaybackAuthority") is True
+        or handoff.get("preferredProfile") != "player_response_continuation_v1"
+        or handoff.get("preferredFailureClass") != "media_extraction_gap"
+        or handoff.get("preferredReason") != "external_player_script_http_2xx_without_executed_continuation"
+        or handoff.get("preferredSourceProfile") != "external_player_script_request_bootstrap_v1"
+    ):
+        return False
+    digest = str(handoff.get("sourceProviderArtifactSha256") or "").strip().casefold()
+    staged = str(staged_artifact_sha256 or "").strip().casefold()
+    if not re.fullmatch(r"[a-f0-9]{64}", digest) or digest != staged:
+        return False
+    if (
+        not re.fullmatch(r"[a-f0-9]{40}", str(handoff.get("sourceCensusSha") or ""))
+        or not str(handoff.get("sourceCensusRunId") or "").strip()
+        or not re.fullmatch(r"[0-9]+", str(handoff.get("lastRepairRunId") or ""))
+    ):
+        return False
+    fetched = handoff.get("preferredExternalScriptBootstrapTwoXxCount")
+    continued = handoff.get("preferredPlayerContinuationRequestCount")
+    return (
+        type(fetched) is int and 0 < fetched <= 10000
+        and type(continued) is int and continued == 0
+    )
+
+
 def network_causal_followup(
     state: dict[str, Any],
     provider_id: str,
@@ -3863,13 +3919,36 @@ def main() -> int:
                                 state["lastAttemptAt"] = datetime.now(timezone.utc).isoformat()
                                 break
                     if followup is not None:
-                        preferred_profile = followup["profile"]
-                        preferred_failure_class = followup["failureClass"]
-                        causal_failure_class = followup["failureClass"]
-                        print(
-                            format_causal_followup_log(provider_id, followup),
-                            flush=True,
+                        staged_record = staged_candidates.get(provider_id) or {}
+                        staged_hash = (
+                            str(staged_record.get("sha256") or "")
+                            if isinstance(staged_record, dict) else ""
                         )
+                        if preserve_exact_script_continuation_handoff(
+                            handoff_row, followup,
+                            attempts_this_phase=attempts_this_phase,
+                            staged_artifact_sha256=staged_hash,
+                        ):
+                            # A later executed same-parent script GET is stronger
+                            # than an older HTML-only "fetch the script" hint.
+                            # Only the first new implementation attempt is
+                            # protected; negative-memory rotation remains live.
+                            print(
+                                "FIELD_BRAIN_SCRIPT_FRONTIER_HANDOFF_PRESERVED "
+                                f"provider={provider_id} profile={preferred_profile} "
+                                f"stale_profile={followup['profile']} "
+                                "script_2xx_observed=true continuation_executed=false "
+                                "exact_parent=true proof_authority=false",
+                                flush=True,
+                            )
+                        else:
+                            preferred_profile = followup["profile"]
+                            preferred_failure_class = followup["failureClass"]
+                            causal_failure_class = followup["failureClass"]
+                            print(
+                                format_causal_followup_log(provider_id, followup),
+                                flush=True,
+                            )
 
                     repair = repair_attempt(
                         provider_id,
