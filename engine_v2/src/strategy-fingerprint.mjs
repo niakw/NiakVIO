@@ -198,10 +198,19 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
       'if(c.newStrategyId==="player_response_continuation_v1"){var joined=jsLiteralArrayJoin(expr,vars);if(joined)return joined}',
       "",
     );
-    scoped = scoped.replace(
-      'if(c.newStrategyId==="player_response_continuation_v1"){var joined=jsLiteralArrayJoin(rhs,vars);if(joined){var resolved=jsStaticUrl(JSON.stringify(joined),vars,page);if(resolved)return[resolved]}}',
-      "",
-    );
+    // Structural marker isolates future RHS compiler revisions as well as
+    // this exact implementation: different continuation bytes must never
+    // invalidate unrelated providers' already-executed strategy memory.
+    const rhsBegin = "/* NIAKVIO_PLAYER_RESPONSE_LITERAL_RHS_START */";
+    const rhsEnd = "/* NIAKVIO_PLAYER_RESPONSE_LITERAL_RHS_END */";
+    const rhsStart = scoped.indexOf(rhsBegin);
+    if (rhsStart >= 0) {
+      const rhsFinish = scoped.indexOf(rhsEnd, rhsStart + rhsBegin.length);
+      if (rhsFinish < 0) throw new Error("unterminated continuation literal RHS scope");
+      scoped = scoped.slice(0, rhsStart) + scoped.slice(rhsFinish + rhsEnd.length);
+    } else {
+      scoped = scoped.replace('if(c.newStrategyId==="player_response_continuation_v1"){var joined=jsLiteralArrayJoin(rhs,vars);if(joined){var resolved=jsStaticUrl(JSON.stringify(joined),vars,page);if(resolved)return[resolved]}}', "");
+    }
   }
   if (wanted !== "media_response_shape_inference_v1") {
     const startMarker = "/* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_START */";
