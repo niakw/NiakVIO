@@ -108,7 +108,7 @@ def patch() -> bool:
         "detailEpisodeMarker.marked && !detailEpisodeMarker.matches",
         "_spv221EpisodeTableState(html, resolvedDetailUrl, season, episode)",
         "episodeTableState.marked && !episodeTableState.matches",
-        "_spv22ResolveEpisodeHop(html, resolvedDetailUrl, mediaType, season, episode)",
+        "_spv22ResolveEpisodeHop(html, resolvedDetailUrl, mediaType, season, episode",
         "episodeTableState.marked && !(detailEpisodeMarker.marked && detailEpisodeMarker.matches)",
         "_spv15ExplicitPlayerAttrs(html, resolvedDetailUrl)",
     )
