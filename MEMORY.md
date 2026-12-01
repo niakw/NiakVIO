@@ -2215,3 +2215,6 @@
 ## 2026-12-01 — Fixed-point run exposed source-shape-only ProviderBase test debt
 - Projection Reconcile [46556564056](https://github.com/niakw/NiakVIO/actions/runs/46556564056) reached canonical ProviderBase materialization successfully with every source migration reporting `changed=false`; it then failed only because `provider_clean_reconstruction_contract_test.py` required the old direct-assignment source strings for three store contract fields.
 - The idempotence refactor moved those unchanged semantic fields into `desired_store`. Updated the contract test to assert the same key/value semantics independent of assignment syntax. No runtime/provider/projection behavior changes in this follow-up.
+
+## 2026-12-01 — Explicit ProviderBase fixed-point proof requested
+- Trigger retry 51 requests a Projection Reconcile on unchanged provider authority after the edge-triggered timestamp fix and semantic-test alignment. Expected authority result: no provider/projection byte delta and no publication solely from `materialized_at` / `clean_reconstruction_verified_at`.
