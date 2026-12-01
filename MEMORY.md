@@ -1,3 +1,10 @@
+## 2026-12-02 — Audit de l'ensemble des familles + qualification rapide native ciblée
+
+- Census courant source `46766520108` / `f930b4e3be88`: 111 providers, 6 FULL OK **carried**, 0 newly certified. Le plan couvre 28 familles / 66 providers symptomatiques; répartition scopes learning:13/39; harness-compatibility:5/15; terminal-extraction:1/2; transport:3/4; candidate-replay:1/1; route-to-terminal:2/2; variant-coverage:3/3.
+- Artifact exact Learning `46763472574`/`15550747542` : 10/10 réellement traités, providerProposalCount=0, reconstruction candidateCount=0. FrenchStream a un seul Quick candidat accepté puis client TV/Desktop/Mobile zero media; French-Manga, AnikotoTV et Anime-Sama ont abouti à `no_executable_mutation`. Ce run vert vaut **0 réparation fonctionnelle**.
+- Qualification sans patch manuelle : Retest current bytes (8 candidats + 2 historiques FULL contrôles) et Android TV natif (8 candidats positifs/debt, pas de contrôles afin de respecter plafond 8), SHA de commit déclencheur à attester. Liste et famille exacte dans `docs/audits/NIAKVIO_GLOBAL_FAMILY_TRIAGE_2026-12-02.md`.
+- Exiger test des pixels visibles, identité exacte season/episode, strict sidecar, multi-variants/langues/audio et non-régression; ni HTTP 200, ni Quick, ni READY ou release ne certifient. Aucun des 4 manifests modifié. Aucun auto-repair/auto-publish. Bloquer les promotions lors d'un test incomplet, et enregistrer les résultats exacts après les runs.
+
 ## 2026-12-01 — Fresh bounded ten-provider Brain Learning cohort after fingerprint and native codegen gates
 
 - Target `main` parent `8baaec0f7648843e8eabe42bad79d8b8fa976a02` now contains the current Brain player-script DOM continuation parser and corrected strategy implementation fingerprints. The gate `46761518370` had a structural test failure on a stale four-argument native player invocation, fixed separately in `8baaec0f`; no replay success can be inferred from that test correction.

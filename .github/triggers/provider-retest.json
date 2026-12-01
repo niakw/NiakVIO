@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "requestedAt": "2026-12-01",
+  "requestedAt": "2026-12-02",
   "scope": "all",
   "targetProviders": [
+    "cinematheque-de-bretagne",
     "french-manga",
     "kurage",
     "neko-sama",
     "papadustream",
     "purstream",
-    "castle",
-    "hindmoviez",
-    "internet-archive",
+    "fsharetv",
+    "zone-streaming",
     "meowtv",
     "mugiwarastream"
   ],
   "autoRepair": false,
-  "goal": "Reexecute same ten exact published providers after fixed exporter accepts <=10 IDs and all <=30 lane rows, and rejects out-of-cohort identities. This run must reach sanitized Brain memory persistence.",
-  "retry": 23,
-  "reason": "bounded-ten-provider-lane-export-strict-cohort-consistency",
-  "sourceExpectation": "Current main e19aa92c67 exact active bundles, matching materialization and 4 manifests, no regeneration",
-  "executionExpectation": "30-row maximum and 10-provider explicit bound, preserve movie/tv/anime lanes, 4 nonverified transport-positive candidates stay not-functional until native playback"
+  "goal": "Bounded exact-current-byte retest of eight positive/debt non-FULL candidates plus two historical FULL controls, per-lane and identity, sanitized Brain history; no provider publication and no automatic Repair.",
+  "retry": 24,
+  "reason": "global-28-family-easy-provider-qualification",
+  "sourceExpectation": "exact-trigger-SHA plus immutable provider artifact hashes and all four production manifests; no manual provider patch",
+  "executionExpectation": "10 exact providers; max 30 declared lanes; independent identity and official Android TV playback required before moving any FULL OK counter"
 }
