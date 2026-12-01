@@ -1683,7 +1683,13 @@ def _execute_planner(
                 print(
                     "FIELD_BRAIN_FORCE_PLANNER_SELECTION "
                     f"requested={requested} selected={str(row.get('forcePreferredSelected') is True).lower()} "
-                    f"profile={row.get('postExhaustionStrategyProfile') or 'none'}",
+                    f"profile={row.get('postExhaustionStrategyProfile') or 'none'} "
+                    f"parent={str(row.get('parentArtifactSha256') or '')[:16] or 'none'} "
+                    f"authority={str(row.get('parentAuthority') or '')[:80] or 'none'} "
+                    f"bridge={str(row.get('forcePlayerResponseContinuationBridge') is True).lower()} "
+                    f"scope={str(row.get('forcePlayerResponseContinuationBridgeScope') or '')[:80] or 'none'} "
+                    f"neg={max(0, int(row.get('negativeMemoryMatches') or 0))} "
+                    f"causal={str(row.get('forcePreferredCausalFailureClass') or '')[:96] or 'none'}",
                     flush=True,
                 )
             if payload["learningPreferredStrategy"]:

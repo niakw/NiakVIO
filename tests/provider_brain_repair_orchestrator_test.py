@@ -685,7 +685,10 @@ brain_summary=mod.sanitized_brain({
         "plans":{
             "published:a":{
                 "providerId":"a",
+                "parentArtifactSha256":"a"*64,
+                "parentAuthority":"published-exact-current-bytes",
                 "failureClass":"route_proven_gap",
+                "derivedFailureClass":"route_proven_gap",
                 "signature":"sig",
                 "action":"deferred_retry",
                 "exitReason":"experiment_variants_exhausted",
@@ -710,6 +713,9 @@ brain_summary=mod.sanitized_brain({
 })
 plan=brain_summary["plans"]["published:a"]
 assert plan["experimentExhausted"] is True,plan
+assert plan["parentArtifactSha256"]=="a"*64,plan
+assert plan["parentAuthority"]=="published-exact-current-bytes",plan
+assert plan["derivedFailureClass"]=="route_proven_gap",plan
 assert plan["repairScope"]=="deferred",plan
 assert plan["exitReason"]=="experiment_variants_exhausted",plan
 assert plan["llmAdvisorExperimentFingerprint"]=="d"*64,plan

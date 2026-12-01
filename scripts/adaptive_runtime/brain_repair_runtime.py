@@ -129,7 +129,13 @@ def _run_planner_batch(base_payload: dict[str, Any], items: list[dict[str, Any]]
                 print(
                     f"FIELD_BRAIN_FORCE_ADAPTIVE_SELECTION requested={requested} "
                     f"selected={str(row.get('forcePreferredSelected') is True).lower()} "
-                    f"profile={str(row.get('postExhaustionStrategyProfile') or 'none')[:100]}",
+                    f"profile={str(row.get('postExhaustionStrategyProfile') or 'none')[:100]} "
+                    f"parent={str(row.get('parentArtifactSha256') or '')[:16] or 'none'} "
+                    f"authority={str(row.get('parentAuthority') or '')[:80] or 'none'} "
+                    f"bridge={str(row.get('forcePlayerResponseContinuationBridge') is True).lower()} "
+                    f"scope={str(row.get('forcePlayerResponseContinuationBridgeScope') or '')[:80] or 'none'} "
+                    f"neg={max(0, int(row.get('negativeMemoryMatches') or 0))} "
+                    f"causal={str(row.get('forcePreferredCausalFailureClass') or '')[:96] or 'none'}",
                     flush=True,
                 )
         return plans

@@ -1769,7 +1769,10 @@ def sanitized_brain(report: dict[str, Any]) -> dict[str, Any]:
         "plans": {
             str(key): {
                 "providerId": row.get("providerId"),
+                "parentArtifactSha256": str(row.get("parentArtifactSha256") or "").casefold(),
+                "parentAuthority": str(row.get("parentAuthority") or "").casefold(),
                 "failureClass": row.get("failureClass"),
+                "derivedFailureClass": row.get("derivedFailureClass"),
                 "signature": row.get("signature"),
                 "action": row.get("action"),
                 "exitReason": row.get("exitReason"),
