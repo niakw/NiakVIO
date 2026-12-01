@@ -1559,4 +1559,99 @@ historical_followup = queue.network_causal_followup(
 assert historical_followup is not None
 assert historical_followup["profile"] == queue.SESSION_BOOTSTRAP_FOLLOWUP_PROFILE
 
+# Executed 10-provider Learning archive: a player reached, 15/15 successful
+# same-origin external script fetches, yet zero continuation requests. The
+# Brain must select the existing continuation Bloc rather than re-mine docs.
+# An unrelated later session experiment must not bury causal progress.
+import copy
+source_script_success = {
+    "providerId": "script-success-representative",
+    "profile": "external_player_script_request_bootstrap_v1",
+    "parentArtifactSha256": "a" * 64,
+    "failureClass": "media_extraction_gap",
+    "lastOutcome": "rejected",
+    "executionObserved": True,
+    "causalExerciseObserved": True,
+    "lastSeenAt": "2026-12-01T16:07:56+00:00",
+    "lastExecutionEvidence": {
+        "identityContradictionsBefore": 0,
+        "identityContradictionsAfter": 0,
+        "explorationReason": "exploration_request_amplification_without_frontier",
+    },
+    "networkExecutionSummary": {
+        "deepestStage": "player",
+        "providerRequestCount": 54,
+        "successfulProviderRequestCount": 31,
+        "networkFailureCount": 0,
+        "successfulPlayerResponseCount": 9,
+        "responseKinds": ["html", "text"],
+        "playerResponseKinds": ["html", "text"],
+        "playerScriptResourceCount": 18,
+        "playerScriptResourceOrigins": ["cross_origin", "same_origin"],
+        "playerScriptResourceLocations": ["src_attribute"],
+        "externalScriptBootstrapRequestCount": 15,
+        "externalScriptBootstrapStatusBuckets": {
+            "2xx": 15, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0,
+        },
+        "playerContinuationRequestCount": 0,
+    },
+    "networkExecutionDelta": {
+        "providerRequestDelta": 45,
+        "successfulProviderRequestDelta": 22,
+        "successfulPlayerResponseDelta": 6,
+        "externalScriptBootstrapRequestDelta": 15,
+        "playerContinuationRequestDelta": 0,
+        "parentDeepestStage": "player",
+        "candidateDeepestStage": "player",
+        "stageRankDelta": 0,
+        "stageAdvanced": False,
+        "newStages": ["search"],
+        "newResponseKinds": ["text"],
+    },
+}
+later_session = copy.deepcopy(source_script_success)
+later_session["profile"] = "provider_session_bootstrap_replay_v1"
+later_session["lastSeenAt"] = "2026-12-01T16:09:35+00:00"
+later_session["networkExecutionSummary"]["externalScriptBootstrapRequestCount"] = 0
+later_session["networkExecutionSummary"]["externalScriptBootstrapStatusBuckets"]["2xx"] = 0
+later_session["networkExecutionDelta"]["externalScriptBootstrapRequestDelta"] = 0
+def script_success_followup(*rows):
+    return queue.player_response_causal_followup(
+        {"experimentMemory": {"entries": list(rows)}},
+        "script-success-representative",
+    )
+script_next = script_success_followup(source_script_success, later_session)
+assert script_next and script_next["profile"] == "player_response_continuation_v1", script_next
+assert script_next["sourceProfile"] == "external_player_script_request_bootstrap_v1", script_next
+assert script_next["reason"] == "external_player_scripts_fetched_without_executed_continuation"
+assert script_next["externalScriptBootstrapTwoXxCount"] == 15
+assert script_next["externalScriptBootstrapRequestCount"] == 15
+assert script_next["playerContinuationRequestCount"] == 0
+assert script_next["proofAuthority"] is False and script_next["publicationAuthority"] is False
+assert "https://" not in repr(script_next) and "cookie" not in repr(script_next).lower()
+
+# A real executed continuation on the exact same parent consumes that
+# opportunity; retries require fresh causal observations or a new parent.
+executed_continuation = copy.deepcopy(later_session)
+executed_continuation["profile"] = "player_response_continuation_v1"
+consumed = script_success_followup(source_script_success, later_session, executed_continuation)
+assert consumed is None or consumed["profile"] != "player_response_continuation_v1", consumed
+for change in (
+    lambda x: x["networkExecutionSummary"]["externalScriptBootstrapStatusBuckets"].update({"2xx": 0}),
+    lambda x: x["networkExecutionDelta"].update({"externalScriptBootstrapRequestDelta": 0}),
+    lambda x: x["networkExecutionSummary"].update({"playerContinuationRequestCount": 1}),
+    lambda x: x["networkExecutionSummary"].update({"playerScriptResourceOrigins": ["cross_origin"]}),
+    lambda x: x["networkExecutionSummary"].update({"responseKinds": ["html", "media"]}),
+    lambda x: x["lastExecutionEvidence"].update({"identityContradictionsAfter": 1}),
+    lambda x: x.update({"executionObserved": False}),
+    lambda x: x.update({"parentArtifactSha256": ""}),
+):
+    invalid = copy.deepcopy(source_script_success)
+    change(invalid)
+    negative = script_success_followup(invalid)
+    assert negative is None or negative["profile"] != "player_response_continuation_v1", negative
+assert queue.player_response_causal_followup(
+    {"experimentMemory": {"entries": [source_script_success]}}, "different-provider"
+) is None
+
 print("Brain sanitized network execution memory contract passed")

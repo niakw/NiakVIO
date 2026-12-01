@@ -15,12 +15,14 @@ TOKEN = re.compile(r"^[a-z][a-z0-9_]{0,95}$")
 PLAYER_RESPONSE_FOLLOWUP_PROFILE = "media_response_shape_inference_v1"
 PLAYER_DOCUMENT_FOLLOWUP_PROFILE = "document_request_contract_mining_v2"
 PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE = "external_player_script_request_bootstrap_v1"
+PLAYER_SCRIPT_CONTINUATION_FOLLOWUP_PROFILE = "player_response_continuation_v1"
 PLAYER_RESPONSE_FOLLOWUP_FAILURE = "media_extraction_gap"
 FOLLOWUP_REASONS = {
     "search_candidate_reached_successful_player_response_without_terminal_media",
     "chain_candidate_reached_successful_player_response_without_terminal_media",
     "player_requests_succeeded_without_stage_or_response_shape_progress",
     "player_html_has_unfetched_same_origin_script_resources",
+    "external_player_scripts_fetched_without_executed_continuation",
 }
 SAFE_STAGES = {"none", "search", "content_lookup", "detail", "episode", "player"}
 _COUNTER_FIELDS = (
@@ -36,6 +38,7 @@ _COUNTER_FIELDS = (
     "playerScriptResourceDelta",
     "externalScriptBootstrapRequestCount",
     "externalScriptBootstrapRequestDelta",
+    "externalScriptBootstrapTwoXxCount",
     "playerContinuationRequestCount",
 )
 
@@ -167,11 +170,122 @@ def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
     return out
 
 
+def _external_script_continuation_followup(
+    rows: list[dict[str, Any]],
+    provider_id: str,
+) -> dict[str, Any] | None:
+    """Promote executed script-fetch progress to continuation, not another fetch.
+
+    A successful same-origin script GET is evidence of a crossed causal stage,
+    even if the Deep delta also observed an incidental search/text response.
+    Only exact-parent, executed and identity-safe observations may order this
+    next Bloc. If a continuation has since been executed on the same parent,
+    the earlier script result cannot keep requesting the same successor.
+    """
+    provider = _provider(provider_id)
+    scripts: list[tuple[str, int, dict[str, Any]]] = []
+    continuations: list[tuple[str, str]] = []
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict) or _provider(row.get("providerId")) != provider:
+            continue
+        parent = str(row.get("parentArtifactSha256") or "").strip().casefold()
+        if not re.fullmatch(r"[a-f0-9]{64}", parent):
+            continue
+        if row.get("executionObserved") is not True:
+            continue
+        if str(row.get("lastOutcome") or "").strip().casefold() not in {
+            "rejected", "exploration_progress_nonpublishable",
+        }:
+            continue
+        stamp = str(row.get("lastSeenAt") or row.get("lastObservedAt") or "")
+        profile = _token(row.get("profile"))
+        if profile == PLAYER_SCRIPT_CONTINUATION_FOLLOWUP_PROFILE:
+            continuations.append((parent, stamp))
+            continue
+        if profile != PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE:
+            continue
+        if _token(row.get("failureClass")) != PLAYER_RESPONSE_FOLLOWUP_FAILURE:
+            continue
+        if row.get("causalExerciseObserved") is not True:
+            continue
+        summary = row.get("networkExecutionSummary")
+        delta = row.get("networkExecutionDelta")
+        if not isinstance(summary, dict) or not isinstance(delta, dict):
+            continue
+        evidence = row.get("lastExecutionEvidence")
+        evidence = evidence if isinstance(evidence, dict) else {}
+        if _bounded_int(evidence.get("identityContradictionsAfter")) > _bounded_int(
+            evidence.get("identityContradictionsBefore")
+        ):
+            continue
+        if (str(summary.get("deepestStage") or "") != "player"
+                or str(delta.get("candidateDeepestStage") or "") != "player"
+                or str(delta.get("parentDeepestStage") or "") != "player"):
+            continue
+        if _bounded_int(summary.get("successfulProviderRequestCount")) <= 0:
+            continue
+        if _bounded_int(summary.get("successfulPlayerResponseCount")) <= 0:
+            continue
+        kinds = set(sanitize_response_kinds(summary.get("responseKinds")))
+        if "media" in kinds or not kinds or kinds - {"html", "text", "javascript", "json"}:
+            continue
+        if _bounded_int(summary.get("playerScriptResourceCount")) <= 0:
+            continue
+        if "same_origin" not in set(summary.get("playerScriptResourceOrigins") or []):
+            continue
+        if "src_attribute" not in set(summary.get("playerScriptResourceLocations") or []):
+            continue
+        fetched = _bounded_int(summary.get("externalScriptBootstrapRequestCount"))
+        fetched_delta = _bounded_int(delta.get("externalScriptBootstrapRequestDelta"))
+        buckets = summary.get("externalScriptBootstrapStatusBuckets")
+        fetched_ok = _bounded_int(buckets.get("2xx")) if isinstance(buckets, dict) else 0
+        if fetched <= 0 or fetched_delta <= 0 or fetched_ok <= 0:
+            continue
+        if (_bounded_int(summary.get("playerContinuationRequestCount")) > 0
+                or _bounded_int(delta.get("playerContinuationRequestDelta")) > 0):
+            continue
+        if delta.get("stageAdvanced") is True:
+            continue
+        scripts.append((stamp, index, row))
+    for stamp, index, source in sorted(scripts, reverse=True):
+        parent = str(source.get("parentArtifactSha256") or "").strip().casefold()
+        if any(followup_parent == parent and (not stamp or followup_stamp >= stamp)
+               for followup_parent, followup_stamp in continuations):
+            continue
+        summary = source["networkExecutionSummary"]
+        delta = source["networkExecutionDelta"]
+        buckets = summary["externalScriptBootstrapStatusBuckets"]
+        return sanitize_followup_metadata({
+            "profile": PLAYER_SCRIPT_CONTINUATION_FOLLOWUP_PROFILE,
+            "failureClass": PLAYER_RESPONSE_FOLLOWUP_FAILURE,
+            "reason": "external_player_scripts_fetched_without_executed_continuation",
+            "sourceProfile": PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE,
+            "providerRequestCount": summary.get("providerRequestCount"),
+            "successfulProviderRequestCount": summary.get("successfulProviderRequestCount"),
+            "successfulPlayerResponseCount": summary.get("successfulPlayerResponseCount"),
+            "providerRequestDelta": delta.get("providerRequestDelta"),
+            "successfulProviderRequestDelta": delta.get("successfulProviderRequestDelta"),
+            "successfulPlayerResponseDelta": delta.get("successfulPlayerResponseDelta"),
+            "deepestStage": "player",
+            "playerScriptResourceCount": summary.get("playerScriptResourceCount"),
+            "playerScriptResourceDelta": delta.get("playerScriptResourceDelta"),
+            "externalScriptBootstrapRequestCount": summary.get("externalScriptBootstrapRequestCount"),
+            "externalScriptBootstrapRequestDelta": delta.get("externalScriptBootstrapRequestDelta"),
+            "externalScriptBootstrapTwoXxCount": buckets.get("2xx"),
+            "playerContinuationRequestCount": 0,
+            "playerScriptResourceOrigins": summary.get("playerScriptResourceOrigins"),
+        })
+    return None
+
+
 def player_response_followup(
     rows: list[dict[str, Any]],
     provider_id: str,
 ) -> dict[str, Any] | None:
     """Derive one response-shape follow-up from executed sanitized telemetry."""
+    script_successor = _external_script_continuation_followup(rows, provider_id)
+    if script_successor is not None:
+        return script_successor
     provider = _provider(provider_id)
     candidates: list[tuple[str, int, dict[str, Any], str, str]] = []
     for index, row in enumerate(rows):
