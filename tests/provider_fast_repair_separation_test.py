@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,6 +111,50 @@ assert safe_handoffs["a"]["playerResponseFields"]==[
 assert safe_handoffs["a"]["newPlayerResponseFields"]==[
     "results[].servers[].embed:string",
 ],safe_handoffs
+script_handoffs=mod.brain_learning_preferred_handoffs({
+    "learningPreferredHandoffs":{
+        "script-case":{
+            "profile":"external_player_script_request_bootstrap_v1",
+            "failureClass":"media_extraction_gap",
+            "reason":"player_html_has_unfetched_same_origin_script_resources",
+            "sourceProfile":"adaptive_runtime_recovery",
+            "deepestStage":"player",
+            "providerRequestCount":292,
+            "successfulProviderRequestCount":288,
+            "successfulPlayerResponseCount":80,
+            "playerScriptResourceCount":70,
+            "playerScriptResourceDelta":70,
+            "externalScriptBootstrapRequestCount":0,
+            "playerContinuationRequestCount":0,
+            "playerScriptResourceOrigins":["same_origin","cross_origin","https://secret.invalid"],
+            "requestUrl":"https://private.invalid/?token=NOT_SAFE",
+            "headers":{"cookie":"NOT_SAFE"},
+            "proofAuthority":True,
+        },
+        "continuation-case":{
+            "profile":"player_response_continuation_v1",
+            "failureClass":"media_extraction_gap",
+            "reason":"external_player_script_http_2xx_without_executed_continuation",
+            "sourceProfile":"external_player_script_request_bootstrap_v1",
+            "externalScriptBootstrapTwoXxCount":3,
+            "playerContinuationRequestCount":0,
+        },
+        "wrong-reason":{
+            "profile":"external_player_script_request_bootstrap_v1",
+            "failureClass":"media_extraction_gap",
+            "reason":"https://private.invalid",
+        },
+    }
+}, {"script-case","continuation-case","wrong-reason"})
+assert set(script_handoffs)=={"script-case","continuation-case"},script_handoffs
+assert script_handoffs["script-case"]["playerScriptResourceCount"]==70
+assert script_handoffs["script-case"]["playerScriptResourceOrigins"]==["cross_origin","same_origin"]
+assert script_handoffs["script-case"]["proofAuthority"] is False
+assert script_handoffs["script-case"]["publicationAuthority"] is False
+assert script_handoffs["continuation-case"]["externalScriptBootstrapTwoXxCount"]==3
+assert "private.invalid" not in json.dumps(script_handoffs)
+assert "NOT_SAFE" not in json.dumps(script_handoffs)
+
 assert mod.selected_targets(
     status, {"c"}, architecture_force=True, completeness={"c"}
 ) == ["c"]

@@ -247,6 +247,37 @@ causal_current, causal_stale = mod.current_handoff_rows(
 assert causal_current["causal-now"]["preferredProfile"]=="media_response_shape_inference_v1"
 assert causal_stale==["causal-stale"],causal_stale
 
+# Census refresh cannot strand safe Fast player-script hypotheses when the
+# exact originally published bytes are unchanged; changed bytes must fail closed.
+fast_source_row={
+    "owner":"LEARN","status":"pending","reason":"brain-strategy-exhausted",
+    "sourceLane":"FAST_REPAIR","sourceCensusRunId":"86753",
+    "sourceCensusSha":"b"*40,"lastRepairRunId":"86760",
+    "sourceProviderArtifactSha256":"c"*64,
+    "preferredProfile":"external_player_script_request_bootstrap_v1",
+    "preferredFailureClass":"media_extraction_gap",
+    "preferredReason":"player_html_has_unfetched_same_origin_script_resources",
+    "publicationAllowed":False,
+}
+same_fast, stale_fast = mod.current_handoff_rows({
+    "fast-same":fast_source_row,
+    "fast-drift":{**fast_source_row,"sourceProviderArtifactSha256":"d"*64},
+    "fast-missing-digest":{k:v for k,v in fast_source_row.items() if k!="sourceProviderArtifactSha256"},
+    "fast-wrong-owner":{**fast_source_row,"owner":"FAST"},
+    "fast-published":{**fast_source_row,"publicationAllowed":True},
+    "fast-untracked":{**fast_source_row,"sourceCensusRunId":""},
+    "fast-bad-run":{**fast_source_row,"lastRepairRunId":"not-run"},
+    "fast-not-current":fast_source_row,
+}, {"runId":"fresh-2","triggerSha":"a"*40,
+    "repairQueue":["fast-same","fast-drift","fast-missing-digest",
+                   "fast-published","fast-untracked","fast-bad-run"]},
+ {"fast-same":{"sha256":"c"*64},"fast-drift":{"sha256":"c"*64},
+  "fast-missing-digest":{"sha256":"c"*64},"fast-published":{"sha256":"c"*64},
+  "fast-untracked":{"sha256":"c"*64},"fast-bad-run":{"sha256":"c"*64},
+  "fast-not-current":{"sha256":"c"*64}})
+assert set(same_fast)=={"fast-same"},(same_fast,stale_fast)
+assert "fast-drift" in stale_fast and "fast-not-current" in stale_fast
+
 scope_info = {
     "wookafr": {"status": "no_streams"},
     "transport-brain": {"status": "no_streams"},

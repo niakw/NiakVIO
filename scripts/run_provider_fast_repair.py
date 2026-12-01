@@ -22,7 +22,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from brain_network_memory import sanitize_player_response_fields, sanitize_response_kinds
+from brain_causal_followup import sanitize_followup_metadata
 from rank_provider_repair_difficulty import grade as provider_difficulty_grade
 
 ROOT = SCRIPT_DIR.parent
@@ -47,63 +47,21 @@ def brain_learning_preferred_handoffs(
     brain: dict[str, Any],
     providers: set[str],
 ) -> dict[str, dict[str, Any]]:
-    """Filter already-sanitized causal handoffs to the exact LEARN boundary."""
+    """One shared causal sanitizer for response, script-bootstrap and continuation.
+
+    The old local reason whitelist silently discarded executed same-origin
+    external-player script hypotheses from Fast before Learning could replay
+    them. Keep only the shared allowlisted counters/enums, never URLs or proof.
+    """
     raw = brain.get("learningPreferredHandoffs")
     if not isinstance(raw, dict):
         return {}
-    allowed_reasons = {
-        "search_candidate_reached_successful_player_response_without_terminal_media",
-        "player_requests_succeeded_without_stage_or_response_shape_progress",
-    }
     out: dict[str, dict[str, Any]] = {}
     for provider in sorted(providers):
-        row = raw.get(provider)
-        if not isinstance(row, dict):
-            continue
-        profile = str(row.get("profile") or "").strip().casefold()
-        failure = str(row.get("failureClass") or "").strip().casefold()
-        reason = str(row.get("reason") or "").strip().casefold()
-        if (
-            not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", profile)
-            or not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", failure)
-            or reason not in allowed_reasons
-        ):
-            continue
-        safe = {
-            "profile": profile,
-            "failureClass": failure,
-            "reason": reason,
-            "proofAuthority": False,
-            "publicationAuthority": False,
-        }
-        source = str(row.get("sourceProfile") or "").strip().casefold()
-        if re.fullmatch(r"[a-z][a-z0-9_]{0,95}", source):
-            safe["sourceProfile"] = source
-        stage = str(row.get("deepestStage") or "").strip().casefold()
-        if stage in {"none", "search", "content_lookup", "detail", "episode", "player"}:
-            safe["deepestStage"] = stage
-        for field in (
-            "providerRequestCount", "successfulProviderRequestCount",
-            "successfulPlayerResponseCount", "fourXxCount",
-            "providerRequestDelta", "successfulProviderRequestDelta",
-            "successfulPlayerResponseDelta", "fourXxDelta",
-        ):
-            if field in row:
-                try:
-                    safe[field] = max(0, min(int(row.get(field) or 0), 100000))
-                except (TypeError, ValueError):
-                    safe[field] = 0
-        for field in ("playerResponseKinds", "newPlayerResponseKinds"):
-            kinds = sanitize_response_kinds(row.get(field))
-            if kinds:
-                safe[field] = kinds
-        for field in ("playerResponseFields", "newPlayerResponseFields"):
-            fields = sanitize_player_response_fields(row.get(field))
-            if fields:
-                safe[field] = fields
-        out[provider] = safe
+        safe = sanitize_followup_metadata(raw.get(provider))
+        if safe:
+            out[provider] = safe
     return out
-
 
 def run(*args: str, timeout: int | None = None) -> None:
     print("FIELD_PROVIDER_FAST_REPAIR_CMD " + " ".join(args), flush=True)

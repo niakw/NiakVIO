@@ -2070,9 +2070,10 @@ def current_handoff_rows(
     """Admit exact-census handoff or exact-byte Remat reconstruction debt.
 
     Ordinary Repair/Learning ownership remains bound to the exact census run+SHA.
-    A Remat "missing exact candidate program" handoff may survive a census refresh
-    only while the provider is still in Repair and the exact published Provider
-    v3 digest staged now equals the digest consumed by that Remat run.
+    A Remat missing-candidate handoff or a Fast causal-followup hypothesis may
+    survive a census refresh only while the provider remains in Repair and the
+    staged published Provider v3 digest still matches the source digest.
+    This is planning authority only, never provider mutation or playback proof.
     """
     current_run = str(census.get("runId") or "").strip()
     current_sha = str(census.get("triggerSha") or "").strip().casefold()
@@ -2112,7 +2113,19 @@ def current_handoff_rows(
             and re.fullmatch(r"[0-9a-f]{64}", staged_digest)
             and handoff_digest == staged_digest
         )
-        if exact_census or exact_remat_bytes:
+        exact_fast_bytes = bool(
+            provider_id in current_repair
+            and str(row.get("sourceLane") or "") == "FAST_REPAIR"
+            and str(row.get("reason") or "") in {"brain-strategy-exhausted", "brain-unresolved"}
+            and row.get("publicationAllowed") is False
+            and str(row.get("sourceCensusRunId") or "").strip()
+            and re.fullmatch(r"[a-f0-9]{40}", row_sha)
+            and re.fullmatch(r"[0-9]+", str(row.get("lastRepairRunId") or ""))
+            and re.fullmatch(r"[a-f0-9]{64}", handoff_digest)
+            and re.fullmatch(r"[a-f0-9]{64}", staged_digest)
+            and handoff_digest == staged_digest
+        )
+        if exact_census or exact_remat_bytes or exact_fast_bytes:
             current[provider_id] = row
         else:
             stale.append(provider_id)

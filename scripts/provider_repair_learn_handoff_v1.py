@@ -18,6 +18,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 from brain_causal_followup import sanitize_followup_metadata
+from export_retest_brain_evidence import current_sha256
 
 PROVIDER_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,95}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -64,6 +65,7 @@ def merge_summary(
     summary: dict[str, Any],
     *,
     run_id: str = "",
+    root: Path | None = None,
 ) -> dict[str, Any]:
     providers = registry.get("providers") if isinstance(registry.get("providers"), dict) else {}
     providers = {
@@ -238,6 +240,16 @@ def merge_summary(
             )
             if SHA256.fullmatch(digest):
                 handoff_row["sourceProviderArtifactSha256"] = digest
+        elif fast_summary:
+            # The Fast candidate is NOT a published repair. Only a source-pinned
+            # published-parent digest may let its causal hypothesis survive a
+            # subsequent census. Changed bytes must invalidate the handoff.
+            source_run = str(summary.get("sourceCensusRunId") or "").strip()
+            source_sha = str(summary.get("sourceCensusSha") or "").strip().casefold()
+            if source_run and re.fullmatch(r"[a-f0-9]{40}", source_sha):
+                digest = current_sha256(root or SCRIPT_DIR.parent, provider)
+                if SHA256.fullmatch(digest):
+                    handoff_row["sourceProviderArtifactSha256"] = digest
         providers[provider] = handoff_row
 
     return {

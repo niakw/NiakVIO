@@ -146,6 +146,58 @@ assert script_row["publicationAllowed"] is False
 assert "https://" not in json.dumps(script_result).casefold()
 
 
+# Source-pinned Fast hints survive only unchanged *published* provider bytes.
+# Reusing an old census is permissible for hypothesis ordering, not publication.
+import hashlib
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "providers").mkdir()
+    (root / "vf").mkdir()
+    (root / "providers/source-pinned.js").write_bytes(b"published-original-v1")
+    (root / "manifest.json").write_text(json.dumps({
+        "scrapers":[{"id":"SOURCE_PINNED","enabled":True,
+                      "filename":"providers/source-pinned.js"}]
+    }))
+    (root / "vf/manifest.json").write_text('{"scrapers":[]}')
+    pinned_summary = {
+        "sourceCensusRunId":"56780","sourceCensusSha":"a"*40,
+        "selectedProviders":["source_pinned"],
+        "validatedProviders":[],
+        "brainDeferredLearningProviders":["source-pinned"],
+        "learnHandoffProviders":["source-pinned"],
+        "brainLearningPreferredHandoffs":{
+            "source-pinned":{
+                "profile":"external_player_script_request_bootstrap_v1",
+                "failureClass":"media_extraction_gap",
+                "reason":"player_html_has_unfetched_same_origin_script_resources",
+                "playerScriptResourceCount":4,
+                "playerScriptResourceOrigins":["same_origin"],
+                "proofAuthority":False,"publicationAuthority":False,
+            },
+        },
+    }
+    source_bound = module.merge_summary(
+        {"schemaVersion":1,"providers":{}}, pinned_summary,
+        run_id="999", root=root,
+    )
+    pinned_row=source_bound["providers"]["source-pinned"]
+    assert pinned_row["sourceProviderArtifactSha256"]==hashlib.sha256(
+        b"published-original-v1").hexdigest()
+    assert pinned_row["preferredProfile"]=="external_player_script_request_bootstrap_v1"
+    assert pinned_row["publicationAllowed"] is False
+    (root / "providers/source-pinned.js").write_bytes(b"changed-v2")
+    mutated=module.merge_summary(
+        {"schemaVersion":1,"providers":{}}, pinned_summary,
+        run_id="1000", root=root,
+    )
+    assert mutated["providers"]["source-pinned"]["sourceProviderArtifactSha256"]!=pinned_row["sourceProviderArtifactSha256"]
+    no_source=module.merge_summary(
+        {"schemaVersion":1,"providers":{}},
+        {**pinned_summary,"sourceCensusSha":""},
+        run_id="999", root=root,
+    )
+    assert "sourceProviderArtifactSha256" not in no_source["providers"]["source-pinned"]
+
 # Fast Repair schema v2 may intentionally leave family siblings unvisited. The
 # explicit handoff list is therefore authoritative even when brainRemaining
 # still contains those siblings.
