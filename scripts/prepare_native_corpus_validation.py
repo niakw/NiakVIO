@@ -474,7 +474,7 @@ class NiakvioNativeCorpusDesktopTest {{
     private fun sha256(value: String): String =
         java.security.MessageDigest.getInstance("SHA-256")
             .digest(value.toByteArray(Charsets.UTF_8))
-            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+            .joinToString("") {{ "%02x".format(it.toInt() and 0xff) }}
 
     private fun emit(message: String) {{
         println(message)
@@ -591,7 +591,7 @@ class {klass} {{
     private fun sha256(value: String): String =
         java.security.MessageDigest.getInstance("SHA-256")
             .digest(value.toByteArray(Charsets.UTF_8))
-            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+            .joinToString("") {{ "%02x".format(it.toInt() and 0xff) }}
 
     private val emitLock = Any()
 

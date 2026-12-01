@@ -85,6 +85,7 @@ with tempfile.TemporaryDirectory() as tmp_raw:
     ):
         assert required in tv_out, required
     assert "private fun sha256(value: String): String" in tv_out
+    assert '.joinToString("") { "%02x".format(it.toInt() and 0xff) }' in tv_out
     assert "stream_sha256=${sha256(row.url)}" in tv_out
     assert "code_sha256=$codeSha256" in tv_out
     assert tv_out.count("FIELD_NATIVE_PLAYER_ENTRY client=tv") == 1
@@ -217,6 +218,7 @@ with tempfile.TemporaryDirectory() as tmp_raw:
             assert "async(Dispatchers.IO)" in desktop_out
             assert "providerJobs.awaitAll()" in desktop_out
             assert "synchronized(desktopPlayerProbeLock)" in desktop_out
+            assert '.joinToString("") { "%02x".format(it.toInt() and 0xff) }' in desktop_out
             assert "25000L" in desktop_out
     finally:
         if original_event is not None:
