@@ -6,7 +6,10 @@ repository/provider loading, production player entry points, observational evide
 ordinary OS privileges and fail-closed Brain learning. Detailed codegen behavior has
 its own dedicated tests.
 """
+import json
 import re
+import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -406,5 +409,60 @@ for required in (
     assert required in transport_source, required
 assert transport_source.index("val child = firstVariant(body, url)") < transport_source.index('chainReason = "media_playlist_child"')
 assert 'if (duration == null && body.contains("#EXT-X-STREAM-INF"' not in transport_source
+
+# Synthetic fail-closed regression: real Android TV logcat adds a PID/tag prefix
+# to official FIELD_NATIVE_* events. A matching provider digest must be readable,
+# but a mismatched digest may never gain playback authority.
+with tempfile.TemporaryDirectory() as native_join_tmp:
+    join_root = Path(native_join_tmp)
+    join_sidecar = join_root / "identity.json"
+    join_log = join_root / "native.log"
+    source_sha = "a" * 40
+    provider_sha = "b" * 64
+    stream_sha = "c" * 64
+    fixture = "s01e01"
+    provider_b64 = "ZnJlbmNoLW1hbmdh"
+    join_sidecar.write_text(json.dumps({
+        "schemaVersion": 1,
+        "authority": "current-byte-provider-identity-sidecar",
+        "sourceNiakvioSha": source_sha,
+        "provider": "french-manga",
+        "fixture": fixture,
+        "providerArtifactSha256": provider_sha,
+        "rows": [{"streamSha256": stream_sha, "status": "match", "reason": "synthetic-identity"}],
+        "proofAuthority": False,
+        "publicationAuthority": False,
+        "nativePlaybackAuthority": False,
+        "rawAddressRetained": False,
+    }), encoding="utf-8")
+    fields = f"client=tv fixture={fixture} provider64={provider_b64}"
+    synthetic_events = [
+        f"FIELD_NATIVE_PROVIDER_LOAD_RESULT {fields} metadata_match=true code_sha256={provider_sha}",
+        f"FIELD_NATIVE_ROW {fields} index=0 stream_sha256={stream_sha}",
+        f"FIELD_NATIVE_PLAYER {fields} index=0 state=ready engine=exoplayer production_surface=true diagnostic_played=true video_width=1920 video_height=1080 failure_stage=none",
+        f"FIELD_NATIVE_TRANSPORT {fields} index=0 state=ok kind=hls status=200 extm3u=true",
+    ]
+    command = [
+        "node", str(ROOT / "scripts/gate_native_identity_playback_join.cjs"),
+        "--sidecar", str(join_sidecar), "--log", str(join_log),
+        "--source-sha", source_sha, "--provider", "french-manga",
+        "--fixture", fixture, "--client", "tv",
+    ]
+    for logcat_prefix in ("", "I/NiakvioCorpus( 5296): "):
+        join_log.write_text("\\n".join(logcat_prefix + event for event in synthetic_events) + "\\n", encoding="utf-8")
+        checked = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+        assert checked.returncode == 0, (logcat_prefix, checked.stdout, checked.stderr)
+        assert "exact_provider_bytes=true" in checked.stdout, checked.stdout
+        assert "complete=true" in checked.stdout, checked.stdout
+
+    # A legitimate logcat prefix is not license to accept mismatched bytes.
+    wrong_digest = synthetic_events[0].replace(provider_sha, "d" * 64)
+    join_log.write_text("\\n".join(
+        "I/NiakvioCorpus( 5296): " + (wrong_digest if i == 0 else event)
+        for i, event in enumerate(synthetic_events)
+    ) + "\\n", encoding="utf-8")
+    refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+    assert refused.returncode != 0, refused.stdout
+    assert "loaded_provider_digest_does_not_match_identity_sidecar" in refused.stderr, refused.stderr
 
 print("full native human UX evidence contract tests passed")
