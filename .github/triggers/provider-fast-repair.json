@@ -1,22 +1,30 @@
 {
   "schemaVersion": 1,
   "targetProviders": [
+    "french-manga",
     "primewire",
-    "shuttletv",
-    "anime-sama",
-    "anikototv",
+    "corsflix",
+    "nakios",
     "moiflix",
-    "frenchstream"
+    "anikototv",
+    "67movies",
+    "frenchstream",
+    "anime-sama",
+    "french-anime"
   ],
   "waves": 3,
   "timeBudgetSeconds": 2400,
   "maxRoundsPerBatch": 2,
   "publishValidated": true,
   "architectureForce": false,
-  "reason": "Multi-candidate Brain-first cohort with bounded 3 waves x 2 deep rounds, six repairQueue representatives spanning terminal-extraction chain (PrimeWire), lookup continuation (Shuttletv), timeout regression (Anime-Sama), anime HTTP route (AnikotoTV), HTTP/backend route (Moiflix), and search zero-result (FrenchStream). Preserve negative memory, use source-pinned current bytes and causal novelty to rotate, accept only compiled identity-correct current-byte player proofs and current-manifest nonregression. Never treat CI success or mere stream URL as a repair. No manually patched provider and no direct force profile; learning handoff if exhausted.",
+  "reason": "First 10-provider Brain-first causal cohort, prioritize closest-to-proof candidates (French Manga extraction, PrimeWire/Corsflix/Nakios chain, Moiflix/AnikotoTV route), follow with lookup zero (67movies/FrenchStream), timeout (Anime-Sama) and network/WAF (French-Anime) as diagnostic-only until transport reproduced. Shuttletv deferred: several exact negative attempts and no player continuation exercise; do not loop identical strategy. Strict 3 waves x 2 deep rounds, current manifest bytes, distinct fingerprints, bounded worker/family frontier, persisted negative trials, source-pinned retest and terminal identity/decoding required for publication. Report zero repairs if no validated candidates.",
   "sourceCensusRunId": "46668389548",
   "sourceCensusSha": "7151e36f22db86eba27fc5152c136ef421ef3714",
-  "requestedAt": "2026-12-01T15:22:00+01:00",
-  "retry": 77,
-  "requestedSourceParent": "e0a01e15b453ff950b5e23e056b9feabe2d9ee85"
+  "requestedAt": "2026-12-01",
+  "retry": 78,
+  "requestedSourceParent": "b0152b2b9f9ed816bd0b462a3862e9ee0b192b42",
+  "cohortRole": "repair-first-ten-with-causal-proof-priority",
+  "deferredComplexProviders": [
+    "shuttletv"
+  ]
 }
