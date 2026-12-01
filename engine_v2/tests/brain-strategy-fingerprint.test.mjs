@@ -159,7 +159,7 @@ assert(!generatorMaterial(generator, "external_player_script_request_bootstrap_v
   .includes("function jsStaticLiteralMember("));
 // Relocating the same helper into the strategy-owned marker must keep the
 // continuation's *own* exact implementation fingerprint stable too.
-const marker = "/* NIAKVIO_PLAYER_RESPONSE_CONTINUATION_START */\\n";
+const marker = "/* NIAKVIO_PLAYER_RESPONSE_CONTINUATION_START */\n";
 const firstMarker = generator.indexOf(marker);
 assert(firstMarker >= 0);
 const helperStart = firstMarker + marker.length;

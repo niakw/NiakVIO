@@ -216,7 +216,7 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
     // Moving a function declaration inside its strategy-only marker is not a
     // new executable implementation. Canonicalize it to its original place
     // so an already-executed no-op still matches its exact prior fingerprint.
-    const marker = "/* NIAKVIO_PLAYER_RESPONSE_CONTINUATION_START */\\n";
+    const marker = "/* NIAKVIO_PLAYER_RESPONSE_CONTINUATION_START */\n";
     const start = scoped.indexOf(marker);
     const helperStart = start < 0 ? -1 : scoped.indexOf(
       "function jsStaticLiteralMember(", start + marker.length,
