@@ -45,6 +45,7 @@ DEFAULT_WORK = ROOT / "automation" / ".provider-brain-repair-work"
 EXPERIENCE = ROOT / "automation" / "brain-repair-experience.json"
 BATCH_PLAN = ROOT / "automation" / "provider-repair-batch-plan-latest.json"
 REPAIR_MEMORY = ROOT / "automation" / "brain-repair-memory.json"
+RETEST_DIAGNOSTIC_MEMORY = ROOT / "automation" / "provider-retest-brain-evidence-history.json"
 BRAIN_POLICY = ROOT / "engine_v2" / "config" / "brain-policy.json"
 OVERRIDES = ROOT / "provider-overrides.json"
 POSITIVE_MEMORY = DEFAULT_POSITIVE_MEMORY
@@ -955,11 +956,13 @@ def provider_causal_frontier_rank_map(
     *,
     memory: dict[str, Any] | None = None,
     artifact_sha256: dict[str, str] | None = None,
+    retest_history: dict[str, Any] | None = None,
 ) -> dict[str, int]:
-    """Rank exact-current executed Learning frontiers for family oracle selection.
+    """Rank exact-current Learning and read-only Retest frontiers for oracle selection.
 
-    This is scheduling evidence only. It never grants playback, mutation, fanout
-    or publication authority.
+    A source-pinned playable-unverified Retest can advance scheduling toward
+    an identity diagnostic. It cannot grant playback, mutation, fanout, proof
+    freshness, or publication authority.
     """
     wanted = {cid(value) for value in provider_ids if cid(value)}
     if not wanted:
@@ -1006,6 +1009,55 @@ def provider_causal_frontier_rank_map(
         previous = ranks.get(provider)
         if previous is None or rank < previous:
             ranks[provider] = rank
+
+    # Read-only Retest is independently executed on *published bytes*; its
+    # positive transport and negative source-identity findings are missed by
+    # the Learning experiment table. Reuse this narrowly for oracle priority,
+    # never to publish or authorize a provider-local mutation.
+    if retest_history is None:
+        retest_history = load(RETEST_DIAGNOSTIC_MEMORY, {})
+    if (
+        isinstance(retest_history, dict)
+        and retest_history.get("schemaVersion") == 1
+        and retest_history.get("authority") == "historical-exact-bundle-diagnostics-only"
+        and retest_history.get("proofAuthority") is False
+        and retest_history.get("publicationAuthority") is False
+    ):
+        for row in (retest_history.get("rows") or [])[:1400]:
+            if not isinstance(row, dict):
+                continue
+            provider = cid(row.get("provider"))
+            if provider not in wanted:
+                continue
+            if (row.get("proofAuthority") is not False
+                    or row.get("publicationAuthority") is not False
+                    or row.get("nativePlaybackAuthority") is not False):
+                continue
+            if (
+                str(row.get("providerArtifactSha256") or "").strip().casefold()
+                != current.get(provider)
+                or not re.fullmatch(r"[a-f0-9]{64}", current.get(provider, ""))
+                or not re.fullmatch(r"[a-f0-9]{40}", str(row.get("sourceNiakvioSha") or ""))
+                or not re.fullmatch(r"\\d+-retest", str(row.get("sourceCensusRunId") or ""))
+            ):
+                continue
+            if str(row.get("lane") or "") not in {"movie", "tv", "anime"}:
+                continue
+            if (
+                row.get("status") != "playable_unverified"
+                or type(row.get("playable")) is not int
+                or not 0 < row["playable"] <= 10000
+                or row.get("verified") != 0
+                or "insufficient_identity_metadata" not in (
+                    row.get("identityReasons") if isinstance(row.get("identityReasons"), list)
+                    else []
+                )
+            ):
+                continue
+            # This is a terminal candidate with *unverified* source identity.
+            # Rank alongside player extraction frontier, never as terminal
+            # or decoded-media proof; a stronger exact-parent Learning rank wins.
+            ranks[provider] = min(ranks.get(provider, 9), 1)
     return ranks
 
 

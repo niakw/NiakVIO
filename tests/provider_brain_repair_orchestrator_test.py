@@ -273,6 +273,58 @@ with tempfile.TemporaryDirectory() as tmp:
         )
         assert stale_depth=={},stale_depth
 
+        # A current published-byte Retest provides a causal identity prior
+        # without granting playback, fanout or provider mutation authority.
+        current_retest = {
+            "schemaVersion": 1,
+            "authority": "historical-exact-bundle-diagnostics-only",
+            "proofAuthority": False, "publicationAuthority": False,
+            "rows": [{
+                "provider": "d", "providerArtifactSha256": "c" * 64,
+                "sourceNiakvioSha": "f" * 40,
+                "sourceCensusRunId": "123-retest",
+                "lane": "movie", "status": "playable_unverified",
+                "playable": 2, "verified": 0,
+                "identityReasons": ["insufficient_identity_metadata", "duration_unavailable"],
+                "proofAuthority": False, "publicationAuthority": False,
+                "nativePlaybackAuthority": False,
+            }],
+        }
+        merged_depth = mod.provider_causal_frontier_rank_map(
+            {"d", "e"}, memory=pinned_memory,
+            artifact_sha256={"d": "c" * 64, "e": "a" * 64},
+            retest_history=current_retest,
+        )
+        assert merged_depth == {"d": 1, "e": 1}, merged_depth
+        stale_retest = mod.provider_causal_frontier_rank_map(
+            {"d"}, memory={"entries": []},
+            artifact_sha256={"d": "b" * 64},
+            retest_history=current_retest,
+        )
+        assert stale_retest == {}, stale_retest
+        for rejected in [
+            {**current_retest, "proofAuthority": True},
+            {**current_retest, "authority": "native-playback-proof"},
+            {**current_retest, "rows": [
+                {**current_retest["rows"][0], "nativePlaybackAuthority": True}]},
+            {**current_retest, "rows": [
+                {**current_retest["rows"][0], "sourceCensusRunId": "invalid"}]},
+            {**current_retest, "rows": [
+                {**current_retest["rows"][0], "status": "playable_verified"}]},
+            {**current_retest, "rows": [
+                {**current_retest["rows"][0], "identityReasons": ["duration_unavailable"]}]},
+        ]:
+            assert mod.provider_causal_frontier_rank_map(
+                {"d"}, memory={"entries": []},
+                artifact_sha256={"d": "c" * 64},
+                retest_history=rejected,
+            ) == {}, rejected
+        assert mod.provider_causal_frontier_rank_map(
+            {"d"}, memory={"entries": []},
+            artifact_sha256={"d": "c" * 64},
+            retest_history=current_retest,
+        ) == {"d": 1}
+
         pinned=mod.repair_wave_frontier(
             ["a","b","c","d","e"],
             pinned={"a"},
