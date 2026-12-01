@@ -1,3 +1,9 @@
+## 2026-12-02 — Fix: Retest source-tagged census in Brain difficulty ranking
+
+- Verified `automation/provider-census-status.json` source `46768449284-retest` and matching plan `sourceRunId=46768449284-retest` / `triggerSha=13363dc11bd7fb9b3dcc238a9dadc90bac51c5ed`; `rank_provider_repair_difficulty.py` incorrectly required `run.isdigit()`. The prior scheduling commit `68e8f681` therefore risked a structural test failure despite valid evidence.
+- Strictly allow numeric run IDs with an optional single `-retest` suffix, maintain exact plan/run and SHA binding, and reject malformed run tags, non-hex SHAs and divergent source parents. Add synthetic positive/negative contract tests. No provider, manifest, proof policy or production state changed; **0 new certified repairs**.
+- Native TV `46768449197` continues on pinned `13363dc1` independent of this scheduler fix, all eight jobs reached actual Android TV execution. Test output on new SHA and native artifact still required before product verdict.
+
 ## 2026-12-02 — Scheduler qualification: historical URL-only is not an easy FULL OK
 
 - After current census 46766520108 / f930b4e3be88 and source-pinned ten-provider Learning `46763472574` (0 certified), found `quickQualificationCohort` admitted NO PROOF providers solely because old non-verified Fast streams existed, displacing fresh same-source positives. This promoted needless strict native replay despite no matching current fixture/media and previously exhausted experiments.

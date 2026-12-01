@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -93,8 +94,11 @@ def action(row: dict[str, Any], proof: dict[str, Any]) -> str:
 def rank(census: dict[str, Any], plan: dict[str, Any], handoff: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]:
     run = str(census.get("runId") or "")
     sha = str(census.get("triggerSha") or "").casefold()
-    if not run.isdigit() or len(sha) != 40:
-        raise ValueError("census run/sha missing")
+    # Retest persists a strictly tagged run id, such as 46768449284-retest.
+    # Preserve the exact census/plan run + SHA equality below; never treat
+    # arbitrary aliases or unvalidated Git commits as scheduling authority.
+    if not re.fullmatch(r"[0-9]+(?:-retest)?", run) or not re.fullmatch(r"[a-f0-9]{40}", sha):
+        raise ValueError("census run/sha missing or invalid")
     if str(plan.get("sourceRunId") or "") != run or str(plan.get("sourceTriggerSha") or "").casefold() != sha:
         raise ValueError("batch/census provenance mismatch")
     memory = handoff.get("providers") if isinstance(handoff.get("providers"), dict) else {}

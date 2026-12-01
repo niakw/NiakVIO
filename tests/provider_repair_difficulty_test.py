@@ -74,5 +74,42 @@ assert quick["quickQualificationCohort"][:2] == ["refresh", "candidate"]
 assert next(row for row in quick["providers"] if row["provider"] == "historical-url-count")["nextAction"] == "lookup-to-player"
 assert quick["certifiedNewRepairCount"] == 0
 assert quick["publicationAllowed"] is False
+# Ordinary sharded census uses a numeric run ID; an exact-current Retest
+# stores the same run with a narrowly tagged "-retest" identifier. Both
+# must be accepted without relaxing plan/run or source SHA attestation.
+retest_census = {**synthetic_census, "runId": "123-retest"}
+retest_plan = {**synthetic_plan, "sourceRunId": "123-retest"}
+retest_rank = mod.rank(retest_census, retest_plan, {}, synthetic_evidence)
+assert retest_rank["sourceCensusRunId"] == "123-retest"
+assert retest_rank["sourceBatchPlanRunId"] == "123-retest"
+assert retest_rank["publicationAllowed"] is False
+for bad_run in ("123-dev", "retest-123", "123-retest-retest", "latest", ""):
+    try:
+        mod.rank({**retest_census, "runId": bad_run}, retest_plan, {}, synthetic_evidence)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("untrusted census source run was accepted: " + bad_run)
+for bad_plan in ("123", "999-retest", ""):
+    try:
+        mod.rank(retest_census, {**retest_plan, "sourceRunId": bad_plan}, {}, synthetic_evidence)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mismatched batch source run was accepted: " + bad_plan)
+for bad_sha in ("g" * 40, "a" * 39, "1234"):
+    try:
+        mod.rank({**retest_census, "triggerSha": bad_sha}, retest_plan, {}, synthetic_evidence)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid census source SHA was accepted")
+try:
+    mod.rank(retest_census, {**retest_plan, "sourceTriggerSha": "b" * 40}, {}, synthetic_evidence)
+except ValueError:
+    pass
+else:
+    raise AssertionError("different source SHA was accepted")
+print("FIELD_PROVIDER_DIFFICULTY_RETEST_SOURCE_CONTRACT_OK tagged_retest=true exact_sha=true")
 print("FIELD_PROVIDER_DIFFICULTY_FAST_COHORT stale_url_excluded=true current_media_selected=true disabled_excluded=true")
 print("FIELD_PROVIDER_DIFFICULTY_CONTRACT_OK rows=%d current_sha=true repair_scope_unchanged=true" % data["providerCount"])
