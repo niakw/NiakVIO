@@ -1,19 +1,17 @@
 {
   "schemaVersion": 2,
   "scope": "unresolved",
-  "reason": "Read-only current-byte proof refresh cohort for four previously stream-returning providers; distinguish stale FULL OK playback evidence from current regression and preserve fleet census authority.",
+  "reason": "Source-pinned current published provider bytes; diagnose Hindmoviez FULL OK->PARTIAL OK historical SHA mismatch and movie returned_unplayable (tv retained OK) with independent MeowTV positive control, without rematerializing or publishing providers.",
   "requestedAt": "2026-12-01",
-  "validation": "four-proof-refresh-current-byte-cohort-v1",
-  "source": "niakvio-causal-transport-persistence",
+  "validation": "hindmoviez-historical-byte-staleness-vs-current-lane-v1",
+  "source": "niakvio-brain-causal-proof-refresh",
   "targetProviders": [
-    "kurage",
-    "neko-sama",
-    "papadustream",
-    "purstream"
+    "hindmoviez",
+    "meowtv"
   ],
   "allowPendingTargets": false,
-  "requiredEvidence": "Current SHA and manifest-pinned per-lane requests plus separate terminal media and native decoded playback evidence; targeted rows may update without superseding fleet-wide runId/triggerSha and no proof is promoted from HTTP 2xx or merely returned streams.",
-  "retryRevision": 28,
-  "fullRefreshRevision": 28,
-  "requestedSourceParent": "fb64ebee16e74c6e5c3466593fb88839c2b4a008"
+  "requiredEvidence": "Record exact current manifest + provider byte SHA, per-lane source fixture identity, returned streams, terminal/reader evidence independently; distinguish skipped stale proof, parsing/extraction and network. Targeted overlay must not supersede fleet SHA/status. Zero playback certification without native player.",
+  "retryRevision": 29,
+  "fullRefreshRevision": 29,
+  "requestedSourceParent": "a75d08c83f6377d876ef4baeca92af3dd5ac5341"
 }
