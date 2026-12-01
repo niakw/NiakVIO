@@ -110,6 +110,45 @@ assert ordinary["forcePreferredSelected"] is False,ordinary
 learning=plan(mode="learning", explore=True)
 assert learning["forcePlayerResponseContinuationBridge"] is False,learning
 assert learning["forcePreferredSelected"] is False,learning
+# Reproduce the actual FORCE staging boundary, not just a synthetic 64-hex
+# parent. A valid historical continuation report is useless if the published
+# registry silently drops the exact parent bytes or their authority when Deep
+# constructs the sanitized planner candidate.
+import hashlib
+import sys
+import tempfile
+sys.path.insert(0, str(ROOT / "scripts"))
+from brain_repair_runtime import _planner_candidate
+
+with tempfile.TemporaryDirectory(prefix="force-published-frontier-") as directory:
+    work = Path(directory)
+    include = work / "targets.json"
+    include.write_text(json.dumps({"targets": [{"id": "shuttletv"}]}), encoding="utf-8")
+    stage = work / "stage"
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts/stage_published.py"),
+         "--stage", str(stage), "--include-file", str(include)],
+        cwd=ROOT, capture_output=True, text=True, check=True, timeout=30,
+    )
+    registry = json.loads((stage / "candidates.json").read_text(encoding="utf-8"))
+    published = next(row for row in registry["candidates"] if row["canonical_id"] == "shuttletv")
+    actual_bytes = (stage / published["local_path"]).read_bytes()
+    actual_digest = hashlib.sha256(actual_bytes).hexdigest()
+    assert published["sha256"] == actual_digest, published
+    assert published["published_exact_bytes"] is True, published
+    planner_parent = _planner_candidate(published)
+    assert planner_parent["parentArtifactSha256"] == actual_digest, planner_parent
+    assert planner_parent["parentAuthority"] == "published-exact-current-bytes", planner_parent
+    actual_plan = plan(planner_parent)
+    assert actual_plan["parentArtifactSha256"] == actual_digest, actual_plan
+    assert actual_plan["parentAuthority"] == "published-exact-current-bytes", actual_plan
+    assert actual_plan["forcePlayerResponseContinuationBridge"] is True, actual_plan
+    assert actual_plan["forcePlayerResponseContinuationBridgeScope"] in (
+        "exact-parent", "same-provider-rematerialized"
+    ), actual_plan
+    assert actual_plan["forcePreferredSelected"] is True, actual_plan
+    assert actual_plan["postExhaustionStrategyProfile"] == profile, actual_plan
+
 print("FIELD_BRAIN_FORCE_RESPONSE_HISTORY exact_parent=true rematerialized_parent_one_shot=true "
       "current_parent_negative_veto=true untrusted_parent_refused=true foreign_provider_refused=true "
-      "no_playback_authority=true")
+      "real_published_stage_parent=true no_playback_authority=true")
