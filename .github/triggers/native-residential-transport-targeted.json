@@ -7,11 +7,12 @@
   ],
   "targetFixture": "jujutsu-kaisen-s01e01",
   "residentialExit": false,
-  "reason": "Official native TV current-published-byte replay of French Manga with the shared DLE V2 source identity and strict same-byte sidecar identity join. Do not rematerialize V31 experimental candidate. Require exact current manifest bundle SHA and played row SHA, provider-owned S01E01 source coordinate, production player first frame, decoded video/audio and terminal HLS proof; fail closed on unknown identity or missing segment proof.",
-  "requestVersion": 50,
-  "retryCause": "Historical 46530180916 decoded 864x488 video but 2 rows were identityUnknown; shared DLE family source-coordinate propagation and current-byte sidecar digest join are now present. This distinct-current-published TV replay tests the product mechanism on exact active bytes, not a harness fixture or candidate-only V31. No provider patch and no success declaration without the native gate.",
+  "reason": "Retry exact current published French Manga on official NuvioTV Android TV after eliminating two proven lab failures: JavaScript identity sidecar invalid regex and Kotlin ScraperInfo.code unresolved reference. Include early node --check and generated Kotlin contract before costly emulator. Require same bundle SHA as manifest, official installed PluginDataStore SHA and stream SHA join, S01E01 source coordinate, Media3 first decoded video/audio/segment and no contradictions; zero proof otherwise.",
+  "requestVersion": 51,
+  "retryCause": "Run 46643190772 failed BEFORE provider execution: native sidecar SyntaxError Invalid regular expression flags at scripts/native_provider_identity_sidecar.cjs:120 and generated AndroidTest Kotlin compiler unresolved reference 'code' at NiakvioNativeCorpusTvTest.kt:138:41 due ScraperInfo.code non-existent. Fix dbe35fa9 resolves both and adds preflight; Provider Non-Regression 46648951579 SUCCESS. This replay targets exact active published source (not a V31 diagnostic override), must fail closed on missing identity.",
   "candidateRematerialize": false,
   "candidateRequiredMarker": "",
   "provider": "french-manga",
-  "fixture": "jujutsu-kaisen-s01e01"
+  "fixture": "jujutsu-kaisen-s01e01",
+  "sourceRef": "dbe35fa99dd84dec3e9954d20c081cffa3c74e1e"
 }
