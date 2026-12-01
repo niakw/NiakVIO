@@ -2274,4 +2274,5 @@ jobs:
           python3 scripts/brain_force_representative_plan_guard.py \
             --report automation/provider-brain-repair-latest.json \
             --provider "$TARGET_PROVIDER" --profile "$PREFERRED_PROFILE" \
-            --run-id "$FORCE_RUN_ID" --source-sha "$FORCE_SOURCE_SHA"
+            --run-id "$FORCE_RUN_ID" --source-sha "$FORCE_SOURCE_SHA" \
+            --require-current-parent --root .

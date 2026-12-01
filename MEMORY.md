@@ -2250,3 +2250,9 @@
 - L'artefact du run ne persiste volontairement pas les URLs continuation brutes. Un diagnostic partagé, continuation-only, est préparé pour classer les 404 par topologie de pathname et présence de query, sans conserver host/path/id/token et sans changer les requêtes. Le fingerprint des autres stratégies reste inchangé.
 - **0 nouvelle réparation fonctionnelle certifiée** reste l'autorité produit. Aucun provider ni manifest n'est modifié par ce diagnostic.
 
+## 2026-12-01 — FORCE current-parent : les preuves Shuttletv 263–265 sont historiques après V36
+- Retry 265 [46530180692](https://github.com/niakw/NiakVIO/actions/runs/46530180692) a bien exécuté le parent `f36855c1…` alors publié. Depuis, la projection ProviderBase V36 a rematérialisé ShuttleTV en `providers/shuttletv--nuvio--2b12ffba889e542d.js` (manifest v1.0.45); les deux fichiers ne sont pas byte-identiques et le nouveau contient notamment l'identité source épisode V36.
+- Les compteurs **10 candidates / 8 rows / 8×404** restent une expérience historique utile mais sont désormais supersédés comme preuve current-byte. Le prochain replay doit d'abord reproduire ou déplacer ce front sur le provider actuellement référencé par les manifests.
+- Renforcement générique préparé : `brain_force_representative_plan_guard.py` résout le provider dans les quatre manifests, exige un fichier courant unique, calcule son SHA-256 et refuse le FORCE si l'attempt `generated` du provider/profil exact possède un autre `parentSha256`. Le workflow active ce garde automatiquement pour tout representative FORCE.
+- Le diagnostic de topologie 404 reste diagnostic-only; il ne sera interprété que si le current-parent gate passe. **0 nouvelle réparation fonctionnelle certifiée**.
+

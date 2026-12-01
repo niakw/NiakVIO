@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Real-run negative witness plus exact selected-profile positive control."""
 import copy
+import hashlib
 import importlib.util
 import json
+import tempfile
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -37,6 +39,53 @@ for wrong in ("terminal_transition_graph_v8","unknown_v900"):
         mod.verify(positive,provider="allanime",profile=wrong)
     except ValueError:pass
     else:raise AssertionError("Nonselected strategy accepted")
+# Current-byte authority is independent from plan selection. All four
+# production manifests must project the same provider file and the exact
+# generated attempt parent must hash to those current bytes.
+with tempfile.TemporaryDirectory() as tmp_raw:
+    tmp=Path(tmp_raw)
+    provider_bytes=b'/* exact current representative */\n'
+    provider_rel=Path("providers/allanime--nuvio--current.js")
+    (tmp/provider_rel).parent.mkdir(parents=True,exist_ok=True)
+    (tmp/provider_rel).write_bytes(provider_bytes)
+    expected=hashlib.sha256(provider_bytes).hexdigest()
+    for rel,filename in (
+        ("manifest.json",str(provider_rel)),
+        ("vf/manifest.json","../"+str(provider_rel)),
+        ("no-anime/manifest.json","../"+str(provider_rel)),
+        ("vf-no-anime/manifest.json","../"+str(provider_rel)),
+    ):
+        path=tmp/rel
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text(json.dumps({"scrapers":[{"id":"ALLANIME","filename":filename}]})+"\n",encoding="utf-8")
+    current=copy.deepcopy(positive)
+    current["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"]=[{
+        "provider":"allanime","profile":"terminal_transition_graph_v9",
+        "status":"generated","parentSha256":expected,"repairSha256":"c"*64,
+    }]
+    assert mod.verify_current_parent(
+        current,provider="allanime",profile="terminal_transition_graph_v9",root=tmp,
+    )==expected
+    stale=copy.deepcopy(current)
+    stale["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"][0]["parentSha256"]="d"*64
+    try:
+        mod.verify_current_parent(
+            stale,provider="allanime",profile="terminal_transition_graph_v9",root=tmp,
+        )
+    except ValueError as exc:
+        assert "superseded provider bytes" in str(exc),exc
+    else:
+        raise AssertionError("superseded current-parent FORCE report accepted")
+    divergent=tmp/"vf-no-anime/manifest.json"
+    divergent.write_text(json.dumps({"scrapers":[{"id":"ALLANIME","filename":"../providers/other.js"}]})+"\n",encoding="utf-8")
+    (tmp/"providers/other.js").write_text("different",encoding="utf-8")
+    try:
+        mod.current_provider_path(tmp,"allanime")
+    except ValueError as exc:
+        assert "disagree" in str(exc),exc
+    else:
+        raise AssertionError("manifest provider-byte divergence accepted")
+
 for broken in (
     {**positive,"processedProviders":["allanime","4khdhub"]},
     {**positive,"schemaVersion":None},

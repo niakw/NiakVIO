@@ -2040,3 +2040,9 @@ Quand `player_response_continuation_v1` a réellement extrait et exécuté des r
 
 Aucun host, pathname, query, identifiant, cookie, body ou token n'est persisté. Cette télémétrie reste sans autorité de lecture/publication. Elle sert à choisir le prochain niveau causal : une majorité de routes player racine nues suggère une perte de suffixe dynamique; des suffixes complets mais 404 orientent plutôt vers une branche statique erronée ou un contrat de route obsolète. Toute mutation de `staticExpr/jsStaticUrlCandidates` reste interdite jusqu'à ce verdict source-pinné.
 
+## 2026-12-01 — FORCE representative : autorité du parent courant des manifests
+
+Un FORCE source-pinné n'est current-byte que si les bytes provider réellement utilisés comme parent correspondent au provider actuellement projeté par les manifests du même checkout. Le garde représentatif résout donc le provider dans les quatre manifests de production, exige que toutes les occurrences convergent vers un seul fichier, calcule son SHA-256 puis le compare au `parentSha256` de l'attempt `generated` pour le provider et le profil exacts. L'absence de parent généré, plusieurs digests, une divergence de manifests, un fichier manquant ou un digest différent ferment le gate.
+
+Cette règle est distincte du SHA Git du workflow : le bon commit et le bon profil ne suffisent pas si un rapport Repair réutilise des bytes provider rematérialisés/supersédés. Un résultat historique reste exploitable comme expérience négative, mais ne peut pas autoriser la prochaine mutation ou une conclusion produit sur les bytes courants.
+
