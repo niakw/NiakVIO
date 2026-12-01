@@ -192,6 +192,12 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
       const following = scoped[finish + end.length] === "\n" ? 1 : 0;
       scoped = scoped.slice(0, start) + scoped.slice(finish + end.length + following);
     }
+    // The safe literal-array join parser belongs only to continuation.
+    // Other scripted strategies must retain their exact prior fingerprints.
+    scoped = scoped.replace(
+      'if(c.newStrategyId==="player_response_continuation_v1"){var joined=jsLiteralArrayJoin(expr,vars);if(joined)return joined}',
+      "",
+    );
   }
   if (wanted !== "media_response_shape_inference_v1") {
     const startMarker = "/* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_START */";

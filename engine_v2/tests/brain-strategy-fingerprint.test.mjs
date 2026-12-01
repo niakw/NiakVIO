@@ -91,6 +91,30 @@ console.log("Brain scoped implementation fingerprint contract passed");
 // request parser belongs to V2 and to the media-extraction session follow-up
 // that composes V2; unrelated profiles must remain isolated.
 const generator = fs.readFileSync("scripts/adaptive_runtime/runtime_recovery_generator.py", "utf8");
+const literalArrayJoinNeedle = "function jsLiteralArrayJoin(expr,vars){";
+assert(generator.includes(literalArrayJoinNeedle), "bounded literal array-join compiler missing");
+const joinedChanged = generator.replace(
+  literalArrayJoinNeedle,
+  "function jsLiteralArrayJoin(expr,vars){/* new tested static compiler implementation */",
+);
+assert.notEqual(
+  generatorMaterial(generator, "player_response_continuation_v1"),
+  generatorMaterial(joinedChanged, "player_response_continuation_v1"),
+  "changing the exact continuation implementation must change its fingerprint",
+);
+for (const unaffected of [
+  "external_player_script_request_bootstrap_v1",
+  "document_request_contract_mining_v2",
+  "provider_session_bootstrap_replay_v1",
+  "media_response_shape_inference_v1",
+  "player_media_extractor_v1",
+]) {
+  assert.equal(generatorMaterial(generator, unaffected), generatorMaterial(joinedChanged, unaffected),
+    "isolated continuation parser must not reopen negative memory for " + unaffected);
+}
+assert(!generatorMaterial(generator, "external_player_script_request_bootstrap_v1").includes(literalArrayJoinNeedle));
+assert(generatorMaterial(generator, "player_response_continuation_v1").includes(literalArrayJoinNeedle));
+console.log("Brain player static array-join fingerprint isolation passed");
 assert(generator.includes("function bootstrapMediaIntent("));
 assert(generator.includes('"scriptedRequestMining": bool(cfg.get("scripted_request_mining", False))'));
 const generatorChanged = generator.replace(

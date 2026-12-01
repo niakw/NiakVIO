@@ -83,6 +83,16 @@ rejected=[{
 }]
 blocked=plan(negative=rejected)
 assert blocked["forcePreferredSelected"] is False, blocked
+# Replaying the same inconclusive but executed non-causal implementation is
+# correctly blocked. A genuinely evolved implementation fingerprint is new.
+inconclusive = {**rejected[0], "lastOutcome": "executed_inconclusive",
+                "causalExerciseObserved": False, "failures": 0,
+                "consecutiveFailures": 0}
+same_implementation = plan(negative=[inconclusive])
+assert same_implementation["forcePreferredSelected"] is False, same_implementation
+prior_implementation = {**inconclusive, "strategyImplementationFingerprint": "f" * 64}
+evolved = plan(negative=[prior_implementation])
+assert evolved["forcePreferredSelected"] is True, evolved
 assert profile not in blocked["allowedProfiles"], blocked
 rematerialized_parent={**candidate,"parentArtifactSha256":"a"*64}
 rematerialized=plan(rematerialized_parent)
