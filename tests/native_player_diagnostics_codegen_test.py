@@ -37,7 +37,16 @@ assert "LastPlaybackDiagnostics" in tv
 assert "PlayerSettingsDataStore" in tv
 assert "nuvio-tv-production" in tv
 assert "rows.take(3)" in tv
-assert "probeNativePlayer(row.url, row.headers, row.type, 137)" in tv
+assert "probeNativePlayer(row.url, row.headers, row.type, 137, fixtureSlug)" in tv
+assert "probeNativePlayer(row.url, row.headers, row.type, 137)" not in tv
+assert "__PLAYER_LIVE_CAPTURE_ENABLED__" not in tv
+assert "if (false && result.state == \"ready\")" in tv
+assert "captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug)" in tv
+assert "FIELD_NATIVE_PLAYER_LIVE_CAPTURE client=tv" in tv
+assert "device.takeScreenshot(file)" in tv
+assert "for (frame in 0..1)" in tv
+assert tv.index("captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug)") < tv.index("val audioTracks = probeTvAudioTracks")
+assert tv.index("captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug)") < tv.index("activity?.finish()")
 assert "ExoPlayer.Builder" not in tv
 assert "PlayerPlaybackNetworking.createDataSourceFactory" not in tv
 assert "FIELD_NATIVE_PLAYER_ENTRY client=tv" in tv
@@ -86,6 +95,25 @@ assert tv.index("FIELD_NATIVE_PLAYER_VISUAL_READY client=tv") < tv.index(
     "val audioTracks = probeTvAudioTracks(instrumentation, context)"
 )
 assert "Thread.sleep(0L)" in tv
+# Targeted TV capture is a pure observational witness, never a proof gate.
+old_target = os.environ.get("NIAKVIO_TARGET_PROVIDER")
+try:
+    os.environ["NIAKVIO_TARGET_PROVIDER"] = "neko-sama"
+    targeted_tv = finalizer.finalize_source(
+        mod.augment_android_test(source("tv"), client="tv", expected_duration_minutes=25),
+        "tv",
+    )
+    assert 'if (true && result.state == "ready")' in targeted_tv
+    assert "official-player-live" not in targeted_tv  # file is copied by shell
+    assert "niakvio-native-player-${fixtureSlug}-${frame}.png" in targeted_tv
+    assert "proof_authority=false" in targeted_tv
+    assert "file.length() >= 4096L" in targeted_tv
+finally:
+    if old_target is None:
+        os.environ.pop("NIAKVIO_TARGET_PROVIDER", None)
+    else:
+        os.environ["NIAKVIO_TARGET_PROVIDER"] = old_target
+
 assert "diagnosticFirstFrameMs = diagnostics.firstFrameMs" in tv
 # The bounded late-format second observation belongs only to the exact-byte
 # native candidate oracle. Normal cohorts must not pay a per-provider wait.

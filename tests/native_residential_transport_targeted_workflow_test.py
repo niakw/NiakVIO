@@ -7,6 +7,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 workflow = (ROOT / ".github/workflows/native-corpus-device-targeted.yml").read_text(encoding="utf-8")
+tv_suite=(ROOT / "scripts/run_native_corpus_tv_suite.sh").read_text(encoding="utf-8")
+assert "FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT client=tv" in tv_suite
+assert 'adb exec-out run-as "$capture_package" cat' in tv_suite
+assert "official-player-live-${frame}.png" in tv_suite
+assert "header==b\"\\x89PNG\\r\\n\\x1a\\n\"" in tv_suite
+assert tv_suite.index("FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT") < tv_suite.index("FIELD_NATIVE_EVIDENCE_INSTRUMENTED")
+assert "native-evidence/${{ matrix.device }}/**" in workflow
+
 
 required = (
     "Resolve latest official client HEADs (audit contract drift first)",

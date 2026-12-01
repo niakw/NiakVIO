@@ -260,11 +260,37 @@ TV_HELPERS = PROBE_MODEL + r'''
         return null
     }
 
+    // UIAutomator records the REAL visible TV frame while Nuvio's production
+    // Player Activity is still attached. The earlier post-test capture ran
+    // after activity.finish() and showed only Android TV Launcher/splash.
+    // These are visual witnesses, not automatic decoded-media certification.
+    private fun captureTvPlayerLiveFrames(
+        instrumentation: android.app.Instrumentation,
+        context: android.content.Context,
+        fixtureSlug: String,
+    ): Int {
+        if (!Regex("^[a-z0-9][a-z0-9-]{0,80}$").matches(fixtureSlug)) return 0
+        val device = UiDevice.getInstance(instrumentation)
+        var captured = 0
+        for (frame in 0..1) {
+            if (frame == 1) runCatching { Thread.sleep(800L) }
+            val file = java.io.File(context.cacheDir, "niakvio-native-player-${fixtureSlug}-${frame}.png")
+            val result = runCatching { device.takeScreenshot(file) }.getOrDefault(false)
+            if (result && file.isFile && file.length() >= 4096L) {
+                captured++
+            } else {
+                runCatching { file.delete() }
+            }
+        }
+        return captured
+    }
+
     private fun probeNativePlayer(
         url: String,
         headers: Map<String, String>?,
         streamType: String?,
         expectedDurationMinutes: Int,
+        fixtureSlug: String,
     ): NativePlayerProbe = synchronized(niakvioPlayerProbeLock) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
@@ -340,8 +366,16 @@ TV_HELPERS = PROBE_MODEL + r'''
                 else -> NativePlayerProbe("error", "nuvio-tv-production", "PlayerRuntimeController", sanitizeDiag(diagnostics.result), 0, "player", diagnostics.host.ifBlank { host }, durationSeconds)
             }
             if (result.state == "ready" || result.state == "short_media") {
-                // Capture the still-playing surface before probing audio and
-                // subtitle overlays. UIAutomator pressBack may dismiss Player.
+                // Capture BEFORE audio/subtitle UI probes (which can close the
+                // Player) and, crucially, before the finally/activity.finish().
+                // Even two valid PNGs do not assert correct content or pixels.
+                if (__PLAYER_LIVE_CAPTURE_ENABLED__ && result.state == "ready") {
+                    val captured = captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug)
+                    Log.i("NiakvioCorpus",
+                        "FIELD_NATIVE_PLAYER_LIVE_CAPTURE client=tv fixture=${fixtureSlug} frames=${captured} during_player=true proof_authority=false")
+                }
+                // Candidate-only still-playing hold remains independent of
+                // the visual witnesses, and can never promote playback proof.
                 if (__PLAYER_VISIBLE_HOLD_MS__L > 0L &&
                     result.state == "ready" && videoWidth > 0 &&
                     videoHeight > 0 &&
@@ -598,6 +632,11 @@ def augment_android_test(
     helpers = helpers.replace("__PLAYER_FORMAT_SETTLE_MS__", settle_ms)
     visible_hold_ms = "2400" if (client == "tv" and os.environ.get("NIAKVIO_NATIVE_CANDIDATE_SHA256")) else "0"
     helpers = helpers.replace("__PLAYER_VISIBLE_HOLD_MS__", visible_hold_ms)
+    # Only explicit TV provider-targeting captures frames; full catalogues
+    # never multiply screenshots across 600+ providers by default.
+    targeted_id = str(os.environ.get("NIAKVIO_TARGET_PROVIDER") or "").strip().casefold()
+    live_capture = client == "tv" and bool(targeted_id) and targeted_id not in {"all", "fixture", "declared-type"}
+    helpers = helpers.replace("__PLAYER_LIVE_CAPTURE_ENABLED__", "true" if live_capture else "false")
     if source.count(TEST_ANCHOR) != 1:
         raise ValueError("test anchor missing or ambiguous")
     source = source.replace(TEST_ANCHOR, helpers + "\n" + TEST_ANCHOR, 1)
@@ -611,6 +650,13 @@ def augment_android_test(
         .replace("__EXPECTED_MINUTES__", str(expected))
         .replace("__ENGINE_COMPARE_BLOCK__", engine_compare)
     )
+    if client == "tv":
+        # Native screenshots are keyed to the exact corpus fixture. Mobile
+        # keeps its separate official PlatformPlayerSurface probe unchanged.
+        new = new.replace(
+            "probeNativePlayer(row.url, row.headers, row.type, " + str(expected) + ")",
+            "probeNativePlayer(row.url, row.headers, row.type, " + str(expected) + ", fixtureSlug)",
+        )
     return source.replace(old, new, 1)
 
 
