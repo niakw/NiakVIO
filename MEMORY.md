@@ -1,3 +1,10 @@
+## 2026-12-01 21h38 CET — Publication lifecycle reconciled; exact-byte Retest x10
+
+- The lifecycle run `46737456662` succeeded and committed `e19aa92c671fb7b9c71dbaeda58a863ddb95b189` on main. It finalized 45 previously unminimized Global providers (1,792,696 bytes saved), synchronized 4 production manifests and passed `FIELD_PROVIDER_MATERIALIZATION_AUTHORITY_OK active=74 materialized=74`. Independent current-main comparison: 0 mismatched names across 74 active Global+France providers.
+- The release finalizer `46739108428` failed at `check_nuvio_client_upstreams.py`, not at the provider-byte gate. Mobile, Desktop and official Android TV changed hard ABI and semantic-sensitive upstream source since the last audited ref: `contract_review_required` on all three. No bypass and no acceptance until reviewing actual upstream diffs.
+- This push triggers a read-only 10-provider Retest on exact bytes: proof-debt `french-manga,kurage,neko-sama,papadustream,purstream` and historical non-regression controls `castle,hindmoviez,internet-archive,meowtv,mugiwarastream`. The current census last successful source `46721692566` is stale relative to `e19aa92c`; historical FULL OK is *not* newly demonstrated playable media. Retest does not change provider code and never counts a 200/URL as playback. Run evidence must be inspected before updating counters.
+- Brain/Repair Learning `46729109069` and Fast `46730141194` still certified **0 new working providers**. Do not silently advance the 6/111 historical FULL OK without exact SHA playback proof.
+
 ## 2026-12-01 — Lifecycle publication fixed-point / census materialization
 
 - Fresh census `46730758814` failed in all four shards at `validate_provider_materialization_authority.py`: `67movies` manifest `0e0371370f71a662.js` vs materialization `d4923c727d1936d2.js`. This is a true published-byte authority contradiction; no provider playback conclusion can be derived from this failed census.
