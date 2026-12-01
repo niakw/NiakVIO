@@ -1,16 +1,19 @@
 {
   "schemaVersion": 2,
   "scope": "unresolved",
-  "reason": "Final French-Anime targeted row-overlay proof after fixing the persistence test slice around split summary state setup.",
-  "requestedAt": "2026-11-28",
-  "validation": "french-anime-targeted-row-overlay-fleet-authority-v5",
+  "reason": "Read-only current-byte proof refresh cohort for four previously stream-returning providers; distinguish stale FULL OK playback evidence from current regression and preserve fleet census authority.",
+  "requestedAt": "2026-12-01",
+  "validation": "four-proof-refresh-current-byte-cohort-v1",
   "source": "niakvio-causal-transport-persistence",
   "targetProviders": [
-    "french-anime"
+    "kurage",
+    "neko-sama",
+    "papadustream",
+    "purstream"
   ],
   "allowPendingTargets": false,
-  "requiredEvidence": "Run must complete successfully with FIELD_TARGETED_CENSUS_STATE_MERGE, FIELD_SHARDED_TARGETED_CENSUS_OVERLAY, FIELD_SHARDED_TARGETED_RUN_SUMMARY_STATE, FIELD_SHARDED_TARGETED_AUTHORITY_PRESERVED and FIELD_SHARDED_TARGETED_LATEST_SUMMARY_PRESERVED. Canonical fleet runId/triggerSha and fleet latest-summary remain non-targeted authority; only French-Anime row receives targeted provenance; no playback authority.",
-  "retryRevision": 27,
-  "fullRefreshRevision": 27,
-  "requestedSourceParent": "ba551d0e919ebbd3126077e3d8931f8fde95a751"
+  "requiredEvidence": "Current SHA and manifest-pinned per-lane requests plus separate terminal media and native decoded playback evidence; targeted rows may update without superseding fleet-wide runId/triggerSha and no proof is promoted from HTTP 2xx or merely returned streams.",
+  "retryRevision": 28,
+  "fullRefreshRevision": 28,
+  "requestedSourceParent": "fb64ebee16e74c6e5c3466593fb88839c2b4a008"
 }
