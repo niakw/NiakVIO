@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -67,8 +68,11 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
     return response(url,'text/html','<html>noise-only</html>');
   if(url==='https://player.example/api/config-media')return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
   if(url==='https://player.example/api/dom-media')return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
+  if(url==='https://player.example/assets/reader.js' && process.env.NIAKVIO_DOM_CASE==='1')
+    return response(url,'application/javascript',
+      'const e={get:function(){}};const domRoute=document.querySelector("#media-slot").dataset.mediaRoute;e.get(domRoute);const crossRoute=document.getElementById("cross-origin-slot").getAttribute("data-media-route");e.get(crossRoute);const unsafeRoute=document.getElementById("login-slot").dataset.mediaRoute;e.get(unsafeRoute);');
   if(url==='https://player.example/assets/reader.js')return response(url,'application/javascript',
-    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl,safeRoutes={api:{media:"/api/config-media"}},memberRoute=safeRoutes.api.media,badRoutes={media:"https://evil.example/api/media"},badMember=badRoutes.media;const domRoute=document.querySelector("#media-slot").dataset.mediaRoute;e.get(domRoute);const crossRoute=document.getElementById("cross-origin-slot").getAttribute("data-media-route");e.get(crossRoute);const sensitiveDomRoute=document.getElementById("login-slot").dataset.mediaRoute;e.get(sensitiveDomRoute);e.get(memberRoute);e.get(badMember);e.post(mediaRoute,{file:"fixture-id"});e.get("/watch/bootstrap");e.get("/embed/bootstrap");e.get("/display");e.get("/account/watch/private");e.get("/login");e.post("/comment",{video:"fixture-id"});const joinedPath=["/api/","array-join"].join("");const dynamicJoined=["/api/",unknownRuntime].join("");e.get(joinedPath);e.get(dynamicJoined);e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
+    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl,safeRoutes={api:{media:"/api/config-media"}},memberRoute=safeRoutes.api.media,badRoutes={media:"https://evil.example/api/media"},badMember=badRoutes.media;e.get(memberRoute);e.get(badMember);e.post(mediaRoute,{file:"fixture-id"});e.get("/watch/bootstrap");e.get("/embed/bootstrap");e.get("/display");e.get("/account/watch/private");e.get("/login");e.post("/comment",{video:"fixture-id"});const joinedPath=["/api/","array-join"].join("");const dynamicJoined=["/api/",unknownRuntime].join("");e.get(joinedPath);e.get(dynamicJoined);e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
   if(url==='https://player.example/watch/bootstrap')
     return response(url,'text/plain','',302,{'location':'/api/session'});
   if(url==='https://player.example/embed/bootstrap')
@@ -119,8 +123,30 @@ with tempfile.TemporaryDirectory() as directory:
         assert result.returncode == 0, (profile, result.stdout, result.stderr)
         results[profile] = json.loads(result.stdout)
 
+    # A separate compact executor fixture isolates the DOM-binding behavior
+    # without weakening the six-row/follow-up budget of the existing test.
+    dom_results={}
+    for profile in ("external_player_script_request_bootstrap_v1",
+                    "player_response_continuation_v1"):
+        cmd=[ "node", str(runner_path), str(root / (profile + ".cjs")) ]
+        dom_run=subprocess.run(
+            cmd,cwd=ROOT,capture_output=True,text=True,timeout=35,
+            env={**os.environ,"NIAKVIO_DOM_CASE":"1"},
+        )
+        assert dom_run.returncode==0,(profile,dom_run.stdout,dom_run.stderr)
+        dom_results[profile]=json.loads(dom_run.stdout)
+
 old = results["external_player_script_request_bootstrap_v1"]
 new = results["player_response_continuation_v1"]
+dom_old=dom_results["external_player_script_request_bootstrap_v1"]
+dom_new=dom_results["player_response_continuation_v1"]
+dom_url="https://player.example/api/dom-media"
+assert not any(row["url"]==dom_url for row in dom_old["calls"]),dom_old
+assert len([row for row in dom_new["calls"] if row["url"]==dom_url and row["method"]=="GET"])==1,dom_new
+assert dom_new["causal"].get("continuation_external_dom_binding",0)>=1,dom_new
+assert not any("evil.example" in row["url"] or row["url"].endswith("/login")
+               for row in dom_new["calls"]),dom_new
+
 # Only the changed continuation compiler may resolve an array join of
 # statically known literals. No dynamic identifier may be guessed or executed.
 joined_url = "https://player.example/api/array-join"
@@ -132,10 +158,6 @@ assert not any("unknownRuntime" in row["url"] for row in new["calls"]), new
 # property or cross-origin literal may be executed.
 assert not any(row["url"] == "https://player.example/api/config-media" for row in old["calls"]), old
 assert len([row for row in new["calls"] if row["url"] == "https://player.example/api/config-media" and row["method"] == "GET"]) == 1, new
-assert not any(row["url"] == "https://player.example/api/dom-media" for row in old["calls"]), old
-assert len([row for row in new["calls"] if row["url"] == "https://player.example/api/dom-media" and row["method"] == "GET"]) == 1, new
-assert new["causal"].get("continuation_external_dom_binding",0) >= 1,new
-assert not any(row["url"].endswith("/login") for row in new["calls"]),new
 assert not any("evil.example" in row["url"] for row in new["calls"]), new
 assert not any(
     str(row.get("url") or "").startswith("https://cdn.example/")
