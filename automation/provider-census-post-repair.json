@@ -3,7 +3,7 @@
   "requested_scope": "all",
   "resolved_scope": "explicit",
   "selected_providers": [
-    "shuttletv"
+    "frenchstream"
   ],
   "shard_count": 1,
   "shard_index": 0,
@@ -11,8 +11,8 @@
   "fixture_selection_policy": "retained-proof-first-then-provider-targeted-then-representative-then-three-corpus-rotated",
   "provider_count": 1,
   "task_count": 3,
-  "probe_count": 3,
-  "rotated_task_count": 0,
+  "probe_count": 9,
+  "rotated_task_count": 3,
   "max_samples_per_lane": 4,
   "raw_provider_count": 0,
   "playable_provider_count": 0,
@@ -54,25 +54,25 @@
     "no_streams": 3
   },
   "debug_stage_counts": {
-    "provider_network_zero_result": 3
+    "provider_zero_before_provider_network": 3
   },
   "debug_stage_providers": {
-    "provider_network_zero_result": [
-      "shuttletv"
+    "provider_zero_before_provider_network": [
+      "frenchstream"
     ]
   },
   "rows": [
     {
-      "provider_id": "shuttletv",
-      "provider_name": "📺 ShuttleTV",
+      "provider_id": "frenchstream",
+      "provider_name": "🇫🇷 French-stream",
       "semantic_type": "anime",
-      "fixture_title": "Jujutsu Kaisen",
+      "fixture_title": "Hell Teacher: Jigoku Sensei Nube",
       "fixture": {
-        "tmdbId": "95479",
+        "tmdbId": "259544",
         "mediaType": "anime",
         "category": "anime",
-        "title": "Jujutsu Kaisen",
-        "year": 2020,
+        "title": "Hell Teacher: Jigoku Sensei Nube",
+        "year": 2025,
         "season": 1,
         "episode": 1
       },
@@ -85,7 +85,7 @@
       "explored_player_hosts": [],
       "variant_fanout_state": "not-observed",
       "status": "no_streams",
-      "debug_stage": "provider_network_zero_result",
+      "debug_stage": "provider_zero_before_provider_network",
       "debug_model": {
         "strategy": "mixed_embed_resolver",
         "source_runtime_family": "catalogue-html-embed",
@@ -102,724 +102,101 @@
           "search"
         ],
         "has_api_recipe": false,
-        "official_site": "https://shuttletv.gd",
+        "official_site": "https://fs16.lol/",
         "official_hub": null,
         "official_api": null
       },
-      "debug_fetch_count": 9,
-      "debug_provider_fetch_count": 8,
-      "debug_progress_stage": "lookup_only",
+      "debug_fetch_count": 8,
+      "debug_provider_fetch_count": 0,
+      "debug_progress_stage": "none",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/tv/95479?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "https://api.themoviedb.org/3/tv/95479?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/tv/259544?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "application/json",
-          "challenge": "",
-          "response_shape": {
-            "kind": "json",
-            "top": "object",
-            "keys": [
-              "adult",
-              "backdrop_path",
-              "created_by",
-              "episode_run_time",
-              "first_air_date",
-              "genres",
-              "homepage",
-              "id",
-              "in_production",
-              "languages",
-              "last_air_date",
-              "last_episode_to_air",
-              "name",
-              "next_episode_to_air",
-              "networks",
-              "number_of_episodes"
-            ]
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 89
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?q=Jujutsu+Kaisen",
-          "response_url": "https://shuttletv.gd/recherche?q=Jujutsu+Kaisen",
+          "url": "https://api.themoviedb.org/3/movie/259544?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 375
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?query=Jujutsu+Kaisen",
-          "response_url": "https://shuttletv.gd/recherche?query=Jujutsu+Kaisen",
+          "url": "https://api.themoviedb.org/3/tv/259544?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 120
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?q=%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6",
-          "response_url": "https://shuttletv.gd/recherche?q=%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6",
+          "url": "https://api.themoviedb.org/3/tv/259544?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 119
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?query=%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6",
-          "response_url": "https://shuttletv.gd/recherche?query=%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6",
+          "url": "https://api.themoviedb.org/3/movie/259544?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 119
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?q=%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98",
-          "response_url": "https://shuttletv.gd/recherche?q=%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98",
+          "url": "https://api.themoviedb.org/3/tv/259544?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 120
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?query=%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98",
-          "response_url": "https://shuttletv.gd/recherche?query=%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98",
+          "url": "https://api.themoviedb.org/3/movie/259544?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 118
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?q=Jujutsu+Kaisen",
-          "response_url": "https://shuttletv.gd/recherche?q=Jujutsu+Kaisen",
+          "url": "https://api.themoviedb.org/3/tv/259544?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 118
-        },
-        {
-          "url": "https://shuttletv.gd/recherche?query=Jujutsu+Kaisen",
-          "response_url": "https://shuttletv.gd/recherche?query=Jujutsu+Kaisen",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 120
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -832,13 +209,16 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 1355,
-      "sample_count": 1,
+      "duration_ms": 64134,
+      "sample_count": 4,
       "fanout_fixture_title": "Jujutsu Kaisen",
       "sample_titles": [
-        "Jujutsu Kaisen"
+        "Jujutsu Kaisen",
+        "Mushoku Tensei: Jobless Reincarnation",
+        "Failure Frame: I Became the Strongest and Annihilated Everything with Low-Level Spells",
+        "Hell Teacher: Jigoku Sensei Nube"
       ],
-      "adaptive_rotated": false,
+      "adaptive_rotated": true,
       "samples": [
         {
           "fixture_title": "Jujutsu Kaisen",
@@ -852,13 +232,97 @@
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 1308,
+          "duration_ms": 14410,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Mushoku Tensei: Jobless Reincarnation",
+          "fixture": {
+            "tmdbId": "94664",
+            "mediaType": "anime",
+            "category": "anime",
+            "title": "Mushoku Tensei: Jobless Reincarnation",
+            "year": 2021,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 14410,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Failure Frame: I Became the Strongest and Annihilated Everything with Low-Level Spells",
+          "fixture": {
+            "tmdbId": "245285",
+            "mediaType": "anime",
+            "category": "anime",
+            "title": "Failure Frame: I Became the Strongest and Annihilated Everything with Low-Level Spells",
+            "year": 2024,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 14409,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Hell Teacher: Jigoku Sensei Nube",
+          "fixture": {
+            "tmdbId": "259544",
+            "mediaType": "anime",
+            "category": "anime",
+            "title": "Hell Teacher: Jigoku Sensei Nube",
+            "year": 2025,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 14410,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -873,16 +337,16 @@
       "provider_budget_exhausted": false
     },
     {
-      "provider_id": "shuttletv",
-      "provider_name": "📺 ShuttleTV",
+      "provider_id": "frenchstream",
+      "provider_name": "🇫🇷 French-stream",
       "semantic_type": "movie",
-      "fixture_title": "Interstellar",
+      "fixture_title": "The Colony",
       "fixture": {
-        "tmdbId": "157336",
+        "tmdbId": "760873",
         "mediaType": "movie",
         "category": "movie",
-        "title": "Interstellar",
-        "year": 2014
+        "title": "The Colony",
+        "year": 2021
       },
       "streams_returned": 0,
       "announced_player_candidates": 0,
@@ -893,7 +357,7 @@
       "explored_player_hosts": [],
       "variant_fanout_state": "not-observed",
       "status": "no_streams",
-      "debug_stage": "provider_network_zero_result",
+      "debug_stage": "provider_zero_before_provider_network",
       "debug_model": {
         "strategy": "mixed_embed_resolver",
         "source_runtime_family": "catalogue-html-embed",
@@ -910,724 +374,101 @@
           "search"
         ],
         "has_api_recipe": false,
-        "official_site": "https://shuttletv.gd",
+        "official_site": "https://fs16.lol/",
         "official_hub": null,
         "official_api": null
       },
-      "debug_fetch_count": 9,
-      "debug_provider_fetch_count": 8,
-      "debug_progress_stage": "lookup_only",
+      "debug_fetch_count": 8,
+      "debug_provider_fetch_count": 0,
+      "debug_progress_stage": "none",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/movie/157336?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "https://api.themoviedb.org/3/movie/157336?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/movie/760873?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "application/json",
-          "challenge": "",
-          "response_shape": {
-            "kind": "json",
-            "top": "object",
-            "keys": [
-              "adult",
-              "backdrop_path",
-              "belongs_to_collection",
-              "budget",
-              "genres",
-              "homepage",
-              "id",
-              "imdb_id",
-              "origin_country",
-              "original_language",
-              "original_title",
-              "overview",
-              "popularity",
-              "poster_path",
-              "production_companies",
-              "production_countries"
-            ]
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 93
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?q=Interstellar",
-          "response_url": "https://shuttletv.gd/recherche?q=Interstellar",
+          "url": "https://api.themoviedb.org/3/tv/760873?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 375
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?query=Interstellar",
-          "response_url": "https://shuttletv.gd/recherche?query=Interstellar",
+          "url": "https://api.themoviedb.org/3/movie/760873?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 122
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?q=%E6%98%9F%E9%99%85%E7%A9%BF%E8%B6%8A",
-          "response_url": "https://shuttletv.gd/recherche?q=%E6%98%9F%E9%99%85%E7%A9%BF%E8%B6%8A",
+          "url": "https://api.themoviedb.org/3/movie/760873?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 121
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?query=%E6%98%9F%E9%99%85%E7%A9%BF%E8%B6%8A",
-          "response_url": "https://shuttletv.gd/recherche?query=%E6%98%9F%E9%99%85%E7%A9%BF%E8%B6%8A",
+          "url": "https://api.themoviedb.org/3/tv/760873?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 122
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?q=%E6%98%9F%E9%9A%9B%E5%95%9F%E7%A4%BA%E9%8C%84",
-          "response_url": "https://shuttletv.gd/recherche?q=%E6%98%9F%E9%9A%9B%E5%95%9F%E7%A4%BA%E9%8C%84",
+          "url": "https://api.themoviedb.org/3/movie/760873?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 121
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?query=%E6%98%9F%E9%9A%9B%E5%95%9F%E7%A4%BA%E9%8C%84",
-          "response_url": "https://shuttletv.gd/recherche?query=%E6%98%9F%E9%9A%9B%E5%95%9F%E7%A4%BA%E9%8C%84",
+          "url": "https://api.themoviedb.org/3/tv/760873?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 121
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?q=Interstellar",
-          "response_url": "https://shuttletv.gd/recherche?q=Interstellar",
+          "url": "https://api.themoviedb.org/3/movie/760873?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 122
-        },
-        {
-          "url": "https://shuttletv.gd/recherche?query=Interstellar",
-          "response_url": "https://shuttletv.gd/recherche?query=Interstellar",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 122
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -1640,13 +481,15 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 1379,
-      "sample_count": 1,
+      "duration_ms": 47978,
+      "sample_count": 3,
       "fanout_fixture_title": "Interstellar",
       "sample_titles": [
-        "Interstellar"
+        "Interstellar",
+        "Mon ninja et moi 3",
+        "The Colony"
       ],
-      "adaptive_rotated": false,
+      "adaptive_rotated": true,
       "samples": [
         {
           "fixture_title": "Interstellar",
@@ -1658,13 +501,65 @@
             "year": 2014
           },
           "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 1332,
+          "duration_ms": 14409,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Mon ninja et moi 3",
+          "fixture": {
+            "tmdbId": "1215638",
+            "mediaType": "movie",
+            "category": "movie",
+            "title": "Mon ninja et moi 3",
+            "year": 2025
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 14409,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "The Colony",
+          "fixture": {
+            "tmdbId": "760873",
+            "mediaType": "movie",
+            "category": "movie",
+            "title": "The Colony",
+            "year": 2021
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 14412,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -1679,16 +574,16 @@
       "provider_budget_exhausted": false
     },
     {
-      "provider_id": "shuttletv",
-      "provider_name": "📺 ShuttleTV",
+      "provider_id": "frenchstream",
+      "provider_name": "🇫🇷 French-stream",
       "semantic_type": "tv",
-      "fixture_title": "Breaking Bad",
+      "fixture_title": "Revenant",
       "fixture": {
-        "tmdbId": "1396",
+        "tmdbId": "210702",
         "mediaType": "tv",
         "category": "tv",
-        "title": "Breaking Bad",
-        "year": 2008,
+        "title": "Revenant",
+        "year": 2023,
         "season": 1,
         "episode": 1
       },
@@ -1701,7 +596,7 @@
       "explored_player_hosts": [],
       "variant_fanout_state": "not-observed",
       "status": "no_streams",
-      "debug_stage": "provider_network_zero_result",
+      "debug_stage": "provider_zero_before_provider_network",
       "debug_model": {
         "strategy": "mixed_embed_resolver",
         "source_runtime_family": "catalogue-html-embed",
@@ -1718,724 +613,101 @@
           "search"
         ],
         "has_api_recipe": false,
-        "official_site": "https://shuttletv.gd",
+        "official_site": "https://fs16.lol/",
         "official_hub": null,
         "official_api": null
       },
-      "debug_fetch_count": 9,
-      "debug_provider_fetch_count": 8,
-      "debug_progress_stage": "lookup_only",
+      "debug_fetch_count": 8,
+      "debug_provider_fetch_count": 0,
+      "debug_progress_stage": "none",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/tv/1396?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "https://api.themoviedb.org/3/tv/1396?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/tv/210702?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "application/json",
-          "challenge": "",
-          "response_shape": {
-            "kind": "json",
-            "top": "object",
-            "keys": [
-              "adult",
-              "backdrop_path",
-              "created_by",
-              "episode_run_time",
-              "first_air_date",
-              "genres",
-              "homepage",
-              "id",
-              "in_production",
-              "languages",
-              "last_air_date",
-              "last_episode_to_air",
-              "name",
-              "next_episode_to_air",
-              "networks",
-              "number_of_episodes"
-            ]
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 81
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?q=Breaking+Bad",
-          "response_url": "https://shuttletv.gd/recherche?q=Breaking+Bad",
+          "url": "https://api.themoviedb.org/3/movie/210702?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 410
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?query=Breaking+Bad",
-          "response_url": "https://shuttletv.gd/recherche?query=Breaking+Bad",
+          "url": "https://api.themoviedb.org/3/tv/210702?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 131
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?q=B%C9%99db%C9%99xt",
-          "response_url": "https://shuttletv.gd/recherche?q=B%C9%99db%C9%99xt",
+          "url": "https://api.themoviedb.org/3/tv/210702?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 131
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?query=B%C9%99db%C9%99xt",
-          "response_url": "https://shuttletv.gd/recherche?query=B%C9%99db%C9%99xt",
+          "url": "https://api.themoviedb.org/3/movie/210702?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 130
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?q=Breaking+Bad%3A+A+Qu%C3%ADmica+do+Mal",
-          "response_url": "https://shuttletv.gd/recherche?q=Breaking+Bad%3A+A+Qu%C3%ADmica+do+Mal",
+          "url": "https://api.themoviedb.org/3/tv/210702?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 132
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?query=Breaking+Bad%3A+A+Qu%C3%ADmica+do+Mal",
-          "response_url": "https://shuttletv.gd/recherche?query=Breaking+Bad%3A+A+Qu%C3%ADmica+do+Mal",
+          "url": "https://api.themoviedb.org/3/movie/210702?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 130
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
         },
         {
-          "url": "https://shuttletv.gd/recherche?q=Breaking+Bad",
-          "response_url": "https://shuttletv.gd/recherche?q=Breaking+Bad",
+          "url": "https://api.themoviedb.org/3/tv/210702?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
+            "accept": "application/json"
           },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 130
-        },
-        {
-          "url": "https://shuttletv.gd/recherche?query=Breaking+Bad",
-          "response_url": "https://shuttletv.gd/recherche?query=Breaking+Bad",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 130
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -2448,13 +720,14 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 1457,
-      "sample_count": 1,
+      "duration_ms": 31970,
+      "sample_count": 2,
       "fanout_fixture_title": "Breaking Bad",
       "sample_titles": [
-        "Breaking Bad"
+        "Breaking Bad",
+        "Revenant"
       ],
-      "adaptive_rotated": false,
+      "adaptive_rotated": true,
       "samples": [
         {
           "fixture_title": "Breaking Bad",
@@ -2468,13 +741,41 @@
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 1414,
+          "duration_ms": 14410,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Revenant",
+          "fixture": {
+            "tmdbId": "210702",
+            "mediaType": "tv",
+            "category": "tv",
+            "title": "Revenant",
+            "year": 2023,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_zero_before_provider_network",
+          "debug_progress_stage": "none",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 14411,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
