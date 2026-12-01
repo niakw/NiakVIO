@@ -1,3 +1,9 @@
+## 2026-12-02 — Scheduler qualification: historical URL-only is not an easy FULL OK
+
+- After current census 46766520108 / f930b4e3be88 and source-pinned ten-provider Learning `46763472574` (0 certified), found `quickQualificationCohort` admitted NO PROOF providers solely because old non-verified Fast streams existed, displacing fresh same-source positives. This promoted needless strict native replay despite no matching current fixture/media and previously exhausted experiments.
+- Fixed the **provider-agnostic** ranking admission only: PROOF REFRESH REQUIRED / CANDIDATE OK; CHAIN/ROUTE with current-run returned streams or known provisional Quick; only valid regression-JS with current media. Historical NO PROOF URL-only, disabled, stale stream hints and broken JS are excluded from fast native lane. The separate `repairQueue` and Brain strategy scope are unchanged. Non-verified Fast URL-only now maps to source/lookup-to-player rather than strict playback.
+- Source-pinned old ranking snapshot and Markdown updated consistently; generated cohort 8: `cinematheque-de-bretagne,kurage,neko-sama,purstream,papadustream,french-manga,zone-streaming,fsharetv`. Synthetic tests cover current vs stale, disabled, old URLs, candidate and no false publication. Official Android TV run `46768449197` and ten-provider Retest `46768449284` stay pinned to `13363dc1` and are NOT a test of this scheduler patch; recheck current SHA CI. Functional repairs certified still **0**.
+
 ## 2026-12-02 — Audit de l'ensemble des familles + qualification rapide native ciblée
 
 - Census courant source `46766520108` / `f930b4e3be88`: 111 providers, 6 FULL OK **carried**, 0 newly certified. Le plan couvre 28 familles / 66 providers symptomatiques; répartition scopes learning:13/39; harness-compatibility:5/15; terminal-extraction:1/2; transport:3/4; candidate-replay:1/1; route-to-terminal:2/2; variant-coverage:3/3.

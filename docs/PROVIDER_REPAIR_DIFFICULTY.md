@@ -6,7 +6,7 @@ Source census: `46766520108` / `f930b4e3be8875beafd0a301c866b226b3dcfffb`.
 Note 1/10 = facile; 10/10 = complexe/bloqué. Diagnostic interne uniquement, aucune autorisation de mutation/publication.
 Les compteurs Repair sont des observations historiques, pas le nombre de tentatives indépendantes.
 
-## Qualification prioritaire (dix cas)
+## Qualification prioritaire (preuve source, 8 cas)
 
 | Provider | Note | État | Action |
 |---|---:|---|---|
@@ -15,10 +15,11 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | neko-sama | 3/10 | PROOF REFRESH REQUIRED | strict-playback-replay |
 | purstream | 3/10 | PROOF REFRESH REQUIRED | strict-playback-replay |
 | papadustream | 4/10 | PROOF REFRESH REQUIRED | strict-playback-replay |
-| fsharetv | 4/10 | CHAIN REACHED | strict-playback-replay |
 | french-manga | 4/10 | CANDIDATE OK | strict-playback-replay |
-| 67movies | 5/10 | NO PROOF | strict-playback-replay |
-| frenchstream | 5/10 | NO PROOF | strict-playback-replay |
+| zone-streaming | 6/10 | CHAIN REACHED | strict-playback-replay |
+| fsharetv | 4/10 | CHAIN REACHED | strict-playback-replay |
+
+Seuls les candidats avec flux courants ou preuve Quick provisoire passent ici; un historique de simples URLs n'est pas une validation. Ce classement ne certifie pas la lecture native.
 
 ## Catalogue complet
 
@@ -37,8 +38,8 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | french-manga | 4/10 | élevée | CANDIDATE OK | provider_returned_streams | strict-playback-replay |
 | fsharetv | 4/10 | élevée | CHAIN REACHED | provider_network_zero_result | strict-playback-replay |
 | papadustream | 4/10 | moyenne | PROOF REFRESH REQUIRED | provider_returned_streams×3 | strict-playback-replay |
-| 67movies | 5/10 | élevée | NO PROOF | provider_network_zero_result×3 | strict-playback-replay |
-| frenchstream | 5/10 | élevée | NO PROOF | provider_network_zero_result×3 | strict-playback-replay |
+| 67movies | 5/10 | élevée | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
+| frenchstream | 5/10 | élevée | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | primewire | 5/10 | moyenne | CHAIN REACHED | provider_network_zero_result×2 | player-continuation |
 | anidb | 6/10 | moyenne | CHAIN REACHED | timeout | player-continuation |
 | anisama | 6/10 | moyenne | CHAIN REACHED | timeout | player-continuation |

@@ -44,4 +44,35 @@ else:
     assert snapshot["productionMutationAuthority"] is False
     assert all(not row["certifiedNewRepair"] for row in snapshot["providers"])
     print("FIELD_PROVIDER_DIFFICULTY_SNAPSHOT stale=true live_census_scoring_required=true")
+# Native qualification must not be crowded out by old URL-only Fast attempts.
+# These fixtures are provider-neutral and do not authorize any repair/publication.
+synthetic_census = {
+    "runId": "123", "triggerSha": "a" * 40,
+    "repairQueue": [], "brainQueue": [],
+    "providers": [
+        {"provider": "refresh", "status": "PROOF REFRESH REQUIRED", "dominantIssue": "provider_returned_streams", "testedThisRun": True},
+        {"provider": "candidate", "status": "CANDIDATE OK", "dominantIssue": "provider_returned_streams", "testedThisRun": True},
+        {"provider": "new-chain-media", "status": "CHAIN REACHED", "dominantIssue": "provider_returned_streams", "testedThisRun": True},
+        {"provider": "old-chain-media", "status": "CHAIN REACHED", "dominantIssue": "provider_returned_streams", "testedThisRun": False},
+        {"provider": "quick-provisional", "status": "CHAIN REACHED", "dominantIssue": "provider_network_zero_result", "testedThisRun": True},
+        {"provider": "historical-url-count", "status": "NO PROOF", "dominantIssue": "provider_network_zero_result", "testedThisRun": True},
+        {"provider": "broken-js", "status": "PROVIDER JS BROKEN", "dominantIssue": "provider_returned_streams", "testedThisRun": True},
+        {"provider": "disabled", "status": "DISABLED", "dominantIssue": "provider_returned_streams", "testedThisRun": True},
+        {"provider": "full-control", "status": "FULL OK", "dominantIssue": "none", "testedThisRun": False},
+    ],
+}
+synthetic_plan = {"sourceRunId": "123", "sourceTriggerSha": "a" * 40, "groups": []}
+synthetic_evidence = {"observations": {
+    "quick-provisional": {"kind": "provisional_quick"},
+    "historical-url-count": {"kind": "non_verified_fast_streams"},
+}}
+quick = mod.rank(synthetic_census, synthetic_plan, {}, synthetic_evidence)
+assert set(quick["quickQualificationCohort"]) == {
+    "refresh", "candidate", "new-chain-media", "quick-provisional"
+}, quick["quickQualificationCohort"]
+assert quick["quickQualificationCohort"][:2] == ["refresh", "candidate"]
+assert next(row for row in quick["providers"] if row["provider"] == "historical-url-count")["nextAction"] == "lookup-to-player"
+assert quick["certifiedNewRepairCount"] == 0
+assert quick["publicationAllowed"] is False
+print("FIELD_PROVIDER_DIFFICULTY_FAST_COHORT stale_url_excluded=true current_media_selected=true disabled_excluded=true")
 print("FIELD_PROVIDER_DIFFICULTY_CONTRACT_OK rows=%d current_sha=true repair_scope_unchanged=true" % data["providerCount"])

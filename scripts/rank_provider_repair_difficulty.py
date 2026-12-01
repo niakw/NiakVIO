@@ -82,7 +82,7 @@ def action(row: dict[str, Any], proof: dict[str, Any]) -> str:
         return "disabled-rediscovery"
     if status in {"HARNESS MISMATCH", "PROVIDER NETWORK BLOCKED"} or "waf" in issue or "network_exception" in issue:
         return "transport-differential"
-    if status in {"CANDIDATE OK", "PROOF REFRESH REQUIRED", "REGRESSION PROVIDER JS"} or kind in {"provisional_quick", "non_verified_fast_streams", "cross_client_divergence"} or "provider_returned_streams" in issue:
+    if status in {"CANDIDATE OK", "PROOF REFRESH REQUIRED", "REGRESSION PROVIDER JS"} or kind in {"provisional_quick", "cross_client_divergence"} or "provider_returned_streams" in issue:
         return "strict-playback-replay"
     if "chain_reached" in depths:
         return "player-continuation"
@@ -136,15 +136,38 @@ def rank(census: dict[str, Any], plan: dict[str, Any], handoff: dict[str, Any], 
             "additionalEvidence": proof, "certifiedNewRepair": False,
         })
     rows.sort(key=lambda r: (r["difficulty"], r["provider"]))
+    # A stale Quick URL/count must not outrank a present-tense positive source.
+    # This scheduling list NEVER grants identity, native playback or publication.
+    # Exhausted NO PROOF and disabled cases remain Brain/authority work, not
+    # candidates for a costly strict native decoder replay.
+    def current_media_signal(row: dict[str, Any]) -> bool:
+        return (
+            row["testedThisRun"] is True
+            and "provider_returned_streams" in str(row["dominantIssue"]).casefold()
+        )
+
     qualification = [
         row for row in rows
-        if row["status"] in {"PROOF REFRESH REQUIRED", "CANDIDATE OK", "REGRESSION PROVIDER JS"}
-        or row["additionalEvidence"].get("kind") in {"provisional_quick", "non_verified_fast_streams"}
+        if row["status"] in {"PROOF REFRESH REQUIRED", "CANDIDATE OK"}
+        or (
+            row["status"] in {"CHAIN REACHED", "ROUTE PROVEN"}
+            and (
+                current_media_signal(row)
+                or row["additionalEvidence"].get("kind") == "provisional_quick"
+            )
+        )
+        or (row["status"] == "REGRESSION PROVIDER JS" and current_media_signal(row))
     ]
     def quick_priority(row: dict[str, Any]) -> tuple[int, int, str]:
         status = row["status"]
         proof = row["additionalEvidence"].get("kind")
-        tier = 0 if status == "PROOF REFRESH REQUIRED" else 1 if proof == "provisional_quick" else 2 if status == "CANDIDATE OK" else 3 if status == "REGRESSION PROVIDER JS" else 4
+        tier = (
+            0 if status == "PROOF REFRESH REQUIRED"
+            else 1 if status == "CANDIDATE OK"
+            else 2 if current_media_signal(row)
+            else 3 if proof == "provisional_quick"
+            else 4
+        )
         return tier, row["difficulty"], row["provider"]
     qualification.sort(key=quick_priority)
     bands: dict[str, int] = {}
