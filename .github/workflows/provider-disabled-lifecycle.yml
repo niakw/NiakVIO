@@ -40,7 +40,7 @@ concurrency:
 jobs:
   lifecycle:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -51,6 +51,13 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install pinned publication tooling
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Apply active-disabled-archive lifecycle
         shell: bash
@@ -74,6 +81,20 @@ jobs:
           python scripts/manage_provider_lifecycle.py --apply
           python scripts/classify_provider_authority.py --apply-safe-disables
           python scripts/manage_provider_lifecycle.py --apply
+          # A lifecycle change may mutate provider-local DATA/hub policies
+          # without regenerating the currently published JS. That produces
+          # provider-policy-changed:* at the exact-byte CORE fixed-point gate.
+          # Rebuild from the authoritative ProviderBase + structured DATA, not
+          # by copying stale hashes or suppressing the gate. If no input drift
+          # exists, the fast fixed-point check finishes without rebuilding.
+          if ! python scripts/reapply_published_overrides.py --check; then
+            echo "FIELD_PROVIDER_LIFECYCLE_REBUILD required=true authority=provider-base-plus-data" 
+            python scripts/reapply_published_overrides.py
+            # Reproject the newly materialized bytes/versions across all four
+            # manifests and regenerate the active materialization authority.
+            python scripts/manage_provider_lifecycle.py --apply
+          fi
+          python scripts/reapply_published_overrides.py --check
           python -m py_compile scripts/manage_provider_lifecycle.py scripts/reactivate_disabled_from_current_census.py scripts/disable_active_wrong_content_from_current_census.py scripts/provider_production_freshness.py scripts/current_provider_scope.py scripts/classify_provider_authority.py
           python tests/production_active_provider_freshness_test.py --allow-proof-debt
           python tests/provider_authority_arbiter_test.py

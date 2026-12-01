@@ -88,6 +88,18 @@ assert reconcile_pos < reactivate_pos < first_manage < classify_pos < second_man
     "fresh exact-byte reactivation must relocate proven bytes before production "
     "freshness classification, then settle independent safe-disables"
 )
+# A lifecycle transaction must never commit a provider-local policy SHA
+# change without regenerating the actual provider JS/manifest/provenance.
+# A cached input hash is not proof; a rebuild must execute under the exact
+# published ProviderBase and the final check must still fail closed.
+rebuild_check=workflow.index("if ! python scripts/reapply_published_overrides.py --check; then")
+rebuild=workflow.index("python scripts/reapply_published_overrides.py\n",rebuild_check)
+reproject=workflow.index("python scripts/manage_provider_lifecycle.py --apply",rebuild)
+final_fixed_point=workflow.index("python scripts/reapply_published_overrides.py --check",reproject)
+assert second_manage < rebuild_check < rebuild < reproject < final_fixed_point
+assert "node-version: '24'" in workflow
+assert "npm ci --ignore-scripts --no-audit --no-fund" in workflow
+assert "provider-policy-changed:" in workflow
 assert "python scripts/build_provider_disabled_recovery_queue.py" in workflow, "lifecycle must preserve eligible auto-disabled Brain recovery debt"
 assert "provider_disabled_current_census_reactivation_test.py" in workflow
 assert "current_bytes_census_lifecycle_handoff_test.py" in workflow
