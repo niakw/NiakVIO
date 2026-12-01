@@ -2211,3 +2211,7 @@
 ## 2026-12-01 — ProviderBase store writer added to Projection Reconcile trigger scope
 - Commit `77412399` made ProviderBase verification timestamps fixed-point, but no Projection Reconcile push run was scheduled because `scripts/materialize_provider_base_v3_store.py` was missing from the workflow path filter even though the workflow executes it during canonical authority preparation.
 - Added that writer to the durable projection trigger contract and its workflow regression test. The next push therefore exercises the exact no-op/fixed-point path immediately instead of waiting for an unrelated ProviderBase change. No provider/runtime bytes are modified by this trigger-scope correction.
+
+## 2026-12-01 — Fixed-point run exposed source-shape-only ProviderBase test debt
+- Projection Reconcile [46556564056](https://github.com/niakw/NiakVIO/actions/runs/46556564056) reached canonical ProviderBase materialization successfully with every source migration reporting `changed=false`; it then failed only because `provider_clean_reconstruction_contract_test.py` required the old direct-assignment source strings for three store contract fields.
+- The idempotence refactor moved those unchanged semantic fields into `desired_store`. Updated the contract test to assert the same key/value semantics independent of assignment syntax. No runtime/provider/projection behavior changes in this follow-up.
