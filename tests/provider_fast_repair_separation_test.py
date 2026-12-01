@@ -20,6 +20,41 @@ status = {
     ],
 }
 assert mod.selected_targets(status, set()) == ["a", "b"]
+# Automatic Fast Repair selects ten nearest-to-proof providers, not the
+# 12-provider queue and not the oldest repeated-failure WAF/continuation cases.
+# Explicit caller-owned scope stays unchanged; no provider code is patched.
+cohort_rows = [
+    ("french-manga", "CANDIDATE OK", "provider_returned_streams", ["anime=playable_unverified/provider_returned_streams"]),
+    ("papadustream", "REGRESSION PROVIDER JS", "provider_returned_streams, provider_network_zero_result", ["anime=playable_unverified/provider_returned_streams", "movie=no_streams", "tv=playable_unverified/provider_returned_streams"]),
+    ("corsflix", "CHAIN REACHED", "provider_network_zero_result", []),
+    ("nakios", "CHAIN REACHED", "provider_network_zero_result", []),
+    ("primewire", "CHAIN REACHED", "provider_network_zero_result", []),
+    ("anikototv", "ROUTE PROVEN", "provider_network_http_error", []),
+    ("moiflix", "ROUTE PROVEN", "provider_network_http_error", []),
+    ("anime-sama", "REGRESSION PROVIDER", "timeout", []),
+    ("67movies", "NO PROOF", "provider_network_zero_result", []),
+    ("frenchstream", "NO PROOF", "provider_network_zero_result", []),
+    ("shuttletv", "NO PROOF", "provider_network_zero_result", []),
+    ("french-anime", "NO PROOF", "provider_waf_challenge", []),
+]
+cohort_status = {
+    "providers": [{"provider": provider, "status": state,
+                   "dominantIssue": issue, "latestLaneVerdicts": verdicts}
+                  for provider, state, issue, verdicts in cohort_rows],
+    "repairQueue": [provider for provider, _, _, _ in cohort_rows],
+}
+eligible = mod.selected_targets(cohort_status, set())
+chosen, postponed = mod.proof_first_cohort(cohort_status, eligible, limit=10)
+assert len(chosen) == 10 and set(postponed) == {"shuttletv", "french-anime"}, (chosen, postponed)
+assert chosen[:2] == ["french-manga", "papadustream"], chosen
+assert chosen[2:5] == ["corsflix", "nakios", "primewire"], chosen
+assert chosen[5:7] == ["anikototv", "moiflix"], chosen
+assert set(chosen) | set(postponed) == set(eligible)
+assert mod.proof_first_cohort(cohort_status, eligible, limit=100)[0] == chosen
+assert mod.proof_first_cohort(cohort_status, ["french-anime", "french-manga"], limit=10) == (
+    ["french-manga", "french-anime"], []
+)
+
 assert mod.selected_targets(status, {"b"}) == ["b"]
 assert mod.selected_targets(
     status, {"b", "c"}, allow_stale_requested=True

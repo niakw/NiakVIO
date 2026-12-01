@@ -135,6 +135,60 @@ def dynamic_completeness_targets(status: dict[str, Any], plan: dict[str, Any]) -
     }
 
 
+
+def proof_first_cohort(
+    status: dict[str, Any],
+    providers: list[str],
+    *,
+    limit: int = 10,
+) -> tuple[list[str], list[str]]:
+    """Select a bounded, reproducible near-proof cohort before complex cases.
+
+    This is selection only. An HTTP/stream signal never grants repair or
+    playback authority. Every deferred provider remains in the repair queue,
+    and the Brain's causal family frontier still decides which mutations
+    can be tested within each wave.
+    """
+    rows = {
+        cid(row.get("provider")): row
+        for row in status.get("providers") or []
+        if isinstance(row, dict) and cid(row.get("provider"))
+    }
+
+    def priority(provider: str) -> tuple[int, int, str]:
+        row = rows.get(provider) or {}
+        state = str(row.get("status") or "").strip().upper()
+        issue = str(row.get("dominantIssue") or "").strip().casefold()
+        verdicts = [str(value or "").casefold()
+                    for value in row.get("latestLaneVerdicts") or []]
+        positive_lanes = sum(
+            "playable_verified" in value or "playable_unverified" in value
+            or "=ok" in value or "provider_returned_streams" in value
+            for value in verdicts
+        )
+        if "waf" in issue or "environment" in issue:
+            tier = 9
+        elif state == "CANDIDATE OK":
+            tier = 0
+        elif positive_lanes > 0:
+            tier = 1
+        elif state == "CHAIN REACHED":
+            tier = 2
+        elif state == "ROUTE PROVEN":
+            tier = 3
+        elif state == "REGRESSION PROVIDER":
+            tier = 4
+        elif state == "NO PROOF":
+            tier = 5
+        else:
+            tier = 6
+        return (tier, -positive_lanes, provider)
+
+    ordered = sorted({cid(value) for value in providers if cid(value)}, key=priority)
+    cap = max(1, min(int(limit), 10))
+    return ordered[:cap], ordered[cap:]
+
+
 def selected_targets(
     status: dict[str, Any],
     requested: set[str],
@@ -196,6 +250,18 @@ def main() -> int:
         completeness=completeness,
         allow_stale_requested=True,
     )
+    cohort_deferred: list[str] = []
+    if not requested:
+        targets, cohort_deferred = proof_first_cohort(
+            status_before, targets, limit=10,
+        )
+        print(
+            "FIELD_PROVIDER_FAST_REPAIR_COHORT_TEN "
+            f"selected={len(targets)} deferred={len(cohort_deferred)} "
+            f"ids={','.join(targets) or 'none'} "
+            f"deferred_ids={','.join(cohort_deferred) or 'none'}",
+            flush=True,
+        )
     if stale_requested:
         print(
             "FIELD_PROVIDER_FAST_REPAIR_STALE_TARGETS "
@@ -323,6 +389,8 @@ def main() -> int:
         "brainLearningPreferredHandoffs": preferred_handoffs,
         "brainNoProgressReason": brain.get("noProgressReason"),
         "brainTimeBudgetExhausted": brain.get("timeBudgetExhausted") is True,
+        "cohortDeferredProviders": cohort_deferred,
+        "cohortCapacity": 10,
         "repairQueueAfter": list(status_after.get("repairQueue") or []),
         "publicationAllowed": bool(candidates) and not unresolved,
         "publicationRule": (
