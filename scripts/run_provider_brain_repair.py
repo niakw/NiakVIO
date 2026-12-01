@@ -1038,7 +1038,7 @@ def provider_causal_frontier_rank_map(
                 != current.get(provider)
                 or not re.fullmatch(r"[a-f0-9]{64}", current.get(provider, ""))
                 or not re.fullmatch(r"[a-f0-9]{40}", str(row.get("sourceNiakvioSha") or ""))
-                or not re.fullmatch(r"\\d+-retest", str(row.get("sourceCensusRunId") or ""))
+                or not re.fullmatch(r"[0-9]+-retest", str(row.get("sourceCensusRunId") or ""))
             ):
                 continue
             if str(row.get("lane") or "") not in {"movie", "tv", "anime"}:
