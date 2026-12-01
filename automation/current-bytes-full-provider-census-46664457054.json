@@ -1,0 +1,4313 @@
+{
+  "schema_version": 6,
+  "requested_scope": "sharded",
+  "resolved_scope": "merged-shards",
+  "selected_providers": [
+    "hindmoviez",
+    "meowtv"
+  ],
+  "environment": "node-adaptive-provider-targeted-first-real-stream-census-with-tmdb-runtime-context",
+  "fixture_selection_policy": "retained-proof-first-then-provider-targeted-then-representative-then-three-corpus-rotated",
+  "provider_count": 2,
+  "task_count": 5,
+  "probe_count": 5,
+  "rotated_task_count": 0,
+  "max_samples_per_lane": 8,
+  "raw_provider_count": 2,
+  "playable_provider_count": 2,
+  "accepted_playable_provider_count": 2,
+  "verified_provider_count": 2,
+  "wrong_content_provider_count": 0,
+  "raw_providers": [
+    "hindmoviez",
+    "meowtv"
+  ],
+  "playable_providers": [
+    "hindmoviez",
+    "meowtv"
+  ],
+  "accepted_playable_providers": [
+    "hindmoviez",
+    "meowtv"
+  ],
+  "verified_providers": [
+    "hindmoviez",
+    "meowtv"
+  ],
+  "wrong_content_providers": [],
+  "type_summary": {
+    "movie": {
+      "tasks": 2,
+      "raw": 2,
+      "playable": 2,
+      "accepted_playable": 2,
+      "verified": 2,
+      "wrong_content": 0
+    },
+    "tv": {
+      "tasks": 2,
+      "raw": 2,
+      "playable": 2,
+      "accepted_playable": 2,
+      "verified": 2,
+      "wrong_content": 0
+    },
+    "anime": {
+      "tasks": 1,
+      "raw": 1,
+      "playable": 1,
+      "accepted_playable": 1,
+      "verified": 1,
+      "wrong_content": 0
+    }
+  },
+  "status_counts": {
+    "playable_verified": 5
+  },
+  "debug_stage_counts": {
+    "provider_returned_streams": 5
+  },
+  "debug_stage_providers": {
+    "provider_returned_streams": [
+      "hindmoviez",
+      "meowtv"
+    ]
+  },
+  "shards": [
+    {
+      "file": "provider-census-shard-0.json",
+      "shardCount": 1,
+      "shardIndex": 0,
+      "providerCount": 2
+    }
+  ],
+  "rows": [
+    {
+      "provider_id": "hindmoviez",
+      "provider_name": "🇮🇳 HindMoviez",
+      "semantic_type": "movie",
+      "fixture_title": "Interstellar",
+      "fixture": {
+        "tmdbId": "157336",
+        "mediaType": "movie",
+        "category": "movie",
+        "title": "Interstellar",
+        "year": 2014
+      },
+      "streams_returned": 3,
+      "announced_player_candidates": 20,
+      "announced_variant_candidates": 20,
+      "announced_player_hosts": [
+        "api.w.org"
+      ],
+      "announced_quality_heights": [
+        480,
+        720,
+        1080,
+        2160
+      ],
+      "explored_player_requests": 0,
+      "explored_player_hosts": [],
+      "variant_fanout_state": "returned-subset",
+      "status": "playable_verified",
+      "debug_stage": "provider_returned_streams",
+      "debug_model": {
+        "strategy": "direct_media",
+        "source_runtime_family": "catalogue-form-html",
+        "reconstruction_state": "learning-clean-seed",
+        "identity_mode": "catalog_search",
+        "requires_tmdb_before_run": true,
+        "supported_types": [
+          "movie",
+          "tv"
+        ],
+        "route_count": 1,
+        "route_kinds": [
+          "unknown"
+        ],
+        "has_api_recipe": false,
+        "official_site": "https://hindmovie.vin",
+        "official_hub": "https://t.me/s/hindmoviez/1975",
+        "official_api": null
+      },
+      "debug_fetch_count": 13,
+      "debug_provider_fetch_count": 12,
+      "debug_progress_stage": "lookup_only",
+      "debug_fetches": [
+        {
+          "url": "https://api.themoviedb.org/3/movie/157336?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/movie/157336?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "belongs_to_collection",
+              "budget",
+              "genres",
+              "homepage",
+              "id",
+              "imdb_id",
+              "origin_country",
+              "original_language",
+              "original_title",
+              "overview",
+              "popularity",
+              "poster_path",
+              "production_companies",
+              "production_countries"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 190
+        },
+        {
+          "url": "https://hindmovie.icu/wp-json/wp/v2/posts?search=tt0816692&per_page=100",
+          "response_url": "https://v5.hindmovie.im/wp-json/wp/v2/posts?search=tt0816692&per_page=100",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hindmovie.fit/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "array",
+            "lengthBucket": "2-10",
+            "itemKeys": [
+              "id",
+              "date",
+              "date_gmt",
+              "guid",
+              "modified",
+              "modified_gmt",
+              "slug",
+              "status",
+              "type",
+              "link",
+              "title",
+              "content",
+              "excerpt",
+              "author",
+              "featured_media",
+              "comment_status"
+            ]
+          },
+          "declared_player_candidate_count": 20,
+          "declared_url_player_candidate_count": 20,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "api.w.org",
+            "v5.hindmovie.im"
+          ],
+          "declared_quality_heights": [
+            480,
+            720,
+            1080,
+            2160
+          ],
+          "duration_ms": 2170
+        },
+        {
+          "url": "https://mvlink.blog/19103",
+          "response_url": "https://mvlink.blog/19103",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/json,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hindmovie.fit/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 37173,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 11,
+            "anchors": 7,
+            "classTokens": [
+              "alert",
+              "site-header-inner",
+              "alert-danger",
+              "alert-info",
+              "alert-success",
+              "alert-warning",
+              "back-to-top",
+              "category-uncategorized",
+              "content-area",
+              "designer",
+              "entry-content",
+              "entry-footer",
+              "entry-footer-left",
+              "entry-header",
+              "format-standard",
+              "generator"
+            ],
+            "idTokens": [
+              "classic-theme-styles-inline-css",
+              "colophon",
+              "content",
+              "global-styles-inline-css",
+              "header-middle",
+              "header-top",
+              "jquery-core-js",
+              "main",
+              "masthead",
+              "post-19103",
+              "primary",
+              "wp-block-library-inline-css"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 15,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "site-header-inner",
+                "count": 2,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 11,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "alert-danger",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "alert-info",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 3,
+                "signals": []
+              },
+              {
+                "token": "alert-success",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "alert-warning",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": []
+              },
+              {
+                "token": "back-to-top",
+                "count": 1,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 1,
+                "signals": []
+              },
+              {
+                "token": "category-uncategorized",
+                "count": 1,
+                "tags": [
+                  "article"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 5,
+                "signals": [
+                  "download"
+                ]
+              }
+            ],
+            "markers": [
+              "player",
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 10,
+          "declared_url_player_candidate_count": 10,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "gmpg.org",
+            "hshare.lol",
+            "linkskit.xyz",
+            "mvlink.blog",
+            "telegram.dog"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 1069
+        },
+        {
+          "url": "https://mvlink.blog/wp-admin/admin-ajax.php",
+          "response_url": "https://mvlink.blog/wp-admin/admin-ajax.php",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,text/plain,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+            "referer": "https://mvlink.blog/19103",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
+            "x-requested-with": "XMLHttpRequest"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "success",
+              "data"
+            ],
+            "dataType": "object",
+            "dataKeys": [
+              "url"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 707
+        },
+        {
+          "url": "https://hshare.lol/r.php?d=SW50ZXJzdGVsbGFyLjIwMTQuNDgwcC54MjY0LkJsdVJheS5JTUFYLkhpbmRpLkVuZ2xpc2guRXN1YnMuLm1rdg&t=1796134365&s=cc78e440ce8cb0d0",
+          "response_url": "https://hshare.lol/f.php?id=SW50ZXJzdGVsbGFyLjIwMTQuNDgwcC54MjY0LkJsdVJheS5JTUFYLkhpbmRpLkVuZ2xpc2guRXN1YnMuLm1rdg&key=1796134366&fs=87a4c3de7c5f6cb1",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/json,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://mvlink.blog/19103",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 3328,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 3,
+            "anchors": 5,
+            "classTokens": [
+              "btn",
+              "bg-dark",
+              "btn-danger",
+              "btn-group",
+              "btn-info",
+              "btn-success",
+              "btn-warning",
+              "container",
+              "footer",
+              "navbar",
+              "navbar-brand",
+              "navbar-dark",
+              "navbar-expand-lg"
+            ],
+            "idTokens": [],
+            "classFacts": [
+              {
+                "token": "btn",
+                "count": 4,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 4,
+                "nestedAnchors": 10,
+                "signals": []
+              },
+              {
+                "token": "bg-dark",
+                "count": 1,
+                "tags": [
+                  "nav"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 5,
+                "signals": [
+                  "year"
+                ]
+              },
+              {
+                "token": "btn-danger",
+                "count": 1,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 3,
+                "signals": []
+              },
+              {
+                "token": "btn-group",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": []
+              },
+              {
+                "token": "btn-info",
+                "count": 1,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 2,
+                "signals": []
+              },
+              {
+                "token": "btn-success",
+                "count": 1,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 4,
+                "signals": []
+              },
+              {
+                "token": "btn-warning",
+                "count": 1,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 1,
+                "signals": []
+              },
+              {
+                "token": "container",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 5,
+          "declared_url_player_candidate_count": 5,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "gdirect.online",
+            "gdshine.org",
+            "hcloud.ink",
+            "hshare.lol",
+            "new18.gdtot.dad"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 1752
+        },
+        {
+          "url": "https://hcloud.ink/redirect.php?url=aHR0cHM6Ly9oY2xvdWQuaW5rL2RpcmVjdC9pbmRleC5waHA%2FdXJsPWFIUjBjSE02THk5dGVTNWhaRzFwYm05dVpURXpNRzF2YW1GdGMybDBaUzUzYjNKclpYSnpMbVJsZGk4d09pOTNhWE5sSURFekx6Y3lOeTlKYm5SbGNuTjBaV3hzWVhJdU1qQXhOQzQwT0RCd0xuZ3lOalF1UW14MVVtRjVMa2xOUVZndVNHbHVaR2t1Ulc1bmJHbHphQzVGYzNWaWN5NHViV3QyJnJlZGlyZWN0aWQ9MTc5NjEzNDM2Nw%3D%3D",
+          "response_url": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5hZG1pbm9uZTEzMG1vamFtc2l0ZS53b3JrZXJzLmRldi8wOi93aXNlIDEzLzcyNy9JbnRlcnN0ZWxsYXIuMjAxNC40ODBwLngyNjQuQmx1UmF5LklNQVguSGluZGkuRW5nbGlzaC5Fc3Vicy4ubWt2&redirectid=1796134367",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/json,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hshare.lol/f.php?id=SW50ZXJzdGVsbGFyLjIwMTQuNDgwcC54MjY0LkJsdVJheS5JTUFYLkhpbmRpLkVuZ2xpc2guRXN1YnMuLm1rdg&key=1796134366&fs=87a4c3de7c5f6cb1",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 8181,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 2,
+            "anchors": 4,
+            "classTokens": [
+              "button",
+              "container",
+              "fallback-note",
+              "rebutton",
+              "reload",
+              "trust"
+            ],
+            "idTokens": [
+              "download-btn1",
+              "download-btn2",
+              "download-btn3",
+              "download-btn4"
+            ],
+            "classFacts": [
+              {
+                "token": "button",
+                "count": 4,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 4,
+                "nestedAnchors": 10,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "container",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "fallback-note",
+                "count": 1,
+                "tags": [
+                  "p"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "rebutton",
+                "count": 1,
+                "tags": [
+                  "button"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "reload",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "trust",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": [
+                  "download"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 5,
+          "declared_url_player_candidate_count": 5,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "dhg.sessauholoippo-5775.workers.dev",
+            "rapid-mouse-7439.licraupekoupo-1855-e79.workers.dev",
+            "share.petroicemeili-6716.workers.dev",
+            "static.cloudflareinsights.com",
+            "the.farouxiwauyei-5939.workers.dev"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 1558
+        },
+        {
+          "url": "https://share.petroicemeili-6716.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://share.petroicemeili-6716.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5hZG1pbm9uZTEzMG1vamFtc2l0ZS53b3JrZXJzLmRldi8wOi93aXNlIDEzLzcyNy9JbnRlcnN0ZWxsYXIuMjAxNC40ODBwLngyNjQuQmx1UmF5LklNQVguSGluZGkuRW5nbGlzaC5Fc3Vicy4ubWt2&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 943
+        },
+        {
+          "url": "https://dhg.sessauholoippo-5775.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://dhg.sessauholoippo-5775.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5hZG1pbm9uZTEzMG1vamFtc2l0ZS53b3JrZXJzLmRldi8wOi93aXNlIDEzLzcyNy9JbnRlcnN0ZWxsYXIuMjAxNC40ODBwLngyNjQuQmx1UmF5LklNQVguSGluZGkuRW5nbGlzaC5Fc3Vicy4ubWt2&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 949
+        },
+        {
+          "url": "https://the.farouxiwauyei-5939.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://the.farouxiwauyei-5939.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5hZG1pbm9uZTEzMG1vamFtc2l0ZS53b3JrZXJzLmRldi8wOi93aXNlIDEzLzcyNy9JbnRlcnN0ZWxsYXIuMjAxNC40ODBwLngyNjQuQmx1UmF5LklNQVguSGluZGkuRW5nbGlzaC5Fc3Vicy4ubWt2&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 1117
+        },
+        {
+          "url": "https://rapid-mouse-7439.licraupekoupo-1855-e79.workers.dev/?file=MTwGNyAoOCAxPDMjATkDRjAzCxEMIRUaJQQNBAs5E1w4IA0SDFskIT83Bic0EjwUPQchPQoJGDA9Ch0iFD8vGzMpD1kLRlAVJz0gDDoqQxo2PTsoAQYXQDBWBCYLMAEkLwRQOwspKhg7HCsEPloGHjo5HiMBPVgfNTUHOTgfOR46VD8sElkdHTNdCCIOGi9UPT5fUCA5IB03Aj8jBV8XOTwzMgcKMiMnFCEzCTtcEFw6GgpUCgQkLA8nBgE0Ej8pPRchIQgyJlwgLDsGIFo0EQ%3D%3D&rayid=1796220769",
+          "response_url": "",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5hZG1pbm9uZTEzMG1vamFtc2l0ZS53b3JrZXJzLmRldi8wOi93aXNlIDEzLzcyNy9JbnRlcnN0ZWxsYXIuMjAxNC40ODBwLngyNjQuQmx1UmF5LklNQVguSGluZGkuRW5nbGlzaC5Fc3Vicy4ubWt2&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 0,
+          "duration_ms": 6501,
+          "error": "AbortError"
+        },
+        {
+          "url": "https://dhg.sessauholoippo-5775.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://dhg.sessauholoippo-5775.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5hZG1pbm9uZTEzMG1vamFtc2l0ZS53b3JrZXJzLmRldi8wOi93aXNlIDEzLzcyNy9JbnRlcnN0ZWxsYXIuMjAxNC40ODBwLngyNjQuQmx1UmF5LklNQVguSGluZGkuRW5nbGlzaC5Fc3Vicy4ubWt2&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 767
+        },
+        {
+          "url": "https://share.petroicemeili-6716.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://share.petroicemeili-6716.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5hZG1pbm9uZTEzMG1vamFtc2l0ZS53b3JrZXJzLmRldi8wOi93aXNlIDEzLzcyNy9JbnRlcnN0ZWxsYXIuMjAxNC40ODBwLngyNjQuQmx1UmF5LklNQVguSGluZGkuRW5nbGlzaC5Fc3Vicy4ubWt2&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 821
+        },
+        {
+          "url": "https://the.farouxiwauyei-5939.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://the.farouxiwauyei-5939.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5hZG1pbm9uZTEzMG1vamFtc2l0ZS53b3JrZXJzLmRldi8wOi93aXNlIDEzLzcyNy9JbnRlcnN0ZWxsYXIuMjAxNC40ODBwLngyNjQuQmx1UmF5LklNQVguSGluZGkuRW5nbGlzaC5Fc3Vicy4ubWt2&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 923
+        }
+      ],
+      "debug_provider_value_trace_v18": null,
+      "debug_provider_value_trace_history_v21": [],
+      "debug_provider_runtime_dispatch_error_v1": null,
+      "debug_identity_reasons": [
+        {
+          "host": "share.petroicemeili-6716.workers.dev",
+          "title": "🇮🇳 HindMoviez - 480p",
+          "filename": "Interstellar.2014.480p.x264.BluRay.IMAX.Hindi.English.Esubs..mkv",
+          "identity_status": "match",
+          "identity_reason": "expected_title_alias",
+          "metadata_status": "match",
+          "metadata_reason": "expected_title_alias",
+          "duration_status": "unknown",
+          "duration_reason": "duration_unavailable",
+          "duration_ratio": null,
+          "media_kind": "matroska",
+          "media_status": 200,
+          "media_error": ""
+        },
+        {
+          "host": "dhg.sessauholoippo-5775.workers.dev",
+          "title": "🇮🇳 HindMoviez - 480p",
+          "filename": "Interstellar.2014.480p.x264.BluRay.IMAX.Hindi.English.Esubs..mkv",
+          "identity_status": "match",
+          "identity_reason": "expected_title_alias",
+          "metadata_status": "match",
+          "metadata_reason": "expected_title_alias",
+          "duration_status": "unknown",
+          "duration_reason": "duration_unavailable",
+          "duration_ratio": null,
+          "media_kind": "matroska",
+          "media_status": 200,
+          "media_error": ""
+        },
+        {
+          "host": "the.farouxiwauyei-5939.workers.dev",
+          "title": "🇮🇳 HindMoviez - 480p",
+          "filename": "Interstellar.2014.480p.x264.BluRay.IMAX.Hindi.English.Esubs..mkv",
+          "identity_status": "match",
+          "identity_reason": "expected_title_alias",
+          "metadata_status": "match",
+          "metadata_reason": "expected_title_alias",
+          "duration_status": "unknown",
+          "duration_reason": "duration_unavailable",
+          "duration_ratio": null,
+          "media_kind": "matroska",
+          "media_status": 200,
+          "media_error": ""
+        }
+      ],
+      "stderr_tail": "FIELD_TMDB_PROBE_CONTEXT state=core_ready credential_visible=false metadata_hydrated=false dynamic=true core_capability=true\n",
+      "raw": 3,
+      "playable": 3,
+      "verified": 3,
+      "contradictions": 0,
+      "identity_safe": true,
+      "duration_ms": 29655,
+      "sample_count": 1,
+      "fanout_fixture_title": "Interstellar",
+      "sample_titles": [
+        "Interstellar"
+      ],
+      "adaptive_rotated": false,
+      "samples": [
+        {
+          "fixture_title": "Interstellar",
+          "fixture": {
+            "tmdbId": "157336",
+            "mediaType": "movie",
+            "category": "movie",
+            "title": "Interstellar",
+            "year": 2014
+          },
+          "status": "playable_verified",
+          "debug_stage": "provider_returned_streams",
+          "debug_progress_stage": "lookup_only",
+          "raw": 3,
+          "playable": 3,
+          "verified": 3,
+          "contradictions": 0,
+          "duration_ms": 29291,
+          "streams_returned": 3,
+          "announced_player_candidates": 20,
+          "announced_variant_candidates": 20,
+          "announced_player_hosts": [
+            "api.w.org"
+          ],
+          "announced_quality_heights": [
+            480,
+            720,
+            1080,
+            2160
+          ],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "returned-subset"
+        }
+      ],
+      "provider_budget_seconds": 90,
+      "provider_budget_exhausted": false
+    },
+    {
+      "provider_id": "hindmoviez",
+      "provider_name": "🇮🇳 HindMoviez",
+      "semantic_type": "tv",
+      "fixture_title": "Breaking Bad",
+      "fixture": {
+        "slug": "health-tv-1396-s1e1",
+        "tmdbId": "1396",
+        "mediaType": "tv",
+        "title": "Breaking Bad",
+        "year": 2008,
+        "season": 1,
+        "episode": 1
+      },
+      "streams_returned": 4,
+      "announced_player_candidates": 11,
+      "announced_variant_candidates": 11,
+      "announced_player_hosts": [
+        "api.w.org"
+      ],
+      "announced_quality_heights": [
+        480,
+        720,
+        1080,
+        2160
+      ],
+      "explored_player_requests": 0,
+      "explored_player_hosts": [],
+      "variant_fanout_state": "returned-subset",
+      "status": "playable_verified",
+      "debug_stage": "provider_returned_streams",
+      "debug_model": {
+        "strategy": "direct_media",
+        "source_runtime_family": "catalogue-form-html",
+        "reconstruction_state": "learning-clean-seed",
+        "identity_mode": "catalog_search",
+        "requires_tmdb_before_run": true,
+        "supported_types": [
+          "movie",
+          "tv"
+        ],
+        "route_count": 1,
+        "route_kinds": [
+          "unknown"
+        ],
+        "has_api_recipe": false,
+        "official_site": "https://hindmovie.vin",
+        "official_hub": "https://t.me/s/hindmoviez/1975",
+        "official_api": null
+      },
+      "debug_fetch_count": 15,
+      "debug_provider_fetch_count": 13,
+      "debug_progress_stage": "lookup_only",
+      "debug_fetches": [
+        {
+          "url": "https://api.themoviedb.org/3/tv/1396?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/tv/1396?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "created_by",
+              "episode_run_time",
+              "first_air_date",
+              "genres",
+              "homepage",
+              "id",
+              "in_production",
+              "languages",
+              "last_air_date",
+              "last_episode_to_air",
+              "name",
+              "next_episode_to_air",
+              "networks",
+              "number_of_episodes"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 108
+        },
+        {
+          "url": "https://hindmovie.icu/wp-json/wp/v2/posts?search=tt0903747&per_page=100",
+          "response_url": "https://v5.hindmovie.im/wp-json/wp/v2/posts?search=tt0903747&per_page=100",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hindmovie.fit/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "array",
+            "lengthBucket": "1",
+            "itemKeys": [
+              "id",
+              "date",
+              "date_gmt",
+              "guid",
+              "modified",
+              "modified_gmt",
+              "slug",
+              "status",
+              "type",
+              "link",
+              "title",
+              "content",
+              "excerpt",
+              "author",
+              "featured_media",
+              "comment_status"
+            ]
+          },
+          "declared_player_candidate_count": 11,
+          "declared_url_player_candidate_count": 11,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "api.w.org",
+            "v5.hindmovie.im"
+          ],
+          "declared_quality_heights": [
+            480,
+            720,
+            1080,
+            2160
+          ],
+          "duration_ms": 2342
+        },
+        {
+          "url": "https://mvlink.blog/web/6971",
+          "response_url": "https://mvlink.blog/web/6971",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/json,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hindmovie.fit/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 36619,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 11,
+            "anchors": 14,
+            "classTokens": [
+              "alert",
+              "site-header-inner",
+              "alert-danger",
+              "alert-info",
+              "alert-warning",
+              "back-to-top",
+              "category-uncategorized",
+              "content-area",
+              "designer",
+              "entry-content",
+              "entry-footer",
+              "entry-footer-left",
+              "entry-header",
+              "format-standard",
+              "generator",
+              "hentry"
+            ],
+            "idTokens": [
+              "classic-theme-styles-inline-css",
+              "colophon",
+              "content",
+              "global-styles-inline-css",
+              "header-middle",
+              "header-top",
+              "jquery-core-js",
+              "main",
+              "masthead",
+              "post-6971",
+              "primary",
+              "wp-block-library-inline-css"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 11,
+                "signals": []
+              },
+              {
+                "token": "site-header-inner",
+                "count": 2,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "episode"
+                ]
+              },
+              {
+                "token": "alert-danger",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": []
+              },
+              {
+                "token": "alert-info",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 3,
+                "signals": []
+              },
+              {
+                "token": "alert-warning",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": []
+              },
+              {
+                "token": "back-to-top",
+                "count": 1,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 1,
+                "signals": []
+              },
+              {
+                "token": "category-uncategorized",
+                "count": 1,
+                "tags": [
+                  "article"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "episode"
+                ]
+              },
+              {
+                "token": "content-area",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "episode"
+                ]
+              }
+            ],
+            "markers": [
+              "player",
+              "download",
+              "episode"
+            ]
+          },
+          "declared_player_candidate_count": 17,
+          "declared_url_player_candidate_count": 17,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "gmpg.org",
+            "hshare.lol",
+            "linkskit.xyz",
+            "mvlink.blog",
+            "telegram.dog"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 930
+        },
+        {
+          "url": "https://mvlink.blog/wp-admin/admin-ajax.php",
+          "response_url": "https://mvlink.blog/wp-admin/admin-ajax.php",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,text/plain,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+            "referer": "https://mvlink.blog/web/6971",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
+            "x-requested-with": "XMLHttpRequest"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "success",
+              "data"
+            ],
+            "dataType": "object",
+            "dataKeys": [
+              "url"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 711
+        },
+        {
+          "url": "https://hshare.lol/r.php?d=QnJlYWtpbmcuQmFkLlMwMUUwMS40ODBwLngyNjQuQmx1cmF5LkhpbmRpLkVuZ2xpc2guRXN1YnMubWt2&t=1796134365&s=27c6404dd55afbda",
+          "response_url": "https://hshare.lol/f.php?id=QnJlYWtpbmcuQmFkLlMwMUUwMS40ODBwLngyNjQuQmx1cmF5LkhpbmRpLkVuZ2xpc2guRXN1YnMubWt2&key=1796134366&fs=a590f3ab0e362e39",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/json,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://mvlink.blog/web/6971",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 3323,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 3,
+            "anchors": 5,
+            "classTokens": [
+              "btn",
+              "bg-dark",
+              "btn-danger",
+              "btn-group",
+              "btn-info",
+              "btn-success",
+              "btn-warning",
+              "container",
+              "footer",
+              "navbar",
+              "navbar-brand",
+              "navbar-dark",
+              "navbar-expand-lg"
+            ],
+            "idTokens": [],
+            "classFacts": [
+              {
+                "token": "btn",
+                "count": 4,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 4,
+                "nestedAnchors": 10,
+                "signals": []
+              },
+              {
+                "token": "bg-dark",
+                "count": 1,
+                "tags": [
+                  "nav"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 5,
+                "signals": [
+                  "year"
+                ]
+              },
+              {
+                "token": "btn-danger",
+                "count": 1,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 3,
+                "signals": []
+              },
+              {
+                "token": "btn-group",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": []
+              },
+              {
+                "token": "btn-info",
+                "count": 1,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 2,
+                "signals": []
+              },
+              {
+                "token": "btn-success",
+                "count": 1,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 4,
+                "signals": []
+              },
+              {
+                "token": "btn-warning",
+                "count": 1,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 1,
+                "signals": []
+              },
+              {
+                "token": "container",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 5,
+          "declared_url_player_candidate_count": 5,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "gdirect.online",
+            "gdshine.org",
+            "hcloud.ink",
+            "hshare.lol",
+            "new18.gdtot.dad"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 1710
+        },
+        {
+          "url": "https://hcloud.ink/redirect.php?url=aHR0cHM6Ly9oY2xvdWQuaW5rL2RpcmVjdC9pbmRleC5waHA%2FdXJsPWFIUjBjSE02THk5dGVTNW1ZVzVoYW5Cc09USXVkMjl5YTJWeWN5NWtaWFl2TURvdmQyVmlMMEp5WldGcmFXNW5Ma0poWkM5VE1ERXZORGd3Y0M5Q2NtVmhhMmx1Wnk1Q1lXUXVVekF4UlRBeExqUTRNSEF1ZURJMk5DNUNiSFZ5WVhrdVNHbHVaR2t1Ulc1bmJHbHphQzVGYzNWaWN5NXRhM1k9JnJlZGlyZWN0aWQ9MTc5NjEzNDM2Nw%3D%3D",
+          "response_url": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5mYW5hanBsOTIud29ya2Vycy5kZXYvMDovd2ViL0JyZWFraW5nLkJhZC9TMDEvNDgwcC9CcmVha2luZy5CYWQuUzAxRTAxLjQ4MHAueDI2NC5CbHVyYXkuSGluZGkuRW5nbGlzaC5Fc3Vicy5ta3Y%3D&redirectid=1796134367",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/json,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hshare.lol/f.php?id=QnJlYWtpbmcuQmFkLlMwMUUwMS40ODBwLngyNjQuQmx1cmF5LkhpbmRpLkVuZ2xpc2guRXN1YnMubWt2&key=1796134366&fs=a590f3ab0e362e39",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 8195,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 2,
+            "anchors": 4,
+            "classTokens": [
+              "button",
+              "container",
+              "fallback-note",
+              "rebutton",
+              "reload",
+              "trust"
+            ],
+            "idTokens": [
+              "download-btn1",
+              "download-btn2",
+              "download-btn3",
+              "download-btn4"
+            ],
+            "classFacts": [
+              {
+                "token": "button",
+                "count": 4,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 4,
+                "nestedAnchors": 10,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "container",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "fallback-note",
+                "count": 1,
+                "tags": [
+                  "p"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "rebutton",
+                "count": 1,
+                "tags": [
+                  "button"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "reload",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "trust",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": [
+                  "download"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 5,
+          "declared_url_player_candidate_count": 5,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "abc.befronnaufreba-2745.workers.dev",
+            "abc.saunnihonopu-5754.workers.dev",
+            "abc.teissacraxeiquo-2004.workers.dev",
+            "ger.nottaunnimmoffa-2043.workers.dev",
+            "static.cloudflareinsights.com"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 1562
+        },
+        {
+          "url": "https://abc.teissacraxeiquo-2004.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://abc.teissacraxeiquo-2004.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5mYW5hanBsOTIud29ya2Vycy5kZXYvMDovd2ViL0JyZWFraW5nLkJhZC9TMDEvNDgwcC9CcmVha2luZy5CYWQuUzAxRTAxLjQ4MHAueDI2NC5CbHVyYXkuSGluZGkuRW5nbGlzaC5Fc3Vicy5ta3Y=&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 2090
+        },
+        {
+          "url": "https://abc.saunnihonopu-5754.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://abc.saunnihonopu-5754.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5mYW5hanBsOTIud29ya2Vycy5kZXYvMDovd2ViL0JyZWFraW5nLkJhZC9TMDEvNDgwcC9CcmVha2luZy5CYWQuUzAxRTAxLjQ4MHAueDI2NC5CbHVyYXkuSGluZGkuRW5nbGlzaC5Fc3Vicy5ta3Y=&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 2125
+        },
+        {
+          "url": "https://ger.nottaunnimmoffa-2043.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://ger.nottaunnimmoffa-2043.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5mYW5hanBsOTIud29ya2Vycy5kZXYvMDovd2ViL0JyZWFraW5nLkJhZC9TMDEvNDgwcC9CcmVha2luZy5CYWQuUzAxRTAxLjQ4MHAueDI2NC5CbHVyYXkuSGluZGkuRW5nbGlzaC5Fc3Vicy5ta3Y=&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 2125
+        },
+        {
+          "url": "https://abc.befronnaufreba-2745.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://abc.befronnaufreba-2745.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5mYW5hanBsOTIud29ya2Vycy5kZXYvMDovd2ViL0JyZWFraW5nLkJhZC9TMDEvNDgwcC9CcmVha2luZy5CYWQuUzAxRTAxLjQ4MHAueDI2NC5CbHVyYXkuSGluZGkuRW5nbGlzaC5Fc3Vicy5ta3Y=&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 2160
+        },
+        {
+          "url": "https://api.themoviedb.org/3/tv/1396/season/1/episode/1?language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/tv/1396/season/1/episode/1?language=fr-FR&api_key=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "id",
+              "air_date",
+              "crew",
+              "episode_number",
+              "episode_type",
+              "guest_stars",
+              "name",
+              "overview",
+              "production_code",
+              "runtime",
+              "season_number",
+              "still_path",
+              "vote_average",
+              "vote_count"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 33
+        },
+        {
+          "url": "https://abc.teissacraxeiquo-2004.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://abc.teissacraxeiquo-2004.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5mYW5hanBsOTIud29ya2Vycy5kZXYvMDovd2ViL0JyZWFraW5nLkJhZC9TMDEvNDgwcC9CcmVha2luZy5CYWQuUzAxRTAxLjQ4MHAueDI2NC5CbHVyYXkuSGluZGkuRW5nbGlzaC5Fc3Vicy5ta3Y=&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 286
+        },
+        {
+          "url": "https://ger.nottaunnimmoffa-2043.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://ger.nottaunnimmoffa-2043.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5mYW5hanBsOTIud29ya2Vycy5kZXYvMDovd2ViL0JyZWFraW5nLkJhZC9TMDEvNDgwcC9CcmVha2luZy5CYWQuUzAxRTAxLjQ4MHAueDI2NC5CbHVyYXkuSGluZGkuRW5nbGlzaC5Fc3Vicy5ta3Y=&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 289
+        },
+        {
+          "url": "https://abc.befronnaufreba-2745.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://abc.befronnaufreba-2745.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5mYW5hanBsOTIud29ya2Vycy5kZXYvMDovd2ViL0JyZWFraW5nLkJhZC9TMDEvNDgwcC9CcmVha2luZy5CYWQuUzAxRTAxLjQ4MHAueDI2NC5CbHVyYXkuSGluZGkuRW5nbGlzaC5Fc3Vicy5ta3Y=&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 341
+        },
+        {
+          "url": "https://abc.saunnihonopu-5754.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "response_url": "https://abc.saunnihonopu-5754.workers.dev/?file=%3Credacted%3E&rayid=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hcloud.ink/direct/index.php?url=aHR0cHM6Ly9teS5mYW5hanBsOTIud29ya2Vycy5kZXYvMDovd2ViL0JyZWFraW5nLkJhZC9TMDEvNDgwcC9CcmVha2luZy5CYWQuUzAxRTAxLjQ4MHAueDI2NC5CbHVyYXkuSGluZGkuRW5nbGlzaC5Fc3Vicy5ta3Y=&redirectid=1796134367",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 381
+        }
+      ],
+      "debug_provider_value_trace_v18": null,
+      "debug_provider_value_trace_history_v21": [],
+      "debug_provider_runtime_dispatch_error_v1": null,
+      "debug_identity_reasons": [
+        {
+          "host": "abc.teissacraxeiquo-2004.workers.dev",
+          "title": "🇮🇳 HindMoviez - 480p",
+          "filename": "Breaking.Bad.S01E01.480p.x264.Bluray.Hindi.English.Esubs.mkv",
+          "identity_status": "match",
+          "identity_reason": "season_episode_match",
+          "metadata_status": "match",
+          "metadata_reason": "season_episode_match",
+          "duration_status": "unknown",
+          "duration_reason": "duration_unavailable",
+          "duration_ratio": null,
+          "media_kind": "matroska",
+          "media_status": 206,
+          "media_error": ""
+        },
+        {
+          "host": "abc.saunnihonopu-5754.workers.dev",
+          "title": "🇮🇳 HindMoviez - 480p",
+          "filename": "Breaking.Bad.S01E01.480p.x264.Bluray.Hindi.English.Esubs.mkv",
+          "identity_status": "match",
+          "identity_reason": "season_episode_match",
+          "metadata_status": "match",
+          "metadata_reason": "season_episode_match",
+          "duration_status": "unknown",
+          "duration_reason": "duration_unavailable",
+          "duration_ratio": null,
+          "media_kind": "matroska",
+          "media_status": 206,
+          "media_error": ""
+        },
+        {
+          "host": "ger.nottaunnimmoffa-2043.workers.dev",
+          "title": "🇮🇳 HindMoviez - 480p",
+          "filename": "Breaking.Bad.S01E01.480p.x264.Bluray.Hindi.English.Esubs.mkv",
+          "identity_status": "match",
+          "identity_reason": "season_episode_match",
+          "metadata_status": "match",
+          "metadata_reason": "season_episode_match",
+          "duration_status": "unknown",
+          "duration_reason": "duration_unavailable",
+          "duration_ratio": null,
+          "media_kind": "matroska",
+          "media_status": 206,
+          "media_error": ""
+        },
+        {
+          "host": "abc.befronnaufreba-2745.workers.dev",
+          "title": "🇮🇳 HindMoviez - 480p",
+          "filename": "Breaking.Bad.S01E01.480p.x264.Bluray.Hindi.English.Esubs.mkv",
+          "identity_status": "match",
+          "identity_reason": "season_episode_match",
+          "metadata_status": "match",
+          "metadata_reason": "season_episode_match",
+          "duration_status": "unknown",
+          "duration_reason": "duration_unavailable",
+          "duration_ratio": null,
+          "media_kind": "matroska",
+          "media_status": 206,
+          "media_error": ""
+        }
+      ],
+      "stderr_tail": "FIELD_TMDB_PROBE_CONTEXT state=core_ready credential_visible=false metadata_hydrated=false dynamic=true core_capability=true\n",
+      "raw": 4,
+      "playable": 4,
+      "verified": 4,
+      "contradictions": 0,
+      "identity_safe": true,
+      "duration_ms": 10178,
+      "sample_count": 1,
+      "fanout_fixture_title": "Breaking Bad",
+      "sample_titles": [
+        "Breaking Bad"
+      ],
+      "adaptive_rotated": false,
+      "samples": [
+        {
+          "fixture_title": "Breaking Bad",
+          "fixture": {
+            "slug": "health-tv-1396-s1e1",
+            "tmdbId": "1396",
+            "mediaType": "tv",
+            "title": "Breaking Bad",
+            "year": 2008,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "playable_verified",
+          "debug_stage": "provider_returned_streams",
+          "debug_progress_stage": "lookup_only",
+          "raw": 4,
+          "playable": 4,
+          "verified": 4,
+          "contradictions": 0,
+          "duration_ms": 10001,
+          "streams_returned": 4,
+          "announced_player_candidates": 11,
+          "announced_variant_candidates": 11,
+          "announced_player_hosts": [
+            "api.w.org"
+          ],
+          "announced_quality_heights": [
+            480,
+            720,
+            1080,
+            2160
+          ],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "returned-subset"
+        }
+      ],
+      "provider_budget_seconds": 90,
+      "provider_budget_exhausted": false
+    },
+    {
+      "provider_id": "meowtv",
+      "provider_name": "📺 MeowTV",
+      "semantic_type": "anime",
+      "fixture_title": "Jujutsu Kaisen",
+      "fixture": {
+        "tmdbId": "95479",
+        "mediaType": "anime",
+        "category": "anime",
+        "title": "Jujutsu Kaisen",
+        "year": 2020,
+        "season": 1,
+        "episode": 1
+      },
+      "streams_returned": 1,
+      "announced_player_candidates": 55,
+      "announced_variant_candidates": 55,
+      "announced_player_hosts": [
+        "rezesubs.com"
+      ],
+      "announced_quality_heights": [],
+      "explored_player_requests": 0,
+      "explored_player_hosts": [],
+      "variant_fanout_state": "announced-not-explored",
+      "status": "playable_verified",
+      "debug_stage": "provider_returned_streams",
+      "debug_model": {
+        "strategy": "api_stream_resolver",
+        "source_runtime_family": "tmdb-direct-api",
+        "reconstruction_state": "learning-clean-seed",
+        "identity_mode": "tmdb_direct",
+        "requires_tmdb_before_run": false,
+        "supported_types": [
+          "movie",
+          "tv",
+          "anime"
+        ],
+        "route_count": 0,
+        "route_kinds": [],
+        "has_api_recipe": false,
+        "official_site": "https://meowtv.ru",
+        "official_hub": null,
+        "official_api": "https://api.meowtv.ru"
+      },
+      "debug_fetch_count": 24,
+      "debug_provider_fetch_count": 22,
+      "debug_progress_stage": "chain_reached",
+      "debug_fetches": [
+        {
+          "url": "https://api.meowtv.ru/subs/tv/95479/1/1",
+          "response_url": "https://api.meowtv.ru/subs/tv/95479/1/1",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "array",
+            "lengthBucket": "11+",
+            "itemKeys": [
+              "label",
+              "file"
+            ]
+          },
+          "declared_player_candidate_count": 55,
+          "declared_url_player_candidate_count": 55,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "rezesubs.com"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 376
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 154
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 169
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/tv/95479/1/1?s=dcloud",
+          "response_url": "https://api.meowtv.ru/streams/tv/95479/1/1?s=dcloud",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "n",
+              "d"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 184
+        },
+        {
+          "url": "https://enc-dec.app/api/dec-meowtv",
+          "response_url": "https://enc-dec.app/api/dec-meowtv",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "status",
+              "result"
+            ],
+            "resultType": "object",
+            "resultKeys": [
+              "language",
+              "url",
+              "headers"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "cdn2.ngcloud.app"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 426
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 161
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 153
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/tv/95479/1/1?s=acme",
+          "response_url": "https://api.meowtv.ru/streams/tv/95479/1/1?s=acme",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 404,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 261
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 200
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 154
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/tv/95479/1/1?s=tik",
+          "response_url": "https://api.meowtv.ru/streams/tv/95479/1/1?s=tik",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "n",
+              "d"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 174
+        },
+        {
+          "url": "https://enc-dec.app/api/dec-meowtv",
+          "response_url": "https://enc-dec.app/api/dec-meowtv",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "status",
+              "result"
+            ],
+            "resultType": "object",
+            "resultKeys": [
+              "language",
+              "url",
+              "headers"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "cdn.ngcloud.app"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 170
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 163
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 152
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/tv/95479/1/1?s=ipcloud",
+          "response_url": "https://api.meowtv.ru/streams/tv/95479/1/1?s=ipcloud",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 400,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 150
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 188
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 164
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/tv/95479/1/1?s=hindiv3",
+          "response_url": "https://api.meowtv.ru/streams/tv/95479/1/1?s=hindiv3",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 400,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 173
+        },
+        {
+          "url": "https://cdn2.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "response_url": "https://cdn2.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 502,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 281
+        },
+        {
+          "url": "https://cdn.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "response_url": "https://cdn.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "application/vnd.apple.mpegurl",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 389
+        },
+        {
+          "url": "https://api.themoviedb.org/3/tv/95479?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/tv/95479?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "created_by",
+              "episode_run_time",
+              "first_air_date",
+              "genres",
+              "homepage",
+              "id",
+              "in_production",
+              "languages",
+              "last_air_date",
+              "last_episode_to_air",
+              "name",
+              "next_episode_to_air",
+              "networks",
+              "number_of_episodes"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 36
+        },
+        {
+          "url": "https://api.themoviedb.org/3/tv/95479/season/1/episode/1?language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/tv/95479/season/1/episode/1?language=fr-FR&api_key=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "id",
+              "air_date",
+              "crew",
+              "episode_number",
+              "episode_type",
+              "guest_stars",
+              "name",
+              "overview",
+              "production_code",
+              "runtime",
+              "season_number",
+              "still_path",
+              "vote_average",
+              "vote_count"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 14
+        },
+        {
+          "url": "https://cdn.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "response_url": "https://cdn.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/vnd.apple.mpegurl",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 177
+        },
+        {
+          "url": "https://cdn.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "response_url": "https://cdn.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/vnd.apple.mpegurl",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 176
+        }
+      ],
+      "debug_provider_value_trace_v18": null,
+      "debug_provider_value_trace_history_v21": [],
+      "debug_provider_runtime_dispatch_error_v1": null,
+      "debug_identity_reasons": [
+        {
+          "host": "cdn.ngcloud.app",
+          "title": "📺 MeowTV",
+          "filename": "",
+          "identity_status": "match",
+          "identity_reason": "provider_tmdb_direct_route",
+          "metadata_status": "match",
+          "metadata_reason": "provider_tmdb_direct_route",
+          "duration_status": "unknown",
+          "duration_reason": "duration_unavailable",
+          "duration_ratio": null,
+          "media_kind": "hls",
+          "media_status": 200,
+          "media_error": ""
+        }
+      ],
+      "stderr_tail": "FIELD_TMDB_PROBE_CONTEXT state=core_ready credential_visible=false metadata_hydrated=false dynamic=true core_capability=true\n",
+      "raw": 1,
+      "playable": 1,
+      "verified": 1,
+      "contradictions": 0,
+      "identity_safe": true,
+      "duration_ms": 5942,
+      "sample_count": 1,
+      "fanout_fixture_title": "Jujutsu Kaisen",
+      "sample_titles": [
+        "Jujutsu Kaisen"
+      ],
+      "adaptive_rotated": false,
+      "samples": [
+        {
+          "fixture_title": "Jujutsu Kaisen",
+          "fixture": {
+            "tmdbId": "95479",
+            "mediaType": "anime",
+            "category": "anime",
+            "title": "Jujutsu Kaisen",
+            "year": 2020,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "playable_verified",
+          "debug_stage": "provider_returned_streams",
+          "debug_progress_stage": "chain_reached",
+          "raw": 1,
+          "playable": 1,
+          "verified": 1,
+          "contradictions": 0,
+          "duration_ms": 5767,
+          "streams_returned": 1,
+          "announced_player_candidates": 55,
+          "announced_variant_candidates": 55,
+          "announced_player_hosts": [
+            "rezesubs.com"
+          ],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "announced-not-explored"
+        }
+      ],
+      "provider_budget_seconds": 90,
+      "provider_budget_exhausted": false
+    },
+    {
+      "provider_id": "meowtv",
+      "provider_name": "📺 MeowTV",
+      "semantic_type": "movie",
+      "fixture_title": "Avatar",
+      "fixture": {
+        "slug": "health-movie-19995",
+        "tmdbId": "19995",
+        "mediaType": "movie",
+        "title": "Avatar",
+        "year": 2009
+      },
+      "streams_returned": 1,
+      "announced_player_candidates": 128,
+      "announced_variant_candidates": 128,
+      "announced_player_hosts": [
+        "rezesubs.com"
+      ],
+      "announced_quality_heights": [],
+      "explored_player_requests": 0,
+      "explored_player_hosts": [],
+      "variant_fanout_state": "announced-not-explored",
+      "status": "playable_verified",
+      "debug_stage": "provider_returned_streams",
+      "debug_model": {
+        "strategy": "api_stream_resolver",
+        "source_runtime_family": "tmdb-direct-api",
+        "reconstruction_state": "learning-clean-seed",
+        "identity_mode": "tmdb_direct",
+        "requires_tmdb_before_run": false,
+        "supported_types": [
+          "movie",
+          "tv",
+          "anime"
+        ],
+        "route_count": 0,
+        "route_kinds": [],
+        "has_api_recipe": false,
+        "official_site": "https://meowtv.ru",
+        "official_hub": null,
+        "official_api": "https://api.meowtv.ru"
+      },
+      "debug_fetch_count": 26,
+      "debug_provider_fetch_count": 25,
+      "debug_progress_stage": "chain_reached",
+      "debug_fetches": [
+        {
+          "url": "https://api.meowtv.ru/subs/movie/19995",
+          "response_url": "https://api.meowtv.ru/subs/movie/19995",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "array",
+            "lengthBucket": "11+",
+            "itemKeys": [
+              "label",
+              "file"
+            ]
+          },
+          "declared_player_candidate_count": 128,
+          "declared_url_player_candidate_count": 128,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "rezesubs.com"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 567
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 166
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 177
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/movie/19995?s=dcloud",
+          "response_url": "https://api.meowtv.ru/streams/movie/19995?s=dcloud",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "n",
+              "d"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 184
+        },
+        {
+          "url": "https://enc-dec.app/api/dec-meowtv",
+          "response_url": "https://enc-dec.app/api/dec-meowtv",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "status",
+              "result"
+            ],
+            "resultType": "object",
+            "resultKeys": [
+              "language",
+              "url",
+              "headers"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "cdn2.ngcloud.app"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 476
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 176
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 175
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/movie/19995?s=acme",
+          "response_url": "https://api.meowtv.ru/streams/movie/19995?s=acme",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 404,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 283
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 165
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 163
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/movie/19995?s=tik",
+          "response_url": "https://api.meowtv.ru/streams/movie/19995?s=tik",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "n",
+              "d"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 308
+        },
+        {
+          "url": "https://enc-dec.app/api/dec-meowtv",
+          "response_url": "https://enc-dec.app/api/dec-meowtv",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "status",
+              "result"
+            ],
+            "resultType": "object",
+            "resultKeys": [
+              "language",
+              "url",
+              "headers"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "cdn.ngcloud.app"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 155
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 174
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 175
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/movie/19995?s=ipcloud",
+          "response_url": "https://api.meowtv.ru/streams/movie/19995?s=ipcloud",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 400,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 172
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 161
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 166
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/movie/19995?s=turkce",
+          "response_url": "https://api.meowtv.ru/streams/movie/19995?s=turkce",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 400,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 159
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 146
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 177
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/movie/19995?s=hindiv3",
+          "response_url": "https://api.meowtv.ru/streams/movie/19995?s=hindiv3",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 400,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 174
+        },
+        {
+          "url": "https://cdn2.ngcloud.app/movie/%3Credacted%3E/bigtits.m3u8",
+          "response_url": "https://cdn2.ngcloud.app/movie/%3Credacted%3E/bigtits.m3u8",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 502,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 215
+        },
+        {
+          "url": "https://cdn.ngcloud.app/movie/%3Credacted%3E/bigtits.m3u8",
+          "response_url": "https://cdn.ngcloud.app/movie/%3Credacted%3E/bigtits.m3u8",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "application/vnd.apple.mpegurl",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 343
+        },
+        {
+          "url": "https://api.themoviedb.org/3/movie/19995?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/movie/19995?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "belongs_to_collection",
+              "budget",
+              "genres",
+              "homepage",
+              "id",
+              "imdb_id",
+              "origin_country",
+              "original_language",
+              "original_title",
+              "overview",
+              "popularity",
+              "poster_path",
+              "production_companies",
+              "production_countries"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 42
+        },
+        {
+          "url": "https://cdn.ngcloud.app/movie/%3Credacted%3E/bigtits.m3u8",
+          "response_url": "https://cdn.ngcloud.app/movie/%3Credacted%3E/bigtits.m3u8",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/vnd.apple.mpegurl",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 172
+        },
+        {
+          "url": "https://cdn.ngcloud.app/movie/%3Credacted%3E/bigtits.m3u8",
+          "response_url": "https://cdn.ngcloud.app/movie/%3Credacted%3E/bigtits.m3u8",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/vnd.apple.mpegurl",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 171
+        }
+      ],
+      "debug_provider_value_trace_v18": null,
+      "debug_provider_value_trace_history_v21": [],
+      "debug_provider_runtime_dispatch_error_v1": null,
+      "debug_identity_reasons": [
+        {
+          "host": "cdn.ngcloud.app",
+          "title": "📺 MeowTV",
+          "filename": "",
+          "identity_status": "match",
+          "identity_reason": "provider_tmdb_direct_route",
+          "metadata_status": "match",
+          "metadata_reason": "provider_tmdb_direct_route",
+          "duration_status": "unknown",
+          "duration_reason": "duration_unavailable",
+          "duration_ratio": null,
+          "media_kind": "hls",
+          "media_status": 200,
+          "media_error": ""
+        }
+      ],
+      "stderr_tail": "FIELD_TMDB_PROBE_CONTEXT state=core_ready credential_visible=false metadata_hydrated=false dynamic=true core_capability=true\n",
+      "raw": 1,
+      "playable": 1,
+      "verified": 1,
+      "contradictions": 0,
+      "identity_safe": true,
+      "duration_ms": 6636,
+      "sample_count": 1,
+      "fanout_fixture_title": "Avatar",
+      "sample_titles": [
+        "Avatar"
+      ],
+      "adaptive_rotated": false,
+      "samples": [
+        {
+          "fixture_title": "Avatar",
+          "fixture": {
+            "slug": "health-movie-19995",
+            "tmdbId": "19995",
+            "mediaType": "movie",
+            "title": "Avatar",
+            "year": 2009
+          },
+          "status": "playable_verified",
+          "debug_stage": "provider_returned_streams",
+          "debug_progress_stage": "chain_reached",
+          "raw": 1,
+          "playable": 1,
+          "verified": 1,
+          "contradictions": 0,
+          "duration_ms": 6539,
+          "streams_returned": 1,
+          "announced_player_candidates": 128,
+          "announced_variant_candidates": 128,
+          "announced_player_hosts": [
+            "rezesubs.com"
+          ],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "announced-not-explored"
+        }
+      ],
+      "provider_budget_seconds": 90,
+      "provider_budget_exhausted": false
+    },
+    {
+      "provider_id": "meowtv",
+      "provider_name": "📺 MeowTV",
+      "semantic_type": "tv",
+      "fixture_title": "Dark Desire",
+      "fixture": {
+        "slug": "dark-desire-2020-s01e01",
+        "tmdbId": "105214",
+        "mediaType": "tv",
+        "category": "tv",
+        "title": "Dark Desire",
+        "year": 2020,
+        "season": 1,
+        "episode": 1
+      },
+      "streams_returned": 1,
+      "announced_player_candidates": 77,
+      "announced_variant_candidates": 77,
+      "announced_player_hosts": [
+        "rezesubs.com"
+      ],
+      "announced_quality_heights": [],
+      "explored_player_requests": 0,
+      "explored_player_hosts": [],
+      "variant_fanout_state": "announced-not-explored",
+      "status": "playable_verified",
+      "debug_stage": "provider_returned_streams",
+      "debug_model": {
+        "strategy": "api_stream_resolver",
+        "source_runtime_family": "tmdb-direct-api",
+        "reconstruction_state": "learning-clean-seed",
+        "identity_mode": "tmdb_direct",
+        "requires_tmdb_before_run": false,
+        "supported_types": [
+          "movie",
+          "tv",
+          "anime"
+        ],
+        "route_count": 0,
+        "route_kinds": [],
+        "has_api_recipe": false,
+        "official_site": "https://meowtv.ru",
+        "official_hub": null,
+        "official_api": "https://api.meowtv.ru"
+      },
+      "debug_fetch_count": 24,
+      "debug_provider_fetch_count": 22,
+      "debug_progress_stage": "chain_reached",
+      "debug_fetches": [
+        {
+          "url": "https://api.meowtv.ru/subs/tv/105214/1/1",
+          "response_url": "https://api.meowtv.ru/subs/tv/105214/1/1",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "array",
+            "lengthBucket": "11+",
+            "itemKeys": [
+              "label",
+              "file"
+            ]
+          },
+          "declared_player_candidate_count": 77,
+          "declared_url_player_candidate_count": 77,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "rezesubs.com"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 482
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 220
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 182
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/tv/105214/1/1?s=dcloud",
+          "response_url": "https://api.meowtv.ru/streams/tv/105214/1/1?s=dcloud",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "n",
+              "d"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 560
+        },
+        {
+          "url": "https://enc-dec.app/api/dec-meowtv",
+          "response_url": "https://enc-dec.app/api/dec-meowtv",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "status",
+              "result"
+            ],
+            "resultType": "object",
+            "resultKeys": [
+              "language",
+              "url",
+              "headers"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "cdn2.ngcloud.app"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 419
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 187
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 168
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/tv/105214/1/1?s=acme",
+          "response_url": "https://api.meowtv.ru/streams/tv/105214/1/1?s=acme",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 404,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 282
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 192
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 168
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/tv/105214/1/1?s=tik",
+          "response_url": "https://api.meowtv.ru/streams/tv/105214/1/1?s=tik",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "n",
+              "d"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 369
+        },
+        {
+          "url": "https://enc-dec.app/api/dec-meowtv",
+          "response_url": "https://enc-dec.app/api/dec-meowtv",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "status",
+              "result"
+            ],
+            "resultType": "object",
+            "resultKeys": [
+              "language",
+              "url",
+              "headers"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "cdn.ngcloud.app"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 145
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 191
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 178
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/tv/105214/1/1?s=ipcloud",
+          "response_url": "https://api.meowtv.ru/streams/tv/105214/1/1?s=ipcloud",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 400,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 173
+        },
+        {
+          "url": "https://api.meowtv.ru/altcha/challenge",
+          "response_url": "https://api.meowtv.ru/altcha/challenge",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "algorithm",
+              "challenge",
+              "maxnumber",
+              "salt",
+              "signature"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 158
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/ticket",
+          "response_url": "https://api.meowtv.ru/streams/ticket",
+          "method": "POST",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "content-type": "application/json",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ticket",
+              "exp"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 171
+        },
+        {
+          "url": "https://api.meowtv.ru/streams/tv/105214/1/1?s=hindiv3",
+          "response_url": "https://api.meowtv.ru/streams/tv/105214/1/1?s=hindiv3",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 400,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 161
+        },
+        {
+          "url": "https://cdn.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "response_url": "https://cdn.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "application/vnd.apple.mpegurl",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 223
+        },
+        {
+          "url": "https://cdn2.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "response_url": "https://cdn2.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 502,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 255
+        },
+        {
+          "url": "https://api.themoviedb.org/3/tv/105214?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/tv/105214?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "created_by",
+              "episode_run_time",
+              "first_air_date",
+              "genres",
+              "homepage",
+              "id",
+              "in_production",
+              "languages",
+              "last_air_date",
+              "last_episode_to_air",
+              "name",
+              "next_episode_to_air",
+              "networks",
+              "number_of_episodes"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 32
+        },
+        {
+          "url": "https://api.themoviedb.org/3/tv/105214/season/1/episode/1?language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/tv/105214/season/1/episode/1?language=fr-FR&api_key=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "id",
+              "air_date",
+              "crew",
+              "episode_number",
+              "episode_type",
+              "guest_stars",
+              "name",
+              "overview",
+              "production_code",
+              "runtime",
+              "season_number",
+              "still_path",
+              "vote_average",
+              "vote_count"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 75
+        },
+        {
+          "url": "https://cdn.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "response_url": "https://cdn.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/vnd.apple.mpegurl",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 166
+        },
+        {
+          "url": "https://cdn.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "response_url": "https://cdn.ngcloud.app/tv/%3Credacted%3E/bigtits.m3u8",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,*/*",
+            "origin": "https://meowtv.ru",
+            "referer": "https://meowtv.ru/",
+            "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/vnd.apple.mpegurl",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 163
+        }
+      ],
+      "debug_provider_value_trace_v18": null,
+      "debug_provider_value_trace_history_v21": [],
+      "debug_provider_runtime_dispatch_error_v1": null,
+      "debug_identity_reasons": [
+        {
+          "host": "cdn.ngcloud.app",
+          "title": "📺 MeowTV",
+          "filename": "",
+          "identity_status": "match",
+          "identity_reason": "provider_tmdb_direct_route",
+          "metadata_status": "match",
+          "metadata_reason": "provider_tmdb_direct_route",
+          "duration_status": "unknown",
+          "duration_reason": "duration_unavailable",
+          "duration_ratio": null,
+          "media_kind": "hls",
+          "media_status": 200,
+          "media_error": ""
+        }
+      ],
+      "stderr_tail": "FIELD_TMDB_PROBE_CONTEXT state=core_ready credential_visible=false metadata_hydrated=false dynamic=true core_capability=true\n",
+      "raw": 1,
+      "playable": 1,
+      "verified": 1,
+      "contradictions": 0,
+      "identity_safe": true,
+      "duration_ms": 5817,
+      "sample_count": 1,
+      "fanout_fixture_title": "Dark Desire",
+      "sample_titles": [
+        "Dark Desire"
+      ],
+      "adaptive_rotated": false,
+      "samples": [
+        {
+          "fixture_title": "Dark Desire",
+          "fixture": {
+            "slug": "dark-desire-2020-s01e01",
+            "tmdbId": "105214",
+            "mediaType": "tv",
+            "category": "tv",
+            "title": "Dark Desire",
+            "year": 2020,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "playable_verified",
+          "debug_stage": "provider_returned_streams",
+          "debug_progress_stage": "chain_reached",
+          "raw": 1,
+          "playable": 1,
+          "verified": 1,
+          "contradictions": 0,
+          "duration_ms": 5730,
+          "streams_returned": 1,
+          "announced_player_candidates": 77,
+          "announced_variant_candidates": 77,
+          "announced_player_hosts": [
+            "rezesubs.com"
+          ],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "announced-not-explored"
+        }
+      ],
+      "provider_budget_seconds": 90,
+      "provider_budget_exhausted": false
+    }
+  ]
+}
