@@ -303,6 +303,57 @@ def repair_parent_baseline_contradiction(
     }
 
 
+def scrub_legacy_provisional_positive_memory(state: dict[str, Any]) -> dict[str, Any]:
+    """Demote historical Quick-only false successes before planner/skill reuse.
+
+    The published Learning archive could already contain a success=1 record
+    and a validated family skill from a 2-stream Quick Lab. Retain the exact
+    experiment and its observed improvement, but withdraw positive authority.
+    """
+    output = copy.deepcopy(state) if isinstance(state, dict) else {}
+    memory = output.get("experimentMemory")
+    rows = memory.get("entries") if isinstance(memory, dict) else None
+    if not isinstance(rows, list):
+        return output
+    provisional: set[tuple[str, str, str]] = set()
+    durable: set[tuple[str, str, str]] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        key = (norm(row.get("providerId")),
+               norm(row.get("failureClass")),
+               norm(row.get("profile")))
+        outcome = str(row.get("lastOutcome") or "").strip().casefold()
+        reason = str(row.get("lastReason") or "").strip().casefold()
+        if reason.startswith("provisional_quick_") or outcome == "provisional_quick_candidate_unverified":
+            provisional.add(key)
+            previous_successes = max(0, int(row.get("successes") or 0))
+            row["successes"] = 0
+            row["progresses"] = max(1, int(row.get("progresses") or 0))
+            row["lastOutcome"] = "provisional_quick_candidate_unverified"
+            row["lastReason"] = "quick_candidate_requires_strict_identity_and_native_replay"
+            if previous_successes:
+                row["provisionalLegacySuccessDemoted"] = True
+        elif int(row.get("successes") or 0) > 0 and outcome == "accepted":
+            durable.add(key)
+    skills = output.get("learnedSkills")
+    if isinstance(skills, dict):
+        for name, skill in list(skills.items()):
+            if (":family:" not in name or not isinstance(skill, dict)
+                    or skill.get("sameProviderPositiveProgram") is True
+                    or skill.get("positiveProgramFingerprintsByProvider")):
+                continue
+            providers = skill.get("providers") if isinstance(skill.get("providers"), list) else []
+            if len(providers) != 1:
+                continue
+            key = (norm(providers[0]), norm(skill.get("failureClass")), norm(skill.get("profile")))
+            if key in provisional and key not in durable:
+                del skills[name]
+    output["publicationAllowed"] = False
+    output["productionWritesAllowed"] = False
+    return output
+
+
 def positive_learning_candidate_proof(
     repair: dict[str, Any], final_lab: dict[str, Any] | None,
 ) -> str:
@@ -1380,6 +1431,9 @@ def merge_phase_learning_state(
     if not isinstance(memory, dict):
         memory = {"schemaVersion": 1, "entries": []}
         output["experimentMemory"] = memory
+    corrected = scrub_legacy_provisional_positive_memory(output)
+    output = corrected
+    memory = output["experimentMemory"]
     rows = [
         copy.deepcopy(row)
         for row in memory.get("entries") or []
@@ -3363,7 +3417,7 @@ def main() -> int:
     combined_rounds: list[dict[str, Any]] = []
     combined_plans: dict[str, Any] = {}
     phase_experiment_ledger: list[dict[str, Any]] = []
-    phase_learning_state = copy.deepcopy(previous)
+    phase_learning_state = scrub_legacy_provisional_positive_memory(previous)
     phase_learning_state["publicationAllowed"] = False
     phase_learning_state["productionWritesAllowed"] = False
     current_repair_memory = load_json(

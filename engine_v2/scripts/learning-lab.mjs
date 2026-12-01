@@ -84,6 +84,17 @@ const experimentMemory = mergeExperimentMemory(
   plans,
   maxMemory,
 );
+const retiredProvisionalSkills = retireProvisionalOnlyFamilySkills(learnedSkills, experimentMemory);
+if (retiredProvisionalSkills.length) {
+  trustedByFailure.clear();
+  for (const skill of Object.values(learnedSkills)) {
+    if (!skill || skill.autoApply !== true) continue;
+    const family = String(skill.failureClass ?? skill.failure_class ?? 'unknown_failure');
+    trustedByFailure.set(family, (trustedByFailure.get(family) ?? 0) + 1);
+  }
+  console.log(`FIELD_BRAIN_PROVISIONAL_SKILL_RETIRED count=${retiredProvisionalSkills.length} proof_authority=false publication=false`);
+}
+
 const learningQueue = mergeLearningQueue(previous.learningQueue, queueState);
 const proposals = [];
 for (const [failureClass, count] of [...counts.entries()].sort((a, b) => b[1] - a[1])) {
@@ -309,6 +320,44 @@ fs.writeFileSync(path.join(outputDir, 'latest.json'), JSON.stringify(payload, nu
 fs.writeFileSync(path.join(outputDir, 'latest.md'), renderMarkdown(payload));
 console.log(`FIELD_BRAIN_LEARNING proposals=${payload.proposals.length} skills=${payload.learnedSkillCount} memory=${payload.experimentMemory.entries.length} historical_high=${Number(payload.historicalTraining.stats?.unresolvedHighPriority || 0)} native_repair=${payload.nativeFeedback.repairPriorityProviders.length} reader_failures=${payload.nativeFeedback.nativeReaderFailures} targeted_lab=${payload.nativeFeedback.targetedLab?.status || 'none'} active_filter=${payload.activeProviderFilter.length}`);
 
+function retireProvisionalOnlyFamilySkills(skills, memory) {
+  // A Quick-only 0->N probe was historically recorded with successes=1 and
+  // validated=true. Such a family skill has no independently replayed/decoded
+  // identity proof and must not train or steer sibling providers.
+  const entries = Array.isArray(memory?.entries) ? memory.entries : [];
+  const keyOf = (r) => [
+    String(r.providerId || '').toLowerCase(),
+    String(r.failureClass || '').toLowerCase(),
+    String(r.profile || '').toLowerCase(),
+  ].join('::');
+  const provisional = new Set(entries
+    .filter((r) => r.lastOutcome === 'provisional_quick_candidate_unverified')
+    .map(keyOf));
+  const durable = new Set(entries
+    .filter((r) => nonNegative(r.successes) > 0
+      && r.lastOutcome === 'accepted'
+      && !String(r.lastReason || '').startsWith('provisional_quick_'))
+    .map(keyOf));
+  const removed = [];
+  for (const [id, skill] of Object.entries(skills)) {
+    if (!id.includes(':family:') || !isRecord(skill)
+      || skill.sameProviderPositiveProgram === true
+      || Object.keys(recordValue(skill.positiveProgramFingerprintsByProvider)).length) continue;
+    const providers = Array.isArray(skill.providers) ? skill.providers : [];
+    // Preserve independently attested other-provider successes. A skill whose
+    // sole positive provider was Quick-only has zero verified source evidence.
+    if (providers.length !== 1) continue;
+    const key = [String(providers[0]).toLowerCase(),
+      String(skill.failureClass || '').toLowerCase(),
+      String(skill.profile || '').toLowerCase()].join('::');
+    if (!provisional.has(key) || durable.has(key)) continue;
+    removed.push(id);
+    delete skills[id];
+  }
+  return removed;
+}
+
+
 function mergeLearnedSkills(previousSkills, currentSkills) {
   const out = {};
   for (const source of [previousSkills, currentSkills]) {
@@ -457,8 +506,31 @@ function mergeLearningQueue(previousQueue, currentQueue) {
   const retainedPreviousHidden = sanitizeIds(previousValue.hiddenFailureProviders)
     .filter((provider) => !processedSet.has(provider) || currentHiddenSet.has(provider));
 
+  const sanitizeStrictCandidates = (raw) => (Array.isArray(raw) ? raw : [])
+    .filter(isRecord)
+    .map((r) => {
+      const providerId = String(r.providerId || '').trim().toLowerCase();
+      const profile = String(r.profile || '').trim().toLowerCase();
+      const parent = String(r.parentArtifactSha256 || '').trim().toLowerCase();
+      const candidate = String(r.candidateSha256 || '').trim().toLowerCase();
+      if (!/^[a-z0-9][a-z0-9_-]{0,127}$/.test(providerId)
+          || !/^[a-z][a-z0-9_]{0,95}$/.test(profile)
+          || !/^[a-f0-9]{64}$/.test(parent)
+          || !/^[a-f0-9]{64}$/.test(candidate)) return null;
+      return {
+        providerId, profile, parentArtifactSha256: parent,
+        candidateSha256: candidate,
+        fixtureType: ['movie', 'tv', 'anime'].includes(r.fixtureType) ? r.fixtureType : '',
+        strictReplayRequired: true, proofAuthority: false, publicationAllowed: false,
+      };
+    }).filter(Boolean).slice(0, 96);
+  const strictReplayCandidates = sanitizeStrictCandidates(
+    currentValue.strictReplayCandidates ?? previousValue.strictReplayCandidates
+  );
   return {
     schemaVersion: 2,
+    strictReplayCandidates,
+    strictReplayProviderCount: strictReplayCandidates.length,
     cycle: nonNegative(currentValue.cycle || previousValue.cycle || 1),
     resumeAcrossDays: true,
     coreEvidenceAuthority: 'hypothesis_only',
@@ -623,8 +695,14 @@ function mergeExperimentMemory(previousMemory, runtimeMemory, report, planMap, l
       const accepted = acceptedByRepair.get(repairKey);
       const rejected = rejectedByRepair.get(repairKey);
       if (accepted) {
-        next.successes += 1; next.consecutiveFailures = 0; next.lastOutcome = 'accepted';
-        next.lastReason = sanitizeReason(accepted.reason || 'validated_improvement');
+        if (String(accepted.reason || '').startsWith('provisional_quick_')
+            || accepted.durable_promotion_eligible === false) {
+          next.progresses += 1; next.lastOutcome = 'provisional_quick_candidate_unverified';
+          next.lastReason = 'quick_candidate_requires_strict_identity_and_native_replay';
+        } else {
+          next.successes += 1; next.consecutiveFailures = 0; next.lastOutcome = 'accepted';
+          next.lastReason = sanitizeReason(accepted.reason || 'validated_improvement');
+        }
       } else if (rejected) {
         next.failures += 1; next.consecutiveFailures += 1; next.lastOutcome = 'rejected';
         next.lastReason = sanitizeReason(rejected.reason || 'no_validated_improvement');
@@ -647,7 +725,11 @@ function sanitizeMemoryEntry(raw) {
   const signature = String(raw.signature || '').trim().slice(0, 160);
   const profile = String(raw.profile || '').trim().slice(0, 96);
   if (!providerId || !signature || !profile) return null;
-  const lastOutcome = raw.lastOutcome ? String(raw.lastOutcome).slice(0, 48) : null;
+  const sourceOutcome = raw.lastOutcome ? String(raw.lastOutcome).slice(0, 48) : null;
+  const sourceReason = raw.lastReason ? sanitizeReason(raw.lastReason) : null;
+  const provisional = String(sourceReason || '').startsWith('provisional_quick_')
+    || sourceOutcome === 'provisional_quick_candidate_unverified';
+  const lastOutcome = provisional ? 'provisional_quick_candidate_unverified' : sourceOutcome;
   // A generation failure cannot be promoted into executed negative memory.
   // Normalize legacy rows which incorrectly set executionObserved on
   // not_generated/profile_unavailable outcomes before cross-run persistence.
@@ -701,12 +783,12 @@ function sanitizeMemoryEntry(raw) {
     capabilityStrategy: String(raw.capabilityStrategy || '').trim().toLowerCase().slice(0, 96),
     observedPipelineStage: String(raw.observedPipelineStage || '').trim().toLowerCase().slice(0, 64),
     attempts: nonNegative(raw.attempts),
-    successes: nonNegative(raw.successes),
+    successes: provisional ? 0 : nonNegative(raw.successes),
     failures: nonNegative(raw.failures),
     consecutiveFailures: nonNegative(raw.consecutiveFailures),
-    progresses: nonNegative(raw.progresses),
+    progresses: provisional ? Math.max(1, nonNegative(raw.progresses)) : nonNegative(raw.progresses),
     lastOutcome,
-    lastReason: raw.lastReason ? sanitizeReason(raw.lastReason) : null,
+    lastReason: provisional ? 'quick_candidate_requires_strict_identity_and_native_replay' : sourceReason,
     lastSeenAt: raw.lastSeenAt ? String(raw.lastSeenAt).slice(0, 48) : null,
     ...(lastObservedAt ? { lastObservedAt } : {}),
     ...(lastObservedRunId ? { lastObservedRunId } : {}),

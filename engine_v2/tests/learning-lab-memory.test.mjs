@@ -58,6 +58,13 @@ const readerMemory = {
 };
 write(previous, {
   learnedSkills: {
+    'chain_terminal_gap:adaptive_runtime_recovery:family:quick-only': {
+      id: 'chain_terminal_gap:adaptive_runtime_recovery:family:quick-only',
+      failureClass: 'chain_terminal_gap', profile: 'adaptive_runtime_recovery',
+      providers: ['quick-only-provider'], actions: ['replay Quick-only strategy'],
+      validated: true, successCount: 1, failureCount: 0, confidence: 1,
+      maturity: 'experimental', autoApply: false, sameProviderPositiveProgram: false,
+    },
     'search_gap:adaptive_runtime_recovery': {
       id: 'search_gap:adaptive_runtime_recovery',
       failureClass: 'search_gap',
@@ -75,6 +82,15 @@ write(previous, {
     },
   },
   experimentMemory: { entries: [{
+    providerId: 'quick-only-provider', providerVersion: '*',
+    parentArtifactSha256: 'a'.repeat(64), parentAuthority: 'published-exact-current-candidate',
+    signature: 'sig-quick-only', failureClass: 'chain_terminal_gap',
+    profile: 'adaptive_runtime_recovery', experimentVariant: 1, experimentGeneration: 1,
+    attempts: 1, successes: 1, failures: 0, consecutiveFailures: 0, progresses: 0,
+    executionObserved: true, lastOutcome: 'accepted',
+    lastReason: 'provisional_quick_runtime_improvement',
+    lastSeenAt: '2026-12-01T18:10:51Z', lastObservedAt: '2026-12-01T18:10:51Z',
+  }, {
     providerId: 'foo', providerVersion: '*', signature: 'sig-foo', failureClass: 'search_gap', profile: 'adaptive_runtime_recovery',
     attempts: 1, successes: 0, failures: 1, consecutiveFailures: 1, lastOutcome: 'rejected', lastReason: 'no improvement', lastSeenAt: '2026-08-16T00:00:00Z',
   }, {
@@ -437,6 +453,19 @@ const result = spawnSync(process.execPath, [script,
 ], { cwd: repo, encoding: 'utf8' });
 assert.equal(result.status, 0, result.stderr);
 const latest = JSON.parse(fs.readFileSync(path.join(out, 'latest.json'), 'utf8'));
+const demoted = latest.experimentMemory.entries.find((row) => row.providerId === 'quick-only-provider');
+assert.ok(demoted, 'real Quick candidate must be preserved as diagnostic evidence');
+assert.equal(demoted.successes, 0, 'old Quick 2-stream acceptance must not count as a validated skill success');
+assert.equal(demoted.failures, 0);
+assert.equal(demoted.progresses, 1);
+assert.equal(demoted.lastOutcome, 'provisional_quick_candidate_unverified');
+assert.equal(demoted.lastReason, 'quick_candidate_requires_strict_identity_and_native_replay');
+assert.equal(Object.values(latest.learnedSkills).some((skill) =>
+  (skill.providers || []).includes('quick-only-provider')
+  && skill.failureClass === 'chain_terminal_gap'), false,
+  'family skill trained solely by provisional Quick success must lose validated authority');
+assert.ok(latest.learnedSkills['search_gap:adaptive_runtime_recovery'],
+  'legitimate prior validated skill must remain intact');
 const entry = latest.experimentMemory.entries.find((row) =>
   row.providerId === 'foo'
   && row.profile === 'adaptive_runtime_recovery'

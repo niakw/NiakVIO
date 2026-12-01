@@ -334,6 +334,40 @@ assert queue.provisional_replay_descriptor(
     "synthetic-ledger", plan, provisional_quick, {"status": "unresolved"},
 ) is None
 
+legacy_quick = {**quick_row,
+    "successes": 1, "progresses": 0, "lastOutcome": "accepted",
+    "lastReason": "provisional_quick_runtime_improvement",
+}
+bogus_family = "chain_terminal_gap:chain_terminal_extractor_v1_g3:family:quicksample"
+previous_quick_state = {
+    "learnedSkills": {
+        bogus_family: {
+            "id": bogus_family, "failureClass": "chain_terminal_gap",
+            "profile": "chain_terminal_extractor_v1_g3",
+            "providers": ["synthetic-ledger"], "successCount": 1,
+            "validated": True, "autoApply": False,
+        },
+        "search_gap:verified": {
+            "id": "search_gap:verified", "failureClass": "search_gap",
+            "profile": "validated_true_profile", "providers": ["other-provider"],
+            "successCount": 3, "validated": True,
+        },
+    },
+    "experimentMemory": {"entries": [legacy_quick]},
+}
+scrubbed = queue.scrub_legacy_provisional_positive_memory(previous_quick_state)
+assert scrubbed["experimentMemory"]["entries"][0]["successes"] == 0
+assert scrubbed["experimentMemory"]["entries"][0]["progresses"] >= 1
+assert scrubbed["experimentMemory"]["entries"][0]["lastOutcome"] == "provisional_quick_candidate_unverified"
+assert bogus_family not in scrubbed["learnedSkills"]
+assert "search_gap:verified" in scrubbed["learnedSkills"]
+assert scrubbed["publicationAllowed"] is False
+assert previous_quick_state["experimentMemory"]["entries"][0]["successes"] == 1
+merged_demoted = queue.merge_phase_learning_state(previous_quick_state, [quick_row])
+same_entry = merged_demoted["experimentMemory"]["entries"][0]
+assert same_entry["successes"] == 0 and same_entry["lastOutcome"] == "provisional_quick_candidate_unverified"
+assert bogus_family not in merged_demoted["learnedSkills"]
+
 slice_exhausted = queue.phase_experiment_entries(
     "synthetic-ledger",
     plan,
