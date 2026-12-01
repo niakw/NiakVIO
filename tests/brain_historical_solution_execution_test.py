@@ -164,6 +164,75 @@ transport_prod=subprocess.run(
 transport_prod_plan=next(iter(json.loads(transport_prod.stdout)["plans"].values()))
 assert transport_prod_plan.get("historicalStrategyProfile") in ("",None),transport_prod_plan
 
+
+# Independent Retest positivity with UNKNOWN source identity is not healthy.
+# Historical identity prior can select an executable Learning profile only.
+identity_payload = copy.deepcopy(payload)
+identity_payload["mode"] = "learning"
+identity_payload["items"][0]["candidate"]["censusPrior"] = {
+    "status": "CHAIN REACHED", "evidenceDepth": ["anime=chain_reached"],
+}
+identity_payload["items"][0]["candidate"]["metadata"] = {"supportedTypes": ["anime"]}
+identity_payload["items"][0]["result"] = {
+    "status": "playable_unverified",
+    "evidence": {"streams_playable": 2, "streams_returned": 2,
+                 "identity_contradiction_count": 0},
+    "tests": [{
+        "fixture": {"mediaType": "anime", "category": "anime",
+                    "title": "Synthetic", "season": 1, "episode": 1},
+        "status": "playable_unverified",
+        "failure_class": "insufficient_identity_metadata",
+        "streams_playable": 2, "stream_count": 2,
+        "identity_match_count": 0, "identity_contradiction_count": 0,
+        "network_observations": [],
+    }],
+}
+identity_payload["historicalSolutions"] = [{
+    "id": "hist-2026-12-02-current-positive-media-no-source-identity",
+    "failureClass": "content_identity_gap",
+    "solutionClass": "source_owned_identity_provenance_replay",
+    "providers": ["global"],
+    "priorOnly": True,
+}]
+identity_payload["negativeMemory"] = [
+    {**mem(i), "failureClass": "content_identity_gap"} for i in range(3)
+]
+def identity_plan(pl):
+    process = subprocess.run(
+        ["node", str(PLANNER)], cwd=ROOT, input=json.dumps(pl),
+        capture_output=True, text=True, timeout=20, check=True,
+    )
+    out = json.loads(process.stdout)
+    assert out.get("plannerErrors") == 0, out
+    return next(iter(out["plans"].values()))
+
+source_unknown = identity_plan(identity_payload)
+assert source_unknown["failureClass"] == "content_identity_gap", source_unknown
+assert source_unknown["action"] == "probe-targeted-repair", source_unknown
+assert source_unknown["historicalStrategyProfile"] == "identity_alias_search_traversal_v1", source_unknown
+assert source_unknown["historicalStrategyCase"] == "hist-2026-12-02-current-positive-media-no-source-identity", source_unknown
+assert source_unknown["allowedProfiles"][0] == "identity_alias_search_traversal_v1", source_unknown
+
+# Verified identity, known wrong episode and URL-only countercases cannot be
+# reinterpreted as a successful provider or native playback proof.
+verified_identity = copy.deepcopy(identity_payload)
+verified_identity["items"][0]["result"]["status"] = "healthy"
+verified_identity["items"][0]["result"]["tests"][0]["status"] = "playable_verified"
+assert identity_plan(verified_identity)["failureClass"] == "healthy"
+
+wrong_identity = copy.deepcopy(identity_payload)
+wrong_identity["items"][0]["result"]["evidence"]["identity_contradiction_count"] = 1
+assert identity_plan(wrong_identity)["failureClass"] == "identity_mismatch"
+
+only_url = copy.deepcopy(identity_payload)
+only_url["items"][0]["result"]["evidence"]["streams_playable"] = 0
+only_url["items"][0]["result"]["tests"][0]["streams_playable"] = 0
+assert identity_plan(only_url)["failureClass"] != "content_identity_gap"
+
+identity_production = copy.deepcopy(identity_payload)
+identity_production["mode"] = "repair"
+assert identity_plan(identity_production).get("historicalStrategyProfile") in ("", None)
+
 runtime=(ROOT/"scripts/adaptive_runtime/runtime_repair.py").read_text(encoding="utf-8")
 brain=(ROOT/"scripts/brain_repair_runtime.py").read_text(encoding="utf-8")
 assert 'brain_plan.get("historicalStrategyProfile")' in runtime

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "role": "historical-repair-prior-only",
-  "sourceScope": "NiakVIO project chats + repository history, August-September 2026",
+  "sourceScope": "NiakVIO project chats + repository history, through December 2026",
   "safety": {
     "directMutationAuthority": false,
     "publicationAuthority": false,
@@ -11,6 +11,39 @@
     "providerSpecificOpaqueSecretTransfer": false
   },
   "cases": [
+    {
+      "id": "hist-2026-12-02-current-positive-media-no-source-identity",
+      "firstObserved": "2026-12-02",
+      "providers": [
+        "global"
+      ],
+      "symptomFamilies": [
+        "playable_media_identity_unknown",
+        "insufficient_identity_metadata",
+        "source_owned_title_missing",
+        "missing_episode_source_coordinate"
+      ],
+      "failureClass": "content_identity_gap",
+      "solutionClass": "source_owned_identity_provenance_replay",
+      "transferableSignals": [
+        "Exact Retest run 46768449284 (source 13363dc1) observed 17 lane rows: 9/10 providers returned transport-playable-looking media, only 2/10 providers had source identity match",
+        "Six positive non-FULL providers have generic media presentation labels, zero identity matches and insufficient_identity_metadata",
+        "The independent Retest result playable_unverified is an unknown identity, not wrong-content or FULL OK",
+        "Mugiwarastream source-owned episode coordinates and MeowTV direct TMDB route are separate positive controls, not reusable provider host data",
+        "Inspect source-owned detail title plus exact season/episode path before attempting any identity provenance change"
+      ],
+      "avoid": [
+        "classifying insufficient_identity_metadata as identity_mismatch without independent contradiction",
+        "classifying playable_unverified as healthy or proof of a correct film/episode",
+        "rewriting a source-backed label to the requested TMDB title and calling it independent proof",
+        "loosening episode or season identity, copying arbitrary provider metadata, or unblocking production publication",
+        "replaying a historical strategy fingerprint without a new source-owned causal observation"
+      ],
+      "evidence": [
+        "repo-history"
+      ],
+      "lesson": "An independently playable media URL with unknown source identity is a content-identity diagnostic family. The Brain may explore executable source/alias traversal in a sandbox, but only provider-owned title and season/episode evidence can validate the result. HTTP 200, stream counts and historical reader readiness are not native playback proof. Source-pinned exact bytes, compilation, two work fixtures and official Android TV frame+identity join remain necessary for any FULL OK."
+    },
     {
       "id": "hist-2026-11-24-worker-stripped-managed-identity-provenance",
       "firstObserved": "2026-11-24",

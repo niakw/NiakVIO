@@ -13,6 +13,16 @@ assert.equal(classifyFailure({ invoked: true, request: { mediaType: "tv" }, stag
 assert.equal(classifyFailure({ invoked: true, stages: { player: { attempted: true, found: true }, media: { attempted: true, found: true }, validation: { attempted: true, playable: false, playableCount: 0, statuses: [403] } } }), "playback_context_gap");
 assert.equal(classifyFailure({ invoked: true, stages: { media: { attempted: true, found: true }, validation: { attempted: true, playable: false, playableCount: 0, statuses: [200] } } }), "media_validation_gap");
 assert.equal(classifyFailure({ invoked: true, playableStreams: 1, stages: { validation: { attempted: true, playable: true, playableCount: 1, statuses: [206] } } }), "healthy");
+const independentIdentityGap = {
+  invoked: true, playableStreams: 2, contentIdentityGap: true,
+  stages: { validation: { attempted: true, playable: true, playableCount: 2, statuses: [200] } },
+};
+assert.equal(classifyFailure(independentIdentityGap), "content_identity_gap");
+assert.equal(planRepair(independentIdentityGap, { learningLab: true }).failureClass, "content_identity_gap");
+assert.equal(classifyFailure({ ...independentIdentityGap, contentIdentityGap: false }), "healthy");
+assert.equal(classifyFailure({ ...independentIdentityGap, stages: {} }), "healthy");
+assert.equal(classifyFailure({ ...independentIdentityGap, suspicious: true }), "identity_mismatch");
+assert.equal(classifyFailure({ ...independentIdentityGap, stages: { ...independentIdentityGap.stages, reader: { state: "error", attempted: true } } }), "playback_player_error");
 assert.equal(classifyFailure({ contractDrift: true }), "runtime_contract_drift");
 assert.equal(classifyFailure({ audioTrackGap: true }), "audio_track_gap");
 assert.equal(classifyFailure({ forcedFailureClass: "route_proven_gap", invoked: true }), "route_proven_gap");

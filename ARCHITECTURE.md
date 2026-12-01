@@ -1,3 +1,7 @@
+## 2026-12-02 — Independent identity-unknown → Brain content_identity_gap (sandbox-only)
+
+The current-byte Retest `46768449284` exposes transport-positive media on non-FULL providers with generic source labels and unknown independent content identity. The Brain planner now treats `insufficient_identity_metadata` as unknown, not as a contradictory episode; an explicitly `playable_unverified` fixture with independently positive media opens the `content_identity_gap` diagnosis rather than `healthy`. The historical `source_owned_identity_provenance_replay` prior maps to executable `identity_alias_search_traversal_v1` **only in bounded Learning**. Historical priors cannot mutate/publish providers in production. `PROOF REFRESH REQUIRED` remains non-actionable for automated provider rewrite; only exact source bytes plus actual media identity and native decoded frame can certify. Global, VF and both no-anime manifests remain unchanged.
+
 ## Current-parent replay of a learned native HLS receipt-dedupe capability
 
 A successful historical candidate does not become proof for later provider bytes. The

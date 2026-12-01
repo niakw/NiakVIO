@@ -119,5 +119,17 @@ assert seed["role"]=="historical-repair-prior-only"
 assert seed["sourceScope"].startswith("NiakVIO project chats + repository history")
 assert seed["safety"]["directMutationAuthority"] is False
 assert seed["safety"]["publicationAuthority"] is False
+identity_case = next(
+    case for case in seed["cases"]
+    if case.get("id") == "hist-2026-12-02-current-positive-media-no-source-identity"
+)
+assert identity_case["providers"] == ["global"]
+assert identity_case["failureClass"] == "content_identity_gap"
+assert identity_case["solutionClass"] == "source_owned_identity_provenance_replay"
+assert identity_case["evidence"] == ["repo-history"]
+assert any("requested TMDB title" in value for value in identity_case["avoid"])
+assert mod.load_historical_cases() and any(
+    case["id"] == identity_case["id"] for case in mod.load_historical_cases()
+)
 
 print("Brain historical NiakVIO experience and privacy-scope contract passed")

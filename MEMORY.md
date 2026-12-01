@@ -1,3 +1,11 @@
+## 2026-12-02 — Brain independent identity-gap classification and executable Learning prior
+
+- Exact Retest `46768449284` source `13363dc1`: 17 lane rows from 10 providers, 9/10 with playable-looking transport streams, only the 2 historical controls established positive content identity. Six non-FULL positives had independent `insufficient_identity_metadata`. **0 native decoded FULL OK repairs.**
+- Shared Brain defect: `deriveEvidence()` incorrectly treated *any* word `identity` (including `insufficient_identity_metadata`) as a contradiction; without such failure text it classified `playable_unverified` as `healthy`. Both lost the `content_identity_gap` repair hypothesis.
+- Correct only source-pinned diagnostic status `playable_unverified` / `identity_unverified` with independently positive fixture streams and zero identity matches/contradictions. Source-aware `contentIdentityGap` enters `classifyFailure` before healthy exit. Wrong-episode/forbidden-title/identity-mismatch stay quarantine. Matched sources stay healthy, URL-only never gains identity proof.
+- Add a provider-neutral historical prior `content_identity_gap` → `source_owned_identity_provenance_replay` → executable `identity_alias_search_traversal_v1` **Learning-only** after bounded variant history, with synthetic negative/positive tests. Prior has no private source, domain, credentials, mutation or publication authority.
+- Android TV native `46768449197` remains source-pinned to `13363dc1`: independent product verdict not yet in hand. No provider, ProviderBase or four manifest bytes modified. No newly certified repairs.
+
 ## 2026-12-02 — Fix: Retest source-tagged census in Brain difficulty ranking
 
 - Verified `automation/provider-census-status.json` source `46768449284-retest` and matching plan `sourceRunId=46768449284-retest` / `triggerSha=13363dc11bd7fb9b3dcc238a9dadc90bac51c5ed`; `rank_provider_repair_difficulty.py` incorrectly required `run.isdigit()`. The prior scheduling commit `68e8f681` therefore risked a structural test failure despite valid evidence.

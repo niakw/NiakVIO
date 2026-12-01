@@ -119,6 +119,16 @@ export function classifyFailure(evidence = {}) {
   if (evidence.contractDrift === true) return "runtime_contract_drift";
   if (evidence.suspicious === true || evidence.unsafe === true) return "identity_mismatch";
   if (evidence.invoked === false) return "not_invoked";
+  // A positive independently-probed stream with explicitly unknown content
+  // identity is not healthy. This is diagnostic only; normal sandbox and
+  // exact-byte/native playback gates still own repair publication.
+  if (evidence.contentIdentityGap === true
+      && Number(evidence.playableStreams ?? 0) > 0
+      && evidence.stages?.validation?.attempted === true
+      && evidence.stages?.validation?.playable === true
+      && !["error", "timeout", "short_media"].includes(
+        String(evidence.stages?.reader?.state ?? evidence.reader?.state ?? "").toLowerCase()
+      )) return "content_identity_gap";
   if (evidence.dns?.ok === false || evidence.stages?.dns?.ok === false) return "dns_unreachable";
   const homepage = evidence.stages?.homepage;
   if (isBlocked(homepage?.status)) return "transport_blocked";

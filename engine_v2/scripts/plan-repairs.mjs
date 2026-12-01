@@ -60,6 +60,7 @@ const HISTORICAL_SOLUTION_PROFILES = {
   proven_request_program_and_terminal_extraction: "player_media_extractor_v1",
   discover_api_from_current_page_and_bundles: "transport_request_differential_v1",
   provider_owned_api_request_differential: "transport_request_differential_v1",
+  source_owned_identity_provenance_replay: "identity_alias_search_traversal_v1",
   reuse_existing_clean_provider_lego: "chain_terminal_extractor_v1",
 };
 const MAX_EXECUTED_IMPLEMENTATIONS_PER_EVOLVED_METHOD = 3;
@@ -2479,7 +2480,23 @@ function deriveEvidence(candidate, result) {
   const metadata = asRecord(candidate.metadata);
   const supportedTypes = stringArray(metadata.supportedTypes);
   const mediaType = stringValue(fixture.category ?? fixture.mediaType ?? supportedTypes[0], "movie").toLowerCase();
-  const identityContradiction = finiteNumber(evidence.identity_contradiction_count, 0) > 0 || finiteNumber(evidence.duration_identity_mismatch_count, 0) > 0 || /identity|duration.*mismatch/.test(failureText);
+  // Unknown source metadata is NOT a wrong episode. Earlier /identity/
+  // treated "insufficient_identity_metadata" as a contradiction; the
+  // resulting quarantine also hid the actual missing provenance.
+  const contradictionSignals = /(?:identity[_ -]?(?:mismatch|contradiction)|duration[_ -]?(?:identity[_ -]?)?mismatch|wrong[_ -]?(?:content|episode|season[_ -]?episode)|(?:forbidden|strong)[_ -]?title[_ -]?(?:alias|mismatch)|media[_ -]?filename[_ -]?title[_ -]?mismatch|provider[_ -]?(?:tmdb[_ -]?route|source[_ -]?(?:title|coordinate))[_ -]?mismatch|movie[_ -]?row[_ -]?is[_ -]?episode)/;
+  const identityContradiction =
+    finiteNumber(evidence.identity_contradiction_count, 0) > 0
+    || finiteNumber(evidence.duration_identity_mismatch_count, 0) > 0
+    || contradictionSignals.test(failureText);
+  // Only an independent per-fixture positive-with-unknown-identity verdict
+  // opens a Learning hypothesis. Do not trust request-derived titles, missing
+  // metadata alone, raw stream counts or a naked HTTP 200.
+  const explicitlyUnverified = diagnosticTests.some((row) =>
+    ["playable_unverified", "identity_unverified"].includes(stringValue(row.status).toLowerCase())
+    && finiteNumber(row.streams_playable, 0) > 0
+    && finiteNumber(row.identity_match_count, 0) === 0
+    && finiteNumber(row.identity_contradiction_count, 0) === 0
+  );
   const invoked = !/not[_ -]?invoked|invalid[_ -]?request[_ -]?argument|object%20object|object object/.test(failureText);
   const structuredParseFailure = status === "runtime_error" && playable === 0 && /(?:json(?:\.parse)?|syntaxerror|structured)[^\n]{0,120}(?:unexpected|invalid|escape|unterminated|control character|parse)|(?:unexpected token|bad escape|invalid json)/.test(failureText);
   const contractDrift = status === "runtime_error" && /invalid[_ -]?request[_ -]?argument|object%20object|object object|signature|argument/.test(failureText);
@@ -2487,7 +2504,10 @@ function deriveEvidence(candidate, result) {
 
   if (audioTrackGap) return { invoked, audioTrackGap: true, request: { mediaType }, observedPipelineStage };
   if (playable > 0 && !identityContradiction && missingCategories.length === 0) {
-    return { invoked, contractDrift, playableStreams: playable, request: { mediaType }, observedPipelineStage, stages: { validation: { attempted: true, playable: true, playableCount: playable, statuses } } };
+    return { invoked, contractDrift, playableStreams: playable,
+      contentIdentityGap: explicitlyUnverified,
+      request: { mediaType }, observedPipelineStage,
+      stages: { validation: { attempted: true, playable: true, playableCount: playable, statuses } } };
   }
   if (identityContradiction) return { invoked, suspicious: true, request: { mediaType }, observedPipelineStage };
   if (structuredParseFailure) return { invoked, structuredParseFailure: true, request: { mediaType }, observedPipelineStage };
