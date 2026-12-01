@@ -9,6 +9,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str((ROOT / "scripts").resolve()))
 from provider_materialization_generation import materialization_generation
+from materialize_provider_base_v3_store import (
+    stable_mapping_changed,
+    stable_verification_timestamp,
+)
 
 verify_path = ROOT / "scripts" / "verify_provider_v3_reverse_rebuild.py"
 spec = importlib.util.spec_from_file_location("reverse_generation_contract", verify_path)
@@ -79,3 +83,19 @@ assert "from provider_materialization_generation import materialization_generati
 assert 'material["generation"]=materialization_generation(rrows)' in domain_updater
 assert "def generation(rows:" not in domain_updater
 print("PROVIDER_MATERIALIZATION_GENERATION_SECONDARY_PATHS_OK targeted=1 domain_refresh=1 lifecycle=1 legacy_domain_updater=1")
+
+# ProviderBase reconciliation must be byte-idempotent on unchanged authority.
+old_ts = "2026-12-01T01:09:19.594387+00:00"
+new_ts = "2026-12-01T02:00:00+00:00"
+assert stable_verification_timestamp(old_ts, authority_changed=False, now=new_ts) == old_ts
+assert stable_verification_timestamp(old_ts, authority_changed=True, now=new_ts) == new_ts
+assert stable_verification_timestamp("", authority_changed=False, now=new_ts) == new_ts
+assert stable_mapping_changed({"sha": "a", "role": "reader"}, {"sha": "a", "role": "reader"}) is False
+assert stable_mapping_changed({"sha": "a", "role": "reader"}, {"sha": "b", "role": "reader"}) is True
+
+base_store_source = (ROOT / "scripts" / "materialize_provider_base_v3_store.py").read_text(encoding="utf-8")
+assert 'row["clean_reconstruction_verified_at"] = stable_verification_timestamp(' in base_store_source
+assert 'store["materialized_at"] = stable_verification_timestamp(' in base_store_source
+assert 'row["clean_reconstruction_verified_at"] = now' not in base_store_source
+assert 'store["materialized_at"] = now' not in base_store_source
+print("PROVIDER_BASE_TIMESTAMP_FIXED_POINT_OK unchanged=retained changed=refreshed")

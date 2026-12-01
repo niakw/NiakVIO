@@ -26,6 +26,25 @@ OVERRIDES = ROOT / "provider-overrides.json"
 CURRENT_RUNTIME_READER_VERSION = 10
 
 
+def stable_verification_timestamp(
+    previous: object, *, authority_changed: bool, now: str
+) -> str:
+    """Refresh verification time only when material authority changed.
+
+    Projection reconciliation is a fixed-point transaction. Re-running it over
+    identical ProviderBase bytes/metadata must not manufacture a publication
+    delta solely by changing wall-clock evidence timestamps.
+    """
+    retained = str(previous or "").strip()
+    if retained and not authority_changed:
+        return retained
+    return now
+
+
+def stable_mapping_changed(current: dict[str, object], desired: dict[str, object]) -> bool:
+    return any(current.get(key) != value for key, value in desired.items())
+
+
 def current_stream_sanitizer_version() -> int:
     source = (ROOT / "scripts" / "apply_provider_overrides.py").read_text(encoding="utf-8")
     match = re.search(
@@ -136,6 +155,7 @@ def main() -> int:
     now = datetime.now(timezone.utc).isoformat()
     created = []
     unique = set()
+    provider_authority_changed = False
     for entry in entries:
         pid = canonical_id(str(entry.get("id") or ""))
         patch = patches.get(pid)
@@ -160,19 +180,31 @@ def main() -> int:
             if old_sha:
                 row["legacy_base_sha256_before_clean_v3"] = old_sha
 
-        row["base_filename"] = relative
-        row["base_sha256"] = digest
-        row["base_source"] = CLEAN_RECONSTRUCTION_SOURCE
-        row["clean_reconstruction_verified"] = True
-        row["clean_reconstruction_candidate"] = False
-        row["clean_reconstruction_required"] = False
-        row["clean_reconstruction_authoring_version"] = CLEAN_RECONSTRUCTION_AUTHORING_VERSION
-        row["clean_reconstruction_verified_at"] = now
-        row["provider_base_role"] = "canonical-v3-common-skeleton"
-        row["legacy_provider_js_role"] = "knowledge-only"
-        row["legacy_provider_js_executed_for_reconstruction"] = False
-        row["upstream_code_executed_for_reconstruction"] = False
+        desired_row = {
+            "base_filename": relative,
+            "base_sha256": digest,
+            "base_source": CLEAN_RECONSTRUCTION_SOURCE,
+            "clean_reconstruction_verified": True,
+            "clean_reconstruction_candidate": False,
+            "clean_reconstruction_required": False,
+            "clean_reconstruction_authoring_version": CLEAN_RECONSTRUCTION_AUTHORING_VERSION,
+            "provider_base_role": "canonical-v3-common-skeleton",
+            "legacy_provider_js_role": "knowledge-only",
+            "legacy_provider_js_executed_for_reconstruction": False,
+            "upstream_code_executed_for_reconstruction": False,
+        }
+        row_changed = stable_mapping_changed(row, desired_row) or (
+            "clean_reconstruction_candidate_role" in row
+        )
+        for key, value in desired_row.items():
+            row[key] = value
+        row["clean_reconstruction_verified_at"] = stable_verification_timestamp(
+            row.get("clean_reconstruction_verified_at"),
+            authority_changed=row_changed,
+            now=now,
+        )
         row.pop("clean_reconstruction_candidate_role", None)
+        provider_authority_changed = provider_authority_changed or row_changed
         unique.add(relative)
         created.append(pid)
 
@@ -180,31 +212,40 @@ def main() -> int:
     if not isinstance(store, dict):
         store = {}
         provenance["provider_base_store"] = store
-    store.update(provider_base_store_metadata(
+    sanitizer_version = current_stream_sanitizer_version()
+    desired_store = provider_base_store_metadata(
         provider_count=len(created),
         unique_base_count=len(unique),
         clean_reconstructed=len(created),
         reconstruction_required=0,
         previous_store=store,
-    ))
-    store["materialization_mode"] = "owned-common-v3-skeleton"
-    store["provider_js_seed_used"] = False
-    store["upstream_js_seed_used"] = False
-    store["materialized_at"] = now
-    store["runtime_reader_version"] = CURRENT_RUNTIME_READER_VERSION
-    store["execution_route_sanitizer_version"] = 1
-    store["html_text_hardening"] = "deterministic-scanner-v1"
-    store["movie_catalogue_identity_guard"] = "v21.10"
-    store["episode_identity_guard"] = "v22.1"
-    store["manual_tv_live_regressions"] = "v34"
-    store["mugiwara_episode_fail_closed"] = "v2"
-    store["provider_media_transport"] = "canonical-anime-v32"
-    store["html_search_identity_coverage"] = "v33"
-    store["dle_episode_variant_coverage"] = "v34"
-    store["episode_source_identity"] = "v36"
-    sanitizer_version = current_stream_sanitizer_version()
-    store["stream_sanitizer"] = f"v{sanitizer_version}"
-    store["historical_static_knowledge_retained"] = max(0, len(static_rows) - len(current_ids))
+    )
+    desired_store.update({
+        "materialization_mode": "owned-common-v3-skeleton",
+        "provider_js_seed_used": False,
+        "upstream_js_seed_used": False,
+        "runtime_reader_version": CURRENT_RUNTIME_READER_VERSION,
+        "execution_route_sanitizer_version": 1,
+        "html_text_hardening": "deterministic-scanner-v1",
+        "movie_catalogue_identity_guard": "v21.10",
+        "episode_identity_guard": "v22.1",
+        "manual_tv_live_regressions": "v34",
+        "mugiwara_episode_fail_closed": "v2",
+        "provider_media_transport": "canonical-anime-v32",
+        "html_search_identity_coverage": "v33",
+        "dle_episode_variant_coverage": "v34",
+        "episode_source_identity": "v36",
+        "stream_sanitizer": f"v{sanitizer_version}",
+        "historical_static_knowledge_retained": max(0, len(static_rows) - len(current_ids)),
+    })
+    store_changed = stable_mapping_changed(store, desired_store)
+    previous_materialized_at = store.get("materialized_at")
+    store.update(desired_store)
+    store["materialized_at"] = stable_verification_timestamp(
+        previous_materialized_at,
+        authority_changed=provider_authority_changed or store_changed,
+        now=now,
+    )
 
     PROVENANCE.write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
