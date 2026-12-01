@@ -159,6 +159,21 @@ for (const sibling of [
 }
 assert.notEqual(generatorMaterial(generator, "player_response_continuation_v1"),
   generatorMaterial(oldSourceArg, "player_response_continuation_v1"));
+for (const sibling of [
+  "external_player_script_request_bootstrap_v1",
+  "document_request_contract_mining_v2",
+  "document_request_contract_mining_v3",
+  "provider_session_bootstrap_replay_v1",
+]) {
+  const historicalMaterial = generatorMaterial(generator, sibling);
+  assert(historicalMaterial.includes(
+    "function jsStaticUrlCandidates(expr,vars,decls,page,source,pageHtml){",
+  ), "the existing six-argument sibling fingerprint must not be rehashed");
+  assert(historicalMaterial.includes(
+    "jsStaticUrlCandidates(urlExpr,vars,decls,page,source,documentHtml||html)",
+  ), "the existing shared pageHtml parser must remain in sibling provenance");
+}
+
 assert(!generatorMaterial(generator, "external_player_script_request_bootstrap_v1")
   .includes("function jsStaticLiteralMember("));
 // Relocating the same helper into the strategy-owned marker must keep the

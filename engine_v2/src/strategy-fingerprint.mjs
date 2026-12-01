@@ -237,17 +237,28 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
     // Normalize it for historical sibling fingerprints; do not make unchanged
     // external bootstrap and document-mining implementations look new.
     scoped = scoped
-      // Page HTML is genuinely shared by the scripted parser families;
-      // 'source' is consumed only by continuation's literal RHS recovery.
-      // Normalize that one argument on siblings without dropping pageHtml
-      // (which would incorrectly hide a real shared parser mutation).
+      // Preserve the EXACT old six-argument material on unchanged scripted
+      // siblings. Normalizing the *current* source argument away would create
+      // a brand-new fingerprint and wrongly replay every exhausted sibling.
+      // Canonicalize only a hypothetical continuation-only source removal
+      // back to the existing baseline; never erase shared pageHtml behavior.
       .replace(
-        "function jsStaticUrlCandidates(expr,vars,decls,page,source,pageHtml){",
         "function jsStaticUrlCandidates(expr,vars,decls,page,pageHtml){",
+        "function jsStaticUrlCandidates(expr,vars,decls,page,source,pageHtml){",
       )
       .replaceAll(
-        "jsStaticUrlCandidates(urlExpr,vars,decls,page,source,documentHtml||html)",
         "jsStaticUrlCandidates(urlExpr,vars,decls,page,documentHtml||html)",
+        "jsStaticUrlCandidates(urlExpr,vars,decls,page,source,documentHtml||html)",
+      )
+      // Keep the original legacy-five-argument normalization intact for
+      // historical source snapshots with that older callable shape.
+      .replace(
+        "function jsStaticUrlCandidates(expr,vars,decls,page,source){",
+        "function jsStaticUrlCandidates(expr,vars,decls,page){",
+      )
+      .replaceAll(
+        "jsStaticUrlCandidates(urlExpr,vars,decls,page,source)",
+        "jsStaticUrlCandidates(urlExpr,vars,decls,page)",
       );
   }
   if (wanted !== "media_response_shape_inference_v1") {
