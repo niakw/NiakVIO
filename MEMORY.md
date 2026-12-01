@@ -1,3 +1,9 @@
+## 2026-12-01 — Native targeted catalogue fallback budget after Neko-sama 31+ zero streams
+
+- The official NuvioTV run `46747254012` on `ae44f932` completed with **failure** for Neko-sama. Current published JS loaded byte-exact with manifest, but 32 additional anime fixture probes returned count=0; the official native reader gate reported `production_player_never_reached`, `TARGETED_ZERO_UNATTRIBUTED`. This is not a validated functional provider and the traces do not distinguish WAF/network from a provider issue. No new repaired provider.
+- The generic run_native_adaptive_catalog_fallbacks.sh previously iterated every clean-zero sibling until catalogue exhaustion, spending hours on the same origin. On a *single explicit targeted provider*, use a bounded max 4 adaptive recent works per seed; ordinary multi-provider discovery max 12 per seed, configurable only within 1..12. This preserves samples across content, reports `bounded_sample_complete` as diagnostic-only (functional_proof=false) and never mistakes budget exhaustion for terminal media proof. Tests check the exact capped loop and safe override range.
+- Preserve the original 176MB native artifact `native-corpus-tv-neko-sama-global-all-46747254012` for Brain network/runtime diagnosis; current 0-stream evidence is not a reason to manually edit or enable/disable the provider. Complete the source-pinned FrenchStream Learning oracle separately, retain strict identity + native playback gates.
+
 ## 2026-12-01 — Exact Quick-positive TMDB/episode is required before client-negative attribution
 
 - Audited Deep health_check.mjs: Quick samples rotating movie/TV/anime fixtures. The subsequent Learning client Lab may select a *different* work (FrenchStream last used Death Note S01E01), so a Quick-positive aggregate and client-empty result is NOT automatically a verified client mismatch.

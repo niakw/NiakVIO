@@ -21,6 +21,19 @@ assert "fixed_batch=false" in orchestrator
 assert "native_catalog_miss_rotation.py" in orchestrator
 assert "for seed_fixture" in orchestrator
 assert "count-per-lane 6" not in orchestrator
+# The official targeted Neko-sama run 46747254012 exhausted 31 alternate
+# anime fixtures on an identical published bundle and still returned 0 media.
+# A bounded sample must stop before an entire catalogue becomes an expensive
+# repeated network zero. This is diagnostic budget, never proof of provider failure.
+assert 'case "${NIAKVIO_TARGET_PROVIDER:-declared-type}"' in orchestrator
+assert 'DEFAULT_MAX_ROTATIONS=4' in orchestrator
+assert 'DEFAULT_MAX_ROTATIONS=12' in orchestrator
+assert 'MAX_ROTATIONS="${NIAKVIO_ADAPTIVE_MAX_ROTATIONS_PER_SEED:-$DEFAULT_MAX_ROTATIONS}"' in orchestrator
+assert 'attempt >= MAX_ROTATIONS' in orchestrator
+assert 'reason=bounded_sample_complete' in orchestrator
+assert 'functional_proof=false' in orchestrator
+assert 'MAX_ROTATIONS > 12' in orchestrator
+
 
 planner = (ROOT / "scripts/native_catalog_miss_rotation.py").read_text(encoding="utf-8")
 assert 'state["zero"] and not state["positive"] and not state["error"] and not state["skip"]' in planner

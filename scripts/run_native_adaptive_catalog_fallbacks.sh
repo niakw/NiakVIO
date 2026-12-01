@@ -11,6 +11,19 @@ NIAKVIO="${WORKSPACE}/niakvio"
 PLANNER="${NIAKVIO}/scripts/native_catalog_miss_rotation.py"
 STREAM_SCOPE="${NIAKVIO_ADAPTIVE_STREAM_SCOPE:-1}"
 SEED="${NIAKVIO_CORPUS_SEED:-${GITHUB_RUN_ID:-0}}"
+# A single targeted provider must not replay the entire 30+ work catalogue
+# merely because every result is a clean zero. That only multiplies an
+# unattributed network/runtime failure and can consume hours of CI.
+# General catalogue discovery gets a larger, still bounded coverage sample.
+case "${NIAKVIO_TARGET_PROVIDER:-declared-type}" in
+  ""|declared-type|all|fixture) DEFAULT_MAX_ROTATIONS=12 ;;
+  *) DEFAULT_MAX_ROTATIONS=4 ;;
+esac
+MAX_ROTATIONS="${NIAKVIO_ADAPTIVE_MAX_ROTATIONS_PER_SEED:-$DEFAULT_MAX_ROTATIONS}"
+if ! [[ "$MAX_ROTATIONS" =~ ^[0-9]+$ ]] || (( MAX_ROTATIONS < 1 || MAX_ROTATIONS > 12 )); then
+  echo "invalid NIAKVIO_ADAPTIVE_MAX_ROTATIONS_PER_SEED: expected 1..12" >&2
+  exit 2
+fi
 STATE_ROOT="${WORKSPACE}/native-evidence/${CLIENT}/adaptive-catalog"
 mkdir -p "$STATE_ROOT"
 
@@ -60,6 +73,10 @@ for seed_fixture in "${SEEDS[@]}"; do
   USED=("$seed_fixture")
   attempt=0
   while true; do
+    if (( attempt >= MAX_ROTATIONS )); then
+      echo "FIELD_NATIVE_ADAPTIVE_CATALOG_STOP client=$CLIENT seed=$seed_fixture fixture=$current reason=bounded_sample_complete rotations=$attempt max_per_seed=$MAX_ROTATIONS provider=${NIAKVIO_TARGET_PROVIDER:-declared-type} functional_proof=false"
+      break
+    fi
     current_log="$(log_for "$current")"
     if [[ ! -s "$current_log" ]]; then
       echo "FIELD_NATIVE_ADAPTIVE_CATALOG_STOP client=$CLIENT fixture=$current reason=missing_log"
@@ -102,4 +119,4 @@ for seed_fixture in "${SEEDS[@]}"; do
   done
 done
 
-echo "FIELD_NATIVE_ADAPTIVE_CATALOG_DONE client=$CLIENT seeds=${#SEEDS[@]} rotations=$TOTAL_ROTATIONS fixed_batch=false rule=clean_zero_only"
+echo "FIELD_NATIVE_ADAPTIVE_CATALOG_DONE client=$CLIENT seeds=${#SEEDS[@]} rotations=$TOTAL_ROTATIONS max_per_seed=$MAX_ROTATIONS fixed_batch=false rule=clean_zero_only bounded=true functional_proof=false"
