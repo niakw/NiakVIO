@@ -206,7 +206,7 @@ assert 'FIELD_PROVIDER_LIFECYCLE_AUTOPILOT stable_catalogue=true' in workflow
 assert 'gh workflow run provider-brain-autopilot.yml' in workflow
 assert "FIELD_PROVIDER_LIFECYCLE_RELEASE_FINALIZE_DISPATCH sha=$transition_sha" in commit_block
 assert 'transition_base="$(git rev-parse HEAD^)"' in commit_block
-assert 'git fetch origin "${{ github.ref_name }}"' in commit_block
+assert 'git fetch --quiet origin "${{ github.ref_name }}"' in commit_block
 assert "FIELD_PROVIDER_LIFECYCLE_SUPERSEDED" in commit_block
 assert "scripts/lifecycle_concurrent_rebase_guard.py" in commit_block
 assert 'git -c rerere.enabled=false rebase --onto "$remote_sha" "$transition_base"' in commit_block
