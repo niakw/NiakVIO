@@ -63,4 +63,17 @@ assert 'sanitize_native_plugin_console.py' in runner
 assert 'adb logcat -d -v brief' in runner
 assert '>> "$LOG"' in runner
 assert 'raw_content_logged=false' in runner
+
+# The continuous Android TV logcat capture must never persist raw runtime
+# fetch messages (API keys / signed stream URLs). The transient, bounded
+# console diagnostic sanitizer is a separate collector.
+for capture_path in (
+    "scripts/run_native_corpus_tv_suite.sh",
+    "scripts/run_native_catalog_fallback_tv.sh",
+):
+    capture = (ROOT / capture_path).read_text(encoding="utf-8")
+    assert "adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V '*:S'" in capture, capture_path
+    assert "PluginRuntime:V" not in capture, capture_path
+    assert "Plugin:V" not in capture, capture_path
+
 print("Native QuickJS console sanitizer strips all raw media URLs and messages")

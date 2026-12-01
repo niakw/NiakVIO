@@ -199,7 +199,10 @@ for fixture in "${FIXTURES[@]}"; do
     rm -f "$IDENTITY_SIDECAR_FILE"
   fi
   adb logcat -c || true
-  adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V PluginRuntime:V Plugin:V '*:S' > >(tee "$LOG") 2>&1 &
+    # Save only structured official test events. Raw runtime/provider logcat
+    # can contain API credentials and signed media URLs; transient console
+    # diagnostics have a separate, enum-only sanitizer.
+  adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V '*:S' > >(tee "$LOG") 2>&1 &
   LOGCAT_PID=$!
   bash "$FRONTEND_WATCHER" tv "$FRONT_DIR" "$FRONTEND_CAPTURE" > >(tee "$FRONT_LOG") 2>&1 &
   WATCH_PID=$!
