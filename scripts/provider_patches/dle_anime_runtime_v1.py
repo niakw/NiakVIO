@@ -32,17 +32,33 @@ WRAPPER = r'''
   function stripTags(v){var src=String(v==null?"":v),out="",inTag=false;for(var i=0;i<src.length;i++){var ch=src.charAt(i);if(ch==="<"){inTag=true;out+=" ";continue}if(ch===">"){inTag=false;continue}if(!inTag)out+=ch}return s(out).replace(/&(?:nbsp|amp|quot|#0*39);/gi," ").replace(/\s+/g," ").trim()}
   function absolute(v,base){try{return new URL(s(v).replace(/&amp;/gi,"&").replace(/\\\//g,"/"),base).toString()}catch(_e){return""}}
   function score(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;if(a===b)return 120;if(a.indexOf(b)>=0||b.indexOf(a)>=0)return 85;var aw=a.split(/\s+/),bw=b.split(/\s+/),n=0;for(var i=0;i<bw.length;i++)if(bw[i].length>2&&aw.indexOf(bw[i])>=0)n+=14;return n}
+  /* NIAKVIO_DLE_ANIME_SOURCE_IDENTITY_V2 */
+  function titleSeason(v){var m=s(v).match(/(?:^|\s)(?:saison|season)\s*0*(\d{1,3})(?:\s|$)/i);return m?Number(m[1]):0}
+  function providerBaseTitle(v,season){
+    var raw=s(v),wanted=Math.max(1,Number(season)||1);if(!raw)return "";
+    var cleaned=raw.replace(new RegExp("\\s*(?:[-:|]\\s*)?(?:saison|season)\\s*0*"+wanted+"\\s*$","i"),"").replace(/\s+/g," ").trim();
+    return cleaned||raw
+  }
+  function sourceIdentityTitle(hit,q){
+    var raw=s(hit&&hit.title),base=providerBaseTitle(raw,q&&q.season),bn=norm(base),titles=arr(q&&q.titles);
+    if(!raw||!bn)return "";
+    var marked=titleSeason(raw),wanted=Math.max(1,Number(q&&q.season)||1);
+    if(marked&&marked!==wanted)return "";
+    for(var i=0;i<titles.length;i++)if(norm(titles[i])===bn)return base;
+    return ""
+  }
   function uniq(v){var o=[],seen=Object.create(null);for(var i=0;i<v.length;i++){var x=s(v[i]),k=norm(x);if(!x||!k||seen[k])continue;seen[k]=1;o.push(x)}return o}
   function request(args){
     var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g&&g.__nuvioMediaContext||{}}catch(_e){}
     var canonical=s((obj&&(obj.canonicalMediaType||obj.semanticType||obj.mediaType||obj.type))||ctx.canonicalMediaType||ctx.semanticType||args[1]||"tv").toLowerCase();
+    var identityMediaType=canonical==="anime"?"anime":((canonical==="series"||canonical==="tv")?"tv":"");
     if(canonical==="series"||canonical==="anime")canonical="tv";
     if(canonical==="movie")return null;
     var id=s((obj&&(obj.tmdbId||obj.tmdb_id||obj.id))||(typeof first==="string"?first:"")||ctx.tmdbId).replace(/^tmdb:/i,"").split(":")[0];
     if(!/^\d+$/.test(id))return [];
     var season=Number((obj&&obj.season)!=null?obj.season:args[2])||1,episode=Number((obj&&obj.episode)!=null?obj.episode:args[3])||1;
     var m=(obj&&obj.tmdbMetadata)||ctx.tmdbMetadata||{},titles=uniq([obj&&obj.title,obj&&obj.name,m.name,m.title,m.original_name,m.original_title,ctx.title]);
-    return {tmdbId:id,type:"tv",season:season,episode:episode,titles:titles};
+    return {tmdbId:id,type:"tv",identityMediaType:identityMediaType||"tv",season:season,episode:episode,titles:titles};
   }
   async function metadata(q){
     try{
@@ -70,10 +86,10 @@ WRAPPER = r'''
     while((m=cfg.exec(html||""))!==null&&out.length<100){var k=m[1]+"|"+norm(m[2]);if(!seen[k]){seen[k]=1;out.push({id:m[1],url:"",title:stripTags(m[2])})}}
     return out
   }
-  function bestCandidate(rows,title){var best=null,bestScore=0;for(var i=0;i<rows.length;i++){var r=rows[i],sc=score(r.title,title);if(sc>bestScore){best=r;bestScore=sc}}return bestScore>=42?best:null}
-  async function searchOne(title){
+  function bestCandidate(rows,title,season){var best=null,bestScore=0,wanted=Math.max(1,Number(season)||1);for(var i=0;i<rows.length;i++){var r=rows[i],marked=titleSeason(r.title);if(marked&&marked!==wanted)continue;var sc=score(providerBaseTitle(r.title,wanted),title)+(marked===wanted?40:0);if(sc>bestScore){best=r;bestScore=sc}}return bestScore>=42?best:null}
+  async function searchOne(title,season){
     var body="query="+encodeURIComponent(title)+"&page=1",res=await responseText(c.base+"/engine/ajax/search.php",{method:"POST",headers:Object.assign(headers(c.base+"/","text/html,*/*"),{"Content-Type":"application/x-www-form-urlencoded; charset=UTF-8"}),body:body});
-    if(!res||!res.text)return null;var rows=candidateWindows(res.text),best=bestCandidate(rows,title);if(!best)return null;
+    if(!res||!res.text)return null;var rows=candidateWindows(res.text),best=bestCandidate(rows,title,season);if(!best)return null;
     if(!best.id&&best.url){var detail=await responseText(best.url,{headers:headers(c.base+"/","text/html,*/*")});if(detail){var idm=detail.text.match(/(?:newsid|data-news-id|data-id)["'=:\s]+(\d{1,12})/i)||detail.text.match(/[?&]newsid=(\d{1,12})/i);if(idm)best.id=idm[1]}}
     return best&&best.id?best:null;
   }
@@ -91,13 +107,14 @@ WRAPPER = r'''
   }
   async function resolveDle(q){
     q=await metadata(q);if(!q.titles.length)return [];
-    var hit=null;for(var i=0;i<q.titles.length&&i<6&&!hit;i++)hit=await searchOne(q.titles[i]);if(!hit||!hit.id)return [];
+    var hit=null;for(var i=0;i<q.titles.length&&i<6&&!hit;i++)hit=await searchOne(q.titles[i],q.season);if(!hit||!hit.id)return [];
+    var sourceTitle=sourceIdentityTitle(hit,q);
     var ep=await responseJson(c.base+"/engine/ajax/manga_episodes_api.php?id="+encodeURIComponent(hit.id),{headers:headers(hit.url||c.base+"/","application/json,text/plain,*/*")});if(!ep||!ep.data)return [];
     var node=episodeNode(ep.data,q.episode);if(!node)return [];
     var players=[];collectUrls(node.value,hit.url||c.base+"/",players,0);if(!players.length)return [];
     var rows=[];if(typeof _crawlDirectMedia==="function")try{rows=await _crawlDirectMedia(players,hit.url||c.base+"/",3)}catch(_e){rows=[]}
     if(!Array.isArray(rows)||!rows.length){for(var p=0;p<players.length&&p<c.maxStreams;p++)rows.push({url:players[p],headers:{Referer:hit.url||c.base+"/"}})}
-    var out=[],seen=Object.create(null);for(var z=0;z<rows.length&&out.length<c.maxStreams;z++){var r=rows[z];if(!r||!/^https?:\/\//i.test(s(r.url))||seen[r.url])continue;seen[r.url]=1;r.provider=c.provider;r.name=r.name||c.name;r.title=r.title||c.name+" | "+node.language;r.language=r.language||node.language;out.push(r)}return out
+    var out=[],seen=Object.create(null);for(var z=0;z<rows.length&&out.length<c.maxStreams;z++){var r=rows[z];if(!r||!/^https?:\/\//i.test(s(r.url))||seen[r.url])continue;seen[r.url]=1;r.provider=c.provider;r.name=r.name||c.name;r.title=r.title||c.name+" | "+node.language;r.language=r.language||node.language;if(sourceTitle){r.niakvioIdentityAuthority="provider-source-coordinate-v1";r.niakvioIdentitySourceTitle=sourceTitle;r.niakvioIdentityMediaType=q.identityMediaType;r.niakvioIdentitySeason=q.season;r.niakvioIdentityEpisode=q.episode;r.niakvioPresentationOnly=true}out.push(r)}return out
   }
   async function resolve(args,_ctx){var q=request(args);if(q===null)return null;if(!q||!q.tmdbId)return [];return await resolveDle(q)}
   try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:c.provider,resolve:resolve}}catch(_e){}
@@ -128,6 +145,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "episodesContract": "GET /engine/ajax/manga_episodes_api.php?id=<local-news-id>",
             "mediaResolution": "existing-bounded-direct-media-crawler",
             "runtimeResolverRegistration": True,
+            "sourceIdentity": "provider-source-coordinate-v1-season-aware-visible-title-v2",
             "coreFinalOutputOwnership": True,
             "signedMediaPersisted": False,
             "legacyExecutableSeed": False,
