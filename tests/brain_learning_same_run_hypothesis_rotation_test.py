@@ -47,10 +47,32 @@ architecture_plan["action"] = "collect-more-evidence"
 architecture_plan["allowedProfiles"] = []
 assert module.repair_method_fingerprints(architecture_debt, []) == []
 
+# The anti-loop guard now compares causal experiment identities (variant,
+# generation, strategy fingerprints), not just method names.
+plan0 = report(0)["brain"]["plans"]["aio:demo"]
+plan1 = report(1)["brain"]["plans"]["aio:demo"]
+plan2 = report(0, 2)["brain"]["plans"]["aio:demo"]
+attempt = {
+    "attemptedProfiles": ["adaptive_runtime_recovery"],
+    "attemptedMethods": ["mutation-a"],
+}
+identity0 = module.learning_attempt_identity(plan0, attempt)
+assert identity0
+assert identity0 == module.learning_attempt_identity(plan0, attempt)
+assert identity0 != module.learning_attempt_identity(plan1, attempt)
+assert identity0 != module.learning_attempt_identity(plan2, attempt)
+assert identity0 != module.learning_attempt_identity(
+    plan0, {**attempt, "attemptedMethods": ["mutation-b"]}
+)
+assert module.learning_attempt_identity(architecture_plan, {
+    "attemptedProfiles": [], "attemptedMethods": [],
+}) == ()
+
 source = SCRIPT.read_text(encoding="utf-8")
-assert 'method_set = tuple(repair["attemptedMethods"])' in source
+assert "experiment_identity = learning_attempt_identity(provider_plan, repair)" in source
+assert "if not experiment_identity or experiment_identity in seen_experiment_identities:" in source
+assert "seen_experiment_identities.add(experiment_identity)" in source
 assert '"attemptedMethods": repair["attemptedMethods"]' in source
-assert 'if method_set in seen_method_sets or not method_set:' in source
 assert 'if repair["accepted"] == 0:\n                    continue' in source
 assert 'if repair["accepted"] == 0:\n                    break' not in source
 
