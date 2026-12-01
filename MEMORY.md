@@ -2256,3 +2256,8 @@
 - Renforcement générique préparé : `brain_force_representative_plan_guard.py` résout le provider dans les quatre manifests, exige un fichier courant unique, calcule son SHA-256 et refuse le FORCE si l'attempt `generated` du provider/profil exact possède un autre `parentSha256`. Le workflow active ce garde automatiquement pour tout representative FORCE.
 - Le diagnostic de topologie 404 reste diagnostic-only; il ne sera interprété que si le current-parent gate passe. **0 nouvelle réparation fonctionnelle certifiée**.
 
+## 2026-12-01 — Shuttletv retry 266 : premier replay autoritaire sur parent V36 courant
+- Les retries 263–265, dont [46530180692](https://github.com/niakw/NiakVIO/actions/runs/46530180692), restent utiles historiquement mais sont supersédés comme preuve current-byte après la rematérialisation ProviderBase V36 de Shuttletv.
+- Brain `08558f80` impose désormais que le `parentSha256` de l'attempt exact corresponde au fichier provider unique réellement projeté par les quatre manifests. Qualification exacte : Overrides `46574486438` SUCCESS, Non-Regression `46574486405` SUCCESS, Verify `46574486423` SUCCESS, CORE `46574486417` SUCCESS, CodeQL `46574486397` SUCCESS. Les descendants `669d7a68` et `5807b014` ne changent que l'evidence/lifecycle.
+- Retry 266 reste diagnostic-only : exact `player_response_continuation_v1`, aucune modification de requête. S'il reproduit des 404, la topologie sanitizée `9e0b3b37` doit attribuer chaque 404 à une classe de pathname/query avant toute évolution de `staticExpr/jsStaticUrlCandidates`.
+- Autorité produit inchangée : **0 nouvelle réparation fonctionnelle certifiée** tant qu'aucun média terminal identité-correcte n'est rematérialisé puis décodé sur NuvioTV.
