@@ -26,16 +26,20 @@ function main(){
   const players=new Map();
   const transports=new Map();
   for(const line of lines){
-    const f=fields(line);
-    if(line.startsWith('FIELD_NATIVE_PROVIDER_LOAD_RESULT ')){
+    // Android logcat prepends priority/tag/PID; standalone fixture logs do not.
+    // Strip only a bounded, canonical logcat prefix: arbitrary text must not
+    // forge provider digests or playback evidence for the strict join gate.
+    const record=line.replace(/^[VDIWEF]\/[^:\r\n]{1,160}:\s*(?=FIELD_NATIVE_)/,'');
+    const f=fields(record);
+    if(record.startsWith('FIELD_NATIVE_PROVIDER_LOAD_RESULT ')){
       if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
       if(f.metadata_match!=='true')continue;
       if(shaOk(f.code_sha256))loadedDigest=f.code_sha256;
-    }else if(line.startsWith('FIELD_NATIVE_ROW ')){
+    }else if(record.startsWith('FIELD_NATIVE_ROW ')){
       if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
       const index=Number(f.index||-1);
       if(Number.isInteger(index)&&index>=0&&shaOk(f.stream_sha256))nativeRows.set(index,f.stream_sha256);
-    }else if(line.startsWith('FIELD_NATIVE_PLAYER ')){
+    }else if(record.startsWith('FIELD_NATIVE_PLAYER ')){
       if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
       const index=Number(f.index||-1);
       if(!Number.isInteger(index)||index<0)continue;
@@ -47,7 +51,7 @@ function main(){
         audioTrackCount:Number(f.audio_track_count||-1),diagnosticPlayed:f.diagnostic_played==='true',
         productionSurface:f.production_surface==='true',
       });
-    }else if(line.startsWith('FIELD_NATIVE_TRANSPORT ')){
+    }else if(record.startsWith('FIELD_NATIVE_TRANSPORT ')){
       if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
       const index=Number(f.index||0);
       transports.set(index,{state:String(f.state||'unknown'),kind:String(f.kind||'unknown'),status:Number(f.status||0),extm3u:f.extm3u==='true'});
