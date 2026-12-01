@@ -63,8 +63,9 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
     '</script><script src="/assets/reader.js"></script><script src="https://evil.example/redirect.js"></script></html>');
   if(/^https:\/\/player\.example\/api\/noise-\d+$/.test(url))
     return response(url,'text/html','<html>noise-only</html>');
+  if(url==='https://player.example/api/config-media')return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
   if(url==='https://player.example/assets/reader.js')return response(url,'application/javascript',
-    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl;e.post(mediaRoute,{file:"fixture-id"});e.get("/watch/bootstrap");e.get("/embed/bootstrap");e.get("/display");e.get("/account/watch/private");e.get("/login");e.post("/comment",{video:"fixture-id"});const joinedPath=["/api/","array-join"].join("");const dynamicJoined=["/api/",unknownRuntime].join("");e.get(joinedPath);e.get(dynamicJoined);e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
+    'const e={post:function(){},get:function(){}},noise="ignored",mediaRoute=runtimeFlag?"/api/session":"/api/session-alt",lateRoute=runtimeConfig.mediaUrl,safeRoutes={api:{media:"/api/config-media"}},memberRoute=safeRoutes.api.media,badRoutes={media:"https://evil.example/api/media"},badMember=badRoutes.media;e.get(memberRoute);e.get(badMember);e.post(mediaRoute,{file:"fixture-id"});e.get("/watch/bootstrap");e.get("/embed/bootstrap");e.get("/display");e.get("/account/watch/private");e.get("/login");e.post("/comment",{video:"fixture-id"});const joinedPath=["/api/","array-join"].join("");const dynamicJoined=["/api/",unknownRuntime].join("");e.get(joinedPath);e.get(dynamicJoined);e.get(lateRoute);e.get(runtimeConfig.mediaUrl);');
   if(url==='https://player.example/watch/bootstrap')
     return response(url,'text/plain','',302,{'location':'/api/session'});
   if(url==='https://player.example/embed/bootstrap')
@@ -123,6 +124,12 @@ joined_url = "https://player.example/api/array-join"
 assert not any(row["url"] == joined_url for row in old["calls"]), old
 assert len([row for row in new["calls"] if row["url"] == joined_url and row["method"] == "GET"]) == 1, new
 assert not any("unknownRuntime" in row["url"] for row in new["calls"]), new
+# Bounded literal object/member aliases are statically resolvable. Earlier
+# script bootstrap could not follow this indirection, and no dynamic window
+# property or cross-origin literal may be executed.
+assert not any(row["url"] == "https://player.example/api/config-media" for row in old["calls"]), old
+assert len([row for row in new["calls"] if row["url"] == "https://player.example/api/config-media" and row["method"] == "GET"]) == 1, new
+assert not any("evil.example" in row["url"] for row in new["calls"]), new
 assert not any(
     str(row.get("url") or "").startswith("https://cdn.example/")
     and row.get("isDirect") is True
