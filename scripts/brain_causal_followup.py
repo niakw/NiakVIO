@@ -227,6 +227,10 @@ def player_response_followup(
             continue
         if not kinds or "media" in kinds or kinds - {"html", "json", "javascript", "text"}:
             continue
+        execution = row.get("lastExecutionEvidence") if isinstance(row.get("lastExecutionEvidence"), dict) else {}
+        if _bounded_int(execution.get("identityContradictionsAfter")) > _bounded_int(execution.get("identityContradictionsBefore")):
+            # Wrong movie/episode cannot become the seed for a new player script.
+            continue
 
         # An actually reached HTML player has script resources that can own
         # the missing terminal request. Generic document mining inspects the

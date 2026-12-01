@@ -222,6 +222,12 @@ def merge_summary(
                     "preferredNewPlayerResponseKinds": list(preferred.get("newPlayerResponseKinds") or []),
                     "preferredPlayerResponseFields": list(preferred.get("playerResponseFields") or []),
                     "preferredNewPlayerResponseFields": list(preferred.get("newPlayerResponseFields") or []),
+                    # Research handoff remains bounded counters and enum origins only.
+                    "preferredPlayerScriptResourceCount": int(preferred.get("playerScriptResourceCount") or 0),
+                    "preferredPlayerScriptResourceDelta": int(preferred.get("playerScriptResourceDelta") or 0),
+                    "preferredExternalScriptBootstrapRequestCount": int(preferred.get("externalScriptBootstrapRequestCount") or 0),
+                    "preferredExternalScriptBootstrapRequestDelta": int(preferred.get("externalScriptBootstrapRequestDelta") or 0),
+                    "preferredPlayerScriptResourceOrigins": list(preferred.get("playerScriptResourceOrigins") or []),
                 })
         if remat_summary:
             before_row = remat_before.get(provider)

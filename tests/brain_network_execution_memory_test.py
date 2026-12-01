@@ -1262,6 +1262,7 @@ for forbidden_delta in (
     assert follow and follow["profile"] == "document_request_contract_mining_v2", follow
 assert script_causal_choice({**script_player_progress, "executionObserved": False}) is None
 assert script_causal_choice({**script_player_progress, "causalExerciseObserved": False}) is None
+assert script_causal_choice({**script_player_progress, "lastExecutionEvidence": {"identityContradictionsBefore": 0, "identityContradictionsAfter": 1}}) is None
 # No raw addresses or cookies may survive the causal handoff.
 unsafe_script = {**script_player_progress,
                  "networkExecutionSummary": {

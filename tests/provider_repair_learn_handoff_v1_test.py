@@ -100,6 +100,51 @@ assert fast["providers"]["exhausted"]["preferredNewPlayerResponseFields"]==[
 assert "preferredProfile" not in fast["providers"]["remaining-one"],fast
 assert "http" not in json.dumps(fast).casefold(),fast
 
+# Persist sanitized expert evidence of executable player-script debt. A stale
+# run may not grant publication, replay or current-byte authority by itself.
+script_summary = {
+    "sourceCensusRunId": "census-script-v1",
+    "sourceCensusSha": "a" * 40,
+    "selectedProviders": ["script-representative"],
+    "validatedProviders": [],
+    "brainDeferredLearningProviders": ["script-representative"],
+    "learnHandoffProviders": ["script-representative"],
+    "brainLearningPreferredHandoffs": {
+        "script-representative": {
+            "profile": "external_player_script_request_bootstrap_v1",
+            "failureClass": "media_extraction_gap",
+            "reason": "player_html_has_unfetched_same_origin_script_resources",
+            "sourceProfile": "adaptive_runtime_recovery",
+            "deepestStage": "player",
+            "providerRequestCount": 292,
+            "successfulProviderRequestCount": 288,
+            "successfulPlayerResponseCount": 80,
+            "providerRequestDelta": 197,
+            "successfulProviderRequestDelta": 193,
+            "successfulPlayerResponseDelta": 80,
+            "playerResponseKinds": ["html"],
+            "playerScriptResourceCount": 80,
+            "playerScriptResourceDelta": 80,
+            "externalScriptBootstrapRequestCount": 0,
+            "externalScriptBootstrapRequestDelta": 0,
+            "playerScriptResourceOrigins": ["same_origin", "cross_origin", "https://must-not-persist.invalid"],
+            "proofAuthority": False,
+            "publicationAuthority": False,
+        },
+    },
+}
+script_result = module.merge_summary({"providers": {}}, script_summary, run_id="46677392411")
+script_row = script_result["providers"]["script-representative"]
+assert script_row["preferredProfile"] == "external_player_script_request_bootstrap_v1"
+assert script_row["preferredFailureClass"] == "media_extraction_gap"
+assert script_row["preferredReason"] == "player_html_has_unfetched_same_origin_script_resources"
+assert script_row["preferredPlayerScriptResourceCount"] == 80
+assert script_row["preferredPlayerScriptResourceDelta"] == 80
+assert script_row["preferredExternalScriptBootstrapRequestCount"] == 0
+assert script_row["preferredPlayerScriptResourceOrigins"] == ["cross_origin", "same_origin"]
+assert script_row["publicationAllowed"] is False
+assert "https://" not in json.dumps(script_result).casefold()
+
 
 # Fast Repair schema v2 may intentionally leave family siblings unvisited. The
 # explicit handoff list is therefore authoritative even when brainRemaining
