@@ -279,6 +279,61 @@ assert playable["successes"] == 1, playable
 assert playable["failures"] == 0 and playable["consecutiveFailures"] == 0, playable
 assert playable["lastOutcome"] == "accepted", playable
 
+# Real 46710792051 FshareTV: Quick accepted a 0->6 improvement, but its
+# two-stream per-client Lab was non-authoritative. The previous ledger
+# incorrectly stored successes=1 and resolved=true despite the strict
+# proposal properly rejecting it. This MUST remain an identity-safe,
+# source-pinned diagnostic candidate only until official native/deep proof.
+provisional_quick = {
+    **accepted_repair,
+    "report": {"rounds": [{
+        "attempts": [{"profile": "chain_terminal_extractor_v1_g3", "status": "generated"}],
+        "accepted": [{
+            "profile": "chain_terminal_extractor_v1_g3",
+            "reason": "provisional_quick_runtime_improvement",
+            "streams_playable_after": 6,
+            "durable_promotion_eligible": False,
+            "identity_strict_reason": "identity_gate:no_positive_content_identity_proof",
+            "sha256": "b" * 64,
+            "brain_plan": {**plan, "parentArtifactSha256": "a" * 64},
+        }],
+        "exploration_progress": [],
+        "rejected": [],
+    }]},
+}
+quick_lab = {
+    "status": "playable", "labMode": "learning-quick",
+    "coreIsAuthoritative": False, "firstDeclaredType": "movie",
+}
+quick_rows = queue.phase_experiment_entries(
+    "synthetic-ledger", plan, provisional_quick, quick_lab,
+)
+assert len(quick_rows) == 1, quick_rows
+quick_row = quick_rows[0]
+assert quick_row["successes"] == 0 and quick_row["failures"] == 0, quick_row
+assert quick_row["progresses"] == 1, quick_row
+assert quick_row["lastOutcome"] == "provisional_quick_candidate_unverified", quick_row
+assert quick_row["lastReason"] == "quick_candidate_requires_strict_identity_and_native_replay", quick_row
+assert queue.positive_learning_candidate_proof(provisional_quick, quick_lab) == "provisional"
+assert queue.positive_learning_candidate_proof(provisional_quick, {"status": "unresolved"}) == "none"
+assert queue.positive_learning_candidate_proof(accepted_repair, quick_lab) == "durable"
+quick_descriptor = queue.provisional_replay_descriptor(
+    "synthetic-ledger", plan, provisional_quick, quick_lab,
+)
+assert quick_descriptor == {
+    "providerId": "synthetic-ledger",
+    "profile": "chain_terminal_extractor_v1_g3",
+    "parentArtifactSha256": "a" * 64,
+    "candidateSha256": "b" * 64,
+    "fixtureType": "movie",
+    "reason": "quick_candidate_requires_strict_identity_and_native_replay",
+    "publicationAllowed": False,
+    "proofAuthority": False,
+}, quick_descriptor
+assert queue.provisional_replay_descriptor(
+    "synthetic-ledger", plan, provisional_quick, {"status": "unresolved"},
+) is None
+
 slice_exhausted = queue.phase_experiment_entries(
     "synthetic-ledger",
     plan,

@@ -303,6 +303,65 @@ def repair_parent_baseline_contradiction(
     }
 
 
+def positive_learning_candidate_proof(
+    repair: dict[str, Any], final_lab: dict[str, Any] | None,
+) -> str:
+    """Distinguish exploratory Quick playback from durable Deep acceptance.
+
+    Quick Lab is not a native reader and cannot promote an otherwise provisional
+    Repair event. A durable accepted Deep event plus successful independent
+    Learning Lab may qualify for a next strict gate, never publication directly.
+    """
+    if not isinstance(final_lab, dict) or final_lab.get("status") != "playable":
+        return "none"
+    report = repair.get("report") if isinstance(repair.get("report"), dict) else {}
+    accepted = [
+        event
+        for round_row in report.get("rounds") or []
+        if isinstance(round_row, dict)
+        for event in round_row.get("accepted") or []
+        if isinstance(event, dict)
+    ]
+    if any(durable_accepted_event(event) for event in accepted):
+        return "durable"
+    if any(provisional_accepted_event(event) for event in accepted):
+        return "provisional"
+    return "none"
+
+
+def provisional_replay_descriptor(
+    provider_id: str, plan: dict[str, Any], repair: dict[str, Any],
+    final_lab: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Retain only immutable candidate identifiers for a later strict replay."""
+    if positive_learning_candidate_proof(repair, final_lab) != "provisional":
+        return None
+    report = repair.get("report") if isinstance(repair.get("report"), dict) else {}
+    for round_row in reversed(report.get("rounds") or []):
+        if not isinstance(round_row, dict):
+            continue
+        for event in reversed(round_row.get("accepted") or []):
+            if not isinstance(event, dict) or not provisional_accepted_event(event):
+                continue
+            fingerprint = str(event.get("sha256") or "").strip().casefold()
+            parent = str(
+                (event.get("brain_plan") or {}).get("parentArtifactSha256")
+                if isinstance(event.get("brain_plan"), dict) else ""
+            ).strip().casefold() or str(plan.get("parentArtifactSha256") or "").strip().casefold()
+            profile = str(event.get("profile") or "").strip().casefold()
+            return {
+                "providerId": norm(provider_id),
+                "profile": profile if re.fullmatch(r"[a-z][a-z0-9_]{0,95}", profile) else "",
+                "parentArtifactSha256": parent if re.fullmatch(r"[0-9a-f]{64}", parent) else "",
+                "candidateSha256": fingerprint if re.fullmatch(r"[0-9a-f]{64}", fingerprint) else "",
+                "fixtureType": str(final_lab.get("firstDeclaredType") or "") if isinstance(final_lab, dict) else "",
+                "reason": "quick_candidate_requires_strict_identity_and_native_replay",
+                "publicationAllowed": False,
+                "proofAuthority": False,
+            }
+    return None
+
+
 def phase_experiment_entries(
     provider_id: str,
     plan: dict[str, Any],
@@ -403,7 +462,11 @@ def phase_experiment_entries(
         ).strip()
         failure_class = str(effective_plan.get("failureClass") or "unknown_failure").strip()
 
-        success_count = len(accepted) if playable else 0
+        # A quick sandbox acceptance must remain provisional, even when all
+        # of its capped Lab probes pass. Only durable Deep events count as
+        # positive skill memory and may influence later production selection.
+        provisional_accepted = [event for event in accepted if provisional_accepted_event(event)]
+        success_count = sum(durable_accepted_event(event) for event in accepted) if playable else 0
         failures = 0
         progresses = 0
         outcome = ""
@@ -419,6 +482,11 @@ def phase_experiment_entries(
             progresses = 0
             outcome = "executed_inconclusive"
             reason = "strict_lab_not_completed_due_fair_share_budget"
+        elif playable and provisional_accepted:
+            failures = 0
+            progresses = len(provisional_accepted)
+            outcome = "provisional_quick_candidate_unverified"
+            reason = "quick_candidate_requires_strict_identity_and_native_replay"
         elif success_count > 0:
             outcome = "accepted"
             reason = str(accepted[-1].get("reason") or "strict_playable_stream_improvement")
@@ -478,7 +546,7 @@ def phase_experiment_entries(
             strategy_causal_exercise_observed(profile, network_execution, network_execution_delta)
             if execution_observed else False
         )
-        if execution_observed and success_count == 0 and causal_exercise is not True:
+        if execution_observed and success_count == 0 and not (playable and provisional_accepted) and causal_exercise is not True:
             # The candidate bytes ran, but the strategy never reached the
             # evidence boundary declared by its Bloc contract. Persist the run
             # as diagnostic/inconclusive rather than poisoning negative memory.
@@ -3402,6 +3470,8 @@ def main() -> int:
             seen_experiment_identities: set[tuple[str, ...]] = set()
             final_lab: dict[str, Any] | None = None
             resolved = False
+            provisional_strict_replay = False
+            provisional_descriptor: dict[str, Any] | None = None
             attempts_this_phase = 0
     
             while time.time() < work_deadline and not (
@@ -3945,8 +4015,31 @@ def main() -> int:
                         )
                         write_json(phase_learning_state_path, phase_learning_state)
     
-                if final_lab.get("status") == "playable":
+                positive_proof = positive_learning_candidate_proof(repair, final_lab)
+                if positive_proof == "durable":
                     resolved = True
+                    break
+                if positive_proof == "provisional":
+                    # Preserve a potentially good executable candidate without
+                    # declaring a provider repaired or re-running identical
+                    # quick profiles. Strict identity + official native playback
+                    # remains a separate required next step.
+                    provisional_strict_replay = True
+                    provisional_descriptor = provisional_replay_descriptor(
+                        provider_id, provider_plan, repair, final_lab,
+                    )
+                    state["lastStatus"] = "strict_lab_replay_required"
+                    state["strictReplayRequired"] = True
+                    state["provisionalCandidate"] = provisional_descriptor or {}
+                    print(
+                        "FIELD_BRAIN_PROVISIONAL_STRICT_REPLAY_PENDING "
+                        f"provider={provider_id} "
+                        f"profile={(provisional_descriptor or {}).get('profile') or 'unknown'} "
+                        f"candidate_sha={(provisional_descriptor or {}).get('candidateSha256') or 'unknown'} "
+                        "quick_lab_playable=true native_reader_verified=false "
+                        "memory_success=false publication=false",
+                        flush=True,
+                    )
                     break
     
                 # If the Core did not initially suspect an access problem but the
@@ -4031,7 +4124,7 @@ def main() -> int:
                     state["lastStatus"] = "stage_refresh_blocked"
                 state["lastStageRefresh"] = copy.deepcopy(route_refresh)
             processed.append(provider_id)
-            if not resolved:
+            if not resolved and not provisional_strict_replay:
                 retry_next.append(provider_id)
             run_results.append({
                 "provider": provider_id,
@@ -4039,6 +4132,8 @@ def main() -> int:
                 "routeSearch": route,
                 "routeRefresh": route_refresh,
                 "resolved": resolved,
+                "strictReplayRequired": provisional_strict_replay,
+                "provisionalCandidate": provisional_descriptor or {},
                 "attempts": provider_attempts,
                 "finalLab": final_lab,
             })
@@ -4072,6 +4167,18 @@ def main() -> int:
             lab_session.close()
 
     remaining_order = [pid for pid in order if pid not in processed]
+    # Provisional positive candidates need an external strict/native verifier,
+    # not another identical quick Learning retry in the ordinary queue.
+    strict_replay_candidates = [
+        row["provisionalCandidate"]
+        for row in run_results
+        if isinstance(row, dict)
+        and row.get("strictReplayRequired") is True
+        and isinstance(row.get("provisionalCandidate"), dict)
+        and row["provisionalCandidate"].get("providerId")
+    ]
+    queue["strictReplayCandidates"] = strict_replay_candidates
+    queue["strictReplayProviderCount"] = len(strict_replay_candidates)
     queue["retryProviders"] = unique(retry_next)
     queue["pendingProviders"] = interleave(
         queue["retryProviders"],
@@ -4184,6 +4291,8 @@ def main() -> int:
         "budgetInterruptionProvider": interrupted_provider,
         "timeBudgetExhausted": queue["timeBudgetExhausted"],
         "retryProviders": queue["retryProviders"],
+        "strictReplayCandidates": strict_replay_candidates,
+        "strictReplayProviderCount": len(strict_replay_candidates),
         "hiddenFailureProviders": hidden_core_failures,
         "isolatedProviderRefreshFailures": queue["isolatedProviderRefreshFailures"],
         "results": run_results,
