@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "targetProviders": [
     "french-manga",
+    "papadustream",
     "primewire",
     "corsflix",
     "nakios",
@@ -9,22 +10,22 @@
     "anikototv",
     "67movies",
     "frenchstream",
-    "anime-sama",
-    "french-anime"
+    "anime-sama"
   ],
   "waves": 3,
   "timeBudgetSeconds": 2400,
   "maxRoundsPerBatch": 2,
   "publishValidated": true,
-  "architectureForce": false,
-  "reason": "First 10-provider Brain-first causal cohort, prioritize closest-to-proof candidates (French Manga extraction, PrimeWire/Corsflix/Nakios chain, Moiflix/AnikotoTV route), follow with lookup zero (67movies/FrenchStream), timeout (Anime-Sama) and network/WAF (French-Anime) as diagnostic-only until transport reproduced. Shuttletv deferred: several exact negative attempts and no player continuation exercise; do not loop identical strategy. Strict 3 waves x 2 deep rounds, current manifest bytes, distinct fingerprints, bounded worker/family frontier, persisted negative trials, source-pinned retest and terminal identity/decoding required for publication. Report zero repairs if no validated candidates.",
-  "sourceCensusRunId": "46668389548",
-  "sourceCensusSha": "7151e36f22db86eba27fc5152c136ef421ef3714",
+  "architectureForce": true,
+  "reason": "First 10 easiest causal targets: French-Manga positive candidate, Papadustream positive anime/tv and current sharded variant completeness gap, three chain-reached (PrimeWire/Corsflix/Nakios), two route-proven (Moiflix/AnikotoTV), then two lookup zeros (67movies/FrenchStream) and timeout Anime-Sama. Shuttletv negative repetition and WAF French-Anime deferred. Scoped architectureForce=true ONLY admits Papadustream current plan dynamicVariantProvider (no fixed preferred profile, no full-catalog force). Executes fixed Brain no-gain causal-method pivot bb03cd0, 3 waves x 2 rounds <=2400s, source-pinned tests, duplicate fingerprint suppression, keep original playable lanes, apply only compiled/identity-safe/terminal-verified current bytes with nonregression; report 0 repair if none.",
+  "sourceCensusRunId": "46675181662",
+  "sourceCensusSha": "06bfc3c3257967d790d38ca1c9360ea516846fd8",
   "requestedAt": "2026-12-01",
-  "retry": 78,
-  "requestedSourceParent": "b0152b2b9f9ed816bd0b462a3862e9ee0b192b42",
-  "cohortRole": "repair-first-ten-with-causal-proof-priority",
+  "retry": 79,
+  "requestedSourceParent": "e052982d843b2e0bfda51d61aa9e66411546f33d",
+  "cohortRole": "proof-priority-first-ten-brain-causal-v2",
   "deferredComplexProviders": [
-    "shuttletv"
+    "shuttletv",
+    "french-anime"
   ]
 }
