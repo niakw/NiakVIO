@@ -144,6 +144,26 @@ if ! [[ "$ROUTE_TIMEOUT_MINUTES" =~ ^[0-9]+$ ]] || (( ROUTE_TIMEOUT_MINUTES < 10
   exit 2
 fi
 MANIFEST_PATH="${NIAKVIO}/${TARGET_MANIFEST}"
+TARGETED_CANONICAL_FILTER=0
+# Targeted native experiments with no explicit fixture must sample the
+# provider's CANONICAL semantic lanes. A TV transport alias for anime never
+# forces an unrelated live-action series into the native proof denominator.
+if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" && "$TARGET_PROVIDER" != "declared-type" && -z "$TARGET_FIXTURES" && ( -z "$TARGET_FIXTURE" || "$TARGET_FIXTURE" = "all" ) ]]; then
+  SELECTED_CANONICAL_FIXTURES=()
+  args=(--manifest "$MANIFEST_PATH" --provider "$TARGET_PROVIDER")
+  for fixture in "${FIXTURES[@]}"; do args+=(--fixture "$fixture"); done
+  canonical_output="$(python3 "${NIAKVIO}/scripts/select_native_target_fixtures.py" "${args[@]}")" || {
+    echo "FIELD_NATIVE_TARGET_CORPUS_ERROR provider=$TARGET_PROVIDER reason=no_canonical_fixtures" >&2
+    exit 2
+  }
+  while IFS= read -r fixture; do
+    [[ -n "$fixture" ]] && SELECTED_CANONICAL_FIXTURES+=("$fixture")
+  done <<< "$canonical_output"
+  [[ ${#SELECTED_CANONICAL_FIXTURES[@]} -gt 0 ]] || exit 2
+  FIXTURES=("${SELECTED_CANONICAL_FIXTURES[@]}")
+  TARGETED_CANONICAL_FILTER=1
+  echo "FIELD_NATIVE_TARGET_CORPUS provider=$TARGET_PROVIDER canonical_only=true fixtures=${#FIXTURES[@]} names=${FIXTURES[*]} publication_authority=false"
+fi
 python3 "$LAB_TRANSPORT" "$TV_ROOT/app/src/androidTest/AndroidManifest.xml" || exit $?
 python3 "$INSTRUMENTER" tv "$TV_ROOT" || exit $?
 python3 "$REPOSITORY_HTTP_INSTRUMENTER" tv "$TV_ROOT" || exit $?
@@ -301,7 +321,7 @@ MATRIX_STATUS=0
 MATRIX_FIXTURE_ARGS=()
 # A focused request executes only its explicit fixture(s). Retain the
 # full all-declared-lanes gate for ordinary and rotating corpus runs.
-if [[ -n "$TARGET_FIXTURE" && "$TARGET_FIXTURE" != "all" || -n "$TARGET_FIXTURES" ]]; then
+if [[ ( -n "$TARGET_FIXTURE" && "$TARGET_FIXTURE" != "all" ) || -n "$TARGET_FIXTURES" || "$TARGETED_CANONICAL_FILTER" = "1" ]]; then
   for fixture in "${FIXTURES[@]}"; do
     MATRIX_FIXTURE_ARGS+=(--target-fixture "$fixture")
   done

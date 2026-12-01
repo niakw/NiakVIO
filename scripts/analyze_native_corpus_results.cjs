@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { streamIdentity, episodicIdentityRequired } = require('./nuvio_client_lab.cjs');
+const { canonicalFixture } = require('./native_corpus_fixture_resolution.cjs');
 const { releaseIdentityGuard } = require('./native_fixture_identity_guard.cjs');
 const { readerFailureClass, readerSignature, isReaderFailure } = require('./native_player_diagnostics.cjs');
 
@@ -19,9 +20,7 @@ const root = path.resolve(__dirname, '..');
 const config = JSON.parse(fs.readFileSync(path.join(root, '.github/triggers/nuvio-client-lab.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 const overrides = JSON.parse(fs.readFileSync(path.join(root, 'provider-overrides.json'), 'utf8'));
-const fixtureRow = (config.fixtures || []).find((row) => row && row.slug === fixtureSlug);
-if (!fixtureRow || !fixtureRow.fixture) throw new Error(`unknown corpus fixture: ${fixtureSlug}`);
-const fixture = fixtureRow.fixture;
+const fixture = canonicalFixture(root,fixtureSlug);
 const minimumDurationRatio = Number(config.policy?.minimum_duration_ratio || 0.55);
 const maximumDurationRatio = Number(config.policy?.maximum_duration_ratio || 1.8);
 const expectedDurationSeconds = Number(fixture.expectedDurationMinutes || 0) * 60 || null;

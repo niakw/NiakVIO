@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
+const { canonicalFixture } = require('./native_corpus_fixture_resolution.cjs');
 const {
   buildWorkerContext,
   parseWorkerOutput,
@@ -71,9 +72,7 @@ function main(){
   if(relative.startsWith('../')||!relative.startsWith('providers/')||!fs.statSync(providerPath).isFile()){
     throw new Error('active provider must resolve inside providers/');
   }
-  const lab=JSON.parse(fs.readFileSync(path.join(root,'.github/triggers/nuvio-client-lab.json'),'utf8'));
-  const fixture=findFixture(lab,fixtureSlug);
-  if(!fixture)throw new Error('unknown fixture: '+fixtureSlug);
+  const fixture=canonicalFixture(root,fixtureSlug);
   const providerArtifactSha256=sha256(fs.readFileSync(providerPath));
   const worker=runWorker(root,providerPath,fixture);
   const streams=Array.isArray(worker.streams)?worker.streams.slice(0,40):[];

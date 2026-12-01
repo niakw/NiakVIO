@@ -270,6 +270,10 @@ for needle in (
     assert needle in tv_loader, needle
 
 sidecar_path = ROOT / "scripts/native_provider_identity_sidecar.cjs"
+assert "select_native_target_fixtures.py" in tv_suite
+assert 'TARGETED_CANONICAL_FILTER=1' in tv_suite
+assert "canonicalFixture(root,fixtureSlug)" in sidecar_path.read_text(encoding="utf-8")
+assert "canonicalFixture(root,fixtureSlug)" in (ROOT / "scripts/analyze_native_corpus_results.cjs").read_text(encoding="utf-8")
 # The last native TV run spent 24 minutes compiling only to discover that
 # the identity sidecar was syntactically invalid before it could run.
 syntax = subprocess.run(["node", "--check", str(sidecar_path)], cwd=ROOT,
