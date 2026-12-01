@@ -334,7 +334,7 @@
         "authoritative_route_source",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:REGRESSION PROVIDER"
+        "current_status:ROUTE PROVEN"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -783,7 +783,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PROVIDER NETWORK BLOCKED"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1284,7 +1284,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PROVIDER NETWORK BLOCKED"
+        "current_status:ROUTE PROVEN"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1346,7 +1346,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:HARNESS MISMATCH"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1355,15 +1355,14 @@
       "statusRepairEligible": true,
       "repairEligible": false,
       "testedThisRun": true,
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
-      ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true
+      ]
     },
     {
       "provider": "emnexmovies",
@@ -1406,7 +1405,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PROVIDER NETWORK BLOCKED"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1524,7 +1523,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:HARNESS MISMATCH"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1774,7 +1773,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:HARNESS MISMATCH"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1876,7 +1875,7 @@
         "authoritative_route_source",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:HARNESS MISMATCH"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1940,7 +1939,9 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
-      "testedThisRun": true
+      "testedThisRun": true,
+      "targetedCensusRunId": "46672268436",
+      "targetedCensusSha": "dd4ff1f1a5cf3a2b1250a3aeda0541e65d751ead"
     },
     {
       "provider": "frenchstream",
@@ -2070,7 +2071,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:HARNESS MISMATCH"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -2229,16 +2230,16 @@
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
-      "authorityRepairEligible": false,
-      "authorityAction": "KEEP_DISABLED",
-      "authorityClass": "disabled",
-      "authorityConfidence": "terminal",
+      "authorityRepairEligible": true,
+      "authorityAction": "KEEP_BACKEND",
+      "authorityClass": "api-or-backend",
+      "authorityConfidence": "high",
       "authorityReasons": [
-        "already_disabled"
+        "structured_backend_authority"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "provider lifecycle/authority blocks Repair; keep disabled until a new authoritative provider address/backend is qualified",
+      "action": "lifecycle disabled; exclude from automatic Retest/Repair until authority re-enables it",
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
@@ -2284,7 +2285,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:HARNESS MISMATCH"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -2293,15 +2294,14 @@
       "statusRepairEligible": true,
       "repairEligible": false,
       "testedThisRun": true,
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
-      ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true
+      ]
     },
     {
       "provider": "kehflix",
@@ -2452,7 +2452,9 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": true
+      "testedThisRun": true,
+      "targetedCensusRunId": "46672268436",
+      "targetedCensusSha": "dd4ff1f1a5cf3a2b1250a3aeda0541e65d751ead"
     },
     {
       "provider": "latestmovies",
@@ -2541,7 +2543,7 @@
         "authoritative_route_source",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PROVIDER NETWORK BLOCKED"
+        "current_status:ROUTE PROVEN"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -2920,7 +2922,7 @@
       ],
       "dominantIssue": "provider_returned_streams",
       "searchProgress": [
-        "anime: 1 works tested / 0 retained misses"
+        "anime: 2 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
         "anime=chain_reached"
@@ -2944,7 +2946,9 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": true
+      "testedThisRun": true,
+      "targetedCensusRunId": "46672268436",
+      "targetedCensusSha": "dd4ff1f1a5cf3a2b1250a3aeda0541e65d751ead"
     },
     {
       "provider": "neobam",
@@ -3101,9 +3105,9 @@
     },
     {
       "provider": "papadustream",
-      "status": "PROOF REFRESH REQUIRED",
+      "status": "REGRESSION PROVIDER JS",
       "underlyingStatus": "",
-      "color": "🔹",
+      "color": "🟣",
       "declaredLanes": [
         "anime",
         "movie",
@@ -3121,13 +3125,13 @@
       ],
       "latestLaneVerdicts": [
         "anime=playable_unverified/provider_returned_streams",
-        "movie=playable_unverified/provider_returned_streams",
+        "movie=no_streams/provider_network_zero_result",
         "tv=playable_unverified/provider_returned_streams"
       ],
-      "dominantIssue": "provider_returned_streams×3",
+      "dominantIssue": "provider_returned_streams×2, provider_network_zero_result",
       "searchProgress": [
         "anime: 1 works tested / 0 retained misses",
-        "movie: 1 works tested / 0 retained misses",
+        "movie: 8 works tested / 1 retained misses",
         "tv: 1 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
@@ -3149,11 +3153,13 @@
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "refresh strict decoded/native playback proof and census authority; do not mutate provider bytes",
-      "brainCheckRequired": false,
-      "statusRepairEligible": false,
-      "repairEligible": false,
-      "testedThisRun": true
+      "action": "A/B against retained proof; restore JS/runtime",
+      "brainCheckRequired": true,
+      "statusRepairEligible": true,
+      "repairEligible": true,
+      "testedThisRun": true,
+      "targetedCensusRunId": "46672268436",
+      "targetedCensusSha": "dd4ff1f1a5cf3a2b1250a3aeda0541e65d751ead"
     },
     {
       "provider": "persianstremio",
@@ -3405,6 +3411,8 @@
       "statusRepairEligible": false,
       "repairEligible": false,
       "testedThisRun": true,
+      "targetedCensusRunId": "46672268436",
+      "targetedCensusSha": "dd4ff1f1a5cf3a2b1250a3aeda0541e65d751ead",
       "residentialProviderReplayClass": "playable-unverified",
       "residentialProviderReplayEvidence": [
         "movie: status=playable_unverified, stage=provider_returned_streams, raw=1, playable=1, verified=0, identitySafe=true",
@@ -3538,7 +3546,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PROVIDER NETWORK BLOCKED"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -3604,7 +3612,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PROVIDER NETWORK BLOCKED"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -3814,7 +3822,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PROVIDER NETWORK BLOCKED"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -4349,7 +4357,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:HARNESS MISMATCH"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -4504,7 +4512,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:HARNESS MISMATCH"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -4513,16 +4521,15 @@
       "statusRepairEligible": true,
       "repairEligible": false,
       "testedThisRun": true,
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
-      ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true
+      ]
     },
     {
       "provider": "watchott",
@@ -4565,7 +4572,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PROVIDER NETWORK BLOCKED"
+        "current_status:ROUTE PROVEN"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -4626,7 +4633,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:HARNESS MISMATCH"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -4635,14 +4642,13 @@
       "statusRepairEligible": true,
       "repairEligible": false,
       "testedThisRun": true,
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
-      ],
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+      ]
     },
     {
       "provider": "wookafr",
@@ -4729,7 +4735,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PROVIDER NETWORK BLOCKED"
+        "current_status:ROUTE PROVEN"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -4794,7 +4800,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:REGRESSION PROVIDER"
+        "current_status:CHAIN REACHED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -4916,8 +4922,9 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
-      "providerArtifactSha256": "bf67aca5d5d3f8b2c52f49f8a65b2869b543f6bfe816bc075127962b2e39ab27"
+      "testedThisRun": true,
+      "targetedCensusRunId": "46672268436",
+      "targetedCensusSha": "dd4ff1f1a5cf3a2b1250a3aeda0541e65d751ead"
     },
     {
       "provider": "internet-archive",
@@ -4961,8 +4968,9 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
-      "providerArtifactSha256": "ce69b916c2ecc3e071bbd634b067e309e90c3bb4c28bcf0cbed158fc40e4134c"
+      "testedThisRun": true,
+      "targetedCensusRunId": "46672268436",
+      "targetedCensusSha": "dd4ff1f1a5cf3a2b1250a3aeda0541e65d751ead"
     },
     {
       "provider": "meowtv",
@@ -5024,8 +5032,9 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
-      "providerArtifactSha256": "36c7154fc69fb7cf1653901475585d53e63fa259602b0e14c573a8e9e1be370f"
+      "testedThisRun": true,
+      "targetedCensusRunId": "46672268436",
+      "targetedCensusSha": "dd4ff1f1a5cf3a2b1250a3aeda0541e65d751ead"
     },
     {
       "provider": "mugiwarastream",
@@ -5070,8 +5079,9 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
-      "providerArtifactSha256": "829b33fb3721081228e71c3e02242c6053a67a53412aeae14b8f3e826d3dbf81"
+      "testedThisRun": true,
+      "targetedCensusRunId": "46672268436",
+      "targetedCensusSha": "dd4ff1f1a5cf3a2b1250a3aeda0541e65d751ead"
     },
     {
       "provider": "webflix",
@@ -5084,7 +5094,9 @@
       "currentVerifiedLanes": [
         "tv"
       ],
-      "historicalProof": [],
+      "historicalProof": [
+        "tv: Breaking Bad"
+      ],
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
@@ -5112,8 +5124,9 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
-      "providerArtifactSha256": "d5059b7932457ae440c99453cc666d8d156221083f71a9cc07d1eee8ae7a3140"
+      "testedThisRun": true,
+      "targetedCensusRunId": "46672268436",
+      "targetedCensusSha": "dd4ff1f1a5cf3a2b1250a3aeda0541e65d751ead"
     },
     {
       "provider": "allanime",
@@ -5550,8 +5563,9 @@
     "FULL OK": 5,
     "HARNESS MISMATCH": 7,
     "NO PROOF": 27,
-    "PROOF REFRESH REQUIRED": 5,
+    "PROOF REFRESH REQUIRED": 4,
     "REGRESSION PROVIDER": 2,
+    "REGRESSION PROVIDER JS": 1,
     "ROUTE PROVEN": 5
   },
   "symptomaticProviders": [
@@ -5598,6 +5612,7 @@
     "neobam",
     "neonflix",
     "overlook",
+    "papadustream",
     "primewire",
     "pstream",
     "rarefilmm",
@@ -5663,6 +5678,7 @@
     "neobam",
     "neonflix",
     "overlook",
+    "papadustream",
     "primewire",
     "pstream",
     "rarefilmm",
@@ -5694,6 +5710,7 @@
     "frenchstream",
     "moiflix",
     "nakios",
+    "papadustream",
     "primewire",
     "shuttletv"
   ],
@@ -5734,7 +5751,6 @@
     "fullanime",
     "hexa",
     "hianime",
-    "hindmoviez",
     "ihavenotv",
     "kehflix",
     "kidraz",
@@ -5791,7 +5807,6 @@
     "chillflix",
     "coflix",
     "flemmix",
-    "hindmoviez",
     "kehflix",
     "moviebox",
     "movieshunt",
@@ -5893,7 +5908,30 @@
   "clientTransportGapQueue": [],
   "harnessEvidenceRunId": "",
   "harnessEvidenceSha": "",
-  "authorityRefreshedProviders": [],
+  "authorityRefreshedProviders": [
+    "anikototv",
+    "anisama",
+    "documentary-area",
+    "dulourd",
+    "emnexmovies",
+    "fexini",
+    "franime",
+    "french-anime",
+    "fullanime",
+    "hindmoviez",
+    "ihavenotv",
+    "moiflix",
+    "papadustream",
+    "rivestream-app",
+    "rivestream-ru",
+    "skstream",
+    "voirserie",
+    "watch-cartoon-online",
+    "watchott",
+    "waveanime",
+    "youtitou",
+    "zone-streaming"
+  ],
   "harnessTransportUpdatedProviders": [
     "1jour1film0626",
     "aniflix-uno",
@@ -5905,15 +5943,11 @@
     "cinegram",
     "cinetimes",
     "documentary-area",
-    "dulourd",
     "emnexmovies",
     "hianime",
-    "ihavenotv",
     "moiflix",
     "skstream",
-    "watch-cartoon-online",
     "watchott",
-    "waveanime",
     "youtitou",
     "zone-streaming"
   ],
@@ -5938,15 +5972,11 @@
     "anikototv",
     "anisama",
     "documentary-area",
-    "dulourd",
     "emnexmovies",
     "hianime",
-    "ihavenotv",
     "moiflix",
     "skstream",
-    "watch-cartoon-online",
     "watchott",
-    "waveanime",
     "youtitou",
     "zone-streaming"
   ],
@@ -9098,10 +9128,7 @@
         "aniflix-uno",
         "animejlprovider",
         "animeonsen",
-        "animesalt",
-        "animesultra",
         "arrowtv",
-        "chillflix",
         "cinegram",
         "cinetimes"
       ],
@@ -9124,5 +9151,26 @@
       "publicationAuthority": false
     },
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
+  },
+  "targetedCensusOverlay": {
+    "schemaVersion": 1,
+    "runId": "46672268436",
+    "triggerSha": "dd4ff1f1a5cf3a2b1250a3aeda0541e65d751ead",
+    "providers": [
+      "castle",
+      "internet-archive",
+      "meowtv",
+      "mugiwarastream",
+      "webflix",
+      "french-manga",
+      "kurage",
+      "neko-sama",
+      "papadustream",
+      "purstream"
+    ],
+    "baseRunId": "46668389548",
+    "baseTriggerSha": "7151e36f22db86eba27fc5152c136ef421ef3714",
+    "fleetAuthorityPreserved": true,
+    "providerRowAuthorityOnly": true
   }
 }

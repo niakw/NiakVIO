@@ -3,114 +3,30 @@
   "sourceRunId": "46668389548",
   "sourceTriggerSha": "7151e36f22db86eba27fc5152c136ef421ef3714",
   "unresolvedProviderCount": 65,
-  "dynamicVariantProviderCount": 5,
+  "dynamicVariantProviderCount": 6,
   "dynamicVariantProviders": [
     "meowtv",
+    "movish",
     "movix-fr",
     "nakios",
     "papadustream",
     "stigstream"
   ],
   "lifecycleSuppressedDynamicProviders": [
-    "hindmoviez"
+    "hindmoviez",
+    "sadisflix"
   ],
   "dynamicVariantCurrentObservedProviders": [
-    "1jour1film0626",
-    "4khdhub",
-    "67movies",
-    "allwish",
-    "anidb",
-    "aniflix-uno",
-    "anikototv",
-    "anime-sama",
-    "anime-ultime",
-    "animejlprovider",
-    "animekai",
-    "animeonsen",
-    "animesalt",
-    "animesama-co",
-    "animesultra",
-    "animevostfr",
-    "anisama",
-    "arrowtv",
-    "boredflix",
-    "chillflix",
-    "cinegram",
-    "cinemabz",
-    "cinematheque-de-bretagne",
-    "cinetimes",
-    "coflix",
-    "corsflix",
-    "documentary-area",
-    "dulourd",
-    "emnexmovies",
-    "fawesome",
-    "fexini",
-    "film-a-revoir",
-    "flemmix",
-    "flixer",
-    "flixhq",
-    "franime",
-    "frembed",
-    "french-anime",
+    "castle",
     "french-manga",
-    "frenchstream",
-    "fsharetv",
-    "fullanime",
-    "hexa",
-    "hianime",
-    "hindmoviez",
-    "ihavenotv",
-    "kehflix",
-    "kidraz",
+    "internet-archive",
     "kurage",
-    "latestmovies",
-    "moiflix",
-    "moviebite",
-    "moviebox",
-    "movieshunt",
-    "moviesmod",
-    "movish",
-    "movix-fr",
-    "nakios",
+    "meowtv",
+    "mugiwarastream",
     "neko-sama",
-    "neobam",
-    "neonflix",
-    "overlook",
     "papadustream",
-    "persianstremio",
-    "playimdb",
-    "primewire",
-    "pstream",
     "purstream",
-    "rarefilmm",
-    "reanime-to",
-    "rivestream-app",
-    "rivestream-ru",
-    "sadisflix",
-    "showbox",
-    "shuttletv",
-    "skstream",
-    "stigstream",
-    "uhdmovies",
-    "videasy",
-    "vidfast",
-    "vidlink",
-    "vidlove",
-    "vidrock",
-    "voiranime",
-    "voiranime-homes",
-    "voiranime-rip",
-    "voirserie",
-    "vostfree",
-    "vuflix",
-    "watch-cartoon-online",
-    "watchott",
-    "waveanime",
-    "wookafr",
-    "youtitou",
-    "zone-streaming",
-    "zone-telechargement"
+    "webflix"
   ],
   "dynamicVariantFallbackUsed": true,
   "groupCount": 30,
@@ -653,6 +569,38 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
+      "groupId": "learning|html_scraper|runtime:html_scraper|issue:provider_returned_streams|depth:chain",
+      "repairScope": "learning",
+      "runtimeFamilies": [
+        "html_scraper"
+      ],
+      "runtimeFamilySignature": "html_scraper",
+      "causalIssueSignature": "provider_returned_streams",
+      "evidenceDepthSignature": "chain",
+      "capabilityStrategy": "html_scraper",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "provider_returned_streams"
+      ],
+      "harnessTransportClasses": [],
+      "transportSignature": "not-applicable",
+      "providerCount": 1,
+      "providers": [
+        "papadustream"
+      ],
+      "action": "queue by signature for Brain learning; provider-local repair only after shared profiles fail",
+      "selectionAuthorities": [
+        "provider-census-status.json:brainCheckRequired"
+      ],
+      "dynamicVariantProviders": [
+        "papadustream"
+      ],
+      "executionPolicy": "batch-first",
+      "providerLocalFallback": "only-after-shared-profile-failure"
+    },
+    {
       "groupId": "learning|html_scraper|runtime:html_scraper|issue:waf_challenge|depth:chain",
       "repairScope": "learning",
       "runtimeFamilies": [
@@ -862,7 +810,9 @@
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
-      "dynamicVariantProviders": [],
+      "dynamicVariantProviders": [
+        "movish"
+      ],
       "executionPolicy": "batch-first",
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
@@ -1044,38 +994,6 @@
       ],
       "dynamicVariantProviders": [
         "meowtv"
-      ],
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "variant-coverage|html_scraper|runtime:html_scraper|issue:provider_returned_streams|depth:chain",
-      "repairScope": "variant-coverage",
-      "runtimeFamilies": [
-        "html_scraper"
-      ],
-      "runtimeFamilySignature": "html_scraper",
-      "causalIssueSignature": "provider_returned_streams",
-      "evidenceDepthSignature": "chain",
-      "capabilityStrategy": "html_scraper",
-      "evidenceDepths": [
-        "chain"
-      ],
-      "dominantIssues": [
-        "provider_returned_streams"
-      ],
-      "harnessTransportClasses": [],
-      "transportSignature": "not-applicable",
-      "providerCount": 1,
-      "providers": [
-        "papadustream"
-      ],
-      "action": "current execution proves playable output but fewer variants than the provider announced; keep publication authority unchanged and send completeness repair to Brain Learning",
-      "selectionAuthorities": [
-        "provider-census-sharded-latest.json:dynamic-variant-debt"
-      ],
-      "dynamicVariantProviders": [
-        "papadustream"
       ],
       "executionPolicy": "batch-first",
       "providerLocalFallback": "only-after-shared-profile-failure"
