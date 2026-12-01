@@ -140,6 +140,18 @@ assert len(followups) == 1, new
 noise = [row for row in new["calls"] if "/api/noise-" in row["url"]]
 assert len({row["url"] for row in noise}) == 6, new
 assert new["causal"].get("continuation_external_row_response_404", 0) >= 1, new
+row_404_topology = (
+    "continuation_external_row_404_path_player_root_bare",
+    "continuation_external_row_404_path_player_root_single_numeric",
+    "continuation_external_row_404_path_player_root_single_idlike",
+    "continuation_external_row_404_path_player_root_single_slug",
+    "continuation_external_row_404_path_player_root_multi",
+    "continuation_external_row_404_path_player_nested",
+    "continuation_external_row_404_path_other",
+)
+assert sum(new["causal"].get(key, 0) for key in row_404_topology) == new["causal"].get("continuation_external_row_response_404", 0), new
+assert new["causal"].get("continuation_external_row_404_query_present", 0) + new["causal"].get("continuation_external_row_404_query_absent", 0) == new["causal"].get("continuation_external_row_response_404", 0), new
+assert new["causal"].get("continuation_external_row_404_path_player_root_single_slug", 0) >= 1, new
 assert new["causal"].get("continuation_external_row_method_get", 0) + new["causal"].get("continuation_external_row_method_post", 0) >= 1, new
 assert sum(new["causal"].get(key, 0) for key in (
     "continuation_external_row_body_none",

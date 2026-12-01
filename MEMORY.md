@@ -2243,3 +2243,10 @@
 - CORE [46567625750](https://github.com/niakw/NiakVIO/actions/runs/46567625750) on `c1a2ba62` passed the full Brain/ProviderBase architecture battery and failed only in `tests/native_evidence_codegen_pipeline_test.py` while generating the TV corpus source: `android_test()` is a Python f-string and still contained raw Kotlin braces around `.joinToString("") { "%02x".format(it.toInt() and 0xff) }`, so Python tried to resolve Kotlin identifier `it` and raised `NameError`.
 - Audit found the same latent raw-brace lambda in the Desktop corpus generator. Both template occurrences are escaped as `{{ ... }}`; generated Kotlin remains exactly single-brace syntax. The codegen test now asserts that exact generated lambda in TV and Desktop outputs.
 - No provider, manifest, Brain repair strategy, playback policy or identity semantics changed. Product status remains **0 nouvelle réparation fonctionnelle certifiée** pending current-byte native/product proof.
+
+## 2026-12-01 — Shuttletv 8×404 : diagnostic de topologie préparé, aucune mutation spéculative
+- Retry 265 / FORCE [46530180692](https://github.com/niakw/NiakVIO/actions/runs/46530180692) a exécuté exactement `player_response_continuation_v1` et confirme le front actuel : **10 static candidates, 8 rows extraites, 8 rows exécutées, 8×HTTP 404, 0 document, 0 stream, 0 playable, acceptedRepairCount=0**.
+- Attribution exacte : **GET=8, POST=0, body none=8, cookie présent=8, 401/403/405/409/422/429=0, network=0, redirect=0**. Le blocage n'est donc ni auth/session, ni méthode/body, ni transport; la prochaine hypothèse porte sur la construction/complétude des URLs statiques.
+- L'artefact du run ne persiste volontairement pas les URLs continuation brutes. Un diagnostic partagé, continuation-only, est préparé pour classer les 404 par topologie de pathname et présence de query, sans conserver host/path/id/token et sans changer les requêtes. Le fingerprint des autres stratégies reste inchangé.
+- **0 nouvelle réparation fonctionnelle certifiée** reste l'autorité produit. Aucun provider ni manifest n'est modifié par ce diagnostic.
+

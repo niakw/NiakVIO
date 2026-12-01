@@ -193,6 +193,15 @@ trace_result = {
             "continuation_external_row_body_other": 76,
             "continuation_external_row_cookie_present": 77,
             "continuation_external_row_cookie_absent": 78,
+            "continuation_external_row_404_path_player_root_bare": 79,
+            "continuation_external_row_404_path_player_root_single_numeric": 80,
+            "continuation_external_row_404_path_player_root_single_idlike": 81,
+            "continuation_external_row_404_path_player_root_single_slug": 82,
+            "continuation_external_row_404_path_player_root_multi": 83,
+            "continuation_external_row_404_path_player_nested": 84,
+            "continuation_external_row_404_path_other": 85,
+            "continuation_external_row_404_query_present": 86,
+            "continuation_external_row_404_query_absent": 87,
             "continuation_external_row_response_5xx": 56,
             "continuation_external_row_response_other": 57,
             "continuation_external_row_network_error": 58,
@@ -273,6 +282,15 @@ assert trace_summary["playerContinuationExternalRowBodyRawCount"] == 75, trace_s
 assert trace_summary["playerContinuationExternalRowBodyOtherCount"] == 76, trace_summary
 assert trace_summary["playerContinuationExternalRowCookiePresentCount"] == 77, trace_summary
 assert trace_summary["playerContinuationExternalRowCookieAbsentCount"] == 78, trace_summary
+assert trace_summary["playerContinuationExternalRow404PathPlayerRootBareCount"] == 79, trace_summary
+assert trace_summary["playerContinuationExternalRow404PathPlayerRootSingleNumericCount"] == 80, trace_summary
+assert trace_summary["playerContinuationExternalRow404PathPlayerRootSingleIdlikeCount"] == 81, trace_summary
+assert trace_summary["playerContinuationExternalRow404PathPlayerRootSingleSlugCount"] == 82, trace_summary
+assert trace_summary["playerContinuationExternalRow404PathPlayerRootMultiCount"] == 83, trace_summary
+assert trace_summary["playerContinuationExternalRow404PathPlayerNestedCount"] == 84, trace_summary
+assert trace_summary["playerContinuationExternalRow404PathOtherCount"] == 85, trace_summary
+assert trace_summary["playerContinuationExternalRow404QueryPresentCount"] == 86, trace_summary
+assert trace_summary["playerContinuationExternalRow404QueryAbsentCount"] == 87, trace_summary
 assert trace_summary["playerContinuationExternalRowResponse5xxCount"] == 56, trace_summary
 assert trace_summary["playerContinuationExternalRowResponseOtherCount"] == 57, trace_summary
 assert trace_summary["playerContinuationExternalRowNetworkErrorCount"] == 58, trace_summary
@@ -350,6 +368,15 @@ assert trace_delta["playerContinuationExternalRowBodyRawDelta"] == 75, trace_del
 assert trace_delta["playerContinuationExternalRowBodyOtherDelta"] == 76, trace_delta
 assert trace_delta["playerContinuationExternalRowCookiePresentDelta"] == 77, trace_delta
 assert trace_delta["playerContinuationExternalRowCookieAbsentDelta"] == 78, trace_delta
+assert trace_delta["playerContinuationExternalRow404PathPlayerRootBareDelta"] == 79, trace_delta
+assert trace_delta["playerContinuationExternalRow404PathPlayerRootSingleNumericDelta"] == 80, trace_delta
+assert trace_delta["playerContinuationExternalRow404PathPlayerRootSingleIdlikeDelta"] == 81, trace_delta
+assert trace_delta["playerContinuationExternalRow404PathPlayerRootSingleSlugDelta"] == 82, trace_delta
+assert trace_delta["playerContinuationExternalRow404PathPlayerRootMultiDelta"] == 83, trace_delta
+assert trace_delta["playerContinuationExternalRow404PathPlayerNestedDelta"] == 84, trace_delta
+assert trace_delta["playerContinuationExternalRow404PathOtherDelta"] == 85, trace_delta
+assert trace_delta["playerContinuationExternalRow404QueryPresentDelta"] == 86, trace_delta
+assert trace_delta["playerContinuationExternalRow404QueryAbsentDelta"] == 87, trace_delta
 assert trace_delta["playerContinuationExternalRowResponse5xxDelta"] == 56, trace_delta
 assert trace_delta["playerContinuationExternalRowResponseOtherDelta"] == 57, trace_delta
 assert trace_delta["playerContinuationExternalRowNetworkErrorDelta"] == 58, trace_delta
