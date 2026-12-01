@@ -1,19 +1,20 @@
-Brain Learning FrenchStream exact-byte player-script bootstrap oracle: execute untried same-origin script fetch and continuation after independently observed HTML player responses.
+Brain Learning exact-byte source-pinned FrenchStream — safe DOM-backed player-script continuation experiment.
 requested_at: 2026-12-01
-budget_minutes: 30
+budget_minutes: 20
 execution_mode: isolated-exact-parent-learning-proof
 target_provider: frenchstream
 target_providers: frenchstream
 architecture_force: false
-source_census_run: 46741179621-retest
-source_census_sha: 6f24cf0d03749f10de48d8bc17183fcb08698fe4
-causal_focus: 292-provider-requests-288-success-80-player-html-70-unfetched-script-resources-zero-terminal-media
-preferred_method: external_player_script_request_bootstrap_v1
-strategy_guard: source-pinned-executed-parent-8cf0bde2-matches-current-published-vf;allow-safe-hypothesis-only;reject-stale-js;no-implicit-publishing
-expected_validation: generate-and-execute-script-bootstrap-request-then-continuation;strict-media-identity-and-native-decoder;no-fake-200-success
-negative_memory_policy: reuse-source-pinned-previous-failures-do-not-repeat-same-fingerprint
-publication_policy: only-compiled-applied-rematerialized-native-playable-and-regression-validated-candidate
+source_census_run: 46746885845
+source_census_sha: d0ef1c7d3ad4a006c59482357fa74c4f10eea361
+causal_focus: 8-same-origin-script-gets-confirmed-66-dynamic-player-calls-0-executable-next-requests-0-media
+preferred_method: player_response_continuation_v1
+strategy_guard: exact-parent-8cf0bde2-current-published-JS;new-shared-dom-binding-implementation;never-execute-arbitrary-script;reject-private-or-sensitive-request;no-auto-publish
+expected_validation: newly-generated-compiled-sandbox-candidate;new-executable-media-intent-requests-over-previous-0;identity-correct-terminal-HLS-and-official-reader-or-0-repairs
+negative_memory_policy: reuse-existing-19-experiments-including-2-previous-continuation-negatives;allow-only-changed-source-fingerprint;no-blind-loop
+publication_policy: only-materialized-exact-bytes+native-media-decoder+season-episode-identity+nonregression
+source_learning_run: 46745508595
+source_learning_sha: fb0cdf9457eff55715da46fe8d0446cb1c52dde3
+source_learning_verdict: 3-executed-0-accepted-8-script-2xx-66-calls-0-continuation
 source_fast_run: 46730141194
-source_fast_sha: 5a9beb17e591ead16a413f517e7c6d414c516ee9
-source_fast_observed_parent_sha256: 8cf0bde2c7229dd72069e1bc3b85b054c294361297706b61845fc9886a6490e3
-source_fast_verdict: selected-10-accepted-0-script-bootstrap-unexecuted
+source_parent_artifact_sha256: 8cf0bde2c7229dd72069e1bc3b85b054c294361297706b61845fc9886a6490e3
