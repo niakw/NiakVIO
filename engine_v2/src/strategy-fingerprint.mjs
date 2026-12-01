@@ -212,6 +212,26 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
       scoped = scoped.replace('if(c.newStrategyId==="player_response_continuation_v1"){var joined=jsLiteralArrayJoin(rhs,vars);if(joined){var resolved=jsStaticUrl(JSON.stringify(joined),vars,page);if(resolved)return[resolved]}}', "");
     }
   }
+  if (wanted === "player_response_continuation_v1") {
+    // Moving a function declaration inside its strategy-only marker is not a
+    // new executable implementation. Canonicalize it to its original place
+    // so an already-executed no-op still matches its exact prior fingerprint.
+    const marker = "/* NIAKVIO_PLAYER_RESPONSE_CONTINUATION_START */\\n";
+    const start = scoped.indexOf(marker);
+    const helperStart = start < 0 ? -1 : scoped.indexOf(
+      "function jsStaticLiteralMember(", start + marker.length,
+    );
+    const helperEnd = helperStart < 0 ? -1 : scoped.indexOf(
+      "function jsLiteralArrayJoin(", helperStart,
+    );
+    if (helperStart === start + marker.length && helperEnd > helperStart) {
+      const movedHelper = scoped.slice(helperStart, helperEnd);
+      scoped = scoped.slice(0, helperStart) + scoped.slice(helperEnd);
+      const oldPosition = scoped.indexOf("function jsStaticUrlCandidates(");
+      if (oldPosition < 0) throw new Error("continuation static URL compiler missing");
+      scoped = scoped.slice(0, oldPosition) + movedHelper + scoped.slice(oldPosition);
+    }
+  }
   if (wanted !== "player_response_continuation_v1") {
     // The added source context is only used by the continuation-specific RHS.
     // Normalize it for historical sibling fingerprints; do not make unchanged

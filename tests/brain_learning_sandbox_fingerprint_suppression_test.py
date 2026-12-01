@@ -130,6 +130,46 @@ assert mod._negative_failure_count(
     current_fingerprint=current,
 ) == 3
 
+# A sandbox with an executed but non-causal candidate must avoid another
+# identical no-op on exactly the same published parent. This is NOT a
+# strategy-negative or a suppression of a changed generated implementation.
+noop = {
+    **same_parent,
+    "failures": 0,
+    "consecutiveFailures": 0,
+    "causalExerciseObserved": False,
+    "lastOutcome": "executed_inconclusive",
+    "lastExecutionEvidence": {"explorationReason": "exploration_request_amplification_without_frontier"},
+    "networkExecutionSummary": {
+        "deepestStage": "player",
+        "successfulPlayerResponseCount": 7,
+        "playerContinuationExternalUrlValueUnresolvedCount": 66,
+        "playerContinuationExternalRowExecutedCount": 0,
+        "playerContinuationRequestCount": 0,
+    },
+}
+guard = mod._executed_noop_same_implementation
+params = dict(
+    candidate=exact_parent,
+    provider_id="representative",
+    provider_version="*",
+    signature="media_extraction_gap",
+    profile=base["profile"],
+    current_profile=base["profile"],
+    current_fingerprint=current,
+)
+assert guard([noop], **params) is True
+assert guard([{**noop, "strategyImplementationFingerprint": "a" * 64}], **params) is False
+assert guard([{**noop, "parentArtifactSha256": "d" * 64}], **params) is False
+assert guard([{**noop, "causalExerciseObserved": True}], **params) is False
+assert guard([{**noop, "executionObserved": False}], **params) is False
+assert guard([{**noop, "lastOutcome": "profile_unavailable"}], **params) is False
+assert guard([{**noop, "lastExecutionEvidence": {}}], **params) is False
+assert guard([{**noop, "networkExecutionSummary": {"playerContinuationRequestCount": 1}}], **params) is False
+assert guard([noop], **{**params, "current_fingerprint": "d" * 64}) is False
+assert guard([noop], **{**params, "candidate": legacy_candidate}) is False
+assert guard([noop], **{**params, "signature": "different-failure-family"}) is False
+
 print(
     "FIELD_BRAIN_LEARNING_IMPLEMENTATION_SUPPRESSION "
     "changed_impl_replay=true same_impl_blocked=true legacy_fail_closed=true"

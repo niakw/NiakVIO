@@ -157,6 +157,73 @@ def _negative_failure_count(
     return max(values or [0])
 
 
+def _executed_noop_same_implementation(
+    rows: list[dict[str, Any]],
+    *,
+    candidate: dict[str, Any],
+    provider_id: str,
+    provider_version: str,
+    signature: str,
+    profile: str,
+    current_profile: str,
+    current_fingerprint: str,
+) -> bool:
+    """Skip a genuinely executed, exact-parent no-op without forging a negative.
+
+    Failed causal exercise is not a production-negative strategy verdict.
+    Nonetheless rerunning *identical executable bytes* against the same
+    published parent and diagnosis cannot gain evidence. New strategy bytes,
+    a changed parent or signature remain eligible for a real experiment.
+    """
+    if profile != current_profile or not re.fullmatch(r"[a-f0-9]{64}", current_fingerprint):
+        return False
+    parent = str(
+        candidate.get("learning_parent_published_sha256")
+        or candidate.get("sha256")
+        or ""
+    ).strip().casefold()
+    authority = str(candidate.get("learning_parent_authority") or "").strip().casefold()
+    if not re.fullmatch(r"[a-f0-9]{64}", parent):
+        return False
+    if authority != "published-exact-current-bytes" and candidate.get("published_exact_bytes") is not True:
+        return False
+    for row in rows:
+        if not _matches(
+            row,
+            provider_id=provider_id,
+            provider_version=provider_version,
+            signature=signature,
+            profile=profile,
+        ):
+            continue
+        if not _parent_memory_applies(row, candidate):
+            continue
+        if str(row.get("parentArtifactSha256") or "").strip().casefold() != parent:
+            continue
+        if str(row.get("strategyImplementationFingerprint") or "").strip().casefold() != current_fingerprint:
+            continue
+        if row.get("executionObserved") is not True or row.get("causalExerciseObserved") is not False:
+            continue
+        if str(row.get("lastOutcome") or "").strip().casefold() != "executed_inconclusive":
+            continue
+        evidence = row.get("lastExecutionEvidence")
+        summary = row.get("networkExecutionSummary")
+        if not isinstance(evidence, dict) or not isinstance(summary, dict):
+            continue
+        reason = str(evidence.get("explorationReason") or "").strip().casefold()
+        if reason not in {
+            "exploration_request_amplification_without_frontier",
+            "exploration_no_causal_evidence_gain",
+        }:
+            continue
+        if int(summary.get("playerContinuationRequestCount") or 0) > 0:
+            continue
+        if int(summary.get("playerContinuationExternalRowExecutedCount") or 0) > 0:
+            continue
+        return True
+    return False
+
+
 def _safe_text(value: Any, limit: int) -> str:
     text = re.sub(r"https?://\S+", "<url>", str(value or ""))
     text = re.sub(
@@ -401,8 +468,22 @@ def main() -> int:
                 current_profile=current_profile,
                 current_fingerprint=current_fingerprint,
             )
-            if failures >= threshold:
+            noop_same_bytes = _executed_noop_same_implementation(
+                negative,
+                candidate=candidate,
+                provider_id=provider_id,
+                provider_version=provider_version,
+                signature=signature,
+                profile=profile,
+                current_profile=current_profile,
+                current_fingerprint=current_fingerprint,
+            )
+            if failures >= threshold or noop_same_bytes:
                 suppressed.add(profile)
+                if noop_same_bytes:
+                    plan["learningNoopProfiles"] = sorted(set([
+                        *(plan.get("learningNoopProfiles") or []), profile,
+                    ]))
 
         kept = [profile for profile in routine if profile not in suppressed]
         if suppressed:

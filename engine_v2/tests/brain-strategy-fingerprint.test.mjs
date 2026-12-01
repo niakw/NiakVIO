@@ -157,6 +157,25 @@ assert.notEqual(generatorMaterial(generator, "player_response_continuation_v1"),
   generatorMaterial(oldSourceArg, "player_response_continuation_v1"));
 assert(!generatorMaterial(generator, "external_player_script_request_bootstrap_v1")
   .includes("function jsStaticLiteralMember("));
+// Relocating the same helper into the strategy-owned marker must keep the
+// continuation's *own* exact implementation fingerprint stable too.
+const marker = "/* NIAKVIO_PLAYER_RESPONSE_CONTINUATION_START */\\n";
+const firstMarker = generator.indexOf(marker);
+assert(firstMarker >= 0);
+const helperStart = firstMarker + marker.length;
+assert(generator.slice(helperStart).startsWith("function jsStaticLiteralMember("));
+const helperEnd = generator.indexOf("function jsLiteralArrayJoin(", helperStart);
+assert(helperEnd > helperStart);
+const memberHelper = generator.slice(helperStart, helperEnd);
+const preRelocation = generator.slice(0, helperStart) + generator.slice(helperEnd);
+const insertBefore = preRelocation.indexOf("function jsStaticUrlCandidates(");
+const oldLocationGenerator = preRelocation.slice(0, insertBefore)
+  + memberHelper + preRelocation.slice(insertBefore);
+assert.equal(
+  generatorMaterial(generator, "player_response_continuation_v1"),
+  generatorMaterial(oldLocationGenerator, "player_response_continuation_v1"),
+  "Moving identical continuation helper must not make its failed bytes fresh",
+);
 console.log("Brain continuation member-alias fingerprint isolation passed");
 console.log("Brain player static array-join fingerprint isolation passed");
 assert(generator.includes("function bootstrapMediaIntent("));
