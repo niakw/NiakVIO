@@ -170,6 +170,25 @@ with tempfile.TemporaryDirectory() as tmp:
         },frontier
         assert frontier["fanoutFamilies"]==[],frontier
 
+        # A previous run's unproductive representative cannot starve the
+        # next sibling across all bounded waves. One oracle per untrusted
+        # causal family remains enforced; pinned and trusted paths are intact.
+        rotated=mod.repair_wave_frontier(
+            ["a","b","c","d","e","solo"],
+            visited_in_run={"c","d","solo"},
+            trusted_family_keys=set(),
+        )
+        assert rotated["providers"]==["b","e","solo"],rotated
+        assert set(rotated["deferred"])=={"a","c","d"},rotated
+        assert rotated["fanoutFamilies"]==[],rotated
+        pinned_rotated=mod.repair_wave_frontier(
+            ["a","b","c","d","e","solo"],
+            visited_in_run={"c","d","solo"},
+            pinned={"c"},
+            trusted_family_keys=set(),
+        )
+        assert pinned_rotated["providers"]==["c","e","solo"],pinned_rotated
+
         trusted={
             "runtime_repair":{"learned_skills":{
                 "media:parser":{
@@ -292,6 +311,17 @@ with tempfile.TemporaryDirectory() as tmp:
         assert len(bounded["providers"])==20,bounded
         assert len(bounded["deferred"])==980,bounded
         assert len(bounded["frontierFamilies"])==20,bounded
+        second_wave=mod.repair_wave_frontier(
+            thousand,
+            visited_in_run=set(bounded["providers"]),
+            plan=scale_plan,
+            rows=scale_rows,
+            pressure={},
+            trusted_family_keys=set(),
+        )
+        assert len(second_wave["providers"])==20,second_wave
+        assert not (set(bounded["providers"]) & set(second_wave["providers"])),second_wave
+        assert len(second_wave["fanoutFamilies"])==0,second_wave
 
         one_trusted=mod.repair_wave_frontier(
             thousand,

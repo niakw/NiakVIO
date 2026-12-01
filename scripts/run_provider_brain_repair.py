@@ -1123,6 +1123,7 @@ def repair_wave_frontier(
     values: list[str],
     *,
     pinned: set[str] | None = None,
+    visited_in_run: set[str] | None = None,
     plan: dict[str, Any] | None = None,
     rows: dict[str, dict[str, Any]] | None = None,
     pressure: dict[str, int] | None = None,
@@ -1164,6 +1165,10 @@ def repair_wave_frontier(
         else trusted_transfer_family_keys()
     )
     pinned_set = {cid(value) for value in (pinned or set()) if cid(value)} & wanted
+    # Rotation is bounded to this run: a failed representative does not
+    # indefinitely starve an unvisited sibling of the same causal family.
+    # This changes oracle selection only, never fanout or proof authority.
+    visited_set = {cid(value) for value in (visited_in_run or set()) if cid(value)} & wanted
     causal = (
         {cid(key): max(0, int(value)) for key, value in causal_depth.items() if cid(key)}
         if isinstance(causal_depth, dict)
@@ -1230,7 +1235,10 @@ def repair_wave_frontier(
     pinned_families: list[str] = []
 
     for family in families:
-        members = sorted(family["members"], key=provider_rank)
+        members = sorted(
+            family["members"],
+            key=lambda provider: (provider in visited_set, provider_rank(provider)),
+        )
         pinned_members = [provider for provider in members if provider in pinned_set]
         capability = family["capabilityStrategy"]
         failure_family = family["failureFamily"]
@@ -2221,6 +2229,7 @@ def main() -> int:
             frontier = repair_wave_frontier(
                 remaining,
                 pinned=advisor_rotation_priority | evolved_rotation_priority,
+                visited_in_run=processed_providers,
                 rows=rows,
             )
             wave_input = list(frontier.get("providers") or [])

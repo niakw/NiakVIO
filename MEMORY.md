@@ -1,3 +1,11 @@
+## 2026-12-01 — Rotation des oracles de famille sans propagation aveugle
+
+- Analyse de l'artefact Fast Repair `46723014135` sur `41d878ed` : 10 ciblés, 8 visités, 3 vagues, 0 accepté / 0 validé, 7 routés Learning. `corsflix` et `primewire` étaient différés par famille et non visités malgré `timeBudgetExhausted=false`.
+- Cause de planification : `repair_wave_frontier` re-sélectionnait, à chaque vague, le représentant historiquement le mieux classé; le nombre de nouveaux essais dans le run ne pesait pas face aux rangs de statut/profondeur. Les siblings sans preuve restaient exclus, et aucune règle de propagation n'autorisait leur exécution.
+- Mécanisme : `visited_in_run` privilégie dans une famille les représentants non encore traités lors des vagues suivantes. Les représentants `pinned` conservés par progression Advisor/stratégie et les familles `trusted` restent prioritaires; sans transfert validé, **un seul oracle/famille/vague**. Tests : ordre initial, seconde vague, priorité pinned et 20 familles/1000 providers sans fanout.
+- Progrès causal spécifique: `67movies` a atteint 19 réponses HTML de lecteur sur 288 requêtes réussies, **0 média terminal**; préférence Learning `document_request_contract_mining_v2` enregistrée dans l'artefact Fast. Run Learning ciblé `46729109069`, code `6e4e1a40` déclenché, preuve fonctionnelle attendue mais non acquise.
+- La correction d'ordonnancement n'est pas une réparation provider. **Réparations certifiées = 0** jusqu'à rematérialisation, replay strict multi-fixture et décodage client officiel. Les runs déjà lancés conservent leurs SHA et ne prouvent pas cette nouvelle logique.
+
 ## 2026-12-01 — Learning préflight causal réparé; preuve produit toujours absente
 
 - Source auditée: `main` `996bae31b84163fbf5b76873461140a6381eb27c`, census sharded `46721692566` sur `ada1c6eb855f`: **6/111 FULL OK conservés, 0 nouvellement certifié**, 63 symptomatiques / 11 Repair. Ces compteurs ne prouvent aucun playback frais; aucun provider n'a été promu.
