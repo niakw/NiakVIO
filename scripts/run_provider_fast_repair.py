@@ -63,6 +63,30 @@ def brain_learning_preferred_handoffs(
             out[provider] = safe
     return out
 
+def brain_initial_parent_sha256(brain: dict[str, Any], providers: set[str]) -> dict[str, str]:
+    """The first executed Deep parent, excluding later exploratory child bytes."""
+    wanted = {cid(x) for x in providers if cid(x)}
+    out: dict[str, str] = {}
+    for wave in (brain.get("waves") or [])[:6]:
+        if not isinstance(wave, dict):
+            continue
+        for batch in (wave.get("batches") or [])[:60]:
+            if not isinstance(batch, dict):
+                continue
+            inner = batch.get("brain") if isinstance(batch.get("brain"), dict) else {}
+            for row in (inner.get("attemptDiagnostics") or [])[:400]:
+                if not isinstance(row, dict):
+                    continue
+                provider = cid(row.get("provider"))
+                digest = str(row.get("parentSha256") or "").strip().casefold()
+                if (provider in wanted and provider not in out
+                        and row.get("phase") == "attempts"
+                        and row.get("status") == "generated"
+                        and re.fullmatch(r"[a-f0-9]{64}", digest)):
+                    out[provider] = digest
+    return out
+
+
 def run(*args: str, timeout: int | None = None) -> None:
     print("FIELD_PROVIDER_FAST_REPAIR_CMD " + " ".join(args), flush=True)
     subprocess.run(
@@ -348,6 +372,7 @@ def main() -> int:
         - set(validated)
     )
     preferred_handoffs = brain_learning_preferred_handoffs(brain, set(learn_handoff))
+    observed_parents = brain_initial_parent_sha256(brain, set(preferred_handoffs))
     payload = {
         "schemaVersion": 2,
         "sourceCensusRunId": status_before.get("runId"),
@@ -367,6 +392,7 @@ def main() -> int:
         "brainRemainingProviders": remaining_brain,
         "learnHandoffProviders": learn_handoff,
         "brainLearningPreferredHandoffs": preferred_handoffs,
+        "brainObservedInitialParentSha256ByProvider": observed_parents,
         "brainNoProgressReason": brain.get("noProgressReason"),
         "proofValidationOnlyProviders": sorted({
             cid(x) for x in brain.get("proofValidationOnlyProviders") or [] if cid(x)

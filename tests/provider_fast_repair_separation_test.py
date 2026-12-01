@@ -155,6 +155,20 @@ assert script_handoffs["continuation-case"]["externalScriptBootstrapTwoXxCount"]
 assert "private.invalid" not in json.dumps(script_handoffs)
 assert "NOT_SAFE" not in json.dumps(script_handoffs)
 
+sample_brain={"waves":[{"batches":[{"brain":{"attemptDiagnostics":[
+    {"provider":"frenchstream","phase":"attempts","status":"generated",
+     "parentSha256":"a"*64},
+    {"provider":"frenchstream","phase":"attempts","status":"generated",
+     "parentSha256":"b"*64},
+    {"provider":"corsflix","phase":"exploration_progress","status":"",
+     "parentSha256":"c"*64},
+    {"provider":"primewire","phase":"attempts","status":"generated",
+     "parentSha256":"https://private.invalid"},
+]}}]}]}
+assert mod.brain_initial_parent_sha256(
+    sample_brain,{"frenchstream","corsflix","primewire"}
+)=={"frenchstream":"a"*64}
+assert mod.brain_initial_parent_sha256({},{"frenchstream"})=={}
 assert mod.selected_targets(
     status, {"c"}, architecture_force=True, completeness={"c"}
 ) == ["c"]

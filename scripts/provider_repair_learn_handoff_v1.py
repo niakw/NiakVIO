@@ -241,14 +241,24 @@ def merge_summary(
             if SHA256.fullmatch(digest):
                 handoff_row["sourceProviderArtifactSha256"] = digest
         elif fast_summary:
-            # The Fast candidate is NOT a published repair. Only a source-pinned
-            # published-parent digest may let its causal hypothesis survive a
-            # subsequent census. Changed bytes must invalidate the handoff.
+            # A causal hypothesis is only transferable across a census when
+            # the first executed Deep parent (not an exploratory child)
+            # independently matches the exact published provider JS.
             source_run = str(summary.get("sourceCensusRunId") or "").strip()
             source_sha = str(summary.get("sourceCensusSha") or "").strip().casefold()
-            if source_run and re.fullmatch(r"[a-f0-9]{40}", source_sha):
+            parents = summary.get("brainObservedInitialParentSha256ByProvider")
+            observed = (
+                str(parents.get(provider) or "").strip().casefold()
+                if isinstance(parents, dict) else ""
+            )
+            preferred = summary.get("brainLearningPreferredHandoffs")
+            if (
+                source_run and re.fullmatch(r"[a-f0-9]{40}", source_sha)
+                and SHA256.fullmatch(observed)
+                and isinstance(preferred, dict) and provider in preferred
+            ):
                 digest = current_sha256(root or SCRIPT_DIR.parent, provider)
-                if SHA256.fullmatch(digest):
+                if digest == observed:
                     handoff_row["sourceProviderArtifactSha256"] = digest
         providers[provider] = handoff_row
 

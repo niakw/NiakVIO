@@ -165,6 +165,9 @@ with tempfile.TemporaryDirectory() as td:
         "validatedProviders":[],
         "brainDeferredLearningProviders":["source-pinned"],
         "learnHandoffProviders":["source-pinned"],
+        "brainObservedInitialParentSha256ByProvider":{
+            "source-pinned":hashlib.sha256(b"published-original-v1").hexdigest(),
+        },
         "brainLearningPreferredHandoffs":{
             "source-pinned":{
                 "profile":"external_player_script_request_bootstrap_v1",
@@ -185,12 +188,24 @@ with tempfile.TemporaryDirectory() as td:
         b"published-original-v1").hexdigest()
     assert pinned_row["preferredProfile"]=="external_player_script_request_bootstrap_v1"
     assert pinned_row["publicationAllowed"] is False
+    wrong_parent=module.merge_summary(
+        {"schemaVersion":1,"providers":{}},
+        {**pinned_summary, "brainObservedInitialParentSha256ByProvider":{"source-pinned":"f"*64}},
+        run_id="999",root=root,
+    )
+    assert "sourceProviderArtifactSha256" not in wrong_parent["providers"]["source-pinned"]
+    no_parent=module.merge_summary(
+        {"schemaVersion":1,"providers":{}},
+        {k:v for k,v in pinned_summary.items() if k!="brainObservedInitialParentSha256ByProvider"},
+        run_id="999",root=root,
+    )
+    assert "sourceProviderArtifactSha256" not in no_parent["providers"]["source-pinned"]
     (root / "providers/source-pinned.js").write_bytes(b"changed-v2")
     mutated=module.merge_summary(
         {"schemaVersion":1,"providers":{}}, pinned_summary,
         run_id="1000", root=root,
     )
-    assert mutated["providers"]["source-pinned"]["sourceProviderArtifactSha256"]!=pinned_row["sourceProviderArtifactSha256"]
+    assert "sourceProviderArtifactSha256" not in mutated["providers"]["source-pinned"]
     no_source=module.merge_summary(
         {"schemaVersion":1,"providers":{}},
         {**pinned_summary,"sourceCensusSha":""},
