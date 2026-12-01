@@ -546,8 +546,15 @@ function postExhaustionStrategyHint(failureClass, memoryRows, rotateEvery, prefe
     && memoryRows.some((memory) => (
       memory.executionObserved === true
       && canonicalFailureClass(memory.failureClass) === failure
-      && experimentExplorationReason(memory)
-        === "exploration_request_amplification_without_frontier"
+      && (
+        experimentExplorationReason(memory)
+          === "exploration_request_amplification_without_frontier"
+        || (
+          stringValue(memory.profile).toLowerCase() === "adaptive_runtime_recovery"
+          && Math.max(0, finiteNumber(memory.consecutiveFailures, 0)) >= rotateEvery
+          && experimentExplorationReason(memory) === "exploration_no_causal_evidence_gain"
+        )
+      )
     ))
   );
   const stallPriority = new Map([
