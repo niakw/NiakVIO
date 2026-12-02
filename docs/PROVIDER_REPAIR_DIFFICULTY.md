@@ -1,6 +1,6 @@
 # NiakVIO — difficulté estimée par provider
 
-Source census: `46787683571` / `421e0e7eb79e9a518a017fcfcc06af30cd0bcd42`.
+Source census: `46990869018` / `a94ee4e73d707203b2bb4864d25b62a2b8f3d471`.
 99 recensés; 80 testés à ce census; 5 FULL OK conservés; **0 nouvelle réparation fonctionnelle certifiée**.
 
 Note 1/10 = facile; 10/10 = complexe/bloqué. Diagnostic interne uniquement, aucune autorisation de mutation/publication.
@@ -43,37 +43,36 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | hianime | 6/10 | moyenne | CHAIN REACHED | timeout | player-continuation |
 | moiflix | 6/10 | moyenne | ROUTE PROVEN | provider_network_http_error×2 | backend-route-contract |
 | nakios | 6/10 | moyenne | CHAIN REACHED | timeout, provider_network_zero_result | player-continuation |
-| rarefilmm | 6/10 | moyenne | CHAIN REACHED | provider_network_zero_result | player-continuation |
+| rarefilmm | 6/10 | moyenne | CHAIN REACHED | provider_network_http_error | player-continuation |
 | reanime-to | 6/10 | moyenne | CHAIN REACHED | timeout | player-continuation |
-| showbox | 6/10 | moyenne | CHAIN REACHED | provider_network_http_error, timeout | player-continuation |
 | vidlink | 6/10 | moyenne | CHAIN REACHED | provider_network_zero_result×2 | player-continuation |
 | zone-streaming | 6/10 | moyenne | CHAIN REACHED | timeout×2, provider_returned_streams | strict-playback-replay |
 | anikototv | 7/10 | moyenne | ROUTE PROVEN | provider_network_http_error | backend-route-contract |
-| anime-sama | 7/10 | moyenne | REGRESSION PROVIDER | timeout | lookup-to-player |
-| boredflix | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×2, timeout | player-continuation |
+| boredflix | 7/10 | moyenne | CHAIN REACHED | timeout×3 | player-continuation |
 | cinemabz | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×3 | player-continuation |
 | documentary-area | 7/10 | moyenne | ROUTE PROVEN | provider_network_http_error | backend-route-contract |
 | frembed | 7/10 | élevée | CHAIN REACHED | provider_network_zero_result×3 | player-continuation |
 | latestmovies | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×3 | player-continuation |
-| movix-fr | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×2, timeout | player-continuation |
 | neonflix | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×3 | player-continuation |
 | skstream | 7/10 | moyenne | ROUTE PROVEN | provider_network_http_error, provider_network_zero_result | backend-route-contract |
 | vuflix | 7/10 | moyenne | CHAIN REACHED | timeout×3 | player-continuation |
 | youtitou | 7/10 | moyenne | ROUTE PROVEN | provider_network_http_error | backend-route-contract |
+| anime-sama | 8/10 | moyenne | REGRESSION PROVIDER | timeout | lookup-to-player |
 | fawesome | 8/10 | moyenne | NO PROOF | provider_network_zero_result×2 | lookup-to-player |
 | film-a-revoir | 8/10 | moyenne | ROUTE PROVEN | provider_waf_challenge | transport-differential |
-| movish | 8/10 | moyenne | CHAIN REACHED | provider_waf_challenge×2, provider_network_zero_result | transport-differential |
+| movish | 8/10 | moyenne | CHAIN REACHED | provider_waf_challenge×2, provider_network_http_error | transport-differential |
 | sadisflix | 8/10 | moyenne | DISABLED | provider_returned_streams, timeout | disabled-rediscovery |
 | shuttletv | 8/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | stigstream | 8/10 | moyenne | CHAIN REACHED | provider_waf_challenge×3 | transport-differential |
 | voiranime-homes | 8/10 | moyenne | DISABLED | provider_returned_streams | disabled-rediscovery |
 | watchott | 8/10 | moyenne | ROUTE PROVEN | provider_network_http_error×2, provider_network_zero_result | backend-route-contract |
 | zone-telechargement | 8/10 | moyenne | NO PROOF | provider_network_zero_result×2 | lookup-to-player |
-| flixer | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
+| flixer | 9/10 | moyenne | NO PROOF | provider_network_http_error×2, provider_network_zero_result | lookup-to-player |
 | french-anime | 9/10 | moyenne | NO PROOF | provider_waf_challenge | transport-differential |
 | hexa | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | kidraz | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | moviebite | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
+| movix-fr | 9/10 | moyenne | PROVIDER JS BROKEN | provider_network_zero_result×2, provider_returned_streams | strict-playback-replay |
 | neobam | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | overlook | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | pstream | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
@@ -110,6 +109,7 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | playimdb | 10/10 | moyenne | DISABLED | provider_network_zero_result×2 | disabled-rediscovery |
 | rivestream-app | 10/10 | moyenne | PROVIDER NETWORK BLOCKED | provider_network_http_error×3 | transport-differential |
 | rivestream-ru | 10/10 | moyenne | PROVIDER NETWORK BLOCKED | provider_network_exception×3 | transport-differential |
+| showbox | 10/10 | moyenne | HARNESS/ENV BLOCKED | provider_waf_challenge×2 | transport-differential |
 | uhdmovies | 10/10 | moyenne | DISABLED | provider_network_zero_result | disabled-rediscovery |
 | videasy | 10/10 | moyenne | REGRESSION PROVIDER | provider_network_exception×2 | transport-differential |
 | vidfast | 10/10 | moyenne | DISABLED | provider_network_http_error×2 | disabled-rediscovery |
