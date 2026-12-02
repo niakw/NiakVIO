@@ -10,6 +10,8 @@ on:
       - 'engine_v2/scripts/diagnose-native-reader.mjs'
       - 'engine_v2/tests/native-reader-diagnosis.test.mjs'
       - 'scripts/sanitize_native_plugin_console.py'
+      - 'scripts/ingest_brain_android_tv_emulator.py'
+      - 'tests/brain_android_tv_emulator_ingest_test.py'
       - 'tests/native_quickjs_sanitization_test.py'
       - 'scripts/run_native_corpus_tv_suite.sh'
       - 'tests/native_player_live_export_test.py'
@@ -49,6 +51,8 @@ jobs:
           node engine_v2/tests/native-reader-diagnosis.test.mjs
           python3 tests/native_player_live_export_test.py
           python3 tests/native_quickjs_sanitization_test.py
+          python3 -m py_compile scripts/ingest_brain_android_tv_emulator.py
+          python3 tests/brain_android_tv_emulator_ingest_test.py
           node tests/native_provider_worker_context_differential.test.cjs
           python3 tests/native_residential_transport_targeted_workflow_test.py
           echo "FIELD_BRAIN_NATIVE_EVIDENCE_PREFLIGHT status=pass fixture_screenshots=mock-only node_context=synthetic current_source=$GITHUB_SHA native_playback_proof=false"
