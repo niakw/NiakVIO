@@ -1,0 +1,70 @@
+name: POLICY - Exclude Public Libraries from Streaming Providers
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'provider-exclusion-policy.json'
+      - 'scripts/reconcile_excluded_provider_scope.py'
+      - 'tests/provider_public_institution_scope_test.py'
+      - '.github/workflows/provider-public-institution-scope.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: niakvio-policy-exclude-nonproviders-main
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    name: Exclude institutional archives and certify four manifests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout trusted main with history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Reconcile explicit product scope on latest main and push atomically
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "niakvio-policy-reconciler"
+          git config user.email "actions@users.noreply.github.com"
+          published=false
+          for attempt in 1 2 3; do
+            git fetch --quiet origin main
+            source_sha="$(git rev-parse origin/main)"
+            git checkout -B main "origin/main"
+            test "$(git rev-parse HEAD)" = "$source_sha"
+            python3 scripts/reconcile_excluded_provider_scope.py --apply
+            python3 scripts/reconcile_excluded_provider_scope.py --check
+            python3 tests/provider_public_institution_scope_test.py
+            python3 scripts/native_manifest_projection.py validate --require-retired-absent
+            git diff --check
+            git add -A
+            if git diff --cached --quiet; then
+              echo "FIELD_PROVIDER_PUBLIC_INSTITUTION_SCOPE state=already-reconciled source=$source_sha excluded=2"
+              published=true
+              break
+            fi
+            echo "FIELD_PROVIDER_PUBLIC_INSTITUTION_DIFF source=$source_sha attempt=$attempt"
+            git diff --cached --stat
+            git commit -m "policy(provider): archive public libraries and clear all live projections"
+            result_sha="$(git rev-parse HEAD)"
+            if git push origin HEAD:main; then
+              git fetch --quiet origin main
+              test "$(git rev-parse origin/main)" = "$result_sha"
+              echo "FIELD_PROVIDER_PUBLIC_INSTITUTION_SCOPE state=published source=$source_sha sha=$result_sha excluded=2 manifests=4"
+              published=true
+              break
+            fi
+            echo "FIELD_PROVIDER_PUBLIC_INSTITUTION_SCOPE state=concurrent-main-retry attempt=$attempt"
+          done
+          test "$published" = true || { echo "main changed on every bounded attempt" >&2; exit 1; }

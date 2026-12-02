@@ -3,6 +3,19 @@ import path from "node:path";
 
 export const PROVIDER_CATALOG_SCHEMA_VERSION = 2;
 
+// Product scope, not runtime reachability: cultural libraries and public
+// archival institutions are not movie/episode streaming providers. Keep this
+// explicit retirement authority outside historical artifact/census memory.
+const NON_PROVIDER_POLICY = JSON.parse(fs.readFileSync(
+  new URL("../../provider-exclusion-policy.json", import.meta.url), "utf8",
+));
+const EXCLUDED_PROVIDER_IDS = new Set(
+  (NON_PROVIDER_POLICY.providers ?? []).map((row) => canonicalProviderId(row.id)),
+);
+if (NON_PROVIDER_POLICY.reentryAllowed !== false) {
+  throw new Error("non-provider exclusion policy must fail closed");
+}
+
 export const PROVIDER_SCRAPER_ALLOWED_FIELDS = new Set([
   "id", "name", "description", "version", "author", "supportedTypes",
   "filename", "enabled", "logo", "contentLanguage", "formats", "limited",
@@ -168,6 +181,9 @@ export function validateProviderCatalog(catalog) {
       throw new Error(`provider canonicalId must be normalized: ${row.canonicalId}`);
     }
     if (byId.has(canonicalId)) throw new Error(`duplicate provider in catalog: ${canonicalId}`);
+    if (EXCLUDED_PROVIDER_IDS.has(canonicalId)) {
+      throw new Error(`${canonicalId}: excluded public library / institutional archive is not a streaming provider`);
+    }
     if (!row.scraper || typeof row.scraper !== "object") throw new Error(`${canonicalId}: scraper metadata is required`);
     const unexpectedFields = Object.keys(row.scraper).filter((field) => !PROVIDER_SCRAPER_ALLOWED_FIELDS.has(field));
     if (unexpectedFields.length) {

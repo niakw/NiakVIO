@@ -49,6 +49,47 @@ def norm_id(value: Any) -> str:
     return base_store.canonical_id(raw)
 
 
+def refuse_non_provider_archive(provider_id: str, request: dict[str, Any]) -> None:
+    """Fail closed before staging, domain exploration or candidate generation.
+
+    Historical cultural media can remain in provider-old/ without re-entering
+    a streaming catalogue merely because an archive file returns HTTP 200.
+    """
+    policy = load_json(ROOT / "provider-exclusion-policy.json", None)
+    if not isinstance(policy, dict) or policy.get("reentryAllowed") is not False:
+        raise ValueError("provider non-provider exclusion policy unavailable")
+    excluded = [row for row in policy.get("providers") or [] if isinstance(row, dict)]
+    excluded_ids = {base_store.canonical_id(row.get("id")) for row in excluded}
+    kind = str(request.get("entityKind") or request.get("entity_kind") or "").strip().lower().replace("-", "_")
+    refused_kinds = {str(value).strip().lower().replace("-", "_")
+                     for value in policy.get("excludedEntityKinds") or []}
+    strategy = str(request.get("strategy") or "").strip().lower()
+    urls = [str(request.get(field) or "") for field in
+            ("hub", "hub_url", "direct", "direct_url", "telegram", "telegram_url", "api", "api_url")]
+    for item in request.get("sources") or []:
+        if isinstance(item, dict):
+            urls.append(str(item.get("url") or ""))
+    blocked_hosts = {
+        str(host).strip().lower()
+        for row in excluded
+        for host in row.get("blockedHosts") or []
+    }
+    blocked_host_found = any(
+        urlsplit(url).hostname and any(
+            urlsplit(url).hostname.lower() == host
+            or urlsplit(url).hostname.lower().endswith("." + host)
+            for host in blocked_hosts
+        )
+        for url in urls if url.startswith(("https://", "http://"))
+    )
+    if (provider_id in excluded_ids or kind in refused_kinds
+            or blocked_host_found or strategy == "open_archive_public_domain"):
+        raise ValueError(
+            f"{provider_id}: public library, cinemathèque or institutional media archive "
+            "is outside NiakVIO's streaming-provider product scope"
+        )
+
+
 PENDING_VALIDATION_ROUTE_REASONS = {
     "observed_identity_executable_routes",
 }
@@ -635,6 +676,7 @@ def structured_provider_blocks(request: dict[str, Any]) -> list[dict[str, Any]]:
 def stage(request_path: Path, *, bulk: bool = False) -> dict[str, Any]:
     request = load_json(request_path, {})
     provider_id = norm_id(request.get("id") or request.get("provider"))
+    refuse_non_provider_archive(provider_id, request)
     name = str(request.get("name") or provider_id).strip() or provider_id
     types = normalized_types(request.get("types") or request.get("supportedTypes"))
     languages = [value.casefold() for value in parse_list(request.get("languages") or request.get("contentLanguage"))]

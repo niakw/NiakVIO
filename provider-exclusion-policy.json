@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "policy": "exclude-public-libraries-cinematheques-institutional-archives-from-streaming-provider-catalogue",
+  "productScope": "NuvioTV streaming sources; cultural heritage catalogues, institutional film archives and public digital libraries are not provider endpoints",
+  "reentryAllowed": false,
+  "excludedEntityKinds": [
+    "public_library",
+    "digital_library",
+    "cinematheque",
+    "public_film_archive",
+    "institutional_media_archive",
+    "museum_archive"
+  ],
+  "providers": [
+    {
+      "id": "cinematheque-de-bretagne",
+      "scope": "france",
+      "entityKind": "cinematheque",
+      "reason": "Public film-heritage institution; documentary archive, not a feature-film or episodic streaming provider",
+      "blockedHosts": [
+        "cinematheque-bretagne.bzh"
+      ]
+    },
+    {
+      "id": "internet-archive",
+      "scope": "global",
+      "entityKind": "digital_library",
+      "reason": "Public digital library and historical public-domain collection, not a targeted current movie/series streaming provider",
+      "blockedHosts": [
+        "archive.org"
+      ]
+    }
+  ],
+  "retirementPolicy": "archive exact historical JS and ProviderBase families in provider-old, remove live catalogue/manifests/registries/learning targets, fail closed on onboarding, never delete historical test evidence",
+  "source": "user scope correction 2026-12-02"
+}
