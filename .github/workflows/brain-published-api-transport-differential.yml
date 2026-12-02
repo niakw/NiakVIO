@@ -74,6 +74,33 @@ jobs:
           NIAKVIO_WAF_PROXY_MODE=no-proxy \
             java -cp 'tools/waf-okhttp-probe/target/classes:tools/waf-okhttp-probe/target/dependency/*' \
               WafOkHttpProbe "${args[@]}" > "$RUNNER_TEMP/api-jvm.txt"
+      - name: Inspect actual public API body and identity candidate schema, not just HTTP status
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p api-transport-diagnostic
+          python3 scripts/probe_canonical_provider_api_transport.py shape \
+            --prepared "$RUNNER_TEMP/api-prepared.json" \
+            --output api-transport-diagnostic/purstream-search-shape.json
+          python3 - <<'PY'
+          import json
+          p=json.load(open("api-transport-diagnostic/purstream-search-shape.json",encoding="utf-8"))
+          assert p["rawAddressRetained"] is False
+          assert p["headersRetained"] is False and p["bodyRetained"] is False
+          assert p["nativePlaybackAuthority"] is False and p["providerMutationAuthority"] is False
+          assert p["identityProofAuthority"] is False and p["proofAuthority"] is False
+          assert p["result"] in (
+              "json_exact_title_candidate","json_candidates_other_title",
+              "json_no_candidate","html_instead_of_json","non_json_response",
+              "bounded_body_exceeded","transport_error"
+          )
+          print("FIELD_BRAIN_SOURCE_API_JSON_SHAPE provider="+p["provider"]+
+                " result="+p["result"]+
+                " status="+str(p["httpStatus"])+
+                " candidate_rows="+str(p["completeCandidateRows"])+
+                " exact_title_rows="+str(p["exactTitleRows"])+
+                " diagnostic_only=true")
+          PY
       - name: Compare exact published provider in existing Node worker (non-native control)
         shell: bash
         run: |
@@ -101,6 +128,9 @@ jobs:
           assert p["nativePlaybackAuthority"] is False
           assert p["providerMutationAuthority"] is False
           assert p["proofAuthority"] is False
+          shape=json.load(open("api-transport-diagnostic/purstream-search-shape.json",encoding="utf-8"))
+          assert shape["sourceSearchUrlSha256"]==p["sourceSearchUrlSha256"]
+          assert shape["providerArtifactSha256"]==p["providerArtifactSha256"]
           print("FIELD_BRAIN_SOURCE_API_COMPARE provider=purstream result="+p["jvm"][0]["result"]+
                 " status="+str(p["jvm"][0]["httpStatus"])+
                 " node_stream_count="+str(p["nodeWorkerStreamCount"])+
