@@ -77,4 +77,38 @@ frontier = selected(ROOT,manifest,ledger,actual)
 if frontier:
     assert frontier["purstream"]["targetLayer"]=="client_runtime_or_network"
     assert frontier["purstream"]["nativeErrorCategory"]=="connection_error"
-print("Brain official TV + Node metadata context causality gate passed; no provider authority")
+# Learning must ACTUALLY short-circuit provider mutations, not merely
+# display a non-authoritative causal frontier in a summary JSON.
+from run_brain_learning_queue import defer_attested_native_network_context
+import ast
+queue = {
+    "nativeRuntimeContextCausalFrontier": {"demo": row},
+    "pendingProviders": ["demo", "sibling"],
+    "completedInCycle": [],
+    "clientRuntimeNetworkDeferredProviders": [],
+    "clientRuntimeNetworkDeferredProviderCount": 0,
+}
+state = {"attemptCount": 0}
+out = defer_attested_native_network_context(
+    "demo", state, {"provider": "demo", "status": "NO PROOF"}, queue
+)
+assert out["attempts"] == [] and out["finalLab"] is None
+assert out["providerMutationAttempted"] is False
+assert out["blockedByClientOrNetwork"] is True
+assert state["attemptCount"] == 0
+assert state["lastStatus"] == "client_runtime_network_replay_required"
+assert queue["pendingProviders"] == ["sibling"]
+assert queue["clientRuntimeNetworkDeferredProviders"] == ["demo"]
+assert queue["clientRuntimeNetworkDeferredProviderCount"] == 1
+try:
+    defer_attested_native_network_context("sibling", {}, {}, queue)
+except ValueError:
+    pass
+else:
+    raise AssertionError("unattested sibling must not inherit deferral")
+learning_source = (ROOT / "scripts/run_brain_learning_queue.py").read_text(encoding="utf-8")
+ast.parse(learning_source)
+assert 'if provider_id in queue["nativeRuntimeContextCausalFrontier"]:' in learning_source
+assert 'defer_attested_native_network_context(provider_id, state, info, queue)' in learning_source
+assert '"clientRuntimeNetworkDeferredProviderCount": queue["clientRuntimeNetworkDeferredProviderCount"]' in learning_source
+print("Brain official TV + Node metadata context causality gate passed; mutation defer executable")
