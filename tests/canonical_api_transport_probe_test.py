@@ -84,4 +84,44 @@ with tempfile.TemporaryDirectory() as temp:
     except ValueError:
         pass
 
+
+    # A transport HTTP 200 is not an API/identity/content success. Verify
+    # bounded JSON schema and exact-title candidates without publishing source
+    # addresses, raw records, request headers, tokens or media links.
+    exact = mod.inspect_api_search_body(json.dumps({
+        "data": [{"id": 2466, "title": "A Good Film", "year": 2025,
+                  "stream_url":"https://private.example/hls?token=SECRET"}],
+        "status": "ok",
+    }).encode(), status=200, title="A Good Film",
+        id_fields=["id"], title_fields=["title"], content_type="application/json")
+    assert exact["result"] == "json_exact_title_candidate"
+    assert exact["exactTitleRows"] == 1 and exact["completeCandidateRows"] == 1
+    assert "private.example" not in json.dumps(exact)
+    assert "A Good Film" not in json.dumps(exact)
+    assert "SECRET" not in json.dumps(exact)
+    wrong = mod.inspect_api_search_body(json.dumps({
+        "results":[{"id":77,"title":"Another Film"}]
+    }).encode(),status=200,title="A Good Film",
+        id_fields=["id"],title_fields=["title"],content_type="application/json")
+    assert wrong["result"] == "json_candidates_other_title"
+    assert wrong["exactTitleRows"] == 0
+    empty = mod.inspect_api_search_body(
+        b'{"error":"SECRET","message":"not ready"}',status=200,title="A Good Film",
+        id_fields=["id"],title_fields=["title"],content_type="application/json")
+    assert empty["result"] == "json_no_candidate"
+    html = mod.inspect_api_search_body(
+        b"<html><body>SECRET token=private</body></html>",status=200,
+        title="A Good Film",id_fields=["id"],title_fields=["title"],content_type="text/html")
+    assert html["result"] == "html_instead_of_json"
+    assert "SECRET" not in json.dumps(html)
+    large = mod.inspect_api_search_body(b"x"*(mod.MAX_API_SHAPE_BYTES+1),
+        status=200,title="A Good Film",id_fields=["id"],title_fields=["title"])
+    assert large["bodyTruncated"] is True and large["result"] == "bounded_body_exceeded"
+    malicious = {**p, "searchUrlSha256": "0"*64}
+    try:
+        mod.live_api_search_shape(malicious)
+        assert False, "source URL must be hashed before network access"
+    except ValueError as ex:
+        assert "hash mismatch" in str(ex)
+
 print("Read-only published API recipe transport preparation/classification contract passed")
