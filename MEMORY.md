@@ -1,3 +1,9 @@
+## 2026-12-02 — Test d'exclusion des bibliothèques compatible avec le passage à l'échelle
+
+- La politique de retrait `provider-exclusion-policy.json` et le test `tests/provider_public_institution_scope_test.py` restent **stricts sur les deux identités exclues, les quatre manifests, les archives provider-old et l'interdiction de réentrée**.
+- Correction du test qui imposait `catalogue == 130` et `static == 99` : ces effectifs sont des instantanés, pas des invariants métier. Les effectifs sont désormais déduits des projections et magasins à chaque vérification, pour ne pas casser l'arrivée de nouveaux providers légitimes. Aucun provider exclu réactivé, aucune preuve produit ou FULL OK attribuée.
+- Les census et rapports historiques sur d'anciens SHA mentionnent encore Internet Archive (ancien FULL OK) : état **supersédé**, ne pas compter cette entrée comme provider actif ni la recycler depuis les expériences du Brain. Le census nouveau SHA doit refléter 5 FULL OK historiques encore dans le catalogue, sous réserve de recalcul sur les nouveaux bytes.
+
 ## 2026-12-02 — Retrait produit des bibliothèques et cinémathèques publiques
 
 - Preuve exacte du retrait: commit `d3b2bfc5a63dc728327397dd1aeb991a4b4c2be4` sur main, workflow `46777610556` SUCCESS. 35 JS/ProviderBase déplacés vers `provider-old`, catalogue 130, actifs Global+France 72, statiques 99, matérialisation 72 avec hash recalculé. `--check`, tests structurels/nouvel onboarding et projection des quatre manifests verts sur ces bytes. Aucun nouveau FULL OK produit.

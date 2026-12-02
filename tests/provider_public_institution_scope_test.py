@@ -38,7 +38,7 @@ assert not (ids & {row["canonicalId"] for row in catalog["providers"]})
 for order in catalog["manifestOrder"].values():
     assert not (ids & set(order))
 assert {row["canonicalId"] for row in catalog["providers"]} == global_ids | vf_ids
-assert len(catalog["providers"]) == 130
+assert len(catalog["providers"]) == len(global_ids | vf_ids)
 
 active = {row["id"].lower() for path in ("manifest.json", "vf/manifest.json")
           for row in manifests[path]["scrapers"] if row["enabled"] is True}
@@ -57,7 +57,7 @@ assert native["visible_count"] == len(catalog["providers"])
 assert native["france_only_count"] == len(vf_ids-global_ids)
 
 static = obj("automation/provider-v3-static-knowledge.json")
-assert static["providerCount"] == len(static["providers"]) == 99
+assert static["providerCount"] == len(static["providers"])
 
 material = obj("provider-v3-materialization.json")
 assert material["providerCount"] == len(material["providers"]) == len(active)
@@ -160,5 +160,5 @@ add_provider.refuse_non_provider_archive(
     {"id": "neutral-episodic-streamer", "name": "Movie Archive Streaming",
      "direct": "https://episodic.example"},
 )
-print("PROVIDER_PUBLIC_INSTITUTION_SCOPE_OK catalog=130 active=" + str(len(active)) +
+print("PROVIDER_PUBLIC_INSTITUTION_SCOPE_OK catalog=" + str(len(catalog["providers"])) + " active=" + str(len(active)) +
       " exclusions=2 manifests=4 historical_bytes=archived readmission=blocked")
