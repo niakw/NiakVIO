@@ -133,16 +133,69 @@ jobs:
                 " direct_media_candidates="+str(p["directMediaUrlCandidates"])+
                 " diagnostic_only=true")
           PY
-      - name: Compare exact published provider in existing Node worker (non-native control)
+      - name: Compare exact published provider with and without TMDB bootstrap in Node
         shell: bash
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
           npm ci --ignore-scripts --no-audit --no-fund
+          if [[ -n "${TMDB_API_KEY:-}" || -n "${TMDB_ACCESS_TOKEN:-}" ]]; then
+            echo "FIELD_PROVIDER_API_NODE_METADATA configured=true"
+          else
+            echo "FIELD_PROVIDER_API_NODE_METADATA configured=false"
+          fi
           timeout 160s node scripts/native_provider_identity_sidecar.cjs \
             --root . --manifest manifest.json --provider purstream \
             --fixture interstellar --source-sha "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/api-node.json" \
-            || echo "FIELD_PROVIDER_API_NODE_CONTROL status=unavailable proof_authority=false"
+            || echo "FIELD_PROVIDER_API_NODE_CONTROL metadata=present status=unavailable proof_authority=false"
+          env -u TMDB_API_KEY -u TMDB_ACCESS_TOKEN \
+              -u NIAKVIO_TMDB_BOOTSTRAP_KEY -u NIAKVIO_TMDB_BOOTSTRAP_TOKEN \
+            timeout 160s node scripts/native_provider_identity_sidecar.cjs \
+            --root . --manifest manifest.json --provider purstream \
+            --fixture interstellar --source-sha "$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/api-node-no-metadata.json" \
+            || echo "FIELD_PROVIDER_API_NODE_CONTROL metadata=absent status=unavailable proof_authority=false"
+          mkdir -p api-transport-diagnostic
+          python3 - <<'PY'
+          import json,os,pathlib
+          before=pathlib.Path(os.environ['RUNNER_TEMP'])/'api-node.json'
+          absent=pathlib.Path(os.environ['RUNNER_TEMP'])/'api-node-no-metadata.json'
+          p=json.load(before.open()) if before.is_file() else None
+          q=json.load(absent.open()) if absent.is_file() else None
+          configured=bool(os.environ.get('TMDB_API_KEY') or os.environ.get('TMDB_ACCESS_TOKEN'))
+          if p and q:
+              for key in ('sourceNiakvioSha','providerArtifactSha256','provider','fixture'):
+                  assert p[key]==q[key], key
+              for row in (p,q):
+                  assert row['rawAddressRetained'] is False
+                  assert row['headersRetained'] is False and row['bodyRetained'] is False
+                  assert row['nativePlaybackAuthority'] is False and row['proofAuthority'] is False
+          positive=p.get('streamCount') if isinstance(p,dict) else None
+          no_meta=q.get('streamCount') if isinstance(q,dict) else None
+          conclusion=('metadata_not_configured' if not configured
+                      else 'metadata_dependent_node_stream' if positive and no_meta==0
+                      else 'node_positive_both_contexts' if positive and no_meta
+                      else 'both_node_zero' if positive==0 and no_meta==0
+                      else 'unresolved_control')
+          result={
+              'schemaVersion':1,'provider':'purstream','fixture':'interstellar',
+              'sourceNiakvioSha':os.environ['GITHUB_SHA'],
+              'providerArtifactSha256':(p or q or {}).get('providerArtifactSha256',''),
+              'metadataConfigured':configured,'withMetadataStreamCount':positive,
+              'withoutMetadataStreamCount':no_meta,'conclusion':conclusion,
+              'proofAuthority':False,'publicationAuthority':False,
+              'nativePlaybackAuthority':False,'providerMutationAuthority':False,
+              'rawAddressRetained':False,'headersRetained':False,'bodyRetained':False,
+          }
+          path=pathlib.Path('api-transport-diagnostic/purstream-node-metadata-control.json')
+          path.write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
+          print('FIELD_BRAIN_SOURCE_API_NODE_METADATA_DIFFERENTIAL class='+conclusion+
+                ' with='+str(positive)+' without='+str(no_meta)+
+                ' diagnostic_only=true')
+          PY
       - name: Publish only redacted source-digest-bound comparisons
         shell: bash
         run: |
