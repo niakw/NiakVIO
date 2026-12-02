@@ -1,3 +1,9 @@
+## 2026-12-02 — Fail-closed numeric family-prior confidence
+
+- Source c3e2f49d: reproduced Python clamp mapping NaN, +Infinity and 2.0 to confidence 1.0. In family_transfer_state this could authorize trusted fan-out if other maturity conditions matched; no evidence that production memory contained such a row.
+- Reject non-finite/out-of-range confidence, bool/string/negative counters and invalid explicit confidence types instead of silently clamping/coercing. Preserve legacy missing/null confidence derived from valid counts; valid numeric evidence unchanged. Isolated local Python check: 12 malformed cases rejected and 2 valid cases retained. Added planner integration assertions for oracle-only fallback on each malformed prior. Full integration and exact-SHA CI not yet verified. No change to providers, manifests or proof authority; 0 new functional repairs.
+- On previous c3e2f49d, isolated loader recheck passed 5/5 including traceback redaction; CORE Verify 46915773890 and static non-regression 46915774038 success. CodeQL Python job succeeded but overall scan/final alert resolution not yet established.
+
 ## 2026-12-02 — Planner input-error privacy hardening (not a functional repair)
 
 - Reviewed security gate run 46859513459 on ab650285: 77 High/Critical findings retained (74 double-escaping, one regex, one filesystem race, one sensitive logging). Exact CodeQL #3003 dataflow not available via the current connector; do not claim alert resolution.

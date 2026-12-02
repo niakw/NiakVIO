@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -89,6 +90,28 @@ def learning_recency(memory: dict[str, Any]) -> tuple[dict[str, float], dict[str
     return latest_epoch, latest_text
 
 
+def validated_skill_numbers(raw: dict[str, Any]) -> tuple[int, int, float] | None:
+    """Reject malformed evidence rather than upgrading it to trusted confidence."""
+    successes = raw.get("successCount", 0)
+    failures = raw.get("failureCount", 0)
+    if type(successes) is not int or type(failures) is not int or successes <= 0 or failures < 0:
+        return None
+    total = successes + failures
+    value = raw.get("confidence")
+    if value is None:
+        confidence = successes / total
+    elif type(value) in (int, float):
+        try:
+            confidence = float(value)
+        except OverflowError:
+            return None
+    else:
+        return None
+    if not math.isfinite(confidence) or not 0.0 <= confidence <= 1.0:
+        return None
+    return successes, failures, confidence
+
+
 def family_transfer_state(
     memory: dict[str, Any],
     family_key: str,
@@ -116,19 +139,14 @@ def family_transfer_state(
         }
         if strategy and strategy not in {"unknown", "provider-local"} and strategy not in strategies:
             continue
-        successes = max(0, int(raw.get("successCount") or 0))
-        failures = max(0, int(raw.get("failureCount") or 0))
-        if successes <= 0:
+        numbers = validated_skill_numbers(raw)
+        if numbers is None:
             continue
-        total = successes + failures
-        try:
-            confidence = float(raw.get("confidence"))
-        except (TypeError, ValueError):
-            confidence = successes / max(1, total)
+        successes, failures, confidence = numbers
         matches.append({
             "successCount": successes,
             "failureCount": failures,
-            "confidence": max(0.0, min(1.0, confidence)),
+            "confidence": confidence,
             "maturity": str(raw.get("maturity") or "").strip().casefold(),
         })
 

@@ -189,6 +189,32 @@ assert trusted_family["familyTransferMode"]=="trusted-fanout",trusted_family
 assert trusted_family["cohortProviderCount"]==8,trusted_family
 assert trusted_large["trustedFanoutCohortCount"]==1,trusted_large
 
+# Invalid numeric evidence cannot broaden a family cohort or abort scheduling.
+for invalid in (
+    {"confidence": float("nan")},
+    {"confidence": float("inf")},
+    {"confidence": float("-inf")},
+    {"confidence": 2},
+    {"confidence": -0.1},
+    {"confidence": "1"},
+    {"confidence": True},
+    {"successCount": True},
+    {"successCount": "3"},
+    {"successCount": -1},
+    {"failureCount": -1},
+    {"failureCount": "0"},
+):
+    malformed = {
+        "learnedSkills": {
+            "invalid": {**trusted_memory["learnedSkills"]["synthetic-family-skill"], **invalid}
+        }
+    }
+    rejected = mod.plan(["a","b","c"],plan,status,learning_memory=malformed)
+    assert rejected["cohorts"][0]["familyTransferMode"] == "oracle-only", invalid
+    assert rejected["cohorts"][0]["cohortProviderCount"] == 1, invalid
+assert mod.validated_skill_numbers({"successCount":3,"failureCount":0,"confidence":1.0}) == (3,0,1.0)
+assert mod.validated_skill_numbers({"successCount":3,"failureCount":1}) == (3,1,0.75)
+
 # A skill for the wrong capability strategy cannot authorize sibling fan-out.
 wrong_strategy={
     "learnedSkills":{
