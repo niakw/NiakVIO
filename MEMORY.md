@@ -1,3 +1,10 @@
+## 2026-12-02 — Fix causal du census 99 + 12 faux survivants
+
+- Preuve exacte du workflow sharded `46779922212` source `48176c83` : **8/8 shards exécutés avec succès**, `provider-census-sharded-merged.json` contient **99 providers réellement observés / 195 lanes**, sans les deux bibliothèques publiques et avec **5 providers à identité Quick vérifiée** (provisionnel, sans nouveau décodeur client certifié).
+- Le renderer `scripts/render_provider_census_status.py` a toutefois réinjecté **12 lignes baseline absentes des bytes réellement soumis au test**, car son carry-forward conservait des identités qui **n'appartenaient plus au catalogue runtime-visible**. Cela a produit `automation/provider-census-status.json` avec **111 providers / 6 FULL OK**, incluant l'ancien FULL OK de l'archive et une cinémathèque désormais interdite. Autres anciens rows hors catalogue : `allanime,animetsu,animevost-fr,desiflix,mallumv,movy,sekai,streamzo,topcartoons,yflix`.
+- Correction **dans le renderer Brain/census partagé** : `current_provider_scope.projection_runtime_visible_provider_ids()` est l'autorité de membership actuelle (Global+VF, hors pending), et le carry de baseline est restreint à ces IDs. En census source complet, `source_ids==current_scope` impose `final_ids==current_scope` et `testedThisRun=true` pour chaque ligne. Les census partiels continuent à préserver l'état des providers qui restent dans le catalogue.
+- Tests synthétiques de frontière full/partial/retired, statut et Markdown, plus workflows de CI sur main. Le source run vert `46779922212` reste historique/supersédé; **il faut un nouveau run source-pinned** pour authentifier le 99 / 5 sur les bytes actuels. Jamais de changement JS provider ni des quatre manifests. **0 réparation certifiée.**
+
 ## 2026-12-02 — Native 5-provider same-work quick-proof cohort
 
 - Prior native run `46768449197` @ `13363dc1` compared wrong/independent fixture works relative to Retest `46768449284-retest` and thus cannot certify cross-client disagreement for identical media. All eight jobs were negative/blocked, no FULL OK. An earlier retired institutional archive was excluded from the new campaign.

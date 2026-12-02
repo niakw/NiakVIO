@@ -800,6 +800,7 @@ def build_status_rows(
     provider_overrides: dict[str, Any] | None = None,
     waf_browser_evidence: dict[str, Any] | None = None,
     authority_status: dict[str, Any] | None = None,
+    current_catalogue_ids: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     history = history or {}
     baseline = baseline or {}
@@ -917,15 +918,20 @@ def build_status_rows(
             "testedThisRun": True,
         })
 
-    # Unresolved-scope runs intentionally omit known FULL/PARTIAL providers.
-    # Carry their previous ledger rows forward rather than manufacturing an
-    # incomplete "global" table.
+    # Retain prior rows only for identities still in the exact current
+    # runtime-visible catalogue. Earlier full sharded censuses measured 99
+    # real providers but inherited 12 stale rows (incl. retired institutions)
+    # from an old 111-provider baseline, fabricating FULL OK and queues.
+    # A partial census may still carry live providers not in its probe batch;
+    # neither a full nor a partial census may resurrect absent provider IDs.
     current = {row["provider"] for row in out}
     for previous in baseline.get("providers") or []:
         if not isinstance(previous, dict):
             continue
         provider = str(previous.get("provider") or "").strip().casefold()
         if not provider or provider in current:
+            continue
+        if current_catalogue_ids is not None and provider not in current_catalogue_ids:
             continue
         carried = dict(previous)
         for field in TRANSPORT_OVERLAY_ROW_FIELDS:
@@ -1050,6 +1056,7 @@ def render(
     provider_overrides: dict[str, Any] | None = None,
     waf_browser_evidence: dict[str, Any] | None = None,
     authority_status: dict[str, Any] | None = None,
+    current_catalogue_ids: set[str] | None = None,
 ) -> str:
     rows = build_status_rows(
         report,
@@ -1059,6 +1066,7 @@ def render(
         provider_overrides,
         waf_browser_evidence,
         authority_status,
+        current_catalogue_ids,
     )
     states = Counter(row["status"] for row in rows)
     symptomatic = sorted(row["provider"] for row in rows if row.get("brainCheckRequired") is True)
@@ -1226,6 +1234,12 @@ def main() -> int:
     provider_overrides = load(args.provider_overrides) if args.provider_overrides.is_file() else {}
     waf_browser_evidence = load(args.waf_browser_evidence) if args.waf_browser_evidence.is_file() else {}
     authority_status = load(args.authority_status) if args.authority_status.is_file() else {}
+    # This is product membership, not old proof history. Load it lazily here
+    # so unit callers can inject an isolated synthetic scope explicitly.
+    from current_provider_scope import projection_runtime_visible_provider_ids
+    current_catalogue_ids = projection_runtime_visible_provider_ids()
+    if not current_catalogue_ids:
+        raise ValueError("current runtime-visible catalogue unexpectedly empty")
     rows = build_status_rows(
         report,
         history,
@@ -1234,7 +1248,27 @@ def main() -> int:
         provider_overrides,
         waf_browser_evidence,
         authority_status,
+        current_catalogue_ids,
     )
+    # A true all-current-source census must be an exact identity set, not a
+    # historical 99+12 blend that makes CI green while retired sources remain
+    # FULL OK. This check is conditional so targeted/partial runs can safely
+    # retain legitimate current providers not probed in that run.
+    source_ids = {
+        str(row.get("provider_id") or "").strip().casefold()
+        for row in report.get("rows") or [] if isinstance(row, dict)
+        and str(row.get("provider_id") or "").strip()
+    }
+    if source_ids == current_catalogue_ids:
+        final_ids = {row["provider"] for row in rows}
+        if final_ids != current_catalogue_ids or any(
+            row.get("testedThisRun") is not True for row in rows
+        ):
+            raise ValueError(
+                "full current-byte census has carried/missing catalogue providers: "
+                f"missing={sorted(current_catalogue_ids-final_ids)} "
+                f"extra={sorted(final_ids-current_catalogue_ids)}"
+            )
     args.output.write_text(
         render(
             report,
@@ -1246,6 +1280,7 @@ def main() -> int:
             provider_overrides=provider_overrides,
             waf_browser_evidence=waf_browser_evidence,
             authority_status=authority_status,
+            current_catalogue_ids=current_catalogue_ids,
         ),
         encoding="utf-8",
     )

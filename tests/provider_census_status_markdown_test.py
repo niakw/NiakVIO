@@ -79,6 +79,42 @@ baseline = {
 
 rows = {row["provider"]: row for row in build_status_rows(report, history, baseline, candidate_evidence, provider_overrides, waf_browser_evidence)}
 assert rows["full"]["status"] == "FULL OK"
+
+# A complete source-pinned census must never carry an archived institution,
+# or any other identity no longer in the current production catalogue. Older
+# 8-shard source 46779922212 had 99 real providers but inherited 12 stale
+# rows from its 111-provider baseline, including an archived historical FULL.
+# A *partial* census must still carry legitimately current unprobed providers.
+retired_baseline = {"providers": [
+    *baseline["providers"],
+    {**baseline["providers"][0], "provider": "retired-institutional-archive"},
+    {**baseline["providers"][0], "provider": "retired-provider"},
+]}
+live_scope = {str(x.get("provider_id") or "") for x in report["rows"]} | {"carried-green"}
+scoped_rows = build_status_rows(
+    report, history, retired_baseline, candidate_evidence, provider_overrides,
+    waf_browser_evidence, current_catalogue_ids=live_scope,
+)
+scoped_by_id = {x["provider"]: x for x in scoped_rows}
+assert len(scoped_by_id) == 11, scoped_by_id
+assert scoped_by_id["carried-green"]["status"] == "FULL OK"
+assert scoped_by_id["carried-green"]["testedThisRun"] is False
+assert "retired-institutional-archive" not in scoped_by_id
+assert "retired-provider" not in scoped_by_id
+assert len(build_status_rows(
+    report, history, retired_baseline, candidate_evidence, provider_overrides,
+    waf_browser_evidence, current_catalogue_ids=set(),
+)) == 10, "full current-authority set must eliminate all baseline-only rows"
+scoped_markdown = render(
+    report, run_id="123", sha="a"*40, history=history,
+    baseline=retired_baseline, candidate_evidence=candidate_evidence,
+    provider_overrides=provider_overrides,
+    waf_browser_evidence=waf_browser_evidence,
+    current_catalogue_ids=live_scope,
+)
+assert "carried-green" in scoped_markdown
+assert "retired-institutional-archive" not in scoped_markdown
+assert "retired-provider" not in scoped_markdown
 assert rows["partial"]["status"] == "PARTIAL OK"
 assert rows["proof-refresh"]["status"] == "PROOF REFRESH REQUIRED"
 assert rows["proof-refresh"]["brainCheckRequired"] is False

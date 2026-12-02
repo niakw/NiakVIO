@@ -1,14 +1,14 @@
 {
   "schemaVersion": 2,
   "scope": "all",
-  "reason": "Source-pinned full census after permanently excluding public libraries/cinematheques from NiakVIO. The prior 6/111 carried FULL included a retired institutional digital library and is superseded; recalculate current 130-provider catalogue coverage on real bytes without counting historic archive evidence as production FULL OK. Only source-pinned terminal/client proofs may certify new repairs.",
+  "reason": "Re-run all current-source providers after repairing the 99-source + 12-stale-baseline carry bug in scripts/render_provider_census_status.py. First 8-shard run 46779922212 tested 99 genuine runtime-visible providers but falsely published 111 and 6 FULL by carrying 12 removed historical identities, including two public archives. New run must prove exact current source IDs, 99 unique product runtime providers, 5 retained historical FULL only if independently supported; no institution in results or queue. Do not equate reader HTTP/200 or green job with new certified media.",
   "requestedAt": "2026-12-02",
-  "validation": "post-public-institution-exclusion-full-catalogue-reconciliation-v1",
+  "validation": "current-catalogue-membership-authority-99-runtime-providers-no-stale-baseline-full",
   "source": "niakvio-product-scope-and-fixture-parity-refresh",
   "targetProviders": [],
   "allowPendingTargets": false,
-  "requiredEvidence": "All current Global and VF runtime-visible providers; archived public institutions forbidden. Retain four manifest variants, cross-client independent film/episode identity, terminal segments plus native decoded frame gates. Historic FULL OK requires exact-current reconfirmation; 0 new FULL OK unless proven.",
-  "retryRevision": 31,
-  "fullRefreshRevision": 31,
-  "requestedSourceParent": "2d2eea4ff4c1f1fcf6930063e7a459cfcc110385"
+  "requiredEvidence": "Rendered full census IDs must exactly equal current Global+VF runtime-visible provider IDs; all rows testedThisRun=true. Historical outside-catalogue IDs never carried into FULL OK or Brain/Repair queues. 4 manifests unchanged; official native client/episode identity/decoded-frame gates unaffected.",
+  "retryRevision": 32,
+  "fullRefreshRevision": 32,
+  "requestedSourceParent": "3f6f3956dedb7eacb9d561167d36537e209a59c9"
 }
