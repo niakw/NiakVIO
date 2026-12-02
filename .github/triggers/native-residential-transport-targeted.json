@@ -3,17 +3,17 @@
   "requestedAt": "2026-12-02",
   "device": "tv",
   "targetProviders": [
-    "french-manga",
+    "kurage",
     "neko-sama",
-    "papadustream",
+    "french-manga",
     "purstream",
-    "zone-streaming"
+    "papadustream"
   ],
   "targetFixture": "",
   "residentialExit": false,
-  "reason": "Source-pinned official NuvioTV same-work proof: replay exact currently-byte-matched positive Retest fixture per semantic lane (Jujutsu Kaisen; High School of the Dead; Interstellar; Breaking Bad; The Queen's Gambit), then an independent rotating fixture. Explicitly excludes public institutions and any retired archival sources. Four manifests remain unchanged. Production decoding, source identity and segments remain independent hard gates.",
-  "requestVersion": 57,
-  "retryCause": "Prior native 46768449197 used different works from the positive Retest 46768449284-retest, so zero yield on the native representative did not establish cross-client parity. New source-pinned fixture selector bcb92c62 and CI test b5f5331 are the tested subject. Zero new FULL OK until exact work and native player/identity join.",
+  "reason": "Proof-first current-byte official NuvioTV replay of five near-FULL candidates (Kurage, Neko-Sama, French-Manga, Purstream, Papadustream). For each canonical lane, replay exact positive Retest-matching fixture then independent rotated fixture. Validate requested work and season/episode, provider-owned identity, real HLS segments, decoded/displayed video and audio; early in-player screenshots are diagnostic only. Retired public libraries stay excluded. Preserve all four manifests.",
+  "requestVersion": 58,
+  "retryCause": "Replaces low-proof timeout Zone-Streaming with simpler anime-only Kurage (PROOF REFRESH REQUIRED), and exercises corrected early live-frame export from scripts/export_native_player_live_frames.sh to recover real visual witnesses. Prior Android run 46768449197 captured 2 in-player frames but exported 0 after Gradle teardown. No candidate JS mutation or FULL OK inferred from READY or PNG; require native identity join. Explicit 0 new FULL OK until certified.",
   "candidateRematerialize": false,
   "candidateRequiredMarker": "",
   "provider": "",
