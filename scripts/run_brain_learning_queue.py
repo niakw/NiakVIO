@@ -3265,6 +3265,57 @@ def source_contract_capability_state(
     return deferred, replay, status
 
 
+def defer_attested_native_network_context(
+    provider_id: str,
+    state: dict[str, Any],
+    info: dict[str, Any],
+    queue: dict[str, Any],
+) -> dict[str, Any]:
+    """Route exact-byte native client/network evidence away from provider Repair.
+
+    This is NOT a successful provider test. Only independent official TV
+    app-selected zero + typed connection_error (same materialized provider JS)
+    and independently tested Node TMDB A/B may activate this route. No override
+    or fixture-specific provider patch is generated; next step is a real
+    native OkHttp/DNS/TLS same-host replay.
+    """
+    frontier = queue.get("nativeRuntimeContextCausalFrontier")
+    evidence = frontier.get(provider_id) if isinstance(frontier, dict) else None
+    if not isinstance(evidence, dict) or evidence.get("providerMutationEligible") is not False:
+        raise ValueError("unattested or unsafe native runtime deferral")
+    if evidence.get("targetLayer") != "client_runtime_or_network":
+        raise ValueError("native runtime evidence is not client-owned")
+    state["lastStatus"] = "client_runtime_network_replay_required"
+    state["lastAttemptAt"] = datetime.now(timezone.utc).isoformat()
+    queue["pendingProviders"] = [
+        pid for pid in queue.get("pendingProviders") or []
+        if pid != provider_id
+    ]
+    queue["completedInCycle"] = unique([
+        *(queue.get("completedInCycle") or []), provider_id,
+    ])
+    queue["clientRuntimeNetworkDeferredProviders"] = unique([
+        *(queue.get("clientRuntimeNetworkDeferredProviders") or []), provider_id,
+    ])
+    queue["clientRuntimeNetworkDeferredProviderCount"] = len(
+        queue["clientRuntimeNetworkDeferredProviders"]
+    )
+    return {
+        "provider": provider_id,
+        "coreHypothesis": info,
+        "routeSearch": None,
+        "routeRefresh": None,
+        "resolved": False,
+        "attempts": [],
+        "finalLab": None,
+        "nativeRuntimeContext": evidence,
+        "blockedByClientOrNetwork": True,
+        "providerMutationAttempted": False,
+        "nativePlaybackAuthority": False,
+        "publicationAuthority": False,
+    }
+
+
 def defer_new_source_contract_family(
     provider_id: str,
     state: dict[str, Any],
@@ -3371,6 +3422,8 @@ def main() -> int:
         "exact-materialized-js-plus-official-tv-native-zero-client-transport-non-mutating"
     )
     queue["nativeRuntimeContextProviderMutationAllowed"] = False
+    queue["clientRuntimeNetworkDeferredProviders"] = []
+    queue["clientRuntimeNetworkDeferredProviderCount"] = 0
     # Learning may still investigate source parsing separately, but must first
     # exercise the shared network/client hypothesis. This field is NOT a
     # provider mutation or a playback acceptance gate.
@@ -3703,6 +3756,20 @@ def main() -> int:
             run_dir = output / "providers" / provider_id
             run_dir.mkdir(parents=True, exist_ok=True)
             info = info_by_id.get(provider_id, {"provider": provider_id, "status": "", "needs_route_search": False})
+            if provider_id in queue["nativeRuntimeContextCausalFrontier"]:
+                run_results.append(
+                    defer_attested_native_network_context(provider_id, state, info, queue)
+                )
+                processed.append(provider_id)
+                print(
+                    "FIELD_BRAIN_LEARNING_NATIVE_NETWORK_DEFER "
+                    f"provider={provider_id} provider_mutations=0 "
+                    "evidence=exact_js_node_tmdb_and_official_tv_connection "
+                    "target_layer=client_runtime_or_network "
+                    "native_playback=false publication=false",
+                    flush=True,
+                )
+                continue
             if provider_id in source_contract_deferred:
                 run_results.append(
                     defer_new_source_contract_family(provider_id, state, info, queue)
@@ -4713,6 +4780,10 @@ def main() -> int:
         "cleanReconstructionRequiredCount": len(reconstruction_required),
         "deferredRepairProviders": queue["deferredRepairProviders"],
         "deferredRepairProviderCount": queue["deferredRepairProviderCount"],
+        "clientRuntimeNetworkDeferredProviders": queue["clientRuntimeNetworkDeferredProviders"],
+        "clientRuntimeNetworkDeferredProviderCount": queue["clientRuntimeNetworkDeferredProviderCount"],
+        "nativeRuntimeContextCausalFrontier": queue["nativeRuntimeContextCausalFrontier"],
+        "nativeRuntimeContextProviderMutationAllowed": False,
         "sourceContractFamilyDeferredProviders": source_contract_deferred,
         "sourceContractFamilyDeferredProviderCount": len(source_contract_deferred),
         "sourceContractFamilyReplayProviders": source_contract_replay,
