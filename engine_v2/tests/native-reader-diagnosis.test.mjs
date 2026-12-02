@@ -362,6 +362,26 @@ try {
   assert.equal(jsData.quickJsUnverifiedObserved, 2);
   assert.equal(jsData.runtimeLogDiagnosticObserved, 2);
   assert.equal(jsData.runtimeLogUnattributedObserved, 2);
+  assert.equal(jsData.nativeTransportAmbiguityObserved, 1);
+  assert.equal(jsData.policy.nativeTransportAmbiguityProviderMutationAllowed, false);
+  assert.equal(jsData.policy.nativeTransportDiagnosticLearningAllowed, true);
+  assert.equal(jsData.providerOutcomes.find((x) => x.provider === 'moviesdrive')
+    .failureClasses.native_client_transport_unattributed, 1);
+  const transportPlan = jsData.plans.find((x) => x.provider === 'moviesdrive');
+  assert.equal(transportPlan.action, 'compare_native_okhttp_with_same_work_node_before_repair');
+  assert.equal(transportPlan.providerMutationEligible, false);
+  assert.equal(transportPlan.coreOrManifestProposalAllowed, false);
+  assert.equal(transportPlan.failureDomain, 'client_provider_execution_unresolved');
+  assert.equal(transportPlan.nativeTransportUnattributed, true);
+  assert.equal(jsData.nativeTransportAmbiguityPlans.length, 1);
+  assert.equal(jsData.providerExtractionFailures, 0);
+  assert.ok(jsData.observations.some((x) =>
+    x.observationLayer === 'extraction' && x.provider === 'moviesdrive'
+    && x.failureClass === 'media_extraction_gap'
+    && x.providerMutationEligible === false
+    && x.nativeTransportUnattributed === true
+  ));
+  assert.equal(jsData.crossClientProviderFailureGroups, 0);
   assert.ok(jsData.runtimeLogUnattributedObservations.every((x) =>
     x.diagnosticOnly === true &&
     x.failureDomain === 'client_runtime_unattributed' &&
@@ -424,11 +444,37 @@ try {
     { cwd: root, encoding: 'utf8' });
   const unselectedData = JSON.parse(fs.readFileSync(unselectedOutput, 'utf8'));
   assert.equal(unselectedData.quickJsUnverifiedObserved, 0);
+  assert.equal(unselectedData.nativeTransportAmbiguityObserved, 0);
+  const unselectedPlan = unselectedData.plans.find((x) => x.provider === 'moviesdrive');
+  assert.equal(unselectedPlan.providerMutationEligible, true);
   assert.equal(unselectedData.runtimeLogUnattributedObserved, 2);
   // App selection is required for QuickJS causal ownership; global runtime
   // error enums remain unattributed and cannot restore provider authority.
   assert.ok(unselectedData.runtimeLogUnattributedObservations.every((x) =>
     x.providerMutationEligible === false && x.proofAuthority === false));
+
+  // Global errors alone or QuickJS without a native result cannot create
+  // an attribution shortcut; the transport ambiguity must be backed by the
+  // selected, executed, zero-result native route.
+  const noTransportLog = path.join(tmp, 'tv-no-transport.log');
+  const noTransportOutput = path.join(tmp, 'tv-no-transport.json');
+  fs.writeFileSync(noTransportLog, noReaderLines.filter((line) =>
+    !line.startsWith('FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC ')).join('\n') + '\n');
+  spawnSync(process.execPath, [script, '--output', noTransportOutput, noTransportLog],
+    { cwd: root, encoding: 'utf8' });
+  const noTransportData = JSON.parse(fs.readFileSync(noTransportOutput, 'utf8'));
+  assert.equal(noTransportData.nativeTransportAmbiguityObserved, 0);
+  assert.equal(noTransportData.plans.find((x) => x.provider === 'moviesdrive').providerMutationEligible, true);
+
+  const noResultLog = path.join(tmp, 'tv-no-quickjs-result.log');
+  const noResultOutput = path.join(tmp, 'tv-no-quickjs-result.json');
+  fs.writeFileSync(noResultLog, noReaderLines.filter((line) =>
+    !line.includes('FIELD_NATIVE_QUICKJS_DIAGNOSTIC ') ||
+    !line.includes('phase=result')).join('\n') + '\n');
+  spawnSync(process.execPath, [script, '--output', noResultOutput, noResultLog],
+    { cwd: root, encoding: 'utf8' });
+  const noResultData = JSON.parse(fs.readFileSync(noResultOutput, 'utf8'));
+  assert.equal(noResultData.nativeTransportAmbiguityObserved, 0);
 
   // A provider can fail after repository installation but before any execution/
   // reader route. Complete loading/network/traversal evidence makes this actionable

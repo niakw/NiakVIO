@@ -749,6 +749,34 @@ const systemicExtractionKeys = systemicExtraction.systemicExecutionKeys;
 const systemicExtractionFailures = extractionFailures.filter((row) => systemicExtractionKeys.has(extractionExecutionKey(row)));
 const providerExtractionFailures = extractionFailures.filter((row) => !systemicExtractionKeys.has(extractionExecutionKey(row)));
 
+// A native getStreams() returning zero alongside an *unattributed* global
+// PluginRuntime fetch failure is evidence of transport ambiguity, not proof
+// that provider JS needs mutation. Require the exact app-selected route and a
+// separate observed QuickJS zero. Global logs cannot establish ownership.
+function nativeZeroRouteKey(row) {
+  return [row.client, row.fixture, String(row.provider || '').toLowerCase(), row.requestType].join('\0');
+}
+const selectedNativeRoutesForTransport = new Set(appSelectionObservations
+  .filter((row) => row.eligible === true)
+  .map(nativeZeroRouteKey));
+const nativeQuickJsZeroRoutes = new Set(quickJsDiagnostics
+  .filter((row) => row.phase === 'result' && row.count === 0)
+  .map(nativeZeroRouteKey)
+  .filter((key) => selectedNativeRoutesForTransport.has(key)));
+const nativeTransportAmbiguityKeys = new Set();
+for (const observed of runtimeLogDiagnostics) {
+  if (observed.client !== 'tv' || ![
+    'fetch_error', 'async_fetch_error', 'response_decode_error',
+  ].includes(observed.phase)) continue;
+  const observedPrefix = [observed.client, observed.fixture, observed.provider].join('\0') + '\0';
+  for (const key of nativeQuickJsZeroRoutes) {
+    if (key.startsWith(observedPrefix)) nativeTransportAmbiguityKeys.add(key);
+  }
+}
+const nativeTransportAmbiguityFailures = providerExtractionFailures.filter(
+  (row) => nativeTransportAmbiguityKeys.has(nativeZeroRouteKey(row))
+);
+
 const readerPlans = evidence.complete ? providerEligibleFailures.map((row) => {
   const failureEvidence = {
     invoked: true,
@@ -793,6 +821,35 @@ const readerPlans = evidence.complete ? providerEligibleFailures.map((row) => {
 
 const extractionPlans = evidence.complete ? providerExtractionFailures.map((row) => {
   const signature = extractionSignature(row);
+  if (nativeTransportAmbiguityKeys.has(nativeZeroRouteKey(row))) {
+    // Preserve the actual zero (the canonical ingester relies on
+    // media_extraction_gap), but do not call the provider repair generator.
+    // The global client-runtime error may belong to a different request.
+    return {
+      provider: String(row.provider || '').toLowerCase(), client: row.client, fixture: row.fixture,
+      requestType: row.requestType, routeMode: row.routeMode, index: -1,
+      state: 'empty', failureClass: 'media_extraction_gap',
+      failureDomain: 'client_provider_execution_unresolved',
+      providerMutationEligible: false, coreOrManifestProposalAllowed: false,
+      nativeTransportUnattributed: true, diagnosticOnly: true,
+      nativePlaybackAuthority: false, proofAuthority: false, publicationAuthority: false,
+      failureStage: 'native_provider_fetch_transport_unresolved',
+      httpStatus: 0, errorCode: '', errorClass: '', host: '', durationSeconds: null,
+      loadBytes: 0, loadDurationMs: 0, mediaDataType: -1, trackType: -1, returnedCount: 0,
+      signature, action: 'compare_native_okhttp_with_same_work_node_before_repair',
+      exitReason: 'unattributed_runtime_fetch_failure_with_native_zero',
+      sourceScriptShapePatterns: [], sourceScriptShapeNextAction: null,
+      hypotheses: [{
+        id: 'native-client-transport-differential',
+        capabilities: ['runtime', 'network', 'transport'],
+        actions: [
+          'compare source-pinned Node and official client on the same work',
+          'classify native HTTP/TLS/DNS transport without provider attribution',
+          'repair Core or runtime only after real causal ownership is established',
+        ],
+      }],
+    };
+  }
   const sourceScriptShapes = sourceScriptShapeDiagnostics.filter((item) =>
     item.client === row.client && item.provider === String(row.provider || '').toLowerCase()
     && item.fixture === row.fixture && item.requestType === row.requestType
@@ -911,6 +968,7 @@ for (const plan of plans) {
   consensusGrouped.get(key).clients.add(plan.client);
 }
 const crossClientProviderFailures = [...consensusGrouped.values()].filter(({ plan, clients }) => {
+  if (plan.providerMutationEligible !== true) return false;
   const key = routeKey(plan);
   const healthy = plan.failureClass === 'media_extraction_gap'
     ? extractionHealthyByRoute.get(key)
@@ -976,14 +1034,20 @@ const playerObservations = brainReaderRows.map((row) => ({
   transportSubtitleTrackLanguages: row.transportSubtitleTrackLanguages || '',
   observationLayer: 'player',
 }));
-const extractionObservations = providerExtractionFailures.map((row) => ({
-  provider: String(row.provider || '').toLowerCase(), client: row.client, fixture: row.fixture,
-  requestType: row.requestType, routeMode: row.routeMode, index: -1,
-  state: 'empty', failureClass: 'media_extraction_gap', failureDomain: 'provider_extraction',
-  providerMutationEligible: true, failureStage: 'media_extraction',
-  httpStatus: 0, errorCode: '', host: '', durationSeconds: null, loadBytes: 0, loadDurationMs: 0,
-  returnedCount: 0, observationLayer: 'extraction',
-}));
+const extractionObservations = providerExtractionFailures.map((row) => {
+  const unresolved = nativeTransportAmbiguityKeys.has(nativeZeroRouteKey(row));
+  return {
+    provider: String(row.provider || '').toLowerCase(), client: row.client, fixture: row.fixture,
+    requestType: row.requestType, routeMode: row.routeMode, index: -1,
+    state: 'empty', failureClass: 'media_extraction_gap',
+    failureDomain: unresolved ? 'client_provider_execution_unresolved' : 'provider_extraction',
+    providerMutationEligible: !unresolved, diagnosticOnly: unresolved,
+    nativeTransportUnattributed: unresolved,
+    failureStage: unresolved ? 'native_provider_fetch_transport_unresolved' : 'media_extraction',
+    httpStatus: 0, errorCode: '', host: '', durationSeconds: null, loadBytes: 0, loadDurationMs: 0,
+    returnedCount: 0, observationLayer: 'extraction',
+  };
+});
 const systemicExtractionObservations = systemicExtractionFailures.map((row) => ({
   provider: String(row.provider || '').toLowerCase(), client: row.client, fixture: row.fixture,
   requestType: row.requestType, routeMode: row.routeMode, index: -1,
@@ -1103,6 +1167,11 @@ for (const row of enabledDeclaredResults) {
     if (systemicExtractionKeys.has(extractionExecutionKey(row))) {
       current.clientRuntimeFailures += 1;
       current.failureClasses.runtime_contract_drift = Number(current.failureClasses.runtime_contract_drift || 0) + 1;
+    } else if (nativeTransportAmbiguityKeys.has(nativeZeroRouteKey(row))) {
+      current.clientRuntimeFailures += 1;
+      current.failureClasses.native_client_transport_unattributed = Number(
+        current.failureClasses.native_client_transport_unattributed || 0
+      ) + 1;
     } else {
       current.providerEligibleFailures += 1;
       current.failureClasses.media_extraction_gap = Number(current.failureClasses.media_extraction_gap || 0) + 1;
@@ -1198,7 +1267,8 @@ const payload = {
   extractionResultObserved: enabledDeclaredResults.length,
   extractionHealthy: extractionHealthy.length,
   extractionFailures: extractionFailures.length,
-  providerExtractionFailures: providerExtractionFailures.length,
+  providerExtractionFailures: providerExtractionFailures.length - nativeTransportAmbiguityFailures.length,
+  nativeTransportAmbiguityObserved: nativeTransportAmbiguityFailures.length,
   clientRuntimeExtractionFailures: systemicExtractionFailures.length,
   systemicExtractionGroupCount: systemicExtraction.systemicGroups.length,
   ignoredDisabledExtractionFailures: ignoredDisabledExtractionFailures.length,
@@ -1224,6 +1294,7 @@ const payload = {
   extractionHealthyObservations,
   systemicExtractionGroups: systemicExtraction.systemicGroups,
   clientRuntimeExtractionPlans: systemicExtractionPlans,
+  nativeTransportAmbiguityPlans: extractionPlans.filter((row) => row.nativeTransportUnattributed === true),
   providerLoadObservations,
   quickJsDiagnostics,
   runtimeLogDiagnostics,
@@ -1257,6 +1328,8 @@ const payload = {
     clientSelectionDiagnosticLearningAllowed: evidence.complete && appSelectionIssues.length > 0,
     quickJsDiagnosticLearningAllowed: quickJsUnverifiedObservations.length > 0,
     quickJsDiagnosticProviderMutationAllowed: false,
+    nativeTransportAmbiguityProviderMutationAllowed: false,
+    nativeTransportDiagnosticLearningAllowed: nativeTransportAmbiguityFailures.length > 0,
     clientSelectionProviderJsMutationAllowed: false,
     providerLoadJsMutationAllowed: false,
     coreOrManifestLoadProposalAllowed: providerLoadIssues.some((row) => row.coreOrManifestProposalAllowed === true),
@@ -1276,7 +1349,7 @@ console.log(
   `FIELD_NATIVE_READER_BRAIN evidence_complete=${payload.evidenceComplete} observed=${payload.readerObserved} ` +
   `declared=${payload.readerDeclaredObserved} healthy=${payload.readerHealthy} failures=${payload.readerFailures} ` +
   `provider_eligible_failures=${payload.providerEligibleReaderFailures} extraction_failures=${payload.extractionFailures} ` +
-  `provider_extraction_failures=${payload.providerExtractionFailures} systemic_extraction_failures=${payload.clientRuntimeExtractionFailures} ` +
+  `provider_extraction_failures=${payload.providerExtractionFailures} native_transport_ambiguity=${payload.nativeTransportAmbiguityObserved} systemic_extraction_failures=${payload.clientRuntimeExtractionFailures} ` +
   `client_runtime_failures=${payload.clientRuntimeReaderFailures} runtime_sentinels=${payload.runtimeErrorSentinelObserved} ` +
   `cross_client_provider_groups=${payload.crossClientProviderFailureGroups} ` +
   `provider_load_failures=${payload.providerLoadActionableFailures} app_selection_failures=${payload.appSelectionFailures} quickjs_unverified=${payload.quickJsUnverifiedObserved} quickjs_promise_controls=${quickJsPromiseControls.length} capability_probes=${payload.capabilityProbeObserved} ` +
