@@ -41,10 +41,25 @@ RUNTIME_PHASE_PATTERNS = (
     ("compile_error", re.compile(r"\bFailed to compile (?:polyfill|crypto-js|call code)\b", re.I)),
 )
 RUNTIME_ERROR_KINDS = (
-    ("tls_error", re.compile(r"SSLHandshakeException|CertPathValidator|certificate verify|TLS|SSL", re.I)),
-    ("dns_error", re.compile(r"UnknownHostException|Name or service not known|DNS", re.I)),
-    ("timeout", re.compile(r"TimeoutException|SocketTimeoutException|timed out", re.I)),
-    ("connection_error", re.compile(r"ConnectException|Connection reset|ECONN|Broken pipe", re.I)),
+    # Official NuvioTV's PluginRuntime logs e.message (often *without* the
+    # exception class). Match only stable failure-language, never persist
+    # request URLs/credentials, exception text or remote hostnames.
+    ("tls_error", re.compile(
+        r"SSLHandshakeException|SSLPeerUnverifiedException|CertPathValidator"
+        r"|certificate verify|Trust anchor for certification path not found"
+        r"|PKIX path building|hostname[^\\n]{0,80}not verified|TLS|SSL", re.I)),
+    ("dns_error", re.compile(
+        r"UnknownHostException|Name or service not known|DNS"
+        r"|unable to resolve host|no address associated with hostname"
+        r"|temporary failure in name resolution|name resolution failed"
+        r"|nodename nor servname", re.I)),
+    ("timeout", re.compile(
+        r"TimeoutException|SocketTimeoutException|timed out|timeout"
+        r"|deadline exceeded|read timed out", re.I)),
+    ("connection_error", re.compile(
+        r"ConnectException|Connection reset|ECONN|Broken pipe"
+        r"|failed to connect|Network is unreachable|Connection refused"
+        r"|No route to host", re.I)),
     ("http_error", re.compile(r"\bHTTP[ _-]?(?:401|403|404|429|500|503)\b", re.I)),
     ("runtime_error", re.compile(r"ReferenceError|TypeError|SyntaxError", re.I)),
 )

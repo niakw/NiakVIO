@@ -65,6 +65,21 @@ runtime_lines = [
     "E/PluginRuntime( 5294): Failed to parse results: TypeError: authorization SECRET",
     "E/OtherRuntime( 5294): Fetch error: https://not-runtime.example/?token=SECRET",
 ]
+# Error classes are often absent from the accepted official Kotlin
+# PluginRuntime log; the exception e.message alone must still be recognized.
+untyped_runtime_errors = [
+    "E/PluginRuntime( 5294): Fetch error: Unable to resolve host \"api.example\": No address associated with hostname",
+    "E/PluginRuntime( 5294): Async fetch bridge error for GET https://private.example/path: failed to connect to api.example",
+    "E/PluginRuntime( 5294): Fetch error: Trust anchor for certification path not found",
+    "E/PluginRuntime( 5294): Fetch error: deadline exceeded while requesting private.example",
+]
+untyped_wire = run("\n".join(untyped_runtime_errors) + "\n")
+for expected in ("category=dns_error", "category=connection_error",
+                 "category=tls_error", "category=timeout"):
+    assert expected in untyped_wire, (expected, untyped_wire)
+for forbidden in ("private.example", "api.example", "https://", "token=", "Authorization"):
+    assert forbidden not in untyped_wire, forbidden
+
 runtime_wire = run("\n".join(runtime_lines) + "\n")
 assert runtime_wire.count("FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv") == 4, runtime_wire
 assert "phase=fetch_error category=dns_error" in runtime_wire
