@@ -52,7 +52,24 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/native-archive" "$RUNNER_TEMP/native-parsed"
-          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'native-corpus-tv-*' --dir "$RUNNER_TEMP/native-archive"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          mapfile -t ids < <(jq -r '.artifacts[] | select(.expired == false and (.name | test("^native-corpus-tv-(french-manga|neko-sama|kurage)-global-all-46790218034$"))) | .id' "$RUNNER_TEMP/artifacts.json")
+          if (( ${#ids[@]} != 3 )); then
+            echo "FIELD_BRAIN_NATIVE_ZERO_ARCHIVE unavailable_completed_jobs=${#ids[@]} required=3" >&2
+            exit 2
+          fi
+          for id in "${ids[@]}"; do
+            zipfile="$RUNNER_TEMP/native-archive/$id.zip"
+            curl --fail --location --silent --show-error --retry 2 --max-time 180 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H 'Accept: application/vnd.github+json' \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" \
+              -o "$zipfile"
+            unzip -tqq "$zipfile" >/dev/null
+            mkdir -p "$RUNNER_TEMP/native-archive/job-$id"
+            unzip -q "$zipfile" -d "$RUNNER_TEMP/native-archive/job-$id"
+            rm -f "$zipfile"
+          done
           mapfile -d '' logs < <(find "$RUNNER_TEMP/native-archive" -type f -name 'tv-native-corpus-*.log' -print0)
           if (( ${#logs[@]} < 3 || ${#logs[@]} > 80 )); then
             echo "unexpected completed official source logs: ${#logs[@]}" >&2
