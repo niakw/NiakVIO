@@ -1,3 +1,8 @@
+## 2026-12-02 — Historical recovery isolation and deduplication order
+
+- Reconstructed exact source blob 2fa586dbdfc5bcdf3ef99b12718d2b0ee13fe8d1 at parent 21619578 in local sandbox; verified Git blob hash and executed all 15 eligibility assertions on Python 3.13.5. With synthetic report fixtures and mocked compiler/memory dependencies, reproduced invalid-first duplicate masking a valid later record and malformed coordinates aborting recovery.
+- Move seen-key insertion after successful compilation; catch malformed experiment-coordinate conversion per record. Six of six synthetic orchestration assertions pass on patched source, including duplicate handling and valid/invalid record order. Added repository regression assertions using existing synthetic program fixture. Full compiler/persistence integration remains untested locally (GitHub DNS failure). No provider or manifest changes and no new functional repair.
+
 ## 2026-12-02 — Strict historical positive-memory recovery counters
 
 - Exact parent af0ae9f9: historical recovery eligibility silently coerced bool/string/fractional/missing/negative playable counts and raised on invalid strings or infinite values. Reproduced on isolated Python 3.13.5 using the repository eligibility function; replacement rejects malformed counts and retains legitimate strict gains (15/15 isolated checks).

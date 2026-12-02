@@ -73,20 +73,24 @@ def recover(report_paths: list[Path], *, memory_path: Path = MEMORY_PATH) -> dic
                 continue
             provider = cid(raw.get("provider"))
             plan = raw.get("brainPlan") if isinstance(raw.get("brainPlan"), dict) else {}
-            key = (
-                provider,
-                str(plan.get("signature") or ""),
-                max(0, int(plan.get("experimentVariant") or 0)),
-                max(1, int(plan.get("experimentGeneration") or 1)),
-            )
+            try:
+                key = (
+                    provider,
+                    str(plan.get("signature") or ""),
+                    max(0, int(plan.get("experimentVariant") or 0)),
+                    max(1, int(plan.get("experimentGeneration") or 1)),
+                )
+            except (TypeError, ValueError, OverflowError):
+                rejected[f"{provider}:{path.name}"] = "invalid_experiment_coordinates"
+                continue
             if key in seen:
                 continue
-            seen.add(key)
             try:
                 compiled = compile_program(raw["acceptedProgram"], provider)
             except (TypeError, ValueError) as exc:
                 rejected[f"{provider}:{path.name}"] = str(exc)[:240] or type(exc).__name__
                 continue
+            seen.add(key)
             accepted_compiled.append((raw, compiled))
 
     memory = merge_records(accepted_compiled, path=memory_path) if accepted_compiled else None

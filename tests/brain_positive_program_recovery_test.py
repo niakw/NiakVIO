@@ -122,6 +122,34 @@ with tempfile.TemporaryDirectory() as raw:
     assert third["recoveredRecordCount"] == 0, third
     assert third["durableRecordCount"] == 1, third
 
+    # A rejected first record must not suppress a later compilable record.
+    from unittest.mock import patch
+    invalid_program = tmp / "invalid-program.json"
+    invalid_program.write_text(json.dumps({
+        "acceptedProgramCompiledProviders": ["demo"],
+        "acceptedRepairs": [dict(accepted, acceptedProgram={"syntheticInvalid": True})],
+    }), encoding="utf-8")
+    original_compile = mod.compile_program
+    def compile_control(candidate, provider):
+        if candidate.get("syntheticInvalid"):
+            raise ValueError("synthetic compiler rejection")
+        return original_compile(candidate, provider)
+    with patch.object(mod, "compile_program", side_effect=compile_control):
+        fourth = mod.recover([invalid_program, report], memory_path=tmp / "fresh.json")
+    assert fourth["recoveredRecordCount"] == 1, fourth
+    assert fourth["durableRecordCount"] == 1, fourth
+    assert len(fourth["rejected"]) == 1, fourth
+
+    malformed = tmp / "malformed-coordinate.json"
+    malformed.write_text(json.dumps({
+        "acceptedProgramCompiledProviders": ["demo"],
+        "acceptedRepairs": [dict(accepted, brainPlan={"experimentVariant": "bad"})],
+    }), encoding="utf-8")
+    fifth = mod.recover([malformed, report, report], memory_path=tmp / "fresh2.json")
+    assert fifth["recoveredRecordCount"] == 1, fifth
+    assert fifth["durableRecordCount"] == 1, fifth
+    assert fifth["rejected"] == {"demo:malformed-coordinate.json": "invalid_experiment_coordinates"}, fifth
+
 repair = (ROOT / "scripts" / "run_provider_brain_repair.py").read_text(encoding="utf-8")
 assert "recover_positive_program_memory" in repair
 assert "FIELD_PROVIDER_BRAIN_POSITIVE_RECOVERY" in repair
