@@ -1,0 +1,146 @@
+name: BRAIN - Replay native transport ambiguity from official cohort
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/brain-native-transport-ambiguity-replay.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: brain-native-transport-ambiguity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - provider: purstream
+            run_id: '46796598068'
+            source_sha: b1353812efce409e6b4e87878874ed7e59fc78b1
+          - provider: mugiwarastream
+            run_id: '46797109580'
+            source_sha: bc2a02bbbae69dbfa2aad54de83e25b279940226
+          - provider: french-manga
+            run_id: '46797109580'
+            source_sha: bc2a02bbbae69dbfa2aad54de83e25b279940226
+          - provider: neko-sama
+            run_id: '46797109580'
+            source_sha: bc2a02bbbae69dbfa2aad54de83e25b279940226
+          - provider: kurage
+            run_id: '46797109580'
+            source_sha: bc2a02bbbae69dbfa2aad54de83e25b279940226
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: ${{ matrix.run_id }}
+      SOURCE_SHA: ${{ matrix.source_sha }}
+      PROVIDER: ${{ matrix.provider }}
+    steps:
+      - name: Checkout current Brain diagnostic implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify native source-run and one completed provider artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > "$RUNNER_TEMP/official-run.json"
+          jq -e --arg sha "$SOURCE_SHA" --arg repo "$GITHUB_REPOSITORY" '
+            .head_sha == $sha and .name == "NATIVE - Device Corpus Tests"
+            and .path == ".github/workflows/native-corpus-device-targeted.yml"
+            and .head_branch == "main" and .head_repository.full_name == $repo
+            and .status == "completed" and .conclusion == "failure"
+          ' "$RUNNER_TEMP/official-run.json" > /dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          expected="native-corpus-tv-$PROVIDER-global-all-$SOURCE_RUN"
+          mapfile -t ids < <(jq -r --arg expected "$expected" '
+            .artifacts[] | select(.name==$expected and .expired == false) | .id
+          ' "$RUNNER_TEMP/artifacts.json")
+          if (( ${#ids[@]} != 1 )); then
+            echo "FIELD_BRAIN_NATIVE_TRANSPORT_ARCHIVE target_not_unique=true"
+            exit 2
+          fi
+          mkdir -p "$RUNNER_TEMP/source"
+          curl --fail --location --silent --show-error --retry 2 --max-time 180 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/${ids[0]}/zip" \
+            -o "$RUNNER_TEMP/source.zip"
+          unzip -tqq "$RUNNER_TEMP/source.zip" >/dev/null
+          unzip -q "$RUNNER_TEMP/source.zip" -d "$RUNNER_TEMP/source"
+          echo "FIELD_BRAIN_NATIVE_TRANSPORT_ORIGIN source_run=$SOURCE_RUN source_sha=$SOURCE_SHA provider=$PROVIDER verified=true"
+      - name: Diagnose existing exact official TV logs with current Brain
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/parses"
+          mapfile -d '' logs < <(find "$RUNNER_TEMP/source" -type f -name 'tv-native-corpus-*.log' -print0)
+          if (( ${#logs[@]} < 1 || ${#logs[@]} > 16 )); then
+            echo "FIELD_BRAIN_NATIVE_TRANSPORT_REPLAY invalid_log_count=true"
+            exit 3
+          fi
+          for i in "${!logs[@]}"; do
+            node engine_v2/scripts/diagnose-native-reader.mjs \
+              --output "$RUNNER_TEMP/parses/$i.json" "${logs[$i]}" >/dev/null
+          done
+          python3 - "$RUNNER_TEMP/parses" "$GITHUB_SHA" "$PROVIDER" "$SOURCE_RUN" "$SOURCE_SHA" <<'PY'
+          import json,pathlib,sys
+          root,parser_sha,provider,run_id,source_sha=sys.argv[1:]
+          reports=[json.loads(path.read_text(encoding="utf-8"))
+                   for path in pathlib.Path(root).glob('*.json')]
+          zero=0
+          ambiguous=[]
+          for report in reports:
+              for row in report.get('observations') or []:
+                  if row.get('provider')==provider and row.get('observationLayer')=='extraction' and row.get('returnedCount')==0:
+                      zero+=1
+              for row in report.get('nativeTransportAmbiguityPlans') or []:
+                  if row.get('provider') != provider: continue
+                  assert row.get('state')=='empty'
+                  assert row.get('action')=='compare_native_okhttp_with_same_work_node_before_repair'
+                  assert row.get('providerMutationEligible') is False
+                  assert row.get('coreOrManifestProposalAllowed') is False
+                  assert row.get('nativePlaybackAuthority') is False
+                  assert row.get('proofAuthority') is False
+                  assert row.get('publicationAuthority') is False
+                  assert row.get('nativeTransportUnattributed') is True
+                  ambiguous.append({'provider':provider,'fixture':row['fixture'],
+                                    'requestType':row['requestType'],
+                                    'action':row['action'],'providerMutationEligible':False})
+          summary={'schemaVersion':1,'provider':provider,'sourceRunId':run_id,
+                   'sourceNiakvioSha':source_sha,'parserSha':parser_sha,
+                   'officialLogCount':len(reports),'nativeZeroCount':zero,
+                   'unattributedTransportCount':len(ambiguous),
+                   'ambiguousCases':ambiguous,'nativePlaybackAuthority':False,
+                   'providerMutationAuthority':False,'publicationAuthority':False,
+                   'rawAddressRetained':False,'rawHeadersRetained':False,'diagnosticOnly':True}
+          pathlib.Path('replay-summary.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf-8')
+          print('FIELD_BRAIN_NATIVE_TRANSPORT_REPLAY provider='+provider+' official_logs='+str(len(reports))+
+                ' native_zeros='+str(zero)+' transport_ambiguous='+str(len(ambiguous))+
+                ' provider_mutation=false')
+          if zero<1 or not ambiguous:
+              raise SystemExit('missing confirmed native-zero + unattributed transport association')
+          PY
+      - name: Archive only redacted causal conclusions
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-transport-ambiguity-${{ matrix.provider }}-${{ github.run_id }}
+          path: replay-summary.json
+          retention-days: 10
+          if-no-files-found: warn
