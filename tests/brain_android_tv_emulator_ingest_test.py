@@ -129,6 +129,34 @@ with tempfile.TemporaryDirectory() as folder:
     ]
     assert x["quickJsErrors"] == ["reference_error"]
     assert x["nativeSourceScriptShapePatterns"] == []
+    # Official PluginRuntime is a global logger; only retain whitelisted
+    # enums and never turn it into a provider-owned mutation hypothesis.
+    runtime = report()
+    runtime["runtimeLogUnattributedObservations"] = [
+        {"client":"tv","provider":"demo","fixture":"jujutsu-kaisen-s01e01",
+         "phase":"fetch_error","category":"dns_error","httpClass":"unknown",
+         "failureDomain":"client_runtime_unattributed","providerMutationEligible":False,
+         "nativePlaybackAuthority":False,"proofAuthority":False,"publicationAuthority":False,
+         "rawUrl":"https://PRIVATE.example/?token=SECRET"},
+        {"client":"tv","provider":"demo","fixture":"jujutsu-kaisen-s01e01",
+         "phase":"fetch_status","category":"none","httpClass":"4xx",
+         "failureDomain":"client_runtime_unattributed","providerMutationEligible":False,
+         "nativePlaybackAuthority":False,"proofAuthority":False,"publicationAuthority":False},
+        {"client":"tv","provider":"demo","fixture":"jujutsu-kaisen-s01e01",
+         "phase":"fetch_error","category":"https://PRIVATE.example/SECRET","httpClass":"unknown",
+         "failureDomain":"client_runtime_unattributed","providerMutationEligible":True,
+         "nativePlaybackAuthority":False,"proofAuthority":False,"publicationAuthority":False},
+    ]
+    runtime_row = mod.sanitized_rows(runtime)[0]
+    assert runtime_row["nativeRuntimeUnattributedPhases"] == ["fetch_error","fetch_status"]
+    assert runtime_row["nativeRuntimeUnattributedCategories"] == ["dns_error","none"]
+    assert runtime_row["nativeRuntimeUnattributedHttpClasses"] == ["unknown","4xx"]
+    assert "PRIVATE" not in json.dumps(runtime_row) and "SECRET" not in json.dumps(runtime_row)
+    durable_runtime = mod.merge({},[runtime],source_root=root,source_sha=sha,run_id="1009")
+    assert durable_runtime["rows"][0]["nativeRuntimeUnattributedCategories"] == ["dns_error","none"]
+    assert all(v is False for k,v in durable_runtime.items()
+               if k in {"proofAuthority","nativePlaybackAuthority","providerMutationAuthority","publicationAuthority"})
+    assert "SECRET" not in json.dumps(durable_runtime)
     script_shape = report()
     script_shape["sourceScriptShapeDiagnostics"] = [
         {
