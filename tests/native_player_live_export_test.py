@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORTER = ROOT / "scripts" / "export_native_player_live_frames.sh"
+SUITE = ROOT / "scripts" / "run_native_corpus_tv_suite.sh"
 
 
 def run_exporter(log: Path, fixture: str, output: Path, wait: int, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
@@ -21,6 +22,11 @@ def run_exporter(log: Path, fixture: str, output: Path, wait: int, env: dict[str
 
 def main() -> None:
     assert subprocess.run(["bash", "-n", str(EXPORTER)], check=False).returncode == 0
+    assert subprocess.run(["bash", "-n", str(SUITE)], check=False).returncode == 0
+    suite = SUITE.read_text(encoding="utf-8")
+    assert suite.index('player-live-export.log') < suite.index(':app:connectedFullDebugAndroidTest')
+    assert suite.count('FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT') == 1
+    assert suite.count('export_native_player_live_frames.sh') == 2
     with tempfile.TemporaryDirectory() as temp:
         base = Path(temp)
         bin_dir = base / "bin"
