@@ -1,3 +1,10 @@
+## 2026-12-02 — ProviderBase canonical store metadata after institutional retirement
+
+- Exact Workflow Gate `46780450879` on `397ce428` **failed** at `tests/provider_clean_reconstruction_contract_test.py:44`, after passing the other earlier architecture contracts. `PROVENANCE.json` correctly reported `provider_count=72`, `unique_base_count=72`, `clean_reconstructed=72`; however `initial_reconstruction_scope=74` was stale from before archiving the two non-provider public cultural institutions.
+- Cause: `scripts/reconcile_excluded_provider_scope.py` manually updated four ProviderBase metadata fields rather than calling `provider_base_store.provider_base_store_metadata()`, leaving canonical `initial_reconstruction_scope` stale on a legitimate product retirement.
+- Shared fix: the exclusion reconciler now uses the **canonical ProviderBase metadata helper** with current active Global+VF union, preserving historical count metadata, no regeneration/manual edit of any provider or ProviderBase JS; current checked-in `PROVENANCE.json` initial scope aligned to **72**. `tests/provider_public_institution_scope_test.py` asserts exact count fixed point and canonical helper ownership. An actual CI SHA must confirm before calling this green.
+- Census full-scope source `46779922212` remains 99 source-visible rows but its prior 6/111 rendered status was contaminated by the 12 stale baseline rows; the new renderer fix is separate. **0 nouvelles réparations certifiées**.
+
 ## 2026-12-02 — Fix causal du census 99 + 12 faux survivants
 
 - Preuve exacte du workflow sharded `46779922212` source `48176c83` : **8/8 shards exécutés avec succès**, `provider-census-sharded-merged.json` contient **99 providers réellement observés / 195 lanes**, sans les deux bibliothèques publiques et avec **5 providers à identité Quick vérifiée** (provisionnel, sans nouveau décodeur client certifié).

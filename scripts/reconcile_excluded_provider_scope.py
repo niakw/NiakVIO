@@ -18,6 +18,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from provider_materialization_generation import materialization_generation
+from provider_base_store import provider_base_store_metadata
 
 POLICY_PATH = ROOT / "provider-exclusion-policy.json"
 MANIFESTS = ("manifest.json", "vf/manifest.json",
@@ -187,12 +188,21 @@ def reconcile(*, apply: bool) -> dict[str, Any]:
     bases = {str(rows[pid].get("base_filename") or "") for pid in active}
     if not all(name.startswith("provider-bases/") for name in bases):
         raise RuntimeError("active ProviderBase path must remain in provider-bases")
-    state = provenance.get("provider_base_store") or {}
-    state["provider_count"] = len(active)
-    state["unique_base_count"] = len(bases)
+    state = provenance.get("provider_base_store")
+    if not isinstance(state, dict):
+        raise RuntimeError("PROVENANCE provider_base_store metadata is invalid")
     clean = sum(bool(rows[pid].get("clean_reconstruction_verified")) for pid in active)
-    state["clean_reconstructed"] = clean
-    state["reconstruction_required"] = len(active) - clean
+    # Own one canonical ProviderBase metadata projection, including the
+    # mutable initial_reconstruction_scope. The former handpicked 4-field
+    # update left initial_reconstruction_scope=74 after retiring 2 sources,
+    # even though active ProviderBase count had correctly fallen to 72.
+    state.update(provider_base_store_metadata(
+        provider_count=len(active),
+        unique_base_count=len(bases),
+        clean_reconstructed=clean,
+        reconstruction_required=len(active) - clean,
+        previous_store=state,
+    ))
     provenance["provider_base_store"] = state
     # Provenance rows are immutable historical evidence. Lifecycle already
     # retains archived providers there; never delete their SHA lineage.

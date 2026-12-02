@@ -70,6 +70,19 @@ assert material["generation"] == materialization_generation(material["providers"
 provenance = obj("PROVENANCE.json")
 assert provenance["provider_base_store"]["provider_count"] == len(active)
 assert provenance["provider_base_store"]["unique_base_count"] == len(active)
+assert provenance["provider_base_store"]["initial_reconstruction_scope"] == len(active)
+assert provenance["provider_base_store"]["clean_reconstructed"] == len(active)
+# The architectural helper, not a bespoke 4-key lifecycle write, must own
+# all count-bearing and policy-bearing ProviderBase metadata fields.
+from provider_base_store import provider_base_store_metadata
+store_meta = provenance["provider_base_store"]
+canonical_store = provider_base_store_metadata(
+    provider_count=len(active), unique_base_count=len(active),
+    clean_reconstructed=len(active), reconstruction_required=0,
+    previous_store=store_meta,
+)
+assert all(store_meta[key] == value for key, value in canonical_store.items())
+assert "provider_base_store_metadata(" in (ROOT / "scripts/reconcile_excluded_provider_scope.py").read_text(encoding="utf-8")
 lifecycle = obj("automation/provider-disabled-lifecycle.json")
 assert all(lifecycle["archived"][id]["permanentlyExcluded"] for id in ids)
 assert all(id not in lifecycle["disabled"] for id in ids)
