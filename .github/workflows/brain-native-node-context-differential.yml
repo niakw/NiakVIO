@@ -1,0 +1,93 @@
+name: BRAIN - Native Node Context Differential
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/native_provider_identity_sidecar.cjs'
+      - 'tests/native_provider_worker_context_differential.test.cjs'
+      - '.github/workflows/brain-native-node-context-differential.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brain-native-node-context-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - provider: french-manga
+            fixture: health-anime-95479-s1e1
+          - provider: neko-sama
+            fixture: high-school-of-the-dead-2010-s01e01
+          - provider: kurage
+            fixture: black-clover-2017-s01e01
+          - provider: purstream
+            fixture: health-movie-157336
+          - provider: papadustream
+            fixture: health-anime-95479-s1e1
+    steps:
+      - name: Checkout exact provider and Brain bytes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install locked runtime
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify the two diagnostic contexts
+        run: |
+          set -euo pipefail
+          node --check scripts/native_provider_identity_sidecar.cjs
+          node tests/native_provider_worker_context_differential.test.cjs
+      - name: Run exact published source with enriched and minimal Node context
+        shell: bash
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
+          PROVIDER_ID: ${{ matrix.provider }}
+          FIXTURE_SLUG: ${{ matrix.fixture }}
+        run: |
+          set -euo pipefail
+          mkdir -p native-parity-output
+          node scripts/native_provider_identity_sidecar.cjs \
+            --root . --manifest manifest.json \
+            --provider "$PROVIDER_ID" --fixture "$FIXTURE_SLUG" \
+            --source-sha "$GITHUB_SHA" \
+            --output "native-parity-output/${PROVIDER_ID}.json"
+          python3 - "native-parity-output/${PROVIDER_ID}.json" <<'PY'
+          import json,sys
+          p=json.load(open(sys.argv[1],encoding="utf-8"))
+          assert p["sourceNiakvioSha"] and p["providerArtifactSha256"]
+          assert p["rawAddressRetained"] is False
+          assert p["headersRetained"] is False and p["bodyRetained"] is False
+          assert p["proofAuthority"] is False and p["nativePlaybackAuthority"] is False
+          print("FIELD_BRAIN_NODE_CONTEXT_DIFFERENTIAL provider="+p["provider"]+
+                " enriched="+str(p["streamCount"])+
+                " minimal="+str((p.get("nodeMinimalDiagnostic") or {}).get("streamCount","not_run"))+
+                " class="+p.get("nodeContextDifferentialClass","missing")+
+                " synthetic_tmdb="+str((p.get("nodeEnrichedDiagnostic") or {}).get("syntheticTmdbFallbackCount",0))+
+                " source_sha="+p["sourceNiakvioSha"]+
+                " proof_authority=false")
+          PY
+      - name: Retain sanitized source-pinned diagnostic only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: node-context-${{ matrix.provider }}-${{ github.run_id }}
+          path: native-parity-output/*.json
+          retention-days: 7
+          if-no-files-found: warn
