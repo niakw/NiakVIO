@@ -86,8 +86,8 @@ exit 1
         late_cache.mkdir()
         late_log = base / "player-begin.txt"
         late_log.write_text(
-            "FIELD_NATIVE_UI_LAUNCHED client=tv package64=Y29tLm51dmlvZGVidWcuY29t\\n"
-            f"FIELD_NATIVE_PLAYER_BEGIN client=tv fixture={fixture} index=0\\n",
+            "FIELD_NATIVE_UI_LAUNCHED client=tv package64=Y29tLm51dmlvZGVidWcuY29t\n"
+            f"FIELD_NATIVE_PLAYER_BEGIN client=tv fixture={fixture} index=0\n",
             encoding="utf-8",
         )
         early_env = dict(env, FAKE_APP_CACHE=str(late_cache))
@@ -99,7 +99,7 @@ exit 1
         time.sleep(1)
         for frame in (0, 1):
             (late_cache / f"niakvio-native-player-{fixture}-{frame}.png").write_bytes(
-                b"\\x89PNG\\r\\n\\x1a\\n" + b"2" * 4096
+                b"\x89PNG\r\n\x1a\n" + b"2" * 4096
             )
         stdout, stderr = live.communicate(timeout=10)
         assert live.returncode == 0 and "status=exported frames=2" in stdout, (stdout, stderr)
