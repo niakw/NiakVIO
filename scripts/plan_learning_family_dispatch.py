@@ -29,9 +29,12 @@ def canon(value: object) -> str:
 
 
 def load(path: Path) -> dict[str, Any]:
-    value = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError):
+        raise ValueError("Invalid planner input: readable UTF-8 JSON object required") from None
     if not isinstance(value, dict):
-        raise ValueError(f"{path}: JSON object required")
+        raise ValueError("Invalid planner input: readable UTF-8 JSON object required")
     return value
 
 

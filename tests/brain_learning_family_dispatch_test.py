@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT=Path(__file__).resolve().parents[1]
 SCRIPT=ROOT/"scripts"/"plan_learning_family_dispatch.py"
@@ -212,5 +213,29 @@ stale=mod.plan(
 assert stale["batchPlanCurrent"] is False,stale
 assert stale["familyCount"]==2,stale
 assert set(stale["selectedProviders"])=={"a","b"},stale
+
+# Invalid input must not expose private paths, raw bytes or payloads in errors.
+with TemporaryDirectory() as directory:
+    root = Path(directory)
+    marker = "SYNTHETIC_PRIVATE_SENTINEL"
+    for suffix, data in (
+        ("array", b"[]"),
+        ("malformed", b"{" + marker.encode()),
+        ("encoding", b"\xff"),
+        ("missing", None),
+    ):
+        candidate = root / f"{marker}-{suffix}.json"
+        if data is not None:
+            candidate.write_bytes(data)
+        try:
+            mod.load(candidate)
+        except ValueError as exc:
+            assert str(exc) == "Invalid planner input: readable UTF-8 JSON object required"
+            assert marker not in str(exc)
+        else:
+            raise AssertionError(suffix)
+    valid = root / "valid.json"
+    valid.write_text('{"a":1}', encoding="utf-8")
+    assert mod.load(valid) == {"a": 1}
 
 print("Brain Learning bounded family-dispatch planner contract passed")
