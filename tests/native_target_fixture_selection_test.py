@@ -2,8 +2,10 @@
 """Regression: native current-byte proof uses canonical fixtures and semantic lanes."""
 from __future__ import annotations
 import importlib.util
+import hashlib
 import json
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
@@ -37,6 +39,109 @@ for name in ("disabled","missing"):
 try: mod.select(manifest,"anime-only",rotating[:2])
 except ValueError: pass
 else: raise AssertionError("incompatible target must not silently skip proof")
+
+# Retest -> official TV must replay the SAME source-pinned positive work before
+# the independent rotating work, without turning transport into identity proof.
+with tempfile.TemporaryDirectory() as d:
+    from copy import deepcopy
+    temp=Path(d)
+    (temp/"providers").mkdir()
+    provider_js=temp/"providers"/"safe-provider.js"
+    provider_js.write_bytes(b"synthetic-runtime-source-bytes-for-test")
+    digest=hashlib.sha256(provider_js.read_bytes()).hexdigest()
+    safe_manifest={"scrapers":[{
+        "id":"SAFE-PROVIDER", "enabled":True,
+        "supportedTypes":["movie","tv"],
+        "filename":"providers/safe-provider.js",
+    }]}
+    manifest_path=temp/"manifest.json"
+    manifest_path.write_text(json.dumps(safe_manifest),encoding="utf-8")
+    positive=mod.fixture_by_slug("health-movie-157336")
+    baseline=["barbie-2023","stranger-things-2016-s01e01"]
+    retest={
+        "resolved_scope":"explicit", "selected_providers":["safe-provider"],
+        "rows":[{
+            "provider_id":"safe-provider","semantic_type":"movie",
+            "status":"playable_unverified","playable":2,
+            "contradictions":0,"identity_safe":True,
+            "fixture":dict(positive),
+        }],
+    }
+    source={
+        "proofAuthority":False,"publicationAuthority":False,
+        "sourceNiakvioSha":"a"*40,"sourceCensusRunId":"123456-retest",
+        "rows":[{
+            "provider":"safe-provider","lane":"movie",
+            "providerArtifactSha256":digest,"status":"playable_unverified",
+            "playable":2,"verified":0,"proofAuthority":False,
+            "publicationAuthority":False,"nativePlaybackAuthority":False,
+            "fixture":{"tmdbId":"157336","mediaType":"movie","season":0,"episode":0},
+        }],
+    }
+    result,chosen=mod.select_with_retest(
+        safe_manifest,"safe-provider",baseline,manifest_path,retest,source,root=temp,
+    )
+    assert chosen==["health-movie-157336"],(chosen,result)
+    assert result==["health-movie-157336",*baseline],result
+    assert len({mod.canonical_lane(mod.fixture_by_slug(x)) for x in result})==2
+    # Verified status may schedule a fixture but does NOT grant new FULL OK.
+    verified_report=deepcopy(retest)
+    verified_source=deepcopy(source)
+    verified_report["rows"][0]["status"]="playable_verified"
+    verified_source["rows"][0]["status"]="playable_verified"
+    assert mod.select_with_retest(
+        safe_manifest,"safe-provider",baseline,manifest_path,verified_report,verified_source,root=temp,
+    )[0]==result
+
+    def baseline_only(report=retest,evidence=source):
+        a,b=mod.select_with_retest(
+            safe_manifest,"safe-provider",baseline,manifest_path,report,evidence,root=temp,
+        )
+        assert a==baseline and b==[],(a,b)
+
+    bad_digest=deepcopy(source)
+    bad_digest["rows"][0]["providerArtifactSha256"]="0"*64
+    baseline_only(evidence=bad_digest)
+    bad_source=deepcopy(source)
+    bad_source["sourceNiakvioSha"]="not-an-exact-commit"
+    baseline_only(evidence=bad_source)
+    bad_fixture=deepcopy(retest)
+    bad_fixture["rows"][0]["fixture"]["tmdbId"]="999999"
+    baseline_only(report=bad_fixture)
+    wrong_content=deepcopy(retest)
+    wrong_content["rows"][0]["contradictions"]=1
+    baseline_only(report=wrong_content)
+    zero_playable=deepcopy(retest)
+    zero_playable["rows"][0]["playable"]=0
+    baseline_only(report=zero_playable)
+    bad_authority=deepcopy(source)
+    bad_authority["publicationAuthority"]=True
+    baseline_only(evidence=bad_authority)
+    deleted=deepcopy(safe_manifest)
+    deleted["scrapers"][0]["enabled"]=False
+    try:
+        mod.select_with_retest(
+            deleted,"safe-provider",baseline,manifest_path,retest,source,root=temp,
+        )
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("disabled provider must not receive positive media")
+    # Exact same input/output contract as the source-pinned CI suite.
+    report_file=temp/"retest.json"
+    evidence_file=temp/"evidence.json"
+    report_file.write_text(json.dumps(retest),encoding="utf-8")
+    evidence_file.write_text(json.dumps(source),encoding="utf-8")
+    run=subprocess.run([
+        sys.executable,str(SCRIPT),"--manifest",str(manifest_path),
+        "--provider","safe-provider",
+        "--fixture",baseline[0],"--fixture",baseline[1],
+        "--retest-results",str(report_file),
+        "--retest-evidence",str(evidence_file),
+    ],text=True,capture_output=True,check=True)
+    assert run.stdout.splitlines()==result,run.stdout
+    assert "comparable_positives=1" in run.stderr,run.stderr
+
 for name in ("scripts/native_provider_identity_sidecar.cjs",
              "scripts/analyze_native_corpus_results.cjs"):
     source=(ROOT/name).read_text(encoding="utf-8")
@@ -45,6 +150,7 @@ node=ROOT/"tests/native_corpus_fixture_resolution_test.cjs"
 subprocess.run(["node",str(node)],cwd=ROOT,check=True)
 suite=(ROOT/"scripts/run_native_corpus_tv_suite.sh").read_text(encoding="utf-8")
 assert "select_native_target_fixtures.py" in suite
+assert "--retest-results" in suite and "--retest-evidence" in suite
 assert 'TARGETED_CANONICAL_FILTER=1' in suite
 assert '"$TARGETED_CANONICAL_FILTER" = "1"' in suite
 print("Canonical native fixture and semantic-lane matrix regression passed")

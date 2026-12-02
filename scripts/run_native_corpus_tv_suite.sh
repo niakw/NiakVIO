@@ -150,7 +150,9 @@ TARGETED_CANONICAL_FILTER=0
 # forces an unrelated live-action series into the native proof denominator.
 if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" && "$TARGET_PROVIDER" != "declared-type" && -z "$TARGET_FIXTURES" && ( -z "$TARGET_FIXTURE" || "$TARGET_FIXTURE" = "all" ) ]]; then
   SELECTED_CANONICAL_FIXTURES=()
-  args=(--manifest "$MANIFEST_PATH" --provider "$TARGET_PROVIDER")
+  args=(--manifest "$MANIFEST_PATH" --provider "$TARGET_PROVIDER"
+    --retest-results "${NIAKVIO}/automation/provider-retest-latest.json"
+    --retest-evidence "${NIAKVIO}/automation/provider-retest-brain-evidence-latest.json")
   for fixture in "${FIXTURES[@]}"; do args+=(--fixture "$fixture"); done
   canonical_output="$(python3 "${NIAKVIO}/scripts/select_native_target_fixtures.py" "${args[@]}")" || {
     echo "FIELD_NATIVE_TARGET_CORPUS_ERROR provider=$TARGET_PROVIDER reason=no_canonical_fixtures" >&2
