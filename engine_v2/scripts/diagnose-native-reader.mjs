@@ -204,6 +204,11 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
   // Raw signed URLs exist only in this process-local map. The emitted report
   // retains no URL/host/token, only a route-bound transition classification.
   let activeProviderRoute = null;
+  // Older sanitizer emitted call mediaType and returned count in separate
+  // records, dropping request_type on the result. Reconstruct only from the
+  // immediately previous *observed call for this exact client/fixture/provider*
+  // in the same source file, never from title or global provider defaults.
+  const pendingQuickJsCalls = new Map();
   // Ephemeral, route-scoped fact: a native provider received an HLS playlist
   // before returning zero. Never export the signed URL or infer the owner here.
   let hlsPlaylist2xxDuringRoute = false;
@@ -423,8 +428,26 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
       const provider = decode(f.provider64).trim().toLowerCase();
       const phase = String(f.phase || '');
       const category = String(f.category || '');
-      const requestType = String(f.request_type || '');
+      const requestTypeRaw = String(f.request_type || '');
       const fixture = String(f.fixture || '');
+      const quickKey = [f.client, fixture, provider].join('\\0');
+      let requestType = requestTypeRaw;
+      let requestTypeProvenance = 'explicit_marker';
+      if (phase === 'call') {
+        if (['movie', 'tv', 'anime'].includes(requestTypeRaw)) {
+          pendingQuickJsCalls.set(quickKey, requestTypeRaw);
+        } else {
+          pendingQuickJsCalls.delete(quickKey);
+        }
+      } else if (['result', 'error', 'missing_export'].includes(phase)) {
+        const observedCallType = pendingQuickJsCalls.get(quickKey);
+        pendingQuickJsCalls.delete(quickKey);
+        if (requestTypeRaw === 'unknown' &&
+            ['movie', 'tv', 'anime'].includes(observedCallType)) {
+          requestType = observedCallType;
+          requestTypeProvenance = 'prior_observed_call';
+        }
+      }
       if (
         ['tv', 'mobile', 'desktop'].includes(f.client)
         && /^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
@@ -436,7 +459,8 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
       ) {
         quickJsDiagnostics.push({
           client: f.client, provider, fixture, phase, category,
-          requestType, count: Math.min(100, Number(f.count)),
+          requestType, requestTypeProvenance,
+          count: Math.min(100, Number(f.count)),
           proofAuthority: false, publicationAuthority: false,
           nativePlaybackAuthority: false, providerJsMutationAllowed: false,
         });
