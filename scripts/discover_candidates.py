@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from apply_provider_overrides import apply_overrides
+from add_provider import refuse_non_provider_archive
 from provider_base_store import (
     CLEAN_RECONSTRUCTION_EXCLUDED_PATCH_SCRIPTS,
     build_clean_provider_seed,
@@ -406,11 +407,45 @@ def stream_policy_markers(
     return sorted(set(markers))
 
 
-def exclusion_reason(entry: dict[str, Any], data: bytes | None, exclusions: dict[str, Any]) -> str | None:
+def exclusion_reason(
+    entry: dict[str, Any],
+    data: bytes | None,
+    exclusions: dict[str, Any],
+    *,
+    observed_site: str | None = None,
+) -> str | None:
     provider_id = canonical_id(str(entry.get("id") or entry.get("name") or ""))
     explicit_ids = {canonical_id(str(value)) for value in exclusions.get("provider_ids", [])}
     if provider_id in explicit_ids:
         return "explicitly excluded P2P/torrent-only provider id"
+
+    # Product authority precedes network/runtime heuristics. The onboarding
+    # guard is shared with discovery, so an excluded institution is never
+    # fetched, materialized or given a Brain Repair budget merely because
+    # its site is reachable. Metadata fields are explicitly mapped: an
+    # upstream provider-JS *download* URL is not the provider's home page.
+    scope = {
+        "id": provider_id,
+        "name": entry.get("name") or provider_id,
+        "entityKind": entry.get("entityKind") or entry.get("entity_kind"),
+        "strategy": entry.get("strategy"),
+        "direct": observed_site or entry.get("officialSite")
+                  or entry.get("official_site") or entry.get("direct")
+                  or entry.get("direct_url") or entry.get("homepage")
+                  or entry.get("website") or entry.get("baseUrl")
+                  or entry.get("base_url") or "",
+        "hub": entry.get("hub") or entry.get("hub_url") or "",
+        "api": entry.get("api") or entry.get("api_url") or "",
+        "sources": entry.get("sources") if isinstance(entry.get("sources"), list) else [],
+    }
+    try:
+        refuse_non_provider_archive(provider_id, scope)
+    except ValueError as exc:
+        # Fail closed if policy cannot load; do not silently admit a category
+        # simply because our exclusion file or schema is missing.
+        if "outside NiakVIO" not in str(exc):
+            raise
+        return "public_institution_outside_product_scope"
     return None
 
 
@@ -985,6 +1020,13 @@ def main() -> int:
     args = parser.parse_args()
     forced_reconstruction_ids = {canonical_id(value) for value in args.force_clean_reconstruction if canonical_id(value)}
     requested_provider_ids = {canonical_id(value) for value in args.provider if canonical_id(value)}
+    for targeted_id in sorted(requested_provider_ids | forced_reconstruction_ids):
+        try:
+            refuse_non_provider_archive(targeted_id, {"id": targeted_id})
+        except ValueError as exc:
+            if "outside NiakVIO" not in str(exc):
+                raise
+            parser.error(f"{targeted_id}: excluded institutional source cannot be targeted for Brain discovery")
     if args.local_catalog_only and (not args.clean_reconstruction or not requested_provider_ids):
         parser.error("--local-catalog-only requires --clean-reconstruction and at least one --provider")
 
@@ -1165,6 +1207,21 @@ def main() -> int:
                     clean_reconstruction=bool(args.clean_reconstruction),
                     force_clean_reconstruction=provider_id in forced_reconstruction_ids,
                 )
+                # A known institutional origin discovered from static
+                # provider data is a stronger product-scope exclusion even
+                # when the upstream name/ID is disguised. Do not generate,
+                # compile or execute a candidate from that route.
+                scope_reason = exclusion_reason(
+                    entry, None, exclusions, observed_site=observed_site
+                )
+                if scope_reason:
+                    excluded.append({
+                        "source": source_key, "id": upstream_id,
+                        "reason": scope_reason,
+                    })
+                    source_excluded += 1
+                    print(f"[SKIP] {source_key}:{upstream_id}: {scope_reason}")
+                    continue
                 clean_seed_origin = code_origin in {
                     "new-niakvio-clean-seed",
                     "pending-niakvio-clean-reconstruction-v2",
@@ -1286,6 +1343,11 @@ def main() -> int:
         filename = entry.get("filename")
         if not provider_id or not isinstance(filename, str):
             continue
+        # Active and retained-disabled baseline identities must also obey
+        # explicit product exclusions, even if a stale published projection
+        # temporarily reintroduced a public institution.
+        if exclusion_reason(entry, None, exclusions):
+            raise RuntimeError(f"non-provider identity in current catalogue: {provider_id}")
         source_path, disabled_catalogue = resolve_catalogue_learning_source(ROOT, entry)
         # Exclusions remain strict; a canonically excluded provider cannot
         # silently vanish from the Learning stage or become executable again.
@@ -1399,6 +1461,15 @@ def main() -> int:
             continue
         if not isinstance(record, dict):
             continue
+        if exclusion_reason(
+            dict(existing_entries.get(provider_id) or {"id": provider_id, "name": provider_id}),
+            None, exclusions,
+        ):
+            excluded.append({
+                "source": "local-lkg", "id": provider_id,
+                "reason": "public_institution_outside_product_scope",
+            })
+            continue
         filename = record.get("filename")
         expected_sha = record.get("sha256")
         if not isinstance(filename, str) or not isinstance(expected_sha, str):
@@ -1462,6 +1533,23 @@ def main() -> int:
 
     if len(candidates) != len({item["canonical_id"] for item in candidates}):
         raise RuntimeError("duplicate canonical candidate escaped input rejection")
+
+    # Final source-pinned defence before writing the Brain stage. A stale
+    # LKG, override, duplicate alias or newly named institution is a hard
+    # failure, never executable Repair or publication authority.
+    for candidate in candidates:
+        meta = candidate.get("metadata") if isinstance(candidate.get("metadata"), dict) else {}
+        reason = exclusion_reason(
+            {"id": candidate.get("canonical_id"), "name": meta.get("name"),
+             "entityKind": meta.get("entityKind")},
+            None, exclusions,
+            observed_site=candidate.get("observed_upstream_site"),
+        )
+        if reason:
+            raise RuntimeError(
+                f"excluded non-provider escaped discovery-stage admission: "
+                f"{candidate.get('canonical_id')}: {reason}"
+            )
 
     registry = {
         "schema_version": 65,

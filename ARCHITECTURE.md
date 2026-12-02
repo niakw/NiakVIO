@@ -1,3 +1,7 @@
+## 2026-12-02 — Barrière de périmètre au niveau de la découverte (Brain-first)
+
+La source de vérité `provider-exclusion-policy.json` s'applique désormais avant tout fetch de JS provider dans `scripts/discover_candidates.py`, à l'aide du même validateur que `scripts/add_provider.py`. Les identités nommées, dénominations publiques accentuées, types institutionnels et domaines officiels connus sont hors périmètre, y compris si un manifest externe ou un ancien LKG les déclare. La règle est réexaminée après l'observation statique du domaine, sur les baselines et LKG locaux, puis lors de l'admission finale des candidats Brain. Une demande explicite sur un ID exclu doit échouer avant ouverture du réseau. Les preuves historiques archivées subsistent comme données négatives, jamais comme source de réintégration ou Repair. La politique de lecture, les quatre manifests, les providers légitimes et les contrôles de saison/épisode restent inchangés.
+
 ## 2026-12-02 — Exclusion définitive des institutions patrimoniales
 
 Le second mécanisme d'admission inspecte aussi le **nom officiel** : des expressions institutionnelles fortes (cinémathèque, bibliothèque, médiathèque, public/digital library, archives publiques du film), normalisées Unicode NFD pour couvrir les accents, excluent l'organisme même sous un nouvel identifiant ou domaine. Les termes génériques tels que « movie archive » ne sont pas seuls une preuve d'institution publique. Tests positifs/négatifs dans `tests/provider_public_institution_scope_test.py`.

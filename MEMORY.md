@@ -1,3 +1,10 @@
+## 2026-12-02 — Bloquer les institutions publiques dès la découverte Brain
+
+- Le retrait certifié de Cinémathèque de Bretagne et Internet Archive (commit `d3b2bfc5`) ne suffit pas si `scripts/discover_candidates.py` accepte les mêmes institutions depuis les manifests externes ou un LKG. Défaut identifié: `exclusion_reason` ne vérifiait que les exclusions P2P, donc une bibliothèque pouvait être reconstruite dans le sandbox Brain malgré son absence des quatre manifests.
+- Correction générique: utiliser exactement `add_provider.refuse_non_provider_archive` sur la déclaration upstream **avant récupération des JS**, après observation de l'origine de source, sur les baselines locales/LKG et enfin sur chaque candidat avant `staging/candidates.json`. Les demandes explicites `--provider` / reconstruction sont refusées avant le réseau. Identité/nom Unicode, type institutionnel et domaines officiels connus; aucune lecture HLS/HTTP d'archives publiques.
+- Contre-tests synthétiques en `tests/provider_public_institution_scope_test.py`: IDs archivés, nouvel ID avec noms institutionnels accentués, ancien domaine sous un alias, P2P inchangé, vrai service de streaming non exclu pour le mot générique « archive ». Ce changement concerne **l'admission des candidats**, sans mutation provider JS, hausse artificielle FULL OK ou relâchement des lecteurs.
+- État produit après exclusion: 130 providers visibles, 72 actifs Global/VF; nouvelle réparation FULL OK **0**. Chiffres historiques `111 / 6` source ancienne non recalculés comme succès actuel.
+
 ## 2026-12-02 — Test d'exclusion des bibliothèques compatible avec le passage à l'échelle
 
 - La politique de retrait `provider-exclusion-policy.json` et le test `tests/provider_public_institution_scope_test.py` restent **stricts sur les deux identités exclues, les quatre manifests, les archives provider-old et l'interdiction de réentrée**.

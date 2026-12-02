@@ -160,5 +160,53 @@ add_provider.refuse_non_provider_archive(
     {"id": "neutral-episodic-streamer", "name": "Movie Archive Streaming",
      "direct": "https://episodic.example"},
 )
+
+# Test the SAME exclusion rule in upstream manifest discovery, NOT just in
+# onboarding. No external manifest fetch or provider JS is executed here.
+import importlib.util
+spec = importlib.util.spec_from_file_location(
+    "public_institution_discovery", ROOT / "scripts" / "discover_candidates.py"
+)
+assert spec and spec.loader
+discovery = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(discovery)
+exclusions = obj("sources.json").get("exclusions") or {}
+for entry in (
+    {"id": "cinematheque-de-bretagne", "name": "Media Clips"},
+    {"id": "internet-archive", "name": "Provider"},
+    {"id": "fresh-institutional-source", "name": "Bibliothèque municipale"},
+    {"id": "fresh-institutional-source", "name": "Cinémathèque régionale"},
+    {"id": "fresh-institutional-source", "name": "Médiathèque vidéo"},
+    {"id": "fresh-institutional-source", "name": "Public Digital Library"},
+    {"id": "fresh-institutional-source", "entityKind": "public_film_archive"},
+    {"id": "fresh-institutional-source", "direct": "https://archive.org"},
+):
+    assert discovery.exclusion_reason(entry, None, exclusions) == (
+        "public_institution_outside_product_scope"
+    ), entry
+assert discovery.exclusion_reason(
+    {"id": "new-archive-alias", "name": "Ordinary Streaming Source"},
+    None, exclusions, observed_site="https://media.cinematheque-bretagne.bzh"
+) == "public_institution_outside_product_scope"
+for entry in (
+    {"id": "legitimate-stream", "name": "Movie Archive Streaming",
+     "direct": "https://video-stream.example"},
+    {"id": "new-legal-provider", "name": "Modern Series Streaming",
+     "entityKind": "streaming_site"},
+):
+    assert discovery.exclusion_reason(entry, None, exclusions) is None, entry
+assert discovery.exclusion_reason({"id": "torrentio"}, None, exclusions) == (
+    "explicitly excluded P2P/torrent-only provider id"
+)
+source = (ROOT / "scripts/discover_candidates.py").read_text(encoding="utf-8")
+assert "from add_provider import refuse_non_provider_archive" in source
+assert source.index("preliminary_reason = exclusion_reason(entry, None, exclusions)") < source.index(
+    "data = fetch_bytes(", source.index("for index, entry in enumerate(manifest")
+)
+assert "scope_reason = exclusion_reason(" in source
+assert "observed_site=observed_site" in source
+assert "excluded non-provider escaped discovery-stage admission" in source
+assert "excluded institutional source cannot be targeted for Brain discovery" in source
+
 print("PROVIDER_PUBLIC_INSTITUTION_SCOPE_OK catalog=" + str(len(catalog["providers"])) + " active=" + str(len(active)) +
       " exclusions=2 manifests=4 historical_bytes=archived readmission=blocked")
