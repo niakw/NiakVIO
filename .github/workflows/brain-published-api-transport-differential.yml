@@ -7,6 +7,8 @@ on:
       - '.github/workflows/brain-published-api-transport-differential.yml'
       - 'scripts/probe_canonical_provider_api_transport.py'
       - 'tests/canonical_api_transport_probe_test.py'
+      - 'scripts/probe_canonical_provider_api_second_hop.py'
+      - 'tests/canonical_api_second_hop_test.py'
   workflow_dispatch:
 
 permissions:
@@ -42,7 +44,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/canonical_api_transport_probe_test.py
-          python3 -m py_compile scripts/probe_canonical_provider_api_transport.py
+          python3 tests/canonical_api_second_hop_test.py
+          python3 -m py_compile scripts/probe_canonical_provider_api_transport.py scripts/probe_canonical_provider_api_second_hop.py
           node --check scripts/native_provider_identity_sidecar.cjs
       - name: Build existing audited JVM OkHttp transport comparator
         shell: bash
@@ -101,6 +104,35 @@ jobs:
                 " exact_title_rows="+str(p["exactTitleRows"])+
                 " diagnostic_only=true")
           PY
+      - name: Trace public API search candidate to exact declared resolver response
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/probe_canonical_provider_api_second_hop.py \
+            --prepared "$RUNNER_TEMP/api-prepared.json" \
+            --output api-transport-diagnostic/purstream-second-hop.json
+          python3 - <<'PY'
+          import json
+          p=json.load(open("api-transport-diagnostic/purstream-second-hop.json",encoding="utf-8"))
+          assert p["rawAddressRetained"] is False
+          assert p["bodyRetained"] is False and p["headersRetained"] is False
+          assert p["nativePlaybackAuthority"] is False and p["providerMutationAuthority"] is False
+          assert p["proofAuthority"] is False and p["identityProofAuthority"] is False
+          assert p["sourceResult"] in (
+              "not_reached","search_transport_error","search_http_error_or_truncated",
+              "search_ambiguous_exact_titles","search_no_exact_candidate",
+              "source_transport_error","source_http_error","source_non_json",
+              "source_html_instead_of_json","bounded_source_exceeded",
+              "json_direct_source_fields","json_without_expected_source_fields"
+          )
+          print("FIELD_BRAIN_SOURCE_API_RESOLVER provider="+p["provider"]+
+                " result="+p["sourceResult"]+
+                " http_status="+str(p["sourceHttpStatus"])+
+                " exact_search_candidates="+str(p["searchUniqueExactTitleCandidates"])+
+                " declared_fields="+str(p["sourceFieldsFound"])+
+                " direct_media_candidates="+str(p["directMediaUrlCandidates"])+
+                " diagnostic_only=true")
+          PY
       - name: Compare exact published provider in existing Node worker (non-native control)
         shell: bash
         run: |
@@ -131,6 +163,9 @@ jobs:
           shape=json.load(open("api-transport-diagnostic/purstream-search-shape.json",encoding="utf-8"))
           assert shape["sourceSearchUrlSha256"]==p["sourceSearchUrlSha256"]
           assert shape["providerArtifactSha256"]==p["providerArtifactSha256"]
+          source=json.load(open("api-transport-diagnostic/purstream-second-hop.json",encoding="utf-8"))
+          assert source["sourceSearchUrlSha256"]==p["sourceSearchUrlSha256"]
+          assert source["providerArtifactSha256"]==p["providerArtifactSha256"]
           print("FIELD_BRAIN_SOURCE_API_COMPARE provider=purstream result="+p["jvm"][0]["result"]+
                 " status="+str(p["jvm"][0]["httpStatus"])+
                 " node_stream_count="+str(p["nodeWorkerStreamCount"])+
