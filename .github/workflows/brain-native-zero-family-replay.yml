@@ -88,7 +88,7 @@ jobs:
           observations=[]
           for report in reports:
               for row in report.get('quickJsUnverifiedObservations') or []:
-                  if (row.get('provider') in providers and row.get('requestType')=='anime' and row.get('failureClass')=='native_quickjs_zero_stream':
+                  if row.get('provider') in providers and row.get('requestType')=='anime' and row.get('failureClass')=='native_quickjs_zero_stream':
                       assert row.get('providerMutationEligible') is False
                       assert row.get('nativePlaybackAuthority') is False
                       assert row.get('proofAuthority') is False
