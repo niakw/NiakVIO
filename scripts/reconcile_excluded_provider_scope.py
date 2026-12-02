@@ -294,7 +294,10 @@ def reconcile(*, apply: bool) -> dict[str, Any]:
 def main() -> int:
     arg = argparse.ArgumentParser()
     arg.add_argument("--apply", action="store_true")
+    arg.add_argument("--check", action="store_true", help="verify a fully reconciled product scope")
     args = arg.parse_args()
+    if args.check and args.apply:
+        arg.error("--check cannot be combined with --apply")
     report = reconcile(apply=args.apply)
     print("PROVIDER_PUBLIC_INSTITUTION_SCOPE " + json.dumps(report, sort_keys=True))
     if not args.apply and report["remainingDrift"]:
