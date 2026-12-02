@@ -58,7 +58,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: native-corpus-device-targeted-${{ github.ref }}-${{ inputs.device || 'tv' }}
+  group: native-corpus-device-targeted-${{ inputs.source_sha || github.sha }}-${{ inputs.device || 'tv' }}
   cancel-in-progress: true
 
 jobs:
