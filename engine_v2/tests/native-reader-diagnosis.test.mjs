@@ -339,7 +339,7 @@ try {
   noMedia.splice(resultAt, 0,
     `FIELD_NATIVE_PROVIDER_APP_SELECTION client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} request_type=movie eligible=true plugins_enabled=true runtime_enabled=true manifest_enabled=true supported_type=true reason=selected`,
     `FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=call category=none request_type=movie count=0`,
-    `FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=result category=none request_type=movie count=0`,
+    `FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=result category=none request_type=unknown count=0`,
     `FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=error category=reference_error request_type=movie count=0`,
     `FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=error category=https://secret.example/token=PRIVATE request_type=movie count=0`,
     `FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=fetch_error category=dns_error http_class=unknown owner=client_runtime_unattributed provider_mutation_allowed=false proof_authority=false raw_content_logged=false`,
@@ -354,6 +354,8 @@ try {
   assert.equal(jsData.quickJsDiagnosticObserved, 3);
   assert.equal(jsData.quickJsDiagnostics[0].phase, 'call');
   assert.equal(jsData.quickJsDiagnostics[1].phase, 'result');
+  assert.equal(jsData.quickJsDiagnostics[1].requestType, 'movie');
+  assert.equal(jsData.quickJsDiagnostics[1].requestTypeProvenance, 'prior_observed_call');
   assert.equal(jsData.quickJsDiagnostics[2].category, 'reference_error');
   assert.equal(jsData.policy.quickJsDiagnosticProviderMutationAllowed, false);
   assert.doesNotMatch(JSON.stringify(jsData.quickJsDiagnostics), /secret\.example|PRIVATE/);
