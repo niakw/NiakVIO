@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Diagnostic-only live TV frame export contract; no real media or ADB required."""
+from __future__ import annotations
+
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+EXPORTER = ROOT / "scripts" / "export_native_player_live_frames.sh"
+
+
+def run_exporter(log: Path, fixture: str, output: Path, wait: int, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["bash", str(EXPORTER), str(log), fixture, str(output), str(wait)],
+        text=True, capture_output=True, check=False, env=env, timeout=15,
+    )
+
+
+def main() -> None:
+    assert subprocess.run(["bash", "-n", str(EXPORTER)], check=False).returncode == 0
+    with tempfile.TemporaryDirectory() as temp:
+        base = Path(temp)
+        bin_dir = base / "bin"
+        bin_dir.mkdir()
+        adb = bin_dir / "adb"
+        adb.write_text('''#!/usr/bin/env bash
+if [[ "${FAKE_ADB_UNINSTALLED:-0}" == "1" ]]; then exit 1; fi
+if [[ "$1 $2 $3" == "shell pm list" ]]; then
+  echo "instrumentation:com.nuvio.tv.test/androidx.test.runner.AndroidJUnitRunner (target=com.nuvio.tv)"
+elif [[ "$1 $2 $3" == "exec-out run-as com.nuvio.tv" ]]; then
+  python3 -c 'import sys; sys.stdout.buffer.write(b"\\x89PNG\\r\\n\\x1a\\n"+b"0"*4096)'
+else
+  exit 1
+fi
+''', encoding="utf-8")
+        adb.chmod(0o755)
+        env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ.get("PATH", ""))
+        fixture = "test-work-2020"
+        log = base / "log.txt"
+        output = base / "frames"
+        log.write_text(
+            f"FIELD_NATIVE_PLAYER_LIVE_CAPTURE client=tv fixture={fixture} frames=2 "
+            "during_player=true proof_authority=false\n", encoding="utf-8",
+        )
+        got = run_exporter(log, fixture, output, 1, env)
+        assert got.returncode == 0 and "status=exported frames=2" in got.stdout, got
+        assert all((output / f"official-player-live-{i}.png").stat().st_size >= 4096 for i in (0, 1))
+
+        # Connected Gradle may uninstall the app; previously exported bytes survive.
+        offline = dict(env, FAKE_ADB_UNINSTALLED="1")
+        survived = run_exporter(log, fixture, output, 0, offline)
+        assert survived.returncode == 0 and "status=exported frames=2" in survived.stdout, survived
+
+        no_log = base / "no-marker.txt"
+        no_log.write_text("no decoded frame event\n", encoding="utf-8")
+        missing = run_exporter(no_log, "different-work", base / "not-exported", 1, env)
+        assert missing.returncode == 0 and "status=marker_not_seen frames=0" in missing.stdout, missing
+        assert not list((base / "not-exported").glob("*.png"))
+
+        invalid = run_exporter(log, "../../unsafe", base / "unsafe", 0, env)
+        assert invalid.returncode == 2 and "status=invalid_arguments" in invalid.stdout, invalid
+    print("native TV live frame export contract passed: early capture, teardown survival, no marker, unsafe fixture")
+
+
+if __name__ == "__main__":
+    main()
