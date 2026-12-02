@@ -1,0 +1,47 @@
+name: BRAIN - Native Evidence Preflight
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/export_native_player_live_frames.sh'
+      - 'scripts/native_provider_identity_sidecar.cjs'
+      - 'scripts/run_native_corpus_tv_suite.sh'
+      - 'tests/native_player_live_export_test.py'
+      - 'tests/native_provider_worker_context_differential.test.cjs'
+      - '.github/workflows/brain-native-evidence-preflight.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brain-native-evidence-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout exact NiakVIO bytes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Assert live screenshot capture and Node-context contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n scripts/export_native_player_live_frames.sh
+          bash -n scripts/run_native_corpus_tv_suite.sh
+          node --check scripts/native_provider_identity_sidecar.cjs
+          python3 tests/native_player_live_export_test.py
+          node tests/native_provider_worker_context_differential.test.cjs
+          python3 tests/native_residential_transport_targeted_workflow_test.py
+          echo "FIELD_BRAIN_NATIVE_EVIDENCE_PREFLIGHT status=pass fixture_screenshots=mock-only node_context=synthetic current_source=$GITHUB_SHA native_playback_proof=false"
