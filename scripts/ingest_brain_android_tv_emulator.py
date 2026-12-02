@@ -24,6 +24,15 @@ FIXTURE = re.compile(r"[a-z0-9][a-z0-9-]{0,95}")
 HOST = re.compile(r"(?=.{1,253}$)[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?")
 LANES = {"movie", "tv", "anime"}
 QUICKJS_PHASES = {"call", "result", "error", "missing_export"}
+NATIVE_RUNTIME_PHASES = {
+    "async_fetch_error", "fetch_error", "execution_error", "result_parse_error",
+    "response_decode_error", "fetch_status", "compile_error",
+}
+NATIVE_RUNTIME_CATEGORIES = {
+    "none", "tls_error", "dns_error", "timeout", "connection_error",
+    "http_error", "runtime_error", "unclassified_runtime_error",
+}
+NATIVE_RUNTIME_HTTP_CLASSES = {"unknown", "1xx", "2xx", "3xx", "4xx", "5xx"}
 TV_PROMISE_STATUSES = {"bridge_ok", "promise_delivery_gap", "baseline_failed"}
 QUICKJS_CLASSES = {
     "none", "reference_error", "type_error", "syntax_error", "timeout",
@@ -108,6 +117,9 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "appSelected": None, "tvPromiseControl": "not_observed", "quickJsPhases": [],
                 "nativeHardTimeoutObserved": False, "nativeHardTimeoutMs": 0,
                 "quickJsErrors": [], "quickJsReturned": 0,
+                "nativeRuntimeUnattributedPhases": [],
+                "nativeRuntimeUnattributedCategories": [],
+                "nativeRuntimeUnattributedHttpClasses": [],
                 "nativeExtractionZeroObserved": False,
                 "nativeExtractionPositiveObserved": False,
                 "nativeExtractionReturnedCount": 0,
@@ -203,6 +215,40 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             and raw.get("routeMode") == "declared"
         ):
             row["playerVideoFormatUnverified"] = True
+
+    # PluginRuntime is a global Android logger, not an owned provider event.
+    # Admit only strict, already-redacted enums for a single observed native
+    # zero fixture. Never infer provider code ownership from this diagnostic.
+    runtime_log = report.get("runtimeLogUnattributedObservations")
+    runtime_log = runtime_log if isinstance(runtime_log, list) else []
+    for raw in runtime_log[:128]:
+        if not isinstance(raw, dict):
+            continue
+        if not (
+            raw.get("client") == "tv"
+            and raw.get("failureDomain") == "client_runtime_unattributed"
+            and raw.get("providerMutationEligible") is False
+            and raw.get("nativePlaybackAuthority") is False
+            and raw.get("proofAuthority") is False
+            and raw.get("publicationAuthority") is False
+        ):
+            continue
+        provider = safe_id(raw.get("provider"), IDENT).replace("_", "-")
+        fixture = safe_id(raw.get("fixture"), FIXTURE)
+        candidates = [row for (candidate, work, _lane), row in samples.items()
+                      if candidate == provider and work == fixture
+                      and row["nativeExtractionZeroObserved"] is True]
+        if len(candidates) != 1:
+            continue
+        row = candidates[0]
+        for field, raw_key, allowed in (
+            ("nativeRuntimeUnattributedPhases", "phase", NATIVE_RUNTIME_PHASES),
+            ("nativeRuntimeUnattributedCategories", "category", NATIVE_RUNTIME_CATEGORIES),
+            ("nativeRuntimeUnattributedHttpClasses", "httpClass", NATIVE_RUNTIME_HTTP_CLASSES),
+        ):
+            value = str(raw.get(raw_key) or "")
+            if value in allowed and value not in row[field] and len(row[field]) < 8:
+                row[field].append(value)
 
     # Provider-runtime fetch sequence can reveal that the same HLS root was
     # consumed successfully and then forbidden on a later pre-player request.
@@ -434,6 +480,18 @@ def merge(previous: dict[str, Any], reports: list[dict[str, Any]], *,
             "quickJsErrors": [x for x in (record.get("quickJsErrors") or [])
                               if x in QUICKJS_CLASSES][:8],
             "quickJsReturned": safe_count(record.get("quickJsReturned")),
+            "nativeRuntimeUnattributedPhases": [
+                x for x in (record.get("nativeRuntimeUnattributedPhases") or [])
+                if x in NATIVE_RUNTIME_PHASES
+            ][:8],
+            "nativeRuntimeUnattributedCategories": [
+                x for x in (record.get("nativeRuntimeUnattributedCategories") or [])
+                if x in NATIVE_RUNTIME_CATEGORIES
+            ][:8],
+            "nativeRuntimeUnattributedHttpClasses": [
+                x for x in (record.get("nativeRuntimeUnattributedHttpClasses") or [])
+                if x in NATIVE_RUNTIME_HTTP_CLASSES
+            ][:8],
             "nativeExtractionZeroObserved": record.get("nativeExtractionZeroObserved") is True,
             "nativeExtractionPositiveObserved": record.get("nativeExtractionPositiveObserved") is True,
             "nativeExtractionReturnedCount": safe_count(record.get("nativeExtractionReturnedCount"))
