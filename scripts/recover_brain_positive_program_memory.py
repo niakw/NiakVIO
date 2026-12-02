@@ -44,7 +44,8 @@ def eligible(row: dict[str, Any], compiled_providers: set[str]) -> bool:
         return False
     if str(row.get("reason") or "") != "strict_playable_stream_improvement":
         return False
-    if max(0, int(row.get("playableAfter") or 0)) <= max(0, int(row.get("playableBefore") or 0)):
+    before, after = row.get("playableBefore"), row.get("playableAfter")
+    if type(before) is not int or type(after) is not int or before < 0 or after <= before:
         return False
     program = row.get("acceptedProgram")
     if not isinstance(program, dict) or not program:

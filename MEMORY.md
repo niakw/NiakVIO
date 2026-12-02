@@ -1,3 +1,8 @@
+## 2026-12-02 — Strict historical positive-memory recovery counters
+
+- Exact parent af0ae9f9: historical recovery eligibility silently coerced bool/string/fractional/missing/negative playable counts and raised on invalid strings or infinite values. Reproduced on isolated Python 3.13.5 using the repository eligibility function; replacement rejects malformed counts and retains legitimate strict gains (15/15 isolated checks).
+- Scope deliberately limited to historical recovery with reason strict_playable_stream_improvement. Other repair acceptance paths may legitimately improve coverage without an increased total. Added targeted repository regression assertions; full integration not executed locally because GitHub DNS resolution fails. No provider, manifest, publication or runtime behavior change. Two existing historical positive records have integer gains 0 to 1. No fresh FULL OK or functional repair demonstrated.
+
 ## 2026-12-02 — Read-only yield audit: distinguish historical from fresh census evidence
 
 - Exact isolated Learning branch 6f760935, generated 2026-12-02T01:28:34.975Z: 3825 rows, 4424 declared attempts, 3135 executed rows (2893 rejected, 158 nonpublishable progress, 82 inconclusive, 2 provisional), 900 causal true, 86 false, 2149 unknown, 465 both valid digests, 779 detailed outcomes, 0 positive success-counter rows. Counts are ledger rows, not independent repairs. No new functional repair inferred.

@@ -74,6 +74,20 @@ accepted = {
     "v3ProgramPersistence": {"status": "compiled"},
 }
 
+# Historical strict improvement must use explicit nonnegative integer counts.
+for before, after, expected in [
+    (0, 1, True), (1, 3, True), (1, 1, False), (2, 1, False),
+    (False, True, False), ("0", "1", False), (0, 1.9, False),
+    (-1, 1, False), (None, 1, False), (0, None, False),
+    (0, "bad", False), (0, float("inf"), False), (0, {}, False),
+]:
+    candidate = dict(accepted, playableBefore=before, playableAfter=after)
+    assert mod.eligible(candidate, {"demo"}) is expected, (before, after)
+missing = dict(accepted)
+missing.pop("playableBefore")
+assert not mod.eligible(missing, {"demo"})
+assert not mod.eligible(accepted, {"other"})
+
 with tempfile.TemporaryDirectory() as raw:
     tmp = Path(raw)
     report = tmp / "provider-brain-repair-1.json"
