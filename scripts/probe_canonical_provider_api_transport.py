@@ -154,6 +154,14 @@ def prepare(root: Path, provider: str, fixture: str, source_sha: str) -> dict:
         "queryTitle": title,
         "identityIdFields": [str(x) for x in (recipe.get("idFields") or ["id"])[:8] if re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{0,60}",str(x))],
         "identityTitleFields": [str(x) for x in (recipe.get("titleFields") or ["title"])[:8] if re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{0,60}",str(x))],
+        # Private runner-only second-hop recipe, never included in the published
+        # body-shape diagnostics. All values originate in exact active JS.
+        "resolverBase": str(recipe.get("base") or ""),
+        "resolverMovieRoute": str(recipe.get("movieRoute") or ""),
+        "resolverEpisodeRoute": str(recipe.get("episodeRoute") or ""),
+        "resolverSourceFields": [str(x) for x in (recipe.get("sourceFields") or ["stream_url","url"])[:8] if re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{0,60}",str(x))],
+        "fixtureSeason": media.get("season"),
+        "fixtureEpisode": media.get("episode"),
         "networkRequestScope": "public_source_search_only",
         "mediaPlaybackAuthority": False,
         "providerMutationAuthority": False,
