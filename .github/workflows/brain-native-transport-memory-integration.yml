@@ -1,0 +1,41 @@
+name: BRAIN - Native Transport Memory Integration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'automation/brain-pinned-source.json'
+      - 'brain-llm'
+      - 'scripts/assert_brain_native_transport_integration.py'
+      - '.github/workflows/brain-native-transport-memory-integration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: niakvio-brain-native-transport-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact NiakVIO and pinned external Brain bytes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: recursive
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Run exact-byte native transport evidence through actual Brain adapter and router
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/assert_brain_native_transport_integration.py
+          python3 scripts/assert_brain_native_transport_integration.py
+          echo "FIELD_BRAIN_NATIVE_MEMORY_GATE source=official_tv_existing_archive diagnostic=true media_certified=false provider_repaired=false"
