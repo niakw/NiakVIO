@@ -41,12 +41,37 @@ function safeReason(value){
   const raw=String(value||'').trim().toLowerCase();
   return /^[a-z0-9_:-]{1,80}$/.test(raw)?raw:'unknown';
 }
-function runWorker(root, providerPath, fixture){
+function workerContext(fixture, mode='enriched'){
+  if(!['enriched','minimal'].includes(mode))throw new Error('invalid sidecar context mode');
   const context=buildWorkerContext('tv',fixture,{
-    locale:'fr-FR',languages:['fr-FR','fr'],max_settings_profiles:4,
+    locale:'fr-FR',languages:['fr-FR','fr'],max_settings_profiles:mode==='minimal'?1:4,
     max_fetches:45,max_response_bytes:5*1024*1024,max_total_response_bytes:24*1024*1024,
     max_distinct_hosts:20,max_redirects:5,
   });
+  if(mode==='minimal'){
+    // The production TV client receives positional identity, not a fully
+    // populated Node fixture context or a synthetic TMDB fallback. This
+    // *minimal Node probe* is still NOT an official-client playback test.
+    delete context.fixtureMetadata;
+    context.maxSettingsProfiles=1;
+    context.singleProfileZeroStreamPreflight=true;
+    context.settings={};
+  }
+  return context;
+}
+function diagnosticSummary(worker){
+  const rows=Array.isArray(worker?.network_observations)?worker.network_observations:[];
+  const context=worker?.environment_context||{};
+  return {
+    workerOk:worker?.ok===true,
+    streamCount:Math.max(0,Number(worker?.stream_count)||0),
+    selectedSettingsProfile:safeReason(context.selected_settings_profile||'unknown'),
+    settingsProfilesTested:Math.max(0,Math.min(12,Number(context.settings_profiles_tested)||0)),
+    syntheticTmdbFallbackCount:rows.filter(x=>x&&x.synthetic_fixture_fallback===true).length,
+  };
+}
+function runWorker(root, providerPath, fixture, mode='enriched'){
+  const context=workerContext(fixture,mode);
   const result=spawnSync(process.execPath,[
     path.join(root,'scripts/provider_worker.cjs'),
     providerPath,JSON.stringify(fixture),JSON.stringify(context),
@@ -74,8 +99,22 @@ function main(){
   }
   const fixture=canonicalFixture(root,fixtureSlug);
   const providerArtifactSha256=sha256(fs.readFileSync(providerPath));
-  const worker=runWorker(root,providerPath,fixture);
+  const worker=runWorker(root,providerPath,fixture,'enriched');
   const streams=Array.isArray(worker.streams)?worker.streams.slice(0,40):[];
+  // A positive worker under injected fixture metadata/settings is not
+  // comparable to the TV client's real invocation. Run a second, bounded
+  // minimal-Node probe only for these positive candidates.
+  let minimal=null;
+  if(streams.length){
+    try{minimal=diagnosticSummary(runWorker(root,providerPath,fixture,'minimal'));}
+    catch(_error){minimal={workerOk:false,streamCount:0,selectedSettingsProfile:'unknown',
+      settingsProfilesTested:0,syntheticTmdbFallbackCount:0};}
+  }
+  const enriched=diagnosticSummary(worker);
+  const differentialClass=!streams.length?'no_enriched_streams'
+    : !minimal?.workerOk?'minimal_node_probe_failed'
+    : minimal.streamCount>0?'node_minimal_positive_native_unverified'
+    :'node_fixture_context_or_settings_gap';
   const rows=streams.map((stream,index)=>{
     const address=String(stream&&stream.url||'').trim();
     if(!address)return null;
@@ -97,6 +136,10 @@ function main(){
     providerArtifactSha256,
     workerOk:worker.ok===true,
     streamCount:streams.length,
+    nodeEnrichedDiagnostic:enriched,
+    nodeMinimalDiagnostic:minimal,
+    nodeContextDifferentialClass:differentialClass,
+    nodeMinimalModeProofAuthority:false,
     rows,
     proofAuthority:false,
     publicationAuthority:false,
@@ -113,9 +156,13 @@ function main(){
   const unknown=rows.filter(r=>r.status==='unknown').length;
   console.log('FIELD_NATIVE_PROVIDER_IDENTITY_SIDECAR provider='+provider+' fixture='+fixtureSlug+
     ' streams='+streams.length+' matches='+matches+' unknown='+unknown+' contradictions='+contradictions+
+    ' node_context_differential='+differentialClass+
+    ' node_minimal_streams='+(minimal?.streamCount??'not_run')+
+    ' node_synthetic_tmdb_calls='+enriched.syntheticTmdbFallbackCount+
+    ' node_settings_profile='+enriched.selectedSettingsProfile+
     ' exact_bundle=true raw_address_retained=false playback_authority=false');
 }
 if(require.main===module){
   try{main()}catch(error){console.error('native provider identity sidecar failed: '+String(error&&error.message||error).replace(/https?:\/\/\S+/g,'[endpoint]').slice(0,500));process.exit(2)}
 }
-module.exports={findFixture,safeReason,sha256};
+module.exports={findFixture,safeReason,sha256,workerContext,diagnosticSummary};
