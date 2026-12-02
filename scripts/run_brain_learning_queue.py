@@ -42,6 +42,7 @@ from fill_brain_learning_guidance_gaps import (
     attested_source_player_target_frontier,
     attested_source_player_structure_frontier,
 )
+from brain_oracles.native_runtime_context import selected as attested_native_runtime_context
 from build_provider_execution_plan import build as build_provider_execution_plan
 from brain_repair_runtime import (
     strategy_causal_exercise_observed,
@@ -3335,6 +3336,14 @@ def main() -> int:
     native_history = load_json(
         ROOT / "automation" / "brain-android-tv-emulator-history.json", {}
     )
+    # Cross-client evidence is diagnostic-only; a known Node TMDB bootstrap
+    # dependency plus *independent official TV connection failure* must not be
+    # confused with a repairable provider JS defect. Bound it to exact active
+    # bytes and official app-selected native source before routing it to Brain.
+    native_context_frontier = attested_native_runtime_context(
+        ROOT, manifest_authority, native_history,
+        load_json(ROOT / "automation" / "brain-runtime-context-evidence.json", {}),
+    )
     source_contract_frontier = attested_source_contract_frontier(
         source_history, native_history, manifest_authority, ROOT,
     )
@@ -3351,7 +3360,20 @@ def main() -> int:
     output.mkdir(parents=True, exist_ok=True)
 
     order, info_by_id, queue = build_queue(health, previous, args.provider)
-
+    queue["nativeRuntimeContextCausalFrontier"] = {
+        provider: row for provider, row in native_context_frontier.items()
+        if provider in info_by_id
+    }
+    queue["nativeRuntimeContextCausalProviderCount"] = len(
+        queue["nativeRuntimeContextCausalFrontier"]
+    )
+    queue["nativeRuntimeContextCausalAuthority"] = (
+        "exact-materialized-js-plus-official-tv-native-zero-client-transport-non-mutating"
+    )
+    queue["nativeRuntimeContextProviderMutationAllowed"] = False
+    # Learning may still investigate source parsing separately, but must first
+    # exercise the shared network/client hypothesis. This field is NOT a
+    # provider mutation or a playback acceptance gate.
     staged_candidates = candidate_map(full_registry)
     explicit_cohort = unique([
         norm(item) for item in args.provider_filter.split(",") if item.strip()
