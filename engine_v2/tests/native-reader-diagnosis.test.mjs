@@ -342,6 +342,9 @@ try {
     `FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=result category=none request_type=movie count=0`,
     `FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=error category=reference_error request_type=movie count=0`,
     `FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=error category=https://secret.example/token=PRIVATE request_type=movie count=0`,
+    `FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=fetch_error category=dns_error http_class=unknown owner=client_runtime_unattributed provider_mutation_allowed=false proof_authority=false raw_content_logged=false`,
+    `FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=fetch_status category=none http_class=4xx owner=client_runtime_unattributed provider_mutation_allowed=false proof_authority=false raw_content_logged=false`,
+    `FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=fetch_error category=https://secret.example/token=PRIVATE http_class=unknown owner=client_runtime_unattributed provider_mutation_allowed=false proof_authority=false raw_content_logged=false`,
   );
   fs.writeFileSync(jsLog, noMedia.join('\n') + '\n');
   const jsRun = spawnSync(process.execPath, [script, '--output', jsOutput, jsLog], {
@@ -355,6 +358,15 @@ try {
   assert.equal(jsData.policy.quickJsDiagnosticProviderMutationAllowed, false);
   assert.doesNotMatch(JSON.stringify(jsData.quickJsDiagnostics), /secret\.example|PRIVATE/);
   assert.equal(jsData.quickJsUnverifiedObserved, 2);
+  assert.equal(jsData.runtimeLogDiagnosticObserved, 2);
+  assert.equal(jsData.runtimeLogUnattributedObserved, 2);
+  assert.ok(jsData.runtimeLogUnattributedObservations.every((x) =>
+    x.diagnosticOnly === true &&
+    x.failureDomain === 'client_runtime_unattributed' &&
+    x.providerMutationEligible === false &&
+    x.nativePlaybackAuthority === false &&
+    x.proofAuthority === false));
+  assert.doesNotMatch(JSON.stringify(jsData.runtimeLogDiagnostics), /secret\\.example|PRIVATE/);
   assert.equal(jsData.policy.quickJsDiagnosticLearningAllowed, true);
   assert.equal(jsData.policy.quickJsDiagnosticProviderMutationAllowed, false);
   assert.ok(jsData.observations.some((x) =>
@@ -410,6 +422,11 @@ try {
     { cwd: root, encoding: 'utf8' });
   const unselectedData = JSON.parse(fs.readFileSync(unselectedOutput, 'utf8'));
   assert.equal(unselectedData.quickJsUnverifiedObserved, 0);
+  assert.equal(unselectedData.runtimeLogUnattributedObserved, 2);
+  // App selection is required for QuickJS causal ownership; global runtime
+  // error enums remain unattributed and cannot restore provider authority.
+  assert.ok(unselectedData.runtimeLogUnattributedObservations.every((x) =>
+    x.providerMutationEligible === false && x.proofAuthority === false));
 
   // A provider can fail after repository installation but before any execution/
   // reader route. Complete loading/network/traversal evidence makes this actionable
