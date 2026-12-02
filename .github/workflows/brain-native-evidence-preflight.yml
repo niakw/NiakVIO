@@ -42,6 +42,7 @@ jobs:
           bash -n scripts/run_native_corpus_tv_suite.sh
           node --check scripts/native_provider_identity_sidecar.cjs
           node --check engine_v2/scripts/diagnose-native-reader.mjs
+          node engine_v2/tests/native-reader-diagnosis.test.mjs
           python3 tests/native_player_live_export_test.py
           python3 tests/native_quickjs_sanitization_test.py
           node tests/native_provider_worker_context_differential.test.cjs
