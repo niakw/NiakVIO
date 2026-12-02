@@ -128,6 +128,10 @@ def main() -> int:
     provider64 = base64.urlsafe_b64encode(provider.encode("ascii")).decode("ascii").rstrip("=")
     count = 0
     runtime_count = 0
+    # Native plugin console splits request identity and return count over two
+    # lines. Without this join, result request_type=unknown cannot match the
+    # exact app-selected route and Brain silently loses real zero-stream data.
+    last_observed_request_type = "unknown"
     for line in sys.stdin:
         result = extract_line(line, provider, fixture)
         if not result:
@@ -144,6 +148,13 @@ def main() -> int:
                 )
                 runtime_count += 1
             continue
+        if result["phase"] == "call":
+            last_observed_request_type = result["requestType"]
+        elif result["phase"] in {"result", "error", "missing_export"}:
+            if result["requestType"] == "unknown" and last_observed_request_type in {"movie", "tv", "anime"}:
+                result["requestType"] = last_observed_request_type
+            # A completed invocation cannot authorize the next result row.
+            last_observed_request_type = "unknown"
         # Format is intentionally fixed and contains only short enum/numeric
         # values. The raw message is never copied, including error stacks.
         print(
