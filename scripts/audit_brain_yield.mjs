@@ -37,10 +37,19 @@ function auditFast(payload){
 
 function auditCensus(payload){
  const p=record(payload);
- if(!p.counts||typeof p.counts!=="object")throw Error("Expected census counts");
- const counts=Object.fromEntries(Object.entries(p.counts).filter(([k,v])=>/^[A-Z /_-]{1,64}$/.test(k)&&count(v)!==null));
+ const source=p.counts??p.statusCounts;
+ if(!source||typeof source!=="object"||Array.isArray(source))throw Error("Expected census counts");
+ const counts=Object.fromEntries(Object.entries(source).filter(([k,v])=>/^[A-Z /_-]{1,64}$/.test(k)&&count(v)!==null));
  const last=record(p.lastRepairAttempt);
- return {runId:/^[0-9]+$/.test(String(p.runId||""))?String(p.runId):null,total:Object.values(counts).reduce((s,n)=>s+n,0),counts,fullOk:count(counts["FULL OK"]),brainQueueCount:Array.isArray(p.brainQueue)?p.brainQueue.length:null,repairQueueCount:Array.isArray(p.repairQueue)?p.repairQueue.length:null,lastRepairRunId:/^[0-9]+$/.test(String(last.runId||""))?String(last.runId):null,lastRepairAcceptedCount:count(last.acceptedRepairCount)};
+ const total=Object.values(counts).reduce((s,n)=>s+n,0);
+ const fullOk=count(counts["FULL OK"]);
+ const verified=count(p.verifiedProviderCount);
+ const carried=count(p.carriedOperationalProviderCount);
+ if(!Number.isSafeInteger(total)||(p.providerCount!=null&&count(p.providerCount)!==total)||
+    (p.fullOkCount!=null&&count(p.fullOkCount)!==fullOk)||
+    (p.verifiedProviderCount!=null&&(verified===null||verified>total))||
+    (p.carriedOperationalProviderCount!=null&&(carried===null||carried>total)))throw Error("Inconsistent census counts");
+ return {runId:/^[0-9]+$/.test(String(p.runId||""))?String(p.runId):null,total,counts,fullOk,verifiedProviderCount:verified,carriedOperationalProviderCount:carried,brainQueueCount:Array.isArray(p.brainQueue)?p.brainQueue.length:null,repairQueueCount:Array.isArray(p.repairQueue)?p.repairQueue.length:null,lastRepairRunId:/^[0-9]+$/.test(String(last.runId||""))?String(last.runId):null,lastRepairAcceptedCount:count(last.acceptedRepairCount)};
 }
 
 function buildAudit(learning,fast,census){return {schemaVersion:1,role:"read-only-yield-audit",publicationAuthority:false,repairAuthority:false,proofAuthority:false,learning:auditLearning(learning),fast:auditFast(fast),census:auditCensus(census)}}

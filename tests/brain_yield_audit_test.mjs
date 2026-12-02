@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildAudit, auditLearning } from "../scripts/audit_brain_yield.mjs";
+import { buildAudit, auditLearning, auditCensus } from "../scripts/audit_brain_yield.mjs";
 const learning={
   "publicationAllowed": false,
   "productionWritesAllowed": false,
@@ -95,4 +95,21 @@ assert.equal(report.census.fullOk,2);
 assert.equal(report.publicationAuthority,false);
 assert.throws(()=>auditLearning({...learning,publicationAllowed:true}));
 assert.throws(()=>auditLearning({publicationAllowed:false,productionWritesAllowed:false}));
+// Latest summary format distinguishes carried evidence from fresh verification.
+const summary={statusCounts:{"FULL OK":5,"NO PROOF":94},providerCount:99,fullOkCount:5,
+ verifiedProviderCount:0,carriedOperationalProviderCount:5};
+const current=auditCensus(summary);
+assert.equal(current.total,99);
+assert.equal(current.fullOk,5);
+assert.equal(current.verifiedProviderCount,0);
+assert.equal(current.carriedOperationalProviderCount,5);
+assert.equal(report.census.verifiedProviderCount,null);
+assert.equal(report.census.carriedOperationalProviderCount,null);
+assert.throws(()=>auditCensus({...summary,providerCount:100}));
+assert.throws(()=>auditCensus({...summary,fullOkCount:6}));
+assert.throws(()=>auditCensus({...summary,verifiedProviderCount:-1}));
+assert.throws(()=>auditCensus({...summary,carriedOperationalProviderCount:100}));
+assert.throws(()=>auditCensus({statusCounts:[]}));
+assert.throws(()=>auditCensus({counts:{"FULL OK":Number.MAX_SAFE_INTEGER,"NO PROOF":1}}));
+assert.equal(auditCensus({statusCounts:{"FULL OK":5}}).verifiedProviderCount,null);
 console.log("Brain yield audit synthetic accounting contract passed");

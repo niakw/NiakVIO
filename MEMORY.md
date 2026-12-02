@@ -1,3 +1,9 @@
+## 2026-12-02 — Read-only yield audit: distinguish historical from fresh census evidence
+
+- Exact isolated Learning branch 6f760935, generated 2026-12-02T01:28:34.975Z: 3825 rows, 4424 declared attempts, 3135 executed rows (2893 rejected, 158 nonpublishable progress, 82 inconclusive, 2 provisional), 900 causal true, 86 false, 2149 unknown, 465 both valid digests, 779 detailed outcomes, 0 positive success-counter rows. Counts are ledger rows, not independent repairs. No new functional repair inferred.
+- Latest census summary 46787683571 (99 providers, aggregate FULL OK 5, carried operational 5, verified 0) uses statusCounts, but the read-only audit accepted only legacy counts and omitted fresh/carried counts. Added backward-compatible summary parsing, explicit nullable verification/carried fields, consistency checks for declared totals and safe integer sums, synthetic regression cases. Node 22.16 isolated old/new auditCensus reproduction: 10/10 test groups passed. Full repository integration/CI not yet tested; local Git DNS unavailable. This is reporting-only, no execution, mutation, proof or publication authority change.
+- Previous 5ab19ee3: CORE Workflow Gate 46917340085 and CodeQL scan 46917340089 completed SUCCESS; final security gate not yet green.
+
 ## 2026-12-02 — Fail-closed numeric family-prior confidence
 
 - Source c3e2f49d: reproduced Python clamp mapping NaN, +Infinity and 2.0 to confidence 1.0. In family_transfer_state this could authorize trusted fan-out if other maturity conditions matched; no evidence that production memory contained such a row.
