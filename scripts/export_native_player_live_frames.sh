@@ -29,54 +29,92 @@ raise SystemExit(0 if valid else 1)
 PY
 }
 
-# Live mode: wait for the in-player log emitted *after* takeScreenshot. A
-# synchronous post-gradle export can lose the app cache on test teardown.
-if (( WAIT_SECONDS > 0 )); then
-  found=0
-  for (( tick=0; tick<WAIT_SECONDS; tick++ )); do
-    if [[ -f "$LOG_FILE" ]] && grep -Fq "FIELD_NATIVE_PLAYER_LIVE_CAPTURE client=tv fixture=$FIXTURE frames=" "$LOG_FILE"; then
-      found=1
-      break
-    fi
-    sleep 1
-  done
-  if (( found == 0 )); then
-    echo "FIELD_NATIVE_PLAYER_LIVE_EXPORT status=marker_not_seen frames=0 proof_authority=false"
-    exit 0
+find_target_package() {
+  local package
+  package="$(adb shell pm list instrumentation 2>/dev/null |
+    tr -d '\r' |
+    sed -nE 's/^instrumentation:[^[:space:]]+[[:space:]]+[(]target=([a-zA-Z][a-zA-Z0-9_.]{2,120})[)].*/\1/p' |
+    grep -E '^com[.]nuvio([.]|$)|^com[.]nuviodebug([.]|$)' | head -n 1)"
+  if [[ "$package" =~ ^com\.nuvio[a-zA-Z0-9_.]*$ ]]; then
+    printf '%s' "$package"
+    return
   fi
-fi
+  # The instrumentation entry may be removed by Gradle. Read the bounded,
+  # test-owned official UI launch event; never use provider-supplied URLs.
+  if [[ -f "$LOG_FILE" ]]; then
+    python3 - "$LOG_FILE" <<'PY'
+import base64,re,sys
+try:
+    with open(sys.argv[1],encoding='utf-8',errors='replace') as stream:
+        raw=stream.read(2*1024*1024)
+    matches=re.findall(r'FIELD_NATIVE_UI_LAUNCHED client=tv package64=([A-Za-z0-9+/=]{8,180})',raw)
+    if matches:
+        package=base64.b64decode(matches[-1],validate=True).decode('ascii')
+        if re.fullmatch(r'com\.nuvio[a-zA-Z0-9_.]{0,100}',package):
+            print(package,end='')
+except (OSError,ValueError,UnicodeDecodeError):
+    pass
+PY
+  fi
+}
 
-package="$(adb shell pm list instrumentation 2>/dev/null |
-  tr -d '\r' |
-  sed -nE 's/^instrumentation:[^[:space:]]+[[:space:]]+[(]target=([a-zA-Z][a-zA-Z0-9_.]{2,120})[)].*/\1/p' |
-  grep -E '^com[.]nuvio([.]|$)|^com[.]nuviodebug([.]|$)' | head -n 1)"
-# If Gradle removed the test instrumentation, already-exported frames still
-# count. Never derive a privileged package from an untrusted provider URL.
-frames=0
-for frame in 0 1; do
-  snapshot="$OUT_DIR/official-player-live-${frame}.png"
-  if valid_png "$snapshot"; then
-    frames=$((frames+1))
-    continue
-  fi
-  rm -f "$snapshot"
-  if [[ ! "$package" =~ ^com\.nuvio[a-zA-Z0-9_.]*$ ]]; then
-    continue
-  fi
-  for attempt in 1 2 3; do
-    temp="${snapshot}.tmp-${BASHPID}"
-    if timeout 8s adb exec-out run-as "$package" cat "cache/niakvio-native-player-${FIXTURE}-${frame}.png" > "$temp" 2>/dev/null &&
-       valid_png "$temp"; then
-      mv -f "$temp" "$snapshot"
-      frames=$((frames+1))
-      break
+copy_once() {
+  local package="$1" frame snapshot tmp
+  for frame in 0 1; do
+    snapshot="$OUT_DIR/official-player-live-${frame}.png"
+    if valid_png "$snapshot"; then continue; fi
+    rm -f "$snapshot"
+    if [[ ! "$package" =~ ^com\.nuvio[a-zA-Z0-9_.]*$ ]]; then continue; fi
+    tmp="${snapshot}.tmp-${BASHPID}"
+    if timeout 4s adb exec-out run-as "$package" cat "cache/niakvio-native-player-${FIXTURE}-${frame}.png" > "$tmp" 2>/dev/null &&
+       valid_png "$tmp"; then
+      mv -f "$tmp" "$snapshot"
+    else
+      rm -f "$tmp"
     fi
-    rm -f "$temp"
-    sleep 0.2
   done
-done
-if (( frames == 2 )); then
+}
+
+count_valid() {
+  local frames=0 frame
+  for frame in 0 1; do
+    if valid_png "$OUT_DIR/official-player-live-${frame}.png"; then frames=$((frames+1)); fi
+  done
+  printf '%s' "$frames"
+}
+
+package=""
+seen=0
+frames="$(count_valid)"
+if (( WAIT_SECONDS > 0 )); then
+  # LIVE_CAPTURE occurs only after the screenshots are taken. Starting ADB
+  # there loses the app cache during Gradle teardown. Begin while the
+  # official player is entering, poll for each PNG, then export immediately.
+  for (( tick=0; tick<WAIT_SECONDS*2 && frames<2; tick++ )); do
+    if [[ -f "$LOG_FILE" ]] && (
+      grep -Fq "FIELD_NATIVE_PLAYER_BEGIN client=tv fixture=$FIXTURE " "$LOG_FILE" ||
+      grep -Fq "FIELD_NATIVE_PLAYER_LIVE_CAPTURE client=tv fixture=$FIXTURE " "$LOG_FILE"
+    ); then
+      seen=1
+    fi
+    if (( seen )); then
+      if [[ ! "$package" =~ ^com\.nuvio[a-zA-Z0-9_.]*$ ]]; then
+        package="$(find_target_package)"
+      fi
+      copy_once "$package"
+      frames="$(count_valid)"
+    fi
+    if (( frames<2 )); then sleep 0.5; fi
+  done
+else
+  package="$(find_target_package)"
+  copy_once "$package"
+  frames="$(count_valid)"
+fi
+if (( frames==2 )); then
   status=exported
+elif (( WAIT_SECONDS>0 && seen==0 )); then
+  status=marker_not_seen
 elif [[ ! "$package" =~ ^com\.nuvio[a-zA-Z0-9_.]*$ ]]; then
   status=target_package_unavailable
 else
