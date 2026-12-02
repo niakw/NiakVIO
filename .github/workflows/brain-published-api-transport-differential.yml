@@ -1,0 +1,116 @@
+name: BRAIN - Published API Transport Differential
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/brain-published-api-transport-differential.yml'
+      - 'scripts/probe_canonical_provider_api_transport.py'
+      - 'tests/canonical_api_transport_probe_test.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brain-published-api-transport-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - name: Checkout exact published NiakVIO provider JS
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate static recipe parser and diagnostic proof boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/canonical_api_transport_probe_test.py
+          python3 -m py_compile scripts/probe_canonical_provider_api_transport.py
+          node --check scripts/native_provider_identity_sidecar.cjs
+      - name: Build existing audited JVM OkHttp transport comparator
+        shell: bash
+        run: |
+          set -euo pipefail
+          mvn -q -f tools/waf-okhttp-probe/pom.xml -DskipTests package
+          java -cp 'tools/waf-okhttp-probe/target/classes:tools/waf-okhttp-probe/target/dependency/*' WafOkHttpProbe --self-test
+      - name: Prepare exact published provider's existing read-only public search API
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/probe_canonical_provider_api_transport.py prepare \
+            --root . --provider purstream --fixture interstellar \
+            --source-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/api-prepared.json"
+      - name: Run existing JVM OkHttp with official provider API recipe headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' args < <(python3 - "$RUNNER_TEMP/api-prepared.json" <<'PY'
+          import json,sys
+          p=json.load(open(sys.argv[1],encoding="utf-8"))
+          h=p["headers"]
+          args=[p["searchUrl"], "1", "12",
+                h.get("user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")]
+          args += [name + ": " + h[name] for name in ("accept","origin","referer") if name in h]
+          for value in args: print(value,end="\0")
+          PY
+          )
+          NIAKVIO_WAF_PROXY_MODE=no-proxy \
+            java -cp 'tools/waf-okhttp-probe/target/classes:tools/waf-okhttp-probe/target/dependency/*' \
+              WafOkHttpProbe "${args[@]}" > "$RUNNER_TEMP/api-jvm.txt"
+      - name: Compare exact published provider in existing Node worker (non-native control)
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          timeout 160s node scripts/native_provider_identity_sidecar.cjs \
+            --root . --manifest manifest.json --provider purstream \
+            --fixture interstellar --source-sha "$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/api-node.json" \
+            || echo "FIELD_PROVIDER_API_NODE_CONTROL status=unavailable proof_authority=false"
+      - name: Publish only redacted source-digest-bound comparisons
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p api-transport-diagnostic
+          python3 scripts/probe_canonical_provider_api_transport.py classify \
+            --prepared "$RUNNER_TEMP/api-prepared.json" \
+            --jvm-log "$RUNNER_TEMP/api-jvm.txt" --node "$RUNNER_TEMP/api-node.json" \
+            --output api-transport-diagnostic/purstream.json
+          python3 - <<'PY'
+          import json
+          p=json.load(open("api-transport-diagnostic/purstream.json",encoding="utf-8"))
+          assert p["rawAddressRetained"] is False
+          assert p["headersRetained"] is False and p["bodyRetained"] is False
+          assert p["nativePlaybackAuthority"] is False
+          assert p["providerMutationAuthority"] is False
+          assert p["proofAuthority"] is False
+          print("FIELD_BRAIN_SOURCE_API_COMPARE provider=purstream result="+p["jvm"][0]["result"]+
+                " status="+str(p["jvm"][0]["httpStatus"])+
+                " node_stream_count="+str(p["nodeWorkerStreamCount"])+
+                " exact_js="+p["providerArtifactSha256"][:16]+" diagnostic_only=true")
+          PY
+      - name: Upload safe source API transport class only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: source-api-transport-${{ github.run_id }}
+          path: api-transport-diagnostic/*.json
+          retention-days: 10
+          if-no-files-found: warn
