@@ -229,6 +229,16 @@ for fixture in "${FIXTURES[@]}"; do
   bash "$FRONTEND_WATCHER" tv "$FRONT_DIR" "$FRONTEND_CAPTURE" > >(tee "$FRONT_LOG") 2>&1 &
   WATCH_PID=$!
 
+  # Copy UIAutomator frames while the test APK and app cache still exist.
+  # The previous after-Gradle-only export could lose them at teardown.
+  LIVE_EXPORT_PID=""
+  if [[ -n "${TARGET_PROVIDER:-}" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "fixture" ]]; then
+    export_wait=$((ROUTE_TIMEOUT_MINUTES * 60 + 120))
+    (( export_wait > 3600 )) && export_wait=3600
+    bash "$NIAKVIO/scripts/export_native_player_live_frames.sh" "$LOG" "$fixture" "$FRONT_DIR" "$export_wait" > "$FRONT_DIR/player-live-export.log" 2>&1 &
+    LIVE_EXPORT_PID=$!
+  fi
+
   RUNTIME_STATUS=0
   timeout --signal=TERM --kill-after=2m "${ROUTE_TIMEOUT_MINUTES}m" "$TV_ROOT/gradlew" -p "$TV_ROOT" :app:connectedFullDebugAndroidTest --console=plain --max-workers=1 2>&1 | tee "$GRADLE_LOG"
   RUNTIME_STATUS=${PIPESTATUS[0]}
@@ -236,41 +246,41 @@ for fixture in "${FIXTURES[@]}"; do
     echo "FIELD_NATIVE_CORPUS_TV_ROUTE_TIMEOUT fixture=$fixture minutes=$ROUTE_TIMEOUT_MINUTES status=$RUNTIME_STATUS" | tee -a "$GRADLE_LOG"
   fi
   sleep 1
+  if [[ -n "$LIVE_EXPORT_PID" ]]; then
+    # Short grace for final logcat flush; never leave an ADB poller running.
+    sleep 1
+    kill "$LIVE_EXPORT_PID" 2>/dev/null || true
+    wait "$LIVE_EXPORT_PID" 2>/dev/null || true
+  fi
   kill "$WATCH_PID" 2>/dev/null || true
   wait "$WATCH_PID" 2>/dev/null || true
   kill "$LOGCAT_PID" 2>/dev/null || true
   wait "$LOGCAT_PID" 2>/dev/null || true
 
-  # Read the two in-Player screenshots captured by UiDevice BEFORE the
-  # instrumentation's finally/activity.finish(). The old frontend watcher
-  # could only photograph the launch splash and Android TV home afterwards.
-  # Use the installed test instrumentation's target package, not an assumed
-  # app id. Never print raw adb output, provider URLs or private app files.
+  # Live exporter executes before Gradle teardown. Retry once after the
+  # test only for frames not already exported and preserve any valid PNG.
+  # Both diagnostic markers remain non-authoritative for content identity.
   if [[ -n "${TARGET_PROVIDER:-}" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "fixture" ]]; then
-    capture_package="$(adb shell pm list instrumentation 2>/dev/null |
-      tr -d '\r' |
-      sed -nE 's/^instrumentation:[^[:space:]]+[[:space:]]+[(]target=([a-zA-Z][a-zA-Z0-9_.]{2,120})[)].*/\1/p' |
-      grep -E '^com[.]nuvio|^com[.]nuviodebug' | head -n 1)"
+    [[ ! -s "$FRONT_DIR/player-live-export.log" ]] || cat "$FRONT_DIR/player-live-export.log" >> "$LOG"
+    bash "$NIAKVIO/scripts/export_native_player_live_frames.sh" "$LOG" "$fixture" "$FRONT_DIR" 0 | tee -a "$LOG"
     capture_frames=0
-    if [[ "$fixture" =~ ^[a-z0-9][a-z0-9-]{0,80}$ && "$capture_package" =~ ^[a-zA-Z][a-zA-Z0-9_.]{2,120}$ ]]; then
-      for frame in 0 1; do
-        snapshot="$FRONT_DIR/official-player-live-${frame}.png"
-        if timeout 8s adb exec-out run-as "$capture_package" cat "cache/niakvio-native-player-${fixture}-${frame}.png" > "$snapshot" 2>/dev/null &&
-          python3 - "$snapshot" <<'PY'
+    for frame in 0 1; do
+      if python3 - "$FRONT_DIR/official-player-live-${frame}.png" <<'PY'
 from pathlib import Path
 import sys
 p=Path(sys.argv[1])
-with p.open("rb") as stream:
-    header=stream.read(8)
-raise SystemExit(0 if header==b"\x89PNG\r\n\x1a\n" and p.stat().st_size >= 4096 else 1)
+try:
+    with p.open('rb') as stream:
+        signature=stream.read(8)
+    valid=signature==b"\x89PNG\r\n\x1a\n" and p.stat().st_size>=4096
+except OSError:
+    valid=False
+raise SystemExit(0 if valid else 1)
 PY
-        then
-          capture_frames=$((capture_frames+1))
-        else
-          rm -f "$snapshot"
-        fi
-      done
-    fi
+      then
+        capture_frames=$((capture_frames+1))
+      fi
+    done
     echo "FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT client=tv fixture=$fixture frames=$capture_frames source=inside_production_player proof_authority=false" | tee -a "$LOG"
   fi
 
