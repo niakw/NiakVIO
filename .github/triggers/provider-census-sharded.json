@@ -1,14 +1,14 @@
 {
   "schemaVersion": 2,
   "scope": "all",
-  "reason": "Re-run all current-source providers after repairing the 99-source + 12-stale-baseline carry bug in scripts/render_provider_census_status.py. First 8-shard run 46779922212 tested 99 genuine runtime-visible providers but falsely published 111 and 6 FULL by carrying 12 removed historical identities, including two public archives. New run must prove exact current source IDs, 99 unique product runtime providers, 5 retained historical FULL only if independently supported; no institution in results or queue. Do not equate reader HTTP/200 or green job with new certified media.",
+  "reason": "Run the corrected 8-shard full census after both causal fixes: the renderer's historical-baseline carry filter for exact current product IDs and the canonical ProviderBase active initial reconstruction count. Run 46781282468 was cancelled before it could validate corrected 99-source coverage; historic run 46780794027 persisted a superseded 111-provider snapshot. No public archives may be admitted in the current census. Retain four manifest variants, no non-authoritative FULL promotion.",
   "requestedAt": "2026-12-02",
-  "validation": "current-catalogue-membership-authority-99-runtime-providers-no-stale-baseline-full",
+  "validation": "canonical-provider-base-reconciled-and-census-membership-source-pinned-requalification",
   "source": "niakvio-product-scope-and-fixture-parity-refresh",
   "targetProviders": [],
   "allowPendingTargets": false,
   "requiredEvidence": "Rendered full census IDs must exactly equal current Global+VF runtime-visible provider IDs; all rows testedThisRun=true. Historical outside-catalogue IDs never carried into FULL OK or Brain/Repair queues. 4 manifests unchanged; official native client/episode identity/decoded-frame gates unaffected.",
-  "retryRevision": 32,
-  "fullRefreshRevision": 32,
-  "requestedSourceParent": "3f6f3956dedb7eacb9d561167d36537e209a59c9"
+  "retryRevision": 33,
+  "fullRefreshRevision": 33,
+  "requestedSourceParent": "952d3910745d91593a0c1ecfd66dfa97d2805cb8"
 }
