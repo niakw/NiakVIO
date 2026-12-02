@@ -1,3 +1,9 @@
+## 2026-12-02 — Afficher les censuses pré-retrait comme preuves historiques, jamais FULL actuels
+
+- `automation/provider-census-status.json` et `PROVIDER_CENSUS_STATUS.md` sont encore basés sur le run `46769148761` au SHA `8535f27c`, avec 6 anciens FULL OK dont Internet Archive. Ce SHA précède le retrait des bibliothèques publiques; prétendre que le compteur 6 est actuel est un défaut de présentation, pas une nouvelle preuve produit.
+- `scripts/render_provider_census_status_from_state.py` vérifie maintenant `provider-exclusion-policy.json` contre le catalogue actuel. Si une ancienne ligne d'institution retirée est encore dans le census, l'affichage la marque `ARCHIVÉ — historique` et annonce **CENSUS HISTORIQUE — PÉRIMÈTRE SUPERSÉDÉ**, sans toucher à la source, aux anciens counts, aux scripts Repair ni aux quatre manifests.
+- Test positif/négatif `tests/provider_census_state_markdown_test.py` : ancienne ligne FULL archive explicitement supersédée, ligne FULL ordinaire inchangée. Le workflow de retrait fait passer ce test et régénère le Markdown sans aucun probe réseau ni attribution de nouveau FULL. Le nouveau census exact SHA reste nécessaire pour un compteur officiel post-retrait. **0 réparation certifiée.**
+
 ## 2026-12-02 — Native exact Retest fixture handoff; avoid false cross-client regressions
 
 - Root causal observation: Retest `46768449284` on `13363dc1` gave stream-positive samples for `french-manga` (Jujutsu Kaisen), `neko-sama` (High School of the Dead), `kurage` (Black Clover), `papadustream` (Jujutsu Kaisen / Interstellar / Breaking Bad), `purstream` (Interstellar / Breaking Bad), `zone-streaming` (The Queen's Gambit), while official NuvioTV run `46768449197` tested **different titles** (often Demon Slayer, Avengers, Vikings). Zero native result on different works does not establish a client divergence for the same work.

@@ -108,9 +108,45 @@ def transport_status_notice(providers):
     )
 
 
+def archived_product_scope(providers: list[dict[str, Any]]) -> set[str]:
+    """Mark old observations of retired institutions as historical only.
+
+    Do NOT subtract a number from an old census or invent a new run/SHA.
+    The live provider catalogue is authoritative for membership, while the
+    historical census remains an immutable source-pinned diagnostic.
+    """
+    root = Path(__file__).resolve().parents[1]
+    policy_path = root / "provider-exclusion-policy.json"
+    catalog_path = root / "provider_catalog.json"
+    if not policy_path.is_file() or not catalog_path.is_file():
+        return set()
+    policy = load(policy_path)
+    catalog = load(catalog_path)
+    retired = {
+        str(row.get("id") or "").strip().casefold().replace("_", "-")
+        for row in policy.get("providers") or [] if isinstance(row, dict)
+    }
+    current = {
+        str(row.get("canonicalId") or "").strip().casefold().replace("_", "-")
+        for row in catalog.get("providers") or [] if isinstance(row, dict)
+    }
+    if policy.get("reentryAllowed") is not False:
+        raise ValueError("non-provider retirement policy must remain fail-closed")
+    violation = retired & current
+    if violation:
+        raise ValueError("retired institutional source re-entered active catalogue: "
+                         + ",".join(sorted(violation)))
+    return {
+        str(row.get("provider") or "").strip().casefold().replace("_", "-")
+        for row in providers
+        if str(row.get("provider") or "").strip().casefold().replace("_", "-") in retired
+    }
+
+
 def render(state: dict[str, Any]) -> str:
     counts = state.get("counts") if isinstance(state.get("counts"), dict) else {}
     providers = [row for row in state.get("providers") or [] if isinstance(row, dict)]
+    retired_in_census = archived_product_scope(providers)
     rank = {status: index for index, status in enumerate(STATUS_ORDER)}
     providers.sort(key=lambda row: (
         rank.get(str(row.get("status") or ""), len(rank)),
@@ -190,10 +226,20 @@ def render(state: dict[str, Any]) -> str:
           "The independent availability check is not interchangeable with decoded playback proof."
     )
 
+    superseded_notice = (
+        "> **CENSUS HISTORIQUE — PÉRIMÈTRE SUPERSÉDÉ.** Le rapport source "
+        + str(run_id) + " / " + sha[:12] + " inclut des institutions retirées "
+        + "(" + ", ".join(sorted(retired_in_census)) + "). "
+        + "Ses effectifs, notamment FULL OK, décrivent uniquement cette ancienne photographie : "
+        + "**ils ne sont pas les compteurs actuels de production.** "
+        + "Les entités archivées sont hors du catalogue et des files Repair/Learning. "
+        + "Attendre un nouveau census source-pinned avant d'afficher un compteur FULL OK corrigé."
+    ) if retired_in_census else ""
     lines = [
         "# NiakVIO Provider Census Status",
         "",
         "> Auto-generated from automation/provider-census-status.json. Probe interpretation belongs to Repair; WAF overlays are transport-only.",
+        *([superseded_notice, ""] if superseded_notice else []),
         "",
         "Latest provider census state: **" + " · ".join(count_parts) + f"** across **{len(providers)} providers**.",
         evidence_line + ".",
@@ -220,10 +266,12 @@ def render(state: dict[str, Any]) -> str:
     ])
     for row in providers:
         status = str(row.get("status") or "")
-        emoji = str(row.get("color") or census.STATUS_META.get(status, ("⚪", ""))[0])
+        is_retired = str(row.get("provider") or "").strip().casefold().replace("_", "-") in retired_in_census
+        emoji = "⚪" if is_retired else str(row.get("color") or census.STATUS_META.get(status, ("⚪", ""))[0])
+        display_status = "ARCHIVÉ — historique " + status if is_retired else status
         lines.append("| " + " | ".join([
             f"**{cell(row.get('provider'))}**",
-            f"{emoji} **{cell(status)}**",
+            f"{emoji} **{cell(display_status)}**",
             "tested" if row.get("testedThisRun") is True else "carried",
             cell(joined(row.get("declaredLanes"))),
             cell(joined(row.get("currentVerifiedLanes"))),

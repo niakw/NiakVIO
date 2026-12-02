@@ -107,4 +107,20 @@ assert "rows (not dispatch queues): **0**" in mod.transport_status_notice([])
 assert "census-tested: **0** · carried: **1** · authority-blocked: **0**" in mod.transport_status_notice([{"status": "CLIENT TRANSPORT GAP"}])
 assert "Transport-status rows (not dispatch queues): **1**" in text, text
 
+# A post-retirement OLD census may still carry public-archive FULL history.
+# Preserve its run/source numbers, but never render them as current product.
+from copy import deepcopy
+retired_state = deepcopy(state)
+retired_state["providers"].append({
+    **deepcopy(state["providers"][0]), "provider": "internet-archive",
+})
+retired_state["counts"]["FULL OK"] = 2
+retired_text = mod.render(retired_state)
+assert "CENSUS HISTORIQUE — PÉRIMÈTRE SUPERSÉDÉ" in retired_text, retired_text
+assert "internet-archive" in retired_text, retired_text
+assert "ils ne sont pas les compteurs actuels de production" in retired_text, retired_text
+assert "🟢 2 FULL OK" in retired_text, retired_text  # old source, not a new verdict
+assert "| **internet-archive** | ⚪ **ARCHIVÉ — historique FULL OK**" in retired_text, retired_text
+assert "CENSUS HISTORIQUE — PÉRIMÈTRE SUPERSÉDÉ" not in text, text
+
 print("provider census authoritative-state markdown contract passed")
