@@ -165,6 +165,7 @@ function safeRepositoryHost(value) {
 }
 const appSelectionObservations = [];
 const quickJsDiagnostics = [];
+const runtimeLogDiagnostics = [];
 const quickJsPromiseControls = [];
 const nativeExecutionDiagnostics = [];
 const terminalTransportDiagnostics = [];
@@ -184,6 +185,14 @@ const QUICKJS_PHASES = new Set(['call', 'result', 'error', 'missing_export']);
 const QUICKJS_ERROR_CATEGORIES = new Set([
   'none', 'reference_error', 'type_error', 'syntax_error', 'timeout',
   'network_error', 'http_error', 'unspecified_js_exception',
+]);
+const RUNTIME_LOG_PHASES = new Set([
+  'async_fetch_error', 'fetch_error', 'execution_error', 'result_parse_error',
+  'response_decode_error', 'fetch_status', 'compile_error',
+]);
+const RUNTIME_LOG_CATEGORIES = new Set([
+  'none', 'tls_error', 'dns_error', 'timeout', 'connection_error',
+  'http_error', 'runtime_error', 'unclassified_runtime_error',
 ]);
 const APP_SELECTION_REASONS = new Set([
   'plugins_globally_disabled', 'scraper_disabled_locally',
@@ -430,6 +439,32 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
           requestType, count: Math.min(100, Number(f.count)),
           proofAuthority: false, publicationAuthority: false,
           nativePlaybackAuthority: false, providerJsMutationAllowed: false,
+        });
+      }
+    }
+
+    const runtimeLogAt = raw.indexOf('FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC ');
+    if (runtimeLogAt >= 0) {
+      const row = fields(raw.slice(runtimeLogAt).trim());
+      const provider = decode(row.provider64).trim().toLowerCase();
+      const fixture = String(row.fixture || '');
+      if (row.client === 'tv'
+        && /^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
+        && /^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
+        && RUNTIME_LOG_PHASES.has(row.phase)
+        && RUNTIME_LOG_CATEGORIES.has(row.category)
+        && ['unknown', '1xx', '2xx', '3xx', '4xx', '5xx'].includes(row.http_class)
+        && row.owner === 'client_runtime_unattributed'
+        && row.provider_mutation_allowed === 'false'
+        && row.proof_authority === 'false'
+        && row.raw_content_logged === 'false'
+        && runtimeLogDiagnostics.length < 400) {
+        runtimeLogDiagnostics.push({
+          client:'tv', provider, fixture,
+          phase:row.phase, category:row.category, httpClass:row.http_class,
+          failureDomain:'client_runtime_unattributed',
+          providerMutationEligible:false, nativePlaybackAuthority:false,
+          proofAuthority:false, publicationAuthority:false,
         });
       }
     }
@@ -975,10 +1010,26 @@ const quickJsUnverifiedObservations = quickJsDiagnostics.filter((row) => {
   publicationAuthority: false,
   nativePlaybackAuthority: false,
 }));
+// Official PluginRuntime logs are global within a process. Restrict context
+// to an explicitly selected and native-zero provider/fixture, but never claim
+// source ownership or permit automatic provider mutation from these lines.
+const selectedNativeZeroFixtures = new Set(
+  [...nativeZeroRoutes].map((key) => key.split('\\0').slice(0, 3).join('\\0'))
+);
+const runtimeLogUnattributedObservations = runtimeLogDiagnostics
+  .filter((row) => selectedNativeZeroFixtures.has(
+    [row.client, row.fixture, row.provider].join('\\0')
+  ))
+  .map((row) => ({
+    ...row, observationLayer:'official_native_runtime_log',
+    state:row.phase, failureClass:'native_runtime_'+row.phase,
+    diagnosticOnly:true, nativeReaderEvidenceComplete:evidence.complete,
+  }));
 const observations = [
   ...playerObservations, ...extractionObservations,
   ...systemicExtractionObservations, ...runtimeSentinelObservations,
   ...quickJsUnverifiedObservations,
+  ...runtimeLogUnattributedObservations,
 ];
 const providerMap = new Map();
 function ensureProviderOutcome(provider) {
@@ -1137,6 +1188,8 @@ const payload = {
   appSelectionObserved: appSelectionObservations.length,
   appSelectionFailures: appSelectionIssues.length,
   quickJsDiagnosticObserved: quickJsDiagnostics.length,
+  runtimeLogDiagnosticObserved: runtimeLogDiagnostics.length,
+  runtimeLogUnattributedObserved: runtimeLogUnattributedObservations.length,
   nativeExecutionDiagnosticObserved: nativeExecutionDiagnostics.length,
   terminalTransportDiagnosticObserved: terminalTransportDiagnostics.length,
   prePlayerMediaRootTransitionObserved: prePlayerMediaRootTransitions.length,
@@ -1149,6 +1202,8 @@ const payload = {
   clientRuntimeExtractionPlans: systemicExtractionPlans,
   providerLoadObservations,
   quickJsDiagnostics,
+  runtimeLogDiagnostics,
+  runtimeLogUnattributedObservations,
   quickJsPromiseControls,
   nativeExecutionDiagnostics,
   terminalTransportDiagnostics,
