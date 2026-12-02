@@ -27,6 +27,27 @@ ERROR_KINDS = (
     ("http_error", re.compile(r"\bHTTP[ _-]?(?:401|403|404|429|500|503)\b", re.I)),
 )
 TAG = re.compile(r"\b[VDIWEF]/Plugin:([^\s(]+)\s*\(\s*\d+\):\s*(.*)$")
+# Official NuvioTV logs network/QuickJS bridge problems to PluginRuntime,
+# *not* to the dynamic Plugin:<provider> tag. Keep this separate: no provider
+# ownership, URLs, request headers, response bodies, or exception messages.
+RUNTIME_TAG = re.compile(r"\b[VDIWEF]/PluginRuntime\s*\(\s*\d+\):\s*(.*)$")
+RUNTIME_PHASE_PATTERNS = (
+    ("async_fetch_error", re.compile(r"\bAsync fetch bridge error\b", re.I)),
+    ("fetch_error", re.compile(r"\bFetch error\s*:", re.I)),
+    ("execution_error", re.compile(r"\bPlugin execution failed\s*:", re.I)),
+    ("result_parse_error", re.compile(r"\bFailed to parse results\s*:", re.I)),
+    ("response_decode_error", re.compile(r"\bFailed to read/decode response body\b", re.I)),
+    ("fetch_status", re.compile(r"\bFetch result:\s*[1-5]\d{2}\b", re.I)),
+    ("compile_error", re.compile(r"\bFailed to compile (?:polyfill|crypto-js|call code)\b", re.I)),
+)
+RUNTIME_ERROR_KINDS = (
+    ("tls_error", re.compile(r"SSLHandshakeException|CertPathValidator|certificate verify|TLS|SSL", re.I)),
+    ("dns_error", re.compile(r"UnknownHostException|Name or service not known|DNS", re.I)),
+    ("timeout", re.compile(r"TimeoutException|SocketTimeoutException|timed out", re.I)),
+    ("connection_error", re.compile(r"ConnectException|Connection reset|ECONN|Broken pipe", re.I)),
+    ("http_error", re.compile(r"\bHTTP[ _-]?(?:401|403|404|429|500|503)\b", re.I)),
+    ("runtime_error", re.compile(r"ReferenceError|TypeError|SyntaxError", re.I)),
+)
 
 
 def field(value: str) -> bool:
@@ -73,6 +94,28 @@ def extract_line(line: str, provider: str, fixture: str) -> dict[str, str] | Non
     return result
 
 
+
+def extract_runtime_line(line: str) -> dict[str, str] | None:
+    match = RUNTIME_TAG.search(line)
+    if not match:
+        return None
+    message = match.group(1)
+    phase = next((name for name, pattern in RUNTIME_PHASE_PATTERNS if pattern.search(message)), "")
+    if not phase:
+        return None
+    status = re.search(r"\bFetch result:\s*([1-5])\d{2}\b", message, re.I)
+    category = "none" if phase == "fetch_status" else next(
+        (name for name, pattern in RUNTIME_ERROR_KINDS if pattern.search(message)),
+        "unclassified_runtime_error",
+    )
+    return {
+        "phase": phase,
+        "category": category,
+        "httpClass": status.group(1) + "xx" if status else "unknown",
+        "owner": "client_runtime_unattributed",
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--provider", required=True)
@@ -84,9 +127,22 @@ def main() -> int:
         parser.error("target provider and fixture must be canonical identifiers")
     provider64 = base64.urlsafe_b64encode(provider.encode("ascii")).decode("ascii").rstrip("=")
     count = 0
+    runtime_count = 0
     for line in sys.stdin:
         result = extract_line(line, provider, fixture)
         if not result:
+            runtime = extract_runtime_line(line) if args.client == "tv" else None
+            if runtime is not None and runtime_count < 50:
+                print(
+                    "FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC"
+                    f" client=tv fixture={fixture} provider64={provider64}"
+                    f" phase={runtime['phase']} category={runtime['category']}"
+                    f" http_class={runtime['httpClass']}"
+                    " owner=client_runtime_unattributed provider_mutation_allowed=false"
+                    " proof_authority=false raw_content_logged=false",
+                    flush=True,
+                )
+                runtime_count += 1
             continue
         # Format is intentionally fixed and contains only short enum/numeric
         # values. The raw message is never copied, including error stacks.
@@ -100,6 +156,13 @@ def main() -> int:
         count += 1
         if count >= 100:
             break
+    print(
+        "FIELD_NATIVE_RUNTIME_LOG_SUMMARY"
+        f" client={args.client} fixture={fixture} provider64={provider64}"
+        f" events={runtime_count} owner=client_runtime_unattributed"
+        " provider_mutation_allowed=false proof_authority=false raw_content_logged=false",
+        flush=True,
+    )
     print(
         "FIELD_NATIVE_QUICKJS_DIAGNOSTIC_SUMMARY"
         f" client={args.client} fixture={fixture} provider64={provider64}"
