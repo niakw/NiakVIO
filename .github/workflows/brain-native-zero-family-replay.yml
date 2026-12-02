@@ -1,0 +1,95 @@
+name: BRAIN - Reparse native zero family (archived evidence)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/brain-native-zero-family-replay.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: brain-native-zero-family-replay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN_ID: '46790218034'
+      SOURCE_SHA: '30576f26856cc63140eb05db46a468210e857583'
+    steps:
+      - name: Checkout current Brain diagnostic bytes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Require immutable official TV provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/origin.json"
+          jq -e --arg sha "$SOURCE_SHA" --arg repo "$GITHUB_REPOSITORY" '
+            .head_sha == $sha
+            and .name == "NATIVE - Device Corpus Tests"
+            and .head_repository.full_name == $repo
+            and .path == ".github/workflows/native-corpus-device-targeted.yml"
+            and .head_branch == "main"
+          ' "$RUNNER_TEMP/origin.json" > /dev/null
+          echo "FIELD_BRAIN_NATIVE_ZERO_ORIGIN source_run=$SOURCE_RUN_ID source_sha=$SOURCE_SHA verified=true"
+      - name: Replay completed native subjob artifacts without raw-log publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-archive" "$RUNNER_TEMP/native-parsed"
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'native-corpus-tv-*' --dir "$RUNNER_TEMP/native-archive"
+          mapfile -d '' logs < <(find "$RUNNER_TEMP/native-archive" -type f -name 'tv-native-corpus-*.log' -print0)
+          if (( ${#logs[@]} < 3 || ${#logs[@]} > 80 )); then
+            echo "unexpected completed official source logs: ${#logs[@]}" >&2
+            exit 2
+          fi
+          i=0
+          for log in "${logs[@]}"; do
+            node engine_v2/scripts/diagnose-native-reader.mjs --output "$RUNNER_TEMP/native-parsed/$i.json" "$log" > /dev/null
+            i=$((i+1))
+          done
+          python3 - "$RUNNER_TEMP/native-parsed" "$SOURCE_RUN_ID" "$SOURCE_SHA" "$GITHUB_SHA" <<'PY'
+          import json, pathlib, sys
+          root, run_id, source_sha, parser_sha = sys.argv[1:]
+          reports=[json.loads(p.read_text(encoding="utf-8")) for p in pathlib.Path(root).glob('*.json')]
+          providers=('french-manga','neko-sama','kurage')
+          observations=[]
+          for report in reports:
+              for row in report.get('quickJsUnverifiedObservations') or []:
+                  if (row.get('provider') in providers and row.get('requestType')=='anime' and row.get('failureClass')=='native_quickjs_zero_stream':
+                      assert row.get('providerMutationEligible') is False
+                      assert row.get('nativePlaybackAuthority') is False
+                      assert row.get('proofAuthority') is False
+                      observations.append({'provider':row['provider'],'fixture':row['fixture'],'failureClass':row['failureClass'],'requestType':row['requestType'],'proofAuthority':False})
+          summary={'schemaVersion':1,'sourceRunId':run_id,'sourceSha':source_sha,'parserSha':parser_sha,
+                   'authority':'diagnostic-only','nativePlaybackAuthority':False,'providerMutationAuthority':False,
+                   'publicationAuthority':False,'rawUrlRetained':False,'observations':observations,
+                   'uniqueProviders':sorted({x['provider'] for x in observations})}
+          pathlib.Path('native-zero-replay-summary.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf-8')
+          print('FIELD_BRAIN_NATIVE_ZERO_REPLAY old_source='+run_id+' parser='+parser_sha+' represented='+','.join(summary['uniqueProviders'])+' observations='+str(len(observations))+' proof_authority=false')
+          if not summary['uniqueProviders']:
+              raise SystemExit('missing cross-client native zero evidence after exact observed call/result reconstruction')
+          PY
+      - name: Upload safe source-pinned diagnostic (not provider fix)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-zero-family-diagnostic-${{ github.run_id }}
+          path: native-zero-replay-summary.json
+          retention-days: 10
+          if-no-files-found: warn
