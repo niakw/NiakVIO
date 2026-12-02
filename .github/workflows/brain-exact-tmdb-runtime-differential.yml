@@ -1,0 +1,99 @@
+name: BRAIN - Exact TMDB Runtime Differential
+
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: Active current-source provider identifier
+        type: string
+        required: false
+        default: purstream
+      fixture:
+        description: Registered exact-work official native fixture
+        type: string
+        required: false
+        default: interstellar
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/brain-exact-tmdb-runtime-differential.yml'
+      - 'scripts/classify_provider_metadata_dependency.py'
+      - 'tests/provider_metadata_dependency_test.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brain-exact-tmdb-context-${{ github.sha }}-${{ inputs.provider || 'purstream' }}
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      TARGET_PROVIDER: ${{ inputs.provider || 'purstream' }}
+      TARGET_FIXTURE: ${{ inputs.fixture || 'interstellar' }}
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
+    steps:
+      - name: Checkout exact published NiakVIO JS and Brain
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate source-safe causal classifier
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/provider_metadata_dependency_test.py
+          node --check scripts/native_provider_identity_sidecar.cjs
+          python3 -m py_compile scripts/classify_provider_metadata_dependency.py
+      - name: Install exact Node lab runtime
+        shell: bash
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Execute matching full-metadata and no-metadata source controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/tmdb-context-pair" tv-metadata-differential
+          if [[ -n "${TMDB_API_KEY:-}" || -n "${TMDB_ACCESS_TOKEN:-}" ]]; then
+            echo "METADATA_CONFIGURED=true" >> "$GITHUB_ENV"
+          else
+            echo "METADATA_CONFIGURED=false" >> "$GITHUB_ENV"
+          fi
+          timeout 160s node scripts/native_provider_identity_sidecar.cjs \
+            --root . --manifest manifest.json \
+            --provider "$TARGET_PROVIDER" --fixture "$TARGET_FIXTURE" \
+            --source-sha "$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/tmdb-context-pair/with.json"
+          env -u TMDB_API_KEY -u TMDB_ACCESS_TOKEN \
+            -u NIAKVIO_TMDB_BOOTSTRAP_KEY -u NIAKVIO_TMDB_BOOTSTRAP_TOKEN \
+            timeout 160s node scripts/native_provider_identity_sidecar.cjs \
+            --root . --manifest manifest.json \
+            --provider "$TARGET_PROVIDER" --fixture "$TARGET_FIXTURE" \
+            --source-sha "$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/tmdb-context-pair/without.json"
+      - name: Validate and publish only non-authorizing counts and source digests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/classify_provider_metadata_dependency.py \
+            --with-metadata "$RUNNER_TEMP/tmdb-context-pair/with.json" \
+            --without-metadata "$RUNNER_TEMP/tmdb-context-pair/without.json" \
+            --source-sha "$GITHUB_SHA" \
+            --metadata-configured "${METADATA_CONFIGURED:-false}" \
+            --output "tv-metadata-differential/$TARGET_PROVIDER.json"
+      - name: Upload safe source-pinned diagnostic
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tmdb-context-${{ github.run_id }}
+          path: tv-metadata-differential/*.json
+          retention-days: 10
+          if-no-files-found: warn
