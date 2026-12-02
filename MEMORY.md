@@ -1,3 +1,9 @@
+## 2026-12-02 — Retrait produit des bibliothèques et cinémathèques publiques
+
+- Décision explicite : Cinémathèque de Bretagne (VF) et Internet Archive (Global) ne sont pas des providers de streaming ciblé. Retrait de l'autorité catalogue, des quatre manifests, des hubs, du Retest/Learning courant et des statiques exécutables.
+- Bytes historiques JS / ProviderBase préservés sous provider-old; pas de suppression des expériences négatives natives antérieures. Exclusion explicite bloquante à l'onboarding et à la régénération du catalogue.
+- Le dernier FULL OK historique Internet Archive est désormais hors catalogue et ne doit plus contribuer aux comptes de production. Les compteurs de census devront être recalculés sur ce nouveau SHA. **0 nouvelle réparation fonctionnelle certifiée.**
+
 ## 2026-12-02 — Actual native TV corpus forensic: playable frames are not correct identity
 
 - Exact official Android TV run `46768449197` source `13363dc1`, official NuvioTV SHA `5c427159`. Retrieved three separate **completed failed** job artifacts: Neko-Sama `15551958255`, French-Manga `15552666783`, Cinémathèque de Bretagne `15552458686`. Sanitized per-fixture hashes/reader/transport/status/visual witness are preserved at `automation/brain-native-identity-differential-2026-12-02.json`; no raw media URLs, auth headers or cookies.

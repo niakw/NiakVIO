@@ -2,10 +2,10 @@
   "schemaVersion": 3,
   "sourceSha": "c8a0f217f74efe1f672ad5374b35138390474e80",
   "context": "main",
-  "generation": "5796ad5e7099cb913c1c2ddc7e2a60633e0f1f8a256ca3103e6adce3f2edd33c",
-  "providerCount": 74,
-  "activeProviderIdentityCount": 74,
-  "expectedProviderCount": 74,
+  "generation": "e60f93fe40b3ce3aaa12083c18769681df197dc358fd50f635086fe1b1f76f6a",
+  "providerCount": 72,
+  "activeProviderIdentityCount": 72,
+  "expectedProviderCount": 72,
   "byteValidationConcurrency": 4,
   "providers": [
     {
@@ -2165,154 +2165,6 @@
         "skippedReason": ""
       },
       "materializationReboundFromExactPublishedBytes": true
-    },
-    {
-      "provider": "cinematheque-de-bretagne",
-      "entryAuthority": "france-only-catalog",
-      "file": "providers/cinematheque-de-bretagne--nuvio--85cc08570b332993.js",
-      "sha256": "85cc08570b332993cafc0fa4fd60996ee06ba17811a6664a47fb0d5df24238ac",
-      "providerDataSha256": "e0f309bea0198fa2155a06cbf5981f3200b6152119984d2776292f6e4c342dfe",
-      "baseStrippedGeneratedCore": false,
-      "fixIds": [
-        "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
-        "CORE.HLS_RUNTIME_INTEGRITY.V1",
-        "CORE.MEDIA_ENRICHMENT.V1",
-        "CORE.MEDIA_TYPE_RESOLUTION.V1",
-        "CORE.PROVIDER_BRANDING.V1",
-        "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
-        "CORE.RUNTIME_COMPAT.V1",
-        "CORE.RUNTIME_MEDIA_SAFETY.V4",
-        "CORE.STREAM_FACTS.V1",
-        "CORE.STREAM_IDENTITY.V1",
-        "CORE.STREAM_PRESENTATION.V1",
-        "CORE.STREAM_SANITIZER.V6",
-        "CORE.STREAM_SCORE.V1",
-        "CORE.TELEMETRY.V1",
-        "PROVIDER.CINEMATHEQUE-DE-BRETAGNE.CONFIG.V1"
-      ],
-      "coreCount": 14,
-      "applied": [
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
-          "phase": "discovery",
-          "scope": "global_catalogue_resolution"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_media_enrichment_v1.py",
-          "phase": "discovery",
-          "scope": "global_media_enrichment"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/hls_runtime_integrity_v1.py",
-          "phase": "discovery",
-          "scope": "global_playback_integrity"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_provider_security_hardening_v1.py",
-          "phase": "discovery",
-          "scope": "global_playback_integrity"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_runtime_compat_v1.py",
-          "phase": "discovery",
-          "scope": "global_runtime_compat"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_stream_facts_v1.py",
-          "phase": "discovery",
-          "scope": "global_stream_facts"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/stream_output_sanitizer_v12.py",
-          "phase": "discovery",
-          "scope": "global_terminal_stream_sanitizer"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_stream_identity_v1.py",
-          "phase": "discovery",
-          "scope": "global_stream_identity"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_media_type_resolution_v1.py",
-          "phase": "discovery",
-          "scope": "global_media_type_resolution"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_stream_presentation_v1.py",
-          "phase": "discovery",
-          "scope": "global_stream_presentation"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/runtime_capability_media_safety_v4.py",
-          "phase": "discovery",
-          "scope": "global_runtime_media_safety"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_provider_branding_v1.py",
-          "phase": "discovery",
-          "scope": "global_provider_branding"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_stream_score_v1.py",
-          "phase": "discovery",
-          "scope": "global_stream_score"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_telemetry_v1.py",
-          "phase": "discovery",
-          "scope": "global_telemetry"
-        }
-      ],
-      "deviceSpecificJs": false,
-      "devices": [
-        "tv",
-        "mobile",
-        "desktop"
-      ],
-      "legacyProviderJsExecuted": false,
-      "upstreamJsExecuted": false,
-      "brainCandidateOriginPriority": false,
-      "brainCandidateHlsRootReceipt": false,
-      "brainCandidateExperimentFingerprint": "",
-      "securityHardening": {
-        "changed": false,
-        "alreadyHardened": false,
-        "literalDecodeChanges": 0,
-        "hostnameChanges": 0,
-        "percentDecodeChanges": 0,
-        "htmlEntityDecodeReorders": 0,
-        "consoleSinkChanges": 0,
-        "consoleShadow": false
-      },
-      "byteValidation": {
-        "tool": "raw-bytes",
-        "toolVersion": "raw-v1",
-        "phase": "provider-byte-stability-v1",
-        "sourceSha256": "85cc08570b332993cafc0fa4fd60996ee06ba17811a6664a47fb0d5df24238ac",
-        "fixedPointVerified": true
-      },
-      "staticAuthorityReconciledProviders": [],
-      "domainSubstitutionReconciledProviders": [],
-      "minimizer": {
-        "enabled": true,
-        "savedBytes": 39723,
-        "transformedLines": 6787,
-        "skippedReason": ""
-      }
     },
     {
       "provider": "cinetimes",
@@ -5368,168 +5220,6 @@
         "enabled": true,
         "savedBytes": 39723,
         "transformedLines": 6787,
-        "skippedReason": ""
-      },
-      "materializationReboundFromExactPublishedBytes": true
-    },
-    {
-      "provider": "internet-archive",
-      "entryAuthority": "global-manifest",
-      "file": "providers/internet-archive--nuvio--ce69b916c2ecc3e0.js",
-      "sha256": "ce69b916c2ecc3e071bbd634b067e309e90c3bb4c28bcf0cbed158fc40e4134c",
-      "providerDataSha256": "b3a76104fb3a8c3b0d88a6f20e88f4b2d6cfbbd6805bcf44fe6c6350ef6cdc15",
-      "baseStrippedGeneratedCore": false,
-      "fixIds": [
-        "CORE.HLS_RUNTIME_INTEGRITY.V1",
-        "CORE.MEDIA_TYPE_RESOLUTION.V1",
-        "CORE.PROVIDER_BRANDING.V1",
-        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
-        "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
-        "CORE.RUNTIME_COMPAT.V1",
-        "CORE.RUNTIME_MEDIA_SAFETY.V4",
-        "CORE.STREAM_FACTS.V1",
-        "CORE.STREAM_IDENTITY.V1",
-        "CORE.STREAM_PRESENTATION.V1",
-        "CORE.STREAM_SANITIZER.V6",
-        "CORE.STREAM_SCORE.V1",
-        "CORE.TELEMETRY.V1",
-        "PROVIDER.INTERNET-ARCHIVE.CONFIG.V1",
-        "PROVIDER.INTERNET-ARCHIVE.OPEN_ARCHIVE.RUNTIME.V1"
-      ],
-      "coreCount": 13,
-      "applied": [
-        {
-          "type": "provider_lego",
-          "path": "scripts/provider_patches/internet_archive_public_domain_runtime_v1.py",
-          "phase": "discovery",
-          "scope": "PROVIDER.INTERNET-ARCHIVE.OPEN_ARCHIVE.RUNTIME.V1"
-        },
-        {
-          "type": "provider_stream_output_cap",
-          "path": "scripts/provider_patches/internet_archive_public_domain_runtime_v1.py",
-          "phase": "discovery",
-          "scope": "PROVIDER.INTERNET-ARCHIVE.OPEN_ARCHIVE.RUNTIME.V1",
-          "cap": 40,
-          "optionKeys": [
-            "max_streams"
-          ],
-          "renderedConfigRewrites": 1
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/hls_runtime_integrity_v1.py",
-          "phase": "discovery",
-          "scope": "global_playback_integrity"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_provider_security_hardening_v1.py",
-          "phase": "discovery",
-          "scope": "global_playback_integrity"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_runtime_compat_v1.py",
-          "phase": "discovery",
-          "scope": "global_runtime_compat"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
-          "phase": "discovery",
-          "scope": "global_provider_runtime_dispatch"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_stream_facts_v1.py",
-          "phase": "discovery",
-          "scope": "global_stream_facts"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/stream_output_sanitizer_v12.py",
-          "phase": "discovery",
-          "scope": "global_terminal_stream_sanitizer"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_stream_identity_v1.py",
-          "phase": "discovery",
-          "scope": "global_stream_identity"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_media_type_resolution_v1.py",
-          "phase": "discovery",
-          "scope": "global_media_type_resolution"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_stream_presentation_v1.py",
-          "phase": "discovery",
-          "scope": "global_stream_presentation"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/runtime_capability_media_safety_v4.py",
-          "phase": "discovery",
-          "scope": "global_runtime_media_safety"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_provider_branding_v1.py",
-          "phase": "discovery",
-          "scope": "global_provider_branding"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_stream_score_v1.py",
-          "phase": "discovery",
-          "scope": "global_stream_score"
-        },
-        {
-          "type": "patch_script",
-          "path": "scripts/provider_patches/global_telemetry_v1.py",
-          "phase": "discovery",
-          "scope": "global_telemetry"
-        }
-      ],
-      "deviceSpecificJs": false,
-      "devices": [
-        "tv",
-        "mobile",
-        "desktop"
-      ],
-      "legacyProviderJsExecuted": false,
-      "upstreamJsExecuted": false,
-      "brainCandidateOriginPriority": false,
-      "brainCandidateHlsRootReceipt": false,
-      "brainCandidateExperimentFingerprint": "",
-      "securityHardening": {
-        "changed": false,
-        "alreadyHardened": false,
-        "literalDecodeChanges": 0,
-        "hostnameChanges": 0,
-        "percentDecodeChanges": 0,
-        "htmlEntityDecodeReorders": 0,
-        "consoleSinkChanges": 0,
-        "consoleShadow": false
-      },
-      "byteValidation": {
-        "tool": "raw-bytes",
-        "toolVersion": "raw-v1",
-        "phase": "provider-byte-stability-v1",
-        "sourceSha256": "ce69b916c2ecc3e071bbd634b067e309e90c3bb4c28bcf0cbed158fc40e4134c",
-        "fixedPointVerified": true
-      },
-      "staticAuthorityReconciledProviders": [
-        "internet-archive"
-      ],
-      "domainSubstitutionReconciledProviders": [],
-      "minimizer": {
-        "enabled": true,
-        "savedBytes": 39870,
-        "transformedLines": 6761,
         "skippedReason": ""
       },
       "materializationReboundFromExactPublishedBytes": true
@@ -11148,7 +10838,7 @@
   "legacyProviderJsExecuted": false,
   "upstreamJsExecuted": false,
   "staticKnowledgeFile": "automation/provider-v3-static-knowledge.json",
-  "staticKnowledgeProviderCount": 101,
+  "staticKnowledgeProviderCount": 99,
   "targetedPublicationFixedPointProviders": [
     "67movies",
     "anidb",
@@ -11171,7 +10861,6 @@
     "hexa",
     "hindmoviez",
     "ihavenotv",
-    "internet-archive",
     "kurage",
     "latestmovies",
     "meowtv",
@@ -11212,7 +10901,6 @@
     "castle",
     "cinegram",
     "cinemabz",
-    "cinematheque-de-bretagne",
     "cinetimes",
     "corsflix",
     "documentary-area",
@@ -11234,7 +10922,6 @@
     "hianime",
     "hindmoviez",
     "ihavenotv",
-    "internet-archive",
     "kidraz",
     "kurage",
     "latestmovies",
@@ -11275,7 +10962,10 @@
     "zone-telechargement"
   ],
   "lifecycleScopeReconciled": true,
-  "lifecycleReconciledArchivedProviders": [],
+  "lifecycleReconciledArchivedProviders": [
+    "cinematheque-de-bretagne",
+    "internet-archive"
+  ],
   "domainAuthorityOnlyUpdate": true,
   "domainAuthorityUpdatedProviders": [
     "anime-sama",
@@ -11297,7 +10987,6 @@
     "castle",
     "cinegram",
     "cinemabz",
-    "cinematheque-de-bretagne",
     "cinetimes",
     "corsflix",
     "documentary-area",
@@ -11319,7 +11008,6 @@
     "hianime",
     "hindmoviez",
     "ihavenotv",
-    "internet-archive",
     "kidraz",
     "kurage",
     "latestmovies",

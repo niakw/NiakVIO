@@ -10,7 +10,6 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 
 | Provider | Note | État | Action |
 |---|---:|---|---|
-| cinematheque-de-bretagne | 3/10 | PROOF REFRESH REQUIRED | strict-playback-replay |
 | kurage | 3/10 | PROOF REFRESH REQUIRED | strict-playback-replay |
 | neko-sama | 3/10 | PROOF REFRESH REQUIRED | strict-playback-replay |
 | purstream | 3/10 | PROOF REFRESH REQUIRED | strict-playback-replay |
@@ -25,11 +24,9 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 |---|---:|---|---|---|---|
 | castle | 1/10 | faible | FULL OK | none | monitor-only |
 | hindmoviez | 1/10 | faible | FULL OK | none | monitor-only |
-| internet-archive | 1/10 | faible | FULL OK | none | monitor-only |
 | meowtv | 1/10 | faible | FULL OK | none | monitor-only |
 | mugiwarastream | 1/10 | faible | FULL OK | none | monitor-only |
 | webflix | 1/10 | faible | FULL OK | none | monitor-only |
-| cinematheque-de-bretagne | 3/10 | moyenne | PROOF REFRESH REQUIRED | provider_returned_streams | strict-playback-replay |
 | kurage | 3/10 | moyenne | PROOF REFRESH REQUIRED | provider_returned_streams | strict-playback-replay |
 | neko-sama | 3/10 | moyenne | PROOF REFRESH REQUIRED | provider_returned_streams | strict-playback-replay |
 | purstream | 3/10 | moyenne | PROOF REFRESH REQUIRED | provider_returned_streams×2 | strict-playback-replay |

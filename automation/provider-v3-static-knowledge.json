@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "providerCount": 101,
+  "providerCount": 99,
   "source": "niakvio.provider-contract-local-enricher",
   "role": "durable-structured-provider-data",
   "legacyProviderJsExecuted": false,
@@ -247801,91 +247801,6 @@
         }
       }
     },
-    "internet-archive": {
-      "model": {
-        "apiRecipe": null,
-        "authoring": "niakvio-owned-v3",
-        "displayName": "Internet Archive — Public Domain",
-        "domainSubstitutions": {},
-        "externalIdentityPlan": [],
-        "fixedApi": null,
-        "identityInput": {
-          "mode": "tmdb_direct",
-          "requiredFields": [
-            "tmdbId",
-            "mediaType"
-          ],
-          "requiresTmdbBeforeRun": false
-        },
-        "knownSite": "https://archive.org",
-        "modelSchemaVersion": 4,
-        "observedUrls": [
-          "https://archive.org"
-        ],
-        "officialApi": "https://archive.org",
-        "officialHub": null,
-        "officialSite": "https://archive.org",
-        "origins": [
-          "https://archive.org"
-        ],
-        "outputLanguageRules": [],
-        "outputUrlHostRewrites": [],
-        "proofDetailBases": [],
-        "proofProtectedHosts": [],
-        "proofSearchBases": [],
-        "providerValuePlan": [],
-        "reconstructionState": "learning-clean-seed",
-        "routePlanVersion": 3,
-        "routeProofVersion": 0,
-        "routes": [
-          "/advancedsearch.php",
-          "/metadata/{identifier}",
-          "/download/{identifier}/{file}"
-        ],
-        "runtimeDiscovery": false,
-        "runtimeRole": "reader",
-        "searchRequestPlan": [],
-        "sourceRuntimeFamily": "open-archive-public-domain",
-        "strategy": "open_archive_public_domain",
-        "strictHtmlIdentity": false,
-        "strictIdentity": false,
-        "supportedTypes": [
-          "movie"
-        ],
-        "upstreamCodeEmbedded": false,
-        "upstreamCodeExecuted": false
-      },
-      "knowledge": {
-        "hosts": [
-          "archive.org"
-        ],
-        "routes": [
-          "/advancedsearch.php",
-          "/metadata/{identifier}",
-          "/download/{identifier}/{file}"
-        ],
-        "routeFragments": [],
-        "observedUrls": [
-          "https://archive.org"
-        ],
-        "decodedStaticStringCount": 0,
-        "runtimeFamily": "open-archive-public-domain"
-      },
-      "sources": [
-        {
-          "source": "current-published-config-recovery",
-          "sourceName": "NiakVIO exact managed Provider CONFIG",
-          "upstreamId": "internet-archive",
-          "manifestOrigin": "",
-          "upstreamSha256": "",
-          "upstreamKnowledgeSource": "managed-config-lego",
-          "codeRole": "knowledge-only",
-          "codeExecuted": false
-        }
-      ],
-      "legacyProviderJsExecuted": false,
-      "upstreamJsExecuted": false
-    },
     "corsflix": {
       "model": {
         "apiRecipe": null,
@@ -254945,89 +254860,6 @@
           "source": "current-runtime-visible-config-recovery",
           "sourceName": "NiakVIO exact managed Provider CONFIG",
           "upstreamId": "waveanime",
-          "manifestOrigin": "",
-          "upstreamSha256": "",
-          "upstreamKnowledgeSource": "managed-config-lego",
-          "codeRole": "knowledge-only",
-          "codeExecuted": false
-        }
-      ],
-      "legacyProviderJsExecuted": false,
-      "upstreamJsExecuted": false
-    },
-    "cinematheque-de-bretagne": {
-      "model": {
-        "apiRecipe": null,
-        "authoring": "niakvio-owned-v3",
-        "displayName": "Cinémathèque de Bretagne",
-        "domainSubstitutions": {},
-        "externalIdentityPlan": [],
-        "fixedApi": null,
-        "identityInput": {
-          "mode": "tmdb_direct",
-          "requiredFields": [
-            "tmdbId",
-            "mediaType"
-          ],
-          "requiresTmdbBeforeRun": false
-        },
-        "knownSite": "https://www.cinematheque-bretagne.bzh",
-        "modelSchemaVersion": 4,
-        "observedUrls": [
-          "https://www.cinematheque-bretagne.bzh"
-        ],
-        "officialApi": null,
-        "officialHub": null,
-        "officialSite": "https://www.cinematheque-bretagne.bzh",
-        "origins": [
-          "https://www.cinematheque-bretagne.bzh"
-        ],
-        "outputLanguageRules": [],
-        "outputUrlHostRewrites": [],
-        "proofDetailBases": [],
-        "proofProtectedHosts": [],
-        "proofSearchBases": [],
-        "providerValuePlan": [],
-        "reconstructionState": "learning-clean-seed",
-        "routePlanVersion": 3,
-        "routeProofVersion": 0,
-        "routes": [
-          "/?s={query}",
-          "/index.php?do=search&subaction=search&story={query}"
-        ],
-        "runtimeDiscovery": false,
-        "runtimeRole": "reader",
-        "searchRequestPlan": [],
-        "sourceRuntimeFamily": "catalogue-html-embed",
-        "strategy": "mixed_embed_resolver",
-        "strictHtmlIdentity": false,
-        "strictIdentity": false,
-        "supportedTypes": [
-          "movie"
-        ],
-        "upstreamCodeEmbedded": false,
-        "upstreamCodeExecuted": false
-      },
-      "knowledge": {
-        "hosts": [
-          "www.cinematheque-bretagne.bzh"
-        ],
-        "routes": [
-          "/?s={query}",
-          "/index.php?do=search&subaction=search&story={query}"
-        ],
-        "routeFragments": [],
-        "observedUrls": [
-          "https://www.cinematheque-bretagne.bzh"
-        ],
-        "decodedStaticStringCount": 0,
-        "runtimeFamily": "catalogue-html-embed"
-      },
-      "sources": [
-        {
-          "source": "current-runtime-visible-config-recovery",
-          "sourceName": "NiakVIO exact managed Provider CONFIG",
-          "upstreamId": "cinematheque-de-bretagne",
           "manifestOrigin": "",
           "upstreamSha256": "",
           "upstreamKnowledgeSource": "managed-config-lego",
