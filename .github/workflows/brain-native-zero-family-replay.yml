@@ -8,7 +8,7 @@ on:
       - '.github/workflows/brain-native-zero-family-replay.yml'
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 concurrency:
@@ -27,6 +27,13 @@ jobs:
       - name: Checkout current Brain diagnostic bytes
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          persist-credentials: true
+          fetch-depth: 1
+      - name: Checkout exact originally tested JS and manifests for digest authority
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 30576f26856cc63140eb05db46a468210e857583
+          path: tested-source
           persist-credentials: false
           fetch-depth: 1
       - name: Set up Node
@@ -77,7 +84,7 @@ jobs:
           fi
           i=0
           for log in "${logs[@]}"; do
-            node engine_v2/scripts/diagnose-native-reader.mjs --output "$RUNNER_TEMP/native-parsed/$i.json" "$log" > /dev/null
+            node engine_v2/scripts/diagnose-native-reader.mjs --output "$RUNNER_TEMP/native-parsed/$i-brain.json" "$log" > /dev/null
             i=$((i+1))
           done
           python3 - "$RUNNER_TEMP/native-parsed" "$SOURCE_RUN_ID" "$SOURCE_SHA" "$GITHUB_SHA" <<'PY'
@@ -102,6 +109,50 @@ jobs:
           if not summary['uniqueProviders']:
               raise SystemExit('missing cross-client native zero evidence after exact observed call/result reconstruction')
           PY
+      - name: Persist verified native-zero facts in the canonical Brain evidence ledger
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/brain_android_tv_emulator_ingest_test.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Read origin/main afresh for each bounded retry. Recompute the ledger
+          # from current bytes after any concurrent writer; never overwrite a
+          # sibling's Brain evidence with an old checkout.
+          for attempt in 1 2 3; do
+            git fetch --quiet origin main
+            git reset --hard origin/main
+            python3 scripts/ingest_brain_android_tv_emulator.py \
+              --reports "$RUNNER_TEMP/native-parsed" \
+              --source-root tested-source \
+              --source-sha "$SOURCE_SHA" \
+              --run-id "$SOURCE_RUN_ID" \
+              --ledger automation/brain-android-tv-emulator-history.json
+            python3 - "$SOURCE_RUN_ID" <<'PY'
+          import json,sys
+          p=json.load(open('automation/brain-android-tv-emulator-history.json',encoding='utf-8'))
+          wanted={'french-manga','neko-sama','kurage'}
+          got={r.get('provider') for r in p.get('rows',[])
+               if r.get('nativeRunId')==sys.argv[1]
+               and r.get('nativeExtractionZeroObserved') is True
+               and r.get('requestType')=='anime'
+               and r.get('proofAuthority') is False
+               and r.get('providerMutationAuthority') is False}
+          assert got & wanted, (got,wanted)
+          print('FIELD_BRAIN_NATIVE_ZERO_LEDGER source='+sys.argv[1]+' persisted_providers='+','.join(sorted(got&wanted))+' mutation_authority=false')
+          PY
+            git add automation/brain-android-tv-emulator-history.json
+            if git diff --cached --quiet; then
+              echo "FIELD_BRAIN_NATIVE_ZERO_LEDGER unchanged=true"
+              break
+            fi
+            git commit -m "ci(brain): persist 3 native-zero families from pinned source 30576f26"
+            if git push origin HEAD:main; then
+              echo "FIELD_BRAIN_NATIVE_ZERO_LEDGER committed=true sha=$(git rev-parse HEAD)"
+              break
+            fi
+            if (( attempt == 3 )); then exit 1; fi
+          done
       - name: Upload safe source-pinned diagnostic (not provider fix)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
