@@ -1,3 +1,8 @@
+## 2026-12-02 — Census sharded global après exclusion des institutions publiques
+
+- Le déclencheur historique `.github/triggers/provider-census-sharded.json` référençait encore `internet-archive`. Il passe à `scope=all` / `targetProviders=[]`, lançant une observation exacte des providers actifs courants en huit shards, **sans bibliothèque publique**. Les références du run `46769148761` au SHA `8535f27c` sont supersédées par la retraite.
+- La correction de présentation `2d2eea4f` marque désormais la ligne FULL OK retirée comme historique, sans falsifier de census. Le nouveau census doit établir les compteurs effectifs sur les bytes actuels. Aucune nouvelle réparation certifiée; pas de modification de provider ou manifest dans ce déclencheur.
+
 ## 2026-12-02 — Afficher les censuses pré-retrait comme preuves historiques, jamais FULL actuels
 
 - `automation/provider-census-status.json` et `PROVIDER_CENSUS_STATUS.md` sont encore basés sur le run `46769148761` au SHA `8535f27c`, avec 6 anciens FULL OK dont Internet Archive. Ce SHA précède le retrait des bibliothèques publiques; prétendre que le compteur 6 est actuel est un défaut de présentation, pas une nouvelle preuve produit.
