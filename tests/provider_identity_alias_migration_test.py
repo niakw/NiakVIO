@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import json
 import importlib.util
 import sys
 
@@ -45,8 +46,20 @@ assert base["requiresTmdbBeforeRun"] is True, base
 for value in ("tmdb_direct", "catalog_search", "external_id"):
     assert base_store._normalize_identity_input({"mode": value})["mode"] == value
 
-overrides = (ROOT / "provider-overrides.json").read_text(encoding="utf-8")
-assert '"tmdb_title_year"' not in overrides, "active overrides must be canonicalized after migration"
-assert '"internet-archive"' in overrides
+overrides_raw = (ROOT / "provider-overrides.json").read_text(encoding="utf-8")
+overrides = json.loads(overrides_raw)
+assert '"tmdb_title_year"' not in overrides_raw, "active overrides must be canonicalized after migration"
+# Historical identity migration is independent of retired source membership.
+# Public cultural institutions must NOT be resurrected just to make this
+# legacy contract pass. They have their own excluded product-scope authority.
+retirement = json.loads((ROOT / "provider-exclusion-policy.json").read_text(encoding="utf-8"))
+excluded = {str(row["id"]).lower() for row in retirement["providers"]}
+assert retirement["reentryAllowed"] is False
+assert {"internet-archive", "cinematheque-de-bretagne"} <= excluded
+for section_name, section in overrides.items():
+    if isinstance(section, dict):
+        assert not excluded.intersection(section), (
+            "excluded public institution in active override section: " + section_name
+        )
 
 print("Provider legacy identity alias migration contract passed")

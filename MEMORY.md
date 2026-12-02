@@ -1,3 +1,10 @@
+## 2026-12-02 — Retrait des institutions publiques : ancien test CI corrigé
+
+- Politique `provider-exclusion-policy.json` et workflow `46781897905` **SUCCESS** : Cinémathèque de Bretagne (VF) et Internet Archive (Global) retirés des quatre manifests et du catalogue, exclusions d'onboarding/discovery/Engine actifs, historiques JS et ProviderBase archivés sous `provider-old`, aucun compte FULL historique réutilisé après retrait.
+- Census source-pinned `46784357018` sur `0344488454f9` : **5 FULL OK historiques sur 99 providers** (0 FULL fraîchement testé); l'ancien 6/111 est supersédé, pas une régression fonctionnelle de six providers.
+- Le Workflow Gate `46782188474` (SHA `0565f2841efe`) échouait dans `tests/provider_identity_alias_migration_test.py` : assertion historiquement valide `'"internet-archive"' in overrides` devenue contraire à l'exclusion produit. Remplacée par contrôle du mode d'identité canonique **et** vérification fail-closed que les deux institutions exclues sont absentes de toutes les sections d'overrides actives.
+- Ce correctif ajuste uniquement un test de non-régression et la mémoire; n'altère ni provider, ni manifests, ni seuils de certification. Validation CI à rattacher au SHA exact après publication.
+
 ## 2026-12-02 — ProviderBase canonical store metadata after institutional retirement
 
 - Exact Workflow Gate `46780450879` on `397ce428` **failed** at `tests/provider_clean_reconstruction_contract_test.py:44`, after passing the other earlier architecture contracts. `PROVENANCE.json` correctly reported `provider_count=72`, `unique_base_count=72`, `clean_reconstructed=72`; however `initial_reconstruction_scope=74` was stale from before archiving the two non-provider public cultural institutions.
