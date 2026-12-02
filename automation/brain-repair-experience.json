@@ -5,7 +5,6 @@
     "providerIds": [
       "castle",
       "hindmoviez",
-      "internet-archive",
       "meowtv",
       "mugiwarastream",
       "webflix"
@@ -13,6 +12,45 @@
     "version": 1
   },
   "historicalCases": [
+    {
+      "avoid": [
+        "classifying insufficient_identity_metadata as identity_mismatch without independent contradiction",
+        "classifying playable_unverified as healthy or proof of a correct film/episode",
+        "rewriting a source-backed label to the requested TMDB title and calling it independent proof",
+        "loosening episode or season identity, copying arbitrary provider metadata, or unblocking production publication",
+        "replaying a historical strategy fingerprint without a new source-owned causal observation",
+        "assuming deterministic stream URL SHA across two independent provider invocations when session links are volatile; require same-execution correlation",
+        "treating an app player's first-frame READY telemetry as independent proof that the requested work was actually displayed"
+      ],
+      "evidence": [
+        "repo-history"
+      ],
+      "failureClass": "content_identity_gap",
+      "firstObserved": "2026-12-02",
+      "id": "hist-2026-12-02-current-positive-media-no-source-identity",
+      "lesson": "An independently playable media URL with unknown source identity is a content-identity diagnostic family. The Brain may explore executable source/alias traversal in a sandbox, but only provider-owned title and season/episode evidence can validate the result. HTTP 200, stream counts and historical reader readiness are not native playback proof. Source-pinned exact bytes, compilation, two work fixtures and official Android TV frame+identity join remain necessary for any FULL OK.",
+      "providers": [
+        "global"
+      ],
+      "solutionClass": "source_owned_identity_provenance_replay",
+      "symptomFamilies": [
+        "playable_media_identity_unknown",
+        "insufficient_identity_metadata",
+        "source_owned_title_missing",
+        "missing_episode_source_coordinate"
+      ],
+      "transferableSignals": [
+        "Exact Retest run 46768449284 (source 13363dc1) observed 17 lane rows: 9/10 providers returned transport-playable-looking media, only 2/10 providers had source identity match",
+        "Seven positive non-FULL providers have generic media presentation labels, zero identity matches and insufficient_identity_metadata",
+        "The independent Retest result playable_unverified is an unknown identity, not wrong-content or FULL OK",
+        "Mugiwarastream source-owned episode coordinates and MeowTV direct TMDB route are separate positive controls, not reusable provider host data",
+        "Inspect source-owned detail title plus exact season/episode path before attempting any identity provenance change",
+        "Official Android TV run 46768449197 at source 13363dc1: two independent provider-worker sidecar stream URL hashes differed from hashes actually selected by official client for the exact same fixture, despite identical provider JS SHA; cross",
+        "On Neko-Sama, native production reader reached READY at 1920x1080 and 23m41s, HLS 200, but source identity remained unknown and player-result image showed an unrelated-looking island scene",
+        "On French-Manga, native reader reached READY at 864x488 but a 2h34m48s stream was returned for a short anime episode; subsequent independent HLS GET was 403, not a basis to claim native failure or correct media",
+        "On Cinémathèque de Bretagne, movie corpus had one short 10m45s video for a feature-length requested work; frontend player-result image was Android TV launcher rather than a media frame"
+      ]
+    },
     {
       "avoid": [
         "weakening episodic identity to title or duration",
@@ -1100,8 +1138,8 @@
       ]
     }
   ],
-  "operationalProviderCount": 6,
-  "providerCount": 142,
+  "operationalProviderCount": 5,
+  "providerCount": 140,
   "providers": {
     "1jour1film0626": {
       "domainMemory": true,
@@ -1135,7 +1173,7 @@
       "routeTemplates": [
         "/index.php?do=search&subaction=search&story={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "4khdhub": {
@@ -1292,9 +1330,7 @@
     },
     "allanime": {
       "domainMemory": true,
-      "evidenceDepth": [
-        "anime=chain_reached"
-      ],
+      "evidenceDepth": [],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
       "hasSearchRequestPlan": false,
@@ -1348,7 +1384,7 @@
         "/api",
         "/apivtwo/clock.json"
       ],
-      "status": "DISABLED",
+      "status": "UNKNOWN",
       "strategy": "direct_media"
     },
     "allwish": {
@@ -1463,7 +1499,7 @@
         "/?s={query}",
         "/?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "anikototv": {
@@ -1842,7 +1878,7 @@
       "routeTemplates": [
         "/animes?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "animekai": {
@@ -2400,9 +2436,7 @@
     },
     "animetsu": {
       "domainMemory": true,
-      "evidenceDepth": [
-        "anime=lookup_only"
-      ],
+      "evidenceDepth": [],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
       "hasSearchRequestPlan": false,
@@ -2488,14 +2522,12 @@
         "/v2/api/anime/search/?query={query}",
         "/v2/api/anime/oppai/{animeId}/{episode}?server={server}&source_type={sourceType}"
       ],
-      "status": "DISABLED",
+      "status": "UNKNOWN",
       "strategy": "direct_media"
     },
     "animevost-fr": {
       "domainMemory": true,
-      "evidenceDepth": [
-        "anime=lookup_only"
-      ],
+      "evidenceDepth": [],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
       "hasSearchRequestPlan": false,
@@ -2702,7 +2734,7 @@
         "/api/animes/search?q=HOTD",
         "/api/animes/search?q=The+House+That+Dragons+Built"
       ],
-      "status": "DISABLED",
+      "status": "UNKNOWN",
       "strategy": "api_stream_resolver"
     },
     "animevostfr": {
@@ -3040,7 +3072,7 @@
         "/movie/{tmdbId}",
         "/tv/{tmdbId}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "asiaflix": {
@@ -3299,7 +3331,7 @@
       "requestRecipes": [],
       "routeFamilies": [],
       "routeTemplates": [],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "cinejoy": {
@@ -3362,39 +3394,6 @@
       "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
-    "cinematheque-de-bretagne": {
-      "domainMemory": true,
-      "evidenceDepth": [
-        "movie=chain_reached"
-      ],
-      "hasApiRecipe": false,
-      "hasProviderValuePlan": false,
-      "hasSearchRequestPlan": false,
-      "mediaTypes": [
-        "movie"
-      ],
-      "officialHost": "www.cinematheque-bretagne.bzh",
-      "operational": false,
-      "peerRequestRecipes": [],
-      "peerRouteTemplates": [
-        "/?s={query}",
-        "/index.php?do=search&subaction=search&story={query}"
-      ],
-      "providerLegoScripts": [],
-      "recipeMethods": [],
-      "recipeResponses": [],
-      "recipeRoles": [],
-      "requestRecipes": [],
-      "routeFamilies": [
-        "search"
-      ],
-      "routeTemplates": [
-        "/?s={query}",
-        "/index.php?do=search&subaction=search&story={query}"
-      ],
-      "status": "PROOF REFRESH REQUIRED",
-      "strategy": "mixed_embed_resolver"
-    },
     "cinestream": {
       "domainMemory": true,
       "evidenceDepth": [],
@@ -3452,7 +3451,7 @@
         "/?s={query}",
         "/search?query={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "coflix": {
@@ -4023,10 +4022,7 @@
     },
     "desiflix": {
       "domainMemory": true,
-      "evidenceDepth": [
-        "movie=chain_reached",
-        "tv=chain_reached"
-      ],
+      "evidenceDepth": [],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
       "hasSearchRequestPlan": false,
@@ -4172,7 +4168,7 @@
         "/series/english/b/{slug}-2008-S1(WWW.FLIXSIX.COM).mp4",
         "/series/english/b/{slug}-2008-S5(WW.FLIXSIX.COM).mp4"
       ],
-      "status": "DISABLED",
+      "status": "UNKNOWN",
       "strategy": "html_scraper"
     },
     "dessinanime": {
@@ -4369,7 +4365,7 @@
       "routeTemplates": [
         "/index.php?do=search&subaction=search&story={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "emnexmovies": {
@@ -4526,7 +4522,7 @@
     "film-a-revoir": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=chain_reached"
+        "movie=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -4551,7 +4547,7 @@
       "routeTemplates": [
         "/search?q={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "ROUTE PROVEN",
       "strategy": "mixed_embed_resolver"
     },
     "flemmix": {
@@ -5930,40 +5926,6 @@
       "status": "UNKNOWN",
       "strategy": "html_scraper"
     },
-    "internet-archive": {
-      "domainMemory": true,
-      "evidenceDepth": [
-        "movie=chain_reached"
-      ],
-      "hasApiRecipe": false,
-      "hasProviderValuePlan": false,
-      "hasSearchRequestPlan": false,
-      "mediaTypes": [
-        "movie"
-      ],
-      "officialHost": "archive.org",
-      "operational": true,
-      "peerRequestRecipes": [],
-      "peerRouteTemplates": [],
-      "providerLegoScripts": [
-        "internet_archive_public_domain_runtime_v1.py"
-      ],
-      "recipeMethods": [],
-      "recipeResponses": [],
-      "recipeRoles": [],
-      "requestRecipes": [],
-      "routeFamilies": [
-        "other",
-        "source"
-      ],
-      "routeTemplates": [
-        "/advancedsearch.php",
-        "/metadata/{identifier}",
-        "/download/{identifier}/{file}"
-      ],
-      "status": "FULL OK",
-      "strategy": "open_archive_public_domain"
-    },
     "kehflix": {
       "domainMemory": true,
       "evidenceDepth": [
@@ -6476,7 +6438,7 @@
         "/api/v2",
         "/api/trpc/catalog.anilistInfo,episodes.source,episodes.source?batch=1&input="
       ],
-      "status": "PROOF REFRESH REQUIRED",
+      "status": "REGRESSION PROVIDER",
       "strategy": "html_scraper"
     },
     "latestmovies": {
@@ -6518,9 +6480,7 @@
     },
     "mallumv": {
       "domainMemory": true,
-      "evidenceDepth": [
-        "movie=chain_reached"
-      ],
+      "evidenceDepth": [],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
       "hasSearchRequestPlan": false,
@@ -6600,7 +6560,7 @@
         "/confirm/{id}/{fileId}/{slug}.xhtml",
         "/internal/{id}/{fileId}/{slug}.xhtml"
       ],
-      "status": "DISABLED",
+      "status": "UNKNOWN",
       "strategy": "html_scraper"
     },
     "meowtv": {
@@ -7053,11 +7013,7 @@
     },
     "movy": {
       "domainMemory": true,
-      "evidenceDepth": [
-        "anime=none",
-        "movie=none",
-        "tv=none"
-      ],
+      "evidenceDepth": [],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
       "hasSearchRequestPlan": false,
@@ -7089,7 +7045,7 @@
         "/boise/sources",
         "/nashville/sources"
       ],
-      "status": "DISABLED",
+      "status": "UNKNOWN",
       "strategy": "api_stream_resolver"
     },
     "mugiwarastream": {
@@ -9251,9 +9207,7 @@
     },
     "sekai": {
       "domainMemory": true,
-      "evidenceDepth": [
-        "anime=lookup_only"
-      ],
+      "evidenceDepth": [],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
       "hasSearchRequestPlan": false,
@@ -9355,7 +9309,7 @@
         "/meta/series/tt12343534.json",
         "/sitemap.xml"
       ],
-      "status": "DISABLED",
+      "status": "UNKNOWN",
       "strategy": "html_scraper"
     },
     "sflix": {
@@ -9526,11 +9480,7 @@
     },
     "streamzo": {
       "domainMemory": true,
-      "evidenceDepth": [
-        "anime=lookup_only",
-        "movie=chain_reached",
-        "tv=lookup_only"
-      ],
+      "evidenceDepth": [],
       "hasApiRecipe": true,
       "hasProviderValuePlan": false,
       "hasSearchRequestPlan": false,
@@ -9835,7 +9785,7 @@
         "/embed/",
         "/embed"
       ],
-      "status": "DISABLED",
+      "status": "UNKNOWN",
       "strategy": "mixed_embed_resolver"
     },
     "svstream": {
@@ -9871,10 +9821,7 @@
     },
     "topcartoons": {
       "domainMemory": true,
-      "evidenceDepth": [
-        "movie=lookup_only",
-        "tv=lookup_only"
-      ],
+      "evidenceDepth": [],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
       "hasSearchRequestPlan": false,
@@ -9973,7 +9920,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "DISABLED",
+      "status": "UNKNOWN",
       "strategy": "html_scraper"
     },
     "uhdmovies": {
@@ -10965,9 +10912,9 @@
     "vuflix": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none",
-        "movie=chain_reached",
-        "tv=none"
+        "anime=chain_reached",
+        "movie=none",
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -11654,10 +11601,7 @@
     },
     "yflix": {
       "domainMemory": true,
-      "evidenceDepth": [
-        "movie=lookup_only",
-        "tv=lookup_only"
-      ],
+      "evidenceDepth": [],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
       "hasSearchRequestPlan": false,
@@ -11879,7 +11823,7 @@
         "/api/dec-movies-flix",
         "/api/dec-rapid"
       ],
-      "status": "DISABLED",
+      "status": "UNKNOWN",
       "strategy": "mixed_embed_resolver"
     },
     "youtitou": {
@@ -12006,8 +11950,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "46753743515",
-  "sourceSha": "c2ee058ffccaeaa6d34cb3a43e58cffde99b93c1",
+  "sourceRunId": "46784357018",
+  "sourceSha": "0344488454f92f6f69e0ac6033bad4e66ea1b42d",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12071,6 +12015,11 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
+          "role": "episode",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
           "role": "detail",
           "supportRatio": 1.0
         },
@@ -12082,31 +12031,6 @@
         {
           "providerSupport": 1,
           "role": "player",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "episode",
-          "supportRatio": 1.0
-        }
-      ]
-    },
-    "open_archive_public_domain": {
-      "commonRequestRecipes": [],
-      "commonRouteTemplates": [],
-      "greenProviderCount": 1,
-      "greenProviders": [
-        "internet-archive"
-      ],
-      "routeFamilies": [
-        {
-          "providerSupport": 1,
-          "role": "other",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "source",
           "supportRatio": 1.0
         }
       ]
