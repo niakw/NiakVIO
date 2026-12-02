@@ -1,3 +1,9 @@
+## 2026-12-02 — Native 5-provider same-work quick-proof cohort
+
+- Prior native run `46768449197` @ `13363dc1` compared wrong/independent fixture works relative to Retest `46768449284-retest` and thus cannot certify cross-client disagreement for identical media. All eight jobs were negative/blocked, no FULL OK. An earlier retired institutional archive was excluded from the new campaign.
+- Trigger `.github/triggers/native-residential-transport-targeted.json` now requests **five** active non-FULL providers from distinct positive families: `french-manga,neko-sama,papadustream,purstream,zone-streaming`. `targetFixture` remains blank to engage strict current-byte `select_native_target_fixtures.py` which prioritizes the **same Retest-positive canonical work** only on exact JS SHA/digest + episode identity, and still tests the independent rotating work per lane.
+- No residential exit, no candidate rematerialization, no manifest or provider mutation, no inferred correct media from HTTP/READY. Official NuvioTV native identity+terminal+segment+decoded video gates remain authoritative, and every result is SHA-bound. This is a new bounded cohort, not a functional repair. **0 newly certified FULL OK.**
+
 ## 2026-12-02 — Census sharded global après exclusion des institutions publiques
 
 - Le déclencheur historique `.github/triggers/provider-census-sharded.json` référençait encore `internet-archive`. Il passe à `scope=all` / `targetProviders=[]`, lançant une observation exacte des providers actifs courants en huit shards, **sans bibliothèque publique**. Les références du run `46769148761` au SHA `8535f27c` sont supersédées par la retraite.
