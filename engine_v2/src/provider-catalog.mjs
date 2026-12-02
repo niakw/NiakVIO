@@ -12,6 +12,13 @@ const NON_PROVIDER_POLICY = JSON.parse(fs.readFileSync(
 const EXCLUDED_PROVIDER_IDS = new Set(
   (NON_PROVIDER_POLICY.providers ?? []).map((row) => canonicalProviderId(row.id)),
 );
+const foldInstitutionName = (value) => String(value ?? "")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+const EXCLUDED_PROVIDER_NAME_PHRASES = (NON_PROVIDER_POLICY.excludedNamePhrases ?? [])
+  .map(foldInstitutionName).filter(Boolean);
+if (!EXCLUDED_PROVIDER_NAME_PHRASES.length) {
+  throw new Error("non-provider exclusion policy must include institutional name signatures");
+}
 if (NON_PROVIDER_POLICY.reentryAllowed !== false) {
   throw new Error("non-provider exclusion policy must fail closed");
 }
@@ -181,7 +188,9 @@ export function validateProviderCatalog(catalog) {
       throw new Error(`provider canonicalId must be normalized: ${row.canonicalId}`);
     }
     if (byId.has(canonicalId)) throw new Error(`duplicate provider in catalog: ${canonicalId}`);
-    if (EXCLUDED_PROVIDER_IDS.has(canonicalId)) {
+    if (EXCLUDED_PROVIDER_IDS.has(canonicalId) || EXCLUDED_PROVIDER_NAME_PHRASES.some(
+      (phrase) => foldInstitutionName(row.scraper?.name).includes(phrase)
+    )) {
       throw new Error(`${canonicalId}: excluded public library / institutional archive is not a streaming provider`);
     }
     if (!row.scraper || typeof row.scraper !== "object") throw new Error(`${canonicalId}: scraper metadata is required`);

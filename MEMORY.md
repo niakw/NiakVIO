@@ -1,5 +1,8 @@
 ## 2026-12-02 — Retrait produit des bibliothèques et cinémathèques publiques
 
+- Preuve exacte du retrait: commit `d3b2bfc5a63dc728327397dd1aeb991a4b4c2be4` sur main, workflow `46777610556` SUCCESS. 35 JS/ProviderBase déplacés vers `provider-old`, catalogue 130, actifs Global+France 72, statiques 99, matérialisation 72 avec hash recalculé. `--check`, tests structurels/nouvel onboarding et projection des quatre manifests verts sur ces bytes. Aucun nouveau FULL OK produit.
+- Admission future durcie au niveau du catalogue et de l'onboarding : refuse les identités/domaines connus, les catégories typées public library/cinémathèque/archives institutionnelles et les noms explicitement institutionnels, accents compris; ne refuse pas un service vidéo légitime pour le simple mot générique « archive ».
+
 - Décision explicite : Cinémathèque de Bretagne (VF) et Internet Archive (Global) ne sont pas des providers de streaming ciblé. Retrait de l'autorité catalogue, des quatre manifests, des hubs, du Retest/Learning courant et des statiques exécutables.
 - Bytes historiques JS / ProviderBase préservés sous provider-old; pas de suppression des expériences négatives natives antérieures. Exclusion explicite bloquante à l'onboarding et à la régénération du catalogue.
 - Le dernier FULL OK historique Internet Archive est désormais hors catalogue et ne doit plus contribuer aux comptes de production. Les compteurs de census devront être recalculés sur ce nouveau SHA. **0 nouvelle réparation fonctionnelle certifiée.**

@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import re
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -64,6 +65,17 @@ def refuse_non_provider_archive(provider_id: str, request: dict[str, Any]) -> No
     refused_kinds = {str(value).strip().lower().replace("-", "_")
                      for value in policy.get("excludedEntityKinds") or []}
     strategy = str(request.get("strategy") or "").strip().lower()
+    def fold_name(value: object) -> str:
+        value = unicodedata.normalize("NFD", str(value or "")).lower()
+        return "".join(char for char in value if not unicodedata.combining(char))
+    requested_name = fold_name(request.get("name") or provider_id)
+    excluded_phrases = [
+        fold_name(value) for value in policy.get("excludedNamePhrases") or []
+        if str(value or "").strip()
+    ]
+    if not excluded_phrases:
+        raise ValueError("provider non-provider exclusion name policy unavailable")
+    excluded_by_name = any(phrase in requested_name for phrase in excluded_phrases)
     urls = [str(request.get(field) or "") for field in
             ("hub", "hub_url", "direct", "direct_url", "telegram", "telegram_url", "api", "api_url")]
     for item in request.get("sources") or []:
@@ -82,7 +94,7 @@ def refuse_non_provider_archive(provider_id: str, request: dict[str, Any]) -> No
         )
         for url in urls if url.startswith(("https://", "http://"))
     )
-    if (provider_id in excluded_ids or kind in refused_kinds
+    if (provider_id in excluded_ids or kind in refused_kinds or excluded_by_name
             or blocked_host_found or strategy == "open_archive_public_domain"):
         raise ValueError(
             f"{provider_id}: public library, cinemathèque or institutional media archive "

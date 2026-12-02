@@ -1,5 +1,7 @@
 ## 2026-12-02 — Exclusion définitive des institutions patrimoniales
 
+Le second mécanisme d'admission inspecte aussi le **nom officiel** : des expressions institutionnelles fortes (cinémathèque, bibliothèque, médiathèque, public/digital library, archives publiques du film), normalisées Unicode NFD pour couvrir les accents, excluent l'organisme même sous un nouvel identifiant ou domaine. Les termes génériques tels que « movie archive » ne sont pas seuls une preuve d'institution publique. Tests positifs/négatifs dans `tests/provider_public_institution_scope_test.py`.
+
 Les bibliothèques publiques, cinémathèques, médiathèques et archives institutionnelles ne font pas partie des providers ciblés de films/séries/anime. provider-exclusion-policy.json est une autorité de périmètre produit explicite, distincte du Brain et des succès HTTP. Le réconciliateur retire les deux identités connues des quatre manifests, du catalogue, des hubs, du registre de langues et des données exécutables; il archive les versions JS et ProviderBase sous provider-old. Le validateur de catalogue et l'onboarding refusent toute réintégration de ces entités, identités ou domaines connus. La mémoire des essais historiques reste un oracle négatif, jamais un prétexte de publication.
 
 ## 2026-12-02 — Native result integrity: identity, terminal and visible pixels are separate contracts

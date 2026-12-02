@@ -32,5 +32,17 @@
     }
   ],
   "retirementPolicy": "archive exact historical JS and ProviderBase families in provider-old, remove live catalogue/manifests/registries/learning targets, fail closed on onboarding, never delete historical test evidence",
-  "source": "user scope correction 2026-12-02"
+  "source": "user scope correction 2026-12-02",
+  "excludedNamePhrases": [
+    "cinematheque",
+    "bibliotheque",
+    "mediatheque",
+    "public library",
+    "digital library",
+    "public film archive",
+    "national film archive",
+    "public media archive",
+    "internet archive"
+  ],
+  "nameMatchingPolicy": "casefold plus Unicode accent folding; strong institutional phrases only; no generic archive or film word"
 }

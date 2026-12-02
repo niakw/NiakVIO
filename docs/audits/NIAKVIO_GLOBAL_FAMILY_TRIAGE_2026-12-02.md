@@ -1,4 +1,8 @@
 # NiakVIO — audit de toutes les familles et qualification native rapide
+
+> **Périmètre produit rectifié le 2 décembre 2026** — Les cinémathèques et bibliothèques publiques ne sont pas des providers de streaming. Cinémathèque de Bretagne (France) et Internet Archive (Global) ont été retirés des quatre manifests et du catalogue, puis archivés par le commit [d3b2bfc5](https://github.com/niakw/NiakVIO/commit/d3b2bfc5a63dc728327397dd1aeb991a4b4c2be4). Les observations et le chiffre historique **111 / 6** ci-dessous concernent le census *antérieur* à cette correction ; ils ne sont plus l'inventaire actif. Aucun de ces deux établissements ne doit être repris dans les cohortes Repair/Learning ni compté comme FULL OK produit. Après retrait, le catalogue compte **130 identités dont 72 actives**, et le compteur FULL OK doit être recalculé par un nouveau census source-pinned (Internet Archive était l'un des six historiques). Tests du retrait : [46777610556](https://github.com/niakw/NiakVIO/actions/runs/46777610556) SUCCESS.
+
+
 Date : 2026-12-02. Source immuable : census 46766520108 / SHA `f930b4e3be8875beafd0a301c866b226b3dcfffb`; plan de familles 46766520108; parent déclencheur `ab866f25550c09f9e72692a0d5c55a6faf26d04f`.
 
 ## Verdict observé, non extrapolé

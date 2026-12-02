@@ -113,6 +113,18 @@ for(const id of ['internet-archive','cinematheque-de-bretagne']){
  catch(error){ rejected=String(error).includes('excluded public library'); }
  if(!rejected)throw new Error('retired public media archive unexpectedly admitted: '+id);
 }
+for (const name of ['Cinémathèque régionale','Bibliothèque municipale','Médiathèque vidéo','Public Digital Library']) {
+ const test = structuredClone(catalog);
+ test.providers.push({
+   canonicalId:'new-institutional-source', scraper:{id:'new-institutional-source', name,
+     filename:'providers/fake--source.js', disabledPlatforms:[], supportedTypes:['movie']},
+   projections:{general:true,vf:false}
+ });
+ let rejected = false;
+ try { validateProviderCatalog(test); }
+ catch(error){ rejected=String(error).includes('excluded public library'); }
+ if(!rejected)throw new Error('new public institution was readmitted by name: '+name);
+}
 """
 subprocess.run(["node", "--input-type=module", "-e", node_script],
                cwd=ROOT, timeout=30, check=True)
@@ -130,9 +142,23 @@ for row in policy["providers"]:
             assert "outside NiakVIO" in str(exc), exc
         else:
             raise AssertionError(f"disallowed public institution source admitted: {request}")
+for institution_name in ("Cinémathèque régionale", "Bibliothèque municipale", "Médiathèque vidéo", "Public Digital Library"):
+    try:
+        add_provider.refuse_non_provider_archive("new-institutional-source", {
+            "id": "new-institutional-source", "name": institution_name,
+            "direct": "https://stream.example",
+        })
+    except ValueError as exc:
+        assert "outside NiakVIO" in str(exc)
+    else:
+        raise AssertionError("unrecognized new institutional source: " + institution_name)
+
+# A generic movie site using the word "archive" in an unrelated context is
+# not automatically an institution. The exclusion is deliberately narrow.
 add_provider.refuse_non_provider_archive(
     "neutral-episodic-streamer",
-    {"id": "neutral-episodic-streamer", "direct": "https://episodic.example"},
+    {"id": "neutral-episodic-streamer", "name": "Movie Archive Streaming",
+     "direct": "https://episodic.example"},
 )
 print("PROVIDER_PUBLIC_INSTITUTION_SCOPE_OK catalog=130 active=" + str(len(active)) +
       " exclusions=2 manifests=4 historical_bytes=archived readmission=blocked")
