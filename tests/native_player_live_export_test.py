@@ -68,6 +68,42 @@ fi
 
         invalid = run_exporter(log, "../../unsafe", base / "unsafe", 0, env)
         assert invalid.returncode == 2 and "status=invalid_arguments" in invalid.stdout, invalid
+
+        # Regression from official Purstream run 46790218034: the player emitted
+        # two LIVE_CAPTURE frames, but the after-Gradle exporter lost the app.
+        # Entering the player is the earlier boundary. Files appear later; the
+        # instrumentation listing can be unavailable, so derive only a validated
+        # Nuvio debug package from the official UI launch marker.
+        adb.write_text('''#!/usr/bin/env bash
+if [[ "$1 $2 $3" == "shell pm list" ]]; then exit 0; fi
+if [[ "$1 $2 $3" == "exec-out run-as com.nuviodebug.com" ]]; then
+  cat "$FAKE_APP_CACHE/$(basename "$5")"
+  exit $?
+fi
+exit 1
+''', encoding="utf-8")
+        late_cache = base / "late-cache"
+        late_cache.mkdir()
+        late_log = base / "player-begin.txt"
+        late_log.write_text(
+            "FIELD_NATIVE_UI_LAUNCHED client=tv package64=Y29tLm51dmlvZGVidWcuY29t\\n"
+            f"FIELD_NATIVE_PLAYER_BEGIN client=tv fixture={fixture} index=0\\n",
+            encoding="utf-8",
+        )
+        early_env = dict(env, FAKE_APP_CACHE=str(late_cache))
+        live = subprocess.Popen(
+            ["bash", str(EXPORTER), str(late_log), fixture, str(base / "early-frames"), "6"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=early_env,
+        )
+        import time
+        time.sleep(1)
+        for frame in (0, 1):
+            (late_cache / f"niakvio-native-player-{fixture}-{frame}.png").write_bytes(
+                b"\\x89PNG\\r\\n\\x1a\\n" + b"2" * 4096
+            )
+        stdout, stderr = live.communicate(timeout=10)
+        assert live.returncode == 0 and "status=exported frames=2" in stdout, (stdout, stderr)
+        assert len(list((base / "early-frames").glob("official-player-live-*.png"))) == 2
     print("native TV live frame export contract passed: early capture, teardown survival, no marker, unsafe fixture")
 
 
