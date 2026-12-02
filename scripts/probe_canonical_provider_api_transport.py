@@ -12,6 +12,10 @@ import hashlib
 import ipaddress
 import json
 import re
+import socket
+import ssl
+import urllib.error
+import urllib.request
 from pathlib import Path
 from urllib.parse import quote, urlsplit, urlunsplit
 
@@ -146,6 +150,10 @@ def prepare(root: Path, provider: str, fixture: str, source_sha: str) -> dict:
         "searchUrl": url,
         "searchUrlSha256": hashlib.sha256(url.encode()).hexdigest(),
         "headers": headers,
+        # Ephemeral only: stored in RUNNER_TEMP, NEVER copied into artifacts.
+        "queryTitle": title,
+        "identityIdFields": [str(x) for x in (recipe.get("idFields") or ["id"])[:8] if re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{0,60}",str(x))],
+        "identityTitleFields": [str(x) for x in (recipe.get("titleFields") or ["title"])[:8] if re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{0,60}",str(x))],
         "networkRequestScope": "public_source_search_only",
         "mediaPlaybackAuthority": False,
         "providerMutationAuthority": False,
@@ -208,9 +216,151 @@ def classify(prepared: dict, jvm_raw: str, node: dict | None) -> dict:
     }
 
 
+
+MAX_API_SHAPE_BYTES = 262144
+
+def _safe_label(value: str) -> str:
+    return re.sub(r"[\W_]+", " ", str(value or "").casefold(), flags=re.UNICODE).strip()
+
+def inspect_api_search_body(content: bytes, *, status: int, title: str,
+                            id_fields: list[str], title_fields: list[str],
+                            content_type: str = "") -> dict:
+    """No body, title, raw URL, header, token or returned candidate is published."""
+    shape = {
+        "httpStatus": status if type(status) is int and 0 <= status <= 599 else 0,
+        "result": "non_json_response",
+        "rootType": "unknown",
+        "idBearingRows": 0,
+        "titleBearingRows": 0,
+        "completeCandidateRows": 0,
+        "exactTitleRows": 0,
+        "bodyTruncated": False,
+        "httpContentTypeClass": "json" if "json" in content_type.casefold() else
+            ("html" if "html" in content_type.casefold() else "other"),
+    }
+    if len(content) > MAX_API_SHAPE_BYTES:
+        shape["result"] = "bounded_body_exceeded"
+        shape["bodyTruncated"] = True
+        return shape
+    try:
+        data = json.loads(content.decode("utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        prefix = content[:512].lstrip().lower()
+        shape["result"] = "html_instead_of_json" if (
+            prefix.startswith((b"<!doctype html",b"<html",b"<head",b"<body"))
+        ) else "non_json_response"
+        return shape
+    shape["rootType"] = "object" if isinstance(data, dict) else (
+        "array" if isinstance(data, list) else "scalar"
+    )
+    expected = _safe_label(title)
+    # Strictly bounded tree walk, no arbitrary object values persisted.
+    queue: list[tuple[object, int]] = [(data,0)]
+    visited = 0
+    while queue and visited < 1800:
+        item,depth = queue.pop()
+        visited += 1
+        if isinstance(item, list) and depth < 6:
+            queue.extend((x,depth+1) for x in reversed(item[:250]))
+        elif isinstance(item, dict):
+            has_id = any(item.get(k) is not None and str(item[k]).strip() for k in id_fields)
+            has_title = any(isinstance(item.get(k),str) and item[k].strip() for k in title_fields)
+            if has_id:
+                shape["idBearingRows"] += 1
+            if has_title:
+                shape["titleBearingRows"] += 1
+            if has_id and has_title:
+                shape["completeCandidateRows"] += 1
+                if any(_safe_label(item.get(k)) == expected for k in title_fields):
+                    shape["exactTitleRows"] += 1
+            if depth < 6:
+                # A nested untrusted URL/HTML is never accessed; only JSON structures.
+                queue.extend((x,depth+1) for x in list(item.values())[:250]
+                             if isinstance(x,(dict,list)))
+    if shape["exactTitleRows"] > 0:
+        shape["result"] = "json_exact_title_candidate"
+    elif shape["completeCandidateRows"] > 0:
+        shape["result"] = "json_candidates_other_title"
+    else:
+        shape["result"] = "json_no_candidate"
+    return shape
+
+class _SamePublicHostRedirect(urllib.request.HTTPRedirectHandler):
+    def __init__(self, host: str):
+        super().__init__()
+        self.host = host
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed = public_https(newurl)
+        if parsed.hostname != self.host:
+            raise ValueError("redirect_outside_canonical_public_search_host")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+def live_api_search_shape(prepared: dict) -> dict:
+    """One bounded NO_PROXY HTTP GET. Diagnostic evidence, never playback."""
+    parsed = public_https(prepared.get("searchUrl",""))
+    if prepared.get("networkRequestScope") != "public_source_search_only":
+        raise ValueError("not a prepared static public search")
+    if len(str(prepared.get("queryTitle") or "")) not in range(1,161):
+        raise ValueError("missing private fixture title")
+    if hashlib.sha256(prepared["searchUrl"].encode()).hexdigest() != prepared.get("searchUrlSha256"):
+        raise ValueError("search URL hash mismatch")
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}),
+        _SamePublicHostRedirect(parsed.hostname),
+    )
+    safe_headers = {
+        k: v for k,v in (prepared.get("headers") or {}).items()
+        if k in HEADER_ALLOWLIST and isinstance(v,str) and len(v) <= 500
+    }
+    request = urllib.request.Request(prepared["searchUrl"], headers=safe_headers, method="GET")
+    status = 0
+    mime = ""
+    content = b""
+    error_class = "none"
+    try:
+        with opener.open(request,timeout=12) as response:
+            status = response.status
+            mime = response.headers.get("content-type","")
+            content = response.read(MAX_API_SHAPE_BYTES + 1)
+    except urllib.error.HTTPError as ex:
+        status = ex.code
+        mime = ex.headers.get("content-type","")
+        content = ex.read(MAX_API_SHAPE_BYTES + 1)
+    except (urllib.error.URLError, TimeoutError, ValueError, ssl.SSLError, OSError) as ex:
+        name = type(ex).__name__
+        error_class = name if name in {
+            "URLError","TimeoutError","SSLError","gaierror","ConnectionResetError",
+            "ConnectionRefusedError"
+        } else "other_transport_error"
+    result = inspect_api_search_body(
+        content, status=status, title=prepared["queryTitle"],
+        id_fields=prepared.get("identityIdFields") or ["id"],
+        title_fields=prepared.get("identityTitleFields") or ["title"],
+        content_type=mime,
+    )
+    if error_class != "none":
+        result["result"] = "transport_error"
+    result.update({
+        "schemaVersion":1,
+        "transportProfile":"runner_python_stdlib_no_proxy_not_android",
+        "transportErrorClass":error_class,
+        "provider":prepared["provider"],
+        "fixture":prepared["fixture"],
+        "sourceNiakvioSha":prepared["sourceNiakvioSha"],
+        "providerArtifactSha256":prepared["providerArtifactSha256"],
+        "sourceSearchUrlSha256":prepared["searchUrlSha256"],
+        "networkScope":"public_source_search_only",
+        "proofAuthority":False,"publicationAuthority":False,
+        "nativePlaybackAuthority":False,"providerMutationAuthority":False,
+        "rawAddressRetained":False,"headersRetained":False,"bodyRetained":False,
+        "identityProofAuthority":False,
+    })
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("prepare", "classify"))
+    parser.add_argument("command", choices=("prepare", "classify", "shape"))
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--provider", default="purstream")
     parser.add_argument("--fixture", default="interstellar")
@@ -222,6 +372,11 @@ def main():
     a = parser.parse_args()
     if a.command == "prepare":
         result = prepare(a.root, a.provider, a.fixture, a.source_sha)
+    elif a.command == "shape":
+        if not a.prepared:
+            parser.error("shape requires the private prepared recipe")
+        prepared = json.loads(a.prepared.read_text(encoding="utf-8"))
+        result = live_api_search_shape(prepared)
     else:
         if not a.prepared or not a.jvm_log:
             parser.error("classify requires the temporary prepare and JVM outputs")
@@ -233,10 +388,14 @@ def main():
     print(
         "FIELD_PROVIDER_API_TRANSPORT provider=" + result["provider"]
         + " fixture=" + result["fixture"]
-        + (" prepared=true" if a.command == "prepare" else
+        + (" prepared=true" if a.command == "prepare" else (
+           " response_shape=" + result["result"]
+           + " status=" + str(result["httpStatus"])
+           + " exact_title_candidates=" + str(result["exactTitleRows"])
+           if a.command == "shape" else
            " jvm_status=" + str(result["jvm"][0]["httpStatus"])
            + " jvm_class=" + result["jvm"][0]["result"]
-           + " node_streams=" + str(result["nodeWorkerStreamCount"]))
+           + " node_streams=" + str(result["nodeWorkerStreamCount"])))
         + " source_pinned=true proof_authority=false"
     )
 
