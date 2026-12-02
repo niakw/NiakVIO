@@ -42,6 +42,10 @@ def run(payload: str) -> str:
 wire = run("\n".join(lines) + "\n")
 assert wire.count("FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv") == 4
 assert "events=4 raw_content_logged=false proof_authority=false" in wire
+# The official console emits the media type only on the preceding call.
+# This is an observed invocation join, never an identity inferred from title.
+assert "phase=call category=none request_type=anime count=0" in wire
+assert "phase=result category=none request_type=anime count=0" in wire
 assert "category=reference_error" in wire
 for forbidden in ("https://", "SECRET", "token=", "Authorization", "95479", "private.example"):
     assert forbidden not in wire, forbidden
@@ -53,6 +57,23 @@ for invalid in ("FRENCH MANGA", "../french-manga", "french-manga?token=secret"):
         text=True, capture_output=True, timeout=5,
     )
     assert child.returncode != 0, invalid
+
+runtime_lines = [
+    "E/PluginRuntime( 5294): Fetch error: java.net.UnknownHostException: https://private.example/?token=SECRET",
+    "E/PluginRuntime( 5294): Async fetch bridge error for GET https://private.example/?key=SECRET: javax.net.ssl.SSLHandshakeException",
+    "D/PluginRuntime( 5294): Fetch result: 403 Forbidden url=https://private.example/?key=SECRET bodyPreview=token",
+    "E/PluginRuntime( 5294): Failed to parse results: TypeError: authorization SECRET",
+    "E/OtherRuntime( 5294): Fetch error: https://not-runtime.example/?token=SECRET",
+]
+runtime_wire = run("\n".join(runtime_lines) + "\n")
+assert runtime_wire.count("FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv") == 4, runtime_wire
+assert "phase=fetch_error category=dns_error" in runtime_wire
+assert "phase=async_fetch_error category=tls_error" in runtime_wire
+assert "phase=fetch_status category=none http_class=4xx" in runtime_wire
+assert "phase=result_parse_error category=runtime_error" in runtime_wire
+assert "owner=client_runtime_unattributed provider_mutation_allowed=false" in runtime_wire
+for forbidden in ("https://", "SECRET", "token=", "Authorization", "private.example", "bodyPreview"):
+    assert forbidden not in runtime_wire, forbidden
 
 empty = run("")
 assert "events=0" in empty and "FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv" not in empty
