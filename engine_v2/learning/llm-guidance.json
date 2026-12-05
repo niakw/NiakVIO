@@ -1,0 +1,349 @@
+{
+  "brainLlmSha": "96c2196ee295a6ef2f74e4e1a001f9d3d298a4d3",
+  "directMutationAuthority": false,
+  "minConfidence": 0.8,
+  "proofAuthority": false,
+  "providerCount": 11,
+  "publicationAuthority": false,
+  "rawMutationContentRetained": false,
+  "rows": [
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": true,
+        "documentRequestMining": true,
+        "maxDepth": 2,
+        "maxEmbeds": 10,
+        "maxPages": 10,
+        "maxRecipePasses": 3,
+        "recipePolicy": "current_only",
+        "responseSalvage": true,
+        "roleOrder": [
+          "api",
+          "search",
+          "player"
+        ],
+        "routePolicy": "owned_only",
+        "sessionBootstrap": true,
+        "terminalOnly": true
+      },
+      "experimentFingerprint": "843bc62a7f285117fb87dea0d52bab35d893011251f7445f01f72889844c03cd",
+      "failureClass": "chain-terminal-gap",
+      "priorOnly": true,
+      "profile": "search_contract_inference_v1",
+      "providerId": "zone-streaming",
+      "strategy": "discover-api-from-current-page-and-bundles",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.86,
+      "experiment": {
+        "aliasSearch": false,
+        "documentRequestMining": true,
+        "maxDepth": 6,
+        "maxEmbeds": 36,
+        "maxPages": 20,
+        "maxRecipePasses": 6,
+        "recipePolicy": "current_plus_provider",
+        "responseSalvage": true,
+        "roleOrder": [
+          "player",
+          "source",
+          "api",
+          "episode",
+          "detail",
+          "search",
+          "other"
+        ],
+        "routePolicy": "owned_only",
+        "sessionBootstrap": false,
+        "terminalOnly": true
+      },
+      "experimentFingerprint": "a57b628ef4ecfb9c03a985c90059d581c4827c1ef9f989625d929095de64bdfc",
+      "failureClass": "media_extraction_gap",
+      "priorOnly": true,
+      "profile": "player_media_extractor_v1",
+      "providerId": "67movies",
+      "strategy": "meta-gap-terminal-media-composition",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": true,
+        "documentRequestMining": true,
+        "maxDepth": 2,
+        "maxEmbeds": 22,
+        "maxPages": 12,
+        "maxRecipePasses": 6,
+        "recipePolicy": "current_plus_provider_peer",
+        "responseSalvage": false,
+        "roleOrder": [
+          "episode",
+          "other",
+          "search",
+          "api",
+          "detail",
+          "player",
+          "source"
+        ],
+        "routePolicy": "owned_plus_peer_generic",
+        "sessionBootstrap": false,
+        "terminalOnly": false
+      },
+      "experimentFingerprint": "0235a60d4798014a9aaef98b59a256df0df92808bd91d93c73eabfc17f1d0142",
+      "failureClass": "chain-terminal-gap",
+      "priorOnly": true,
+      "profile": "search_contract_inference_v1",
+      "providerId": "frembed",
+      "strategy": "discover-api-from-current-page-and-bundles",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": false,
+        "documentRequestMining": false,
+        "maxDepth": 5,
+        "maxEmbeds": 28,
+        "maxPages": 20,
+        "maxRecipePasses": 4,
+        "recipePolicy": "current_plus_provider_peer",
+        "responseSalvage": true,
+        "roleOrder": [
+          "player",
+          "source",
+          "api",
+          "episode",
+          "detail",
+          "other"
+        ],
+        "routePolicy": "owned_plus_peer",
+        "sessionBootstrap": false,
+        "terminalOnly": true
+      },
+      "experimentFingerprint": "c1c5bdb37b68178d79437c8c245c91346eeb34eb2041773c4ff696f2da3b6d98",
+      "failureClass": "chain-terminal-gap",
+      "priorOnly": true,
+      "profile": "chain_terminal_extractor_v1",
+      "providerId": "vuflix",
+      "strategy": "terminal-media-extractor-with-playback-validation",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": false,
+        "documentRequestMining": true,
+        "maxDepth": 3,
+        "maxEmbeds": 29,
+        "maxPages": 17,
+        "maxRecipePasses": 1,
+        "recipePolicy": "current_only",
+        "responseSalvage": true,
+        "roleOrder": [
+          "other",
+          "search",
+          "api",
+          "detail",
+          "player",
+          "source",
+          "episode"
+        ],
+        "routePolicy": "owned_only",
+        "sessionBootstrap": false,
+        "terminalOnly": false
+      },
+      "experimentFingerprint": "06ffe7ddfcb126dae12bc5c196f72e6d2fe44605356e023a22973dad672cd611",
+      "failureClass": "chain-terminal-gap",
+      "priorOnly": true,
+      "profile": "search_contract_inference_v1",
+      "providerId": "cinemabz",
+      "strategy": "discover-api-from-current-page-and-bundles",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": true,
+        "documentRequestMining": true,
+        "maxDepth": 3,
+        "maxEmbeds": 10,
+        "maxPages": 10,
+        "maxRecipePasses": 3,
+        "recipePolicy": "current_only",
+        "responseSalvage": true,
+        "roleOrder": [
+          "search",
+          "detail",
+          "player"
+        ],
+        "routePolicy": "owned_only",
+        "sessionBootstrap": true,
+        "terminalOnly": true
+      },
+      "experimentFingerprint": "65d7de2d5a84ebd901e1a90e933b92e16e2ca67e28484b1e4d51aa903160413a",
+      "failureClass": "chain-terminal-gap",
+      "priorOnly": true,
+      "profile": "proven_route_terminal_traversal_v1",
+      "providerId": "latestmovies",
+      "strategy": "search-detail-player-terminal-traversal",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": true,
+        "documentRequestMining": true,
+        "maxDepth": 4,
+        "maxEmbeds": 20,
+        "maxPages": 36,
+        "maxRecipePasses": 4,
+        "recipePolicy": "current_plus_provider_peer",
+        "responseSalvage": false,
+        "roleOrder": [
+          "search",
+          "api",
+          "detail",
+          "player",
+          "source",
+          "episode",
+          "other"
+        ],
+        "routePolicy": "owned_plus_peer_generic",
+        "sessionBootstrap": false,
+        "terminalOnly": false
+      },
+      "experimentFingerprint": "10a683df51d4a49c783503e7dfeb63911fd0b7fefb4360ad7b0c78a034d66fae",
+      "failureClass": "chain-terminal-gap",
+      "priorOnly": true,
+      "profile": "search_contract_inference_v1",
+      "providerId": "neonflix",
+      "strategy": "discover-api-from-current-page-and-bundles",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": true,
+        "documentRequestMining": true,
+        "maxDepth": 3,
+        "maxEmbeds": 10,
+        "maxPages": 10,
+        "maxRecipePasses": 3,
+        "recipePolicy": "current_only",
+        "responseSalvage": true,
+        "roleOrder": [
+          "search",
+          "detail",
+          "player"
+        ],
+        "routePolicy": "owned_only",
+        "sessionBootstrap": true,
+        "terminalOnly": true
+      },
+      "experimentFingerprint": "65d7de2d5a84ebd901e1a90e933b92e16e2ca67e28484b1e4d51aa903160413a",
+      "failureClass": "chain-terminal-gap",
+      "priorOnly": true,
+      "profile": "proven_route_terminal_traversal_v1",
+      "providerId": "vidlink",
+      "strategy": "search-detail-player-terminal-traversal",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": true,
+        "documentRequestMining": true,
+        "maxDepth": 3,
+        "maxEmbeds": 10,
+        "maxPages": 10,
+        "maxRecipePasses": 1,
+        "recipePolicy": "current_only",
+        "responseSalvage": true,
+        "roleOrder": [
+          "search",
+          "detail",
+          "player",
+          "episode"
+        ],
+        "routePolicy": "owned_only",
+        "sessionBootstrap": true,
+        "terminalOnly": true
+      },
+      "experimentFingerprint": "75fa2d30eca05fdd62cf3fb480d64a977010fdf3ca79bbee093b5fdcd9ba7321",
+      "failureClass": "route-proven-gap",
+      "priorOnly": true,
+      "profile": "player_media_extractor_v1",
+      "providerId": "documentary-area",
+      "strategy": "proven-request-program-and-terminal-extraction",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": false,
+        "documentRequestMining": false,
+        "maxDepth": 5,
+        "maxEmbeds": 24,
+        "maxPages": 24,
+        "maxRecipePasses": 4,
+        "recipePolicy": "current_plus_provider_peer",
+        "responseSalvage": false,
+        "roleOrder": [
+          "search",
+          "detail",
+          "episode",
+          "player",
+          "source",
+          "api",
+          "other"
+        ],
+        "routePolicy": "owned_plus_peer",
+        "sessionBootstrap": false,
+        "terminalOnly": false
+      },
+      "experimentFingerprint": "16ad894fc3c03be89539c14fb749def9501831b455f58f6f6f475b20acd36ad6",
+      "failureClass": "route-proven-gap",
+      "priorOnly": true,
+      "profile": "proven_route_terminal_traversal_v1",
+      "providerId": "skstream",
+      "strategy": "search-detail-player-terminal-traversal",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": false,
+        "documentRequestMining": false,
+        "maxDepth": 5,
+        "maxEmbeds": 24,
+        "maxPages": 24,
+        "maxRecipePasses": 4,
+        "recipePolicy": "current_plus_provider_peer",
+        "responseSalvage": false,
+        "roleOrder": [
+          "search",
+          "detail",
+          "episode",
+          "player",
+          "source",
+          "api",
+          "other"
+        ],
+        "routePolicy": "owned_plus_peer",
+        "sessionBootstrap": false,
+        "terminalOnly": false
+      },
+      "experimentFingerprint": "16ad894fc3c03be89539c14fb749def9501831b455f58f6f6f475b20acd36ad6",
+      "failureClass": "route-proven-gap",
+      "priorOnly": true,
+      "profile": "proven_route_terminal_traversal_v1",
+      "providerId": "youtitou",
+      "strategy": "search-detail-player-terminal-traversal",
+      "targetLayer": "provider"
+    }
+  ],
+  "schemaVersion": 2,
+  "sourceSha": "187dfe6ec1b76f00c85e2e244ab66ad5d3bcee45"
+}
