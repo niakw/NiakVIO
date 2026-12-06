@@ -6438,7 +6438,7 @@
         "/api/v2",
         "/api/trpc/catalog.anilistInfo,episodes.source,episodes.source?batch=1&input="
       ],
-      "status": "REGRESSION PROVIDER",
+      "status": "PROOF REFRESH REQUIRED",
       "strategy": "html_scraper"
     },
     "latestmovies": {
@@ -6679,8 +6679,8 @@
     "moviebox": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=lookup_only",
-        "tv=lookup_only"
+        "movie=chain_reached",
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -7008,7 +7008,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "PROVIDER JS BROKEN",
       "strategy": "mixed_embed_resolver"
     },
     "movy": {
@@ -10910,7 +10910,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "anime=chain_reached",
-        "movie=chain_reached",
+        "movie=none",
         "tv=chain_reached"
       ],
       "hasApiRecipe": false,
@@ -11947,8 +11947,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "47645197323",
-  "sourceSha": "f1ddcfd1d77c805b9a66916a828c483d53168dcb",
+  "sourceRunId": "47646657785",
+  "sourceSha": "f6169eddd64331f63b31984a87188c78aebb2910",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12012,12 +12012,12 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "player",
+          "role": "search",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "player",
           "supportRatio": 1.0
         },
         {
