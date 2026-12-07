@@ -61,7 +61,7 @@ def safe_repair_family(value: Any) -> dict[str, Any]:
     if not FP64.fullmatch(key):
         return {}
     allowed = {
-        "version": max(1, strict_count(value.get("version"), 100))
+        "version": max(1, strict_count(value.get("version"), 100)),
         "key": key,
         "failure": canon(value.get("failure"))[:96],
         "status": canon(value.get("status"))[:64],
