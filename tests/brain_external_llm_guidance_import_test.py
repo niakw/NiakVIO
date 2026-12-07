@@ -39,11 +39,27 @@ assert legacy_safe["schemaVersion"]==2
 assert "experiment" not in legacy_safe["rows"][0]
 
 memory={"experimentMemory":{"entries":[
- {"providerId":"movie-box","profile":"player_media_extractor_v1","llmAdvisorExperimentFingerprint":fp,"consecutiveFailures":1,"failures":1,"successes":0},
+ {"providerId":"movie-box","profile":"player_media_extractor_v1","llmAdvisorExperimentFingerprint":fp,"consecutiveFailures":1,"failures":1,"successes":0,"executionObserved":True,"lastOutcome":"rejected"},
 ]}}
 filtered,dropped=mod.filter_failed_guidance(mod.sanitize(base,current_sha="c"*40),memory)
 assert dropped==1,(filtered,dropped)
 assert filtered["providerCount"]==0 and filtered["rows"]==[],filtered
+# A generated, reserved or historical negative with no executed-child
+# receipt must not make a future valid Brain strategy unavailable.
+for unexecuted in (
+ {"executionObserved":False,"lastOutcome":"rejected"},
+ {"lastOutcome":"rejected"},
+ {"executionObserved":True,"lastOutcome":"not_generated"},
+ {"executionObserved":True,"lastOutcome":"profile_unavailable"},
+):
+ data={"experimentMemory":{"entries":[{
+  "providerId":"movie-box","profile":"player_media_extractor_v1",
+  "llmAdvisorExperimentFingerprint":fp,"consecutiveFailures":4,
+  **unexecuted
+ }]}}
+ kept,removed=mod.filter_failed_guidance(mod.sanitize(base,current_sha="c"*40),data)
+ assert removed==0 and kept["providerCount"]==1,(unexecuted,kept,removed)
+
 not_failed,dropped=mod.filter_failed_guidance(mod.sanitize(base,current_sha="c"*40),{"experimentMemory":{"entries":[
  {"providerId":"movie-box","profile":"player_media_extractor_v1","llmAdvisorExperimentFingerprint":"e"*64,"consecutiveFailures":1}
 ]}})
@@ -88,8 +104,8 @@ base2={**base,"providerCount":2,"rows":[row,row2]}
 safe2=mod.sanitize(base2,current_sha="c"*40,guidance_commit="d"*40)
 with tempfile.TemporaryDirectory() as tmp:
  p1=Path(tmp)/"repair.json";p2=Path(tmp)/"learning.json"
- p1.write_text(json.dumps({"entries":[{"providerId":"movie-box","profile":"player_media_extractor_v1","llmAdvisorExperimentFingerprint":fp,"consecutiveFailures":1}]}),encoding="utf-8")
- p2.write_text(json.dumps({"experimentMemory":{"entries":[{"providerId":"yflix","profile":"proven_route_terminal_traversal_v1","llmAdvisorExperimentFingerprint":fp,"consecutiveFailures":1}]}}),encoding="utf-8")
+ p1.write_text(json.dumps({"entries":[{"providerId":"movie-box","profile":"player_media_extractor_v1","llmAdvisorExperimentFingerprint":fp,"consecutiveFailures":1,"executionObserved":True,"lastOutcome":"rejected"}]}),encoding="utf-8")
+ p2.write_text(json.dumps({"experimentMemory":{"entries":[{"providerId":"yflix","profile":"proven_route_terminal_traversal_v1","llmAdvisorExperimentFingerprint":fp,"consecutiveFailures":1,"executionObserved":True,"lastOutcome":"rejected"}]}}),encoding="utf-8")
  merged,total=mod.filter_failed_guidance_files(mod.sanitize(base2,current_sha="c"*40),[p1,p2])
  assert total==2,(merged,total)
  assert merged["providerCount"]==0 and merged["rows"]==[],merged
