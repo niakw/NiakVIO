@@ -1,3 +1,19 @@
+## 2026-12-07 — Force portfolio isolates noncausal candidates before network probes
+
+- In 47895201663 the Corsflix Qwen mutation was correctly rejected as a
+  regex-equivalent Bloc, but the evaluator ran full baseline Deep health before
+  learning it was not executable. The Moiflix strict-fixture failure then
+  occurred outside the candidate exception and stopped the entire portfolio.
+- The Force evaluator now stages the immutable baseline, applies the
+  source-pinned candidate in its own worktree, rematerializes it and checks
+  the exact resulting bundle digest **before baseline network/decoder checks**.
+  Invalid or unmaterialized edits remain `executionObserved=false`, with no
+  invented negative/positive experiment. Baseline/candidate health probes run
+  only for a materialized mutation. A staging, worktree or health error records
+  a bounded `failurePhase` and cannot cancel other candidates/providers.
+- Scheduling/execution-accounting hardening only, not a bypass of media decode
+  or a new repair. No provider/manifest bytes changed.
+
 ## 2026-12-07 — Two real gates blocked Qwen three-provider Repair at 2746459d
 
 - [CORE Workflow Gate 47895201723](https://github.com/niakw/NiakVIO/actions/runs/47895201723) FAILED at `tests/brain_multi_advisor_same_run_test.py:46`: legacy synthetic debt with `consecutiveFailures=1` had no `executionObserved` but the old fixture expected the advisor fingerprint suppressed. Corrected the witness to preserve an explicit executed, causally exercised, rejected child; added the inverse legacy-only count=99 case, which cannot suppress the same profile.

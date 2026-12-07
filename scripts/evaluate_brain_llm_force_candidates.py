@@ -798,12 +798,37 @@ def main() -> int:
             root.mkdir(parents=True, exist_ok=True)
             write_targets(targets, provider)
 
-            stage_provider(ROOT, provider, baseline_stage, targets)
-            baseline_health = health_provider(baseline_stage, baseline_out, provider)
-            baseline = provider_result(baseline_health, provider)
-
-            run("git", "worktree", "add", "--detach", str(worktree), current_sha)
+            # A staging/checkout failure is not an executed Brain negative.
+            # Run expensive baseline network/decoder checks only for candidates
+            # that demonstrably apply and survive rematerialization.
+            baseline: dict[str, Any] | None = None
+            proof: dict[str, Any] | None = None
+            failure_phase = "baseline_stage"
             try:
+                stage_provider(ROOT, provider, baseline_stage, targets)
+                failure_phase = "worktree_checkout"
+                run("git", "worktree", "add", "--detach", str(worktree), current_sha)
+            except (subprocess.SubprocessError, ValueError, OSError) as exc:
+                report_rows.append({
+                    "provider": provider,
+                    "candidateOrdinal": ordinal,
+                    "mutationFingerprint": fingerprint,
+                    "mutationContextFingerprint": str(row.get("mutationContextFingerprint") or "").strip().casefold(),
+                    "mutationSummary": mutation_summary(row),
+                    "accepted": False,
+                    "executionObserved": False,
+                    "reason": "force_candidate_preflight_error",
+                    "failurePhase": failure_phase,
+                    "error": candidate_execution_error(exc),
+                })
+                subprocess.run(
+                    ["git", "worktree", "remove", "--force", str(worktree)],
+                    cwd=ROOT, check=False,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                continue
+            try:
+                failure_phase = "sandbox_apply"
                 isolated = single_row_payload(payload, row)
                 row_payload.write_text(
                     json.dumps(isolated, ensure_ascii=False, indent=2) + "\n",
@@ -839,12 +864,13 @@ def main() -> int:
                                 "accepted": False,
                                 "executionObserved": False,
                                 "reason": "force_candidate_not_applied",
-                                "baseline": result_summary(baseline),
+                                "baseline": {},
                                 "application": applied,
                             }
                         )
                         continue
 
+                    failure_phase = "candidate_materialization"
                     run(
                         sys.executable,
                         "scripts/materialize_provider_v3_one.py",
@@ -864,6 +890,11 @@ def main() -> int:
                             **proof,
                         })
                         continue
+                    # A materialized candidate now earns paired runtime proofs.
+                    failure_phase = "baseline_health"
+                    baseline_health = health_provider(baseline_stage, baseline_out, provider)
+                    baseline = provider_result(baseline_health, provider)
+                    failure_phase = "candidate_health"
                     candidate_health = health_provider(candidate_stage, candidate_out, provider)
                     candidate = provider_result(candidate_health, provider)
                     mechanism_family = str(row.get("mechanismFamily") or "")
@@ -932,7 +963,9 @@ def main() -> int:
                             "accepted": False,
                             "executionObserved": False,
                             "reason": "force_candidate_execution_error",
-                            "baseline": result_summary(baseline),
+                            "failurePhase": failure_phase,
+                            "materializedMutationObserved": bool(proof and proof.get("materializedMutationObserved")),
+                            "baseline": result_summary(baseline) if baseline is not None else {},
                             "error": candidate_execution_error(exc),
                         }
                     )

@@ -244,6 +244,17 @@ assert "multiple concrete Force candidates require isolated hypothesis schedulin
 assert "skipped_after_provider_winner" in source
 assert "FIELD_BRAIN_LLM_FORCE_PORTFOLIO_WINNER" in source
 assert "candidateOrdinal" in source
+# Reject noncausal hypotheses before any baseline HTTP probe; errors in one
+# candidate must not suppress the other independently sandboxed candidates.
+assert source.index('failure_phase = "sandbox_apply"') < source.index(
+    'failure_phase = "candidate_materialization"'
+) < source.index('failure_phase = "baseline_health"')
+assert source.index("proof = materialization_proof(") < source.index(
+    "baseline_health = health_provider("
+)
+assert '"reason": "force_candidate_preflight_error"' in source
+assert '"failurePhase": failure_phase' in source
+assert 'result_summary(baseline) if baseline is not None else {}' in source
 assert "eligible.sort(" in source
 assert "skipped_after_provider_winner" in source
 

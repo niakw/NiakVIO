@@ -1,3 +1,14 @@
+### Force portfolio is ordered by cheap proof before network costs
+
+For each signed Brain-LLM candidate, stage original published bytes, apply
+an isolated mutation, rematerialize and compare exact bundle digests first.
+Only a candidate whose mutation actually appears in the rematerialized
+provider advances to paired Deep network/decoder health. Source/checkout
+errors and noncausal candidates remain non-executed diagnostic rows, not
+negative experiments. One row's failure cannot stop other providers.
+The baseline and candidate must still share immutable category/episode
+fixtures before decoded identity proof.
+
 ### Strict decoded-media fixtures follow the published Global+France union
 
 Source-pinned Force candidate staging and decoded-media fixture selection use
