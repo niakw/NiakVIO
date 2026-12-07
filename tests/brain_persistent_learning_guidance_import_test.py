@@ -144,6 +144,18 @@ for guidance_kind in ("external-brain-llm","persistent-learning"):
     assert bypass==[],(guidance_kind,bypass)
 
 assert older["publicationAuthority"] is False and older["proofAuthority"] is False
+# The runtime must reject non-finite, boolean or malformed confidence even if a
+# caller bypasses the importers. Python's min(1.0, NaN) otherwise becomes 1.0.
+for invalid in (float("nan"),float("inf"),-float("inf"),True,False,"nan","inf","not-a-number"):
+    raw=payload()
+    raw["rows"][0]["confidence"]=invalid
+    for guidance_kind in ("external-brain-llm","persistent-learning"):
+        admitted=mod.brain._validated_guidance_rows(
+            raw,current_sha=CURRENT,require_exact_sha=True,
+            guidance_kind=guidance_kind,
+        )
+        assert admitted==[],(invalid,guidance_kind,admitted)
+
 
 # CLI reuses both negative ledgers, not just the first one.
 script=SCRIPT.read_text(encoding="utf-8")

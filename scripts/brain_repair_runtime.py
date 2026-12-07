@@ -1184,10 +1184,19 @@ def _validated_guidance_rows(
         profile = _clip_text(raw.get("profile"), 96).casefold()
         strategy = _clip_text(raw.get("strategy"), 160).casefold().replace("-", "_")
         target = _clip_text(raw.get("targetLayer"), 32).casefold()
+        # Never clamp NaN/Inf or boolean "confidence" into a high-trust
+        # model prior. In Python min(1.0, float("nan")) returns 1.0.
+        raw_confidence = raw.get("confidence")
+        if isinstance(raw_confidence, bool):
+            continue
         try:
-            confidence = max(0.0, min(float(confidence_cap), float(raw.get("confidence") or 0.0)))
-        except (TypeError, ValueError):
-            confidence = 0.0
+            score = float(raw_confidence)
+            cap = float(confidence_cap)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if not math.isfinite(score) or not math.isfinite(cap):
+            continue
+        confidence = max(0.0, min(max(0.0, min(1.0, cap)), score))
         if (
             not provider
             or target != "provider"
