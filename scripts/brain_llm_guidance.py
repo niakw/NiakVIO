@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convert Brain-LLM output into bounded, executable, non-authoritative guidance."""
 from __future__ import annotations
-import argparse,json,re,sys
+import argparse,json,math,re,sys
 from pathlib import Path
 from typing import Any
 SCRIPT_DIR=Path(__file__).resolve().parent
@@ -29,7 +29,15 @@ def load_jsonl(path):
   except json.JSONDecodeError:continue
   if isinstance(v,dict):out.append(v)
  return out
+def _finite_confidence(value:Any)->float:
+ if isinstance(value,bool):return 0.
+ try:score=float(value)
+ except (TypeError,ValueError,OverflowError):return 0.
+ if not math.isfinite(score):return 0.
+ return max(0.,min(1.,score))
 def sanitize(rows:list[dict[str,Any]],*,source_sha:str,brain_llm_sha:str,min_confidence:float)->dict[str,Any]:
+ if isinstance(min_confidence,bool) or not math.isfinite(float(min_confidence)) or not 0<=min_confidence<=1:
+  raise ValueError("minimum confidence must be finite and between zero and one")
  source_sha=safe_sha(source_sha);brain_llm_sha=safe_sha(brain_llm_sha)
  if not source_sha or not brain_llm_sha:raise ValueError("source and Brain-LLM SHAs must be exact 40-hex commits")
  guidance=[];seen=set()
@@ -38,8 +46,7 @@ def sanitize(rows:list[dict[str,Any]],*,source_sha:str,brain_llm_sha:str,min_con
   provider=canon(row.get("provider"));proposal=row.get("proposal")
   if not provider or not PROVIDER_ID.fullmatch(provider) or not isinstance(proposal,dict) or canon(proposal.get("provider_id"))!=provider:continue
   strategy=canon(proposal.get("strategy"));profile=STRATEGY_TO_PROFILE.get(strategy,"");target=canon(proposal.get("target_layer"));failure=canon(row.get("failure_class"))
-  try:confidence=max(0.,min(1.,float(proposal.get("confidence") or 0.)))
-  except (TypeError,ValueError):confidence=0.
+  confidence=_finite_confidence(proposal.get("confidence"))
   if proposal.get("abstain") is True or target!="provider" or confidence<min_confidence or profile not in ALLOWED_PROFILES:continue
   experiment=from_proposal(proposal.get("experiment"),strategy=strategy);fp=fingerprint(experiment);key=(provider,profile,fp)
   if key in seen:continue
@@ -47,6 +54,6 @@ def sanitize(rows:list[dict[str,Any]],*,source_sha:str,brain_llm_sha:str,min_con
  return {"schemaVersion":2,"sourceSha":source_sha,"brainLlmSha":brain_llm_sha,"publicationAuthority":False,"directMutationAuthority":False,"proofAuthority":False,"rawMutationContentRetained":False,"minConfidence":min_confidence,"providerCount":len({r["providerId"] for r in guidance}),"rows":guidance}
 def main():
  p=argparse.ArgumentParser();p.add_argument("--input",type=Path,required=True);p.add_argument("--output",type=Path,required=True);p.add_argument("--source-sha",required=True);p.add_argument("--brain-llm-sha",required=True);p.add_argument("--min-confidence",type=float,default=.8);a=p.parse_args()
- if not 0<=a.min_confidence<=1:raise SystemExit("--min-confidence must be between 0 and 1")
+ if not math.isfinite(a.min_confidence) or not 0<=a.min_confidence<=1:raise SystemExit("--min-confidence must be between 0 and 1")
  report=sanitize(load_jsonl(a.input),source_sha=a.source_sha,brain_llm_sha=a.brain_llm_sha,min_confidence=a.min_confidence);a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8");print(f"FIELD_BRAIN_LLM_GUIDANCE providers={report['providerCount']} rows={len(report['rows'])} experiments={len(report['rows'])} brain_llm_sha={report['brainLlmSha'][:12]}");return 0
 if __name__=="__main__":raise SystemExit(main())

@@ -128,6 +128,18 @@ assert variant_row["failureClass"]=="variant-coverage-gap",variant_row
 assert variant_row["strategy"]=="enumerate-stream-variants-before-global-cap",variant_row
 assert variant_row["profile"]=="player_media_extractor_v1",variant_row
 
+# A hallucinated non-finite score must never be treated as confidence=1.0.
+for invalid in (float("nan"), float("inf"), float("-inf"), True):
+    contaminated={**rows[0], "proposal":{**rows[0]["proposal"], "confidence":invalid}}
+    rejected=mod.sanitize([contaminated],source_sha="a"*40,brain_llm_sha="b"*40,min_confidence=.8)
+    assert rejected["rows"]==[],(invalid,rejected)
+for invalid_floor in (float("nan"),float("inf"),float("-inf"),True):
+    try:
+        mod.sanitize(rows,source_sha="a"*40,brain_llm_sha="b"*40,min_confidence=invalid_floor)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid minimum accepted")
 print("Brain LLM guidance contract passed")
 
 

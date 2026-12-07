@@ -57,6 +57,12 @@ for bad in [
  {**base,"rows":[{**row,"profile":"search_contract_inference_v1"}]},
  {**base,"rows":[{**row,"experimentFingerprint":"f"*64}]},
  {**base,"rawPrivateTranscript":"forbidden"},
+ {**base,"rows":[{**row,"confidence":float("nan")}]},
+ {**base,"rows":[{**row,"confidence":float("inf")}]},
+ {**base,"rows":[{**row,"confidence":True}]},
+ {**base,"minConfidence":float("nan")},
+ {**base,"minConfidence":float("inf")},
+ {**base,"minConfidence":True},
 ]:
  try:mod.sanitize(bad,current_sha="c"*40)
  except ValueError:pass

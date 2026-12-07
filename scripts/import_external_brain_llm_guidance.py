@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate and re-scope the public sanitized Brain-LLM advisor prior."""
 from __future__ import annotations
-import argparse,json,re,subprocess,sys,tempfile
+import argparse,json,math,re,subprocess,sys,tempfile
 from pathlib import Path
 from typing import Any
 SCRIPT_DIR=Path(__file__).resolve().parent
@@ -160,8 +160,12 @@ def sanitize(value:dict[str,Any],*,current_sha:str,guidance_commit:str="",expect
  if expected_brain_sha:
   if not SHA40.fullmatch(expected_brain_sha):raise ValueError("invalid expected Brain SHA")
   if brain_sha!=expected_brain_sha:raise ValueError(f"stale external Brain guidance: guidance={brain_sha} current={expected_brain_sha}")
- try:minimum=max(.80,min(1.0,float(value.get("minConfidence") or .80)))
- except (TypeError,ValueError):minimum=.80
+ raw_minimum=value.get("minConfidence",.80)
+ if isinstance(raw_minimum,bool):raise ValueError("invalid external minimum confidence")
+ try:minimum=float(raw_minimum)
+ except (TypeError,ValueError,OverflowError):raise ValueError("invalid external minimum confidence")
+ if not math.isfinite(minimum):raise ValueError("nonfinite external minimum confidence")
+ minimum=max(.80,min(1.0,minimum))
  rows=value.get("rows")
  if not isinstance(rows,list):raise ValueError("external guidance rows missing")
  safe=[];seen=set()
@@ -172,8 +176,12 @@ def sanitize(value:dict[str,Any],*,current_sha:str,guidance_commit:str="",expect
   if not isinstance(raw,dict) or set(raw)!=expected_fields:raise ValueError("external guidance row shape is not exact")
   provider=canon(raw.get("providerId"));failure=canon(raw.get("failureClass"));strategy=canon(raw.get("strategy"))
   profile=str(raw.get("profile") or "").strip().casefold();target=str(raw.get("targetLayer") or "").strip().casefold()
-  try:confidence=max(0.0,min(1.0,float(raw.get("confidence") or 0.0)))
-  except (TypeError,ValueError):confidence=0.0
+  raw_confidence=raw.get("confidence")
+  if isinstance(raw_confidence,bool):raise ValueError("boolean external guidance confidence")
+  try:confidence=float(raw_confidence)
+  except (TypeError,ValueError,OverflowError):raise ValueError("invalid external guidance confidence")
+  if not math.isfinite(confidence):raise ValueError("nonfinite external guidance confidence")
+  confidence=max(0.0,min(1.0,confidence) )
   expected=STRATEGY_TO_PROFILE.get(strategy)
   if not provider or not PROVIDER_ID.fullmatch(provider) or not failure or target!="provider" or raw.get("priorOnly") is not True or confidence<minimum or expected is None or profile!=expected:
    raise ValueError(f"unsafe or inconsistent external guidance row for {provider or '<missing>'}")
