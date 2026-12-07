@@ -140,6 +140,31 @@ for invalid_floor in (float("nan"),float("inf"),float("-inf"),True):
         pass
     else:
         raise AssertionError("invalid minimum accepted")
+# Strict experiment scalar contract: malformed model data must not be coerced.
+from brain_llm_experiment import from_proposal, validate_public, fingerprint, validated_public_or_empty
+
+for invalid in ("false", 0, 1, None, [], {}):
+    try:
+        from_proposal({"terminal_only": invalid}, strategy="")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(("invalid boolean accepted", invalid))
+
+for invalid in (True, 3.5, "4", float("inf"), float("nan"), [], {}):
+    try:
+        from_proposal({"max_depth": invalid}, strategy="")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(("invalid budget accepted", invalid))
+
+valid = from_proposal({"terminal_only": False, "max_depth": 4}, strategy="")
+assert valid["terminalOnly"] is False
+assert validate_public(valid, fingerprint(valid))[0] == valid
+assert validated_public_or_empty({**valid, "roleOrder": [{}]}, "a"*64) == {}
+assert validated_public_or_empty(valid, "a"*64) == {}
+
 print("Brain LLM guidance contract passed")
 
 
