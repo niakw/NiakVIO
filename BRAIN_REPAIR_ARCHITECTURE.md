@@ -1,3 +1,15 @@
+### Outer Repair exhaustion must match planner evidence authority
+
+The post-wave scheduler must not reintroduce raw legacy debt after the planner has
+already quarantined it. `exhausted_from_negative_memory` requires an explicitly
+executed child, a causal exercise not explicitly disproven, and (for
+`published-exact-current-bytes`) the **same 64-hex parent digest** as the
+current plan. `not_generated`, `profile_unavailable`, accepted outcomes, stale
+parent digests and malformed counters are not proof that a strategy failed.
+Historical successes are not immunity from later same-byte executed failure.
+Matching two variants can only defer the provider to Learning; it cannot certify
+a repair or a decoded terminal media stream.
+
 ### V1 profile-only guidance is diagnostic, not executable
 
 Any historical V1 row without an exact canonical experiment/fingerprint remains readable only as a **count** (`legacyDiagnosticRowCount`), not as an advisor profile or mutation program. The external and persistent importers emit no executable rows for such a payload; V2 exact fingerprints plus provider-byte source drift and negative execution memory are required to enter the planner. A V1 history entry cannot be silently materialized by choosing the installed default experiment. This prevents a false `llmAdvisorApplied` claim, not a certified provider repair.

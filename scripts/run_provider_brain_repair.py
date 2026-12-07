@@ -1596,6 +1596,15 @@ def exhausted_from_negative_memory(brain_summary: dict[str, Any]) -> set[str]:
             str(value) for value in plan.get("allowedProfiles") or []
             if str(value)
         }
+        # The outer scheduler reads raw persisted memory, unlike the planner's
+        # execution-only view. Apply the same proof and parent-byte boundaries:
+        # otherwise old/no-child failures can exhaust the current repair wave.
+        parent_sha = str(plan.get("parentArtifactSha256") or "").strip().casefold()
+        parent_exact = (
+            str(plan.get("parentAuthority") or "").strip().casefold()
+            == "published-exact-current-bytes"
+            and re.fullmatch(r"[a-f0-9]{64}", parent_sha) is not None
+        )
         variants: set[int] = set()
         for row in entries:
             if cid(row.get("providerId")) != provider:
@@ -1604,24 +1613,44 @@ def exhausted_from_negative_memory(brain_summary: dict[str, Any]) -> set[str]:
                 continue
             if failure_class and str(row.get("failureClass") or "") != failure_class:
                 continue
-            if int(row.get("successes") or 0) > 0:
+            if row.get("executionObserved") is not True:
                 continue
-            if int(row.get("consecutiveFailures") or 0) < rotate_every:
+            if row.get("causalExerciseObserved") is False:
                 continue
-            variant = max(0, min(variant_count - 1, int(row.get("experimentVariant") or 0)))
+            if str(row.get("lastOutcome") or "").strip().casefold() in {
+                "not_generated", "profile_unavailable", "accepted", "success"
+            }:
+                continue
+            remembered_sha = str(row.get("parentArtifactSha256") or "").strip().casefold()
+            if parent_exact and remembered_sha != parent_sha:
+                continue
+            if (
+                re.fullmatch(r"[a-f0-9]{64}", parent_sha)
+                and re.fullmatch(r"[a-f0-9]{64}", remembered_sha)
+                and remembered_sha != parent_sha
+            ):
+                continue
+            try:
+                failures = int(row.get("consecutiveFailures") or 0)
+                variant_raw = int(row.get("experimentVariant") or 0)
+                generation_raw = int(row.get("experimentGeneration") or 1)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            # A historical success is not permanent immunity: a later,
+            # executed consecutive failure on these bytes still rotates.
+            if failures < rotate_every:
+                continue
+            variant = max(0, min(variant_count - 1, variant_raw))
             if variant == variant_count - 1:
-                # Final variants may now be causal named strategies. Historical
-                # v0-v3 generic adaptive failures still count, but the final
-                # variant is exhausted only by the exact profile currently
-                # allowed by the planner.
+                # The final causal executor must match the installed strategy
+                # and the current generation, not an older generic attempt.
                 if allowed_profiles and str(row.get("profile") or "") not in allowed_profiles:
                     continue
                 required_generation = max(
                     1,
                     int(plan.get("experimentGeneration") or negative.get("finalVariantGeneration") or 1),
                 )
-                row_generation = max(1, int(row.get("experimentGeneration") or 1))
-                if row_generation != required_generation:
+                if max(1, generation_raw) != required_generation:
                     continue
             variants.add(variant)
         if len(variants) >= variant_count:

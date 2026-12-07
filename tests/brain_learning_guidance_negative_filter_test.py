@@ -163,4 +163,63 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         runner.REPAIR_MEMORY=original_memory
 
+# The outer Repair scheduler reads the raw ledger, not the planner's
+# executed-only view. No prior, unexecuted or changed-parent receipt may
+# exhaust a current-byte family even if its consecutiveFailures is high.
+parent_sha="b"*64
+wrong_sha="c"*64
+outer_plan={"plans":{"published:moviebox":{
+    "providerId":"moviebox",
+    "signature":"outer-negative-receipt",
+    "failureClass":"chain_terminal_gap",
+    "parentAuthority":"published-exact-current-bytes",
+    "parentArtifactSha256":parent_sha,
+    "experimentVariantCount":2,
+    "experimentGeneration":2,
+    "allowedProfiles":["terminal_transition_graph_v1"],
+}}}
+def receipt(variant):
+    return {
+        "providerId":"moviebox",
+        "signature":"outer-negative-receipt",
+        "failureClass":"chain_terminal_gap",
+        "parentArtifactSha256":parent_sha,
+        "parentAuthority":"published-exact-current-bytes",
+        "profile":"adaptive_runtime_recovery" if variant==0 else "terminal_transition_graph_v1",
+        "experimentVariant":variant,
+        "experimentGeneration":1 if variant==0 else 2,
+        "executionObserved":True,
+        "causalExerciseObserved":True,
+        "lastOutcome":"rejected",
+        "consecutiveFailures":1,
+    }
+with tempfile.TemporaryDirectory() as td:
+    old_memory=runner.REPAIR_MEMORY
+    runner.REPAIR_MEMORY=Path(td)/"repair-memory.json"
+    try:
+        def exhausted(rows):
+            runner.REPAIR_MEMORY.write_text(json.dumps({"entries":rows}),encoding="utf-8")
+            return runner.exhausted_from_negative_memory(outer_plan)
+        first,final=receipt(0),receipt(1)
+        assert exhausted([first,final])=={"moviebox"}
+        # A previous accepted experiment does not mask a fresh executed failure.
+        assert exhausted([first,{**final,"successes":3}])=={"moviebox"}
+        for unproved in (
+            {**final,"executionObserved":False,"consecutiveFailures":5},
+            {**final,"lastOutcome":"not_generated"},
+            {**final,"lastOutcome":"profile_unavailable"},
+            {**final,"lastOutcome":"accepted"},
+            {**final,"causalExerciseObserved":False},
+            {**final,"parentArtifactSha256":wrong_sha},
+            {**final,"parentArtifactSha256":""},
+            {**final,"consecutiveFailures":"malformed"},
+            {**final,"experimentGeneration":1},
+            {**final,"profile":"adaptive_runtime_recovery"},
+            {**final,"providerId":"other-provider"},
+        ):
+            assert exhausted([first,unproved])==set(),unproved
+        assert exhausted([first,{**final,"consecutiveFailures":0}])==set()
+    finally:
+        runner.REPAIR_MEMORY=old_memory
+
 print("Brain Learning negative-guidance filter contract passed")
