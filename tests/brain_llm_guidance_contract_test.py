@@ -165,6 +165,17 @@ assert validate_public(valid, fingerprint(valid))[0] == valid
 assert validated_public_or_empty({**valid, "roleOrder": [{}]}, "a"*64) == {}
 assert validated_public_or_empty(valid, "a"*64) == {}
 
+# The pinned Qwen advisor schema requires abstain:false, not a missing or
+# string-coerced false flag.
+for invalid_abstain in (None, "false", 0, 1, [], {}, True):
+    bad={**rows[0], "proposal": {**rows[0]["proposal"], "abstain": invalid_abstain}}
+    result=mod.sanitize([bad],source_sha="a"*40,brain_llm_sha="b"*40,min_confidence=.8)
+    assert result["rows"]==[],(invalid_abstain,result)
+missing_abstain={**rows[0]["proposal"]}
+del missing_abstain["abstain"]
+result=mod.sanitize([{**rows[0], "proposal": missing_abstain}],source_sha="a"*40,brain_llm_sha="b"*40,min_confidence=.8)
+assert result["rows"]==[],result
+
 # Missing experiment is legitimate; explicit malformed values are not.
 assert from_proposal(None, strategy="") == from_proposal({}, strategy="")
 assert from_proposal({"role_order": ["PLAYER", "player", "api"]}, strategy="")["roleOrder"] == ["player", "api"]
