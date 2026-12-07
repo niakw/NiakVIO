@@ -496,6 +496,29 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
     assert refused.returncode != 0, refused.stdout
     assert "invalid_native_route/index" in refused.stderr, refused.stderr
 
+    # A later identity match must not erase a conflicting verdict for the
+    # same stream digest. This is independent of native route isolation.
+    original_sidecar = json.loads(join_sidecar.read_text(encoding="utf-8"))
+    positive = original_sidecar["rows"][0]
+    negative = {**positive, "status": "contradiction"}
+    uncertain = {**positive, "status": "unknown"}
+    join_log.write_text("\n".join(synthetic_events) + "\n", encoding="utf-8")
+    for identity_rows, expected in (
+        ([negative, positive], False),
+        ([positive, negative], False),
+        ([negative, positive, positive], False),
+        ([uncertain, positive], False),
+        ([positive, {**positive, "reason": "another-observation"}], True),
+        ([{**uncertain, "streamSha256": "e" * 64}, positive], True),
+        ([{**positive, "status": "invalid"}, positive], False),
+        ([{**positive, "streamSha256": "invalid"}, positive], False),
+        ([], False),
+    ):
+        join_sidecar.write_text(json.dumps({**original_sidecar, "rows": identity_rows}), encoding="utf-8")
+        checked = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+        assert (checked.returncode == 0) == expected, (identity_rows, checked.stdout, checked.stderr)
+    join_sidecar.write_text(json.dumps(original_sidecar), encoding="utf-8")
+
     # A legitimate logcat prefix is not license to accept mismatched bytes.
     wrong_digest = synthetic_events[0].replace(provider_sha, "d" * 64)
     join_log.write_text("\n".join(

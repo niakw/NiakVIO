@@ -29,7 +29,19 @@ function main(){
   if(sidecar.sourceNiakvioSha!==sourceSha||sidecar.provider!==provider||sidecar.fixture!==fixture)throw new Error('sidecar scope mismatch');
   if(sidecar.proofAuthority!==false||sidecar.publicationAuthority!==false||sidecar.nativePlaybackAuthority!==false||sidecar.rawAddressRetained!==false)throw new Error('sidecar authority mismatch');
   if(!shaOk(sidecar.providerArtifactSha256))throw new Error('sidecar provider digest missing');
-  const identityByStream=new Map((sidecar.rows||[]).filter(r=>r&&shaOk(r.streamSha256)).map(r=>[r.streamSha256,r]));
+  if(!Array.isArray(sidecar.rows))throw new Error('invalid sidecar rows');
+  const identityByStream=new Map();
+  for(const row of sidecar.rows){
+    if(!row||!shaOk(row.streamSha256)||!['match','unknown','contradiction'].includes(row.status))throw new Error('invalid sidecar identity row');
+    const previous=identityByStream.get(row.streamSha256);
+    if(previous&&previous.status!==row.status){
+      // A shared address may have conflicting identity observations. A later
+      // positive observation cannot overwrite an unresolved contradiction.
+      identityByStream.set(row.streamSha256,{status:'conflict'});
+    }else if(!previous){
+      identityByStream.set(row.streamSha256,row);
+    }
+  }
   const lines=fs.readFileSync(a.log,'utf8').split(/\r?\n/);
   let loadedDigest='';
   const nativeRows=new Map();
