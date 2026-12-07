@@ -341,12 +341,12 @@ def native_log(*, loaded_sha=provider_sha, row_sha=stream_sha, transport_status=
     return "\n".join([
         f"FIELD_NATIVE_PROVIDER_LOAD_RESULT client=tv fixture={fixture} provider64={b64(provider)} "
         f"manifest_enabled=true runtime_enabled=true code_sha256={loaded_sha} metadata_match=true",
-        f"FIELD_NATIVE_ROW client=tv fixture={fixture} provider64={b64(provider)} index=0 "
+        f"FIELD_NATIVE_ROW client=tv fixture={fixture} provider64={b64(provider)} request_type=anime index=0 "
         f"stream_sha256={row_sha} title64={b64('Jujutsu Kaisen')}",
-        f"FIELD_NATIVE_PLAYER client=tv fixture={fixture} provider64={b64(provider)} index=0 "
+        f"FIELD_NATIVE_PLAYER client=tv fixture={fixture} provider64={b64(provider)} request_type=anime index=0 "
         "state=ready engine=nuvio-tv-production production_surface=true diagnostic_played=true "
         "failure_stage=none http_status=0 video_width=864 video_height=488 audio_track_count=-1",
-        f"FIELD_NATIVE_TRANSPORT client=tv fixture={fixture} provider64={b64(provider)} "
+        f"FIELD_NATIVE_TRANSPORT client=tv fixture={fixture} provider64={b64(provider)} request_type=anime index=0 "
         f"state={'ok' if transport_status == 200 else 'dead'} kind=hls status={transport_status} extm3u={'true' if extm3u else 'false'}",
         "",
     ])
@@ -384,5 +384,12 @@ transport_dead = run_join(base_sidecar, native_log(transport_status=403, extm3u=
 assert transport_dead.returncode != 0
 assert "exact_stream_join=true" in transport_dead.stdout
 assert "transport_verified=false" in transport_dead.stdout and "complete=false" in transport_dead.stdout
+
+# Old logs lacking a canonical route/index must remain insufficient proof.
+legacy = run_join(base_sidecar, native_log().replace("request_type=anime ", ""))
+assert legacy.returncode != 0 and "invalid_native_route/index" in legacy.stderr
+missing_index = run_join(base_sidecar, native_log().replace(
+    "request_type=anime index=0 state=", "request_type=anime state="))
+assert missing_index.returncode != 0 and "invalid_native_route/index" in missing_index.stderr
 
 print("native targeted residential transport workflow contract passed")
