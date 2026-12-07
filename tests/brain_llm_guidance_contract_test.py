@@ -165,6 +165,52 @@ assert validate_public(valid, fingerprint(valid))[0] == valid
 assert validated_public_or_empty({**valid, "roleOrder": [{}]}, "a"*64) == {}
 assert validated_public_or_empty(valid, "a"*64) == {}
 
+# Missing experiment is legitimate; explicit malformed values are not.
+assert from_proposal(None, strategy="") == from_proposal({}, strategy="")
+assert from_proposal({"role_order": ["PLAYER", "player", "api"]}, strategy="")["roleOrder"] == ["player", "api"]
+for invalid_proposal in ("text", [], 4, True):
+    try:
+        from_proposal(invalid_proposal, strategy="")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(("non-object experiment accepted", invalid_proposal))
+for field, invalid in [
+    ("terminal_only", "false"), ("max_depth", None),
+    ("route_policy", None), ("route_policy", False), ("route_policy", ""),
+    ("recipe_policy", None), ("recipe_policy", 0), ("role_order", ""),
+    ("role_order", []), ("role_order", [None]), ("role_order", [{}]),
+    ("role_order", "api"), ("max_pages", "24"), ("unrecognized", 1),
+]:
+    try:
+        from_proposal({field: invalid}, strategy="search-detail-player-terminal-traversal")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(("malformed experiment accepted", field, invalid))
+try:
+    from_proposal({1: "other"}, strategy="")
+except ValueError:
+    pass
+else:
+    raise AssertionError("non-string experiment key accepted")
+
+# One malformed row must neither crash the cohort nor hide a later valid row
+# (including a healthy second proposal for the same provider/profile).
+for malformed in [
+    {"max_depth": None}, {"max_depth": float("inf")},
+    {"terminal_only": "false"}, {"route_policy": ""},
+    {"role_order": [{}]}, {"role_order": []},
+]:
+    bad = {**rows[0], "proposal": {**rows[0]["proposal"], "experiment": malformed}}
+    recovered = mod.sanitize([bad, None, rows[0]], source_sha="a"*40, brain_llm_sha="b"*40, min_confidence=.8)
+    assert recovered["providerCount"] == 1 and len(recovered["rows"]) == 1, (malformed, recovered)
+    assert recovered["rows"][0]["experimentFingerprint"] == row["experimentFingerprint"], recovered
+for malformed in [None, "text", 7, []]:
+    bad = {**rows[0], "proposal": {**rows[0]["proposal"], "experiment": malformed}}
+    recovered = mod.sanitize([bad, rows[0]], source_sha="a"*40, brain_llm_sha="b"*40, min_confidence=.8)
+    assert len(recovered["rows"]) == 1, (malformed, recovered)
+
 print("Brain LLM guidance contract passed")
 
 
