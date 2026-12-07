@@ -66,9 +66,37 @@ by_provider = {
     for row in synthetic
     if isinstance(row, dict)
 }
-assert set(by_provider) == queue, {
-    "missing": sorted(queue - set(by_provider)),
-    "extra": sorted(set(by_provider) - queue),
+# Distinguish an unclassified census symptom from a classified row lost by
+# the planner. Neither is readiness, and neither may be silently dropped.
+missing = queue - set(by_provider)
+extra = set(by_provider) - queue
+unclassified = {
+    provider for provider in missing
+    if not meta._status_failure(provider_rows[provider])
+}
+classified_missing = missing - unclassified
+for provider in sorted(missing):
+    source = provider_rows[provider]
+    print(
+        "FIELD_BRAIN_FORCE_READINESS_BLOCKED " + json.dumps({
+            "provider": provider,
+            "status": source.get("status"),
+            "issue": source.get("dominantIssue"),
+            "evidenceDepth": source.get("evidenceDepth") or [],
+            "reason": (
+                "causal_classification_missing" if provider in unclassified
+                else "classified_candidate_missing"
+            ),
+            "mutationAuthority": False,
+            "publicationAuthority": False,
+        }, sort_keys=True),
+        flush=True,
+    )
+assert not missing and not extra, {
+    "missing": sorted(missing),
+    "extra": sorted(extra),
+    "unclassified": sorted(unclassified),
+    "classified_missing": sorted(classified_missing),
 }
 
 expected_focus = {
