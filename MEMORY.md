@@ -1,3 +1,9 @@
+## 2026-12-07 — Bound repair census Actions run step without weakening safety gate
+
+- CORE Gate [47902944093](https://github.com/niakw/NiakVIO/actions/runs/47902944093) at `4e2179c1` failed the strict `provider_recognition_workflow_run_limit_test.py` budget: repair census `run` block 20,621 characters against a 20,500 safety limit. Earlier workflow architecture contracts in the same job had passed.
+- Moved only the single-representative architecture FORCE oracle selector into `scripts/select_force_architecture_oracle.sh`, retaining source-pinned family planner, max one cohort, max one provider, Learning memory and jq fail-closed representative filter. The canonical Repair census, evidence preservation, fallback dispatch and FORCE gates remain in the original workflow step.
+- Extended the workflow run-budget contract to assert the external selector call, the singleton/fail-closed planner contract, Bash syntax and rejection of missing cohort input. Provider bytes, 4 manifests, Brain-LLM pin and playability verdicts are unchanged. This corrects control-plane maintenance only; **0 provider repairs / 0 new official-client decodes**, pending exact new commit CI.
+
 ## 2026-12-07 — Fail-closed numeric causal telemetry for Learning portfolios
 
 - Shared `brain_causal_followup.py` previously converted nonfinite Python numeric telemetry with `int()` without catching `OverflowError`, and directly converted `stageRankDelta` in three frontier paths. A single malformed counter could abort the family instead of remaining non-executable diagnostic debt.

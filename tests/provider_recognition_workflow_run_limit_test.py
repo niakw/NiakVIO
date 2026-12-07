@@ -24,4 +24,14 @@ assert sizes and any(line>1500 for line, _ in sizes), "canonical evidence run st
 source=file.read_text(encoding="utf-8")
 assert "bash scripts/persist_repair_race_evidence.sh" in source
 assert 'if [ "$force_candidate_applied" = "1" ]; then exit 1; fi' in source
+assert 'bash scripts/select_force_architecture_oracle.sh "$1"' in source
+oracle=ROOT/"scripts/select_force_architecture_oracle.sh"
+assert oracle.is_file()
+oracle_source=oracle.read_text(encoding="utf-8")
+assert "--max-cohorts 1 --max-family-providers 1" in oracle_source
+assert "jq -er '.cohorts[0] | select(.cohortProviderCount == 1) | .provider // empty'" in oracle_source
+assert "select(.cohortProviderCount == 1)" in oracle_source
+import subprocess
+assert subprocess.run(["bash","-n",str(oracle)],check=False,capture_output=True).returncode == 0
+assert subprocess.run(["bash",str(oracle)],check=False,capture_output=True).returncode == 2
 print("Recognition Actions run 21k budget + safe evidence fallback passed",sizes[-3:])

@@ -1842,19 +1842,7 @@ jobs:
           # Reuse the family/recency planner; never pass a comma-separated
           # Repair debt cohort into a single architecture attempt.
           select_force_oracle() {
-            local candidates="$1"
-            local report="${RUNNER_TEMP}/force-architecture-oracle-${GITHUB_RUN_ID}.json"
-            local args=(python scripts/plan_learning_family_dispatch.py
-              --providers "$candidates"
-              --batch-plan automation/provider-repair-batch-plan-latest.json
-              --status automation/provider-census-status.json
-              --max-cohorts 1 --max-family-providers 1
-              --output "$report")
-            if [ -s "${RUNNER_TEMP}/brain-learning-latest.json" ]; then
-              args+=(--learning-memory "${RUNNER_TEMP}/brain-learning-latest.json")
-            fi
-            "${args[@]}" >&2
-            jq -er '.cohorts[0] | select(.cohortProviderCount == 1) | .provider // empty' "$report"
+            bash scripts/select_force_architecture_oracle.sh "$1"
           }
 
           tmp="${RUNNER_TEMP}/repair-census-${GITHUB_RUN_ID}"
