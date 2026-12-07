@@ -957,6 +957,9 @@ with tempfile.TemporaryDirectory() as tmp:
                     "signature":"sig",
                     "profile":"adaptive_runtime_recovery",
                     "experimentVariant":variant,
+                    "executionObserved":True,
+                    "causalExerciseObserved":True,
+                    "lastOutcome":"rejected",
                     "failures":1,
                     "consecutiveFailures":1,
                     "successes":0,
@@ -977,6 +980,13 @@ with tempfile.TemporaryDirectory() as tmp:
             }
         }
         assert mod.exhausted_from_negative_memory(just_exhausted)=={"a"}
+        # The same five historical failures without an executable-child
+        # receipt are not proof that any current strategy was exhausted.
+        unexecuted=json.loads(mod.REPAIR_MEMORY.read_text(encoding="utf-8"))
+        for row in unexecuted["entries"]:
+            row.pop("executionObserved")
+        mod.REPAIR_MEMORY.write_text(json.dumps(unexecuted),encoding="utf-8")
+        assert mod.exhausted_from_negative_memory(just_exhausted)==set()
     finally:
         mod.REPAIR_MEMORY,mod.BRAIN_POLICY=old_memory,old_policy
 

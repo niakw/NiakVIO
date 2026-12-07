@@ -1,3 +1,9 @@
+## 2026-12-07 — Live FORCE Gate regression and fixture correction
+
+- The source-pinned integrated FORCE run [47894631874](https://github.com/niakw/NiakVIO/actions/runs/47894631874), at `404658b8`, reached `Prove one canonical Learn Force repair implementation` and **failed before executing a provider**. Traceback: `tests/provider_brain_repair_orchestrator_test.py:979` asserted that five negative-memory variants exhausted `a`, but supplied **no `executionObserved` receipts**, which the new current-byte scheduler correctly rejects.
+- The synthetic exhaustion witness now supplies `executionObserved=true`, `causalExerciseObserved=true`, `lastOutcome=rejected`, then removes the execution receipt and proves the same five entries are **not** exhaustion. No weakening of the Brain guard. Provider functional improvement = **0**, native playback = **0** for that aborted run.
+- Run `47894631874` concurrently committed census-only `b6f7f1d2`; this retry is parented on that HEAD to preserve the published census, not on the original trigger SHA. The explicit three-provider trigger is incremented only after fixing the false historical fixture expectation. Do not treat the previous failed workflow as a provider experiment.
+
 ## 2026-12-07 — Source-pinned Qwen representative FORCE + canonical Repair dispatch
 
 - Operator-owned run trigger `.github/triggers/provider-recognition-repair-v6.json` updated on main to target `french-manga,corsflix,moiflix` (current repairQueue). Qwen run `47888518177` completed SUCCESS, source `df8db9ed0cb7b75ae66463d24c2c57fef133eaaa`, validated Brain `2a58bd44a2052e04cec162e3f54b58a5b774c645`, complete guidance branch `niakvio-guidance` in Brain-LLM. Two advisor rows + three Force candidates, not repairs.
