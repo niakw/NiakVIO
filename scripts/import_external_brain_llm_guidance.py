@@ -59,11 +59,10 @@ def provider_materialization_scope(root:Path,source_sha:str,current_sha:str)->di
  return scope
 
 def is_executed_negative_experiment(row:dict[str,Any])->bool:
- # Old memory could debit a selected but unavailable profile as a failure.
- # An explicit non-execution signal overrides these stale counters. Preserve
- # legacy executed failures that predate executionObserved, but never infer
- # an execution from profile_unavailable alone.
- if row.get("executionObserved") is False:return False
+ # The experiment blacklist is execution evidence, not a generic failure
+ # counter. Legacy rows without an explicit executed-child receipt are still
+ # available as planning history, but cannot veto an executable hypothesis.
+ if row.get("executionObserved") is not True:return False
  outcome=str(row.get("lastOutcome") or "").strip().casefold().replace("-","_")
  if outcome in {"accepted","verified","success"}:return False
  # No executable child exists for either outcome, even if a legacy writer
