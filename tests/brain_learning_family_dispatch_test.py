@@ -327,6 +327,7 @@ exit 2
         "ELIGIBLE_CSV": "invalid,healthy",
         "RUNNER_TEMP": str(tmp),
         "LEARNING_SELECTION": str(selection),
+        "GH_MOCK_CALLS": str(calls),
     })
     observed = subprocess.run(
         ["bash", str(dispatch_script)],
