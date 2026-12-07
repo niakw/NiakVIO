@@ -18,27 +18,38 @@ DEFAULTS={
  "discover-api-from-current-page-and-bundles":{"route_policy":"owned_plus_peer_generic","recipe_policy":"current_plus_provider_peer","role_order":["search","api","detail","player","source","episode","other"],"document_request_mining":True,"max_depth":4,"max_pages":28,"max_embeds":20,"max_recipe_passes":4},
 }
 def _bounded(value:Any,lo:int,hi:int,default:int)->int:
- if value is None: return default
  if isinstance(value,bool) or not isinstance(value,int): raise ValueError("experiment budget must be an integer")
  return max(lo,min(hi,value))
 def _boolean(value:Any)->bool:
  if not isinstance(value,bool): raise ValueError("experiment flag must be a boolean")
  return value
+def _policy(value:Any,allowed:set[str],label:str)->str:
+ if not isinstance(value,str): raise ValueError("experiment "+label+" must be a string")
+ normalized=value.strip().casefold()
+ if normalized not in allowed: raise ValueError("invalid experiment "+label)
+ return normalized
 def from_proposal(value:Any,*,strategy:str)->dict[str,Any]:
- src=value if isinstance(value,dict) else {}
+ # An absent experiment uses a strategy default; explicit malformed fields must
+ # not be converted to defaults, as that changes the experiment fingerprint.
+ if value is None: src={}
+ elif isinstance(value,dict): src=value
+ else: raise ValueError("experiment proposal must be an object")
+ if any(not isinstance(key,str) for key in src): raise ValueError("experiment keys must be strings")
  extra=set(src)-RAW_KEYS
  if extra: raise ValueError("unexpected experiment fields: "+",".join(sorted(extra)))
  default=dict(DEFAULTS.get(strategy) or {})
- route=str(src.get("route_policy") or default.get("route_policy") or "owned_only").strip().casefold()
- recipe=str(src.get("recipe_policy") or default.get("recipe_policy") or "current_only").strip().casefold()
- if route not in ROUTE_POLICIES or recipe not in RECIPE_POLICIES: raise ValueError("invalid experiment policy")
- raw_roles=src.get("role_order");raw_roles=raw_roles if isinstance(raw_roles,list) else default.get("role_order") or list(ROLES)
+ route=_policy(src["route_policy"] if "route_policy" in src else default.get("route_policy","owned_only"),ROUTE_POLICIES,"route policy")
+ recipe=_policy(src["recipe_policy"] if "recipe_policy" in src else default.get("recipe_policy","current_only"),RECIPE_POLICIES,"recipe policy")
+ if "role_order" in src:
+  raw_roles=src["role_order"]
+  if not isinstance(raw_roles,list) or not raw_roles: raise ValueError("experiment role order must be a nonempty list")
+ else: raw_roles=default.get("role_order") or list(ROLES)
  roles=[]
  for raw in raw_roles:
-  role=str(raw or "").strip().casefold()
+  if not isinstance(raw,str): raise ValueError("experiment role must be a string")
+  role=raw.strip().casefold()
   if role not in ROLES: raise ValueError("invalid experiment role")
   if role not in roles:roles.append(role)
- if not roles:roles=list(ROLES)
  return {
   "routePolicy":route,"recipePolicy":recipe,"roleOrder":roles[:7],
   "terminalOnly":_boolean(src.get("terminal_only",default.get("terminal_only",False))),
