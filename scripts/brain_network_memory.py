@@ -197,16 +197,19 @@ _RESPONSE_FIELD = re.compile(
 )
 
 
+MAX_EXACT_INTEGER = (1 << 53) - 1  # Shared with JS Number.isSafeInteger.
+
+
 def _strict_integer_telemetry(value: object) -> int | None:
-    """Parse only exact integer telemetry; malformed counts cannot attest work."""
+    """Reject nonexact numeric telemetry before it can attest network work."""
     if value is None:
         return 0
     if isinstance(value, bool):
         return None
     if isinstance(value, int):
-        return value
+        return value if abs(value) <= MAX_EXACT_INTEGER else None
     if isinstance(value, float):
-        if not value.is_integer():
+        if not value.is_integer() or abs(value) > MAX_EXACT_INTEGER:
             return None
         return int(value)
     if isinstance(value, str):
@@ -214,9 +217,10 @@ def _strict_integer_telemetry(value: object) -> int | None:
         if not re.fullmatch(r"[+-]?[0-9]+", token):
             return None
         try:
-            return int(token)
+            number = int(token)
         except (ValueError, OverflowError):
             return None
+        return number if abs(number) <= MAX_EXACT_INTEGER else None
     return None
 
 

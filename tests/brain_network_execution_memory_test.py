@@ -17,7 +17,8 @@ from brain_network_memory import sanitize_network_execution_delta, sanitize_netw
 
 # Persisted Brain memory must not convert malformed network counters into
 # apparently executed requests or causal rank advancement.
-for malformed in (True, False, 2.5, -0.5, "1_2", "1.5", "", float("inf"), float("nan"), {}, []):
+for malformed in (True, False, 2.5, -0.5, "1_2", "1.5", "", float("inf"), float("nan"),
+                  1e308, 1 << 53, str(1 << 53), {}, []):
     invalid_summary = sanitize_network_execution_summary({
         "providerRequestCount": malformed,
         "successfulProviderRequestCount": malformed,

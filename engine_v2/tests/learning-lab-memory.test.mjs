@@ -429,7 +429,7 @@ numericPrior.experimentMemory.entries.push({
   lastSeenAt: '2026-12-07T20:00:00Z',
   networkExecutionSummary: {
     providerRequestCount: true, successfulProviderRequestCount: 2.5,
-    networkFailureCount: '1_2',
+    networkFailureCount: 9007199254740992,
     statusBuckets: { '2xx': true, '4xx': 2.5 },
     deepestStage: 'player', stages: ['player'], responseKinds: ['html'],
     successfulPlayerResponseCount: true,
@@ -489,6 +489,8 @@ const malformedNumeric = latest.experimentMemory.entries.find(row =>
   row.providerId === 'malformed-network-memory');
 assert.ok(malformedNumeric, 'executed synthetic numeric evidence should be retained');
 assert.equal(malformedNumeric.networkExecutionSummary.providerRequestCount, 0);
+assert.equal(malformedNumeric.networkExecutionSummary.networkFailureCount, 0,
+  'unsafe JS numeric integers cannot be treated as measured requests');
 assert.equal(malformedNumeric.networkExecutionSummary.successfulProviderRequestCount, 0);
 assert.equal(malformedNumeric.networkExecutionSummary.statusBuckets['2xx'], 0);
 assert.equal(malformedNumeric.networkExecutionSummary.successfulPlayerResponseCount, 0);

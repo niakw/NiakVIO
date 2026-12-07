@@ -1,3 +1,9 @@
+## 2026-12-07 — Enforce cross-runtime safe-integer range on Brain telemetry
+
+- Python's earlier exact-integer parser still accepted mathematically integer-valued but *inexact* huge floating-point numbers (e.g. `1e308`) and oversized integer strings. The Brain memory sanitizer would cap these as positive executed request counts, whereas Node's `Number.isSafeInteger` correctly rejected them. That undermined the intended Python/Node provenance equivalence.
+- The canonical Python memory parser now rejects integers, floats and decimal integer strings outside signed JS-safe range `±(2^53−1)` before counter bounds or stage-rank interpretation. Tests check huge floats, integer objects and strings; the Node persisted-memory fixture also guards its own unsafe-integer path. Valid bounded and signed counts remain unchanged.
+- No provider, manifest, client, Brain-LLM pin, or publication gate changes. New certified provider repairs **0**; exact-SHA CI still pending.
+
 ## 2026-12-07 — Prioritize exercised player-script successor over stale generic 4xx Learning debt
 
 - `run_brain_learning_queue.py` selected `network_causal_followup` before `player_response_causal_followup` for every provider. A retained 4xx-heavy V2 document observation could therefore indefinitely outrank a separately executed, more specific player-script/bootstrap or continuation frontier in the same provider's negative memory, causing repetitive session hypotheses despite observed causal progression.
