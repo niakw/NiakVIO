@@ -335,7 +335,38 @@ try {
   assert.equal(wrongAudioLanguage.complete, false);
   assert.ok(wrongAudioLanguage.problems.some(row => row.startsWith('multi_audio_language_collapsed:')));
 
-  console.log('native evidence completeness execution-floor, quality, scope, numeric and rendition tests passed');
+
+  // Terminal observations must not be joined across indistinguishable retries.
+  const duplicateGood = routeRecords('movie', 2, 2);
+  const duplicateBadPlayer = routeRecords('movie', 1, 2);
+  const duplicateBadTransport = routeRecords('movie', 2, 1);
+  const duplicateMissingSubtitle = duplicateGood.map(row =>
+    row.startsWith('FIELD_NATIVE_PLAYER ') ? row.replace(' subtitle_track_languages64=ZnI', '') : row);
+  const duplicateTransportState = duplicateGood.map(row =>
+    row.startsWith('FIELD_NATIVE_TRANSPORT ') ? row.replace('state=ok', 'state=error') : row);
+  for (const [name, first, second, kind] of [
+    ['player-forward', duplicateBadPlayer, duplicateGood, 'player'],
+    ['player-reverse', duplicateGood, duplicateBadPlayer, 'player'],
+    ['transport-forward', duplicateBadTransport, duplicateGood, 'transport'],
+    ['transport-reverse', duplicateGood, duplicateBadTransport, 'transport'],
+    ['missing-player-field', duplicateMissingSubtitle, duplicateGood, 'player'],
+    ['different-transport-state', duplicateTransportState, duplicateGood, 'transport'],
+  ]) {
+    const result = assessNativeEvidence([writeLog(tmp, 'duplicate-' + name,
+      baseEvidence([...first, ...second], routePhases))]);
+    assert.equal(result.complete, false, name);
+    assert.ok(result.problems.includes('conflicting_media_observation:' + kind + ':tv:sinners-2025:test:movie:0'), name);
+    assert.equal(result.stats.ambiguousMediaProbes, 1);
+    assert.equal(result.stats.multiAudioVerified, 0);
+    assert.equal(result.stats.integratedSubtitleVerified, 0);
+  }
+  const exactDuplicates = assessNativeEvidence([writeLog(tmp, 'duplicate-identical',
+    baseEvidence([...duplicateGood, ...duplicateGood], routePhases))]);
+  assert.equal(exactDuplicates.complete, true, JSON.stringify(exactDuplicates.problems));
+  assert.equal(exactDuplicates.stats.ambiguousMediaProbes, 0);
+  assert.equal(exactDuplicates.stats.multiAudioVerified, 1);
+
+  console.log('native evidence completeness execution-floor, quality, scope, numeric, rendition and duplicate tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

@@ -202,6 +202,20 @@ function assessNativeEvidence(logPaths) {
   const repositoryHttpRequests = new Map();
   const repositoryHttpTerminal = new Map();
   const problems = [];
+  const playerObservations = new Map();
+  const transportObservations = new Map();
+  const ambiguousMediaKeys = new Set();
+  // These are terminal observations, not incremental telemetry. Without an
+  // attempt identifier, inconsistent terminal observations cannot be joined.
+  const recordObservation = (kind, map, key, f, names) => {
+    const signature = JSON.stringify(names.map(name => f[name] ?? null));
+    if (map.has(key) && map.get(key) !== signature) {
+      ambiguousMediaKeys.add(key);
+      problems.push(`conflicting_media_observation:${kind}:${key.replace(/\u0000/g, ':')}`);
+    } else {
+      map.set(key, signature);
+    }
+  };
   let readableLogs = 0;
   let frontendErrors = 0;
 
@@ -353,6 +367,11 @@ function assessNativeEvidence(logPaths) {
           );
         }
         const mediaKey = mediaProbeKey(client, fixture, provider, requestType(f), f.index);
+        recordObservation('player', playerObservations, mediaKey, f, [
+          'state', 'failure_stage', 'video_height', 'video_width', 'advertised_quality64',
+          'audio_track_count', 'audio_track_languages64', 'subtitle_track_count',
+          'subtitle_track_languages64', 'diagnostic_played', 'production_surface',
+        ]);
         playerStates.set(mediaKey, String(f.state || '').toLowerCase());
         if (Object.prototype.hasOwnProperty.call(f, 'audio_track_languages64')) playerAudioLanguages.set(mediaKey, audioLanguages(f.audio_track_languages64));
         if (Object.prototype.hasOwnProperty.call(f, 'subtitle_track_count')) playerSubtitleTracks.set(mediaKey, Number(f.subtitle_track_count));
@@ -373,6 +392,11 @@ function assessNativeEvidence(logPaths) {
           );
         }
         const mediaKey = mediaProbeKey(client, fixture, provider, requestType(f), f.index);
+        recordObservation('transport', transportObservations, mediaKey, f, [
+          'state', 'kind', 'status', 'extm3u', 'audio_track_count', 'audio_track_languages64',
+          'subtitle_track_count', 'subtitle_track_languages64', 'audio_variant_matrix64',
+          'subtitle_variant_matrix64',
+        ]);
         if (Object.prototype.hasOwnProperty.call(f, 'audio_track_languages64')) transportAudioLanguages.set(mediaKey, audioLanguages(f.audio_track_languages64));
         if (Object.prototype.hasOwnProperty.call(f, 'subtitle_track_count')) transportSubtitleTracks.set(mediaKey, Number(f.subtitle_track_count));
         if (Object.prototype.hasOwnProperty.call(f, 'subtitle_track_languages64')) transportSubtitleLanguages.set(mediaKey, trackLanguages(f.subtitle_track_languages64));
@@ -512,6 +536,8 @@ function assessNativeEvidence(logPaths) {
     ...playerAdvertisedQuality.keys(),
   ]);
   for (const key of mediaKeys) {
+    // Do not count a hybrid of different observations as verified.
+    if (ambiguousMediaKeys.has(key)) continue;
     const label = key.replace(/\u0000/g, ':');
     const state = playerStates.get(key) || '';
     const actualHeight = Number(playerVideoHeights.get(key) || 0);
@@ -629,6 +655,7 @@ function assessNativeEvidence(logPaths) {
       repositoryCacheHits: [...scopes.values()].reduce((sum, scope) => sum + scope.repositoryCacheHits, 0),
       repositoryHttpRequests: [...repositoryHttpRequests.values()].reduce((a, b) => a + b, 0),
       playerProbes: playersTerminal.size,
+      ambiguousMediaProbes: ambiguousMediaKeys.size,
       multiAudioExpected,
       multiAudioVerified,
       multiAudioLanguageExpected,
