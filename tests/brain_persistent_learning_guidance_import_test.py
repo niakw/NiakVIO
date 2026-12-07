@@ -133,6 +133,7 @@ v1["rows"]=[{k:v for k,v in v1["rows"][0].items() if k not in {"experiment","exp
 older,older_stats=mod.normalize(v1,current_sha=CURRENT,repo_root=ROOT)
 assert older["providerCount"]==0 and older["rows"]==[],older
 assert older_stats["legacyDiagnosticRows"]==1,older_stats
+assert older["legacyDiagnosticRowCount"]==1,older
 assert older["publicationAuthority"] is False and older["proofAuthority"] is False
 
 # CLI reuses both negative ledgers, not just the first one.

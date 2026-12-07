@@ -180,6 +180,7 @@ def normalize(
         "proofAuthority": False,
         "rawMutationContentRetained": False,
         "persistentLearningPrior": True,
+        "legacyDiagnosticRowCount": int(value.get("_legacyDiagnosticRowCount") or 0),
         "providerCount": len({canon(row.get("providerId")) for row in rows if canon(row.get("providerId"))}),
         "rows": rows,
     }

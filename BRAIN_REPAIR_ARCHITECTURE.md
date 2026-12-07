@@ -1,3 +1,7 @@
+### V1 profile-only guidance is diagnostic, not executable
+
+Any historical V1 row without an exact canonical experiment/fingerprint remains readable only as a **count** (`legacyDiagnosticRowCount`), not as an advisor profile or mutation program. The external and persistent importers emit no executable rows for such a payload; V2 exact fingerprints plus provider-byte source drift and negative execution memory are required to enter the planner. A V1 history entry cannot be silently materialized by choosing the installed default experiment. This prevents a false `llmAdvisorApplied` claim, not a certified provider repair.
+
 ## 2026-12-07 — Historical Learning guidance: exact provenance before any Repair retry
 
 The `brain-learning/proposals` branch is persistent **historical** memory; its previous `sourceSha` does not become the current Repair source simply because a workflow consumes its JSON. All consumers, including the fallback of `provider-recognition-repair-v6.yml`, must call `scripts/import_persistent_brain_learning_guidance.py`, not reimplement an inline parser. The shared importer checks explicit schema version, native confidence, exact canonical V2 experiment/fingerprint, valid Brain SHA and negative proof-authority flags, then consults the committed `source_drift`/provider materialization classifier. It filters changed providers and only *afterwards* rebinds eligible non-authoritative prior rows to the current source, preserving `sourcePersistentLearningSha` for audit.
