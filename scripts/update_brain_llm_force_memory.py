@@ -170,6 +170,12 @@ def merge(memory: dict[str, Any], evaluation: dict[str, Any]) -> dict[str, Any]:
     ]
     by_key: dict[tuple[str, str, str], dict[str, Any]] = {}
     for row in rows:
+        # Legacy ledgers are imported again by the next hosted run. Normalize
+        # their counters before storing them or using them as family priors;
+        # casting only in sorted()/validatedFamilies still persisted raw True.
+        for field in ("successes", "failures", "consecutiveFailures"):
+            if field in row:
+                row[field] = strict_count(row[field], 1000000)
         summary = row.get('lastMutationSummary') or []
         if summary and all(item.get('scope') == 'provider_bloc' for item in summary) \
                 and row.get('materializedMutationObserved') is not True:

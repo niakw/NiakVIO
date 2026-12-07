@@ -211,6 +211,10 @@ poisoned = {**three["entries"][0], "successes": True, "failures": 1e308,
             "consecutiveFailures": float("inf")}
 filtered = mod.merge({"entries": [poisoned]}, {})
 assert filtered["validatedFamilyCount"] == 0
+assert filtered["entries"][0]["successes"] == 0, filtered
+assert filtered["entries"][0]["failures"] == 0, filtered
+assert filtered["entries"][0]["consecutiveFailures"] == 0, filtered
+assert mod.merge(filtered, {})["entries"][0]["successes"] == 0
 assert mod.merge({"entries": [poisoned]}, failed)["entries"][0]["failures"] == 1
 assert mod.safe_repair_family({"version": float("inf"), "key": "1"*64})["version"] == 1
 

@@ -1,3 +1,8 @@
+## 2026-12-07 — Sanitize historical FORCE count bytes before re-persistence
+
+- Follow-up to `3aca0644`: although strict counts prevented invalid historical `successes=True` from building a validated-family prior, the original malformed values still survived unmodified in the emitted `entries` and could be consumed by another Learning component. The Force memory merge now normalizes incoming historical successes/failures/consecutiveFailures at the read boundary, in addition to validating new evaluations and prior aggregation.
+- Tests require all three poisoned legacy counters to persist as zero and remain zero across a second merge. Valid bounded integer history keeps its meaning. No manifests, providers, official client code, or proof gates altered. Certified repairs **0**. Exact-SHA Python test and CI still required.
+
 ## 2026-12-07 — Reject false positive Force coverage in persisted Brain-LLM memory
 
 - The shared FORCE memory writer `scripts/update_brain_llm_force_memory.py` still interpreted booleans, fractional values, underscore strings and huge/nonfinite counters as plausible stream totals, exploration counters or video heights via `int(raw or 0)`. Nonfinite floats could also raise `OverflowError` and abort a whole FORCE ledger; malformed historical success counts could give a false validated-family prior.
