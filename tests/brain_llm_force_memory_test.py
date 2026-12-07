@@ -169,4 +169,49 @@ assert retried['entries'][0]['materializedMutationObserved'] is True
 assert mod.merge(retried, {})['entries'][0]['executionObserved'] is True
 assert mod.merge({'entries': []}, {**verified, 'rows': [{**verified['rows'][0],
     'materializedMutationObserved': False}]})['entries'] == []
+# Invalid model/harness metrics may not become recorded stream gains, variant
+# quality, executed trials or a validated memory prior.
+bad = {
+    "streamsReturned": True, "streamsPlayable": 2.5,
+    "identityContradictions": "1_2",
+    "variantCoverage": {
+        "qualityHeights": [True, False, 720.5, float("inf"), float("nan"),
+                           1080.0, "720", "1_080", 4321, [], {}],
+        "announcedQualityHeights": [1e308, 480, "1080"],
+        "maxPlayableHeight": 1e308,
+        "announcedPlayerCandidates": 1 << 53,
+        "announcedVariantCandidates": str(1 << 53),
+        "exploredPlayerRequests": "2.5",
+    },
+}
+clean = mod.safe_coverage_summary(bad)
+assert clean["streamsReturned"] == 0, clean
+assert clean["streamsPlayable"] == 0, clean
+assert clean["identityContradictions"] == 0, clean
+assert clean["qualityHeights"] == [720, 1080], clean
+assert clean["announcedQualityHeights"] == [480, 1080], clean
+assert clean["maxPlayableHeight"] == 0, clean
+assert clean["announcedPlayerCandidates"] == 0, clean
+assert clean["announcedVariantCandidates"] == 0, clean
+assert clean["exploredPlayerRequests"] == 0, clean
+assert mod.strict_count("16") == 16
+assert mod.strict_count(3.0) == 3
+assert mod.strict_count(-8) == 0
+for invalid in (True, False, 1.5, "1_2", "1.5", float("inf"), float("nan"),
+                1e308, 1 << 53, str(1 << 53), {}, []):
+    assert mod.strict_count(invalid) == 0, invalid
+malformed = {**failed, "rows": [{**failed["rows"][0], "baseline": bad,
+                               "candidate": bad, "mutationContextFingerprint": "0"*64}]}
+sanitized = mod.merge({"entries": []}, malformed)
+entry = sanitized["entries"][0]
+assert entry["lastBaselineCoverage"]["streamsPlayable"] == 0
+assert entry["lastCoverageDelta"]["streamsPlayable"] == 0
+# A malformed historical counter must never create a positive validated family.
+poisoned = {**three["entries"][0], "successes": True, "failures": 1e308,
+            "consecutiveFailures": float("inf")}
+filtered = mod.merge({"entries": [poisoned]}, {})
+assert filtered["validatedFamilyCount"] == 0
+assert mod.merge({"entries": [poisoned]}, failed)["entries"][0]["failures"] == 1
+assert mod.safe_repair_family({"version": float("inf"), "key": "1"*64})["version"] == 1
+
 print("Brain LLM Force candidate memory tests passed, including unverified legacy v3 Bloc reclassification")

@@ -1,3 +1,9 @@
+## 2026-12-07 — Reject false positive Force coverage in persisted Brain-LLM memory
+
+- The shared FORCE memory writer `scripts/update_brain_llm_force_memory.py` still interpreted booleans, fractional values, underscore strings and huge/nonfinite counters as plausible stream totals, exploration counters or video heights via `int(raw or 0)`. Nonfinite floats could also raise `OverflowError` and abort a whole FORCE ledger; malformed historical success counts could give a false validated-family prior.
+- A shared canonical JS-safe exact-integer parser now bounds request/stream/variant/height metrics and persisted positive/negative history counts. Invalid readings become zero, never positive experimental progress. Heights accept only valid whole numbers, retaining legitimate 480/720/1080/2160 renditions. The fixture checks invalid counters through `merge()` and demonstrates that a malformed historical `successes=True` cannot create a validated family.
+- This is persistence/provenance hygiene, not new media extraction, native reader acceptance or repaired provider proof. No provider/manifest/Brain gitlink mutations. **0 new certified provider repairs**, exact-SHA CI pending.
+
 ## 2026-12-07 — Scope Learning causal follow-up ordering to current provider bytes
 
 - On `c447b613`, the priority selector read historical negative-memory rows for a provider even when their `parentArtifactSha256` did not match the live Repair source. Older executed player-script observations could override the correct causal hint for a newer implementation before downstream strategy guards acted. This is a strategy-selection risk, not a validated provider breakage.

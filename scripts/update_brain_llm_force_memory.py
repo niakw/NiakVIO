@@ -15,6 +15,32 @@ from pathlib import Path
 from typing import Any
 
 FP64 = re.compile(r"^[0-9a-f]{64}$")
+EXACT_INT_MAX = (1 << 53) - 1  # Same provenance boundary as Node Number.isSafeInteger.
+
+
+def strict_count(value: Any, limit: int = 100000) -> int:
+    """Invalid/missing telemetry is unobserved, never positive activity."""
+    if value is None or isinstance(value, bool):
+        return 0
+    if isinstance(value, int):
+        number = value
+    elif isinstance(value, float):
+        if not value.is_integer() or abs(value) > EXACT_INT_MAX:
+            return 0
+        number = int(value)
+    elif isinstance(value, str):
+        token = value.strip()
+        if not re.fullmatch(r"[+-]?[0-9]+", token):
+            return 0
+        try:
+            number = int(token)
+        except (ValueError, OverflowError):
+            return 0
+    else:
+        return 0
+    if abs(number) > EXACT_INT_MAX:
+        return 0
+    return max(0, min(number, limit))
 
 
 def canon(value: object) -> str:
@@ -35,7 +61,7 @@ def safe_repair_family(value: Any) -> dict[str, Any]:
     if not FP64.fullmatch(key):
         return {}
     allowed = {
-        "version": max(1, int(value.get("version") or 1)),
+        "version": max(1, strict_count(value.get("version"), 100))
         "key": key,
         "failure": canon(value.get("failure"))[:96],
         "status": canon(value.get("status"))[:64],
@@ -56,20 +82,11 @@ def safe_coverage_summary(value: Any) -> dict[str, Any]:
     if not isinstance(coverage, dict):
         coverage = {}
 
-    def non_negative_int(raw: Any, limit: int = 100000) -> int:
-        try:
-            return max(0, min(int(raw or 0), limit))
-        except (TypeError, ValueError):
-            return 0
-
     def heights(raw: Any) -> list[int]:
         out: set[int] = set()
         if isinstance(raw, list):
             for value in raw[:24]:
-                try:
-                    height = int(value or 0)
-                except (TypeError, ValueError):
-                    continue
+                height = strict_count(value, 4320)
                 if 144 <= height <= 4320:
                     out.add(height)
         return sorted(out)
@@ -80,15 +97,15 @@ def safe_coverage_summary(value: Any) -> dict[str, Any]:
         if canon(item)
     })
     result = {
-        "streamsReturned": non_negative_int(value.get("streamsReturned")),
-        "streamsPlayable": non_negative_int(value.get("streamsPlayable")),
-        "identityContradictions": non_negative_int(value.get("identityContradictions"), 1000),
+        "streamsReturned": strict_count(value.get("streamsReturned")),
+        "streamsPlayable": strict_count(value.get("streamsPlayable")),
+        "identityContradictions": strict_count(value.get("identityContradictions"), 1000),
         "qualityHeights": heights(coverage.get("qualityHeights")),
         "announcedQualityHeights": heights(coverage.get("announcedQualityHeights")),
-        "maxPlayableHeight": non_negative_int(coverage.get("maxPlayableHeight"), 4320),
-        "announcedPlayerCandidates": non_negative_int(coverage.get("announcedPlayerCandidates"), 10000),
-        "announcedVariantCandidates": non_negative_int(coverage.get("announcedVariantCandidates"), 10000),
-        "exploredPlayerRequests": non_negative_int(coverage.get("exploredPlayerRequests"), 10000),
+        "maxPlayableHeight": strict_count(coverage.get("maxPlayableHeight"), 4320),
+        "announcedPlayerCandidates": strict_count(coverage.get("announcedPlayerCandidates"), 10000),
+        "announcedVariantCandidates": strict_count(coverage.get("announcedVariantCandidates"), 10000),
+        "exploredPlayerRequests": strict_count(coverage.get("exploredPlayerRequests"), 10000),
         "reachableHostCount": min(256, len([
             item for item in (coverage.get("reachableHosts") or [])[:256]
             if str(item or "").strip()
@@ -208,12 +225,12 @@ def merge(memory: dict[str, Any], evaluation: dict[str, Any]) -> dict[str, Any]:
         if 'materializedMutationObserved' in result:
             row['materializedMutationObserved'] = result['materializedMutationObserved'] is True
         if accepted:
-            row["successes"] = int(row.get("successes") or 0) + 1
+            row["successes"] = strict_count(row.get("successes"), 1000000) + 1
             row["consecutiveFailures"] = 0
             row["lastOutcome"] = "accepted"
         else:
-            row["failures"] = int(row.get("failures") or 0) + 1
-            row["consecutiveFailures"] = int(row.get("consecutiveFailures") or 0) + 1
+            row["failures"] = strict_count(row.get("failures"), 1000000) + 1
+            row["consecutiveFailures"] = strict_count(row.get("consecutiveFailures"), 1000000) + 1
             row["lastOutcome"] = "rejected"
         row["lastReason"] = str(result.get("reason") or "")[:240]
         summary = safe_mutation_summary(result.get("mutationSummary"))
@@ -245,9 +262,9 @@ def merge(memory: dict[str, Any], evaluation: dict[str, Any]) -> dict[str, Any]:
     entries = sorted(
         by_key.values(),
         key=lambda row: (
-            -int(row.get("consecutiveFailures") or 0),
-            -int(row.get("failures") or 0),
-            -int(row.get("successes") or 0),
+            -strict_count(row.get("consecutiveFailures", 1000000),
+            -strict_count(row.get("failures", 1000000),
+            -strict_count(row.get("successes", 1000000),
             str(row.get("providerId") or ""),
             str(row.get("mutationFingerprint") or ""),
             str(row.get("mutationContextFingerprint") or ""),
@@ -258,7 +275,7 @@ def merge(memory: dict[str, Any], evaluation: dict[str, Any]) -> dict[str, Any]:
     for row in entries:
         if row.get('executionObserved') is False:
             continue
-        if int(row.get("successes") or 0) <= 0:
+        if strict_count(row.get("successes", 1000000) <= 0:
             continue
         family = safe_repair_family(row.get("repairFamily"))
         mechanism = canon(row.get("mechanismFamily"))[:160]
@@ -278,8 +295,8 @@ def merge(memory: dict[str, Any], evaluation: dict[str, Any]) -> dict[str, Any]:
                 "autoApply": False,
             }
             validated[key] = aggregate
-        aggregate["successCount"] += int(row.get("successes") or 0)
-        aggregate["failureCount"] += int(row.get("failures") or 0)
+        aggregate["successCount"] += strict_count(row.get("successes", 1000000)
+        aggregate["failureCount"] += strict_count(row.get("failures", 1000000)
         provider = canon(row.get("providerId"))
         if provider and provider not in aggregate["providers"]:
             aggregate["providers"].append(provider)
