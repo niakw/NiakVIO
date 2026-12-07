@@ -66,8 +66,10 @@ by_provider = {
     for row in synthetic
     if isinstance(row, dict)
 }
-# Distinguish an unclassified census symptom from a classified row lost by
-# the planner. Neither is readiness, and neither may be silently dropped.
+# The Workflow Gate validates *correct planner behavior*, not publication
+# readiness of a changing live census. Classified debt must be covered, while
+# an unclassified symptom is explicitly blocked from mutation and publication.
+# Never turn NO PROOF + timeout into an invented provider causal family.
 missing = queue - set(by_provider)
 extra = set(by_provider) - queue
 unclassified = {
@@ -92,12 +94,36 @@ for provider in sorted(missing):
         }, sort_keys=True),
         flush=True,
     )
-assert not missing and not extra, {
+# A classified executable provider disappearing from the plan is a structural
+# regression. An unclassified provider must instead remain blocked; the
+# operational readiness report stays incomplete until new causal evidence.
+assert not classified_missing and not extra, {
     "missing": sorted(missing),
     "extra": sorted(extra),
     "unclassified": sorted(unclassified),
     "classified_missing": sorted(classified_missing),
 }
+assert not (unclassified & set(by_provider)), "unclassified provider got an executable profile"
+
+# Pinned negative control: no-depth timeout is an observation gap, NOT a
+# transport mutation oracle. This must remain true even when the live queue
+# changes and Anime-Sama is no longer present in it.
+unknown_timeout = {
+    "repairQueue": ["unknown-timeout"],
+    "providers": [{
+        "provider": "unknown-timeout",
+        "status": "NO PROOF",
+        "dominantIssue": "timeout",
+        "evidenceDepth": ["anime=none"],
+    }],
+}
+assert not meta._status_failure(unknown_timeout["providers"][0])
+assert not meta.synthesize_rows(
+    census=unknown_timeout,
+    memory={"entries": [], "experimentMemory": {"entries": []}},
+    current_sha="a" * 40,
+    provider_artifact_sha256={"unknown-timeout": "b" * 64},
+), "an unclassified timeout must not create executable provider guidance"
 
 expected_focus = {
     "provider_transport_gap": "transport-first",
@@ -139,7 +165,7 @@ with tempfile.TemporaryDirectory(prefix="niakvio-runtime-focus-") as _tmp:
 runtime.CENSUS_STATUS_PATH = _original_census_path
 
 coverage = {}
-for provider in sorted(queue):
+for provider in sorted(by_provider):
     source = provider_rows[provider]
     failure = meta._status_failure(source)
     assert failure in meta.FAILURE_EXECUTORS, (provider, failure, source.get("status"), source.get("dominantIssue"))
@@ -196,8 +222,11 @@ for marker in (
 assert "Brain-generated runtime Blocs" in architecture
 
 print(
-    "Brain FORCE cohort offline readiness passed "
-    f"providers={len(queue)} families={','.join(sorted(current_families))}"
+    "FIELD_BRAIN_FORCE_COHORT_CONTRACT_OK "
+    f"classified={len(coverage)} unclassified_blocked={len(unclassified)} "
+    f"providers_in_queue={len(queue)} families={','.join(sorted(current_families))} "
+    f"full_operational_readiness={str(not unclassified).lower()} "
+    "publication_authority=false"
 )
 for provider, row in sorted(coverage.items()):
     print(
