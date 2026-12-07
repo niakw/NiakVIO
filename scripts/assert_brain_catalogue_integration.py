@@ -37,6 +37,49 @@ gitlink = subprocess.check_output(
 assert sha == gitlink, f"Brain pin/gitlink drift: pin={sha} gitlink={gitlink}"
 
 request = request_from_checkout(ROOT, "anime-sama")
+# A source probe is an exact-byte *historical* child of an official-TV
+# observation. Publishing a newer JS invalidates the historical parent;
+# it must never be treated as current evidence or a functional proof.
+current_bundle = (request.provider_context or {}).get("published_bundle") or {}
+current_digest = str(current_bundle.get("sha256") or "")
+assert re.fullmatch(r"[a-f0-9]{64}", current_digest), "current published JS digest unavailable"
+history = json.loads(
+    (ROOT / "automation/brain-catalogue-source-probe-history.json").read_text("utf-8")
+)
+historical_rows = [
+    row for row in history.get("rows") or []
+    if isinstance(row, dict) and row.get("providerId") == "anime-sama"
+    and re.fullmatch(r"[a-f0-9]{64}",
+                     str(row.get("parentNativeProviderArtifactSha256") or ""))
+]
+assert historical_rows, "catalogue history absent: cannot certify provenance rejection"
+current_parents = [
+    row for row in historical_rows
+    if row["parentNativeProviderArtifactSha256"] == current_digest
+]
+if not current_parents:
+    # Negative non-regression proof: no mismatched historical evidence enters
+    # the current request. This is NOT a successful source-contract replay.
+    assert not any(
+        observation.get("source") == "independent-catalogue-source-probe"
+        for observation in request.observations or []
+    ), "source-drift ledger was silently promoted into current Brain request"
+    assert request.failure_class != "media_extraction_gap", (
+        "historical html_player probe reclassified current JS without an exact parent"
+    )
+    assert pin.get("publicationAuthority") is False
+    assert pin.get("proofAuthority") is False
+    print(
+        "FIELD_BRAIN_CATALOGUE_ADAPTER_SOURCE_DRIFT"
+        f" brain_sha={sha[:12]} provider=anime-sama"
+        f" current_digest={current_digest[:16]}"
+        f" historical_parents={len(historical_rows)}"
+        " current_parent=false historical_probe_promoted=false"
+        " contract_negative_pass=true current_positive_probe=false"
+        " provider_mutation=false terminal_playback=false"
+    )
+    raise SystemExit(0)
+
 assert request.failure_class == "media_extraction_gap", (
     "current exact-parent html_player evidence did not refine the Brain causal owner: "
     + str(request.failure_class)
