@@ -134,6 +134,67 @@ def current_retest_validated(
         and (rows.get(provider) or {}).get("status") in {"FULL OK", "PARTIAL OK"}
     )
 
+def brain_attempt_funnel(brain: dict[str, Any]) -> dict[str, Any]:
+    """Summarize bounded exact-byte generations separately from acceptance.
+
+    Use only structural phases, canonical provider ids and allowlisted rejection
+    reasons. Never persist URLs, signatures, cookies or signed media addresses.
+    """
+    generated: set[str] = set()
+    rejected: set[str] = set()
+    generated_events = 0
+    rejected_events = 0
+    rejected_reasons: dict[str, int] = {}
+    allowed_reasons = {
+        "required_category_playable_proof", "safety_gate",
+        "identity_contradiction", "introduced_runtime_error",
+        "inferior_to_selected_variant",
+    }
+    for wave in (brain.get("waves") or [])[:6]:
+        if not isinstance(wave, dict):
+            continue
+        for batch in (wave.get("batches") or [])[:60]:
+            if not isinstance(batch, dict):
+                continue
+            inner = batch.get("brain") if isinstance(batch.get("brain"), dict) else {}
+            for row in (inner.get("attemptDiagnostics") or [])[:400]:
+                if not isinstance(row, dict):
+                    continue
+                provider = cid(row.get("provider"))
+                phase = str(row.get("phase") or "")
+                status = str(row.get("status") or "")
+                if not provider or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,80}", provider):
+                    continue
+                if phase == "attempts" and status == "generated":
+                    parent = str(row.get("parentSha256") or "")
+                    repair = str(row.get("repairSha256") or "")
+                    if not (re.fullmatch(r"[0-9a-f]{64}", parent)
+                            and re.fullmatch(r"[0-9a-f]{64}", repair)):
+                        continue
+                    generated.add(provider)
+                    generated_events += 1
+                elif phase == "rejected" and status == "degraded":
+                    rejected.add(provider)
+                    rejected_events += 1
+                    reason = str(row.get("reasonCode") or "").split(":", 1)[0]
+                    if reason not in allowed_reasons:
+                        reason = "other"
+                    rejected_reasons[reason] = rejected_reasons.get(reason, 0) + 1
+    return {
+        "generatedAttemptCount": generated_events,
+        "generatedProviders": sorted(generated),
+        "rejectedAttemptCount": rejected_events,
+        "rejectedProviders": sorted(rejected),
+        "rejectedReasonCounts": dict(sorted(rejected_reasons.items())),
+        "generatedAndRejectedProviders": sorted(generated & rejected),
+        "compiledProgramCount": len({
+            cid(value) for value in (brain.get("acceptedProgramCompiledProviders") or [])
+            if cid(value)
+        }),
+        "validatedRepairCount": int(brain.get("acceptedRepairCount") or 0),
+        "publicationAuthority": False,
+    }
+
 def run(*args: str, timeout: int | None = None) -> None:
     print("FIELD_PROVIDER_FAST_REPAIR_CMD " + " ".join(args), flush=True)
     subprocess.run(
@@ -441,6 +502,7 @@ def main() -> int:
         "brainLearningPreferredHandoffs": preferred_handoffs,
         "brainObservedInitialParentSha256ByProvider": observed_parents,
         "brainNoProgressReason": brain.get("noProgressReason"),
+        "brainAttemptFunnel": brain_attempt_funnel(brain),
         "proofValidationOnlyProviders": sorted({
             cid(x) for x in brain.get("proofValidationOnlyProviders") or [] if cid(x)
         }),
@@ -474,6 +536,7 @@ def main() -> int:
         "acceptedRepairCount": payload["brainAcceptedRepairCount"],
         "deferredToLearningSlotProviders": learn_handoff,
         "noProgressReason": payload["brainNoProgressReason"],
+        "brainAttemptFunnel": payload["brainAttemptFunnel"],
         "timeBudgetExhausted": payload["brainTimeBudgetExhausted"],
         "publicationAllowed": payload["publicationAllowed"],
     }

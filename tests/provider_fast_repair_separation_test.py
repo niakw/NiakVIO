@@ -54,6 +54,29 @@ for stale_state, stale_report in (
 assert "verified_provider_count" in SCRIPT.read_text(encoding="utf-8")
 assert "testedThisRun" in SCRIPT.read_text(encoding="utf-8")
 
+attempt_funnel = mod.brain_attempt_funnel({"waves": [{"batches": [{"brain": {
+    "attemptDiagnostics": [
+        {"provider": "controlled-one", "phase": "attempts", "status": "generated",
+         "parentSha256": "a" * 64, "repairSha256": "b" * 64},
+        {"provider": "controlled-one", "phase": "rejected", "status": "degraded",
+         "reasonCode": "required_category_playable_proof:movie"},
+        {"provider": "controlled-two", "phase": "attempts", "status": "generated",
+         "parentSha256": "", "repairSha256": "b" * 64},
+        {"provider": "controlled-two", "phase": "rejected", "status": "degraded",
+         "reasonCode": "https://private.invalid/?token=PRIVATE"},
+    ],
+}}]}], "acceptedProgramCompiledProviders": [], "acceptedRepairCount": 0})
+assert attempt_funnel["generatedAttemptCount"] == 1, attempt_funnel
+assert attempt_funnel["generatedProviders"] == ["controlled-one"]
+assert attempt_funnel["rejectedAttemptCount"] == 2, attempt_funnel
+assert attempt_funnel["generatedAndRejectedProviders"] == ["controlled-one"]
+assert attempt_funnel["rejectedReasonCounts"] == {"other": 1, "required_category_playable_proof": 1}
+assert attempt_funnel["compiledProgramCount"] == 0
+assert attempt_funnel["validatedRepairCount"] == 0
+assert attempt_funnel["publicationAuthority"] is False
+assert "private.invalid" not in json.dumps(attempt_funnel)
+assert mod.brain_attempt_funnel({})["generatedAttemptCount"] == 0
+
 status = {
     "repairQueue": ["a", "b"],
     "providers": [
