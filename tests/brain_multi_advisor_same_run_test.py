@@ -36,11 +36,27 @@ with tempfile.TemporaryDirectory() as tmp:
     original_memory = mod.REPAIR_MEMORY
     mod.REPAIR_MEMORY = memory
     try:
+        # A legacy failure count, however large, is not an executed negative.
+        memory.write_text(json.dumps({"entries": [{
+            "providerId": "mallumv",
+            "profile": "chain_terminal_extractor_v1",
+            "llmAdvisorExperimentFingerprint": "a"*64,
+            "consecutiveFailures": 99,
+        }]}), encoding="utf-8")
+        historical = mod.untried_advisor_fingerprints(["mallumv"], guidance)
+        assert historical["mallumv"] == {
+            ("chain_terminal_extractor_v1", "a"*64),
+            ("chain_terminal_extractor_v1", "b"*64),
+            ("chain_terminal_extractor_v1", "c"*64),
+        }, historical
         memory.write_text(json.dumps({"entries": [{
             "providerId": "mallumv",
             "profile": "chain_terminal_extractor_v1",
             "llmAdvisorExperimentFingerprint": "a"*64,
             "consecutiveFailures": 1,
+            "executionObserved": True,
+            "causalExerciseObserved": True,
+            "lastOutcome": "rejected",
         }]}), encoding="utf-8")
         remaining = mod.untried_advisor_fingerprints(["mallumv"], guidance)
         assert remaining["mallumv"] == {
@@ -54,12 +70,18 @@ with tempfile.TemporaryDirectory() as tmp:
                 "profile": "chain_terminal_extractor_v1",
                 "llmAdvisorExperimentFingerprint": "a"*64,
                 "consecutiveFailures": 1,
+            "executionObserved": True,
+            "causalExerciseObserved": True,
+            "lastOutcome": "rejected",
             },
             {
                 "providerId": "mallumv",
                 "profile": "chain_terminal_extractor_v1",
                 "llmAdvisorExperimentFingerprint": "b"*64,
                 "consecutiveFailures": 1,
+            "executionObserved": True,
+            "causalExerciseObserved": True,
+            "lastOutcome": "rejected",
             },
         ]}), encoding="utf-8")
         remaining = mod.untried_advisor_fingerprints(["mallumv"], guidance)
@@ -73,6 +95,9 @@ with tempfile.TemporaryDirectory() as tmp:
                 "profile": "chain_terminal_extractor_v1",
                 "llmAdvisorExperimentFingerprint": fp,
                 "consecutiveFailures": 1,
+            "executionObserved": True,
+            "causalExerciseObserved": True,
+            "lastOutcome": "rejected",
             } for fp in ("a"*64, "b"*64, "c"*64)
         ]}), encoding="utf-8")
         assert mod.untried_advisor_fingerprints(["mallumv"], guidance) == {}

@@ -41,6 +41,50 @@ assert ('movie','157336') in movie, movie
 assert {'anime'} == {key[0] for key in verify.strict_repair_fixture_contract(anime_id)}
 assert {'movie','tv'} == {key[0] for key in verify.strict_repair_fixture_contract(movie_tv_id)}
 
+# The Force sandbox stages the Global+France union, so the strict category
+# gate must recognize a France-only *published* provider without widening
+# Global or manufacturing an anime/live-action fixture. A disabled VF entry
+# and conflicting Global/VF publication must both fail closed.
+with tempfile.TemporaryDirectory() as directory:
+    temp=Path(directory)
+    (temp/'providers').mkdir()
+    (temp/'vf').mkdir()
+    (temp/'providers/france.js').write_text('/* provider fixture */', encoding='utf-8')
+    (temp/'health-config.json').write_text(
+        (ROOT/'health-config.json').read_text(encoding='utf-8'),
+        encoding='utf-8'
+    )
+    (temp/'manifest.json').write_text('{"scrapers":[]}', encoding='utf-8')
+    france_row={'id':'VF-ONLY', 'enabled':True,
+                'filename':'../providers/france.js',
+                'supportedTypes':['movie','tv']}
+    vf=temp/'vf/manifest.json'
+    vf.write_text(__import__('json').dumps({'scrapers':[france_row]}), encoding='utf-8')
+    with patch.object(verify,'ROOT',temp):
+        france_fixtures=verify.strict_repair_fixture_contract('vf-only')
+        assert {category for category,_id in france_fixtures}=={'movie','tv'}
+        assert ('movie','157336') in france_fixtures
+        assert ('tv','1396') in france_fixtures
+        vf.write_text(__import__('json').dumps({'scrapers':[
+            {**france_row,'enabled':False}
+        ]}), encoding='utf-8')
+        try:
+            verify.strict_repair_fixture_contract('vf-only')
+        except ValueError as exc:
+            assert str(exc)=='decoded_repair_provider_manifest_contract',exc
+        else:
+            raise AssertionError('disabled France-only provider got decoded authority')
+        vf.write_text(__import__('json').dumps({'scrapers':[france_row]}), encoding='utf-8')
+        (temp/'manifest.json').write_text(__import__('json').dumps({'scrapers':[{
+            **france_row, 'filename':'providers/global-other.js'
+        }]}), encoding='utf-8')
+        try:
+            verify.strict_repair_fixture_contract('vf-only')
+        except ValueError as exc:
+            assert str(exc)=='decoded_repair_provider_manifest_contract',exc
+        else:
+            raise AssertionError('conflicting Global/France assets admitted')
+
 # A disabled row must never be accepted as a newly repaired active provider,
 # even if old fixtures, terminal URLs or historical proofs exist.
 for provider,row in rows.items():

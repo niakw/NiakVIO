@@ -77,18 +77,34 @@ def strict_repair_fixture_contract(provider: str | None = None) -> dict[tuple[st
     if provider is None:
         categories = {'anime'}
     else:
-        manifest = load(ROOT / 'manifest.json')
-        selected = [row for row in manifest.get('scrapers') or []
-                    if isinstance(row, dict) and canon(row.get('id')) == canon(provider)
-                    and row.get('enabled') is True]
-        if len(selected) != 1:
+        # The published Deep stage resolves Global + France as a single
+        # executable identity union. Use that same authority for fixtures:
+        # France-only providers must not fail the strict decoded-media gate
+        # merely because they are absent from manifest.json.
+        from build_published_provider_stage import projection_rows
+        try:
+            published = projection_rows(
+                ROOT / 'manifest.json', ROOT / 'vf' / 'manifest.json'
+            )
+        except (SystemExit, ValueError, OSError, json.JSONDecodeError) as exc:
+            raise ValueError('decoded_repair_provider_manifest_contract') from exc
+        selected = published.get(canon(provider))
+        if not isinstance(selected, dict) or selected.get('enabled') is not True:
+            raise ValueError('decoded_repair_provider_manifest_contract')
+        # The source must be an active, workspace-owned published JS asset;
+        # declared media metadata alone cannot create a playable provider.
+        filename = str(selected.get('filename') or '').strip()
+        target = (ROOT / filename).resolve()
+        if (not filename.startswith('providers/')
+                or not target.is_relative_to((ROOT / 'providers').resolve())
+                or not target.is_file()):
             raise ValueError('decoded_repair_provider_manifest_contract')
         # A Nuvio transport alias (anime exposed as tv) is not evidence
         # of a distinct live-action TV catalogue. The shared provider
         # semantics runtime uses canonicalSupportedTypes when explicitly
         # present. The immutable repair fixture contract must agree, or
         # it will report a bogus missing TV fixture / force a wrong show.
-        manifest_row = selected[0]
+        manifest_row = selected
         canonical = manifest_row.get('canonicalSupportedTypes')
         raw_supported = (canonical if isinstance(canonical, list) and canonical
                          else manifest_row.get('supportedTypes') or [])

@@ -1,3 +1,15 @@
+### Strict decoded-media fixtures follow the published Global+France union
+
+Source-pinned Force candidate staging and decoded-media fixture selection use
+the same `build_published_provider_stage.projection_rows` identity boundary.
+A France-only provider remains France-only in production, yet its declared
+canonical media types supply immutable movie/TV/anime test coordinates. A
+disabled, conflicting, missing or workspace-escaping asset fails closed.
+Historical advisor failures need an explicit executed-child receipt before
+reducing the set of executable fingerprints; no amount of legacy counters
+can substitute for running an experiment. These guards do **not** certify
+any provider, episode or native decode without the usual gates.
+
 ### Brain Bloc semantic regression: no newly introduced split/join identity
 
 A model snippet may end before the surrounding JS expression. Validate
