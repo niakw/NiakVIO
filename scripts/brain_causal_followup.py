@@ -53,10 +53,24 @@ def _token(value: object) -> str:
 
 
 def _bounded_int(value: object) -> int:
+    # Bool and nonfinite numeric telemetry cannot attest an executed request.
+    if isinstance(value, bool):
+        return 0
     try:
         return max(0, min(int(value or 0), 100000))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return 0
+
+
+def _stage_rank_delta(value: object) -> int | None:
+    # A missing legacy delta means no stage change. A present but malformed
+    # delta must not become positive progress or a fabricated zero-stage stall.
+    if isinstance(value, bool):
+        return None
+    try:
+        return max(-16, min(16, int(value or 0)))
+    except (TypeError, ValueError, OverflowError):
+        return None
 
 
 
@@ -110,7 +124,7 @@ def effective_causal_failure_class(row: dict[str, Any]) -> str:
 
     if deepest != "player" or candidate_deepest != "player":
         return failure
-    if delta.get("stageAdvanced") is not True or int(delta.get("stageRankDelta") or 0) <= 0:
+    if delta.get("stageAdvanced") is not True or (_stage_rank_delta(delta.get("stageRankDelta")) or 0) <= 0:
         return failure
     if parent_deepest not in {"none", "search", "content_lookup", "detail", "episode"}:
         return failure
@@ -385,7 +399,7 @@ def player_response_followup(
         mode = ""
         followup_profile = ""
         if failure in {"search_gap", "chain_terminal_gap"}:
-            if delta.get("stageAdvanced") is not True or int(delta.get("stageRankDelta") or 0) <= 0:
+            if delta.get("stageAdvanced") is not True or (_stage_rank_delta(delta.get("stageRankDelta")) or 0) <= 0:
                 continue
             if parent_deepest not in {"none", "search", "content_lookup", "detail", "episode"}:
                 continue
@@ -413,7 +427,7 @@ def player_response_followup(
                 continue
             if parent_deepest != "player":
                 continue
-            if delta.get("stageAdvanced") is True or int(delta.get("stageRankDelta") or 0) != 0:
+            if delta.get("stageAdvanced") is True or _stage_rank_delta(delta.get("stageRankDelta")) != 0:
                 continue
             if delta.get("newStages") or delta.get("newResponseKinds"):
                 continue

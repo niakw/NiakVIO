@@ -1,3 +1,9 @@
+## 2026-12-07 — Fail-closed numeric causal telemetry for Learning portfolios
+
+- Shared `brain_causal_followup.py` previously converted nonfinite Python numeric telemetry with `int()` without catching `OverflowError`, and directly converted `stageRankDelta` in three frontier paths. A single malformed counter could abort the family instead of remaining non-executable diagnostic debt.
+- `_bounded_int` now rejects bool and catches overflow; a bounded signed rank parser preserves actual positive/negative deltas and rejects malformed/boolean values. Invalid rank cannot attest advancement or masquerade as an observed zero-stage stall. `tests/brain_network_execution_memory_test.py` includes true-positive, negative, Infinity, NaN and bool witnesses.
+- Changes are Brain metadata validation only, not an external player strategy, provider mutation, or certified playback. Production manifests and provider bytes remain unchanged. Exact new commit CI and official-client media proof are separate gates; repaired providers = **0**.
+
 ## 2026-12-07 — Isolate a malformed Learning fingerprint by representative
 
 - A strict Learning dispatch fingerprint check in `scripts/dispatch_learning_family_cohorts.sh` used `exit 1` inside the family loop: one malformed candidate discarded all otherwise independent cohorts. It now increments `dispatch_failed`, reports a sanitized `invalid_learning_fingerprint` and continues to the next representative. The fingerprint is still never dispatched, and persisted Learning debt remains untouched.

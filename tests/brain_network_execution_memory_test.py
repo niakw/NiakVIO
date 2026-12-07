@@ -12,7 +12,7 @@ if str(SCRIPTS) not in sys.path:
 import brain_repair_runtime as runtime
 import deep_repair_loop as deep
 import run_brain_learning_queue as queue
-from brain_causal_followup import effective_causal_failure_class
+from brain_causal_followup import effective_causal_failure_class, _bounded_int, _stage_rank_delta
 from brain_network_memory import sanitize_network_execution_delta, sanitize_network_execution_summary
 
 worker_source = (ROOT / "scripts/provider_worker.cjs").read_text(encoding="utf-8")
@@ -1295,6 +1295,21 @@ architecture_player_progress = {
         "identityContradictionsAfter": 0,
     },
 }
+# Untrusted/nonfinite counters must never crash a whole Learning cohort,
+# prove player progression, or invent a zero-rank stalled frontier.
+for invalid in (float("inf"), float("-inf"), float("nan"), True, "invalid"):
+    assert _bounded_int(invalid) == 0, invalid
+    assert _stage_rank_delta(invalid) is None, invalid
+    assert effective_causal_failure_class({
+        **architecture_player_progress,
+        "networkExecutionDelta": {
+            **architecture_player_progress["networkExecutionDelta"],
+            "stageRankDelta": invalid,
+        },
+    }) == "search_gap", invalid
+assert _stage_rank_delta("1") == 1
+assert _stage_rank_delta("-1") == -1
+assert _stage_rank_delta(None) == 0
 assert effective_causal_failure_class(architecture_player_progress) == "media_extraction_gap"
 assert effective_causal_failure_class({
     **architecture_player_progress,
