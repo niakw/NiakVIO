@@ -333,6 +333,53 @@ jobs:
           python3 tests/core_media_policy_test.py
           python3 tests/language_manifest_metadata_consistency_test.py
 
+      - name: Prepare shareable upstream review evidence
+        id: upstream_review_report
+        if: ${{ always() && !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          source = root / "nuvio-client-upstream-status.json"
+          if source.is_file():
+              report = json.loads(source.read_text(encoding="utf-8"))
+              # Export only public upstream identifiers, path classifications and
+              # aggregate decisions. Do not copy exception messages or raw diffs.
+              top_keys = ("schema_version", "generated_at", "selected_clients",
+                          "review_required", "safe_advance_available", "auto_advanced",
+                          "verified", "inconclusive")
+              client_keys = ("id", "repository", "branch", "verified_ref", "contract_ref",
+                             "accepted_ref", "current_head", "platforms", "status",
+                             "compare_status", "changed_file_count", "contract_changed_files",
+                             "semantic_changed_files", "semantic_review_unverified_files",
+                             "semantic_token_hits", "observed_sensitive_changed_files",
+                             "unrelated_changed_files", "review_required", "auto_advance_safe")
+              clean = {key: report[key] for key in top_keys if key in report}
+              clean["clients"] = {
+                  name: {key: row[key] for key in client_keys if key in row}
+                  for name, row in report["clients"].items()
+              }
+              clean["accepted_main_sha"] = (root / "accepted-main-sha").read_text(encoding="utf-8").strip()
+              (root / "nuvio-client-upstream-review.json").write_text(
+                  json.dumps(clean, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                  output.write("available=true\n")
+          PY
+
+      - name: Upload upstream review evidence
+        if: ${{ always() && !cancelled() && steps.upstream_review_report.outputs.available == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: nuvio-upstream-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/nuvio-client-upstream-review.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Reapply durable provider patches, minimize and rebuild current projections
         shell: bash
         run: |

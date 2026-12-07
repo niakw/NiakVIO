@@ -189,6 +189,25 @@ for required in (
     "'tests/global_core_runtime_ownership_test.py'",
 ):
     assert required in workflow, required
+# Failure evidence must survive without weakening the release gate.
+review = workflow.index("- name: Prepare shareable upstream review evidence", runtime_gate)
+upload = workflow.index("- name: Upload upstream review evidence", review)
+assert runtime_step < upstream_guard < review < upload < step
+assert "continue-on-error" not in workflow[runtime_step:review]
+assert "--no-fail" not in workflow[runtime_step:review]
+review_block = workflow[review:upload]
+upload_block = workflow[upload:step]
+assert "always() && !cancelled()" in review_block
+assert 'source = root / "nuvio-client-upstream-status.json"' in review_block
+assert 'clean["accepted_main_sha"]' in review_block
+assert '"semantic_review_unverified_files"' in review_block
+assert '"contract_changed_files"' in review_block
+assert '"error"' not in review_block
+assert "always() && !cancelled()" in upload_block
+assert "steps.upstream_review_report.outputs.available == 'true'" in upload_block
+assert "nuvio-client-upstream-review.json" in upload_block
+assert "if-no-files-found: error" in upload_block
+assert "github.run_attempt" in upload_block
 assert "python3 tests/provider_projection_reconcile_workflow_test.py" in workflow
 assert "python3 tests/provider_static_authority_france_only_test.py" in workflow
 print("release finalizer projection transaction ordering passed")
