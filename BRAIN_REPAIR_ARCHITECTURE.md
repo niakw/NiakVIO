@@ -1,3 +1,13 @@
+### Brain Bloc semantic regression: no newly introduced split/join identity
+
+A model snippet may end before the surrounding JS expression. Validate
+the effect against the entire provider-owned source after performing the exact
+one-occurrence string replacement. `split(delim).join(delim)` with the same
+simple literal delimiter is an identity, not a recovery of escaped path
+separators. Newly introduced instances are rejected before creating a Bloc.
+This is a non-publication safety filter; strict execution is still required
+for every different, nontrivial candidate.
+
 ### FORCE model output is not semantic progress; France-only files are first class
 
 The four production manifests are independent catalogue projections. An active

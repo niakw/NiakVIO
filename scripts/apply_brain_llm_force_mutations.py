@@ -452,6 +452,33 @@ def _apply_file_mutation(
 
 _SAFE_REGEX_LITERAL_CLASS = re.compile(r"\[([A-Za-z0-9_=:.,]{2,24})\]")
 
+# Replacing an escaped-path decoder with split("/").join("/") silently removes
+# decoding while still generating different bytes. This is not a useful repair.
+# Exclude escaped separators; they may encode substantive normalization. Match
+# even a model substring whose replacement stops after the join quote.
+_IDENTITY_SPLIT_JOIN = re.compile(
+    r"""\.split\(\s*(?P<quote>["'])(?P<separator>[^"'\\]{1,24})(?P=quote)\s*\)"""
+    r"""\s*\.join\(\s*(?P=quote)(?P=separator)(?P=quote)\s*\)?"""
+)
+
+
+def _reject_new_identity_split_join(provider: str, before: str, after: str) -> None:
+    def count_identity(text: str) -> dict[str, int]:
+        counts: dict[str, int] = {}
+        for match in _IDENTITY_SPLIT_JOIN.finditer(text):
+            value = match.group(0)
+            counts[value] = counts.get(value, 0) + 1
+        return counts
+
+    old = count_identity(before)
+    for value, count in count_identity(after).items():
+        if count > old.get(value, 0):
+            raise ValueError(
+                f"{provider}: provider_bloc introduces ineffective split/join identity"
+            )
+
+
+
 
 def _reject_regex_class_reordering_noop(provider: str, find: str, replace: str) -> None:
     """Reject syntactically different but equivalent literal regex classes.
@@ -507,6 +534,7 @@ def _validate_generated_bloc_mutation(
         raise ValueError(
             f"{provider}: provider_bloc find must occur exactly once in current provider-owned runtime bytes"
         )
+    _reject_new_identity_split_join(provider, owned, owned.replace(find, replace, 1))
     spec_fingerprint = _fingerprint({
         "schemaVersion": 1,
         "family": family,

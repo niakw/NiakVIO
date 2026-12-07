@@ -133,6 +133,43 @@ with tempfile.TemporaryDirectory() as tmp:
     mod._reject_regex_class_reordering_noop("demo", r"\s*[:=]\s*", r"\s*[:;]\s*")
     mod._reject_regex_class_reordering_noop("demo", 'const x="[ab]"', 'const x="[ba]"')
 
+    # Another real Brain output tried replacing escaped-slash decoding with
+    # split("/").join("/"), an identity transform. Test the final complete
+    # current-byte source, since one model snippet need not contain .split().
+    old_owned = r'function normalize(s){return s.split("\\/").join("/").replace(/x/g,"");}'
+    find_fragment = r'\\/").join("/").replace('
+    replace_fragment = r'/").join("/").replace('
+    assert old_owned.count(find_fragment) == 1
+    assert ".split(" in old_owned
+    assert ".split(" not in replace_fragment
+    original_runtime_surface = mod._provider_runtime_surface
+    original_provider_owned = mod._provider_owned_source
+    try:
+        mod._provider_runtime_surface = lambda _provider: (
+            "providers/france-only.js", root / "providers/france-only.js", old_owned
+        )
+        mod._provider_owned_source = lambda text: text
+        try:
+            mod._validate_generated_bloc_mutation("france-only", {
+                "scope": "provider_bloc", "operation": "upsert",
+                "family": "catalogue_html_embed",
+                "find": find_fragment, "replace": replace_fragment,
+            })
+        except ValueError as exc:
+            assert "ineffective split/join identity" in str(exc), exc
+        else:
+            raise AssertionError("a self-canceling split/join removed escaped-slash decoding")
+        # A substantive, different delimiter remains eligible for normal
+        # materialized-byte and strict-media testing.
+        mod._reject_new_identity_split_join(
+            "france-only",
+            old_owned,
+            old_owned.replace(find_fragment, r'/").join(":").replace('),
+        )
+    finally:
+        mod._provider_runtime_surface = original_runtime_surface
+        mod._provider_owned_source = original_provider_owned
+
     mutations = [
         {
             "scope": "provider_data",

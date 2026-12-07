@@ -1,3 +1,18 @@
+## 2026-12-07 — Force semantic regression: escaped-slash decoder must not become identity
+
+The two Qwen Moiflix Force mutations both modify an escaped-slash
+normalizer (`.split("\\\\/").join("/")`). A candidate which turns it
+into `.split("/").join("/")` removes the decoding behaviour and creates
+only a self-cancelling identity expression. This is not evidence that the
+media chain was repaired.
+
+The Force `provider_bloc` validator now checks the **full owned source
+before and after** applying a unique model fragment, rejecting newly
+introduced identical-separator `split(...).join(...)` identities. It catches
+truncated replacement fragments too, while different target separators remain
+testable. A synthetic contract tests the generated Moiflix-type fragment.
+No provider file, manifest, transport gate or playback proof was changed.
+
 ## 2026-12-07 — Force regex literal guard: Python raw-pattern normalization
 
 The regex no-op safeguard now uses literal single-backslash regex tokens in
