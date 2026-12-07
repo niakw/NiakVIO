@@ -38,7 +38,7 @@ for malformed in (True, False, 2.5, -0.5, "1_2", "1.5", "", float("inf"), float(
     assert invalid_delta["providerRequestDelta"] == 0, malformed
     assert invalid_delta["successfulProviderRequestDelta"] == 0, malformed
     assert invalid_delta["statusBucketDelta"]["2xx"] == 0, malformed
-    assert invalid_delta["stageRankDelta"] == 0, malformed
+    assert invalid_delta["stageRankDelta"] is None, malformed
     assert invalid_delta["successfulPlayerResponseDelta"] == 0, malformed
 valid_summary = sanitize_network_execution_summary({
     "providerRequestCount": "5", "successfulProviderRequestCount": 3.0,
@@ -50,6 +50,7 @@ assert valid_summary["providerRequestCount"] == 5
 assert valid_summary["successfulProviderRequestCount"] == 3
 assert valid_delta["providerRequestDelta"] == -2
 assert valid_delta["stageRankDelta"] == 2
+assert sanitize_network_execution_delta({})["stageRankDelta"] == 0
 
 worker_source = (ROOT / "scripts/provider_worker.cjs").read_text(encoding="utf-8")
 health_source = (ROOT / "scripts/health_check.mjs").read_text(encoding="utf-8")
@@ -1536,6 +1537,19 @@ for invalid in ([], {}, "", 0.5, -0.5):
     }
     assert queue.player_response_causal_followup(
         {"experimentMemory": {"entries": [invalid_stall]}},
+        "player-stall-representative",
+    ) is None, invalid
+    # The important regression is after *persistence*, where rank invalidity
+    # used to be lost as zero and could manufacture a stall successor.
+    persisted_stall = {
+        **invalid_stall,
+        "networkExecutionDelta": sanitize_network_execution_delta(
+            invalid_stall["networkExecutionDelta"]
+        ),
+    }
+    assert persisted_stall["networkExecutionDelta"]["stageRankDelta"] is None
+    assert queue.player_response_causal_followup(
+        {"experimentMemory": {"entries": [persisted_stall]}},
         "player-stall-representative",
     ) is None, invalid
 

@@ -416,6 +416,10 @@ def player_response_followup(
                 continue
             if parent_deepest != "player":
                 continue
+            if "stageRankDelta" in delta and delta["stageRankDelta"] is None:
+                # The canonical memory sanitizer preserves malformed present
+                # telemetry as null. It must not simulate an observed stall.
+                continue
             if delta.get("stageAdvanced") is True or _stage_rank_delta(delta.get("stageRankDelta")) != 0:
                 continue
             if delta.get("newStages") or delta.get("newResponseKinds"):

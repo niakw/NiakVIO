@@ -1,3 +1,9 @@
+## 2026-12-07 — Preserve invalid stage-rank observability across Brain persistence
+
+- The previous exact-integer memory sanitizer eliminated false positive request counts, but mapping a malformed `stageRankDelta` to numeric zero could fabricate a successful zero-rank *stall* when the Learning player-response follow-up later consumed persisted metadata. This is different from harmless zeroing of a malformed request counter.
+- The canonical delta sanitizer now stores `None` for invalid *present* stage-rank telemetry; missing legacy rank still defaults to numeric zero. The player-stage stall selector rejects the persisted invalid marker before interpreting a zero delta as a measured absence of progress. Targeted regression passes the malformed rank through the actual sanitizer and then the Learning causal selector.
+- This remains inert Brain telemetry, never proof of a playable stream or permission to publish a provider. No manifest/provider/client/Brain pin changed. **0 certified new repairs**, exact SHA CI pending.
+
 ## 2026-12-07 — Reject false integer network evidence at the canonical Brain memory boundary
 
 - After strict causal planners and Learning logs were updated, the upstream shared sanitizer `scripts/brain_network_memory.py` still used `int(value or 0)` in `_bounded`/`_signed`. Python accepts `True` as one and truncates `2.5` to two, allowing malformed network counter data to become durable apparently executed Brain evidence before downstream validation.
