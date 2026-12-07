@@ -169,8 +169,8 @@ def sanitize(value:dict[str,Any],*,current_sha:str,guidance_commit:str="",expect
  rows=value.get("rows")
  if not isinstance(rows,list):raise ValueError("external guidance rows missing")
  safe=[];seen=set()
- schema_version=max(1,int(value.get("schemaVersion") or 1))
- if schema_version not in {1,2}:raise ValueError("unsupported external guidance schema")
+ schema_version=value.get("schemaVersion")
+ if isinstance(schema_version,bool) or not isinstance(schema_version,int) or schema_version not in {1,2}:raise ValueError("unsupported external guidance schema")
  expected_fields=ROW_FIELDS_V2 if schema_version>=2 else ROW_FIELDS_V1
  for raw in rows[:128]:
   if not isinstance(raw,dict) or set(raw)!=expected_fields:raise ValueError("external guidance row shape is not exact")
@@ -187,7 +187,9 @@ def sanitize(value:dict[str,Any],*,current_sha:str,guidance_commit:str="",expect
    raise ValueError(f"unsafe or inconsistent external guidance row for {provider or '<missing>'}")
   experiment={};experiment_fingerprint=""
   if schema_version>=2:
-   experiment,experiment_fingerprint=validate_public(raw.get("experiment"),str(raw.get("experimentFingerprint") or ""))
+   claimed_fp=raw.get("experimentFingerprint")
+   if not isinstance(claimed_fp,str) or not re.fullmatch(r"[0-9a-f]{64}",claimed_fp):raise ValueError("external experiment fingerprint missing or invalid")
+   experiment,experiment_fingerprint=validate_public(raw.get("experiment"),claimed_fp)
   key=(provider,profile,experiment_fingerprint)
   if key in seen:continue
   seen.add(key)
