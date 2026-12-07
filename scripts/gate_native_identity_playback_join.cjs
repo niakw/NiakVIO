@@ -8,6 +8,16 @@ function parseArgs(argv){const out={};for(let i=0;i<argv.length;i++){const k=arg
 function decode(value){if(!value)return '';let s=String(value).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';try{return Buffer.from(s,'base64').toString('utf8')}catch{return ''}}
 function fields(line){const out={};const re=/([A-Za-z0-9_]+)=([^\s]+)/g;let m;while((m=re.exec(line))!==null)out[m[1]]=m[2];return out}
 function shaOk(v){return /^[0-9a-f]{64}$/.test(String(v||''))}
+function routeIndex(f){
+  const route=String(f.request_type||'');
+  const raw=String(f.index??'');
+  if(!['movie','tv','anime'].includes(route)||!/^(?:0|[1-9][0-9]*)$/.test(raw)||!Number.isSafeInteger(Number(raw)))throw new Error('invalid native route/index');
+  return route+':'+raw;
+}
+function unique(map,key,value){
+  if(map.has(key)&&JSON.stringify(map.get(key))!==JSON.stringify(value))throw new Error('conflicting native evidence');
+  map.set(key,value);
+}
 function main(){
   const a=parseArgs(process.argv.slice(2));
   const sidecar=JSON.parse(fs.readFileSync(a.sidecar,'utf8'));
@@ -34,16 +44,19 @@ function main(){
     if(record.startsWith('FIELD_NATIVE_PROVIDER_LOAD_RESULT ')){
       if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
       if(f.metadata_match!=='true')continue;
-      if(shaOk(f.code_sha256))loadedDigest=f.code_sha256;
+      if(shaOk(f.code_sha256)){
+        if(loadedDigest&&loadedDigest!==f.code_sha256)throw new Error('conflicting loaded provider digest');
+        loadedDigest=f.code_sha256;
+      }
     }else if(record.startsWith('FIELD_NATIVE_ROW ')){
       if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
-      const index=Number(f.index||-1);
-      if(Number.isInteger(index)&&index>=0&&shaOk(f.stream_sha256))nativeRows.set(index,f.stream_sha256);
+      const key=routeIndex(f);
+      if(!shaOk(f.stream_sha256))throw new Error('invalid native stream digest');
+      unique(nativeRows,key,f.stream_sha256);
     }else if(record.startsWith('FIELD_NATIVE_PLAYER ')){
       if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
-      const index=Number(f.index||-1);
-      if(!Number.isInteger(index)||index<0)continue;
-      players.set(index,{
+      const key=routeIndex(f);
+      unique(players,key,{
         client,
         state:String(f.state||'unknown').toLowerCase(),engine:String(f.engine||''),
         failureStage:String(f.failure_stage||'none').toLowerCase(),httpStatus:Number(f.http_status||0),
@@ -53,18 +66,18 @@ function main(){
       });
     }else if(record.startsWith('FIELD_NATIVE_TRANSPORT ')){
       if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
-      const index=Number(f.index||0);
-      transports.set(index,{state:String(f.state||'unknown'),kind:String(f.kind||'unknown'),status:Number(f.status||0),extm3u:f.extm3u==='true'});
+      const key=routeIndex(f);
+      unique(transports,key,{state:String(f.state||'unknown'),kind:String(f.kind||'unknown'),status:Number(f.status||0),extm3u:f.extm3u==='true'});
     }
   }
   if(loadedDigest!==sidecar.providerArtifactSha256)throw new Error('official TV loaded provider digest does not match identity sidecar');
   const joined=[];
-  for(const [index,streamSha] of nativeRows){
+  for(const [key,streamSha] of nativeRows){
     const identity=identityByStream.get(streamSha);
-    const player=players.get(index);
+    const player=players.get(key);
     if(!identity||identity.status!=='match'||!player||!player.productionSurface||!player.diagnosticPlayed||player.videoWidth<=0||player.videoHeight<=0)continue;
     if(readerFailureClass(player)!=='healthy')continue;
-    joined.push({index,identityReason:identity.reason,transport:transports.get(index)||null});
+    joined.push({key,identityReason:identity.reason,transport:transports.get(key)||null});
   }
   const transportVerified=joined.some(row=>row.transport&&row.transport.state==='ok'&&row.transport.extm3u===true);
   const exactStreamJoin=joined.length>0;

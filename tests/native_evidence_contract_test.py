@@ -438,9 +438,9 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
     fields = f"client=tv fixture={fixture} provider64={provider_b64}"
     synthetic_events = [
         f"FIELD_NATIVE_PROVIDER_LOAD_RESULT {fields} metadata_match=true code_sha256={provider_sha}",
-        f"FIELD_NATIVE_ROW {fields} index=0 stream_sha256={stream_sha}",
-        f"FIELD_NATIVE_PLAYER {fields} index=0 state=ready engine=exoplayer production_surface=true diagnostic_played=true video_width=1920 video_height=1080 failure_stage=none",
-        f"FIELD_NATIVE_TRANSPORT {fields} index=0 state=ok kind=hls status=200 extm3u=true",
+        f"FIELD_NATIVE_ROW {fields} request_type=anime index=0 stream_sha256={stream_sha}",
+        f"FIELD_NATIVE_PLAYER {fields} request_type=anime index=0 state=ready engine=exoplayer production_surface=true diagnostic_played=true video_width=1920 video_height=1080 failure_stage=none",
+        f"FIELD_NATIVE_TRANSPORT {fields} request_type=anime index=0 state=ok kind=hls status=200 extm3u=true",
     ]
     command = [
         "node", str(ROOT / "scripts/gate_native_identity_playback_join.cjs"),
@@ -454,6 +454,47 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
         assert checked.returncode == 0, (logcat_prefix, checked.stdout, checked.stderr)
         assert "exact_provider_bytes=true" in checked.stdout, checked.stdout
         assert "complete=true" in checked.stdout, checked.stdout
+
+    # Route/index identities cannot be joined across movie, TV and anime.
+    for event_index in (1, 2, 3):
+        crossed = list(synthetic_events)
+        crossed[event_index] = crossed[event_index].replace("request_type=anime", "request_type=tv")
+        join_log.write_text("\n".join(crossed) + "\n", encoding="utf-8")
+        refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+        assert refused.returncode != 0, (event_index, refused.stdout, refused.stderr)
+        assert "complete=false" in refused.stdout, refused.stdout
+
+    for malformed in ("", "index=-1", "index=0x0", "index=0.5"):
+        changed = list(synthetic_events)
+        changed[3] = changed[3].replace("index=0", malformed)
+        join_log.write_text("\n".join(changed) + "\n", encoding="utf-8")
+        refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+        assert refused.returncode != 0, refused.stdout
+        assert "invalid_native_route/index" in refused.stderr, refused.stderr
+
+    conflicting = synthetic_events + [synthetic_events[1].replace(stream_sha, "d" * 64)]
+    join_log.write_text("\n".join(conflicting) + "\n", encoding="utf-8")
+    refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+    assert refused.returncode != 0, refused.stdout
+    assert "conflicting_native_evidence" in refused.stderr, refused.stderr
+
+    duplicated = synthetic_events + [synthetic_events[1]]
+    join_log.write_text("\n".join(duplicated) + "\n", encoding="utf-8")
+    checked = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+    assert checked.returncode == 0, checked.stderr
+
+    conflicting_digest = synthetic_events + [synthetic_events[0].replace(provider_sha, "d" * 64)]
+    join_log.write_text("\n".join(conflicting_digest) + "\n", encoding="utf-8")
+    refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+    assert refused.returncode != 0, refused.stdout
+    assert "conflicting_loaded_provider_digest" in refused.stderr, refused.stderr
+
+    missing_route = list(synthetic_events)
+    missing_route[2] = missing_route[2].replace("request_type=anime", "")
+    join_log.write_text("\n".join(missing_route) + "\n", encoding="utf-8")
+    refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+    assert refused.returncode != 0, refused.stdout
+    assert "invalid_native_route/index" in refused.stderr, refused.stderr
 
     # A legitimate logcat prefix is not license to accept mismatched bytes.
     wrong_digest = synthetic_events[0].replace(provider_sha, "d" * 64)
