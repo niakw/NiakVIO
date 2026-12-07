@@ -184,6 +184,15 @@ def merge(memory: dict[str, Any], evaluation: dict[str, Any]) -> dict[str, Any]:
             # using these verdicts as causal exclusions or positive priors.
             row['executionObserved'] = False
             row['executionAuditReason'] = 'legacy_bloc_missing_materialization_proof'
+        elif row.get('executionObserved') is not True:
+            # Existing ledgers include old negatives with no execution marker.
+            # Do not silently interpret absence as a verified child execution.
+            if row.get('executionObserved') is not False:
+                row['executionAuditReason'] = 'missing_explicit_execution_proof'
+            row['executionObserved'] = False
+        elif row.get('materializedMutationObserved') is not True:
+            row['executionObserved'] = False
+            row['executionAuditReason'] = 'missing_materialization_proof'
         key = (
             canon(row.get("providerId")),
             str(row.get("mutationFingerprint") or "").strip().casefold(),
@@ -204,10 +213,11 @@ def merge(memory: dict[str, Any], evaluation: dict[str, Any]) -> dict[str, Any]:
         context_fp = str(result.get("mutationContextFingerprint") or "").strip().casefold()
         if not provider or not FP64.fullmatch(mutation_fp) or not FP64.fullmatch(context_fp):
             continue
-        if result.get("executionObserved") is False:
-            # Portfolio reservations that were skipped after an earlier winner,
-            # or candidates that never reached executable provider bytes, are
-            # not sandbox outcomes and must not become negative memory.
+        if (result.get("executionObserved") is not True
+                or result.get("materializedMutationObserved") is not True):
+            # Missing/false execution or exact-byte materialization is never
+            # a real sandbox outcome, even when a legacy row omits the flag.
+            # Retain neither negative exclusions nor accepted family priors.
             continue
         summary = safe_mutation_summary(result.get('mutationSummary'))
         if summary and all(item.get('scope') == 'provider_bloc' for item in summary) \

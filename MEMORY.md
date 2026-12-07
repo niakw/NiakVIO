@@ -1,3 +1,9 @@
+## 2026-12-07 — FORCE memory requires explicit executed AND materialized bytes
+
+- Current `automation/brain-llm-force-memory.json` contains 63 rows: 33 explicit executed+materialized positives/negatives, 27 explicitly non-executed and **3 older historical negatives with no execution marker** (no materialization proof). The memory writer previously admitted an evaluation row unless `executionObserved` was literally false; missing markers were implicitly promoted to executed experiments.
+- All new FORCE outcomes must now explicitly attest `executionObserved=true` and `materializedMutationObserved=true` before failure/success counting. Old rows missing either proof remain in durable history but are marked non-executed with a causal audit reason; missing Bloc materialization keeps its narrower pre-existing legacy reason. A skipped or unmaterialized candidate can never become negative memory or a validated family.
+- Regression tests require fail-closed handling of absent proof fields, accepted-but-unexecuted rows and historical legacy negatives without erasure of their recorded attempts. No streaming proof or provider fixes from this change. Four manifests and provider bytes untouched, **0 new certified repairs**. Exact-SHA gates remain required.
+
 ## 2026-12-07 — Sanitize historical FORCE count bytes before re-persistence
 
 - Follow-up to `3aca0644`: although strict counts prevented invalid historical `successes=True` from building a validated-family prior, the original malformed values still survived unmodified in the emitted `entries` and could be consumed by another Learning component. The Force memory merge now normalizes incoming historical successes/failures/consecutiveFailures at the read boundary, in addition to validating new evaluations and prior aggregation.

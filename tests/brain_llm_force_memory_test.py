@@ -23,6 +23,8 @@ failed={
         "mutationFingerprint":fp_a,
         "mutationContextFingerprint":ctx_a,
         "accepted":False,
+        "executionObserved":True,
+        "materializedMutationObserved":True,
         "reason":"insufficient_playable_stream_proof",
         "baseline":{
             "streamsReturned":7,
@@ -156,7 +158,8 @@ assert {
     row["mutationContextFingerprint"] for row in four["entries"]
 }=={ctx_a,"f"*64}
 
-legacy_bloc = {**two['entries'][0], 'lastMutationSummary': [{'scope': 'provider_bloc'}]}
+legacy_bloc = {**two['entries'][0], 'materializedMutationObserved': False,
+               'lastMutationSummary': [{'scope': 'provider_bloc'}]}
 audited = mod.merge({'entries': [legacy_bloc]}, {})
 assert audited['entries'][0]['executionObserved'] is False
 assert audited['entries'][0]['failures'] == legacy_bloc['failures']
@@ -169,6 +172,21 @@ assert retried['entries'][0]['materializedMutationObserved'] is True
 assert mod.merge(retried, {})['entries'][0]['executionObserved'] is True
 assert mod.merge({'entries': []}, {**verified, 'rows': [{**verified['rows'][0],
     'materializedMutationObserved': False}]})['entries'] == []
+# No execution flag is not an implicit True, including an otherwise accepted
+# candidate and a missing materialization attestation for a non-Bloc mutation.
+for missing in ("executionObserved", "materializedMutationObserved"):
+    row_without_proof = {**accepted["rows"][0],
+                         "mutationContextFingerprint": "0"*64}
+    row_without_proof.pop(missing, None)
+    assert mod.merge({"entries": []}, {**accepted, "rows": [row_without_proof]})["entries"] == []
+historical_unattested = {**two["entries"][0], "mutationContextFingerprint": "7"*64}
+historical_unattested.pop("executionObserved", None)
+historical_unattested.pop("materializedMutationObserved", None)
+audited_unattested = mod.merge({"entries": [historical_unattested]}, {})
+assert audited_unattested["entries"][0]["executionObserved"] is False
+assert audited_unattested["entries"][0]["executionAuditReason"] == "missing_explicit_execution_proof"
+assert audited_unattested["entries"][0]["failures"] == 2  # retain raw history, not authority
+assert audited_unattested["validatedFamilyCount"] == 0
 # Invalid model/harness metrics may not become recorded stream gains, variant
 # quality, executed trials or a validated memory prior.
 bad = {
