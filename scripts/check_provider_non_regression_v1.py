@@ -132,8 +132,11 @@ def load_upstream_drift(
             raise ValueError(f"{pid}: upstream drift requires repeated A/B attempts")
         if raw_row.get("baselineVerified") is not False or raw_row.get("candidateVerified") is not False:
             raise ValueError(f"{pid}: upstream drift requires both baseline and candidate to fail current verification")
-        baseline_stage = canon(raw_row.get("baselineFailureStage"))
-        candidate_stage = canon(raw_row.get("candidateFailureStage"))
+        # Failure-stage enums are not provider IDs. Preserving underscores is
+        # mandatory: canonical stages (provider_network_http_error, etc.)
+        # must compare byte-for-byte to the bounded allowlist below.
+        baseline_stage = str(raw_row.get("baselineFailureStage") or "").strip().casefold()
+        candidate_stage = str(raw_row.get("candidateFailureStage") or "").strip().casefold()
         if baseline_stage != candidate_stage or baseline_stage not in allowed_stages:
             raise ValueError(f"{pid}: upstream drift requires the same bounded network failure stage on both sides")
         if raw_row.get("verdict") != "external_drift_both_fail":

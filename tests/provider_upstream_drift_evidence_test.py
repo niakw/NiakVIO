@@ -69,6 +69,26 @@ with tempfile.TemporaryDirectory(prefix="niakvio-upstream-drift-") as tmp:
     else:
         raise AssertionError("a verified baseline cannot be classified as current upstream drift")
 
+
+    # A mismatch or an unknown enum cannot claim both sides failed at
+    # the exact same bounded network stage. Hyphenated aliases are not
+    # authorized alternatives to canonical underscore-separated stages.
+    for field, stage in (
+        ("candidateFailureStage", "provider_waf_challenge"),
+        ("baselineFailureStage", "provider_network_exception"),
+        ("candidateFailureStage", "provider-network-http-error"),
+        ("baselineFailureStage", "unbounded_failure"),
+    ):
+        bad = valid_doc()
+        bad["providers"]["movieshunt"][field] = stage
+        path.write_text(json.dumps(bad), encoding="utf-8")
+        try:
+            gate.load_upstream_drift(path)
+        except ValueError as exc:
+            assert "same bounded network failure stage" in str(exc), (field, stage, str(exc))
+        else:
+            raise AssertionError(f"unmatched/unknown upstream stage accepted: {field}={stage}")
+
 source = (ROOT / "scripts" / "check_provider_non_regression_v1.py").read_text(encoding="utf-8")
 assert "upstreamDriftApplied" in source
 assert "external_drift_both_fail" in source

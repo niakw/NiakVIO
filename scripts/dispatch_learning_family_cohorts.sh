@@ -43,7 +43,7 @@ family_deferred=0
   fi
   "${planner_args[@]}"
   readarray -t cohort_filters < <(jq -r '.cohorts[]?.providerFilter // empty' "$family_plan")
-  family_deferred="$(jq -r '(.deferredProviders // []) | length' "$family_plan")
+  family_deferred="$(jq -r '(.deferredProviders // []) | length' "$family_plan")"
 }
 
 dispatched=0

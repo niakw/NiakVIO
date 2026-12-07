@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -273,3 +274,13 @@ assert 'cohort_filters=("$ELIGIBLE_CSV")' not in family_dispatch
 assert 'planner_args+=(--max-family-providers 1)' in family_dispatch
 assert '-f target_provider="$cohort_oracle"' in family_dispatch
 assert '-f target_providers="$cohort_filter"' in family_dispatch
+
+# The hosted CORE Gate invokes this Bash dispatcher after the Python planner.
+# A missing quote in a late jq assignment previously let planner tests pass
+# before the workflow died with "unexpected EOF" at the final line.
+dispatch_script = ROOT / "scripts" / "dispatch_learning_family_cohorts.sh"
+syntax = subprocess.run(
+    ["bash", "-n", str(dispatch_script)],
+    text=True, capture_output=True, check=False,
+)
+assert syntax.returncode == 0, syntax.stderr
