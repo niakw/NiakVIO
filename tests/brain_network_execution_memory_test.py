@@ -1749,6 +1749,32 @@ assert queue.choose_causal_followup(
     {"experimentMemory": {"entries": [source_script_success]}},
     "script-success-representative",
 )["profile"] == "player_response_continuation_v1"
+# Source-byte freshness: the old unscoped selector preferred stale script
+# evidence even when a different parent only had 4xx/session observations.
+other_parent_v2 = {**legacy_v2_pressure, "parentArtifactSha256": "b" * 64}
+cross_parent_state = {"experimentMemory": {
+    "entries": [other_parent_v2, source_script_success, later_session],
+}}
+assert queue.choose_causal_followup(
+    cross_parent_state, "script-success-representative",
+    current_parent_sha256="a" * 64,
+)["profile"] == "player_response_continuation_v1"
+assert queue.choose_causal_followup(
+    cross_parent_state, "script-success-representative",
+    current_parent_sha256="b" * 64,
+)["profile"] == queue.SESSION_BOOTSTRAP_FOLLOWUP_PROFILE
+assert queue.choose_causal_followup(
+    cross_parent_state, "script-success-representative",
+    current_parent_sha256="c" * 64,
+) is None
+assert queue.choose_causal_followup(
+    cross_parent_state, "script-success-representative",
+    current_parent_sha256="invalid-sha",
+) is None
+assert queue.choose_causal_followup(
+    {"experimentMemory": {"entries": [{**source_script_success, "parentArtifactSha256": None}]}},
+    "script-success-representative", current_parent_sha256="a" * 64,
+) is None
 assert script_next["sourceProfile"] == "external_player_script_request_bootstrap_v1", script_next
 assert script_next["reason"] == "external_player_script_http_2xx_without_executed_continuation"
 assert script_next["externalScriptBootstrapResponseKinds"] == ["html", "text"]

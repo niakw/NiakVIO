@@ -959,15 +959,36 @@ def player_response_causal_followup(
 
 def choose_causal_followup(
     state: dict[str, Any], provider_id: str,
+    *, current_parent_sha256: str | None = None,
 ) -> dict[str, Any] | None:
     """Prefer a causally reached player-script frontier over generic 4xx debt.
 
     A V2 document 4xx observation can remain in persistent negative memory
     after a newer strategy reaches an executed player/script surface. A generic
     session-bootstrap hypothesis must not repeatedly hide the more specific
-    installed next capability. This is strategy ordering only: source memory
-    remains subject to current-parent and publication/replay guards downstream.
+    installed next capability. Production selection first binds every observed
+    cause to the actual current parent bytes; historical diagnostic-only calls
+    may omit that optional SHA. This grants no mutation or publication authority.
     """
+    if current_parent_sha256 is not None:
+        # Production scheduling must never inherit a different implementation's
+        # executed player/script evidence, even as a mere preferred profile.
+        parent = str(current_parent_sha256 or "").strip().casefold()
+        if not re.fullmatch(r"[a-f0-9]{64}", parent):
+            return None
+        memory = state.get("experimentMemory") if isinstance(
+            state.get("experimentMemory"), dict
+        ) else {}
+        rows = memory.get("entries") if isinstance(memory.get("entries"), list) else []
+        current_rows = [
+            row for row in rows
+            if isinstance(row, dict)
+            and norm(row.get("providerId")) == norm(provider_id)
+            and str(row.get("parentArtifactSha256") or "").strip().casefold() == parent
+        ]
+        if not current_rows:
+            return None
+        state = {**state, "experimentMemory": {**memory, "entries": current_rows}}
     player = player_response_causal_followup(state, provider_id)
     if player and player.get("profile") in {
         PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE,
@@ -4062,9 +4083,17 @@ def main() -> int:
                                     flush=True,
                                 )
 
+                    # This exact SHA comes from the live Repair input, not
+                    # the initially staged snapshot or an old Learning run.
+                    current_candidate = candidate_map(full_registry).get(provider_id, {})
+                    current_parent_sha256 = (
+                        str(current_candidate.get("sha256") or "")
+                        if isinstance(current_candidate, dict) else ""
+                    )
                     followup = choose_causal_followup(
                         phase_learning_state,
                         provider_id,
+                        current_parent_sha256=current_parent_sha256,
                     )
                     # One newly persisted FORCE frontier may outrank older
                     # Learning memory on the first phase attempt only, but its

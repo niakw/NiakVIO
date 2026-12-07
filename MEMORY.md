@@ -1,3 +1,9 @@
+## 2026-12-07 — Scope Learning causal follow-up ordering to current provider bytes
+
+- On `c447b613`, the priority selector read historical negative-memory rows for a provider even when their `parentArtifactSha256` did not match the live Repair source. Older executed player-script observations could override the correct causal hint for a newer implementation before downstream strategy guards acted. This is a strategy-selection risk, not a validated provider breakage.
+- Production `run_brain_learning_queue.py` now reads the parent SHA from the live Repair registry and restricts both network and player follow-up evidence to exact matching parent SHA. Missing, invalid or unmatched SHAs abstain. Diagnostic-only calls without a current SHA remain compatible, without publication or mutation authority.
+- Added real-selector regression cases for two distinct parent SHA values, correct script/session ordering and absent/invalid/legacy-digest abstentions. Provider bundles, four production manifests, official-client and terminal proof gates unchanged; **0 provider repairs certified**. Exact-SHA CI and Android TV decoding remain unproven.
+
 ## 2026-12-07 — Enforce cross-runtime safe-integer range on Brain telemetry
 
 - Python's earlier exact-integer parser still accepted mathematically integer-valued but *inexact* huge floating-point numbers (e.g. `1e308`) and oversized integer strings. The Brain memory sanitizer would cap these as positive executed request counts, whereas Node's `Number.isSafeInteger` correctly rejected them. That undermined the intended Python/Node provenance equivalence.
