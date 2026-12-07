@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -132,5 +136,49 @@ workflow=(ROOT/".github/workflows/provider-recognition-repair-v6.yml").read_text
 assert "scripts/import_persistent_brain_learning_guidance.py" in workflow
 assert "brain-learning-llm-guidance-repair.json" in workflow
 assert 'python - "$RUNNER_TEMP/brain-learning-llm-guidance.json"' not in workflow, "unsafe inline SHA rebind remains in Repair"
+assert "if python scripts/import_persistent_brain_learning_guidance.py" in workflow
+assert "reason=persistent-guidance-source-or-schema-rejected" in workflow, "invalid optional prior must not abort Repair"
+
+private=payload()
+private["privateContentRetained"]=True
+try: mod.normalize(private,current_sha=CURRENT,repo_root=ROOT)
+except ValueError: pass
+else: raise AssertionError("private-retaining Learning guidance imported")
+
+# Exercise the real CLI with two independent negative-memory files. The
+# optional historical guidance must be source-pinned and both ledgers must
+# remove their respective executed-negative experiments.
+with tempfile.TemporaryDirectory() as work:
+    directory=Path(work)
+    input_file=directory/"input.json"
+    output_file=directory/"output.json"
+    first_file=directory/"repair.json"
+    second_file=directory/"learning.json"
+    value=payload()
+    other={**value["rows"][0], "providerId":"other-provider"}
+    value["rows"].append(other)
+    value["providerCount"]=2
+    input_file.write_text(json.dumps(value),encoding="utf-8")
+    first_file.write_text(json.dumps({"entries":[{
+        "providerId":"moviebox","profile":"search_contract_inference_v1",
+        "llmAdvisorExperimentFingerprint":FP,"consecutiveFailures":1,
+        "executionObserved":True,"lastOutcome":"rejected"
+    }]}),encoding="utf-8")
+    second_file.write_text(json.dumps({"experimentMemory":{"entries":[{
+        "providerId":"other-provider","profile":"search_contract_inference_v1",
+        "llmAdvisorExperimentFingerprint":FP,"consecutiveFailures":1,
+        "executionObserved":True,"lastOutcome":"rejected"
+    }]}}),encoding="utf-8")
+    result=subprocess.run([
+        sys.executable,str(SCRIPT),"--input",str(input_file),
+        "--output",str(output_file),"--current-sha",CURRENT,
+        "--negative-memory",str(first_file),
+        "--negative-memory",str(second_file),
+    ],text=True,capture_output=True,check=False)
+    assert result.returncode==0,(result.stdout,result.stderr)
+    imported=json.loads(output_file.read_text(encoding="utf-8"))
+    assert imported["sourceSha"]==CURRENT and imported["sourcePersistentLearningSha"]==CURRENT,imported
+    assert imported["rows"]==[] and imported["providerCount"]==0,imported
+    assert "failed_fingerprints=2" in result.stdout,result.stdout
 
 print("Persistent Brain Learning guidance import contract passed")
