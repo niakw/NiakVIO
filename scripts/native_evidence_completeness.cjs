@@ -127,8 +127,8 @@ function playerKey(client, fixture, provider, requestedType, index) {
   return `${routeKey(client, fixture, provider, requestedType)}\u0000${Number(index || 0)}`;
 }
 
-function mediaProbeKey(client, fixture, provider, index) {
-  return `${client}\u0000${fixture}\u0000${provider}\u0000${Number(index || 0)}`;
+function mediaProbeKey(client, fixture, provider, requestedType, index) {
+  return playerKey(client, fixture, provider, requestedType, index);
 }
 
 function httpKey(client, provider, requestedType, method, endpoint) {
@@ -323,11 +323,11 @@ function assessNativeEvidence(logPaths) {
         increment(playersTerminal, playerKey(client, fixture, provider, f.request_type, f.index));
         if (Object.prototype.hasOwnProperty.call(f, 'audio_track_count')) {
           playerAudioTracks.set(
-            mediaProbeKey(client, fixture, provider, f.index),
+            mediaProbeKey(client, fixture, provider, requestType(f), f.index),
             Number(f.audio_track_count),
           );
         }
-        const mediaKey = mediaProbeKey(client, fixture, provider, f.index);
+        const mediaKey = mediaProbeKey(client, fixture, provider, requestType(f), f.index);
         playerStates.set(mediaKey, String(f.state || '').toLowerCase());
         if (Object.prototype.hasOwnProperty.call(f, 'audio_track_languages64')) playerAudioLanguages.set(mediaKey, audioLanguages(f.audio_track_languages64));
         if (Object.prototype.hasOwnProperty.call(f, 'subtitle_track_count')) playerSubtitleTracks.set(mediaKey, Number(f.subtitle_track_count));
@@ -339,13 +339,14 @@ function assessNativeEvidence(logPaths) {
         fileScopeKeys.add(scopeKey(client, fixture));
       } else if (line.startsWith('FIELD_NATIVE_TRANSPORT ')) {
         const provider = providerName(f);
+        requireRoute('transport', f, client, fixture, provider);
         if (Object.prototype.hasOwnProperty.call(f, 'audio_track_count')) {
           transportAudioTracks.set(
-            mediaProbeKey(client, fixture, provider, f.index),
+            mediaProbeKey(client, fixture, provider, requestType(f), f.index),
             Number(f.audio_track_count),
           );
         }
-        const mediaKey = mediaProbeKey(client, fixture, provider, f.index);
+        const mediaKey = mediaProbeKey(client, fixture, provider, requestType(f), f.index);
         if (Object.prototype.hasOwnProperty.call(f, 'audio_track_languages64')) transportAudioLanguages.set(mediaKey, audioLanguages(f.audio_track_languages64));
         if (Object.prototype.hasOwnProperty.call(f, 'subtitle_track_count')) transportSubtitleTracks.set(mediaKey, Number(f.subtitle_track_count));
         if (Object.prototype.hasOwnProperty.call(f, 'subtitle_track_languages64')) transportSubtitleLanguages.set(mediaKey, trackLanguages(f.subtitle_track_languages64));
@@ -534,7 +535,9 @@ function assessNativeEvidence(logPaths) {
         problems.push(`integrated_subtitle_ui_observation_empty:${label}:expected=${expectedSubtitleCount}:height=${actualHeight || 0}`);
       } else if (observedCount < expectedSubtitleCount) {
         problems.push(`integrated_subtitle_player_collapsed:${label}:expected=${expectedSubtitleCount}:player=${observedCount}:height=${actualHeight || 0}`);
-      } else if (expectedSubtitleLanguages.length > 0 && observedLanguages.length > 0 && !languageCoverage(expectedSubtitleLanguages, observedLanguages)) {
+      } else if (expectedSubtitleLanguages.length > 0 && observedLanguages.length === 0) {
+        problems.push(`integrated_subtitle_language_observation_missing:${label}:expected=${expectedSubtitleLanguages.join(',')}`);
+      } else if (expectedSubtitleLanguages.length > 0 && !languageCoverage(expectedSubtitleLanguages, observedLanguages)) {
         problems.push(`integrated_subtitle_language_collapsed:${label}:expected=${expectedSubtitleLanguages.join(',')}:player=${observedLanguages.join(',')}:height=${actualHeight || 0}`);
       } else {
         integratedSubtitleVerified += 1;

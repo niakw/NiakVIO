@@ -76,7 +76,7 @@ try {
   const collapsedAssessment = assessNativeEvidence([collapsedMultiAudio]);
   assert.equal(collapsedAssessment.complete, false, 'multi-audio master collapsed to one player track must fail');
   assert.ok(
-    collapsedAssessment.problems.some((row) => row.startsWith('multi_audio_player_collapsed:tv:sinners-2025:test:0:')),
+    collapsedAssessment.problems.some((row) => row.startsWith('multi_audio_player_collapsed:tv:sinners-2025:test:movie:0:')),
     `missing multi-audio collapse problem: ${JSON.stringify(collapsedAssessment.problems)}`,
   );
   assert.equal(collapsedAssessment.stats.multiAudioExpected, 1);
@@ -97,13 +97,13 @@ try {
   const emptyTvObserverAssessment = assessNativeEvidence([emptyTvObserver]);
   assert.equal(emptyTvObserverAssessment.complete, false);
   assert.ok(emptyTvObserverAssessment.problems.some((row) =>
-    row.startsWith('multi_audio_player_ui_observation_empty:tv:sinners-2025:test:0:')));
+    row.startsWith('multi_audio_player_ui_observation_empty:tv:sinners-2025:test:movie:0:')));
   assert.ok(emptyTvObserverAssessment.problems.some((row) =>
-    row.startsWith('integrated_subtitle_ui_observation_empty:tv:sinners-2025:test:0:')));
+    row.startsWith('integrated_subtitle_ui_observation_empty:tv:sinners-2025:test:movie:0:')));
   assert.ok(!emptyTvObserverAssessment.problems.some((row) =>
-    row.startsWith('multi_audio_player_collapsed:tv:sinners-2025:test:0:')));
+    row.startsWith('multi_audio_player_collapsed:tv:sinners-2025:test:movie:0:')));
   assert.ok(!emptyTvObserverAssessment.problems.some((row) =>
-    row.startsWith('integrated_subtitle_player_collapsed:tv:sinners-2025:test:0:')));
+    row.startsWith('integrated_subtitle_player_collapsed:tv:sinners-2025:test:movie:0:')));
 
   const languageCollapsedMultiAudio = writeLog(tmp, 'multi-audio-language-collapsed.log', baseEvidence([
     'FIELD_NATIVE_PROVIDER_BEGIN client=tv fixture=sinners-2025 provider=test request_type=movie',
@@ -120,7 +120,7 @@ try {
   const languageCollapsedAssessment = assessNativeEvidence([languageCollapsedMultiAudio]);
   assert.equal(languageCollapsedAssessment.complete, false, 'matching track counts with a missing language must fail');
   assert.ok(
-    languageCollapsedAssessment.problems.some((row) => row.startsWith('multi_audio_language_observation_missing:tv:sinners-2025:test:0:')),
+    languageCollapsedAssessment.problems.some((row) => row.startsWith('multi_audio_language_observation_missing:tv:sinners-2025:test:movie:0:')),
     `missing multi-audio language collapse problem: ${JSON.stringify(languageCollapsedAssessment.problems)}`,
   );
   assert.equal(languageCollapsedAssessment.stats.multiAudioExpected, 1);
@@ -212,7 +212,48 @@ try {
   const adaptiveAssessment = assessNativeEvidence([adaptive720]);
   assert.equal(adaptiveAssessment.complete, true, JSON.stringify(adaptiveAssessment.problems));
 
-  console.log('native evidence completeness execution-floor, quality and variant track tests passed');
+
+  // A later route must not overwrite earlier player/transport evidence.
+  const routePhases = ['provider-loading', 'provider-result', 'player-start', 'player-result']
+    .map(phase => `FIELD_NATIVE_FRONTEND_CAPTURE client=tv fixture=sinners-2025 phase=${phase}`);
+  const routeRecords = (type, observed, expected, subtitleLang = 'ZnI') => {
+    const key = `client=tv fixture=sinners-2025 provider=test request_type=${type}`;
+    return [
+      `FIELD_NATIVE_PROVIDER_BEGIN ${key}`,
+      `FIELD_NATIVE_RESULT ${key} returned=1`,
+      `FIELD_NATIVE_PLAYER_BEGIN ${key} index=0`,
+      `FIELD_NATIVE_PLAYER ${key} index=0 state=ready audio_track_count=${observed} subtitle_track_count=1 subtitle_track_languages64=${subtitleLang}`,
+      `FIELD_NATIVE_TRANSPORT ${key} index=0 state=ok kind=hls audio_track_count=${expected} subtitle_track_count=1 subtitle_track_languages64=ZnI`,
+    ];
+  };
+  for (const [name, records] of [
+    ['route-collision-forward', [...routeRecords('movie', 1, 2), ...routeRecords('tv', 1, 1)]],
+    ['route-collision-reverse', [...routeRecords('tv', 1, 1), ...routeRecords('movie', 1, 2)]],
+  ]) {
+    const result = assessNativeEvidence([writeLog(tmp, name, baseEvidence(records, routePhases))]);
+    assert.equal(result.complete, false, name);
+    assert.ok(result.problems.some(row => row.startsWith('multi_audio_player_collapsed:tv:sinners-2025:test:movie:0:')), name);
+    assert.equal(result.stats.multiAudioExpected, 1);
+    assert.equal(result.stats.multiAudioVerified, 0);
+  }
+  const bothValid = assessNativeEvidence([writeLog(tmp, 'both-routes-valid', baseEvidence([
+    ...routeRecords('movie', 2, 2), ...routeRecords('tv', 2, 2),
+  ], routePhases))]);
+  assert.equal(bothValid.complete, true, JSON.stringify(bothValid.problems));
+  assert.equal(bothValid.stats.multiAudioVerified, 2);
+  assert.equal(bothValid.stats.integratedSubtitleVerified, 2);
+  const missingTransportType = routeRecords('movie', 2, 2).map(row =>
+    row.startsWith('FIELD_NATIVE_TRANSPORT ') ? row.replace(' request_type=movie', '') : row);
+  const missingType = assessNativeEvidence([writeLog(tmp, 'missing-transport-type', baseEvidence(missingTransportType, routePhases))]);
+  assert.equal(missingType.complete, false);
+  assert.ok(missingType.problems.includes('invalid_request_type:transport:tv:sinners-2025:test:<missing>'));
+  const missingLanguage = assessNativeEvidence([writeLog(tmp, 'missing-subtitle-language', baseEvidence(
+    routeRecords('movie', 2, 2, '').map(row => row.replace(' subtitle_track_languages64= ', ' ')), routePhases))]);
+  assert.equal(missingLanguage.complete, false);
+  assert.ok(missingLanguage.problems.some(row => row.startsWith('integrated_subtitle_language_observation_missing:tv:sinners-2025:test:movie:0:')));
+  assert.equal(missingLanguage.stats.integratedSubtitleVerified, 0);
+
+  console.log('native evidence completeness execution-floor, quality, route isolation and variant track tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
