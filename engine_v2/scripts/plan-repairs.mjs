@@ -757,6 +757,17 @@ function llmFailureCompatibility(guidanceFailure, currentFailure) {
   return sourceFamily && sourceFamily === currentFamily ? "family" : "";
 }
 
+// Rebound meta-gap programs cross the Python/Node Brain boundary. Python's
+// experiment_fingerprint() hashes sorted JSON keys; insertion-order JSON here
+// incorrectly assigns a different fingerprint to the SAME executable program,
+// so negative memory can be evaded by a mere causal-class rebound.
+function canonicalPublicExperimentFingerprint(experiment) {
+  const ordered = Object.fromEntries(
+    Object.keys(experiment).sort().map((key) => [key, experiment[key]]),
+  );
+  return crypto.createHash("sha256").update(JSON.stringify(ordered)).digest("hex");
+}
+
 function llmAdvisorStrategyHint(providerId, failureClass, memoryRows, rotateEvery, allowMetaGap = true) {
   const provider = stringValue(providerId).toLowerCase();
   const failure = canonicalFailureClass(failureClass);
@@ -863,10 +874,7 @@ function llmAdvisorStrategyHint(providerId, failureClass, memoryRows, rotateEver
       const maxMetaGapRotations = 3;
       for (let generation = 0; generation < maxMetaGapRotations; generation += 1) {
         const experiment = rotateMetaGapExperiment(row.experiment, failure, generation);
-        const experimentFingerprint = crypto
-          .createHash("sha256")
-          .update(JSON.stringify(experiment))
-          .digest("hex");
+        const experimentFingerprint = canonicalPublicExperimentFingerprint(experiment);
         if (failedFingerprint(profile, experimentFingerprint)) continue;
         return {
           profile,

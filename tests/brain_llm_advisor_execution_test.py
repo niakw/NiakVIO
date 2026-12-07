@@ -1196,6 +1196,13 @@ assert direct_arch["allowedProfiles"][0]=="adaptive_runtime_recovery",direct_arc
 assert direct_arch["action"]=="probe-targeted-repair",direct_arch
 
 
+# A Python-synthesized and Node-rebound public experiment is one exact
+# executable strategy regardless of object insertion order. Cross-language
+# fingerprint disagreement would disable exact negative-memory replay.
+from brain_llm_experiment import fingerprint as public_experiment_fingerprint
+assert direct_arch["llmAdvisorExperimentFingerprint"] == public_experiment_fingerprint(
+    direct_arch["llmAdvisorExperiment"]
+), direct_arch
 direct_first_fp=direct_arch["llmAdvisorExperimentFingerprint"]
 direct_retry_memory=[{
     "providerId":"synthetic-direct-arch-gap",
@@ -1222,6 +1229,9 @@ assert direct_retry["metaGapEscalated"] is True,direct_retry
 assert direct_retry["llmAdvisorProfile"]=="adaptive_runtime_recovery",direct_retry
 assert direct_retry["llmAdvisorExperimentFingerprint"] != direct_first_fp,direct_retry
 assert direct_retry["llmAdvisorMetaGapGeneration"]==1,direct_retry
+assert direct_retry["llmAdvisorExperimentFingerprint"] == public_experiment_fingerprint(
+    direct_retry["llmAdvisorExperiment"]
+), direct_retry
 assert direct_retry["repairType"]=="synthesized_strategy",direct_retry
 
 # Representative route/search exhaustion contract: after the exact HTML parser
