@@ -17,7 +17,7 @@ def b64(value: str) -> str:
 def player(provider: str, route: str, mode: str, state: str, *, status: int = 0, stage: str = "none") -> str:
     return (
         f"FIELD_NATIVE_PLAYER client=tv fixture=jujutsu-kaisen-s01e01 provider64={b64(provider)} "
-        f"request_type={route} route_mode={mode} index=0 state={state} engine=media3 "
+        f"request_type={route} route_mode={mode} index=0 state={state} engine=media3 video_width=1920 video_height=1080 "
         f"http_status={status} failure_stage={stage} duration_seconds={1440 if state == 'ready' else 0} "
         f"host64={b64('media.example')} error_class64={b64('PlaybackException' if state == 'error' else '')} "
         f"error_code64={b64('ERROR_CODE_IO_BAD_HTTP_STATUS' if state == 'error' else '')} "

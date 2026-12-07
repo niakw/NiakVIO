@@ -17,7 +17,7 @@ def b64(value: str) -> str:
 def player(state: str, status: int = 0, stage: str = 'none', duration: float = 0.0, index: int = 0) -> str:
     return (
         'FIELD_NATIVE_PLAYER client=tv fixture=sinners-2025 '
-        f'provider64={b64("MOVIESDRIVE")} index={index} state={state} engine=media3 '
+        f'provider64={b64("MOVIESDRIVE")} request_type=movie index={index} state={state} engine=media3 video_width=1920 video_height=1080 '
         f'http_status={status} failure_stage={stage} duration_seconds={duration} '
         f'host64={b64("media.example")} error_class64={b64("PlaybackException" if state == "error" else "")} '
         f'error_code64={b64("ERROR_CODE_IO_BAD_HTTP_STATUS" if status else "")} '
@@ -50,5 +50,23 @@ for line, expected in (
 missing = run(['FIELD_NATIVE_RESULT client=tv fixture=sinners-2025 provider64=' + b64('MOVIESDRIVE') + ' enabled=true duration_ms=10 count=3'])
 assert missing.returncode == 2, (missing.stdout, missing.stderr)
 assert 'missing_native_reader_evidence' in missing.stderr
+
+valid = player('ready', duration=137 * 60)
+for original, replacement in (
+    ('request_type=movie', ''),
+    ('request_type=movie', 'request_type=unknown'),
+    ('index=0', ''),
+    ('index=0', 'index=-1'),
+    ('index=0', 'index=0x0'),
+    ('index=0', 'index=0.5'),
+    ('index=0', 'index=9007199254740993'),
+    ('fixture=sinners-2025', ''),
+    ('client=tv', ''),
+    ('engine=media3', 'engine=media3 route_mode=unclassified'),
+    (f'provider64={b64("MOVIESDRIVE")}', ''),
+):
+    invalid = run([valid, valid.replace(original, replacement)])
+    assert invalid.returncode == 2, (original, replacement, invalid.stdout, invalid.stderr)
+    assert 'invalid_reader_identity' in invalid.stderr, invalid.stderr
 
 print('native reader strict gate tests passed')

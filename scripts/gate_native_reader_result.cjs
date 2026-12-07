@@ -25,7 +25,11 @@ function fields(line) {
 }
 
 const rows = [];
+const malformed = [];
 let readable = 0;
+function validIndex(value) {
+  return typeof value === 'string' && /^(?:0|[1-9][0-9]*)$/.test(value) && Number.isSafeInteger(Number(value));
+}
 for (const file of logs) {
   if (!fs.existsSync(file)) continue;
   readable += 1;
@@ -33,11 +37,18 @@ for (const file of logs) {
     const marker = raw.indexOf('FIELD_NATIVE_PLAYER ');
     if (marker < 0) continue;
     const f = fields(raw.slice(marker).trim());
+    const provider = decode(f.provider64).trim();
+    if (!f.client || f.client === 'unknown' || !f.fixture || f.fixture === 'unknown' ||
+        !provider || !['movie', 'tv', 'anime'].includes(f.request_type) || !validIndex(f.index) ||
+        (f.route_mode && !['declared', 'capability_probe'].includes(f.route_mode))) {
+      malformed.push('invalid_reader_identity');
+      continue;
+    }
     const row = {
-      client: f.client || 'unknown', fixture: f.fixture || 'unknown', provider: decode(f.provider64),
+      client: f.client, fixture: f.fixture, provider,
       requestType: String(f.request_type || 'unknown').toLowerCase(),
       routeMode: String(f.route_mode || 'declared').toLowerCase(),
-      index: Number(f.index || 0), state: f.state || 'unknown', engine: f.engine || 'unknown',
+      index: Number(f.index), state: f.state || 'unknown', engine: f.engine || 'unknown',
       httpStatus: Number(f.http_status || 0), failureStage: f.failure_stage || 'unknown',
       durationSeconds: Number(f.duration_seconds || 0) || null, host: decode(f.host64),
       errorClass: decode(f.error_class64), errorCode: decode(f.error_code64),
@@ -59,6 +70,10 @@ for (const file of logs) {
 
 if (readable === 0) {
   console.error('FIELD_NATIVE_READER_GATE state=infra_error reason=no_readable_log');
+  process.exit(2);
+}
+if (malformed.length) {
+  console.error(`FIELD_NATIVE_READER_GATE state=infra_error reason=invalid_reader_identity malformed=${malformed.length}`);
   process.exit(2);
 }
 if (rows.length === 0) {
