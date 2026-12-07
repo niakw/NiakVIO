@@ -123,6 +123,10 @@ function routeKey(client, fixture, provider, requestedType) {
   return `${client}\u0000${fixture}\u0000${provider}\u0000${String(requestedType || 'unknown').toLowerCase()}`;
 }
 
+function validNonnegativeInteger(value) {
+  return typeof value === 'string' && /^(?:0|[1-9][0-9]*)$/.test(value) && Number.isSafeInteger(Number(value));
+}
+
 function playerKey(client, fixture, provider, requestedType, index) {
   return `${routeKey(client, fixture, provider, requestedType)}\u0000${Number(index || 0)}`;
 }
@@ -207,6 +211,12 @@ function assessNativeEvidence(logPaths) {
     problems.push(`invalid_request_type:${kind}:${client}:${fixture}:${provider || '<unknown>'}:${raw}`);
   };
 
+  const requireIndex = (kind, f, client, fixture, provider) => {
+    if (!validNonnegativeInteger(f.index)) {
+      problems.push(`invalid_stream_index:${kind}:${client}:${fixture}:${provider || '<unknown>'}`);
+    }
+  };
+
   for (const file of logPaths) {
     if (!fs.existsSync(file)) {
       problems.push(`missing_log:${file}`);
@@ -229,6 +239,9 @@ function assessNativeEvidence(logPaths) {
 
       if (line.startsWith('FIELD_NATIVE_CORPUS_BEGIN ')) {
         const scope = ensureScope(scopes, client, fixture);
+        if (!validNonnegativeInteger(f.providers) || Number(f.providers) === 0) {
+          problems.push(`invalid_corpus_provider_count:${client}:${fixture}`);
+        }
         scope.expectedProviders = Number(f.providers || 0);
         fileScopeKeys.add(scopeKey(client, fixture));
       } else if (line.startsWith('FIELD_NATIVE_CORPUS_END ')) {
@@ -250,6 +263,9 @@ function assessNativeEvidence(logPaths) {
       } else if (line.startsWith('FIELD_NATIVE_REPOSITORY_LOAD_BEGIN ')) {
         const scope = ensureScope(scopes, client, fixture);
         scope.repositoryLoadBegun += 1;
+        if (Object.prototype.hasOwnProperty.call(f, 'expected') && !validNonnegativeInteger(f.expected)) {
+          problems.push(`invalid_repository_provider_count:${client}:${fixture}`);
+        }
         scope.repositoryLoadExpected = Math.max(scope.repositoryLoadExpected, Number(f.expected || 0));
         fileScopeKeys.add(scopeKey(client, fixture));
       } else if (line.startsWith('FIELD_NATIVE_REPOSITORY_CACHE_HIT ')) {
@@ -322,11 +338,13 @@ function assessNativeEvidence(logPaths) {
       } else if (line.startsWith('FIELD_NATIVE_PLAYER_BEGIN ')) {
         const provider = providerName(f);
         requireRoute('player_begin', f, client, fixture, provider);
+        requireIndex('player_begin', f, client, fixture, provider);
         increment(playersBegun, playerKey(client, fixture, provider, f.request_type, f.index));
         fileScopeKeys.add(scopeKey(client, fixture));
       } else if (line.startsWith('FIELD_NATIVE_PLAYER ')) {
         const provider = providerName(f);
         requireRoute('player_result', f, client, fixture, provider);
+        requireIndex('player_result', f, client, fixture, provider);
         increment(playersTerminal, playerKey(client, fixture, provider, f.request_type, f.index));
         if (Object.prototype.hasOwnProperty.call(f, 'audio_track_count')) {
           playerAudioTracks.set(
@@ -347,6 +365,7 @@ function assessNativeEvidence(logPaths) {
       } else if (line.startsWith('FIELD_NATIVE_TRANSPORT ')) {
         const provider = providerName(f);
         requireRoute('transport', f, client, fixture, provider);
+        requireIndex('transport', f, client, fixture, provider);
         if (Object.prototype.hasOwnProperty.call(f, 'audio_track_count')) {
           transportAudioTracks.set(
             mediaProbeKey(client, fixture, provider, requestType(f), f.index),
@@ -485,6 +504,10 @@ function assessNativeEvidence(logPaths) {
   const mediaKeys = new Set([
     ...transportAudioTracks.keys(),
     ...transportSubtitleTracks.keys(),
+    ...transportAudioLanguages.keys(),
+    ...transportSubtitleLanguages.keys(),
+    ...transportAudioVariantMatrix.keys(),
+    ...transportSubtitleVariantMatrix.keys(),
     ...playerVideoHeights.keys(),
     ...playerAdvertisedQuality.keys(),
   ]);

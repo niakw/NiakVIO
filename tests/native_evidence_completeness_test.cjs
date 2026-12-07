@@ -280,7 +280,37 @@ try {
   const legacyDifferentClients = assessNativeEvidence([writeLog(tmp, 'legacy-different-clients', [...unscopedFrontend(scopeA), ...unscopedFrontend(scopeDesktop)])]);
   assert.equal(legacyDifferentClients.complete, true, JSON.stringify(legacyDifferentClients.problems));
 
-  console.log('native evidence completeness execution-floor, quality, route and capture isolation tests passed');
+
+  // Invalid counters and missing indices cannot silently become valid zeroes.
+  for (const malformed of ['NaN', 'Infinity', '-1', '1.5', '0x1', '9007199254740993', '0']) {
+    const rows = frontendScope('tv', 'numeric-fixture').map(row =>
+      row.startsWith('FIELD_NATIVE_CORPUS_BEGIN ') ? row.replace('providers=1', `providers=${malformed}`) : row);
+    const result = assessNativeEvidence([writeLog(tmp, 'invalid-provider-count-' + malformed, rows)]);
+    assert.equal(result.complete, false, malformed);
+    assert.ok(result.problems.includes('invalid_corpus_provider_count:tv:numeric-fixture'), malformed);
+  }
+  const badRepoCount = assessNativeEvidence([writeLog(tmp, 'invalid-repository-count',
+    frontendScope('tv', 'numeric-fixture').map(row => row.startsWith('FIELD_NATIVE_REPOSITORY_LOAD_BEGIN ') ? row.replace('expected=1', 'expected=NaN') : row))]);
+  assert.equal(badRepoCount.complete, false);
+  assert.ok(badRepoCount.problems.includes('invalid_repository_provider_count:tv:numeric-fixture'));
+
+  for (const malformed of ['', '-1', '1.5', 'NaN', '0x0']) {
+    const records = routeRecords('movie', 2, 2).map(row =>
+      row.replace(' index=0', malformed ? ` index=${malformed}` : ''));
+    const result = assessNativeEvidence([writeLog(tmp, 'invalid-stream-index-' + malformed, baseEvidence(records, routePhases))]);
+    assert.equal(result.complete, false, malformed || 'missing');
+    for (const kind of ['player_begin', 'player_result', 'transport']) {
+      assert.ok(result.problems.includes(`invalid_stream_index:${kind}:tv:sinners-2025:test`));
+    }
+  }
+  const languageOnly = routeRecords('movie', 2, 2).map(row =>
+    row.startsWith('FIELD_NATIVE_PLAYER ') ? row.replace(' subtitle_track_count=1 subtitle_track_languages64=ZnI', '') :
+      row.startsWith('FIELD_NATIVE_TRANSPORT ') ? row.replace(' audio_track_count=2 subtitle_track_count=1', '') : row);
+  const languageOnlyResult = assessNativeEvidence([writeLog(tmp, 'language-only-transport', baseEvidence(languageOnly, routePhases))]);
+  assert.equal(languageOnlyResult.complete, false);
+  assert.ok(languageOnlyResult.problems.some(row => row.startsWith('integrated_subtitle_player_observation_missing:')));
+
+  console.log('native evidence completeness execution-floor, quality, scope and numeric identity tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
