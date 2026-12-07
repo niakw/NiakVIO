@@ -1,3 +1,9 @@
+## 2026-12-07 — Prevent Learning log from laundering invalid network counters
+
+- `run_brain_learning_queue.py::format_causal_followup_log` still formatted network counters via `int(value)`. That silently transformed booleans and fractional values into apparently executed request counts, even though the newly strict Brain follow-up decision layer no longer grants them evidence authority.
+- The logger now reuses the strict causal integer parser and emits `unobserved` for malformed or absent counters. Valid zero and decimal integer-string counters preserve their historical public log contract. Regression tests cover bool, fractional, nonfinite, opaque and noncanonical strings without exposing any raw network data.
+- Metadata/logging safety fix only; no provider code, manifests, official-client playback, Brain-LLM pin or accepted repair changed. **0 new certified provider repairs.** Exact commit CI pending.
+
 ## 2026-12-07 — Execute strict singleton FORCE architecture oracle contract
 
 - A FORCE architecture selector invoked the bounded family planner with `--max-cohorts 1 --max-family-providers 1`, but its `jq` projection only inspected `cohorts[0]`; malformed output with multiple cohorts, an inconsistent provider filter or a non-canonical provider ID could otherwise silently select a representative. This was an untested fail-closed edge, not evidence of a provider fix.

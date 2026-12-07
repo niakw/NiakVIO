@@ -1698,6 +1698,18 @@ legacy_log = queue.format_causal_followup_log("script-success-representative", {
     **script_next, "fourXxCount": "4", "fourXxDelta": "3",
 })
 assert "four_xx=4" in legacy_log and "four_xx_delta=3" in legacy_log, legacy_log
+# Logging is not proof authority: a non-integer, bool or object must not be
+# silently coerced to an apparently executed request (int(True)==1, etc.).
+for invalid in (True, 1.5, -0.5, "", "1_5", float("inf"), {}, []):
+    malformed_log = queue.format_causal_followup_log(
+        "script-success-representative",
+        {**script_next, "providerRequestCount": invalid, "fourXxCount": invalid},
+    )
+    assert "requests=unobserved" in malformed_log, (invalid, malformed_log)
+    assert "four_xx=unobserved" in malformed_log, (invalid, malformed_log)
+assert "requests=2" in queue.format_causal_followup_log(
+    "script-success-representative", {**script_next, "providerRequestCount": 2.0},
+)
 
 assert script_next["externalScriptBootstrapTwoXxCount"] == 15
 assert script_next["externalScriptBootstrapRequestCount"] == 15

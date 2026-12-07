@@ -25,6 +25,7 @@ if str(SCRIPTS) not in sys.path:
 from brain_negative_memory_retention import select_bounded_negative_memory
 from brain_observation_memory import merge_observation_fields
 from brain_causal_followup import (
+    _strict_integer_telemetry,
     player_response_followup as shared_player_response_followup,
     sanitize_followup_metadata,
 )
@@ -963,11 +964,12 @@ def format_causal_followup_log(provider_id: str, followup: dict[str, Any]) -> st
     """
     def counter(key: str) -> str:
         value = followup.get(key)
-        try:
-            number = int(value)
-        except (ValueError, TypeError):
+        if value is None:
             return "unobserved"
-        return str(max(0, min(number, 100000))) if value is not None else "unobserved"
+        number = _strict_integer_telemetry(value)
+        if number is None:
+            return "unobserved"
+        return str(max(0, min(number, 100000)))
 
     def token(key: str) -> str:
         value = str(followup.get(key) or "none").strip().casefold()
