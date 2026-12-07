@@ -1,3 +1,9 @@
+## 2026-12-07 — Source-pinned Qwen representative FORCE + canonical Repair dispatch
+
+- Operator-owned run trigger `.github/triggers/provider-recognition-repair-v6.json` updated on main to target `french-manga,corsflix,moiflix` (current repairQueue). Qwen run `47888518177` completed SUCCESS, source `df8db9ed0cb7b75ae66463d24c2c57fef133eaaa`, validated Brain `2a58bd44a2052e04cec162e3f54b58a5b774c645`, complete guidance branch `niakvio-guidance` in Brain-LLM. Two advisor rows + three Force candidates, not repairs.
+- This push requests the integrated `LEARN/FORCE - Provider Recognition Repair V6` workflow on the source-pinned three-provider cohort. The Force sandbox performs strict decoded-media proof; candidates rejected as noncausal must not block subsequent canonical Repair. `requireExternalBrainGuidance=true` tests the real source-pinned import; `requireExternalForceMutations=false` avoids failing the entire Repair before it can try an alternative when zero Force mutations validate.
+- No provider/manifests modified by the trigger. **Dispatch only; never count a workflow launch as execution, successful candidate, or native playback.** Subsequent run id, exact tested SHA, artifacts and accepted/negative outcomes must be recorded after observation. Until then 0 new repairs certified.
+
 ## 2026-12-07 — Force semantic regression: escaped-slash decoder must not become identity
 
 The two Qwen Moiflix Force mutations both modify an escaped-slash
