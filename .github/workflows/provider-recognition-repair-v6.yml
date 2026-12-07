@@ -1087,22 +1087,28 @@ jobs:
           if [ "$external_imported" != "true" ]; then
             if git cat-file -e refs/remotes/origin/brain-learning/proposals:engine_v2/learning/llm-guidance.json 2>/dev/null; then
               git show refs/remotes/origin/brain-learning/proposals:engine_v2/learning/llm-guidance.json > "$RUNNER_TEMP/brain-learning-llm-guidance.json"
-              python scripts/import_persistent_brain_learning_guidance.py \
-                --input "$RUNNER_TEMP/brain-learning-llm-guidance.json" \
-                --output "$RUNNER_TEMP/brain-learning-llm-guidance-repair.json" \
-                --current-sha "$GITHUB_SHA" \
-                --negative-memory automation/brain-repair-memory.json \
-                --negative-memory "$RUNNER_TEMP/brain-learning-latest.json"
-              python scripts/scope_brain_guidance_to_repair_cohort.py \
+              if python scripts/import_persistent_brain_learning_guidance.py \
+                   --input "$RUNNER_TEMP/brain-learning-llm-guidance.json" \
+                   --output "$RUNNER_TEMP/brain-learning-llm-guidance-repair.json" \
+                   --current-sha "$GITHUB_SHA" \
+                   --negative-memory automation/brain-repair-memory.json \
+                   --negative-memory "$RUNNER_TEMP/brain-learning-latest.json"; then
+                python scripts/scope_brain_guidance_to_repair_cohort.py \
                 --input "$RUNNER_TEMP/brain-learning-llm-guidance-repair.json" \
                 --output "$RUNNER_TEMP/brain-learning-llm-guidance-repair.json" \
                 --providers "$canonical_guidance_targets"
-              fallback_count="$(python -c 'import json; d=json.load(open("'"$RUNNER_TEMP"'/brain-learning-llm-guidance-repair.json")); print(int(d.get("providerCount") or 0))')"
-              if [ "$fallback_count" -gt 0 ]; then
-                echo "NIAKVIO_BRAIN_LLM_GUIDANCE=$RUNNER_TEMP/brain-learning-llm-guidance-repair.json" >> "$GITHUB_ENV"
-                echo "FIELD_CANONICAL_REPAIR_LLM_GUIDANCE imported=true source=niakvio-learning providers=$fallback_count"
+                fallback_count="$(python -c 'import json; d=json.load(open("'"$RUNNER_TEMP"'/brain-learning-llm-guidance-repair.json")); print(int(d.get("providerCount") or 0))')"
+                if [ "$fallback_count" -gt 0 ]; then
+                  echo "NIAKVIO_BRAIN_LLM_GUIDANCE=$RUNNER_TEMP/brain-learning-llm-guidance-repair.json" >> "$GITHUB_ENV"
+                  echo "FIELD_CANONICAL_REPAIR_LLM_GUIDANCE imported=true source=niakvio-learning providers=$fallback_count"
+                else
+                  echo "FIELD_CANONICAL_REPAIR_LLM_GUIDANCE imported=false reason=empty-after-negative-memory-filter"
+                fi
               else
-                echo "FIELD_CANONICAL_REPAIR_LLM_GUIDANCE imported=false reason=empty-after-negative-memory-filter"
+                # A stale or malformed optional historical prior cannot take
+                # down the canonical Repair job. Skip it without re-labeling
+                # its old source SHA or granting evidence/mutation authority.
+                echo "FIELD_CANONICAL_REPAIR_LLM_GUIDANCE imported=false reason=persistent-guidance-source-or-schema-rejected"
               fi
             else
               echo "FIELD_CANONICAL_REPAIR_LLM_GUIDANCE imported=false reason=no-persistent-llm-guidance"
