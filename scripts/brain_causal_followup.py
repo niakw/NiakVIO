@@ -52,41 +52,39 @@ def _token(value: object) -> str:
     return text if TOKEN.fullmatch(text) else ""
 
 
-def _bounded_int(value: object) -> int:
-    # Bool and nonfinite numeric telemetry cannot attest an executed request.
-    if isinstance(value, bool):
-        return 0
-    try:
-        return max(0, min(int(value or 0), 100000))
-    except (TypeError, ValueError, OverflowError):
-        return 0
-
-
-def _stage_rank_delta(value: object) -> int | None:
-    # Missing legacy telemetry means no stage change. Present malformed input
-    # must not impersonate a zero-stage stall (e.g. [], "", 0.5), or progress.
+def _strict_integer_telemetry(value: object) -> int | None:
+    # Input arrives from persisted network metadata. A fractional/opaque value
+    # cannot prove an executed request or a zero-rank causal stall.
     if value is None:
         return 0
     if isinstance(value, bool):
         return None
     if isinstance(value, int):
-        rank = value
-    elif isinstance(value, float):
+        return value
+    if isinstance(value, float):
         if not value.is_integer():
             return None
-        rank = int(value)
-    elif isinstance(value, str):
+        return int(value)
+    if isinstance(value, str):
         token = value.strip()
         if not re.fullmatch(r"[+-]?[0-9]+", token):
             return None
         try:
-            rank = int(token)
+            return int(token)
         except (ValueError, OverflowError):
             return None
-    else:
-        return None
-    return max(-16, min(16, rank))
+    return None
 
+
+def _bounded_int(value: object) -> int:
+    number = _strict_integer_telemetry(value)
+    return max(0, min(number, 100000)) if number is not None else 0
+
+
+def _stage_rank_delta(value: object) -> int | None:
+    # An absent legacy rank remains zero; malformed observed ranks fail closed.
+    number = _strict_integer_telemetry(value)
+    return max(-16, min(16, number)) if number is not None else None
 
 
 def effective_causal_failure_class(row: dict[str, Any]) -> str:

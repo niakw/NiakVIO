@@ -1319,7 +1319,22 @@ assert _stage_rank_delta(-200) == -16
 # zero and int(0.5) truncated a fractional delta into a false stalled-stage.
 for invalid in ([], {}, "", 0.5, -0.5, "1.5", "1_0"):
     assert _stage_rank_delta(invalid) is None, invalid
+    assert _bounded_int(invalid) == 0, invalid
+assert _bounded_int("4") == 4
+assert _bounded_int(1.0) == 1
+assert _bounded_int(200000) == 100000
+assert _bounded_int(-200000) == 0
 assert effective_causal_failure_class(architecture_player_progress) == "media_extraction_gap"
+# Malformed positive counters must never authenticate a network execution.
+for invalid in (54.5, "5_4"):
+    invalid_execution_count = {
+        **architecture_player_progress,
+        "networkExecutionSummary": {
+            **architecture_player_progress["networkExecutionSummary"],
+            "providerRequestCount": invalid,
+        },
+    }
+    assert effective_causal_failure_class(invalid_execution_count) == "search_gap", invalid
 assert effective_causal_failure_class({
     **architecture_player_progress,
     "networkExecutionDelta": {

@@ -1,3 +1,9 @@
+## 2026-12-07 — Exact integer telemetry for Brain execution evidence
+
+- The same Learning follow-up parser still used `int()` for executed network counters. A malformed fractional count (e.g. 54.5) or underscore string (e.g. "5_4") could be truncated/coerced into 54 apparently successful requests, falsely advancing a causal failure class without valid numeric evidence.
+- Introduced one strict integer coercion shared by bounded request counters and signed stage rank. Missing legacy values continue to map to zero; bool, nonfinite, fractional, opaque values and non-decimal string formats fail closed. Regression tests assert malformed positive counts cannot change a search-gap verdict into player-media debt and do not invent stalled ranks. Locally exercised the exact helper logic with synthetic cases.
+- Evidence provenance only: no alteration to provider files, catalogues, Brain-LLM gitlink, FORCE acceptance criteria, or official-client media. **0 certified provider repairs.** Exact commit CI remains a separate requirement.
+
 ## 2026-12-07 — Prevent false Learning stalls from malformed stage-rank telemetry
 
 - Follow-up metadata parser `_stage_rank_delta` still used `int(value or 0)` after an earlier overflow fix. Falsey malformed values (empty list/dict/string) therefore became valid zero-stage stalls; fractional values were truncated, potentially changing negative-memory and candidate follow-up routing without a real observed stage verdict.
