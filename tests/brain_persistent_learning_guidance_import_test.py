@@ -11,9 +11,18 @@ assert spec and spec.loader
 mod=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
+from brain_llm_experiment import fingerprint
+
 CURRENT="2"*40
 SOURCE="1"*40
-FP="a"*64
+EXPERIMENT={
+    "routePolicy":"owned_plus_peer", "recipePolicy":"current_only",
+    "roleOrder":["search","detail","api","episode","player","source","other"],
+    "terminalOnly":False, "aliasSearch":True, "responseSalvage":True,
+    "documentRequestMining":True, "sessionBootstrap":False,
+    "maxDepth":5, "maxPages":30, "maxEmbeds":24, "maxRecipePasses":5,
+}
+FP=fingerprint(EXPERIMENT)
 
 def payload(source=CURRENT):
     return {
@@ -34,20 +43,7 @@ def payload(source=CURRENT):
             "profile":"search_contract_inference_v1",
             "confidence":0.86,
             "priorOnly":True,
-            "experiment":{
-                "routePolicy":"owned_plus_peer",
-                "recipePolicy":"current_only",
-                "roleOrder":["search","detail","api","episode","player","source","other"],
-                "terminalOnly":False,
-                "aliasSearch":True,
-                "responseSalvage":True,
-                "documentRequestMining":True,
-                "sessionBootstrap":False,
-                "maxDepth":5,
-                "maxPages":30,
-                "maxEmbeds":24,
-                "maxRecipePasses":5,
-            },
+            "experiment":EXPERIMENT,
             "experimentFingerprint":FP,
         }],
     }
@@ -92,5 +88,49 @@ except ValueError:
     pass
 else:
     raise AssertionError("unsafe persistent Learning authority must be rejected")
+
+# Explicit V2 experiments must match their claimed digest. A missing digest
+# cannot be computed by a generic helper and then presented as an existing
+# experiment. Schema must be a native integer, not a coerced boolean/string.
+for invalid in ("",None,True,"f"*63,"F"*64,"a"*64):
+    value=payload()
+    value["rows"][0]["experimentFingerprint"]=invalid
+    try: mod.normalize(value,current_sha=CURRENT,repo_root=ROOT)
+    except ValueError: pass
+    else: raise AssertionError(("invalid persistent fingerprint accepted",invalid))
+for invalid in (None,True,False,"1","2",0,3,1.0,[],{}):
+    value=payload()
+    value["schemaVersion"]=invalid
+    try: mod.normalize(value,current_sha=CURRENT,repo_root=ROOT)
+    except ValueError: pass
+    else: raise AssertionError(("invalid persistent schema accepted",invalid))
+for invalid in (float("nan"),float("inf"),True,"not-a-number"):
+    value=payload()
+    value["rows"][0]["confidence"]=invalid
+    try: mod.normalize(value,current_sha=CURRENT,repo_root=ROOT)
+    except ValueError: pass
+    else: raise AssertionError(("invalid persistent confidence accepted",invalid))
+for invalid in ("not-object",None,[],42):
+    value=payload()
+    value["rows"][0]["experiment"]=invalid
+    try: mod.normalize(value,current_sha=CURRENT,repo_root=ROOT)
+    except (ValueError,TypeError): pass
+    else: raise AssertionError(("invalid persistent experiment accepted",invalid))
+# A v1 historical row remains diagnostic-only, with no executable experiment.
+v1=payload()
+v1["schemaVersion"]=1
+v1["rows"]=[{k:v for k,v in v1["rows"][0].items() if k not in {"experiment","experimentFingerprint"}}]
+older,older_stats=mod.normalize(v1,current_sha=CURRENT,repo_root=ROOT)
+assert older["providerCount"]==1 and older["rows"][0]["experiment"]=={},older
+assert older["rows"][0]["experimentFingerprint"]=="",older
+
+# CLI reuses both negative ledgers, not just the first one.
+script=SCRIPT.read_text(encoding="utf-8")
+assert 'action="append", default=[]' in script, "persistent importer must support independent negative ledgers"
+assert "validate_persistent_rows(value)" in script
+workflow=(ROOT/".github/workflows/provider-recognition-repair-v6.yml").read_text(encoding="utf-8")
+assert "scripts/import_persistent_brain_learning_guidance.py" in workflow
+assert "brain-learning-llm-guidance-repair.json" in workflow
+assert 'python - "$RUNNER_TEMP/brain-learning-llm-guidance.json"' not in workflow, "unsafe inline SHA rebind remains in Repair"
 
 print("Persistent Brain Learning guidance import contract passed")
