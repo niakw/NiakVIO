@@ -176,6 +176,13 @@ del missing_abstain["abstain"]
 result=mod.sanitize([{**rows[0], "proposal": missing_abstain}],source_sha="a"*40,brain_llm_sha="b"*40,min_confidence=.8)
 assert result["rows"]==[],result
 
+# Strategies without a specialized DEFAULTS entry still have bounded base
+# budgets; missing keys are not the same as explicit nulls.
+unprofiled=from_proposal({},strategy="enumerate-stream-variants-before-global-cap")
+assert (unprofiled["maxDepth"],unprofiled["maxPages"],unprofiled["maxEmbeds"],unprofiled["maxRecipePasses"]) == (4,18,20,4), unprofiled
+partial=from_proposal({"max_embeds":32,"max_pages":24,"response_salvage":True},strategy="enumerate-stream-variants-before-global-cap")
+assert (partial["maxDepth"],partial["maxPages"],partial["maxEmbeds"],partial["maxRecipePasses"]) == (4,24,32,4),partial
+
 # Missing experiment is legitimate; explicit malformed values are not.
 assert from_proposal(None, strategy="") == from_proposal({}, strategy="")
 assert from_proposal({"role_order": ["PLAYER", "player", "api"]}, strategy="")["roleOrder"] == ["player", "api"]
