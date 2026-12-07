@@ -1,3 +1,9 @@
+## 2026-12-07 — Re-dispatch Qwen cohort after verified infrastructure blockers
+
+- The prior [FORCE V6 run 47895201663](https://github.com/niakw/NiakVIO/actions/runs/47895201663) failed while evaluating Qwen candidates because the decoded-media fixture selector incorrectly required a Global manifest row for Moiflix. The two corrected components are on `main`: Global+France published union fixture authority; noncausal Force apply/rematerialize before network and per-provider isolated errors.
+- [LEARNING 47894982091](https://github.com/niakw/NiakVIO/actions/runs/47894982091) executed 3 providers; its late multi-target architecture FORCE request violated the exact-one-provider contract. Family-oracle dispatch is now corrected for canonical Repair and Fast Repair without disabling the check. It observed Corsflix player-frontier learning progress but no new terminal decoded media.
+- This trigger is a **new actual-run request**, not an execution or a repaired provider. On the exact new SHA it targets `french-manga,corsflix,moiflix` with Qwen source/Brain pin unchanged, accepts zero Force winners as valid diagnosis, then runs canonical Repair. Four manifests and provider bytes remain unchanged until every applicable proof passes. **Current certified delta: 0 repairs / 0 new official-TV decodes.**
+
 ## 2026-12-07 — Architecture FORCE dispatch is a single family representative
 
 - [LEARNING 47894982091](https://github.com/niakw/NiakVIO/actions/runs/47894982091) executed its 3-provider Brain queue then failed late: `ARCHITECTURE_FORCE=true` + `TARGET_PROVIDERS=corsflix,french-manga,moiflix` violates the exact-one-provider architecture materializer contract. This is orchestrator error, not a provider repair.
