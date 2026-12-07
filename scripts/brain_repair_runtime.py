@@ -1200,6 +1200,13 @@ def _validated_guidance_rows(
         experiment_fingerprint = _clip_text(raw.get("experimentFingerprint"), 64).casefold()
         if experiment_fingerprint and not re.fullmatch(r"[0-9a-f]{64}", experiment_fingerprint):
             continue
+        # Defense in depth: no profile-only historical external/learning
+        # guidance may bypass its importer to become an executable advisor.
+        # Local FORCE and deterministic meta-gap remain separately gated.
+        if guidance_kind in {"external-brain-llm", "persistent-learning"} and not re.fullmatch(
+            r"[0-9a-f]{64}", experiment_fingerprint
+        ):
+            continue
         effective_guidance_kind = (
             "meta-gap-synthesis"
             if strategy.startswith("meta_gap_")

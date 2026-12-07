@@ -134,6 +134,15 @@ older,older_stats=mod.normalize(v1,current_sha=CURRENT,repo_root=ROOT)
 assert older["providerCount"]==0 and older["rows"]==[],older
 assert older_stats["legacyDiagnosticRows"]==1,older_stats
 assert older["legacyDiagnosticRowCount"]==1,older
+# Defense in depth: even a caller bypassing the importer cannot promote a
+# historical V1 row without an executable fingerprint into an advisor plan.
+for guidance_kind in ("external-brain-llm","persistent-learning"):
+    bypass=mod.brain._validated_guidance_rows(
+        v1,current_sha=CURRENT,require_exact_sha=True,
+        guidance_kind=guidance_kind,
+    )
+    assert bypass==[],(guidance_kind,bypass)
+
 assert older["publicationAuthority"] is False and older["proofAuthority"] is False
 
 # CLI reuses both negative ledgers, not just the first one.
