@@ -99,9 +99,8 @@ else:
 for invalid in ("",None,True,"f"*63,"F"*64,"a"*64):
     value=payload()
     value["rows"][0]["experimentFingerprint"]=invalid
-    try: mod.normalize(value,current_sha=CURRENT,repo_root=ROOT)
-    except ValueError: pass
-    else: raise AssertionError(("invalid persistent fingerprint accepted",invalid))
+    kept,counts=mod.normalize(value,current_sha=CURRENT,repo_root=ROOT)
+    assert kept["rows"]==[] and counts["rejectedMalformedRows"]==1,(invalid,kept,counts)
 for invalid in (None,True,False,"1","2",0,3,1.0,[],{}):
     value=payload()
     value["schemaVersion"]=invalid
@@ -111,15 +110,22 @@ for invalid in (None,True,False,"1","2",0,3,1.0,[],{}):
 for invalid in (float("nan"),float("inf"),True,"not-a-number"):
     value=payload()
     value["rows"][0]["confidence"]=invalid
-    try: mod.normalize(value,current_sha=CURRENT,repo_root=ROOT)
-    except ValueError: pass
-    else: raise AssertionError(("invalid persistent confidence accepted",invalid))
+    kept,counts=mod.normalize(value,current_sha=CURRENT,repo_root=ROOT)
+    assert kept["rows"]==[] and counts["rejectedMalformedRows"]==1,(invalid,kept,counts)
 for invalid in ("not-object",None,[],42):
     value=payload()
     value["rows"][0]["experiment"]=invalid
-    try: mod.normalize(value,current_sha=CURRENT,repo_root=ROOT)
-    except (ValueError,TypeError): pass
-    else: raise AssertionError(("invalid persistent experiment accepted",invalid))
+    kept,counts=mod.normalize(value,current_sha=CURRENT,repo_root=ROOT)
+    assert kept["rows"]==[] and counts["rejectedMalformedRows"]==1,(invalid,kept,counts)
+# Positive cohort witness: one bad advisor proposal cannot poison a healthy
+# different-provider prior. All malformed rows stay non-executable.
+two=payload()
+two["rows"]=[{**two["rows"][0],"experimentFingerprint":"0"*64},
+             {**two["rows"][0],"providerId":"healthy-provider"}]
+two["providerCount"]=2
+recovered,counts=mod.normalize(two,current_sha=CURRENT,repo_root=ROOT)
+assert recovered["providerCount"]==1 and [r["providerId"] for r in recovered["rows"]]==["healthy-provider"],(recovered,counts)
+assert counts["rejectedMalformedRows"]==1,counts
 # A v1 historical row remains diagnostic-only, with no executable experiment.
 v1=payload()
 v1["schemaVersion"]=1
