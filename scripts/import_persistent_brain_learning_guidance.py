@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
+import math
 import re
 import sys
 from pathlib import Path
@@ -31,6 +31,7 @@ from import_external_brain_llm_guidance import (  # noqa: E402
     filter_failed_guidance,
     source_drift,
 )
+from brain_llm_experiment import validate_public  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA40 = re.compile(r"^[0-9a-f]{40}$")
@@ -41,6 +42,58 @@ def load(path: Path) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise ValueError("persistent Learning guidance must be an object")
     return value
+
+
+
+_V1_FIELDS = {
+    "providerId", "failureClass", "targetLayer", "strategy", "profile",
+    "confidence", "priorOnly",
+}
+_V2_FIELDS = _V1_FIELDS | {"experiment", "experimentFingerprint"}
+_FP64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def validate_persistent_rows(value: dict[str, Any]) -> dict[str, Any]:
+    """Fail closed before rebinding cross-run priors to a new Repair SHA.
+
+    This is still only guidance: no publication, mutation or playback authority.
+    In particular, an absent V2 fingerprint must *never* be silently computed.
+    """
+    schema = value.get("schemaVersion")
+    if type(schema) is not int or schema not in {1, 2}:
+        raise ValueError("unsupported persistent Learning guidance schema")
+    brain_sha = value.get("brainLlmSha")
+    if not isinstance(brain_sha, str) or not SHA40.fullmatch(brain_sha):
+        raise ValueError("invalid persistent Learning Brain SHA")
+    rows = value.get("rows")
+    if not isinstance(rows, list) or len(rows) > 128:
+        raise ValueError("invalid persistent Learning guidance rows")
+    allowed = _V2_FIELDS if schema == 2 else _V1_FIELDS
+    normalized = []
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != allowed:
+            raise ValueError("persistent Learning guidance row shape is not exact")
+        if row.get("priorOnly") is not True or row.get("targetLayer") != "provider":
+            raise ValueError("persistent Learning guidance row has invalid authority")
+        confidence = row.get("confidence")
+        if isinstance(confidence, bool):
+            raise ValueError("boolean persistent Learning guidance confidence")
+        try:
+            numeric_confidence = float(confidence)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("invalid persistent Learning guidance confidence") from exc
+        if not math.isfinite(numeric_confidence):
+            raise ValueError("nonfinite persistent Learning guidance confidence")
+        safe_row = dict(row)
+        if schema == 2:
+            claimed = row.get("experimentFingerprint")
+            if not isinstance(claimed, str) or not _FP64.fullmatch(claimed):
+                raise ValueError("missing or malformed persistent Learning fingerprint")
+            experiment, fingerprint = validate_public(row.get("experiment"), claimed)
+            safe_row["experiment"] = experiment
+            safe_row["experimentFingerprint"] = fingerprint
+        normalized.append(safe_row)
+    return {**value, "rows": normalized}
 
 
 def normalize(
@@ -62,6 +115,7 @@ def normalize(
         if value.get(key) is not False:
             raise ValueError(f"unsafe persistent Learning guidance flag: {key}")
 
+    value = validate_persistent_rows(value)
     source_sha = str(value.get("sourceSha") or "").strip().casefold()
     if not SHA40.fullmatch(source_sha):
         raise ValueError("invalid persistent Learning sourceSha")
@@ -123,18 +177,26 @@ def main() -> int:
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--current-sha", required=True)
-    parser.add_argument("--negative-memory", type=Path)
+    parser.add_argument("--negative-memory", type=Path, action="append", default=[])
     parser.add_argument("--repo-root", type=Path, default=ROOT)
     args = parser.parse_args()
 
     value = load(args.input)
-    memory = load(args.negative_memory) if args.negative_memory and args.negative_memory.is_file() else {}
+    # Both Repair and the fresh Learning ledger contribute independent exact
+    # executed-negative fingerprints; never discard either source.
     payload, stats = normalize(
         value,
         current_sha=args.current_sha,
         repo_root=args.repo_root,
-        negative_memory=memory,
     )
+    failed_total = 0
+    for memory_path in args.negative_memory:
+        if memory_path.is_file():
+            payload, removed = filter_failed_guidance(payload, load(memory_path))
+            failed_total += removed
+    stats["droppedFailedFingerprintRows"] = failed_total
+    stats["providerCount"] = int(payload.get("providerCount") or 0)
+    stats["rowCount"] = len(payload.get("rows") or [])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         json.dumps(payload, indent=2, sort_keys=True) + "\n",
