@@ -55,8 +55,11 @@ for cohort_filter in "${cohort_filters[@]}"; do
   if [ -n "$LEARNING_SELECTION" ] && [ -s "$LEARNING_SELECTION" ]; then
     dispatch_fingerprint="$(jq -r --arg provider "$cohort_oracle" '.eligible[]? | select((.provider // "") == $provider) | .fingerprint // empty' "$LEARNING_SELECTION" | head -n 1)"
     if [ -n "$dispatch_fingerprint" ] && ! [[ "$dispatch_fingerprint" =~ ^[0-9a-f]{64}$ ]]; then
-      echo "invalid Learning dispatch fingerprint for $cohort_oracle" >&2
-      exit 1
+      # Fail this representative closed, not the remaining independent
+      # family cohorts. Keep the durable Learning debt for later inspection.
+      dispatch_failed=$((dispatch_failed + 1))
+      echo "FIELD_PROVIDER_FAST_REPAIR_LEARNING_FAMILY cohort=$cohort_filter dispatch=false reason=invalid_learning_fingerprint persisted=true" >&2
+      continue
     fi
   fi
   if [ -n "$dispatch_fingerprint" ]; then

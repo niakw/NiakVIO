@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
+import os
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -284,3 +286,57 @@ syntax = subprocess.run(
     text=True, capture_output=True, check=False,
 )
 assert syntax.returncode == 0, syntax.stderr
+
+# Executable two-family dispatch witness. The first representative carries an
+# invalid fingerprint; it must not be sent to gh, nor abort the valid sibling.
+# This intentionally exercises the actual Bash script, not a copied parser.
+with TemporaryDirectory(prefix="niakvio-family-dispatch-") as directory:
+    tmp = Path(directory)
+    executable = tmp / "bin"
+    executable.mkdir()
+    for name, body in {
+        "git": """#!/bin/sh
+exit 1
+""",
+        "python": """#!/bin/sh
+cat > "$RUNNER_TEMP/fast-learning-family-dispatch.json" <<'JSON'
+{"cohorts":[{"providerFilter":"invalid"},{"providerFilter":"healthy"}],"deferredProviders":[]}
+JSON
+""",
+        "gh": """#!/bin/sh
+if [ "$1" = "run" ]; then exit 0; fi
+if [ "$1" = "workflow" ]; then printf '%s\n' "$*" >> "$GH_MOCK_CALLS"; exit 0; fi
+exit 2
+""",
+    }.items():
+        executable_path = executable / name
+        executable_path.write_text(body, encoding="utf-8")
+        executable_path.chmod(0o755)
+    selection = tmp / "selection.json"
+    selection.write_text(json.dumps({
+        "eligible": [
+            {"provider": "invalid", "fingerprint": "z" * 64},
+            {"provider": "healthy", "fingerprint": "a" * 64},
+        ],
+    }), encoding="utf-8")
+    calls = tmp / "gh-calls.txt"
+    env = dict(os.environ)
+    env.update({
+        "PATH": str(executable) + os.pathsep + os.environ["PATH"],
+        "GITHUB_REPOSITORY": "niakw/NiakVIO",
+        "ELIGIBLE_CSV": "invalid,healthy",
+        "RUNNER_TEMP": str(tmp),
+        "LEARNING_SELECTION": str(selection),
+    })
+    observed = subprocess.run(
+        ["bash", str(dispatch_script)],
+        cwd=ROOT, env=env, text=True, capture_output=True, timeout=15,
+        check=False,
+    )
+    assert observed.returncode == 0, observed.stderr
+    assert "cohort=invalid dispatch=false reason=invalid_learning_fingerprint" in observed.stderr
+    assert "cohort=healthy dispatch=true" in observed.stdout
+    assert "dispatched_cohorts=1 failed_cohorts=1" in observed.stdout
+    calls_text = calls.read_text(encoding="utf-8")
+    assert "target_providers=healthy" in calls_text, calls_text
+    assert "target_providers=invalid" not in calls_text, calls_text

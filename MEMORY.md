@@ -1,3 +1,8 @@
+## 2026-12-07 — Isolate a malformed Learning fingerprint by representative
+
+- A strict Learning dispatch fingerprint check in `scripts/dispatch_learning_family_cohorts.sh` used `exit 1` inside the family loop: one malformed candidate discarded all otherwise independent cohorts. It now increments `dispatch_failed`, reports a sanitized `invalid_learning_fingerprint` and continues to the next representative. The fingerprint is still never dispatched, and persisted Learning debt remains untouched.
+- Executable Bash regression now stubs GitHub dispatch for two representatives and verifies **1 rejected / 1 dispatched**, with no invalid fingerprint leaked into a GitHub action. This is a control-plane reliability fix, not a functional provider repair. No manifest, provider, client, or Brain pin changed.
+
 ## 2026-12-07 — CORE dispatch syntax and FORCE upstream-drift enum validation
 
 - Exact source audited: NiakVIO main `bf5934c84ca4`; CORE Gate [47898360623](https://github.com/niakw/NiakVIO/actions/runs/47898360623) failed after its Python planner because `scripts/dispatch_learning_family_cohorts.sh` omitted the terminating double quote on `family_deferred="$(jq ...)"`. A `bash -n` regression witness now lives in the planner contract test, in addition to the workflow's syntax gate.
