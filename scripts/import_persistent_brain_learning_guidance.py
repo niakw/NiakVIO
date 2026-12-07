@@ -70,30 +70,44 @@ def validate_persistent_rows(value: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("invalid persistent Learning guidance rows")
     allowed = _V2_FIELDS if schema == 2 else _V1_FIELDS
     normalized = []
+    rejected = 0
     for row in rows:
+        # A bad historical row has no authority over its healthy siblings.
+        # Quarantine it before running any source-drift or negative-memory
+        # filters; a malformed top-level schema/authority still fails closed.
         if not isinstance(row, dict) or set(row) != allowed:
-            raise ValueError("persistent Learning guidance row shape is not exact")
+            rejected += 1
+            continue
         if row.get("priorOnly") is not True or row.get("targetLayer") != "provider":
-            raise ValueError("persistent Learning guidance row has invalid authority")
+            rejected += 1
+            continue
         confidence = row.get("confidence")
         if isinstance(confidence, bool):
-            raise ValueError("boolean persistent Learning guidance confidence")
+            rejected += 1
+            continue
         try:
             numeric_confidence = float(confidence)
-        except (TypeError, ValueError, OverflowError) as exc:
-            raise ValueError("invalid persistent Learning guidance confidence") from exc
+        except (TypeError, ValueError, OverflowError):
+            rejected += 1
+            continue
         if not math.isfinite(numeric_confidence):
-            raise ValueError("nonfinite persistent Learning guidance confidence")
+            rejected += 1
+            continue
         safe_row = dict(row)
         if schema == 2:
             claimed = row.get("experimentFingerprint")
             if not isinstance(claimed, str) or not _FP64.fullmatch(claimed):
-                raise ValueError("missing or malformed persistent Learning fingerprint")
-            experiment, fingerprint = validate_public(row.get("experiment"), claimed)
+                rejected += 1
+                continue
+            try:
+                experiment, fingerprint = validate_public(row.get("experiment"), claimed)
+            except (TypeError, ValueError):
+                rejected += 1
+                continue
             safe_row["experiment"] = experiment
             safe_row["experimentFingerprint"] = fingerprint
         normalized.append(safe_row)
-    return {**value, "rows": normalized}
+    return {**value, "rows": normalized, "_rejectedMalformedRows": rejected}
 
 
 def normalize(
@@ -170,6 +184,7 @@ def normalize(
         "driftedProviders": sorted(drifted_providers),
         "droppedProviderDriftRows": dropped_drift,
         "droppedFailedFingerprintRows": failed_dropped,
+        "rejectedMalformedRows": int(value.get("_rejectedMalformedRows") or 0),
         "providerCount": int(payload.get("providerCount") or 0),
         "rowCount": len(payload.get("rows") or []),
     }
@@ -213,7 +228,8 @@ def main() -> int:
         f"neutral_drift={stats['neutralDriftPathCount']} "
         f"provider_drift={len(stats['driftedProviders'])} "
         f"dropped_drift={stats['droppedProviderDriftRows']} "
-        f"failed_fingerprints={stats['droppedFailedFingerprintRows']}"
+        f"failed_fingerprints={stats['droppedFailedFingerprintRows']} "
+        f"malformed_rows={stats['rejectedMalformedRows']}"
     )
     return 0
 
