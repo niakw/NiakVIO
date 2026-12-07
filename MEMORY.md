@@ -1,3 +1,9 @@
+## 2026-12-07 — Execute strict singleton FORCE architecture oracle contract
+
+- A FORCE architecture selector invoked the bounded family planner with `--max-cohorts 1 --max-family-providers 1`, but its `jq` projection only inspected `cohorts[0]`; malformed output with multiple cohorts, an inconsistent provider filter or a non-canonical provider ID could otherwise silently select a representative. This was an untested fail-closed edge, not evidence of a provider fix.
+- The selector now requires exactly one cohort, exactly one matched `cohortProviders` entry, a matching `providerFilter`, and a canonical provider identifier. A new network-free executable test runs the real Bash script with a fake planner and jq, checks one successful selection with and without Learning memory, and rejects seven malformed plans and no input. The CORE workflow gate invokes the test.
+- No change to providers, production manifests or Brain-LLM pin. No change to FORCE publication proof authority. **0 newly repaired providers.** Qualification on the new exact commit required.
+
 ## 2026-12-07 — Avoid stale CodeQL cleanup launches without weakening delete checks
 
 - The `SEC - Retire verified stale CodeQL category` workflow ran at [47907823912](https://github.com/niakw/NiakVIO/actions/runs/47907823912) after a successful *older* maintained scan while `main` had advanced. Its security script correctly failed closed: the scan was not at current `main`. This was a stale orchestration event, not a confirmed new finding.

@@ -22,4 +22,12 @@ if [ -s "${RUNNER_TEMP}/brain-learning-latest.json" ]; then
   args+=(--learning-memory "${RUNNER_TEMP}/brain-learning-latest.json")
 fi
 "${args[@]}" >&2
-jq -er '.cohorts[0] | select(.cohortProviderCount == 1) | .provider // empty' "$report"
+jq -er '
+  .cohorts
+  | select(type == "array" and length == 1)
+  | .[0]
+  | select(.cohortProviderCount == 1)
+  | select(.cohortProviders == [.provider] and .providerFilter == .provider)
+  | .provider
+  | select(type == "string" and test("^[a-z0-9][a-z0-9-]{0,95}$"))
+' "$report"

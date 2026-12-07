@@ -29,7 +29,10 @@ oracle=ROOT/"scripts/select_force_architecture_oracle.sh"
 assert oracle.is_file()
 oracle_source=oracle.read_text(encoding="utf-8")
 assert "--max-cohorts 1 --max-family-providers 1" in oracle_source
-assert "jq -er '.cohorts[0] | select(.cohortProviderCount == 1) | .provider // empty'" in oracle_source
+assert "select(.cohortProviderCount == 1)" in oracle_source
+assert "select(.cohortProviders == [.provider] and .providerFilter == .provider)" in oracle_source
+assert 'length == 1' in oracle_source
+assert 'test("^[a-z0-9][a-z0-9-]{0,95}$")' in oracle_source
 assert "select(.cohortProviderCount == 1)" in oracle_source
 import subprocess
 assert subprocess.run(["bash","-n",str(oracle)],check=False,capture_output=True).returncode == 0
