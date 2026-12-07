@@ -114,6 +114,10 @@ def normalize(
     ):
         if value.get(key) is not False:
             raise ValueError(f"unsafe persistent Learning guidance flag: {key}")
+    # Older saved guidance did not always emit this field. A present true or
+    # non-boolean private-retention flag is never a valid import authority.
+    if "privateContentRetained" in value and value["privateContentRetained"] is not False:
+        raise ValueError("unsafe persistent Learning guidance flag: privateContentRetained")
 
     value = validate_persistent_rows(value)
     source_sha = str(value.get("sourceSha") or "").strip().casefold()
