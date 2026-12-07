@@ -63,14 +63,29 @@ def _bounded_int(value: object) -> int:
 
 
 def _stage_rank_delta(value: object) -> int | None:
-    # A missing legacy delta means no stage change. A present but malformed
-    # delta must not become positive progress or a fabricated zero-stage stall.
+    # Missing legacy telemetry means no stage change. Present malformed input
+    # must not impersonate a zero-stage stall (e.g. [], "", 0.5), or progress.
+    if value is None:
+        return 0
     if isinstance(value, bool):
         return None
-    try:
-        return max(-16, min(16, int(value or 0)))
-    except (TypeError, ValueError, OverflowError):
+    if isinstance(value, int):
+        rank = value
+    elif isinstance(value, float):
+        if not value.is_integer():
+            return None
+        rank = int(value)
+    elif isinstance(value, str):
+        token = value.strip()
+        if not re.fullmatch(r"[+-]?[0-9]+", token):
+            return None
+        try:
+            rank = int(token)
+        except (ValueError, OverflowError):
+            return None
+    else:
         return None
+    return max(-16, min(16, rank))
 
 
 

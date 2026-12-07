@@ -1,3 +1,9 @@
+## 2026-12-07 — Prevent false Learning stalls from malformed stage-rank telemetry
+
+- Follow-up metadata parser `_stage_rank_delta` still used `int(value or 0)` after an earlier overflow fix. Falsey malformed values (empty list/dict/string) therefore became valid zero-stage stalls; fractional values were truncated, potentially changing negative-memory and candidate follow-up routing without a real observed stage verdict.
+- Parse only exact integer values, integer-valued finite floats, and decimal integer strings; preserve the historical absent/None=0 contract, positive/negative bounds and bool/nonfinite rejection. The player-stage stall fixture now rejects falsey/fractional telemetry instead of generating an unsupported follow-up. Locally exercised standalone parser regressions for missing, bounds, finite and malformed values.
+- No provider mutation, manifest change, external bypass or native playback proof. **0 newly repaired providers.** Full integration on the new commit remains pending.
+
 ## 2026-12-07 — Bound repair census Actions run step without weakening safety gate
 
 - CORE Gate [47902944093](https://github.com/niakw/NiakVIO/actions/runs/47902944093) at `4e2179c1` failed the strict `provider_recognition_workflow_run_limit_test.py` budget: repair census `run` block 20,621 characters against a 20,500 safety limit. Earlier workflow architecture contracts in the same job had passed.

@@ -1310,6 +1310,15 @@ for invalid in (float("inf"), float("-inf"), float("nan"), True, "invalid"):
 assert _stage_rank_delta("1") == 1
 assert _stage_rank_delta("-1") == -1
 assert _stage_rank_delta(None) == 0
+assert _stage_rank_delta("0") == 0
+assert _stage_rank_delta(0.0) == 0
+assert _stage_rank_delta(1.0) == 1
+assert _stage_rank_delta(200) == 16
+assert _stage_rank_delta(-200) == -16
+# Previously, 'value or 0' silently converted falsey malformed values to
+# zero and int(0.5) truncated a fractional delta into a false stalled-stage.
+for invalid in ([], {}, "", 0.5, -0.5, "1.5", "1_0"):
+    assert _stage_rank_delta(invalid) is None, invalid
 assert effective_causal_failure_class(architecture_player_progress) == "media_extraction_gap"
 assert effective_causal_failure_class({
     **architecture_player_progress,
@@ -1465,6 +1474,19 @@ assert stall_followup["providerRequestDelta"] == "4"
 assert stall_followup["successfulProviderRequestDelta"] == "4"
 assert stall_followup["successfulPlayerResponseDelta"] == "4"
 assert stall_followup["playerResponseKinds"] == ["html"]
+
+for invalid in ([], {}, "", 0.5, -0.5):
+    invalid_stall = {
+        **player_stall,
+        "networkExecutionDelta": {
+            **player_stall["networkExecutionDelta"],
+            "stageRankDelta": invalid,
+        },
+    }
+    assert queue.player_response_causal_followup(
+        {"experimentMemory": {"entries": [invalid_stall]}},
+        "player-stall-representative",
+    ) is None, invalid
 
 stall_with_new_shape = {
     **player_stall,
