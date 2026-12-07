@@ -87,6 +87,53 @@ def brain_initial_parent_sha256(brain: dict[str, Any], providers: set[str]) -> d
     return out
 
 
+def current_retest_validated(
+    candidates: list[str],
+    status: dict[str, Any],
+    report: dict[str, Any],
+    *,
+    run_id: str,
+    sha: str,
+) -> list[str]:
+    """Current-byte status AND a same-run strict positive are both necessary.
+
+    Historical FULL/PARTIAL OK rows are preservation evidence, not proof that
+    a newly materialized Brain repair works. Raw reports stay local; only safe
+    provider identities and aggregate counts can enter the repair summary.
+    """
+    if not candidates:
+        return []
+    if status.get("runId") != run_id or status.get("triggerSha") != sha:
+        raise ValueError("fast repair retest run/SHA evidence mismatch")
+    selected = report.get("selected_providers")
+    verified = report.get("verified_providers")
+    count = report.get("verified_provider_count")
+    if (not isinstance(selected, list) or not isinstance(verified, list)
+            or type(count) is not int):
+        raise ValueError("fast repair retest lacks explicit strict evidence")
+    if any(not isinstance(x, str) or not x.strip() for x in selected + verified):
+        raise ValueError("fast repair retest has invalid provider identity")
+    selected_ids = [cid(x) for x in selected]
+    verified_ids = [cid(x) for x in verified]
+    wanted = {cid(x) for x in candidates}
+    if (len(selected_ids) != len(set(selected_ids))
+            or set(selected_ids) != wanted
+            or len(verified_ids) != len(set(verified_ids))
+            or len(verified_ids) != count
+            or not set(verified_ids) <= wanted):
+        raise ValueError("fast repair retest provider/evidence scope mismatch")
+    rows = {
+        cid(row.get("provider")): row
+        for row in status.get("providers") or []
+        if isinstance(row, dict) and cid(row.get("provider"))
+    }
+    return sorted(
+        provider for provider in wanted
+        if provider in verified_ids
+        and (rows.get(provider) or {}).get("testedThisRun") is True
+        and (rows.get(provider) or {}).get("status") in {"FULL OK", "PARTIAL OK"}
+    )
+
 def run(*args: str, timeout: int | None = None) -> None:
     print("FIELD_PROVIDER_FAST_REPAIR_CMD " + " ".join(args), flush=True)
     subprocess.run(
@@ -337,15 +384,15 @@ def main() -> int:
             retest_cmd.extend(["--provider", provider])
         run(*retest_cmd)
     status_after = load(STATUS)
-    by_provider = {
-        cid(row.get("provider")): str(row.get("status") or "")
-        for row in status_after.get("providers") or []
-        if isinstance(row, dict) and cid(row.get("provider"))
-    }
-    validated = sorted(
-        provider
-        for provider in candidates
-        if by_provider.get(provider) in {"FULL OK", "PARTIAL OK"}
+    # A preserved FULL/PARTIAL OK status alone can be historical and stale.
+    # Require the exact retest report, its strict verified identity, and a
+    # freshly tested ledger row from this run/SHA before counting a repair.
+    validated = current_retest_validated(
+        candidates,
+        status_after,
+        load(ROOT / "automation" / "provider-retest-latest.json") if candidates else {},
+        run_id=f"{str(os.environ.get('GITHUB_RUN_ID') or 'local')}-retest",
+        sha=str(os.environ.get("GITHUB_SHA") or "local"),
     )
     unresolved = sorted(set(candidates) - set(validated))
     deferred_learning = sorted({

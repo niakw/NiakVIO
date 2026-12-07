@@ -12,6 +12,48 @@ assert spec and spec.loader
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
+# Status retention is NOT the current-byte retest gate. A FULL OK carried
+# from history, a mismatched report, or an unverified positive must never be
+# counted as a validated Brain repair.
+retest_rows = [
+    {"provider": "fresh", "status": "FULL OK", "testedThisRun": True},
+    {"provider": "carried", "status": "FULL OK", "testedThisRun": False},
+    {"provider": "not-verified", "status": "FULL OK", "testedThisRun": True},
+    {"provider": "incomplete", "status": "CHAIN REACHED", "testedThisRun": True},
+]
+retest_state = {"runId": "123-retest", "triggerSha": "a" * 40, "providers": retest_rows}
+retest_report = {
+    "selected_providers": [row["provider"] for row in retest_rows],
+    "verified_providers": ["fresh", "carried", "incomplete"],
+    "verified_provider_count": 3,
+}
+retest_candidates = [row["provider"] for row in retest_rows]
+verified = mod.current_retest_validated(
+    retest_candidates, retest_state, retest_report, run_id="123-retest", sha="a" * 40,
+)
+assert verified == ["fresh"], verified
+assert mod.current_retest_validated([], {}, {}, run_id="", sha="") == []
+for stale_state, stale_report in (
+    ({**retest_state, "runId": "old-retest"}, retest_report),
+    ({**retest_state, "triggerSha": "b" * 40}, retest_report),
+    (retest_state, {**retest_report, "verified_provider_count": 2}),
+    (retest_state, {**retest_report, "verified_providers": ["fresh", "fresh", "carried"]}),
+    (retest_state, {**retest_report, "verified_providers": ["fresh", "carried", "intruder"]}),
+    (retest_state, {**retest_report, "selected_providers": ["fresh"]}),
+    (retest_state, {**retest_report, "verified_providers": None}),
+):
+    try:
+        mod.current_retest_validated(
+            retest_candidates, stale_state, stale_report,
+            run_id="123-retest", sha="a" * 40,
+        )
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unscoped or stale retest evidence accepted")
+assert "verified_provider_count" in SCRIPT.read_text(encoding="utf-8")
+assert "testedThisRun" in SCRIPT.read_text(encoding="utf-8")
+
 status = {
     "repairQueue": ["a", "b"],
     "providers": [
