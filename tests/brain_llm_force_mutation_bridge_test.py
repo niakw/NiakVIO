@@ -122,7 +122,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # unordered regular-expression class. Reject this before candidate staging.
     regex_noop = {
         "scope": "provider_bloc", "operation": "upsert", "family": "regex_literal",
-        "find": r"\\s*[:=]\\s*", "replace": r"\\s*[=:]\\s*",
+        "find": r"\s*[:=]\s*", "replace": r"\s*[=:]\s*",
     }
     try:
         mod._validate_generated_bloc_mutation("demo", regex_noop)
@@ -130,7 +130,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert "semantic no-op" in str(exc), exc
     else:
         raise AssertionError("regex-equivalent Force edit counted as mutation")
-    mod._reject_regex_class_reordering_noop("demo", r"\\s*[:=]\\s*", r"\\s*[:;]\\s*")
+    mod._reject_regex_class_reordering_noop("demo", r"\s*[:=]\s*", r"\s*[:;]\s*")
     mod._reject_regex_class_reordering_noop("demo", 'const x="[ab]"', 'const x="[ba]"')
 
     mutations = [

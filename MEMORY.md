@@ -1,3 +1,11 @@
+## 2026-12-07 — Force regex literal guard: Python raw-pattern normalization
+
+The regex no-op safeguard now uses literal single-backslash regex tokens in
+both implementation and behavioural witness. Earlier code-authored escaping
+would have produced a regex compilation error or missed the target token.
+The corrected witness exercises a real `\\s`-prefixed current Corsflix-style
+class mutation. No production provider bytes changed.
+
 ## 2026-12-07 — Force multi-catalogue target and semantic-effect contract
 
 - Inspecting Qwen run 47888518177 (`niakvio-guidance`, Brain commit 9eb388b) found 3 Force candidate rows: Corsflix (one) and Moiflix (two isolated ordinals). Corsflix's generated `provider_bloc` candidate changes a regex literal character class `[:=]` into `[=:]` only; no new matching semantics are possible from that change. Candidate generation is not execution or functional repair.

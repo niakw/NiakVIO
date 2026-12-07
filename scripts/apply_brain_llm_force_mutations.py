@@ -450,7 +450,7 @@ def _apply_file_mutation(
     return path
 
 
-_SAFE_REGEX_LITERAL_CLASS = re.compile(r"\\[([A-Za-z0-9_=:.,]{2,24})\\]")
+_SAFE_REGEX_LITERAL_CLASS = re.compile(r"\[([A-Za-z0-9_=:.,]{2,24})\]")
 
 
 def _reject_regex_class_reordering_noop(provider: str, find: str, replace: str) -> None:
@@ -460,7 +460,7 @@ def _reject_regex_class_reordering_noop(provider: str, find: str, replace: str) 
     snippets. Do not rewrite code: use this only as a fail-closed filter for
     model-proposed replacements such as [:=] -> [=:].
     """
-    if not any(marker in find and marker in replace for marker in (r"\\s", r"\\w", r"\\d", r"\\b")):
+    if not any(marker in find and marker in replace for marker in (r"\s", r"\w", r"\d", r"\b")):
         return
 
     def normalized(fragment: str) -> str:
