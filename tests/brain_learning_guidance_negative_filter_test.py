@@ -130,7 +130,9 @@ cases=[
     ({"executionObserved":True,"lastOutcome":"profile_unavailable","consecutiveFailures":3},False),
     ({"lastOutcome":"rejected","consecutiveFailures":"invalid"},False),
     ({"executionObserved":True,"lastOutcome":"rejected","consecutiveFailures":1},True),
-    ({"lastOutcome":"rejected","consecutiveFailures":1},True),
+    # A legacy failure without an executed-child receipt is history, not proof.
+    ({"lastOutcome":"rejected","consecutiveFailures":1},False),
+    ({"lastOutcome":"rejected","consecutiveFailures":4},False),
     ({"executionObserved":True,"lastOutcome":"accepted","consecutiveFailures":0,"successes":1},False),
     ({"executionObserved":True,"lastOutcome":"accepted","consecutiveFailures":1,"successes":1},False),
 ]
