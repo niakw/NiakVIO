@@ -396,13 +396,13 @@ def sanitize_network_execution_delta(value: Any) -> dict[str, Any]:
         "newResponseKinds": sanitize_response_kinds(value.get("newResponseKinds")),
         "parentDeepestStage": parent,
         "candidateDeepestStage": candidate,
-        # Invalid *present* stage ranks remain unobserved, not a synthetic
-        # zero-rank stall. A missing legacy field continues to mean zero.
+        # Invalid or explicitly null present ranks remain unobserved; a
+        # completely absent legacy field still means zero.
         "stageRankDelta": (
-            max(-16, min(16, _strict_integer_telemetry(value["stageRankDelta"])))
-            if "stageRankDelta" in value
-            and _strict_integer_telemetry(value["stageRankDelta"]) is not None
-            else 0 if "stageRankDelta" not in value else None
+            0 if "stageRankDelta" not in value
+            else None if value["stageRankDelta"] is None
+            or _strict_integer_telemetry(value["stageRankDelta"]) is None
+            else max(-16, min(16, _strict_integer_telemetry(value["stageRankDelta"])))
         ),
         "stageAdvanced": value.get("stageAdvanced") is True,
         "proofAuthority": False,

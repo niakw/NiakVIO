@@ -51,6 +51,7 @@ assert valid_summary["successfulProviderRequestCount"] == 3
 assert valid_delta["providerRequestDelta"] == -2
 assert valid_delta["stageRankDelta"] == 2
 assert sanitize_network_execution_delta({})["stageRankDelta"] == 0
+assert sanitize_network_execution_delta({"stageRankDelta": None})["stageRankDelta"] is None
 
 worker_source = (ROOT / "scripts/provider_worker.cjs").read_text(encoding="utf-8")
 health_source = (ROOT / "scripts/health_check.mjs").read_text(encoding="utf-8")

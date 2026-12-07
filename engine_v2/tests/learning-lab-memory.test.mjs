@@ -415,6 +415,38 @@ write(runtimeMemory, {
     lastSeenAt: '2026-11-27T01:01:00Z', executionObserved: true,
   }],
 });
+// Cross-runtime telemetry must never reconstitute booleans/fractions as
+// executed request counters or turn a malformed observed rank into a zero stall.
+const numericPrior = JSON.parse(fs.readFileSync(previous, 'utf8'));
+numericPrior.experimentMemory.entries.push({
+  providerId: 'malformed-network-memory',
+  providerVersion: '*',
+  signature: 'sig-numeric-boundary', failureClass: 'media_extraction_gap',
+  profile: 'adaptive_runtime_recovery', experimentVariant: 0,
+  experimentGeneration: 1, attempts: 1, successes: 0, failures: 1,
+  consecutiveFailures: 1, progresses: 0, executionObserved: true,
+  lastOutcome: 'rejected', lastReason: 'synthetic_invalid_network_telemetry',
+  lastSeenAt: '2026-12-07T20:00:00Z',
+  networkExecutionSummary: {
+    providerRequestCount: true, successfulProviderRequestCount: 2.5,
+    networkFailureCount: '1_2',
+    statusBuckets: { '2xx': true, '4xx': 2.5 },
+    deepestStage: 'player', stages: ['player'], responseKinds: ['html'],
+    successfulPlayerResponseCount: true,
+  },
+  networkExecutionDelta: {
+    providerRequestDelta: 1.5, successfulProviderRequestDelta: true,
+    statusBucketDelta: { '2xx': true },
+    parentDeepestStage: 'player', candidateDeepestStage: 'player',
+    stageRankDelta: 0.5, stageAdvanced: false,
+    successfulPlayerResponseDelta: true,
+  },
+  lastExecutionEvidence: {
+    streamsReturnedBefore: true, streamsReturnedAfter: 1.5,
+    streamsPlayableAfter: false,
+  },
+});
+write(previous, numericPrior);
 write(historical, {
   baseline: { id: 'excel-provider-audit-5.20.63', release: '5.20.63' },
   stats: { unresolvedHighPriority: 1 },
@@ -453,6 +485,20 @@ const result = spawnSync(process.execPath, [script,
 ], { cwd: repo, encoding: 'utf8' });
 assert.equal(result.status, 0, result.stderr);
 const latest = JSON.parse(fs.readFileSync(path.join(out, 'latest.json'), 'utf8'));
+const malformedNumeric = latest.experimentMemory.entries.find(row =>
+  row.providerId === 'malformed-network-memory');
+assert.ok(malformedNumeric, 'executed synthetic numeric evidence should be retained');
+assert.equal(malformedNumeric.networkExecutionSummary.providerRequestCount, 0);
+assert.equal(malformedNumeric.networkExecutionSummary.successfulProviderRequestCount, 0);
+assert.equal(malformedNumeric.networkExecutionSummary.statusBuckets['2xx'], 0);
+assert.equal(malformedNumeric.networkExecutionSummary.successfulPlayerResponseCount, 0);
+assert.equal(malformedNumeric.networkExecutionDelta.providerRequestDelta, 0);
+assert.equal(malformedNumeric.networkExecutionDelta.successfulProviderRequestDelta, 0);
+assert.equal(malformedNumeric.networkExecutionDelta.statusBucketDelta['2xx'], 0);
+assert.equal(malformedNumeric.networkExecutionDelta.stageRankDelta, null);
+assert.equal(malformedNumeric.networkExecutionDelta.successfulPlayerResponseDelta, 0);
+assert.equal(malformedNumeric.lastExecutionEvidence.streamsReturnedBefore, 0);
+assert.equal(malformedNumeric.lastExecutionEvidence.streamsReturnedAfter, 0);
 const demoted = latest.experimentMemory.entries.find((row) => row.providerId === 'quick-only-provider');
 assert.ok(demoted, 'real Quick candidate must be preserved as diagnostic evidence');
 assert.equal(demoted.successes, 0, 'old Quick 2-stream acceptance must not count as a validated skill success');

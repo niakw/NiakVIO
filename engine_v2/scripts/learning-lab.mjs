@@ -1044,9 +1044,8 @@ function sanitizeNetworkExecutionSummary(raw) {
 function sanitizeNetworkExecutionDelta(raw) {
   if (!isRecord(raw)) return null;
   const signed = (value, limit = 10000) => {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return 0;
-    return Math.max(-limit, Math.min(limit, Math.trunc(number)));
+    const number = exactIntegerTelemetry(value);
+    return number === null ? 0 : Math.max(-limit, Math.min(limit, number));
   };
   const bucketNames = ['2xx', '3xx', '4xx', '5xx', 'network'];
   const rawBuckets = isRecord(raw.statusBucketDelta) ? raw.statusBucketDelta : {};
@@ -1217,7 +1216,10 @@ function sanitizeNetworkExecutionDelta(raw) {
       : {}),
     parentDeepestStage,
     candidateDeepestStage,
-    stageRankDelta: signed(raw.stageRankDelta, 16),
+    stageRankDelta: Object.prototype.hasOwnProperty.call(raw, 'stageRankDelta')
+      && (raw.stageRankDelta === null || exactIntegerTelemetry(raw.stageRankDelta) === null)
+      ? null
+      : signed(raw.stageRankDelta, 16),
     stageAdvanced: raw.stageAdvanced === true,
     proofAuthority: false,
     publicationAuthority: false,
@@ -1228,7 +1230,19 @@ function sanitizeNetworkExecutionDelta(raw) {
 }
 
 function sanitizeReason(value) { return String(value || '').replace(/https?:\/\/\S+/gi, '<url>').replace(/(?:(?:token|authorization|cookie|secret)\s*[:=]\s*)\S+/gi, 'credential=<redacted>').replace(/\s+/g, ' ').trim().slice(0, 240); }
-function nonNegative(value) { const n = Number(value); return Number.isFinite(n) ? Math.max(0, Math.trunc(n)) : 0; }
+function exactIntegerTelemetry(value) {
+  if (value === undefined || value === null) return 0;
+  if (typeof value === 'number') return Number.isSafeInteger(value) ? value : null;
+  if (typeof value !== 'string') return null;
+  const token = value.trim();
+  if (!/^[+-]?[0-9]+$/.test(token)) return null;
+  const number = Number(token);
+  return Number.isSafeInteger(number) ? number : null;
+}
+function nonNegative(value) {
+  const number = exactIntegerTelemetry(value);
+  return number === null ? 0 : Math.max(0, number);
+}
 function priorityScore(value) { return ({ critical: 4, high: 3, medium: 2, low: 1 })[String(value)] || 0; }
 function dedupeProposals(rows) {
   const seen = new Set(); const out = [];

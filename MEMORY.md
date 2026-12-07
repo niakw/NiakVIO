@@ -1,3 +1,9 @@
+## 2026-12-07 — Cross-language exact numeric Brain memory and unobserved rank semantics
+
+- The Node Learning Lab sanitizer `engine_v2/scripts/learning-lab.mjs` still interpreted booleans and fractional values using `Number()`/`Math.trunc()`, even after the Python Brain-memory boundary was made strict. An invalid counter could therefore re-enter historical Learning/negative memory as positive executed activity when passing through Node, and malformed stage ranks could be relabeled as observed zero.
+- Node now uses a single exact integer predicate for its nonnegative memory counters and signed network delta fields; invalid *present* stage ranks persist as `null`, matching the Python sentinel, while absent legacy stage rank stays zero. Python also explicitly preserves present null rather than interpreting it as an observed stall. The JS Learning Lab integration test carries malformed counters through the persisted `latest.json` report; the Python regression guards the null round-trip. No raw network values are persisted.
+- This is cross-runtime metadata hygiene, not evidence that a provider returned media or that native playback succeeded. No provider, production manifest or Brain-LLM pin changed; **0 new certified provider repairs**. The exact commit's JS and Python integration tests remain CI-qualified separately.
+
 ## 2026-12-07 — Preserve invalid stage-rank observability across Brain persistence
 
 - The previous exact-integer memory sanitizer eliminated false positive request counts, but mapping a malformed `stageRankDelta` to numeric zero could fabricate a successful zero-rank *stall* when the Learning player-response follow-up later consumed persisted metadata. This is different from harmless zeroing of a malformed request counter.
