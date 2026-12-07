@@ -253,7 +253,34 @@ try {
   assert.ok(missingLanguage.problems.some(row => row.startsWith('integrated_subtitle_language_observation_missing:tv:sinners-2025:test:movie:0:')));
   assert.equal(missingLanguage.stats.integratedSubtitleVerified, 0);
 
-  console.log('native evidence completeness execution-floor, quality, route isolation and variant track tests passed');
+
+  const frontendScope = (client, fixture) => baseEvidence([
+    'FIELD_NATIVE_PROVIDER_BEGIN client=tv fixture=sinners-2025 provider=test request_type=movie',
+    'FIELD_NATIVE_RESULT client=tv fixture=sinners-2025 provider=test request_type=movie returned=0',
+  ], routePhases.slice(0, 2)).map(row => row.replaceAll('client=tv', `client=${client}`).replaceAll('fixture=sinners-2025', `fixture=${fixture}`));
+  const noFrontend = rows => rows.filter(row => !row.startsWith('FIELD_NATIVE_FRONTEND_CAPTURE '));
+  const unscopedFrontend = rows => rows.map(row => row.startsWith('FIELD_NATIVE_FRONTEND_CAPTURE ') ? row.replace(/ fixture=[^ ]+/, '') : row);
+  const scopeA = frontendScope('tv', 'fixture-a');
+  const scopeB = frontendScope('tv', 'fixture-b');
+  const scopeDesktop = frontendScope('desktop', 'fixture-a');
+  const missingScopeCapture = assessNativeEvidence([writeLog(tmp, 'scope-capture-missing', [...scopeA, ...noFrontend(scopeB)])]);
+  assert.equal(missingScopeCapture.complete, false, 'capture from another fixture must not prove this fixture');
+  assert.ok(missingScopeCapture.problems.includes('missing_frontend_phase:tv:fixture-b:provider-result'));
+  const crossClientCapture = assessNativeEvidence([writeLog(tmp, 'cross-client-capture', [...scopeA, ...noFrontend(scopeDesktop)])]);
+  assert.equal(crossClientCapture.complete, false);
+  assert.ok(crossClientCapture.problems.includes('missing_frontend_phase:desktop:fixture-a:provider-result'));
+  const explicitScopes = assessNativeEvidence([writeLog(tmp, 'explicit-scopes', [...scopeA, ...scopeB])]);
+  assert.equal(explicitScopes.complete, true, JSON.stringify(explicitScopes.problems));
+  const legacySingle = assessNativeEvidence([writeLog(tmp, 'legacy-single-scope', unscopedFrontend(scopeA))]);
+  assert.equal(legacySingle.complete, true, JSON.stringify(legacySingle.problems));
+  const legacyAmbiguous = assessNativeEvidence([writeLog(tmp, 'legacy-ambiguous-scopes', [...unscopedFrontend(scopeA), ...unscopedFrontend(scopeB)])]);
+  assert.equal(legacyAmbiguous.complete, false);
+  assert.ok(legacyAmbiguous.problems.includes('missing_frontend_phase:tv:fixture-a:provider-result'));
+  assert.ok(legacyAmbiguous.problems.includes('missing_frontend_phase:tv:fixture-b:provider-result'));
+  const legacyDifferentClients = assessNativeEvidence([writeLog(tmp, 'legacy-different-clients', [...unscopedFrontend(scopeA), ...unscopedFrontend(scopeDesktop)])]);
+  assert.equal(legacyDifferentClients.complete, true, JSON.stringify(legacyDifferentClients.problems));
+
+  console.log('native evidence completeness execution-floor, quality, route and capture isolation tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

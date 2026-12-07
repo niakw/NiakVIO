@@ -214,7 +214,8 @@ function assessNativeEvidence(logPaths) {
     }
     readableLogs += 1;
     const fileScopeKeys = new Set();
-    const fileFrontend = new Set();
+    const fileFrontendByScope = new Map();
+    const fileFrontendByClient = new Map();
     const fileInstrumentedClients = new Set();
     const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
 
@@ -237,7 +238,13 @@ function assessNativeEvidence(logPaths) {
       } else if (line.startsWith('FIELD_NATIVE_EVIDENCE_INSTRUMENTED ')) {
         fileInstrumentedClients.add(client);
       } else if (line.startsWith('FIELD_NATIVE_FRONTEND_CAPTURE ')) {
-        if (f.phase) fileFrontend.add(f.phase);
+        if (f.phase && f.client) {
+          const scoped = Boolean(f.fixture);
+          const captures = scoped ? fileFrontendByScope : fileFrontendByClient;
+          const key = scoped ? scopeKey(client, fixture) : client;
+          if (!captures.has(key)) captures.set(key, new Set());
+          captures.get(key).add(f.phase);
+        }
       } else if (line.startsWith('FIELD_NATIVE_FRONTEND_ERROR ')) {
         frontendErrors += 1;
       } else if (line.startsWith('FIELD_NATIVE_REPOSITORY_LOAD_BEGIN ')) {
@@ -368,11 +375,21 @@ function assessNativeEvidence(logPaths) {
       }
     }
 
+    const scopeCountsByClient = new Map();
+    for (const key of fileScopeKeys) {
+      const scope = scopes.get(key);
+      if (scope) increment(scopeCountsByClient, scope.client);
+    }
     for (const key of fileScopeKeys) {
       const scope = scopes.get(key);
       if (!scope) continue;
       if (fileInstrumentedClients.has(scope.client)) scope.instrumented = true;
-      for (const phase of fileFrontend) scope.frontendPhases.add(phase);
+      for (const phase of fileFrontendByScope.get(key) || []) scope.frontendPhases.add(phase);
+      // Older capture producers emit client but not fixture. Only a single
+      // scope for that client in this file makes those captures attributable.
+      if (scopeCountsByClient.get(scope.client) === 1) {
+        for (const phase of fileFrontendByClient.get(scope.client) || []) scope.frontendPhases.add(phase);
+      }
     }
   }
 
