@@ -86,7 +86,7 @@ def safe_coverage_summary(value: Any) -> dict[str, Any]:
         out: set[int] = set()
         if isinstance(raw, list):
             for value in raw[:24]:
-                height = strict_count(value, 4320)
+                height = strict_count(value, EXACT_INT_MAX)
                 if 144 <= height <= 4320:
                     out.add(height)
         return sorted(out)
@@ -262,9 +262,9 @@ def merge(memory: dict[str, Any], evaluation: dict[str, Any]) -> dict[str, Any]:
     entries = sorted(
         by_key.values(),
         key=lambda row: (
-            -strict_count(row.get("consecutiveFailures", 1000000),
-            -strict_count(row.get("failures", 1000000),
-            -strict_count(row.get("successes", 1000000),
+            -strict_count(row.get("consecutiveFailures"), 1000000),
+            -strict_count(row.get("failures"), 1000000),
+            -strict_count(row.get("successes"), 1000000),
             str(row.get("providerId") or ""),
             str(row.get("mutationFingerprint") or ""),
             str(row.get("mutationContextFingerprint") or ""),
@@ -275,7 +275,7 @@ def merge(memory: dict[str, Any], evaluation: dict[str, Any]) -> dict[str, Any]:
     for row in entries:
         if row.get('executionObserved') is False:
             continue
-        if strict_count(row.get("successes", 1000000) <= 0:
+        if strict_count(row.get("successes"), 1000000) <= 0:
             continue
         family = safe_repair_family(row.get("repairFamily"))
         mechanism = canon(row.get("mechanismFamily"))[:160]
@@ -295,8 +295,8 @@ def merge(memory: dict[str, Any], evaluation: dict[str, Any]) -> dict[str, Any]:
                 "autoApply": False,
             }
             validated[key] = aggregate
-        aggregate["successCount"] += strict_count(row.get("successes", 1000000)
-        aggregate["failureCount"] += strict_count(row.get("failures", 1000000)
+        aggregate["successCount"] += strict_count(row.get("successes"), 1000000)
+        aggregate["failureCount"] += strict_count(row.get("failures"), 1000000)
         provider = canon(row.get("providerId"))
         if provider and provider not in aggregate["providers"]:
             aggregate["providers"].append(provider)
