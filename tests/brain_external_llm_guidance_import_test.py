@@ -68,6 +68,19 @@ for bad in [
  except ValueError:pass
  else:raise AssertionError("unsafe guidance accepted")
 
+# Provenance validation is strict: V2 is never allowed to infer a missing
+# digest, and malformed schema identifiers cannot silently downgrade to V1.
+for missing_or_invalid_fp in ("", None, True, "f"*63, "Z"*64):
+    bad={**base,"rows":[{**row,"experimentFingerprint":missing_or_invalid_fp}]}
+    try:mod.sanitize(bad,current_sha="c"*40)
+    except ValueError:pass
+    else:raise AssertionError(("missing or invalid fingerprint accepted",missing_or_invalid_fp))
+for invalid_schema in (None, True, False, "1", "2", 0, 3, 1.0, [], {}):
+    bad={**base,"schemaVersion":invalid_schema}
+    try:mod.sanitize(bad,current_sha="c"*40)
+    except ValueError:pass
+    else:raise AssertionError(("invalid external schema accepted",invalid_schema))
+
 # Provider-local drift invalidates only the changed provider rows, not the
 # entire sanitized advisor prior. Global/all drift remains fail-closed.
 row2={**row,"providerId":"YFlix","failureClass":"search-gap","strategy":"search-detail-player-terminal-traversal","profile":"proven_route_terminal_traversal_v1"}
