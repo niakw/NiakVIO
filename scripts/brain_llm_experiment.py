@@ -17,7 +17,7 @@ DEFAULTS={
  "proven-request-program-and-terminal-extraction":{"route_policy":"owned_only","recipe_policy":"current_plus_provider","role_order":["api","source","player","episode","detail","other"],"terminal_only":True,"response_salvage":True,"max_depth":5,"max_pages":18,"max_embeds":28,"max_recipe_passes":5},
  "discover-api-from-current-page-and-bundles":{"route_policy":"owned_plus_peer_generic","recipe_policy":"current_plus_provider_peer","role_order":["search","api","detail","player","source","episode","other"],"document_request_mining":True,"max_depth":4,"max_pages":28,"max_embeds":20,"max_recipe_passes":4},
 }
-def _bounded(value:Any,lo:int,hi:int,default:int)->int:
+def _bounded(value:Any,lo:int,hi:int)->int:
  if isinstance(value,bool) or not isinstance(value,int): raise ValueError("experiment budget must be an integer")
  return max(lo,min(hi,value))
 def _boolean(value:Any)->bool:
@@ -57,10 +57,10 @@ def from_proposal(value:Any,*,strategy:str)->dict[str,Any]:
   "responseSalvage":_boolean(src.get("response_salvage",default.get("response_salvage",False))),
   "documentRequestMining":_boolean(src.get("document_request_mining",default.get("document_request_mining",False))),
   "sessionBootstrap":_boolean(src.get("session_bootstrap",default.get("session_bootstrap",False))),
-  "maxDepth":_bounded(src.get("max_depth",default.get("max_depth")),2,6,4),
-  "maxPages":_bounded(src.get("max_pages",default.get("max_pages")),6,36,18),
-  "maxEmbeds":_bounded(src.get("max_embeds",default.get("max_embeds")),6,36,20),
-  "maxRecipePasses":_bounded(src.get("max_recipe_passes",default.get("max_recipe_passes")),1,6,4),
+  "maxDepth":_bounded(src.get("max_depth",default.get("max_depth",4)),2,6),
+  "maxPages":_bounded(src.get("max_pages",default.get("max_pages",18)),6,36),
+  "maxEmbeds":_bounded(src.get("max_embeds",default.get("max_embeds",20)),6,36),
+  "maxRecipePasses":_bounded(src.get("max_recipe_passes",default.get("max_recipe_passes",4)),1,6),
  }
 def fingerprint(experiment:dict[str,Any])->str:
  return hashlib.sha256(json.dumps(experiment,ensure_ascii=True,sort_keys=True,separators=(",",":")).encode("ascii")).hexdigest()
