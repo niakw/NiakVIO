@@ -42,13 +42,17 @@ def sanitize(rows:list[dict[str,Any]],*,source_sha:str,brain_llm_sha:str,min_con
  if not source_sha or not brain_llm_sha:raise ValueError("source and Brain-LLM SHAs must be exact 40-hex commits")
  guidance=[];seen=set()
  for row in rows:
-  if row.get("ok") is not True:continue
+  if not isinstance(row,dict) or row.get("ok") is not True:continue
   provider=canon(row.get("provider"));proposal=row.get("proposal")
   if not provider or not PROVIDER_ID.fullmatch(provider) or not isinstance(proposal,dict) or canon(proposal.get("provider_id"))!=provider:continue
   strategy=canon(proposal.get("strategy"));profile=STRATEGY_TO_PROFILE.get(strategy,"");target=canon(proposal.get("target_layer"));failure=canon(row.get("failure_class"))
   confidence=_finite_confidence(proposal.get("confidence"))
   if proposal.get("abstain") is True or target!="provider" or confidence<min_confidence or profile not in ALLOWED_PROFILES:continue
-  experiment=from_proposal(proposal.get("experiment"),strategy=strategy);fp=fingerprint(experiment);key=(provider,profile,fp)
+  # A single invalid Qwen proposal must not suppress healthy family guidance.
+  if "experiment" in proposal and not isinstance(proposal["experiment"],dict):continue
+  try:experiment=from_proposal(proposal.get("experiment"),strategy=strategy)
+  except (TypeError,ValueError):continue
+  fp=fingerprint(experiment);key=(provider,profile,fp)
   if key in seen:continue
   seen.add(key);guidance.append({"providerId":provider,"failureClass":failure,"targetLayer":"provider","strategy":strategy,"profile":profile,"confidence":round(confidence,6),"priorOnly":True,"experiment":experiment,"experimentFingerprint":fp})
  return {"schemaVersion":2,"sourceSha":source_sha,"brainLlmSha":brain_llm_sha,"publicationAuthority":False,"directMutationAuthority":False,"proofAuthority":False,"rawMutationContentRetained":False,"minConfidence":min_confidence,"providerCount":len({r["providerId"] for r in guidance}),"rows":guidance}
