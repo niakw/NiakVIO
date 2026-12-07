@@ -25,11 +25,11 @@ if str(SCRIPTS) not in sys.path:
 from brain_negative_memory_retention import select_bounded_negative_memory
 from brain_observation_memory import merge_observation_fields
 from brain_causal_followup import (
-    _strict_integer_telemetry,
     player_response_followup as shared_player_response_followup,
     sanitize_followup_metadata,
 )
 from brain_network_memory import (
+    _strict_integer_telemetry,
     sanitize_network_execution_delta as shared_sanitize_network_execution_delta,
     sanitize_network_execution_summary as shared_sanitize_network_execution_summary,
 )

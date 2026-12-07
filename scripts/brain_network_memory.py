@@ -197,18 +197,37 @@ _RESPONSE_FIELD = re.compile(
 )
 
 
-def _bounded(value: object, limit: int = 10000) -> int:
-    try:
-        return max(0, min(limit, int(value or 0)))
-    except (TypeError, ValueError, OverflowError):
+def _strict_integer_telemetry(value: object) -> int | None:
+    """Parse only exact integer telemetry; malformed counts cannot attest work."""
+    if value is None:
         return 0
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        if not value.is_integer():
+            return None
+        return int(value)
+    if isinstance(value, str):
+        token = value.strip()
+        if not re.fullmatch(r"[+-]?[0-9]+", token):
+            return None
+        try:
+            return int(token)
+        except (ValueError, OverflowError):
+            return None
+    return None
+
+
+def _bounded(value: object, limit: int = 10000) -> int:
+    number = _strict_integer_telemetry(value)
+    return max(0, min(limit, number)) if number is not None else 0
 
 
 def _signed(value: object, limit: int = 10000) -> int:
-    try:
-        return max(-limit, min(limit, int(value or 0)))
-    except (TypeError, ValueError, OverflowError):
-        return 0
+    number = _strict_integer_telemetry(value)
+    return max(-limit, min(limit, number)) if number is not None else 0
 
 
 def response_field_token(path: object, field_type: object) -> str:

@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from brain_network_memory import sanitize_player_response_fields, sanitize_response_kinds
+from brain_network_memory import _strict_integer_telemetry, sanitize_player_response_fields, sanitize_response_kinds
 
 TOKEN = re.compile(r"^[a-z][a-z0-9_]{0,95}$")
 PLAYER_RESPONSE_FOLLOWUP_PROFILE = "media_response_shape_inference_v1"
@@ -50,30 +50,6 @@ def _provider(value: object) -> str:
 def _token(value: object) -> str:
     text = str(value or "").strip().casefold()
     return text if TOKEN.fullmatch(text) else ""
-
-
-def _strict_integer_telemetry(value: object) -> int | None:
-    # Input arrives from persisted network metadata. A fractional/opaque value
-    # cannot prove an executed request or a zero-rank causal stall.
-    if value is None:
-        return 0
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        if not value.is_integer():
-            return None
-        return int(value)
-    if isinstance(value, str):
-        token = value.strip()
-        if not re.fullmatch(r"[+-]?[0-9]+", token):
-            return None
-        try:
-            return int(token)
-        except (ValueError, OverflowError):
-            return None
-    return None
 
 
 def _bounded_int(value: object) -> int:

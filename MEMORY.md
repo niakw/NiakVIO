@@ -1,3 +1,9 @@
+## 2026-12-07 — Reject false integer network evidence at the canonical Brain memory boundary
+
+- After strict causal planners and Learning logs were updated, the upstream shared sanitizer `scripts/brain_network_memory.py` still used `int(value or 0)` in `_bounded`/`_signed`. Python accepts `True` as one and truncates `2.5` to two, allowing malformed network counter data to become durable apparently executed Brain evidence before downstream validation.
+- Moved the single exact integer telemetry parser to the shared network-memory module, used by network summaries, signed deltas, the causal follow-up planner and the Learning log formatter. Only decimal integer strings, native integers and finite integer-valued floats are admitted; absent legacy values remain zero. Malformed boolean, nonfinite, fractional, object and underscore-encoded counter input safely becomes zero in persisted inert memory, never positive activity.
+- Added regression coverage of request, success, player, status-bucket and stage-rank counters at the **persistence boundary**, including valid signed/positive compatibility. This is diagnostic integrity, not a provider mutation or playback authority. No manifest/provider/client/Brain pin changed. **0 newly repaired providers**; exact new commit CI pending.
+
 ## 2026-12-07 — Release finalizer blocked by real official-client ABI drift (not provider failure)
 
 - [CORE release finalizer 47908849449](https://github.com/niakw/NiakVIO/actions/runs/47908849449) on `377831ad` passed initial local contract tests, then correctly failed closed at `Validate current Nuvio métier ABI and projection authority` with `contract_review_required` for all three official clients. The workflow uploaded sanitized upstream review artifact `nuvio-upstream-review-47908849449-1` (ID 16099529576). This is an **unreviewed upstream client contract**, not an observed failed NiakVIO provider.

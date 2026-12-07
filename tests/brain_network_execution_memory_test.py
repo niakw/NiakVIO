@@ -15,6 +15,42 @@ import run_brain_learning_queue as queue
 from brain_causal_followup import effective_causal_failure_class, _bounded_int, _stage_rank_delta
 from brain_network_memory import sanitize_network_execution_delta, sanitize_network_execution_summary
 
+# Persisted Brain memory must not convert malformed network counters into
+# apparently executed requests or causal rank advancement.
+for malformed in (True, False, 2.5, -0.5, "1_2", "1.5", "", float("inf"), float("nan"), {}, []):
+    invalid_summary = sanitize_network_execution_summary({
+        "providerRequestCount": malformed,
+        "successfulProviderRequestCount": malformed,
+        "statusBuckets": {"2xx": malformed},
+        "successfulPlayerResponseCount": malformed,
+    })
+    invalid_delta = sanitize_network_execution_delta({
+        "providerRequestDelta": malformed,
+        "successfulProviderRequestDelta": malformed,
+        "statusBucketDelta": {"2xx": malformed},
+        "stageRankDelta": malformed,
+        "successfulPlayerResponseDelta": malformed,
+    })
+    assert invalid_summary["providerRequestCount"] == 0, malformed
+    assert invalid_summary["successfulProviderRequestCount"] == 0, malformed
+    assert invalid_summary["successfulPlayerResponseCount"] == 0, malformed
+    assert invalid_summary["statusBuckets"]["2xx"] == 0, malformed
+    assert invalid_delta["providerRequestDelta"] == 0, malformed
+    assert invalid_delta["successfulProviderRequestDelta"] == 0, malformed
+    assert invalid_delta["statusBucketDelta"]["2xx"] == 0, malformed
+    assert invalid_delta["stageRankDelta"] == 0, malformed
+    assert invalid_delta["successfulPlayerResponseDelta"] == 0, malformed
+valid_summary = sanitize_network_execution_summary({
+    "providerRequestCount": "5", "successfulProviderRequestCount": 3.0,
+})
+valid_delta = sanitize_network_execution_delta({
+    "providerRequestDelta": "-2", "stageRankDelta": 2.0,
+})
+assert valid_summary["providerRequestCount"] == 5
+assert valid_summary["successfulProviderRequestCount"] == 3
+assert valid_delta["providerRequestDelta"] == -2
+assert valid_delta["stageRankDelta"] == 2
+
 worker_source = (ROOT / "scripts/provider_worker.cjs").read_text(encoding="utf-8")
 health_source = (ROOT / "scripts/health_check.mjs").read_text(encoding="utf-8")
 assert "__nuvioBrainCausalEvent" in worker_source
