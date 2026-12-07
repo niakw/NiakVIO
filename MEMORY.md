@@ -1,3 +1,9 @@
+## 2026-12-07 — Avoid stale CodeQL cleanup launches without weakening delete checks
+
+- The `SEC - Retire verified stale CodeQL category` workflow ran at [47907823912](https://github.com/niakw/NiakVIO/actions/runs/47907823912) after a successful *older* maintained scan while `main` had advanced. Its security script correctly failed closed: the scan was not at current `main`. This was a stale orchestration event, not a confirmed new finding.
+- Require the completed maintained CodeQL workflow's `head_sha` to equal the `workflow_run` event's current default-branch `github.sha` before starting retirement. The existing in-job live origin/main, exact category coverage, unresolved-alert and deletion checks remain unchanged and can still fail closed if the branch moves later.
+- Static workflow policy now enforces this SHA/event link. No alerts were dismissed, no analyses deleted by this change, no provider/manifest/Brain pin changes and **0 new certified playback repairs**. Exact new commit CI pending.
+
 ## 2026-12-07 — Exact integer telemetry for Brain execution evidence
 
 - The same Learning follow-up parser still used `int()` for executed network counters. A malformed fractional count (e.g. 54.5) or underscore string (e.g. "5_4") could be truncated/coerced into 54 apparently successful requests, falsely advancing a causal failure class without valid numeric evidence.

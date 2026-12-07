@@ -10,7 +10,10 @@ permissions:
   actions: write
 jobs:
   retire:
-    if: ${{ github.repository == 'niakw/NiakVIO' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
+    # workflow_run uses the default branch HEAD as github.sha; ignore a
+    # historical successful scan after main has advanced. The Python guard
+    # still checks live origin/main and each maintained CodeQL category.
+    if: ${{ github.repository == 'niakw/NiakVIO' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_sha == github.sha }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

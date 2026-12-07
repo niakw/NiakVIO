@@ -25,6 +25,8 @@ assert "delete_stale_codeql_2531_configuration.py" in workflow
 assert "retire_stale_codeql_2531.py" not in workflow
 assert "security-events: write" in workflow
 assert "github.event.workflow_run.conclusion == 'success'" in workflow
+assert "github.event.workflow_run.head_sha == github.sha" in workflow
+assert "github.event.workflow_run.head_branch == 'main'" in workflow
 assert "pull_request_target" not in workflow
 assert "CodeQL · JS Legacy Category Reconciliation" not in codeql
 assert 'category: ".github/workflows/codeql.yml:analyze"' not in codeql
