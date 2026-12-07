@@ -1,3 +1,9 @@
+## 2026-12-07 — Prioritize exercised player-script successor over stale generic 4xx Learning debt
+
+- `run_brain_learning_queue.py` selected `network_causal_followup` before `player_response_causal_followup` for every provider. A retained 4xx-heavy V2 document observation could therefore indefinitely outrank a separately executed, more specific player-script/bootstrap or continuation frontier in the same provider's negative memory, causing repetitive session hypotheses despite observed causal progression.
+- New `choose_causal_followup` prioritizes only the strict player-script bootstrap/continuation profiles already attested by the shared causal evidence selector; generic player/document and missing-player cases preserve the prior network/session fallback. Existing current-parent, source-profile execution and publication gates still govern later use. A conflicting older V2 + later executed script fixture verifies actual priority and both fallback branches.
+- This changes Brain strategy **ordering**, not provider implementation, stream authority or playback proof. No provider/manifest/Brain pin changed. **0 newly repaired providers**; new exact-SHA CI/authorized native media execution are still required.
+
 ## 2026-12-07 — Cross-language exact numeric Brain memory and unobserved rank semantics
 
 - The Node Learning Lab sanitizer `engine_v2/scripts/learning-lab.mjs` still interpreted booleans and fractional values using `Number()`/`Math.trunc()`, even after the Python Brain-memory boundary was made strict. An invalid counter could therefore re-enter historical Learning/negative memory as positive executed activity when passing through Node, and malformed stage ranks could be relabeled as observed zero.

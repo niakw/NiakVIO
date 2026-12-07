@@ -25,6 +25,8 @@ if str(SCRIPTS) not in sys.path:
 from brain_negative_memory_retention import select_bounded_negative_memory
 from brain_observation_memory import merge_observation_fields
 from brain_causal_followup import (
+    PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE,
+    PLAYER_SCRIPT_CONTINUATION_FOLLOWUP_PROFILE,
     player_response_followup as shared_player_response_followup,
     sanitize_followup_metadata,
 )
@@ -953,6 +955,26 @@ def player_response_causal_followup(
         if field in followup:
             followup[field] = str(int(followup[field]))
     return followup
+
+
+def choose_causal_followup(
+    state: dict[str, Any], provider_id: str,
+) -> dict[str, Any] | None:
+    """Prefer a causally reached player-script frontier over generic 4xx debt.
+
+    A V2 document 4xx observation can remain in persistent negative memory
+    after a newer strategy reaches an executed player/script surface. A generic
+    session-bootstrap hypothesis must not repeatedly hide the more specific
+    installed next capability. This is strategy ordering only: source memory
+    remains subject to current-parent and publication/replay guards downstream.
+    """
+    player = player_response_causal_followup(state, provider_id)
+    if player and player.get("profile") in {
+        PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE,
+        PLAYER_SCRIPT_CONTINUATION_FOLLOWUP_PROFILE,
+    }:
+        return player
+    return network_causal_followup(state, provider_id) or player
 
 
 def format_causal_followup_log(provider_id: str, followup: dict[str, Any]) -> str:
@@ -4040,15 +4062,10 @@ def main() -> int:
                                     flush=True,
                                 )
 
-                    followup = network_causal_followup(
+                    followup = choose_causal_followup(
                         phase_learning_state,
                         provider_id,
                     )
-                    if followup is None:
-                        followup = player_response_causal_followup(
-                            phase_learning_state,
-                            provider_id,
-                        )
                     # One newly persisted FORCE frontier may outrank older
                     # Learning memory on the first phase attempt only, but its
                     # successor is not causal authority until role-attributed

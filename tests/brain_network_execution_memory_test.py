@@ -1726,6 +1726,28 @@ def script_success_followup(*rows):
     )
 script_next = script_success_followup(source_script_success, later_session)
 assert script_next and script_next["profile"] == "player_response_continuation_v1", script_next
+# An earlier V2 4xx-heavy hypothesis and an executed player-script successor
+# can coexist in negative memory. The later reached script frontier is the
+# causal next capability, not another generic session/bootstrap replay.
+legacy_v2_pressure = {
+    **v2_negative,
+    "providerId": "script-success-representative",
+}
+mixed_state = {"experimentMemory": {
+    "entries": [legacy_v2_pressure, source_script_success, later_session],
+}}
+assert queue.network_causal_followup(mixed_state, "script-success-representative") is not None
+assert queue.choose_causal_followup(
+    mixed_state, "script-success-representative",
+)["profile"] == "player_response_continuation_v1"
+assert queue.choose_causal_followup(
+    {"experimentMemory": {"entries": [legacy_v2_pressure]}},
+    "script-success-representative",
+)["profile"] == queue.SESSION_BOOTSTRAP_FOLLOWUP_PROFILE
+assert queue.choose_causal_followup(
+    {"experimentMemory": {"entries": [source_script_success]}},
+    "script-success-representative",
+)["profile"] == "player_response_continuation_v1"
 assert script_next["sourceProfile"] == "external_player_script_request_bootstrap_v1", script_next
 assert script_next["reason"] == "external_player_script_http_2xx_without_executed_continuation"
 assert script_next["externalScriptBootstrapResponseKinds"] == ["html", "text"]
