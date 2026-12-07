@@ -47,7 +47,8 @@ def sanitize(rows:list[dict[str,Any]],*,source_sha:str,brain_llm_sha:str,min_con
   if not provider or not PROVIDER_ID.fullmatch(provider) or not isinstance(proposal,dict) or canon(proposal.get("provider_id"))!=provider:continue
   strategy=canon(proposal.get("strategy"));profile=STRATEGY_TO_PROFILE.get(strategy,"");target=canon(proposal.get("target_layer"));failure=canon(row.get("failure_class"))
   confidence=_finite_confidence(proposal.get("confidence"))
-  if proposal.get("abstain") is True or target!="provider" or confidence<min_confidence or profile not in ALLOWED_PROFILES:continue
+  # The pinned Brain advisor schema requires a native boolean abstain field.
+  if proposal.get("abstain") is not False or target!="provider" or confidence<min_confidence or profile not in ALLOWED_PROFILES:continue
   # A single invalid Qwen proposal must not suppress healthy family guidance.
   if "experiment" in proposal and not isinstance(proposal["experiment"],dict):continue
   try:experiment=from_proposal(proposal.get("experiment"),strategy=strategy)
