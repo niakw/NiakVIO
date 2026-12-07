@@ -18,9 +18,12 @@ DEFAULTS={
  "discover-api-from-current-page-and-bundles":{"route_policy":"owned_plus_peer_generic","recipe_policy":"current_plus_provider_peer","role_order":["search","api","detail","player","source","episode","other"],"document_request_mining":True,"max_depth":4,"max_pages":28,"max_embeds":20,"max_recipe_passes":4},
 }
 def _bounded(value:Any,lo:int,hi:int,default:int)->int:
- try:n=int(value)
- except (TypeError,ValueError):n=default
- return max(lo,min(hi,n))
+ if value is None: return default
+ if isinstance(value,bool) or not isinstance(value,int): raise ValueError("experiment budget must be an integer")
+ return max(lo,min(hi,value))
+def _boolean(value:Any)->bool:
+ if not isinstance(value,bool): raise ValueError("experiment flag must be a boolean")
+ return value
 def from_proposal(value:Any,*,strategy:str)->dict[str,Any]:
  src=value if isinstance(value,dict) else {}
  extra=set(src)-RAW_KEYS
@@ -38,11 +41,11 @@ def from_proposal(value:Any,*,strategy:str)->dict[str,Any]:
  if not roles:roles=list(ROLES)
  return {
   "routePolicy":route,"recipePolicy":recipe,"roleOrder":roles[:7],
-  "terminalOnly":bool(src.get("terminal_only",default.get("terminal_only",False))),
-  "aliasSearch":bool(src.get("alias_search",default.get("alias_search",False))),
-  "responseSalvage":bool(src.get("response_salvage",default.get("response_salvage",False))),
-  "documentRequestMining":bool(src.get("document_request_mining",default.get("document_request_mining",False))),
-  "sessionBootstrap":bool(src.get("session_bootstrap",default.get("session_bootstrap",False))),
+  "terminalOnly":_boolean(src.get("terminal_only",default.get("terminal_only",False))),
+  "aliasSearch":_boolean(src.get("alias_search",default.get("alias_search",False))),
+  "responseSalvage":_boolean(src.get("response_salvage",default.get("response_salvage",False))),
+  "documentRequestMining":_boolean(src.get("document_request_mining",default.get("document_request_mining",False))),
+  "sessionBootstrap":_boolean(src.get("session_bootstrap",default.get("session_bootstrap",False))),
   "maxDepth":_bounded(src.get("max_depth",default.get("max_depth")),2,6,4),
   "maxPages":_bounded(src.get("max_pages",default.get("max_pages")),6,36,18),
   "maxEmbeds":_bounded(src.get("max_embeds",default.get("max_embeds")),6,36,20),
@@ -55,7 +58,7 @@ def validate_public(value:Any,expected_fingerprint:str="")->tuple[dict[str,Any],
  route=str(value.get("routePolicy") or "");recipe=str(value.get("recipePolicy") or "")
  if route not in ROUTE_POLICIES or recipe not in RECIPE_POLICIES: raise ValueError("invalid public experiment policy")
  roles=value.get("roleOrder")
- if not isinstance(roles,list) or not roles or len(roles)>7 or len(set(roles))!=len(roles) or any(str(r) not in ROLES for r in roles): raise ValueError("invalid public experiment roles")
+ if not isinstance(roles,list) or not roles or len(roles)>7 or any(not isinstance(r,str) or r not in ROLES for r in roles) or len(set(roles))!=len(roles): raise ValueError("invalid public experiment roles")
  bools=("terminalOnly","aliasSearch","responseSalvage","documentRequestMining","sessionBootstrap")
  if any(not isinstance(value.get(k),bool) for k in bools): raise ValueError("invalid public experiment boolean")
  bounds={"maxDepth":(2,6),"maxPages":(6,36),"maxEmbeds":(6,36),"maxRecipePasses":(1,6)}
