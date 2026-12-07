@@ -310,7 +310,32 @@ try {
   assert.equal(languageOnlyResult.complete, false);
   assert.ok(languageOnlyResult.problems.some(row => row.startsWith('integrated_subtitle_player_observation_missing:')));
 
-  console.log('native evidence completeness execution-floor, quality, scope and numeric identity tests passed');
+
+  // Deduplicated language lists must not hide missing same-language renditions.
+  const sameLanguageRecords = (audio, subtitles, audioLanguage = 'ZnI') =>
+    routeRecords('movie', audio, 2).map(row =>
+      row.startsWith('FIELD_NATIVE_PLAYER ')
+        ? row.replace(' subtitle_track_count=1', ` audio_track_languages64=${audioLanguage} subtitle_track_count=${subtitles}`)
+        : row.startsWith('FIELD_NATIVE_TRANSPORT ')
+          ? row.replace(' subtitle_track_count=1', ' audio_track_languages64=ZnI subtitle_track_count=2')
+          : row);
+  const sameLanguageCollapsed = assessNativeEvidence([writeLog(tmp, 'same-language-collapsed',
+    baseEvidence(sameLanguageRecords(1, 1), routePhases))]);
+  assert.equal(sameLanguageCollapsed.complete, false, 'same-language renditions must not disappear');
+  assert.ok(sameLanguageCollapsed.problems.some(row => row.startsWith('multi_audio_player_collapsed:')));
+  assert.ok(sameLanguageCollapsed.problems.some(row => row.startsWith('integrated_subtitle_player_collapsed:')));
+  const sameLanguagePreserved = assessNativeEvidence([writeLog(tmp, 'same-language-preserved',
+    baseEvidence(sameLanguageRecords(2, 2), routePhases))]);
+  assert.equal(sameLanguagePreserved.complete, true, JSON.stringify(sameLanguagePreserved.problems));
+  assert.equal(sameLanguagePreserved.stats.multiAudioVerified, 1);
+  assert.equal(sameLanguagePreserved.stats.multiAudioLanguageVerified, 1);
+  assert.equal(sameLanguagePreserved.stats.integratedSubtitleVerified, 1);
+  const wrongAudioLanguage = assessNativeEvidence([writeLog(tmp, 'same-count-wrong-language',
+    baseEvidence(sameLanguageRecords(2, 2, 'ZW4'), routePhases))]);
+  assert.equal(wrongAudioLanguage.complete, false);
+  assert.ok(wrongAudioLanguage.problems.some(row => row.startsWith('multi_audio_language_collapsed:')));
+
+  console.log('native evidence completeness execution-floor, quality, scope, numeric and rendition tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

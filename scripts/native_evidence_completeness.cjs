@@ -533,7 +533,11 @@ function assessNativeEvidence(logPaths) {
       ? variantAudioLanguages
       : (transportAudioLanguages.get(key) || []);
     const fallbackAudioCount = Number(transportAudioTracks.get(key));
-    const expectedAudioCount = expectedAudioLanguages.length || (Number.isFinite(fallbackAudioCount) ? fallbackAudioCount : 0);
+    // A language list is deduplicated; without a matching variant, it
+    // cannot replace a known rendition count (e.g. stereo and 5.1 in French).
+    const expectedAudioCount = variantAudioLanguages != null
+      ? variantAudioLanguages.length
+      : Math.max(expectedAudioLanguages.length, Number.isSafeInteger(fallbackAudioCount) && fallbackAudioCount >= 0 ? fallbackAudioCount : 0);
     if (expectedAudioCount >= 2) {
       multiAudioExpected += 1;
       const observed = playerAudioTracks.get(key);
@@ -546,10 +550,10 @@ function assessNativeEvidence(logPaths) {
       } else {
         multiAudioVerified += 1;
       }
-      if (expectedAudioLanguages.length >= 2) {
+      if (expectedAudioLanguages.length > 0) {
         multiAudioLanguageExpected += 1;
         const observedLanguages = playerAudioLanguages.get(key) || [];
-        if (observedLanguages.length < 2) {
+        if (observedLanguages.length < expectedAudioLanguages.length) {
           problems.push(`multi_audio_language_observation_missing:${label}:expected=${expectedAudioLanguages.join(',')}:player=${observedLanguages.join(',') || 'none'}:height=${actualHeight || 0}`);
         } else if (!languageCoverage(expectedAudioLanguages, observedLanguages)) {
           problems.push(`multi_audio_language_collapsed:${label}:expected=${expectedAudioLanguages.join(',')}:player=${observedLanguages.join(',')}:height=${actualHeight || 0}`);
@@ -564,7 +568,11 @@ function assessNativeEvidence(logPaths) {
       ? variantSubtitleLanguages
       : (transportSubtitleLanguages.get(key) || []);
     const fallbackSubtitleCount = Number(transportSubtitleTracks.get(key));
-    const expectedSubtitleCount = expectedSubtitleLanguages.length || (Number.isFinite(fallbackSubtitleCount) ? fallbackSubtitleCount : 0);
+    // A language list is deduplicated; without a matching variant, it
+    // cannot replace a known rendition count (e.g. stereo and 5.1 in French).
+    const expectedSubtitleCount = variantSubtitleLanguages != null
+      ? variantSubtitleLanguages.length
+      : Math.max(expectedSubtitleLanguages.length, Number.isSafeInteger(fallbackSubtitleCount) && fallbackSubtitleCount >= 0 ? fallbackSubtitleCount : 0);
     if (expectedSubtitleCount > 0) {
       integratedSubtitleExpected += 1;
       const observedCount = playerSubtitleTracks.get(key);
