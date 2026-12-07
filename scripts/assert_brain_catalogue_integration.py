@@ -53,6 +53,15 @@ historical_rows = [
                      str(row.get("parentNativeProviderArtifactSha256") or ""))
 ]
 assert historical_rows, "catalogue history absent: cannot certify provenance rejection"
+# Stale evidence is not an excuse to accept a forged or privileged archive.
+for historical in historical_rows:
+    assert all(historical.get(flag) is False for flag in (
+        "proofAuthority", "publicationAuthority", "nativePlaybackAuthority",
+        "providerMutationAuthority", "sourceContractVerifiedOnOfficialTv",
+        "catalogueIdentityVerified", "episodeIdentityVerified",
+        "candidateMutationAllowed", "generatedByBrain", "modelExecuted",
+        "validatedRepair", "publicationAllowed",
+    )), "historical archive contains unexpected authority"
 current_parents = [
     row for row in historical_rows
     if row["parentNativeProviderArtifactSha256"] == current_digest
