@@ -71,6 +71,7 @@ def validate_persistent_rows(value: dict[str, Any]) -> dict[str, Any]:
     allowed = _V2_FIELDS if schema == 2 else _V1_FIELDS
     normalized = []
     rejected = 0
+    legacy_diagnostic = 0
     for row in rows:
         # A bad historical row has no authority over its healthy siblings.
         # Quarantine it before running any source-drift or negative-memory
@@ -106,8 +107,17 @@ def validate_persistent_rows(value: dict[str, Any]) -> dict[str, Any]:
                 continue
             safe_row["experiment"] = experiment
             safe_row["experimentFingerprint"] = fingerprint
+        if schema == 1:
+            # Profile-only legacy rows lack a uniquely replayable experiment.
+            # Keep their count as historical evidence, not execution plans.
+            legacy_diagnostic += 1
+            continue
         normalized.append(safe_row)
-    return {**value, "rows": normalized, "_rejectedMalformedRows": rejected}
+    return {
+        **value, "rows": normalized,
+        "_rejectedMalformedRows": rejected,
+        "_legacyDiagnosticRowCount": legacy_diagnostic,
+    }
 
 
 def normalize(
@@ -185,6 +195,7 @@ def normalize(
         "droppedProviderDriftRows": dropped_drift,
         "droppedFailedFingerprintRows": failed_dropped,
         "rejectedMalformedRows": int(value.get("_rejectedMalformedRows") or 0),
+        "legacyDiagnosticRows": int(value.get("_legacyDiagnosticRowCount") or 0),
         "providerCount": int(payload.get("providerCount") or 0),
         "rowCount": len(payload.get("rows") or []),
     }
@@ -229,7 +240,8 @@ def main() -> int:
         f"provider_drift={len(stats['driftedProviders'])} "
         f"dropped_drift={stats['droppedProviderDriftRows']} "
         f"failed_fingerprints={stats['droppedFailedFingerprintRows']} "
-        f"malformed_rows={stats['rejectedMalformedRows']}"
+        f"malformed_rows={stats['rejectedMalformedRows']} "
+        f"legacy_diagnostic_rows={stats['legacyDiagnosticRows']}"
     )
     return 0
 

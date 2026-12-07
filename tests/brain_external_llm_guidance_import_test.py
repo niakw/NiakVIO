@@ -36,7 +36,9 @@ assert variant_safe["rows"][0]["profile"]=="player_media_extractor_v1",variant_s
 legacy={**base,"schemaVersion":1,"rows":[{k:v for k,v in row.items() if k not in {"experiment","experimentFingerprint"}}]}
 legacy_safe=mod.sanitize(legacy,current_sha="c"*40)
 assert legacy_safe["schemaVersion"]==2
-assert "experiment" not in legacy_safe["rows"][0]
+assert legacy_safe["providerCount"]==0 and legacy_safe["rows"]==[],legacy_safe
+assert legacy_safe["legacyDiagnosticRowCount"]==1,legacy_safe
+assert legacy_safe["publicationAuthority"] is False and legacy_safe["proofAuthority"] is False
 
 memory={"experimentMemory":{"entries":[
  {"providerId":"movie-box","profile":"player_media_extractor_v1","llmAdvisorExperimentFingerprint":fp,"consecutiveFailures":1,"failures":1,"successes":0,"executionObserved":True,"lastOutcome":"rejected"},

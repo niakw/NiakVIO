@@ -167,7 +167,7 @@ def sanitize(value:dict[str,Any],*,current_sha:str,guidance_commit:str="",expect
  minimum=max(.80,min(1.0,minimum))
  rows=value.get("rows")
  if not isinstance(rows,list):raise ValueError("external guidance rows missing")
- safe=[];seen=set()
+ safe=[];seen=set();legacy_diagnostic=0
  schema_version=value.get("schemaVersion")
  if isinstance(schema_version,bool) or not isinstance(schema_version,int) or schema_version not in {1,2}:raise ValueError("unsupported external guidance schema")
  expected_fields=ROW_FIELDS_V2 if schema_version>=2 else ROW_FIELDS_V1
@@ -194,8 +194,13 @@ def sanitize(value:dict[str,Any],*,current_sha:str,guidance_commit:str="",expect
   seen.add(key)
   row={"providerId":provider,"failureClass":failure.replace("-","_"),"targetLayer":"provider","strategy":strategy.replace("-","_"),"profile":profile,"confidence":round(confidence,6),"priorOnly":True}
   if experiment_fingerprint:row.update({"experiment":experiment,"experimentFingerprint":experiment_fingerprint})
+  # V1 has no canonical executable experiment/fingerprint: preserve only
+  # its diagnostic count, never offer its profile as an advisor trial.
+  if schema_version==1:
+   legacy_diagnostic+=1
+   continue
   safe.append(row)
- payload={"schemaVersion":2,"sourceSha":current_sha,"sourceExternalNiakvioSha":source_sha,"sourceBrainLlmSha":brain_sha,"sourceGuidanceCommit":guidance_commit,"publicationAuthority":False,"directMutationAuthority":False,"proofAuthority":False,"rawMutationContentRetained":False,"privateContentRetained":False,"persistentExternalPrior":True,"providerCount":len({r["providerId"] for r in safe}),"rows":safe}
+ payload={"schemaVersion":2,"sourceSha":current_sha,"sourceExternalNiakvioSha":source_sha,"sourceBrainLlmSha":brain_sha,"sourceGuidanceCommit":guidance_commit,"publicationAuthority":False,"directMutationAuthority":False,"proofAuthority":False,"rawMutationContentRetained":False,"privateContentRetained":False,"persistentExternalPrior":True,"providerCount":len({r["providerId"] for r in safe}),"legacyDiagnosticRowCount":legacy_diagnostic,"rows":safe}
  if URLISH.search(json.dumps(payload,sort_keys=True)):raise ValueError("URL/credential-shaped text survived external guidance sanitizer")
  return payload
 

@@ -131,8 +131,9 @@ v1=payload()
 v1["schemaVersion"]=1
 v1["rows"]=[{k:v for k,v in v1["rows"][0].items() if k not in {"experiment","experimentFingerprint"}}]
 older,older_stats=mod.normalize(v1,current_sha=CURRENT,repo_root=ROOT)
-assert older["providerCount"]==1 and older["rows"][0]["experiment"]=={},older
-assert older["rows"][0]["experimentFingerprint"]=="",older
+assert older["providerCount"]==0 and older["rows"]==[],older
+assert older_stats["legacyDiagnosticRows"]==1,older_stats
+assert older["publicationAuthority"] is False and older["proofAuthority"] is False
 
 # CLI reuses both negative ledgers, not just the first one.
 script=SCRIPT.read_text(encoding="utf-8")
