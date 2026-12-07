@@ -1,3 +1,9 @@
+## 2026-12-07 — Architecture FORCE dispatch is a single family representative
+
+- [LEARNING 47894982091](https://github.com/niakw/NiakVIO/actions/runs/47894982091) executed its 3-provider Brain queue then failed late: `ARCHITECTURE_FORCE=true` + `TARGET_PROVIDERS=corsflix,french-manga,moiflix` violates the exact-one-provider architecture materializer contract. This is orchestrator error, not a provider repair.
+- Canonical Repair's two FORCE follow-up paths now call `select_force_oracle` using the existing `plan_learning_family_dispatch.py` with `max-cohorts=1`, `max-family-providers=1`, current census, and available persistent Learning recency. Dispatch uses `target_provider`, not a CSV. Other providers remain debt, not silently counted repaired.
+- Fast-Repair family dispatch applies that same family/recency planner even under `FORCE_MODE=true`, with exactly one representative per family and bounded concurrent cohorts. Existing architecture-force validation stays fail-closed. No provider, manifest or official media proof was changed. 0 new functional repairs.
+
 ## 2026-12-07 — Force portfolio isolates noncausal candidates before network probes
 
 - In 47895201663 the Corsflix Qwen mutation was correctly rejected as a

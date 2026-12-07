@@ -1838,6 +1838,25 @@ jobs:
             exit 0
           fi
 
+          # An architecture FORCE materializer accepts exactly ONE provider.
+          # Reuse the family/recency planner; never pass a comma-separated
+          # Repair debt cohort into a single architecture attempt.
+          select_force_oracle() {
+            local candidates="$1"
+            local report="${RUNNER_TEMP}/force-architecture-oracle-${GITHUB_RUN_ID}.json"
+            local args=(python scripts/plan_learning_family_dispatch.py
+              --providers "$candidates"
+              --batch-plan automation/provider-repair-batch-plan-latest.json
+              --status automation/provider-census-status.json
+              --max-cohorts 1 --max-family-providers 1
+              --output "$report")
+            if [ -s "${RUNNER_TEMP}/brain-learning-latest.json" ]; then
+              args+=(--learning-memory "${RUNNER_TEMP}/brain-learning-latest.json")
+            fi
+            "${args[@]}" >&2
+            jq -er '.cohorts[0] | select(.cohortProviderCount == 1) | .provider // empty' "$report"
+          }
+
           tmp="${RUNNER_TEMP}/repair-census-${GITHUB_RUN_ID}"
           mkdir -p "$tmp"
           cp PROVIDER_CENSUS_STATUS.md "$tmp/PROVIDER_CENSUS_STATUS.md"
@@ -2125,9 +2144,13 @@ jobs:
               echo "FIELD_PROVIDER_BRAIN_LEARNING_DEBT deferred=$deferred providers=$deferred_csv learning_dispatch=false owner=scheduled-learning-slot force_requested=$force_requested"
               if [ "$force_requested" = "1" ]; then
                 echo "FIELD_PROVIDER_BRAIN_FORCE_DEBT deferred=$deferred providers=$deferred_csv learning_dispatch=true owner=force"
-                gh workflow run brain-learning-lab.yml                   --repo "$GITHUB_REPOSITORY"                   --ref main                   -f publish_proposal=false                   -f architecture_force=true                   -f target_providers="$deferred_csv"
+                force_oracle="$(select_force_oracle "$deferred_csv")"
+                gh workflow run brain-learning-lab.yml \
+                  --repo "$GITHUB_REPOSITORY" --ref main \
+                  -f publish_proposal=false -f architecture_force=true \
+                  -f target_provider="$force_oracle"
                 architecture_force_dispatched=1
-                echo "FIELD_PROVIDER_BRAIN_FORCE_ARCH_DISPATCH providers=$deferred_csv mode=architecture-force source=brain-report"
+                echo "FIELD_PROVIDER_BRAIN_FORCE_ARCH_DISPATCH providers=$deferred_csv oracle=$force_oracle mode=architecture-force source=brain-report"
               fi
             fi
 
@@ -2194,9 +2217,13 @@ jobs:
           PY
             )"
             if [ -n "$fallback_csv" ]; then
-              gh workflow run brain-learning-lab.yml                 --repo "$GITHUB_REPOSITORY"                 --ref main                 -f publish_proposal=false                 -f architecture_force=true                 -f target_providers="$fallback_csv"
+              force_oracle="$(select_force_oracle "$fallback_csv")"
+              gh workflow run brain-learning-lab.yml \
+                --repo "$GITHUB_REPOSITORY" --ref main \
+                -f publish_proposal=false -f architecture_force=true \
+                -f target_provider="$force_oracle"
               architecture_force_dispatched=1
-              echo "FIELD_PROVIDER_BRAIN_FORCE_ARCH_DISPATCH providers=$fallback_csv mode=architecture-force source=canonical-failure-fallback"
+              echo "FIELD_PROVIDER_BRAIN_FORCE_ARCH_DISPATCH providers=$fallback_csv oracle=$force_oracle mode=architecture-force source=canonical-failure-fallback"
             else
               echo "FIELD_PROVIDER_BRAIN_FORCE_ARCH_DISPATCH skipped=true reason=empty-fallback-cohort"
             fi

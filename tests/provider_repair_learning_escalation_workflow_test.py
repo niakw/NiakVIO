@@ -18,7 +18,9 @@ force_block = persist_block[persist_block.index('if [ "$force_requested" = "1" ]
 assert force_dispatch in force_block
 assert "-f architecture_force=true" in force_block
 assert "-f publish_proposal=false" in force_block
-assert '-f target_providers="$deferred_csv"' in force_block
+assert '-f target_provider="$force_oracle"' in force_block
+assert 'select_force_oracle "$deferred_csv"' in force_block
+assert '-f target_providers="$deferred_csv"' not in force_block
 assert "repairType" in persist_block
 assert "architecture_gap" in persist_block
 assert "providerId" in persist_block

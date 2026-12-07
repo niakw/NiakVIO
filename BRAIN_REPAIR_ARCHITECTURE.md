@@ -1,3 +1,12 @@
+### Single-provider architecture FORCE, family-aware cohort selection
+
+The Brain architecture materializer accepts one exact current provider. A
+multi-provider Repair/Force debt must be planned by the existing bounded
+recency-aware family scheduler, then dispatched one representative per
+architecture run. Sibling debt remains in Learning, and a stale family plan
+cannot authorize a sibling transfer. Neither scheduling nor dispatch carries
+publication or playback authority.
+
 ### Force portfolio is ordered by cheap proof before network costs
 
 For each signed Brain-LLM candidate, stage original published bytes, apply

@@ -265,3 +265,11 @@ with TemporaryDirectory() as directory:
     assert mod.load(valid) == {"a": 1}
 
 print("Brain Learning bounded family-dispatch planner contract passed")
+
+# FORCE must not turn a family/validation cohort into a single multi-target
+# architecture run. The same scheduler selects isolated current family oracles.
+family_dispatch = (ROOT / "scripts/dispatch_learning_family_cohorts.sh").read_text()
+assert 'cohort_filters=("$ELIGIBLE_CSV")' not in family_dispatch
+assert 'planner_args+=(--max-family-providers 1)' in family_dispatch
+assert '-f target_provider="$cohort_oracle"' in family_dispatch
+assert '-f target_providers="$cohort_filter"' in family_dispatch

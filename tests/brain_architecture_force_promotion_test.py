@@ -57,7 +57,9 @@ assert "has_changes='+((count>0||forceBlueprintCount>0)?'true':'false')" in LEAR
 
 assert "-f architecture_force=true" in REPAIR
 assert "-f publish_proposal=false" in REPAIR
-assert '-f target_providers="$deferred_csv"' in REPAIR
+assert '-f target_provider="$force_oracle"' in REPAIR
+assert 'select_force_oracle "$deferred_csv"' in REPAIR
+assert '-f target_providers="$deferred_csv"' not in REPAIR
 assert "FIELD_PROVIDER_BRAIN_FORCE_ARCH_DISPATCH" in REPAIR
 # Exact single-provider FORCE must be scoped before any Qwen request.
 assert "FORCE_TARGET_PROVIDER:" in LEARN and "FORCE_TARGET_PROVIDERS:" in LEARN

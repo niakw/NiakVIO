@@ -59,6 +59,8 @@ assert "gh workflow run brain-learning-lab.yml" in force_block
 assert "-f architecture_force=true" in force_block
 assert "-f publish_proposal=false" in force_block
 assert "FIELD_PROVIDER_BRAIN_FORCE_ARCH_DISPATCH" in force_block
+assert 'select_force_oracle "$deferred_csv"' in force_block
+assert '-f target_provider="$force_oracle"' in force_block
 assert "FIELD_PROVIDER_BRAIN_FORCE_DEBT" in workflow
 assert "FIELD_PROVIDER_BRAIN_FORCE_UNVISITED" in workflow
 assert "auto_resume=false reason=bounded-force-run" in workflow

@@ -13,9 +13,9 @@ LEARNING_SELECTION="${LEARNING_SELECTION:-}"
 
 cohort_filters=()
 family_deferred=0
-if [ "$FORCE_MODE" = "true" ]; then
-  cohort_filters=("$ELIGIBLE_CSV")
-else
+# FORCE too uses bounded family oracles, never the entire comma-separated CSV
+# as a single architecture materialization target.
+{
   family_plan="${RUNNER_TEMP:-/tmp}/fast-learning-family-dispatch.json"
   learning_memory="${RUNNER_TEMP:-/tmp}/fast-learning-family-memory.json"
   rm -f "$learning_memory"
@@ -38,10 +38,13 @@ else
   if [ -s "$learning_memory" ]; then
     planner_args+=(--learning-memory "$learning_memory")
   fi
+  if [ "$FORCE_MODE" = "true" ]; then
+    planner_args+=(--max-family-providers 1)
+  fi
   "${planner_args[@]}"
   readarray -t cohort_filters < <(jq -r '.cohorts[]?.providerFilter // empty' "$family_plan")
-  family_deferred="$(jq -r '(.deferredProviders // []) | length' "$family_plan")"
-fi
+  family_deferred="$(jq -r '(.deferredProviders // []) | length' "$family_plan")
+}
 
 dispatched=0
 dispatch_failed=0
@@ -77,10 +80,14 @@ for cohort_filter in "${cohort_filters[@]}"; do
   args=(
     --repo "$GITHUB_REPOSITORY" --ref main
     -f publish_proposal="$PUBLISH_PROPOSAL"
-    -f target_providers="$cohort_filter"
     -f slot_remaining_minutes=90
     -f slot_phase=1
   )
+  if [ "$FORCE_MODE" = "true" ]; then
+    args+=(-f target_provider="$cohort_oracle")
+  else
+    args+=(-f target_providers="$cohort_filter")
+  fi
   if [ -n "$dispatch_fingerprint" ]; then
     args+=(-f dispatch_fingerprint="$dispatch_fingerprint")
   fi
