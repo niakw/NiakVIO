@@ -70,6 +70,69 @@ with tempfile.TemporaryDirectory() as tmp:
     mod.ROOT = root
     mod.source_drift = lambda *_args, **_kwargs: ([], set())
 
+    # France-only catalogues are first-class production projections. The
+    # exact same JS file may be listed in both VF variants, but not Global.
+    (root / "providers/france-only.js").write_text(runtime_source, encoding="utf-8")
+    (root / "vf").mkdir()
+    (root / "vf-no-anime").mkdir()
+    france_row = {"id": "FRANCE-ONLY", "filename": "../providers/france-only.js", "enabled": True}
+    for projection in ("vf", "vf-no-anime"):
+        (root / projection / "manifest.json").write_text(
+            json.dumps({"scrapers": [france_row]}), encoding="utf-8"
+        )
+    filename, path, text = mod._provider_runtime_surface("france-only")
+    assert filename == "providers/france-only.js"
+    assert path == root / filename
+    assert text == runtime_source
+    # The exact-byte context is shared across both France projections.
+    assert mod._mutation_context_fingerprint(
+        "france-only", {"notes": []},
+        [{"scope": "provider_bloc", "operation": "upsert",
+          "family": "test", "find": "oldResolver", "replace": "newResolver"}],
+    ) == mod._mutation_context_fingerprint(
+        "FRANCE-ONLY", {"notes": []},
+        [{"scope": "provider_bloc", "operation": "upsert",
+          "family": "test", "find": "oldResolver", "replace": "newResolver"}],
+    )
+    (root / "providers/other.js").write_text(runtime_source, encoding="utf-8")
+    (root / "vf-no-anime/manifest.json").write_text(
+        json.dumps({"scrapers": [{**france_row, "filename": "../providers/other.js"}]})
+    )
+    try:
+        mod._provider_runtime_surface("france-only")
+    except ValueError as exc:
+        assert "ambiguous runtime bytes" in str(exc), exc
+    else:
+        raise AssertionError("conflicting France projections must fail closed")
+    (root / "vf-no-anime/manifest.json").write_text(
+        json.dumps({"scrapers": [france_row]})
+    )
+    (root / "vf/manifest.json").write_text(
+        json.dumps({"scrapers": [{**france_row, "filename": "../../outside.js"}]})
+    )
+    try:
+        mod._provider_runtime_surface("france-only")
+    except ValueError as exc:
+        assert "escapes workspace" in str(exc), exc
+    else:
+        raise AssertionError("traversal outside catalogue root admitted")
+    (root / "vf/manifest.json").write_text(json.dumps({"scrapers": [france_row]}))
+
+    # Brain's current Corsflix proposal only reorders ':' and '=' inside an
+    # unordered regular-expression class. Reject this before candidate staging.
+    regex_noop = {
+        "scope": "provider_bloc", "operation": "upsert", "family": "regex_literal",
+        "find": r"\\s*[:=]\\s*", "replace": r"\\s*[=:]\\s*",
+    }
+    try:
+        mod._validate_generated_bloc_mutation("demo", regex_noop)
+    except ValueError as exc:
+        assert "semantic no-op" in str(exc), exc
+    else:
+        raise AssertionError("regex-equivalent Force edit counted as mutation")
+    mod._reject_regex_class_reordering_noop("demo", r"\\s*[:=]\\s*", r"\\s*[:;]\\s*")
+    mod._reject_regex_class_reordering_noop("demo", 'const x="[ab]"', 'const x="[ba]"')
+
     mutations = [
         {
             "scope": "provider_data",

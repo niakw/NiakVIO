@@ -1,3 +1,19 @@
+### FORCE model output is not semantic progress; France-only files are first class
+
+The four production manifests are independent catalogue projections. An active
+VF-only provider's runtime is resolved from its declaring manifest directory,
+canonicalized to a workspace-owned `providers/*.js` file, and required to
+agree across all projections that list that provider; competing paths fail
+closed. Global does not gain a VF-only provider through this lookup. Exact
+bytes and their contextual SHA remain the Force mutation authority.
+
+A generated provider Bloc that only reorders literal characters inside a
+simple JS regex character class, with unchanged regex-looking surrounding
+text, has **no change of regex meaning** and is rejected as a semantic
+no-op before generation. A different character set or altered expression
+still requires ordinary compilation, rematerialization, strict execution,
+identity and official client playback proof.
+
 ### Outer Repair exhaustion must match planner evidence authority
 
 The post-wave scheduler must not reintroduce raw legacy debt after the planner has

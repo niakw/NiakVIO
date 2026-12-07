@@ -164,27 +164,62 @@ def _provider_owned_source(text: str) -> str:
 
 
 def _provider_runtime_surface(provider: str) -> tuple[str, Path, str]:
-    manifest = _load(ROOT / "manifest.json")
-    rows = manifest.get("scrapers") if isinstance(manifest, dict) else None
-    if not isinstance(rows, list):
-        raise ValueError(f"{provider}: current manifest scrapers unavailable")
+    """Resolve the same published provider across Global/France/no-anime.
+
+    VF manifests are relative to their own directory. Normalize their
+    ../providers paths to a single workspace path so the Force context
+    fingerprint and subsequent materialization refer to the same bytes.
+    A conflicting projection fails closed instead of silently choosing Global.
+    """
+    root = ROOT.resolve()
     wanted = canon(provider)
-    row = next(
-        (
-            value
-            for value in rows
-            if isinstance(value, dict) and canon(value.get("id")) == wanted
-        ),
-        None,
-    )
-    filename = str((row or {}).get("filename") or "").strip()
-    if not filename.startswith(("providers/", "provider-disabled/")):
-        raise ValueError(f"{provider}: current runtime filename unavailable")
-    path = ROOT / filename
+    matches: set[str] = set()
+    for manifest_name in (
+        "manifest.json", "vf/manifest.json",
+        "no-anime/manifest.json", "vf-no-anime/manifest.json",
+    ):
+        manifest_path = root / manifest_name
+        if not manifest_path.is_file():
+            if manifest_name == "manifest.json":
+                raise ValueError(f"{provider}: current Global manifest unavailable")
+            continue
+        manifest = _load(manifest_path)
+        rows = manifest.get("scrapers") if isinstance(manifest, dict) else None
+        if not isinstance(rows, list):
+            raise ValueError(f"{provider}: invalid scrapers in {manifest_name}")
+        for row in rows:
+            if not isinstance(row, dict) or canon(row.get("id")) != wanted:
+                continue
+            declared = str(row.get("filename") or "").strip()
+            if not declared:
+                raise ValueError(f"{provider}: missing filename in {manifest_name}")
+            target = (manifest_path.parent / declared).resolve()
+            try:
+                relative = target.relative_to(root)
+            except ValueError as exc:
+                raise ValueError(
+                    f"{provider}: manifest path escapes workspace: {manifest_name}"
+                ) from exc
+            if (
+                len(relative.parts) != 2
+                or relative.parts[0] not in {"providers", "provider-disabled"}
+                or relative.suffix != ".js"
+            ):
+                raise ValueError(
+                    f"{provider}: unsupported runtime path in {manifest_name}"
+                )
+            matches.add(relative.as_posix())
+    if not matches:
+        raise ValueError(f"{provider}: current runtime filename unavailable in four manifests")
+    if len(matches) != 1:
+        raise ValueError(
+            f"{provider}: ambiguous runtime bytes across catalogues: {','.join(sorted(matches))}"
+        )
+    filename = next(iter(matches))
+    path = root / filename
     if not path.is_file():
         raise ValueError(f"{provider}: current runtime bytes unavailable: {filename}")
     return filename, path, path.read_text(encoding="utf-8", errors="replace")
-
 
 def _mutation_context_fingerprint(
     provider: str,
@@ -415,6 +450,31 @@ def _apply_file_mutation(
     return path
 
 
+_SAFE_REGEX_LITERAL_CLASS = re.compile(r"\\[([A-Za-z0-9_=:.,]{2,24})\\]")
+
+
+def _reject_regex_class_reordering_noop(provider: str, find: str, replace: str) -> None:
+    """Reject syntactically different but equivalent literal regex classes.
+
+    Restrict normalization to simple unescaped classes and regex-looking
+    snippets. Do not rewrite code: use this only as a fail-closed filter for
+    model-proposed replacements such as [:=] -> [=:].
+    """
+    if not any(marker in find and marker in replace for marker in (r"\\s", r"\\w", r"\\d", r"\\b")):
+        return
+
+    def normalized(fragment: str) -> str:
+        return _SAFE_REGEX_LITERAL_CLASS.sub(
+            lambda hit: "[" + "".join(sorted(set(hit.group(1)))) + "]",
+            fragment,
+        )
+
+    if find != replace and normalized(find) == normalized(replace):
+        raise ValueError(
+            f"{provider}: provider_bloc regex literal class reordering is a semantic no-op"
+        )
+
+
 def _validate_generated_bloc_mutation(
     provider: str,
     mutation: dict[str, Any],
@@ -433,6 +493,7 @@ def _validate_generated_bloc_mutation(
     _reject_placeholders(find)
     _reject_placeholders(replace)
     _reject_provider_bloc_semantic_collapse(provider, find, replace)
+    _reject_regex_class_reordering_noop(provider, find, replace)
     if any(marker in find or marker in replace for marker in MANAGED_MARKERS):
         raise ValueError(f"{provider}: provider_bloc may not target managed ownership metadata")
     before_caps = set(DANGEROUS_RUNTIME_TOKEN.findall(find))
