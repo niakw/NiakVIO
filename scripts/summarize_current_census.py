@@ -35,6 +35,13 @@ def summarize(report: dict[str, Any], state: dict[str, Any], *, run_id: int, sha
     tested = report.get("provider_count")
     if type(tested) is not int or tested < max(len(verified), len(accepted)):
         raise ValueError("Current-run evidence exceeds tested provider count")
+    # The raw audit and consolidated ledger may have different scopes. Retain
+    # both observations; do not infer fresh operational health from carryover.
+    state_ids = {str(row["provider"]) for row in rows}
+    state_tested = {str(row["provider"]) for row in rows if row.get("testedThisRun") is True}
+    fresh_operational = sorted(set(operational) & set(verified) & state_tested)
+    verified_outside_state = sorted(set(verified) - state_ids)
+    verified_without_test_marker = sorted((set(verified) & state_ids) - state_tested)
     without_current_proof = sorted(set(operational) - set(verified))
     carried = sorted(str(row["provider"]) for row in rows
                      if row.get("status") in {"FULL OK", "PARTIAL OK"} and row.get("testedThisRun") is not True)
@@ -46,6 +53,13 @@ def summarize(report: dict[str, Any], state: dict[str, Any], *, run_id: int, sha
         "scope": report.get("resolved_scope") or report.get("requested_scope") or "unknown",
         "providerCount": count,
         "testedProviderCount": tested,
+        "stateTestedProviderCount": len(state_tested),
+        "rawMinusStateTestedCount": tested - len(state_tested),
+        "freshOperationalProviderCount": len(fresh_operational),
+        "freshOperationalProviders": fresh_operational,
+        "verifiedOutsideStateProviders": verified_outside_state,
+        "verifiedWithoutStateTestMarkerProviders": verified_without_test_marker,
+        "freshOperationalAcceptanceReached": bool(count and len(fresh_operational) >= target),
         "operationalOkCount": len(operational),
         "operationalOkProviders": operational,
         "fullOkCount": len(full),

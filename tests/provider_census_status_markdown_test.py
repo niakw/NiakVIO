@@ -609,6 +609,10 @@ summary = summarize(scope_raw, scope_state, run_id=123, sha="fixture-sha")
 assert summary["schemaVersion"] == 3
 assert summary["operationalOkCount"] == 3
 assert summary["testedProviderCount"] == 2
+assert summary["stateTestedProviderCount"] == 2
+assert summary["rawMinusStateTestedCount"] == 0
+assert summary["freshOperationalProviderCount"] == 0
+assert summary["freshOperationalAcceptanceReached"] is False
 assert summary["verifiedProviderCount"] == summary["acceptedPlayableProviderCount"] == 0
 assert summary["carriedOperationalProviderCount"] == 2
 assert summary["operationalWithoutCurrentVerifiedCount"] == 3
@@ -618,6 +622,24 @@ fresh_raw = {**scope_raw, "verified_provider_count": 1, "verified_providers": ["
 fresh = summarize(fresh_raw, scope_state, run_id=123, sha="fixture-sha")
 assert fresh["verifiedProviderCount"] == fresh["acceptedPlayableProviderCount"] == 1
 assert fresh["operationalWithoutCurrentVerifiedCount"] == 2
+assert fresh["freshOperationalProviders"] == ["tested-retained"]
+assert fresh["freshOperationalAcceptanceReached"] is False
+for identity, outside, unmarked in (
+    ("carried-full", [], ["carried-full"]),
+    ("outside-ledger", ["outside-ledger"], []),
+):
+    different_scope = summarize(
+        {**fresh_raw, "verified_providers": [identity], "accepted_playable_providers": [identity]},
+        scope_state, run_id=123, sha="fixture-sha",
+    )
+    assert different_scope["verifiedProviderCount"] == 1
+    assert different_scope["freshOperationalProviderCount"] == 0
+    assert different_scope["verifiedOutsideStateProviders"] == outside
+    assert different_scope["verifiedWithoutStateTestMarkerProviders"] == unmarked
+different_count = summarize({**scope_raw, "provider_count": 3}, scope_state, run_id=123, sha="fixture-sha")
+assert different_count["testedProviderCount"] == 3
+assert different_count["stateTestedProviderCount"] == 2
+assert different_count["rawMinusStateTestedCount"] == 1
 for invalid in ({**scope_raw, "verified_provider_count": 1},
                 {**scope_raw, "accepted_playable_providers": ["invented"]}):
     try:
