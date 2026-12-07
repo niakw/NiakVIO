@@ -60,6 +60,27 @@ function streamCoverageSatisfied(observed, returned) {
   return observed === expected;
 }
 
+function nonnegative(value) {
+  return typeof value === 'string' && /^(?:0|[1-9][0-9]*)$/.test(value) && Number.isSafeInteger(Number(value));
+}
+
+const failures = [];
+function recordFailure(f, reason) {
+  failures.push({client: f.client || 'unknown', fixture: f.fixture || 'unknown', reason});
+}
+function validScope(f) {
+  if (f.client && f.fixture && f.client !== 'unknown' && f.fixture !== 'unknown') return true;
+  recordFailure(f, 'invalid_scope');
+  return false;
+}
+function validRoute(f, provider) {
+  if (!validScope(f)) return false;
+  if (!provider || !['movie', 'tv', 'anime'].includes(f.request_type)) {
+    recordFailure(f, 'invalid_route_identity');
+    return false;
+  }
+  return true;
+}
 const expectedProviders = new Map();
 const traversedProviders = new Set();
 const results = new Map();
@@ -73,43 +94,70 @@ for (const file of logs) {
     const beginAt = raw.indexOf('FIELD_NATIVE_CORPUS_BEGIN ');
     if (beginAt >= 0) {
       const f = fields(raw.slice(beginAt));
-      expectedProviders.set(`${f.client || 'unknown'}\u0000${f.fixture || 'unknown'}`, Number(f.providers || 0));
+      if (!validScope(f)) continue;
+      if (!nonnegative(f.providers) || Number(f.providers) === 0) {
+        recordFailure(f, 'invalid_provider_count');
+        continue;
+      }
+      const key = `${f.client}\u0000${f.fixture}`;
+      const expected = Number(f.providers);
+      if (expectedProviders.has(key) && expectedProviders.get(key) !== expected) {
+        recordFailure(f, 'conflicting_provider_count');
+      }
+      expectedProviders.set(key, expected);
       continue;
     }
     const skippedAt = raw.indexOf('FIELD_NATIVE_PROVIDER_SKIPPED ');
     if (skippedAt >= 0) {
       const f = fields(raw.slice(skippedAt));
       const provider = decode(f.provider64);
-      if (provider) traversedProviders.add(providerKey(f.client || 'unknown', f.fixture || 'unknown', provider));
+      if (!validScope(f)) continue;
+      if (!provider) {
+        recordFailure(f, 'invalid_provider_identity');
+        continue;
+      }
+      traversedProviders.add(providerKey(f.client, f.fixture, provider));
       continue;
     }
     const errorAt = raw.indexOf('FIELD_NATIVE_ERROR ');
     if (errorAt >= 0) {
       const f = fields(raw.slice(errorAt));
       const provider = decode(f.provider64);
-      if (provider) traversedProviders.add(providerKey(f.client || 'unknown', f.fixture || 'unknown', provider));
+      if (!validRoute(f, provider)) continue;
+      traversedProviders.add(providerKey(f.client, f.fixture, provider));
       continue;
     }
     const resultAt = raw.indexOf('FIELD_NATIVE_RESULT ');
     if (resultAt >= 0) {
       const f = fields(raw.slice(resultAt));
       const provider = decode(f.provider64);
-      const requestType = f.request_type || 'unknown';
-      traversedProviders.add(providerKey(f.client || 'unknown', f.fixture || 'unknown', provider));
-      results.set(routeKey(f.client || 'unknown', f.fixture || 'unknown', provider, requestType), {
-        client: f.client || 'unknown', fixture: f.fixture || 'unknown', provider, requestType,
-        returned: Math.max(0, Number(f.count || 0) || 0),
-      });
+      if (!validRoute(f, provider)) continue;
+      if (!nonnegative(f.count)) {
+        recordFailure(f, 'invalid_returned_count');
+        continue;
+      }
+      const requestType = f.request_type;
+      traversedProviders.add(providerKey(f.client, f.fixture, provider));
+      const k = routeKey(f.client, f.fixture, provider, requestType);
+      const returned = Number(f.count);
+      if (results.has(k) && results.get(k).returned !== returned) {
+        recordFailure(f, 'conflicting_returned_count');
+      }
+      results.set(k, {client: f.client, fixture: f.fixture, provider, requestType, returned});
       continue;
     }
     const playerAt = raw.indexOf('FIELD_NATIVE_PLAYER ');
     if (playerAt >= 0) {
       const f = fields(raw.slice(playerAt));
       const provider = decode(f.provider64);
-      const requestType = f.request_type || 'unknown';
-      const k = routeKey(f.client || 'unknown', f.fixture || 'unknown', provider, requestType);
+      if (!validRoute(f, provider)) continue;
+      if (!nonnegative(f.index)) {
+        recordFailure(f, 'invalid_player_index');
+        continue;
+      }
+      const k = routeKey(f.client, f.fixture, provider, f.request_type);
       if (!players.has(k)) players.set(k, new Set());
-      players.get(k).add(Math.max(0, Number(f.index || 0) || 0));
+      players.get(k).add(Number(f.index));
     }
   }
 }
@@ -123,7 +171,25 @@ if (!expectedProviders.size) {
   process.exit(2);
 }
 
-const failures = [];
+for (const key of traversedProviders) {
+  const [client, fixture] = key.split('\u0000');
+  if (!expectedProviders.has(`${client}\u0000${fixture}`)) {
+    failures.push({client, fixture, reason: 'provider_without_corpus'});
+  }
+}
+for (const [key, indices] of players) {
+  const [client, fixture, provider, requestType] = key.split('\u0000');
+  const result = results.get(key);
+  if (!result) {
+    failures.push({client, fixture, provider, requestType, reason: 'player_without_result'});
+    continue;
+  }
+  for (const index of indices) {
+    if (index >= result.returned) {
+      failures.push({client, fixture, provider, requestType, reason: 'player_index_out_of_range', index, returned: result.returned});
+    }
+  }
+}
 for (const [scope, expected] of expectedProviders) {
   const [client, fixture] = scope.split('\u0000');
   const observed = [...traversedProviders].filter((key) => key.startsWith(`${client}\u0000${fixture}\u0000`)).length;

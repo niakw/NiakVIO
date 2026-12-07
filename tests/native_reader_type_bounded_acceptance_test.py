@@ -105,10 +105,10 @@ with tempfile.TemporaryDirectory() as tmp:
     log = Path(tmp) / "reader.log"
     lines = [
         "FIELD_NATIVE_CORPUS_BEGIN client=tv fixture=interstellar title64=x providers=1",
-        f"FIELD_NATIVE_RESULT client=tv fixture=interstellar provider64={b64('MOVIESDRIVE')} enabled=true duration_ms=1 count=9",
+        f"FIELD_NATIVE_RESULT client=tv fixture=interstellar provider64={b64('MOVIESDRIVE')} request_type=movie enabled=true duration_ms=1 count=9",
     ]
     for index in range(3):
-        lines.append(f"FIELD_NATIVE_PLAYER client=tv fixture=interstellar provider64={b64('MOVIESDRIVE')} index={index} state=error")
+        lines.append(f"FIELD_NATIVE_PLAYER client=tv fixture=interstellar provider64={b64('MOVIESDRIVE')} request_type=movie index={index} state=error")
     log.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     # Explicitly isolate both modes. GitHub's provider pipeline itself runs as a
@@ -144,7 +144,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "expected_played=3 played=3" in sampled_pass.stdout
 
     for index in range(3, 9):
-        lines.append(f"FIELD_NATIVE_PLAYER client=tv fixture=interstellar provider64={b64('MOVIESDRIVE')} index={index} state=error")
+        lines.append(f"FIELD_NATIVE_PLAYER client=tv fixture=interstellar provider64={b64('MOVIESDRIVE')} request_type=movie index={index} state=error")
     log.write_text("\n".join(lines) + "\n", encoding="utf-8")
     passed = subprocess.run(
         ["node", str(ROOT / "scripts/gate_native_reader_coverage.cjs"), "--streams", "all", str(log)],
@@ -152,5 +152,36 @@ with tempfile.TemporaryDirectory() as tmp:
     )
     assert passed.returncode == 0, passed.stdout + passed.stderr
     assert "expected_played=9 played=9" in passed.stdout
+
+
+    # A terminal count is not sufficient if indices do not belong to the result.
+    base = [
+        "FIELD_NATIVE_CORPUS_BEGIN client=tv fixture=synthetic providers=1",
+        f"FIELD_NATIVE_RESULT client=tv fixture=synthetic provider64={b64('synthetic')} request_type=movie count=2",
+        f"FIELD_NATIVE_PLAYER client=tv fixture=synthetic provider64={b64('synthetic')} request_type=movie index=0",
+        f"FIELD_NATIVE_PLAYER client=tv fixture=synthetic provider64={b64('synthetic')} request_type=movie index=1",
+    ]
+    def check_coverage(events, expected, reason=None):
+        log.write_text("\n".join(events) + "\n", encoding="utf-8")
+        checked = subprocess.run(
+            ["node", str(ROOT / "scripts/gate_native_reader_coverage.cjs"), "--streams", "all", str(log)],
+            cwd=ROOT, text=True, capture_output=True, env=deep_env,
+        )
+        assert checked.returncode == expected, checked.stdout + checked.stderr
+        if reason:
+            assert reason in checked.stdout, checked.stdout
+
+    check_coverage(base, 0)
+    check_coverage(base + [base[2]], 0)
+    for malformed in ("", "index=-1", "index=0.5", "index=0x0"):
+        check_coverage([*base[:2], base[2].replace("index=0", malformed), base[3]], 1, "invalid_player_index")
+    check_coverage([*base[:3], base[3].replace("index=1", "index=9")], 1, "player_index_out_of_range")
+    check_coverage(base + [base[2].replace("request_type=movie", "request_type=tv")], 1, "player_without_result")
+    check_coverage(base + [base[1].replace("count=2", "count=1")], 1, "conflicting_returned_count")
+    check_coverage(base + [base[0].replace("providers=1", "providers=2")], 1, "conflicting_provider_count")
+    check_coverage([base[0], base[1].replace("count=2", "count=NaN")], 1, "invalid_returned_count")
+    check_coverage([base[0], base[1].replace("count=2", "")], 1, "invalid_returned_count")
+    check_coverage(base + [base[1].replace("fixture=synthetic", "fixture=other").replace("count=2", "count=0")], 1, "provider_without_corpus")
+    check_coverage([base[0], base[1].replace("count=2", "count=0")], 0)
 
 print("native reader acceptance tests passed: one-fixture-per-declared-type=true pr_stream_floor=2 deep_streams=all production_player=true")
