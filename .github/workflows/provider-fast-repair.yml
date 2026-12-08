@@ -636,23 +636,13 @@ jobs:
               causal_census_jq='($scope | split(",") | map(select(length > 0)) | unique) as $wanted | {repairQueue: ((.repairQueue // []) | map(select(. as $id | $wanted | index($id))) | sort), providers: ((.providers // []) | map(select(.provider as $id | $wanted | index($id)) | {provider,status,latestLaneVerdicts:(.latestLaneVerdicts // []),evidenceDepth:(.evidenceDepth // []),harnessTransportClass:(.harnessTransportClass // ""),brainCheckRequired:(.brainCheckRequired // false),repairEligible:(.repairEligible // false),authorityAction:(.authorityAction // ""),authorityClass:(.authorityClass // ""),targetedTransportClass:(.targetedTransportClass // ""),targetedTransportEvidence:(.targetedTransportEvidence // [])}) | sort_by(.provider))}'
               old_census="$(git show "$GITHUB_SHA:automation/provider-census-status.json" 2>/dev/null | jq -c --arg scope "$causal_targets" "$causal_census_jq" || true)"
               new_census="$(git show "$remote_main:automation/provider-census-status.json" 2>/dev/null | jq -c --arg scope "$causal_targets" "$causal_census_jq" || true)"
-              # A global Census plan or LEARN-handoff registry can be rewritten
-              # for an unrelated provider. Compare the exact target family
-              # and its complete existing handoff rows, not their global blobs.
-              # Source executors/Brain memories and production publication
-              # remain on strict byte identity. Empty/invalid source fails closed.
-              causal_plan_jq='($csv | split(",") | map(select(length > 0)) | unique | sort) as $targets | [ .groups[]? | ([.providers[]? as $p | select($targets | index($p)) | $p] | unique | sort) as $matched | select(($matched | length) > 0) | { groupId: (.groupId // ""), repairScope: (.repairScope // ""), capabilityStrategy: (.capabilityStrategy // ""), runtimeFamilySignature: (.runtimeFamilySignature // ""), causalIssueSignature: (.causalIssueSignature // ""), evidenceDepthSignature: (.evidenceDepthSignature // ""), transportSignature: (.transportSignature // ""), selectionAuthorities: ((.selectionAuthorities // []) | sort), targetProviders: $matched, dynamicVariantTargetProviders: ( [.dynamicVariantProviders[]? as $p | select($targets | index($p)) | $p] | unique | sort ) } ] | sort_by(.groupId)'
-              old_plan="$(git show "$GITHUB_SHA:automation/provider-repair-batch-plan-latest.json" 2>/dev/null | jq -c --arg csv "$causal_targets" "$causal_plan_jq" || true)"
-              new_plan="$(git show "$remote_main:automation/provider-repair-batch-plan-latest.json" 2>/dev/null | jq -c --arg csv "$causal_targets" "$causal_plan_jq" || true)"
-              causal_handoff_jq='($scope | split(",") | map(select(length > 0)) | unique) as $wanted | (.providers // {} | with_entries(select(.key as $p | $wanted | index($p))))'
-              old_handoff="$(git show "$GITHUB_SHA:automation/provider-repair-learn-handoff-v1.json" 2>/dev/null | jq -cS --arg scope "$causal_targets" "$causal_handoff_jq" || true)"
-              new_handoff="$(git show "$remote_main:automation/provider-repair-learn-handoff-v1.json" 2>/dev/null | jq -cS --arg scope "$causal_targets" "$causal_handoff_jq" || true)"
-              if [ "$old_plan" = "$new_plan" ] && [ "$old_handoff" = "$new_handoff" ]; then
-                echo "FIELD_PROVIDER_FAST_REPAIR_STALE_TARGET_SCOPE plan_equal=true handoff_equal=true selected=$causal_targets authority=negative-only"
-              else
-                echo "FIELD_PROVIDER_FAST_REPAIR_STALE_TARGET_SCOPE plan_equal=false_or_drift handoff_equal=false_or_drift selected=$causal_targets action=requeue"
-              fi
-              if [ -n "$causal_targets" ] && [ -n "$old_census" ] && [ "$old_census" = "$new_census" ] && [ -n "$old_plan" ] && [ "$old_plan" != "[]" ] && [ "$old_plan" = "$new_plan" ] && [ -n "$old_handoff" ] && [ "$old_handoff" = "$new_handoff" ]; then
+              # The source scripts/Brain bytes have already passed the strict
+              # ancestor diff. Source the bounded *target-only* family/handoff
+              # comparator; unrelated Census/LEARN metadata cannot induce
+              # another identical three-wave Fast run. Stale publication is
+              # always forbidden by the outer SHA gate.
+              if [ -n "$causal_targets" ] && [ -n "$old_census" ] && [ "$old_census" = "$new_census" ] &&
+                 source scripts/fast_repair_target_scope.sh "$GITHUB_SHA" "$remote_main" "$causal_targets"; then
                 # A non-executable refresh must not replay all nine
                 # provider oracles. It must still deliver this run's new
                 # experiment handoff; old code logged learning_dispatched=true

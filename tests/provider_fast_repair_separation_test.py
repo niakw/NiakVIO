@@ -379,12 +379,16 @@ for causal_field in (
 ):
     assert causal_field in workflow, causal_field
 assert "causal_census_jq=" in workflow
-assert "causal_plan_jq=" in workflow
-assert "causal_handoff_jq=" in workflow
+scope_script=(ROOT/"scripts/fast_repair_target_scope.sh").read_text(encoding="utf-8")
+assert "causal_plan_jq=" in scope_script
+assert "causal_handoff_jq=" in scope_script
 assert 'old_census" = "$new_census"' in workflow
-assert 'old_plan" = "$new_plan"' in workflow
-assert 'old_handoff" = "$new_handoff"' in workflow
-assert "FIELD_PROVIDER_FAST_REPAIR_STALE_TARGET_SCOPE" in workflow
+assert 'old_plan" == "$new_plan"' in scope_script
+assert 'old_handoff" == "$new_handoff"' in scope_script
+assert "FIELD_PROVIDER_FAST_REPAIR_STALE_TARGET_SCOPE" in scope_script
+assert "fast_repair_target_scope_stable" in scope_script
+assert 'source_ref:automation/provider-repair-batch-plan-latest.json' in scope_script
+assert 'remote_ref:automation/provider-repair-learn-handoff-v1.json' in scope_script
 assert ".github/triggers/provider-fast-repair.json; then" in workflow
 assert workflow.index("skipped=no_executable_or_causal_evidence_drift") < workflow.index("requeue_target_provider=")
 # Never allow a workflow_run event to re-trigger a zero-progress Fast Repair.
@@ -423,11 +427,10 @@ for dispatch_only in (
     assert f"':(exclude){dispatch_only}'" in workflow, dispatch_only
 handoff_marker = (
     'if [ -n "$causal_targets" ] && [ -n "$old_census" ] '
-    '&& [ "$old_census" = "$new_census" ] '
-    '&& [ -n "$old_plan" ] && [ "$old_plan" != "[]" ] '
-    '&& [ "$old_plan" = "$new_plan" ] '
-    '&& [ -n "$old_handoff" ] && [ "$old_handoff" = "$new_handoff" ]; then'
+    '&& [ "$old_census" = "$new_census" ] &&'
 )
+assert 'source scripts/fast_repair_target_scope.sh "$GITHUB_SHA" "$remote_main" "$causal_targets"' in workflow
+assert "scripts/fast_repair_target_scope.sh" in workflow
 assert workflow.count(handoff_marker) == 1, "stale Fast gate must be scoped"
 handoff_gate = workflow.split(handoff_marker, 1)[1]
 assert handoff_gate.index("record_learning_debt") < handoff_gate.index("exit 0")
@@ -469,8 +472,8 @@ if shutil.which("jq"):
     # must not spin the same 3-wave Fast again. Actual selected source-owned
     # family/strategy changes still require a new executable replay.
     from copy import deepcopy
-    plan_match = re.search(r"causal_plan_jq='([^']+)'", workflow)
-    handoff_match = re.search(r"causal_handoff_jq='([^']+)'", workflow)
+    plan_match = re.search(r"causal_plan_jq='([^']+)'", scope_script)
+    handoff_match = re.search(r"causal_handoff_jq='([^']+)'", scope_script)
     # Read the exact early-preflight jq program without fragile shell quoting.
     early_marker = 'jq -c --arg csv "$early_targets" ' + "'"
     assert early_marker in early
