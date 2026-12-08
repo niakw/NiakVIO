@@ -41,6 +41,16 @@ PROVEN_RUNS = {
                        "super-dragon-ball-heroes-2018-s01e01"),
         },
     },
+    48157147510: {
+        "sourceSha": "028513e5ba1cf8f057a2725dfe876d065b4cabba",
+        "cohorts": {
+            "neko-sama": ("high-school-of-the-dead-2010-s01e01", "hunter-x-hunter-2011-s01e01",
+                          "my-hero-academia-2016-s01e01"),
+            "kurage": ("black-clover-2017-s01e01", "hunter-x-hunter-2011-s01e01",
+                       "maid-sama-2010-s01e01", "darling-in-the-franxx-2018-s01e01",
+                       "my-hero-academia-2016-s01e01"),
+        },
+    },
 }
 SHA40 = re.compile(r"[0-9a-f]{40}\Z")
 
@@ -59,6 +69,9 @@ def replay(provider: str, archive: Path, scratch: Path, *,
     copy_logs.mkdir()
     logfiles = []
     observed_join_stages = {}
+    rederived_join_stages = {}
+    recomputed_strict_joins = 0
+    refreshed_context_markers = 0
     recovered_context_markers = 0
     for fixture in fixtures:
         original_log = folder / f"tv-native-corpus-{fixture}.log"
@@ -83,12 +96,39 @@ def replay(provider: str, archive: Path, scratch: Path, *,
         stage = re.search(r"\bblocking_stage=([a-z0-9_]+)\b", join[0])
         require(stage is not None, f"{provider}: missing exact join failure stage")
         observed_join_stages[fixture] = stage.group(1)
+        # Re-evaluate the exact original player/stream/sidecar facts through the
+        # CURRENT strict gate, retaining the immutable archived log separately.
+        # This is a diagnosis replay, never a new Android playback witness.
+        if source_run == 48157147510:
+            verified = subprocess.run(
+                ["node", str(ROOT / "scripts/gate_native_identity_playback_join.cjs"),
+                 "--sidecar", str(original_sidecar), "--log", str(original_log),
+                 "--provider", provider, "--fixture", fixture,
+                 "--client", "tv", "--source-sha", source_sha],
+                cwd=ROOT, capture_output=True, text=True, timeout=15, check=False,
+            )
+            current_markers = [line for line in verified.stdout.splitlines()
+                               if line.startswith("FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN ")]
+            require(verified.returncode == 2 and len(current_markers) == 1
+                    and f"provider={provider} " in current_markers[0]
+                    and f"fixture={fixture} " in current_markers[0]
+                    and "complete=false" in current_markers[0]
+                    and "exact_provider_bytes=true" in current_markers[0]
+                    and "raw_address_retained=false" in current_markers[0],
+                    f"{provider}/{fixture}: unsafe current strict join re-evaluation")
+            new_stage = re.search(r"\bblocking_stage=([a-z0-9_]+)\b",
+                                  current_markers[0])
+            require(new_stage is not None, f"{provider}/{fixture}: absent current stage")
+            rederived_join_stages[fixture] = new_stage.group(1)
+            original_text = original_text.replace(join[0], current_markers[0], 1)
+            recomputed_strict_joins += 1
         copied = copy_logs / original_log.name
         # Reconstruct only MISSING diagnostic markers from the same
         # source-pinned, private sidecar that the actual native runner wrote.
         # The old adaptive runner forgot to deliver them to rotated fixture
         # logs; this copies no signed URL and grants no playback authority.
-        if "FIELD_NATIVE_NODE_CONTEXT_DIFF " not in original_text:
+        if (source_run == 48157147510
+                or "FIELD_NATIVE_NODE_CONTEXT_DIFF " not in original_text):
             emitted = subprocess.run(
                 ["python3", str(ROOT / "scripts/emit_native_node_context_marker.py"),
                  "--sidecar", str(original_sidecar), "--provider", provider,
@@ -102,8 +142,20 @@ def replay(provider: str, archive: Path, scratch: Path, *,
                     "publication_authority=false" in marker,
                     f"{provider}: unsafe original context marker reconstruction")
             if " state=unavailable " not in f" {marker} ":
-                original_text += "\n" + marker + "\n"
-                recovered_context_markers += 1
+                if source_run == 48157147510:
+                    older = [line for line in original_text.splitlines()
+                             if "FIELD_NATIVE_NODE_CONTEXT_DIFF " in line]
+                    require(len(older) <= 1,
+                            f"{provider}/{fixture}: contradictory original context markers")
+                    if older:
+                        original_text = original_text.replace(older[0], marker, 1)
+                        refreshed_context_markers += 1
+                    else:
+                        original_text += "\n" + marker + "\n"
+                        recovered_context_markers += 1
+                else:
+                    original_text += "\n" + marker + "\n"
+                    recovered_context_markers += 1
         # Preserve the downloaded original log as an immutable archive.
         copied.write_text(original_text, encoding="utf-8")
         logfiles.append(copied)
@@ -171,6 +223,30 @@ def replay(provider: str, archive: Path, scratch: Path, *,
             and data.get("policy", {}).get("proofDebtTaskPublicationAuthority") is False
             and data.get("policy", {}).get("productionWritesAllowed") is False,
             f"{provider}: diagnostic became publication authority")
+    identity_actions_reprioritized = 0
+    if source_run == 48157147510:
+        # Exact two-family actual PixelCopy artefact observations, not synthetic
+        # media successes. Strict gate still rejects every fixture.
+        expected = {
+            "neko-sama": {
+                "high-school-of-the-dead-2010-s01e01": "source_episode_identity_coordinate",
+                "my-hero-academia-2016-s01e01": "source_episode_identity_coordinate",
+            },
+            "kurage": {
+                "black-clover-2017-s01e01": "official_vs_node_request_context",
+                "my-hero-academia-2016-s01e01": "source_episode_identity_coordinate",
+            },
+        }[provider]
+        debt = {t["fixture"]: t for t in tasks
+                if t.get("kind") == "missing_media_identity_or_transport_proof"}
+        for fixture, tool in expected.items():
+            task = debt.get(fixture)
+            require(task is not None and task.get("nextEvidenceTool") == tool
+                    and task.get("blockedStage") == rederived_join_stages[fixture]
+                    and task.get("providerJsMutationAllowed") is False
+                    and task.get("publicationAuthority") is False,
+                    f"{provider}/{fixture}: real archived evidence failed current Brain triage")
+            identity_actions_reprioritized += 1
     return {
         "provider": provider,
         "historicalFixtures": len(fixtures),
@@ -178,6 +254,10 @@ def replay(provider: str, archive: Path, scratch: Path, *,
         "contentProofDebts": len(tasks),
         "visualReuseSuspected": data.get("nativeVisualReuseSuspected"),
         "nodeContextMarkersRecovered": recovered_context_markers,
+        "nodeContextMarkersRefreshed": refreshed_context_markers,
+        "strictJoinsRecomputed": recomputed_strict_joins,
+        "identityActionsReprioritized": identity_actions_reprioritized,
+        "currentBlockingStages": sorted(set(rederived_join_stages.values())),
         "nodeContextDiagnosticsObserved": data.get("nativeNodeContextDiagnosticObserved"),
         "blockingStages": sorted(set(observed_join_stages.values())),
         "proofAuthority": False,
@@ -211,6 +291,9 @@ def main() -> None:
     print(f"FIELD_NATIVE_REAL_ARTIFACT_BRAIN_SUMMARY source_run={args.source_run} providers={len(results)} "
           f"fixtures={sum(x['historicalFixtures'] for x in results)} "
           f"context_markers_recovered={sum(x['nodeContextMarkersRecovered'] for x in results)} "
+          f"context_markers_refreshed={sum(x['nodeContextMarkersRefreshed'] for x in results)} "
+          f"strict_joins_recomputed={sum(x['strictJoinsRecomputed'] for x in results)} "
+          f"source_reprioritized={sum(x['identityActionsReprioritized'] for x in results)} "
           f"proof_debts={sum(x['contentProofDebts'] for x in results)} "
           "source=pinned_completed_native_artifacts current_native_playback=false "
           "publication_authority=false certified_repairs=0")

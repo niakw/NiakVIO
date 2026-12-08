@@ -1177,6 +1177,8 @@ The context-differential marker also carries **bounded, privacy-sanitized counts
 
 On real client work, collect these tasks only as pointers to obtain *new* independent episode/film and terminal media observations and retest exactly the new source bytes; never use their presence to activate a provider.
 
+The archived official-TV replay workflow also source-pins the **completed PixelCopy Kurage/Neko-Sama cohort** and may re-run the current strict join and Brain *diagnostic* over the exact original player logs plus sidecars, substituting only ephemeral copied log markers. It asserts eight missing-promotion outcomes and four source/context-specific next evidence choices. This proves interpretation of previously observed real-client evidence, **not** playback on updated JS/provider bytes.
+
 
 ### Official-TV player screenshot foreground ownership and adaptive evidence parity (2026-12-08)
 

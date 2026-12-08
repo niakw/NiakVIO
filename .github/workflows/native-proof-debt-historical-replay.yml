@@ -102,3 +102,54 @@ jobs:
             | tee "$RUNNER_TEMP/second-brain-replay.log"
           grep -Fq 'context_markers_recovered=2' "$RUNNER_TEMP/second-brain-replay.log"
           echo "FIELD_NATIVE_SECOND_GENERATION_BRAIN current_brain_executed=true archived_tv_observed=true adaptive_context_gap_recovered=2 content_identity_unverified=true publication=false repairs_certified=0"
+
+  pixelcopy-current-source-triage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout current Brain and strict native gate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+      - name: Verify completed official PixelCopy cohort provenance
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/niakw/NiakVIO/actions/runs/48157147510 --jq '[.head_sha,.status,.conclusion] | @tsv' > "$RUNNER_TEMP/pixelcopy-run"
+          read -r sha status conclusion < "$RUNNER_TEMP/pixelcopy-run"
+          test "$sha" = 028513e5ba1cf8f057a2725dfe876d065b4cabba
+          test "$status" = completed
+          test "$conclusion" = failure
+          echo "FIELD_NATIVE_PIXELCOPY_ARCHIVE pinned=true completed=true current_player_execution=false"
+      - name: Download exact two-provider official player evidence
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pixelcopy-tv-evidence"
+          gh run download 48157147510 --repo niakw/NiakVIO \
+            --pattern 'native-corpus-tv-*-global-all-48157147510' \
+            --dir "$RUNNER_TEMP/pixelcopy-tv-evidence"
+          for id in neko-sama kurage; do
+            test -d "$RUNNER_TEMP/pixelcopy-tv-evidence/native-corpus-tv-$id-global-all-48157147510/native-evidence/tv"
+          done
+      - name: Recompute current gate and Brain tools over immutable official artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/native_proof_debt_historical_replay.py \
+            --archive-root "$RUNNER_TEMP/pixelcopy-tv-evidence" \
+            --source-run 48157147510 \
+            --source-sha 028513e5ba1cf8f057a2725dfe876d065b4cabba \
+            | tee "$RUNNER_TEMP/pixelcopy-brain-replay.log"
+          grep -Fq 'providers=2 fixtures=8' "$RUNNER_TEMP/pixelcopy-brain-replay.log"
+          grep -Fq 'strict_joins_recomputed=8' "$RUNNER_TEMP/pixelcopy-brain-replay.log"
+          grep -Fq 'source_reprioritized=4' "$RUNNER_TEMP/pixelcopy-brain-replay.log"
+          echo "FIELD_NATIVE_PIXELCOPY_BRAIN_REPLAY real_native_artifacts=true old_native_bytes_pinned=true current_brain_replayed=true source_reprioritized=4 publication=false certified_repairs=0"
