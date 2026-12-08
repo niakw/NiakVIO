@@ -122,6 +122,25 @@ with tempfile.TemporaryDirectory() as tmp_raw:
     assert "providers.chunked(1)" in adaptive_out
     assert "providers.chunked(6)" not in adaptive_out
 
+    # The targeted adaptive execution must retain exactly one official TV player call.
+    targeted_adaptive_path = tmp / "TvTargetedAdaptive.kt"
+    targeted_adaptive_path.write_text(tv_source, encoding="utf-8")
+    previous_disable = os.environ.get("NIAKVIO_NATIVE_DISABLE_PLAYER_PROBES")
+    os.environ["NIAKVIO_NATIVE_DISABLE_PLAYER_PROBES"] = "0"
+    try:
+        contract.augment(targeted_adaptive_path, "tv", "sinners-2025", manifest)
+    finally:
+        if previous_disable is None:
+            os.environ.pop("NIAKVIO_NATIVE_DISABLE_PLAYER_PROBES", None)
+        else:
+            os.environ["NIAKVIO_NATIVE_DISABLE_PLAYER_PROBES"] = previous_disable
+    targeted_adaptive_out = targeted_adaptive_path.read_text(encoding="utf-8")
+    assert "rows.take(1).forEachIndexed" in targeted_adaptive_out
+    assert "rows.take(0).forEachIndexed" not in targeted_adaptive_out
+    assert "probeNativePlayer(row.url, row.headers," in targeted_adaptive_out
+    assert "FIELD_NATIVE_PLAYER_BEGIN client=tv" in targeted_adaptive_out
+
+
     anime = corpus.fixture_by_slug("jujutsu-kaisen-s01e01")
     mobile_source = reader.augment_android_test(
         corpus.android_test(anime, selected, "mobile"),

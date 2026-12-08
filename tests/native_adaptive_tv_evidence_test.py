@@ -18,9 +18,11 @@ for expected in (
   'FIELD_NATIVE_ADAPTIVE_EVIDENCE',
   'native_decoded_unverified=true publication_authority=false',
   'if [[ "$ANALYSIS_STATUS" -ne 0 || "$READER_STATUS" -ne 0 || "$IDENTITY_JOIN_STATUS" -ne 0 ]]; then exit 2; fi',
-  'NIAKVIO_NATIVE_DISABLE_PLAYER_PROBES=1',
+  'NIAKVIO_NATIVE_DISABLE_PLAYER_PROBES="$DISABLE_PLAYER_PROBES"',
+  'DISABLE_PLAYER_PROBES=0',
+  'FIELD_NATIVE_ADAPTIVE_PLAYER_POLICY',
 ):
     assert expected in s,expected
 assert '-wipe-data' not in s and 'publication_authority=true' not in s
 subprocess.run(["bash","-n",str(R/"scripts/run_native_catalog_fallback_tv.sh")],check=True)
-print("FIELD_NATIVE_ADAPTIVE_TV_EVIDENCE same_fixture=true exact_source=true identity_join=true reader_gate=true capture=true no_publication=true certified_repairs=0")
+print("FIELD_NATIVE_ADAPTIVE_TV_EVIDENCE same_fixture=true bounded_player_target=true global_no_player=true identity_join=true reader_gate=true capture=true no_publication=true certified_repairs=0")
