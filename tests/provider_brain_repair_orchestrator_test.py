@@ -108,6 +108,35 @@ with tempfile.TemporaryDirectory() as tmp:
     assert cross["requiresBaselineRetest"] is True,cross
     assert "provider_base_change_authorized" not in merged
 
+    # Regression from actual 67movies Fast 48048881191: wave 2 legitimately
+    # retested a player-frontier child, but wave 3 silently overlaid that same
+    # source child again during a separate Brain strategy rotation. Reapply
+    # after the one retest must leave the fresh published bytes/registry intact.
+    stage3=root/"wave-3"/"stage"
+    (stage3/fresh_rel).parent.mkdir(parents=True,exist_ok=True)
+    (stage3/fresh_rel).write_bytes(fresh)
+    reg3=stage3/"candidates.json"
+    original_registry={
+        "candidates":[{
+            "key":"published:demo",
+            "canonical_id":"demo",
+            "local_path":str(fresh_rel),
+            "sha256":mod.hashlib.sha256(fresh).hexdigest(),
+        }]
+    }
+    reg3.write_text(json.dumps(original_registry),encoding="utf-8")
+    initial_registry=reg3.read_bytes()
+    assert mod.apply_cross_wave_exploration_parents(
+        stage3,reg3,carry,["demo"],target_wave=3,
+        already_replayed=set(applied),
+    )==[]
+    assert reg3.read_bytes()==initial_registry
+    assert (stage3/fresh_rel).read_bytes()==fresh
+    assert not (stage3/rel).exists()
+    # The replay gate must be called from the real orchestration, not just
+    # tested as an optional utility argument.
+    assert "already_replayed=sandbox_exploration_replayed" in SCRIPT.read_text(encoding="utf-8")
+
 
     # A real Corsflix Fast wave captured an exact player-frontier child and
     # simultaneously marked the provider for Learning. That must get one

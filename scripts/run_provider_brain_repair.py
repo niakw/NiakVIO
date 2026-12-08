@@ -186,9 +186,16 @@ def apply_cross_wave_exploration_parents(
     providers: list[str] | set[str],
     *,
     target_wave: int = 0,
+    already_replayed: set[str] | None = None,
 ) -> list[str]:
-    """Overlay same-run sandbox parents onto a freshly staged published batch."""
-    wanted = {cid(value) for value in providers if cid(value)}
+    """Overlay exact sandbox parents only once per provider across all waves.
+
+    A later strategy rotation may still select the same provider. It must not
+    silently overwrite that wave's freshly published baseline with a child
+    whose one authorized retest was already executed.
+    """
+    used = {cid(value) for value in (already_replayed or set()) if cid(value)}
+    wanted = {cid(value) for value in providers if cid(value)} - used
     if not wanted or not carryover:
         return []
     registry = load(registry_path, {})
@@ -2436,6 +2443,7 @@ def main() -> int:
                     sandbox_exploration_carryover,
                     batch,
                     target_wave=wave,
+                    already_replayed=sandbox_exploration_replayed,
                 )
                 sandbox_exploration_replayed.update(carryover_applied)
                 sandbox_exploration_priority.difference_update(carryover_applied)
