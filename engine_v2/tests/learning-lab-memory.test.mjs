@@ -828,6 +828,65 @@ assert.equal(learned.maturity, 'trusted');
 assert.equal(learned.autoApply, false);
 assert.ok(learned.capabilities.includes('parser'));
 assert.equal(latest.learnedSkillCount, 1);
+// Global reader aggregates and per-provider counts are intentionally distinct.
+// A targeted Learning run MUST NOT borrow dozens of unrelated reader failures.
+const scopedNativeFile = path.join(tmp, 'scoped-reader-summary.json');
+write(scopedNativeFile, {
+  schemaVersion: 2, nativeReaderFailures: 100,
+  readerFailureSignals: [{
+    failureClass: 'media_extraction_gap', occurrences: 100,
+    providers: ['test-provider', 'other-provider'], clients: ['tv', 'desktop'],
+    owner: 'provider_learning',
+  }],
+  providerReaderFailures: [
+    { provider: 'test-provider', occurrences: 2,
+      failureClasses: { media_extraction_gap: 2 }, clients: ['tv'],
+      owner: 'provider_learning' },
+    { provider: 'other-provider', occurrences: 98,
+      failureClasses: { media_extraction_gap: 98 }, clients: ['desktop'],
+      owner: 'provider_learning' },
+  ],
+});
+function scopedNativeProposal(filter, mutate = undefined) {
+  const payload = JSON.parse(fs.readFileSync(scopedNativeFile, 'utf8'));
+  if (mutate) mutate(payload);
+  const scopeSource = path.join(tmp, `scope-source-${filter || 'global'}.json`);
+  const scopeDir = path.join(tmp, `scope-output-${filter || 'global'}`);
+  write(scopeSource, payload);
+  const cli = [script, '--output-dir', scopeDir,
+    '--repair-report', repair, '--overrides', overrides,
+    '--native-summary', scopeSource];
+  if (filter) cli.push('--provider-filter', filter);
+  const ran = spawnSync(process.execPath, cli, { cwd: repo, encoding: 'utf8' });
+  assert.equal(ran.status, 0, ran.stderr || ran.stdout);
+  const parsed = JSON.parse(fs.readFileSync(path.join(scopeDir, 'latest.json'), 'utf8'));
+  assert.equal(parsed.publicationAllowed, false);
+  assert.equal(parsed.productionWritesAllowed, false);
+  return parsed.proposals.filter((row) => row.type === 'native_reader_failure_class');
+}
+const scopedGlobal = scopedNativeProposal('');
+assert.equal(scopedGlobal.length, 1);
+assert.equal(scopedGlobal[0].evidenceCount, 100);
+assert.equal(scopedGlobal[0].evidenceScope, 'global-reader-failure');
+const scopedTarget = scopedNativeProposal('test-provider');
+assert.equal(scopedTarget.length, 1);
+assert.equal(scopedTarget[0].evidenceCount, 2);
+assert.equal(scopedTarget[0].globalEvidenceCount, 100);
+assert.equal(scopedTarget[0].evidenceScope, 'targeted-provider');
+assert.equal(scopedTarget[0].priority, 'high');
+assert.deepEqual(scopedTarget[0].providers, ['test-provider']);
+assert.deepEqual(scopedTarget[0].clients, ['tv']);
+const scopedOther = scopedNativeProposal('other-provider');
+assert.equal(scopedOther[0].evidenceCount, 98);
+assert.equal(scopedOther[0].priority, 'critical');
+assert.deepEqual(scopedOther[0].clients, ['desktop']);
+assert.deepEqual(scopedNativeProposal('test-provider', (payload) => {
+  payload.providerReaderFailures.splice(0, 1);
+}), [], 'without exact provider ledger, no targeted failure count is authorized');
+assert.deepEqual(scopedNativeProposal('test-provider', (payload) => {
+  payload.providerReaderFailures[0].failureClasses.media_extraction_gap = true;
+}), [], 'boolean is not a recorded failure count');
+
 console.log('learning lab positive/negative memory, native-reader-memory and backlog preservation tests passed');
 
 function write(file, value) {

@@ -169,31 +169,67 @@ for (const row of (portfolio.providers || [])
   });
 }
 
-// Reader evidence has precedence over generic transport labels because it is the
-// closest observation to what a human sees after pressing Play on the real OS.
+// Reader evidence has precedence over generic transport labels because it is
+// the closest observation to what a human sees after pressing Play on the OS.
+// readerFailureSignals is a GLOBAL per-class aggregate. Its provider list is
+// truncated (24); filtering that list without recalculating occurrences falsely
+// assigns other providers' thousands of failures to one targeted provider.
+// Derive exact target counts from the full providerReaderFailures ledger. If
+// missing or malformed, refuse to claim target-specific evidence.
 const readerSignals = Array.isArray(nativeSummary.readerFailureSignals) ? nativeSummary.readerFailureSignals : [];
+const allProviderReaderFailures = Array.isArray(nativeSummary.providerReaderFailures)
+  ? nativeSummary.providerReaderFailures : [];
 for (const rawRow of readerSignals) {
-  const scopedProviders = Array.isArray(rawRow?.providers)
-    ? rawRow.providers.filter((provider) => providerInScope(provider))
-    : [];
-  if (activeProviderFilter.size && scopedProviders.length === 0) continue;
-  const row = activeProviderFilter.size ? { ...rawRow, providers: scopedProviders } : rawRow;
-  const failureClass = String(row?.failureClass || 'unknown_failure');
+  if (rawRow?.owner && rawRow.owner !== 'provider_learning') continue;
+  const failureClass = String(rawRow?.failureClass || 'unknown_failure');
+  const globalCount = exactIntegerTelemetry(rawRow?.occurrences);
+  if (globalCount === null || globalCount <= 0) continue;
+  let scopedCount = globalCount;
+  let scopedProviders = Array.isArray(rawRow?.providers) ? rawRow.providers.slice(0, 24) : [];
+  let scopedClients = Array.isArray(rawRow?.clients) ? rawRow.clients.slice(0, 8) : [];
+  if (activeProviderFilter.size) {
+    scopedCount = 0;
+    scopedProviders = [];
+    const clients = new Set();
+    const seenProviders = new Set();
+    for (const rawProvider of allProviderReaderFailures) {
+      const provider = String(rawProvider?.provider || '').trim().toLowerCase().replaceAll('_', '-');
+      if (!provider || !providerInScope(provider) || seenProviders.has(provider)
+          || (rawProvider?.owner && rawProvider.owner !== 'provider_learning')) continue;
+      const classes = isRecord(rawProvider?.failureClasses) ? rawProvider.failureClasses : {};
+      const count = exactIntegerTelemetry(classes[failureClass]);
+      if (count === null || count <= 0) continue;
+      seenProviders.add(provider);
+      scopedProviders.push(provider);
+      scopedCount += count;
+      for (const client of Array.isArray(rawProvider?.clients) ? rawProvider.clients : []) {
+        const label = String(client || '').trim().toLowerCase();
+        if (label && label.length <= 32 && clients.size < 8) clients.add(label);
+      }
+    }
+    // A provider omitted from the capped global provider list can still be
+    // qualified by its full ledger row. Inconsistent source counts fail closed.
+    if (!scopedProviders.length || scopedCount > globalCount) continue;
+    scopedClients = [...clients].sort();
+  }
   const recipes = REPAIR_RECIPES[failureClass] ?? REPAIR_RECIPES.unknown_failure;
+  const targeted = activeProviderFilter.size > 0;
   proposals.push({
     type: 'native_reader_failure_class',
-    priority: Number(row?.occurrences || 0) >= 5 ? 'critical' : 'high',
+    priority: scopedCount >= 5 ? 'critical' : 'high',
     failureClass,
-    evidenceCount: Number(row?.occurrences || 0),
-    providers: Array.isArray(row?.providers) ? row.providers.slice(0, 24) : [],
-    clients: Array.isArray(row?.clients) ? row.clients.slice(0, 8) : [],
+    evidenceCount: scopedCount,
+    globalEvidenceCount: globalCount,
+    evidenceScope: targeted ? 'targeted-provider' : 'global-reader-failure',
+    providers: scopedProviders.slice(0, 24),
+    clients: scopedClients.slice(0, 8),
     proposedSkill: {
       id: `native-reader-${failureClass}`,
       compose: recipes.map((recipe) => recipe.id).slice(0, 3),
       capabilities: [...new Set(recipes.flatMap((recipe) => recipe.capabilities ?? []))],
       execution: 'targeted_native_reader_then_sandbox',
     },
-    reason: `Official native readers observed ${Number(row?.occurrences || 0)} ${failureClass} failure(s). Prefer reader-causal repair before generic provider mutation.`,
+    reason: `Official native readers observed ${scopedCount} ${failureClass} failure(s) ${targeted ? 'for selected providers' : 'across providers'} (global=${globalCount}). Prefer reader-causal repair before generic provider mutation.`,
   });
 }
 
