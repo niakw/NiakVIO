@@ -1,0 +1,116 @@
+name: BRAIN - Persist Portfolio Source Evidence
+on:
+  workflow_run:
+    workflows:
+      - BRAIN - Portfolio Source Authority Evidence
+    types:
+      - completed
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: brain-portfolio-authority-evidence-merge
+  cancel-in-progress: false
+
+jobs:
+  merge-exact-evidence:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: ${{ github.event.workflow_run.id }}
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Checkout exactly the probed source and census
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - name: Download only the four sanitized source cohorts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          mkdir -p "$RUNNER_TEMP/portfolio-evidence"
+          gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" \
+            --pattern 'portfolio-source-shard-*' \
+            --dir "$RUNNER_TEMP/portfolio-evidence"
+      - name: Fail-closed deterministic merge; no raw host, media or mutation authority
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          census=json.loads(Path("automation/provider-census-status.json").read_text())
+          valid={r.get("provider"):r for r in census["providers"] if isinstance(r,dict)}
+          expected=sorted(set(census.get("authorityRediscoveryQueue") or []))
+          off=set(census.get("lifecycleDisabledQueue") or [])
+          assert expected and len(expected)<=400
+          assert all(p in valid and p not in off and valid[p].get("status")!="DISABLED" for p in expected)
+          sources=sorted(Path(os.environ["RUNNER_TEMP"]).rglob("shard-*.json"))
+          assert len(sources)==4, "incomplete independent source sampling"
+          known_states={"validated","site_validated","retained_last_known_good",
+                        "hub_unresolved","direct_unresolved","pending_confirmation","inconclusive"}
+          known_kinds={"hub","telegram_public","redirect","source_redirect","search_confirmed",
+                       "curated_direct","unknown"}
+          allowed_keys={"provider","state","sourceKind","candidateCount","siteCandidateObserved",
+            "officialClientVerified","proofAuthority","nativePlaybackAuthority","providerMutationAuthority",
+            "publicationAuthority","rawAddressRetained"}
+          all_rows={}
+          seen=set()
+          for f in sources:
+              report=json.loads(f.read_text())
+              assert report.get("schemaVersion")==1
+              assert report.get("authority")=="independent-github-source-diagnostic-only"
+              assert report.get("sourceSha")==os.environ["SOURCE_SHA"]
+              assert report.get("censusRunId")==str(census["runId"])
+              assert type(report.get("shardCount")) is int and report["shardCount"]==4
+              i=report.get("shardIndex")
+              assert type(i) is int and 0<=i<4 and i not in seen
+              seen.add(i)
+              assert all(report.get(k) is False for k in (
+                "nativePlaybackAuthority","proofAuthority","publicationAuthority","providerMutationAuthority"))
+              chunk=report.get("rows")
+              assert isinstance(chunk,list)
+              assert [r["provider"] for r in chunk]==expected[i::4]
+              for r in chunk:
+                  assert set(r)==allowed_keys and r["provider"] not in all_rows
+                  assert r["state"] in known_states and r["sourceKind"] in known_kinds
+                  assert type(r["candidateCount"]) is int and 0<=r["candidateCount"]<=64
+                  assert type(r["siteCandidateObserved"]) is bool
+                  assert all(r[k] is False for k in (
+                    "officialClientVerified","proofAuthority","nativePlaybackAuthority",
+                    "providerMutationAuthority","publicationAuthority","rawAddressRetained"))
+                  all_rows[r["provider"]]=r
+          assert seen==set(range(4)) and set(all_rows)==set(expected)
+          document={
+            "schemaVersion":1,"authority":"independent-github-source-diagnostic-only",
+            "sourceNiakvioSha":os.environ["SOURCE_SHA"],
+            "sourceCensusRunId":str(census["runId"]),
+            "sourceRunId":os.environ["SOURCE_RUN"],"providerCount":len(all_rows),
+            "rows":[all_rows[p] for p in sorted(all_rows)],
+            "proofAuthority":False,"publicationAuthority":False,
+            "nativePlaybackAuthority":False,"providerMutationAuthority":False,
+          }
+          output=Path("automation/brain-portfolio-authority-observations.json")
+          output.write_text(json.dumps(document,indent=2,sort_keys=True)+"\n")
+          assert "http://" not in output.read_text() and "https://" not in output.read_text()
+          print("FIELD_BRAIN_PORTFOLIO_SOURCE_PERSIST_READY providers=%s native_verified=0 published_sites=0" % len(all_rows))
+          PY
+      - name: Persist source-pinned diagnostic memory without changing providers
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add automation/brain-portfolio-authority-observations.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "learn(brain): retain sanitized full-catalogue source observations [skip ci]"
+          for attempt in 1 2 3; do
+            git fetch --quiet origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              echo "FIELD_BRAIN_PORTFOLIO_SOURCE_PUBLISHED=true media_certified=0"
+              exit 0
+            fi
+          done
+          exit 1
