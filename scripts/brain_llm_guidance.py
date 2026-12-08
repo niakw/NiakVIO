@@ -86,7 +86,7 @@ def main():
  raw_rows=load_jsonl(a.input)
  report=sanitize(raw_rows,source_sha=a.source_sha,brain_llm_sha=a.brain_llm_sha,min_confidence=a.min_confidence)
  a.output.parent.mkdir(parents=True,exist_ok=True)
- a.output.write_text(json.dumps(report,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
+ a.output.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
  from collections import Counter
  reasons=Counter(rejection_reason(row,a.min_confidence) for row in raw_rows)
  safe_counts=",".join(f"{key}:{reasons[key]}" for key in sorted(reasons)) or "none"
