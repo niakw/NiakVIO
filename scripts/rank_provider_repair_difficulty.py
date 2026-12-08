@@ -94,10 +94,11 @@ def action(row: dict[str, Any], proof: dict[str, Any]) -> str:
 def rank(census: dict[str, Any], plan: dict[str, Any], handoff: dict[str, Any], evidence: dict[str, Any]) -> dict[str, Any]:
     run = str(census.get("runId") or "")
     sha = str(census.get("triggerSha") or "").casefold()
-    # Retest persists a strictly tagged run id, such as 46768449284-retest.
-    # Preserve the exact census/plan run + SHA equality below; never treat
-    # arbitrary aliases or unvalidated Git commits as scheduling authority.
-    if not re.fullmatch(r"[0-9]+(?:-retest)?", run) or not re.fullmatch(r"[a-f0-9]{40}", sha):
+    # Retest and the canonical Repair pipeline persist narrowly tagged,
+    # source-pinned run IDs (e.g. 46768449284-retest or
+    # 47898351940-post-repair-candidate). Both share the exact census/plan
+    # run + source SHA attestation; arbitrary aliases still fail closed.
+    if not re.fullmatch(r"[0-9]+(?:-retest|-post-repair-candidate)?", run) or not re.fullmatch(r"[a-f0-9]{40}", sha):
         raise ValueError("census run/sha missing or invalid")
     if str(plan.get("sourceRunId") or "") != run or str(plan.get("sourceTriggerSha") or "").casefold() != sha:
         raise ValueError("batch/census provenance mismatch")
