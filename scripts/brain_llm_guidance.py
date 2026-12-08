@@ -65,15 +65,18 @@ def rejection_reason(row:Any,min_confidence:float)->str:
  provider=canon(row.get("provider"));proposal=row.get("proposal")
  if not provider or not PROVIDER_ID.fullmatch(provider) or not isinstance(proposal,dict) or canon(proposal.get("provider_id"))!=provider:
   return "provider_binding_rejected"
- strategy=canon(proposal.get("strategy"))
- if strategy not in STRATEGY_TO_PROFILE:
-  return "unmapped_strategy"
+ # Mirror the admission boundary: do not mislabel an ungrounded causal
+ # layer or explicit model abstention as an unknown provider executor. Real
+ # 67movies Qwen route was layer=unknown before its proposal was discarded.
+ if proposal.get("abstain") is not False:
+  return "abstained_or_missing_boolean"
  if canon(proposal.get("target_layer"))!="provider":
   return "non_provider_layer"
  if _finite_confidence(proposal.get("confidence"))<min_confidence:
   return "low_confidence"
- if proposal.get("abstain") is not False:
-  return "abstained_or_missing_boolean"
+ strategy=canon(proposal.get("strategy"))
+ if strategy not in STRATEGY_TO_PROFILE:
+  return "unmapped_strategy"
  if "experiment" in proposal and not isinstance(proposal["experiment"],dict):
   return "invalid_experiment"
  try:from_proposal(proposal.get("experiment"),strategy=strategy)
