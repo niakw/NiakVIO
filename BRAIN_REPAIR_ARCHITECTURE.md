@@ -1,3 +1,26 @@
+### Targeted Learning proposal isolation, not memory erasure (2026-12-08)
+
+A `--provider-filter` Learning run must distinguish **global durable
+history** from the **active provider cohort**. Prior code filtered several
+provider-specific proposal families, but omitted:
+- `repair.brain.plans` when producing family failure-count/skill proposals;
+- `targetedLab.providers` when classifying cross-client Lab observations;
+- `learningQueue.hiddenFailureProviders` when projecting hidden failures.
+
+The real 67movies Learning artifact emitted seven unrelated provider proposals.
+An independent TestBench `48059242492` reproduced the plan-family leak on
+exact old bytes. The Brain now filters all three evidence/proposal surfaces
+to the selected provider set, retaining global `learningQueue`,
+`experimentMemory` and `learnedSkills` unchanged for later scheduled
+sessions. Plans lacking a trustworthy provider ID cannot enter a filtered
+cohort; known `published`, `published-vN` and `provider` key forms
+are supported as identifiers. The unfiltered run retains global coverage.
+
+TestBench `48059437864` succeeded on the corrected real source and ran
+the production memory and native-reader suites. A green Learning Lab is NOT
+a verified movie/episode, native video decode or production provider repair.
+All native and wrong-content acceptance requirements remain mandatory.
+
 ### Native-reader Learning evidence scope: global ≠ provider (2026-12-08)
 
 `build_native_reader_learning_summary.py` intentionally emits two separate
