@@ -500,6 +500,60 @@ assert mod.sanitized_rows(spoof)[0]["nativeProofDebtTasks"] == []
 spoof = json.loads(json.dumps(proof))
 spoof["evidenceComplete"] = False
 assert mod.sanitized_rows(spoof)[0]["nativeProofDebtTasks"] == []
+
+# Incomplete reader gate + exact official negative join: retain diagnosis
+# without claiming that the media or the provider is functional.
+partial_movie = json.loads(json.dumps(proof))
+partial_movie["evidenceComplete"] = False
+for collection in ("appSelectionObservations", "extractionHealthyObservations", "observations"):
+    for observation in partial_movie[collection]:
+        observation["fixture"] = "interstellar-2014"
+        observation["requestType"] = "movie"
+partial_movie["nativeProofDebtTasks"] = [{
+    **debt, "fixture": "interstellar-2014",
+    "nextEvidenceTool": "provider_owned_movie_title_and_runtime",
+    "temporalState": "transition_into_visible_scene_unverified",
+}]
+strict_movie_join = {
+    "client": "tv", "provider": "demo", "fixture": "interstellar-2014",
+    "requestType": "movie", "sourceLogIndex": 0,
+    "complete": False, "blockingStage": "stream_identity_unverified",
+    "diagnosticOnly": True, "publicationAuthority": False,
+    "providerJsMutationAllowed": False, "rawAddressRetained": False,
+}
+partial_movie["nativeIdentityJoinDiagnostics"] = [strict_movie_join]
+partial = mod.sanitized_rows(partial_movie)
+assert len(partial) == 1
+assert partial[0]["readerEvidenceComplete"] is False
+assert partial[0]["nativeExtractionPositiveObserved"] is True
+assert len(partial[0]["nativeProofDebtTasks"]) == 1
+assert partial[0]["nativeProofDebtTasks"][0]["nextEvidenceTool"] == "provider_owned_movie_title_and_runtime"
+assert all(partial[0][field] is False for field in (
+    "proofAuthority", "publicationAuthority", "nativePlaybackAuthority",
+    "providerMutationAuthority",
+))
+for defect in (
+    {"complete": True}, {"requestType": "anime"},
+    {"blockingStage": "official_player_timeout"}, {"fixture": "different-movie"},
+    {"diagnosticOnly": False}, {"publicationAuthority": True},
+    {"providerJsMutationAllowed": True}, {"rawAddressRetained": True},
+    {"sourceLogIndex": True}, {"sourceLogIndex": -1},
+):
+    bad = json.loads(json.dumps(partial_movie))
+    bad["nativeIdentityJoinDiagnostics"][0].update(defect)
+    assert mod.sanitized_rows(bad)[0]["nativeProofDebtTasks"] == [], defect
+bad = json.loads(json.dumps(partial_movie))
+bad["nativeIdentityJoinDiagnostics"].append({**strict_movie_join, "sourceLogIndex": 1})
+assert mod.sanitized_rows(bad)[0]["nativeProofDebtTasks"] == []
+bad = json.loads(json.dumps(partial_movie))
+bad["nativeIdentityJoinDiagnostics"] = []
+assert mod.sanitized_rows(bad)[0]["nativeProofDebtTasks"] == []
+bad = json.loads(json.dumps(partial_movie))
+bad["nativeProofDebtTasks"][0]["kind"] = "suspected_cross_work_visual_reuse"
+bad["nativeProofDebtTasks"][0]["nextEvidenceTool"] = "cross_work_segment_and_frame_identity"
+bad["nativeProofDebtTasks"][0]["contextRelation"] = "not_applicable"
+bad["nativeProofDebtTasks"][0]["fixtureB"] = "second-movie"
+assert mod.sanitized_rows(bad)[0]["nativeProofDebtTasks"] == []
 spoof = json.loads(json.dumps(proof))
 spoof["appSelectionObservations"][0]["eligible"] = False
 assert mod.sanitized_rows(spoof)[0]["nativeProofDebtTasks"] == []

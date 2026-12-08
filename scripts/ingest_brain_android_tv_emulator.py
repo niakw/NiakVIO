@@ -531,61 +531,90 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             row["tvPromiseControl"] = controls.get(row["fixture"], "not_observed")
 
     # A healthy native player cannot erase media identity debt. Persist only
-    # exact provider/fixture-scoped, bounded Brain evidence-collection methods
-    # when the native report is complete and the selected app demonstrably
-    # executed that work. A cross-work image suspicion also requires a second
+    # exact provider/fixture-scoped, bounded Brain evidence-collection methods.
+    # An INCOMPLETE reader report may still contain an exact, negative strict
+    # identity join from the official client; retain it as diagnostic only.
+    # A cross-work image suspicion still requires a second
     # positively extracted, READY official fixture; a stale frame after zero
     # streams is never admissible. This is diagnostic memory, not Repair.
-    if report["evidenceComplete"] is True:
-        for item in (report.get("nativeProofDebtTasks") or [])[:128]:
-            sanitized = sanitize_native_proof_debt(item)
-            if sanitized is None or item.get("client") != "tv":
+    scoped_joins = report.get("nativeIdentityJoinDiagnostics")
+    scoped_joins = scoped_joins if isinstance(scoped_joins, list) else []
+    for item in (report.get("nativeProofDebtTasks") or [])[:128]:
+        sanitized = sanitize_native_proof_debt(item)
+        if sanitized is None or item.get("client") != "tv":
+            continue
+        provider = safe_id(item.get("provider"), IDENT).replace("_", "-")
+        fixture = safe_id(item.get("fixture"), FIXTURE)
+        possible = [
+            record for (pid, work, _lane), record in samples.items()
+            if pid == provider and work == fixture and
+            record["appSelected"] is True and (
+                record["nativeExtractionZeroObserved"] is True or
+                record["nativeExtractionPositiveObserved"] is True
+            )
+        ]
+        if len(possible) != 1:
+            continue
+        selected = possible[0]
+        if report["evidenceComplete"] is not True:
+            # Incomplete harness evidence cannot prove positive media, but an
+            # exact negative identity join can remain actionable in Learning.
+            if sanitized["kind"] != "missing_media_identity_or_transport_proof":
                 continue
-            provider = safe_id(item.get("provider"), IDENT).replace("_", "-")
-            fixture = safe_id(item.get("fixture"), FIXTURE)
-            possible = [
-                record for (pid, work, _lane), record in samples.items()
-                if pid == provider and work == fixture and
-                record["appSelected"] is True and (
-                    record["nativeExtractionZeroObserved"] is True or
-                    record["nativeExtractionPositiveObserved"] is True
-                )
+            matching_joins = [
+                j for j in scoped_joins[:256]
+                if isinstance(j, dict)
+                and j.get("client") == "tv"
+                and j.get("provider") == provider
+                and j.get("fixture") == fixture
             ]
-            if len(possible) != 1:
+            if len(matching_joins) != 1:
                 continue
-            selected = possible[0]
-            if sanitized["kind"] == "suspected_cross_work_visual_reuse":
-                peer = sanitized["peerFixture"]
-                if peer == fixture or not selected["nativeExtractionPositiveObserved"]:
-                    continue
-                peers = [
-                    record for (pid, work, _lane), record in samples.items()
-                    if pid == provider and work == peer and
-                    record["appSelected"] is True and
-                    record["nativeExtractionPositiveObserved"] is True
-                ]
-                if (len(peers) != 1
-                        or not any(state in {"ready", "ended"}
-                                   for state in selected["playerStates"])
-                        or not any(state in {"ready", "ended"}
-                                   for state in peers[0]["playerStates"])):
-                    continue
-            tasks = selected["nativeProofDebtTasks"]
-            previous = next((row for row in tasks
-                             if row["kind"] == sanitized["kind"] and
-                             row["peerFixture"] == sanitized["peerFixture"]), None)
-            if previous is not None:
-                if previous != sanitized:
-                    previous["blockedStage"] = "conflicting_evidence"
-                    previous["contextRelation"] = "conflicting_context_evidence"
-                    previous["nextEvidenceTool"] = "identity_provenance_reconciliation"
-                    # Visual suspicion cannot be re-labeled into a generic
-                    # task: fail closed by retaining the first exact row.
-                    if previous["kind"] == "suspected_cross_work_visual_reuse":
-                        tasks.remove(previous)
+            joined = matching_joins[0]
+            if not (
+                joined.get("complete") is False
+                and joined.get("requestType") == selected["requestType"]
+                and joined.get("blockingStage") == sanitized["blockedStage"]
+                and joined.get("diagnosticOnly") is True
+                and joined.get("publicationAuthority") is False
+                and joined.get("providerJsMutationAllowed") is False
+                and joined.get("rawAddressRetained") is False
+                and type(joined.get("sourceLogIndex")) is int
+                and 0 <= joined["sourceLogIndex"] < 512
+            ):
                 continue
-            if len(tasks) < MAX_NATIVE_PROOF_DEBTS_PER_ROW:
-                tasks.append(sanitized)
+        if sanitized["kind"] == "suspected_cross_work_visual_reuse":
+            peer = sanitized["peerFixture"]
+            if peer == fixture or not selected["nativeExtractionPositiveObserved"]:
+                continue
+            peers = [
+                record for (pid, work, _lane), record in samples.items()
+                if pid == provider and work == peer and
+                record["appSelected"] is True and
+                record["nativeExtractionPositiveObserved"] is True
+            ]
+            if (len(peers) != 1
+                    or not any(state in {"ready", "ended"}
+                               for state in selected["playerStates"])
+                    or not any(state in {"ready", "ended"}
+                               for state in peers[0]["playerStates"])):
+                continue
+        tasks = selected["nativeProofDebtTasks"]
+        previous = next((row for row in tasks
+                         if row["kind"] == sanitized["kind"] and
+                         row["peerFixture"] == sanitized["peerFixture"]), None)
+        if previous is not None:
+            if previous != sanitized:
+                previous["blockedStage"] = "conflicting_evidence"
+                previous["contextRelation"] = "conflicting_context_evidence"
+                previous["nextEvidenceTool"] = "identity_provenance_reconciliation"
+                # Visual suspicion cannot be re-labeled into a generic
+                # task: fail closed by retaining the first exact row.
+                if previous["kind"] == "suspected_cross_work_visual_reuse":
+                    tasks.remove(previous)
+            continue
+        if len(tasks) < MAX_NATIVE_PROOF_DEBTS_PER_ROW:
+            tasks.append(sanitized)
 
     # An extracted QuickJS/media marker without a matching official app
     # selection cannot prove the provider was eligible or executed. Preserve
