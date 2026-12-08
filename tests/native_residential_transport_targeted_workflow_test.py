@@ -379,6 +379,9 @@ good = run_join(base_sidecar, native_log())
 assert good.returncode == 0, good.stdout + good.stderr
 assert "exact_provider_bytes=true" in good.stdout and "exact_stream_join=true" in good.stdout
 assert "transport_verified=true" in good.stdout and "complete=true" in good.stdout
+assert "hash_correlations=1" in good.stdout and "identity_unknown_hash_correlations=0" in good.stdout
+assert "healthy_player_hash_correlations=1" in good.stdout
+assert "hls_chain_hash_correlations=1" in good.stdout and "blocking_stage=none" in good.stdout
 
 bad_bundle = run_join(base_sidecar, native_log(loaded_sha="4" * 64))
 assert bad_bundle.returncode != 0
@@ -386,15 +389,57 @@ assert "loaded_provider_digest" in (bad_bundle.stderr + bad_bundle.stdout).repla
 
 bad_stream = run_join(base_sidecar, native_log(row_sha="5" * 64))
 assert bad_stream.returncode != 0 and "exact_stream_join=false" in bad_stream.stdout
+assert "hash_correlations=0" in bad_stream.stdout
+assert "blocking_stage=node_native_stream_hash_unmatched" in bad_stream.stdout
 
 unknown_sidecar = {**base_sidecar, "rows": [{**base_sidecar["rows"][0], "status": "unknown", "reason": "insufficient_identity_metadata"}]}
 unknown = run_join(unknown_sidecar, native_log())
 assert unknown.returncode != 0 and "exact_stream_join=false" in unknown.stdout
+assert "hash_correlations=1" in unknown.stdout
+assert "identity_unknown_hash_correlations=1" in unknown.stdout
+assert "healthy_player_hash_correlations=1" in unknown.stdout
+assert "hls_chain_hash_correlations=1" in unknown.stdout
+assert "blocking_stage=stream_identity_unverified" in unknown.stdout
+assert "complete=false" in unknown.stdout
 
 transport_dead = run_join(base_sidecar, native_log(transport_status=403, extm3u=False))
 assert transport_dead.returncode != 0
 assert "exact_stream_join=true" in transport_dead.stdout
 assert "transport_verified=false" in transport_dead.stdout and "complete=false" in transport_dead.stdout
+assert "hash_correlations=1" in transport_dead.stdout
+assert "hls_chain_hash_correlations=0" in transport_dead.stdout
+assert "blocking_stage=terminal_transport_unverified" in transport_dead.stdout
+
+contradiction_sidecar = {**base_sidecar, "rows": [{**base_sidecar["rows"][0], "status": "contradiction"}]}
+contradiction = run_join(contradiction_sidecar, native_log())
+assert contradiction.returncode != 0
+assert "identity_conflict_hash_correlations=1" in contradiction.stdout
+assert "blocking_stage=stream_identity_unverified" in contradiction.stdout
+
+# A direct file returning HTTP 200 is a useful diagnostic but never a
+# substitute for a terminal decoded frame or an HLS media-playlist chain.
+direct_observation = run_join(base_sidecar, native_log().replace(
+    "state=ok kind=hls status=200 extm3u=true",
+    "state=ok kind=direct status=200 extm3u=false",
+))
+assert direct_observation.returncode != 0
+assert "direct_2xx_hash_correlations=1" in direct_observation.stdout
+assert "transport_verified=false" in direct_observation.stdout
+assert "blocking_stage=terminal_transport_unverified" in direct_observation.stdout
+
+# A reader error keeps the same hash correlation without becoming a verified
+# media path. No URL/fingerprint enters the diagnostic output.
+reader_timeout = run_join(base_sidecar, native_log().replace(
+    "state=ready engine=nuvio-tv-production production_surface=true diagnostic_played=true",
+    "state=timeout engine=nuvio-tv-production production_surface=true diagnostic_played=false",
+))
+assert reader_timeout.returncode != 0
+assert "hash_correlations=1" in reader_timeout.stdout
+assert "healthy_player_hash_correlations=0" in reader_timeout.stdout
+assert "blocking_stage=official_player_unverified" in reader_timeout.stdout
+for secret in ("https://", "token=", stream_sha, provider_sha):
+    assert secret not in (good.stdout+unknown.stdout+direct_observation.stdout+reader_timeout.stdout)
+
 
 # Old logs lacking a canonical route/index must remain insufficient proof.
 legacy = run_join(base_sidecar, native_log().replace("request_type=anime ", ""))

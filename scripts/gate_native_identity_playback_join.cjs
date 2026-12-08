@@ -91,12 +91,55 @@ function main(){
     if(readerFailureClass(player)!=='healthy')continue;
     joined.push({key,identityReason:identity.reason,transport:transports.get(key)||null});
   }
+  // Keep the publication-facing identity join STRICT. Separately expose
+  // where same-byte Node/TV witnesses diverged, without retaining an HLS URL,
+  // a stream digest, headers or a token. Unknown title/S/E stays UNKNOWN.
+  let hashCorrelations=0;
+  let identityUnknownCorrelations=0;
+  let identityConflictCorrelations=0;
+  let identityPositiveCorrelations=0;
+  let healthyPlayerCorrelations=0;
+  let hlsChainCorrelations=0;
+  let direct2xxCorrelations=0;
+  for(const [key,streamSha] of nativeRows){
+    const identity=identityByStream.get(streamSha);
+    if(!identity)continue;
+    hashCorrelations++;
+    if(identity.status==='unknown')identityUnknownCorrelations++;
+    else if(identity.status==='contradiction'||identity.status==='conflict')identityConflictCorrelations++;
+    else if(identity.status==='match')identityPositiveCorrelations++;
+    const player=players.get(key);
+    if(player&&player.productionSurface&&player.diagnosticPlayed&&
+       player.videoWidth>0&&player.videoHeight>0&&readerFailureClass(player)==='healthy'){
+      healthyPlayerCorrelations++;
+    }
+    const transport=transports.get(key);
+    if(transport&&transport.state==='ok'&&transport.status>=200&&transport.status<=299){
+      if(transport.kind==='hls'&&transport.extm3u===true)hlsChainCorrelations++;
+      // A direct HTTP 2xx is only a network witness; it does not prove a
+      // complete direct-file decode or displayed video.
+      if(transport.kind==='direct'||transport.kind==='video')direct2xxCorrelations++;
+    }
+  }
   const transportVerified=joined.some(row=>row.transport&&row.transport.state==='ok'&&row.transport.extm3u===true);
   const exactStreamJoin=joined.length>0;
   const complete=exactStreamJoin&&transportVerified;
+  const blockingStage=complete?'none':
+    nativeRows.size===0?'native_stream_not_observed':
+    hashCorrelations===0?'node_native_stream_hash_unmatched':
+    identityPositiveCorrelations===0?'stream_identity_unverified':
+    joined.length===0?'official_player_unverified':
+    'terminal_transport_unverified';
   console.log('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider='+provider+' fixture='+fixture+
     ' exact_provider_bytes=true exact_stream_join='+exactStreamJoin+' identity_matches='+joined.length+
-    ' transport_verified='+transportVerified+' complete='+complete+' raw_address_retained=false');
+    ' transport_verified='+transportVerified+' complete='+complete+
+    ' native_streams='+nativeRows.size+' hash_correlations='+hashCorrelations+
+    ' identity_unknown_hash_correlations='+identityUnknownCorrelations+
+    ' identity_conflict_hash_correlations='+identityConflictCorrelations+
+    ' healthy_player_hash_correlations='+healthyPlayerCorrelations+
+    ' hls_chain_hash_correlations='+hlsChainCorrelations+
+    ' direct_2xx_hash_correlations='+direct2xxCorrelations+
+    ' blocking_stage='+blockingStage+' raw_address_retained=false');
   if(!complete)process.exitCode=2;
 }
 try{main()}catch(error){console.error('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN complete=false reason='+String(error&&error.message||error).replace(/\s+/g,'_').slice(0,180));process.exitCode=2}
