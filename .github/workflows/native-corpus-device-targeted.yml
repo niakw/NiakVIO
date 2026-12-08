@@ -186,23 +186,28 @@ jobs:
                   "NIAKVIO_PROVIDER_NATIVE_HLS_RECEIPT_DEDUPE_V31",
               }:
                   raise SystemExit("Brain candidate experiment requires isolated V29, V30 or V31 materialization")
-          if target_fixture:
-              lab = json.loads(Path(".github/triggers/nuvio-client-lab.json").read_text(encoding="utf-8"))
-              fixture_slugs = set()
-              stack = [lab]
-              while stack:
-                  value = stack.pop()
-                  if isinstance(value, dict):
-                      slug = value.get("slug")
-                      if isinstance(slug, str) and slug.strip():
-                          fixture_slugs.add(slug.strip())
-                      stack.extend(value.values())
-                  elif isinstance(value, list):
-                      stack.extend(value)
-              if target_fixture not in fixture_slugs:
-                  raise SystemExit(f"unknown native target fixture: {target_fixture}")
-
+          # Targeted native selection must agree with the exact canonical
+          # fixture resolver used by sidecar/restage/rotating Lab tools. The
+          # older nuvio-client-lab.json contains only regression fixtures and
+          # incorrectly rejected all global movie/TV/anime rotating fixtures.
           sys.path.insert(0, str((Path.cwd() / "scripts").resolve()))
+          if target_fixture:
+              if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,127}", target_fixture):
+                  raise SystemExit("invalid native target fixture slug")
+              from rotating_corpus import fixture_by_slug
+              try:
+                  canonical_target = fixture_by_slug(target_fixture)
+              except KeyError:
+                  raise SystemExit(f"unknown native target fixture: {target_fixture}")
+              if canonical_target.get("lane") not in {"movie", "tv", "anime"}:
+                  raise SystemExit("invalid canonical target lane")
+              print(
+                  "FIELD_NATIVE_TARGET_FIXTURE_AUTHORITY state=canonical "
+                  f"lane={canonical_target['lane']} "
+                  f"duration_reference={'verified' if canonical_target.get('expectedDurationMinutes') else 'unavailable'} "
+                  "proof_authority=false"
+              )
+
           from native_manifest_projection import active_provider_manifest
           target_specs = []
           if providers:

@@ -90,6 +90,27 @@ required = (
     "${{ matrix.device }}-native-corpus-*-brain.json",
     "retention-days: 8",
 )
+# The official targeted resolver must admit GLOBAL rotating fixtures, not
+# just the 17 legacy regression fixtures. The old implementation rejected
+# interstellar-2014 even though sidecar and reader already accepted it.
+assert 'from rotating_corpus import fixture_by_slug' in workflow
+assert 'canonical_target = fixture_by_slug(target_fixture)' in workflow
+assert 'FIELD_NATIVE_TARGET_FIXTURE_AUTHORITY state=canonical' in workflow
+assert 'fixture_slugs = set()' not in workflow
+assert 'nuvio-client-lab.json").read_text' not in workflow[workflow.index('if target_fixture:'):workflow.index('from native_manifest_projection import active_provider_manifest')]
+import sys
+sys.path.insert(0,str(ROOT / "scripts"))
+from rotating_corpus import fixture_by_slug
+for slug in ("interstellar-2014", "interstellar", "breaking-bad-s01e01", "jujutsu-kaisen-s01e01"):
+    record=fixture_by_slug(slug)
+    assert record["tmdbId"] and record["lane"] in ("movie","tv","anime")
+assert fixture_by_slug("interstellar-2014")["expectedDurationMinutes"]==169
+try:
+    fixture_by_slug("unrecognized-test-film-2025")
+    raise AssertionError("missing fixture must be rejected")
+except KeyError:
+    pass
+
 for needle in required:
     assert needle in workflow, needle
 
