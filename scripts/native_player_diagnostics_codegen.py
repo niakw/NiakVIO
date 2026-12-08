@@ -260,6 +260,98 @@ TV_HELPERS = PROBE_MODEL + r'''
         return null
     }
 
+    // PixelCopy targets Media3's *real* SurfaceView rather than the window
+    // compositor. UIAutomator screenshot may omit a SurfaceView layer entirely:
+    // black screenshots alone cannot convict a provider or decoder.
+    // The bitmap stays in the test APK's private cache / private external files;
+    // a source-scoped host exporter keeps just a bounded visual diagnostic.
+    private fun findTvOfficialPlayerSurface(root: android.view.View?): android.view.SurfaceView? {
+        if (root == null) return null
+        if (root is androidx.media3.ui.PlayerView) {
+            val video = root.videoSurfaceView
+            if (video is android.view.SurfaceView) return video
+        }
+        if (root is android.view.ViewGroup) {
+            for (index in 0 until root.childCount) {
+                val found = findTvOfficialPlayerSurface(root.getChildAt(index))
+                if (found != null) return found
+            }
+        }
+        return null
+    }
+
+    private fun copyTvProductionVideoSurface(
+        instrumentation: android.app.Instrumentation,
+        context: android.content.Context,
+        activity: MainActivity?,
+        fixtureSlug: String,
+        frame: Int,
+    ): String {
+        if (activity == null || android.os.Build.VERSION.SDK_INT < 26) return "surface_unavailable"
+        val ref = java.util.concurrent.atomic.AtomicReference<android.view.SurfaceView?>()
+        val found = runCatching {
+            instrumentation.runOnMainSync {
+                ref.set(findTvOfficialPlayerSurface(activity.window.decorView))
+            }
+            ref.get()
+        }.getOrNull() ?: return "surface_unavailable"
+        if (!found.holder.surface.isValid) return "surface_unavailable"
+        // This is a bounded pixel witness, not a second media player or a
+        // seek. PixelCopy copies the currently displayed official video buffer.
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            640, 360, android.graphics.Bitmap.Config.ARGB_8888
+        )
+        val latch = java.util.concurrent.CountDownLatch(1)
+        val state = java.util.concurrent.atomic.AtomicInteger(-1)
+        val destination = java.io.File(
+            context.cacheDir, "niakvio-native-surface-${fixtureSlug}-${frame}.png"
+        )
+        try {
+            android.view.PixelCopy.request(
+                found, bitmap,
+                { result -> state.set(result); latch.countDown() },
+                android.os.Handler(android.os.Looper.getMainLooper()),
+            )
+            if (!latch.await(1800L, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                destination.delete()
+                return "pixelcopy_timeout"
+            }
+            if (state.get() != android.view.PixelCopy.SUCCESS) {
+                destination.delete()
+                return "pixelcopy_failed"
+            }
+            val saved = runCatching {
+                destination.outputStream().use { output ->
+                    bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output)
+                }
+            }.getOrDefault(false)
+            if (!saved || !destination.isFile || destination.length() < 96L) {
+                destination.delete()
+                return "png_invalid"
+            }
+            // Host pulls app-scoped private bytes while the official client
+            // remains installed. No public image location is ever used.
+            runCatching {
+                val dir = context.getExternalFilesDir("niakvio-native-tests")
+                if (dir != null) {
+                    destination.copyTo(java.io.File(dir, destination.name), overwrite = true)
+                }
+            }
+            return "copied"
+        } catch (_: Throwable) {
+            destination.delete()
+            return "pixelcopy_failed"
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private data class TvPlayerFrameCapture(
+        val windowFrames: Int,
+        val surfaceFrames: Int,
+        val surfaceStatus: String,
+    )
+
     // UIAutomator records the REAL visible TV frame while Nuvio's production
     // Player Activity is still attached. The earlier post-test capture ran
     // after activity.finish() and showed only Android TV Launcher/splash.
@@ -268,10 +360,14 @@ TV_HELPERS = PROBE_MODEL + r'''
         instrumentation: android.app.Instrumentation,
         context: android.content.Context,
         fixtureSlug: String,
-    ): Int {
-        if (!Regex("^[a-z0-9][a-z0-9-]{0,80}$").matches(fixtureSlug)) return 0
+        activity: MainActivity?,
+    ): TvPlayerFrameCapture {
+        if (!Regex("^[a-z0-9][a-z0-9-]{0,80}$").matches(fixtureSlug))
+            return TvPlayerFrameCapture(0, 0, "invalid_scope")
         val device = UiDevice.getInstance(instrumentation)
         var captured = 0
+        var copiedSurface = 0
+        var surfaceState = "surface_unavailable"
         for (frame in 0..1) {
             // The first PNG can catch the player splash/black preroll.
             // Observe a later *same attached activity* frame, without media
@@ -296,8 +392,13 @@ TV_HELPERS = PROBE_MODEL + r'''
             } else {
                 runCatching { file.delete() }
             }
+            val copied = copyTvProductionVideoSurface(
+                instrumentation, context, activity, fixtureSlug, frame
+            )
+            if (copied == "copied") copiedSurface++
+            surfaceState = copied
         }
-        return captured
+        return TvPlayerFrameCapture(captured, copiedSurface, surfaceState)
     }
 
     private fun probeNativePlayer(
@@ -392,9 +493,11 @@ TV_HELPERS = PROBE_MODEL + r'''
                 // Player) and, crucially, before the finally/activity.finish().
                 // Even two valid PNGs do not assert correct content or pixels.
                 if (__PLAYER_LIVE_CAPTURE_ENABLED__ && result.state == "ready") {
-                    val captured = captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug)
+                    val capture = captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug, activity)
                     Log.i("NiakvioCorpus",
-                        "FIELD_NATIVE_PLAYER_LIVE_CAPTURE client=tv fixture=${fixtureSlug} frames=${captured} during_player=true proof_authority=false")
+                        "FIELD_NATIVE_PLAYER_LIVE_CAPTURE client=tv fixture=${fixtureSlug} frames=${capture.windowFrames} during_player=true proof_authority=false")
+                    Log.i("NiakvioCorpus",
+                        "FIELD_NATIVE_SURFACE_FRAME_CAPTURE client=tv fixture=${fixtureSlug} frames=${capture.surfaceFrames} source=official_player_surface_pixelcopy status=${capture.surfaceStatus} during_player=true proof_authority=false publication_authority=false")
                 }
                 // Candidate-only still-playing hold remains independent of
                 // the visual witnesses, and can never promote playback proof.
