@@ -57,6 +57,15 @@ def safe_int(value: object, limit: int = 1000000) -> int:
         return 0
 
 
+def strict_evidence_count(value: object, limit: int = 1000000) -> int:
+    """Never fabricate executed work from coercible bool/float/string input.
+
+    Learning negative-memory counters are proof inputs, not UI convenience
+    numbers. Keep the prior JSON integer type intact across sanitization.
+    """
+    return min(limit, max(0, value)) if type(value) is int else 0
+
+
 def sanitize_experiment(raw: object) -> dict[str, Any] | None:
     """Retain only explicit executed/generation-negative evidence, never payloads."""
     if not isinstance(raw,dict):
@@ -99,12 +108,12 @@ def sanitize_experiment(raw: object) -> dict[str, Any] | None:
     except ValueError:
         exploration_reason="unsafe-detail-redacted"
     evidence={
-        "streamsReturnedBefore":safe_int(evidence_raw.get("streamsReturnedBefore"),10000),
-        "streamsReturnedAfter":safe_int(evidence_raw.get("streamsReturnedAfter"),10000),
-        "streamsPlayableBefore":safe_int(evidence_raw.get("streamsPlayableBefore"),10000),
-        "streamsPlayableAfter":safe_int(evidence_raw.get("streamsPlayableAfter"),10000),
-        "identityContradictionsBefore":safe_int(evidence_raw.get("identityContradictionsBefore"),10000),
-        "identityContradictionsAfter":safe_int(evidence_raw.get("identityContradictionsAfter"),10000),
+        "streamsReturnedBefore":strict_evidence_count(evidence_raw.get("streamsReturnedBefore"),10000),
+        "streamsReturnedAfter":strict_evidence_count(evidence_raw.get("streamsReturnedAfter"),10000),
+        "streamsPlayableBefore":strict_evidence_count(evidence_raw.get("streamsPlayableBefore"),10000),
+        "streamsPlayableAfter":strict_evidence_count(evidence_raw.get("streamsPlayableAfter"),10000),
+        "identityContradictionsBefore":strict_evidence_count(evidence_raw.get("identityContradictionsBefore"),10000),
+        "identityContradictionsAfter":strict_evidence_count(evidence_raw.get("identityContradictionsAfter"),10000),
         "explorationReason":exploration_reason,
     }
     network_summary=sanitize_network_execution_summary(raw.get("networkExecutionSummary"))
@@ -127,11 +136,11 @@ def sanitize_experiment(raw: object) -> dict[str, Any] | None:
         "experimentGeneration":max(1,safe_int(raw.get("experimentGeneration"),1000)),
         "capabilityStrategy":capability,
         "observedPipelineStage":stage,
-        "attempts":safe_int(raw.get("attempts")),
-        "failures":safe_int(raw.get("failures")),
-        "consecutiveFailures":safe_int(raw.get("consecutiveFailures")),
-        "successes":safe_int(raw.get("successes")),
-        "progresses":safe_int(raw.get("progresses")),
+        "attempts":strict_evidence_count(raw.get("attempts")),
+        "failures":strict_evidence_count(raw.get("failures")),
+        "consecutiveFailures":strict_evidence_count(raw.get("consecutiveFailures")),
+        "successes":strict_evidence_count(raw.get("successes")),
+        "progresses":strict_evidence_count(raw.get("progresses")),
         "lastOutcome":outcome,
         "lastReason":last_reason,
         "executionObserved":execution,

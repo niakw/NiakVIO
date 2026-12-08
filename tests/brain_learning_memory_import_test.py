@@ -151,6 +151,36 @@ raw={
     ]},
 }
 safe=san.sanitize(raw)
+# Coercible historical values must not silently become executed-negative
+# counts or observed media/identity counters at the Learning -> Repair border.
+# In particular, True cannot become one executed failure before the
+# downstream exact-fingerprint blacklist checks its counter type.
+for untrusted in (True, False, 2.5, 2.0, "2", -1, None):
+    malformed=copy.deepcopy(raw)
+    row=malformed["experimentMemory"]["entries"][0]
+    for key in ("attempts", "failures", "consecutiveFailures", "successes", "progresses"):
+        row[key]=untrusted
+    for key in (
+        "streamsReturnedBefore", "streamsReturnedAfter",
+        "streamsPlayableBefore", "streamsPlayableAfter",
+        "identityContradictionsBefore", "identityContradictionsAfter",
+    ):
+        row.setdefault("lastExecutionEvidence", {})[key]=untrusted
+    sanitized=san.sanitize(malformed)["experimentMemory"]["entries"][0]
+    assert all(
+        sanitized[key]==0
+        for key in ("attempts", "failures", "consecutiveFailures", "successes", "progresses")
+    ),(untrusted,sanitized)
+    assert all(
+        sanitized["lastExecutionEvidence"][key]==0
+        for key in (
+            "streamsReturnedBefore", "streamsReturnedAfter",
+            "streamsPlayableBefore", "streamsPlayableAfter",
+            "identityContradictionsBefore", "identityContradictionsAfter",
+        )
+    ),(untrusted,sanitized)
+assert san.strict_evidence_count(4)==4
+assert san.strict_evidence_count(99999999,1000)==1000
 assert safe["learnedSkillCount"]==2,safe
 assert "proposals" not in safe,safe
 assert safe["negativeExperimentCount"]==1,safe
