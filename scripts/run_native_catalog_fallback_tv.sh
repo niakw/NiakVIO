@@ -33,6 +33,23 @@ GRADLE_LOG="${FRONT_DIR}/gradle.log"
 LOG="${WORKSPACE}/tv-native-corpus-${FIXTURE}.log"
 mkdir -p "$FRONT_DIR"
 rm -f "$FRONT_LOG" "$GRADLE_LOG" "$LOG"
+TARGET_PROVIDER="$(printenv NIAKVIO_TARGET_PROVIDER || true)"
+SOURCE_SHA="$(git -C "$NIAKVIO" rev-parse HEAD)"
+IDENTITY_FILE="$FRONT_DIR/provider-identity.json"
+TARGETED=false
+IDENTITY_STATUS=0
+# A rotated candidate requires a sidecar on its OWN fixture/source bytes.
+if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "fixture" ]] \
+  && grep -Fxiq -- "$TARGET_PROVIDER" "$PROVIDER_FILE"; then
+  TARGETED=true
+  node "$NIAKVIO/scripts/native_provider_identity_sidecar.cjs" \
+    --root "$NIAKVIO" --manifest "$TARGET_MANIFEST" \
+    --provider "$TARGET_PROVIDER" --fixture "$FIXTURE" \
+    --source-sha "$SOURCE_SHA" --output "$IDENTITY_FILE" || IDENTITY_STATUS=$?
+else
+  rm -f "$IDENTITY_FILE"
+fi
+LIVE_EXPORT_PID=""
 adb logcat -c || true
 # Save only structured official test events. Raw runtime/provider logcat
 # can contain API credentials and signed media URLs; transient console
@@ -41,15 +58,68 @@ adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V '*:S' > >(tee "$LOG") 2>&1
 LOGCAT_PID=$!
 bash "$FRONTEND_WATCHER" tv "$FRONT_DIR" "$FRONTEND_CAPTURE" > >(tee "$FRONT_LOG") 2>&1 &
 WATCH_PID=$!
+if [[ "$TARGETED" == true ]]; then
+  export_wait=$((ROUTE_TIMEOUT_MINUTES * 60 + 120))
+  (( export_wait > 3600 )) && export_wait=3600
+  bash "$NIAKVIO/scripts/export_native_player_live_frames.sh" "$LOG" "$FIXTURE" "$FRONT_DIR" "$export_wait" > "$FRONT_DIR/player-live-export.log" 2>&1 &
+  LIVE_EXPORT_PID=$!
+fi
 RUNTIME_STATUS=0
 timeout --signal=TERM --kill-after=2m "${ROUTE_TIMEOUT_MINUTES}m" "$TV_ROOT/gradlew" -p "$TV_ROOT" :app:connectedFullDebugAndroidTest --console=plain --max-workers=1 2>&1 | tee "$GRADLE_LOG"
 RUNTIME_STATUS=${PIPESTATUS[0]}
 sleep 1
+if [[ -n "$LIVE_EXPORT_PID" ]]; then
+  sleep 1
+  kill "$LIVE_EXPORT_PID" 2>/dev/null || true
+  wait "$LIVE_EXPORT_PID" 2>/dev/null || true
+fi
 kill "$WATCH_PID" 2>/dev/null || true
 wait "$WATCH_PID" 2>/dev/null || true
 kill "$LOGCAT_PID" 2>/dev/null || true
 wait "$LOGCAT_PID" 2>/dev/null || true
 echo "FIELD_NATIVE_EVIDENCE_INSTRUMENTED client=tv adaptive_fallback=true player_probe=false" | tee -a "$LOG"
 cat "$FRONT_LOG" >> "$LOG" 2>/dev/null || true
-echo "FIELD_NATIVE_ADAPTIVE_FALLBACK client=tv fixture=$FIXTURE providers=$(grep -cve '^$' "$PROVIDER_FILE" || true) runtime=$RUNTIME_STATUS player_probe=false" | tee -a "$LOG"
-exit "$RUNTIME_STATUS"
+if [[ "$TARGETED" == true ]]; then
+  [[ ! -s "$FRONT_DIR/player-live-export.log" ]] || cat "$FRONT_DIR/player-live-export.log" >> "$LOG"
+  bash "$NIAKVIO/scripts/export_native_player_live_frames.sh" "$LOG" "$FIXTURE" "$FRONT_DIR" 0 | tee -a "$LOG"
+  frames=0
+  for frame in 0 1; do
+    if python3 - "$FRONT_DIR/official-player-live-$frame.png" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1])
+try:
+    with p.open('rb') as f: magic=f.read(8)
+    valid=magic==bytes((137,80,78,71,13,10,26,10)) and p.stat().st_size>=4096
+except OSError: valid=False
+raise SystemExit(0 if valid else 1)
+PY
+    then frames=$((frames+1)); fi
+  done
+  echo "FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT client=tv fixture=$FIXTURE frames=$frames source=inside_production_player proof_authority=false" | tee -a "$LOG"
+  timeout --signal=TERM --kill-after=3s 15s adb logcat -d -v brief 2>/dev/null \
+    | python3 -u "$NIAKVIO/scripts/sanitize_native_plugin_console.py" \
+      --client tv --provider "$TARGET_PROVIDER" --fixture "$FIXTURE" >> "$LOG" \
+    || echo "FIELD_NATIVE_QUICKJS_DIAGNOSTIC_SUMMARY client=tv fixture=$FIXTURE events=0 status=collector_failed raw_content_logged=false" >> "$LOG"
+fi
+ANALYSIS_STATUS=0
+node "$NIAKVIO/scripts/analyze_native_corpus_collection.cjs" "$FIXTURE" "$LOG" || ANALYSIS_STATUS=$?
+READER_STATUS=0
+node "$NIAKVIO/scripts/gate_native_reader_result.cjs" "$LOG" || READER_STATUS=$?
+IDENTITY_JOIN_STATUS=0
+if [[ "$TARGETED" == true ]]; then
+  if [[ -s "$IDENTITY_FILE" ]]; then
+    node "$NIAKVIO/scripts/gate_native_identity_playback_join.cjs" \
+      --sidecar "$IDENTITY_FILE" --log "$LOG" --client tv \
+      --provider "$TARGET_PROVIDER" --fixture "$FIXTURE" --source-sha "$SOURCE_SHA" \
+      || IDENTITY_JOIN_STATUS=$?
+  else
+    IDENTITY_JOIN_STATUS=2
+    echo "FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=$TARGET_PROVIDER fixture=$FIXTURE complete=false reason=missing_rotated_sidecar" | tee -a "$LOG"
+  fi
+fi
+echo "FIELD_NATIVE_ADAPTIVE_EVIDENCE client=tv fixture=$FIXTURE runtime=$RUNTIME_STATUS collection=$ANALYSIS_STATUS reader=$READER_STATUS identity_join=$IDENTITY_JOIN_STATUS native_decoded_unverified=true publication_authority=false" | tee -a "$LOG"
+echo "FIELD_NATIVE_ADAPTIVE_FALLBACK client=tv fixture=$FIXTURE providers=$(grep -cve '^ "$PROVIDER_FILE" || true) runtime=$RUNTIME_STATUS player_probe=false" | tee -a "$LOG"
+if [[ "$RUNTIME_STATUS" -ne 0 ]]; then exit "$RUNTIME_STATUS"; fi
+if [[ "$ANALYSIS_STATUS" -ne 0 || "$READER_STATUS" -ne 0 || "$IDENTITY_JOIN_STATUS" -ne 0 ]]; then exit 2; fi
+exit 0
