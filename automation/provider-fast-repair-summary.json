@@ -2,14 +2,21 @@
   "schemaVersion": 2,
   "sourceCensusRunId": "47987973014",
   "sourceCensusSha": "1ead886fd98861ac25f641b38835c1baecc27a9a",
-  "repairRunId": "47990237336",
+  "repairRunId": "48006472100",
   "architectureForce": false,
-  "forceCompletenessProviders": [],
+  "forceCompletenessProviders": [
+    "nakios"
+  ],
   "selectedProviders": [
+    "67movies",
     "anikototv",
     "corsflix",
+    "french-manga",
+    "frenchstream",
     "moiflix",
-    "primewire"
+    "nakios",
+    "primewire",
+    "shuttletv"
   ],
   "candidateProviders": [],
   "retestedProviders": [],
@@ -19,20 +26,62 @@
   "brainFixedInLabProviders": [],
   "brainCompiledProviders": [],
   "brainDeferredLearningProviders": [
+    "67movies",
     "anikototv",
     "corsflix",
-    "moiflix"
-  ],
-  "brainRemainingProviders": [
+    "frenchstream",
+    "moiflix",
+    "nakios",
     "primewire"
   ],
+  "brainRemainingProviders": [
+    "67movies",
+    "corsflix",
+    "frenchstream",
+    "shuttletv"
+  ],
   "learnHandoffProviders": [
+    "67movies",
     "anikototv",
     "corsflix",
-    "moiflix"
+    "frenchstream",
+    "moiflix",
+    "nakios",
+    "primewire"
   ],
   "brainLearningPreferredHandoffs": {
-    "corsflix": {
+    "67movies": {
+      "profile": "external_player_script_request_bootstrap_v1",
+      "failureClass": "media_extraction_gap",
+      "reason": "player_html_has_unfetched_same_origin_script_resources",
+      "proofAuthority": false,
+      "publicationAuthority": false,
+      "sourceProfile": "document_request_contract_mining_v1",
+      "deepestStage": "player",
+      "providerRequestCount": 288,
+      "successfulProviderRequestCount": 268,
+      "successfulPlayerResponseCount": 10,
+      "fourXxCount": 20,
+      "providerRequestDelta": 240,
+      "successfulProviderRequestDelta": 220,
+      "successfulPlayerResponseDelta": 10,
+      "fourXxDelta": 20,
+      "playerScriptResourceCount": 20,
+      "playerScriptResourceDelta": 20,
+      "externalScriptBootstrapRequestCount": 0,
+      "externalScriptBootstrapRequestDelta": 0,
+      "playerContinuationRequestCount": 0,
+      "playerResponseKinds": [
+        "html"
+      ],
+      "newPlayerResponseKinds": [
+        "html"
+      ],
+      "playerScriptResourceOrigins": [
+        "same_origin"
+      ]
+    },
+    "primewire": {
       "profile": "external_player_script_request_bootstrap_v1",
       "failureClass": "media_extraction_gap",
       "reason": "player_html_has_unfetched_same_origin_script_resources",
@@ -40,16 +89,16 @@
       "publicationAuthority": false,
       "sourceProfile": "adaptive_runtime_recovery",
       "deepestStage": "player",
-      "providerRequestCount": 302,
-      "successfulProviderRequestCount": 299,
-      "successfulPlayerResponseCount": 1,
-      "fourXxCount": 3,
-      "providerRequestDelta": 152,
-      "successfulProviderRequestDelta": 149,
-      "successfulPlayerResponseDelta": 1,
-      "fourXxDelta": 3,
-      "playerScriptResourceCount": 2,
-      "playerScriptResourceDelta": 2,
+      "providerRequestCount": 224,
+      "successfulProviderRequestCount": 178,
+      "successfulPlayerResponseCount": 5,
+      "fourXxCount": 46,
+      "providerRequestDelta": 200,
+      "successfulProviderRequestDelta": 154,
+      "successfulPlayerResponseDelta": 5,
+      "fourXxDelta": 46,
+      "playerScriptResourceCount": 10,
+      "playerScriptResourceDelta": 10,
       "externalScriptBootstrapRequestCount": 0,
       "externalScriptBootstrapRequestDelta": 0,
       "playerContinuationRequestCount": 0,
@@ -65,24 +114,41 @@
     }
   },
   "brainObservedInitialParentSha256ByProvider": {
-    "corsflix": "77c7dcfd039c1340d739461c7270e506b3da610000ded7ad9b0caf859d900afd"
+    "67movies": "60d23ee73213d6dddf4a47cea2aff1a9da0eb6b818a61a7ba42db67de7766eac",
+    "primewire": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333"
   },
   "brainNoProgressReason": "experiment_variants_exhausted",
   "brainAttemptFunnel": {
-    "generatedAttemptCount": 4,
+    "generatedAttemptCount": 18,
     "generatedProviders": [
+      "67movies",
       "corsflix",
-      "moiflix"
+      "frenchstream",
+      "moiflix",
+      "nakios",
+      "primewire"
     ],
-    "rejectedAttemptCount": 0,
-    "rejectedProviders": [],
-    "rejectedReasonCounts": {},
-    "generatedAndRejectedProviders": [],
+    "rejectedAttemptCount": 4,
+    "rejectedProviders": [
+      "67movies",
+      "corsflix",
+      "frenchstream"
+    ],
+    "rejectedReasonCounts": {
+      "required_category_playable_proof": 4
+    },
+    "generatedAndRejectedProviders": [
+      "67movies",
+      "corsflix",
+      "frenchstream"
+    ],
     "compiledProgramCount": 0,
     "validatedRepairCount": 0,
     "publicationAuthority": false
   },
-  "proofValidationOnlyProviders": [],
+  "proofValidationOnlyProviders": [
+    "french-manga"
+  ],
   "nonExecutableLearningProviders": [
     "anikototv"
   ],

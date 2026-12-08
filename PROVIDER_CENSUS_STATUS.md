@@ -5,7 +5,7 @@
 Latest provider census state: **🟢 5 FULL OK · 🟦 1 CANDIDATE OK · 🔹 4 PROOF REFRESH REQUIRED · 🟪 6 ROUTE PROVEN · 🟣 17 CHAIN REACHED · 🔵 35 NO PROOF · 🟤 1 PROVIDER NETWORK BLOCKED · 🟠 2 PROVIDER JS BROKEN · 🔴 1 REGRESSION PROVIDER · ⚫ 26 DISABLED** across **98 providers**.
 Evidence authority: Repair census run 47987973014 · SHA 1ead886fd988 · transport overlay 47988852713-waf-transport.
 Playback proof freshness (this census only): FULL tested **0/5** · PARTIAL tested **0/0**. Untested FULL/PARTIAL rows are **carried prior playback evidence**, not a new playable-stream validation on this census SHA. The independent availability check is not interchangeable with decoded playback proof.
-Latest Repair/FORCE attempt: **run 47990237336** · selected **4** · candidates **0** · validated **0** · Learning debt recorded **3** · result **experiment_variants_exhausted** (source census 47987973014).
+Latest Repair/FORCE attempt: **run 48006472100** · selected **9** · candidates **0** · validated **0** · Learning debt recorded **7** · result **experiment_variants_exhausted** (source census 47987973014).
 Symptomatic providers: **63** · automated repair queue: **11** · lifecycle disabled: **26** · authority rediscovery: **52** · harness/environment queue: **0** · harness mismatch: **0** · client transport gap: **0** · environment blocked: **0**.
 Transport-status rows (not dispatch queues): **1** · census-tested: **1** · carried: **0** · authority-blocked: **1**. Queue counts exclude authority-blocked providers; carried rows are not fresh transport tests.
 Residential harness: **available** · private exit compared where matched.
