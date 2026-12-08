@@ -69,7 +69,8 @@ try{
  for(const seconds of [4800,5400,6000,6600,7200]){
    const result=run({seconds});
    assert.equal(result.status,0,seconds+' '+result.out);
-   assert.match(result.out,/exact_stream_join=true transport_verified=true complete=true/);
+   assert.match(result.out,/exact_stream_join=true/);
+   assert.match(result.out,/transport_verified=true complete=true/);
    assert.match(result.out,/title_duration_native_matches=1/);
  }
  for(const settings of [
