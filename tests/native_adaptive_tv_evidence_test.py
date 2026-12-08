@@ -55,4 +55,97 @@ with tempfile.TemporaryDirectory() as d:
             env=env,capture_output=True,text=True,check=True)
         assert f"POLICY_RESULT probes={expected_probe} targeted={expected_target}" in got.stdout,(contents,target,got.stdout,got.stderr)
 subprocess.run(["bash","-n",str(R/"scripts/run_native_catalog_fallback_tv.sh")],check=True)
+
+# The latest real Kurage official-TV run demonstrates an adaptive route with
+# valid, SHA-pinned Node identity sidecars but *missing* context marker in the
+# corresponding fixture log. Exercise the exact production Bash emitter
+# extracted from the adaptive runner; this test neither reaches the internet
+# nor executes/generated any provider JavaScript.
+import json
+MARKER_BEGIN = "# The normal suite emits a bounded Node enriched/minimal differential"
+MARKER_END = "ANALYSIS_STATUS=0"
+assert s.count(MARKER_BEGIN) == 1
+marker_start = s.index(MARKER_BEGIN)
+marker_end = s.index(MARKER_END, marker_start)
+marker_shell = s[marker_start:marker_end]
+assert 'emit_native_node_context_marker.py' in marker_shell
+assert 'tee -a "$LOG"' in marker_shell
+assert s.index('IDENTITY_FILE="$FRONT_DIR/provider-identity.json"') < marker_start
+assert marker_end < s.index('node "$NIAKVIO/scripts/gate_native_identity_playback_join.cjs"')
+suite = (R / "scripts/run_native_corpus_tv_suite.sh").read_text()
+assert 'for visual_log in "$WORKSPACE"/tv-native-corpus-*.log' in suite
+assert '[[ -d "$EVIDENCE_ROOT/$visual_fixture" ]]' in suite
+assert 'for visual_fixture in "${FIXTURES[@]}"' not in suite
+
+with tempfile.TemporaryDirectory() as d:
+    base = Path(d)
+    source_sha = "a" * 40
+    source = base / "provider-identity.json"
+    log = base / "tv-native-corpus-dr-stone-2019-s01e01.log"
+    sidecar = {
+        "schemaVersion": 1,
+        "authority": "current-byte-provider-identity-sidecar",
+        "sourceNiakvioSha": source_sha,
+        "provider": "kurage",
+        "fixture": "dr-stone-2019-s01e01",
+        "proofAuthority": False,
+        "publicationAuthority": False,
+        "rawAddressRetained": False,
+        "nodeContextUrlComparison": {
+            "status": "not_run", "enrichedCount": None,
+            "minimalCount": None, "exactUrlOverlap": None,
+            "proofAuthority": False, "publicationAuthority": False,
+            "rawAddressRetained": False,
+        },
+        "private": "https://unit.example/video?token=DO-NOT-LOG",
+    }
+    source.write_text(json.dumps(sidecar), encoding="utf-8")
+    def run_marker(targeted, sha=source_sha):
+        log.unlink(missing_ok=True)
+        script = "\n".join((
+            "set -euo pipefail",
+            'NIAKVIO="$1"',
+            'LOG="$2"',
+            'IDENTITY_FILE="$3"',
+            'TARGETED="$4"',
+            'SOURCE_SHA="$5"',
+            'TARGET_PROVIDER="KURAGE"',
+            'FIXTURE="dr-stone-2019-s01e01"',
+            marker_shell,
+        ))
+        return subprocess.run(
+            ["bash", "-c", script, "bash", str(R), str(log), str(source),
+             targeted, sha],
+            capture_output=True, text=True, timeout=15, check=False,
+        )
+    attempted = run_marker("true")
+    assert attempted.returncode == 0, attempted.stderr
+    assert log.exists()
+    emitted = log.read_text(encoding="utf-8")
+    assert ("FIELD_NATIVE_NODE_CONTEXT_DIFF client=tv provider=kurage "
+            "fixture=dr-stone-2019-s01e01 relation=not_run "
+            "exact_url_overlap=unavailable") in emitted, emitted
+    assert "unit.example" not in emitted and "DO-NOT-LOG" not in emitted
+
+    missing = run_marker("false")
+    assert missing.returncode == 0
+    assert not log.exists(), missing.stdout
+
+    wrong_sha = run_marker("true", "b"*40)
+    assert wrong_sha.returncode == 0
+    assert "state=unavailable" in log.read_text()
+    assert "relation=not_run" not in log.read_text()
+
+    sidecar["nodeContextUrlComparison"] = {
+        "status": "no_exact_overlap", "enrichedCount": 1, "minimalCount": 1,
+        "exactUrlOverlap": 0, "proofAuthority": False,
+        "publicationAuthority": False, "rawAddressRetained": False,
+    }
+    source.write_text(json.dumps(sidecar), encoding="utf-8")
+    different = run_marker("true")
+    assert different.returncode == 0
+    assert "relation=no_exact_overlap exact_url_overlap=0" in log.read_text()
+    assert "DO-NOT-LOG" not in log.read_text()
+
+print("NATIVE_ADAPTIVE_TV_NODE_CONTEXT_OK rotated=true proof_authority=false replayed_sidecar=true no_secret_leak=true")
 print("FIELD_NATIVE_ADAPTIVE_TV_EVIDENCE same_fixture=true bounded_player_target=true global_no_player=true identity_join=true reader_gate=true capture=true no_publication=true certified_repairs=0")
