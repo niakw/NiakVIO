@@ -29,7 +29,7 @@ function main(){
   if(sidecar.sourceNiakvioSha!==sourceSha||sidecar.provider!==provider||sidecar.fixture!==fixture)throw new Error('sidecar scope mismatch');
   if(sidecar.proofAuthority!==false||sidecar.publicationAuthority!==false||sidecar.nativePlaybackAuthority!==false||sidecar.rawAddressRetained!==false)throw new Error('sidecar authority mismatch');
   if(!shaOk(sidecar.providerArtifactSha256))throw new Error('sidecar provider digest missing');
-  if(!Array.isArray(sidecar.rows))throw new Error('invalid sidecar rows');
+  if(!Array.isArray(sidecar.rows)||sidecar.rows.length>40)throw new Error('invalid sidecar rows');
   const identityByStream=new Map();
   for(const row of sidecar.rows){
     if(!row||!shaOk(row.streamSha256)||!['match','unknown','contradiction'].includes(row.status))throw new Error('invalid sidecar identity row');
@@ -109,6 +109,14 @@ function main(){
   }
   if(gradleDependencyBlocked)throw new Error('conflicting native build and runtime evidence');
   if(loadedDigest!==sidecar.providerArtifactSha256)throw new Error('official TV loaded provider digest does not match identity sidecar');
+  // Evaluate the source-side identity evidence BEFORE comparing signed URLs.
+  // If Node has only unknown source metadata, a hash mismatch cannot prove an
+  // extractor failure or even identify which episode was decoded on Android.
+  // These counters never grant publication or playback authority.
+  const sourceIdentities=[...identityByStream.values()];
+  const nodeSourceIdentityMatches=sourceIdentities.filter(row=>row.status==='match').length;
+  const nodeSourceIdentityUnknown=sourceIdentities.filter(row=>row.status==='unknown').length;
+  const nodeSourceIdentityConflicts=sourceIdentities.filter(row=>row.status==='contradiction'||row.status==='conflict').length;
   const joined=[];
   for(const [key,streamSha] of nativeRows){
     const identity=identityByStream.get(streamSha);
@@ -152,6 +160,8 @@ function main(){
   const complete=exactStreamJoin&&transportVerified;
   const blockingStage=complete?'none':
     nativeRows.size===0?'native_stream_not_observed':
+    nodeSourceIdentityMatches===0&&nodeSourceIdentityConflicts>0?'conflicting_evidence':
+    nodeSourceIdentityMatches===0&&nodeSourceIdentityUnknown>0?'stream_identity_unverified':
     hashCorrelations===0?'node_native_stream_hash_unmatched':
     identityPositiveCorrelations===0?'stream_identity_unverified':
     joined.length===0?'official_player_unverified':
@@ -159,7 +169,11 @@ function main(){
   console.log('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider='+provider+' fixture='+fixture+' client='+client+
     ' exact_provider_bytes=true exact_stream_join='+exactStreamJoin+' identity_matches='+joined.length+
     ' transport_verified='+transportVerified+' complete='+complete+
-    ' native_streams='+nativeRows.size+' hash_correlations='+hashCorrelations+
+    ' native_streams='+nativeRows.size+
+    ' node_source_identity_matches='+nodeSourceIdentityMatches+
+    ' node_source_identity_unknown='+nodeSourceIdentityUnknown+
+    ' node_source_identity_conflicts='+nodeSourceIdentityConflicts+
+    ' hash_correlations='+hashCorrelations+
     ' identity_unknown_hash_correlations='+identityUnknownCorrelations+
     ' identity_conflict_hash_correlations='+identityConflictCorrelations+
     ' healthy_player_hash_correlations='+healthyPlayerCorrelations+

@@ -475,6 +475,50 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
     checked = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
     assert checked.returncode == 0, (checked.stdout, checked.stderr)
 
+    # Actual Kurage/Neko official TV cohort: Node source rows can all be
+    # unknown while Android plays a distinct signed URL. Diagnose missing
+    # source coordinates FIRST; never mistake that for content identity.
+    original_source = json.loads(join_sidecar.read_text(encoding="utf-8"))
+    positive_source = original_source["rows"][0]
+    for observed_hash in (stream_sha, "d" * 64):
+        missing_identity = {**positive_source, "status": "unknown", "reason": "insufficient_identity_metadata"}
+        join_sidecar.write_text(json.dumps({**original_source, "rows": [missing_identity]}), encoding="utf-8")
+        events = [event.replace(stream_sha, observed_hash) if i == 1 else event
+                  for i, event in enumerate(synthetic_events)]
+        join_log.write_text("\n".join(events) + "\n", encoding="utf-8")
+        refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+        assert refused.returncode != 0, (refused.stdout, refused.stderr)
+        assert "blocking_stage=stream_identity_unverified" in refused.stdout, refused.stdout
+        assert "node_source_identity_unknown=1" in refused.stdout, refused.stdout
+        assert "node_source_identity_matches=0" in refused.stdout, refused.stdout
+
+    # A known source identity with a different final URL is not promoted, and
+    # is still assigned to the separate cross-runtime context investigation.
+    join_sidecar.write_text(json.dumps(original_source), encoding="utf-8")
+    rotated = list(synthetic_events)
+    rotated[1] = rotated[1].replace(stream_sha, "d" * 64)
+    join_log.write_text("\n".join(rotated) + "\n", encoding="utf-8")
+    refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+    assert refused.returncode != 0, refused.stdout
+    assert "blocking_stage=node_native_stream_hash_unmatched" in refused.stdout, refused.stdout
+    assert "node_source_identity_matches=1" in refused.stdout, refused.stdout
+
+    # An explicit source contradiction must not be routed into mere URL rotation.
+    inconsistent = {**positive_source, "status": "contradiction"}
+    join_sidecar.write_text(json.dumps({**original_source, "rows": [inconsistent]}), encoding="utf-8")
+    join_log.write_text("\n".join(rotated) + "\n", encoding="utf-8")
+    refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+    assert refused.returncode != 0, refused.stdout
+    assert "blocking_stage=conflicting_evidence" in refused.stdout, refused.stdout
+
+    # Bounded sidecars: a large synthetic payload cannot inflate telemetry.
+    join_sidecar.write_text(json.dumps({**original_source, "rows": [positive_source] * 41}), encoding="utf-8")
+    join_log.write_text("\n".join(synthetic_events) + "\n", encoding="utf-8")
+    refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+    assert refused.returncode != 0, refused.stdout
+    assert "invalid_sidecar_rows" in refused.stderr, refused.stderr
+    join_sidecar.write_text(json.dumps(original_source), encoding="utf-8")
+
     # Route/index identities cannot be joined across movie, TV and anime.
     for event_index in (1, 2, 3):
         crossed = list(synthetic_events)

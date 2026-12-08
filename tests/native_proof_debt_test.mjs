@@ -23,6 +23,17 @@ const tasks=collectNativeProofDebts(identity,visual,context);
 assert.equal(tasks.length,5,tasks);
 const byProvider=Object.fromEntries(tasks.filter(x=>x.kind!=='suspected_cross_work_visual_reuse').map(x=>[x.provider,x]));
 assert.equal(byProvider['purstream'].nextEvidenceTool,'source_episode_identity_coordinate');
+const missingSourceDespiteRotation=collectNativeProofDebts([
+ {client:'tv',provider:'neko-sama',fixture:'high-school-of-the-dead-2010-s01e01',
+  complete:false,blockingStage:'stream_identity_unverified'}
+],[],[
+ {client:'tv',provider:'neko-sama',fixture:'high-school-of-the-dead-2010-s01e01',
+  relation:'no_exact_overlap'}
+]);
+assert.equal(missingSourceDespiteRotation.length,1);
+assert.equal(missingSourceDespiteRotation[0].nextEvidenceTool,'source_episode_identity_coordinate');
+assert.equal(missingSourceDespiteRotation[0].proofAuthority,false);
+assert.equal(missingSourceDespiteRotation[0].providerJsMutationAllowed,false);
 assert.equal(byProvider['neko-sama'].nextEvidenceTool,'node_url_rotation_vs_native_final_media');
 assert.equal(byProvider['french-manga'].nextEvidenceTool,'hls_segment_decode_and_topology');
 assert.equal(byProvider['kurage'].nextEvidenceTool,'official_client_extraction_trace');
