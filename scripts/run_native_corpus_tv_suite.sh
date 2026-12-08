@@ -357,10 +357,13 @@ PY
   node "$READER_GATE" "$LOG" || OBSERVED_READER_STATUS=$?
   # A compiler dependency HTTP 429 means no official provider executed. Emit
   # only a fixture-scoped sanitized infra marker, not a fake digest failure.
-  python3 "$NIAKVIO/scripts/native_gradle_environment_probe.py" \
-    --gradle-log "$GRADLE_LOG" --fixture-log "$LOG" \
-    --fixture "$fixture" --provider "${TARGET_PROVIDER,,}" \
-    --runtime-status "$RUNTIME_STATUS" | tee -a "$LOG"
+  if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "all" &&
+        "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "fixture" ]]; then
+    python3 "$NIAKVIO/scripts/native_gradle_environment_probe.py" \
+      --gradle-log "$GRADLE_LOG" --fixture-log "$LOG" \
+      --fixture "$fixture" --provider "${TARGET_PROVIDER,,}" \
+      --runtime-status "$RUNTIME_STATUS" | tee -a "$LOG"
+  fi
   IDENTITY_JOIN_STATUS=0
   if [[ -s "$IDENTITY_SIDECAR_FILE" ]]; then
     # The Brain reads fixture LOGS, not job-console stdout. Keep the emitted
