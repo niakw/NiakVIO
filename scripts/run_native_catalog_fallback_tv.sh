@@ -111,6 +111,16 @@ PY
       --client tv --provider "$TARGET_PROVIDER" --fixture "$FIXTURE" >> "$LOG" \
     || echo "FIELD_NATIVE_QUICKJS_DIAGNOSTIC_SUMMARY client=tv fixture=$FIXTURE events=0 status=collector_failed raw_content_logged=false" >> "$LOG"
 fi
+# The normal suite emits a bounded Node enriched/minimal differential before
+# Brain diagnosis. Adaptive fixtures use this separate runner; without the
+# same sidecar-to-log bridge their real Node observations silently disappear.
+# Emit only for the exact targeted provider and source-pinned sidecar. Never
+# expose URLs, signed query tokens, stream fingerprints or raw exceptions.
+if [[ "$TARGETED" == true && -s "$IDENTITY_FILE" ]]; then
+  python3 "$NIAKVIO/scripts/emit_native_node_context_marker.py" \
+    --sidecar "$IDENTITY_FILE" --provider "${TARGET_PROVIDER,,}" \
+    --fixture "$FIXTURE" --source-sha "$SOURCE_SHA" | tee -a "$LOG"
+fi
 ANALYSIS_STATUS=0
 node "$NIAKVIO/scripts/analyze_native_corpus_collection.cjs" "$FIXTURE" "$LOG" || ANALYSIS_STATUS=$?
 READER_STATUS=0
