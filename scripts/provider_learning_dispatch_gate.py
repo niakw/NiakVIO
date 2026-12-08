@@ -566,7 +566,13 @@ def executed_player_handoff_fingerprint(
     if ((profile, reason) not in transitions or failure != "media_extraction_gap"
             or not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", source)):
         return None
-    if profile == "document_request_contract_mining_v2":
+    if profile in {
+        "document_request_contract_mining_v2",
+        "external_player_script_request_bootstrap_v1",
+    }:
+        # A player-script successor is just as dependent on a real generated
+        # and retested player-reaching child as document mining. A success
+        # counter or the handoff claim alone cannot authorize either method.
         # Unlike a transport counter, a player-page follow-up needs a
         # corroborated positive source. Match the exact executed generated
         # child to the same-run Deep exploration event, then check bounded
@@ -579,6 +585,8 @@ def executed_player_handoff_fingerprint(
             "identity_alias_search_traversal_v1",
             "chain_terminal_extractor_v1",
             "adaptive_runtime_recovery",
+            "terminal_transition_graph_v1",
+            "route_transition_graph_v1",
         }
         counters = (
             "providerRequestDelta",
@@ -586,6 +594,17 @@ def executed_player_handoff_fingerprint(
             "successfulPlayerResponseCount",
             "successfulPlayerResponseDelta",
         )
+        if profile == "external_player_script_request_bootstrap_v1":
+            if (type(raw.get("playerScriptResourceCount")) is not int
+                    or raw["playerScriptResourceCount"] <= 0
+                    or "same_origin" not in set(
+                        raw.get("playerScriptResourceOrigins")
+                        if isinstance(raw.get("playerScriptResourceOrigins"), list)
+                        else []
+                    )
+                    or type(raw.get("externalScriptBootstrapRequestCount")) is not int
+                    or raw["externalScriptBootstrapRequestCount"] != 0):
+                return None
         if (source not in valid_sources or raw.get("deepestStage") != "player"
                 or not isinstance(raw.get("playerResponseKinds"), list)
                 or "html" not in raw["playerResponseKinds"]
