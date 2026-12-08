@@ -968,8 +968,48 @@ assert queue.missing_network_diagnostic_negative(
     "anime-sama",
     profile,
 ) is None, "diagnostic replay must be one-shot once summary and delta telemetry exist"
-assert backfill["causalExerciseObserved"] is True, backfill
-assert enriched_row["causalExerciseObserved"] is True, enriched_row
+# Media-stage errors without a successful player document did not exercise
+# the document extractor. Backfill preserves the original historical counters;
+# only the read-only planner projection may neutralize the stale negative.
+assert backfill["causalExerciseObserved"] is False, backfill
+assert enriched_row["causalExerciseObserved"] is False, enriched_row
+assert enriched_row["lastOutcome"] == "rejected" and enriched_row["failures"] == 3
+for missing_player_stage in ("player", "media"):
+    stale = {
+        **enriched_row,
+        "networkExecutionSummary": {
+            **summary, "deepestStage": missing_player_stage,
+        },
+    }
+    projected = runtime.reproject_legacy_document_player_evidence(stale)
+    assert projected is not stale
+    assert projected["historicalCausalReprojection"] is True
+    assert projected["lastOutcome"] == "executed_inconclusive"
+    assert projected["causalExerciseObserved"] is False
+    assert projected["failures"] == projected["consecutiveFailures"] == 0
+    assert stale["lastOutcome"] == "rejected" and stale["failures"] == 3
+
+# Conversely, a controlled successful HTTP player response *does* exercise
+# the document miner; it does not certify playback or clear a negative result.
+player_reached_result = {
+    "tests": [{"network_observations": [
+        *raw_result["tests"][0]["network_observations"],
+        {"stage": "player", "method": "GET", "status": 200,
+         "infrastructure": False, "response_structure": {"kind": "html"}},
+    ]}],
+}
+player_reached_summary = deep.sanitized_network_execution_summary(player_reached_result)
+player_reached_delta = deep.sanitized_network_execution_delta(parent_result, player_reached_result)
+player_reached_backfill = queue.diagnostic_network_backfill_entry(
+    diagnostic_target, diagnostic_plan, player_reached_summary, player_reached_delta,
+)
+assert player_reached_backfill is not None
+assert player_reached_backfill["causalExerciseObserved"] is True
+player_reached_row = {
+    **enriched_row, "networkExecutionSummary": player_reached_summary,
+    "networkExecutionDelta": player_reached_delta,
+}
+assert runtime.reproject_legacy_document_player_evidence(player_reached_row) is player_reached_row
 
 # Legacy generic request telemetry is not sufficient to close a continuation
 # replay. Current Deep always emits the role keys, even when their measured

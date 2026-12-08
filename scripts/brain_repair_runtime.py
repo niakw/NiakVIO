@@ -1147,7 +1147,7 @@ def _learning_experiment_entries() -> list[dict[str, Any]]:
 
 
 def reproject_legacy_document_player_evidence(row: dict[str, Any]) -> dict[str, Any]:
-    """Reinterpret *only* proven pre-player negative memory, without rewriting history.
+    """Reinterpret missing player-document prerequisites without rewriting history.
 
     Older document-v1/v2 Learning in media-extraction mode used extra provider
     requests as the complete causal-exercise test; real Primewire rows show an episode-stage delta of
@@ -1172,7 +1172,9 @@ def reproject_legacy_document_player_evidence(row: dict[str, Any]) -> dict[str, 
     delta = row.get("networkExecutionDelta")
     if not isinstance(summary, dict) or not isinstance(delta, dict):
         return row
-    if summary.get("deepestStage") not in {"none", "search", "content_lookup", "detail", "episode"}:
+    if summary.get("deepestStage") not in {
+        "none", "search", "content_lookup", "detail", "episode", "player", "media",
+    }:
         return row
     if "successfulPlayerResponseCount" not in summary or "providerRequestDelta" not in delta:
         return row
