@@ -45,6 +45,21 @@ def fixture(images, logs, slug, color, duration):
         encoding='utf8')
 
 
+def live_fixture(images, logs, slug, color, duration):
+    fixture(images, logs, slug, color, duration)
+    folder = images / slug
+    fake_png(folder / 'official-player-live-0.png', color)
+    fake_png(folder / 'official-player-live-1.png', color)
+    log = logs / f'tv-native-corpus-{slug}.log'
+    with log.open('a', encoding='utf8') as stream:
+        stream.write(
+            f'FIELD_NATIVE_PLAYER_LIVE_CAPTURE client=tv fixture={slug} '
+            'frames=2 during_player=true proof_authority=false\\n'
+            f'FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT client=tv fixture={slug} '
+            'frames=2 source=inside_production_player proof_authority=false\\n'
+        )
+
+
 def run():
     with tempfile.TemporaryDirectory(prefix='niakvio-visual-test-') as name:
         workspace = Path(name)
@@ -53,6 +68,15 @@ def run():
         base = lambda x, y: (120, 75, 190) if (x + y) % 4 else (20, 200, 80)
         fixture(images, workspace, 'one', base, '1500.149')
         fixture(images, workspace, 'two', base, '1500.149')
+        # A post-player result is NEVER media evidence, even when the app
+        # reports READY and its package is foreground after capture.
+        # Only the two app-private UIAutomator images taken before activity
+        # teardown may contribute to a diagnostic visual comparison.
+        live_fixture(images, workspace, 'live-one', base, '1500.149')
+        live_fixture(images, workspace, 'live-two', base, '1500.149')
+        live_fixture(images, workspace, 'live-black', lambda x, y: (0, 0, 0), '1500.149')
+        live_fixture(images, workspace, 'live-bad', base, '1500.149')
+        (images / 'live-bad/official-player-live-1.png').write_bytes(b'invalid')
         fixture(images, workspace, 'different-scene', lambda x, y: (210, 15, 15), '1500.149')
         fixture(images, workspace, 'different-duration', base, '1800.149')
         fixture(images, workspace, 'black-screen', lambda x, y: (0, 0, 0), '1500.149')
@@ -96,10 +120,10 @@ def run():
         assert report['proofAuthority'] is False
         assert report['publicationAuthority'] is False
         assert report['rawAddressRetained'] is False
-        assert len(report['observations']) == 12, report
+        assert len(report['observations']) == 16, report
         pairs = report['suspectedPairs']
         assert len(pairs) == 1, pairs
-        assert {pairs[0]['fixtureA'], pairs[0]['fixtureB']} == {'one', 'two'}, pairs
+        assert {pairs[0]['fixtureA'], pairs[0]['fixtureB']} == {'live-one', 'live-two'}, pairs
         assert pairs[0]['proofAuthority'] is False
         assert 'FIELD_NATIVE_VISUAL_REUSE_SUSPECT' in process.stdout
         assert 'invalid_or_unsupported_png' in [x['observability'] for x in report['observations']]
@@ -110,15 +134,24 @@ def run():
             assert by_name[name]['durationSeconds'] is None, by_name[name]
         assert by_name['one']['foregroundOwner'] == 'official_app_foreground'
         assert by_name['two']['foregroundOwner'] == 'official_app_foreground'
+        assert by_name['one']['observability'] == 'post_terminal_capture_unverified'
+        assert by_name['two']['observability'] == 'post_terminal_capture_unverified'
+        for name in ('live-one', 'live-two'):
+            assert by_name[name]['captureSource'] == 'official_player_live'
+            assert by_name[name]['foregroundOwner'] == 'in_player_activity'
+            assert by_name[name]['inPlayerFrames'] == 2
+            assert by_name[name]['observability'] == 'visible_scene_candidate'
+        assert by_name['live-black']['observability'] == 'low_visual_information'
+        assert by_name['live-bad']['observability'] == 'invalid_or_unsupported_png'
         assert by_name['foreign-launcher']['foregroundOwner'] == 'foreign_app_foreground'
         assert by_name['foreign-launcher']['observability'] == 'foreign_app_surface'
         assert by_name['unowned-historical']['foregroundOwner'] == 'not_observed'
-        assert by_name['unowned-historical']['observability'] == 'foreground_unverified'
+        assert by_name['unowned-historical']['observability'] == 'post_terminal_capture_unverified'
         assert by_name['timed-out-foreground']['foregroundOwner'] == 'unknown'
-        assert by_name['timed-out-foreground']['observability'] == 'foreground_unverified'
+        assert by_name['timed-out-foreground']['observability'] == 'post_terminal_capture_unverified'
         assert not report['screenshotContentPersisted']
         assert all(not set(o).intersection({'_whole', '_active'}) for o in report['observations'])
-        print('NATIVE_VISUAL_PROBE_TEST_OK fixtures=12 suspected_pairs=1 foreign_screen_excluded=true authority=false')
+        print('NATIVE_VISUAL_PROBE_TEST_OK fixtures=16 suspected_pairs=1 post_terminal_excluded=true app_private_live=true authority=false')
 
         # Pass markers through the ACTUAL Brain script, not a local reimplementation.
         # All rows are diagnostic-only; invalid decimals, booleans and duplicate
