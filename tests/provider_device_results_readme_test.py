@@ -88,7 +88,7 @@ import json
 import tempfile
 
 def native_log(join_complete: bool, visual_state: str, fixture: str = "demo-movie") -> str:
-    return "\\n".join([
+    return "\n".join([
         "FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=demo fixture=" + fixture
         + " client=tv exact_provider_bytes=true exact_stream_join=true"
         + " identity_matches=1 transport_verified=true complete="
@@ -98,7 +98,7 @@ def native_log(join_complete: bool, visual_state: str, fixture: str = "demo-movi
         + " complete=true media_verified=1 player_terminals=1",
         "FIELD_NATIVE_VISUAL_TEMPORAL provider=demo fixture=" + fixture
         + " in_player_frames=2 state=" + visual_state,
-    ]) + "\\n"
+    ]) + "\n"
 
 with tempfile.TemporaryDirectory(prefix="native-proof-publish-") as dirname:
     folder = Path(dirname)
@@ -132,7 +132,7 @@ with tempfile.TemporaryDirectory(prefix="native-proof-publish-") as dirname:
     logs.write_text(native_log(True, "changing_visible_scene_candidate", "wrong-film"), encoding="utf-8")
     assert not module.merge_diagnostics(fresh(), folder, "48172573874")
     logs.write_text(native_log(True, "changing_visible_scene_candidate") +
-                    native_log(False, "changing_visible_scene_candidate").splitlines()[0] + "\\n", encoding="utf-8")
+                    native_log(False, "changing_visible_scene_candidate").splitlines()[0] + "\n", encoding="utf-8")
     assert not module.merge_diagnostics(fresh(), folder, "48172573874")
     # Only the full independent evidence tuple qualifies for NEW imports.
     logs.write_text(native_log(True, "changing_visible_scene_candidate"), encoding="utf-8")
