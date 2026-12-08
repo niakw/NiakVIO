@@ -1,3 +1,35 @@
+### Learning causal exercise requires actually reacquired player response
+
+The family `document_request_contract_mining_v2` previously registered its
+causal exercise proof as **any** `providerRequestDelta > 0`. That permits a
+sandbox candidate with extra *search or episode* requests and zero player
+responses to be marked as a **failed media document extraction**. The first
+Primewire Learning 48030944265 did precisely that; the player was proven on
+a different Fast-generated predecessor, not reacquired in Learning.
+
+The shared Brain execution-proof registry now uses
+`player_document_request_delta`. For an executable v2 candidate it requires
+strictly typed positive provider-request delta **and** current
+`deepestStage in {player, media}` **and** positive strictly typed
+`successfulPlayerResponseCount`. An explicit pre-player stage yields false;
+missing/invalid telemetry is unknown and fails closed. This affects **negative
+experiment accounting**, not playable media authority or provider promotion.
+`run_brain_learning_queue.phase_experiment_entries` consequently persists
+`executed_inconclusive`, zero failure debits, when the source document
+prerequisite was not reached, preserving the executed child but not poisoning
+the failure fingerprint. Reaching the player without terminal media remains
+a genuine rejected execution and continues to debit the exact profile.
+
+The source-pinned NiakVIO-TestBench 48036616872 on corrected current code
+executes both pre-player and player-reaching cases plus strict malformed
+telemetry and the planner-memory bridge. Actual Fast 48034118927 reached a
+Corsflix HTML player via an installed terminal graph v2 child but produced
+zero terminal video; the separate causal dispatch gate now recognizes
+source-attested graph versions v1–v14 without accepting fabricated v99.
+These are **sandbox contracts only**. Native Android TV decode, right work,
+right episode, duration, audio/quality and all four production manifests
+remain independent, required final acceptance gates. **0 repairs**.
+
 ### Preserving executable source-failure provenance across Repair → Learning
 
 A successful *sandbox* player frontier is not the published provider's current
