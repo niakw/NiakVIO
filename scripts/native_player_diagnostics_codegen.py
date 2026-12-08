@@ -273,7 +273,11 @@ TV_HELPERS = PROBE_MODEL + r'''
         val device = UiDevice.getInstance(instrumentation)
         var captured = 0
         for (frame in 0..1) {
-            if (frame == 1) runCatching { Thread.sleep(800L) }
+            // The first PNG can catch the player splash/black preroll.
+            // Observe a later *same attached activity* frame, without media
+            // seek or player substitution. A second nonblack image is still
+            // only a visual diagnostic until title/episode identity is proven.
+            if (frame == 1) runCatching { Thread.sleep(4000L) }
             val file = java.io.File(context.cacheDir, "niakvio-native-player-${fixtureSlug}-${frame}.png")
             val result = runCatching { device.takeScreenshot(file) }.getOrDefault(false)
             if (result && file.isFile && file.length() >= 4096L) {
