@@ -67,7 +67,7 @@ binding_options = {
     ],
 }
 binding_source = module.apply(
-    'module.exports={getStreams:async function(){return []}};\\n',
+    'module.exports={getStreams:async function(){return []}};\n',
     options=binding_options,
 )
 
