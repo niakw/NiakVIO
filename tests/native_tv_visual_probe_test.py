@@ -37,7 +37,7 @@ def fixture(images, logs, slug, color, duration):
     fake_png(folder / 'tv-20261208T123456Z-player-result.png', color)
     (logs / f'tv-native-corpus-{slug}.log').write_text(
         'I/NiakvioCorpus: FIELD_NATIVE_PLAYER client=tv fixture=' + slug +
-        ' duration_seconds=' + str(duration) + ' state=ready\n', encoding='utf8')
+        ' provider64=bmVrby1zYW1h duration_seconds=' + str(duration) + ' state=ready\n', encoding='utf8')
 
 
 def run():
@@ -51,6 +51,20 @@ def run():
         fixture(images, workspace, 'different-scene', lambda x, y: (210, 15, 15), '1500.149')
         fixture(images, workspace, 'different-duration', base, '1800.149')
         fixture(images, workspace, 'black-screen', lambda x, y: (0, 0, 0), '1500.149')
+        # A previous fixture's video surface can still be visible on Android
+        # while the current provider returns zero streams. Never join these.
+        fixture(images, workspace, 'stale-surface', base, '1500.149')
+        (workspace / 'tv-native-corpus-stale-surface.log').write_text(
+            'FIELD_NATIVE_RESULT client=tv fixture=stale-surface count=0\\n',
+            encoding='utf8')
+        fixture(images, workspace, 'other-provider', base, '1500.149')
+        (workspace / 'tv-native-corpus-other-provider.log').write_text(
+            'FIELD_NATIVE_PLAYER client=tv fixture=other-provider '
+            'provider64=cHVyc3RyZWFt state=ready duration_seconds=1500.149\\n',
+            encoding='utf8')
+        fixture(images, workspace, 'ambiguous-attempts', base, '1500.149')
+        attempts = workspace / 'tv-native-corpus-ambiguous-attempts.log'
+        attempts.write_text(attempts.read_text() * 2, encoding='utf8')
         bad = images / 'malformed-png'
         bad.mkdir()
         (bad / 'tv-20261208T123456Z-player-result.png').write_bytes(b'not-a-png')
@@ -64,7 +78,7 @@ def run():
         assert report['proofAuthority'] is False
         assert report['publicationAuthority'] is False
         assert report['rawAddressRetained'] is False
-        assert len(report['observations']) == 6, report
+        assert len(report['observations']) == 9, report
         pairs = report['suspectedPairs']
         assert len(pairs) == 1, pairs
         assert {pairs[0]['fixtureA'], pairs[0]['fixtureB']} == {'one', 'two'}, pairs
@@ -72,9 +86,13 @@ def run():
         assert 'FIELD_NATIVE_VISUAL_REUSE_SUSPECT' in process.stdout
         assert 'invalid_or_unsupported_png' in [x['observability'] for x in report['observations']]
         assert 'low_visual_information' in [x['observability'] for x in report['observations']]
+        by_name = {x['fixture']: x for x in report['observations']}
+        for name in ('stale-surface', 'other-provider', 'ambiguous-attempts'):
+            assert by_name[name]['observability'] == 'unbound_to_current_fixture', by_name[name]
+            assert by_name[name]['durationSeconds'] is None, by_name[name]
         assert not report['screenshotContentPersisted']
         assert all(not set(o).intersection({'_whole', '_active'}) for o in report['observations'])
-        print('NATIVE_VISUAL_PROBE_TEST_OK fixtures=6 suspected_pairs=1 authority=false')
+        print('NATIVE_VISUAL_PROBE_TEST_OK fixtures=9 suspected_pairs=1 authority=false')
 
         # Pass markers through the ACTUAL Brain script, not a local reimplementation.
         # All rows are diagnostic-only; invalid decimals, booleans and duplicate
