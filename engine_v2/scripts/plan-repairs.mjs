@@ -1549,7 +1549,10 @@ function buildPlan(item) {
         rotateEvery, crossWave.profile, sourceEligibility, providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
-  const crossWaveCausalSelected = Boolean(crossWaveCausalHint.profile);
+  // A fallback is not the selected *requested* script executor. Preserve
+  // fallback scheduling separately, without granting its parent script-specific
+  // provenance to a different candidate implementation.
+  const crossWaveCausalStrategyCandidate = Boolean(crossWaveCausalHint.profile);
 
   const learningPreferredEligible = (
     learningMode
@@ -1753,7 +1756,7 @@ function buildPlan(item) {
       ? structuredExperienceHint
       : forcePreferredSelectedEarly
         ? earlyForceHint
-        : crossWaveCausalSelected
+        : crossWaveCausalStrategyCandidate
           ? crossWaveCausalHint
         : learningPreferredStrategySelectedEarly
           ? earlyLearningHint
@@ -1770,6 +1773,19 @@ function buildPlan(item) {
                   providerAttemptMemory,
                 )
               : { profile: "", method: "", index: -1 };
+  // Only the final winning profile has execution provenance. A blocked
+  // external-script implementation may rotate to document mining; calling
+  // that fallback the external-script successor corrupts attribution.
+  const crossWaveCausalSelected = Boolean(
+    crossWaveCausalReady
+    && postExhaustionHint.profile === crossWave.profile
+  );
+  const crossWaveCausalFallbackSelected = Boolean(
+    crossWaveCausalReady
+    && crossWaveCausalHint.profile
+    && crossWaveCausalHint.profile !== crossWave.profile
+    && postExhaustionHint.profile === crossWaveCausalHint.profile
+  );
   // The requested executor can also be selected AFTER base exhaustion.
   // Record the exact final selection, not just the pre-exhaustion branch.
   const forcePreferredSelected = Boolean(
@@ -2076,7 +2092,10 @@ function buildPlan(item) {
     forcePreferredSelected,
     crossWaveCausalReady,
     crossWaveCausalSelected,
-    crossWaveCausalProfile: crossWaveCausalSelected ? stringValue(crossWaveCausalHint.profile) : "",
+    crossWaveCausalProfile: crossWaveCausalSelected ? stringValue(crossWave.profile) : "",
+    crossWaveCausalFallbackSelected,
+    crossWaveCausalFallbackProfile: crossWaveCausalFallbackSelected
+      ? stringValue(crossWaveCausalHint.profile) : "",
     // Source-pinned FORCE refusal attribution. All values are finite,
     // bounded scheduler metadata; no request URLs or provider bytes.
     forcePreferredCandidateInstalled: forcePreferredCandidateProfiles.includes(forcePreferredProfile),

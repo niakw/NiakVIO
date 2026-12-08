@@ -86,7 +86,7 @@ def seed(work: Path, *, history=HISTORY):
     assert list(captured) == [PROVIDER]
     return captured
 
-def planner(candidate):
+def planner(candidate, negative_memory=None):
     payload = {
         "mode": "deep",
         "explorationChain": True,
@@ -101,7 +101,7 @@ def planner(candidate):
                 "minimumConfidence": 0.8,
             },
         },
-        "negativeMemory": [], "learnedSkills": {}, "llmGuidance": [],
+        "negativeMemory": negative_memory or [], "learnedSkills": {}, "llmGuidance": [],
         "items": [{
             "key": "published:" + PROVIDER, "candidate": candidate,
             "result": {
@@ -207,6 +207,24 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(options["search_paths"]) > 0, options
     assert len(options["direct_paths"]) > 0, options
     assert plan.get("publicationAllowed") is not True
+
+    # A truly executed negative of the exact script implementation may
+    # select a different installed executor. The generic fallback must not be
+    # mislabeled as the script successor (or given script-specific provenance).
+    script_executed_negative = {
+        "providerId": PROVIDER, "parentArtifactSha256": DIGEST,
+        "failureClass": "media_extraction_gap",
+        "profile": SUCCESSOR, "executionObserved": True,
+        "causalExerciseObserved": True, "lastOutcome": "rejected",
+        "consecutiveFailures": 3, "failures": 3, "successes": 0,
+    }
+    negative_plan = planner(from_brain, [script_executed_negative])
+    assert negative_plan["crossWaveCausalReady"] is True, negative_plan
+    assert negative_plan["crossWaveCausalSelected"] is False, negative_plan
+    assert negative_plan["crossWaveCausalProfile"] == "", negative_plan
+    assert negative_plan["crossWaveCausalFallbackSelected"] is True, negative_plan
+    assert negative_plan["crossWaveCausalFallbackProfile"] == "document_request_contract_mining_v2", negative_plan
+    assert negative_plan["postExhaustionStrategyProfile"] == "document_request_contract_mining_v2", negative_plan
 
     # A missing/tampered proof must fall back to ordinary Brain selection.
     invalid = copy.deepcopy(from_brain)
