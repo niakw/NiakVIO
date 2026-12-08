@@ -116,7 +116,14 @@ const sandbox={
             recommendations:[{title:'Unrelated Movie',year:2020,id:'bad42'}]},
           nested_work_id:{title:'Fixture Movie',year:2020,streams:[
             {title:'Unrelated Movie',year:2020,id:'bad42'},
-            {title:'Fixture Movie',year:2020,id:'right42'}]}
+            {title:'Fixture Movie',year:2020,id:'right42'}]},
+          nested_sequel_source:{title:'Fixture Movie',year:2020,streams:[
+            {title:'Fixture Movie 2',id:'sequel42',source:'https://cdn.example/wrong.m3u8'}]},
+          nested_sequel_id:{title:'Fixture Movie',year:2020,streams:[
+            {title:'Fixture Movie Returns',id:'sequel42'},
+            {title:'Fixture Movie',id:'right42'}]},
+          nested_quality_label:{title:'Fixture Movie',year:2020,streams:[
+            {title:'Fixture Movie VF 1080p',source:'https://cdn.example/correct.m3u8'}]}
         };
         if(!Object.prototype.hasOwnProperty.call(data,scenario))throw new Error('unknown scenario '+scenario);
         return R(url,'application/json',JSON.stringify(data[scenario]));
@@ -160,7 +167,7 @@ with tempfile.TemporaryDirectory() as directory:
     # Execute the generated recovery runtime on *structured recipe responses*.
     # This route bypassed the identity gate of runtime_response_salvage_v1.
     variant_results = {}
-    for scenario in ("mixed", "unrelated", "unlabelled", "sequel_source", "quality_label", "year_label", "related_source", "nested_work_sources", "recommendation_only"):
+    for scenario in ("mixed", "unrelated", "unlabelled", "sequel_source", "quality_label", "year_label", "related_source", "nested_work_sources", "recommendation_only", "nested_sequel_source", "nested_quality_label"):
         execution = subprocess.run(
             ["node", str(runner_path), source, scenario],
             cwd=ROOT, capture_output=True, text=True, timeout=25,
@@ -170,7 +177,7 @@ with tempfile.TemporaryDirectory() as directory:
     # Two-step search -> ID-bound source request must never consume the ID
     # of a labelled unrelated work or a same-title, wrong-year remake.
     binding_results = {}
-    for scenario in ("unrelated_id", "wrong_year_id", "matching_id", "sequel_id", "html_wrong_id", "html_mixed_id", "html_unlabelled_id", "related_id", "nested_work_id", "recommendation_only"):
+    for scenario in ("unrelated_id", "wrong_year_id", "matching_id", "sequel_id", "html_wrong_id", "html_mixed_id", "html_unlabelled_id", "related_id", "nested_work_id", "recommendation_only", "nested_sequel_source", "nested_sequel_id"):
         execution = subprocess.run(
             ["node", str(runner_path), binding_source, scenario],
             cwd=ROOT, capture_output=True, text=True, timeout=25,
@@ -178,7 +185,7 @@ with tempfile.TemporaryDirectory() as directory:
         assert execution.returncode == 0, (scenario, execution.stderr)
         binding_results[scenario] = json.loads(execution.stdout.strip())
 
-for scenario in ("unrelated_id", "wrong_year_id", "sequel_id", "html_wrong_id", "recommendation_only"):
+for scenario in ("unrelated_id", "wrong_year_id", "sequel_id", "html_wrong_id", "recommendation_only", "nested_sequel_source"):
     result = binding_results[scenario]
     assert result["rows"] == [], (scenario, result)
     assert not any("/api/source/" in item["url"] for item in result["calls"]), (scenario, result)
@@ -189,7 +196,7 @@ assert any(
     row["url"] == "https://demo.example/api/source/right42"
     for row in binding_results["matching_id"]["calls"]
 ), binding_results["matching_id"]
-for scenario in ("html_mixed_id", "html_unlabelled_id", "related_id", "nested_work_id"):
+for scenario in ("html_mixed_id", "html_unlabelled_id", "related_id", "nested_work_id", "nested_sequel_id"):
     result = binding_results[scenario]
     assert [row["url"] for row in result["rows"]] == [
         "https://cdn.example/bound.m3u8"
@@ -208,6 +215,10 @@ assert not any(
 ), variant_results["mixed"]
 assert variant_results["unrelated"]["rows"] == [], variant_results["unrelated"]
 assert variant_results["recommendation_only"]["rows"] == [], variant_results["recommendation_only"]
+assert variant_results["nested_sequel_source"]["rows"] == [], variant_results["nested_sequel_source"]
+assert [row["url"] for row in variant_results["nested_quality_label"]["rows"]] == [
+    "https://cdn.example/correct.m3u8"
+], variant_results["nested_quality_label"]
 for scenario in ("related_source", "nested_work_sources"):
     rows = variant_results[scenario]["rows"]
     assert [row["url"] for row in rows] == ["https://cdn.example/correct.m3u8"], (scenario, rows)
