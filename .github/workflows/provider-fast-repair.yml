@@ -518,6 +518,74 @@ jobs:
             echo "FIELD_PROVIDER_FAST_REPAIR_LEARNING_DEBT providers=${learn_handoff_count:-0} ids=${learn_handoff_csv:-none} learning_dispatch=delegated architecture_force=$force_mode publish_proposal=$publish_proposal owner=parallel-family-learning"
             return 0
           }
+          dispatch_unvisited_siblings() {
+            # A strict wave cap is a scheduling limit, not evidence that
+            # never-executed family siblings failed. Resume only the exact
+            # current unvisited set after the report is durably published.
+            # Do not issue speculative provider code or widen the repairQueue.
+            if [ "$publication_allowed" = "true" ]; then
+              echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=production-candidate-requires-fresh-retest"
+              return 0
+            fi
+            local resume_report=automation/provider-brain-repair-latest.json
+            local resume_status=automation/provider-census-status.json
+            if [ ! -s "$resume_report" ] || [ ! -s "$resume_status" ]; then
+              echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=missing-source-pinned-report"
+              return 0
+            fi
+            local next_targets=()
+            if ! mapfile -t next_targets < <(python scripts/select_provider_repair_resume_scope.py \
+              --status "$resume_status" --report "$resume_report" --format lines); then
+              echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=invalid-resume-report"
+              return 0
+            fi
+            if [ "${#next_targets[@]}" -eq 0 ]; then
+              echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=no-current-unvisited-provider"
+              return 0
+            fi
+            # One source run schedules at most one bounded 12-provider followup;
+            # large 600+ provider portfolios are owned by family cohorts, not
+            # a single unlimited dispatch. The persisted debt remains visible.
+            if [ "${#next_targets[@]}" -gt 12 ]; then
+              echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=cohort-exceeds-bounded-followup count=${#next_targets[@]}"
+              return 0
+            fi
+            if ! git fetch --quiet origin main; then
+              echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=remote-unavailable"
+              return 0
+            fi
+            if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD)" ]; then
+              echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=concurrent-main-drift"
+              return 0
+            fi
+            # Do not replace an already queued Fast cohort: GitHub's pending
+            # concurrency slot is not a durable queue. On API failure fail
+            # closed and retain the resumeRecommended debt in the report.
+            local state count
+            for state in queued pending requested; do
+              if ! count="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/provider-fast-repair.yml/runs?status=$state&per_page=1" --jq '.total_count' 2>/dev/null)" || ! [[ "$count" =~ ^[0-9]+$ ]]; then
+                echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=queue-state-unavailable"
+                return 0
+              fi
+              if [ "$count" -gt 0 ]; then
+                echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=other-fast-run-queued status=$state"
+                return 0
+              fi
+            done
+            local next_csv
+            next_csv="$(IFS=,; echo "${next_targets[*]}")"
+            if gh workflow run provider-fast-repair.yml \
+              --repo "$GITHUB_REPOSITORY" --ref main \
+              -f target_providers="$next_csv" \
+              -f waves=2 -f time_budget_seconds=1200 \
+              -f max_rounds_per_batch=2 -f publish_validated=true \
+              -f architecture_force=false -f prior_fast_run_id="$GITHUB_RUN_ID"; then
+              echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=true count=${#next_targets[@]} providers=$next_csv"
+            else
+              echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=dispatch-api-failure pending_report=true"
+            fi
+            return 0
+          }
           git fetch --quiet origin main
           remote_main="$(git rev-parse origin/main)"
           if [ "$remote_main" != "$GITHUB_SHA" ]; then
@@ -663,6 +731,7 @@ jobs:
               git commit -m "repair(brain): persist validated provider-local repair"
               git push origin HEAD:main
             fi
+            dispatch_unvisited_siblings
             record_learning_debt
             echo "FIELD_PROVIDER_FAST_REPAIR_PUBLISHED validated=true"
           else
@@ -685,6 +754,7 @@ jobs:
               git commit -m "ci(brain): persist fast repair evidence"
               git push origin HEAD:main
             fi
+            dispatch_unvisited_siblings
             record_learning_debt
             echo "FIELD_PROVIDER_FAST_REPAIR_PUBLISHED validated=false"
             echo "native_proof_handoff=true" >> "$GITHUB_OUTPUT"
