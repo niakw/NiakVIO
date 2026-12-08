@@ -106,7 +106,14 @@ def sanitize_native_proof_debt(raw: Any) -> dict[str, Any] | None:
             or context not in PROOF_DEBT_CONTEXTS
             or tool not in PROOF_DEBT_TOOLS[kind]):
         return None
-    peer = safe_id(raw.get("fixtureB"), FIXTURE)
+    # Fresh Brain uses fixtureB; durable Memory uses the canonical peerFixture.
+    # Both forms must survive exact-source resanitization without accepting a
+    # conflicting attacker-controlled pair.
+    fresh_peer = safe_id(raw.get("fixtureB"), FIXTURE)
+    durable_peer = safe_id(raw.get("peerFixture"), FIXTURE)
+    if fresh_peer and durable_peer and fresh_peer != durable_peer:
+        return None
+    peer = fresh_peer or durable_peer
     if kind == "suspected_cross_work_visual_reuse":
         if not peer or context != "not_applicable" or stage != "stream_identity_unverified":
             return None
