@@ -670,6 +670,96 @@ script_brain["learningPreferredHandoffs"] = {"demo": {
 }}
 script_selection = module.select(script_brain, ledger, ["demo"])
 assert script_selection["eligibleProviders"] == ["demo"], script_selection
+
+# Current Repair artifact family: a search/chain candidate genuinely reached
+# a successful HTML player but still yielded no media. Unlike a count-only
+# claim, schedule the untried document request executor only when the exact
+# generated child SHA and its Deep exploration SHA agree.
+document_brain = json.loads(json.dumps(script_brain))
+document_brain["learningPreferredHandoffs"]["demo"] = {
+    "profile": "document_request_contract_mining_v2",
+    "failureClass": "media_extraction_gap",
+    "reason": "chain_candidate_reached_successful_player_response_without_terminal_media",
+    "sourceProfile": "search_contract_inference_v1",
+    "proofAuthority": False,
+    "publicationAuthority": False,
+    "deepestStage": "player",
+    "playerResponseKinds": ["html"],
+    "providerRequestDelta": 200,
+    "successfulProviderRequestDelta": 176,
+    "successfulPlayerResponseCount": 16,
+    "successfulPlayerResponseDelta": 16,
+    "playerScriptResourceOrigins": ["cross_origin"],
+}
+document_brain["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"] = [
+    {"provider": "demo", "round": 1, "profile": "search_contract_inference_v1",
+     "phase": "attempts", "status": "generated",
+     "parentSha256": "a" * 64, "repairSha256": "b" * 64},
+    {"provider": "demo", "round": 1, "profile": "search_contract_inference_v1",
+     "phase": "exploration_progress", "repairSha256": "b" * 64},
+]
+document_selection = module.select(document_brain, ledger, ["demo"])
+assert document_selection["eligibleProviders"] == ["demo"], document_selection
+document_fp = document_selection["eligible"][0]["fingerprint"]
+assert len(document_fp) == 64
+assert document_fp != script_selection["eligible"][0]["fingerprint"]
+document_marked = module.mark_dispatched(ledger, document_selection)
+assert module.select(document_brain, document_marked, ["demo"])["suppressedRepeatProviders"] == ["demo"]
+document_brain["learningPreferredHandoffs"]["demo"]["providerRequestDelta"] = 220
+assert module.select(document_brain, document_marked, ["demo"])["suppressedRepeatProviders"] == ["demo"]
+
+for invalid in (
+    "not-processed", "not-handoff", "no-player", "json-only",
+    "missing-delta", "boolean-count", "wrong-source", "wrong-reason",
+    "missing-generated", "wrong-generated-hash", "wrong-progress-hash",
+    "wrong-progress-round", "wrong-progress-profile", "successor-already-executed",
+):
+    bad = json.loads(json.dumps(document_brain))
+    handoff = bad["learningPreferredHandoffs"]["demo"]
+    attempts = bad["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"]
+    if invalid == "not-processed":
+        bad["processedProviders"] = []
+    elif invalid == "not-handoff":
+        bad["learningHandoffProviders"] = []
+    elif invalid == "no-player":
+        handoff["successfulPlayerResponseCount"] = 0
+    elif invalid == "json-only":
+        handoff["playerResponseKinds"] = ["json"]
+    elif invalid == "missing-delta":
+        handoff["successfulPlayerResponseDelta"] = 0
+    elif invalid == "boolean-count":
+        handoff["providerRequestDelta"] = True
+    elif invalid == "wrong-source":
+        handoff["sourceProfile"] = "untrusted_generic_v1"
+    elif invalid == "wrong-reason":
+        handoff["reason"] = "player_html_has_unfetched_same_origin_script_resources"
+    elif invalid == "missing-generated":
+        attempts.pop(0)
+    elif invalid == "wrong-generated-hash":
+        attempts[0]["parentSha256"] = ""
+    elif invalid == "wrong-progress-hash":
+        attempts[1]["repairSha256"] = "c" * 64
+    elif invalid == "wrong-progress-round":
+        attempts[1]["round"] = 2
+    elif invalid == "wrong-progress-profile":
+        attempts[1]["profile"] = "adaptive_runtime_recovery"
+    elif invalid == "successor-already-executed":
+        attempts.append({
+            "provider": "demo", "round": 2,
+            "profile": "document_request_contract_mining_v2", "phase": "rejected",
+        })
+    assert module.executed_player_handoff_fingerprint("demo", bad) is None, invalid
+
+# Equivalent current-byte success from another known executable source is
+# eligible without hardcoding any individual provider or stream domain.
+sibling = json.loads(json.dumps(document_brain))
+sibling["learningPreferredHandoffs"]["demo"]["sourceProfile"] = "proven_route_terminal_traversal_v1"
+for attempt in sibling["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"]:
+    attempt["profile"] = "proven_route_terminal_traversal_v1"
+sibling_selection = module.select(sibling, ledger, ["demo"])
+assert sibling_selection["eligibleProviders"] == ["demo"], sibling_selection
+assert sibling_selection["eligible"][0]["fingerprint"] != document_fp
+
 script_fp = script_selection["eligible"][0]["fingerprint"]
 assert script_fp != fp and len(script_fp) == 64
 script_ledger = module.mark_dispatched(ledger, script_selection)

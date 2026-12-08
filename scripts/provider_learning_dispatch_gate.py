@@ -554,10 +554,80 @@ def executed_player_handoff_fingerprint(
          "player_html_has_unfetched_same_origin_script_resources"),
         ("player_response_continuation_v1",
          "external_player_script_http_2xx_without_executed_continuation"),
+        # An actually reached HTML player can need a document-derived
+        # terminal request, even when its scripts are cross-origin. The
+        # previous gate silently discarded this new method as a repeat of
+        # search/chain. This is only Learning scheduling authority.
+        ("document_request_contract_mining_v2",
+         "search_candidate_reached_successful_player_response_without_terminal_media"),
+        ("document_request_contract_mining_v2",
+         "chain_candidate_reached_successful_player_response_without_terminal_media"),
     }
     if ((profile, reason) not in transitions or failure != "media_extraction_gap"
             or not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", source)):
         return None
+    if profile == "document_request_contract_mining_v2":
+        # Unlike a transport counter, a player-page follow-up needs a
+        # corroborated positive source. Match the exact executed generated
+        # child to the same-run Deep exploration event, then check bounded
+        # player evidence. Reject caller-provided unsupported profiles and
+        # fabricated status/round/digests before admitting the next method.
+        valid_sources = {
+            "search_contract_inference_v1",
+            "search_response_route_binding_v1",
+            "proven_route_terminal_traversal_v1",
+            "identity_alias_search_traversal_v1",
+            "chain_terminal_extractor_v1",
+            "adaptive_runtime_recovery",
+        }
+        counters = (
+            "providerRequestDelta",
+            "successfulProviderRequestDelta",
+            "successfulPlayerResponseCount",
+            "successfulPlayerResponseDelta",
+        )
+        if (source not in valid_sources or raw.get("deepestStage") != "player"
+                or not isinstance(raw.get("playerResponseKinds"), list)
+                or "html" not in raw["playerResponseKinds"]
+                or any(type(raw.get(field)) is not int or raw[field] <= 0
+                       or raw[field] > 100000 for field in counters)):
+            return None
+        source_executed = False
+        for wave in brain.get("waves") or []:
+            if not isinstance(wave, dict):
+                continue
+            for batch in wave.get("batches") or []:
+                if not isinstance(batch, dict):
+                    continue
+                inner = batch.get("brain") if isinstance(batch.get("brain"), dict) else {}
+                attempts = [row for row in inner.get("attemptDiagnostics") or []
+                            if isinstance(row, dict)]
+                generated = {
+                    (row.get("round"), str(row.get("repairSha256") or "").casefold())
+                    for row in attempts
+                    if safe_provider(row.get("provider")) == provider
+                    and row.get("phase") == "attempts"
+                    and row.get("status") == "generated"
+                    and row.get("profile") == source
+                    and type(row.get("round")) is int
+                    and 1 <= row["round"] <= 5
+                    and FINGERPRINT.fullmatch(str(row.get("parentSha256") or "").casefold())
+                    and FINGERPRINT.fullmatch(str(row.get("repairSha256") or "").casefold())
+                }
+                if any(
+                    safe_provider(row.get("provider")) == provider
+                    and row.get("phase") == "exploration_progress"
+                    and row.get("profile") == source
+                    and (row.get("round"), str(row.get("repairSha256") or "").casefold())
+                    in generated
+                    for row in attempts
+                ):
+                    source_executed = True
+                    break
+            if source_executed:
+                break
+        if not source_executed:
+            return None
     # A later wave that already exercised this successor must not re-dispatch
     # it from an older handoff. No new method was discovered in that case.
     for wave in brain.get("waves") or []:
