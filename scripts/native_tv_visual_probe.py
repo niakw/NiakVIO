@@ -60,6 +60,10 @@ def inspect_png(path):
     previous = bytearray(row_size)
     offset, total, active, brightness = 0, 0, 0, 0
     whole_hist, active_hist = [0] * 512, [0] * 512
+    # Pixel-aligned, bounded samples exist only in process memory. A palette
+    # histogram alone cannot distinguish the same static UI/thumbnail from
+    # moving media across distinct works.
+    temporal_grid = []
     for y in range(height):
         filt = raw[offset]
         row = bytearray(raw[offset + 1:offset + row_size + 1])
@@ -88,6 +92,7 @@ def inspect_png(path):
         for x in range(int(.08 * width), int(.92 * width), 22):
             i = x * bpp
             r, g, b = row[i:i+3]
+            temporal_grid.append((r, g, b))
             index = (r >> 5) * 64 + (g >> 5) * 8 + (b >> 5)
             whole_hist[index] += 1
             total += 1
@@ -102,6 +107,44 @@ def inspect_png(path):
         'meanBrightness': round(brightness / total, 2),
         'observability': 'visible_scene_candidate' if active / total >= .1 else 'low_visual_information',
         '_whole': whole_hist, '_active': active_hist,
+        '_temporal_grid': temporal_grid,
+    }
+
+
+def temporal_change(first, second):
+    """Classify temporal *visual* changes, not decoding or media identity.
+
+    Pixel samples are compared at exact coordinates from two UIAutomator
+    captures inside the same official Player activity. Neither an isolated
+    bright still nor a splash -> picture transition proves moving video.
+    """
+    left, right = first.get('_temporal_grid'), second.get('_temporal_grid')
+    if not left or not right or len(left) != len(right):
+        return {'temporalState': 'unavailable',
+                'temporalChangedFraction': None, 'temporalMeanDelta': None}
+    moved = 0
+    delta = 0
+    for a, b in zip(left, right):
+        d = tuple(abs(x-y) for x, y in zip(a, b))
+        delta += sum(d)
+        if max(d) >= 24 and sum(d) >= 45:
+            moved += 1
+    fraction = moved / len(left)
+    mean = delta / (3 * len(left))
+    first_visible = first.get('observability') == 'visible_scene_candidate'
+    second_visible = second.get('observability') == 'visible_scene_candidate'
+    if fraction < .04 or mean < 3:
+        state = 'static_or_low_change'
+    elif first_visible and second_visible:
+        state = 'changing_visible_scene_candidate'
+    elif not first_visible and second_visible:
+        state = 'transition_into_visible_scene_unverified'
+    else:
+        state = 'visual_transition_unverified'
+    return {
+        'temporalState': state,
+        'temporalChangedFraction': round(fraction, 4),
+        'temporalMeanDelta': round(mean, 2),
     }
 
 
@@ -219,7 +262,10 @@ def diagnose(root, logs_dir, provider):
         capture_source = 'post_terminal_nonproof'
         foreground = 'not_observed'
         result = {'observability': 'missing_in_player_frame',
-                  'activeFraction': None, 'meanBrightness': None, '_whole': [], '_active': []}
+                  'activeFraction': None, 'meanBrightness': None,
+                  '_whole': [], '_active': [], '_temporal_grid': []}
+        temporal = {'temporalState': 'unavailable',
+                    'temporalChangedFraction': None, 'temporalMeanDelta': None}
         if verified_live:
             capture_source = 'official_player_live'
             foreground = 'in_player_activity'
@@ -230,8 +276,9 @@ def diagnose(root, logs_dir, provider):
                 except (ValueError, OSError, zlib.error, IndexError, struct.error):
                     samples.append({'observability': 'invalid_or_unsupported_png',
                                     'activeFraction': None, 'meanBrightness': None,
-                                    '_whole': [], '_active': []})
+                                    '_whole': [], '_active': [], '_temporal_grid': []})
             if all(sample['observability'] != 'invalid_or_unsupported_png' for sample in samples):
+                temporal = temporal_change(samples[0], samples[1])
                 result = next((sample for sample in reversed(samples)
                                if sample['observability'] == 'visible_scene_candidate'),
                               samples[-1])
@@ -259,12 +306,18 @@ def diagnose(root, logs_dir, provider):
             'foregroundOwner': foreground,
             'captureSource': capture_source,
             'inPlayerFrames': 2 if verified_live else 0,
+            **temporal,
             **result,
         })
     pairs = []
     for i, first in enumerate(observations):
         for second in observations[i+1:]:
             if first['observability'] != 'visible_scene_candidate' or second['observability'] != 'visible_scene_candidate':
+                continue
+            # Repeated static UI decoration is not evidence that two works
+            # returned the same moving video, regardless of color histogram.
+            if (first['temporalState'] != 'changing_visible_scene_candidate'
+                    or second['temporalState'] != 'changing_visible_scene_candidate'):
                 continue
             first_duration, second_duration = first['durationSeconds'], second['durationSeconds']
             if first_duration is None or second_duration is None or abs(first_duration - second_duration) > .02:
