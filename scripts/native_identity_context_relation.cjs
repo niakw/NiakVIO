@@ -23,12 +23,15 @@ function streamFingerprints(rows) {
 }
 function compareNodeContexts(enrichedRows, minimalRows, minimalWorkerOk) {
   // A failed/not-run probe cannot prove divergence.
-  if (minimalRows == null) return {
-    status:'not_run', enrichedCount:null, minimalCount:null, exactUrlOverlap:null,
+  if (minimalWorkerOk !== true) return {
+    // The caller distinguishes a never-attempted diagnostic (null sentinel)
+    // from a worker which ran but returned neither status nor stream array.
+    status:minimalRows === null ? 'not_run' : 'minimal_failed',
+    enrichedCount:null, minimalCount:null, exactUrlOverlap:null,
     proofAuthority:false, publicationAuthority:false, rawAddressRetained:false,
   };
-  if (minimalWorkerOk !== true) return {
-    status:'minimal_failed', enrichedCount:null, minimalCount:null, exactUrlOverlap:null,
+  if (minimalRows == null) return {
+    status:'invalid_comparison', enrichedCount:null, minimalCount:null, exactUrlOverlap:null,
     proofAuthority:false, publicationAuthority:false, rawAddressRetained:false,
   };
   const enriched = streamFingerprints(enrichedRows);
