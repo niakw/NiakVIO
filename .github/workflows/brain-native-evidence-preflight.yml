@@ -28,6 +28,7 @@ on:
       - 'automation/native-node-source-witnesses.json'
       - 'tests/native_player_live_export_test.py'
       - 'tests/native_player_diagnostics_codegen_test.py'
+      - 'tests/native_evidence_codegen_pipeline_test.py'
       - 'tests/native_residential_transport_targeted_workflow_test.py'
       - 'tests/native_provider_worker_context_differential.test.cjs'
       - '.github/workflows/brain-native-evidence-preflight.yml'
@@ -69,6 +70,7 @@ jobs:
           node engine_v2/tests/native-reader-diagnosis.test.mjs
           python3 tests/native_player_live_export_test.py
           python3 tests/native_player_diagnostics_codegen_test.py
+          python3 tests/native_evidence_codegen_pipeline_test.py
           python3 tests/native_quickjs_sanitization_test.py
           python3 -m py_compile scripts/ingest_brain_android_tv_emulator.py
           python3 tests/brain_android_tv_emulator_ingest_test.py

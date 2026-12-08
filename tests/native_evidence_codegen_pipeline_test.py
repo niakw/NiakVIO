@@ -122,9 +122,21 @@ with tempfile.TemporaryDirectory() as tmp_raw:
     assert "providers.chunked(1)" in adaptive_out
     assert "providers.chunked(6)" not in adaptive_out
 
-    # The targeted adaptive execution must retain exactly one official TV player call.
+    # This first corpus intentionally generates 4 reader probes. A focused
+    # adaptive runner restages the production Kotlin with --player-probes 1
+    # BEFORE the request-contract augmenter enables the single targeted read.
+    # Reusing tv_source would preserve rows.take(4) and falsely fail the CI
+    # even though the actual targeted runner uses rows.take(1).
+    assert "rows.take(4).forEachIndexed" in tv_source
     targeted_adaptive_path = tmp / "TvTargetedAdaptive.kt"
-    targeted_adaptive_path.write_text(tv_source, encoding="utf-8")
+    targeted_source = reader.augment_android_test(
+        corpus.android_test(movie, selected, "tv"),
+        client="tv",
+        expected_duration_minutes=movie.get("expectedDurationMinutes"),
+        max_player_probes=1,
+    )
+    targeted_source = reader_finalizer.finalize_source(targeted_source, "tv")
+    targeted_adaptive_path.write_text(targeted_source, encoding="utf-8")
     previous_disable = os.environ.get("NIAKVIO_NATIVE_DISABLE_PLAYER_PROBES")
     os.environ["NIAKVIO_NATIVE_DISABLE_PLAYER_PROBES"] = "0"
     try:
