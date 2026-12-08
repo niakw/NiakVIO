@@ -57,7 +57,7 @@ MAX_ROWS = MAX_PROVIDERS * MAX_PER_PROVIDER
 MAX_NATIVE_PROOF_DEBTS_PER_ROW = 4
 PROOF_DEBT_STAGES = {
     "none", "native_stream_not_observed", "node_native_stream_hash_unmatched",
-    "stream_identity_unverified", "official_player_unverified",
+    "stream_identity_unverified", "official_player_unverified", "official_player_timeout",
     "terminal_transport_unverified", "missing_sidecar",
     "missing_rotated_sidecar", "conflicting_evidence", "unclassified",
 }
@@ -80,6 +80,7 @@ PROOF_DEBT_TOOLS = {
         "node_native_final_media_receipt",
         "official_client_extraction_trace",
         "official_player_terminal_frame_probe",
+        "official_player_timeout_trace",
         "hls_segment_decode_and_topology",
         "identity_provenance_reconciliation",
     },
@@ -111,6 +112,7 @@ def sanitize_native_proof_debt(raw: Any) -> dict[str, Any] | None:
     temporal_state = str(raw.get("temporalState") or "not_observed")
     if (temporal_state not in PROOF_DEBT_TEMPORAL_STATES
             or (temporal_state == "static_or_low_change"
+                and stage != "official_player_timeout"
                 and tool != "official_player_terminal_frame_probe")):
         return None
     if (kind not in PROOF_DEBT_TOOLS or stage not in PROOF_DEBT_STAGES

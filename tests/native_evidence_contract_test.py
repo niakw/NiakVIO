@@ -519,6 +519,25 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
     assert "invalid_sidecar_rows" in refused.stderr, refused.stderr
     join_sidecar.write_text(json.dumps(original_source), encoding="utf-8")
 
+    # Real Kurage Darling in the Franxx failure shape: one returned native
+    # stream, explicitly timed-out official player and missing source identity.
+    # The *native reader* failure must precede URL/identity investigation.
+    unknown_timeout = {**original_source, "rows": [{**positive_source,
+        "status": "unknown", "reason": "insufficient_identity_metadata"}]}
+    join_sidecar.write_text(json.dumps(unknown_timeout), encoding="utf-8")
+    timeout_events = [event.replace(
+        "state=ready engine=exoplayer production_surface=true diagnostic_played=true",
+        "state=timeout engine=exoplayer production_surface=true diagnostic_played=false"
+    ).replace("failure_stage=none", "failure_stage=timeout")
+        if i == 2 else event for i, event in enumerate(synthetic_events)]
+    join_log.write_text("\n".join(timeout_events) + "\n", encoding="utf-8")
+    refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+    assert refused.returncode != 0, (refused.stdout, refused.stderr)
+    assert "blocking_stage=official_player_timeout" in refused.stdout, refused.stdout
+    assert "official_player_timeouts=1" in refused.stdout, refused.stdout
+    assert "complete=false" in refused.stdout, refused.stdout
+    join_sidecar.write_text(json.dumps(original_source), encoding="utf-8")
+
     # Route/index identities cannot be joined across movie, TV and anime.
     for event_index in (1, 2, 3):
         crossed = list(synthetic_events)

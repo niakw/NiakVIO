@@ -3,7 +3,7 @@
 // state actionable for evidence collection without granting provider mutation.
 const SAFE_STAGE = new Set([
   'none','native_stream_not_observed','node_native_stream_hash_unmatched',
-  'stream_identity_unverified','official_player_unverified',
+  'stream_identity_unverified','official_player_unverified','official_player_timeout',
   'terminal_transport_unverified','missing_sidecar','missing_rotated_sidecar',
   'conflicting_evidence','unclassified',
 ]);
@@ -29,6 +29,7 @@ function pickTool(stage,relation) {
     return 'node_native_final_media_receipt';
   }
   if(stage==='native_stream_not_observed')return 'official_client_extraction_trace';
+  if(stage==='official_player_timeout')return 'official_player_timeout_trace';
   if(stage==='official_player_unverified')return 'official_player_terminal_frame_probe';
   if(stage==='terminal_transport_unverified')return 'hls_segment_decode_and_topology';
   return 'identity_provenance_reconciliation';
@@ -122,7 +123,9 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
     // missing DISPLAY witness. Trace the official player/decoder before
     // rewriting an extractor for a mere URL rotation or title mismatch.
     // This tool is diagnostic only and never certifies decoded media.
-    const nextEvidenceTool=temporalState==='static_or_low_change'
+    const nextEvidenceTool=stage==='official_player_timeout'
+      ?'official_player_timeout_trace'
+      :temporalState==='static_or_low_change'
       ?'official_player_terminal_frame_probe'
       :stage==='native_stream_not_observed'
         &&relation==='empty_context'

@@ -235,6 +235,7 @@ def replay(provider: str, archive: Path, scratch: Path, *,
             "kurage": {
                 "black-clover-2017-s01e01": "official_vs_node_request_context",
                 "my-hero-academia-2016-s01e01": "source_episode_identity_coordinate",
+                "darling-in-the-franxx-2018-s01e01": "official_player_timeout_trace",
             },
         }[provider]
         debt = {t["fixture"]: t for t in tasks

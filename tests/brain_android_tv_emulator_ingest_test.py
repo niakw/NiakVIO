@@ -474,6 +474,13 @@ assert row["nativeExtractionPositiveObserved"] is True
 assert len(row["nativeProofDebtTasks"]) == 1, row
 assert row["nativeProofDebtTasks"][0]["nextEvidenceTool"] == "source_episode_identity_coordinate"
 assert "PRIVATE" not in json.dumps(row)
+# An explicitly timed-out official reader must be a nonpromoting evidence
+# task even if the source-side title/episode is also still unverified.
+timed_out_debt = {**debt, "blockedStage": "official_player_timeout",
+                  "nextEvidenceTool": "official_player_timeout_trace"}
+assert mod.sanitize_native_proof_debt(timed_out_debt)["nextEvidenceTool"] == "official_player_timeout_trace"
+assert mod.sanitize_native_proof_debt({**timed_out_debt,
+    "proofAuthority": True}) is None
 assert row["providerMutationAuthority"] is False
 assert row["proofAuthority"] is False
 

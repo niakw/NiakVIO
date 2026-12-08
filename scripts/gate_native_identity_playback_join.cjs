@@ -155,11 +155,20 @@ function main(){
       if(transport.kind==='direct'||transport.kind==='video')direct2xxCorrelations++;
     }
   }
+  // A real terminal native timeout is a PLAYER failure even when Node still
+  // lacks source episode identity. Do not send this family back to an
+  // extractor/metadata repair first. A healthy decoded sibling wins instead.
+  const officialPlayerTimeouts=[...nativeRows.keys()].filter(key=>{
+    const player=players.get(key);
+    return player?.state==='timeout' && player?.failureStage==='timeout'
+      && player?.productionSurface===true;
+  }).length;
   const transportVerified=joined.some(row=>row.transport&&row.transport.state==='ok'&&row.transport.kind==='hls'&&row.transport.status>=200&&row.transport.status<300&&row.transport.extm3u===true);
   const exactStreamJoin=joined.length>0;
   const complete=exactStreamJoin&&transportVerified;
   const blockingStage=complete?'none':
     nativeRows.size===0?'native_stream_not_observed':
+    officialPlayerTimeouts>0&&healthyPlayerCorrelations===0?'official_player_timeout':
     nodeSourceIdentityMatches===0&&nodeSourceIdentityConflicts>0?'conflicting_evidence':
     nodeSourceIdentityMatches===0&&nodeSourceIdentityUnknown>0?'stream_identity_unverified':
     hashCorrelations===0?'node_native_stream_hash_unmatched':
@@ -170,6 +179,7 @@ function main(){
     ' exact_provider_bytes=true exact_stream_join='+exactStreamJoin+' identity_matches='+joined.length+
     ' transport_verified='+transportVerified+' complete='+complete+
     ' native_streams='+nativeRows.size+
+    ' official_player_timeouts='+officialPlayerTimeouts+
     ' node_source_identity_matches='+nodeSourceIdentityMatches+
     ' node_source_identity_unknown='+nodeSourceIdentityUnknown+
     ' node_source_identity_conflicts='+nodeSourceIdentityConflicts+

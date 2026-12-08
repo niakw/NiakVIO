@@ -198,7 +198,7 @@ const NATIVE_VISUAL_TEMPORAL_STATES = new Set([
 ]);
 const IDENTITY_JOIN_STAGES = new Set([
   'none','native_stream_not_observed','node_native_stream_hash_unmatched',
-  'stream_identity_unverified','official_player_unverified',
+  'stream_identity_unverified','official_player_unverified','official_player_timeout',
   'terminal_transport_unverified','missing_sidecar',
   'missing_rotated_sidecar','conflicting_evidence','unclassified',
   'environment_blocked_gradle_dependency_http_429',

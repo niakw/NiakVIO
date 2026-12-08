@@ -442,11 +442,22 @@ assert "blocking_stage=terminal_transport_unverified" in direct_observation.stdo
 reader_timeout = run_join(base_sidecar, native_log().replace(
     "state=ready engine=nuvio-tv-production production_surface=true diagnostic_played=true",
     "state=timeout engine=nuvio-tv-production production_surface=true diagnostic_played=false",
-))
+).replace("failure_stage=none", "failure_stage=timeout"))
 assert reader_timeout.returncode != 0
 assert "hash_correlations=1" in reader_timeout.stdout
 assert "healthy_player_hash_correlations=0" in reader_timeout.stdout
-assert "blocking_stage=official_player_unverified" in reader_timeout.stdout
+assert "official_player_timeouts=1" in reader_timeout.stdout
+assert "blocking_stage=official_player_timeout" in reader_timeout.stdout
+# An actual player timeout takes precedence over missing independent source
+# metadata only when no positively decoded sibling route was observed.
+unknown_player_timeout = run_join(unknown_sidecar, native_log().replace(
+    "state=ready engine=nuvio-tv-production production_surface=true diagnostic_played=true",
+    "state=timeout engine=nuvio-tv-production production_surface=true diagnostic_played=false",
+).replace("failure_stage=none", "failure_stage=timeout"))
+assert unknown_player_timeout.returncode != 0
+assert "node_source_identity_unknown=1" in unknown_player_timeout.stdout
+assert "blocking_stage=official_player_timeout" in unknown_player_timeout.stdout
+assert "complete=false" in unknown_player_timeout.stdout
 for secret in ("https://", "token=", stream_sha, provider_sha):
     assert secret not in (good.stdout+unknown.stdout+direct_observation.stdout+reader_timeout.stdout)
 

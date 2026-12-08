@@ -37,6 +37,17 @@ assert.equal(missingSourceDespiteRotation[0].providerJsMutationAllowed,false);
 assert.equal(byProvider['neko-sama'].nextEvidenceTool,'node_url_rotation_vs_native_final_media');
 assert.equal(byProvider['french-manga'].nextEvidenceTool,'hls_segment_decode_and_topology');
 assert.equal(byProvider['kurage'].nextEvidenceTool,'official_client_extraction_trace');
+const explicitTimeout=collectNativeProofDebts([
+ {client:'tv',provider:'kurage',fixture:'darling-in-the-franxx-2018-s01e01',
+  complete:false,blockingStage:'official_player_timeout'},
+],[],[
+ {client:'tv',provider:'kurage',fixture:'darling-in-the-franxx-2018-s01e01',
+  relation:'empty_context',enrichedCount:1,minimalCount:0},
+]);
+assert.equal(explicitTimeout.length,1);
+assert.equal(explicitTimeout[0].nextEvidenceTool,'official_player_timeout_trace');
+assert.equal(explicitTimeout[0].providerJsMutationAllowed,false);
+assert.equal(explicitTimeout[0].publicationAuthority,false);
 const minimalRuntimeGap=collectNativeProofDebts([
  {client:'tv',provider:'kurage',fixture:'black-clover-2017-s01e01',
   complete:false,blockingStage:'native_stream_not_observed'},
