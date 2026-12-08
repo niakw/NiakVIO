@@ -102,7 +102,7 @@ def replay(provider: str, archive: Path, scratch: Path, *,
                     "publication_authority=false" in marker,
                     f"{provider}: unsafe original context marker reconstruction")
             if " state=unavailable " not in f" {marker} ":
-                original_text += "\\n" + marker + "\\n"
+                original_text += "\n" + marker + "\n"
                 recovered_context_markers += 1
         # Preserve the downloaded original log as an immutable archive.
         copied.write_text(original_text, encoding="utf-8")
