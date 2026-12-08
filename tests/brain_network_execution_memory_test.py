@@ -684,7 +684,12 @@ row = entries[0]
 assert row["profile"] == profile
 assert row["strategyImplementationFingerprint"] == fingerprint
 assert row["executionObserved"] is True
-assert row["lastOutcome"] == "rejected"
+# Requests reached `media`, but no successful player document was observed:
+# a document-mining implementation was executed, not causally exercised.
+assert row["causalExerciseObserved"] is False, row
+assert row["lastOutcome"] == "executed_inconclusive", row
+assert row["lastReason"] == "causal_capability_not_exercised", row
+assert row["failures"] == 0 and row["consecutiveFailures"] == 0, row
 persisted = row["networkExecutionSummary"]
 expected_persisted = {
     **summary,
@@ -723,8 +728,13 @@ assert state["productionWritesAllowed"] is False
 
 # One-shot diagnostic replay must enrich an old executed negative without
 # pretending it is a new experiment or changing its historical counters.
+# Archived pre-prerequisite memory used to mark these child bytes as a
+# negative. Retain the old label only for testing one-shot diagnostic backfill;
+# do not let the current Brain debit it as a new failed extraction.
 historical_row = {
     **row,
+    "lastOutcome": "rejected",
+    "causalExerciseObserved": True,
     "attempts": 7,
     "failures": 3,
     "consecutiveFailures": 1,
