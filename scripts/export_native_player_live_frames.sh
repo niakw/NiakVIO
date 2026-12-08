@@ -47,7 +47,7 @@ try:
     result = module.inspect_png(file)
     if result['observability'] not in {'visible_scene_candidate','low_visual_information'}:
         raise ValueError('invalid_png')
-except (OSError,ValueError,TypeError,ImportError,AttributeError,RuntimeError,IndexError,OverflowError):
+except Exception:
     raise SystemExit(1)
 raise SystemExit(0)
 PY
@@ -189,7 +189,13 @@ fi
 # indefinitely for a missing/invalid/secure hardware surface.
 if [[ "$package" =~ ^com\.nuvio[a-zA-Z0-9_.]*$ ]]; then
   for (( surface_tick=0; surface_tick<8; surface_tick++ )); do
-    copy_surface_once "$package"
+    # The window PNG finishes immediately before the PixelCopy request.
+    # Do NOT issue 8 x 2 speculative ADB reads when the official video
+    # surface is absent or not yet available; wait for its typed receipt.
+    if [[ -f "$LOG_FILE" ]] &&
+       grep -Fq "FIELD_NATIVE_SURFACE_FRAME_CAPTURE client=tv fixture=$FIXTURE " "$LOG_FILE"; then
+      copy_surface_once "$package"
+    fi
     surface_frames="$(count_surface_valid)"
     if (( surface_frames==2 )); then break; fi
     if [[ -f "$LOG_FILE" ]] &&
