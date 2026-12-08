@@ -160,6 +160,56 @@ try {
   const observedIdentity=identityReport.nativeIdentityJoinDiagnostics[0];
   assert.equal(observedIdentity.blockingStage,'stream_identity_unverified');
   assert.equal(observedIdentity.requestType,'movie');
+  // Archived real-TV joins did not contain request_type. Restore only the
+  // native observed route type, never infer it from fixture title or TMDB.
+  const legacyLog=path.join(tmp,'tv-legacy-movie-identity.log');
+  const legacyOutput=path.join(tmp,'tv-legacy-movie-identity.json');
+  const legacyMarker=scopedIdentity.replace(' request_type=movie','');
+  fs.writeFileSync(legacyLog,[...common,legacyMarker].join('\\n')+'\\n');
+  const legacyRun=spawnSync(process.execPath,[script,'--output',legacyOutput,legacyLog],
+    {cwd:root,encoding:'utf8'});
+  assert.equal(legacyRun.status,0,legacyRun.stderr+legacyRun.stdout);
+  const legacy=JSON.parse(fs.readFileSync(legacyOutput,'utf8'));
+  const restored=legacy.nativeIdentityJoinDiagnostics.find(row=>row.provider==='purstream');
+  assert.equal(restored.requestType,'movie');
+  assert.equal(restored.complete,false);
+  assert.equal(legacy.nativeProofDebtTasks.find(row=>row.provider==='purstream')
+    .nextEvidenceTool,'provider_owned_movie_title_and_runtime');
+  assert.equal(legacy.nativeProofDebtTasks.find(row=>row.provider==='purstream')
+    .providerJsMutationAllowed,false);
+  // A probe or another provider/fixture cannot override the declared route.
+  const scopedRoute='FIELD_NATIVE_RESULT client=tv fixture=sinners-2025 provider64='
+    +b64('PURSTREAM')+' route_mode=';
+  const excludedLog=path.join(tmp,'tv-probe-route-excluded.log');
+  const excludedOutput=path.join(tmp,'tv-probe-route-excluded.json');
+  fs.writeFileSync(excludedLog,[...common,legacyMarker,
+    scopedRoute+'capability_probe request_type=anime enabled=true count=1',
+    'FIELD_NATIVE_RESULT client=tv fixture=other-fixture provider64='+b64('PURSTREAM')
+      +' route_mode=declared request_type=anime enabled=true count=1',
+  ].join('\\n')+'\\n');
+  const excludedRun=spawnSync(process.execPath,[script,'--output',excludedOutput,excludedLog],
+    {cwd:root,encoding:'utf8'});
+  assert.equal(excludedRun.status,0,excludedRun.stderr+excludedRun.stdout);
+  const excluded=JSON.parse(fs.readFileSync(excludedOutput,'utf8'));
+  assert.equal(excluded.nativeIdentityJoinDiagnostics.find(row=>row.provider==='purstream')
+    .requestType,'movie');
+  // Opposing declared route types in the same execution invalidate the type
+  // AND a positive join rather than arbitrarily selecting the last marker.
+  const conflictLog=path.join(tmp,'tv-native-route-type-conflict.log');
+  const conflictOutput=path.join(tmp,'tv-native-route-type-conflict.json');
+  fs.writeFileSync(conflictLog,[...common,legacyMarker,
+    scopedRoute+'declared request_type=anime enabled=true count=1',
+  ].join('\\n')+'\\n');
+  const conflictRun=spawnSync(process.execPath,[script,'--output',conflictOutput,conflictLog],
+    {cwd:root,encoding:'utf8'});
+  assert.equal(conflictRun.status,0,conflictRun.stderr+conflictRun.stdout);
+  const conflict=JSON.parse(fs.readFileSync(conflictOutput,'utf8'));
+  const routeConflict=conflict.nativeIdentityJoinDiagnostics.find(row=>row.provider==='purstream');
+  assert.equal(routeConflict.requestType,'unknown');
+  assert.equal(routeConflict.complete,false);
+  assert.equal(routeConflict.blockingStage,'conflicting_evidence');
+  assert.notEqual(conflict.nativeProofDebtTasks.find(row=>row.provider==='purstream')
+    .nextEvidenceTool,'provider_owned_movie_title_and_runtime');
   assert.ok(identityReport.nativeProofDebtTasks.some(row=>row.provider==='purstream'
     && row.nextEvidenceTool==='provider_owned_movie_title_and_runtime'
     && row.providerJsMutationAllowed===false));

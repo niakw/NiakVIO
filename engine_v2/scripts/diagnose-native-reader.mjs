@@ -180,6 +180,10 @@ const sourceScriptShapeSeen = new Set();
 const transportTopologyByMedia = new Map();
 const independentTransportConflictByMedia = new Map();
 const identityJoinByScope = new Map();
+// Exact source-log + native provider + fixture, not TMDB request metadata.
+// Legacy strict join markers lacked request_type even though the official
+// Android TV RESULT/ROW/PLAYER events reported the actual routed category.
+const nativeRouteTypeByScope = new Map();
 const nativeBuildBlockByScope = new Map();
 // Diagnostic-only correlation between enriched and minimal Node executions.
 // Neither URL similarity nor divergence is media/episode proof.
@@ -212,6 +216,27 @@ function boundedIdentityJoinCount(value) {
 function identityJoinKey(sourceLogIndex,client,fixture,provider) {
   return [sourceLogIndex,String(client||'').toLowerCase(),String(fixture||'').toLowerCase(),
     String(provider||'').toLowerCase()].join('\u0000');
+}
+// This is category *observation*, never evidence of title/episode identity.
+// Reject capability probes and conflicting exact official-client routes.
+// The scope includes the log index, preventing cross-run inference.
+function recordOfficialNativeRouteType(sourceLogIndex, f) {
+  const client=String(f.client||'').trim().toLowerCase();
+  const fixture=String(f.fixture||'').trim().toLowerCase();
+  const mode=String(f.route_mode||'declared').trim().toLowerCase();
+  const requestType=String(f.request_type||'').trim().toLowerCase();
+  const provider64=String(f.provider64||'');
+  if(client!=='tv'||mode!=='declared'||!['movie','tv','anime'].includes(requestType)
+     || !/^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
+     || !/^[A-Za-z0-9+/_=-]{4,180}$/.test(provider64))return;
+  const provider=decode(provider64).trim().toLowerCase();
+  if(!/^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider))return;
+  const key=identityJoinKey(sourceLogIndex,client,fixture,provider);
+  const old=nativeRouteTypeByScope.get(key);
+  if(old===undefined && nativeRouteTypeByScope.size<512)
+    nativeRouteTypeByScope.set(key,requestType);
+  else if(old!==undefined && old!==requestType)
+    nativeRouteTypeByScope.set(key,'conflicting_native_routes');
 }
 const TERMINAL_TRANSPORT_KINDS = new Set(['hls', 'dash', 'video', 'html', 'unknown']);
 const TERMINAL_TRANSPORT_STATES = new Set(['dead', 'error']);
@@ -790,6 +815,7 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
     const resultAt = raw.indexOf('FIELD_NATIVE_RESULT ');
     if (resultAt >= 0) {
       const f = fields(raw.slice(resultAt).trim());
+      if(f.enabled!=='false')recordOfficialNativeRouteType(sourceLogIndex,f);
       const returnedCount = Math.max(0, Number(f.count ?? f.returned ?? 0) || 0);
       const elapsedMs = Number(f.duration_ms);
       // This signal is intentionally only a temporal correlation. A 2xx HLS
@@ -907,6 +933,7 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
     const rowAt = raw.indexOf('FIELD_NATIVE_ROW ');
   if (rowAt >= 0) {
     const f = fields(raw.slice(rowAt).trim());
+    recordOfficialNativeRouteType(sourceLogIndex,f);
     const type = decode(f.type64);
     const title = decode(f.title64);
     if (type === RUNTIME_ERROR_SENTINEL || title === RUNTIME_ERROR_SENTINEL) {
@@ -937,6 +964,7 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
     const marker = raw.indexOf('FIELD_NATIVE_PLAYER ');
     if (marker < 0) continue;
     const f = fields(raw.slice(marker).trim());
+    recordOfficialNativeRouteType(sourceLogIndex,f);
     const row = {
       sourceLogIndex,
       client: f.client || 'unknown', fixture: f.fixture || 'unknown', provider: decode(f.provider64),
@@ -1277,6 +1305,20 @@ const providerLoadPriorities = [...loadGrouped.values()]
   }))
   .sort((a, b) => b.occurrences - a.occurrences || a.provider.localeCompare(b.provider));
 
+// Reconcile strict gate with the actual same-log NuvioTV route. Old markers
+// can regain a *category* without any provider title, TMDB/fixture inference
+// or media certification. Contradictory categories void even a positive join.
+for (const [key,row] of identityJoinByScope) {
+  const observed=nativeRouteTypeByScope.get(key);
+  const contradictory=observed==='conflicting_native_routes'
+    || (observed!==undefined&&row.requestType!=='unknown'&&row.requestType!==observed);
+  if(contradictory) {
+    identityJoinByScope.set(key,{...row,requestType:'unknown',complete:false,
+      blockingStage:'conflicting_evidence'});
+  }else if(row.requestType==='unknown'&&observed!==undefined) {
+    identityJoinByScope.set(key,{...row,requestType:observed});
+  }
+}
 const nativeIdentityJoinDiagnostics=[...identityJoinByScope.values()];
 const nativeBuildEnvironmentBlockDiagnostics=[...nativeBuildBlockByScope.entries()]
   .filter(([key,row])=>row!==null
