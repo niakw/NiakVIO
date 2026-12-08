@@ -48,6 +48,29 @@ assert "function requestRecipe(" in source
 assert '"method":"POST"' in source
 assert '"bodyKind":"form"' in source
 
+binding_options = {
+    **options,
+    "request_recipes": [
+        *options["request_recipes"],
+        {
+            "route": "/api/source/{binding:id}",
+            "origin": "https://demo.example",
+            "role": "source",
+            "method": "GET",
+            "response": "json",
+            "semanticType": "movie",
+            "requiredBindings": ["id"],
+            "streamProof": True,
+            "executable": True,
+            "source": "provider-experience",
+        },
+    ],
+}
+binding_source = module.apply(
+    'module.exports={getStreams:async function(){return []}};\\n',
+    options=binding_options,
+)
+
 runner = r"""
 const vm=require('vm');
 const src=process.argv[2],scenario=process.argv[3]||'html',calls=[];
@@ -69,12 +92,19 @@ const sandbox={
             {title:'Fixture Movie',year:2020,source:'https://cdn.example/correct.m3u8'}
           ]},
           unrelated:{results:[{title:'Unrelated Movie',year:2020,source:'https://cdn.example/wrong.m3u8'}]},
-          unlabelled:{source:'https://cdn.example/unlabelled.m3u8'}
+          unlabelled:{source:'https://cdn.example/unlabelled.m3u8'},
+          unrelated_id:{results:[{title:'Unrelated Movie',year:2020,id:'bad42'}]},
+          wrong_year_id:{results:[{title:'Fixture Movie',year:2018,id:'remake42'}]},
+          matching_id:{results:[{title:'Fixture Movie',year:2020,id:'right42'}]}
         };
         if(!Object.prototype.hasOwnProperty.call(data,scenario))throw new Error('unknown scenario '+scenario);
         return R(url,'application/json',JSON.stringify(data[scenario]));
       }
       return R(url,'text/html; charset=utf-8','<a href="/player/42">Fixture Movie 2020</a>');
+    }
+    if(url.startsWith('https://demo.example/api/source/')){
+      if(url!=='https://demo.example/api/source/right42')throw new Error('wrong work ID requested: '+url);
+      return R(url,'application/json',JSON.stringify({title:'Fixture Movie',year:2020,source:'https://cdn.example/bound.m3u8'}));
     }
     if(url==='https://demo.example/player/42'){
       return R(url,'text/html; charset=utf-8','<script>var player={file:"https://cdn.example/master.m3u8"};</script>');
@@ -114,6 +144,28 @@ with tempfile.TemporaryDirectory() as directory:
         )
         assert execution.returncode == 0, (scenario, execution.stderr)
         variant_results[scenario] = json.loads(execution.stdout.strip())
+    # Two-step search -> ID-bound source request must never consume the ID
+    # of a labelled unrelated work or a same-title, wrong-year remake.
+    binding_results = {}
+    for scenario in ("unrelated_id", "wrong_year_id", "matching_id"):
+        execution = subprocess.run(
+            ["node", str(runner_path), binding_source, scenario],
+            cwd=ROOT, capture_output=True, text=True, timeout=25,
+        )
+        assert execution.returncode == 0, (scenario, execution.stderr)
+        binding_results[scenario] = json.loads(execution.stdout.strip())
+
+for scenario in ("unrelated_id", "wrong_year_id"):
+    result = binding_results[scenario]
+    assert result["rows"] == [], (scenario, result)
+    assert not any("/api/source/" in item["url"] for item in result["calls"]), (scenario, result)
+assert [row["url"] for row in binding_results["matching_id"]["rows"]] == [
+    "https://cdn.example/bound.m3u8"
+], binding_results["matching_id"]
+assert any(
+    row["url"] == "https://demo.example/api/source/right42"
+    for row in binding_results["matching_id"]["calls"]
+), binding_results["matching_id"]
 
 assert [row["url"] for row in variant_results["mixed"]["rows"]] == [
     "https://cdn.example/correct.m3u8"
