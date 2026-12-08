@@ -277,6 +277,92 @@ player_reached = queue.phase_experiment_entries(
 assert player_reached[0]["causalExerciseObserved"] is True
 assert player_reached[0]["lastOutcome"] == "rejected"
 assert player_reached[0]["failures"] == 1
+# The real 2026-12-08 Corsflix and Primewire Learning memory also
+# contained V1 media-extraction failures at content_lookup/episode only.
+# V1 remains valid for generic search/chain discovery: the stricter player
+# prerequisite applies ONLY to its media_extraction_gap invocation.
+v1 = "document_request_contract_mining_v1"
+assert brain.strategy_causal_exercise_observed(
+    v1, REAL_NETWORK, REAL_DELTA, failure_class="media_extraction_gap"
+) is False
+assert brain.strategy_causal_exercise_observed(
+    v1, PLAYER_NETWORK, REAL_DELTA, failure_class="media_extraction_gap"
+) is True
+assert brain.strategy_causal_exercise_observed(
+    v1, REAL_NETWORK, REAL_DELTA, failure_class="search_gap"
+) is True
+assert brain.strategy_causal_exercise_observed(
+    v1, REAL_NETWORK, REAL_DELTA, failure_class="chain_terminal_gap"
+) is True
+assert brain.strategy_causal_exercise_observed(
+    v1, PLAYER_NETWORK, {**REAL_DELTA, "providerRequestDelta": True},
+    failure_class="media_extraction_gap",
+) is None
+
+v1_plan = {**document_plan, "allowedProfiles": [v1]}
+v1_repair = json.loads(json.dumps(document_repair))
+v1_repair["attemptedProfiles"] = [v1]
+v1_events = v1_repair["report"]["rounds"][0]
+v1_events["attempts"][0]["profile"] = v1
+v1_events["attempts"][0]["brain_plan"] = v1_plan
+v1_events["rejected"][0]["profile"] = v1
+v1_events["rejected"][0]["brain_plan"] = v1_plan
+not_reached = queue.phase_experiment_entries(
+    "family-prime-representative", v1_plan,
+    v1_repair, {"status": "unresolved"},
+)
+assert len(not_reached) == 1, not_reached
+assert not_reached[0]["executionObserved"] is True
+assert not_reached[0]["causalExerciseObserved"] is False
+assert not_reached[0]["lastOutcome"] == "executed_inconclusive"
+assert not_reached[0]["failures"] == 0
+v1_repair_at_player = json.loads(json.dumps(v1_repair))
+v1_repair_at_player["report"]["rounds"][0]["rejected"][0][
+    "network_execution"
+] = PLAYER_NETWORK
+genuine_failure = queue.phase_experiment_entries(
+    "family-prime-representative", v1_plan,
+    v1_repair_at_player, {"status": "unresolved"},
+)
+assert genuine_failure[0]["causalExerciseObserved"] is True
+assert genuine_failure[0]["lastOutcome"] == "rejected"
+assert genuine_failure[0]["failures"] == 1
+
+legacy = {
+    "providerId": "corsflix",
+    "profile": v1,
+    "failureClass": "media_extraction_gap",
+    "lastOutcome": "rejected",
+    "executionObserved": True,
+    "causalExerciseObserved": True,
+    "successes": 0,
+    "failures": 1,
+    "consecutiveFailures": 1,
+    "networkExecutionSummary": {
+        **REAL_NETWORK, "deepestStage": "content_lookup",
+        "successfulPlayerResponseCount": 0,
+    },
+    "networkExecutionDelta": {**REAL_DELTA, "providerRequestDelta": 8},
+}
+projected = brain.reproject_legacy_document_player_evidence(legacy)
+assert projected["historicalCausalReprojection"] is True
+assert projected["causalExerciseObserved"] is False
+assert projected["lastOutcome"] == "executed_inconclusive"
+assert projected["failures"] == projected["consecutiveFailures"] == 0
+assert legacy["lastOutcome"] == "rejected" and legacy["failures"] == 1
+assert brain.reproject_legacy_document_player_evidence({
+    **legacy, "failureClass": "search_gap",
+}) == {**legacy, "failureClass": "search_gap"}
+assert brain.reproject_legacy_document_player_evidence({
+    **legacy, "networkExecutionSummary": PLAYER_NETWORK,
+}) == {**legacy, "networkExecutionSummary": PLAYER_NETWORK}
+
+print(
+    "FIELD_BRAIN_DOCUMENT_V1_PLAYER_PREREQUISITE "
+    "pre_player_debited=false actual_player_rejection_preserved=true "
+    "search_chain_v1_unchanged=true historical_memory_unchanged=true"
+)
+
 print(
     "FIELD_BRAIN_DOCUMENT_MINER_CAUSAL_STAGE "
     "pre_player_extra_requests=3 debited_failures=0 "

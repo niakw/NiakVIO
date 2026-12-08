@@ -66,7 +66,9 @@ def _negative_entries(state: dict[str, Any]) -> list[dict[str, Any]]:
         # evidence for exact-implementation retry control, not execution.
         if profile in post_g5 and str(row.get("lastOutcome") or "").strip().casefold() == "profile_unavailable":
             continue
-        out.append(row)
+        # Apply the same read-only causal projection as the planner to the
+        # sandbox's suppression view; never rewrite persisted Learning history.
+        out.append(quick.brain.reproject_legacy_document_player_evidence(row))
     return out
 
 

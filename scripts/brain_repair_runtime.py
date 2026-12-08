@@ -208,6 +208,8 @@ def strategy_causal_exercise_observed(
     profile: object,
     network_summary: object,
     network_delta: object = None,
+    *,
+    failure_class: object = "",
 ) -> bool | None:
     """Return whether the selected Bloc's causal capability was exercised.
 
@@ -218,6 +220,12 @@ def strategy_causal_exercise_observed(
     """
     name = str(profile or "").strip().casefold()
     proof = STRATEGY_EXECUTION_PROOF.get(name)
+    # V1 is also a broad discovery strategy for search/chain gaps. Only its
+    # media-extraction hypothesis claims to inspect a reached player document.
+    # A search/episode request cannot exhaust that player-only capability.
+    if (name == "document_request_contract_mining_v1"
+            and str(failure_class or "").strip().casefold() == "media_extraction_gap"):
+        proof = "player_document_request_delta"
     if not proof:
         return True
     if proof == "provider_request":
@@ -278,6 +286,8 @@ def strategy_successor_handoff_authorized(
     profile: object,
     network_summary: object,
     network_delta: object = None,
+    *,
+    failure_class: object = "",
 ) -> bool | None:
     """Return whether an exercised Bloc may authorize its next causal handoff.
 
@@ -286,7 +296,9 @@ def strategy_successor_handoff_authorized(
     but its document/request successor remains locked until the continuation
     itself emits a role-attributed request.
     """
-    exercised = strategy_causal_exercise_observed(profile, network_summary, network_delta)
+    exercised = strategy_causal_exercise_observed(
+        profile, network_summary, network_delta, failure_class=failure_class,
+    )
     if exercised is not True:
         return exercised
     name = str(profile or "").strip().casefold()
@@ -1036,6 +1048,7 @@ def _learning_experiment_entries() -> list[dict[str, Any]]:
                 raw.get("profile"),
                 raw.get("networkExecutionSummary"),
                 raw.get("networkExecutionDelta"),
+                failure_class=raw.get("failureClass"),
             )
         # Memory published before the exact-ledger fix could mark a newly
         # planned post-g5 strategy as profile_unavailable without ever running
@@ -1110,15 +1123,21 @@ def _learning_experiment_entries() -> list[dict[str, Any]]:
 def reproject_legacy_document_player_evidence(row: dict[str, Any]) -> dict[str, Any]:
     """Reinterpret *only* proven pre-player negative memory, without rewriting history.
 
-    Older document-v2 Learning used extra provider requests as the complete
-    causal-exercise test; real Primewire rows show an episode-stage delta of
+    Older document-v1/v2 Learning in media-extraction mode used extra provider
+    requests as the complete causal-exercise test; real Primewire rows show an episode-stage delta of
     three, zero player responses, yet a persisted exercised/rejected verdict.
     Keep those original raw bytes and experiment fingerprints intact. This
     read-only projection prevents the stale verdict from exhausting a player-
     document strategy it never actually exercised.
     """
+    profile = str(row.get("profile") or "")
+    failure_class = str(row.get("failureClass") or "").strip().casefold()
     if (
-        str(row.get("profile") or "") != "document_request_contract_mining_v2"
+        not (
+            profile == "document_request_contract_mining_v2"
+            or (profile == "document_request_contract_mining_v1"
+                and failure_class == "media_extraction_gap")
+        )
         or row.get("executionObserved") is not True
         or row.get("lastOutcome") not in {"rejected", "exploration_progress_nonpublishable"}
     ):
@@ -1136,7 +1155,9 @@ def reproject_legacy_document_player_evidence(row: dict[str, Any]) -> dict[str, 
     successes = _strict_integer_telemetry(row.get("successes"))
     if player != 0 or requests is None or requests <= 0 or successes is None or successes != 0:
         return row
-    if strategy_causal_exercise_observed(row["profile"], summary, delta) is not False:
+    if strategy_causal_exercise_observed(
+        row["profile"], summary, delta, failure_class=failure_class,
+    ) is not False:
         return row
     projected = dict(row)
     projected.update({
@@ -2234,6 +2255,7 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
             event.get("profile") or mem.get("profile"),
             summary,
             delta,
+            failure_class=mem.get("failureClass"),
         )
         if isinstance(causal_exercise, bool):
             mem["causalExerciseObserved"] = causal_exercise

@@ -625,7 +625,10 @@ def phase_experiment_entries(
         }
         execution_observed = bool(accepted or rejected or progress)
         causal_exercise = (
-            strategy_causal_exercise_observed(profile, network_execution, network_execution_delta)
+            strategy_causal_exercise_observed(
+                profile, network_execution, network_execution_delta,
+                failure_class=failure_class,
+            )
             if execution_observed else False
         )
         if (execution_observed and success_count == 0
@@ -735,7 +738,9 @@ def network_diagnostic_complete(
     delta = sanitize_network_execution_delta(row.get("networkExecutionDelta"))
     if "providerRequestCount" not in summary or "providerRequestDelta" not in delta:
         return False
-    causal = strategy_causal_exercise_observed(profile, summary, delta)
+    causal = strategy_causal_exercise_observed(
+        profile, summary, delta, failure_class=row.get("failureClass"),
+    )
     return isinstance(causal, bool)
 
 
@@ -1388,7 +1393,9 @@ def exact_force_source_causal_exercise(
         matched += 1
         summary = sanitize_network_execution_summary(row.get("networkExecutionSummary"))
         delta = sanitize_network_execution_delta(row.get("networkExecutionDelta"))
-        verdict = strategy_causal_exercise_observed(profile, summary, delta)
+        verdict = strategy_causal_exercise_observed(
+            profile, summary, delta, failure_class=row.get("failureClass"),
+        )
         if isinstance(verdict, bool):
             verdicts.add(verdict)
     if matched != 1 or len(verdicts) != 1:
@@ -1432,7 +1439,9 @@ def exact_force_source_successor_authorized(
         matched += 1
         summary = sanitize_network_execution_summary(row.get("networkExecutionSummary"))
         delta = sanitize_network_execution_delta(row.get("networkExecutionDelta"))
-        verdict = strategy_successor_handoff_authorized(profile, summary, delta)
+        verdict = strategy_successor_handoff_authorized(
+            profile, summary, delta, failure_class=row.get("failureClass"),
+        )
         if isinstance(verdict, bool):
             verdicts.add(verdict)
     if matched != 1 or len(verdicts) != 1:
@@ -1528,6 +1537,7 @@ def diagnostic_network_backfill_entry(
         return None
     causal_exercise = strategy_causal_exercise_observed(
         target.get("profile"), safe, safe_delta,
+        failure_class=target.get("failureClass"),
     )
     if not isinstance(causal_exercise, bool):
         # A replay that still cannot tell whether the selected Bloc actually
@@ -2239,6 +2249,7 @@ def exhausted_repair_providers(memory: dict[str, Any], policy: dict[str, Any]) -
                 row.get("profile"),
                 row.get("networkExecutionSummary"),
                 row.get("networkExecutionDelta"),
+                failure_class=row.get("failureClass"),
             )
         if causal_exercise is False:
             continue
