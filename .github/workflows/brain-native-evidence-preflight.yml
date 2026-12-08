@@ -11,6 +11,7 @@ on:
       - 'tests/native_gradle_environment_test.py'
       - 'scripts/gate_native_identity_playback_join.cjs'
       - 'engine_v2/src/native-proof-debt.mjs'
+      - 'tests/native_proof_debt_test.mjs'
       - 'scripts/native_tv_foreground_ownership.py'
       - 'scripts/native_tv_visual_probe.py'
       - 'tests/native_tv_foreground_ownership_test.py'
@@ -81,6 +82,7 @@ jobs:
           node --check scripts/gate_native_identity_playback_join.cjs
           node --check engine_v2/scripts/diagnose-native-reader.mjs
           node engine_v2/tests/native-reader-diagnosis.test.mjs
+          node tests/native_proof_debt_test.mjs
           python3 tests/native_player_live_export_test.py
           python3 tests/native_player_diagnostics_codegen_test.py
           python3 tests/native_evidence_codegen_pipeline_test.py
