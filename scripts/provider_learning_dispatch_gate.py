@@ -605,7 +605,14 @@ def executed_player_handoff_fingerprint(
                     or type(raw.get("externalScriptBootstrapRequestCount")) is not int
                     or raw["externalScriptBootstrapRequestCount"] != 0):
                 return None
-        if (source not in valid_sources or raw.get("deepestStage") != "player"
+        # The installed terminal-graph family has v1..v14 executors. A later
+        # supported sibling is not untrusted merely because only v1 was named
+        # in the old allowlist; exact generated/explored bytes remain mandatory.
+        installed_terminal_source = bool(
+            re.fullmatch(r"terminal_transition_graph_v(?:[1-9]|1[0-4])", source)
+        )
+        if ((source not in valid_sources and not installed_terminal_source)
+                or raw.get("deepestStage") != "player"
                 or not isinstance(raw.get("playerResponseKinds"), list)
                 or "html" not in raw["playerResponseKinds"]
                 or any(type(raw.get(field)) is not int or raw[field] <= 0
