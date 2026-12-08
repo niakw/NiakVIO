@@ -511,6 +511,32 @@ spoof["observations"].append({
 })
 assert all(not r["nativeProofDebtTasks"] for r in mod.sanitized_rows(spoof))
 
+# Temporal visual observation is *not* decoding or title proof. It can
+# prioritize the native decoder evidence task, but cannot allow JS mutations,
+# trusted media identity, or a resurrected historical positive match.
+temporal_proof = json.loads(json.dumps(proof))
+temporal_proof["nativeProofDebtTasks"] = [{
+    **debt, "temporalState": "static_or_low_change",
+    "nextEvidenceTool": "official_player_terminal_frame_probe",
+}]
+temporal_selected = mod.sanitized_rows(temporal_proof)[0]["nativeProofDebtTasks"]
+assert len(temporal_selected) == 1, temporal_selected
+assert temporal_selected[0]["temporalState"] == "static_or_low_change"
+assert temporal_selected[0]["nextEvidenceTool"] == "official_player_terminal_frame_probe"
+assert temporal_selected[0]["providerJsMutationAllowed"] is False
+assert temporal_selected[0]["publicationAuthority"] is False
+for change in (
+    {"temporalState": "verified_decoded_media"},
+    {"temporalState": "https://PRIVATE.example/?secret=TOKEN"},
+    {"temporalState": "static_or_low_change",
+     "nextEvidenceTool": "node_url_rotation_vs_native_final_media"},
+    {"proofAuthority": True},
+    {"publicationAuthority": True},
+):
+    tampered = json.loads(json.dumps(temporal_proof))
+    tampered["nativeProofDebtTasks"][0].update(change)
+    assert mod.sanitized_rows(tampered)[0]["nativeProofDebtTasks"] == [], change
+
 # A visible screenshot after zero native streams must never establish
 # cross-work visual reuse or be attached to a different provider/fixture.
 visual = json.loads(json.dumps(proof))
@@ -567,6 +593,15 @@ with tempfile.TemporaryDirectory() as folder:
     assert len(stored["nativeProofDebtTasks"]) == 2, stored
     assert "PRIVATE" not in json.dumps(durable)
     assert durable["providerMutationAuthority"] is False
+    temporal_ledger = mod.merge({}, [temporal_proof], source_root=root,
+                                source_sha=source_sha, run_id="48079287382")
+    stored_temporal = temporal_ledger["rows"][0]["nativeProofDebtTasks"][0]
+    assert stored_temporal["temporalState"] == "static_or_low_change"
+    assert stored_temporal["nextEvidenceTool"] == "official_player_terminal_frame_probe"
+    assert stored_temporal["providerJsMutationAllowed"] is False
+    temporal_next = mod.merge(temporal_ledger, [], source_root=root,
+                              source_sha=source_sha, run_id="48079287383")
+    assert temporal_next["rows"][0]["nativeProofDebtTasks"][0] == stored_temporal
     next_run = mod.merge(durable, [], source_root=root, source_sha=source_sha,
                          run_id="48079287383")
     survived = next(r for r in next_run["rows"]
