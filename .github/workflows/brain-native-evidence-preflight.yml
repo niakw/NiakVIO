@@ -7,6 +7,8 @@ on:
     paths:
       - 'scripts/export_native_player_live_frames.sh'
       - 'scripts/native_provider_identity_sidecar.cjs'
+      - 'scripts/gate_native_identity_playback_join.cjs'
+      - 'scripts/native_player_diagnostics_codegen.py'
       - 'engine_v2/scripts/diagnose-native-reader.mjs'
       - 'engine_v2/tests/native-reader-diagnosis.test.mjs'
       - 'scripts/sanitize_native_plugin_console.py'
@@ -25,6 +27,8 @@ on:
       - 'tests/native_node_witness_real_providers_test.py'
       - 'automation/native-node-source-witnesses.json'
       - 'tests/native_player_live_export_test.py'
+      - 'tests/native_player_diagnostics_codegen_test.py'
+      - 'tests/native_residential_transport_targeted_workflow_test.py'
       - 'tests/native_provider_worker_context_differential.test.cjs'
       - '.github/workflows/brain-native-evidence-preflight.yml'
 
@@ -60,9 +64,11 @@ jobs:
           python3 tests/native_node_witness_schedule_test.py
           python3 tests/native_node_witness_real_providers_test.py
           node --check scripts/native_provider_identity_sidecar.cjs
+          node --check scripts/gate_native_identity_playback_join.cjs
           node --check engine_v2/scripts/diagnose-native-reader.mjs
           node engine_v2/tests/native-reader-diagnosis.test.mjs
           python3 tests/native_player_live_export_test.py
+          python3 tests/native_player_diagnostics_codegen_test.py
           python3 tests/native_quickjs_sanitization_test.py
           python3 -m py_compile scripts/ingest_brain_android_tv_emulator.py
           python3 tests/brain_android_tv_emulator_ingest_test.py
