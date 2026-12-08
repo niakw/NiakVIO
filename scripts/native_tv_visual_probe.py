@@ -6,6 +6,7 @@ Uses only Python stdlib. Never stores screenshots, stream URLs, cookies or token
 in the JSON diagnosis; original screenshots remain in the native artifact.
 """
 import argparse
+import base64
 import json
 import math
 import re
@@ -110,16 +111,40 @@ def similarity(a, b):
     return dot / math.sqrt(squared_a * squared_b) if squared_a and squared_b else 0.0
 
 
-def observed_duration(log_file):
+def observed_duration(log_file, fixture, provider):
+    """Only a ready terminal from this exact fixture/provider binds a screenshot.
+
+    A retained surface or a previous fixture's player may still be visible on
+    Android TV after the current provider returns zero streams.
+    """
     try:
-        content = log_file.read_text(encoding='utf-8', errors='replace')
+        lines = log_file.read_text(encoding='utf-8', errors='replace').splitlines()
     except OSError:
         return None
-    values = re.findall(r'FIELD_NATIVE_PLAYER\s+[^\n]*?\bduration_seconds=([0-9]{1,6}(?:\.[0-9]{1,6})?)', content)
-    if len(values) != 1:
-        return None
-    value = float(values[0])
-    return round(value, 3) if .001 < value < 500000 and math.isfinite(value) else None
+    values = []
+    for line in lines:
+        if ('FIELD_NATIVE_PLAYER ' not in line
+                or not re.search(r'\bclient=tv(?=\s|$)', line)
+                or not re.search(r'\bstate=ready(?=\s|$)', line)):
+            continue
+        fixture_match = re.search(r'\bfixture=([a-z0-9][a-z0-9-]{0,80})(?=\s|$)', line)
+        provider_match = re.search(r'\bprovider64=([A-Za-z0-9+/_=-]{4,180})(?=\s|$)', line)
+        duration_match = re.search(r'\bduration_seconds=([0-9]{1,6}(?:\.[0-9]{1,6})?)(?=\s|$)', line)
+        if not fixture_match or fixture_match.group(1) != fixture or not provider_match or not duration_match:
+            continue
+        try:
+            raw = provider_match.group(1).replace('-', '+').replace('_', '/')
+            name = base64.b64decode(raw + '=' * (-len(raw) % 4), validate=True).decode('utf-8')
+        except (ValueError, UnicodeDecodeError, base64.binascii.Error):
+            continue
+        if name.casefold() != provider.casefold():
+            continue
+        value = float(duration_match.group(1))
+        if .001 < value < 500000 and math.isfinite(value):
+            values.append(round(value, 3))
+    # Multiple attempts require a per-attempt screenshot-to-player join;
+    # fail closed rather than borrowing a later player result.
+    return values[0] if len(values) == 1 else None
 
 
 def diagnose(root, logs_dir, provider):
@@ -135,9 +160,12 @@ def diagnose(root, logs_dir, provider):
         except (ValueError, OSError, zlib.error, IndexError, struct.error):
             result = {'observability': 'invalid_or_unsupported_png',
                       'activeFraction': None, 'meanBrightness': None, '_whole': [], '_active': []}
+        duration = observed_duration(logs_dir / f'tv-native-corpus-{folder.name}.log', folder.name, provider)
+        if duration is None and result['observability'] == 'visible_scene_candidate':
+            result['observability'] = 'unbound_to_current_fixture'
         observations.append({
             'fixture': folder.name,
-            'durationSeconds': observed_duration(logs_dir / f'tv-native-corpus-{folder.name}.log'),
+            'durationSeconds': duration,
             **result,
         })
     pairs = []
