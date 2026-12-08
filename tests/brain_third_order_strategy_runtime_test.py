@@ -198,6 +198,38 @@ assert external_learning_options["request_recipes"] == external_force_options["r
 assert external_learning_options["document_request_mining"] is True
 assert external_learning_options["scripted_request_mining"] is True
 
+# Exercise the *real* Brain plan serialization boundary, not a manually
+# constructed candidate dict. Previously _plan_snapshot silently erased the
+# causal source failure class, disabling the player-reaching resolver even
+# though the planner had selected the correct Learning successor.
+brain_spec = importlib.util.spec_from_file_location(
+    "brain_runtime_source_lineage_test",
+    ROOT / "scripts/brain_repair_runtime.py",
+)
+assert brain_spec and brain_spec.loader
+brain_runtime = importlib.util.module_from_spec(brain_spec)
+brain_spec.loader.exec_module(brain_runtime)
+source_plan = {
+    **external_learning_candidate["brain_repair_plan"],
+    "failureClass": "search_gap",
+}
+snapshot = brain_runtime._plan_snapshot(source_plan)
+assert snapshot["postExhaustionSourceFailureClass"] == "media_extraction_gap", snapshot
+replayed = candidate("external_player_script_request_bootstrap_v1", "search_gap", "NO PROOF")
+replayed["brain_repair_plan"] = snapshot
+replayed_options = runtime._adaptive_runtime_options(replayed, config)
+assert replayed_options and replayed_options["inline_token_resolver_contract"] == (
+    "same-origin-api-lien-j-l-v1"
+), replayed_options
+assert replayed_options["request_recipes"] == external_learning_options["request_recipes"]
+assert replayed_options["search_paths"] == external_learning_options["search_paths"]
+for malformed in ("search-gap!", "https://private.example", True, "", "x" * 200):
+    rejected_snapshot = brain_runtime._plan_snapshot({
+        **source_plan, "postExhaustionSourceFailureClass": malformed,
+    })
+    assert rejected_snapshot["postExhaustionSourceFailureClass"] == "", malformed
+
+
 # No arbitrary mode/claim/unsupported failure can smuggle this resolver bridge.
 for invalid_plan in (
     {"learningPreferredSelected": False},
