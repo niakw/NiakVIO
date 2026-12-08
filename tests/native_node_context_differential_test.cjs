@@ -76,6 +76,8 @@ try {
   assert.equal(byName.purstream.relation,'conflicting_context_evidence');
   assert.equal(byName.purstream.exactUrlOverlap,null);
   assert.equal(byName['neko-sama'].relation,'no_exact_overlap');
+  assert.equal(byName['neko-sama'].enrichedCount,null,'legacy no-count markers stay unclassified');
+  assert.equal(byName['neko-sama'].minimalCount,null);
   for(const entry of brain.nativeNodeContextDiagnostics) {
     assert.equal(entry.proofAuthority,false);
     assert.equal(entry.publicationAuthority,false);
@@ -89,6 +91,29 @@ try {
   assert(!JSON.stringify(brain.nativeNodeContextDiagnostics).includes('token='));
   console.log('NATIVE_NODE_CONTEXT_BRAIN_OK distinct=2 contradictory_closed=true bad_markers_rejected=true');
 
+  // This real-work-shaped differential is purely diagnostic: enriched Node
+  // finds a stream but the client-like minimal context (and native) find none.
+  fs.writeFileSync(log,[
+    'FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=kurage fixture=black-clover-2017-s01e01 client=tv exact_provider_bytes=true exact_stream_join=false identity_matches=0 transport_verified=false complete=false native_streams=0 blocking_stage=native_stream_not_observed raw_address_retained=false',
+    marker('kurage','black-clover-2017-s01e01','empty_context','0',
+      ' node_enriched_streams=1 node_minimal_streams=0'),
+    marker('evil','malformed','empty_context','0',
+      ' node_enriched_streams=1 node_minimal_streams=999'),
+  ].join('\n')+'\n');
+  const rerun=spawnSync(process.execPath,[
+    path.join(root,'engine_v2/scripts/diagnose-native-reader.mjs'),
+    '--output',output,log,
+  ],{cwd:root,encoding:'utf8',timeout:45000,
+    env:{...process.env,NIAKVIO_BRAIN_NONBLOCKING:'1'}});
+  assert.equal(rerun.status,0,rerun.stderr||rerun.stdout);
+  const contextual=JSON.parse(fs.readFileSync(output,'utf8'));
+  assert.equal(contextual.nativeNodeContextDiagnosticObserved,1);
+  assert.equal(contextual.nativeNodeContextDiagnostics[0].enrichedCount,1);
+  assert.equal(contextual.nativeNodeContextDiagnostics[0].minimalCount,0);
+  assert.equal(contextual.nativeProofDebtTasks.length,1);
+  assert.equal(contextual.nativeProofDebtTasks[0].nextEvidenceTool,'official_vs_node_request_context');
+  assert.equal(contextual.nativeProofDebtTasks[0].providerJsMutationAllowed,false);
+  assert.equal(contextual.nativeProofDebtTasks[0].publicationAuthority,false);
   // Verify the exact real shell producer's Python helper: JSON sidecar =>
   // sanitised marker => Brain fixture log. No network, no raw URL persistence.
   const sourceSha='a'.repeat(40);
@@ -118,7 +143,7 @@ try {
   }
   let m=generateMarker();
   assert.equal(m.status,0,m.stderr);
-  assert.match(m.stdout,/relation=no_exact_overlap exact_url_overlap=0/);
+  assert.match(m.stdout,/relation=no_exact_overlap exact_url_overlap=0 node_enriched_streams=1 node_minimal_streams=1/);
   assert(!m.stdout.includes('unit.example')&&!m.stdout.includes('secret='));
   assert(!m.stdout.includes('bbbbbbbbbbbbbbbb'));
   // Invalid scope/sidecar authority and contradictory counts never produce
@@ -131,6 +156,11 @@ try {
   m=generateMarker();
   assert.match(m.stdout,/state=unavailable/);
   validSidecar.nodeContextUrlComparison.exactUrlOverlap=0;
+  validSidecar.nodeContextUrlComparison.enrichedCount=true;
+  fs.writeFileSync(sidecarFile,JSON.stringify(validSidecar));
+  m=generateMarker();
+  assert.match(m.stdout,/state=unavailable/);
+  validSidecar.nodeContextUrlComparison.enrichedCount=1;
   validSidecar.nodeContextUrlComparison.proofAuthority=true;
   fs.writeFileSync(sidecarFile,JSON.stringify(validSidecar));
   m=generateMarker();

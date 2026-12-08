@@ -54,10 +54,32 @@ def format_marker(source, provider, fixture, sha):
             valid = overlap is None
         if not valid:
             raise ValueError("inconsistent_overlap")
+        enriched = comparison.get("enrichedCount")
+        minimal = comparison.get("minimalCount")
+        if status in ("overlap_observed", "no_exact_overlap", "empty_context"):
+            if (type(enriched) is not int or type(minimal) is not int
+                    or not 0 <= enriched <= 40 or not 0 <= minimal <= 40):
+                raise ValueError("invalid_context_counts")
+            if status == "empty_context":
+                if enriched > 0 and minimal > 0:
+                    raise ValueError("inconsistent_empty_context")
+            else:
+                if enriched == 0 or minimal == 0:
+                    raise ValueError("inconsistent_nonempty_context")
+            if overlap > min(enriched, minimal):
+                raise ValueError("impossible_overlap_count")
+            count_fields = (f"node_enriched_streams={enriched} "
+                            f"node_minimal_streams={minimal} ")
+        else:
+            if enriched is not None or minimal is not None:
+                raise ValueError("noncomparable_counts")
+            count_fields = ("node_enriched_streams=unavailable "
+                            "node_minimal_streams=unavailable ")
         return (
             f"FIELD_NATIVE_NODE_CONTEXT_DIFF client=tv provider={provider} "
             f"fixture={fixture} relation={status} "
             f"exact_url_overlap={overlap if overlap is not None else 'unavailable'} "
+            f"{count_fields}"
             "proof_authority=false publication_authority=false "
             "provider_mutation_allowed=false raw_address_retained=false"
         )

@@ -144,7 +144,8 @@ with tempfile.TemporaryDirectory() as d:
     source.write_text(json.dumps(sidecar), encoding="utf-8")
     different = run_marker("true")
     assert different.returncode == 0
-    assert "relation=no_exact_overlap exact_url_overlap=0" in log.read_text()
+    assert ("relation=no_exact_overlap exact_url_overlap=0 "
+            "node_enriched_streams=1 node_minimal_streams=1") in log.read_text()
     assert "DO-NOT-LOG" not in log.read_text()
 
 print("NATIVE_ADAPTIVE_TV_NODE_CONTEXT_OK rotated=true proof_authority=false replayed_sidecar=true no_secret_leak=true")

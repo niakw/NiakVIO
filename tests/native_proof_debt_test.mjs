@@ -37,6 +37,28 @@ assert.equal(missingSourceDespiteRotation[0].providerJsMutationAllowed,false);
 assert.equal(byProvider['neko-sama'].nextEvidenceTool,'node_url_rotation_vs_native_final_media');
 assert.equal(byProvider['french-manga'].nextEvidenceTool,'hls_segment_decode_and_topology');
 assert.equal(byProvider['kurage'].nextEvidenceTool,'official_client_extraction_trace');
+const minimalRuntimeGap=collectNativeProofDebts([
+ {client:'tv',provider:'kurage',fixture:'black-clover-2017-s01e01',
+  complete:false,blockingStage:'native_stream_not_observed'},
+],[],[
+ {client:'tv',provider:'kurage',fixture:'black-clover-2017-s01e01',
+  relation:'empty_context',enrichedCount:1,minimalCount:0},
+]);
+assert.equal(minimalRuntimeGap.length,1);
+assert.equal(minimalRuntimeGap[0].nextEvidenceTool,'official_vs_node_request_context');
+assert.equal(minimalRuntimeGap[0].proofAuthority,false);
+const legacyEmpty=collectNativeProofDebts([
+ {client:'tv',provider:'kurage',fixture:'black-clover-2017-s01e01',
+  complete:false,blockingStage:'native_stream_not_observed'},
+],[],[{client:'tv',provider:'kurage',fixture:'black-clover-2017-s01e01',
+  relation:'empty_context'}]);
+assert.equal(legacyEmpty[0].nextEvidenceTool,'official_client_extraction_trace');
+const forgedContext=collectNativeProofDebts([
+ {client:'tv',provider:'kurage',fixture:'black-clover-2017-s01e01',
+  complete:false,blockingStage:'native_stream_not_observed'},
+],[],[{client:'tv',provider:'kurage',fixture:'black-clover-2017-s01e01',
+  relation:'empty_context',enrichedCount:true,minimalCount:0}]);
+assert.equal(forgedContext[0].nextEvidenceTool,'official_client_extraction_trace');
 const visualTask=tasks.find(x=>x.kind==='suspected_cross_work_visual_reuse');
 assert.equal(visualTask.nextEvidenceTool,'cross_work_segment_and_frame_identity');
 assert.equal(tasks[0].kind,'suspected_cross_work_visual_reuse');

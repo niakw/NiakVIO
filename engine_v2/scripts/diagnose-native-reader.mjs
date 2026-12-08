@@ -258,6 +258,10 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
       const fixture = String(n.fixture || '').trim().toLowerCase();
       const relation = String(n.relation || '').trim();
       const rawOverlap = String(n.exact_url_overlap || '');
+      const countPairPresent = Object.prototype.hasOwnProperty.call(n,'node_enriched_streams')
+        || Object.prototype.hasOwnProperty.call(n,'node_minimal_streams');
+      const enrichedCount = boundedIdentityJoinCount(n.node_enriched_streams);
+      const minimalCount = boundedIdentityJoinCount(n.node_minimal_streams);
       const overlap = rawOverlap === 'unavailable' ? null
         : boundedIdentityJoinCount(rawOverlap);
       const validCountForRelation = relation === 'overlap_observed'
@@ -265,9 +269,23 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
         : relation === 'no_exact_overlap' || relation === 'empty_context'
           ? overlap === 0
           : overlap === null && rawOverlap === 'unavailable';
+      // Count facts are advisory and bounded; older marker generations without
+      // count fields remain valid but can never infer a context-specific cause.
+      const countsValid = !countPairPresent || (
+        (relation==='overlap_observed'||relation==='no_exact_overlap'||relation==='empty_context')
+          ? enrichedCount!==null && minimalCount!==null
+            && enrichedCount<=40 && minimalCount<=40
+            && (relation==='empty_context'
+                ? enrichedCount===0 || minimalCount===0
+                : enrichedCount>0 && minimalCount>0)
+            && overlap!==null && overlap<=Math.min(enrichedCount,minimalCount)
+          : n.node_enriched_streams==='unavailable'
+            && n.node_minimal_streams==='unavailable'
+      );
       if (n.client === 'tv' && /^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
           && /^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
           && NODE_CONTEXT_RELATIONS.has(relation) && validCountForRelation
+          && countsValid
           && n.proof_authority === 'false'
           && n.publication_authority === 'false'
           && n.provider_mutation_allowed === 'false'
@@ -275,6 +293,8 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
         const key = identityJoinKey(sourceLogIndex,'tv',fixture,provider);
         const row = {
           client:'tv', fixture, provider, relation, exactUrlOverlap:overlap,
+          enrichedCount:countPairPresent?enrichedCount:null,
+          minimalCount:countPairPresent?minimalCount:null,
           diagnosticOnly:true, failureDomain:'cross_runtime_evidence',
           providerJsMutationAllowed:false, nativePlaybackAuthority:false,
           proofAuthority:false, publicationAuthority:false,

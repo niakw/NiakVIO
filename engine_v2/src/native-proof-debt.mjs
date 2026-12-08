@@ -60,8 +60,19 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
     if(!provider||!fixture||client!=='tv'||!SAFE_RELATION.has(row?.relation))continue;
     const key=[client,provider,fixture].join('\0');
     // A conflicting diagnostic remains conflicting, never last-write-wins.
+    const enrichedCount=row?.enrichedCount??null;
+    const minimalCount=row?.minimalCount??null;
+    const hasCounts=enrichedCount!==null||minimalCount!==null;
+    if(hasCounts&&(!Number.isSafeInteger(enrichedCount)||!Number.isSafeInteger(minimalCount)
+      ||enrichedCount<0||enrichedCount>40||minimalCount<0||minimalCount>40
+      ||(row.relation==='empty_context'&&enrichedCount>0&&minimalCount>0)
+      ||((row.relation==='no_exact_overlap'||row.relation==='overlap_observed')
+        &&(enrichedCount===0||minimalCount===0))))continue;
+    const current={relation:row.relation,enrichedCount,minimalCount};
     const previous=contexts.get(key);
-    contexts.set(key,previous&&previous!==row.relation?'conflicting_context_evidence':row.relation);
+    contexts.set(key,previous&&JSON.stringify(previous)!==JSON.stringify(current)
+      ?{relation:'conflicting_context_evidence',enrichedCount:null,minimalCount:null}
+      :previous||current);
   }
   const tasks=new Map();
   function add(row) {
@@ -104,14 +115,20 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
     if(row?.blockingStage==='environment_blocked_gradle_dependency_http_429')continue;
     const stage=SAFE_STAGE.has(row?.blockingStage)?row.blockingStage:'unclassified';
     const key=[client,provider,fixture].join('\0');
-    const relation=contexts.get(key)||'not_run';
+    const context=contexts.get(key);
+    const relation=context?.relation||'not_run';
     const temporalState=temporals.get(key)||'not_observed';
     // READY+format with a static/near-black app-private surface is a
     // missing DISPLAY witness. Trace the official player/decoder before
     // rewriting an extractor for a mere URL rotation or title mismatch.
     // This tool is diagnostic only and never certifies decoded media.
     const nextEvidenceTool=temporalState==='static_or_low_change'
-      ?'official_player_terminal_frame_probe':pickTool(stage,relation);
+      ?'official_player_terminal_frame_probe'
+      :stage==='native_stream_not_observed'
+        &&relation==='empty_context'
+        &&context?.enrichedCount>0&&context?.minimalCount===0
+        ?'official_vs_node_request_context'
+        :pickTool(stage,relation);
     add({
       client,provider,fixture,kind:'missing_media_identity_or_transport_proof',
       blockedStage:stage,contextRelation:relation,
