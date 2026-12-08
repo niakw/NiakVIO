@@ -150,15 +150,18 @@ past, already persisted false-negative memory.
 
 `brain_repair_runtime.repair_memory` now performs **read-only, deterministic
 reprojection after production/Learning negative ledger merge**. It checks
-profile, observed execution, exact pre-player stage, typed request delta,
-typed zero player-response count, zero validated successes, and new
+profile, observed execution, a recognized execution stage (including `player`
+or `media`), typed request delta, **zero successful player responses**,
+zero validated successes, and the current
 `strategy_causal_exercise_observed` fail-closed verdict. Only those
 historically contradicted rows become planner-visible
 `executed_inconclusive`, failures=0, causalExerciseObserved=false.
 Production archive and Learning branch source bytes are unchanged; all
 fingerprints and matching identities remain intact. Missing/invalid telemetry
 remains historically unknown, not invented as a new successful experiment.
-When a reader *was* reached, its failed terminal extraction remains rejected.
+When a player document responded successfully, a genuinely exercised but
+failed terminal extractor remains rejected; merely reaching a `player`/`media`
+request that failed does not establish that causal exercise.
 
 NiakVIO-TestBench `48038437864` executed current Brain's projection on
 **all five actual sanitized memory entries** from the pinned archived blob,
@@ -186,8 +189,9 @@ experiment accounting**, not playable media authority or provider promotion.
 `run_brain_learning_queue.phase_experiment_entries` consequently persists
 `executed_inconclusive`, zero failure debits, when the source document
 prerequisite was not reached, preserving the executed child but not poisoning
-the failure fingerprint. Reaching the player without terminal media remains
-a genuine rejected execution and continues to debit the exact profile.
+the failure fingerprint. Reaching a player with a **successful player response**
+but no terminal media remains a genuine rejected extractor attempt; a failed
+player/media request with zero successful player responses does not.
 
 The source-pinned NiakVIO-TestBench 48036616872 on corrected current code
 executes both pre-player and player-reaching cases plus strict malformed
