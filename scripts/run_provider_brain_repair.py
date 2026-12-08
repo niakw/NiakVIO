@@ -1293,10 +1293,23 @@ def repair_wave_frontier(
             key=lambda provider: (provider in visited_set, provider_rank(provider)),
         )
         pinned_members = [provider for provider in members if provider in pinned_set]
+        unvisited_members = [provider for provider in members if provider not in visited_set]
+        unvisited_pinned = [provider for provider in pinned_members if provider not in visited_set]
         capability = family["capabilityStrategy"]
         failure_family = family["failureFamily"]
         transfer_key = (capability, failure_family)
-        if pinned_members:
+        # A retained advisor/evolved continuation is meaningful only for its
+        # exact provider. It must not consume the last bounded waves while a
+        # sibling from this causal family remains completely unobserved.
+        # Fresh pinned providers go first; visited pinned providers rotate
+        # behind a single fresh oracle. Trust-based fanout remains unchanged.
+        if unvisited_pinned:
+            active = unvisited_pinned[:1]
+            pinned_families.append(family["groupId"])
+        elif unvisited_members and pinned_members:
+            active = unvisited_members[:1]
+            frontier_families.append(family["groupId"])
+        elif pinned_members:
             active = pinned_members
             pinned_families.append(family["groupId"])
         elif (
@@ -2806,6 +2819,21 @@ def main() -> int:
             # parent candidate.
             materialize(materialize_targets_this_wave)
 
+        # The strict wave cap is a bounded execution budget, not evidence that
+        # unvisited siblings have failed. Expose incomplete coverage as
+        # resumable debt even when there was enough wall-clock budget.
+        unvisited_after_wave_cap = sorted(set(selected) - processed_providers)
+        if unvisited_after_wave_cap and not time_budget_exhausted:
+            print(
+                "FIELD_PROVIDER_BRAIN_UNVISITED_WAVE_CAP "
+                f"count={len(unvisited_after_wave_cap)} "
+                f"providers={','.join(unvisited_after_wave_cap)} "
+                "repair_count=0_unless_independently_validated",
+                flush=True,
+            )
+            if no_progress_reason in {None, "experiment_variants_exhausted", "no_new_repair_experiment"}:
+                no_progress_reason = "unvisited_provider_wave_cap"
+
         payload = {
             "schemaVersion": 1,
             "executionModel": "family-batched-multi-wave-brain-repair",
@@ -2847,11 +2875,11 @@ def main() -> int:
                 "siblingValidationBypassAllowed": False,
             },
             "resumeRecommended": bool(
-                time_budget_exhausted
-                and remaining
-                and (
-                    bool(set(selected) - processed_providers)
-                    or any(bool(row.get("experimentMemoryAdvanced")) for row in wave_reports)
+                (set(selected) - processed_providers)
+                or (
+                    time_budget_exhausted
+                    and remaining
+                    and any(bool(row.get("experimentMemoryAdvanced")) for row in wave_reports)
                 )
             ),
             "processedProviders": sorted(processed_providers),
