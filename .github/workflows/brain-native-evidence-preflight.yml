@@ -14,6 +14,8 @@ on:
       - 'tests/native_proof_debt_test.mjs'
       - 'scripts/native_tv_foreground_ownership.py'
       - 'scripts/native_tv_visual_probe.py'
+      - 'scripts/native_tv_surface_ownership.py'
+      - 'tests/native_tv_surface_pixelcopy_test.py'
       - 'tests/native_tv_foreground_ownership_test.py'
       - 'tests/native_tv_visual_probe_test.py'
       - 'scripts/native_provider_identity_sidecar.cjs'
@@ -74,6 +76,7 @@ jobs:
           bash -n scripts/run_native_corpus_tv_suite.sh
           python3 tests/native_tv_foreground_ownership_test.py
           python3 tests/native_tv_visual_probe_test.py
+          python3 tests/native_tv_surface_pixelcopy_test.py
           python3 tests/native_gradle_environment_test.py
           python3 tests/native_adaptive_tv_evidence_test.py
           python3 tests/native_node_witness_schedule_test.py
