@@ -1,3 +1,43 @@
+## 2026-12-08 — Closed-loop exact-negative Learning guidance, strict typed execution memory
+
+A Learning experiment is an actionable **negative** only if it generated a real
+executed child, the execution had a failed/rejected outcome, and the original
+source-pinned experiment fingerprint matches the requested candidate. Stream
+count progress is not playable proof: Nakios `provider_origin_failover_v1`
+returned 11 streams versus zero before, but introduced two identity
+contradictions and yielded no proven playable media. The safety gate rejected
+it. This failure must inform future strategy selection without blacklisting
+unexecuted ideas or sibling providers.
+
+The shared `filter_failed_guidance` predicate uses a **native JSON integer**
+`consecutiveFailures` between 1 and 10000 and explicitly
+`executionObserved is True`, rejecting strings, booleans, fractional values,
+negative and implausibly large counters. The Learning -> Repair sanitizer must
+retain typed counts for attempted/executed/failed/progress metrics and
+stream/identity evidence instead of coercing `True` into `1`. The external
+Brain-LLM uses its separately CI-validated `strict_counts.py` for the
+same anti-fabrication rule.
+
+At publication, `scripts/publish_brain_learning_memory.sh` filters guidance
+against **both** the persisted Repair negative ledger and the **current
+Learning run's merged** `brain-learning-output/latest.json`. This order
+matters: a planner may propose an exact experiment that just executed and
+failed in the same run; it must not be re-exported as new executable guidance.
+All Fast and canonical Repair consumers must likewise check **both** the
+Repair and sanitized persistent Learning negatives, including the Fast fallback
+`import_persistent_brain_learning_guidance.py` path. Empty filtered guidance
+means abstain/replan, **not** retry an identical failed fingerprint. The
+original failure record remains durable in `brain-learning/proposals`; only
+the inadmissible guidance row is dropped.
+
+Tests: `tests/brain_learning_guidance_negative_filter_test.py`,
+`tests/brain_learning_memory_import_test.py` and workflow contracts. Runtime
+source-byte lineage, current provider-scope drift checks, sandbox compilation,
+materialization, exact media identity, terminal decode and official NuvioTV
+playback remain *separate and mandatory* for any `FULL OK` or provider
+publication. No four-manifest mutation or network-proof downgrade is part of
+this change.
+
 ### Single-provider architecture FORCE, family-aware cohort selection
 
 The Brain architecture materializer accepts one exact current provider. A
