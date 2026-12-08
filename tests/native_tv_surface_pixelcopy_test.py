@@ -67,6 +67,52 @@ with tempfile.TemporaryDirectory(prefix='niakvio-tv-surface-') as name:
     # PixelCopy has the authority to describe *only* its observed pixels.
     png(folder/'official-player-live-0.png', lambda x,y: (0,0,0))
     png(folder/'official-player-live-1.png', lambda x,y: (0,0,0))
+    # Exercise the actual shell exporter with a simulated authorized
+    # run-as scope; don't merely inspect its source for a new filename.
+    app_private = root / 'app-private'
+    app_private.mkdir()
+    for i in range(2):
+        (app_private / f'niakvio-native-surface-{fixture}-{i}.png').write_bytes(
+            (folder/f'official-video-surface-{i}.png').read_bytes())
+    fake_bin = root/'bin'
+    fake_bin.mkdir()
+    fake_adb = fake_bin/'adb'
+    fake_adb.write_text("""#!/usr/bin/env bash
+if [[ "$1 $2 $3" == "shell pm list" ]]; then
+  echo 'instrumentation:com.nuvio.tv.test/test (target=com.nuvio.tv)'
+  exit 0
+fi
+if [[ "$1 $2 $3 $4" == "exec-out run-as com.nuvio.tv cat" ]] &&
+   [[ "$5" == cache/niakvio-native-surface-* ]]; then
+  cat "$FAKE_SURFACE_DIR/$(basename "$5")"
+  exit $?
+fi
+exit 1
+""")
+    fake_adb.chmod(0o755)
+    export_log=root/'export.log'
+    export_log.write_text(
+        'FIELD_NATIVE_PLAYER_BEGIN client=tv fixture='+fixture+' index=0\n'+
+        markers(fixture).splitlines()[0]+'\n')
+    env={**os.environ,'PATH':str(fake_bin)+os.pathsep+os.environ.get('PATH',''),
+         'FAKE_SURFACE_DIR':str(app_private)}
+    exported=subprocess.run(['bash',str(EXPORT),str(export_log),fixture,
+          str(root/'surface-exported'), '1'],env=env,capture_output=True,text=True,timeout=20)
+    assert exported.returncode==0, exported.stderr
+    assert 'FIELD_NATIVE_SURFACE_FRAME_EXPORT status=exported' in exported.stdout,exported.stdout
+    assert 'frames=2 source=official_player_surface_pixelcopy' in exported.stdout,exported.stdout
+    assert all((root/'surface-exported'/f'official-video-surface-{i}.png').is_file()
+               for i in range(2))
+    # Exporter didn't invent UI screenshots merely because PixelCopy worked.
+    assert not list((root/'surface-exported').glob('official-player-live-*.png'))
+    corrupted=app_private/f'niakvio-native-surface-{fixture}-1.png'
+    corrupted.write_bytes(b'\x89PNG\r\n\x1a\n'+b'a'*8192)
+    rejected=subprocess.run(['bash',str(EXPORT),str(export_log),fixture,
+          str(root/'surface-invalid'), '1'],env=env,capture_output=True,text=True,timeout=20)
+    assert rejected.returncode==0,rejected.stderr
+    assert 'FIELD_NATIVE_SURFACE_FRAME_EXPORT status=unavailable' in rejected.stdout
+    assert 'frames=1 source=official_player_surface_pixelcopy' in rejected.stdout
+
     log.write_text(
         'FIELD_NATIVE_PLAYER client=tv fixture='+fixture+
         ' provider64=cHVyc3RyZWFt state=ready duration_seconds=1200.1\n'
