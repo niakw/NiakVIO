@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Replay *completed* official TV artifacts through current Brain, without network.
+
+This qualifies parser/decision behavior against real historical log bytes only.
+It NEVER certifies current media playback, retries a signed HLS URL, mutates a
+provider, or grants publication rights.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HISTORICAL_RUN = 48079287382
+HISTORICAL_SHA = "23e0bebe0d0368ba67f380a982ca3013543c95c4"
+# Exact expected cohorts and minimal observed evidence; do not infer success.
+COHORTS = {
+    "neko-sama": ("high-school-of-the-dead-2010-s01e01", "boruto-naruto-next-generations-2017-s01e01"),
+    "purstream": ("health-movie-157336", "inception-2010", "fallout-2024-s01e01"),
+    "french-manga": ("health-anime-95479-s1e1", "boruto-naruto-next-generations-2017-s01e01"),
+    "kurage": ("black-clover-2017-s01e01", "boruto-naruto-next-generations-2017-s01e01",
+               "jujutsu-kaisen-2020-s01e01", "maid-sama-2010-s01e01"),
+}
+SHA40 = re.compile(r"[0-9a-f]{40}\Z")
+
+
+def require(ok: bool, message: str) -> None:
+    if not ok:
+        raise AssertionError(message)
+
+
+def replay(provider: str, archive: Path, scratch: Path) -> dict:
+    fixtures = COHORTS[provider]
+    folder = archive / f"native-corpus-tv-{provider}-global-all-{HISTORICAL_RUN}"
+    original = folder / "native-evidence" / "tv"
+    require(original.is_dir(), f"{provider}: missing original official TV evidence")
+    copy_logs = scratch / f"{provider}-logs"
+    copy_logs.mkdir()
+    logfiles = []
+    observed_join_stages = {}
+    for fixture in fixtures:
+        original_log = folder / f"tv-native-corpus-{fixture}.log"
+        original_sidecar = original / fixture / "provider-identity.json"
+        require(original_log.is_file() and original_sidecar.is_file(),
+                f"{provider}: incomplete historical fixture {fixture}")
+        sidecar = json.loads(original_sidecar.read_text(encoding="utf-8"))
+        require(sidecar.get("schemaVersion") == 1
+                and sidecar.get("sourceNiakvioSha") == HISTORICAL_SHA
+                and sidecar.get("provider", "").casefold() == provider
+                and sidecar.get("fixture") == fixture
+                and sidecar.get("proofAuthority") is False
+                and sidecar.get("publicationAuthority") is False,
+                f"{provider}: mismatched or untrusted sidecar provenance")
+        original_text = original_log.read_text(encoding="utf-8", errors="replace")
+        join = [l for l in original_text.splitlines()
+                if "FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN " in l
+                and f"fixture={fixture} " in l
+                and f"provider={provider} " in l
+                and "complete=false" in l]
+        require(len(join) == 1, f"{provider}: expected one strict failed join for {fixture}")
+        stage = re.search(r"\bblocking_stage=([a-z0-9_]+)\b", join[0])
+        require(stage is not None, f"{provider}: missing exact join failure stage")
+        observed_join_stages[fixture] = stage.group(1)
+        copied = copy_logs / original_log.name
+        # The original log is held immutable in the downloaded artifact.
+        copied.write_text(original_text, encoding="utf-8")
+        logfiles.append(copied)
+
+    # Re-diagnose archived official screenshots using the CURRENT visual
+    # evidence parser, binding each screenshot to its exact historic TV READY.
+    visual_json = scratch / f"{provider}-visual.json"
+    visual = subprocess.run(
+        ["python3", str(ROOT / "scripts/native_tv_visual_probe.py"),
+         "--root", str(original), "--logs-dir", str(copy_logs),
+         "--provider", provider, "--output", str(visual_json)],
+        cwd=ROOT, capture_output=True, text=True, timeout=40, check=False,
+    )
+    require(visual.returncode == 0, f"{provider}: visual diagnosis runtime failed")
+    visual_markers = [line for line in visual.stdout.splitlines()
+                      if line.startswith("FIELD_NATIVE_VISUAL_REUSE_SUSPECT ")]
+    visual_report = json.loads(visual_json.read_text(encoding="utf-8"))
+    require(visual_report.get("proofAuthority") is False
+            and visual_report.get("publicationAuthority") is False,
+            f"{provider}: visual diagnosis elevated itself")
+    for marker in visual_markers:
+        require("proof_authority=false" in marker and "http" not in marker.lower(),
+                f"{provider}: unsafe visual diagnostic marker")
+    # Real native workflow distributes the same cross-fixture marker to each
+    # fixture log at suite end; mirror that same exact behavior.
+    for copied in logfiles:
+        with copied.open("a", encoding="utf-8") as stream:
+            for marker in visual_markers:
+                stream.write(marker + "\n")
+
+    brain_json = scratch / f"{provider}-brain.json"
+    brain = subprocess.run(
+        ["node", str(ROOT / "engine_v2/scripts/diagnose-native-reader.mjs"),
+         "--output", str(brain_json), *map(str, logfiles)],
+        cwd=ROOT, capture_output=True, text=True, timeout=60, check=False,
+    )
+    require(brain.returncode == 0, f"{provider}: current Brain failed to parse historical official logs")
+    data = json.loads(brain_json.read_text(encoding="utf-8"))
+    tasks = data.get("nativeProofDebtTasks")
+    require(isinstance(tasks, list), f"{provider}: no actionable content-proof-debt list")
+    require(data.get("nativeIdentityJoinIncomplete") >= len(fixtures),
+            f"{provider}: Brain silently erased old strict identity failures")
+    require(data.get("nativeProofDebtTaskCount") >= len(fixtures),
+            f"{provider}: Brain left official TV identity failures unactionable")
+    by_fixture = {t.get("fixture") for t in tasks
+                  if t.get("kind") == "missing_media_identity_or_transport_proof"}
+    require(set(fixtures).issubset(by_fixture),
+            f"{provider}: one or more official fixtures disappeared from the Brain")
+    for task in tasks:
+        require(task.get("provider") == provider
+                and task.get("providerJsMutationAllowed") is False
+                and task.get("proofAuthority") is False
+                and task.get("nativePlaybackAuthority") is False
+                and task.get("publicationAuthority") is False
+                and task.get("rawAddressRetained") is False,
+                f"{provider}: tainted or unauthorized task")
+    require(data.get("policy", {}).get("proofDebtTaskProviderMutationAllowed") is False
+            and data.get("policy", {}).get("proofDebtTaskPublicationAuthority") is False
+            and data.get("policy", {}).get("productionWritesAllowed") is False,
+            f"{provider}: diagnostic became publication authority")
+    return {
+        "provider": provider,
+        "historicalFixtures": len(fixtures),
+        "strictIdentityJoinIncomplete": data["nativeIdentityJoinIncomplete"],
+        "contentProofDebts": len(tasks),
+        "visualReuseSuspected": data.get("nativeVisualReuseSuspected"),
+        "blockingStages": sorted(set(observed_join_stages.values())),
+        "proofAuthority": False,
+        "newNativePlaybackCertified": False,
+        "repairsCertified": 0,
+    }
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--archive-root", type=Path, required=True)
+    p.add_argument("--source-run", type=int, required=True)
+    p.add_argument("--source-sha", required=True)
+    args = p.parse_args()
+    require(args.source_run == HISTORICAL_RUN
+            and args.source_sha == HISTORICAL_SHA
+            and SHA40.fullmatch(args.source_sha) is not None,
+            "historical run/source mismatch")
+    with tempfile.TemporaryDirectory(prefix="niakvio-native-brain-replay-") as directory:
+        root = Path(directory)
+        results = [replay(provider, args.archive_root, root)
+                   for provider in COHORTS]
+    # No URLs, signatures, media content, filenames or key material.
+    for row in results:
+        print("FIELD_NATIVE_REAL_ARTIFACT_BRAIN_REPLAY " +
+              " ".join(f"{key}={','.join(v) if isinstance(v, list) else str(v).lower() if isinstance(v, bool) else v}"
+                       for key, v in row.items()))
+    print("FIELD_NATIVE_REAL_ARTIFACT_BRAIN_SUMMARY providers=4 "
+          f"fixtures={sum(x['historicalFixtures'] for x in results)} "
+          f"proof_debts={sum(x['contentProofDebts'] for x in results)} "
+          "source=pinned_completed_native_artifacts current_native_playback=false "
+          "publication_authority=false certified_repairs=0")
+
+
+if __name__ == "__main__":
+    main()
