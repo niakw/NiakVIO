@@ -52,6 +52,36 @@ try {
   assert.match(undecoded.playerOutput, /playback_verified=0/);
   assert.notEqual(undecoded.authoritative.status, 0);
 
+  // An app which loaded/ran a provider but got zero streams is not an
+  // infrastructure outage. Keep failure blocking and label absent proof
+  // separately so Repair doesn't chase the wrong layer.
+  const zeroLog = path.join(temp, 'zero-streams.log');
+  fs.writeFileSync(zeroLog, [
+    `FIELD_NATIVE_CORPUS_BEGIN client=tv fixture=${fixture} providers=1`,
+    `FIELD_NATIVE_PROVIDER_BEGIN client=tv fixture=${fixture} provider64=QU5JS09UT1RW enabled=true logical_type=anime request_type=anime route_mode=declared`,
+    `FIELD_NATIVE_RESULT client=tv fixture=${fixture} provider64=QU5JS09UT1RW request_type=anime route_mode=declared enabled=true duration_ms=2025 count=0`,
+    `FIELD_NATIVE_CORPUS_END client=tv fixture=${fixture} errors=0`,
+    '',
+  ].join('\\n'), 'utf8');
+  const zero = spawnSync(process.execPath, [collection, fixture, zeroLog], {
+    cwd: root, encoding: 'utf8', timeout: 30000,
+  });
+  assert.equal(zero.error, undefined, zero.stderr);
+  assert.notEqual(zero.status, 0, 'zero streams cannot be accepted as playback');
+  assert.match(zero.stdout, /FIELD_NATIVE_CORPUS_PROOF_MISSING zero_positive_provider_results:tv:/);
+  assert.match(zero.stdout, /FIELD_NATIVE_CORPUS_PROOF_MISSING zero_player_terminals:tv:/);
+  assert.match(zero.stdout, /FIELD_NATIVE_CORPUS_PROOF_MISSING zero_media_verified:tv:/);
+  assert.doesNotMatch(zero.stdout, /FIELD_NATIVE_CORPUS_INFRA_ERROR zero_positive_provider_results/);
+
+  // Genuine missing traversal markers remain infrastructure diagnostics.
+  fs.writeFileSync(zeroLog, `FIELD_NATIVE_CORPUS_BEGIN client=tv fixture=${fixture} providers=1\\n`, 'utf8');
+  const truncated = spawnSync(process.execPath, [collection, fixture, zeroLog], {
+    cwd: root, encoding: 'utf8', timeout: 30000,
+  });
+  assert.notEqual(truncated.status, 0);
+  assert.match(truncated.stdout, /FIELD_NATIVE_CORPUS_INFRA_ERROR missing_end:tv:/);
+  assert.match(truncated.stdout, /FIELD_NATIVE_CORPUS_INFRA_ERROR zero_provider_executions:tv:/);
+
   const decodedFormat = run('video_width=1280 video_height=720 audio_track_count=1');
   assert.match(decodedFormat.collectionOutput, /player_terminals=1 media_verified=1/);
   assert.equal(decodedFormat.observed.status, 0, decodedFormat.collectionOutput);

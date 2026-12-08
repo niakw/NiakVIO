@@ -178,7 +178,19 @@ console.log(
   `executions=${executionCount} positive_results=${positiveResultCount} positive_providers=${positiveProviderCount} ` +
   `player_terminals=${playerTerminalCount} media_verified=${mediaVerifiedCount} problems=${problems.length}`
 );
-for (const problem of problems) console.log(`FIELD_NATIVE_CORPUS_INFRA_ERROR ${problem}`);
+// A complete official app invocation that returns zero streams is an
+// observed extraction/coverage deficit, NOT an infrastructure failure. Keep
+// the production reader gate fail-closed in both cases; only attribution and
+// downstream learning routing change.
+const PROOF_DEFICIT_PREFIXES = [
+  'zero_positive_provider_results:',
+  'zero_player_terminals:',
+  'zero_media_verified:',
+];
+for (const problem of problems) {
+  const proofMissing = PROOF_DEFICIT_PREFIXES.some(prefix => problem.startsWith(prefix));
+  console.log(`FIELD_NATIVE_CORPUS_${proofMissing ? 'PROOF_MISSING' : 'INFRA_ERROR'} ${problem}`);
+}
 
 // Traversal is not functionality. ERROR/SKIPPED/RESULT count=0 prove that a route
 // was visited, but they never prove a provider or the native player works. The

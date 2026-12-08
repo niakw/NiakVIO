@@ -1,3 +1,11 @@
+## 2026-12-08 — Native extraction zero is not an infrastructure outage
+
+- Official Android TV Anikototv finished **five independent anime fixtures**. The official repository/provider loading and app selection succeeded; test runtime completed. All five provider executions returned zero streams (~2s each), no reported runtime exceptions, no player terminal/media, and a fail-closed reader outcome. This is native-observed zero extraction; actual backend/WAF cause remains unproven.
+- The collection analyzer emitted `FIELD_NATIVE_CORPUS_INFRA_ERROR zero_positive_provider_results`, `zero_player_terminals`, and `zero_media_verified` for exactly that case, incorrectly presenting an observable extraction gap as an infrastructure failure.
+- Native corpus analyzer now emits `FIELD_NATIVE_CORPUS_PROOF_MISSING` for those exact three proof deficits, while structural omissions and analyzer errors still emit `FIELD_NATIVE_CORPUS_INFRA_ERROR`. **Exit code and fail-closed playback gate remain unchanged**. This changes attribution, never upgrades a provider.
+- Added executable Node regressions for zero results, missing playback, and genuinely missing run-end/provider execution. The existing official zero sample belongs to an earlier source-pinned run; Learning's native reader sync is scheduled after the run finishes and must import its actual signed artifacts.
+- No provider manifests or JS changed; none of these five failures was promoted to media proof.
+
 ## 2026-12-08 — Fix exact Fast gate regression test after scope change
 
 - The completed CORE Workflow Gate and an automatic Fast lane both failed at a **test-only** IndexError in `provider_fast_repair_separation_test.py`: the preceding causal-census scoping fix correctly changed the guard to include `causal_targets`, but the test still split on the old whole-census string.
