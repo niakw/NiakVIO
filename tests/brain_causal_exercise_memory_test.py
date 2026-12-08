@@ -82,6 +82,37 @@ assert brain.strategy_causal_exercise_observed(v2, REAL_NETWORK, ZERO_DELTA) is 
 assert brain.strategy_causal_exercise_observed(v2, REAL_NETWORK, REAL_DELTA) is True
 assert brain.strategy_causal_exercise_observed(session, {}, {}) is None
 
+# Boolean, fractional and nonnumeric network counts must not claim that a
+# candidate actually exercised its causal mechanism. Missing/malformed
+# telemetry is inconclusive, not positive execution evidence.
+proof_fields = (
+    ("catalogue_inline_token_resolver_v2", "providerRequestCount", False),
+    ("document_request_contract_mining_v2", "providerRequestDelta", True),
+    ("external_player_script_request_bootstrap_v1", "externalScriptBootstrapRequestCount", False),
+    ("player_response_continuation_v1", "playerContinuationRequestCount", False),
+)
+for profile, field, is_delta in proof_fields:
+    for malformed in (True, False, 2.5, "1.5", float("inf"), {}, []):
+        summary = {field: malformed} if not is_delta else {}
+        delta = {field: malformed} if is_delta else {}
+        assert brain.strategy_causal_exercise_observed(
+            profile, summary, delta
+        ) is None,(profile, malformed)
+    summary = {field: 2} if not is_delta else {}
+    delta = {field: 2} if is_delta else {}
+    assert brain.strategy_causal_exercise_observed(profile, summary, delta) is True
+assert brain.strategy_causal_exercise_observed(
+    "player_response_continuation_v1",
+    {"playerContinuationRequestCount": True,
+     "playerContinuationExternalRowExecutedCount": 2},
+) is True
+assert brain.strategy_causal_exercise_observed(
+    "player_response_continuation_v1",
+    {"playerContinuationRequestCount": True,
+     "playerContinuationExternalRowExecutedCount": 0},
+) is None
+
+
 plan = {
     "failureClass": "media_extraction_gap",
     "signature": "player-bootstrap",

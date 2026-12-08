@@ -151,6 +151,24 @@ raw={
     ]},
 }
 safe=san.sanitize(raw)
+# Trust hints for learned skills are not integer/float coercion targets.
+for key, malformed in (
+    ("successCount", True), ("successCount", 2.5),
+    ("successCount", "2"), ("successCount", -1),
+    ("failureCount", True), ("failureCount", "2"),
+    ("failureCount", -1), ("confidence", True),
+    ("confidence", "0.95"), ("confidence", 1.5),
+    ("confidence", float("nan")), ("confidence", float("inf")),
+):
+    invalid=copy.deepcopy(raw)
+    invalid["learnedSkills"]={
+        "forged": {
+            **invalid["learnedSkills"]["trusted-demo"],
+            key: malformed,
+        }
+    }
+    clean=san.sanitize(invalid)
+    assert clean["learnedSkillCount"]==0,(key,malformed,clean["learnedSkills"])
 # Coercible historical values must not silently become executed-negative
 # counts or observed media/identity counters at the Learning -> Repair border.
 # In particular, True cannot become one executed failure before the

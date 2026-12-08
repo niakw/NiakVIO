@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -170,10 +171,17 @@ def sanitize_skill(raw: object) -> dict[str, Any] | None:
     maturity=str(raw.get("maturity") or "experimental")
     if maturity not in {"experimental","candidate","trusted"}:
         maturity="experimental"
-    try:
-        confidence=max(0.0,min(1.0,float(raw.get("confidence") or 0.0)))
-    except (TypeError,ValueError):
-        confidence=0.0
+    confidence=raw.get("confidence")
+    # A validated skill is an actual transferable strategy prior. Do not
+    # coerce True to 1.0 confidence or malformed success counts to success.
+    if type(confidence) not in (int,float) or not math.isfinite(confidence):
+        return None
+    if not 0 <= confidence <= 1:
+        return None
+    for field in ("successCount","failureCount"):
+        count=raw.get(field,0)
+        if type(count) is not int or count < 0 or count > 1000000:
+            return None
     return {
         "id":skill_id,
         "failureClass":failure,
@@ -184,8 +192,8 @@ def sanitize_skill(raw: object) -> dict[str, Any] | None:
         "signatures":clean_list(raw.get("signatures"),96,160),
         "capabilityStrategies":[x.casefold() for x in clean_list(raw.get("capabilityStrategies"),24,96)],
         "observedPipelineStages":[x.casefold() for x in clean_list(raw.get("observedPipelineStages"),24,64)],
-        "successCount":max(0,int(raw.get("successCount") or 0)),
-        "failureCount":max(0,int(raw.get("failureCount") or 0)),
+        "successCount":strict_evidence_count(raw.get("successCount",0)),
+        "failureCount":strict_evidence_count(raw.get("failureCount",0)),
         "validated":True,
         "confidence":confidence,
         "maturity":maturity,

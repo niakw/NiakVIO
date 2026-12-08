@@ -22,7 +22,11 @@ if str(SCRIPTS) not in sys.path:
 from brain_negative_memory_retention import select_bounded_negative_memory
 from brain_observation_memory import merge_observation_fields, observation_timestamp
 from brain_llm_experiment import validated_public_or_empty
-from brain_network_memory import sanitize_network_execution_delta, sanitize_network_execution_summary
+from brain_network_memory import (
+    _strict_integer_telemetry,
+    sanitize_network_execution_delta,
+    sanitize_network_execution_summary,
+)
 from repair_promotion_state import durable_accepted_event, provisional_accepted_event
 from brain_positive_program_memory import learned_skills as positive_program_learned_skills
 from brain_layers.declarative_gap_strategy import synthesize_rows as synthesize_meta_gap_rows
@@ -192,6 +196,14 @@ if not set(STRATEGY_EXECUTION_PROOF).issubset(POST_EXHAUSTION_STRATEGY_PROFILES)
     raise RuntimeError("strategy execution-proof registry escaped installed Brain profiles")
 
 
+def _causal_signal_count(value: object) -> bool | None:
+    """Activity must be a validated exact integer, never bool/float fraction."""
+    if value is None:
+        return None
+    number = _strict_integer_telemetry(value)
+    return number > 0 if number is not None else None
+
+
 def strategy_causal_exercise_observed(
     profile: object,
     network_summary: object,
@@ -211,24 +223,15 @@ def strategy_causal_exercise_observed(
     if proof == "provider_request":
         if not isinstance(network_summary, dict) or "providerRequestCount" not in network_summary:
             return None
-        try:
-            return int(network_summary.get("providerRequestCount") or 0) > 0
-        except (TypeError, ValueError):
-            return None
+        return _causal_signal_count(network_summary["providerRequestCount"])
     if proof == "provider_request_delta":
         if not isinstance(network_delta, dict) or "providerRequestDelta" not in network_delta:
             return None
-        try:
-            return int(network_delta.get("providerRequestDelta") or 0) > 0
-        except (TypeError, ValueError):
-            return None
+        return _causal_signal_count(network_delta["providerRequestDelta"])
     if proof == "external_script_bootstrap_request":
         if not isinstance(network_summary, dict) or "externalScriptBootstrapRequestCount" not in network_summary:
             return None
-        try:
-            return int(network_summary.get("externalScriptBootstrapRequestCount") or 0) > 0
-        except (TypeError, ValueError):
-            return None
+        return _causal_signal_count(network_summary["externalScriptBootstrapRequestCount"])
     if proof == "player_continuation_activity":
         if not isinstance(network_summary, dict):
             return None
@@ -237,13 +240,17 @@ def strategy_causal_exercise_observed(
             and "playerContinuationExternalRowExecutedCount" not in network_summary
         ):
             return None
-        try:
-            return (
-                int(network_summary.get("playerContinuationRequestCount") or 0) > 0
-                or int(network_summary.get("playerContinuationExternalRowExecutedCount") or 0) > 0
+        values = [
+            _causal_signal_count(network_summary[key])
+            for key in (
+                "playerContinuationRequestCount",
+                "playerContinuationExternalRowExecutedCount",
             )
-        except (TypeError, ValueError):
-            return None
+            if key in network_summary
+        ]
+        if True in values:
+            return True
+        return None if None in values else False
     raise RuntimeError(f"unsupported strategy execution proof: {proof}")
 
 
