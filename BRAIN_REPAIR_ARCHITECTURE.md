@@ -1,3 +1,33 @@
+### Causal subfamily scheduling after exact executed player frontier
+
+A static catalog family based on `network_zero_result` can contain different
+causal mechanisms. Previously Fast Repair chose only one Learning oracle per
+static `groupId`, silently deferring a sibling whose **different executor**
+was justified by source-executed Brain/Deep evidence. That prevented the
+corrected Repair→Learning handoff from being exercised, despite a new stable
+method fingerprint.
+
+The Repair causal selector now emits three sanitized labels
+(`executedCausalFailureClass`, `executedCausalSourceProfile`,
+`executedCausalSuccessorProfile`) **only** after its exact child SHA/profile/
+round-joined player progression check. The family scheduler consumes this
+gate-created selection, never an arbitrary provider prompt or HTTP counter.
+It partitions only a current census family by the bounded hash of that triple.
+Members with the same executed method share one oracle; unproven methods
+cannot inherit prior generic family validation or activate siblings.
+When the plan is stale it already falls back to one isolated provider per
+group, and no stale causal grouping is trusted. The existing bounded
+8-cohort default, 1000-provider stress and one-to-three-to-trusted family
+fanout contract remain unchanged.
+
+NiakVIO-TestBench source-pinned run `48029132837` proves that replay of the
+actual Primewire Fast handoff against the documented real Corsflix/Primewire
+static family no longer defers Primewire: two independent oracles replace one
+coarse oracle. A forged successor/missing SHA does not split the family. This
+is **scheduler proof**, not a media repair, permission to promote a provider,
+or evidence that NuvioTV has decoded the correct episode. The final Retest,
+sibling transfer and client playback gates remain separate.
+
 ### Exact rejected-child identity and source-executed player Learning successor
 
 Two distinct Brain evidence boundaries were repaired and regression tested
