@@ -35,9 +35,14 @@ def fixture(images, logs, slug, color, duration):
     folder = images / slug
     folder.mkdir()
     fake_png(folder / 'tv-20261208T123456Z-player-result.png', color)
+    screen = 'tv-20261208T123456Z-player-result.png'
     (logs / f'tv-native-corpus-{slug}.log').write_text(
         'I/NiakvioCorpus: FIELD_NATIVE_PLAYER client=tv fixture=' + slug +
-        ' provider64=bmVrby1zYW1h duration_seconds=' + str(duration) + ' state=ready\n', encoding='utf8')
+        ' provider64=bmVrby1zYW1h duration_seconds=' + str(duration) + ' state=ready\n' +
+        'FIELD_NATIVE_FRONTEND_FOCUS client=tv phase=player-result screenshot=' + screen +
+        ' owner=official_app_foreground observer=bounded_adb_dumpsys ' +
+        'proof_authority=false publication_authority=false raw_title_retained=false\n',
+        encoding='utf8')
 
 
 def run():
@@ -65,6 +70,19 @@ def run():
         fixture(images, workspace, 'ambiguous-attempts', base, '1500.149')
         attempts = workspace / 'tv-native-corpus-ambiguous-attempts.log'
         attempts.write_text(attempts.read_text() * 2, encoding='utf8')
+        # A screenshot can show a readable video-like image, even while the
+        # active foreground has returned to the Android TV launcher.
+        fixture(images, workspace, 'foreign-launcher', base, '1500.149')
+        foreign_log = workspace / 'tv-native-corpus-foreign-launcher.log'
+        foreign_log.write_text(foreign_log.read_text().replace(
+            'owner=official_app_foreground', 'owner=foreign_app_foreground'))
+        fixture(images, workspace, 'unowned-historical', base, '1500.149')
+        unowned_log = workspace / 'tv-native-corpus-unowned-historical.log'
+        unowned_log.write_text(unowned_log.read_text().splitlines()[0] + '\n')
+        fixture(images, workspace, 'timed-out-foreground', base, '1500.149')
+        timed_out = workspace / 'tv-native-corpus-timed-out-foreground.log'
+        timed_out.write_text(timed_out.read_text().replace(
+            'owner=official_app_foreground', 'owner=unknown'))
         bad = images / 'malformed-png'
         bad.mkdir()
         (bad / 'tv-20261208T123456Z-player-result.png').write_bytes(b'not-a-png')
@@ -78,7 +96,7 @@ def run():
         assert report['proofAuthority'] is False
         assert report['publicationAuthority'] is False
         assert report['rawAddressRetained'] is False
-        assert len(report['observations']) == 9, report
+        assert len(report['observations']) == 12, report
         pairs = report['suspectedPairs']
         assert len(pairs) == 1, pairs
         assert {pairs[0]['fixtureA'], pairs[0]['fixtureB']} == {'one', 'two'}, pairs
@@ -90,9 +108,17 @@ def run():
         for name in ('stale-surface', 'other-provider', 'ambiguous-attempts'):
             assert by_name[name]['observability'] == 'unbound_to_current_fixture', by_name[name]
             assert by_name[name]['durationSeconds'] is None, by_name[name]
+        assert by_name['one']['foregroundOwner'] == 'official_app_foreground'
+        assert by_name['two']['foregroundOwner'] == 'official_app_foreground'
+        assert by_name['foreign-launcher']['foregroundOwner'] == 'foreign_app_foreground'
+        assert by_name['foreign-launcher']['observability'] == 'foreign_app_surface'
+        assert by_name['unowned-historical']['foregroundOwner'] == 'not_observed'
+        assert by_name['unowned-historical']['observability'] == 'foreground_unverified'
+        assert by_name['timed-out-foreground']['foregroundOwner'] == 'unknown'
+        assert by_name['timed-out-foreground']['observability'] == 'foreground_unverified'
         assert not report['screenshotContentPersisted']
         assert all(not set(o).intersection({'_whole', '_active'}) for o in report['observations'])
-        print('NATIVE_VISUAL_PROBE_TEST_OK fixtures=9 suspected_pairs=1 authority=false')
+        print('NATIVE_VISUAL_PROBE_TEST_OK fixtures=12 suspected_pairs=1 foreign_screen_excluded=true authority=false')
 
         # Pass markers through the ACTUAL Brain script, not a local reimplementation.
         # All rows are diagnostic-only; invalid decimals, booleans and duplicate
