@@ -390,6 +390,28 @@ for fixture in "${FIXTURES[@]}"; do
   fi
 done
 
+# Cross-fixture visual fingerprinting is a DIAGNOSTIC on official ADB
+# player-result screenshots. It may flag possible content reuse, but can
+# neither verify decoding/identity nor grant any publication authority.
+if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "fixture" ]]; then
+  VISUAL_LOG="$EVIDENCE_ROOT/visual-diagnosis.log"
+  if python3 "$NIAKVIO/scripts/native_tv_visual_probe.py" \
+      --root "$EVIDENCE_ROOT" --logs-dir "$WORKSPACE" \
+      --provider "$TARGET_PROVIDER" --output "$EVIDENCE_ROOT/visual-diagnosis.json" \
+      > "$VISUAL_LOG" 2>&1; then
+    cat "$VISUAL_LOG"
+    # Preserve the bounded/sanitized classification in the exact fixture logs
+    # consumed by the Brain (not just in ephemeral workflow stdout).
+    for visual_fixture in "${FIXTURES[@]}"; do
+      if [[ -f "$WORKSPACE/tv-native-corpus-${visual_fixture}.log" ]]; then
+        cat "$VISUAL_LOG" >> "$WORKSPACE/tv-native-corpus-${visual_fixture}.log"
+      fi
+    done
+  else
+    echo "FIELD_NATIVE_VISUAL_DIAGNOSIS provider=$TARGET_PROVIDER status=observer_failed proof_authority=false"
+  fi
+fi
+
 LOGS=("${WORKSPACE}"/tv-native-corpus-*.log)
 MATRIX_STATUS=0
 MATRIX_FIXTURE_ARGS=()
