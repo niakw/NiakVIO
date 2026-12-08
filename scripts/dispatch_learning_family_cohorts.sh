@@ -38,6 +38,12 @@ family_deferred=0
   if [ -s "$learning_memory" ]; then
     planner_args+=(--learning-memory "$learning_memory")
   fi
+  # The first-stage Learning causal selector already bound generated and
+  # executed child SHA-256. Preserve its method identity when assigning
+  # independent family oracles; do not re-group on mere zero-stream status.
+  if [ -n "$LEARNING_SELECTION" ] && [ -s "$LEARNING_SELECTION" ]; then
+    planner_args+=(--selection "$LEARNING_SELECTION")
+  fi
   if [ "$FORCE_MODE" = "true" ]; then
     planner_args+=(--max-family-providers 1)
   fi

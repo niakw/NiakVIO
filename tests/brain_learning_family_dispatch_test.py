@@ -63,6 +63,87 @@ assert out["trustedFanoutCohortCount"]==0,out
 assert out["safety"]["providerMutationAuthority"] is False
 assert out["safety"]["publicationAuthority"] is False
 
+
+# A current Fast cohort may share a static "zero streams" signature but have
+# two DISTINCT causal methods. The exact executed source-owned player document
+# successor must not be postponed behind an unrelated generic chain oracle.
+def causal_selection(rows):
+    return {"schemaVersion": 1, "eligible": rows}
+
+METHOD = {
+    "executedCausalFailureClass": "media_extraction_gap",
+    "executedCausalSourceProfile": "search_contract_inference_v1",
+    "executedCausalSuccessorProfile": "document_request_contract_mining_v2",
+}
+coarse_family_plan = {
+    "sourceRunId": "r1",
+    "groups": [{
+        "groupId": "terminal-extraction|mixed_embed_resolver|issue:network_zero_result|depth:chain",
+        "repairScope": "terminal-extraction",
+        "capabilityStrategy": "mixed_embed_resolver",
+        "runtimeFamilySignature": "mixed_embed_resolver",
+        "providers": ["a", "b", "c"],
+    }],
+}
+observed_selection = causal_selection([
+    {"provider": "a", "fingerprint": "a" * 64, **METHOD},
+    {"provider": "b", "fingerprint": "b" * 64},
+    {"provider": "c", "fingerprint": "c" * 64},
+])
+unsplit = mod.plan(["a", "b", "c"], coarse_family_plan, status, max_cohorts=8)
+assert unsplit["familyCount"] == 1 and unsplit["cohortCount"] == 1, unsplit
+split = mod.plan(
+    ["a", "b", "c"], coarse_family_plan, status, max_cohorts=8,
+    learning_selection=observed_selection,
+)
+assert split["familyCount"] == 2 and split["cohortCount"] == 2, split
+assert split["sourceExecutedCausalProviderCount"] == 1, split
+assert set(split["selectedProviders"]) == {"a", "b"}, split
+assert split["deferredProviders"] == ["c"], split
+split_causal = next(row for row in split["cohorts"] if row["provider"] == "a")
+assert split_causal["causalSuccessorProfile"] == "document_request_contract_mining_v2"
+assert split_causal["familyTransferMode"] == "oracle-only"
+assert all(row["cohortProviderCount"] == 1 for row in split["cohorts"])
+
+# A sibling with the *same* attested source + next executor shares one
+# causal oracle: it is not independently promoted just to fill a quota.
+matching = causal_selection([
+    {"provider": "a", "fingerprint": "a" * 64, **METHOD},
+    {"provider": "b", "fingerprint": "b" * 64, **METHOD},
+    {"provider": "c", "fingerprint": "c" * 64},
+])
+same_method = mod.plan(
+    ["a", "b", "c"], coarse_family_plan, status,
+    learning_selection=matching, max_cohorts=8,
+)
+assert same_method["familyCount"] == 2, same_method
+assert "b" in same_method["deferredProviders"] and "c" in same_method["selectedProviders"], same_method
+
+# Do not let unsupported/forged metadata, invalid digests or extra providers
+# broaden an oracle, or let old census grouping override current authority.
+for invalid in (
+    {"provider": "unknown", "fingerprint": "a" * 64, **METHOD},
+    {"provider": "a", "fingerprint": "INVALID", **METHOD},
+    {"provider": "a", "fingerprint": "a" * 64,
+     **{**METHOD, "executedCausalSuccessorProfile": "unregistered_executor_v1"}},
+    {"provider": "a", "fingerprint": "a" * 64,
+     **{**METHOD, "executedCausalSourceProfile": "untrusted_script_v1"}},
+    {"provider": "a", "fingerprint": "a" * 64,
+     **{**METHOD, "executedCausalFailureClass": "search_gap"}},
+):
+    rejected = mod.plan(
+        ["a", "b", "c"], coarse_family_plan, status,
+        learning_selection=causal_selection([invalid]),
+    )
+    assert rejected["familyCount"] == 1, (invalid, rejected)
+assert mod.plan(
+    ["a", "b", "c"], {**coarse_family_plan, "sourceRunId": "old"}, status,
+    learning_selection=observed_selection,
+)["sourceExecutedCausalProviderCount"] == 0
+assert 'planner_args+=(--selection "$LEARNING_SELECTION")' in (
+    ROOT / "scripts/dispatch_learning_family_cohorts.sh"
+).read_text(encoding="utf-8")
+
 # Bounded dispatch: even 1000 already-causally-eligible providers in 20
 # independent families dispatch at most 8 family oracles in one Fast handoff.
 large=[f"p{i:04d}" for i in range(1000)]

@@ -700,6 +700,16 @@ document_brain["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"] = [
 ]
 document_selection = module.select(document_brain, ledger, ["demo"])
 assert document_selection["eligibleProviders"] == ["demo"], document_selection
+assert {
+    key: document_selection["eligible"][0][key]
+    for key in ("executedCausalFailureClass", "executedCausalSourceProfile",
+                "executedCausalSuccessorProfile")
+} == {
+    "executedCausalFailureClass": "media_extraction_gap",
+    "executedCausalSourceProfile": "search_contract_inference_v1",
+    "executedCausalSuccessorProfile": "document_request_contract_mining_v2",
+}
+assert "executedCausalSuccessorProfile" not in first["eligible"][0]
 document_fp = document_selection["eligible"][0]["fingerprint"]
 assert len(document_fp) == 64
 assert document_fp != script_selection["eligible"][0]["fingerprint"]

@@ -702,6 +702,20 @@ def select(
             "provider": provider,
             "fingerprint": fingerprint,
             "signatureHash": signature_hash,
+            # Only the source-executed, digest-matched player successor may
+            # define a distinct causal dispatch family downstream. A generic
+            # plan fingerprint or raw network counters never acquire it.
+            **({
+                "executedCausalFailureClass": _stable_text(
+                    brain["learningPreferredHandoffs"][provider].get("failureClass"), 96
+                ),
+                "executedCausalSourceProfile": _stable_text(
+                    brain["learningPreferredHandoffs"][provider].get("sourceProfile"), 96
+                ),
+                "executedCausalSuccessorProfile": _stable_text(
+                    brain["learningPreferredHandoffs"][provider].get("profile"), 96
+                ),
+            } if successor else {}),
         })
 
     providers = [row["provider"] for row in eligible]

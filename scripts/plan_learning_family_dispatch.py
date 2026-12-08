@@ -196,6 +196,60 @@ def status_rank(row: dict[str, Any]) -> int:
     }.get(status, 5)
 
 
+# A causal-family split is scheduling only, and the input originates from the
+# exact executed Repair -> Learning selector, not arbitrary catalogue grouping.
+# Never split a family on request counters or a non-executable plan label.
+_CANDIDATE_PLAYER_SUCCESSORS = frozenset({
+    "document_request_contract_mining_v2",
+    "external_player_script_request_bootstrap_v1",
+    "player_response_continuation_v1",
+})
+_CAUSAL_SOURCE_PROFILES = frozenset({
+    "search_contract_inference_v1",
+    "search_response_route_binding_v1",
+    "proven_route_terminal_traversal_v1",
+    "identity_alias_search_traversal_v1",
+    "chain_terminal_extractor_v1",
+    "adaptive_runtime_recovery",
+    "external_player_script_request_bootstrap_v1",
+    "player_response_continuation_v1",
+})
+
+
+def selected_causal_methods(
+    selection: dict[str, Any] | None, eligible: list[str],
+) -> dict[str, tuple[str, str, str]]:
+    """Read allowlisted causal *selection* metadata, never grant proof authority.
+
+    The upstream Learning dispatch gate creates these fields only after its
+    matching executed child SHA/round/profile check. Unauthenticated generic
+    plans and malformed fields do not partition a family.
+    """
+    if not isinstance(selection, dict) or type(selection.get("schemaVersion")) is not int:
+        return {}
+    allowed = set(eligible)
+    out: dict[str, tuple[str, str, str]] = {}
+    raw = selection.get("eligible")
+    if not isinstance(raw, list):
+        return out
+    for row in raw[:128]:
+        if not isinstance(row, dict):
+            continue
+        provider = canon(row.get("provider"))
+        fingerprint = str(row.get("fingerprint") or "").strip().casefold()
+        failure = str(row.get("executedCausalFailureClass") or "").strip().casefold()
+        source = str(row.get("executedCausalSourceProfile") or "").strip().casefold()
+        successor = str(row.get("executedCausalSuccessorProfile") or "").strip().casefold()
+        if (provider not in allowed or provider in out
+                or len(fingerprint) != 64 or any(ch not in "0123456789abcdef" for ch in fingerprint)
+                or failure != "media_extraction_gap"
+                or source not in _CAUSAL_SOURCE_PROFILES
+                or successor not in _CANDIDATE_PLAYER_SUCCESSORS):
+            continue
+        out[provider] = (failure, source, successor)
+    return out
+
+
 def plan(
     providers: list[str],
     batch_plan: dict[str, Any],
@@ -204,6 +258,7 @@ def plan(
     max_cohorts: int = 8,
     max_family_providers: int = 8,
     learning_memory: dict[str, Any] | None = None,
+    learning_selection: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     eligible = []
     seen: set[str] = set()
@@ -238,6 +293,12 @@ def plan(
                 if provider and provider not in group_by_provider:
                     group_by_provider[provider] = family
 
+    # Only current, exact-census family groupings may be divided by a
+    # source-executed causal method. A stale plan already isolates providers.
+    causal_methods = (
+        selected_causal_methods(learning_selection, eligible)
+        if plan_current else {}
+    )
     families: dict[str, list[str]] = {}
     family_meta: dict[str, dict[str, Any]] = {}
     for provider in eligible:
@@ -252,6 +313,20 @@ def plan(
                 "runtimeFamilySignature": "provider-local",
             }
         key = str(family["groupId"] or f"provider-local:{provider}")
+        method = causal_methods.get(provider)
+        if method:
+            # Siblings with the *same* executed successor share an oracle;
+            # siblings whose only similarity is a zero-stream symptom do not.
+            method_hash = hashlib.sha256(
+                "|".join(method).encode("ascii")
+            ).hexdigest()[:16]
+            key += "|causal-method:" + method_hash
+            family = {
+                **family,
+                "groupId": key,
+                "causalSuccessorProfile": method[2],
+                "causalSourceProfile": method[1],
+            }
         families.setdefault(key, []).append(provider)
         family_meta[key] = family
 
@@ -337,6 +412,7 @@ def plan(
         "batchPlanCurrent": plan_current,
         "eligibleProviderCount": len(eligible),
         "familyCount": len(candidates),
+        "sourceExecutedCausalProviderCount": len(causal_methods),
         "maxCohorts": limit,
         "maxFamilyProviders": max(1, min(int(max_family_providers), 32)),
         "cohortCount": len(cohorts),
@@ -366,6 +442,7 @@ def main() -> int:
     parser.add_argument("--max-cohorts", type=int, default=8)
     parser.add_argument("--max-family-providers", type=int, default=8)
     parser.add_argument("--learning-memory", type=Path, default=None)
+    parser.add_argument("--selection", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -379,6 +456,11 @@ def main() -> int:
         learning_memory=(
             load(args.learning_memory)
             if args.learning_memory is not None and args.learning_memory.is_file()
+            else {}
+        ),
+        learning_selection=(
+            load(args.selection)
+            if args.selection is not None and args.selection.is_file()
             else {}
         ),
     )
