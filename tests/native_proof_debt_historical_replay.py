@@ -17,15 +17,30 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HISTORICAL_RUN = 48079287382
-HISTORICAL_SHA = "23e0bebe0d0368ba67f380a982ca3013543c95c4"
-# Exact expected cohorts and minimal observed evidence; do not infer success.
-COHORTS = {
-    "neko-sama": ("high-school-of-the-dead-2010-s01e01", "boruto-naruto-next-generations-2017-s01e01"),
-    "purstream": ("health-movie-157336", "inception-2010", "fallout-2024-s01e01"),
-    "french-manga": ("health-anime-95479-s1e1", "boruto-naruto-next-generations-2017-s01e01"),
-    "kurage": ("black-clover-2017-s01e01", "boruto-naruto-next-generations-2017-s01e01",
-               "jujutsu-kaisen-2020-s01e01", "maid-sama-2010-s01e01"),
+# Finished native executions only. Exact source SHA + literal fixture census
+# prevent accidental comparison with current unexecuted JS or a different run.
+PROVEN_RUNS = {
+    48079287382: {
+        "sourceSha": "23e0bebe0d0368ba67f380a982ca3013543c95c4",
+        "cohorts": {
+            "neko-sama": ("high-school-of-the-dead-2010-s01e01", "boruto-naruto-next-generations-2017-s01e01"),
+            "purstream": ("health-movie-157336", "inception-2010", "fallout-2024-s01e01"),
+            "french-manga": ("health-anime-95479-s1e1", "boruto-naruto-next-generations-2017-s01e01"),
+            "kurage": ("black-clover-2017-s01e01", "boruto-naruto-next-generations-2017-s01e01",
+                       "jujutsu-kaisen-2020-s01e01", "maid-sama-2010-s01e01"),
+        },
+    },
+    48096224489: {
+        "sourceSha": "02f6524228690d15fddde1386030525d30d93cc9",
+        # French-Manga runner stopped during Kotlin compilation; no artifact.
+        "cohorts": {
+            "neko-sama": ("high-school-of-the-dead-2010-s01e01", "super-dragon-ball-heroes-2018-s01e01"),
+            "purstream": ("health-movie-157336", "the-queen-s-gambit-2020-s01e01",
+                         "the-wolf-of-wall-street-2013"),
+            "kurage": ("black-clover-2017-s01e01", "dr-stone-2019-s01e01",
+                       "super-dragon-ball-heroes-2018-s01e01"),
+        },
+    },
 }
 SHA40 = re.compile(r"[0-9a-f]{40}\Z")
 
@@ -35,15 +50,16 @@ def require(ok: bool, message: str) -> None:
         raise AssertionError(message)
 
 
-def replay(provider: str, archive: Path, scratch: Path) -> dict:
-    fixtures = COHORTS[provider]
-    folder = archive / f"native-corpus-tv-{provider}-global-all-{HISTORICAL_RUN}"
+def replay(provider: str, archive: Path, scratch: Path, *,
+           source_run: int, source_sha: str, fixtures: tuple[str, ...]) -> dict:
+    folder = archive / f"native-corpus-tv-{provider}-global-all-{source_run}"
     original = folder / "native-evidence" / "tv"
     require(original.is_dir(), f"{provider}: missing original official TV evidence")
     copy_logs = scratch / f"{provider}-logs"
     copy_logs.mkdir()
     logfiles = []
     observed_join_stages = {}
+    recovered_context_markers = 0
     for fixture in fixtures:
         original_log = folder / f"tv-native-corpus-{fixture}.log"
         original_sidecar = original / fixture / "provider-identity.json"
@@ -51,7 +67,7 @@ def replay(provider: str, archive: Path, scratch: Path) -> dict:
                 f"{provider}: incomplete historical fixture {fixture}")
         sidecar = json.loads(original_sidecar.read_text(encoding="utf-8"))
         require(sidecar.get("schemaVersion") == 1
-                and sidecar.get("sourceNiakvioSha") == HISTORICAL_SHA
+                and sidecar.get("sourceNiakvioSha") == source_sha
                 and sidecar.get("provider", "").casefold() == provider
                 and sidecar.get("fixture") == fixture
                 and sidecar.get("proofAuthority") is False
@@ -68,7 +84,27 @@ def replay(provider: str, archive: Path, scratch: Path) -> dict:
         require(stage is not None, f"{provider}: missing exact join failure stage")
         observed_join_stages[fixture] = stage.group(1)
         copied = copy_logs / original_log.name
-        # The original log is held immutable in the downloaded artifact.
+        # Reconstruct only MISSING diagnostic markers from the same
+        # source-pinned, private sidecar that the actual native runner wrote.
+        # The old adaptive runner forgot to deliver them to rotated fixture
+        # logs; this copies no signed URL and grants no playback authority.
+        if "FIELD_NATIVE_NODE_CONTEXT_DIFF " not in original_text:
+            emitted = subprocess.run(
+                ["python3", str(ROOT / "scripts/emit_native_node_context_marker.py"),
+                 "--sidecar", str(original_sidecar), "--provider", provider,
+                 "--fixture", fixture, "--source-sha", source_sha],
+                cwd=ROOT, capture_output=True, text=True, timeout=15, check=False,
+            )
+            marker = emitted.stdout.strip()
+            require(emitted.returncode == 0 and
+                    marker.startswith("FIELD_NATIVE_NODE_CONTEXT_DIFF client=tv ") and
+                    "raw_address_retained=false" in marker and
+                    "publication_authority=false" in marker,
+                    f"{provider}: unsafe original context marker reconstruction")
+            if " state=unavailable " not in f" {marker} ":
+                original_text += "\\n" + marker + "\\n"
+                recovered_context_markers += 1
+        # Preserve the downloaded original log as an immutable archive.
         copied.write_text(original_text, encoding="utf-8")
         logfiles.append(copied)
 
@@ -141,6 +177,8 @@ def replay(provider: str, archive: Path, scratch: Path) -> dict:
         "strictIdentityJoinIncomplete": data["nativeIdentityJoinIncomplete"],
         "contentProofDebts": len(tasks),
         "visualReuseSuspected": data.get("nativeVisualReuseSuspected"),
+        "nodeContextMarkersRecovered": recovered_context_markers,
+        "nodeContextDiagnosticsObserved": data.get("nativeNodeContextDiagnosticObserved"),
         "blockingStages": sorted(set(observed_join_stages.values())),
         "proofAuthority": False,
         "newNativePlaybackCertified": False,
@@ -154,21 +192,25 @@ def main() -> None:
     p.add_argument("--source-run", type=int, required=True)
     p.add_argument("--source-sha", required=True)
     args = p.parse_args()
-    require(args.source_run == HISTORICAL_RUN
-            and args.source_sha == HISTORICAL_SHA
-            and SHA40.fullmatch(args.source_sha) is not None,
+    pinned = PROVEN_RUNS.get(args.source_run)
+    require(pinned is not None and
+            args.source_sha == pinned["sourceSha"] and
+            SHA40.fullmatch(args.source_sha) is not None,
             "historical run/source mismatch")
     with tempfile.TemporaryDirectory(prefix="niakvio-native-brain-replay-") as directory:
         root = Path(directory)
-        results = [replay(provider, args.archive_root, root)
-                   for provider in COHORTS]
+        results = [replay(provider, args.archive_root, root,
+                          source_run=args.source_run, source_sha=args.source_sha,
+                          fixtures=fixtures)
+                   for provider, fixtures in pinned["cohorts"].items()]
     # No URLs, signatures, media content, filenames or key material.
     for row in results:
         print("FIELD_NATIVE_REAL_ARTIFACT_BRAIN_REPLAY " +
               " ".join(f"{key}={','.join(v) if isinstance(v, list) else str(v).lower() if isinstance(v, bool) else v}"
                        for key, v in row.items()))
-    print("FIELD_NATIVE_REAL_ARTIFACT_BRAIN_SUMMARY providers=4 "
+    print(f"FIELD_NATIVE_REAL_ARTIFACT_BRAIN_SUMMARY source_run={args.source_run} providers={len(results)} "
           f"fixtures={sum(x['historicalFixtures'] for x in results)} "
+          f"context_markers_recovered={sum(x['nodeContextMarkersRecovered'] for x in results)} "
           f"proof_debts={sum(x['contentProofDebts'] for x in results)} "
           "source=pinned_completed_native_artifacts current_native_playback=false "
           "publication_authority=false certified_repairs=0")
