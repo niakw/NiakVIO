@@ -1,3 +1,44 @@
+### Source-child-bound causal successor before generic variants exhaust (2026-12-08)
+
+On real 67movies Fast artefacts `48048881191`/`48050907647`, Deep
+generated and actually exercised a `search_contract_inference_v1` child
+that reached an HTML player and revealed same-origin script resources.
+It produced a strictly sanitized
+`external_player_script_request_bootstrap_v1` follow-up, but the
+cross-wave registry carried only the child bytes. Later Brain planning
+rotated generic `adaptive_runtime_recovery` and eventually
+`player_media_extractor_v1`; **zero provider repairs** were accepted.
+
+The Brain now binds an *inert causal-successor descriptor* to the
+nonpublishable, SHA-256-verified cross-wave child. Admission requires
+one exact source generated attempt + one Deep exploration result
+with matching child digest, source profile and round; an actually
+observed HTML player, positive player/script resource deltas,
+same-origin `src_attribute`, zero script bootstrap requests and
+nonincreasing identity contradictions. No inherited published-parent
+authority or direct publication can result. Malformed counts,
+missing player responses, unbound profile, mismatched digest,
+bad identity and source drift fail closed.
+
+At the next eligible one-hop replay, Python passes a bounded,
+allowlisted descriptor through `_planner_candidate`, Node Brain
+selects the installed source-attested script executor immediately
+(subject to profile-specific executed negative memory and the existing
+FORCE/positive-program ordering), and `_plan_snapshot` retains
+that decision so the shared runtime generator also preserves the
+player-owning resolver and source request recipes. This closes the
+previous gap between **selection** and **generation** without
+patching any provider JS.
+
+Independent exact-source NiakVIO-TestBench `48054243385` passed
+generated/explored child lineage, source-bound Node planner selection,
+negative controls, Python plan serialization and the actual
+`_adaptive_runtime_options` stage on controlled routes. These
+are Brain implementation gates: zero newly certified media,
+zero official NuvioTV decoding, no production manifest writes.
+A real multi-provider, current-source live Deep replay remains the
+separate functionality and identity gate.
+
 ### One-hop cross-wave replay and actual 67movies Learning handoff (2026-12-08)
 
 A real Fast cohort `48048881191` exposed redundant sandbox overlay:
