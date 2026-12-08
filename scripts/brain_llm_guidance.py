@@ -58,8 +58,39 @@ def sanitize(rows:list[dict[str,Any]],*,source_sha:str,brain_llm_sha:str,min_con
   if key in seen:continue
   seen.add(key);guidance.append({"providerId":provider,"failureClass":failure,"targetLayer":"provider","strategy":strategy,"profile":profile,"confidence":round(confidence,6),"priorOnly":True,"experiment":experiment,"experimentFingerprint":fp})
  return {"schemaVersion":2,"sourceSha":source_sha,"brainLlmSha":brain_llm_sha,"publicationAuthority":False,"directMutationAuthority":False,"proofAuthority":False,"rawMutationContentRetained":False,"minConfidence":min_confidence,"providerCount":len({r["providerId"] for r in guidance}),"rows":guidance}
+def rejection_reason(row:Any,min_confidence:float)->str:
+ # Emit only a bounded reason code, never Qwen text or source content.
+ if not isinstance(row,dict) or row.get("ok") is not True:
+  return "upstream_model_error"
+ provider=canon(row.get("provider"));proposal=row.get("proposal")
+ if not provider or not PROVIDER_ID.fullmatch(provider) or not isinstance(proposal,dict) or canon(proposal.get("provider_id"))!=provider:
+  return "provider_binding_rejected"
+ strategy=canon(proposal.get("strategy"))
+ if strategy not in STRATEGY_TO_PROFILE:
+  return "unmapped_strategy"
+ if canon(proposal.get("target_layer"))!="provider":
+  return "non_provider_layer"
+ if _finite_confidence(proposal.get("confidence"))<min_confidence:
+  return "low_confidence"
+ if proposal.get("abstain") is not False:
+  return "abstained_or_missing_boolean"
+ if "experiment" in proposal and not isinstance(proposal["experiment"],dict):
+  return "invalid_experiment"
+ try:from_proposal(proposal.get("experiment"),strategy=strategy)
+ except (TypeError,ValueError):return "invalid_experiment"
+ return "eligible_or_duplicate"
+
 def main():
  p=argparse.ArgumentParser();p.add_argument("--input",type=Path,required=True);p.add_argument("--output",type=Path,required=True);p.add_argument("--source-sha",required=True);p.add_argument("--brain-llm-sha",required=True);p.add_argument("--min-confidence",type=float,default=.8);a=p.parse_args()
  if not math.isfinite(a.min_confidence) or not 0<=a.min_confidence<=1:raise SystemExit("--min-confidence must be between 0 and 1")
- report=sanitize(load_jsonl(a.input),source_sha=a.source_sha,brain_llm_sha=a.brain_llm_sha,min_confidence=a.min_confidence);a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8");print(f"FIELD_BRAIN_LLM_GUIDANCE providers={report['providerCount']} rows={len(report['rows'])} experiments={len(report['rows'])} brain_llm_sha={report['brainLlmSha'][:12]}");return 0
+ raw_rows=load_jsonl(a.input)
+ report=sanitize(raw_rows,source_sha=a.source_sha,brain_llm_sha=a.brain_llm_sha,min_confidence=a.min_confidence)
+ a.output.parent.mkdir(parents=True,exist_ok=True)
+ a.output.write_text(json.dumps(report,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
+ from collections import Counter
+ reasons=Counter(rejection_reason(row,a.min_confidence) for row in raw_rows)
+ safe_counts=",".join(f"{key}:{reasons[key]}" for key in sorted(reasons)) or "none"
+ print(f"FIELD_BRAIN_LLM_GUIDANCE_FILTER input={len(raw_rows)} accepted={len(report['rows'])} reasons={safe_counts} private_content_retained=false")
+ print(f"FIELD_BRAIN_LLM_GUIDANCE providers={report['providerCount']} rows={len(report['rows'])} experiments={len(report['rows'])} brain_llm_sha={report['brainLlmSha'][:12]}")
+ return 0
 if __name__=="__main__":raise SystemExit(main())
