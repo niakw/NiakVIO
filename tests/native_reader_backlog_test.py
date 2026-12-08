@@ -114,7 +114,7 @@ assert "FIELD_NATIVE_READER_MEMORY_SYNC concurrent_write=true" in writer_step
 # trailing 'fi' made the workflow red *after* publication. Static substring
 # checks missed it. Parse the actual Bash step, not a rewritten mock body.
 import textwrap
-writer_script = writer_step.split("        run: |\\n", 1)[1]
+writer_script = writer_step.split("        run: |\n", 1)[1]
 writer_script = textwrap.dedent(writer_script)
 syntax = subprocess.run(
     ["bash", "-n"], input=writer_script, text=True, capture_output=True,
