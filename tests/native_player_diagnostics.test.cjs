@@ -76,4 +76,21 @@ const animeSignature = readerSignature({ state: 'error', failureStage: 'http_acc
 assert.equal(tvSignature, 'tv:playback_http_access:403:ERROR_CODE_IO_BAD_HTTP_STATUS:zipdisk.example');
 assert.equal(animeSignature, 'anime:playback_http_access:403:ERROR_CODE_IO_BAD_HTTP_STATUS:zipdisk.example');
 assert.notEqual(tvSignature, animeSignature);
+
+// Actual sanitized NuvioTV French-Manga/Sword Art Online S1E1 case from 48063514670:
+// observed player duration=6048.042s, expected episode=24m. Old generated
+// Kotlin reported READY; new runtime codegen must emit duration_conflict.
+const overlongTv = {
+  client: 'tv', requestType: 'anime', state: 'duration_conflict',
+  failureStage: 'duration_identity_upper', durationSeconds: 6048.042,
+  videoWidth: 864, videoHeight: 488, httpStatus: 0,
+};
+assert.equal(readerFailureClass(overlongTv), 'playback_duration_identity_unverified');
+assert.equal(readerFailureDomain(overlongTv), 'unresolved_media');
+assert.equal(providerMutationEligible(overlongTv), false);
+assert.equal(isReaderFailure(overlongTv), true);
+assert.equal(readerFailureClass({ ...overlongTv, client: 'mobile' }), 'playback_duration_identity_unverified');
+assert.equal(readerFailureClass({ ...overlongTv, state: 'ready' }), 'playback_duration_identity_unverified');
+assert.equal(readerFailureClass({ ...overlongTv, state: 'ready', failureStage: 'none', durationSeconds: 1440 }), 'healthy');
+
 console.log('native player diagnostics taxonomy tests passed');

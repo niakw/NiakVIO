@@ -17,6 +17,7 @@ const READER_FAILURE_CLASSES = Object.freeze({
   player_setup: 'playback_runtime_setup',
   player: 'playback_player_error',
   duration_identity: 'short_media',
+  duration_identity_upper: 'playback_duration_identity_unverified',
   duration_unknown: 'playback_duration_unknown',
 });
 
@@ -46,6 +47,7 @@ const UNRESOLVED_MEDIA_FAILURE_CLASSES = new Set([
   'playback_subtitle_tracks_unverified',
   'playback_subtitle_languages_unverified',
   'playback_telemetry_unresolved',
+  'playback_duration_identity_unverified',
 ]);
 
 const HARNESS_OBSERVATION_FAILURE_CLASSES = new Set([
@@ -114,6 +116,7 @@ function readerFailureClass(row = {}) {
   // A nominal READY event cannot override a *typed* terminal failure.
   if (state === 'short_media') return 'short_media';
   if (state === 'duration_unknown') return 'playback_duration_unknown';
+  if (state === 'duration_conflict') return 'playback_duration_identity_unverified';
   // Official Android TV timed out waiting for LastPlaybackDiagnostics, but
   // emitted no player HTTP/load/video telemetry. This cannot distinguish
   // a stuck player route/observer from a stalled HLS segment. Do not assign

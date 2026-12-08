@@ -36,6 +36,10 @@ assert "Screen.Player.createRoute" in tv
 assert "LastPlaybackDiagnostics" in tv
 assert "PlayerSettingsDataStore" in tv
 assert "nuvio-tv-production" in tv
+assert "durationOverlong" in tv
+assert "durationSeconds / expected > 1.8" in tv
+assert 'durationOverlong -> NativePlayerProbe("duration_conflict"' in tv
+assert '"duration_identity_upper"' in tv
 assert "rows.take(3)" in tv
 assert "probeNativePlayer(row.url, row.headers, row.type, 137, fixtureSlug)" in tv
 assert "probeNativePlayer(row.url, row.headers, row.type, 137)" not in tv

@@ -357,8 +357,15 @@ TV_HELPERS = PROBE_MODEL + r'''
             val shortMedia = durationSeconds != null && (
                 durationSeconds < 60.0 || (expected != null && durationSeconds / expected < 0.55)
             )
+            // A 100-minute timeline for a 24-minute episode is not verified
+            // episode playback, even when LastPlaybackDiagnostics says Played.
+            // This is a conservative identity/telemetry conflict, not proof
+            // of wrong content or provider ownership without terminal media.
+            val durationOverlong = durationSeconds != null && expected != null &&
+                durationSeconds / expected > 1.8
             val result = when {
                 shortMedia -> NativePlayerProbe("short_media", "nuvio-tv-production", "", "", 0, "duration_identity", diagnostics.host.ifBlank { host }, durationSeconds)
+                durationOverlong -> NativePlayerProbe("duration_conflict", "nuvio-tv-production", "", "", 0, "duration_identity_upper", diagnostics.host.ifBlank { host }, durationSeconds)
                 diagnostics.result.startsWith("Played", ignoreCase = true) || diagnostics.firstFrameMs >= 0L ->
                     NativePlayerProbe("ready", "nuvio-tv-production", "", "", 0, "none", diagnostics.host.ifBlank { host }, durationSeconds)
                 diagnostics.result.startsWith("Error", ignoreCase = true) ->
@@ -532,8 +539,11 @@ MOBILE_HELPERS = PROBE_MODEL + r'''
             val shortMedia = durationSeconds != null && (
                 durationSeconds < 60.0 || (expected != null && durationSeconds / expected < 0.55)
             )
+            val durationOverlong = durationSeconds != null && expected != null &&
+                durationSeconds / expected > 1.8
             val result = when {
                 terminalState == "success" && shortMedia -> NativePlayerProbe("short_media", "nuvio-mobile-production", "", "", 0, "duration_identity", host, durationSeconds)
+                terminalState == "success" && durationOverlong -> NativePlayerProbe("duration_conflict", "nuvio-mobile-production", "", "", 0, "duration_identity_upper", host, durationSeconds)
                 terminalState == "success" && snapshot?.isEnded == true -> NativePlayerProbe("ended", "nuvio-mobile-production", "", "", 0, "none", host, durationSeconds)
                 terminalState == "success" && snapshot != null && !snapshot.isLoading && (snapshot.isPlaying || snapshot.positionMs > 0L || (snapshot.videoWidth > 0 && snapshot.videoHeight > 0)) ->
                     NativePlayerProbe("ready", "nuvio-mobile-production", "", "", 0, "none", host, durationSeconds)
