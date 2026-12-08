@@ -163,7 +163,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert plan["action"] == "probe-targeted-repair"
     assert plan["parentAuthority"] == "sandbox-cross-wave-nonpublishable"
     assert plan["experimentVariant"] < 4, "must run before base exhaustion"
-    assert plan["publicationAllowed"] is not True
+    assert plan.get("publicationAllowed") is not True
 
     # A missing/tampered proof must fall back to ordinary Brain selection.
     invalid = copy.deepcopy(from_brain)
