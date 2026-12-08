@@ -438,6 +438,14 @@ globalThis.fetch=async function(url,init){
   if(scenario==="salvage"&&url.includes("/api/current")){
     return response(JSON.stringify({title:"Interstellar",year:2014,source:"https://cdn.example/interstellar.m3u8"}),"application/json");
   }
+  if(scenario==="salvage-no-label"&&url.includes("/api/current")){
+    return response(JSON.stringify({source:"https://cdn.example/interstellar.m3u8"}),"application/json");
+  }
+  if(scenario==="salvage-unrelated"&&url.includes("/api/current")){
+    return response(JSON.stringify({results:[
+      {title:"Unrelated Movie",year:2020,source:"https://cdn.example/wrong.m3u8"}
+    ]}),"application/json");
+  }
   if(scenario==="shape"&&url.includes("/api/current")){
     return response(JSON.stringify({results:[
       {title:"Interstellar",year:2023,source:"https://cdn.example/remake-wrong-year.m3u8"},
@@ -466,7 +474,7 @@ globalThis.fetch=async function(url,init){
 };
 (async()=>{
   const provider=require(process.argv[3]);
-  const identityScenario=scenario==="salvage"||scenario==="shape"||scenario==="shape-miss"||scenario==="shape-auxiliary";
+  const identityScenario=["salvage","salvage-no-label","salvage-unrelated","shape","shape-miss","shape-auxiliary"].includes(scenario);
   const rows=await provider.getStreams({tmdbId:"157336",mediaType:"movie",title:identityScenario?"Interstellar":"",year:identityScenario?2014:0});
   process.stdout.write(JSON.stringify(rows));
 })().catch(e=>{console.error(e&&e.stack||e);process.exit(1)});
@@ -491,6 +499,29 @@ assert any(str(row.get("url") or "").endswith("/the-colony.m3u8") for row in ali
 
 salvage_result = run_node(salvage_js, "salvage")
 assert any(str(row.get("url") or "").endswith("/interstellar.m3u8") for row in salvage_result["rows"]), salvage_result
+
+# Standard salvage previously flattened every URL in structured provider JSON,
+# yielding wrong-title and wrong-year streams on the real nine-provider cohort.
+# Reuse the Brain's strict source-owned title/year scoping for explicit JSON,
+# keeping unlabelled direct source responses on their original recovery path.
+salvage_mixed = run_node(salvage_js, "shape")
+assert [row["url"] for row in salvage_mixed["rows"]] == [
+    "https://cdn.example/interstellar.m3u8"
+], salvage_mixed
+salvage_wrong = run_node(salvage_js, "shape-miss")
+assert salvage_wrong["rows"] == [], salvage_wrong
+salvage_unrelated = run_node(salvage_js, "salvage-unrelated")
+assert salvage_unrelated["rows"] == [], salvage_unrelated
+salvage_no_label = run_node(salvage_js, "salvage-no-label")
+assert [row["url"] for row in salvage_no_label["rows"]] == [
+    "https://cdn.example/interstellar.m3u8"
+], salvage_no_label
+salvage_auxiliary = run_node(salvage_js, "shape-auxiliary")
+assert any(row["url"]=="https://cdn.example/interstellar.m3u8"
+           for row in salvage_auxiliary["rows"]), salvage_auxiliary
+assert not any("wrong-trailer" in row["url"] or "poster" in row["url"]
+               for row in salvage_auxiliary["rows"]), salvage_auxiliary
+
 
 shape_result = run_node(shape_js, "shape")
 assert any(str(row.get("url") or "").endswith("/interstellar.m3u8") for row in shape_result["rows"]), shape_result
