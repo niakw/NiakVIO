@@ -286,9 +286,32 @@ with tempfile.TemporaryDirectory() as td:
             {**final,"experimentGeneration":1},
             {**final,"profile":"adaptive_runtime_recovery"},
             {**final,"providerId":"other-provider"},
+            {**final,"lastOutcome":"executed_inconclusive"},
+            {**final,"lastOutcome":"pending"},
+            {**final,"experimentVariant":True},
+            {**final,"experimentVariant":1.5},
+            {**final,"experimentVariant":-1},
+            {**final,"experimentVariant":2},
+            {**final,"experimentVariant":None},
+            {**final,"consecutiveFailures":True},
+            {**final,"consecutiveFailures":1.5},
+            {**final,"experimentGeneration":True},
+            {**final,"experimentGeneration":0},
+            {**final,"experimentGeneration":2.5},
         ):
             assert exhausted([first,unproved])==set(),unproved
         assert exhausted([first,{**final,"consecutiveFailures":0}])==set()
+        for bad_count in (True, 1.5, 0, -1, 1025, "invalid"):
+            malformed_plan={"plans":{"published:moviebox":{
+                **outer_plan["plans"]["published:moviebox"],
+                "experimentVariantCount":bad_count,
+            }}}
+            assert runner.exhausted_from_negative_memory(malformed_plan)==set(),bad_count
+        malformed_parent={"plans":{"published:moviebox":{
+            **outer_plan["plans"]["published:moviebox"],
+            "parentArtifactSha256":"invalid",
+        }}}
+        assert runner.exhausted_from_negative_memory(malformed_parent)==set()
     finally:
         runner.REPAIR_MEMORY=old_memory
 

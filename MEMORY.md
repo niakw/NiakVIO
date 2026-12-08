@@ -1,3 +1,9 @@
+## 2026-12-08 — Reject malformed Brain Repair exhaustion receipts
+
+- Current outer Repair scheduler allowed `int(True)`/`int(1.5)` and clamped malformed variant indices to the final executable slot. An incomplete or malformed negative experiment could prematurely exhaust a family without the real variant execution.
+- Enforced exact integer generation, count, variant and failure receipts, bounded variants without clamping, explicit rejected/nonpublishable execution outcomes, and fail-closed malformed declared published-parent digest. Historical legacy defaults remain where expressly supported.
+- Expanded current scheduler negative-memory regression controls. No provider, production manifest or playback proof criteria changed. No provider repair claimed; CI on the published revision must be verified.
+
 ## 2026-12-08 — Avoid spurious Fast Brain reruns on unrelated native sampling changes
 
 - Observed the first **9-provider** Fast Repair execution: 9 actually processed in 3 waves, 0 accepted/compiled candidates, **0 validated repairs**, 8 routed to Learning, one French-Manga proof-only native case. A workflow success represented completed diagnostics, **not** functioning media. An overlapping main edit made late publication requeue rather than persist its negative-learning evidence.

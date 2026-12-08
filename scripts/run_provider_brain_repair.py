@@ -39,6 +39,7 @@ from brain_positive_program_memory import MEMORY_PATH as DEFAULT_POSITIVE_MEMORY
 from recover_brain_positive_program_memory import recover as recover_positive_program_memory
 from import_external_brain_llm_guidance import is_executed_negative_experiment
 from brain_causal_followup import player_response_followup, sanitize_followup_metadata
+from brain_network_memory import _strict_integer_telemetry
 STATUS = ROOT / "automation" / "provider-census-status.json"
 DEFAULT_OUTPUT = ROOT / "automation" / "provider-brain-repair-latest.json"
 DEFAULT_WORK = ROOT / "automation" / ".provider-brain-repair-work"
@@ -1602,7 +1603,12 @@ def exhausted_from_negative_memory(brain_summary: dict[str, Any]) -> set[str]:
         failure_class = str(plan.get("failureClass") or "")
         if not provider or not signature:
             continue
-        variant_count = max(1, int(plan.get("experimentVariantCount") or default_variants))
+        # A truncated/fabricated counter must not exhaust the final variant.
+        variant_count = _strict_integer_telemetry(
+            plan.get("experimentVariantCount", default_variants)
+        )
+        if variant_count is None or not 1 <= variant_count <= 1024:
+            continue
         allowed_profiles = {
             str(value) for value in plan.get("allowedProfiles") or []
             if str(value)
@@ -1611,11 +1617,13 @@ def exhausted_from_negative_memory(brain_summary: dict[str, Any]) -> set[str]:
         # execution-only view. Apply the same proof and parent-byte boundaries:
         # otherwise old/no-child failures can exhaust the current repair wave.
         parent_sha = str(plan.get("parentArtifactSha256") or "").strip().casefold()
-        parent_exact = (
+        declared_exact_parent = (
             str(plan.get("parentAuthority") or "").strip().casefold()
             == "published-exact-current-bytes"
-            and re.fullmatch(r"[a-f0-9]{64}", parent_sha) is not None
         )
+        parent_exact = declared_exact_parent and re.fullmatch(r"[a-f0-9]{64}", parent_sha) is not None
+        if declared_exact_parent and not parent_exact:
+            continue
         variants: set[int] = set()
         for row in entries:
             if cid(row.get("providerId")) != provider:
@@ -1628,8 +1636,8 @@ def exhausted_from_negative_memory(brain_summary: dict[str, Any]) -> set[str]:
                 continue
             if row.get("causalExerciseObserved") is False:
                 continue
-            if str(row.get("lastOutcome") or "").strip().casefold() in {
-                "not_generated", "profile_unavailable", "accepted", "success"
+            if str(row.get("lastOutcome") or "").strip().casefold() not in {
+                "rejected", "exploration_progress_nonpublishable"
             }:
                 continue
             remembered_sha = str(row.get("parentArtifactSha256") or "").strip().casefold()
@@ -1641,27 +1649,29 @@ def exhausted_from_negative_memory(brain_summary: dict[str, Any]) -> set[str]:
                 and remembered_sha != parent_sha
             ):
                 continue
-            try:
-                failures = int(row.get("consecutiveFailures") or 0)
-                variant_raw = int(row.get("experimentVariant") or 0)
-                generation_raw = int(row.get("experimentGeneration") or 1)
-            except (TypeError, ValueError, OverflowError):
+            if row.get("experimentVariant") is None:
+                continue
+            failures = _strict_integer_telemetry(row.get("consecutiveFailures"))
+            variant = _strict_integer_telemetry(row.get("experimentVariant"))
+            generation = _strict_integer_telemetry(row.get("experimentGeneration", 1))
+            if (failures is None or variant is None or generation is None
+                    or not 0 <= variant < variant_count or generation < 1):
                 continue
             # A historical success is not permanent immunity: a later,
             # executed consecutive failure on these bytes still rotates.
             if failures < rotate_every:
                 continue
-            variant = max(0, min(variant_count - 1, variant_raw))
             if variant == variant_count - 1:
                 # The final causal executor must match the installed strategy
                 # and the current generation, not an older generic attempt.
                 if allowed_profiles and str(row.get("profile") or "") not in allowed_profiles:
                     continue
-                required_generation = max(
-                    1,
-                    int(plan.get("experimentGeneration") or negative.get("finalVariantGeneration") or 1),
+                required_generation = _strict_integer_telemetry(
+                    plan.get("experimentGeneration", negative.get("finalVariantGeneration", 1))
                 )
-                if max(1, generation_raw) != required_generation:
+                if required_generation is None or required_generation < 1:
+                    continue
+                if generation != required_generation:
                     continue
             variants.add(variant)
         if len(variants) >= variant_count:
