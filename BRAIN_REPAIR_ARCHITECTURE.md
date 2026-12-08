@@ -1,3 +1,24 @@
+### Follow-up: same-prefix movie sequels without release-year metadata
+
+Nested items do not always declare their own `year` or `tmdbId`.
+A requested movie root may contain `streams:[{title:'Requested Movie 2',
+source:'...'}]`; before this additional gate the nested sequel could still
+be emitted even though the root was correlated. The generic Brain now also
+rejects a **nested same-prefix movie title continuation** when the strict
+title/alias/quality scorer says it is not the selected work, *without relying
+on an explicit nested release year*. Technical source entries (such as
+`Server 1` or `Requested Movie VF 1080p`) remain eligible and their metadata
+labels themselves cannot become media URLs. The movie-specific conservative
+rule does not replace the independently verified TV/anime season-episode gate.
+
+NiakVIO-TestBench `48047308381` on exact generator source `f7b479e7`
+executed the generated Node module and **25** independent real JS work/ID/
+episode scenarios, SUCCESS. A separate actual Fast run `48045210117`
+observed **67movies** emitting four streams from another profile but with
+8–11 content-identity contradictions; those were correctly **rejected**.
+This proves the need for strict identity gates, not that 67movies is repaired.
+0 certified providers and 0 new official native decodes.
+
 ## 2026-12-08 — Nested structured work identity is a recursive trust boundary
 
 A selected JSON root work identity is **not** authority over every nested
