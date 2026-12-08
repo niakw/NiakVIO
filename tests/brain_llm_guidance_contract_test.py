@@ -137,7 +137,7 @@ assert identity_row["experiment"]["maxDepth"] == 5, identity_row
 assert identity_row["experiment"]["maxPages"] == 28, identity_row
 assert identity_row["experiment"]["maxEmbeds"] == 18, identity_row
 assert identity_row["experiment"]["maxRecipePasses"] == 5, identity_row
-assert identity_row["experimentFingerprint"] == fingerprint(identity_row["experiment"]), identity_row
+assert identity_row["experimentFingerprint"] == mod.fingerprint(identity_row["experiment"]), identity_row
 assert identity_report["publicationAuthority"] is False
 assert identity_report["directMutationAuthority"] is False
 assert identity_report["proofAuthority"] is False
