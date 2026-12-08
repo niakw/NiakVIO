@@ -109,7 +109,9 @@ const sandbox={
     if(url==='https://demo.example/player/42'){
       return R(url,'text/html; charset=utf-8','<script>var player={file:"https://cdn.example/master.m3u8"};</script>');
     }
-    if(url==='https://cdn.example/master.m3u8'){
+    // Only the expected media work and direct-source controls are served.
+    // Unknown/wrong-title/wrong-year CDN URLs must remain hard failures.
+    if(['master','correct','unlabelled','bound'].some(name=>url==='https://cdn.example/'+name+'.m3u8')){
       return R(url,'application/vnd.apple.mpegurl','#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nseg.ts\n#EXT-X-ENDLIST\n');
     }
     throw new Error('unexpected '+method+' '+url);
@@ -170,6 +172,10 @@ assert any(
 assert [row["url"] for row in variant_results["mixed"]["rows"]] == [
     "https://cdn.example/correct.m3u8"
 ], variant_results["mixed"]
+assert not any(
+    "wrong.m3u8" in row["url"] or "remake.m3u8" in row["url"]
+    for row in variant_results["mixed"]["calls"]
+), variant_results["mixed"]
 assert variant_results["unrelated"]["rows"] == [], variant_results["unrelated"]
 assert [row["url"] for row in variant_results["unlabelled"]["rows"]] == [
     "https://cdn.example/unlabelled.m3u8"
