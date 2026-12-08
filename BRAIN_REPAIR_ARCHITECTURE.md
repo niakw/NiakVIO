@@ -1,3 +1,32 @@
+## 2026-12-08 — Nested structured work identity is a recursive trust boundary
+
+A selected JSON root work identity is **not** authority over every nested
+object. A correctly matched `{title,year}` can contain `related`,
+`recommendations`, `similar`, and work-labelled nested stream branches for
+another film, sequel or episode. The legacy `responseIdentityScope` returned
+the entire root; `responseMediaRows` and `collectRecipeBindings` then
+flattened those unrelated media URLs and IDs as though they belonged to the
+requested work. This was reproduced on extracted actual generated JavaScript.
+
+The common Brain generator now prunes auxiliary recommendation/related branches
+and rejects nested work-shaped objects whose labelled identity contradicts
+the selected work, *before* extracting URLs or request-binding IDs. Technical
+server objects with no independent work identity keep their source fields;
+`title=Server 1` and other metadata values are not interpreted as relative
+media URLs just because an enclosing `streams` field carries media context.
+These filters operate only on explicitly scoped JSON work identities; the
+historical anonymous/no-label fallback remains available as a diagnostic,
+never as a native playback proof.
+
+Independent NiakVIO-TestBench workflow `48046542764` checked exact NiakVIO
+generator/wrapper/Node-regression blobs at source `b3bb8058`, executed the
+generated module and 22 real-JS micro-oracle cases, and completed SUCCESS.
+It tested correct title/year, alias/quality, wrong sequel, nested unrelated
+source/ID, server labels, HTML chain and anime coordinates without external
+provider networks. It does **not** certify playback, terminal video decoding,
+product acceptance or any new provider. The Brain/Repair acceptance boundary
+remains unchanged and **0 new repairs** are claimed.
+
 ### Cross-wave sandbox baseline identity and strict target-only Fast freshness
 
 NiakVIO Fast `48042283275` was the first three-wave real execution to
