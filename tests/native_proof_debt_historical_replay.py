@@ -20,6 +20,17 @@ ROOT = Path(__file__).resolve().parents[1]
 # Finished native executions only. Exact source SHA + literal fixture census
 # prevent accidental comparison with current unexecuted JS or a different run.
 PROVEN_RUNS = {
+    48172573874: {
+        "sourceSha": "d8ec20fd8f176d3e49b1c1c8b4da4ed61d54dfb5",
+        "cohorts": {
+            "67movies": (
+                "interstellar-2014", "avengers-endgame-2019", "oppenheimer-2023",
+                "joker-2019", "captain-america-civil-war-2016",
+            ),
+            "hindmoviez": ("interstellar-2014", "avengers-endgame-2019"),
+            "purstream": ("interstellar-2014",),
+        },
+    },
     48079287382: {
         "sourceSha": "23e0bebe0d0368ba67f380a982ca3013543c95c4",
         "cohorts": {
@@ -62,7 +73,8 @@ def require(ok: bool, message: str) -> None:
 
 def replay(provider: str, archive: Path, scratch: Path, *,
            source_run: int, source_sha: str, fixtures: tuple[str, ...]) -> dict:
-    folder = archive / f"native-corpus-tv-{provider}-global-all-{source_run}"
+    projection = "global-interstellar-2014" if source_run == 48172573874 else "global-all"
+    folder = archive / f"native-corpus-tv-{provider}-{projection}-{source_run}"
     original = folder / "native-evidence" / "tv"
     require(original.is_dir(), f"{provider}: missing original official TV evidence")
     copy_logs = scratch / f"{provider}-logs"
@@ -99,7 +111,7 @@ def replay(provider: str, archive: Path, scratch: Path, *,
         # Re-evaluate the exact original player/stream/sidecar facts through the
         # CURRENT strict gate, retaining the immutable archived log separately.
         # This is a diagnosis replay, never a new Android playback witness.
-        if source_run == 48157147510:
+        if source_run in (48157147510, 48172573874):
             verified = subprocess.run(
                 ["node", str(ROOT / "scripts/gate_native_identity_playback_join.cjs"),
                  "--sidecar", str(original_sidecar), "--log", str(original_log),
@@ -120,7 +132,19 @@ def replay(provider: str, archive: Path, scratch: Path, *,
                                   current_markers[0])
             require(new_stage is not None, f"{provider}/{fixture}: absent current stage")
             rederived_join_stages[fixture] = new_stage.group(1)
-            original_text = original_text.replace(join[0], current_markers[0], 1)
+            if source_run == 48172573874:
+                # The ORIGINAL Android TV marker lacks request_type; do not
+                # replace it or we'd conceal the exact legacy Brain defect.
+                expected_native_type = "movie" if (
+                    provider == "purstream" or
+                    (provider == "hindmoviez" and fixture == "avengers-endgame-2019")
+                ) else "unknown"
+                require(f"request_type={expected_native_type} " in current_markers[0],
+                        f"{provider}/{fixture}: current strict gate lost native route type")
+                require(" request_type=" not in join[0],
+                        f"{provider}/{fixture}: historical join unexpectedly already typed")
+            else:
+                original_text = original_text.replace(join[0], current_markers[0], 1)
             recomputed_strict_joins += 1
         copied = copy_logs / original_log.name
         # Reconstruct only MISSING diagnostic markers from the same
@@ -224,6 +248,36 @@ def replay(provider: str, archive: Path, scratch: Path, *,
             and data.get("policy", {}).get("productionWritesAllowed") is False,
             f"{provider}: diagnostic became publication authority")
     identity_actions_reprioritized = 0
+    if source_run == 48172573874:
+        # Eight source-pinned, truly executed official TV films. An empty
+        # extraction is not an identity failure and a static image outranks
+        # a title-provenance task; never count HLS 200 as decoded content.
+        expected = {
+            "67movies": {slug: "official_client_extraction_trace" for slug in fixtures},
+            "hindmoviez": {
+                "interstellar-2014": "official_client_extraction_trace",
+                "avengers-endgame-2019": "official_player_terminal_frame_probe",
+            },
+            "purstream": {"interstellar-2014": "provider_owned_movie_title_and_runtime"},
+        }[provider]
+        debt = {t["fixture"]: t for t in tasks
+                if t.get("kind") == "missing_media_identity_or_transport_proof"}
+        joins = {j["fixture"]: j for j in data["nativeIdentityJoinDiagnostics"]}
+        require(len(joins) == len(fixtures), f"{provider}: lost native join scopes")
+        for fixture, tool in expected.items():
+            task = debt.get(fixture)
+            marker = joins.get(fixture)
+            require(task is not None and marker is not None
+                    and task.get("requestType") == "movie"
+                    and marker.get("requestType") == "movie"
+                    and marker.get("complete") is False
+                    and marker.get("blockingStage") == observed_join_stages[fixture]
+                    and task.get("blockedStage") == observed_join_stages[fixture]
+                    and task.get("nextEvidenceTool") == tool
+                    and task.get("providerJsMutationAllowed") is False
+                    and task.get("publicationAuthority") is False,
+                    f"{provider}/{fixture}: archived movie evidence was not correctly prioritized")
+            identity_actions_reprioritized += 1
     if source_run == 48157147510:
         # Exact two-family actual PixelCopy artefact observations, not synthetic
         # media successes. Strict gate still rejects every fixture.

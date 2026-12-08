@@ -153,3 +153,60 @@ jobs:
           grep -Fq 'strict_joins_recomputed=8' "$RUNNER_TEMP/pixelcopy-brain-replay.log"
           grep -Fq 'source_reprioritized=5' "$RUNNER_TEMP/pixelcopy-brain-replay.log"
           echo "FIELD_NATIVE_PIXELCOPY_BRAIN_REPLAY real_native_artifacts=true old_native_bytes_pinned=true current_brain_replayed=true source_reprioritized=5 publication=false certified_repairs=0"
+
+
+  exact-source-movie-three-family-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout current Brain / strict native gate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+      - name: Verify completed official three-provider movie cohort
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/niakw/NiakVIO/actions/runs/48172573874 > "$RUNNER_TEMP/source-movie-run.json"
+          jq -e '
+            .name == "NATIVE - Device Corpus Tests"
+            and .path == ".github/workflows/native-corpus-device-targeted.yml"
+            and .head_branch == "main"
+            and .head_repository.full_name == "niakw/NiakVIO"
+            and .head_sha == "d8ec20fd8f176d3e49b1c1c8b4da4ed61d54dfb5"
+            and .status == "completed" and .conclusion == "failure"
+          ' "$RUNNER_TEMP/source-movie-run.json" > /dev/null
+          echo "FIELD_NATIVE_MOVIE_ARCHIVE_PINNED run=48172573874 executed=true current_playback=false"
+      - name: Download exact raw Android TV provider artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/movie-tv-evidence"
+          gh run download 48172573874 --repo niakw/NiakVIO \
+            --pattern 'native-corpus-tv-*-global-interstellar-2014-48172573874' \
+            --dir "$RUNNER_TEMP/movie-tv-evidence"
+          for id in 67movies hindmoviez purstream; do
+            test -d "$RUNNER_TEMP/movie-tv-evidence/native-corpus-tv-$id-global-interstellar-2014-48172573874/native-evidence/tv"
+          done
+      - name: Recompute independent gate and recover movie family tool from real archived logs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/native_proof_debt_historical_replay.py \
+            --archive-root "$RUNNER_TEMP/movie-tv-evidence" \
+            --source-run 48172573874 \
+            --source-sha d8ec20fd8f176d3e49b1c1c8b4da4ed61d54dfb5 \
+            | tee "$RUNNER_TEMP/movie-brain-replay.log"
+          grep -Fq 'providers=3 fixtures=8' "$RUNNER_TEMP/movie-brain-replay.log"
+          grep -Fq 'strict_joins_recomputed=8' "$RUNNER_TEMP/movie-brain-replay.log"
+          grep -Fq 'source_reprioritized=8' "$RUNNER_TEMP/movie-brain-replay.log"
+          grep -Fq 'certified_repairs=0' "$RUNNER_TEMP/movie-brain-replay.log"
+          echo "FIELD_NATIVE_MOVIE_BRAIN_REPLAY genuine_archived_tv=true correct_3_family_tools=8 new_media_verified=false publication_authority=false certified_repairs=0"
