@@ -147,6 +147,34 @@ def observed_duration(log_file, fixture, provider):
     return values[0] if len(values) == 1 else None
 
 
+def observed_foreground_owner(log_file, screenshot_name):
+    """Bind one bounded post-capture activity witness to this exact PNG.
+
+    An unknown/absent owner is *not* NuvioTV proof. A known foreign app is
+    strong grounds to exclude its framebuffer from content comparisons.
+    """
+    try:
+        lines = log_file.read_text(encoding='utf-8', errors='replace').splitlines()
+    except OSError:
+        return 'not_observed'
+    found = []
+    for line in lines:
+        if ('FIELD_NATIVE_FRONTEND_FOCUS client=tv phase=player-result ' not in line
+                or 'observer=bounded_adb_dumpsys' not in line
+                or 'proof_authority=false' not in line
+                or 'publication_authority=false' not in line
+                or 'raw_title_retained=false' not in line):
+            continue
+        match = re.search(
+            r'\\bscreenshot=(tv-[0-9]{8}T[0-9]{6}Z-player-result\\.png) '
+            r'owner=(official_app_foreground|foreign_app_foreground|unknown)(?=\\s|$)', line)
+        if match and match.group(1) == screenshot_name:
+            found.append(match.group(2))
+    # Duplicate witnesses can be created by overlapping attempts: never
+    # select the convenient one to classify a possibly foreign framebuffer.
+    return found[0] if len(found) == 1 else ('unknown' if found else 'not_observed')
+
+
 def diagnose(root, logs_dir, provider):
     observations = []
     for folder in sorted(root.iterdir()):
@@ -160,12 +188,20 @@ def diagnose(root, logs_dir, provider):
         except (ValueError, OSError, zlib.error, IndexError, struct.error):
             result = {'observability': 'invalid_or_unsupported_png',
                       'activeFraction': None, 'meanBrightness': None, '_whole': [], '_active': []}
-        duration = observed_duration(logs_dir / f'tv-native-corpus-{folder.name}.log', folder.name, provider)
-        if duration is None and result['observability'] == 'visible_scene_candidate':
-            result['observability'] = 'unbound_to_current_fixture'
+        fixture_log = logs_dir / f'tv-native-corpus-{folder.name}.log'
+        duration = observed_duration(fixture_log, folder.name, provider)
+        foreground = observed_foreground_owner(fixture_log, frames[-1].name)
+        if result['observability'] == 'visible_scene_candidate':
+            if duration is None:
+                result['observability'] = 'unbound_to_current_fixture'
+            elif foreground == 'foreign_app_foreground':
+                result['observability'] = 'foreign_app_surface'
+            elif foreground != 'official_app_foreground':
+                result['observability'] = 'foreground_unverified'
         observations.append({
             'fixture': folder.name,
             'durationSeconds': duration,
+            'foregroundOwner': foreground,
             **result,
         })
     pairs = []
