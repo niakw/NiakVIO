@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as d:
       ("providerArtifactSha256","0"*64),("tmdbId","0"),
       ("season",2),("episode",2),("nodeMinimalStreams",True),
       ("nodeMinimalStreams",0),("nodeEnrichedStreams",0),
-      ("syntheticTmdbFallbackCount",1),("identityContradictions",1),
+      ("syntheticTmdbFallbackCount",1),("syntheticTmdbFallbackCount",False),("identityContradictions",1),("identityContradictions",False),
       ("identityStatus","contradiction"),("selectedSettingsProfile","changed"),
       ("fixtureSlug","unknown")]:
         broken=copy.deepcopy(ledger)

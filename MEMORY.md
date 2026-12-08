@@ -1,3 +1,8 @@
+## 2026-12-08 — Native Node positive same-work scheduler qualified; four-family TV run
+
+- Independent NiakVIO-TestBench `48066801418` SUCCESS: source pinned old missing a same-work Node witness transfer vs new helper, synthetic strict current-byte/fixture/title-season-episode, malformed counter/authority/digest negatives and independent baseline. Source NiakVIO native evidence preflight `48066726437` SUCCESS. These are scheduling tests, **not Android decoded playback**.
+- Tightened witness telemetry validation to strict integer zero (not Python literal identity), with false Boolean counter negatives. Released a new source-current official NuvioTV cohort for four independent providers (French-Manga, Neko-Sama, Kurage, Purstream) all with actual Node positives in run 48065719541; source ledger requires asset digest parity and canonical fixture. Each keeps at least one separate rotating baseline when available. Node Stream identity remains unknown; **0 certified repairs**, pending real native source-pinned results.
+
 ## 2026-12-08 — Source-pinned Node-positive fixture reaches official TV schedule
 
 - Actual TV run 48060215401, French-Manga old source, tested Mushoku Tensei with 0 native and 0 minimal Node streams, then four rotated anime with zero native streams. A separate exact-current Node sidecar 48065719541 returned 2 French-Manga streams for Jujutsu Kaisen TMDB 95479 S1E1. These were different works: no matched Node/Android result can be inferred.

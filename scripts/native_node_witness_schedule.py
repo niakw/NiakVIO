@@ -16,6 +16,10 @@ def positive_int(x):
     return type(x) is int and 1 <= x <= 40
 
 
+def zero_int(x):
+    return type(x) is int and x == 0
+
+
 def witnesses(manifest, provider, manifest_path, ledger, root=None):
     if not isinstance(ledger, dict):
         return []
@@ -55,8 +59,8 @@ def witnesses(manifest, provider, manifest_path, ledger, root=None):
         if w.get("providerArtifactSha256") != digest:
             continue
         if (w.get("identityStatus") not in {"unknown", "match"}
-                or w.get("identityContradictions") is not 0
-                or w.get("syntheticTmdbFallbackCount") is not 0
+                or not zero_int(w.get("identityContradictions"))
+                or not zero_int(w.get("syntheticTmdbFallbackCount"))
                 or w.get("selectedSettingsProfile") != "empty"
                 or not positive_int(w.get("nodeEnrichedStreams"))
                 or not positive_int(w.get("nodeMinimalStreams"))):
