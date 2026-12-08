@@ -54,9 +54,9 @@ def live_fixture(images, logs, slug, color, duration):
     with log.open('a', encoding='utf8') as stream:
         stream.write(
             f'FIELD_NATIVE_PLAYER_LIVE_CAPTURE client=tv fixture={slug} '
-            'frames=2 during_player=true proof_authority=false\\n'
+            'frames=2 during_player=true proof_authority=false\n'
             f'FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT client=tv fixture={slug} '
-            'frames=2 source=inside_production_player proof_authority=false\\n'
+            'frames=2 source=inside_production_player proof_authority=false\n'
         )
 
 
