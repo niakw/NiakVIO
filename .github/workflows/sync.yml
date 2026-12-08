@@ -33,6 +33,7 @@ on:
       - 'scripts/build_published_provider_stage.py'
       - 'scripts/build_observational_health_report.py'
       - 'scripts/health_check.mjs'
+      - 'scripts/adaptive_runtime/runtime_recovery_generator.py'
       - 'tests/**'
       - 'automation/provider-v3-architecture.json'
       - 'ARCHITECTURE.md'
@@ -187,6 +188,7 @@ jobs:
           python tests/provider_v3_minimizer_published_test.py
           python tests/provider_html_filter_security_test.py --published
           python tests/provider_v3_strategy_plan_contract_test.py
+          python tests/adaptive_request_recipe_behavior_test.py
           python tests/provider_wings_runtime_family_test.py
           python tests/peachify_runtime_crypto_test.py
           python scripts/audit_provider_v3_static.py
