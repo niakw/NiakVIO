@@ -10,6 +10,7 @@ STATUS="${STATUS:-automation/provider-census-status.json}"
 MAX_COHORTS="${MAX_COHORTS:-8}"
 MAX_FAMILY_PROVIDERS="${MAX_FAMILY_PROVIDERS:-8}"
 LEARNING_SELECTION="${LEARNING_SELECTION:-}"
+ISOLATE_UNVERIFIED="${ISOLATE_UNVERIFIED:-false}"
 
 cohort_filters=()
 family_deferred=0
@@ -46,6 +47,15 @@ family_deferred=0
   fi
   if [ "$FORCE_MODE" = "true" ]; then
     planner_args+=(--max-family-providers 1)
+  fi
+  # The causal gate has already rejected executed method repeats. A generic
+  # backend type / same "zero streams" is not a family cause; offer distinct
+  # source oracles in parallel, never a sibling patch without validated skill.
+  if [ "$ISOLATE_UNVERIFIED" = "true" ]; then
+    planner_args+=(--isolate-unverified)
+  elif [ "$ISOLATE_UNVERIFIED" != "false" ]; then
+    echo "invalid ISOLATE_UNVERIFIED control" >&2
+    exit 2
   fi
   "${planner_args[@]}"
   readarray -t cohort_filters < <(jq -r '.cohorts[]?.providerFilter // empty' "$family_plan")

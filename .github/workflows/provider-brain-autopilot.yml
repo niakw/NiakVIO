@@ -273,6 +273,7 @@ jobs:
               FORCE_MODE="$FORCE_MODE" \
               PUBLISH_PROPOSAL="$publish_proposal" \
               MAX_COHORTS=8 \
+              ISOLATE_UNVERIFIED=true \
               bash scripts/dispatch_learning_family_cohorts.sh
             echo "FIELD_PROVIDER_AUTOPILOT dispatch=BRAIN_LEARNING providers=$LEARNING immediate=true budget_minutes=90 force=$FORCE_MODE publish_proposal=$publish_proposal owner=parallel-family-learning"
           fi

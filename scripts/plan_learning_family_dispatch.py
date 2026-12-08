@@ -259,6 +259,7 @@ def plan(
     max_family_providers: int = 8,
     learning_memory: dict[str, Any] | None = None,
     learning_selection: dict[str, Any] | None = None,
+    isolate_unverified: bool = False,
 ) -> dict[str, Any]:
     eligible = []
     seen: set[str] = set()
@@ -315,8 +316,8 @@ def plan(
         key = str(family["groupId"] or f"provider-local:{provider}")
         method = causal_methods.get(provider)
         if method:
-            # Siblings with the *same* executed successor share an oracle;
-            # siblings whose only similarity is a zero-stream symptom do not.
+            # The exact executed source successor is a narrower grouping than
+            # generic runtime, but grants no transfer/publication authority.
             method_hash = hashlib.sha256(
                 "|".join(method).encode("ascii")
             ).hexdigest()[:16]
@@ -327,6 +328,23 @@ def plan(
                 "causalSuccessorProfile": method[2],
                 "causalSourceProfile": method[1],
             }
+        elif isolate_unverified and not key.startswith("provider-local:"):
+            # Distinct websites sharing "0 streams" and mixed_embed_resolver
+            # have no proven common source defect. Preserve a certified skill
+            # family, otherwise give each independent source its own oracle.
+            transfer = family_transfer_state(
+                learning_memory or {},
+                key,
+                str(family.get("capabilityStrategy") or ""),
+            )
+            if transfer["mode"] == "oracle-only":
+                key = f"{key}|independent-source:{provider}"
+                family = {
+                    **family,
+                    "groupId": key,
+                    "schedulingFamilyAuthority": "unverified-source-isolated",
+                    "sourceFamilyInheritanceAuthority": False,
+                }
         families.setdefault(key, []).append(provider)
         family_meta[key] = family
 
@@ -417,7 +435,16 @@ def plan(
         "maxFamilyProviders": max(1, min(int(max_family_providers), 32)),
         "cohortCount": len(cohorts),
         "cohorts": cohorts,
-        "selectionPolicy": "least-recent-family-progressive-fanout-oracle-validation-trusted",
+        "selectionPolicy": (
+            "least-recent-family-progressive-fanout-oracle-validation-trusted"
+            + ("-isolate-unverified-sources" if isolate_unverified else "")
+        ),
+        "unverifiedSourceIsolationEnabled": isolate_unverified,
+        "unverifiedSourceIsolatedCount": sum(
+            len(members) for key, members in families.items()
+            if family_meta[key].get("schedulingFamilyAuthority")
+                == "unverified-source-isolated"
+        ),
         "learningMemoryUsed": bool(learning_memory),
         "oracleOnlyCohortCount": sum(1 for row in cohorts if row.get("familyTransferMode") == "oracle-only"),
         "validationFanoutCohortCount": sum(1 for row in cohorts if row.get("familyTransferMode") == "validation-fanout"),
@@ -441,6 +468,10 @@ def main() -> int:
     parser.add_argument("--status", type=Path, required=True)
     parser.add_argument("--max-cohorts", type=int, default=8)
     parser.add_argument("--max-family-providers", type=int, default=8)
+    parser.add_argument(
+        "--isolate-unverified", action="store_true",
+        help="Separate providers sharing only broad runtime/zero-stream symptoms unless an exact validated family skill exists",
+    )
     parser.add_argument("--learning-memory", type=Path, default=None)
     parser.add_argument("--selection", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True)
@@ -453,6 +484,7 @@ def main() -> int:
         load(args.status),
         max_cohorts=args.max_cohorts,
         max_family_providers=args.max_family_providers,
+        isolate_unverified=args.isolate_unverified,
         learning_memory=(
             load(args.learning_memory)
             if args.learning_memory is not None and args.learning_memory.is_file()

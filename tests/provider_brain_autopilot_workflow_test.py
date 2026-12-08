@@ -269,3 +269,7 @@ assert "targeted-domain-publication-in-flight" not in fast_dispatch_block
 assert "provider-fast-repair.yml" in fast_dispatch_block
 
 print("provider Autopilot in-flight fail-closed guard passed")
+
+# The fleet Autopilot must not treat a generic zero-stream symptom as a
+# transferable family defect; keep per-provider causal gating upstream.
+assert "ISOLATE_UNVERIFIED=true" in (ROOT / ".github/workflows/provider-brain-autopilot.yml").read_text()

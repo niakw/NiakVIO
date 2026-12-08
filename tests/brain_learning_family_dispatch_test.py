@@ -63,6 +63,27 @@ assert out["trustedFanoutCohortCount"]==0,out
 assert out["safety"]["providerMutationAuthority"] is False
 assert out["safety"]["publicationAuthority"] is False
 
+# The old planner improperly treated 5 independent sources as two proven
+# families because they shared a generic runtime/zero-stream signature.
+# A portfolio sweep isolates those unknown causes while retaining strict
+# original eligibility and explicit maximum-worker budgets.
+diverse=mod.plan(providers,plan,status,max_cohorts=8,isolate_unverified=True)
+assert diverse["familyCount"]==6,diverse
+assert diverse["cohortCount"]==6,diverse
+assert set(diverse["selectedProviders"])==set(providers),diverse
+assert diverse["deferredProviders"]==[],diverse
+assert diverse["unverifiedSourceIsolatedCount"]==5,diverse
+assert all(row["cohortProviderCount"]==1 for row in diverse["cohorts"]),diverse
+assert all(row["sourceFamilyInheritanceAuthority"] is False
+           for row in diverse["cohorts"]
+           if row.get("schedulingFamilyAuthority")=="unverified-source-isolated")
+assert all(row["familyTransferSuccessCount"]==0 for row in diverse["cohorts"])
+assert diverse["safety"]["providerMutationAuthority"] is False
+assert diverse["safety"]["publicationAuthority"] is False
+bounded=mod.plan(providers,plan,status,max_cohorts=3,isolate_unverified=True)
+assert bounded["cohortCount"]==3 and len(bounded["deferredProviders"])==3,bounded
+assert all(row["cohortProviderCount"]==1 for row in bounded["cohorts"]),bounded
+
 
 # A current Fast cohort may share a static "zero streams" signature but have
 # two DISTINCT causal methods. The exact executed source-owned player document
@@ -241,6 +262,18 @@ assert validation_family["familyKey"]==family_key,validation_family
 assert validation_family["familyTransferMode"]=="validation-fanout",validation_family
 assert validation_family["cohortProviderCount"]==3,validation_family
 assert validation_out["validationFanoutCohortCount"]==1,validation_out
+# A validated family mechanism continues to propagate to compatible siblings,
+# even when unverified-source isolation is enabled for unrelated providers.
+validated_diverse=mod.plan(
+    ["a","b","c","d","e"],plan,status,max_cohorts=8,
+    learning_memory=validation_memory,isolate_unverified=True,
+)
+validated_group=next(r for r in validated_diverse["cohorts"]
+                     if r["familyKey"]==family_key)
+assert validated_group["familyTransferMode"]=="validation-fanout"
+assert set(validated_group["cohortProviders"])=={"a","b","c"}
+assert validated_diverse["unverifiedSourceIsolatedCount"]==2
+assert validated_diverse["safety"]["publicationAuthority"] is False
 
 trusted_memory={
     "learnedSkills":{
@@ -355,6 +388,8 @@ print("Brain Learning bounded family-dispatch planner contract passed")
 family_dispatch = (ROOT / "scripts/dispatch_learning_family_cohorts.sh").read_text()
 assert 'cohort_filters=("$ELIGIBLE_CSV")' not in family_dispatch
 assert 'planner_args+=(--max-family-providers 1)' in family_dispatch
+assert 'planner_args+=(--isolate-unverified)' in family_dispatch
+assert 'invalid ISOLATE_UNVERIFIED control' in family_dispatch
 assert '-f target_provider="$cohort_oracle"' in family_dispatch
 assert '-f target_providers="$cohort_filter"' in family_dispatch
 
