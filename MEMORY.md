@@ -1,3 +1,8 @@
+## 2026-12-08 — Official TV four-family replay after full Brain identity receipt + privacy gating
+
+- Independent NiakVIO-TestBench `48077272532` PASS reproduced old console-only identity join and tested new real-source same-fixture receipt into Brain with strict stage labels, safe enum counters and no identity promotion. NiakVIO Native Evidence Preflight `48077513611` PASS on the exact privacy-hardened gate, source `8cbe39c1`. The malformed JSON/token negative proves the actual gate CLI no longer echoes an exception snippet into persistent fixture logs.
+- Replayed no provider JS in this correction. Dispatched `native-residential-transport-targeted.json` version **70** for official NuvioTV with one separate Android TV emulator worker per provider family (Neko-Sama, Purstream, French-Manga, Kurage). Run the same exact provider bytes as earlier positive extraction; verify same TMDB/movie/episode, native frames from app-scoped fallback, HLS master+child/segment, audio/subtitles and independent media identity. None of these are guaranteed by CI, READY or 200; prior run `48070303857` concluded 0 certified correct episodes. **0 certified functional provider repairs** pending new client artifacts.
+
 ## 2026-12-08 — Brain identity fixture-log delivery protects malformed-input exception privacy
 
 - Once the common TV reader pipeline began teeing the strict identity join's stdout/stderr into Brain input fixture logs, the gate's generic catch still included the first 180 characters of arbitrary exception.message. Node JSON parse exceptions may echo fragments of malformed sidecar payloads with signed URL or token text. That violates the diagnostic privacy contract even though normal stream hashes are kept in-memory only.
