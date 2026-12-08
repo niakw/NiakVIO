@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Non-authoritative visual diagnostics for official NuvioTV screenshots.
+
+Reports suspected cross-work visual reuse, NOT content identity or decoder proof.
+Uses only Python stdlib. Never stores screenshots, stream URLs, cookies or tokens
+in the JSON diagnosis; original screenshots remain in the native artifact.
+"""
+import argparse
+import json
+import math
+import re
+import struct
+import zlib
+from pathlib import Path
+
+PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
+MAX_PIXELS = 4096 * 2160
+MAX_DECODED = 40 * 1024 * 1024
+
+
+def inspect_png(path):
+    with path.open('rb') as src:
+        data = src.read(32 * 1024 * 1024 + 1)
+    if len(data) > 32 * 1024 * 1024 or not data.startswith(PNG_SIGNATURE):
+        raise ValueError('invalid_png')
+    offset, idat, meta = 8, [], None
+    while offset + 12 <= len(data):
+        size = struct.unpack_from('>I', data, offset)[0]
+        if size > 32 * 1024 * 1024 or offset + 12 + size > len(data):
+            raise ValueError('invalid_chunk')
+        kind = data[offset + 4:offset + 8]
+        payload = data[offset + 8:offset + 8 + size]
+        if zlib.crc32(kind + payload) & 0xffffffff != struct.unpack_from('>I', data, offset + 8 + size)[0]:
+            raise ValueError('invalid_crc')
+        offset += 12 + size
+        if kind == b'IHDR':
+            if size != 13:
+                raise ValueError('invalid_header')
+            width, height, depth, typ, compression, filtering, interlace = struct.unpack('>IIBBBBB', payload)
+            if (width < 40 or height < 40 or width * height > MAX_PIXELS or depth != 8
+                    or typ not in (2, 6) or any((compression, filtering, interlace))):
+                raise ValueError('unsupported_png')
+            meta = width, height, 3 if typ == 2 else 4
+        elif kind == b'IDAT':
+            idat.append(payload)
+        elif kind == b'IEND':
+            break
+    if not meta or not idat:
+        raise ValueError('missing_image')
+    width, height, bpp = meta
+    row_size = width * bpp
+    expected = height * (row_size + 1)
+    if expected > MAX_DECODED:
+        raise ValueError('oversized_image')
+    inflater = zlib.decompressobj()
+    raw = inflater.decompress(b''.join(idat), expected + 1)
+    if len(raw) != expected or not inflater.eof or inflater.unconsumed_tail:
+        raise ValueError('invalid_image_data')
+    previous = bytearray(row_size)
+    offset, total, active, brightness = 0, 0, 0, 0
+    whole_hist, active_hist = [0] * 512, [0] * 512
+    for y in range(height):
+        filt = raw[offset]
+        row = bytearray(raw[offset + 1:offset + row_size + 1])
+        offset += row_size + 1
+        if filt > 4:
+            raise ValueError('unsupported_filter')
+        if filt:
+            for i in range(row_size):
+                left = row[i-bpp] if i >= bpp else 0
+                above = previous[i]
+                upper_left = previous[i-bpp] if i >= bpp else 0
+                if filt == 1:
+                    predictor = left
+                elif filt == 2:
+                    predictor = above
+                elif filt == 3:
+                    predictor = (left + above) // 2
+                else:
+                    p = left + above - upper_left
+                    distances = (abs(p-left), abs(p-above), abs(p-upper_left))
+                    predictor = (left, above, upper_left)[distances.index(min(distances))]
+                row[i] = (row[i] + predictor) & 255
+        previous = row
+        if y < int(.15 * height) or y >= int(.77 * height) or y % 22:
+            continue
+        for x in range(int(.08 * width), int(.92 * width), 22):
+            i = x * bpp
+            r, g, b = row[i:i+3]
+            index = (r >> 5) * 64 + (g >> 5) * 8 + (b >> 5)
+            whole_hist[index] += 1
+            total += 1
+            brightness += (r + g + b) / 3
+            if max(r, g, b) > 40:
+                active += 1
+                active_hist[index] += 1
+    if not total:
+        raise ValueError('no_samples')
+    return {
+        'activeFraction': round(active / total, 4),
+        'meanBrightness': round(brightness / total, 2),
+        'observability': 'visible_scene_candidate' if active / total >= .1 else 'low_visual_information',
+        '_whole': whole_hist, '_active': active_hist,
+    }
+
+
+def similarity(a, b):
+    dot = sum(x*y for x, y in zip(a, b))
+    squared_a, squared_b = sum(x*x for x in a), sum(y*y for y in b)
+    return dot / math.sqrt(squared_a * squared_b) if squared_a and squared_b else 0.0
+
+
+def observed_duration(log_file):
+    try:
+        content = log_file.read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return None
+    values = re.findall(r'FIELD_NATIVE_PLAYER\s+[^\n]*?\bduration_seconds=([0-9]{1,6}(?:\.[0-9]{1,6})?)', content)
+    if len(values) != 1:
+        return None
+    value = float(values[0])
+    return round(value, 3) if .001 < value < 500000 and math.isfinite(value) else None
+
+
+def diagnose(root, logs_dir, provider):
+    observations = []
+    for folder in sorted(root.iterdir()):
+        if not folder.is_dir() or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,80}', folder.name):
+            continue
+        frames = sorted(folder.glob('tv-*-player-result.png'))
+        if not frames:
+            continue
+        try:
+            result = inspect_png(frames[-1])
+        except (ValueError, OSError, zlib.error, IndexError, struct.error):
+            result = {'observability': 'invalid_or_unsupported_png',
+                      'activeFraction': None, 'meanBrightness': None, '_whole': [], '_active': []}
+        observations.append({
+            'fixture': folder.name,
+            'durationSeconds': observed_duration(logs_dir / f'tv-native-corpus-{folder.name}.log'),
+            **result,
+        })
+    pairs = []
+    for i, first in enumerate(observations):
+        for second in observations[i+1:]:
+            if first['observability'] != 'visible_scene_candidate' or second['observability'] != 'visible_scene_candidate':
+                continue
+            first_duration, second_duration = first['durationSeconds'], second['durationSeconds']
+            if first_duration is None or second_duration is None or abs(first_duration - second_duration) > .02:
+                continue
+            whole = similarity(first['_whole'], second['_whole'])
+            colored = similarity(first['_active'], second['_active'])
+            if whole >= .97 and colored >= .7:
+                pairs.append({
+                    'fixtureA': first['fixture'], 'fixtureB': second['fixture'],
+                    'visualSimilarity': round(whole, 4),
+                    'activeColorSimilarity': round(colored, 4),
+                    'durationEqual': True,
+                    'status': 'suspected_cross_work_visual_reuse',
+                    'proofAuthority': False,
+                })
+    safe_observations = [
+        {k: v for k, v in observation.items() if not k.startswith('_')}
+        for observation in observations
+    ]
+    return {
+        'schemaVersion': 1, 'provider': provider, 'scope': 'official-tv-diagnostic-only',
+        'proofAuthority': False, 'publicationAuthority': False,
+        'observations': safe_observations, 'suspectedPairs': pairs,
+        'screenshotContentPersisted': False, 'rawAddressRetained': False,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--root', type=Path, required=True)
+    parser.add_argument('--logs-dir', type=Path, required=True)
+    parser.add_argument('--provider', required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    a = parser.parse_args()
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,80}', a.provider):
+        parser.error('invalid provider')
+    report = diagnose(a.root, a.logs_dir, a.provider)
+    a.output.parent.mkdir(parents=True, exist_ok=True)
+    a.output.write_text(json.dumps(report, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    print(
+        f"FIELD_NATIVE_VISUAL_DIAGNOSIS provider={a.provider} observed={len(report['observations'])} "
+        f"suspected_pairs={len(report['suspectedPairs'])} publication_authority=false raw_address_retained=false"
+    )
+    for row in report['suspectedPairs']:
+        print(
+            f"FIELD_NATIVE_VISUAL_REUSE_SUSPECT provider={a.provider} fixture_a={row['fixtureA']} "
+            f"fixture_b={row['fixtureB']} whole_similarity={row['visualSimilarity']} "
+            f"active_similarity={row['activeColorSimilarity']} duration_equal=true proof_authority=false"
+        )
+
+
+if __name__ == '__main__':
+    main()
