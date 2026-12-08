@@ -519,7 +519,6 @@ jobs:
             return 0
           }
           dispatch_unvisited_siblings() {
-            local exact_causal_scope_authorized="${1:-false}"
             # A strict wave cap is a scheduling limit, not evidence that
             # never-executed family siblings failed. Resume only the exact
             # current unvisited set after the report is durably published.
@@ -555,8 +554,7 @@ jobs:
               echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=remote-unavailable"
               return 0
             fi
-            if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD)" ] &&
-               [ "$exact_causal_scope_authorized" != "true" ]; then
+            if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD)" ]; then
               echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=concurrent-main-drift"
               return 0
             fi
@@ -608,6 +606,7 @@ jobs:
                  automation/brain-repair-memory.json \
                  automation/brain-positive-program-memory.json \
                  automation/brain-repair-experience.json \
+                 automation/provider-repair-batch-plan-latest.json \
                  automation/provider-repair-batch-refined-latest.json \
                  automation/provider-targeted-regression-recovery-latest.json \
                  automation/provider-repair-learn-handoff-v1.json \
@@ -639,18 +638,7 @@ jobs:
               causal_census_jq='($scope | split(",") | map(select(length > 0)) | unique) as $wanted | {repairQueue: ((.repairQueue // []) | map(select(. as $id | $wanted | index($id))) | sort), providers: ((.providers // []) | map(select(.provider as $id | $wanted | index($id)) | {provider,status,latestLaneVerdicts:(.latestLaneVerdicts // []),evidenceDepth:(.evidenceDepth // []),harnessTransportClass:(.harnessTransportClass // ""),brainCheckRequired:(.brainCheckRequired // false),repairEligible:(.repairEligible // false),authorityAction:(.authorityAction // ""),authorityClass:(.authorityClass // ""),targetedTransportClass:(.targetedTransportClass // ""),targetedTransportEvidence:(.targetedTransportEvidence // [])}) | sort_by(.provider))}'
               old_census="$(git show "$GITHUB_SHA:automation/provider-census-status.json" 2>/dev/null | jq -c --arg scope "$causal_targets" "$causal_census_jq" || true)"
               new_census="$(git show "$remote_main:automation/provider-census-status.json" 2>/dev/null | jq -c --arg scope "$causal_targets" "$causal_census_jq" || true)"
-              # A refreshed global WAF batch plan must not restart nine
-              # unaffected oracles. Reproduce the EARLY selected-family
-              # signature contract here before acknowledging neutral drift.
-              causal_plan_jq='($scope | split(",") | map(select(length > 0)) | unique | sort) as $targets | [.groups[]? | ([.providers[]? as $p | select($targets | index($p)) | $p] | unique | sort) as $matched | select(($matched | length) > 0) | {groupId:(.groupId // ""),repairScope:(.repairScope // ""),capabilityStrategy:(.capabilityStrategy // ""),runtimeFamilySignature:(.runtimeFamilySignature // ""),causalIssueSignature:(.causalIssueSignature // ""),evidenceDepthSignature:(.evidenceDepthSignature // ""),transportSignature:(.transportSignature // ""),selectionAuthorities:((.selectionAuthorities // []) | sort),targetProviders:$matched,dynamicVariantTargetProviders:([.dynamicVariantProviders[]? as $p | select($targets | index($p)) | $p] | unique | sort)}] | sort_by(.groupId)'
-              old_causal_plan="$(git show "$GITHUB_SHA:automation/provider-repair-batch-plan-latest.json" 2>/dev/null | jq -c --arg scope "$causal_targets" "$causal_plan_jq" || true)"
-              new_causal_plan="$(git show "$remote_main:automation/provider-repair-batch-plan-latest.json" 2>/dev/null | jq -c --arg scope "$causal_targets" "$causal_plan_jq" || true)"
-              if [ -n "$causal_targets" ] && [ -n "$old_census" ] &&
-                 [ "$old_census" = "$new_census" ] &&
-                 [ -n "$old_causal_plan" ] &&
-                 [ "$old_causal_plan" = "$new_causal_plan" ]; then
-                echo "FIELD_PROVIDER_FAST_REPAIR_LATE_CAUSAL_SCOPE targets=$causal_targets status_equal=true plan_equal=true proof_authority=false"
-
+              if [ -n "$causal_targets" ] && [ -n "$old_census" ] && [ "$old_census" = "$new_census" ]; then
                 # A non-executable refresh must not replay all nine
                 # provider oracles. It must still deliver this run's new
                 # experiment handoff; old code logged learning_dispatched=true
@@ -660,10 +648,6 @@ jobs:
                 git show "$remote_main:scripts/provider_learning_dispatch_gate.py" > scripts/provider_learning_dispatch_gate.py
                 git show "$remote_main:scripts/plan_learning_family_dispatch.py" > scripts/plan_learning_family_dispatch.py
                 git show "$remote_main:scripts/dispatch_learning_family_cohorts.sh" > scripts/dispatch_learning_family_cohorts.sh
-                # The exact selected census/family scope above permits one
-                # safe next run to import this source-pinned run's negative
-                # artifact, without publishing stale provider or census bytes.
-                dispatch_unvisited_siblings true
                 record_learning_debt
                 echo "FIELD_PROVIDER_FAST_REPAIR_REQUEUE skipped=no_executable_or_causal_evidence_drift source=$GITHUB_SHA remote=$remote_main learning_handoff_attempted=true"
                 exit 0
