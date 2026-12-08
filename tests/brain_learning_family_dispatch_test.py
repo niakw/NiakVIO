@@ -117,7 +117,7 @@ same_method = mod.plan(
     learning_selection=matching, max_cohorts=8,
 )
 assert same_method["familyCount"] == 2, same_method
-assert "b" in same_method["deferredProviders"] and "c" in same_method["selectedProviders"], same_method
+assert "a" in same_method["deferredProviders"] and set(same_method["selectedProviders"]) == {"b", "c"}, same_method
 
 # Do not let unsupported/forged metadata, invalid digests or extra providers
 # broaden an oracle, or let old census grouping override current authority.
