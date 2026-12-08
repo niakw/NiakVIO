@@ -43,13 +43,13 @@ try:
     matches=re.findall(r'FIELD_NATIVE_UI_LAUNCHED client=tv package64=([A-Za-z0-9+/=]{8,180})',raw)
     if matches:
         package=base64.b64decode(matches[-1],validate=True).decode('ascii')
-        if re.fullmatch(r'com\\.nuvio[a-zA-Z0-9_.]{0,100}',package):
+        if re.fullmatch(r'com\.nuvio[a-zA-Z0-9_.]{0,100}',package):
             print(package,end='')
 except (OSError,ValueError,UnicodeDecodeError):
     pass
 PY
 )"
-    if [[ "$package" =~ ^com\\.nuvio[a-zA-Z0-9_.]*$ ]]; then
+    if [[ "$package" =~ ^com\.nuvio[a-zA-Z0-9_.]*$ ]]; then
       printf '%s' "$package"
       return
     fi
@@ -57,10 +57,10 @@ PY
   # Older official runs may lack UI launch evidence. Use the bounded
   # instrumentation target only as a fallback; never guess a package.
   package="$(adb shell pm list instrumentation 2>/dev/null |
-    tr -d '\\r' |
+    tr -d '\r' |
     sed -nE 's/^instrumentation:[^[:space:]]+[[:space:]]+[(]target=([a-zA-Z][a-zA-Z0-9_.]{2,120})[)].*/\\1/p' |
     grep -E '^com[.]nuvio([.]|$)|^com[.]nuviodebug([.]|$)' | head -n 1)"
-  if [[ "$package" =~ ^com\\.nuvio[a-zA-Z0-9_.]*$ ]]; then
+  if [[ "$package" =~ ^com\.nuvio[a-zA-Z0-9_.]*$ ]]; then
     printf '%s' "$package"
   fi
 }
