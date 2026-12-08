@@ -379,6 +379,14 @@ assert 'production_ok={str(bool(accepted)).lower()}' in deep
 assert 'bool(ok)' not in deep
 assert 'identity_before=' in deep and 'identity_after=' in deep
 assert 'identity_contradiction_count,' in deep
+# Runtime profiles are durable auto-apply state. Even a provisional deep
+# comparison which temporarily carries useful playable bytes must never
+# mutate provider-overrides until strictly identity-positive proof exists.
+assert 'if accepted_provider_id and accepted_profile and durable_promotable:' in deep
+assert 'FIELD_PROVIDER_BRAIN_PROVISIONAL_PROFILE' in deep
+assert 'provider_base_change_authorized' in deep
+assert 'updated_candidate.pop("provider_base_change_authorized", None)' in deep
+
 assert 'malformed_before=' in deep and 'malformed_after=' in deep
 decision_idx=deep.index('FIELD_PROVIDER_BRAIN_DEEP_DECISION')
 rejection_idx=deep.index('rejection_reason = reason if is_selected else "inferior_to_selected_variant"')
