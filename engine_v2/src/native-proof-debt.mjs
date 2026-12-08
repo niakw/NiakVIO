@@ -13,6 +13,10 @@ const SAFE_RELATION = new Set([
 ]);
 const SAFE_FIXTURE = /^[a-z0-9][a-z0-9-]{0,95}$/;
 const SAFE_PROVIDER = /^[a-z0-9][a-z0-9_-]{0,95}$/;
+const SAFE_TEMPORAL_STATE = new Set([
+  'static_or_low_change','transition_into_visible_scene_unverified',
+  'changing_visible_scene_candidate','visual_transition_unverified',
+]);
 function scope(value, re) {
   const clean=String(value??'').trim().toLowerCase();
   return re.test(clean)?clean:'';
@@ -29,8 +33,26 @@ function pickTool(stage,relation) {
   if(stage==='terminal_transport_unverified')return 'hls_segment_decode_and_topology';
   return 'identity_provenance_reconciliation';
 }
-export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRows=[],max=256) {
+export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRows=[],max=256,temporalRows=[]) {
   const contexts=new Map();
+  const temporals=new Map();
+  for(const row of Array.isArray(temporalRows)?temporalRows:[]) {
+    const provider=scope(row?.provider,SAFE_PROVIDER);
+    const fixture=scope(row?.fixture,SAFE_FIXTURE);
+    const client=String(row?.client||'').trim().toLowerCase();
+    if(!provider||!fixture||client!=='tv'
+      ||row?.inPlayerFrames!==2
+      ||row?.proofAuthority!==false
+      ||row?.publicationAuthority!==false
+      ||row?.providerJsMutationAllowed!==false
+      ||!SAFE_TEMPORAL_STATE.has(row?.temporalState))continue;
+    const key=[client,provider,fixture].join('\0');
+    // Multiple independent attempts with different pixels cannot select
+    // the convenient state; treat their temporal fact as unproven.
+    const before=temporals.get(key);
+    if(before===undefined)temporals.set(key,row.temporalState);
+    else if(before!==row.temporalState)temporals.set(key,'conflicting_visual_temporal_evidence');
+  }
   for(const row of Array.isArray(contextRows)?contextRows:[]) {
     const provider=scope(row?.provider,SAFE_PROVIDER);
     const fixture=scope(row?.fixture,SAFE_FIXTURE);
@@ -81,11 +103,19 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
     // a provider Repair target or a media extractor regression.
     if(row?.blockingStage==='environment_blocked_gradle_dependency_http_429')continue;
     const stage=SAFE_STAGE.has(row?.blockingStage)?row.blockingStage:'unclassified';
-    const relation=contexts.get([client,provider,fixture].join('\0'))||'not_run';
+    const key=[client,provider,fixture].join('\0');
+    const relation=contexts.get(key)||'not_run';
+    const temporalState=temporals.get(key)||'not_observed';
+    // READY+format with a static/near-black app-private surface is a
+    // missing DISPLAY witness. Trace the official player/decoder before
+    // rewriting an extractor for a mere URL rotation or title mismatch.
+    // This tool is diagnostic only and never certifies decoded media.
+    const nextEvidenceTool=temporalState==='static_or_low_change'
+      ?'official_player_terminal_frame_probe':pickTool(stage,relation);
     add({
       client,provider,fixture,kind:'missing_media_identity_or_transport_proof',
       blockedStage:stage,contextRelation:relation,
-      nextEvidenceTool:pickTool(stage,relation),
+      nextEvidenceTool,temporalState,
       evidenceAuthority:'diagnostic_only',causalHypothesisStatus:'unproven',
       providerJsMutationAllowed:false,proofAuthority:false,
       nativePlaybackAuthority:false,publicationAuthority:false,
