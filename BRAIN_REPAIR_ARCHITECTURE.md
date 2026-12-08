@@ -1,3 +1,32 @@
+### Historical negative-memory reprojection on source-owned player stages
+
+The immutable Learning archive originally contained five executed Primewire
+`document_request_contract_mining_v2` rows with a request delta of 3,
+`deepestStage=episode`, `successfulPlayerResponseCount=0`, and the old
+`causalExerciseObserved=true` + rejected/no-playable-proof outcome. The
+current corrected execution-proof contract requires the *player prerequisite*
+before debiting document extraction, but source-only corrections do not erase
+past, already persisted false-negative memory.
+
+`brain_repair_runtime.repair_memory` now performs **read-only, deterministic
+reprojection after production/Learning negative ledger merge**. It checks
+profile, observed execution, exact pre-player stage, typed request delta,
+typed zero player-response count, zero validated successes, and new
+`strategy_causal_exercise_observed` fail-closed verdict. Only those
+historically contradicted rows become planner-visible
+`executed_inconclusive`, failures=0, causalExerciseObserved=false.
+Production archive and Learning branch source bytes are unchanged; all
+fingerprints and matching identities remain intact. Missing/invalid telemetry
+remains historically unknown, not invented as a new successful experiment.
+When a reader *was* reached, its failed terminal extraction remains rejected.
+
+NiakVIO-TestBench `48038437864` executed current Brain's projection on
+**all five actual sanitized memory entries** from the pinned archived blob,
+including malformed controls and a genuine player-reaching negative, and
+succeeded. Bench `48038097248` independently validates production + Learning
+overlay merge order, no raw mutation, causal-stage ledger and planner projection.
+No provider has been repaired or native video decoded as a result.
+
 ### Learning causal exercise requires actually reacquired player response
 
 The family `document_request_contract_mining_v2` previously registered its
