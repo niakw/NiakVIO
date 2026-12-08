@@ -1,3 +1,8 @@
+## 2026-12-08 — Brain identity fixture-log delivery protects malformed-input exception privacy
+
+- Once the common TV reader pipeline began teeing the strict identity join's stdout/stderr into Brain input fixture logs, the gate's generic catch still included the first 180 characters of arbitrary exception.message. Node JSON parse exceptions may echo fragments of malformed sidecar payloads with signed URL or token text. That violates the diagnostic privacy contract even though normal stream hashes are kept in-memory only.
+- Corrected the **common gate error path** to use an exact allowlist of previously known, literal reason enums; unknown Node/filesystem/JSON errors become `gate_exception` without any untrusted text. Existing invalid native route/index and provider digest mismatch reasons retain their recognisable enum. Source-run tests inject malformed sidecar with an apparent signed URL/token and require the actual CLI to fail closed without disclosing any private substring. This is diagnostic confidentiality, not a provider mutation or playback fix. 0 certified repairs.
+
 ## 2026-12-08 — Brain now receives exact-source identity proof failures, not only READY
 
 - Actual four-provider official TV 48070303857 produced positive `getStreams` and READY on some works but every strict identity join remained incomplete. Native identity gate wrote its stage marker to the job console only; the log files fed to Brain lacked it. Consequently Brain diagnostics could report readerHealthy=1 while not retaining the independently verified identity block; loss occurred at harness→Brain persistence, not at a provider route.

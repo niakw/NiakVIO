@@ -448,4 +448,23 @@ missing_index = run_join(base_sidecar, native_log().replace(
     "request_type=anime index=0 state=", "request_type=anime state="))
 assert missing_index.returncode != 0 and "invalid_native_route/index" in missing_index.stderr
 
+
+# Errors now enter the persisted fixture log. Malformed JSON errors can
+# embed attacker-controlled snippets in Node exception strings; verify that
+# the *actual CLI* emits only allowlisted enums, not raw payload snippets.
+with tempfile.TemporaryDirectory() as td:
+    raw_side=Path(td)/"malformed-sidecar.json"
+    native=Path(td)/"native.log"
+    raw_side.write_text('{"url":"https://private.example/?token=NEVER_LOG", BROKEN}',encoding="utf-8")
+    native.write_text(native_log(),encoding="utf-8")
+    malformed=subprocess.run([
+        "node",str(ROOT/"scripts/gate_native_identity_playback_join.cjs"),
+        "--sidecar",str(raw_side),"--log",str(native),"--client","tv",
+        "--provider",provider,"--fixture",fixture,"--source-sha",source_sha,
+    ],text=True,capture_output=True)
+    assert malformed.returncode==2
+    assert "reason=gate_exception" in malformed.stderr
+    for secret in ("NEVER_LOG","private.example","token=","https://"):
+        assert secret not in malformed.stderr+malformed.stdout,secret
+
 print("native targeted residential transport workflow contract passed")

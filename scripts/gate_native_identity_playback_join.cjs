@@ -142,4 +142,25 @@ function main(){
     ' blocking_stage='+blockingStage+' raw_address_retained=false');
   if(!complete)process.exitCode=2;
 }
-try{main()}catch(error){console.error('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN complete=false reason='+String(error&&error.message||error).replace(/\s+/g,'_').slice(0,180));process.exitCode=2}
+// The join verdict is now appended to Brain fixture logs. A parser or
+// filesystem exception can contain arbitrary input snippets (including media
+// URLs/tokens). Never echo exception text: permit only known literal reasons.
+const SAFE_FAILURE_REASONS=Object.freeze({
+  'invalid native route/index':'invalid_native_route/index',
+  'conflicting native evidence':'conflicting_native_evidence',
+  'invalid sidecar envelope':'invalid_sidecar_envelope',
+  'sidecar scope mismatch':'sidecar_scope_mismatch',
+  'sidecar authority mismatch':'sidecar_authority_mismatch',
+  'sidecar provider digest missing':'sidecar_provider_digest_missing',
+  'invalid sidecar rows':'invalid_sidecar_rows',
+  'invalid sidecar identity row':'invalid_sidecar_identity_row',
+  'conflicting loaded provider digest':'conflicting_loaded_provider_digest',
+  'invalid native stream digest':'invalid_native_stream_digest',
+  'official TV loaded provider digest does not match identity sidecar':'loaded_provider_digest_mismatch',
+});
+try{main()}catch(error){
+  const reason=Object.prototype.hasOwnProperty.call(SAFE_FAILURE_REASONS,error&&error.message)
+    ?SAFE_FAILURE_REASONS[error.message]:'gate_exception';
+  console.error('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN client=tv complete=false reason='+reason+' raw_address_retained=false');
+  process.exitCode=2;
+}
