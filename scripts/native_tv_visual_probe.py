@@ -248,6 +248,49 @@ def in_player_capture_count(log_file, fixture):
     return 2 if captured == [2] and exported == [2] else 0
 
 
+def in_player_surface_capture_count(log_file, fixture):
+    """Match native PixelCopy and independent app-private export proof.
+
+    The proof only binds an image to a source-scoped official SurfaceView.
+    It cannot assert decoded media, motion, audio, S/E or correct title.
+    """
+    try:
+        lines = log_file.read_text(encoding='utf-8', errors='replace').splitlines()
+    except OSError:
+        return 0
+    captured, exported, validated = [], [], []
+    for line in lines:
+        if 'FIELD_NATIVE_SURFACE_FRAME_CAPTURE ' in line:
+            f = dict(re.findall(r'([a-z0-9_]+)=([^\s]+)', line[line.index('FIELD_NATIVE_SURFACE_FRAME_CAPTURE '):]))
+            if (f.get('client') == 'tv' and f.get('fixture') == fixture
+                    and f.get('source') == 'official_player_surface_pixelcopy'
+                    and f.get('frames') == '2' and f.get('status') == 'copied'
+                    and f.get('during_player') == 'true'
+                    and f.get('proof_authority') == 'false'
+                    and f.get('publication_authority') == 'false'):
+                captured.append(2)
+        elif 'FIELD_NATIVE_SURFACE_FRAME_EXPORT ' in line:
+            f = dict(re.findall(r'([a-z0-9_]+)=([^\s]+)', line[line.index('FIELD_NATIVE_SURFACE_FRAME_EXPORT '):]))
+            if (f.get('client') == 'tv' and f.get('fixture') == fixture
+                    and f.get('source') == 'official_player_surface_pixelcopy'
+                    and f.get('frames') == '2' and f.get('status') == 'exported'
+                    and f.get('proof_authority') == 'false'
+                    and f.get('publication_authority') == 'false'):
+                exported.append(2)
+        elif 'FIELD_NATIVE_SURFACE_VISIBLE_ARTIFACT ' in line:
+            f = dict(re.findall(r'([a-z0-9_]+)=([^\s]+)', line[line.index('FIELD_NATIVE_SURFACE_VISIBLE_ARTIFACT '):]))
+            if (f.get('client') == 'tv' and f.get('fixture') == fixture
+                    and f.get('source') == 'official_player_surface_pixelcopy'
+                    and f.get('frames') == '2'
+                    and f.get('state') == 'app_private_pixelcopy_pair'
+                    and f.get('proof_authority') == 'false'
+                    and f.get('publication_authority') == 'false'
+                    and f.get('provider_mutation_allowed') == 'false'
+                    and f.get('raw_address_retained') == 'false'):
+                validated.append(2)
+    return 2 if captured == [2] and exported and validated == [2] else 0
+
+
 def diagnose(root, logs_dir, provider):
     observations = []
     for folder in sorted(root.iterdir()):
@@ -255,11 +298,15 @@ def diagnose(root, logs_dir, provider):
             continue
         frames = sorted(folder.glob('tv-*-player-result.png'))
         live_frames = [folder / f'official-player-live-{index}.png' for index in (0, 1)]
-        if not frames and not any(frame.is_file() for frame in live_frames):
+        surface_frames = [folder / f'official-video-surface-{index}.png' for index in (0, 1)]
+        if (not frames and not any(frame.is_file() for frame in live_frames)
+                and not any(frame.is_file() for frame in surface_frames)):
             continue
         fixture_log = logs_dir / f'tv-native-corpus-{folder.name}.log'
         duration = observed_duration(fixture_log, folder.name, provider)
         verified_live = duration is not None and in_player_capture_count(fixture_log, folder.name) == 2
+        verified_surface = (duration is not None
+            and in_player_surface_capture_count(fixture_log, folder.name) == 2)
         capture_source = 'post_terminal_nonproof'
         foreground = 'not_observed'
         result = {'observability': 'missing_in_player_frame',
@@ -267,11 +314,12 @@ def diagnose(root, logs_dir, provider):
                   '_whole': [], '_active': [], '_temporal_grid': [], '_dimensions': None}
         temporal = {'temporalState': 'unavailable',
                     'temporalChangedFraction': None, 'temporalMeanDelta': None}
-        if verified_live:
-            capture_source = 'official_player_live'
-            foreground = 'in_player_activity'
+        if verified_live or verified_surface:
+            capture_source = ('official_player_surface_pixelcopy'
+                              if verified_surface else 'official_player_live')
+            foreground = 'in_player_video_surface' if verified_surface else 'in_player_activity'
             samples = []
-            for frame in live_frames:
+            for frame in (surface_frames if verified_surface else live_frames):
                 try:
                     samples.append(inspect_png(frame))
                 except (ValueError, OSError, zlib.error, IndexError, struct.error):
@@ -306,7 +354,7 @@ def diagnose(root, logs_dir, provider):
             'durationSeconds': duration,
             'foregroundOwner': foreground,
             'captureSource': capture_source,
-            'inPlayerFrames': 2 if verified_live else 0,
+            'inPlayerFrames': 2 if verified_live or verified_surface else 0,
             **temporal,
             **result,
         })
@@ -366,7 +414,8 @@ def main():
     # only bounded enums and scalar fractions, never pixels/URLs and never a
     # claim of decoded video, correct title, or repair authority.
     for row in report['observations']:
-        if (row['captureSource'] != 'official_player_live'
+        if (row['captureSource'] not in {'official_player_live',
+                                          'official_player_surface_pixelcopy'}
                 or row['inPlayerFrames'] != 2
                 or row['temporalState'] == 'unavailable'):
             continue
