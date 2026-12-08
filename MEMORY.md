@@ -1,3 +1,9 @@
+## 2026-12-08 — Targeted official TV corpus samples at least two canonical fixtures
+
+- During multi-provider native preparation, found that `run_native_corpus_tv_suite.sh` used `rotating_corpus.py ... --count-per-lane 1` for *all* scopes; for an anime-only target the canonical selector could execute just one anime episode, defeating cross-title validation.
+- Targeted TV runs without an exact fixture now sample **two rotating fixtures per lane** (and then keep only the provider's canonical lanes). Generic full-catalogue and explicitly pinned-fixture runs retain their current smaller scope. This is a bounded test-coverage improvement, not a way to increase playback counts. Added native workflow regression assertions.
+- The already launched six-provider native run is based on its checkout's prior script and cannot retroactively acquire this change. Its results remain useful as independent provider observations but **must not be described as a two-episode-per-provider certification**. The project keeps all existing playback gates and no provider manifests were edited.
+
 ## 2026-12-08 — Official Android TV multi-provider differential initiated
 
 - A separate native-source trigger now selects **six active anime-capable providers** for the *official* NuvioTV Android TV corpus: French-Manga, Neko-Sama, Kurage, Anikototv, Anime-Sama and Papadustream. The targeted corpus already defines **17 varied fixtures**; an empty targetFixture selects all, avoiding a single-title false conclusion. This is native client evidence, not Node-only sidecar proof. All providers were checked as active in the Global manifest.

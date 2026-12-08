@@ -29,11 +29,25 @@ FRONTEND_WATCHER="${NIAKVIO}/scripts/watch_native_device_frontend.sh"
 CHECKPOINT_TOOL="${NIAKVIO}/scripts/native_tv_route_checkpoint.py"
 EVIDENCE_ROOT="${WORKSPACE}/native-evidence/tv"
 TEST_SOURCE="${TV_ROOT}/app/src/androidTest/java/com/nuvio/tv/core/plugin/NiakvioNativeCorpusTvTest.kt"
+# Diagnostic-only targeted native runs need more than one canonical fixture.
+# The shared full-catalogue smoke lane retains its cheap 1-per-lane baseline.
+NATIVE_ROTATING_PER_LANE=1
+case "${NIAKVIO_TARGET_PROVIDER:-declared-type}" in
+  ""|all|fixture|declared-type) ;;
+  *)
+    if [[ -z "${NIAKVIO_TARGET_FIXTURES:-}" && ( -z "${NIAKVIO_TARGET_FIXTURE:-}" || "${NIAKVIO_TARGET_FIXTURE:-}" = "all" ) ]]; then
+      NATIVE_ROTATING_PER_LANE=2
+    fi
+    ;;
+esac
 DEFAULT_FIXTURES=()
 while IFS= read -r fixture; do
   [[ -n "$fixture" ]] && DEFAULT_FIXTURES+=("$fixture")
-done < <(python3 "${NIAKVIO}/scripts/rotating_corpus.py" select --lane all --count-per-lane 1)
-[[ ${#DEFAULT_FIXTURES[@]} -eq 3 ]] || { echo "rotating corpus must select movie/tv/anime" >&2; exit 2; }
+done < <(python3 "${NIAKVIO}/scripts/rotating_corpus.py" select --lane all --count-per-lane "$NATIVE_ROTATING_PER_LANE")
+[[ ${#DEFAULT_FIXTURES[@]} -eq $((3 * NATIVE_ROTATING_PER_LANE)) ]] || {
+  echo "rotating corpus must select movie/tv/anime with $NATIVE_ROTATING_PER_LANE fixtures per lane" >&2
+  exit 2
+}
 TARGET_FIXTURE="${NIAKVIO_TARGET_FIXTURE:-}"
 TARGET_FIXTURES="${NIAKVIO_TARGET_FIXTURES:-}"
 TARGET_PROVIDER="${NIAKVIO_TARGET_PROVIDER:-declared-type}"

@@ -8,6 +8,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 workflow = (ROOT / ".github/workflows/native-corpus-device-targeted.yml").read_text(encoding="utf-8")
 tv_suite=(ROOT / "scripts/run_native_corpus_tv_suite.sh").read_text(encoding="utf-8")
+# A broad targeted TV run must exercise more than one fixture per canonical
+# lane without making global/default runs expensive. Explicit fixture requests
+# remain exact and are never silently widened.
+assert 'NATIVE_ROTATING_PER_LANE=1' in tv_suite
+assert 'NATIVE_ROTATING_PER_LANE=2' in tv_suite
+assert 'NIAKVIO_TARGET_FIXTURES:-' in tv_suite
+assert 'NIAKVIO_TARGET_FIXTURE:-' in tv_suite
+assert '--count-per-lane "$NATIVE_ROTATING_PER_LANE"' in tv_suite
+assert '3 * NATIVE_ROTATING_PER_LANE' in tv_suite
+assert 'TARGETED_CANONICAL_FILTER=1' in tv_suite
+
 assert "FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT client=tv" in tv_suite
 exporter=(ROOT / "scripts/export_native_player_live_frames.sh").read_text(encoding="utf-8")
 assert 'adb exec-out run-as "$package" cat' in exporter
