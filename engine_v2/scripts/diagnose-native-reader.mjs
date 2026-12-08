@@ -252,11 +252,14 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
       const rawOverlap = String(n.exact_url_overlap || '');
       const overlap = rawOverlap === 'unavailable' ? null
         : boundedIdentityJoinCount(rawOverlap);
+      const validCountForRelation = relation === 'overlap_observed'
+        ? overlap !== null && overlap > 0 && overlap <= 40
+        : relation === 'no_exact_overlap' || relation === 'empty_context'
+          ? overlap === 0
+          : overlap === null && rawOverlap === 'unavailable';
       if (n.client === 'tv' && /^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
           && /^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
-          && NODE_CONTEXT_RELATIONS.has(relation)
-          && (overlap !== null || (rawOverlap === 'unavailable'
-              && !['overlap_observed','no_exact_overlap'].includes(relation)))
+          && NODE_CONTEXT_RELATIONS.has(relation) && validCountForRelation
           && n.proof_authority === 'false'
           && n.publication_authority === 'false'
           && n.provider_mutation_allowed === 'false'
