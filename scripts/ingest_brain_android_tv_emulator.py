@@ -138,6 +138,40 @@ def safe_count(value: Any) -> int:
     return min(10000, max(0, value)) if type(value) is int else 0
 
 
+def sanitize_native_gradle_build_block(raw: Any) -> dict[str, Any] | None:
+    """Preserve typed, exact-fixture official-TV *nonexecution* in Brain memory.
+
+    No native provider was loaded. The manifest artifact digest is a code
+    identity reference only, explicitly NOT executed-byte or playback proof.
+    No Maven URLs, dependency names, exception strings or credentials persist.
+    """
+    if not isinstance(raw, dict):
+        return None
+    provider = safe_id(raw.get("provider"), IDENT).replace("_", "-")
+    fixture = safe_id(raw.get("fixture"), FIXTURE)
+    if not provider or not fixture or raw.get("client") != "tv":
+        return None
+    if (raw.get("phase") != "gradle_dependency_resolution"
+            or raw.get("cause") != "gradle_dependency_http_429"
+            or raw.get("providerExecuted") is not False
+            or raw.get("diagnosticOnly") is not True):
+        return None
+    if any(raw.get(name) is not False for name in (
+        "proofAuthority", "publicationAuthority", "nativePlaybackAuthority",
+        "providerJsMutationAllowed", "rawAddressRetained",
+    )):
+        return None
+    return {
+        "client": "tv", "provider": provider, "fixture": fixture,
+        "phase": "gradle_dependency_resolution",
+        "cause": "gradle_dependency_http_429",
+        "providerExecuted": False, "diagnosticOnly": True,
+        "providerJsMutationAllowed": False, "proofAuthority": False,
+        "publicationAuthority": False, "nativePlaybackAuthority": False,
+        "rawAddressRetained": False,
+    }
+
+
 def digest_for(source_root: Path, provider: str) -> tuple[str, str]:
     """Only active canonical Global/VF bytes are valid native test targets."""
     root = source_root.resolve()
