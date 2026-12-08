@@ -828,6 +828,76 @@ def preserve_exact_script_continuation_handoff(
     )
 
 
+def preserve_exact_player_script_fetch_handoff(
+    handoff: dict[str, Any],
+    historical_followup: dict[str, Any] | None,
+    *,
+    attempts_this_phase: int,
+    staged_artifact_sha256: str,
+) -> bool:
+    """Preserve an executed same-parent HTML player frontier over older debt.
+
+    The caller only supplies current_handoff_rows-admitted evidence. Recheck
+    its exact published provider bytes, provenance and observed script-resource
+    gap before granting a SINGLE scheduling preference. An actually executed
+    continuation successor remains stronger and must not be overridden.
+    This does not bypass negative implementation memory or playback gates.
+    """
+    if attempts_this_phase != 0 or not isinstance(handoff, dict):
+        return False
+    if not isinstance(historical_followup, dict):
+        return False
+    if str(historical_followup.get("profile") or "") not in {
+        "document_request_contract_mining_v2",
+        "media_response_shape_inference_v1",
+        "provider_session_bootstrap_replay_v1",
+    }:
+        return False
+    if (
+        handoff.get("owner") != "LEARN" or handoff.get("status") != "pending"
+        or handoff.get("sourceLane") != "FAST_REPAIR"
+        or handoff.get("reason") not in {"brain-strategy-exhausted", "brain-unresolved"}
+        or handoff.get("publicationAllowed") is not False
+        or handoff.get("proofAuthority") is True
+        or handoff.get("publicationAuthority") is True
+        or handoff.get("nativePlaybackAuthority") is True
+        or handoff.get("preferredProfile") != PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE
+        or handoff.get("preferredFailureClass") != "media_extraction_gap"
+        or handoff.get("preferredReason") != "player_html_has_unfetched_same_origin_script_resources"
+        or handoff.get("preferredDeepestStage") != "player"
+        or not re.fullmatch(
+            r"[a-z][a-z0-9_]{0,95}",
+            str(handoff.get("preferredSourceProfile") or ""),
+        )
+    ):
+        return False
+    parent = str(handoff.get("sourceProviderArtifactSha256") or "").strip().casefold()
+    staged = str(staged_artifact_sha256 or "").strip().casefold()
+    if not re.fullmatch(r"[a-f0-9]{64}", parent) or parent != staged:
+        return False
+    if (
+        not re.fullmatch(r"[a-f0-9]{40}", str(handoff.get("sourceCensusSha") or ""))
+        or not str(handoff.get("sourceCensusRunId") or "").strip()
+        or not re.fullmatch(r"[0-9]+", str(handoff.get("lastRepairRunId") or ""))
+    ):
+        return False
+    resource_count = handoff.get("preferredPlayerScriptResourceCount")
+    resource_delta = handoff.get("preferredPlayerScriptResourceDelta")
+    successful_player = handoff.get("preferredSuccessfulPlayerResponseCount")
+    script_requests = handoff.get("preferredExternalScriptBootstrapRequestCount")
+    script_success = handoff.get("preferredExternalScriptBootstrapTwoXxCount")
+    origins = handoff.get("preferredPlayerScriptResourceOrigins")
+    return (
+        type(resource_count) is int and 0 < resource_count <= 10000
+        and type(resource_delta) is int and 0 < resource_delta <= resource_count
+        and type(successful_player) is int and 0 < successful_player <= 100000
+        and type(script_requests) is int and script_requests == 0
+        and type(script_success) is int and script_success == 0
+        and isinstance(origins, list) and "same_origin" in origins
+        and all(isinstance(value, str) for value in origins)
+    )
+
+
 def network_causal_followup(
     state: dict[str, Any],
     provider_id: str,
@@ -4176,6 +4246,23 @@ def main() -> int:
                                 f"provider={provider_id} profile={preferred_profile} "
                                 f"stale_profile={followup['profile']} "
                                 "script_2xx_observed=true continuation_executed=false "
+                                "exact_parent=true proof_authority=false",
+                                flush=True,
+                            )
+                        elif preserve_exact_player_script_fetch_handoff(
+                            handoff_row, followup,
+                            attempts_this_phase=attempts_this_phase,
+                            staged_artifact_sha256=staged_hash,
+                        ):
+                            # The latest executed player HTML already exposes
+                            # unfetched same-origin JS resources. A generic
+                            # historical 4xx/session or V2 memory row cannot
+                            # replace that stricter, currently evidenced method.
+                            print(
+                                "FIELD_BRAIN_PLAYER_SCRIPT_FETCH_HANDOFF_PRESERVED "
+                                f"provider={provider_id} profile={preferred_profile} "
+                                f"stale_profile={followup['profile']} "
+                                "same_origin_script_unfetched=true "
                                 "exact_parent=true proof_authority=false",
                                 flush=True,
                             )

@@ -312,6 +312,54 @@ for negative,old_profile,attempt_no,actual_sha in (
         staged_artifact_sha256=actual_sha,
     ),negative
 
+# The executed Fast reader reached same-origin script resources on the
+# exact published parent. An older V2/session/response-shape negative must
+# not silently replace the first real script-fetch successor. A stronger,
+# independently executed continuation successor is allowed to supersede it.
+fetch_handoff={
+    **fast_source_row,
+    "preferredSourceProfile":"adaptive_runtime_recovery",
+    "preferredDeepestStage":"player",
+    "preferredPlayerScriptResourceCount":80,
+    "preferredPlayerScriptResourceDelta":80,
+    "preferredPlayerScriptResourceOrigins":["cross_origin","same_origin"],
+    "preferredSuccessfulPlayerResponseCount":80,
+    "preferredExternalScriptBootstrapRequestCount":0,
+    "preferredExternalScriptBootstrapTwoXxCount":0,
+}
+for old_method in (
+    "document_request_contract_mining_v2",
+    "media_response_shape_inference_v1",
+    "provider_session_bootstrap_replay_v1",
+):
+    assert mod.preserve_exact_player_script_fetch_handoff(
+        fetch_handoff,{"profile":old_method,"failureClass":"media_extraction_gap"},
+        attempts_this_phase=0,staged_artifact_sha256="c"*64,
+    ),old_method
+historical={"profile":"document_request_contract_mining_v2"}
+for invalid_handoff,previous,attempt_no,actual in (
+    (fetch_handoff,historical,1,"c"*64),
+    (fetch_handoff,historical,0,"e"*64),
+    (fetch_handoff,{"profile":"player_response_continuation_v1"},0,"c"*64),
+    ({**fetch_handoff,"publicationAllowed":True},historical,0,"c"*64),
+    ({**fetch_handoff,"proofAuthority":True},historical,0,"c"*64),
+    ({**fetch_handoff,"preferredDeepestStage":"search"},historical,0,"c"*64),
+    ({**fetch_handoff,"preferredPlayerScriptResourceOrigins":["cross_origin"]},historical,0,"c"*64),
+    ({**fetch_handoff,"preferredPlayerScriptResourceCount":0},historical,0,"c"*64),
+    ({**fetch_handoff,"preferredPlayerScriptResourceDelta":0},historical,0,"c"*64),
+    ({**fetch_handoff,"preferredSuccessfulPlayerResponseCount":0},historical,0,"c"*64),
+    ({**fetch_handoff,"preferredExternalScriptBootstrapRequestCount":1},historical,0,"c"*64),
+    ({**fetch_handoff,"preferredExternalScriptBootstrapTwoXxCount":1},historical,0,"c"*64),
+    ({**fetch_handoff,"preferredExternalScriptBootstrapRequestCount":True},historical,0,"c"*64),
+    ({**fetch_handoff,"preferredPlayerScriptResourceCount":1.5},historical,0,"c"*64),
+    ({**fetch_handoff,"sourceCensusSha":"bad"},historical,0,"c"*64),
+    ({**fetch_handoff,"preferredProfile":"untrusted-profile"},historical,0,"c"*64),
+):
+    assert not mod.preserve_exact_player_script_fetch_handoff(
+        invalid_handoff,previous,attempts_this_phase=attempt_no,
+        staged_artifact_sha256=actual,
+    ),invalid_handoff
+
 scope_info = {
     "wookafr": {"status": "no_streams"},
     "transport-brain": {"status": "no_streams"},

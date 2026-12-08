@@ -1,3 +1,10 @@
+## 2026-12-08 — Preserve exact executed player-script handoffs over stale Learning debt
+
+- Checked the actual Repair handoff JSON for Corsflix, FrenchStream and Primewire: all three carry exact current parent hashes, positive player HTML response counts, 2/80/12 script-resource observations with a same-origin component, and zero executed external script retrievals. These are execution hypotheses, not terminal playback.
+- Found an execution-selection gap in Learning: `preferred_profile` initially consumed that authenticated new Fast handoff, but `choose_causal_followup` could subsequently overwrite it with an older generic V2/session or HTML response-shape negative from previous Learning, before the actual repair attempt. Only the later fetched-script -> continuation transition had a "preserve" guard.
+- Added a general reusable early-stage preserve guard specifically for an *exact published parent*, authenticated Repair-to-Learning handoff, executed player HTML, same-origin unfetched JS resources, strict counters, source census provenance and first attempt only. It blocks generic older methods but does not suppress newer actual continuation, new negative implementation memory, or failure-driven later rotation.
+- Extended synthetic tests across all three stale strategy kinds, valid and mismatched bytes, prior rounds, proof flags, origins, resource/execution counters, and booleans/fractions. Manifests and provider source untouched. Learning/corpus runs triggered before this commit remain source-pinned to older code; no new decoded proof claimed.
+
 ## 2026-12-08 — Scope stale Fast causal census to actually tested providers
 
 - The late Fast stale-run gate previously compared the *entire* global census, so an unrelated provider changing evidence/status could force a complete repeat of a 9-provider/3-wave cohort whose actual members were unchanged. The early gate already had a targeted family-plan comparison; late gate was inconsistent.
