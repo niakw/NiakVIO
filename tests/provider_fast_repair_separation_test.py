@@ -347,6 +347,12 @@ assert "workflow_run:" not in trigger_section
 assert "workflow_dispatch:" in trigger_section
 assert "\n  push:\n" in trigger_section
 assert '.workflow_runs[]' in workflow
+# Both queued and in-progress native tests reserve the official-TV lab.
+# Ignoring queued runs would race concurrent proof-only Fast cohorts.
+assert 'for native_status in in_progress queued; do' in workflow
+assert 'status=$native_status&per_page=100' in workflow
+assert 'reason=native-run-inventory-unavailable' in workflow
+assert 'reason=native-run-inventory-invalid' in workflow
 early = (ROOT / "scripts/early_fast_repair_preflight.sh").read_text(encoding="utf-8")
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_REQUEUE" in early
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_CANCEL" in early
