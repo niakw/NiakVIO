@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Real Brain cross-wave causal successor: executable planner, strict source proof.
+
+Source-pinned synthetic network telemetry is NOT playback or a provider repair.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import brain_repair_runtime as brain
+import run_provider_brain_repair as repair
+
+SOURCE = "search_contract_inference_v1"
+SUCCESSOR = "external_player_script_request_bootstrap_v1"
+PROVIDER = "controlled-family-representative"
+HINT = {
+    "profile": SUCCESSOR, "sourceProfile": SOURCE,
+    "failureClass": "media_extraction_gap",
+    "reason": "player_html_has_unfetched_same_origin_script_resources",
+    "providerRequestCount": 336,
+    "successfulProviderRequestCount": 308,
+    "successfulPlayerResponseCount": 190,
+    "providerRequestDelta": 288,
+    "successfulProviderRequestDelta": 260,
+    "successfulPlayerResponseDelta": 190,
+    "fourXxCount": 28, "fourXxDelta": 28,
+    "deepestStage": "player",
+    "playerResponseKinds": ["html"],
+    "playerScriptResourceCount": 256,
+    "playerScriptResourceDelta": 256,
+    "playerScriptResourceOrigins": ["same_origin", "cross_origin"],
+    "externalScriptBootstrapRequestCount": 0,
+    "proofAuthority": False, "publicationAuthority": False,
+}
+HISTORY = {
+    "profile": SOURCE, "accepted": False, "explorationOnly": True,
+    "identity_contradictions_before": 0,
+    "identity_contradictions_after": 0,
+    "network_execution": {
+        "deepestStage": "player",
+        "successfulPlayerResponseCount": 190,
+        "playerScriptResourceCount": 256,
+        "playerScriptResourceLocations": ["src_attribute"],
+        "playerScriptResourceOrigins": ["same_origin", "cross_origin"],
+        "externalScriptBootstrapRequestCount": 0,
+    },
+    "network_execution_delta": {
+        "successfulPlayerResponseDelta": 190,
+        "playerScriptResourceDelta": 256,
+    },
+}
+PAYLOAD = b"// synthetic sandbox-only test parent\n"
+DIGEST = hashlib.sha256(PAYLOAD).hexdigest()
+DIAGNOSTICS = [
+    {"provider": PROVIDER, "phase": "attempts", "status": "generated",
+     "profile": SOURCE, "repairSha256": DIGEST, "round": 1},
+    {"provider": PROVIDER, "phase": "exploration_progress",
+     "profile": SOURCE, "repairSha256": DIGEST, "round": 1},
+]
+
+def seed(work: Path, *, history=HISTORY):
+    stage = work / "wave1"
+    relative = "providers/runtime-repairs/controlled.js"
+    target = stage / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(PAYLOAD)
+    registry = stage / "candidates.json"
+    repair.write(registry, {"candidates": [{
+        "canonical_id": PROVIDER, "key": "published:" + PROVIDER,
+        "local_path": relative, "sha256": DIGEST,
+        "brain_exploration_parent": {"round": 1, "productionAccepted": False},
+        "brain_exploration_history": [history],
+    }]})
+    captured = repair.capture_cross_wave_exploration_parents(
+        stage, registry, {PROVIDER}, source_wave=1,
+    )
+    assert list(captured) == [PROVIDER]
+    return captured
+
+def planner(candidate):
+    payload = {
+        "mode": "deep",
+        "explorationChain": True,
+        "policy": {
+            "production": {
+                "maxHypotheses": 3, "maxMutationsPerProvider": 2,
+                "maxRepeatedSignature": 2, "maxGeneratedBytesPerProvider": 180000,
+                "maxElapsedMsPerProvider": 45000,
+            },
+            "skillMaturity": {
+                "trustedSuccesses": 3, "trustedProviders": 2,
+                "minimumConfidence": 0.8,
+            },
+        },
+        "negativeMemory": [], "learnedSkills": {}, "llmGuidance": [],
+        "items": [{
+            "key": "published:" + PROVIDER, "candidate": candidate,
+            "result": {
+                "status": "no_streams", "evidence": {"streams_returned": 0},
+                "tests": [{
+                    "fixture": {"category": "movie"},
+                    "failure_class": "content_lookup_completed_no_streams",
+                    "network_observations": [
+                        {"stage": "search", "status": 200, "infrastructure": False},
+                    ],
+                }],
+            },
+            "state": {},
+        }],
+    }
+    out = subprocess.run(
+        ["node", str(ROOT / "engine_v2/scripts/plan-repairs.mjs")],
+        cwd=ROOT, input=json.dumps(payload), text=True, capture_output=True,
+        timeout=30, check=False,
+    )
+    assert out.returncode == 0, (out.returncode, out.stderr[:1500])
+    return json.loads(out.stdout)["plans"]["published:" + PROVIDER]
+
+with tempfile.TemporaryDirectory() as tmp:
+    captured = seed(Path(tmp))
+    attached = repair.attach_cross_wave_player_script_followups(
+        captured, DIAGNOSTICS, {PROVIDER: HINT},
+    )
+    assert attached == [PROVIDER], attached
+    stage2 = Path(tmp) / "wave2"
+    published = b"// published, not playable\n"
+    relative = "providers/controlled.js"
+    path = stage2 / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(published)
+    registry = stage2 / "candidates.json"
+    repair.write(registry, {"candidates": [{
+        "canonical_id": PROVIDER, "key": "published:" + PROVIDER,
+        "local_path": relative, "sha256": hashlib.sha256(published).hexdigest(),
+    }]})
+    applied = repair.apply_cross_wave_exploration_parents(
+        stage2, registry, captured, [PROVIDER], target_wave=2,
+    )
+    assert applied == [PROVIDER]
+    staged = repair.load(registry, {})["candidates"][0]
+    from_brain = brain._planner_candidate(staged)
+    causal = from_brain.get("crossWaveCausalSuccessor")
+    assert causal is not None, from_brain
+    assert causal["sourceChildSha256"] == DIGEST
+    assert causal["proofAuthority"] is False
+    assert causal["publicationAuthority"] is False
+    assert "http" not in repr(causal).lower()
+    plan = planner(from_brain)
+    assert plan["crossWaveCausalReady"] is True, plan
+    assert plan["crossWaveCausalSelected"] is True, plan
+    assert plan["postExhaustionStrategyProfile"] == SUCCESSOR, plan
+    assert plan["postExhaustionSourceFailureClass"] == "media_extraction_gap", plan
+    assert SUCCESSOR in plan["allowedProfiles"], plan
+    assert plan["action"] == "probe-targeted-repair"
+    assert plan["parentAuthority"] == "sandbox-cross-wave-nonpublishable"
+    assert plan["experimentVariant"] < 4, "must run before base exhaustion"
+    assert plan["publicationAllowed"] is not True
+
+    # A missing/tampered proof must fall back to ordinary Brain selection.
+    invalid = copy.deepcopy(from_brain)
+    invalid["crossWaveCausalSuccessor"]["sourceChildSha256"] = "0" * 64
+    blocked = planner(invalid)
+    assert blocked["crossWaveCausalReady"] is False, blocked
+    assert blocked["crossWaveCausalSelected"] is False, blocked
+    assert blocked["postExhaustionStrategyProfile"] != SUCCESSOR, blocked
+
+    for altered_diagnostics, altered_hint, altered_history in [
+        ([{**DIAGNOSTICS[0], "repairSha256": "0" * 64}, DIAGNOSTICS[1]], HINT, HISTORY),
+        (DIAGNOSTICS, {**HINT, "playerScriptResourceCount": True}, HISTORY),
+        (DIAGNOSTICS, HINT, {**HISTORY, "identity_contradictions_after": 1}),
+    ]:
+        other = seed(Path(tmp) / ("negative-" + str(len(str(altered_diagnostics)) + len(str(altered_hint)) + len(str(altered_history)))))
+        other[PROVIDER]["candidate"]["brain_exploration_history"] = [altered_history]
+        assert repair.attach_cross_wave_player_script_followups(
+            other, altered_diagnostics, {PROVIDER: altered_hint},
+        ) == [], "forged evidence must not authorize successor"
+
+print(
+    "FIELD_BRAIN_CROSS_WAVE_CAUSAL_EXECUTOR "
+    "exact_generated_explored_child=true script_successor_selected_before_exhaustion=true "
+    "wrong_child_and_unsafe_identity_rejected=true "
+    "publication_authority=false native_playback=false production_repairs=0"
+)
