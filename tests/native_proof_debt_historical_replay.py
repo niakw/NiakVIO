@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -102,6 +103,10 @@ def replay(provider: str, archive: Path, scratch: Path) -> dict:
         ["node", str(ROOT / "engine_v2/scripts/diagnose-native-reader.mjs"),
          "--output", str(brain_json), *map(str, logfiles)],
         cwd=ROOT, capture_output=True, text=True, timeout=60, check=False,
+        # Historical one-family slices may lack global native evidence gates.
+        # Keep their incompleteness visible; disable only the noninteractive
+        # process exit, never identity/proof/Repair gate requirements.
+        env={**os.environ, "NIAKVIO_BRAIN_NONBLOCKING": "1"},
     )
     require(brain.returncode == 0, f"{provider}: current Brain failed to parse historical official logs")
     data = json.loads(brain_json.read_text(encoding="utf-8"))
@@ -123,6 +128,9 @@ def replay(provider: str, archive: Path, scratch: Path) -> dict:
                 and task.get("publicationAuthority") is False
                 and task.get("rawAddressRetained") is False,
                 f"{provider}: tainted or unauthorized task")
+    require(data.get("policy", {}).get("nonblockingSmoke") is True
+            and data.get("policy", {}).get("providerMutationRequiresCrossClientConsensus") is True,
+            f"{provider}: historical diagnostic acquired production authority")
     require(data.get("policy", {}).get("proofDebtTaskProviderMutationAllowed") is False
             and data.get("policy", {}).get("proofDebtTaskPublicationAuthority") is False
             and data.get("policy", {}).get("productionWritesAllowed") is False,
