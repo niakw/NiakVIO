@@ -18,6 +18,8 @@ on:
       - 'tests/brain_android_tv_emulator_ingest_test.py'
       - 'tests/native_quickjs_sanitization_test.py'
       - 'scripts/run_native_corpus_tv_suite.sh'
+      - 'scripts/run_native_catalog_fallback_tv.sh'
+      - 'tests/native_adaptive_tv_evidence_test.py'
       - 'scripts/native_node_witness_schedule.py'
       - 'tests/native_node_witness_schedule_test.py'
       - 'automation/native-node-source-witnesses.json'
@@ -53,6 +55,7 @@ jobs:
           set -euo pipefail
           bash -n scripts/export_native_player_live_frames.sh
           bash -n scripts/run_native_corpus_tv_suite.sh
+          python3 tests/native_adaptive_tv_evidence_test.py
           python3 tests/native_node_witness_schedule_test.py
           node --check scripts/native_provider_identity_sidecar.cjs
           node --check engine_v2/scripts/diagnose-native-reader.mjs
