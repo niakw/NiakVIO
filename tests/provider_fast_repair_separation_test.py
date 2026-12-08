@@ -379,7 +379,12 @@ for causal_field in (
 ):
     assert causal_field in workflow, causal_field
 assert "causal_census_jq=" in workflow
+assert "causal_plan_jq=" in workflow
+assert "causal_handoff_jq=" in workflow
 assert 'old_census" = "$new_census"' in workflow
+assert 'old_plan" = "$new_plan"' in workflow
+assert 'old_handoff" = "$new_handoff"' in workflow
+assert "FIELD_PROVIDER_FAST_REPAIR_STALE_TARGET_SCOPE" in workflow
 assert ".github/triggers/provider-fast-repair.json; then" in workflow
 assert workflow.index("skipped=no_executable_or_causal_evidence_drift") < workflow.index("requeue_target_provider=")
 # Never allow a workflow_run event to re-trigger a zero-progress Fast Repair.
@@ -418,7 +423,10 @@ for dispatch_only in (
     assert f"':(exclude){dispatch_only}'" in workflow, dispatch_only
 handoff_marker = (
     'if [ -n "$causal_targets" ] && [ -n "$old_census" ] '
-    '&& [ "$old_census" = "$new_census" ]; then'
+    '&& [ "$old_census" = "$new_census" ] '
+    '&& [ -n "$old_plan" ] && [ "$old_plan" != "[]" ] '
+    '&& [ "$old_plan" = "$new_plan" ] '
+    '&& [ -n "$old_handoff" ] && [ "$old_handoff" = "$new_handoff" ]; then'
 )
 assert workflow.count(handoff_marker) == 1, "stale Fast gate must be scoped"
 handoff_gate = workflow.split(handoff_marker, 1)[1]
@@ -456,6 +464,66 @@ if shutil.which("jq"):
     selected_change = json.loads(json.dumps(example))
     selected_change["providers"][0]["evidenceDepth"] = ["movie=player,script"]
     assert census_scope(selected_change) != baseline
+
+    # A Census refresh that changes all non-target family and handoff rows
+    # must not spin the same 3-wave Fast again. Actual selected source-owned
+    # family/strategy changes still require a new executable replay.
+    from copy import deepcopy
+    plan_match = re.search(r"causal_plan_jq='([^']+)'", workflow)
+    handoff_match = re.search(r"causal_handoff_jq='([^']+)'", workflow)
+    early_match = re.search(
+        r'jq -c --arg csv "\\$early_targets" \'([\\s\\S]*?)\' 2>/dev/null',
+        early,
+    )
+    assert plan_match and handoff_match and early_match
+    assert " ".join(plan_match.group(1).split()) == " ".join(early_match.group(1).split()), (
+        "late target-plan comparator must match the early preflight"
+    )
+    plan_data={"sourceRunId":"older","groups":[{
+        "groupId":"terminal-extraction","repairScope":"terminal-extraction",
+        "capabilityStrategy":"mixed_embed_resolver",
+        "runtimeFamilySignature":"mixed_embed_resolver",
+        "causalIssueSignature":"network_zero_result",
+        "evidenceDepthSignature":"chain","transportSignature":"not-applicable",
+        "selectionAuthorities":["provider-census-status.json:brainCheckRequired"],
+        "providers":["corsflix","primewire","unrelated"],
+        "dynamicVariantProviders":["unrelated"],"providerCount":3,
+    }]}
+    def family_scope(value):
+        p=subprocess.run(["jq","-c","--arg","csv","corsflix,primewire",plan_match.group(1)],
+                         input=json.dumps(value),capture_output=True,text=True,check=True)
+        return json.loads(p.stdout)
+    baseline_plan=family_scope(plan_data)
+    assert len(baseline_plan)==1
+    refreshed=deepcopy(plan_data)
+    refreshed["sourceRunId"]="newer"
+    refreshed["groups"][0]["providerCount"]=50
+    refreshed["groups"][0]["providers"].append("another-unrelated")
+    refreshed["groups"][0]["dynamicVariantProviders"].append("another-unrelated")
+    refreshed["groups"].append({"groupId":"unrelated-census","providers":["some-other"]})
+    assert family_scope(refreshed)==baseline_plan
+    changed=deepcopy(refreshed)
+    changed["groups"][0]["causalIssueSignature"]="new_provider_cause"
+    assert family_scope(changed)!=baseline_plan
+    changed=deepcopy(refreshed)
+    changed["groups"][0]["providers"].remove("primewire")
+    assert family_scope(changed)!=baseline_plan
+    def handoff_scope(value):
+        p=subprocess.run(["jq","-cS","--arg","scope","corsflix,primewire",
+                          handoff_match.group(1)],
+                         input=json.dumps(value),capture_output=True,text=True,check=True)
+        return json.loads(p.stdout)
+    a={"providers":{"corsflix":{"owner":"LEARN","profile":"player_v1"},
+                    "primewire":{"owner":"LEARN","profile":"media_v2"},
+                    "unrelated":{"owner":"LEARN","profile":"noise"}}}
+    baseline_handoff=handoff_scope(a)
+    b=deepcopy(a)
+    b["providers"]["unrelated"]["profile"]="new-unrelated"
+    b["providers"]["some-other"]={"owner":"LEARN"}
+    assert handoff_scope(b)==baseline_handoff
+    b["providers"]["primewire"]["profile"]="changed-target"
+    assert handoff_scope(b)!=baseline_handoff
+    assert handoff_scope({"providers":{}})!=(baseline_handoff)
 
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_REQUEUE" in early
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_CANCEL" in early
