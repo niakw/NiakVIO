@@ -69,4 +69,26 @@ for original, replacement in (
     assert invalid.returncode == 2, (original, replacement, invalid.stdout, invalid.stderr)
     assert 'invalid_reader_identity' in invalid.stderr, invalid.stderr
 
+
+# Real French-Manga category: official TV reported READY while an independent
+# HLS GET for the exact provider/fixture/stream returned HTTP 403. This is
+# unresolved transport, not proof of provider defect or correct video.
+independent = (
+    'FIELD_NATIVE_TRANSPORT client=tv fixture=sinners-2025 '
+    f'provider64={b64("MOVIESDRIVE")} request_type=movie route_mode=declared '
+    'index=0 state=dead kind=hls status=403 extm3u=false'
+)
+unresolved = run([player('ready',duration=137*60,index=0), independent])
+assert unresolved.returncode==1,(unresolved.stdout,unresolved.stderr)
+assert 'playback_independent_transport_conflict' in unresolved.stdout
+assert 'state=failed' in unresolved.stdout
+# An unrelated stream index or provider must NEVER poison the READY source.
+unrelated = run([player('ready',duration=137*60,index=0),
+                 independent.replace('index=0','index=1')])
+assert unrelated.returncode==0,(unrelated.stdout,unrelated.stderr)
+healthy_transport = run([player('ready',duration=137*60,index=0),
+    independent.replace('state=dead kind=hls status=403',
+                        'state=ok kind=hls status=200')])
+assert healthy_transport.returncode==0,(healthy_transport.stdout,healthy_transport.stderr)
+
 print('native reader strict gate tests passed')

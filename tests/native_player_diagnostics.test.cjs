@@ -93,4 +93,14 @@ assert.equal(readerFailureClass({ ...overlongTv, client: 'mobile' }), 'playback_
 assert.equal(readerFailureClass({ ...overlongTv, state: 'ready' }), 'playback_duration_identity_unverified');
 assert.equal(readerFailureClass({ ...overlongTv, state: 'ready', failureStage: 'none', durationSeconds: 1440 }), 'healthy');
 
+const unrelatedTransportReady = {
+  client:'tv',requestType:'anime',state:'ready',failureStage:'none',
+  videoWidth:864,videoHeight:488,durationSeconds:1440,
+  independentTransportConflict:true,
+};
+assert.equal(readerFailureClass(unrelatedTransportReady),'playback_independent_transport_conflict');
+assert.equal(readerFailureDomain(unrelatedTransportReady),'unresolved_media');
+assert.equal(providerMutationEligible(unrelatedTransportReady),false);
+assert.equal(isReaderFailure(unrelatedTransportReady),true);
+assert.equal(readerFailureClass({...unrelatedTransportReady,independentTransportConflict:false}),'healthy');
 console.log('native player diagnostics taxonomy tests passed');

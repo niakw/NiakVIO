@@ -26,14 +26,35 @@ function fields(line) {
 
 const rows = [];
 const malformed = [];
+const transportConflicts = new Set();
+function routeKey(sourceLogIndex, row) {
+  return [sourceLogIndex, String(row.client || '').toLowerCase(), String(row.fixture || '').toLowerCase(),
+    String(row.provider || '').toLowerCase(), String(row.requestType || '').toLowerCase(), row.index].join('|');
+}
 let readable = 0;
 function validIndex(value) {
   return typeof value === 'string' && /^(?:0|[1-9][0-9]*)$/.test(value) && Number.isSafeInteger(Number(value));
 }
-for (const file of logs) {
+for (const [sourceLogIndex, file] of logs.entries()) {
   if (!fs.existsSync(file)) continue;
   readable += 1;
   for (const raw of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const transportAt = raw.indexOf('FIELD_NATIVE_TRANSPORT ');
+    if (transportAt >= 0) {
+      const t = fields(raw.slice(transportAt).trim());
+      const status = Number(t.status);
+      const provider = decode(t.provider64).trim();
+      if (['tv','mobile','desktop'].includes(t.client) && t.fixture
+        && provider && ['movie','tv','anime'].includes(t.request_type)
+        && validIndex(t.index) && ['hls','dash','video'].includes(t.kind)
+        && ['dead','error'].includes(t.state) && Number.isInteger(status)
+        && status >= 400 && status <= 599) {
+        transportConflicts.add(routeKey(sourceLogIndex, {
+          client: t.client, fixture: t.fixture, provider,
+          requestType: t.request_type, index: Number(t.index),
+        }));
+      }
+    }
     const marker = raw.indexOf('FIELD_NATIVE_PLAYER ');
     if (marker < 0) continue;
     const f = fields(raw.slice(marker).trim());
@@ -45,6 +66,7 @@ for (const file of logs) {
       continue;
     }
     const row = {
+      sourceLogIndex,
       client: f.client, fixture: f.fixture, provider,
       requestType: String(f.request_type || 'unknown').toLowerCase(),
       routeMode: String(f.route_mode || 'declared').toLowerCase(),
@@ -66,6 +88,15 @@ for (const file of logs) {
     row.signature = readerSignature(row);
     rows.push(row);
   }
+}
+
+// A 403 on a separate HLS fetch cannot prove that the official player
+// failed, but it does prohibit a confident READY => healthy verdict.
+for (const row of rows) {
+  if (!transportConflicts.has(routeKey(row.sourceLogIndex, row))) continue;
+  row.independentTransportConflict = true;
+  row.failureClass = readerFailureClass(row);
+  row.signature = readerSignature(row);
 }
 
 if (readable === 0) {

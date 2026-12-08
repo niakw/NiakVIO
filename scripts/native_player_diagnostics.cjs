@@ -48,6 +48,7 @@ const UNRESOLVED_MEDIA_FAILURE_CLASSES = new Set([
   'playback_subtitle_languages_unverified',
   'playback_telemetry_unresolved',
   'playback_duration_identity_unverified',
+  'playback_independent_transport_conflict',
 ]);
 
 const HARNESS_OBSERVATION_FAILURE_CLASSES = new Set([
@@ -136,6 +137,10 @@ function readerFailureClass(row = {}) {
   if ([404, 410].includes(status)) return 'playback_http_gone';
   if (status === 429) return 'playback_rate_limited';
   if (status >= 500 && status <= 599) return 'playback_http_upstream';
+  // A separate probe of this exact stream returned terminal HTTP failure
+  // while the official player signalled READY. It is a conflict of witnesses,
+  // not proof of provider fault, client success or decoded media.
+  if (row.independentTransportConflict === true) return 'playback_independent_transport_conflict';
   if (state === 'ready' || state === 'ended') {
     // Official Android TV can signal READY from manifest/timeline before a
     // video track exists. A decoded format is mandatory in the TV player gate.
