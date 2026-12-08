@@ -1,3 +1,34 @@
+### Causal successor vs fallback attribution and cross-family negatives (2026-12-08)
+
+A generated sandbox child may reach an identity-safe HTML player and refine
+the diagnosis from `search_gap` to `media_extraction_gap`. Once the
+exact-source follow-up requests `external_player_script_request_bootstrap_v1`,
+an **executed negative** on the exact parent/program is still valid even if
+the current census or candidate classification remains `search_gap`.
+The original `causalFamilyMemoryMatches` selector dropped that negative.
+TestBench `48057390249` reproduced the error against the real Node planner.
+
+The Brain's cross-wave and explicit Learning preferred selectors now consult
+`providerCurrentMemory`, which is already scoped by canonical provider and
+exact parent SHA. The installed `postExhaustionStrategyHint` continues to
+enforce exact profile, generation/fingerprint, true executed-negative,
+consecutive-failure and causal boundary rules. A distinct family diagnosis no
+longer permits repetition of the same actually failed implementation.
+
+A selected *different* fallback is now separately labelled as such:
+`crossWaveCausalSelected` only indicates that the requested script executor
+actually won final selection, while `crossWaveCausalFallbackSelected` and
+`crossWaveCausalFallbackProfile` record a different installed fallback.
+This is selection provenance only; no bypass of publication, identity,
+native-reader or generated-byte tests is allowed.
+
+Independent source-pinned TestBench `48057638710` passed the real selected-
+script and negative-memory fallback tests on `9c683237` after the red oracle.
+Real Learning `48056630049` on the prior code returned zero streams across
+script, document and session strategies, so remains **0 repairs**. The actual
+67movies external-script Fast attempt reached 110 bootstrap requests but had
+11 contradictory identities; it remains correctly rejected.
+
 ### Controlled generated-child execution and real 67movies negative lineage (2026-12-08)
 
 Independent TestBench `48054592497` qualified current source's
