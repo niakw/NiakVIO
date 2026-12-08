@@ -1,3 +1,32 @@
+### Native-reader Learning evidence scope: global ≠ provider (2026-12-08)
+
+`build_native_reader_learning_summary.py` intentionally emits two separate
+authorities: `readerFailureSignals`, aggregated over **all** providers by
+failure class (with a 24-provider display cap), and the complete
+`providerReaderFailures` ledger with per-provider class counters. An active
+Learning `--provider-filter` used to filter only the aggregate's provider
+list, leaving `occurrences` untouched. In the actual 67movies targeted
+Learning result, this produced **2818** apparent 67movies reader failures
+where its own row contained **6**. The Brain must not convert global
+statistics into an individual provider's causal evidence.
+
+Learning Lab now derives its scoped count by summing **exact, safe integer**
+per-provider failure-class counters from the untruncated ledger. The proposal
+separately carries `evidenceCount` (target or global as declared),
+`globalEvidenceCount` and `evidenceScope`, and binds client labels and
+priority to the selected scope. Missing/invalid provider evidence or a count
+larger than the global aggregate is discarded instead of fabricated; full
+global mode remains clearly global. This is diagnostic/scheduling authority
+only, never proof of a stream, correct movie, successful native decoder or
+permission to mutate a provider.
+
+TestBench `48058381166` reproduced the old count leak (100 vs 2); the
+source-pinned corrected gate `48058614204` passed (100 global, 2/98
+separate providers; malformed and missing ledgers refused). Production
+`engine_v2/tests/learning-lab-memory.test.mjs` adds the same independent
+process-level positive and negative scopes. No provider, catalog, ProviderBase
+or manifest changes; **0 repairs accepted**.
+
 ### Causal successor vs fallback attribution and cross-family negatives (2026-12-08)
 
 A generated sandbox child may reach an identity-safe HTML player and refine
