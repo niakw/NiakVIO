@@ -364,6 +364,22 @@ assert neutral_native_path in workflow, "late Fast requeue must agree with prefl
 assert "scripts" in early and "engine_v2" in early
 assert "scripts " in workflow and "engine_v2 providers" in workflow
 
+# Learning dispatch-only edits must not requeue an expensive, unchanged
+# provider Repair. The old stale exit also dropped its Learning handoff.
+for dispatch_only in (
+    "scripts/provider_learning_dispatch_gate.py",
+    "scripts/plan_learning_family_dispatch.py",
+    "scripts/dispatch_learning_family_cohorts.sh",
+):
+    assert f"':(exclude){dispatch_only}'" in early, dispatch_only
+    assert f"':(exclude){dispatch_only}'" in workflow, dispatch_only
+handoff_gate = workflow.split(
+    'if [ -n "$old_census" ] && [ "$old_census" = "$new_census" ]; then', 1,
+)[1].split('exit 0', 1)[0]
+assert handoff_gate.index("record_learning_debt") < handoff_gate.index("learning_handoff_attempted=true")
+assert 'git show "$remote_main:scripts/provider_learning_dispatch_gate.py"' in handoff_gate
+assert "learning_dispatched=true" not in handoff_gate
+
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_REQUEUE" in early
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_CANCEL" in early
 assert 'gh workflow run provider-fast-repair.yml' in early

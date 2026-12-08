@@ -1,3 +1,11 @@
+## 2026-12-08 — Stop repeated Fast after Learning-only drift; launch 3-player-oracle Learning
+
+- Verified another 3-wave/9-provider Fast result: accepted=0, validated=0, deferred to Learning=8, proof-only=1. The source-pinned run did NOT prove new playable media. Three separate cases (Corsflix, FrenchStream, Primewire) instead independently reached HTML player surfaces and needed script-fetch successor strategies.
+- The stale Fast persistence guard excluded only the TV corpus sampler. A Learning dispatcher-only edit therefore counted as executable Repair drift and requeued the same expensive providers. More seriously, the unchanged-executable/unchanged-causal-census path logged `learning_dispatched=true` before an `exit 0` that never actually called the dispatcher.
+- Both early and late Fast drift gates now exclude exactly three dispatch-only scripts while preserving engine, provider, Brain runtime, memories, and causal census changes as refresh triggers. The no-drift stale branch runs `record_learning_debt` using current trusted dispatch scripts before exiting, with deduplicated causal fingerprints and no provider publication.
+- The push-triggered Learning cohort targets Corsflix/FrenchStream/Primewire, with 45-minute bounded budget, independent real provider proofs and no automatic promotion. This is a new dispatched experiment, not evidence that video is decoded.
+- No production manifests or provider source files changed. Tests assert both drift scopes and that the Learning handoff runs before the stale exit. Remaining: observe this run, compile/materialize candidates, native client playback, certify only verified results.
+
 ## 2026-12-08 — Learning dispatch must fingerprint executed player follow-up
 
 - An executed Repair sandbox can discover same-origin script resources without fetching them (FrenchStream, Corsflix, Primewire) and persist `learningPreferredHandoffs` with a distinct `external_player_script_request_bootstrap_v1` successor. The automatic Learning dispatch gate previously fingerprinted only the last generic Repair plan, ignoring that successor. Generic plans with no allowed profiles were not dispatched at all.

@@ -18,6 +18,9 @@ fi
 executable_paths=(
   scripts
   ':(exclude)scripts/run_native_corpus_tv_suite.sh'
+  ':(exclude)scripts/provider_learning_dispatch_gate.py'
+  ':(exclude)scripts/plan_learning_family_dispatch.py'
+  ':(exclude)scripts/dispatch_learning_family_cohorts.sh'
   engine_v2
   providers
   provider-bases

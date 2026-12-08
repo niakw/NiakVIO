@@ -529,6 +529,9 @@ jobs:
                git merge-base --is-ancestor "$GITHUB_SHA" "$remote_main" &&
                git diff --quiet "$GITHUB_SHA" "$remote_main" -- \
                  scripts ':(exclude)scripts/run_native_corpus_tv_suite.sh' \
+                 ':(exclude)scripts/provider_learning_dispatch_gate.py' \
+                 ':(exclude)scripts/plan_learning_family_dispatch.py' \
+                 ':(exclude)scripts/dispatch_learning_family_cohorts.sh' \
                  engine_v2 providers provider-bases provider-overrides.json \
                  manifest.json provider-v3-materialization.json \
                  automation/brain-repair-memory.json \
@@ -550,7 +553,17 @@ jobs:
               old_census="$(git show "$GITHUB_SHA:automation/provider-census-status.json" 2>/dev/null | jq -c "$causal_census_jq" || true)"
               new_census="$(git show "$remote_main:automation/provider-census-status.json" 2>/dev/null | jq -c "$causal_census_jq" || true)"
               if [ -n "$old_census" ] && [ "$old_census" = "$new_census" ]; then
-                echo "FIELD_PROVIDER_FAST_REPAIR_REQUEUE skipped=no_executable_or_causal_evidence_drift source=$GITHUB_SHA remote=$remote_main learning_dispatched=true"
+                # A non-executable refresh must not replay all nine
+                # provider oracles. It must still deliver this run's new
+                # experiment handoff; old code logged learning_dispatched=true
+                # but exited BEFORE actually invoking the Learning dispatcher.
+                # Use the current trusted scheduling scripts when only that
+                # control plane changed. Never reuse stale provider bytes.
+                git show "$remote_main:scripts/provider_learning_dispatch_gate.py" > scripts/provider_learning_dispatch_gate.py
+                git show "$remote_main:scripts/plan_learning_family_dispatch.py" > scripts/plan_learning_family_dispatch.py
+                git show "$remote_main:scripts/dispatch_learning_family_cohorts.sh" > scripts/dispatch_learning_family_cohorts.sh
+                record_learning_debt
+                echo "FIELD_PROVIDER_FAST_REPAIR_REQUEUE skipped=no_executable_or_causal_evidence_drift source=$GITHUB_SHA remote=$remote_main learning_handoff_attempted=true"
                 exit 0
               fi
             fi
