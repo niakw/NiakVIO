@@ -133,31 +133,45 @@ jobs:
           # experiment memory; resetting it from main erases those files.
           # Rebase the native evidence merge on the latest remote Learning
           # state, using the trusted main merger before switching branches.
-          git fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
-          git show "refs/remotes/origin/$BRANCH:engine_v2/learning/latest.json" > reader-learning-input/latest.json
-          git show "refs/remotes/origin/$BRANCH:engine_v2/learning/latest.md" > reader-learning-input/latest.md
-          cp reader-learning-input/latest.json reader-learning-output/latest.json
-          cp reader-learning-input/latest.md reader-learning-output/latest.md
-          python3 scripts/merge_native_reader_backlog.py             --state reader-learning-output/latest.json             --previous-state reader-learning-input/latest.json             --diagnostics-root reader-learning-input/diagnostics             --run-id "${{ steps.source.outputs.run_id }}"             --output reader-learning-output/latest.json             --markdown-input reader-learning-output/latest.md             --markdown-output reader-learning-output/latest.md
-          python3 scripts/merge_native_reader_learning_failures.py             --state reader-learning-output/latest.json             --diagnostics-root reader-learning-input/diagnostics             --run-id "${{ steps.source.outputs.run_id }}"             --output reader-learning-output/latest.json
-          # Revalidate AFTER refreshing the concurrent branch snapshot.
-          node -e "const x=require('./reader-learning-output/latest.json');if(x.productionWritesAllowed===true||x.publicationAllowed===true)process.exit(1)"
-          if grep -Eiq 'https?://|authorization[=:]|cookie[=:]|token[=:]|secret[=:]' reader-learning-output/latest.json; then
-            echo "refusing unsafe native reader learning state" >&2
-            exit 1
-          fi
-          git switch -C "$BRANCH" "refs/remotes/origin/$BRANCH"
-          mkdir -p engine_v2/learning
-          cp reader-learning-output/latest.json engine_v2/learning/latest.json
-          cp reader-learning-output/latest.md engine_v2/learning/latest.md
-          git config user.name "niakvio-brain"
-          git config user.email "actions@users.noreply.github.com"
-          git add engine_v2/learning/latest.json engine_v2/learning/latest.md
-          if git diff --cached --quiet; then
-            echo "No native reader learning/backlog change."
-          else
+          # A concurrent Learning writer can move this branch between fetch and
+          # push. Merge the same exact native run against the new remote tip
+          # instead of dropping the diagnosis or force-pushing over experiments.
+          TRUSTED_MAIN="$(git rev-parse HEAD)"
+          for attempt in 1 2 3 4 5 6; do
+            git switch --detach "$TRUSTED_MAIN" >/dev/null
+            git fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+            git show "refs/remotes/origin/$BRANCH:engine_v2/learning/latest.json" > reader-learning-input/latest.json
+            git show "refs/remotes/origin/$BRANCH:engine_v2/learning/latest.md" > reader-learning-input/latest.md
+            cp reader-learning-input/latest.json reader-learning-output/latest.json
+            cp reader-learning-input/latest.md reader-learning-output/latest.md
+            python3 scripts/merge_native_reader_backlog.py             --state reader-learning-output/latest.json             --previous-state reader-learning-input/latest.json             --diagnostics-root reader-learning-input/diagnostics             --run-id "${{ steps.source.outputs.run_id }}"             --output reader-learning-output/latest.json             --markdown-input reader-learning-output/latest.md             --markdown-output reader-learning-output/latest.md
+            python3 scripts/merge_native_reader_learning_failures.py             --state reader-learning-output/latest.json             --diagnostics-root reader-learning-input/diagnostics             --run-id "${{ steps.source.outputs.run_id }}"             --output reader-learning-output/latest.json
+            # Revalidate every merged snapshot, including after a push race.
+            node -e "const x=require('./reader-learning-output/latest.json');if(x.productionWritesAllowed===true||x.publicationAllowed===true)process.exit(1)"
+            if grep -Eiq 'https?://|authorization[=:]|cookie[=:]|token[=:]|secret[=:]' reader-learning-output/latest.json; then
+              echo "refusing unsafe native reader learning state" >&2
+              exit 1
+            fi
+            git switch -C "$BRANCH" "refs/remotes/origin/$BRANCH"
+            mkdir -p engine_v2/learning
+            cp reader-learning-output/latest.json engine_v2/learning/latest.json
+            cp reader-learning-output/latest.md engine_v2/learning/latest.md
+            git config user.name "niakvio-brain"
+            git config user.email "actions@users.noreply.github.com"
+            git add engine_v2/learning/latest.json engine_v2/learning/latest.md
+            if git diff --cached --quiet; then
+              echo "No native reader learning/backlog change after remote rebase."
+              break
+            fi
             git commit -m "brain: import exact native reader evidence"
-            # Ordinary non-force push is a concurrent-writer safety check.
-            # A conflicting branch write must never erase the other writer.
-            git push origin HEAD:"$BRANCH"
+            if git push origin HEAD:"$BRANCH"; then
+              echo "FIELD_NATIVE_READER_MEMORY_SYNC published=true attempt=$attempt"
+              break
+            fi
+            if [ "$attempt" -eq 6 ]; then
+              echo "native reader evidence sync failed after bounded concurrent-writer retries" >&2
+              exit 1
+            fi
+            echo "FIELD_NATIVE_READER_MEMORY_SYNC concurrent_write=true retry=$attempt" >&2
+          done
           fi
