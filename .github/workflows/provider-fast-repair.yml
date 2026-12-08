@@ -209,7 +209,8 @@ jobs:
                  --input "$RUNNER_TEMP/brain-learning-llm-guidance-raw.json" \
                  --output "$RUNNER_TEMP/brain-learning-llm-guidance-fast-repair.json" \
                  --current-sha "$GITHUB_SHA" \
-                 --negative-memory automation/brain-repair-memory.json; then
+                 --negative-memory automation/brain-repair-memory.json \
+                 --negative-memory "$RUNNER_TEMP/brain-learning-fast-repair.json"; then
               learning_count="$(python -c 'import json; d=json.load(open("'"$RUNNER_TEMP"'/brain-learning-llm-guidance-fast-repair.json")); print(int(d.get("providerCount") or 0))')"
               if [ "$learning_count" -gt 0 ]; then
                 echo "NIAKVIO_BRAIN_LLM_GUIDANCE=$RUNNER_TEMP/brain-learning-llm-guidance-fast-repair.json" >> "$GITHUB_ENV"

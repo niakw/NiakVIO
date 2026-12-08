@@ -128,6 +128,18 @@ with tempfile.TemporaryDirectory() as tmp:
 publish_script=(ROOT/"scripts/publish_brain_learning_memory.sh").read_text(encoding="utf-8")
 assert "--negative-memory brain-learning-output/latest.json" in publish_script
 assert "--negative-memory automation/brain-repair-memory.json" in publish_script
+# Fast Repair must apply the *same* fresh executed-negative Learning ledger
+# when its external Brain source is absent and it falls back to persisted
+# Learning guidance. Otherwise identical failed experiments are replayed.
+fast_workflow=(ROOT/".github/workflows/provider-fast-repair.yml").read_text(
+    encoding="utf-8"
+)
+fallback=fast_workflow.split(
+    "if python scripts/import_persistent_brain_learning_guidance.py",1
+)[1].split("; then",1)[0]
+assert '--negative-memory automation/brain-repair-memory.json' in fallback
+assert '--negative-memory "$RUNNER_TEMP/brain-learning-fast-repair.json"' in fallback
+
 
 # Non-executed/unavailable attempts are not exact negative execution proof and
 # must not poison a future executable hypothesis.
