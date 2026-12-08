@@ -45,9 +45,26 @@ assert "probeNativePlayer(row.url, row.headers, row.type, 137, fixtureSlug)" in 
 assert "probeNativePlayer(row.url, row.headers, row.type, 137)" not in tv
 assert "__PLAYER_LIVE_CAPTURE_ENABLED__" not in tv
 assert "if (false && result.state == \"ready\")" in tv
-assert "captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug)" in tv
+assert "captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug, activity)" in tv
 assert "FIELD_NATIVE_PLAYER_LIVE_CAPTURE client=tv" in tv
 assert "device.takeScreenshot(file)" in tv
+# PlayerView uses an independent SurfaceView layer. Verify the generated
+# official Kotlin records app-private PixelCopy bytes rather than assuming a
+# black Android window screencap proves a broken movie or decoder.
+for witness in (
+    'findTvOfficialPlayerSurface(', 'androidx.media3.ui.PlayerView',
+    'root.videoSurfaceView', 'android.view.SurfaceView',
+    'android.view.PixelCopy.request(', 'android.view.PixelCopy.SUCCESS',
+    'Bitmap.createBitmap(', '640, 360',
+    'niakvio-native-surface-${fixtureSlug}-${frame}.png',
+    'surface_unavailable', 'pixelcopy_timeout', 'pixelcopy_failed',
+    'getExternalFilesDir("niakvio-native-tests")',
+    'FIELD_NATIVE_SURFACE_FRAME_CAPTURE client=tv',
+    'source=official_player_surface_pixelcopy',
+    'proof_authority=false publication_authority=false',
+):
+    assert witness in tv, witness
+assert tv.index('copyTvProductionVideoSurface(') < tv.index('activity?.finish()')
 assert "for (frame in 0..1)" in tv
 # A second video witness at +800 ms still catches the splash/black preroll
 # in source-pinned Purstream and Neko official-client runs. Keep 2 frames and
@@ -56,8 +73,8 @@ assert "for (frame in 0..1)" in tv
 assert "Thread.sleep(4000L)" in tv
 assert "Thread.sleep(800L)" not in tv
 assert tv.index("Thread.sleep(4000L)") < tv.index("device.takeScreenshot(file)")
-assert tv.index("captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug)") < tv.index("val audioTracks = probeTvAudioTracks")
-assert tv.index("captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug)") < tv.index("activity?.finish()")
+assert tv.index("captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug, activity)") < tv.index("val audioTracks = probeTvAudioTracks")
+assert tv.index("captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug, activity)") < tv.index("activity?.finish()")
 assert "ExoPlayer.Builder" not in tv
 assert "PlayerPlaybackNetworking.createDataSourceFactory" not in tv
 assert "FIELD_NATIVE_PLAYER_ENTRY client=tv" in tv
