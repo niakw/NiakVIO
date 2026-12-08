@@ -166,8 +166,8 @@ def observed_foreground_owner(log_file, screenshot_name):
                 or 'raw_title_retained=false' not in line):
             continue
         match = re.search(
-            r'\\bscreenshot=(tv-[0-9]{8}T[0-9]{6}Z-player-result\\.png) '
-            r'owner=(official_app_foreground|foreign_app_foreground|unknown)(?=\\s|$)', line)
+            r'\bscreenshot=(tv-[0-9]{8}T[0-9]{6}Z-player-result\.png) '
+            r'owner=(official_app_foreground|foreign_app_foreground|unknown)(?=\s|$)', line)
         if match and match.group(1) == screenshot_name:
             found.append(match.group(2))
     # Duplicate witnesses can be created by overlapping attempts: never
