@@ -1096,11 +1096,14 @@ jobs:
             model_workers=1
           elif [ "${FAST_HANDOFF:-false}" = "true" ] && [ -n "${FAST_MISSING_PROVIDERS:-}" ]; then
             effective_filter="${FAST_MISSING_PROVIDERS}"
-            # Advisor-only output is a compact seven-field JSON contract. The
-            # canonical private guidance lane already uses 160 tokens; larger
-            # targeted budgets only made CPU Qwen hit 90s without producing a row.
-            max_tokens=160
-            model_timeout=45
+            # Real targeted Learning replays on FrenchStream, Primewire,
+            # Corsflix and Moiflix truncated the first 160-token response,
+            # then completed a valid 224-230-token wire on 320-token retry.
+            # Pay for one complete bounded JSON inference, not a predictable
+            # truncated inference followed by the same model rerun.
+            # Normal untargeted 160-token throughput and 7B FORCE are separate.
+            max_tokens=320
+            model_timeout=105
             model_workers=2
             echo "FIELD_BRAIN_LLM_TARGETED_BUDGET providers=${FAST_MISSING_PROVIDERS} timeout=${model_timeout} max_tokens=${max_tokens} workers=${model_workers}"
           fi
