@@ -549,10 +549,27 @@ jobs:
               # status. Targeted recovery may deepen provider-owned evidence
               # without changing NO PROOF/CHAIN REACHED, and that must requeue
               # Brain rather than being mistaken for metadata-only drift.
-              causal_census_jq='{repairQueue:(.repairQueue // [] | sort), providers:(.providers // [] | map({provider,status,latestLaneVerdicts:(.latestLaneVerdicts // []),evidenceDepth:(.evidenceDepth // []),harnessTransportClass:(.harnessTransportClass // ""),brainCheckRequired:(.brainCheckRequired // false),repairEligible:(.repairEligible // false),authorityAction:(.authorityAction // ""),authorityClass:(.authorityClass // ""),targetedTransportClass:(.targetedTransportClass // ""),targetedTransportEvidence:(.targetedTransportEvidence // [])}) | sort_by(.provider))}'
-              old_census="$(git show "$GITHUB_SHA:automation/provider-census-status.json" 2>/dev/null | jq -c "$causal_census_jq" || true)"
-              new_census="$(git show "$remote_main:automation/provider-census-status.json" 2>/dev/null | jq -c "$causal_census_jq" || true)"
-              if [ -n "$old_census" ] && [ "$old_census" = "$new_census" ]; then
+              # A separate, unrelated provider changing census status must
+              # not burn another 3-wave Fast batch for already-tested targets.
+              # Use all actually selected providers, including proof-only ones.
+              causal_targets="$(python - <<'PY'
+          import json,re
+          from pathlib import Path
+          path=Path('automation/provider-fast-repair-summary.json')
+          state=json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
+          rows=state.get('selectedProviders') or []
+          target_ids=sorted({
+              text for raw in rows
+              if (text:=str(raw or '').strip().casefold().replace('_','-'))
+              and re.fullmatch(r'[a-z0-9][a-z0-9-]{0,95}', text)
+          })
+          print(','.join(target_ids))
+          PY
+              )"
+              causal_census_jq='($scope | split(",") | map(select(length > 0)) | unique) as $wanted | {repairQueue: ((.repairQueue // []) | map(select(. as $id | $wanted | index($id))) | sort), providers: ((.providers // []) | map(select(.provider as $id | $wanted | index($id)) | {provider,status,latestLaneVerdicts:(.latestLaneVerdicts // []),evidenceDepth:(.evidenceDepth // []),harnessTransportClass:(.harnessTransportClass // ""),brainCheckRequired:(.brainCheckRequired // false),repairEligible:(.repairEligible // false),authorityAction:(.authorityAction // ""),authorityClass:(.authorityClass // ""),targetedTransportClass:(.targetedTransportClass // ""),targetedTransportEvidence:(.targetedTransportEvidence // [])}) | sort_by(.provider))}'
+              old_census="$(git show "$GITHUB_SHA:automation/provider-census-status.json" 2>/dev/null | jq -c --arg scope "$causal_targets" "$causal_census_jq" || true)"
+              new_census="$(git show "$remote_main:automation/provider-census-status.json" 2>/dev/null | jq -c --arg scope "$causal_targets" "$causal_census_jq" || true)"
+              if [ -n "$causal_targets" ] && [ -n "$old_census" ] && [ "$old_census" = "$new_census" ]; then
                 # A non-executable refresh must not replay all nine
                 # provider oracles. It must still deliver this run's new
                 # experiment handoff; old code logged learning_dispatched=true

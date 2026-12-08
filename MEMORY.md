@@ -1,3 +1,9 @@
+## 2026-12-08 — Scope stale Fast causal census to actually tested providers
+
+- The late Fast stale-run gate previously compared the *entire* global census, so an unrelated provider changing evidence/status could force a complete repeat of a 9-provider/3-wave cohort whose actual members were unchanged. The early gate already had a targeted family-plan comparison; late gate was inconsistent.
+- The late gate now derives a sanitized scope from all selected providers in the real completed Fast summary (including proof-only cases), and compares only their repairQueue membership and detailed causal evidence. Empty/malformed scopes still fail closed and requeue. A selected provider change still forces review; unrelated census churn does not.
+- Added a synthetic jq regression with selected evidence drift vs unrelated provider churn, when jq is installed on the test host. No provider/manifest/acceptance policy edits. The targeted player-script Learning run is independent; no additional playback proof claimed.
+
 ## 2026-12-08 — Stop repeated Fast after Learning-only drift; launch 3-player-oracle Learning
 
 - Verified another 3-wave/9-provider Fast result: accepted=0, validated=0, deferred to Learning=8, proof-only=1. The source-pinned run did NOT prove new playable media. Three separate cases (Corsflix, FrenchStream, Primewire) instead independently reached HTML player surfaces and needed script-fetch successor strategies.

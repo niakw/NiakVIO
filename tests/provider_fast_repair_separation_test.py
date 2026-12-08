@@ -381,6 +381,37 @@ assert 'git show "$remote_main:scripts/provider_learning_dispatch_gate.py"' in h
 # The guard must perform the dispatch, never just claim a dispatch before exit.
 assert handoff_gate.index("record_learning_debt") < handoff_gate.index("exit 0") if "exit 0" in handoff_gate else "record_learning_debt" in handoff_gate
 
+# The post-run census comparator must not include unrelated providers.
+# Exercise its exact jq expression when jq is available on the test host.
+import shutil
+import subprocess
+import re
+assert "causal_targets" in workflow and "selectedProviders" in workflow
+assert 'jq -c --arg scope "$causal_targets" "$causal_census_jq"' in workflow
+if shutil.which("jq"):
+    match = re.search(r"causal_census_jq='([^']+)'", workflow)
+    assert match, "missing scoped causal census filter"
+    example = {"repairQueue": ["first", "other"], "providers": [
+        {"provider": "first", "status": "NO PROOF", "evidenceDepth": ["movie=player"]},
+        {"provider": "other", "status": "FULL OK", "evidenceDepth": ["anime=media"]},
+    ]}
+    def census_scope(payload):
+        proc = subprocess.run(
+            ["jq", "-c", "--arg", "scope", "first", match.group(1)],
+            input=json.dumps(payload), text=True, capture_output=True, check=True,
+        )
+        return json.loads(proc.stdout)
+    baseline = census_scope(example)
+    assert baseline["repairQueue"] == ["first"]
+    assert [row["provider"] for row in baseline["providers"]] == ["first"]
+    unrelated_change = json.loads(json.dumps(example))
+    unrelated_change["providers"][1]["status"] = "NO PROOF"
+    unrelated_change["repairQueue"].append("another")
+    assert census_scope(unrelated_change) == baseline
+    selected_change = json.loads(json.dumps(example))
+    selected_change["providers"][0]["evidenceDepth"] = ["movie=player,script"]
+    assert census_scope(selected_change) != baseline
+
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_REQUEUE" in early
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_CANCEL" in early
 assert 'gh workflow run provider-fast-repair.yml' in early
