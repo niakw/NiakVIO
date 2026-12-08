@@ -373,15 +373,23 @@ for dispatch_only in (
 ):
     assert f"':(exclude){dispatch_only}'" in early, dispatch_only
     assert f"':(exclude){dispatch_only}'" in workflow, dispatch_only
-handoff_marker = (
-    'if [ -n "$causal_targets" ] && [ -n "$old_census" ] '
-    '&& [ "$old_census" = "$new_census" ]; then'
-)
-assert workflow.count(handoff_marker) == 1, "stale Fast gate must be scoped"
+handoff_marker = 'if [ -n "$causal_targets" ] && [ -n "$old_census" ] &&'
+assert workflow.count(handoff_marker) == 1, "late Fast must use one scoped cohort gate"
 handoff_gate = workflow.split(handoff_marker, 1)[1]
+assert '[ "$old_census" = "$new_census" ]' in handoff_gate
+assert '[ "$old_causal_plan" = "$new_causal_plan" ]' in handoff_gate
+assert 'git show "$remote_main:scripts/provider_learning_dispatch_gate.py"' in handoff_gate
+assert handoff_gate.index("dispatch_unvisited_siblings true") < handoff_gate.index("record_learning_debt")
 assert handoff_gate.index("record_learning_debt") < handoff_gate.index("exit 0")
 assert handoff_gate.index("learning_handoff_attempted=true") < handoff_gate.index("exit 0")
-assert 'git show "$remote_main:scripts/provider_learning_dispatch_gate.py"' in handoff_gate
+# A global WAF plan update cannot requeue an unchanged 9-provider cohort,
+# but target group signatures/ownership remain exact fail-closed authority.
+late_diff = workflow[workflow.index('git diff --quiet "$GITHUB_SHA" "$remote_main" --'):workflow.index('; then',workflow.index('git diff --quiet "$GITHUB_SHA" "$remote_main" --'))]
+assert "automation/provider-repair-batch-plan-latest.json" not in late_diff
+assert "automation/provider-repair-batch-refined-latest.json" in late_diff
+assert "FIELD_PROVIDER_FAST_REPAIR_LATE_CAUSAL_SCOPE" in workflow
+assert "causal_plan_jq=" in workflow
+
 
 # The post-run census comparator must not include unrelated providers.
 # Exercise its exact jq expression when jq is available on the test host.
@@ -413,6 +421,39 @@ if shutil.which("jq"):
     selected_change = json.loads(json.dumps(example))
     selected_change["providers"][0]["evidenceDepth"] = ["movie=player,script"]
     assert census_scope(selected_change) != baseline
+    plan_match = re.search(r"causal_plan_jq='([^']+)'", workflow)
+    assert plan_match, "missing late scoped causal plan filter"
+    group_example = {"groups":[
+        {"groupId":"first-group","providers":["first"],
+         "repairScope":"terminal-extraction",
+         "runtimeFamilySignature":"stable",
+         "causalIssueSignature":"lookup",
+         "evidenceDepthSignature":"player",
+         "selectionAuthorities":["census"]},
+        {"groupId":"other-group","providers":["other"],
+         "repairScope":"transport",
+         "runtimeFamilySignature":"unrelated",
+         "causalIssueSignature":"dns",
+         "evidenceDepthSignature":"lookup"},
+    ]}
+    def plan_scope(payload):
+        proc=subprocess.run(
+            ["jq","-c","--arg","scope","first",plan_match.group(1)],
+            input=json.dumps(payload),text=True,capture_output=True,check=True,
+        )
+        return json.loads(proc.stdout)
+    baseline_plan=plan_scope(group_example)
+    assert len(baseline_plan)==1 and baseline_plan[0]["targetProviders"]==["first"]
+    changed_other=json.loads(json.dumps(group_example))
+    changed_other["groups"][1]["causalIssueSignature"]="new_waf"
+    changed_other["groups"][1]["providers"].append("another")
+    assert plan_scope(changed_other)==baseline_plan, "unrelated family may not requeue Fast"
+    changed_target=json.loads(json.dumps(group_example))
+    changed_target["groups"][0]["causalIssueSignature"]="new_media_contract"
+    assert plan_scope(changed_target)!=baseline_plan, "changed target causal family must requeue"
+    changed_target["groups"][0]["providers"]=["other"]
+    assert plan_scope(changed_target)!=baseline_plan, "missing original target must requeue"
+
 
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_REQUEUE" in early
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_CANCEL" in early
@@ -484,6 +525,8 @@ assert "select_provider_repair_resume_scope.py" in resume_block
 assert 'if [ "$publication_allowed" = "true" ]; then' in resume_block
 assert 'if [ "${#next_targets[@]}" -gt 12 ]; then' in resume_block
 assert 'if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD)" ]; then' in resume_block
+assert 'local exact_causal_scope_authorized="${1:-false}"' in resume_block
+assert 'if [ "$exact_causal_scope_authorized" != "true" ]; then' in resume_block
 assert "for state in queued pending requested; do" in resume_block
 assert "reason=other-fast-run-queued" in resume_block
 assert 'target_providers="$next_csv"' in resume_block
