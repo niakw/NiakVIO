@@ -439,4 +439,143 @@ assert "--source-sha \"$NATIVE_SOURCE_SHA\"" in feedback_workflow
 assert "--run-id \"$NATIVE_RUN_ID\"" in feedback_workflow
 assert "brain-tv-route-" in feedback_workflow
 assert "persist-credentials: false" in feedback_workflow
+
+
+
+# Official READY is not proof of correct media. The content-proof frontier must
+# persist across real native feedback sessions as bounded, nonpromoting Brain
+# evidence, including strict cross-work image attribution.
+proof = report(complete=True)
+proof["extractionHealthyObservations"] = [{
+    "client": "tv", "provider": "demo", "fixture": "jujutsu-kaisen-s01e01",
+    "requestType": "anime", "routeMode": "declared",
+    "observationLayer": "extraction", "state": "non_empty",
+    "failureClass": "healthy", "returnedCount": 1,
+}]
+proof["observations"] = [{
+    "client": "tv", "provider": "demo", "fixture": "jujutsu-kaisen-s01e01",
+    "requestType": "anime", "routeMode": "declared",
+    "observationLayer": "player", "state": "ready", "failureClass": "healthy",
+}]
+debt = {
+    "client": "tv", "provider": "demo", "fixture": "jujutsu-kaisen-s01e01",
+    "kind": "missing_media_identity_or_transport_proof",
+    "blockedStage": "stream_identity_unverified",
+    "contextRelation": "not_run",
+    "nextEvidenceTool": "source_episode_identity_coordinate",
+    "causalHypothesisStatus": "unproven", "providerJsMutationAllowed": False,
+    "proofAuthority": False, "nativePlaybackAuthority": False,
+    "publicationAuthority": False, "rawAddressRetained": False,
+    "url": "https://PRIVATE.example/?secret=TOKEN",
+}
+proof["nativeProofDebtTasks"] = [debt]
+row = mod.sanitized_rows(proof)[0]
+assert row["nativeExtractionPositiveObserved"] is True
+assert len(row["nativeProofDebtTasks"]) == 1, row
+assert row["nativeProofDebtTasks"][0]["nextEvidenceTool"] == "source_episode_identity_coordinate"
+assert "PRIVATE" not in json.dumps(row)
+assert row["providerMutationAuthority"] is False
+assert row["proofAuthority"] is False
+
+# Bad authority, unknown tools and malformed scopes must not survive.
+spoof = json.loads(json.dumps(proof))
+spoof["nativeProofDebtTasks"][0]["proofAuthority"] = True
+assert mod.sanitized_rows(spoof)[0]["nativeProofDebtTasks"] == []
+spoof = json.loads(json.dumps(proof))
+spoof["nativeProofDebtTasks"][0]["nextEvidenceTool"] = "https://PRIVATE.example/?token=SECRET"
+assert mod.sanitized_rows(spoof)[0]["nativeProofDebtTasks"] == []
+spoof = json.loads(json.dumps(proof))
+spoof["nativeProofDebtTasks"][0]["fixture"] = "other-episode"
+assert mod.sanitized_rows(spoof)[0]["nativeProofDebtTasks"] == []
+spoof = json.loads(json.dumps(proof))
+spoof["nativeProofDebtTasks"][0]["provider"] = "other-provider"
+assert mod.sanitized_rows(spoof)[0]["nativeProofDebtTasks"] == []
+spoof = json.loads(json.dumps(proof))
+spoof["evidenceComplete"] = False
+assert mod.sanitized_rows(spoof)[0]["nativeProofDebtTasks"] == []
+spoof = json.loads(json.dumps(proof))
+spoof["appSelectionObservations"][0]["eligible"] = False
+assert mod.sanitized_rows(spoof)[0]["nativeProofDebtTasks"] == []
+spoof = json.loads(json.dumps(proof))
+spoof["extractionHealthyObservations"] = []
+assert mod.sanitized_rows(spoof)[0]["nativeProofDebtTasks"] == []
+spoof = json.loads(json.dumps(proof))
+spoof["appSelectionObservations"].append({
+    "client": "tv", "provider": "demo", "fixture": "jujutsu-kaisen-s01e01",
+    "requestType": "tv", "eligible": True,
+})
+spoof["observations"].append({
+    "client": "tv", "provider": "demo", "fixture": "jujutsu-kaisen-s01e01",
+    "requestType": "tv", "observationLayer": "extraction", "routeMode": "declared",
+    "state": "empty", "failureClass": "media_extraction_gap", "returnedCount": 0,
+})
+assert all(not r["nativeProofDebtTasks"] for r in mod.sanitized_rows(spoof))
+
+# A visible screenshot after zero native streams must never establish
+# cross-work visual reuse or be attached to a different provider/fixture.
+visual = json.loads(json.dumps(proof))
+peer = "boruto-naruto-next-generations-2017-s01e01"
+visual["appSelectionObservations"].append({
+    "client": "tv", "provider": "demo", "fixture": peer,
+    "requestType": "anime", "eligible": True,
+})
+visual["extractionHealthyObservations"].append({
+    "client": "tv", "provider": "demo", "fixture": peer,
+    "requestType": "anime", "routeMode": "declared",
+    "observationLayer": "extraction", "state": "non_empty",
+    "failureClass": "healthy", "returnedCount": 1,
+})
+visual["observations"].append({
+    "client": "tv", "provider": "demo", "fixture": peer,
+    "requestType": "anime", "routeMode": "declared",
+    "observationLayer": "player", "state": "ready", "failureClass": "healthy",
+})
+visual["nativeProofDebtTasks"].append({
+    **debt, "kind": "suspected_cross_work_visual_reuse",
+    "fixtureB": peer, "blockedStage": "stream_identity_unverified",
+    "contextRelation": "not_applicable",
+    "nextEvidenceTool": "cross_work_segment_and_frame_identity",
+})
+visual_rows = mod.sanitized_rows(visual)
+owned = next(r for r in visual_rows if r["fixture"] == "jujutsu-kaisen-s01e01")
+assert len(owned["nativeProofDebtTasks"]) == 2, owned
+visual_debt = next(r for r in owned["nativeProofDebtTasks"]
+                   if r["kind"] == "suspected_cross_work_visual_reuse")
+assert visual_debt["peerFixture"] == peer
+assert visual_debt["providerJsMutationAllowed"] is False
+assert "PRIVATE" not in json.dumps(visual_rows)
+missing_peer = json.loads(json.dumps(visual))
+missing_peer["extractionHealthyObservations"].pop()
+assert len(mod.sanitized_rows(missing_peer)[0]["nativeProofDebtTasks"]) == 1
+missing_peer = json.loads(json.dumps(visual))
+missing_peer["observations"].pop()
+assert len(mod.sanitized_rows(missing_peer)[0]["nativeProofDebtTasks"]) == 1
+
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    (root / "providers").mkdir()
+    (root / "vf").mkdir()
+    (root / "providers/demo.js").write_bytes(b"test-provider-public-byte-source")
+    (root / "manifest.json").write_text(json.dumps({"scrapers": [
+        {"id": "demo", "enabled": True, "filename": "providers/demo.js"},
+    ]}))
+    (root / "vf/manifest.json").write_text('{"scrapers":[]}')
+    source_sha = "b" * 40
+    durable = mod.merge({}, [visual], source_root=root, source_sha=source_sha,
+                        run_id="48079287382")
+    stored = next(r for r in durable["rows"] if r["fixture"] == "jujutsu-kaisen-s01e01")
+    assert len(stored["nativeProofDebtTasks"]) == 2, stored
+    assert "PRIVATE" not in json.dumps(durable)
+    assert durable["providerMutationAuthority"] is False
+    next_run = mod.merge(durable, [], source_root=root, source_sha=source_sha,
+                         run_id="48079287383")
+    survived = next(r for r in next_run["rows"]
+                    if r["fixture"] == "jujutsu-kaisen-s01e01")
+    assert len(survived["nativeProofDebtTasks"]) == 2, survived
+    assert next(t for t in survived["nativeProofDebtTasks"]
+                if t["kind"] == "suspected_cross_work_visual_reuse")["peerFixture"] == peer
+    assert "PRIVATE" not in json.dumps(next_run)
+
+print("NATIVE_PROOF_DEBT_PERSISTENCE_OK source_pinned=true fixtures=2 obligations=2 publication=false")
+
 print("Brain Android TV emulator exact-SHA feedback and privacy contract passed")
