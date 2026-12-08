@@ -142,6 +142,44 @@ try {
 
   assert.equal(data.readerHealthy, 1);
 
+  // A reader's READY event is not evidence that the actual returned stream
+  // has been identified as the requested episode. Correlate only current
+  // same-file TV provider+fixture identity-gate telemetry (allowlisted enums).
+  const identityLog = path.join(tmp, 'tv-identity-join-marker.log');
+  const identityOutput = path.join(tmp, 'tv-identity-join-marker.json');
+  const scopedIdentity = 'FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN client=tv provider=purstream fixture=sinners-2025 exact_provider_bytes=true exact_stream_join=false identity_matches=0 transport_verified=false complete=false native_streams=1 hash_correlations=1 identity_unknown_hash_correlations=1 healthy_player_hash_correlations=1 hls_chain_hash_correlations=1 blocking_stage=stream_identity_unverified raw_address_retained=false';
+  fs.writeFileSync(identityLog, [...common, scopedIdentity].join('\n') + '\n');
+  const identityRun = spawnSync(process.execPath,
+    [script,'--output',identityOutput,identityLog],{cwd:root,encoding:'utf8'});
+  assert.equal(identityRun.status,0,identityRun.stderr+identityRun.stdout);
+  const identityReport=JSON.parse(fs.readFileSync(identityOutput,'utf8'));
+  assert.equal(identityReport.readerHealthy,1);
+  assert.equal(identityReport.nativeIdentityJoinObserved,1);
+  assert.equal(identityReport.nativeIdentityJoinComplete,0);
+  assert.equal(identityReport.nativeIdentityJoinIncomplete,1);
+  const observedIdentity=identityReport.nativeIdentityJoinDiagnostics[0];
+  assert.equal(observedIdentity.blockingStage,'stream_identity_unverified');
+  assert.equal(observedIdentity.hashCorrelations,1);
+  assert.equal(observedIdentity.identityUnknownHashCorrelations,1);
+  assert.equal(observedIdentity.publicationAuthority,false);
+  const playerIdentity=identityReport.observations.find(row=>row.observationLayer==='player'&&row.provider==='purstream');
+  assert.ok(playerIdentity);
+  assert.equal(playerIdentity.nativeIdentityJoinComplete,false);
+  assert.equal(playerIdentity.nativeIdentityJoinBlockingStage,'stream_identity_unverified');
+  assert.equal(playerIdentity.contentIdentityCertifiedFromReaderAlone,false);
+  const missingIdentityPlayer=identityReport.observations.find(row=>row.observationLayer==='player'&&row.provider==='moviesdrive');
+  assert.equal(missingIdentityPlayer.nativeIdentityJoinBlockingStage,'not_observed');
+  assert.equal(JSON.stringify(identityReport.nativeIdentityJoinDiagnostics).includes('https://'),false);
+  // Never copy an untrusted free-form marker field into Brain memory.
+  const forgedLog=path.join(tmp,'tv-identity-forged.log');
+  const forgedOutput=path.join(tmp,'tv-identity-forged.json');
+  fs.writeFileSync(forgedLog,[...common,scopedIdentity.replace('blocking_stage=stream_identity_unverified','blocking_stage=https://secret.example/TOKEN')].join('\n')+'\n');
+  const forgedRun=spawnSync(process.execPath,[script,'--output',forgedOutput,forgedLog],{cwd:root,encoding:'utf8'});
+  assert.equal(forgedRun.status,0,forgedRun.stderr+forgedRun.stdout);
+  const forgedIdentity=JSON.parse(fs.readFileSync(forgedOutput,'utf8'));
+  assert.equal(forgedIdentity.nativeIdentityJoinDiagnostics[0].blockingStage,'unclassified');
+  assert.equal(JSON.stringify(forgedIdentity.nativeIdentityJoinDiagnostics).includes('secret.example'),false);
+
   // A real-world failure mode: official NuvioTV returns READY and video
   // dimensions while independent HLS of the SAME stream replies 403. Brain
   // must not count this as healthy decoding or blame provider JS.

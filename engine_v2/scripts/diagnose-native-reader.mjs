@@ -178,6 +178,23 @@ const sourceScriptShapeDiagnostics = [];
 const sourceScriptShapeSeen = new Set();
 const transportTopologyByMedia = new Map();
 const independentTransportConflictByMedia = new Map();
+const identityJoinByScope = new Map();
+const IDENTITY_JOIN_STAGES = new Set([
+  'none','native_stream_not_observed','node_native_stream_hash_unmatched',
+  'stream_identity_unverified','official_player_unverified',
+  'terminal_transport_unverified','missing_sidecar',
+  'missing_rotated_sidecar','conflicting_evidence','unclassified',
+]);
+function boundedIdentityJoinCount(value) {
+  const str=String(value??'');
+  if(!/^(?:0|[1-9][0-9]{0,2})$/.test(str))return null;
+  const n=Number(str);
+  return n<=256?n:null;
+}
+function identityJoinKey(sourceLogIndex,client,fixture,provider) {
+  return [sourceLogIndex,String(client||'').toLowerCase(),String(fixture||'').toLowerCase(),
+    String(provider||'').toLowerCase()].join('\u0000');
+}
 const TERMINAL_TRANSPORT_KINDS = new Set(['hls', 'dash', 'video', 'html', 'unknown']);
 const TERMINAL_TRANSPORT_STATES = new Set(['dead', 'error']);
 
@@ -216,6 +233,43 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
   let prePlayerFetchSequence = 0;
   const mediaRootStatuses = new Map();
   for (const raw of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const identityAt=raw.indexOf('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN ');
+    if(identityAt>=0) {
+      const f=fields(raw.slice(identityAt).trim());
+      const client=String(f.client||'tv').trim().toLowerCase();
+      const provider=String(f.provider||'').trim().toLowerCase();
+      const fixture=String(f.fixture||'').trim().toLowerCase();
+      if(client==='tv'
+          && /^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
+          && /^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
+          && ['true','false'].includes(f.complete)) {
+        const rawStage=String(f.blocking_stage||f.reason||'unclassified');
+        const blockingStage=IDENTITY_JOIN_STAGES.has(rawStage)?rawStage:'unclassified';
+        const observation={
+          sourceLogIndex,client,provider,fixture,
+          complete:f.complete==='true'&&f.exact_provider_bytes==='true'
+            &&f.exact_stream_join==='true'&&f.transport_verified==='true',
+          blockingStage,
+          hashCorrelations:boundedIdentityJoinCount(f.hash_correlations),
+          identityUnknownHashCorrelations:boundedIdentityJoinCount(f.identity_unknown_hash_correlations),
+          identityConflictHashCorrelations:boundedIdentityJoinCount(f.identity_conflict_hash_correlations),
+          healthyPlayerHashCorrelations:boundedIdentityJoinCount(f.healthy_player_hash_correlations),
+          hlsChainHashCorrelations:boundedIdentityJoinCount(f.hls_chain_hash_correlations),
+          direct2xxHashCorrelations:boundedIdentityJoinCount(f.direct_2xx_hash_correlations),
+          diagnosticOnly:true,publicationAuthority:false,providerJsMutationAllowed:false,
+          rawAddressRetained:false,
+        };
+        const key=identityJoinKey(sourceLogIndex,client,fixture,provider);
+        const previous=identityJoinByScope.get(key);
+        if(previous&&JSON.stringify(previous)!==JSON.stringify(observation)){
+          identityJoinByScope.set(key,{...previous,complete:false,
+            blockingStage:'conflicting_evidence',diagnosticOnly:true,
+            publicationAuthority:false,providerJsMutationAllowed:false});
+        }else if(!previous&&identityJoinByScope.size<512){
+          identityJoinByScope.set(key,observation);
+        }
+      }
+    }
     const beginAt = raw.indexOf('FIELD_NATIVE_PROVIDER_BEGIN ');
     if (beginAt >= 0) {
       const b = fields(raw.slice(beginAt).trim());
@@ -1039,8 +1093,13 @@ const providerLoadPriorities = [...loadGrouped.values()]
   }))
   .sort((a, b) => b.occurrences - a.occurrences || a.provider.localeCompare(b.provider));
 
+const nativeIdentityJoinDiagnostics=[...identityJoinByScope.values()];
 const playerObservations = brainReaderRows.map((row) => ({
   provider: String(row.provider || '').toLowerCase(), client: row.client, fixture: row.fixture,
+  // READY is only a reader-stage status, never correct-title/episode proof.
+  nativeIdentityJoinComplete:identityJoinByScope.get(identityJoinKey(row.sourceLogIndex,row.client,row.fixture,row.provider))?.complete===true,
+  nativeIdentityJoinBlockingStage:identityJoinByScope.get(identityJoinKey(row.sourceLogIndex,row.client,row.fixture,row.provider))?.blockingStage||'not_observed',
+  contentIdentityCertifiedFromReaderAlone:false,
   requestType: row.requestType, routeMode: row.routeMode, index: row.index,
   state: row.state, failureClass: row.failureClass, failureDomain: row.failureDomain,
   providerMutationEligible: row.providerMutationEligible, failureStage: row.failureStage,
@@ -1311,6 +1370,9 @@ const payload = {
   runtimeLogUnattributedObserved: runtimeLogUnattributedObservations.length,
   nativeExecutionDiagnosticObserved: nativeExecutionDiagnostics.length,
   terminalTransportDiagnosticObserved: terminalTransportDiagnostics.length,
+  nativeIdentityJoinObserved: nativeIdentityJoinDiagnostics.length,
+  nativeIdentityJoinComplete: nativeIdentityJoinDiagnostics.filter((row)=>row.complete).length,
+  nativeIdentityJoinIncomplete: nativeIdentityJoinDiagnostics.filter((row)=>!row.complete).length,
   prePlayerMediaRootTransitionObserved: prePlayerMediaRootTransitions.length,
   prePlayerFetchHostOutcomeObserved: prePlayerFetchHostOutcomes.length,
   quickJsUnverifiedObserved: quickJsUnverifiedObservations.length,
@@ -1327,6 +1389,7 @@ const payload = {
   quickJsPromiseControls,
   nativeExecutionDiagnostics,
   terminalTransportDiagnostics,
+  nativeIdentityJoinDiagnostics,
   prePlayerMediaRootTransitions,
   prePlayerFetchHostOutcomes,
   sourceScriptShapeDiagnostics,

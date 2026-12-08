@@ -348,13 +348,18 @@ PY
   node "$READER_GATE" "$LOG" || OBSERVED_READER_STATUS=$?
   IDENTITY_JOIN_STATUS=0
   if [[ -s "$IDENTITY_SIDECAR_FILE" ]]; then
+    # The Brain reads fixture LOGS, not job-console stdout. Keep the emitted
+    # allowlisted causal verdict and preserve BOTH process exit codes.
     node "$IDENTITY_PLAYBACK_GATE" \
       --sidecar "$IDENTITY_SIDECAR_FILE" --log "$LOG" --client tv \
       --provider "$TARGET_PROVIDER" --fixture "$fixture" --source-sha "$SOURCE_SHA" \
-      || IDENTITY_JOIN_STATUS=$?
+      2>&1 | tee -a "$LOG"
+    identity_join_pipe=("${PIPESTATUS[@]}")
+    IDENTITY_JOIN_STATUS="${identity_join_pipe[0]}"
+    if [[ "${identity_join_pipe[1]}" -ne 0 ]]; then IDENTITY_JOIN_STATUS=2; fi
   elif [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "declared-type" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" ]]; then
     IDENTITY_JOIN_STATUS=2
-    echo "FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=$TARGET_PROVIDER fixture=$fixture complete=false reason=missing_sidecar"
+    echo "FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=$TARGET_PROVIDER fixture=$fixture client=tv complete=false reason=missing_sidecar" | tee -a "$LOG"
   fi
   if [[ "$IDENTITY_JOIN_STATUS" -ne 0 ]]; then IDENTITY_JOIN_FAILURES=$((IDENTITY_JOIN_FAILURES+1)); fi
   python3 "$CHECKPOINT_TOOL" record \

@@ -121,10 +121,13 @@ if [[ "$TARGETED" == true ]]; then
     node "$NIAKVIO/scripts/gate_native_identity_playback_join.cjs" \
       --sidecar "$IDENTITY_FILE" --log "$LOG" --client tv \
       --provider "$TARGET_PROVIDER" --fixture "$FIXTURE" --source-sha "$SOURCE_SHA" \
-      || IDENTITY_JOIN_STATUS=$?
+      2>&1 | tee -a "$LOG"
+    identity_join_pipe=("${PIPESTATUS[@]}")
+    IDENTITY_JOIN_STATUS="${identity_join_pipe[0]}"
+    if [[ "${identity_join_pipe[1]}" -ne 0 ]]; then IDENTITY_JOIN_STATUS=2; fi
   else
     IDENTITY_JOIN_STATUS=2
-    echo "FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=$TARGET_PROVIDER fixture=$FIXTURE complete=false reason=missing_rotated_sidecar" | tee -a "$LOG"
+    echo "FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=$TARGET_PROVIDER fixture=$FIXTURE client=tv complete=false reason=missing_rotated_sidecar" | tee -a "$LOG"
   fi
 fi
 echo "FIELD_NATIVE_ADAPTIVE_EVIDENCE client=tv fixture=$FIXTURE runtime=$RUNTIME_STATUS collection=$ANALYSIS_STATUS reader=$READER_STATUS identity_join=$IDENTITY_JOIN_STATUS native_decoded_unverified=true publication_authority=false" | tee -a "$LOG"

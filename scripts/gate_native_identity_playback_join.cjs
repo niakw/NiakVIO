@@ -130,7 +130,7 @@ function main(){
     identityPositiveCorrelations===0?'stream_identity_unverified':
     joined.length===0?'official_player_unverified':
     'terminal_transport_unverified';
-  console.log('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider='+provider+' fixture='+fixture+
+  console.log('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider='+provider+' fixture='+fixture+' client='+client+
     ' exact_provider_bytes=true exact_stream_join='+exactStreamJoin+' identity_matches='+joined.length+
     ' transport_verified='+transportVerified+' complete='+complete+
     ' native_streams='+nativeRows.size+' hash_correlations='+hashCorrelations+
