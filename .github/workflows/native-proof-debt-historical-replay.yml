@@ -210,3 +210,98 @@ jobs:
           grep -Fq 'source_reprioritized=8' "$RUNNER_TEMP/movie-brain-replay.log"
           grep -Fq 'certified_repairs=0' "$RUNNER_TEMP/movie-brain-replay.log"
           echo "FIELD_NATIVE_MOVIE_BRAIN_REPLAY genuine_archived_tv=true correct_3_family_tools=8 new_media_verified=false publication_authority=false certified_repairs=0"
+
+
+  persist-source-pinned-negative-movie-debt:
+    needs: exact-source-movie-three-family-replay
+    if: ${{ github.repository == 'niakw/NiakVIO' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout current memory publisher
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Checkout exact historical provider bytes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d8ec20fd8f176d3e49b1c1c8b4da4ed61d54dfb5
+          path: tested-source
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+      - name: Download exact official movie evidence
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/niakw/NiakVIO/actions/runs/48172573874 --jq '[.head_sha,.status,.conclusion] | @tsv' > "$RUNNER_TEMP/movie-origin"
+          read -r sha status conclusion < "$RUNNER_TEMP/movie-origin"
+          test "$sha" = d8ec20fd8f176d3e49b1c1c8b4da4ed61d54dfb5
+          test "$status" = completed
+          test "$conclusion" = failure
+          mkdir -p "$RUNNER_TEMP/movie-native"
+          gh run download 48172573874 --repo niakw/NiakVIO \
+            --pattern 'native-corpus-tv-*-global-interstellar-2014-48172573874' \
+            --dir "$RUNNER_TEMP/movie-native"
+      - name: Replay native bytes and restore only sanitized negative Learning evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/native_proof_debt_historical_replay.py \
+            --archive-root "$RUNNER_TEMP/movie-native" \
+            --source-run 48172573874 \
+            --source-sha d8ec20fd8f176d3e49b1c1c8b4da4ed61d54dfb5 \
+            --reports-out "$RUNNER_TEMP/movie-brain-reports" \
+            | tee "$RUNNER_TEMP/movie-brain-replay.log"
+          grep -Fq 'source_reprioritized=8' "$RUNNER_TEMP/movie-brain-replay.log"
+          test "$(find "$RUNNER_TEMP/movie-brain-reports" -name '*-brain.json' | wc -l)" = 3
+          python3 scripts/ingest_brain_android_tv_emulator.py \
+            --reports "$RUNNER_TEMP/movie-brain-reports" \
+            --source-root tested-source \
+            --source-sha d8ec20fd8f176d3e49b1c1c8b4da4ed61d54dfb5 \
+            --run-id 48172573874 \
+            --ledger automation/brain-android-tv-emulator-history.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          ledger=json.loads(Path("automation/brain-android-tv-emulator-history.json").read_text())
+          matches=[r for r in ledger["rows"]
+             if r["provider"]=="purstream" and r["fixture"]=="interstellar-2014"
+             and r["nativeRunId"]=="48172573874"]
+          assert len(matches)==1, "Purstream historical row missing or duplicated"
+          row=matches[0]
+          assert row["readerEvidenceComplete"] is False
+          assert row["nativeExtractionPositiveObserved"] is True
+          assert any(t["blockedStage"]=="stream_identity_unverified"
+             and t["nextEvidenceTool"]=="provider_owned_movie_title_and_runtime"
+             and t["publicationAuthority"] is False
+             and t["providerJsMutationAllowed"] is False
+             for t in row["nativeProofDebtTasks"]), "negative Purstream identity witness discarded"
+          assert all(r["proofAuthority"] is False and r["publicationAuthority"] is False
+             and r["nativePlaybackAuthority"] is False and r["providerMutationAuthority"] is False
+             for r in ledger["rows"])
+          print("FIELD_BRAIN_NEGATIVE_MOVIE_MEMORY restored_purstream=1 certified_repairs=0")
+          PY
+      - name: Commit only the durable Brain negative-experience ledger
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add automation/brain-android-tv-emulator-history.json
+          if git diff --cached --quiet; then
+            echo "FIELD_BRAIN_NEGATIVE_MOVIE_MEMORY_PERSIST unchanged=true certified_repairs=0"
+            exit 0
+          fi
+          git commit -m 'learn(brain): retain strict negative movie proof debt [skip ci]'
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
+          echo "FIELD_BRAIN_NEGATIVE_MOVIE_MEMORY_PERSIST published=true certified_repairs=0"
