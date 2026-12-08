@@ -7,6 +7,10 @@ on:
     paths:
       - 'scripts/export_native_player_live_frames.sh'
       - 'scripts/capture_native_device_frontend.sh'
+      - 'scripts/native_gradle_environment_probe.py'
+      - 'tests/native_gradle_environment_test.py'
+      - 'scripts/gate_native_identity_playback_join.cjs'
+      - 'engine_v2/src/native-proof-debt.mjs'
       - 'scripts/native_tv_foreground_ownership.py'
       - 'scripts/native_tv_visual_probe.py'
       - 'tests/native_tv_foreground_ownership_test.py'
@@ -69,6 +73,7 @@ jobs:
           bash -n scripts/run_native_corpus_tv_suite.sh
           python3 tests/native_tv_foreground_ownership_test.py
           python3 tests/native_tv_visual_probe_test.py
+          python3 tests/native_gradle_environment_test.py
           python3 tests/native_adaptive_tv_evidence_test.py
           python3 tests/native_node_witness_schedule_test.py
           python3 tests/native_node_witness_real_providers_test.py
