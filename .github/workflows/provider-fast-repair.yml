@@ -683,11 +683,21 @@ jobs:
           fi
           # Conservative shared-lab budget: do not displace any active native
           # test, even for a different source. A future cohort can resume proof.
-          if ! active="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=in_progress&per_page=100" \
-            --jq '[.workflow_runs[] | select(.name == "NATIVE - Device Corpus Tests")] | length')"; then
-            echo 'FIELD_FAST_NATIVE_PROOF_HANDOFF dispatched=false reason=native-run-inventory-unavailable'
-            exit 0
-          fi
+          active=0
+          # A queued official-TV test owns the same lab budget as a running
+          # one. Count both states; a failed inventory query must fail closed.
+          for native_status in in_progress queued; do
+            if ! count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=$native_status&per_page=100" \
+              --jq '[.workflow_runs[] | select(.name == "NATIVE - Device Corpus Tests")] | length')"; then
+              echo 'FIELD_FAST_NATIVE_PROOF_HANDOFF dispatched=false reason=native-run-inventory-unavailable'
+              exit 0
+            fi
+            if [[ ! "$count" =~ ^[0-9]+$ ]]; then
+              echo 'FIELD_FAST_NATIVE_PROOF_HANDOFF dispatched=false reason=native-run-inventory-invalid'
+              exit 0
+            fi
+            active=$((active + count))
+          done
           if [ "$active" -gt 0 ]; then
             echo "FIELD_FAST_NATIVE_PROOF_HANDOFF dispatched=false reason=native-lab-busy existing=$active"
             exit 0
