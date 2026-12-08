@@ -72,10 +72,16 @@ fi
         # Regression from official Purstream run 46790218034: the player emitted
         # two LIVE_CAPTURE frames, but the after-Gradle exporter lost the app.
         # Entering the player is the earlier boundary. Files appear later; the
-        # instrumentation listing can be unavailable, so derive only a validated
-        # Nuvio debug package from the official UI launch marker.
+        # instrumentation listing can point to the wrong installed variant, so
+        # prefer the validated production UI launch package and only fall back
+        # to instrumentation if the launch marker is absent.
         adb.write_text('''#!/usr/bin/env bash
-if [[ "$1 $2 $3" == "shell pm list" ]]; then exit 0; fi
+if [[ "$1 $2 $3" == "shell pm list" ]]; then
+  # Stale instrumentation targets a different Nuvio variant; the active
+  # official UI launch event must win for cache ownership.
+  echo "instrumentation:com.nuvio.tv.test/androidx.test.runner.AndroidJUnitRunner (target=com.nuvio.tv)"
+  exit 0
+fi
 if [[ "$1 $2 $3" == "exec-out run-as com.nuviodebug.com" ]]; then
   cat "$FAKE_APP_CACHE/$(basename "$5")"
   exit $?
