@@ -111,11 +111,31 @@ def episode_one(tv_id: int) -> tuple[int, str] | None:
     return runtime, air_date
 
 
+def movie_runtime_minutes(tmdb_id: int, year: int) -> int | None:
+    """Independent TMDB details runtime; discover results do NOT contain it.
+
+    A movie without a usable runtime must not masquerade as an identity-
+    certifiable title/duration fallback. Never guess or fill in a default.
+    """
+    detail = get(f"/movie/{tmdb_id}", {"language": "en-US"})
+    if not isinstance(detail, dict) or type(detail.get("id")) is not int:
+        return None
+    if detail["id"] != tmdb_id or year_from(detail.get("release_date") or "") != year:
+        return None
+    runtime = detail.get("runtime")
+    if type(runtime) is not int or not 60 <= runtime <= 360:
+        return None
+    return runtime
+
+
 def movie_row(item: dict[str, Any], year: int) -> dict[str, Any] | None:
     title = str(item.get("title") or item.get("original_title") or "").strip()
     tmdb_id = int(item.get("id") or 0)
     release_year = year_from(item.get("release_date") or "")
     if not title or tmdb_id <= 0 or release_year != year:
+        return None
+    runtime = movie_runtime_minutes(tmdb_id, year)
+    if runtime is None:
         return None
     return {
         "slug": f"{slugify(title)}-{release_year}",
@@ -124,7 +144,45 @@ def movie_row(item: dict[str, Any], year: int) -> dict[str, Any] | None:
         "category": "movie",
         "title": title,
         "year": release_year,
+        "expectedDurationMinutes": runtime,
+        "durationReference": "tmdb-movie-details-v3",
     }
+
+
+def backfill_existing_movie_runtimes(payload: dict[str, Any]) -> dict[str, Any]:
+    """Enrich *exact* existing movie IDs, never replace/reorder any fixture.
+
+    All-or-nothing: a missing/invalid TMDB detail aborts before any bytes are
+    written. Existing runtime values must agree with the canonical detail.
+    """
+    if not isinstance(payload, dict) or payload.get("schema_version") != 2:
+        raise ValueError("unexpected corpus schema")
+    lists = payload.get("lists")
+    if not isinstance(lists, dict) or set(lists) != set(LANES):
+        raise ValueError("unexpected three-lane corpus")
+    output = json.loads(json.dumps(payload))
+    ids: set[str] = set()
+    for row in output["lists"]["movie"]:
+        if not isinstance(row, dict) or row.get("mediaType") != "movie" or row.get("category") != "movie":
+            raise ValueError("invalid movie row in authoritative corpus")
+        tmdb_id = str(row.get("tmdbId") or "")
+        if not tmdb_id.isascii() or not tmdb_id.isdigit() or tmdb_id in ids or not int(tmdb_id):
+            raise ValueError("invalid/duplicate movie TMDB identifier")
+        ids.add(tmdb_id)
+        year = row.get("year")
+        if type(year) is not int or not 2010 <= year <= max_global_year():
+            raise ValueError("invalid movie year")
+        runtime = movie_runtime_minutes(int(tmdb_id), year)
+        if runtime is None:
+            raise ValueError(f"unverified movie duration for slug={row.get('slug', 'unknown')}")
+        existing = row.get("expectedDurationMinutes")
+        if existing is not None and (type(existing) is not int or existing != runtime):
+            raise ValueError("existing movie duration disagrees with TMDB detail")
+        row["expectedDurationMinutes"] = runtime
+        row["durationReference"] = "tmdb-movie-details-v3"
+    if not ids:
+        raise ValueError("empty movie corpus")
+    return output
 
 
 def tv_row(item: dict[str, Any], lane: str, year: int) -> dict[str, Any] | None:
@@ -202,6 +260,11 @@ def validate(payload: dict[str, Any], *, min_year: int, max_year: int, per_lane:
             if lane == "movie":
                 if str(row.get("mediaType")) != "movie" or "season" in row or "episode" in row:
                     raise ValueError(f"movie row malformed: {row}")
+                runtime = row.get("expectedDurationMinutes")
+                if type(runtime) is not int or not 60 <= runtime <= 360:
+                    raise ValueError("movie missing independently resolved runtime")
+                if row.get("durationReference") != "tmdb-movie-details-v3":
+                    raise ValueError("movie runtime provenance missing")
             else:
                 if int(row.get("season") or 0) != 1 or int(row.get("episode") or 0) != 1:
                     raise ValueError(f"{lane}: S01E01 required: {row}")
@@ -219,7 +282,17 @@ def main() -> int:
     parser.add_argument("--min-year", type=int, default=2010)
     parser.add_argument("--max-year", type=int, default=dt.datetime.now(dt.timezone.utc).year - 1)
     parser.add_argument("--per-lane", type=int, default=32)
+    parser.add_argument("--backfill-movie-durations", action="store_true",
+                        help="Resolve every current movie runtime, preserving exact fixture IDs")
     args = parser.parse_args()
+    if args.backfill_movie_durations:
+        destination = Path(args.output)
+        old = json.loads(destination.read_text(encoding="utf-8"))
+        new = backfill_existing_movie_runtimes(old)
+        count = len(new["lists"]["movie"])
+        destination.write_text(json.dumps(new, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"GLOBAL_MOVIE_DURATION_BACKFILL_OK movies={count} verified={count} provenance=tmdb-movie-details-v3 unchanged_other_lanes=true")
+        return 0
     if args.min_year < 1900 or args.max_year < args.min_year:
         raise SystemExit("invalid year range")
     per_lane = max(20, min(int(args.per_lane), 60))

@@ -1,0 +1,96 @@
+name: BRAIN - Resolve global movie reference durations
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build_recent_global_lab_corpus.py'
+      - 'tests/build_recent_global_lab_corpus_duration_test.py'
+      - '.github/workflows/brain-global-movie-duration-backfill.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: global-movie-duration-source-main
+  cancel-in-progress: false
+jobs:
+  source-attested-duration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+    steps:
+      - name: Checkout exact source (main only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: true
+          fetch-depth: 2
+      - name: Prove source duration backfill and corpus safety offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/build_recent_global_lab_corpus_duration_test.py
+          python3 tests/rotating_corpus_test.py
+          python3 -m py_compile scripts/build_recent_global_lab_corpus.py
+          python3 - <<'PY'
+          import json
+          p=json.load(open('.github/triggers/rotating-popular-corpus.json'))
+          rows=p['lists']['movie']
+          missing=sum(type(r.get('expectedDurationMinutes')) is not int for r in rows)
+          print(f'FIELD_GLOBAL_MOVIE_DURATION_BASELINE total={len(rows)} missing_reference={missing} source=main')
+          PY
+      - name: Check TMDB credentials availability without exposing tokens
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "${TMDB_ACCESS_TOKEN:-}" || -n "${TMDB_API_KEY:-}" ]]; then
+            echo "TMDB_READY=true" >> "$GITHUB_ENV"
+            echo "FIELD_MOVIE_DURATION_TMDB_CAPABILITY state=available token_logged=false"
+          else
+            echo "TMDB_READY=false" >> "$GITHUB_ENV"
+            echo "FIELD_MOVIE_DURATION_TMDB_CAPABILITY state=environment_blocked missing_credentials=true token_logged=false provider_failure=false"
+          fi
+      - name: Resolve all 32 movie durations from independent TMDB details
+        if: env.TMDB_READY == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/build_recent_global_lab_corpus.py \
+            --backfill-movie-durations \
+            --output .github/triggers/rotating-popular-corpus.json
+          python3 tests/build_recent_global_lab_corpus_duration_test.py
+          python3 tests/rotating_corpus_test.py
+          python3 - <<'PY'
+          import json
+          p=json.load(open('.github/triggers/rotating-popular-corpus.json'))
+          assert set(p['lists'])=={'movie','tv','anime'}
+          movies=p['lists']['movie']
+          assert len(movies)==32
+          assert all(type(r.get('expectedDurationMinutes')) is int
+                     and 60<=r['expectedDurationMinutes']<=360
+                     and r.get('durationReference')=='tmdb-movie-details-v3'
+                     for r in movies)
+          print(f'FIELD_GLOBAL_MOVIE_DURATION_RESOLVED movie_reference_verified={len(movies)} release_year_checked=true source=tmdb-movie-details-v3')
+          PY
+          git diff --check
+          test "$(git diff --name-only)" = ".github/triggers/rotating-popular-corpus.json"
+      - name: Publish only factual corpus metadata on main if still current
+        if: env.TMDB_READY == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- .github/triggers/rotating-popular-corpus.json; then
+            echo "FIELD_GLOBAL_MOVIE_DURATION_PUBLICATION status=unchanged verified=true"
+            exit 0
+          fi
+          git fetch origin main
+          if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then
+            echo "FIELD_GLOBAL_MOVIE_DURATION_PUBLICATION status=blocked_main_advanced provider_failure=false" >&2
+            exit 2
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/triggers/rotating-popular-corpus.json
+          git commit -m "data(corpus): source attest 32 movie runtimes from TMDB details"
+          git push origin HEAD:main
+          echo "FIELD_GLOBAL_MOVIE_DURATION_PUBLICATION status=published movie_count=32 provider_js_untouched=true manifests_untouched=true"

@@ -20,6 +20,9 @@ on:
       - 'tests/native_tv_visual_probe_test.py'
       - 'scripts/native_provider_identity_sidecar.cjs'
       - 'scripts/native_title_duration_fallback.cjs'
+      - 'scripts/build_recent_global_lab_corpus.py'
+      - 'tests/build_recent_global_lab_corpus_duration_test.py'
+      - '.github/triggers/rotating-popular-corpus.json'
       - 'tests/native_title_duration_fallback_test.cjs'
       - 'scripts/nuvio_client_lab.cjs'
       - 'scripts/gate_native_identity_playback_join.cjs'
@@ -87,6 +90,8 @@ jobs:
           node --check scripts/native_provider_identity_sidecar.cjs
           node --check scripts/native_title_duration_fallback.cjs
           node tests/native_title_duration_fallback_test.cjs
+          python3 tests/build_recent_global_lab_corpus_duration_test.py
+          python3 tests/rotating_corpus_test.py
           node tests/nuvio_client_lab.test.cjs
           node --check scripts/gate_native_identity_playback_join.cjs
           node --check engine_v2/scripts/diagnose-native-reader.mjs
