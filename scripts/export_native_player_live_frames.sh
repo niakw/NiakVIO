@@ -78,6 +78,16 @@ copy_once() {
       mv -f "$tmp" "$snapshot"
     else
       rm -f "$tmp"
+      # Android's official package may not grant run-as. A second copy was
+      # written to the same app's private external test directory. This is
+      # NOT a public gallery path; retain package/fixture validation and
+      # accept only actual PNG bytes before exposing a diagnostic witness.
+      if timeout 4s adb exec-out cat "/sdcard/Android/data/${package}/files/niakvio-native-tests/niakvio-native-player-${FIXTURE}-${frame}.png" > "$tmp" 2>/dev/null &&
+         valid_png "$tmp"; then
+        mv -f "$tmp" "$snapshot"
+      else
+        rm -f "$tmp"
+      fi
     fi
   done
 }

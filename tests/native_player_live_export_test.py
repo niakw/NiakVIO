@@ -110,7 +110,47 @@ exit 1
         stdout, stderr = live.communicate(timeout=10)
         assert live.returncode == 0 and "status=exported frames=2" in stdout, (stdout, stderr)
         assert len(list((base / "early-frames").glob("official-player-live-*.png"))) == 2
-    print("native TV live frame export contract passed: early capture, teardown survival, no marker, unsafe fixture")
+
+        # Native Neko-Sama 48070303857: UIAutomator reported two real player
+        # frames, but adb run-as could not export them. Simulate a non-debuggable
+        # or run-as-denied official package; the app-scoped external fallback
+        # must export only valid PNGs from the actual launched package.
+        adb.write_text('''#!/usr/bin/env bash
+if [[ "$1 $2 $3" == "shell pm list" ]]; then
+  echo "instrumentation:com.nuvio.tv.test/androidx.test.runner.AndroidJUnitRunner (target=com.nuvio.tv)"
+  exit 0
+fi
+if [[ "$1 $2 $3" == "exec-out run-as com.nuviodebug.com" ]]; then
+  exit 13
+fi
+if [[ "$1 $2" == "exec-out cat" ]] &&
+   [[ "$3" == /sdcard/Android/data/com.nuviodebug.com/files/niakvio-native-tests/niakvio-native-player-* ]]; then
+  cat "$FAKE_EXTERNAL_CACHE/$(basename "$3")"
+  exit $?
+fi
+exit 1
+''', encoding="utf-8")
+        external = base / "external"
+        external.mkdir()
+        for frame in (0,1):
+            (external / f"niakvio-native-player-{fixture}-{frame}.png").write_bytes(
+                b"\x89PNG\r\n\x1a\n" + b"X" * 4096
+            )
+        external_env = dict(env, FAKE_EXTERNAL_CACHE=str(external))
+        from_external = run_exporter(
+            late_log, fixture, base / "external-frames", 1, external_env,
+        )
+        assert from_external.returncode == 0 and "status=exported frames=2" in from_external.stdout, from_external
+        assert len(list((base / "external-frames").glob("official-player-live-*.png"))) == 2
+
+        # A corrupt app-scoped fallback is never an image proof.
+        (external / f"niakvio-native-player-{fixture}-1.png").write_bytes(b"not-a-PNG"*1000)
+        invalid_external = run_exporter(
+            late_log, fixture, base / "invalid-external-frames", 1, external_env,
+        )
+        assert invalid_external.returncode == 0 and "frames=1" in invalid_external.stdout, invalid_external
+
+    print("native TV live frame export contract passed: early capture, teardown survival, no marker, unsafe fixture, app-private external fallback and invalid PNG refusal")
 
 
 if __name__ == "__main__":

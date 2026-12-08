@@ -278,6 +278,17 @@ TV_HELPERS = PROBE_MODEL + r'''
             val result = runCatching { device.takeScreenshot(file) }.getOrDefault(false)
             if (result && file.isFile && file.length() >= 4096L) {
                 captured++
+                // The official TV package can reject adb run-as even though
+                // UIAutomator wrote the app-private cache PNG successfully.
+                // Keep a second copy ONLY in this app's private external test
+                // files directory (not public Downloads or a user gallery).
+                // The host exporter polls this path while Gradle is running.
+                runCatching {
+                    val externalDir = context.getExternalFilesDir("niakvio-native-tests")
+                    if (externalDir != null) {
+                        file.copyTo(java.io.File(externalDir, file.name), overwrite = true)
+                    }
+                }
             } else {
                 runCatching { file.delete() }
             }

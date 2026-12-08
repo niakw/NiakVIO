@@ -112,6 +112,8 @@ try:
     assert "niakvio-native-player-${fixtureSlug}-${frame}.png" in targeted_tv
     assert "proof_authority=false" in targeted_tv
     assert "file.length() >= 4096L" in targeted_tv
+    assert 'getExternalFilesDir("niakvio-native-tests")' in targeted_tv
+    assert "file.copyTo(java.io.File(externalDir, file.name), overwrite = true)" in targeted_tv
 finally:
     if old_target is None:
         os.environ.pop("NIAKVIO_TARGET_PROVIDER", None)
