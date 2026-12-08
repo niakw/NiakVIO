@@ -84,6 +84,11 @@ const sandbox={
     if(url==='https://demo.example/engine/ajax/search.php'){
       if(method!=='POST') throw new Error('search was not POST');
       if(body!=='query=Fixture%20Movie&page=1') throw new Error('unexpected form body '+body);
+      if(scenario==='html_wrong_id')return R(url,'text/html','<a data-id="sequel42" href="/catalog/sequel42">Fixture Movie 2</a>');
+      if(scenario==='html_mixed_id')return R(url,'text/html',
+        '<a data-id="sequel42" href="/catalog/sequel42">Fixture Movie 2</a>'+
+        '<a data-id="right42" href="/catalog/right42">Fixture Movie (2020)</a>');
+      if(scenario==='html_unlabelled_id')return R(url,'text/html','<div data-id="right42">Unlabelled response</div>');
       if(scenario!=='html'){
         const data={
           mixed:{results:[
@@ -153,7 +158,7 @@ with tempfile.TemporaryDirectory() as directory:
     # Two-step search -> ID-bound source request must never consume the ID
     # of a labelled unrelated work or a same-title, wrong-year remake.
     binding_results = {}
-    for scenario in ("unrelated_id", "wrong_year_id", "matching_id", "sequel_id"):
+    for scenario in ("unrelated_id", "wrong_year_id", "matching_id", "sequel_id", "html_wrong_id", "html_mixed_id", "html_unlabelled_id"):
         execution = subprocess.run(
             ["node", str(runner_path), binding_source, scenario],
             cwd=ROOT, capture_output=True, text=True, timeout=25,
@@ -161,7 +166,7 @@ with tempfile.TemporaryDirectory() as directory:
         assert execution.returncode == 0, (scenario, execution.stderr)
         binding_results[scenario] = json.loads(execution.stdout.strip())
 
-for scenario in ("unrelated_id", "wrong_year_id", "sequel_id"):
+for scenario in ("unrelated_id", "wrong_year_id", "sequel_id", "html_wrong_id"):
     result = binding_results[scenario]
     assert result["rows"] == [], (scenario, result)
     assert not any("/api/source/" in item["url"] for item in result["calls"]), (scenario, result)
@@ -172,6 +177,15 @@ assert any(
     row["url"] == "https://demo.example/api/source/right42"
     for row in binding_results["matching_id"]["calls"]
 ), binding_results["matching_id"]
+for scenario in ("html_mixed_id", "html_unlabelled_id"):
+    result = binding_results[scenario]
+    assert [row["url"] for row in result["rows"]] == [
+        "https://cdn.example/bound.m3u8"
+    ], (scenario, result)
+    assert any(row["url"] == "https://demo.example/api/source/right42"
+               for row in result["calls"]), (scenario, result)
+    assert not any("/api/source/sequel42" in row["url"]
+                   for row in result["calls"]), (scenario, result)
 
 assert [row["url"] for row in variant_results["mixed"]["rows"]] == [
     "https://cdn.example/correct.m3u8"
