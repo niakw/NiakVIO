@@ -62,7 +62,7 @@ try {
     `FIELD_NATIVE_RESULT client=tv fixture=${fixture} provider64=QU5JS09UT1RW request_type=anime route_mode=declared enabled=true duration_ms=2025 count=0`,
     `FIELD_NATIVE_CORPUS_END client=tv fixture=${fixture} errors=0`,
     '',
-  ].join('\\n'), 'utf8');
+  ].join('\n'), 'utf8');
   const zero = spawnSync(process.execPath, [collection, fixture, zeroLog], {
     cwd: root, encoding: 'utf8', timeout: 30000,
   });
@@ -74,7 +74,7 @@ try {
   assert.doesNotMatch(zero.stdout, /FIELD_NATIVE_CORPUS_INFRA_ERROR zero_positive_provider_results/);
 
   // Genuine missing traversal markers remain infrastructure diagnostics.
-  fs.writeFileSync(zeroLog, `FIELD_NATIVE_CORPUS_BEGIN client=tv fixture=${fixture} providers=1\\n`, 'utf8');
+  fs.writeFileSync(zeroLog, `FIELD_NATIVE_CORPUS_BEGIN client=tv fixture=${fixture} providers=1\n`, 'utf8');
   const truncated = spawnSync(process.execPath, [collection, fixture, zeroLog], {
     cwd: root, encoding: 'utf8', timeout: 30000,
   });
