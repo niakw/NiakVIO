@@ -191,6 +191,11 @@ const NODE_CONTEXT_RELATIONS = new Set([
 // Evidence only: framebuffer similarity can expose suspicious content reuse,
 // but is never a media identity oracle or an executable provider repair hint.
 const visualReuseByPair = new Map();
+const visualTemporalByScope = new Map();
+const NATIVE_VISUAL_TEMPORAL_STATES = new Set([
+  'static_or_low_change','transition_into_visible_scene_unverified',
+  'changing_visible_scene_candidate','visual_transition_unverified',
+]);
 const IDENTITY_JOIN_STAGES = new Set([
   'none','native_stream_not_observed','node_native_stream_hash_unmatched',
   'stream_identity_unverified','official_player_unverified',
@@ -348,6 +353,40 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
         }else if(!previous&&identityJoinByScope.size<512){
           identityJoinByScope.set(key,observation);
         }
+      }
+    }
+    const temporalAt=raw.indexOf('FIELD_NATIVE_VISUAL_TEMPORAL ');
+    if(temporalAt>=0) {
+      const t=fields(raw.slice(temporalAt).trim());
+      const provider=String(t.provider||'').trim().toLowerCase();
+      const fixture=String(t.fixture||'').trim().toLowerCase();
+      const rawFraction=String(t.changed_fraction||'');
+      const rawMean=String(t.mean_delta||'');
+      if(/^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
+          &&/^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
+          &&NATIVE_VISUAL_TEMPORAL_STATES.has(t.state)
+          &&t.in_player_frames==='2'
+          &&/^(?:0|1)(?:\.[0-9]{1,4})?$/.test(rawFraction)
+          &&Number(rawFraction)>=0&&Number(rawFraction)<=1
+          &&/^(?:0|[1-9][0-9]{0,2})(?:\.[0-9]{1,2})?$/.test(rawMean)
+          &&Number(rawMean)>=0&&Number(rawMean)<=255
+          &&t.proof_authority==='false'
+          &&t.publication_authority==='false'
+          &&t.provider_mutation_allowed==='false'
+          &&t.raw_address_retained==='false') {
+        const key=identityJoinKey(sourceLogIndex,'tv',fixture,provider);
+        const row={
+          client:'tv',provider,fixture,temporalState:t.state,inPlayerFrames:2,
+          changedFraction:Number(rawFraction),meanDelta:Number(rawMean),
+          diagnosticOnly:true,providerJsMutationAllowed:false,
+          proofAuthority:false,nativePlaybackAuthority:false,
+          publicationAuthority:false,rawAddressRetained:false,
+        };
+        const before=visualTemporalByScope.get(key);
+        if(!before&&visualTemporalByScope.size<512)
+          visualTemporalByScope.set(key,row);
+        else if(before&&JSON.stringify(before)!==JSON.stringify(row))
+          visualTemporalByScope.set(key,{...row,temporalState:'conflicting_visual_temporal_evidence'});
       }
     }
     const visualAt = raw.indexOf('FIELD_NATIVE_VISUAL_REUSE_SUSPECT ');
@@ -1463,12 +1502,16 @@ const capabilityProbes = capabilityRows.map((row) => ({
 const nativeNodeContextDiagnostics = [...nodeContextRelationByScope.values()]
   .sort((a,b)=>a.provider.localeCompare(b.provider)
     ||a.fixture.localeCompare(b.fixture));
+const nativeVisualTemporalDiagnostics = [...visualTemporalByScope.values()]
+  .sort((a,b)=>a.provider.localeCompare(b.provider)
+    ||a.fixture.localeCompare(b.fixture));
 const nativeVisualReuseDiagnostics = [...visualReuseByPair.values()]
   .sort((a, b) => a.provider.localeCompare(b.provider)
     || a.fixtureA.localeCompare(b.fixtureA)
     || a.fixtureB.localeCompare(b.fixtureB));
 const nativeProofDebtTasks = collectNativeProofDebts(
-  nativeIdentityJoinDiagnostics,nativeVisualReuseDiagnostics,nativeNodeContextDiagnostics);
+  nativeIdentityJoinDiagnostics,nativeVisualReuseDiagnostics,nativeNodeContextDiagnostics,
+  256,nativeVisualTemporalDiagnostics);
 const payload = {
   schemaVersion: 5,
   officialClientSha,
@@ -1516,6 +1559,7 @@ const payload = {
   nativeNodeContextNoExactOverlapObserved: nativeNodeContextDiagnostics
     .filter((row)=>row.relation==='no_exact_overlap').length,
   nativeVisualReuseDiagnosticObserved: nativeVisualReuseDiagnostics.length,
+  nativeVisualTemporalDiagnosticObserved: nativeVisualTemporalDiagnostics.length,
   nativeVisualReuseSuspected: nativeVisualReuseDiagnostics
     .filter((row) => row.state === 'suspected_cross_work_visual_reuse').length,
   nativeIdentityJoinComplete: nativeIdentityJoinDiagnostics.filter((row)=>row.complete).length,
@@ -1540,6 +1584,7 @@ const payload = {
   nativeIdentityJoinDiagnostics,
   nativeBuildEnvironmentBlockDiagnostics,
   nativeVisualReuseDiagnostics,
+  nativeVisualTemporalDiagnostics,
   nativeNodeContextDiagnostics,
   nativeProofDebtTasks,
   prePlayerMediaRootTransitions,
