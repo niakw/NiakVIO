@@ -1,0 +1,98 @@
+name: BRAIN - Portfolio Source Authority Evidence
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-portfolio-source-authority-evidence.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source-shards:
+    name: Independent authority sources ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Inspect exact-census active authority sources; no provider mutation
+        env:
+          SHARD_INDEX: '${{ matrix.shard }}'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,os,re,sys,subprocess,tempfile
+          from pathlib import Path
+          status=json.loads(Path("automation/provider-census-status.json").read_text())
+          current={r.get("provider"):r for r in status["providers"] if isinstance(r,dict)}
+          disabled=set(status.get("lifecycleDisabledQueue") or [])
+          targets=sorted(set(status.get("authorityRediscoveryQueue") or []))
+          assert 0<len(targets)<=400
+          for p in targets:
+              assert isinstance(p,str) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,95}",p)
+              assert p in current and p not in disabled and current[p].get("status")!="DISABLED"
+          i=int(os.environ["SHARD_INDEX"])
+          assert 0<=i<4
+          work=targets[i::4]
+          with tempfile.TemporaryDirectory(prefix="niakvio-private-raw-source-") as directory:
+              rawfile=Path(directory)/"raw.json"
+              cmd=[sys.executable,"scripts/resolve_provider_hubs.py",
+                   "--mode","quick","--timeout","5","--workers","4",
+                   "--output",str(rawfile)]
+              for p in work:cmd.extend(["--provider",p])
+              proc=subprocess.run(cmd,capture_output=True,text=True,timeout=650)
+              assert proc.returncode==0, "source resolver runtime environment failed"
+              raw=json.loads(rawfile.read_text())
+              assert raw["applied"]==0 and isinstance(raw.get("providers"),dict)
+              found=raw["providers"]
+              keep_states={"validated","site_validated","retained_last_known_good",
+                           "hub_unresolved","direct_unresolved","pending_confirmation","inconclusive"}
+              keep_sources={"hub","telegram_public","redirect","source_redirect","search_confirmed",
+                            "curated_direct","unknown"}
+              rows=[]
+              for p in work:
+                  original=found.get(p) if isinstance(found.get(p),dict) else {}
+                  state=original.get("status")
+                  source=original.get("selected_source_type")
+                  candidates=original.get("site_candidates")
+                  rows.append({
+                      "provider":p,
+                      "state":state if state in keep_states else "inconclusive",
+                      "sourceKind":source if source in keep_sources else "unknown",
+                      "candidateCount":min(64,len(candidates)) if isinstance(candidates,list) else 0,
+                      "siteCandidateObserved":bool(original.get("official_site")),
+                      "officialClientVerified":False,"proofAuthority":False,
+                      "nativePlaybackAuthority":False,"providerMutationAuthority":False,
+                      "publicationAuthority":False,"rawAddressRetained":False,
+                  })
+          report={
+              "schemaVersion":1,"authority":"independent-github-source-diagnostic-only",
+              "sourceSha":os.environ["GITHUB_SHA"],"censusRunId":str(status["runId"]),
+              "shardIndex":i,"shardCount":4,"rows":rows,
+              "nativePlaybackAuthority":False,"proofAuthority":False,
+              "publicationAuthority":False,"providerMutationAuthority":False,
+          }
+          output=Path(os.environ["RUNNER_TEMP"])/f"shard-{i}.json"
+          output.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
+          assert "http://" not in output.read_text() and "https://" not in output.read_text()
+          print(f"FIELD_BRAIN_PORTFOLIO_SOURCE_SHARD index={i} providers={len(work)} published_routes=0 verified_playback=0")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: portfolio-source-shard-${{ matrix.shard }}
+          path: '${{ runner.temp }}/shard-${{ matrix.shard }}.json'
+          if-no-files-found: error
+          retention-days: 14
