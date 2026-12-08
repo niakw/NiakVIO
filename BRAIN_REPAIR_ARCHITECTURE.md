@@ -1,3 +1,41 @@
+### Exact rejected-child identity and source-executed player Learning successor
+
+Two distinct Brain evidence boundaries were repaired and regression tested
+against NiakVIO-TestBench's source-pinned Python/Node contracts.
+
+1. **Deep rejection lineage.** The evaluated rejected child must carry its
+   actual candidate SHA-256 plus parent SHA-256 from the executed sandbox.
+   The Fast funnel links `attempts/generated` with `rejected/no_streams`,
+   `rejected/degraded` or other evaluated failures only when canonical
+   provider, Deep round, executed profile, and full child digest agree in the
+   same batch. Unknown/legacy child hashes remain
+   `unattributedRejectedAttemptCount`; a matching provider label is not
+   enough to claim a specific mutation was tested. All of these counters
+   remain non-publishing observations.
+
+2. **Player-frontier Repair → Learning handoff.** The causal Brain can
+   observe a successful HTML player page but no terminal video. When it
+   recommends `document_request_contract_mining_v2`, the generic Learning
+   dispatcher must treat that as a potentially *new executor*, not collapse
+   it into the old generic search/chain plan fingerprint. The narrow
+   transition is allowed only with positive same-run provider request and
+   HTML player deltas, a known source profile, an exact source generated
+   child SHA matched by a Deep `exploration_progress` SHA in the same
+   provider/batch/round, an unexecuted target profile, no proof authority
+   and a new durable causal-method fingerprint. Historical ledger entries
+   for another method do not veto it; exact repeats do.
+
+The real five-provider Fast `48024619842` selected zero new repairs.
+Its sanitized Primewire executed player evidence and historic
+`brain-learning/proposals` ledger were replayed successfully through the
+**current** source-pinned gate in TestBench `48027541298`; a sixteen-case
+JSON/HTML work identity gate and separate synthetic compiler contract also
+remain green. This proves correct causal *selection* only. Learning must
+still generate, compile, materialize, execute against correct media,
+demonstrate actual official NuvioTV decoded frames and full identity/language
+coverage, pass non-regression and current-byte Retest before any promotion.
+No provider or catalog activation may follow from a correct dispatch alone.
+
 ### Strict whole-work aliases for structured/HTML Brain source-owned identity
 
 The generic Brain must not treat a work-title **prefix** as source-owned identity
