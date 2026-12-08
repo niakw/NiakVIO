@@ -291,6 +291,20 @@ for malformed in [None, "text", 7, []]:
     recovered = mod.sanitize([bad, rows[0]], source_sha="a"*40, brain_llm_sha="b"*40, min_confidence=.8)
     assert len(recovered["rows"]) == 1, (malformed, recovered)
 
+# Rejection codes explain zero model guidance without exposing the model's
+# diagnosis, private context, prompt or malformed response payload.
+assert mod.rejection_reason(None, .8) == "upstream_model_error"
+assert mod.rejection_reason({"ok": False}, .8) == "upstream_model_error"
+assert mod.rejection_reason({**base_identity,"proposal":{**base_identity["proposal"],"provider_id":"other"}}, .8) == "provider_binding_rejected"
+assert mod.rejection_reason({**base_identity,"proposal":{**base_identity["proposal"],"strategy":"unregistered-proposal"}}, .8) == "unmapped_strategy"
+assert mod.rejection_reason({**base_identity,"proposal":{**base_identity["proposal"],"target_layer":"harness"}}, .8) == "non_provider_layer"
+assert mod.rejection_reason({**base_identity,"proposal":{**base_identity["proposal"],"confidence":0.2}}, .8) == "low_confidence"
+assert mod.rejection_reason({**base_identity,"proposal":{**base_identity["proposal"],"abstain":True}}, .8) == "abstained_or_missing_boolean"
+assert mod.rejection_reason({**base_identity,"proposal":{**base_identity["proposal"],"experiment":{"max_depth":None}}}, .8) == "invalid_experiment"
+assert mod.rejection_reason(base_identity, .8) == "eligible_or_duplicate"
+assert "FIELD_BRAIN_LLM_GUIDANCE_FILTER" in SCRIPT.read_text(encoding="utf-8")
+assert "private_content_retained=false" in SCRIPT.read_text(encoding="utf-8")
+
 print("Brain LLM guidance contract passed")
 
 
