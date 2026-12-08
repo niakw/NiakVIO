@@ -108,6 +108,43 @@ with tempfile.TemporaryDirectory() as tmp:
     assert cross["requiresBaselineRetest"] is True,cross
     assert "provider_base_change_authorized" not in merged
 
+
+    # A real Corsflix Fast wave captured an exact player-frontier child and
+    # simultaneously marked the provider for Learning. That must get one
+    # bounded retest when a caller-provided next wave actually exists.
+    scheduled=mod.replayable_next_wave_parents(
+        {"demo"},carry,set(),wave=1,max_waves=3,
+        budget_remaining_seconds=600,min_start_batch_seconds=120,
+    )
+    assert scheduled=={"demo"},scheduled
+    assert mod.replayable_next_wave_parents(
+        {"demo"},carry,set(),wave=3,max_waves=3,
+        budget_remaining_seconds=600,min_start_batch_seconds=120,
+    )==set(), "strict wave cap may not be extended"
+    assert mod.replayable_next_wave_parents(
+        {"demo"},carry,set(),wave=1,max_waves=3,
+        budget_remaining_seconds=119,min_start_batch_seconds=120,
+    )==set(), "insufficient next-wave budget"
+    assert mod.replayable_next_wave_parents(
+        {"demo"},carry,{"demo"},wave=1,max_waves=3,
+        budget_remaining_seconds=600,min_start_batch_seconds=120,
+    )==set(), "one exact child may not replay indefinitely"
+    assert mod.replayable_next_wave_parents(
+        {"unrelated"},carry,set(),wave=1,max_waves=3,
+        budget_remaining_seconds=600,min_start_batch_seconds=120,
+    )==set(), "another provider's child cannot grant replay"
+    from copy import deepcopy
+    for tamper in ("sha256","productionAccepted","publicationAuthority","sandboxOnly","requiresBaselineRetest"):
+        forged=deepcopy(carry)
+        child=forged["demo"]["candidate"]
+        if tamper=="sha256": child["sha256"]="0"*64
+        elif tamper=="productionAccepted": child["brain_exploration_parent"]["productionAccepted"]=True
+        else: child["brain_cross_wave_exploration_parent"][tamper]=(False if tamper in {"sandboxOnly","requiresBaselineRetest"} else True)
+        assert mod.replayable_next_wave_parents(
+            {"demo"},forged,set(),wave=1,max_waves=3,
+            budget_remaining_seconds=600,min_start_batch_seconds=120,
+        )==set(),tamper
+
     # Path escape can never become a cross-wave sandbox parent.
     escaped=stage1/"escaped.json"
     escaped.write_text(json.dumps({"candidates":[{
@@ -645,6 +682,8 @@ source_text=SCRIPT.read_text(encoding="utf-8")
 for required in (
     "capture_cross_wave_exploration_parents",
     "apply_cross_wave_exploration_parents",
+    "replayable_next_wave_parents",
+    "FIELD_PROVIDER_BRAIN_EXACT_PARENT_RETEST_SCHEDULED",
     "FIELD_PROVIDER_BRAIN_CROSS_WAVE_EXPLORATION_APPLIED",
     "crossWaveExplorationCarryoverApplied",
     "crossWaveExplorationCarryoverCaptured",

@@ -130,6 +130,55 @@ def capture_cross_wave_exploration_parents(
     return out
 
 
+def replayable_next_wave_parents(
+    deferred: set[str],
+    captured: dict[str, dict[str, Any]],
+    replayed: set[str],
+    *,
+    wave: int,
+    max_waves: int,
+    budget_remaining_seconds: float,
+    min_start_batch_seconds: int,
+) -> set[str]:
+    """Retest one exact nonpublishable player-frontier child before LEARN.
+
+    An executed, source-pinned exploration parent can arrive as exhausted
+    Learning debt in the same wave that discovered it. Without this one-hop
+    exception, the Brain removes the provider from remaining before its next
+    wave can consume the already-captured exact bytes. Never bypass the
+    caller-owned wave/budget cap or repeat a child that already got its retest.
+    """
+    if wave >= max_waves or budget_remaining_seconds < min_start_batch_seconds:
+        return set()
+    wanted = deferred - replayed
+    chosen: set[str] = set()
+    for provider in sorted(wanted):
+        record = captured.get(provider)
+        if not isinstance(record, dict):
+            continue
+        candidate = record.get("candidate")
+        payload = record.get("bytes")
+        if not isinstance(candidate, dict) or not isinstance(payload, (bytes, bytearray)):
+            continue
+        marker = candidate.get("brain_exploration_parent")
+        cross = candidate.get("brain_cross_wave_exploration_parent")
+        if (
+            not isinstance(marker, dict)
+            or marker.get("productionAccepted") is not False
+            or not isinstance(cross, dict)
+            or cross.get("sandboxOnly") is not True
+            or cross.get("publicationAuthority") is not False
+            or cross.get("requiresBaselineRetest") is not True
+            or candidate.get("provider_base_change_authorized")
+            or cid(candidate.get("canonical_id") or candidate.get("upstream_id")) != provider
+            or str(candidate.get("sha256") or "").casefold()
+               != hashlib.sha256(bytes(payload)).hexdigest()
+        ):
+            continue
+        chosen.add(provider)
+    return chosen
+
+
 def apply_cross_wave_exploration_parents(
     stage: Path,
     registry_path: Path,
@@ -2315,6 +2364,8 @@ def main() -> int:
     time_budget_exhausted = False
     processed_providers: set[str] = set()
     sandbox_exploration_carryover: dict[str, dict[str, Any]] = {}
+    sandbox_exploration_replayed: set[str] = set()
+    sandbox_exploration_priority: set[str] = set()
     advisor_rotation_priority: set[str] = set()
     evolved_rotation_priority: set[str] = set()
     evolved_rotation_counts: dict[str, int] = {}
@@ -2343,7 +2394,7 @@ def main() -> int:
             memory_before = repair_memory_fingerprint()
             frontier = repair_wave_frontier(
                 remaining,
-                pinned=advisor_rotation_priority | evolved_rotation_priority,
+                pinned=advisor_rotation_priority | evolved_rotation_priority | sandbox_exploration_priority,
                 visited_in_run=processed_providers,
                 rows=rows,
             )
@@ -2386,6 +2437,8 @@ def main() -> int:
                     batch,
                     target_wave=wave,
                 )
+                sandbox_exploration_replayed.update(carryover_applied)
+                sandbox_exploration_priority.difference_update(carryover_applied)
                 env = os.environ.copy()
                 batch_concurrency = health_concurrency_for_batch(requested_health_concurrency, len(batch))
                 env["NUVIO_HEALTH_CONCURRENCY"] = str(batch_concurrency)
@@ -2561,6 +2614,25 @@ def main() -> int:
                     source_wave=wave,
                 )
                 sandbox_exploration_carryover.update(captured_carryover)
+                # The child has *already* reached a strictly nonpublishable
+                # frontier on exactly validated bytes. If another caller-owned
+                # wave and budget exist, retest it once before declaring the
+                # successor exhausted and handing the provider to LEARN.
+                replay_next = replayable_next_wave_parents(
+                    deferred, captured_carryover, sandbox_exploration_replayed,
+                    wave=wave, max_waves=waves,
+                    budget_remaining_seconds=deadline_monotonic - time.monotonic(),
+                    min_start_batch_seconds=min_start_batch_seconds,
+                )
+                deferred.difference_update(replay_next)
+                sandbox_exploration_priority.update(replay_next)
+                if replay_next:
+                    print(
+                        "FIELD_PROVIDER_BRAIN_EXACT_PARENT_RETEST_SCHEDULED "
+                        f"wave={wave} providers={','.join(sorted(replay_next))} "
+                        "single_replay=true sandbox_only=true publication=false",
+                        flush=True,
+                    )
 
                 accepted_this_wave.extend(accepted)
                 fixed_this_wave.update(fixed)
@@ -2594,6 +2666,7 @@ def main() -> int:
                     },
                     "crossWaveExplorationCarryoverApplied": sorted(carryover_applied),
                     "crossWaveExplorationCarryoverCaptured": sorted(captured_carryover),
+                    "crossWaveExplorationCarryoverScheduled": sorted(replay_next),
                     "advisorRemainingFingerprintCounts": {
                         provider: len(untried_advisor.get(provider) or set())
                         for provider in sorted(advisor_rotation_pending)
