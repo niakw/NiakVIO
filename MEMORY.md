@@ -1,3 +1,10 @@
+## 2026-12-08 — Persist new executable JS member continuation evidence through Brain and Learning
+
+- The direct nested-literal member interpreter now emits `continuation_external_direct_literal_member_resolved` for statically identified, same-origin request targets. Without a registered telemetry mapping, the local VM test would observe that event, but the shared negative/positive Brain memory and cross-phase Learning JSON would silently drop it.
+- Wired this new causal event through `deep_repair_loop` event->counter/delta mapping, strict `brain_network_memory` whitelist, and the Node `learning-lab` memory serializer. Updated the executable network-memory test with exact count/delta 53; all existing URL/header/cookie/body rejection rules remain unchanged.
+- Distinguish now in later runs: discovered JS calls, statically bound safe member endpoints, actual executed continuation requests, terminal media and native decoded playback. A static binding alone is **not** a repair. Production manifests and provider source remain untouched.
+- The most recent sharded census persisted 5/98 FULL OK as a separate automatic metadata commit on top of current main; the new Brain code remained present after it. Four of six official Android TV jobs have definitively returned zero native streams or infrastructure interruption. Remaining native evidence must be source-pinned and imported without erasing dispatch history.
+
 ## 2026-12-08 — Brain continuation: direct nested literal-member requests from fetched player JS
 
 - Read the *real persisted* FrenchStream Learning negative memory, not merely a workflow state: its continuation runs had 8 same-origin fetched script responses and **66 observed JS request calls**, but **0 statically accepted/0 requests executed**; 66 static URL rejects, including unresolved direct member access, 40 unresolved identifiers, and numerous genuinely dynamic runtime members. Another live 2026-12-08 round had 1 same-origin JS 2xx but zero continuation. Anikototv and Neko-Sama TV both returned zero streams across five independent anime titles; they are extraction failures, not native playback proofs.

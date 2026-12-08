@@ -259,6 +259,7 @@ trace_result = {
             "continuation_external_intent_player_path_rejected": 51,
             "continuation_external_intent_other_rejected": 52,
             "continuation_external_static_candidate_accepted": 29,
+            "continuation_external_direct_literal_member_resolved": 53,
             "continuation_external_url_value_unresolved": 30,
             "continuation_external_url_address_rejected": 31,
             "continuation_external_url_origin_rejected": 32,
@@ -348,6 +349,7 @@ assert trace_summary["playerContinuationExternalIntentSensitiveRejectedCount"] =
 assert trace_summary["playerContinuationExternalIntentPlayerPathRejectedCount"] == 51, trace_summary
 assert trace_summary["playerContinuationExternalIntentOtherRejectedCount"] == 52, trace_summary
 assert trace_summary["playerContinuationExternalStaticCandidateAcceptedCount"] == 29, trace_summary
+assert trace_summary["playerContinuationExternalDirectLiteralMemberResolvedCount"] == 53, trace_summary
 assert trace_summary["playerContinuationExternalUrlValueUnresolvedCount"] == 30, trace_summary
 assert trace_summary["playerContinuationExternalUrlAddressRejectedCount"] == 31, trace_summary
 assert trace_summary["playerContinuationExternalUrlOriginRejectedCount"] == 32, trace_summary
@@ -434,6 +436,7 @@ assert trace_delta["playerContinuationExternalIntentSensitiveRejectedDelta"] == 
 assert trace_delta["playerContinuationExternalIntentPlayerPathRejectedDelta"] == 51, trace_delta
 assert trace_delta["playerContinuationExternalIntentOtherRejectedDelta"] == 52, trace_delta
 assert trace_delta["playerContinuationExternalStaticCandidateAcceptedDelta"] == 29, trace_delta
+assert trace_delta["playerContinuationExternalDirectLiteralMemberResolvedDelta"] == 53, trace_delta
 assert trace_delta["playerContinuationExternalUrlValueUnresolvedDelta"] == 30, trace_delta
 assert trace_delta["playerContinuationExternalUrlAddressRejectedDelta"] == 31, trace_delta
 assert trace_delta["playerContinuationExternalUrlOriginRejectedDelta"] == 32, trace_delta

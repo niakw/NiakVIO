@@ -134,6 +134,7 @@ _BRAIN_CAUSAL_EVENT_FIELDS = {
     "continuation_external_intent_player_path_rejected": ("playerContinuationExternalIntentPlayerPathRejectedCount", "playerContinuationExternalIntentPlayerPathRejectedDelta"),
     "continuation_external_intent_other_rejected": ("playerContinuationExternalIntentOtherRejectedCount", "playerContinuationExternalIntentOtherRejectedDelta"),
     "continuation_external_static_candidate_accepted": ("playerContinuationExternalStaticCandidateAcceptedCount", "playerContinuationExternalStaticCandidateAcceptedDelta"),
+    "continuation_external_direct_literal_member_resolved": ("playerContinuationExternalDirectLiteralMemberResolvedCount", "playerContinuationExternalDirectLiteralMemberResolvedDelta"),
     "continuation_external_url_value_unresolved": ("playerContinuationExternalUrlValueUnresolvedCount", "playerContinuationExternalUrlValueUnresolvedDelta"),
     "continuation_external_url_address_rejected": ("playerContinuationExternalUrlAddressRejectedCount", "playerContinuationExternalUrlAddressRejectedDelta"),
     "continuation_external_url_origin_rejected": ("playerContinuationExternalUrlOriginRejectedCount", "playerContinuationExternalUrlOriginRejectedDelta"),
