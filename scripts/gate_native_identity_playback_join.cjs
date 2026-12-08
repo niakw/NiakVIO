@@ -147,7 +147,7 @@ function main(){
       if(transport.kind==='direct'||transport.kind==='video')direct2xxCorrelations++;
     }
   }
-  const transportVerified=joined.some(row=>row.transport&&row.transport.state==='ok'&&row.transport.extm3u===true);
+  const transportVerified=joined.some(row=>row.transport&&row.transport.state==='ok'&&row.transport.kind==='hls'&&row.transport.status>=200&&row.transport.status<300&&row.transport.extm3u===true);
   const exactStreamJoin=joined.length>0;
   const complete=exactStreamJoin&&transportVerified;
   const blockingStage=complete?'none':

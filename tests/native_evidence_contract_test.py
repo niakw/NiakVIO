@@ -455,6 +455,26 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
         assert "exact_provider_bytes=true" in checked.stdout, checked.stdout
         assert "complete=true" in checked.stdout, checked.stdout
 
+    # A failed HLS HTTP response or direct-file response cannot masquerade
+    # as a verified HLS transport solely by carrying extm3u=true.
+    for wrong_transport in (
+        'state=ok kind=hls status=503 extm3u=true',
+        'state=ok kind=direct status=200 extm3u=true',
+    ):
+        changed = list(synthetic_events)
+        changed[3] = changed[3].replace('state=ok kind=hls status=200 extm3u=true', wrong_transport)
+        join_log.write_text("\n".join(changed) + "\n", encoding="utf-8")
+        refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+        assert refused.returncode != 0, (wrong_transport, refused.stdout, refused.stderr)
+        assert "blocking_stage=terminal_transport_unverified" in refused.stdout, refused.stdout
+
+    # Partial-content HLS can legitimately be healthy when its playlist was verified.
+    partial = list(synthetic_events)
+    partial[3] = partial[3].replace('status=200', 'status=206')
+    join_log.write_text("\n".join(partial) + "\n", encoding="utf-8")
+    checked = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+    assert checked.returncode == 0, (checked.stdout, checked.stderr)
+
     # Route/index identities cannot be joined across movie, TV and anime.
     for event_index in (1, 2, 3):
         crossed = list(synthetic_events)
