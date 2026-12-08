@@ -1,3 +1,8 @@
+## 2026-12-08 — Official Android TV multi-provider differential initiated
+
+- A separate native-source trigger now selects **six active anime-capable providers** for the *official* NuvioTV Android TV corpus: French-Manga, Neko-Sama, Kurage, Anikototv, Anime-Sama and Papadustream. The targeted corpus already defines **17 varied fixtures**; an empty targetFixture selects all, avoiding a single-title false conclusion. This is native client evidence, not Node-only sidecar proof. All providers were checked as active in the Global manifest.
+- The no-residential-exit TV lane is read-only for production providers; candidate rematerialization disabled. Independent media identity, terminal HLS receipt, player decode and visible frame remain mandatory. Report each provider separately; do not infer quality from HTTP status, returned URL, or whole-job green. **0 native certifications claimed before completion**.
+
 ## 2026-12-08 — Multi-provider causal frontier: no single silent oracle may stop the family
 
 - Activated an explicit **nine-provider cross-family Fast Repair cohort**: French-Manga (candidate replay); Corsflix, Primewire and Nakios (terminal extraction); Moiflix and Anikototv (route-to-terminal); FrenchStream, 67Movies and ShuttleTV (lookup/learning debt). Selection checked against the current census before scheduling. Strict publication and independent client/media proof remain required.
