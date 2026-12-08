@@ -27,8 +27,31 @@ def select_resume_targets(status: dict[str, Any], report: dict[str, Any]) -> tup
     if report.get("resumeRecommended") is not True:
         return [], "report-not-resumable"
     last = status.get("lastRepairAttempt")
-    if not isinstance(last, dict) or last.get("timeBudgetExhausted") is not True:
-        return [], "status-not-budget-exhausted"
+    if not isinstance(last, dict):
+        return [], "status-not-a-repair-attempt"
+    # Two distinct incomplete-coverage reasons are legitimate: the worker
+    # exhausted wall time, or a strict causal-family wave cap stopped before
+    # its last unvisited sibling. Never treat a generic no-repair/stalled run as
+    # a request to repeat its already-tested providers.
+    budget_exhausted = (
+        last.get("timeBudgetExhausted") is True
+        and report.get("timeBudgetExhausted") is True
+    )
+    wave_cap_reached = (
+        last.get("timeBudgetExhausted") is False
+        and report.get("timeBudgetExhausted") is False
+        and report.get("strictWaveCap") is True
+        and isinstance(report.get("requestedWaves"), int)
+        and not isinstance(report.get("requestedWaves"), bool)
+        and report["requestedWaves"] > 0
+        and isinstance(report.get("effectiveWaves"), int)
+        and not isinstance(report.get("effectiveWaves"), bool)
+        and report["effectiveWaves"] >= report["requestedWaves"]
+        and report.get("noProgressReason") == "unvisited_provider_wave_cap"
+        and last.get("noProgressReason") == "unvisited_provider_wave_cap"
+    )
+    if not (budget_exhausted or wave_cap_reached):
+        return [], "status-not-compatible-incomplete-coverage"
     report_source = str(report.get("sourceCensusRunId") or "").strip()
     status_source = str(last.get("sourceCensusRunId") or "").strip()
     if not report_source or report_source != status_source:
