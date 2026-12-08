@@ -188,9 +188,11 @@ try {
       +' route_mode=declared request_type=anime enabled=true count=1',
   ].join('\n')+'\n');
   const excludedRun=spawnSync(process.execPath,[script,'--output',excludedOutput,excludedLog],
-    {cwd:root,encoding:'utf8'});
+    {cwd:root,encoding:'utf8',env:{...process.env,NIAKVIO_BRAIN_NONBLOCKING:'1'}});
   assert.equal(excludedRun.status,0,excludedRun.stderr+excludedRun.stdout);
   const excluded=JSON.parse(fs.readFileSync(excludedOutput,'utf8'));
+  assert.equal(excluded.evidenceComplete,false); // deliberately incomplete adversarial trace
+  assert.equal(excluded.policy.productionWritesAllowed,false);
   assert.equal(excluded.nativeIdentityJoinDiagnostics.find(row=>row.provider==='purstream')
     .requestType,'movie');
   // Opposing declared route types in the same execution invalidate the type
@@ -201,9 +203,11 @@ try {
     scopedRoute+'declared request_type=anime enabled=true count=1',
   ].join('\n')+'\n');
   const conflictRun=spawnSync(process.execPath,[script,'--output',conflictOutput,conflictLog],
-    {cwd:root,encoding:'utf8'});
+    {cwd:root,encoding:'utf8',env:{...process.env,NIAKVIO_BRAIN_NONBLOCKING:'1'}});
   assert.equal(conflictRun.status,0,conflictRun.stderr+conflictRun.stdout);
   const conflict=JSON.parse(fs.readFileSync(conflictOutput,'utf8'));
+  assert.equal(conflict.evidenceComplete,false); // inconsistent declared category is not valid corpus
+  assert.equal(conflict.policy.productionWritesAllowed,false);
   const routeConflict=conflict.nativeIdentityJoinDiagnostics.find(row=>row.provider==='purstream');
   assert.equal(routeConflict.requestType,'unknown');
   assert.equal(routeConflict.complete,false);
