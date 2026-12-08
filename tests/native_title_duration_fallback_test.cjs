@@ -29,6 +29,19 @@ for(const forged of [true,false,'6000',Number.NaN,Infinity,-20,0]){
  assert.equal(check({...base,expectedSeconds:forged,playedSeconds:6000}).status,'unknown');
 }
 assert.equal(check({...base,playedSeconds:6000,mediaType:'bogus'}).status,'candidate');
+const {canonicalFixture}=require('../scripts/native_corpus_fixture_resolution.cjs');
+const sourceCorpus=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../.github/triggers/rotating-popular-corpus.json'),'utf8'));
+const movieCorpus=sourceCorpus.lists.movie;
+assert.equal(movieCorpus.length,32);
+assert.equal(movieCorpus.filter(row=>Number.isSafeInteger(row.expectedDurationMinutes)
+  &&row.durationReference==='tmdb-movie-details-v3').length,32);
+const expectedMovie=movieCorpus.find(row=>row.slug==='interstellar-2014');
+const resolvedMovie=canonicalFixture(path.resolve(__dirname,'..'),'interstellar-2014');
+assert.equal(resolvedMovie.tmdbId,expectedMovie.tmdbId);
+assert.equal(resolvedMovie.expectedDurationMinutes,expectedMovie.expectedDurationMinutes);
+assert.equal(resolvedMovie.durationReference,'tmdb-movie-details-v3');
+assert.equal(resolvedMovie.lane,'movie');
+
 const {streamIdentity}=require('../scripts/nuvio_client_lab.cjs');
 // A provider's generic 1080p label plus a TMDB/request-injected description
 // looks like a title match; stripping the description MUST remove eligibility.
