@@ -86,4 +86,53 @@ try {
   assert(!JSON.stringify(brain.nativeNodeContextDiagnostics).includes('unit.example'));
   assert(!JSON.stringify(brain.nativeNodeContextDiagnostics).includes('token='));
   console.log('NATIVE_NODE_CONTEXT_BRAIN_OK distinct=2 contradictory_closed=true bad_markers_rejected=true');
+
+  // Verify the exact real shell producer's Python helper: JSON sidecar =>
+  // sanitised marker => Brain fixture log. No network, no raw URL persistence.
+  const sourceSha='a'.repeat(40);
+  const sidecarFile=path.join(tmp,'sidecar.json');
+  const helper=path.join(root,'scripts/emit_native_node_context_marker.py');
+  const validSidecar={
+    schemaVersion:1,
+    authority:'current-byte-provider-identity-sidecar',
+    sourceNiakvioSha:sourceSha,provider:'neko-sama',
+    fixture:'boruto-naruto-next-generations-2017-s01e01',
+    rawAddressRetained:false, proofAuthority:false,
+    publicationAuthority:false,
+    rows:[{streamSha256:'b'.repeat(64),status:'unknown',reason:'insufficient_identity_metadata'}],
+    nodeContextUrlComparison:{
+      status:'no_exact_overlap',enrichedCount:1,minimalCount:1,
+      exactUrlOverlap:0, proofAuthority:false,
+      publicationAuthority:false,rawAddressRetained:false,
+    },
+    extraUntrustedUrl:'https://unit.example/video?secret=cannot-leak',
+  };
+  fs.writeFileSync(sidecarFile,JSON.stringify(validSidecar));
+  function generateMarker(sidecarSha=sourceSha) {
+    return spawnSync('python3',[helper,'--sidecar',sidecarFile,
+      '--provider','neko-sama',
+      '--fixture','boruto-naruto-next-generations-2017-s01e01',
+      '--source-sha',sidecarSha],{encoding:'utf8',timeout:15000});
+  }
+  let m=generateMarker();
+  assert.equal(m.status,0,m.stderr);
+  assert.match(m.stdout,/relation=no_exact_overlap exact_url_overlap=0/);
+  assert(!m.stdout.includes('unit.example')&&!m.stdout.includes('secret='));
+  assert(!m.stdout.includes('bbbbbbbbbbbbbbbb'));
+  // Invalid scope/sidecar authority and contradictory counts never produce
+  // a positive diagnostic or leak malicious payloads.
+  m=generateMarker('c'.repeat(40));
+  assert.equal(m.status,0);
+  assert.match(m.stdout,/state=unavailable/);
+  validSidecar.nodeContextUrlComparison.exactUrlOverlap=1;
+  fs.writeFileSync(sidecarFile,JSON.stringify(validSidecar));
+  m=generateMarker();
+  assert.match(m.stdout,/state=unavailable/);
+  validSidecar.nodeContextUrlComparison.exactUrlOverlap=0;
+  validSidecar.nodeContextUrlComparison.proofAuthority=true;
+  fs.writeFileSync(sidecarFile,JSON.stringify(validSidecar));
+  m=generateMarker();
+  assert.match(m.stdout,/state=unavailable/);
+  assert(!m.stdout.includes('unit.example'));
+  console.log('NATIVE_NODE_CONTEXT_MARKER_OK exact_scope=true secrets_redacted=true');
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}
