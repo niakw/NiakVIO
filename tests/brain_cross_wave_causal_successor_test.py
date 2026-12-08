@@ -219,6 +219,8 @@ with tempfile.TemporaryDirectory() as tmp:
     for altered_diagnostics, altered_hint, altered_history in [
         ([{**DIAGNOSTICS[0], "repairSha256": "0" * 64}, DIAGNOSTICS[1]], HINT, HISTORY),
         (DIAGNOSTICS, {**HINT, "playerScriptResourceCount": True}, HISTORY),
+        (DIAGNOSTICS, {**HINT, "proofAuthority": True}, HISTORY),
+        (DIAGNOSTICS, {**HINT, "publicationAuthority": True}, HISTORY),
         (DIAGNOSTICS, HINT, {**HISTORY, "identity_contradictions_after": 1}),
     ]:
         other = seed(Path(tmp) / ("negative-" + str(len(str(altered_diagnostics)) + len(str(altered_hint)) + len(str(altered_history)))))

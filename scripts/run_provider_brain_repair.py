@@ -149,7 +149,16 @@ def attach_cross_wave_player_script_followups(
             continue
         candidate = record.get("candidate")
         payload = record.get("bytes")
-        hint = sanitize_followup_metadata(preferred_handoffs.get(provider))
+        raw_hint = preferred_handoffs.get(provider)
+        # A caller-supplied publication/proof claim must be refused, not
+        # silently laundered into false by the sanitizing projection.
+        if (
+            not isinstance(raw_hint, dict)
+            or raw_hint.get("proofAuthority") is not False
+            or raw_hint.get("publicationAuthority") is not False
+        ):
+            continue
+        hint = sanitize_followup_metadata(raw_hint)
         if not isinstance(candidate, dict) or not isinstance(payload, (bytes, bytearray)) or not hint:
             continue
         if (
