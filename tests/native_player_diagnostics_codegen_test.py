@@ -49,6 +49,13 @@ assert "captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug)" in tv
 assert "FIELD_NATIVE_PLAYER_LIVE_CAPTURE client=tv" in tv
 assert "device.takeScreenshot(file)" in tv
 assert "for (frame in 0..1)" in tv
+# A second video witness at +800 ms still catches the splash/black preroll
+# in source-pinned Purstream and Neko official-client runs. Keep 2 frames and
+# the identical app-private export contract, but move the second far enough
+# past buffering to make persistent black frames causally informative.
+assert "Thread.sleep(4000L)" in tv
+assert "Thread.sleep(800L)" not in tv
+assert tv.index("Thread.sleep(4000L)") < tv.index("device.takeScreenshot(file)")
 assert tv.index("captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug)") < tv.index("val audioTracks = probeTvAudioTracks")
 assert tv.index("captureTvPlayerLiveFrames(instrumentation, context, fixtureSlug)") < tv.index("activity?.finish()")
 assert "ExoPlayer.Builder" not in tv
