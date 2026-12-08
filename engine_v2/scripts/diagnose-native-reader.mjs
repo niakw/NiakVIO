@@ -5,6 +5,7 @@ import process from 'node:process';
 import { createRequire } from 'node:module';
 import { BRAIN_CONTROL_PLANE_VERSION, planRepair } from '../src/repair-brain.mjs';
 import { classifySystemicExtraction, extractionExecutionKey } from '../src/runtime-systemic.mjs';
+import { collectNativeProofDebts } from '../src/native-proof-debt.mjs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -1427,6 +1428,8 @@ const nativeVisualReuseDiagnostics = [...visualReuseByPair.values()]
   .sort((a, b) => a.provider.localeCompare(b.provider)
     || a.fixtureA.localeCompare(b.fixtureA)
     || a.fixtureB.localeCompare(b.fixtureB));
+const nativeProofDebtTasks = collectNativeProofDebts(
+  nativeIdentityJoinDiagnostics,nativeVisualReuseDiagnostics,nativeNodeContextDiagnostics);
 const payload = {
   schemaVersion: 5,
   officialClientSha,
@@ -1477,6 +1480,7 @@ const payload = {
     .filter((row) => row.state === 'suspected_cross_work_visual_reuse').length,
   nativeIdentityJoinComplete: nativeIdentityJoinDiagnostics.filter((row)=>row.complete).length,
   nativeIdentityJoinIncomplete: nativeIdentityJoinDiagnostics.filter((row)=>!row.complete).length,
+  nativeProofDebtTaskCount: nativeProofDebtTasks.length,
   prePlayerMediaRootTransitionObserved: prePlayerMediaRootTransitions.length,
   prePlayerFetchHostOutcomeObserved: prePlayerFetchHostOutcomes.length,
   quickJsUnverifiedObserved: quickJsUnverifiedObservations.length,
@@ -1496,6 +1500,7 @@ const payload = {
   nativeIdentityJoinDiagnostics,
   nativeVisualReuseDiagnostics,
   nativeNodeContextDiagnostics,
+  nativeProofDebtTasks,
   prePlayerMediaRootTransitions,
   prePlayerFetchHostOutcomes,
   sourceScriptShapeDiagnostics,
@@ -1523,6 +1528,8 @@ const payload = {
     quickJsDiagnosticLearningAllowed: quickJsUnverifiedObservations.length > 0,
     quickJsDiagnosticProviderMutationAllowed: false,
     nativeTransportAmbiguityProviderMutationAllowed: false,
+    proofDebtTaskProviderMutationAllowed: false,
+    proofDebtTaskPublicationAuthority: false,
     nodeContextDiagnosticProviderMutationAllowed: false,
     nodeContextDiagnosticIdentityAuthority: false,
     visualReuseDiagnosticProviderMutationAllowed: false,
@@ -1552,7 +1559,7 @@ console.log(
   `cross_client_provider_groups=${payload.crossClientProviderFailureGroups} ` +
   `provider_load_failures=${payload.providerLoadActionableFailures} app_selection_failures=${payload.appSelectionFailures} quickjs_unverified=${payload.quickJsUnverifiedObserved} quickjs_promise_controls=${quickJsPromiseControls.length} capability_probes=${payload.capabilityProbeObserved} ` +
   `capability_probe_healthy=${payload.capabilityProbeHealthy} capability_probe_failures=${payload.capabilityProbeFailures} ` +
-  `priorities=${priorities.length} provider_load_priorities=${providerLoadPriorities.length} provider_outcomes=${providerOutcomes.length} ` +
+  `priorities=${priorities.length} proof_debts=${nativeProofDebtTasks.length} provider_load_priorities=${providerLoadPriorities.length} provider_outcomes=${providerOutcomes.length} ` +
   `nonblocking_smoke=${nonblockingSmoke}`
 );
 if (!evidence.complete) {
