@@ -197,6 +197,8 @@ function main(){
   }).length;
   const transportVerified=joined.some(row=>row.transport&&row.transport.state==='ok'&&row.transport.kind==='hls'&&row.transport.status>=200&&row.transport.status<300&&row.transport.extm3u===true);
   const exactStreamJoin=joined.length>0;
+  const nativeRequestTypes=new Set([...nativeRows.keys()].map(key=>key.split(':')[0]));
+  const observedRequestType=nativeRequestTypes.size===1?[...nativeRequestTypes][0]:'unknown';
   const complete=exactStreamJoin&&transportVerified;
   const blockingStage=complete?'none':
     nativeRows.size===0?'native_stream_not_observed':
@@ -208,6 +210,7 @@ function main(){
     joined.length===0?'official_player_unverified':
     'terminal_transport_unverified';
   console.log('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider='+provider+' fixture='+fixture+' client='+client+
+    ' request_type='+observedRequestType+
     ' exact_provider_bytes=true exact_stream_join='+exactStreamJoin+' identity_matches='+joined.length+
     ' transport_verified='+transportVerified+' complete='+complete+
     ' native_streams='+nativeRows.size+

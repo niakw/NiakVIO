@@ -147,7 +147,7 @@ try {
   // same-file TV provider+fixture identity-gate telemetry (allowlisted enums).
   const identityLog = path.join(tmp, 'tv-identity-join-marker.log');
   const identityOutput = path.join(tmp, 'tv-identity-join-marker.json');
-  const scopedIdentity = 'FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN client=tv provider=purstream fixture=sinners-2025 exact_provider_bytes=true exact_stream_join=false identity_matches=0 transport_verified=false complete=false native_streams=1 hash_correlations=1 identity_unknown_hash_correlations=1 healthy_player_hash_correlations=1 hls_chain_hash_correlations=1 blocking_stage=stream_identity_unverified raw_address_retained=false';
+  const scopedIdentity = 'FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN client=tv provider=purstream fixture=sinners-2025 request_type=movie exact_provider_bytes=true exact_stream_join=false identity_matches=0 transport_verified=false complete=false native_streams=1 hash_correlations=1 identity_unknown_hash_correlations=1 healthy_player_hash_correlations=1 hls_chain_hash_correlations=1 blocking_stage=stream_identity_unverified raw_address_retained=false';
   fs.writeFileSync(identityLog, [...common, scopedIdentity].join('\n') + '\n');
   const identityRun = spawnSync(process.execPath,
     [script,'--output',identityOutput,identityLog],{cwd:root,encoding:'utf8'});
@@ -159,6 +159,10 @@ try {
   assert.equal(identityReport.nativeIdentityJoinIncomplete,1);
   const observedIdentity=identityReport.nativeIdentityJoinDiagnostics[0];
   assert.equal(observedIdentity.blockingStage,'stream_identity_unverified');
+  assert.equal(observedIdentity.requestType,'movie');
+  assert.ok(identityReport.nativeProofDebtTasks.some(row=>row.provider==='purstream'
+    && row.nextEvidenceTool==='provider_owned_movie_title_and_runtime'
+    && row.providerJsMutationAllowed===false));
   assert.equal(observedIdentity.hashCorrelations,1);
   assert.equal(observedIdentity.identityUnknownHashCorrelations,1);
   assert.equal(observedIdentity.publicationAuthority,false);

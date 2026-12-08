@@ -21,8 +21,9 @@ function scope(value, re) {
   const clean=String(value??'').trim().toLowerCase();
   return re.test(clean)?clean:'';
 }
-function pickTool(stage,relation) {
-  if(stage==='stream_identity_unverified')return 'source_episode_identity_coordinate';
+function pickTool(stage,relation,requestType='unknown') {
+  if(stage==='stream_identity_unverified')return requestType==='movie'
+    ?'provider_owned_movie_title_and_runtime':'source_episode_identity_coordinate';
   if(stage==='node_native_stream_hash_unmatched') {
     if(relation==='no_exact_overlap')return 'node_url_rotation_vs_native_final_media';
     if(relation==='overlap_observed')return 'official_vs_node_request_context';
@@ -115,6 +116,7 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
     // a provider Repair target or a media extractor regression.
     if(row?.blockingStage==='environment_blocked_gradle_dependency_http_429')continue;
     const stage=SAFE_STAGE.has(row?.blockingStage)?row.blockingStage:'unclassified';
+    const requestType=['movie','tv','anime'].includes(row?.requestType)?row.requestType:'unknown';
     const key=[client,provider,fixture].join('\0');
     const context=contexts.get(key);
     const relation=context?.relation||'not_run';
@@ -131,9 +133,9 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
         &&relation==='empty_context'
         &&context?.enrichedCount>0&&context?.minimalCount===0
         ?'official_vs_node_request_context'
-        :pickTool(stage,relation);
+        :pickTool(stage,relation,requestType);
     add({
-      client,provider,fixture,kind:'missing_media_identity_or_transport_proof',
+      client,provider,fixture,requestType,kind:'missing_media_identity_or_transport_proof',
       blockedStage:stage,contextRelation:relation,
       nextEvidenceTool,temporalState,
       evidenceAuthority:'diagnostic_only',causalHypothesisStatus:'unproven',

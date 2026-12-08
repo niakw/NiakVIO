@@ -75,6 +75,7 @@ PROOF_DEBT_TEMPORAL_STATES = {
 PROOF_DEBT_TOOLS = {
     "missing_media_identity_or_transport_proof": {
         "source_episode_identity_coordinate",
+        "provider_owned_movie_title_and_runtime",
         "node_url_rotation_vs_native_final_media",
         "official_vs_node_request_context",
         "node_native_final_media_receipt",

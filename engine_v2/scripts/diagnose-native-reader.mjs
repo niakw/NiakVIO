@@ -352,6 +352,7 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
         const blockingStage=IDENTITY_JOIN_STAGES.has(rawStage)?rawStage:'unclassified';
         const observation={
           sourceLogIndex,client,provider,fixture,
+          requestType:['movie','tv','anime'].includes(f.request_type)?f.request_type:'unknown',
           complete:f.complete==='true'&&f.exact_provider_bytes==='true'
             &&f.exact_stream_join==='true'&&f.transport_verified==='true',
           blockingStage,

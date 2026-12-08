@@ -23,6 +23,21 @@ const tasks=collectNativeProofDebts(identity,visual,context);
 assert.equal(tasks.length,5,tasks);
 const byProvider=Object.fromEntries(tasks.filter(x=>x.kind!=='suspected_cross_work_visual_reuse').map(x=>[x.provider,x]));
 assert.equal(byProvider['purstream'].nextEvidenceTool,'source_episode_identity_coordinate');
+const typedMovie=collectNativeProofDebts([
+ {client:'tv',provider:'hindmoviez',fixture:'avengers-endgame-2019',
+  requestType:'movie',complete:false,blockingStage:'stream_identity_unverified'},
+ {client:'tv',provider:'purstream',fixture:'interstellar-2014',
+  requestType:'movie',complete:false,blockingStage:'stream_identity_unverified'},
+ {client:'tv',provider:'neko-sama',fixture:'boruto-naruto-next-generations-2017-s01e01',
+  requestType:'anime',complete:false,blockingStage:'stream_identity_unverified'},
+],[],[]);
+for(const task of typedMovie.filter(row=>row.requestType==='movie')) {
+ assert.equal(task.nextEvidenceTool,'provider_owned_movie_title_and_runtime');
+ assert.equal(task.providerJsMutationAllowed,false);
+ assert.equal(task.publicationAuthority,false);
+}
+assert.equal(typedMovie.find(row=>row.requestType==='anime').nextEvidenceTool,
+ 'source_episode_identity_coordinate');
 const missingSourceDespiteRotation=collectNativeProofDebts([
  {client:'tv',provider:'neko-sama',fixture:'high-school-of-the-dead-2010-s01e01',
   complete:false,blockingStage:'stream_identity_unverified'}
