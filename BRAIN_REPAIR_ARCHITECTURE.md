@@ -1,3 +1,32 @@
+### Strict whole-work aliases for structured/HTML Brain source-owned identity
+
+The generic Brain must not treat a work-title **prefix** as source-owned identity
+when consuming labelled structured JSON: a match of `Interstellar` against
+`Interstellar 2` or `Interstellar Returns` is a wrong-work link even if both
+rows claim the requested release year. `responseIdentityStrictLabelScore` now
+requires a whole normalized title or exact TMDB alias, allowing only tightly
+bounded technical quality/release-year suffixes. For TV/anime, season/episode
+annotations must agree with the requested coordinate; independent episode row
+selection remains mandatory. This is separate from the deliberately broader
+`identityLabelScore` used for *discovery*; that fuzzy score never authorizes
+a labelled JSON media candidate or a trusted ID binding.
+
+The HTML recipe chain had a parallel risk: wrong-title `<a data-id>` elements
+could be selected by fuzzy `correlatedHtml`, or by the unscoped generic
+text ID scraper even after correlation rejected them. HTML anchor binding now
+requires strict whole-work label correlation, and title-bearing anchors are
+excluded from raw data-ID fallback. A document without anchors can retain its
+opaque binding observation. This makes the choice conservative without
+inventing site-specific identifiers or weakening terminal media proof.
+
+Source-pinned NiakVIO-TestBench `48023088528` on corrected Core source
+`4e78b69d` executed the actual JS generator internals in 16 synthetic
+JSON/HTML/film/anime cases and the complete generated-module Node regression,
+all successful. The earlier Bench was stale; its 7 December green did not
+validate today's code. These tests are neither provider repairs nor official
+NuvioTV decoding. The counters remain 0 new validated repairs until exact-byte
+Retest and terminal native identity/decode proof.
+
 ### Identity-scoped Brain salvage: generic title/year/episode correlation
 
 The historical nine-provider sandbox returned up to 10–12 media-looking
