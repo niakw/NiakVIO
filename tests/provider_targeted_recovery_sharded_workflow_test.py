@@ -61,6 +61,17 @@ assert "count<=120" in mono
 assert "provider_count>120" in sharded
 assert "scripts/nuvio_tv_probe_tmdb_ci.cjs" in mono
 assert "scripts/nuvio_tv_probe_tmdb_ci.cjs" in sharded
+# Source-pinned run 47967506876 rebuilt 72 bundles but validated the union
+# before copying new Global hash filenames into shared VF entries, causing
+# videasy mismatch. The same canonical parity contract as release-finalize
+# must execute only AFTER global rematerialization and BEFORE validation.
+full_branch=mono.index("python scripts/materialize_provider_v3_all.py")
+sync_branch=mono.index("python scripts/sync_manifest_projection_rows.py",full_branch)
+check_branch=mono.index("python scripts/sync_manifest_projection_rows.py --check",sync_branch)
+validate_branch=mono.index("python scripts/validate_published_provider_config.py",check_branch)
+assert full_branch < sync_branch < check_branch < validate_branch
+assert "python scripts/reconcile_targeted_provider_publication.py" in mono
+assert "python scripts/sync_manifest_projection_rows.py --check" in mono
 assert "ThreadPoolExecutor" not in mono
 assert "tmp/provider-max-repair-proof-20260919" not in mono
 assert "Persist structured Provider CONFIG drifts on repair branch" not in mono

@@ -218,6 +218,11 @@ jobs:
             python scripts/reconcile_provider_domain_metadata.py --rebuild
             python scripts/materialize_provider_base_v3_store.py
             python scripts/materialize_provider_v3_all.py
+            # The canonical rebuild changes filenames for shared Global/VF
+            # providers. Refresh derived VF and no-anime projections BEFORE
+            # read-only union/config validation; never hide a genuine mismatch.
+            python scripts/sync_manifest_projection_rows.py
+            python scripts/sync_manifest_projection_rows.py --check
             echo "FIELD_TARGETED_RECOVERY_MATERIALIZATION mode=all providers=dynamic"
           fi
           python scripts/validate_published_provider_config.py
