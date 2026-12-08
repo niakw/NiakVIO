@@ -42,10 +42,19 @@ for(const row of tasks) {
 }
 const stable=collectNativeProofDebts(identity,visual,context);
 assert.deepEqual(tasks,stable);
-assert.equal(collectNativeProofDebts(identity,visual,context,2).length,2);
+const capped=collectNativeProofDebts(identity,visual,context,2);
+assert.equal(capped.length,2);
+assert.equal(capped[0].kind,'suspected_cross_work_visual_reuse');
 assert.equal(collectNativeProofDebts([],[],[]).length,0);
 const contradict=collectNativeProofDebts(identity,visual,[
  ...context,{client:'tv',provider:'neko-sama',fixture:'boruto-naruto-next-generations-2017-s01e01',relation:'overlap_observed'}]);
 assert.equal(contradict.find(x=>x.provider==='neko-sama'&&x.kind!=='suspected_cross_work_visual_reuse').contextRelation,
  'conflicting_context_evidence');
+const identityConflict=collectNativeProofDebts([
+ identity[0],{...identity[0],blockingStage:'terminal_transport_unverified'},
+],[],[]);
+assert.equal(identityConflict.length,1);
+assert.equal(identityConflict[0].blockedStage,'conflicting_evidence');
+assert.equal(identityConflict[0].nextEvidenceTool,'identity_provenance_reconciliation');
+assert.equal(identityConflict[0].providerJsMutationAllowed,false);
 console.log('NATIVE_PROOF_DEBT_TEST_OK tasks=5 strict_no_mutation=true');
