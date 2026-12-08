@@ -362,6 +362,27 @@ def main():
         f"FIELD_NATIVE_VISUAL_DIAGNOSIS provider={a.provider} observed={len(report['observations'])} "
         f"suspected_pairs={len(report['suspectedPairs'])} publication_authority=false raw_address_retained=false"
     )
+    # Forward the per-fixture visual frontier to the common Brain. Expose
+    # only bounded enums and scalar fractions, never pixels/URLs and never a
+    # claim of decoded video, correct title, or repair authority.
+    for row in report['observations']:
+        if (row['captureSource'] != 'official_player_live'
+                or row['inPlayerFrames'] != 2
+                or row['temporalState'] == 'unavailable'):
+            continue
+        fraction = row['temporalChangedFraction']
+        mean = row['temporalMeanDelta']
+        if (type(fraction) is not float or type(mean) is not float
+                or not math.isfinite(fraction) or not math.isfinite(mean)
+                or not 0 <= fraction <= 1 or not 0 <= mean <= 255):
+            continue
+        print(
+            f"FIELD_NATIVE_VISUAL_TEMPORAL provider={a.provider.lower()} fixture={row['fixture']} "
+            f"state={row['temporalState']} in_player_frames=2 "
+            f"changed_fraction={fraction:.4f} mean_delta={mean:.2f} "
+            "proof_authority=false publication_authority=false "
+            "provider_mutation_allowed=false raw_address_retained=false"
+        )
     for row in report['suspectedPairs']:
         print(
             f"FIELD_NATIVE_VISUAL_REUSE_SUSPECT provider={a.provider} fixture_a={row['fixtureA']} "
