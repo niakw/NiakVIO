@@ -525,4 +525,125 @@ for publication_file in (
 ):
     assert publication_file in validated_publish_block, publication_file
 
+# Execute the actual bounded follow-up shell function with isolated fake git
+# and gh commands. A source comment or string assertion alone would not prove
+# this pipeline really dispatches the remaining providers without touching
+# production. All fixtures and command logs stay in a temp directory.
+import os
+import subprocess
+import tempfile
+with tempfile.TemporaryDirectory() as directory:
+    work = Path(directory)
+    executable = work / "bin"
+    executable.mkdir()
+    git_mock = executable / "git"
+    git_mock.write_text(
+        "#!/bin/sh\n"
+        "case \"$1\" in\n"
+        "  fetch) exit 0 ;;\n"
+        "  rev-parse) case \"$2\" in\n"
+        "    origin/main) printf '%s\\n' \"$FAKE_ORIGIN\" ;;\n"
+        "    HEAD) printf '%s\\n' \"$FAKE_HEAD\" ;;\n"
+        "    *) exit 2 ;;\n"
+        "  esac ;;\n"
+        "  *) exit 2 ;;\n"
+        "esac\n",
+        encoding="utf-8",
+    )
+    git_mock.chmod(0o755)
+    gh_mock = executable / "gh"
+    gh_mock.write_text(
+        "#!/bin/sh\n"
+        "if [ \"$1\" = api ]; then printf '%s\\n' \"$FAKE_QUEUE_COUNT\"; exit 0; fi\n"
+        "if [ \"$1\" = workflow ] && [ \"$2\" = run ]; then\n"
+        "  printf '%s\\n' \"$*\" >>\"$FAKE_DISPATCH_LOG\"; exit 0\n"
+        "fi\n"
+        "exit 2\n",
+        encoding="utf-8",
+    )
+    gh_mock.chmod(0o755)
+
+    resume_fn = "dispatch_unvisited_siblings() {" + resume_block + "\n          }\n"
+    resume_fn = resume_fn.replace(
+        "resume_report=automation/provider-brain-repair-latest.json",
+        'resume_report="$FAKE_REPORT"',
+    ).replace(
+        "resume_status=automation/provider-census-status.json",
+        'resume_status="$FAKE_STATUS"',
+    )
+    saved_status = {
+        "repairQueue": ["visited", "untested"],
+        "lastRepairAttempt": {
+            "selectedProviders": ["visited", "untested"],
+            "sourceCensusRunId": "census-1",
+            "timeBudgetExhausted": False,
+            "noProgressReason": "unvisited_provider_wave_cap",
+        },
+    }
+    saved_report = {
+        "selectedProviders": ["visited", "untested"],
+        "processedProviders": ["visited"],
+        "unvisitedProviders": ["untested"],
+        "sourceCensusRunId": "census-1",
+        "strictWaveCap": True,
+        "requestedWaves": 2,
+        "effectiveWaves": 2,
+        "timeBudgetExhausted": False,
+        "noProgressReason": "unvisited_provider_wave_cap",
+        "resumeRecommended": True,
+    }
+    status_path, report_path, dispatch_log = (
+        work / "status.json", work / "report.json", work / "dispatch.log"
+    )
+    def run_followup(
+        status_value=saved_status, report_value=saved_report, *,
+        publication=False, pending="0", origin="current",
+    ):
+        status_path.write_text(json.dumps(status_value), encoding="utf-8")
+        report_path.write_text(json.dumps(report_value), encoding="utf-8")
+        dispatch_log.unlink(missing_ok=True)
+        env = {
+            **os.environ,
+            "PATH": f"{executable}{os.pathsep}{os.environ.get('PATH', '')}",
+            "FAKE_STATUS": str(status_path),
+            "FAKE_REPORT": str(report_path),
+            "FAKE_DISPATCH_LOG": str(dispatch_log),
+            "FAKE_QUEUE_COUNT": pending,
+            "FAKE_ORIGIN": origin,
+            "FAKE_HEAD": "current",
+            "GITHUB_REPOSITORY": "niakw/NiakVIO",
+            "GITHUB_RUN_ID": "42",
+        }
+        run = subprocess.run(
+            ["bash", "-c", resume_fn +
+             f"\npublication_allowed={'true' if publication else 'false'}\n"
+             "dispatch_unvisited_siblings\n"],
+            cwd=ROOT, env=env, capture_output=True, text=True, timeout=20,
+        )
+        assert run.returncode == 0, (run.stdout, run.stderr)
+        return run.stdout, dispatch_log.read_text(encoding="utf-8") if dispatch_log.exists() else ""
+
+    output, issued = run_followup()
+    assert "dispatched=true count=1 providers=untested" in output, output
+    assert "-f target_providers=untested" in issued, issued
+    assert "-f prior_fast_run_id=42" in issued, issued
+    assert "-f architecture_force=false" in issued, issued
+    assert "-f waves=2" in issued and "-f time_budget_seconds=1200" in issued, issued
+    for changes in (
+        {"publication": True},
+        {"pending": "1"},
+        {"pending": "not-an-integer"},
+        {"origin": "stale-head"},
+        {"report_value": {**saved_report, "strictWaveCap": False}},
+        {"report_value": {**saved_report, "noProgressReason": "experiment_variants_exhausted"}},
+        {"report_value": {**saved_report, "unvisitedProviders": ["visited"]}},
+        {"report_value": {**saved_report, "resumeRecommended": False}},
+        {"status_value": {**saved_status, "repairQueue": ["visited"]}},
+        {"status_value": {**saved_status, "lastRepairAttempt": {
+            **saved_status["lastRepairAttempt"], "sourceCensusRunId": "stale-census",
+        }}},
+    ):
+        output, issued = run_followup(**changes)
+        assert not issued and "dispatched=true" not in output, (changes, output, issued)
+
 print("provider fast repair separation contract passed")
