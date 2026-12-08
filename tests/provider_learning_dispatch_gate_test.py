@@ -666,8 +666,23 @@ script_brain["learningPreferredHandoffs"] = {"demo": {
     "sourceProfile": "adaptive_runtime_recovery",
     "proofAuthority": False,
     "publicationAuthority": False,
+    "deepestStage": "player",
+    "playerResponseKinds": ["html"],
+    "providerRequestDelta": 140,
+    "successfulProviderRequestDelta": 130,
+    "successfulPlayerResponseCount": 11,
+    "successfulPlayerResponseDelta": 11,
     "playerScriptResourceCount": 80,
+    "playerScriptResourceOrigins": ["same_origin"],
+    "externalScriptBootstrapRequestCount": 0,
 }}
+script_brain["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"] = [
+    {"provider": "demo", "round": 1, "profile": "adaptive_runtime_recovery",
+     "phase": "attempts", "status": "generated",
+     "parentSha256": "a" * 64, "repairSha256": "b" * 64},
+    {"provider": "demo", "round": 1, "profile": "adaptive_runtime_recovery",
+     "phase": "exploration_progress", "repairSha256": "b" * 64},
+]
 script_selection = module.select(script_brain, ledger, ["demo"])
 assert script_selection["eligibleProviders"] == ["demo"], script_selection
 
@@ -789,7 +804,8 @@ assert next_selection["eligible"][0]["fingerprint"] != script_fp
 assert module.select(continuation, module.mark_dispatched(script_ledger, next_selection), ["demo"])["eligibleProviders"] == []
 
 for invalid in ("not-processed", "not-handoff", "proof-authority", "unregistered-profile",
-                "mismatched-reason", "executed-successor"):
+                "mismatched-reason", "executed-successor", "wrong-child-sha",
+                "missing-generated", "not-reached-player", "wrong-script-origin"):
     bad = json.loads(json.dumps(script_brain))
     if invalid == "not-processed":
         bad["processedProviders"] = []
@@ -801,6 +817,14 @@ for invalid in ("not-processed", "not-handoff", "proof-authority", "unregistered
         bad["learningPreferredHandoffs"]["demo"]["profile"] = "untrusted_successor_v1"
     elif invalid == "mismatched-reason":
         bad["learningPreferredHandoffs"]["demo"]["reason"] = "external_player_script_http_2xx_without_executed_continuation"
+    elif invalid == "wrong-child-sha":
+        bad["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"][1]["repairSha256"] = "c" * 64
+    elif invalid == "missing-generated":
+        bad["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"].pop(0)
+    elif invalid == "not-reached-player":
+        bad["learningPreferredHandoffs"]["demo"]["successfulPlayerResponseDelta"] = 0
+    elif invalid == "wrong-script-origin":
+        bad["learningPreferredHandoffs"]["demo"]["playerScriptResourceOrigins"] = ["cross_origin"]
     else:
         bad["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"] = [{
             "provider": "demo", "profile": "external_player_script_request_bootstrap_v1",
