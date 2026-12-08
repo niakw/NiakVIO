@@ -101,7 +101,7 @@ with tempfile.TemporaryDirectory() as tmp:
             "identityContradictionsAfter":2,
             "explorationReason":"exploration_introduced_identity_contradiction",
         },
-    }]}},encoding="utf-8")
+    }]}}),encoding="utf-8")
     filtered,dropped=mod.filter_guidance(payload,[older,newest])
     assert dropped==2,(filtered,dropped)
     assert filtered["rows"]==[],filtered
