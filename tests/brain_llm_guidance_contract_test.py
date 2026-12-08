@@ -100,7 +100,69 @@ assert set(mod.STRATEGY_TO_PROFILE.values())=={
     "retained_candidate_replay_v1",
     "player_media_extractor_v1",
     "search_contract_inference_v1",
+    "identity_alias_search_traversal_v1",
 }
+
+# The pinned Qwen advisor exposes this source-owned identity strategy and
+# the production Brain has the matching installed executor. The guidance bridge
+# must neither discard it nor silently replace its contract with generic knobs.
+identity_report=mod.sanitize(
+    [{
+        "ok":True,
+        "provider":"shuttletv",
+        "failure_class":"content_identity_gap",
+        "proposal":{
+            "provider_id":"shuttletv",
+            "strategy":"bind-catalogue-result-to-requested-identity",
+            "confidence":0.95,
+            "target_layer":"provider",
+            "abstain":False,
+        },
+    }],
+    source_sha="a"*40,
+    brain_llm_sha="b"*40,
+    min_confidence=0.80,
+)
+assert identity_report["providerCount"] == 1, identity_report
+identity_row=identity_report["rows"][0]
+assert identity_row["profile"] == "identity_alias_search_traversal_v1", identity_row
+assert identity_row["failureClass"] == "content-identity-gap", identity_row
+assert identity_row["experiment"]["routePolicy"] == "owned_plus_peer_generic", identity_row
+assert identity_row["experiment"]["recipePolicy"] == "current_plus_provider_peer", identity_row
+assert identity_row["experiment"]["roleOrder"] == ["search","detail","api","episode","player","source","other"], identity_row
+assert identity_row["experiment"]["aliasSearch"] is True, identity_row
+assert identity_row["experiment"]["responseSalvage"] is True, identity_row
+assert identity_row["experiment"]["documentRequestMining"] is True, identity_row
+assert identity_row["experiment"]["maxDepth"] == 5, identity_row
+assert identity_row["experiment"]["maxPages"] == 28, identity_row
+assert identity_row["experiment"]["maxEmbeds"] == 18, identity_row
+assert identity_row["experiment"]["maxRecipePasses"] == 5, identity_row
+assert identity_row["experimentFingerprint"] == fingerprint(identity_row["experiment"]), identity_row
+assert identity_report["publicationAuthority"] is False
+assert identity_report["directMutationAuthority"] is False
+assert identity_report["proofAuthority"] is False
+
+# None of the new vocabulary relaxes provider binding, abstention, confidence
+# or target layer; identity claims remain sandbox-only until native proof.
+base_identity={
+    "ok":True, "provider":"shuttletv", "failure_class":"content_identity_gap",
+    "proposal":{
+        "provider_id":"shuttletv",
+        "strategy":"bind-catalogue-result-to-requested-identity",
+        "confidence":0.95,
+        "target_layer":"provider",
+        "abstain":False,
+    },
+}
+for variation in (
+    {"provider_id":"other"},
+    {"abstain":True},
+    {"confidence":0.79},
+    {"target_layer":"harness"},
+):
+    bad={**base_identity,"proposal":{**base_identity["proposal"],**variation}}
+    denied=mod.sanitize([bad],source_sha="a"*40,brain_llm_sha="b"*40,min_confidence=0.8)
+    assert denied["rows"] == [], (variation,denied)
 
 # variant-coverage advisor mapping contract
 variant_report=mod.sanitize(
