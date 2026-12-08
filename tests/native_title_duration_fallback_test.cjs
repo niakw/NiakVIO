@@ -94,6 +94,7 @@ try{
    assert.match(result.out,/exact_stream_join=true/);
    assert.match(result.out,/transport_verified=true complete=true/);
    assert.match(result.out,/title_duration_native_matches=1/);
+   assert.match(result.out,/request_type=movie/);
  }
  for(const settings of [
    {seconds:4799},{seconds:7201},{seconds:0},

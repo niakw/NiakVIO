@@ -1237,3 +1237,8 @@ Independent TestBench **successes**: [#48154292110](https://github.com/niakw/Nia
 ### Strict native evidence publication boundary
 
 The provider README/results importer must not equate `evidenceComplete` and an official `player:healthy` observation with functional playback. New TV entries require the **same artifact's** provider+fixture+client `FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN` to attest exact provider bytes, matching stream, independent identity and successful transport; the collection gate must record positive media evidence and the in-player temporal probe must show a changing visible-scene candidate. Missing, contradictory or stale native witnesses are fail-closed. This is an evidence publication gate, not a provider mutation or a replacement for multiple verified decoding frames. Previously retained historical entries are not silently requalified by this change.
+
+
+### Media-type-aware Brain identity-debt strategy (2026-12-08)
+
+The strict native identity join emits \`request_type\` derived only from the actual official-client route, movie/tv/anime, or unknown if no native stream or ambiguous routing. Brain diagnoses the native request type and, for movies with \`stream_identity_unverified\`, selects \`provider_owned_movie_title_and_runtime\` instead of the episode-coordinate tool. Provider-owned means a real independent source-title witness; TMDB/request-injected labels and generic resolution labels do not establish title identity. The verified TMDB runtime, a native full-length duration within 10% or 20%, and the same exact content stream can subsequently be cross-checked, but none alone proves the movie or grants repair/publication authority. Missing/old type metadata retains the conservative legacy tool.
