@@ -1,3 +1,39 @@
+### Preserving executable source-failure provenance across Repair → Learning
+
+A successful *sandbox* player frontier is not the published provider's current
+runtime state. The preceding Fast run can generate a source child that reaches
+a player page without reaching a media terminal. The successor Learning
+strategy must reacquire or reconstruct that source capability before its
+player-script/document continuation is meaningful. Never promote the source
+child to production simply because its HTML page returned 2xx.
+
+The JavaScript Brain planner's `postExhaustionSourceFailureClass` was lost
+inside `brain_repair_runtime._plan_snapshot`. Consequently a selected
+`external_player_script_request_bootstrap_v1` Learning child received
+`learningPreferredSelected=true` but *without* the source-failure field
+used by `runtime_repair._adaptive_runtime_options` to compose the
+same-origin resolver and retained player request recipes. This is a pipeline
+serialization defect, not permission to hand patch any provider. The
+snapshot now retains the typed, bounded source label; malformed and
+non-string labels fail closed.
+
+The Repair → Learning dispatch gate must also attest a *source-executed*
+generated child: matching provider, profile, round, 64-hex parent/child
+digests, source-child Deep `exploration_progress` on those same bytes,
+and positive player HTML counters (plus same-origin script ownership for
+bootstrap). A plausible profile name, a count of successful requests, or
+an old abstract family signature is not sufficient. Both
+`external_player_script_request_bootstrap_v1` and
+`document_request_contract_mining_v2` now use this common gate.
+It authorizes a bounded sandbox experiment only, not Core production,
+native reader, media truth, catalogue status or playlist.
+
+The source-pinned independent NiakVIO-TestBench runs `48033660542` and
+`48033660468` are green on exact corrected bytes, including actual
+sanitized Fast `48029497992` dual-oracle control and negative SHA/origin
+tests. Fresh source-provider retest + actual terminal NuvioTV decoder proof
+remain separate; accepted repair count remains **0**.
+
 ### Causal subfamily scheduling after exact executed player frontier
 
 A static catalog family based on `network_zero_result` can contain different
