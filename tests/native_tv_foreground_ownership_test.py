@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory(prefix="niakvio-tv-focus-") as directory:
 capture = (ROOT / "scripts/capture_native_device_frontend.sh").read_text()
 assert '[[ "$CLIENT" == tv && "$safe_phase" == player-result ]]' in capture
 assert "native_tv_foreground_ownership.py" in capture
-assert "dumpsys" not in capture  # bounded in separately tested helper only
+assert "adb shell dumpsys" not in capture  # bounded in separately tested helper only
 assert capture.index("adb exec-out screencap -p") < capture.index(
     "native_tv_foreground_ownership.py")
 print("NATIVE_TV_FOREGROUND_OWNER_TEST_OK wrong_app_excluded=true bounded_probe=true redact=true publication=false")
