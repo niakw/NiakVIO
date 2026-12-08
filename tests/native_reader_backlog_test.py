@@ -88,6 +88,17 @@ assert "native-reader-backlog.md" not in sync_text
 assert "--diagnostics-root reader-learning-input/diagnostics" in sync_text
 assert 'gh run download "$RUN_ID" --pattern' in sync_text
 assert "brain-learning/proposals" in sync_text
+# Exact native reader imports must preserve the branch-owned dispatch ledger
+# and guidance. Resetting from main with a force push would erase both.
+assert 'git fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"' in sync_text
+assert 'git switch -C "$BRANCH" "refs/remotes/origin/$BRANCH"' in sync_text
+assert 'git switch -C "$BRANCH" main' not in sync_text
+assert 'git push --force-with-lease' not in sync_text
+assert 'git push origin HEAD:"$BRANCH"' in sync_text
+assert sync_text.index('git show "refs/remotes/origin/$BRANCH:engine_v2/learning/latest.json"') < sync_text.index('git switch -C "$BRANCH" "refs/remotes/origin/$BRANCH"')
+assert sync_text.count('python3 scripts/merge_native_reader_backlog.py') == 2
+assert sync_text.count('python3 scripts/merge_native_reader_learning_failures.py') == 2
+assert sync_text.index('git fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"') < sync_text.rindex('git push origin HEAD:"$BRANCH"')
 assert "find reader-learning-input/diagnostics -type f -name '*brain.json'" in sync_text
 assert "merge_native_reader_backlog.py" in canonical_text
 assert "tests/native_reader_backlog_test.py" in canonical_text

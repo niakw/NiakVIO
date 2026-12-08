@@ -1,3 +1,10 @@
+## 2026-12-08 — Native reader sync must preserve Brain-owned branch memory
+
+- Verified the actual `brain-learning/proposals` branch contains four files: `latest.json`, `latest.md`, `dispatch-ledger.json` and `llm-guidance.json`. Main only has distinct architecture proposal state under that directory.
+- `native-reader-learning-sync.yml` previously switched the Learning branch to **main**, copied only two reader outputs, and force-with-lease pushed. When triggered by a completed native corpus, this could erase the branch-owned anti-duplicate dispatch ledger and LLM guidance, enabling repeat Learning/Repair loops and permanent loss of experiments.
+- The sync now fetches the latest remote Learning branch, replays its already-downloaded native diagnosis through both trusted sanitized merge scripts on the *fresh* latest JSON/Markdown state, revalidates the no-production-writes/no-URL constraints, checks out the existing remote branch **without resetting it from main**, and commits only updated latest JSON/Markdown. Non-forced push fails on concurrent branch writes rather than overwriting them.
+- Strengthened branch preservation and fresh merge ordering tests. No production provider/manifest edits. Existing Android TV results still require exact native reader evidence and cannot be promoted by the sync.
+
 ## 2026-12-08 — Native extraction zero is not an infrastructure outage
 
 - Official Android TV Anikototv finished **five independent anime fixtures**. The official repository/provider loading and app selection succeeded; test runtime completed. All five provider executions returned zero streams (~2s each), no reported runtime exceptions, no player terminal/media, and a fail-closed reader outcome. This is native-observed zero extraction; actual backend/WAF cause remains unproven.
