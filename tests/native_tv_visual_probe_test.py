@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Synthetic regression for the real native TV visual probe and Brain ingestion."""
+import json
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+import zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PROBE = ROOT / 'scripts/native_tv_visual_probe.py'
+
+
+def chunk(kind, payload):
+    crc = zlib.crc32(kind + payload) & 0xffffffff
+    return struct.pack('>I', len(payload)) + kind + payload + struct.pack('>I', crc)
+
+
+def fake_png(path, color):
+    width, height = 88, 88
+    lines = []
+    for y in range(height):
+        scan = bytearray()
+        for x in range(width):
+            scan.extend(color(x, y))
+        lines.append(b'\x00' + bytes(scan))
+    head = struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0)
+    path.write_bytes(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', head) +
+                     chunk(b'IDAT', zlib.compress(b''.join(lines))) + chunk(b'IEND', b''))
+
+
+def fixture(images, logs, slug, color, duration):
+    folder = images / slug
+    folder.mkdir()
+    fake_png(folder / 'tv-20261208T123456Z-player-result.png', color)
+    (logs / f'tv-native-corpus-{slug}.log').write_text(
+        'I/NiakvioCorpus: FIELD_NATIVE_PLAYER client=tv fixture=' + slug +
+        ' duration_seconds=' + str(duration) + ' state=ready\n', encoding='utf8')
+
+
+def run():
+    with tempfile.TemporaryDirectory(prefix='niakvio-visual-test-') as name:
+        workspace = Path(name)
+        images = workspace / 'native-evidence/tv'
+        images.mkdir(parents=True)
+        base = lambda x, y: (120, 75, 190) if (x + y) % 4 else (20, 200, 80)
+        fixture(images, workspace, 'one', base, '1500.149')
+        fixture(images, workspace, 'two', base, '1500.149')
+        fixture(images, workspace, 'different-scene', lambda x, y: (210, 15, 15), '1500.149')
+        fixture(images, workspace, 'different-duration', base, '1800.149')
+        fixture(images, workspace, 'black-screen', lambda x, y: (0, 0, 0), '1500.149')
+        bad = images / 'malformed-png'
+        bad.mkdir()
+        (bad / 'tv-20261208T123456Z-player-result.png').write_bytes(b'not-a-png')
+        result_file = workspace / 'summary.json'
+        process = subprocess.run(
+            [sys.executable, str(PROBE), '--root', str(images),
+             '--logs-dir', str(workspace), '--provider', 'neko-sama',
+             '--output', str(result_file)], text=True, capture_output=True)
+        assert process.returncode == 0, process.stderr
+        report = json.loads(result_file.read_text())
+        assert report['proofAuthority'] is False
+        assert report['publicationAuthority'] is False
+        assert report['rawAddressRetained'] is False
+        assert len(report['observations']) == 6, report
+        pairs = report['suspectedPairs']
+        assert len(pairs) == 1, pairs
+        assert {pairs[0]['fixtureA'], pairs[0]['fixtureB']} == {'one', 'two'}, pairs
+        assert pairs[0]['proofAuthority'] is False
+        assert 'FIELD_NATIVE_VISUAL_REUSE_SUSPECT' in process.stdout
+        assert 'invalid_or_unsupported_png' in [x['observability'] for x in report['observations']]
+        assert 'low_visual_information' in [x['observability'] for x in report['observations']]
+        assert not report['screenshotContentPersisted']
+        assert all(not set(o).intersection({'_whole', '_active'}) for o in report['observations'])
+        print('NATIVE_VISUAL_PROBE_TEST_OK fixtures=6 suspected_pairs=1 authority=false')
+
+        # Pass markers through the ACTUAL Brain script, not a local reimplementation.
+        # All rows are diagnostic-only; invalid decimals, booleans and duplicate
+        # records must never create a second proof or a provider mutation plan.
+        marker_file = workspace / 'visual-markers.log'
+        valid = (
+            'FIELD_NATIVE_VISUAL_REUSE_SUSPECT provider=neko-sama fixture_a=one '
+            'fixture_b=two whole_similarity=0.9938 active_similarity=0.7637 '
+            'duration_equal=true proof_authority=false'
+        )
+        marker_file.write_text('\n'.join([
+            valid, valid.replace('fixture_a=one fixture_b=two', 'fixture_a=two fixture_b=one'),
+            valid.replace('whole_similarity=0.9938', 'whole_similarity=NaN'),
+            valid.replace('proof_authority=false', 'proof_authority=true'),
+            valid.replace('active_similarity=0.7637', 'active_similarity=2'),
+            valid.replace('duration_equal=true', 'duration_equal=false'),
+        ]) + '\n', encoding='utf8')
+        brain_file = workspace / 'brain.json'
+        env = dict(os.environ, NIAKVIO_BRAIN_NONBLOCKING='1')
+        brain = subprocess.run(
+            ['node', str(ROOT / 'engine_v2/scripts/diagnose-native-reader.mjs'),
+             '--output', str(brain_file), str(marker_file)],
+            cwd=ROOT, env=env, text=True, capture_output=True)
+        assert brain.returncode == 0, brain.stderr
+        result = json.loads(brain_file.read_text(encoding='utf8'))
+        assert result['nativeVisualReuseSuspected'] == 1, result.get('nativeVisualReuseDiagnostics')
+        assert result['nativeVisualReuseDiagnosticObserved'] == 1
+        row = result['nativeVisualReuseDiagnostics'][0]
+        assert row['proofAuthority'] is False and row['providerJsMutationAllowed'] is False
+        assert row['publicationAuthority'] is False
+        assert result['policy']['visualReuseDiagnosticProviderMutationAllowed'] is False
+        assert result['policy']['visualReuseDiagnosticProofAuthority'] is False
+        print('NATIVE_VISUAL_BRAIN_TEST_OK suspected=1 provider_mutations=0')
+
+
+if __name__ == '__main__':
+    run()
