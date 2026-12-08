@@ -291,6 +291,78 @@ assert category_plan["action"] == "probe-targeted-repair", category_plan
 assert category_plan["targetCategories"] == ["movie"], category_plan
 assert "adaptive_runtime_recovery" in category_plan["allowedProfiles"], category_plan
 
+# Real Brain multi-profile selection previously sorted on raw stream counts
+# BEFORE applying the production/identity and exploratory-frontier gates.
+# Ten wrong returned links must never suppress a separately retested safe
+# deeper player request; and a higher-count identity-unknown candidate must
+# not outrank a smaller strict, positively identity-verified improvement.
+import deep_repair_loop as deep_loop
+fake_wrong=result("degraded",100,[
+    {"status":200,"infrastructure":False,"stage":"search"},
+    {"status":200,"infrastructure":False,"stage":"search"},
+],contradictions=20)
+fake_wrong["evidence"]["streams_returned"]=10
+fake_wrong["tests"][0]["streams_returned"]=10
+safe_frontier=result("no_streams",100,[
+    {"status":200,"infrastructure":False,"stage":"search"},
+    {"status":200,"infrastructure":False,"stage":"player"},
+])
+assert runtime.quality_vector(fake_wrong)>runtime.quality_vector(safe_frontier)
+assert runtime.compare_exploration_progress(old_search,safe_frontier)[0] is True
+assert runtime.compare_exploration_progress(old_search,fake_wrong)[0] is False
+variants=[
+    ({"key":"bad:raw-ten"},fake_wrong),
+    ({"key":"safe:player"},safe_frontier),
+]
+winner,_,tier=deep_loop.choose_repair_variant(
+    old_search,variants,exploration_chain_enabled=True,
+)
+assert winner["key"]=="safe:player" and tier=="safe_diagnostic_frontier",(winner,tier)
+winner,_,tier=deep_loop.choose_repair_variant(
+    old_search,variants,exploration_chain_enabled=False,
+)
+assert winner["key"]=="bad:raw-ten" and tier=="rejected_best_raw_quality",(winner,tier)
+
+def fixture_playable(count, verified):
+    result_row=result("healthy",100,[{"status":200,"infrastructure":False,"stage":"media"}])
+    result_row["evidence"].update({
+        "streams_returned":count,"streams_playable":count,
+        "identity_verified_streams":verified,"identity_unverified_streams":count-verified,
+        "required_fixture_categories":["anime"],"healthy_fixture_categories":["anime"],
+    })
+    result_row["tests"][0].update({
+        "streams_returned":count,"streams_playable":count,
+        "identity_verified_streams":verified,"identity_unverified_streams":count-verified,
+    })
+    return result_row
+
+high_unknown=fixture_playable(9,0)
+lower_proven=fixture_playable(1,1)
+assert runtime.quality_vector(high_unknown)>runtime.quality_vector(lower_proven)
+assert runtime.compare_results(old_search,high_unknown)[0]
+assert deep_loop.durable_promotion_state(high_unknown,"strict_playable_stream_improvement")[0] is False
+assert deep_loop.durable_promotion_state(lower_proven,"strict_playable_stream_improvement")[0] is True
+winner,_,tier=deep_loop.choose_repair_variant(
+    old_search,[
+        ({"key":"bad:nine-unverified"},high_unknown),
+        ({"key":"good:one-proven"},lower_proven),
+    ],exploration_chain_enabled=True,
+)
+assert winner["key"]=="good:one-proven" and tier=="strict_identity_proof",(winner,tier)
+winner,_,tier=deep_loop.choose_repair_variant(
+    old_search,[
+        ({"key":"provisional"},high_unknown),
+        ({"key":"exploration"},safe_frontier),
+    ],exploration_chain_enabled=True,
+)
+assert winner["key"]=="provisional" and tier=="provisional_playable_improvement",(winner,tier)
+try:
+    deep_loop.choose_repair_variant(old_search,[],exploration_chain_enabled=True)
+except ValueError:
+    pass
+else:
+    raise AssertionError("an empty variant group cannot create fake proof")
+
 deep=(SCRIPTS/"deep_repair_loop.py").read_text(encoding="utf-8")
 adaptive=(SCRIPTS/"run_adaptive_deep_repair.py").read_text(encoding="utf-8")
 orchestrator=(SCRIPTS/"run_provider_brain_repair.py").read_text(encoding="utf-8")
