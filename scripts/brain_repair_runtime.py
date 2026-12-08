@@ -2156,6 +2156,11 @@ def _plan_snapshot(plan: dict[str, Any]) -> dict[str, Any]:
         "learningCausalFailureRequested": str(plan.get("learningCausalFailureRequested") or ""),
         "learningCausalFailureApplied": plan.get("learningCausalFailureApplied") is True,
         "postExhaustionStrategyProfile": str(plan.get("postExhaustionStrategyProfile") or ""),
+        # These remain inert until Node selected the exact source-child
+        # successor; the generator uses them only to retain its player resolver.
+        "crossWaveCausalReady": plan.get("crossWaveCausalReady") is True,
+        "crossWaveCausalSelected": plan.get("crossWaveCausalSelected") is True,
+        "crossWaveCausalProfile": str(plan.get("crossWaveCausalProfile") or ""),
         # Executable provenance: player successors must preserve the causal
         # source failure used by the planner. Without this, the generated
         # program silently loses its player-reaching resolver even though

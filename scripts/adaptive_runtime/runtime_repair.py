@@ -2255,6 +2255,13 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
             (
                 brain_plan.get("forcePreferredSelected") is True
                 or (
+                    brain_plan.get("crossWaveCausalSelected") is True
+                    and str(brain_plan.get("crossWaveCausalProfile") or "")
+                    == "external_player_script_request_bootstrap_v1"
+                    and post_exhaustion_strategy_profile
+                    == "external_player_script_request_bootstrap_v1"
+                )
+                or (
                     brain_plan.get("learningPreferredSelected") is True
                     and str(brain_plan.get("learningPreferredFailureClass") or "")
                     == "media_extraction_gap"

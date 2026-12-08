@@ -2149,6 +2149,9 @@ def sanitized_brain(report: dict[str, Any]) -> dict[str, Any]:
                 "positiveProgramFingerprint": row.get("positiveProgramFingerprint"),
                 "forcePreferredRequested": row.get("forcePreferredRequested"),
                 "forcePreferredSelected": row.get("forcePreferredSelected") is True,
+                "crossWaveCausalReady": row.get("crossWaveCausalReady") is True,
+                "crossWaveCausalSelected": row.get("crossWaveCausalSelected") is True,
+                "crossWaveCausalProfile": str(row.get("crossWaveCausalProfile") or ""),
                 "forcePreferredCausalBridge": row.get("forcePreferredCausalBridge") is True,
                 "forcePlayerResponseContinuationBridge": row.get("forcePlayerResponseContinuationBridge") is True,
                 "forcePlayerResponseContinuationBridgeScope": str(
