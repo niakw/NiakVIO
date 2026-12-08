@@ -28,6 +28,8 @@ assert.equal(compareNodeContexts([a],[other],true).status,'no_exact_overlap');
 assert.equal(compareNodeContexts([a],[],true).status,'empty_context');
 assert.equal(compareNodeContexts([a],null,false).status,'not_run');
 assert.equal(compareNodeContexts([a],[],false).status,'minimal_failed');
+assert.equal(compareNodeContexts([a],undefined,false).status,'minimal_failed');
+assert.equal(compareNodeContexts([a],undefined,true).status,'invalid_comparison');
 assert.equal(compareNodeContexts([{url:'file:///etc/passwd'}],[a],true).status,'invalid_comparison');
 assert.equal(compareNodeContexts([{url:'https://unit.example/'}],Array.from({length:41},()=>a),true).status,'invalid_comparison');
 for(const result of [comparable,rotatedResult]) {
