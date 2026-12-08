@@ -71,7 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api repos/niakw/NiakVIO/actions/runs/48096224489 --jq '[.head_sha,.status,.conclusion] | @tsv' > "$RUNNER_TEMP/second-run"
-          IFS=\\t' read -r sha status conclusion < "$RUNNER_TEMP/second-run"
+          read -r sha status conclusion < "$RUNNER_TEMP/second-run"
           test "$sha" = 02f6524228690d15fddde1386030525d30d93cc9
           test "$status" = completed
           test "$conclusion" = failure
