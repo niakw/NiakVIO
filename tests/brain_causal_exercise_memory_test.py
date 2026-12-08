@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -281,6 +282,136 @@ print(
     "pre_player_extra_requests=3 debited_failures=0 "
     "player_reached_extra_requests=6 debited_failures=1 "
     "native_playback=false production_repairs=0"
+)
+
+
+# The published Learning archive retained several true/rejected document V2
+# rows from real Primewire, but all showed episode stage, 0 player responses
+# and +3 requests. Reproject those exact *causal facts* at the shared memory
+# ingress, not by deleting or overwriting historical experiments.
+old_bad = {
+    "providerId": "primewire",
+    "providerVersion": "*",
+    "parentArtifactSha256": "a" * 64,
+    "parentAuthority": "published-current",
+    "failureClass": "media_extraction_gap",
+    "signature": "source-player-document",
+    "profile": v2,
+    "experimentVariant": 4,
+    "experimentGeneration": 2,
+    "attempts": 1,
+    "failures": 1,
+    "consecutiveFailures": 1,
+    "successes": 0,
+    "progresses": 0,
+    "executionObserved": True,
+    "causalExerciseObserved": True,
+    "lastOutcome": "rejected",
+    "lastReason": "safety_gate:no_playable_proof",
+    "lastObservedAt": "2026-12-08T10:11:41Z",
+    "networkExecutionSummary": {
+        "deepestStage": "episode",
+        "successfulPlayerResponseCount": 0,
+        "providerRequestCount": 12,
+        "successfulProviderRequestCount": 12,
+    },
+    "networkExecutionDelta": {
+        "providerRequestDelta": 3,
+        "successfulProviderRequestDelta": 3,
+    },
+}
+real_reprojected = brain.reproject_legacy_document_player_evidence(old_bad)
+assert real_reprojected["historicalCausalReprojection"] is True
+assert real_reprojected["lastOutcome"] == "executed_inconclusive"
+assert real_reprojected["lastReason"] == "player_prerequisite_not_reacquired"
+assert real_reprojected["executionObserved"] is True
+assert real_reprojected["causalExerciseObserved"] is False
+assert real_reprojected["failures"] == real_reprojected["consecutiveFailures"] == 0
+assert old_bad["causalExerciseObserved"] is True
+assert old_bad["failures"] == 1
+for different in (
+    {**old_bad, "profile": session},
+    {**old_bad, "successes": 1},
+    {**old_bad, "networkExecutionSummary": {
+        **old_bad["networkExecutionSummary"], "deepestStage": "player",
+        "successfulPlayerResponseCount": 1,
+    }},
+    {**old_bad, "networkExecutionSummary": {
+        **old_bad["networkExecutionSummary"], "successfulPlayerResponseCount": True,
+    }},
+    {**old_bad, "networkExecutionDelta": {
+        **old_bad["networkExecutionDelta"], "providerRequestDelta": True,
+    }},
+    {**old_bad, "networkExecutionSummary": {}},
+    {**old_bad, "networkExecutionDelta": {}},
+    {**old_bad, "lastOutcome": "accepted"},
+    {**old_bad, "executionObserved": False},
+):
+    assert brain.reproject_legacy_document_player_evidence(different) == different
+
+# Both production persisted rows and imported Learning rows undergo the
+# projection after merge, so no old negative count can be reintroduced by
+# max(failures) aggregation. The original source files are never mutated.
+original_memory_path = brain.REPAIR_MEMORY_PATH
+original_learning_path = brain.LEARNING_MEMORY_PATH
+try:
+    with TemporaryDirectory(prefix="brain-preplayer-reprojection-") as tmpdir:
+        memory_path = Path(tmpdir) / "repair.json"
+        learning_path = Path(tmpdir) / "learning.json"
+        second = {**old_bad, "providerId": "family-learning-sibling"}
+        valid_player = {
+            **old_bad, "providerId": "document-reader-with-player",
+            "networkExecutionSummary": {
+                **old_bad["networkExecutionSummary"], "deepestStage": "player",
+                "successfulPlayerResponseCount": 1,
+            },
+        }
+        memory_path.write_text(json.dumps({
+            "schemaVersion": 5, "entries": [old_bad, valid_player],
+        }), encoding="utf-8")
+        learning_path.write_text(json.dumps({
+            "publicationAllowed": False,
+            "productionWritesAllowed": False,
+            "experimentMemory": {"entries": [second]},
+        }), encoding="utf-8")
+        original_source = memory_path.read_bytes()
+        original_learning = learning_path.read_bytes()
+        brain.REPAIR_MEMORY_PATH = memory_path
+        brain.LEARNING_MEMORY_PATH = learning_path
+        imported = brain.repair_memory()
+        by_provider = {
+            row["providerId"]: row for row in imported["entries"]
+        }
+        assert set(by_provider) == {
+            "primewire", "family-learning-sibling",
+            "document-reader-with-player",
+        }, by_provider
+        for provider in ("primewire", "family-learning-sibling"):
+            row = by_provider[provider]
+            assert row["historicalCausalReprojection"] is True, row
+            assert row["causalExerciseObserved"] is False, row
+            assert row["executionObserved"] is True, row
+            assert row["lastOutcome"] == "executed_inconclusive", row
+            assert row["failures"] == row["consecutiveFailures"] == 0, row
+        retained = by_provider["document-reader-with-player"]
+        assert retained["lastOutcome"] == "rejected", retained
+        assert retained["failures"] == 1, retained
+        projected_planner = brain.planner_negative_memory("learning")
+        planner_lookup = {row["providerId"]: row for row in projected_planner}
+        assert planner_lookup["primewire"]["causalExerciseObserved"] is False
+        assert planner_lookup["primewire"]["lastOutcome"] == "executed_inconclusive"
+        assert planner_lookup["primewire"]["failures"] == 0
+        assert planner_lookup["family-learning-sibling"]["failures"] == 0
+        assert planner_lookup["document-reader-with-player"]["failures"] == 1
+        assert memory_path.read_bytes() == original_source
+        assert learning_path.read_bytes() == original_learning
+finally:
+    brain.REPAIR_MEMORY_PATH = original_memory_path
+    brain.LEARNING_MEMORY_PATH = original_learning_path
+print(
+    "FIELD_BRAIN_DOCUMENT_HISTORICAL_MEMORY_PROJECTION "
+    "imported_pre_player=2 preserved_real_player_rejection=1 "
+    "raw_history_unchanged=true native_playback=false production_repairs=0"
 )
 
 print("planner_negative_memory_causal_bridge=true")

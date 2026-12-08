@@ -1107,6 +1107,50 @@ def _learning_experiment_entries() -> list[dict[str, Any]]:
     return out
 
 
+def reproject_legacy_document_player_evidence(row: dict[str, Any]) -> dict[str, Any]:
+    """Reinterpret *only* proven pre-player negative memory, without rewriting history.
+
+    Older document-v2 Learning used extra provider requests as the complete
+    causal-exercise test; real Primewire rows show an episode-stage delta of
+    three, zero player responses, yet a persisted exercised/rejected verdict.
+    Keep those original raw bytes and experiment fingerprints intact. This
+    read-only projection prevents the stale verdict from exhausting a player-
+    document strategy it never actually exercised.
+    """
+    if (
+        str(row.get("profile") or "") != "document_request_contract_mining_v2"
+        or row.get("executionObserved") is not True
+        or row.get("lastOutcome") not in {"rejected", "exploration_progress_nonpublishable"}
+    ):
+        return row
+    summary = row.get("networkExecutionSummary")
+    delta = row.get("networkExecutionDelta")
+    if not isinstance(summary, dict) or not isinstance(delta, dict):
+        return row
+    if summary.get("deepestStage") not in {"none", "search", "content_lookup", "detail", "episode"}:
+        return row
+    if "successfulPlayerResponseCount" not in summary or "providerRequestDelta" not in delta:
+        return row
+    player = _strict_integer_telemetry(summary["successfulPlayerResponseCount"])
+    requests = _strict_integer_telemetry(delta["providerRequestDelta"])
+    successes = _strict_integer_telemetry(row.get("successes"))
+    if player != 0 or requests is None or requests <= 0 or successes is None or successes != 0:
+        return row
+    if strategy_causal_exercise_observed(row["profile"], summary, delta) is not False:
+        return row
+    projected = dict(row)
+    projected.update({
+        "causalExerciseObserved": False,
+        "lastOutcome": "executed_inconclusive",
+        "lastReason": "player_prerequisite_not_reacquired",
+        "failures": 0,
+        "consecutiveFailures": 0,
+        "progresses": 0,
+        "historicalCausalReprojection": True,
+    })
+    return projected
+
+
 def repair_memory(*, include_learning_overlay: bool = True) -> dict[str, Any]:
     value = _load_json(REPAIR_MEMORY_PATH, {})
     if not isinstance(value, dict):
@@ -1172,6 +1216,10 @@ def repair_memory(*, include_learning_overlay: bool = True) -> dict[str, Any]:
             next_row["experimentGeneration"] = incoming["experimentGeneration"]
             merged[key] = next_row
         entries = list(merged.values())
+
+    # Reproject only after merging historical production and read-only Learning
+    # entries: merge(max(failures)) must never resurrect a contradicted negative.
+    entries = [reproject_legacy_document_player_evidence(row) for row in entries]
 
     return {
         "schemaVersion": max(1, int(value.get("schemaVersion") or 1)),
@@ -1417,7 +1465,18 @@ def planner_historical_solutions() -> list[dict[str, Any]]:
 def planner_negative_memory(_mode: str) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     learning_mode = str(_mode or "").strip().casefold() == "learning"
-    for raw in repair_memory().get("entries") or []:
+    memory_entries = repair_memory().get("entries") or []
+    reprojected = sum(
+        1 for row in memory_entries
+        if isinstance(row, dict) and row.get("historicalCausalReprojection") is True
+    )
+    if reprojected:
+        print(
+            "FIELD_BRAIN_DOCUMENT_HISTORICAL_CAUSAL_REPROJECTION "
+            f"rows={reprojected} publication_authority=false raw_memory_unchanged=true",
+            flush=True,
+        )
+    for raw in memory_entries:
         execution_observed = (raw.get("executionObserved") is True and str(raw.get("lastOutcome") or "") not in {"not_generated", "profile_unavailable"})
         causal_exercise = raw.get("causalExerciseObserved")
         if not isinstance(causal_exercise, bool):
