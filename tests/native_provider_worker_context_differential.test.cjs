@@ -33,6 +33,15 @@ assert.deepEqual(info,{
 });
 assert.equal(diagnosticSummary(null).workerOk,false);
 assert.equal(diagnosticSummary(null).streamCount,0);
+// Wall-time timing is source-pinned observation only; malformed evidence
+// cannot become a negative duration, NaN, infinity or execution authority.
+assert.equal(diagnosticSummary(null,24.6).durationMs,25);
+assert.equal(diagnosticSummary(null,0).durationMs,0);
+assert.equal(diagnosticSummary(null,999999).durationMs,180000);
+for(const bad of [NaN,Infinity,-1,true,'250',null]){
+  assert.equal(diagnosticSummary(null,bad).durationMs,null);
+}
+assert.equal(diagnosticSummary(null).durationMs,undefined);
 assert(!JSON.stringify(info).includes('http'));
 console.log('Native enriched vs minimal Node context diagnostic contract passed');
 

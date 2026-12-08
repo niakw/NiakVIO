@@ -60,7 +60,17 @@ function workerContext(fixture, mode='enriched'){
   }
   return context;
 }
-function diagnosticSummary(worker){
+function boundedRuntimeMs(value){
+  // Diagnostic-only wall time: never infer playback, identity or transport cause.
+  if(typeof value!=='number'||!Number.isFinite(value)||value<0)return null;
+  return Math.min(180000,Math.max(0,Math.round(value)));
+}
+function timedRunWorker(root,snapshot,fixture,mode){
+  const started=process.hrtime.bigint();
+  const worker=runWorker(root,snapshot,fixture,mode);
+  return {worker,durationMs:boundedRuntimeMs(Number(process.hrtime.bigint()-started)/1e6)};
+}
+function diagnosticSummary(worker,durationMs){
   const rows=Array.isArray(worker?.network_observations)?worker.network_observations:[];
   const context=worker?.environment_context||{};
   return {
@@ -69,6 +79,7 @@ function diagnosticSummary(worker){
     selectedSettingsProfile:safeReason(context.selected_settings_profile||'unknown'),
     settingsProfilesTested:Math.max(0,Math.min(12,Number(context.settings_profiles_tested)||0)),
     syntheticTmdbFallbackCount:rows.filter(x=>x&&x.synthetic_fixture_fallback===true).length,
+    ...(durationMs===undefined?{}:{durationMs:boundedRuntimeMs(durationMs)}),
   };
 }
 // Read and execute the *same* owned bytes. The old statSync(path) ->
@@ -130,19 +141,22 @@ function main(){
   const providerArtifactSha256=sha256(providerBytes);
   // Both enriched and minimal probes run the SAME private, read-only snapshot
   // whose bytes were hashed above; no later path swap can alter the tested code.
-  const {worker,minimal}=withPinnedProviderSnapshot(providerBytes,snapshot=>{
-    const enrichedWorker=runWorker(root,snapshot,fixture,'enriched');
+  const {worker,minimal,enrichedDurationMs}=withPinnedProviderSnapshot(providerBytes,snapshot=>{
+    const enrichedRun=timedRunWorker(root,snapshot,fixture,'enriched');
+    const enrichedWorker=enrichedRun.worker;
     const candidateStreams=Array.isArray(enrichedWorker.streams)?enrichedWorker.streams:[];
     let minimalResult=null;
     if(candidateStreams.length){
-      try{minimalResult=diagnosticSummary(runWorker(root,snapshot,fixture,'minimal'));}
-      catch(_error){minimalResult={workerOk:false,streamCount:0,selectedSettingsProfile:'unknown',
-        settingsProfilesTested:0,syntheticTmdbFallbackCount:0};}
+      try{
+        const minimalRun=timedRunWorker(root,snapshot,fixture,'minimal');
+        minimalResult=diagnosticSummary(minimalRun.worker,minimalRun.durationMs);
+      }catch(_error){minimalResult={workerOk:false,streamCount:0,selectedSettingsProfile:'unknown',
+        settingsProfilesTested:0,syntheticTmdbFallbackCount:0,durationMs:null};}
     }
-    return {worker:enrichedWorker,minimal:minimalResult};
+    return {worker:enrichedWorker,minimal:minimalResult,enrichedDurationMs:enrichedRun.durationMs};
   });
   const streams=Array.isArray(worker.streams)?worker.streams.slice(0,40):[];
-  const enriched=diagnosticSummary(worker);
+  const enriched=diagnosticSummary(worker,enrichedDurationMs);
   const differentialClass=!streams.length?'no_enriched_streams'
     : !minimal?.workerOk?'minimal_node_probe_failed'
     : minimal.streamCount>0?'node_minimal_positive_native_unverified'
@@ -192,6 +206,8 @@ function main(){
     ' node_minimal_streams='+(minimal?.streamCount??'not_run')+
     ' node_synthetic_tmdb_calls='+enriched.syntheticTmdbFallbackCount+
     ' node_settings_profile='+enriched.selectedSettingsProfile+
+    ' node_enriched_ms='+enriched.durationMs+
+    ' node_minimal_ms='+(minimal?.durationMs??'not_run')+
     ' exact_bundle=true raw_address_retained=false playback_authority=false');
 }
 if(require.main===module){
