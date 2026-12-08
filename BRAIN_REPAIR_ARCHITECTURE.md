@@ -1,3 +1,26 @@
+### Causal strategy activity and transferable Learning skill must not be coerced
+
+An executed candidate is not necessarily a causally exercised candidate. For
+all registered proof-bearing Brain strategy families (provider fetch count,
+provider-request delta, external-script bootstrap, and player continuation),
+`strategy_causal_exercise_observed` uses the common strict telemetry parser
+rather than `int(value or 0)`. `True`, fractional counters, nonnumeric
+strings, overflow and structured values become **unknown** (`None`), not
+proof that the declared capability ran. Valid exact integer telemetry still
+permits positive and explicit-zero observations. In the two-field continuation
+case one valid positive signal proves the activity, otherwise an invalid
+signal keeps the verdict unknown rather than fabricating a definite negative.
+
+Learning skill promotion is a separate trust boundary. A skill needs an
+explicit native `validated=True`, a finite typed numeric confidence in
+`[0,1]`, and typed nonnegative integer success/failure counts. Malformed
+rows are quarantined individually. They may not gain 100% confidence from
+`float(True)` or one success from `int(True)`. Sanitized skills remain
+hypothesis-only and `autoApply=False`; no combination of these fields
+authorizes provider publication, a media identity, or a decoded TV frame.
+Regression: `tests/brain_causal_exercise_memory_test.py` and
+`tests/brain_learning_memory_import_test.py`.
+
 ## 2026-12-08 — Closed-loop exact-negative Learning guidance, strict typed execution memory
 
 A Learning experiment is an actionable **negative** only if it generated a real
