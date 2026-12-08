@@ -471,12 +471,12 @@ if shutil.which("jq"):
     from copy import deepcopy
     plan_match = re.search(r"causal_plan_jq='([^']+)'", workflow)
     handoff_match = re.search(r"causal_handoff_jq='([^']+)'", workflow)
-    early_match = re.search(
-        r'jq -c --arg csv "\\$early_targets" \'([\\s\\S]*?)\' 2>/dev/null',
-        early,
-    )
-    assert plan_match and handoff_match and early_match
-    assert " ".join(plan_match.group(1).split()) == " ".join(early_match.group(1).split()), (
+    # Read the exact early-preflight jq program without fragile shell quoting.
+    early_marker = 'jq -c --arg csv "$early_targets" ' + "'"
+    assert early_marker in early
+    early_jq = early.split(early_marker, 1)[1].split("' 2>/dev/null", 1)[0]
+    assert plan_match and handoff_match and early_jq.strip()
+    assert " ".join(plan_match.group(1).split()) == " ".join(early_jq.split()), (
         "late target-plan comparator must match the early preflight"
     )
     plan_data={"sourceRunId":"older","groups":[{
