@@ -45,11 +45,11 @@ def fixture(images, logs, slug, color, duration):
         encoding='utf8')
 
 
-def live_fixture(images, logs, slug, color, duration):
+def live_fixture(images, logs, slug, color, duration, later_color=None):
     fixture(images, logs, slug, color, duration)
     folder = images / slug
     fake_png(folder / 'official-player-live-0.png', color)
-    fake_png(folder / 'official-player-live-1.png', color)
+    fake_png(folder / 'official-player-live-1.png', later_color or color)
     log = logs / f'tv-native-corpus-{slug}.log'
     with log.open('a', encoding='utf8') as stream:
         stream.write(
@@ -72,8 +72,16 @@ def run():
         # reports READY and its package is foreground after capture.
         # Only the two app-private UIAutomator images taken before activity
         # teardown may contribute to a diagnostic visual comparison.
-        live_fixture(images, workspace, 'live-one', base, '1500.149')
-        live_fixture(images, workspace, 'live-two', base, '1500.149')
+        # Identical COLOR HISTOGRAMS and timeline are not enough: the two
+        # official in-activity frames must differ materially *within* each
+        # fixture before alleging cross-work video-frame reuse.
+        moving = lambda x, y: base(x+1, y)
+        live_fixture(images, workspace, 'live-one', base, '1500.149', moving)
+        live_fixture(images, workspace, 'live-two', base, '1500.149', moving)
+        live_fixture(images, workspace, 'static-one', base, '1500.149')
+        live_fixture(images, workspace, 'static-two', base, '1500.149')
+        live_fixture(images, workspace, 'live-transition', lambda x, y: (0,0,0),
+                     '1500.149', base)
         live_fixture(images, workspace, 'live-black', lambda x, y: (0, 0, 0), '1500.149')
         live_fixture(images, workspace, 'live-bad', base, '1500.149')
         (images / 'live-bad/official-player-live-1.png').write_bytes(b'invalid')
@@ -120,7 +128,7 @@ def run():
         assert report['proofAuthority'] is False
         assert report['publicationAuthority'] is False
         assert report['rawAddressRetained'] is False
-        assert len(report['observations']) == 16, report
+        assert len(report['observations']) == 19, report
         pairs = report['suspectedPairs']
         assert len(pairs) == 1, pairs
         assert {pairs[0]['fixtureA'], pairs[0]['fixtureB']} == {'live-one', 'live-two'}, pairs
@@ -141,8 +149,17 @@ def run():
             assert by_name[name]['foregroundOwner'] == 'in_player_activity'
             assert by_name[name]['inPlayerFrames'] == 2
             assert by_name[name]['observability'] == 'visible_scene_candidate'
+            assert by_name[name]['temporalState'] == 'changing_visible_scene_candidate'
+            assert by_name[name]['temporalChangedFraction'] >= .04
+            assert by_name[name]['temporalMeanDelta'] >= 3
+        for name in ('static-one', 'static-two', 'live-black'):
+            assert by_name[name]['temporalState'] == 'static_or_low_change'
+        assert by_name['live-transition']['temporalState'] == 'transition_into_visible_scene_unverified'
+        assert by_name['live-transition']['observability'] == 'visible_scene_candidate'
+        assert by_name['live-transition']['temporalChangedFraction'] >= .04
         assert by_name['live-black']['observability'] == 'low_visual_information'
         assert by_name['live-bad']['observability'] == 'invalid_or_unsupported_png'
+        assert by_name['live-bad']['temporalState'] == 'unavailable'
         assert by_name['foreign-launcher']['foregroundOwner'] == 'foreign_app_foreground'
         assert by_name['foreign-launcher']['observability'] == 'foreign_app_surface'
         assert by_name['unowned-historical']['foregroundOwner'] == 'not_observed'
@@ -150,8 +167,18 @@ def run():
         assert by_name['timed-out-foreground']['foregroundOwner'] == 'unknown'
         assert by_name['timed-out-foreground']['observability'] == 'post_terminal_capture_unverified'
         assert not report['screenshotContentPersisted']
-        assert all(not set(o).intersection({'_whole', '_active'}) for o in report['observations'])
-        print('NATIVE_VISUAL_PROBE_TEST_OK fixtures=16 suspected_pairs=1 post_terminal_excluded=true app_private_live=true authority=false')
+        assert all(not set(o).intersection({'_whole', '_active', '_temporal_grid', '_dimensions'})
+                   for o in report['observations'])
+        assert all(o['temporalState'] in {
+            'static_or_low_change', 'changing_visible_scene_candidate',
+            'transition_into_visible_scene_unverified',
+            'visual_transition_unverified', 'unavailable',
+        } for o in report['observations'])
+        # A non-moving app overlay may be colorful and have the same runtime.
+        # It MUST NOT be characterized as cross-work video reuse.
+        assert not any('static-' in item[key] for item in pairs
+                       for key in ('fixtureA', 'fixtureB'))
+        print('NATIVE_VISUAL_PROBE_TEST_OK fixtures=19 suspected_pairs=1 static_same_color_rejected=true temporal_motion_scoped=true authority=false')
 
         # Pass markers through the ACTUAL Brain script, not a local reimplementation.
         # All rows are diagnostic-only; invalid decimals, booleans and duplicate
