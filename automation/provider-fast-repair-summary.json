@@ -1,14 +1,15 @@
 {
   "schemaVersion": 2,
-  "sourceCensusRunId": "47970464594",
-  "sourceCensusSha": "0c937b081b0f948c2ea81cc55e46cc82440ca488",
-  "repairRunId": "47975271018",
+  "sourceCensusRunId": "47987973014",
+  "sourceCensusSha": "1ead886fd98861ac25f641b38835c1baecc27a9a",
+  "repairRunId": "47990237336",
   "architectureForce": false,
-  "forceCompletenessProviders": [
-    "nakios"
-  ],
+  "forceCompletenessProviders": [],
   "selectedProviders": [
-    "nakios"
+    "anikototv",
+    "corsflix",
+    "moiflix",
+    "primewire"
   ],
   "candidateProviders": [],
   "retestedProviders": [],
@@ -18,19 +19,60 @@
   "brainFixedInLabProviders": [],
   "brainCompiledProviders": [],
   "brainDeferredLearningProviders": [
-    "nakios"
+    "anikototv",
+    "corsflix",
+    "moiflix"
   ],
-  "brainRemainingProviders": [],
+  "brainRemainingProviders": [
+    "primewire"
+  ],
   "learnHandoffProviders": [
-    "nakios"
+    "anikototv",
+    "corsflix",
+    "moiflix"
   ],
-  "brainLearningPreferredHandoffs": {},
-  "brainObservedInitialParentSha256ByProvider": {},
+  "brainLearningPreferredHandoffs": {
+    "corsflix": {
+      "profile": "external_player_script_request_bootstrap_v1",
+      "failureClass": "media_extraction_gap",
+      "reason": "player_html_has_unfetched_same_origin_script_resources",
+      "proofAuthority": false,
+      "publicationAuthority": false,
+      "sourceProfile": "adaptive_runtime_recovery",
+      "deepestStage": "player",
+      "providerRequestCount": 302,
+      "successfulProviderRequestCount": 299,
+      "successfulPlayerResponseCount": 1,
+      "fourXxCount": 3,
+      "providerRequestDelta": 152,
+      "successfulProviderRequestDelta": 149,
+      "successfulPlayerResponseDelta": 1,
+      "fourXxDelta": 3,
+      "playerScriptResourceCount": 2,
+      "playerScriptResourceDelta": 2,
+      "externalScriptBootstrapRequestCount": 0,
+      "externalScriptBootstrapRequestDelta": 0,
+      "playerContinuationRequestCount": 0,
+      "playerResponseKinds": [
+        "html"
+      ],
+      "newPlayerResponseKinds": [
+        "html"
+      ],
+      "playerScriptResourceOrigins": [
+        "same_origin"
+      ]
+    }
+  },
+  "brainObservedInitialParentSha256ByProvider": {
+    "corsflix": "77c7dcfd039c1340d739461c7270e506b3da610000ded7ad9b0caf859d900afd"
+  },
   "brainNoProgressReason": "experiment_variants_exhausted",
   "brainAttemptFunnel": {
-    "generatedAttemptCount": 1,
+    "generatedAttemptCount": 4,
     "generatedProviders": [
-      "nakios"
+      "corsflix",
+      "moiflix"
     ],
     "rejectedAttemptCount": 0,
     "rejectedProviders": [],
@@ -41,7 +83,9 @@
     "publicationAuthority": false
   },
   "proofValidationOnlyProviders": [],
-  "nonExecutableLearningProviders": [],
+  "nonExecutableLearningProviders": [
+    "anikototv"
+  ],
   "brainTimeBudgetExhausted": false,
   "cohortDeferredProviders": [],
   "cohortCapacity": 10,

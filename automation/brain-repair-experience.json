@@ -1173,7 +1173,7 @@
       "routeTemplates": [
         "/index.php?do=search&subaction=search&story={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "4khdhub": {
@@ -3128,9 +3128,9 @@
     "boredflix": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=chain_reached",
-        "movie=chain_reached",
-        "tv=chain_reached"
+        "anime=none",
+        "movie=none",
+        "tv=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -3159,7 +3159,7 @@
         "/?s={query}",
         "/search?q={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "PROVIDER NETWORK BLOCKED",
       "strategy": "mixed_embed_resolver"
     },
     "castle": {
@@ -3331,7 +3331,7 @@
       "requestRecipes": [],
       "routeFamilies": [],
       "routeTemplates": [],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "cinejoy": {
@@ -3451,7 +3451,7 @@
         "/?s={query}",
         "/search?query={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "coflix": {
@@ -4365,7 +4365,7 @@
       "routeTemplates": [
         "/index.php?do=search&subaction=search&story={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "emnexmovies": {
@@ -4547,7 +4547,7 @@
       "routeTemplates": [
         "/search?q={query}"
       ],
-      "status": "ROUTE PROVEN",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "flemmix": {
@@ -4835,7 +4835,7 @@
         "/?s={query}",
         "/recherche?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "frembed": {
@@ -5594,7 +5594,7 @@
     "hianime": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=chain_reached"
+        "anime=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -5621,7 +5621,7 @@
         "/?s={query}",
         "/search?q={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "hindmoviez": {
@@ -5898,7 +5898,7 @@
         "/?s={query}",
         "/?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "ilmiv": {
@@ -10975,7 +10975,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "watchott": {
@@ -11046,7 +11046,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "webflix": {
@@ -11947,8 +11947,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "47970464594",
-  "sourceSha": "0c937b081b0f948c2ea81cc55e46cc82440ca488",
+  "sourceRunId": "47987973014",
+  "sourceSha": "1ead886fd98861ac25f641b38835c1baecc27a9a",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12017,17 +12017,17 @@
         },
         {
           "providerSupport": 1,
+          "role": "search",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
           "role": "player",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
           "role": "episode",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "search",
           "supportRatio": 1.0
         }
       ]
