@@ -23,3 +23,13 @@ fi
 
 bytes="$(wc -c < "${prefix}.png" | tr -d ' ')"
 echo "FIELD_NATIVE_FRONTEND_CAPTURE client=$CLIENT phase=$safe_phase screenshot=$(basename "${prefix}.png") bytes=$bytes"
+
+# A player-result framebuffer might show another app/Android TV launcher
+# after the official player has already exited. The marker is post-capture,
+# non-authoritative and strictly redacted. ADB has a short bounded timeout
+# and runs at most once per terminal phase, never during every logcat line.
+if [[ "$CLIENT" == tv && "$safe_phase" == player-result ]]; then
+  python3 "$(dirname "${BASH_SOURCE[0]}")/native_tv_foreground_ownership.py" \
+    --screenshot "$(basename "${prefix}.png")" || \
+    echo "FIELD_NATIVE_FRONTEND_FOCUS client=tv phase=player-result screenshot=$(basename "${prefix}.png") owner=unknown observer=bounded_adb_dumpsys proof_authority=false publication_authority=false raw_title_retained=false"
+fi
