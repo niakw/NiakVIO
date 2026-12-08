@@ -58,7 +58,7 @@ PY
   # instrumentation target only as a fallback; never guess a package.
   package="$(adb shell pm list instrumentation 2>/dev/null |
     tr -d '\r' |
-    sed -nE 's/^instrumentation:[^[:space:]]+[[:space:]]+[(]target=([a-zA-Z][a-zA-Z0-9_.]{2,120})[)].*/\\1/p' |
+    sed -nE 's/^instrumentation:[^[:space:]]+[[:space:]]+[(]target=([a-zA-Z][a-zA-Z0-9_.]{2,120})[)].*/\1/p' |
     grep -E '^com[.]nuvio([.]|$)|^com[.]nuviodebug([.]|$)' | head -n 1)"
   if [[ "$package" =~ ^com\.nuvio[a-zA-Z0-9_.]*$ ]]; then
     printf '%s' "$package"
