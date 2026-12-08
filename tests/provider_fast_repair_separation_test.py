@@ -472,6 +472,26 @@ assert "\n            provider-bases/\n" not in fast_artifact_block
 assert "arm_learning_trigger" not in workflow
 assert "cat > .github/triggers/brain-learning-reconstruction" not in workflow
 assert "provider_learning_dispatch_gate.py mark" not in workflow
+# A strict wave cap now produces a durable unvisited sibling debt. Real
+# continuation is a separate, bounded Fast run, never a trusted fanout or a
+# mutation/validation shortcut. The sole source of allowed targets is the
+# exact-cohort deterministic resume selector; skip on main drift or pending
+# Fast work, and dispatch after evidence is committed.
+resume_block = workflow.split("dispatch_unvisited_siblings() {", 1)[1].split(
+    "\n          }", 1,
+)[0]
+assert "select_provider_repair_resume_scope.py" in resume_block
+assert 'if [ "$publication_allowed" = "true" ]; then' in resume_block
+assert 'if [ "${#next_targets[@]}" -gt 12 ]; then' in resume_block
+assert 'if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD)" ]; then' in resume_block
+assert "for state in queued pending requested; do" in resume_block
+assert "reason=other-fast-run-queued" in resume_block
+assert 'target_providers="$next_csv"' in resume_block
+assert "-f waves=2 -f time_budget_seconds=1200" in resume_block
+assert "-f max_rounds_per_batch=2 -f publish_validated=true" in resume_block
+assert "-f architecture_force=false -f prior_fast_run_id" in resume_block
+assert workflow.count("dispatch_unvisited_siblings\n            record_learning_debt") == 2
+
 assert "group: provider-fast-repair-main" in workflow
 assert "cancel-in-progress: false" in workflow
 assert "cancel-in-progress: true" not in workflow
