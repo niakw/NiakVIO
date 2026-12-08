@@ -176,6 +176,36 @@ with tempfile.TemporaryDirectory() as tmp:
     assert 'brain_plan.get("crossWaveCausalSelected") is True' in generator_source
     assert 'brain_plan.get("crossWaveCausalProfile") or ""' in generator_source
     assert "external_player_followup" in generator_source
+    from adaptive_runtime import runtime_repair as runtime
+    controlled_origin = "https://controlled-family-representative.example"
+    runtime_candidate = {
+        "canonical_id": PROVIDER,
+        "metadata": {
+            "name": "Controlled",
+            "url": controlled_origin,
+            "supportedTypes": ["movie"],
+        },
+        "brain_repair_plan": snapshot,
+        "brain_current_structure_evidence": {
+            "proofAuthority": False,
+            "executionAuthority": False,
+            "originHost": controlled_origin,
+            "routes": [
+                {"path": "/search", "role": "search"},
+                {"path": "/episode/{id}", "role": "episode"},
+                {"path": "/detail/{id}", "role": "detail"},
+                {"path": "/source/{id}", "role": "source"},
+                {"path": "/player/{id}", "role": "player"},
+            ],
+        },
+    }
+    options = runtime._adaptive_runtime_options(runtime_candidate, {})
+    assert isinstance(options, dict), options
+    assert options["new_strategy_id"] == SUCCESSOR, options
+    assert options["base_url"] == controlled_origin, options
+    assert options["route_prior_counts"]["currentStructureRoutes"] >= 5, options
+    assert len(options["search_paths"]) > 0, options
+    assert len(options["direct_paths"]) > 0, options
     assert plan.get("publicationAllowed") is not True
 
     # A missing/tampered proof must fall back to ordinary Brain selection.
