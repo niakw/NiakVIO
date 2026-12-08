@@ -175,33 +175,90 @@ def observed_foreground_owner(log_file, screenshot_name):
     return found[0] if len(found) == 1 else ('unknown' if found else 'not_observed')
 
 
+def in_player_capture_count(log_file, fixture):
+    """Match both the official in-activity capture and exported PNG receipts.
+
+    The post-test `player-result` screenshot can be Android TV Launcher after
+    PlayerActivity.finish(). It must never be treated as media picture proof.
+    """
+    try:
+        lines = log_file.read_text(encoding='utf-8', errors='replace').splitlines()
+    except OSError:
+        return 0
+    captured, exported = [], []
+    for line in lines:
+        if ('FIELD_NATIVE_PLAYER_LIVE_CAPTURE ' in line and
+                re.search(r'\\bclient=tv(?=\\s|$)', line) and
+                re.search(r'\\bduring_player=true(?=\\s|$)', line) and
+                re.search(r'\\bproof_authority=false(?=\\s|$)', line)):
+            match = re.search(r'\\bfixture=([a-z0-9][a-z0-9-]{0,80}) frames=([0-2])(?=\\s|$)', line)
+            if match and match.group(1) == fixture:
+                captured.append(int(match.group(2)))
+        if ('FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT ' in line and
+                re.search(r'\\bclient=tv(?=\\s|$)', line) and
+                re.search(r'\\bsource=inside_production_player(?=\\s|$)', line) and
+                re.search(r'\\bproof_authority=false(?=\\s|$)', line)):
+            match = re.search(r'\\bfixture=([a-z0-9][a-z0-9-]{0,80}) frames=([0-2])(?=\\s|$)', line)
+            if match and match.group(1) == fixture:
+                exported.append(int(match.group(2)))
+    return 2 if captured == [2] and exported == [2] else 0
+
+
 def diagnose(root, logs_dir, provider):
     observations = []
     for folder in sorted(root.iterdir()):
         if not folder.is_dir() or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,80}', folder.name):
             continue
         frames = sorted(folder.glob('tv-*-player-result.png'))
-        if not frames:
+        live_frames = [folder / f'official-player-live-{index}.png' for index in (0, 1)]
+        if not frames and not any(frame.is_file() for frame in live_frames):
             continue
-        try:
-            result = inspect_png(frames[-1])
-        except (ValueError, OSError, zlib.error, IndexError, struct.error):
-            result = {'observability': 'invalid_or_unsupported_png',
-                      'activeFraction': None, 'meanBrightness': None, '_whole': [], '_active': []}
         fixture_log = logs_dir / f'tv-native-corpus-{folder.name}.log'
         duration = observed_duration(fixture_log, folder.name, provider)
-        foreground = observed_foreground_owner(fixture_log, frames[-1].name)
-        if result['observability'] == 'visible_scene_candidate':
+        verified_live = duration is not None and in_player_capture_count(fixture_log, folder.name) == 2
+        capture_source = 'post_terminal_nonproof'
+        foreground = 'not_observed'
+        result = {'observability': 'missing_in_player_frame',
+                  'activeFraction': None, 'meanBrightness': None, '_whole': [], '_active': []}
+        if verified_live:
+            capture_source = 'official_player_live'
+            foreground = 'in_player_activity'
+            samples = []
+            for frame in live_frames:
+                try:
+                    samples.append(inspect_png(frame))
+                except (ValueError, OSError, zlib.error, IndexError, struct.error):
+                    samples.append({'observability': 'invalid_or_unsupported_png',
+                                    'activeFraction': None, 'meanBrightness': None,
+                                    '_whole': [], '_active': []})
+            if all(sample['observability'] != 'invalid_or_unsupported_png' for sample in samples):
+                result = next((sample for sample in reversed(samples)
+                               if sample['observability'] == 'visible_scene_candidate'),
+                              samples[-1])
+            else:
+                result = samples[-1]
+                result['observability'] = 'invalid_or_unsupported_png'
+        elif frames:
+            # Even a correct foreground package AFTER screencap does not
+            # establish ownership of video pixels while ExoPlayer was active.
+            # Keep only safe negative evidence, never reuse the screenshot
+            # for cross-work similarity or content certification.
+            foreground = observed_foreground_owner(fixture_log, frames[-1].name)
             if duration is None:
-                result['observability'] = 'unbound_to_current_fixture'
+                reason = 'unbound_to_current_fixture'
             elif foreground == 'foreign_app_foreground':
-                result['observability'] = 'foreign_app_surface'
-            elif foreground != 'official_app_foreground':
-                result['observability'] = 'foreground_unverified'
+                reason = 'foreign_app_surface'
+            else:
+                reason = 'post_terminal_capture_unverified'
+            result['observability'] = reason
+        if result['observability'] == 'visible_scene_candidate' and duration is None:
+            result['observability'] = 'unbound_to_current_fixture'
         observations.append({
             'fixture': folder.name,
             'durationSeconds': duration,
             'foregroundOwner': foreground,
+            'captureSource': capture_source,
+            'inPlayerFrames': 2 if verified_live else 0,
             **result,
         })
     pairs = []
