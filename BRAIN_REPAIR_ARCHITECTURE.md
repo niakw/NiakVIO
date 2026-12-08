@@ -1,3 +1,40 @@
+### Identity-scoped Brain salvage: generic title/year/episode correlation
+
+The historical nine-provider sandbox returned up to 10–12 media-looking
+candidates from 67movies, Primewire and FrenchStream that subsequently failed
+content identity (10–20 contradictions). Returning links without title
+correlation is not progress, even when those URLs resolve. The common
+`runtime_response_salvage_v1` path formerly flattened every URL in structured
+provider JSON with `jsonUrls`, despite a pre-existing, bounded
+`responseIdentityScope` + `responseMediaRows` implementation in the more
+specialized `media_response_shape_inference_v1` family.
+
+The generic salvage interpreter now calls `identityScopedSalvageRows` on
+each **already captured** successful response. If structured JSON contains
+explicit work identity labels, a title alias, release year and requested
+season/episode scope must match before *any* candidate from that response is
+traversed. A labelled but nonmatching catalogue yields zero candidates, never
+a fallback to every unrelated link. An unlabelled JSON response or HTML
+response remains on the existing generic fallback so direct media responses
+without title metadata still work. The logic runs on bounded captured
+network evidence and does not invent a provider-owned identifier, synthesize
+a media URL or accept playback from a metadata match alone. Existing final
+native decoding, audio and identity checks remain mandatory.
+
+The executable Node contract `tests/brain_third_order_strategy_runtime_test.py`
+covers exact title, wrong year, unrelated title, mixed catalogue, poster,
+trailer and title-less direct media responses. This change is Brain/Core
+capability transfer across the salvage family, **not** a provider-specific fix
+or a validated provider playback.
+
+**CI workflow caution:** a trial late Fast stale gate that embedded an
+additional global-to-selected causal-plan comparison made GitHub reject the
+workflow definition before jobs could run; the previous valid workflow was
+restored with its earlier bounded unvisited sibling continuation intact. The
+existing *early* scoped causal-plan comparison remains. A better late
+comparison must pass actual workflow parsing and source-pinned tests before
+reintroduction. This is separate from provider playback quality.
+
 ### Proof-first Brain variant selection and bounded unvisited Fast continuation
 
 When a single parent has several Brain-generated, compiled, rematerialized and
