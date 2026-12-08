@@ -170,9 +170,9 @@ with tempfile.TemporaryDirectory() as tmp:
         },frontier
         assert frontier["fanoutFamilies"]==[],frontier
 
-        # A previous run's unproductive representative cannot starve the
-        # next sibling across all bounded waves. One oracle per untrusted
-        # causal family remains enforced; pinned and trusted paths are intact.
+        # A previous wave's unproductive representative cannot starve
+        # a never-executed sibling, even if the representative is pinned for
+        # an advisor/evolved continuation. One oracle per untrusted family.
         rotated=mod.repair_wave_frontier(
             ["a","b","c","d","e","solo"],
             visited_in_run={"c","d","solo"},
@@ -187,7 +187,40 @@ with tempfile.TemporaryDirectory() as tmp:
             pinned={"c"},
             trusted_family_keys=set(),
         )
-        assert pinned_rotated["providers"]==["c","e","solo"],pinned_rotated
+        assert pinned_rotated["providers"]==["b","e","solo"],pinned_rotated
+        assert "family-html" in pinned_rotated["frontierFamilies"],pinned_rotated
+        assert "c" in pinned_rotated["deferred"],pinned_rotated
+
+        # A newly pinned, never-executed provider still has real priority.
+        fresh_pinned=mod.repair_wave_frontier(
+            ["a","b","c","d","e","solo"],
+            visited_in_run={"c","d","solo"},
+            pinned={"a","c"},
+            trusted_family_keys=set(),
+        )
+        assert fresh_pinned["providers"]==["a","e","solo"],fresh_pinned
+        assert "family-html" in fresh_pinned["pinnedFamilies"],fresh_pinned
+        # Once the family is entirely visited, resume bounded retries.
+        all_visited_pinned=mod.repair_wave_frontier(
+            ["a","b","c","d","e","solo"],
+            visited_in_run={"a","b","c","d","e","solo"},
+            pinned={"c"},
+            trusted_family_keys=set(),
+        )
+        assert all_visited_pinned["providers"]==["c","d","solo"],all_visited_pinned
+
+        # Exact failure signature: wave 1 explores c, while a previously
+        # successful continuation pins c on wave 2. A two-wave cap must not
+        # cause the unvisited b to disappear from coverage.
+        same_family_multi=mod.repair_wave_frontier(
+            ["b","c"],
+            visited_in_run={"c"},
+            pinned={"c"},
+            trusted_family_keys=set(),
+        )
+        assert same_family_multi["providers"]==["b"],same_family_multi
+        assert same_family_multi["deferred"]==["c"],same_family_multi
+
 
         trusted={
             "runtime_repair":{"learned_skills":{
@@ -1066,6 +1099,8 @@ for required in (
     "time_budget_exhausted",
     "resumeRecommended",
     "unvisitedProviders",
+    "unvisited_provider_wave_cap",
+    "FIELD_PROVIDER_BRAIN_UNVISITED_WAVE_CAP",
     "provider_attempt_pressure_map",
     "PROVIDER_BRAIN_PACKED_FAMILY_BATCHES_V1",
     "FIELD_PROVIDER_BRAIN_FAMILY_FRONTIER",
