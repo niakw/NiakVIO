@@ -134,6 +134,21 @@ def run():
         assert {pairs[0]['fixtureA'], pairs[0]['fixtureB']} == {'live-one', 'live-two'}, pairs
         assert pairs[0]['proofAuthority'] is False
         assert 'FIELD_NATIVE_VISUAL_REUSE_SUSPECT' in process.stdout
+        temporal_markers = [s for s in process.stdout.splitlines()
+                            if s.startswith('FIELD_NATIVE_VISUAL_TEMPORAL ')]
+        assert len(temporal_markers) == 6, temporal_markers
+        assert any('fixture=live-one state=changing_visible_scene_candidate' in s
+                   for s in temporal_markers)
+        assert any('fixture=live-transition state=transition_into_visible_scene_unverified' in s
+                   for s in temporal_markers)
+        assert any('fixture=static-one state=static_or_low_change' in s
+                   for s in temporal_markers)
+        assert all('proof_authority=false' in s and 'publication_authority=false' in s
+                   and 'provider_mutation_allowed=false' in s
+                   and 'raw_address_retained=false' in s
+                   for s in temporal_markers)
+        assert 'official-player-live-0.png' not in process.stdout
+        assert 'https:' not in process.stdout
         assert 'invalid_or_unsupported_png' in [x['observability'] for x in report['observations']]
         assert 'low_visual_information' in [x['observability'] for x in report['observations']]
         by_name = {x['fixture']: x for x in report['observations']}
@@ -195,6 +210,16 @@ def run():
             valid.replace('proof_authority=false', 'proof_authority=true'),
             valid.replace('active_similarity=0.7637', 'active_similarity=2'),
             valid.replace('duration_equal=true', 'duration_equal=false'),
+            *temporal_markers,
+            'FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=neko-sama fixture=live-one '
+            'client=tv exact_provider_bytes=true exact_stream_join=false '
+            'transport_verified=false complete=false native_streams=1 hash_correlations=0 '
+            'blocking_stage=node_native_stream_hash_unmatched raw_address_retained=false',
+            temporal_markers[0].replace('proof_authority=false','proof_authority=true'),
+            temporal_markers[0].replace('in_player_frames=2','in_player_frames=1'),
+            temporal_markers[0].replace('state=changing_visible_scene_candidate',
+                                         'state=verified_decoded_media'),
+            temporal_markers[0].replace('changed_fraction=0.', 'changed_fraction=NaN.'),
         ]) + '\n', encoding='utf8')
         brain_file = workspace / 'brain.json'
         env = dict(os.environ, NIAKVIO_BRAIN_NONBLOCKING='1')
@@ -206,6 +231,20 @@ def run():
         result = json.loads(brain_file.read_text(encoding='utf8'))
         assert result['nativeVisualReuseSuspected'] == 1, result.get('nativeVisualReuseDiagnostics')
         assert result['nativeVisualReuseDiagnosticObserved'] == 1
+        assert result['nativeVisualTemporalDiagnosticObserved'] == 6
+        temporal = [item for item in result['nativeVisualTemporalDiagnostics']
+                    if item['fixture'] == 'live-one']
+        assert len(temporal) == 1 and temporal[0]['inPlayerFrames'] == 2, temporal
+        assert temporal[0]['temporalState'] == 'changing_visible_scene_candidate'
+        assert temporal[0]['proofAuthority'] is False
+        assert temporal[0]['providerJsMutationAllowed'] is False
+        tasks = [item for item in result['nativeProofDebtTasks']
+                 if item['fixture'] == 'live-one'
+                 and item['kind'] == 'missing_media_identity_or_transport_proof']
+        assert len(tasks) == 1
+        assert tasks[0]['nextEvidenceTool'] == 'node_native_final_media_receipt'
+        assert tasks[0]['temporalState'] == 'changing_visible_scene_candidate'
+        assert tasks[0]['providerJsMutationAllowed'] is False
         row = result['nativeVisualReuseDiagnostics'][0]
         assert row['proofAuthority'] is False and row['providerJsMutationAllowed'] is False
         assert row['publicationAuthority'] is False
