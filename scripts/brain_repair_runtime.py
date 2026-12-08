@@ -187,7 +187,7 @@ POST_EXHAUSTION_STRATEGY_PROFILES = {
 STRATEGY_EXECUTION_PROOF = {
     "catalogue_inline_token_resolver_v2": "provider_request",
     "document_request_contract_mining_v1": "provider_request_delta",
-    "document_request_contract_mining_v2": "provider_request_delta",
+    "document_request_contract_mining_v2": "player_document_request_delta",
     "provider_session_bootstrap_replay_v1": "provider_request_delta",
     "external_player_script_request_bootstrap_v1": "external_script_bootstrap_request",
     "player_response_continuation_v1": "player_continuation_activity",
@@ -228,6 +228,26 @@ def strategy_causal_exercise_observed(
         if not isinstance(network_delta, dict) or "providerRequestDelta" not in network_delta:
             return None
         return _causal_signal_count(network_delta["providerRequestDelta"])
+    if proof == "player_document_request_delta":
+        # A document miner intended to extract player-owned requests has not
+        # exercised that capability merely by fetching more search/episode
+        # pages. This was the real Primewire Learning false-negative debit:
+        # requests rose while the earlier Fast player frontier was absent.
+        if not isinstance(network_delta, dict) or "providerRequestDelta" not in network_delta:
+            return None
+        activity = _causal_signal_count(network_delta["providerRequestDelta"])
+        if activity is not True:
+            return activity
+        if not isinstance(network_summary, dict):
+            return None
+        stage = network_summary.get("deepestStage")
+        if not isinstance(stage, str):
+            return None
+        if stage not in {"player", "media"}:
+            return False if stage in {"none", "search", "content_lookup", "detail", "episode"} else None
+        if "successfulPlayerResponseCount" not in network_summary:
+            return None
+        return _causal_signal_count(network_summary["successfulPlayerResponseCount"])
     if proof == "external_script_bootstrap_request":
         if not isinstance(network_summary, dict) or "externalScriptBootstrapRequestCount" not in network_summary:
             return None

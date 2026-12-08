@@ -79,7 +79,25 @@ session = "provider_session_bootstrap_replay_v1"
 v2 = "document_request_contract_mining_v2"
 assert brain.strategy_causal_exercise_observed(session, ZERO_NETWORK, ZERO_DELTA) is False
 assert brain.strategy_causal_exercise_observed(v2, REAL_NETWORK, ZERO_DELTA) is False
-assert brain.strategy_causal_exercise_observed(v2, REAL_NETWORK, REAL_DELTA) is True
+# An episode-level request delta did not reach the Fast-proven player.
+assert brain.strategy_causal_exercise_observed(v2, REAL_NETWORK, REAL_DELTA) is False
+PLAYER_NETWORK = {
+    **REAL_NETWORK,
+    "deepestStage": "player",
+    "stages": ["content_lookup", "episode", "player"],
+    "successfulPlayerResponseCount": 3,
+    "playerResponseKinds": ["html"],
+}
+assert brain.strategy_causal_exercise_observed(v2, PLAYER_NETWORK, REAL_DELTA) is True
+assert brain.strategy_causal_exercise_observed(v2, {
+    **PLAYER_NETWORK, "successfulPlayerResponseCount": 0,
+}, REAL_DELTA) is False
+assert brain.strategy_causal_exercise_observed(v2, {
+    **PLAYER_NETWORK, "successfulPlayerResponseCount": True,
+}, REAL_DELTA) is None
+assert brain.strategy_causal_exercise_observed(v2, {
+    **PLAYER_NETWORK, "deepestStage": "invalid-stage",
+}, REAL_DELTA) is None
 assert brain.strategy_causal_exercise_observed(session, {}, {}) is None
 
 # Boolean, fractional and nonnumeric network counts must not claim that a
@@ -98,7 +116,9 @@ for profile, field, is_delta in proof_fields:
         assert brain.strategy_causal_exercise_observed(
             profile, summary, delta
         ) is None,(profile, malformed)
-    summary = {field: 2} if not is_delta else {}
+    summary = {field: 2} if not is_delta else (
+        PLAYER_NETWORK if profile == v2 else {}
+    )
     delta = {field: 2} if is_delta else {}
     assert brain.strategy_causal_exercise_observed(profile, summary, delta) is True
 assert brain.strategy_causal_exercise_observed(
@@ -198,5 +218,68 @@ try:
     assert by_provider["legacy-representative"]["causalExerciseObserved"] is None
 finally:
     brain.repair_memory = original_repair_memory
+
+
+# Real-family causal boundary: the 48030944265 Primewire document-v2
+# mutation performed three additional requests but did NOT reacquire the
+# player reached by the earlier exact generated Fast child. No failed
+# document-extraction hypothesis may be recorded from this pre-player trial.
+document_plan = {
+    **plan,
+    "allowedProfiles": [v2],
+    "signature": "document-requests-after-player",
+}
+document_repair = {
+    "attemptedProfiles": [v2],
+    "report": {"rounds": [{
+        "attempts": [{"profile": v2, "status": "generated",
+                      "brain_plan": document_plan}],
+        "accepted": [],
+        "exploration_progress": [],
+        "rejected": [{
+            "profile": v2,
+            "brain_plan": document_plan,
+            "reason": "safety_gate:no_playable_proof",
+            "network_execution": {
+                **REAL_NETWORK, "providerRequestCount": 12,
+                "successfulProviderRequestCount": 12,
+                "successfulPlayerResponseCount": 0,
+            },
+            "network_execution_delta": {
+                **REAL_DELTA, "providerRequestDelta": 3,
+                "successfulProviderRequestDelta": 3,
+            },
+        }],
+    }]},
+}
+missing_prerequisite = queue.phase_experiment_entries(
+    "family-prime-representative", document_plan,
+    document_repair, {"status": "unresolved"},
+)
+assert len(missing_prerequisite) == 1, missing_prerequisite
+assert missing_prerequisite[0]["executionObserved"] is True
+assert missing_prerequisite[0]["causalExerciseObserved"] is False
+assert missing_prerequisite[0]["lastOutcome"] == "executed_inconclusive"
+assert missing_prerequisite[0]["lastReason"] == "causal_capability_not_exercised"
+assert missing_prerequisite[0]["failures"] == 0
+assert missing_prerequisite[0]["consecutiveFailures"] == 0
+
+# Only a newly executed miner that actually reaches a successful player
+# response can accrue a genuine negative no-playable-proof experiment.
+at_player = json.loads(json.dumps(document_repair))
+at_player["report"]["rounds"][0]["rejected"][0]["network_execution"] = PLAYER_NETWORK
+player_reached = queue.phase_experiment_entries(
+    "family-prime-representative", document_plan,
+    at_player, {"status": "unresolved"},
+)
+assert player_reached[0]["causalExerciseObserved"] is True
+assert player_reached[0]["lastOutcome"] == "rejected"
+assert player_reached[0]["failures"] == 1
+print(
+    "FIELD_BRAIN_DOCUMENT_MINER_CAUSAL_STAGE "
+    "pre_player_extra_requests=3 debited_failures=0 "
+    "player_reached_extra_requests=6 debited_failures=1 "
+    "native_playback=false production_repairs=0"
+)
 
 print("planner_negative_memory_causal_bridge=true")
