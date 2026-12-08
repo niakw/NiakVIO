@@ -54,6 +54,72 @@ MAX_REPORT_BYTES = 2 * 1024 * 1024
 MAX_PER_PROVIDER = 10
 MAX_PROVIDERS = 140
 MAX_ROWS = MAX_PROVIDERS * MAX_PER_PROVIDER
+MAX_NATIVE_PROOF_DEBTS_PER_ROW = 4
+PROOF_DEBT_STAGES = {
+    "none", "native_stream_not_observed", "node_native_stream_hash_unmatched",
+    "stream_identity_unverified", "official_player_unverified",
+    "terminal_transport_unverified", "missing_sidecar",
+    "missing_rotated_sidecar", "conflicting_evidence", "unclassified",
+}
+PROOF_DEBT_CONTEXTS = {
+    "not_run", "minimal_failed", "invalid_comparison", "empty_context",
+    "overlap_observed", "no_exact_overlap", "conflicting_context_evidence",
+    "not_applicable",
+}
+PROOF_DEBT_TOOLS = {
+    "missing_media_identity_or_transport_proof": {
+        "source_episode_identity_coordinate",
+        "node_url_rotation_vs_native_final_media",
+        "official_vs_node_request_context",
+        "node_native_final_media_receipt",
+        "official_client_extraction_trace",
+        "official_player_terminal_frame_probe",
+        "hls_segment_decode_and_topology",
+        "identity_provenance_reconciliation",
+    },
+    "suspected_cross_work_visual_reuse": {
+        "cross_work_segment_and_frame_identity",
+    },
+}
+
+
+def sanitize_native_proof_debt(raw: Any) -> dict[str, Any] | None:
+    """Whitelist only a Brain-proposed evidence task; no URL, host or digest.
+
+    This cannot authorize provider mutation, claimed playback or a published
+    fix, including when a previous ledger is externally altered.
+    """
+    if not isinstance(raw, dict):
+        return None
+    if any(raw.get(name) is not False for name in (
+        "proofAuthority", "publicationAuthority", "nativePlaybackAuthority",
+        "providerJsMutationAllowed", "rawAddressRetained",
+    )):
+        return None
+    if raw.get("causalHypothesisStatus") != "unproven":
+        return None
+    kind = str(raw.get("kind") or "")
+    stage = str(raw.get("blockedStage") or "")
+    context = str(raw.get("contextRelation") or "")
+    tool = str(raw.get("nextEvidenceTool") or "")
+    if (kind not in PROOF_DEBT_TOOLS or stage not in PROOF_DEBT_STAGES
+            or context not in PROOF_DEBT_CONTEXTS
+            or tool not in PROOF_DEBT_TOOLS[kind]):
+        return None
+    peer = safe_id(raw.get("fixtureB"), FIXTURE)
+    if kind == "suspected_cross_work_visual_reuse":
+        if not peer or context != "not_applicable" or stage != "stream_identity_unverified":
+            return None
+    elif peer or context == "not_applicable":
+        return None
+    return {
+        "kind": kind, "blockedStage": stage, "contextRelation": context,
+        "nextEvidenceTool": tool, "peerFixture": peer,
+        "causalHypothesisStatus": "unproven",
+        "proofAuthority": False, "publicationAuthority": False,
+        "nativePlaybackAuthority": False, "providerMutationAuthority": False,
+        "providerJsMutationAllowed": False, "rawAddressRetained": False,
+    }
 
 
 def safe_id(value: Any, pattern: re.Pattern[str]) -> str:
