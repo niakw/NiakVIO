@@ -99,6 +99,20 @@ assert sync_text.index('git show "refs/remotes/origin/$BRANCH:engine_v2/learning
 assert sync_text.count('python3 scripts/merge_native_reader_backlog.py') == 2
 assert sync_text.count('python3 scripts/merge_native_reader_learning_failures.py') == 2
 assert sync_text.index('git fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"') < sync_text.rindex('git push origin HEAD:"$BRANCH"')
+# A rejected non-force push is a concurrent Learning write, not proof that
+# the native diagnosis has been persisted. Replay the exact run's merge against
+# the fresh remote snapshot and never erase other writers' guidance/ledger.
+writer_step = sync_text.split("      - name: Update the single Brain memory branch", 1)[1]
+assert 'TRUSTED_MAIN="$(git rev-parse HEAD)"' in writer_step
+assert "for attempt in 1 2 3 4 5 6; do" in writer_step
+assert 'git switch --detach "$TRUSTED_MAIN"' in writer_step
+assert 'if git push origin HEAD:"$BRANCH"; then' in writer_step
+assert 'if [ "$attempt" -eq 6 ]; then' in writer_step
+assert "FIELD_NATIVE_READER_MEMORY_SYNC concurrent_write=true" in writer_step
+assert writer_step.index('git switch --detach "$TRUSTED_MAIN"') < writer_step.index('git fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"')
+assert writer_step.index('git fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"') < writer_step.index('python3 scripts/merge_native_reader_backlog.py')
+assert writer_step.index('python3 scripts/merge_native_reader_learning_failures.py') < writer_step.index('git switch -C "$BRANCH" "refs/remotes/origin/$BRANCH"')
+assert writer_step.index('git switch -C "$BRANCH" "refs/remotes/origin/$BRANCH"') < writer_step.index('if git push origin HEAD:"$BRANCH"; then')
 assert "find reader-learning-input/diagnostics -type f -name '*brain.json'" in sync_text
 assert "merge_native_reader_backlog.py" in canonical_text
 assert "tests/native_reader_backlog_test.py" in canonical_text
