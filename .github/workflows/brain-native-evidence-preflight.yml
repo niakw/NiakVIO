@@ -22,6 +22,7 @@ on:
       - 'tests/native_adaptive_tv_evidence_test.py'
       - 'scripts/native_node_witness_schedule.py'
       - 'tests/native_node_witness_schedule_test.py'
+      - 'tests/native_node_witness_real_providers_test.py'
       - 'automation/native-node-source-witnesses.json'
       - 'tests/native_player_live_export_test.py'
       - 'tests/native_provider_worker_context_differential.test.cjs'
@@ -57,6 +58,7 @@ jobs:
           bash -n scripts/run_native_corpus_tv_suite.sh
           python3 tests/native_adaptive_tv_evidence_test.py
           python3 tests/native_node_witness_schedule_test.py
+          python3 tests/native_node_witness_real_providers_test.py
           node --check scripts/native_provider_identity_sidecar.cjs
           node --check engine_v2/scripts/diagnose-native-reader.mjs
           node engine_v2/tests/native-reader-diagnosis.test.mjs
