@@ -172,10 +172,15 @@ PY
         --output brain-sandbox/brain-llm/guidance.json \
         --repo-root "$GITHUB_WORKSPACE"
     fi
+    # Filter against both previous Repair failures and this very Learning
+    # run's merged, executed negative experiments. Otherwise an exact
+    # fingerprint rejected for wrong episode/identity can be republished as
+    # fresh advisor guidance and replay indefinitely on identical bytes.
     python scripts/filter_brain_learning_guidance.py \
       --input brain-sandbox/brain-llm/guidance.json \
       --output brain-sandbox/brain-llm/guidance.json \
-      --negative-memory automation/brain-repair-memory.json
+      --negative-memory automation/brain-repair-memory.json \
+      --negative-memory brain-learning-output/latest.json
 
   fi
 

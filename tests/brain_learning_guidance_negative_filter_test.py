@@ -71,6 +71,64 @@ assert filtered["providerCount"]==1,filtered
 assert [r["providerId"] for r in filtered["rows"]]==["vidfast"],filtered
 assert filtered["rows"][0]["experimentFingerprint"]==live
 
+# Actual Learning output uses nested experimentMemory.entries, not the flat
+# Repair ledger. A newly executed identity-contradicting experiment must veto
+# its *exact* fingerprint when the memory publisher merges the same run.
+with tempfile.TemporaryDirectory() as tmp:
+    tmp=Path(tmp)
+    older=tmp/"repair-memory.json"
+    newest=tmp/"learning-latest.json"
+    older.write_text(json.dumps({"entries":[{
+        "providerId":"moviebox",
+        "profile":"proven_route_terminal_traversal_v1",
+        "llmAdvisorExperimentFingerprint":dead,
+        "consecutiveFailures":1,
+        "executionObserved":True,
+        "lastOutcome":"rejected",
+    }]}),encoding="utf-8")
+    newest.write_text(json.dumps({"experimentMemory":{"entries":[{
+        "providerId":"vidfast",
+        "profile":"search_contract_inference_v1",
+        "llmAdvisorExperimentFingerprint":live,
+        "consecutiveFailures":1,
+        "executionObserved":True,
+        "causalExerciseObserved":True,
+        "lastOutcome":"rejected",
+        "lastReason":"safety_gate:no_playable_proof",
+        "lastExecutionEvidence":{
+            "streamsReturnedAfter":11,
+            "streamsPlayableAfter":0,
+            "identityContradictionsAfter":2,
+            "explorationReason":"exploration_introduced_identity_contradiction",
+        },
+    }]}},encoding="utf-8")
+    filtered,dropped=mod.filter_guidance(payload,[older,newest])
+    assert dropped==2,(filtered,dropped)
+    assert filtered["rows"]==[],filtered
+    assert filtered["providerCount"]==0,filtered
+
+    # A bad old counter or non-executed row must not erase a future
+    # executable fingerprint even if its other fields match.
+    for count in (True,False,1.5,2.0,"2",-1,None,10001):
+        data=json.loads(newest.read_text(encoding="utf-8"))
+        data["experimentMemory"]["entries"][0]["consecutiveFailures"]=count
+        newest.write_text(json.dumps(data),encoding="utf-8")
+        filtered,dropped=mod.filter_guidance(payload,[newest])
+        assert dropped==0,(count,filtered,dropped)
+    data=json.loads(newest.read_text(encoding="utf-8"))
+    data["experimentMemory"]["entries"][0].update({
+        "executionObserved":False,"consecutiveFailures":2,
+    })
+    newest.write_text(json.dumps(data),encoding="utf-8")
+    filtered,dropped=mod.filter_guidance(payload,[newest])
+    assert dropped==0,(filtered,dropped)
+
+# This contract belongs to the actual publication step, not only an
+# import-time filter which cannot see experiments executed later.
+publish_script=(ROOT/"scripts/publish_brain_learning_memory.sh").read_text(encoding="utf-8")
+assert "--negative-memory brain-learning-output/latest.json" in publish_script
+assert "--negative-memory automation/brain-repair-memory.json" in publish_script
+
 # Non-executed/unavailable attempts are not exact negative execution proof and
 # must not poison a future executable hypothesis.
 with tempfile.TemporaryDirectory() as tmp:

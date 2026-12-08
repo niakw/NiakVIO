@@ -69,8 +69,10 @@ def is_executed_negative_experiment(row:dict[str,Any])->bool:
  # incorrectly persisted executionObserved=true. These records must never
  # blacklist a fingerprint or erase a future viable Brain hypothesis.
  if outcome in {"profile_unavailable","not_generated"}:return False
- try:return int(row.get("consecutiveFailures") or 0)>=1
- except (TypeError,ValueError):return False
+ # A boolean, float, or numeric string is not an observed executed failure.
+ # This filter decides whether an experiment may run again, so do not coerce.
+ failures=row.get("consecutiveFailures")
+ return type(failures) is int and 1 <= failures <= 10000
 
 def failed_llm_experiments(memory:dict[str,Any])->set[tuple[str,str,str]]:
  rows=[]
