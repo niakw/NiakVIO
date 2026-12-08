@@ -1,3 +1,9 @@
+## 2026-12-08 — Source-pinned Node-positive fixture reaches official TV schedule
+
+- Actual TV run 48060215401, French-Manga old source, tested Mushoku Tensei with 0 native and 0 minimal Node streams, then four rotated anime with zero native streams. A separate exact-current Node sidecar 48065719541 returned 2 French-Manga streams for Jujutsu Kaisen TMDB 95479 S1E1. These were different works: no matched Node/Android result can be inferred.
+- Generic read-only Node fixture witness scheduler now requires exact current provider JS digest, original source-run ID, canonical TMDB/S/E and lane, positive minimal/enriched Node streams, zero synthetic TMDB fallback, zero contradictions, and all authority=false. It queues same-work TV diagnosis and retains another rotating work in the same declared lane if available. All four production manifests, provider JS, ProviderBase, native runtime and playback gates unchanged.
+- Sanitized Node witness ledger holds four real current-byte observations from run 48065719541 (French-Manga/Jujutsu Kaisen 2, Neko-Sama/High School of the Dead 1, Kurage/Black Clover 1, Purstream/Interstellar 1). Papadustream's zero is not promoted. TestBench must validate same-byte positive/negative fixture pairing independently; native actual decode remains untested. **0 certified repairs**.
+
 ## 2026-12-08 — Source-pinned Node/official TV timing differential: observable, not inferred
 
 - Real official NuvioTV run 46790218034 returned 0 streams on 6/6 anime fixtures for French-Manga and Neko-Sama despite exact provider load and app selection. The matching source-pinned minimal Node sidecars returned 2 French-Manga and 1 Neko-Sama stream on selected same fixtures, with no synthetic TMDB fallback. TV duration in that run was approximately 5–7 seconds per request, but the Node sidecar did not retain execution time, so timeout-vs-transport could not be decided.

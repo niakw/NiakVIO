@@ -176,6 +176,16 @@ if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER"
     [[ -n "$fixture" ]] && SELECTED_CANONICAL_FIXTURES+=("$fixture")
   done <<< "$canonical_output"
   [[ ${#SELECTED_CANONICAL_FIXTURES[@]} -gt 0 ]] || exit 2
+  # Exact current-provider Node positives only prioritize same-work diagnosis.
+  NODE_LEDGER="${NIAKVIO}/automation/native-node-source-witnesses.json"
+  if [[ -f "$NODE_LEDGER" ]]; then
+    witness_args=(--manifest "$MANIFEST_PATH" --provider "$TARGET_PROVIDER" --ledger "$NODE_LEDGER")
+    for fixture in "${SELECTED_CANONICAL_FIXTURES[@]}"; do witness_args+=(--selected "$fixture"); done
+    for fixture in "${FIXTURES[@]}"; do witness_args+=(--rotating "$fixture"); done
+    adjusted="$(python3 "${NIAKVIO}/scripts/native_node_witness_schedule.py" "${witness_args[@]}")" || exit 2
+    SELECTED_CANONICAL_FIXTURES=()
+    while IFS= read -r fixture; do [[ -n "$fixture" ]] && SELECTED_CANONICAL_FIXTURES+=("$fixture"); done <<< "$adjusted"
+  fi
   FIXTURES=("${SELECTED_CANONICAL_FIXTURES[@]}")
   TARGETED_CANONICAL_FILTER=1
   echo "FIELD_NATIVE_TARGET_CORPUS provider=$TARGET_PROVIDER canonical_only=true fixtures=${#FIXTURES[@]} names=${FIXTURES[*]} publication_authority=false"
