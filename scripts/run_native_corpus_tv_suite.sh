@@ -411,9 +411,18 @@ if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER"
     cat "$VISUAL_LOG"
     # Preserve the bounded/sanitized classification in the exact fixture logs
     # consumed by the Brain (not just in ephemeral workflow stdout).
-    for visual_fixture in "${FIXTURES[@]}"; do
-      if [[ -f "$WORKSPACE/tv-native-corpus-${visual_fixture}.log" ]]; then
-        cat "$VISUAL_LOG" >> "$WORKSPACE/tv-native-corpus-${visual_fixture}.log"
+    # Include adaptive same-provider fixtures actually executed after seeds.
+    # Previous code appended the final cross-work finding only to initial
+    # FIXTURES; rotated sibling work logs never reached Brain's final pass.
+    # Only existing canonical log files WITH their fixture evidence folder
+    # receive the same bounded diagnostic marker.
+    for visual_log in "$WORKSPACE"/tv-native-corpus-*.log; do
+      [[ -f "$visual_log" ]] || continue
+      visual_fixture="${visual_log##*/tv-native-corpus-}"
+      visual_fixture="${visual_fixture%.log}"
+      if [[ "$visual_fixture" =~ ^[a-z0-9][a-z0-9-]{0,80}$ ]] &&
+         [[ -d "$EVIDENCE_ROOT/$visual_fixture" ]]; then
+        cat "$VISUAL_LOG" >> "$visual_log"
       fi
     done
   else
