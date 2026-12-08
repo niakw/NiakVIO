@@ -1,3 +1,41 @@
+### Proof-first Brain variant selection and bounded unvisited Fast continuation
+
+When a single parent has several Brain-generated, compiled, rematerialized and
+deep-retested JS variants, selecting solely by `quality_vector` may discard
+a separately executed correct variant: a higher number of wrong/unverified
+links is not equivalent to better identity or a deeper safe network chain.
+`deep_repair_loop.choose_repair_variant` now evaluates the *existing*
+`compare_results`, strict `durable_promotion_state` identity gate, and
+`compare_exploration_progress` for **each** already-reteted child before
+sorting **within** the first nonempty priority tier: (1) identity-positive
+accepted, (2) provisional accepted (sandbox until further proof),
+(3) safe observed deeper frontier (sandbox only), (4) raw best rejected
+fallback for transparent negative learning. The actual winning bytes are the
+ones carried into the next bounded stage. No untested proposal, wrong stream,
+synthetic stage label or HTTP 200 gains publication/playback authority.
+Regression: `tests/brain_exploration_chain_test.py`.
+
+An unvisited sibling must not be starved by an already-pinned representative.
+`repair_wave_frontier` prioritizes **unvisited** members before previously
+visited pinned members, while preserving one oracle per untrusted causal
+family and the validated skill fanout contract. When the explicit wave cap
+stops before all selected members are executed, the Brain emits
+`unvisited_provider_wave_cap`, leaves the exact unvisited set in its report,
+and requests a bounded continuation. `select_provider_repair_resume_scope.py`
+only permits matching source-census, selected cohort, last Repair status,
+strict cap, actual unvisited partition and live repairQueue. The Fast workflow
+now **actually dispatches** at most one 12-provider follow-up on current main
+using `prior_fast_run_id`, two rounds/waves and strict proof checks; it
+refuses stale HEAD, competing queued Fast jobs, corrupted state and
+production mutation pending a fresh Retest. Larger portfolios retain durable
+unvisited debt for subsequent family cohorts, never auto-trigger an
+unbounded 600-provider job. Regression:
+`tests/provider_brain_repair_orchestrator_test.py`,
+`tests/provider_repair_resume_scope_test.py`, and the isolated executable
+git/gh dispatch harness in `tests/provider_fast_repair_separation_test.py`.
+Neither this scheduling mechanism nor its CI result establishes actual
+media decoding or a repaired provider.
+
 ### Multi-family zero-progress rotation contract
 
 Causal Repair runs one untrusted representative of each family before transferring
