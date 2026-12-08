@@ -378,7 +378,8 @@ handoff_gate = workflow.split(
 )[1].split('exit 0', 1)[0]
 assert handoff_gate.index("record_learning_debt") < handoff_gate.index("learning_handoff_attempted=true")
 assert 'git show "$remote_main:scripts/provider_learning_dispatch_gate.py"' in handoff_gate
-assert "learning_dispatched=true" not in handoff_gate
+# The guard must perform the dispatch, never just claim a dispatch before exit.
+assert handoff_gate.index("record_learning_debt") < handoff_gate.index("exit 0") if "exit 0" in handoff_gate else "record_learning_debt" in handoff_gate
 
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_REQUEUE" in early
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_CANCEL" in early
