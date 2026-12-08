@@ -188,17 +188,17 @@ def in_player_capture_count(log_file, fixture):
     captured, exported = [], []
     for line in lines:
         if ('FIELD_NATIVE_PLAYER_LIVE_CAPTURE ' in line and
-                re.search(r'\\bclient=tv(?=\\s|$)', line) and
-                re.search(r'\\bduring_player=true(?=\\s|$)', line) and
-                re.search(r'\\bproof_authority=false(?=\\s|$)', line)):
-            match = re.search(r'\\bfixture=([a-z0-9][a-z0-9-]{0,80}) frames=([0-2])(?=\\s|$)', line)
+                re.search(r'\bclient=tv(?=\s|$)', line) and
+                re.search(r'\bduring_player=true(?=\s|$)', line) and
+                re.search(r'\bproof_authority=false(?=\s|$)', line)):
+            match = re.search(r'\bfixture=([a-z0-9][a-z0-9-]{0,80}) frames=([0-2])(?=\s|$)', line)
             if match and match.group(1) == fixture:
                 captured.append(int(match.group(2)))
         if ('FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT ' in line and
-                re.search(r'\\bclient=tv(?=\\s|$)', line) and
-                re.search(r'\\bsource=inside_production_player(?=\\s|$)', line) and
-                re.search(r'\\bproof_authority=false(?=\\s|$)', line)):
-            match = re.search(r'\\bfixture=([a-z0-9][a-z0-9-]{0,80}) frames=([0-2])(?=\\s|$)', line)
+                re.search(r'\bclient=tv(?=\s|$)', line) and
+                re.search(r'\bsource=inside_production_player(?=\s|$)', line) and
+                re.search(r'\bproof_authority=false(?=\s|$)', line)):
+            match = re.search(r'\bfixture=([a-z0-9][a-z0-9-]{0,80}) frames=([0-2])(?=\s|$)', line)
             if match and match.group(1) == fixture:
                 exported.append(int(match.group(2)))
     return 2 if captured == [2] and exported == [2] else 0
