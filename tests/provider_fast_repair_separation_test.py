@@ -373,13 +373,15 @@ for dispatch_only in (
 ):
     assert f"':(exclude){dispatch_only}'" in early, dispatch_only
     assert f"':(exclude){dispatch_only}'" in workflow, dispatch_only
-handoff_gate = workflow.split(
-    'if [ -n "$old_census" ] && [ "$old_census" = "$new_census" ]; then', 1,
-)[1].split('exit 0', 1)[0]
-assert handoff_gate.index("record_learning_debt") < handoff_gate.index("learning_handoff_attempted=true")
+handoff_marker = (
+    'if [ -n "$causal_targets" ] && [ -n "$old_census" ] '
+    '&& [ "$old_census" = "$new_census" ]; then'
+)
+assert workflow.count(handoff_marker) == 1, "stale Fast gate must be scoped"
+handoff_gate = workflow.split(handoff_marker, 1)[1]
+assert handoff_gate.index("record_learning_debt") < handoff_gate.index("exit 0")
+assert handoff_gate.index("learning_handoff_attempted=true") < handoff_gate.index("exit 0")
 assert 'git show "$remote_main:scripts/provider_learning_dispatch_gate.py"' in handoff_gate
-# The guard must perform the dispatch, never just claim a dispatch before exit.
-assert handoff_gate.index("record_learning_debt") < handoff_gate.index("exit 0") if "exit 0" in handoff_gate else "record_learning_debt" in handoff_gate
 
 # The post-run census comparator must not include unrelated providers.
 # Exercise its exact jq expression when jq is available on the test host.

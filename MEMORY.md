@@ -1,3 +1,9 @@
+## 2026-12-08 — Fix exact Fast gate regression test after scope change
+
+- The completed CORE Workflow Gate and an automatic Fast lane both failed at a **test-only** IndexError in `provider_fast_repair_separation_test.py`: the preceding causal-census scoping fix correctly changed the guard to include `causal_targets`, but the test still split on the old whole-census string.
+- Updated the assertion to require the new scoped marker exactly once and to check that the handoff is really invoked before the branch exits. This is not a provider runtime failure and does not justify another blind provider replay.
+- The previous published handoff priority change remains source-pinned to its tests; fresh CORE/fast validations will be reported independently once they conclude.
+
 ## 2026-12-08 — Preserve exact executed player-script handoffs over stale Learning debt
 
 - Checked the actual Repair handoff JSON for Corsflix, FrenchStream and Primewire: all three carry exact current parent hashes, positive player HTML response counts, 2/80/12 script-resource observations with a same-origin component, and zero executed external script retrievals. These are execution hypotheses, not terminal playback.
