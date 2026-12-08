@@ -2614,12 +2614,14 @@ def main() -> int:
                     source_wave=wave,
                 )
                 sandbox_exploration_carryover.update(captured_carryover)
-                # The child has *already* reached a strictly nonpublishable
-                # frontier on exactly validated bytes. If another caller-owned
-                # wave and budget exist, retest it once before declaring the
-                # successor exhausted and handing the provider to LEARN.
+                # Any captured child reached a nonpublishable frontier on exact
+                # bytes; it needs one retest even if the wave has NOT YET
+                # classified that provider as deferred to Learning. Otherwise
+                # a fresh sibling's next wave can cause an early no-progress
+                # stop before the captured child ever executes as a baseline.
+                # This never adds budget/waves or bypasses byte/authority gates.
                 replay_next = replayable_next_wave_parents(
-                    deferred, captured_carryover, sandbox_exploration_replayed,
+                    set(captured_carryover), captured_carryover, sandbox_exploration_replayed,
                     wave=wave, max_waves=waves,
                     budget_remaining_seconds=deadline_monotonic - time.monotonic(),
                     min_start_batch_seconds=min_start_batch_seconds,
@@ -2773,6 +2775,9 @@ def main() -> int:
                 "remainingProviderCount": len(remaining),
                 "unvisitedProviderCount": len(set(remaining) - processed_providers),
                 "experimentMemoryAdvanced": experiment_memory_advanced,
+                "exactParentRetestPending": sorted(
+                    sandbox_exploration_priority & set(remaining)
+                ),
                 "batches": batch_reports,
             })
 
@@ -2822,8 +2827,32 @@ def main() -> int:
                     row.get("causalProgressObserved") is True for row in batch_reports
                 ),
             )
+            # A *previous* wave may have captured an exact, nonpublishable
+            # child while the current wave was spent on an unvisited sibling.
+            # The generic no-progress stop must not discard that already
+            # source-executed frontier before its one remaining eligible retest.
+            # Recheck the digest and the strict caller-owned time/wave budget
+            # here, not only when the child was initially captured.
+            exact_parent_retest_pending = replayable_next_wave_parents(
+                sandbox_exploration_priority & set(remaining),
+                sandbox_exploration_carryover,
+                sandbox_exploration_replayed,
+                wave=wave,
+                max_waves=waves,
+                budget_remaining_seconds=deadline_monotonic - time.monotonic(),
+                min_start_batch_seconds=min_start_batch_seconds,
+            )
             if (advisor_rotation_this_wave or evolved_rotation_priority) and wave < waves:
                 decision = "rotate"
+            elif exact_parent_retest_pending:
+                decision = "rotate"
+                print(
+                    "FIELD_PROVIDER_BRAIN_EXACT_PARENT_RETEST_ROTATION "
+                    f"wave={wave} providers={','.join(sorted(exact_parent_retest_pending))} "
+                    "reason=previous_player_frontier_not_replayed "
+                    "caller_wave_cap=true byte_verified=true publication=false",
+                    flush=True,
+                )
             elif stalled_frontier:
                 # Updating negative-memory counters is not evidence of a new
                 # causal frontier. Let independent Learning invent a new Lego.

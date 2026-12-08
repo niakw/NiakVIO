@@ -117,6 +117,26 @@ with tempfile.TemporaryDirectory() as tmp:
         budget_remaining_seconds=600,min_start_batch_seconds=120,
     )
     assert scheduled=={"demo"},scheduled
+    # Real Primewire Fast 48041565889 captured a player child in wave 1,
+    # then spent wave 2 on an unvisited Corsflix representative. It was
+    # NOT "deferred" in wave 1. Captured != already replayed: the actual
+    # caller must schedule it independent of the deferred set.
+    deferred=set()
+    assert deferred==set() and set(carry)=={"demo"}
+    outstanding=mod.replayable_next_wave_parents(
+        set(carry),carry,set(),wave=2,max_waves=3,
+        budget_remaining_seconds=600,min_start_batch_seconds=120,
+    )
+    assert outstanding=={"demo"},outstanding
+    assert mod.repeated_wave_no_frontier(
+        wave=2,remaining_count=2,unvisited_provider_count=0,
+        accepted_count=0,exploration_progress_count=0,
+        advisor_rotation_pending=False,observation_complete=True,
+    ) is True, "without exact pending child this is a genuine stall"
+    assert mod.replayable_next_wave_parents(
+        set(carry),carry,{"demo"},wave=2,max_waves=3,
+        budget_remaining_seconds=600,min_start_batch_seconds=120,
+    )==set(), "already replayed child cannot defeat a genuine stall"
     assert mod.replayable_next_wave_parents(
         {"demo"},carry,set(),wave=3,max_waves=3,
         budget_remaining_seconds=600,min_start_batch_seconds=120,
@@ -157,6 +177,14 @@ with tempfile.TemporaryDirectory() as tmp:
     assert mod.capture_cross_wave_exploration_parents(
         stage1,escaped,{"bad"},source_wave=1
     )=={}
+
+# The top-level orchestration must give a byte-verified pending retest
+# precedence over the generic no-progress stop. Its exact source guard
+# continues to require wave, time, SHA and one-hop budgets.
+source_text=SCRIPT.read_text(encoding="utf-8")
+assert "set(captured_carryover), captured_carryover, sandbox_exploration_replayed" in source_text
+assert "FIELD_PROVIDER_BRAIN_EXACT_PARENT_RETEST_ROTATION" in source_text
+assert source_text.index("elif exact_parent_retest_pending:") < source_text.index("elif stalled_frontier:")
 
 # At 600-1000+ providers, Fast Repair must learn breadth-first by causal
 # family instead of spending the first wave on every sibling.
