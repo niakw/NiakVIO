@@ -1,0 +1,89 @@
+// Native media evidence is a separate, non-promoting layer from player reach.
+// This module makes an otherwise silent "player healthy / content unproven"
+// state actionable for evidence collection without granting provider mutation.
+const SAFE_STAGE = new Set([
+  'none','native_stream_not_observed','node_native_stream_hash_unmatched',
+  'stream_identity_unverified','official_player_unverified',
+  'terminal_transport_unverified','missing_sidecar','missing_rotated_sidecar',
+  'conflicting_evidence','unclassified',
+]);
+const SAFE_RELATION = new Set([
+  'not_run','minimal_failed','invalid_comparison','empty_context',
+  'overlap_observed','no_exact_overlap','conflicting_context_evidence',
+]);
+const SAFE_FIXTURE = /^[a-z0-9][a-z0-9-]{0,95}$/;
+const SAFE_PROVIDER = /^[a-z0-9][a-z0-9_-]{0,95}$/;
+function scope(value, re) {
+  const clean=String(value??'').trim().toLowerCase();
+  return re.test(clean)?clean:'';
+}
+function pickTool(stage,relation) {
+  if(stage==='stream_identity_unverified')return 'source_episode_identity_coordinate';
+  if(stage==='node_native_stream_hash_unmatched') {
+    if(relation==='no_exact_overlap')return 'node_url_rotation_vs_native_final_media';
+    if(relation==='overlap_observed')return 'official_vs_node_request_context';
+    return 'node_native_final_media_receipt';
+  }
+  if(stage==='native_stream_not_observed')return 'official_client_extraction_trace';
+  if(stage==='official_player_unverified')return 'official_player_terminal_frame_probe';
+  if(stage==='terminal_transport_unverified')return 'hls_segment_decode_and_topology';
+  return 'identity_provenance_reconciliation';
+}
+export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRows=[],max=256) {
+  const contexts=new Map();
+  for(const row of Array.isArray(contextRows)?contextRows:[]) {
+    const provider=scope(row?.provider,SAFE_PROVIDER);
+    const fixture=scope(row?.fixture,SAFE_FIXTURE);
+    const client=String(row?.client||'').trim().toLowerCase();
+    if(!provider||!fixture||client!=='tv'||!SAFE_RELATION.has(row?.relation))continue;
+    const key=[client,provider,fixture].join('\0');
+    // A conflicting diagnostic remains conflicting, never last-write-wins.
+    const previous=contexts.get(key);
+    contexts.set(key,previous&&previous!==row.relation?'conflicting_context_evidence':row.relation);
+  }
+  const tasks=new Map();
+  function add(row) {
+    const key=[row.client,row.provider,row.fixture,row.kind].join('\0');
+    if(!tasks.has(key)&&tasks.size<max)tasks.set(key,row);
+  }
+  for(const row of Array.isArray(identityRows)?identityRows:[]) {
+    const provider=scope(row?.provider,SAFE_PROVIDER);
+    const fixture=scope(row?.fixture,SAFE_FIXTURE);
+    const client=String(row?.client||'').trim().toLowerCase();
+    if(!provider||!fixture||client!=='tv'||row?.complete!==false)continue;
+    const stage=SAFE_STAGE.has(row?.blockingStage)?row.blockingStage:'unclassified';
+    const relation=contexts.get([client,provider,fixture].join('\0'))||'not_run';
+    add({
+      client,provider,fixture,kind:'missing_media_identity_or_transport_proof',
+      blockedStage:stage,contextRelation:relation,
+      nextEvidenceTool:pickTool(stage,relation),
+      evidenceAuthority:'diagnostic_only',causalHypothesisStatus:'unproven',
+      providerJsMutationAllowed:false,proofAuthority:false,
+      nativePlaybackAuthority:false,publicationAuthority:false,
+      rawAddressRetained:false,
+    });
+  }
+  for(const row of Array.isArray(visualRows)?visualRows:[]) {
+    if(row?.state!=='suspected_cross_work_visual_reuse')continue;
+    const provider=scope(row?.provider,SAFE_PROVIDER);
+    const first=scope(row?.fixtureA,SAFE_FIXTURE),second=scope(row?.fixtureB,SAFE_FIXTURE);
+    if(!provider||!first||!second||first===second)continue;
+    const [fixtureA,fixtureB]=[first,second].sort();
+    add({
+      client:'tv',provider,fixture:fixtureA,fixtureB,
+      kind:'suspected_cross_work_visual_reuse',
+      blockedStage:'stream_identity_unverified',contextRelation:'not_applicable',
+      nextEvidenceTool:'cross_work_segment_and_frame_identity',
+      evidenceAuthority:'diagnostic_only',causalHypothesisStatus:'unproven',
+      providerJsMutationAllowed:false,proofAuthority:false,
+      nativePlaybackAuthority:false,publicationAuthority:false,
+      rawAddressRetained:false,
+    });
+  }
+  return [...tasks.values()].sort((a,b)=>
+    (a.kind==='suspected_cross_work_visual_reuse'?0:1)-
+    (b.kind==='suspected_cross_work_visual_reuse'?0:1)
+    ||a.provider.localeCompare(b.provider)
+    ||a.fixture.localeCompare(b.fixture)
+    ||a.kind.localeCompare(b.kind));
+}
