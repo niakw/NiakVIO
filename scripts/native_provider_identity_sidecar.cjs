@@ -7,6 +7,7 @@ const os = require('node:os');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { canonicalFixture } = require('./native_corpus_fixture_resolution.cjs');
+const { compareNodeContexts } = require('./native_identity_context_relation.cjs');
 const {
   buildWorkerContext,
   parseWorkerOutput,
@@ -141,19 +142,23 @@ function main(){
   const providerArtifactSha256=sha256(providerBytes);
   // Both enriched and minimal probes run the SAME private, read-only snapshot
   // whose bytes were hashed above; no later path swap can alter the tested code.
-  const {worker,minimal,enrichedDurationMs}=withPinnedProviderSnapshot(providerBytes,snapshot=>{
+  const {worker,minimal,enrichedDurationMs,nodeContextUrlComparison}=withPinnedProviderSnapshot(providerBytes,snapshot=>{
     const enrichedRun=timedRunWorker(root,snapshot,fixture,'enriched');
     const enrichedWorker=enrichedRun.worker;
     const candidateStreams=Array.isArray(enrichedWorker.streams)?enrichedWorker.streams:[];
     let minimalResult=null;
+    let contextRelation=compareNodeContexts(candidateStreams,null,false);
     if(candidateStreams.length){
       try{
         const minimalRun=timedRunWorker(root,snapshot,fixture,'minimal');
         minimalResult=diagnosticSummary(minimalRun.worker,minimalRun.durationMs);
+        contextRelation=compareNodeContexts(candidateStreams,minimalRun.worker.streams,minimalRun.worker.ok===true);
       }catch(_error){minimalResult={workerOk:false,streamCount:0,selectedSettingsProfile:'unknown',
-        settingsProfilesTested:0,syntheticTmdbFallbackCount:0,durationMs:null};}
+        settingsProfilesTested:0,syntheticTmdbFallbackCount:0,durationMs:null};
+        contextRelation=compareNodeContexts(candidateStreams,[],false);}
     }
-    return {worker:enrichedWorker,minimal:minimalResult,enrichedDurationMs:enrichedRun.durationMs};
+    return {worker:enrichedWorker,minimal:minimalResult,enrichedDurationMs:enrichedRun.durationMs,
+      nodeContextUrlComparison:contextRelation};
   });
   const streams=Array.isArray(worker.streams)?worker.streams.slice(0,40):[];
   const enriched=diagnosticSummary(worker,enrichedDurationMs);
@@ -185,6 +190,7 @@ function main(){
     nodeEnrichedDiagnostic:enriched,
     nodeMinimalDiagnostic:minimal,
     nodeContextDifferentialClass:differentialClass,
+    nodeContextUrlComparison,
     nodeMinimalModeProofAuthority:false,
     rows,
     proofAuthority:false,
@@ -203,6 +209,8 @@ function main(){
   console.log('FIELD_NATIVE_PROVIDER_IDENTITY_SIDECAR provider='+provider+' fixture='+fixtureSlug+
     ' streams='+streams.length+' matches='+matches+' unknown='+unknown+' contradictions='+contradictions+
     ' node_context_differential='+differentialClass+
+    ' node_context_url_relation='+nodeContextUrlComparison.status+
+    ' node_context_exact_overlap='+(nodeContextUrlComparison.exactUrlOverlap??'not_comparable')+
     ' node_minimal_streams='+(minimal?.streamCount??'not_run')+
     ' node_synthetic_tmdb_calls='+enriched.syntheticTmdbFallbackCount+
     ' node_settings_profile='+enriched.selectedSettingsProfile+
