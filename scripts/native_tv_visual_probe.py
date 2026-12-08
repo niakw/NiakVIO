@@ -107,7 +107,7 @@ def inspect_png(path):
         'meanBrightness': round(brightness / total, 2),
         'observability': 'visible_scene_candidate' if active / total >= .1 else 'low_visual_information',
         '_whole': whole_hist, '_active': active_hist,
-        '_temporal_grid': temporal_grid,
+        '_temporal_grid': temporal_grid, '_dimensions': (width, height),
     }
 
 
@@ -119,7 +119,8 @@ def temporal_change(first, second):
     bright still nor a splash -> picture transition proves moving video.
     """
     left, right = first.get('_temporal_grid'), second.get('_temporal_grid')
-    if not left or not right or len(left) != len(right):
+    if (not left or not right or len(left) != len(right)
+            or first.get('_dimensions') != second.get('_dimensions')):
         return {'temporalState': 'unavailable',
                 'temporalChangedFraction': None, 'temporalMeanDelta': None}
     moved = 0
@@ -263,7 +264,7 @@ def diagnose(root, logs_dir, provider):
         foreground = 'not_observed'
         result = {'observability': 'missing_in_player_frame',
                   'activeFraction': None, 'meanBrightness': None,
-                  '_whole': [], '_active': [], '_temporal_grid': []}
+                  '_whole': [], '_active': [], '_temporal_grid': [], '_dimensions': None}
         temporal = {'temporalState': 'unavailable',
                     'temporalChangedFraction': None, 'temporalMeanDelta': None}
         if verified_live:
@@ -276,7 +277,7 @@ def diagnose(root, logs_dir, provider):
                 except (ValueError, OSError, zlib.error, IndexError, struct.error):
                     samples.append({'observability': 'invalid_or_unsupported_png',
                                     'activeFraction': None, 'meanBrightness': None,
-                                    '_whole': [], '_active': [], '_temporal_grid': []})
+                                    '_whole': [], '_active': [], '_temporal_grid': [], '_dimensions': None})
             if all(sample['observability'] != 'invalid_or_unsupported_png' for sample in samples):
                 temporal = temporal_change(samples[0], samples[1])
                 result = next((sample for sample in reversed(samples)
