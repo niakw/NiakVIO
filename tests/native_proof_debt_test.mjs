@@ -57,4 +57,47 @@ assert.equal(identityConflict.length,1);
 assert.equal(identityConflict[0].blockedStage,'conflicting_evidence');
 assert.equal(identityConflict[0].nextEvidenceTool,'identity_provenance_reconciliation');
 assert.equal(identityConflict[0].providerJsMutationAllowed,false);
-console.log('NATIVE_PROOF_DEBT_TEST_OK tasks=5 strict_no_mutation=true');
+// Two app-private screenshots are diagnostic-only; a static READY screen
+// should route to official player/decoder inspection, not yet another URL
+// rotation repair. The same fixture's moving-frame transition still leaves
+// HLS/source identity unresolved until independently matched.
+const temporalBase = (provider,fixture,temporalState)=>({
+ client:'tv',provider,fixture,temporalState,inPlayerFrames:2,
+ proofAuthority:false,publicationAuthority:false,providerJsMutationAllowed:false,
+});
+const temporalRows=[
+ temporalBase('purstream','inception-2010','static_or_low_change'),
+ temporalBase('neko-sama','boruto-naruto-next-generations-2017-s01e01','static_or_low_change'),
+ temporalBase('french-manga','jujutsu-kaisen-2020-s01e01','transition_into_visible_scene_unverified'),
+];
+const changed=collectNativeProofDebts(identity,visual,context,256,temporalRows);
+const find=(rows,id)=>rows.find(x=>x.provider===id&&x.kind==='missing_media_identity_or_transport_proof');
+assert.equal(find(changed,'purstream').nextEvidenceTool,'official_player_terminal_frame_probe');
+assert.equal(find(changed,'neko-sama').nextEvidenceTool,'official_player_terminal_frame_probe');
+assert.equal(find(changed,'french-manga').nextEvidenceTool,'hls_segment_decode_and_topology');
+assert.equal(find(changed,'neko-sama').temporalState,'static_or_low_change');
+assert.deepEqual(collectNativeProofDebts(identity,visual,context,256,temporalRows),changed);
+for(const row of changed) {
+ assert.equal(row.providerJsMutationAllowed,false);
+ assert.equal(row.proofAuthority,false);
+ assert.equal(row.nativePlaybackAuthority,false);
+ assert.equal(row.publicationAuthority,false);
+}
+for(const bad of [
+ {...temporalRows[0],proofAuthority:true},
+ {...temporalRows[0],publicationAuthority:true},
+ {...temporalRows[0],providerJsMutationAllowed:true},
+ {...temporalRows[0],inPlayerFrames:1},
+ {...temporalRows[0],temporalState:'verified_decoded_media'},
+ {...temporalRows[0],fixture:'wrong-fixture'},
+ {...temporalRows[0],provider:'evil/../name'},
+]) {
+ const replaced=collectNativeProofDebts(identity,visual,context,256,[bad]);
+ assert.equal(find(replaced,'purstream').nextEvidenceTool,'source_episode_identity_coordinate',bad);
+}
+const conflictingTemporal=collectNativeProofDebts(identity,visual,context,256,[
+ temporalRows[0],{...temporalRows[0],temporalState:'changing_visible_scene_candidate'},
+]);
+assert.equal(find(conflictingTemporal,'purstream').nextEvidenceTool,'source_episode_identity_coordinate');
+assert.equal(find(conflictingTemporal,'purstream').temporalState,'conflicting_visual_temporal_evidence');
+console.log('NATIVE_PROOF_DEBT_TEST_OK tasks=5 temporal_frame_priority=true strict_no_mutation=true');
