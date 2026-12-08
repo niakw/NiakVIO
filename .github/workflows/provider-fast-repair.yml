@@ -102,6 +102,7 @@ jobs:
           set -euo pipefail
           python -m py_compile             scripts/run_provider_fast_repair.py             scripts/run_provider_retest.py             scripts/run_provider_brain_repair.py             scripts/brain_repair_runtime.py             scripts/sanitize_brain_learning_memory.py             scripts/import_external_brain_llm_guidance.py             scripts/import_persistent_brain_learning_guidance.py             scripts/compile_brain_accepted_program_v3.py             scripts/recover_brain_positive_program_memory.py
           python tests/provider_repair_difficulty_test.py
+          python tests/fast_native_proof_handoff_test.py
           python tests/provider_fast_repair_separation_test.py
           python tests/provider_brain_targeted_projection_union_test.py
           python tests/targeted_provider_publication_reconcile_test.py
@@ -416,6 +417,7 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
       - name: Persist validated provider-local repair or evidence
+        id: persistence
         if: ${{ github.ref == 'refs/heads/main' }}
         shell: bash
         run: |
@@ -652,4 +654,50 @@ jobs:
             fi
             record_learning_debt
             echo "FIELD_PROVIDER_FAST_REPAIR_PUBLISHED validated=false"
+            echo "native_proof_handoff=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Route proof-only unmodified provider into official TV
+        if: ${{ steps.persistence.outputs.native_proof_handoff == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          selection="$RUNNER_TEMP/fast-native-proof-handoff.json"
+          python scripts/select_fast_native_proof_handoff.py \
+            --source-sha "$GITHUB_SHA" --output "$selection"
+          if ! jq -e '.eligible == true and .publicationAuthority == false and .nativePlaybackAuthority == false and .candidateRematerialize == false' "$selection" >/dev/null; then
+            echo 'FIELD_FAST_NATIVE_PROOF_HANDOFF dispatched=false reason=not-eligible'
+            exit 0
+          fi
+          git fetch --quiet origin main
+          remote_sha="$(git rev-parse origin/main)"
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" "$remote_sha"; then
+            echo 'FIELD_FAST_NATIVE_PROOF_HANDOFF dispatched=false reason=non-ancestor-main'
+            exit 0
+          fi
+          git diff --name-status "$GITHUB_SHA" "$remote_sha" > "$RUNNER_TEMP/fast-native-drift.paths"
+          if ! python scripts/domain_refresh_publication_drift_gate.py --drift-file "$RUNNER_TEMP/fast-native-drift.paths"; then
+            echo 'FIELD_FAST_NATIVE_PROOF_HANDOFF dispatched=false reason=executable-source-drift'
+            exit 0
+          fi
+          # Conservative shared-lab budget: do not displace any active native
+          # test, even for a different source. A future cohort can resume proof.
+          if ! active="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=in_progress&per_page=100" \
+            --jq '[.workflow_runs[] | select(.name == "NATIVE - Device Corpus Tests")] | length')"; then
+            echo 'FIELD_FAST_NATIVE_PROOF_HANDOFF dispatched=false reason=native-run-inventory-unavailable'
+            exit 0
+          fi
+          if [ "$active" -gt 0 ]; then
+            echo "FIELD_FAST_NATIVE_PROOF_HANDOFF dispatched=false reason=native-lab-busy existing=$active"
+            exit 0
+          fi
+          provider="$(jq -er '.provider' "$selection")"
+          fixture="$(jq -er '.targetFixture' "$selection")"
+          if gh workflow run native-corpus-device-targeted.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f device=tv -f target_providers="$provider" -f target_fixture="$fixture" \
+            -f source_sha="$GITHUB_SHA" -F residential_exit=false -F candidate_rematerialize=false; then
+            echo "FIELD_FAST_NATIVE_PROOF_HANDOFF dispatched=true provider=$provider fixture=$fixture source_sha=$GITHUB_SHA proof_authority=false"
+          else
+            echo 'FIELD_FAST_NATIVE_PROOF_HANDOFF dispatched=false reason=github-actions-dispatch-unavailable'
           fi
