@@ -165,7 +165,7 @@ try {
   const legacyLog=path.join(tmp,'tv-legacy-movie-identity.log');
   const legacyOutput=path.join(tmp,'tv-legacy-movie-identity.json');
   const legacyMarker=scopedIdentity.replace(' request_type=movie','');
-  fs.writeFileSync(legacyLog,[...common,legacyMarker].join('\\n')+'\\n');
+  fs.writeFileSync(legacyLog,[...common,legacyMarker].join('\n')+'\n');
   const legacyRun=spawnSync(process.execPath,[script,'--output',legacyOutput,legacyLog],
     {cwd:root,encoding:'utf8'});
   assert.equal(legacyRun.status,0,legacyRun.stderr+legacyRun.stdout);
@@ -186,7 +186,7 @@ try {
     scopedRoute+'capability_probe request_type=anime enabled=true count=1',
     'FIELD_NATIVE_RESULT client=tv fixture=other-fixture provider64='+b64('PURSTREAM')
       +' route_mode=declared request_type=anime enabled=true count=1',
-  ].join('\\n')+'\\n');
+  ].join('\n')+'\n');
   const excludedRun=spawnSync(process.execPath,[script,'--output',excludedOutput,excludedLog],
     {cwd:root,encoding:'utf8'});
   assert.equal(excludedRun.status,0,excludedRun.stderr+excludedRun.stdout);
@@ -199,7 +199,7 @@ try {
   const conflictOutput=path.join(tmp,'tv-native-route-type-conflict.json');
   fs.writeFileSync(conflictLog,[...common,legacyMarker,
     scopedRoute+'declared request_type=anime enabled=true count=1',
-  ].join('\\n')+'\\n');
+  ].join('\n')+'\n');
   const conflictRun=spawnSync(process.execPath,[script,'--output',conflictOutput,conflictLog],
     {cwd:root,encoding:'utf8'});
   assert.equal(conflictRun.status,0,conflictRun.stderr+conflictRun.stdout);
