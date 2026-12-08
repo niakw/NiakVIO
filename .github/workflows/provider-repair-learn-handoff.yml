@@ -26,7 +26,10 @@ permissions:
 jobs:
   handoff:
     name: persist-sanitized-learn-handoff
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_repository.full_name == github.repository
+    # Cancelled/failed Fast Repair has no authoritative negative evidence to
+    # ingest; do not launch a handoff job that is guaranteed to fail the source
+    # verification. Remat retains partial-diagnosis eligibility as before.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.name != 'PROVIDERS - Fast Brain Repair' || github.event.workflow_run.conclusion == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
