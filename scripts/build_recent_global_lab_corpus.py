@@ -170,7 +170,7 @@ def backfill_existing_movie_runtimes(payload: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("invalid/duplicate movie TMDB identifier")
         ids.add(tmdb_id)
         year = row.get("year")
-        if type(year) is not int or not 2010 <= year <= max_global_year():
+        if type(year) is not int or not 2010 <= year <= dt.datetime.now(dt.timezone.utc).year - 1:
             raise ValueError("invalid movie year")
         runtime = movie_runtime_minutes(int(tmdb_id), year)
         if runtime is None:
