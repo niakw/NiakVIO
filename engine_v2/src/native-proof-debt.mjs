@@ -61,7 +61,7 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
     if(!provider||!first||!second||first===second)continue;
     const [fixtureA,fixtureB]=[first,second].sort();
     add({
-      client:'tv',provider,fixture:fixtureA,fixtureB,
+      client:'tv',provider,fixture:fixtureA,fixtureA,fixtureB,
       kind:'suspected_cross_work_visual_reuse',
       blockedStage:'stream_identity_unverified',contextRelation:'not_applicable',
       nextEvidenceTool:'cross_work_segment_and_frame_identity',
