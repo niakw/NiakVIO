@@ -545,6 +545,32 @@ def _census_prior(provider_id: str) -> dict[str, Any]:
 
 
 def _candidate_parent_identity(candidate: dict[str, Any]) -> tuple[str, str]:
+    # An exact, nonpublishable Deep child can be rematerialized as the
+    # sandbox's NEXT baseline. Its SHA is not the published provider SHA.
+    # Previous code preferred learning_parent_published_sha256 and inherited
+    # published-exact-current-bytes, falsely attributing the next strategy to
+    # production even when it ran on the staged experimental child.
+    if "brain_cross_wave_exploration_parent" in candidate:
+        marker = candidate.get("brain_cross_wave_exploration_parent")
+        prior = candidate.get("brain_exploration_parent")
+        child = str(candidate.get("sha256") or "").strip().casefold()
+        if (
+            isinstance(marker, dict)
+            and marker.get("sandboxOnly") is True
+            and marker.get("publicationAuthority") is False
+            and marker.get("requiresBaselineRetest") is True
+            and type(marker.get("sourceWave")) is int
+            and type(marker.get("targetWave")) is int
+            and 1 <= marker["sourceWave"] < marker["targetWave"] <= 1000
+            and isinstance(prior, dict)
+            and prior.get("productionAccepted") is False
+            and candidate.get("provider_base_change_authorized") is not True
+            and re.fullmatch(r"[0-9a-f]{64}", child)
+        ):
+            return child, "sandbox-cross-wave-nonpublishable"
+        # Malformed cross-wave evidence must not fall through to a stale
+        # published-parent identity. No experiment/publication permission.
+        return "", "sandbox-cross-wave-invalid"
     sha = str(
         candidate.get("learning_parent_published_sha256")
         or candidate.get("sha256")
