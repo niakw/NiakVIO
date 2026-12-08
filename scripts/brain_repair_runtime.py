@@ -1992,6 +1992,16 @@ def _plan_snapshot(plan: dict[str, Any]) -> dict[str, Any]:
         "learningCausalFailureRequested": str(plan.get("learningCausalFailureRequested") or ""),
         "learningCausalFailureApplied": plan.get("learningCausalFailureApplied") is True,
         "postExhaustionStrategyProfile": str(plan.get("postExhaustionStrategyProfile") or ""),
+        # Executable provenance: player successors must preserve the causal
+        # source failure used by the planner. Without this, the generated
+        # program silently loses its player-reaching resolver even though
+        # Learning selected the right successor profile.
+        "postExhaustionSourceFailureClass": (
+            str(plan.get("postExhaustionSourceFailureClass") or "").strip().casefold()
+            if re.fullmatch(r"[a-z][a-z0-9_]{0,95}",
+                            str(plan.get("postExhaustionSourceFailureClass") or "").strip().casefold())
+            else ""
+        ),
         "postExhaustionStrategyMethod": str(plan.get("postExhaustionStrategyMethod") or ""),
         "repairType": str(plan.get("repairType") or ""),
         "learningDisposition": str(plan.get("learningDisposition") or ""),
