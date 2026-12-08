@@ -15,6 +15,7 @@ STRATEGY_TO_PROFILE={
  "proven-request-program-and-terminal-extraction":"player_media_extractor_v1",
  "enumerate-stream-variants-before-global-cap":"player_media_extractor_v1",
  "discover-api-from-current-page-and-bundles":"search_contract_inference_v1",
+ "bind-catalogue-result-to-requested-identity":"identity_alias_search_traversal_v1",
 }
 ALLOWED_PROFILES=frozenset(STRATEGY_TO_PROFILE.values());PROVIDER_ID=re.compile(r"^[a-z0-9][a-z0-9._-]{0,159}$")
 def canon(v):return str(v or "").strip().casefold().replace("_","-")
