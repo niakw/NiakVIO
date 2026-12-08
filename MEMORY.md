@@ -1,3 +1,9 @@
+## 2026-12-08 — Adaptive TV runner reconstructed from last working source
+
+- Actual prior main b61cef30 had an unterminated grep pattern, duplicate script body and appended command sequence after exit. Real preflight 48071855134 failed bash -n line 203 before any Android media. Root patching defect: JavaScript String.replace replacement interpreted $' in the shell pattern ^$ and inserted the unmatched suffix; use a literal replacement callback for all code generation. 0 provider repairs were executed on that broken SHA.
+- Rebuilt the runner from independently syntax-tested historical source d1d5358f and applied one bounded policy: one official player invocation only when exactly one clean-miss provider matches the explicit target. Global, multi-provider and mismatched targets stay extraction-only. The target policy also owns source-pinned identity and privacy-safe reader/transport/visible-frame gates. Added seven executable shell-policy cases plus syntax and anti-duplication guards; generated Kotlin tests already compare rows.take(1) vs rows.take(0). No changes to any production providers, official client, ProviderBase or four manifests.
+- The fixed harness has not itself demonstrated decoded video: 0 new functional repairs certified. Await GitHub preflight and independent TestBench before native rereplay.
+
 ## 2026-12-08 — Unconditional adaptive TV zero-player Kotlin contract corrected
 
 - Actual common adaptive TV source unconditionally passed `NIAKVIO_NATIVE_DISABLE_PLAYER_PROBES=1` to the request-contract augmenter, which compiles Kotlin `rows.take(0).forEachIndexed`, **never invoking the official player** on rotated streams even when getStreams returned media. This made recently introduced reader/identity/visible-frame checks impossible to satisfy in the adaptive branch. Player-ready evidence from other fixture paths cannot be attributed to this path without real source/fixture provenance.
