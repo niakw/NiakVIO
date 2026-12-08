@@ -1047,6 +1047,8 @@ const playerObservations = brainReaderRows.map((row) => ({
   httpStatus: row.httpStatus, errorCode: row.errorCode, host: row.host,
   durationSeconds: row.durationSeconds, loadBytes: row.loadBytes, loadDurationMs: row.loadDurationMs,
   playerVideoFormatObserved: row.videoWidth > 0 && row.videoHeight > 0,
+  independentTransportConflict: row.independentTransportConflict === true,
+  independentTransportStatus: Number.isInteger(row.independentTransportStatus) ? row.independentTransportStatus : 0,
   playerAudioTrackCount: row.audioTrackCount,
   playerAudioTrackLanguages: row.audioTrackLanguages,
   playerSubtitleTrackCount: row.subtitleTrackCount,
