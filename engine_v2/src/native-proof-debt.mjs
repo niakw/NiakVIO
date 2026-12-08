@@ -76,6 +76,10 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
     const fixture=scope(row?.fixture,SAFE_FIXTURE);
     const client=String(row?.client||'').trim().toLowerCase();
     if(!provider||!fixture||client!=='tv'||row?.complete!==false)continue;
+    // A native Gradle 429 stopped compilation before this provider ran.
+    // It is a dependency-cache/runner task, not a missing movie identity,
+    // a provider Repair target or a media extractor regression.
+    if(row?.blockingStage==='environment_blocked_gradle_dependency_http_429')continue;
     const stage=SAFE_STAGE.has(row?.blockingStage)?row.blockingStage:'unclassified';
     const relation=contexts.get([client,provider,fixture].join('\0'))||'not_run';
     add({
