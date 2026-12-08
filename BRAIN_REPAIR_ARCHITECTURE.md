@@ -1,3 +1,48 @@
+### Cross-wave sandbox baseline identity and strict target-only Fast freshness
+
+NiakVIO Fast `48042283275` was the first three-wave real execution to
+rematerialize the exact, earlier nonpublishable Primewire child on a later
+wave. It confirmed the byte handoff (`CROSS_WAVE_EXPLORATION_APPLIED
+wave=3`) but returned **zero terminal media**, and its new two
+`adaptive_runtime_recovery` children did not reproduce the HTML-player
+frontier. This is actual generation and replay evidence, not a passed repair
+or evidence that the suggested next player-script extractor ran.
+
+The rematerialized candidate must not inherit the published-parent
+authority merely because its staging registry key remains
+`published:provider` or still carries a
+`learning_parent_published_sha256` prior. The Brain's
+`_candidate_parent_identity` now recognizes the strict
+`brain_cross_wave_exploration_parent` contract, requires nonpublishable
+sandbox markers, the previous Deep exploration parent, bounded ordered
+source/target wave integers, SHA-256 candidate bytes and no ProviderBase
+publication authorization, then binds the *actual* child SHA with
+`sandbox-cross-wave-nonpublishable`. A malformed marker fails closed
+without impersonating `published-exact-current-bytes`. A genuine
+non-carried provider continues using its original published-parent identity.
+
+Separate GitHub Actions incident: the Fast workflow's monolithic inline
+shell surpassed GitHub expression-size validation when the late stale-source
+gate gained a second embedded JQ comparator. GitHub rejected the workflow
+*before job creation*. Moved the target-only family and handoff comparison
+to sourced `scripts/fast_repair_target_scope.sh`, reducing the run block
+while retaining a fail-closed helper and exact source SHA guard. Unrelated
+global Census-plan or LEARN-ledger changes no longer force needless
+repeated Fast runs; changes to selected provider family, selected handoff,
+selected Census or executable source still prevent stale negative-debt
+persistence. **Stale positive provider publication remains forbidden.**
+Independent NiakVIO-TestBench `48044155823` verified the actual helper
+against a temporary isolated Git history built from source-pinned real
+Census family snapshots and negative controls.
+
+The downstream causal issue remains: retaining a player-reaching child
+across waves does not by itself retain/reproduce that player's network
+context, so `external_player_script_request_bootstrap_v1` is not proven
+exercised on Primewire. The next mechanism must attach a strongly
+source-owned causal successor to the exact reproduced child, with strict
+current player-stage evidence and without bypassing negative memory,
+sandbox isolation, the final native reader or publication gates.
+
 ### Player-document V1 failure debt and same-run exact exploration parent replay
 
 For `document_request_contract_mining_v1`, generic search and chain discovery
