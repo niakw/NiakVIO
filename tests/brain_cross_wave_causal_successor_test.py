@@ -86,10 +86,14 @@ def seed(work: Path, *, history=HISTORY):
     assert list(captured) == [PROVIDER]
     return captured
 
-def planner(candidate, negative_memory=None):
+def planner(candidate, negative_memory=None, *, mode="deep", learning_preferred=""):
     payload = {
-        "mode": "deep",
+        "mode": mode,
         "explorationChain": True,
+        "learningPreferredStrategy": learning_preferred,
+        "learningPreferredFailureClass": (
+            "media_extraction_gap" if learning_preferred else ""
+        ),
         "policy": {
             "production": {
                 "maxHypotheses": 3, "maxMutationsPerProvider": 2,
@@ -225,6 +229,16 @@ with tempfile.TemporaryDirectory() as tmp:
     assert negative_plan["crossWaveCausalFallbackSelected"] is True, negative_plan
     assert negative_plan["crossWaveCausalFallbackProfile"] == "document_request_contract_mining_v2", negative_plan
     assert negative_plan["postExhaustionStrategyProfile"] == "document_request_contract_mining_v2", negative_plan
+    # Current census/search family must not erase a true executed media
+    # negative when Learning follows the exact same provider/parent bytes.
+    negative_learning = planner(
+        from_brain, [script_executed_negative],
+        mode="learning", learning_preferred=SUCCESSOR,
+    )
+    assert negative_learning["learningPreferredSelected"] is False, negative_learning
+    assert negative_learning["learningPreferredFallbackSelected"] is True, negative_learning
+    assert negative_learning["learningPreferredFallbackProfile"] == "document_request_contract_mining_v2", negative_learning
+    assert negative_learning["postExhaustionStrategyProfile"] == "document_request_contract_mining_v2", negative_learning
 
     # A missing/tampered proof must fall back to ordinary Brain selection.
     invalid = copy.deepcopy(from_brain)

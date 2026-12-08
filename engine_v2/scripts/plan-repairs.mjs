@@ -1545,7 +1545,10 @@ function buildPlan(item) {
     crossWaveCausalReady && !forcePreferredProfile
   )
     ? postExhaustionStrategyHint(
-        "media_extraction_gap", causalFamilyMemoryMatches,
+        // The successor's identity is the exact current child+implementation.
+        // Old search/route failures must not hide a prior *media* failure of
+        // this same executable script profile on those bytes.
+        "media_extraction_gap", providerCurrentMemory,
         rotateEvery, crossWave.profile, sourceEligibility, providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
@@ -1562,7 +1565,9 @@ function buildPlan(item) {
   );
   const earlyLearningHint = learningPreferredEligible
     ? postExhaustionStrategyHint(
-        learningPreferredFailureClass, causalFamilyMemoryMatches, rotateEvery,
+        // Learning has an explicit causal failure context. Filter negatives
+        // by exact provider/parent/profile, not the old census failure family.
+        learningPreferredFailureClass, providerCurrentMemory, rotateEvery,
         learningPreferredProfile, sourceEligibility, providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
@@ -1766,7 +1771,7 @@ function buildPlan(item) {
                && forcePreferredProvenanceReady)
               ? postExhaustionStrategyHint(
                   learningPreferredProfile ? learningPreferredFailureClass : evidence.failureClass,
-                  causalFamilyMemoryMatches,
+                  learningPreferredProfile ? providerCurrentMemory : causalFamilyMemoryMatches,
                   rotateEvery,
                   forcePreferredProfile || learningPreferredProfile,
                   sourceEligibility,
