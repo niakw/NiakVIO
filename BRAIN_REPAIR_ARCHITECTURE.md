@@ -1,3 +1,48 @@
+### Player-document V1 failure debt and same-run exact exploration parent replay
+
+For `document_request_contract_mining_v1`, generic search and chain discovery
+may legitimately exercise provider requests without reaching a player. But
+when the planner specifically claims `media_extraction_gap`, **player-owned
+document mining is not exercised** unless the child reaches a current player
+and obtains at least one successful player response with a typed positive
+request delta. An attempted-but-pre-player child must not exhaust the strategy.
+
+Three historical Corsflix/Primewire `document_request_contract_mining_v1`
+negatives were incorrectly debited by the old generic provider-request-delta
+rule. Their original bytes remain preserved. The read-only, strict,
+failure-class-aware projection is applied consistently to production Brain
+memory ingestion, Learning queue experiment entries, and the sandbox's own
+negative-profile suppression view. Search/chain V1 and real player-stage
+rejections retain their historical behavior. NiakVIO-TestBench 48040255423
+replayed these selected real sanitized historical rows on exact corrected source.
+
+A second issue was present within a *single* Fast portfolio execution:
+`capture_cross_wave_exploration_parents` saved an actual HTML-player-reaching
+sandbox child, but the same provider could be immediately deferred to LEARN,
+removed from `remaining`, and never receive the next wave's byte-verified
+retest. Historical Fast 48034118927 exhibited that for Corsflix at wave 2;
+with its strict two-wave cap, **no third-wave replay happened**.
+
+`replayable_next_wave_parents` now schedules at most one exact,
+SHA-256-matching, nonpublishable child per provider for a later
+**caller-authorized** wave with sufficient budget. It removes only that
+one-hop candidate from the immediate LEARN deferral, places it in
+`sandbox_exploration_priority`, and once applied records its
+`sandbox_exploration_replayed` identity to avoid a loop. The
+`requiresBaselineRetest` marker does not itself constitute replay proof;
+the following wave must rematerialize and actually execute the child.
+All child programs remain in sandbox and are barred from publication unless
+the independent strict acceptance/retest/native client decoder gates succeed.
+
+Independent source-pinned NiakVIO-TestBench 48040758347 passed the actual
+Python one-hop helper, malformed digest/authority/budget refusals and inert
+synthetic cross-wave rematerialization. It explicitly reports
+`historical_replayed=0`: the archive's original candidate was **not**
+replayed. Provider Non-Regression on new code 48040598243 succeeded.
+A separately triggered three-wave cohort must establish actual replay or
+record why the frontier was absent; neither synthetic Bench nor green CI
+counts as a newly fixed provider. **0 new certified repairs**.
+
 ### Historical negative-memory reprojection on source-owned player stages
 
 The immutable Learning archive originally contained five executed Primewire
