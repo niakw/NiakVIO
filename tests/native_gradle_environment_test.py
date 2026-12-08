@@ -137,8 +137,7 @@ for path in ("scripts/run_native_corpus_tv_suite.sh",
     shell = (ROOT / path).read_text(encoding="utf-8")
     require("native_gradle_environment_probe.py" in shell
             and shell.index("native_gradle_environment_probe.py") <
-            shell.index("gate_native_identity_playback_join.cjs") if
-            "gate_native_identity_playback_join.cjs" in shell else True,
+            shell.index("IDENTITY_JOIN_STATUS=0"),
             "native Gradle blocker must precede strict identity gate")
     require(subprocess.run(["bash", "-n", str(ROOT / path)], capture_output=True).returncode == 0,
             f"broken {path} shell syntax")
