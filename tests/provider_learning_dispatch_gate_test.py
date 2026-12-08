@@ -784,6 +784,22 @@ for attempt in sibling["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"]:
 sibling_selection = module.select(sibling, ledger, ["demo"])
 assert sibling_selection["eligibleProviders"] == ["demo"], sibling_selection
 assert sibling_selection["eligible"][0]["fingerprint"] != document_fp
+# A real Fast source used terminal_transition_graph_v2 (and the family
+# includes v1..v14). The next document extractor must inherit that executed
+# source without a provider-name special case, but an invented v99 may not.
+for installed in ("terminal_transition_graph_v2", "terminal_transition_graph_v14"):
+    family = json.loads(json.dumps(document_brain))
+    family["learningPreferredHandoffs"]["demo"]["sourceProfile"] = installed
+    for attempt in family["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"]:
+        attempt["profile"] = installed
+    selected_family = module.select(family, ledger, ["demo"])
+    assert selected_family["eligibleProviders"] == ["demo"], selected_family
+    invalid_family = json.loads(json.dumps(family))
+    invalid_family["learningPreferredHandoffs"]["demo"]["sourceProfile"] = "terminal_transition_graph_v99"
+    for attempt in invalid_family["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"]:
+        attempt["profile"] = "terminal_transition_graph_v99"
+    assert module.executed_player_handoff_fingerprint("demo", invalid_family) is None
+
 
 script_fp = script_selection["eligible"][0]["fingerprint"]
 assert script_fp != fp and len(script_fp) == 64
