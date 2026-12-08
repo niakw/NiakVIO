@@ -6,6 +6,11 @@ on:
     branches: [main]
     paths:
       - 'scripts/export_native_player_live_frames.sh'
+      - 'scripts/capture_native_device_frontend.sh'
+      - 'scripts/native_tv_foreground_ownership.py'
+      - 'scripts/native_tv_visual_probe.py'
+      - 'tests/native_tv_foreground_ownership_test.py'
+      - 'tests/native_tv_visual_probe_test.py'
       - 'scripts/native_provider_identity_sidecar.cjs'
       - 'scripts/gate_native_identity_playback_join.cjs'
       - 'scripts/native_player_diagnostics_codegen.py'
@@ -60,7 +65,10 @@ jobs:
         run: |
           set -euo pipefail
           bash -n scripts/export_native_player_live_frames.sh
+          bash -n scripts/capture_native_device_frontend.sh
           bash -n scripts/run_native_corpus_tv_suite.sh
+          python3 tests/native_tv_foreground_ownership_test.py
+          python3 tests/native_tv_visual_probe_test.py
           python3 tests/native_adaptive_tv_evidence_test.py
           python3 tests/native_node_witness_schedule_test.py
           python3 tests/native_node_witness_real_providers_test.py
