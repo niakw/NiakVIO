@@ -1,3 +1,10 @@
+## 2026-12-08 — Learning 3-provider cohort: sibling budget too short to execute
+
+- Completed actual source-pinned Learning sandbox for Corsflix, FrenchStream and Primewire: all three were selected and processed. Corsflix and FrenchStream each executed three attempted profiles; FrenchStream player-script bootstrap made sandbox diagnostic progress but **no terminal streams or verified playback**. Primewire received only a **60-second** non-frontier slice and emitted no completed deep decision in the official log; three providers were retried, no provider proposal validated.
+- Root cause in fair scheduler: first two representatives received 360 seconds each, while the third sibling hit global `FAIR_HANDOFF_MULTI_MAX_SECONDS = 60`. It spent its slice inside the preliminary Repair process and could not finish one actual generation-to-Lab verdict. This is insufficient family coverage rather than proof of a provider-specific unrecoverable fault.
+- For explicit small (2–3 provider) causal cohorts only, grant a bounded 120-second non-frontier slice while preserving 360 seconds for representative and the existing 60-second fanout cap for all larger cohorts. Always respect the global work deadline. Added AST-executed scheduler regression for 1, 2, 3 and 4-member cohorts.
+- Existing Learning run was source-pinned to older logic. This is a scheduler correction, not a new successful provider repair. No manifests or provider source changed.
+
 ## 2026-12-08 — Native reader sync must preserve Brain-owned branch memory
 
 - Verified the actual `brain-learning/proposals` branch contains four files: `latest.json`, `latest.md`, `dispatch-ledger.json` and `llm-guidance.json`. Main only has distinct architecture proposal state under that directory.

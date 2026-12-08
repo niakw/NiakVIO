@@ -145,6 +145,10 @@ def ensure_learning_lab_session(
 
 FAIR_HANDOFF_MIN_SECONDS = 30
 FAIR_HANDOFF_MULTI_MAX_SECONDS = 60
+# A three-provider causal probe must give even the non-frontier sibling enough
+# time to finish one real generation, evaluation and Lab replay. Keep the 60s
+# cap for larger cohorts (600+ providers are not 120s each).
+FAIR_HANDOFF_SMALL_COHORT_SECONDS = 120
 # Progressive family dispatch gives unproven families one oracle only. A full
 # sandbox + strict Lab commonly consumes 60-100s, so 120s routinely generated
 # a second hypothesis without enough time to execute/validate it. Keep siblings
@@ -3913,6 +3917,7 @@ def main() -> int:
                 fair_cap = (
                     FAIR_HANDOFF_SINGLE_ORACLE_SECONDS
                     if len(order) == 1 or provider_id in set(family_frontier)
+                    else FAIR_HANDOFF_SMALL_COHORT_SECONDS if len(order) <= 3
                     else FAIR_HANDOFF_MULTI_MAX_SECONDS
                 )
                 fair_seconds = max(

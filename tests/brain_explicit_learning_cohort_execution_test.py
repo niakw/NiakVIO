@@ -26,6 +26,30 @@ assert "if fair_handoff and attempts_this_phase >= 1" in snippet
 assert "FAIR_HANDOFF_MIN_SECONDS = 30" in source
 assert "FAIR_HANDOFF_MULTI_MAX_SECONDS = 60" in source
 assert "FAIR_HANDOFF_SINGLE_ORACLE_SECONDS = 360" in source
+assert "FAIR_HANDOFF_SMALL_COHORT_SECONDS = 120" in source
+# Exercise the exact allocation expression, not a copied implementation.
+fair_assignment = next(
+    n for n in ast.walk(main)
+    if isinstance(n, ast.Assign)
+    and any(isinstance(target, ast.Name) and target.id == "fair_cap" for target in n.targets)
+)
+fair_expression = compile(ast.Expression(body=fair_assignment.value), "<fair-handoff>", "eval")
+def allocation(order, provider_id, frontier):
+    return eval(fair_expression, {"__builtins__": {}}, {
+        "order": order,
+        "provider_id": provider_id,
+        "family_frontier": frontier,
+        "set": set,
+        "len": len,
+        "FAIR_HANDOFF_SINGLE_ORACLE_SECONDS": 360,
+        "FAIR_HANDOFF_SMALL_COHORT_SECONDS": 120,
+        "FAIR_HANDOFF_MULTI_MAX_SECONDS": 60,
+    })
+assert allocation(["oracle"], "oracle", ["oracle"]) == 360
+assert allocation(["oracle", "sibling"], "sibling", ["oracle"]) == 120
+assert allocation(["oracle", "second", "sibling"], "sibling", ["oracle", "second"]) == 120
+assert allocation(["oracle", "second", "sibling"], "second", ["oracle", "second"]) == 360
+assert allocation(["oracle", "second", "third", "sibling"], "sibling", ["oracle", "second"]) == 60
 assert "FIELD_BRAIN_ORACLE_CONVERGENCE_RESERVE" in snippet
 assert "last_attempt_causal_progress=last_attempt_causal_progress" in snippet
 assert "FAIR_HANDOFF_MIN_SECONDS" in snippet
