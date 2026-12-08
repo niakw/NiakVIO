@@ -527,6 +527,6 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
     ) + "\n", encoding="utf-8")
     refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
     assert refused.returncode != 0, refused.stdout
-    assert "loaded_provider_digest_does_not_match_identity_sidecar" in refused.stderr, refused.stderr
+    assert "loaded_provider_digest_mismatch" in refused.stderr, refused.stderr
 
 print("full native human UX evidence contract tests passed")
