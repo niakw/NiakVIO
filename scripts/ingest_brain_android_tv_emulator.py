@@ -193,6 +193,7 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "hlsPlaylist2xxNearProviderBudgetZeroObserved": False,
                 "nativePrePlayerHostOutcomes": [],
                 "nativeSourceScriptShapePatterns": [],
+                "nativeProofDebtTasks": [],
                 "playerVideoFormatUnverified": False,
                 "independentTerminalHttpStatuses": [],
                 "playerStates": [], "playerFailureClasses": [],
@@ -472,6 +473,63 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
         if row["appSelected"] is True:
             row["tvPromiseControl"] = controls.get(row["fixture"], "not_observed")
 
+    # A healthy native player cannot erase media identity debt. Persist only
+    # exact provider/fixture-scoped, bounded Brain evidence-collection methods
+    # when the native report is complete and the selected app demonstrably
+    # executed that work. A cross-work image suspicion also requires a second
+    # positively extracted, READY official fixture; a stale frame after zero
+    # streams is never admissible. This is diagnostic memory, not Repair.
+    if report["evidenceComplete"] is True:
+        for item in (report.get("nativeProofDebtTasks") or [])[:128]:
+            sanitized = sanitize_native_proof_debt(item)
+            if sanitized is None or item.get("client") != "tv":
+                continue
+            provider = safe_id(item.get("provider"), IDENT).replace("_", "-")
+            fixture = safe_id(item.get("fixture"), FIXTURE)
+            possible = [
+                record for (pid, work, _lane), record in samples.items()
+                if pid == provider and work == fixture and
+                record["appSelected"] is True and (
+                    record["nativeExtractionZeroObserved"] is True or
+                    record["nativeExtractionPositiveObserved"] is True
+                )
+            ]
+            if len(possible) != 1:
+                continue
+            selected = possible[0]
+            if sanitized["kind"] == "suspected_cross_work_visual_reuse":
+                peer = sanitized["peerFixture"]
+                if peer == fixture or not selected["nativeExtractionPositiveObserved"]:
+                    continue
+                peers = [
+                    record for (pid, work, _lane), record in samples.items()
+                    if pid == provider and work == peer and
+                    record["appSelected"] is True and
+                    record["nativeExtractionPositiveObserved"] is True
+                ]
+                if (len(peers) != 1
+                        or not any(state in {"ready", "ended"}
+                                   for state in selected["playerStates"])
+                        or not any(state in {"ready", "ended"}
+                                   for state in peers[0]["playerStates"])):
+                    continue
+            tasks = selected["nativeProofDebtTasks"]
+            previous = next((row for row in tasks
+                             if row["kind"] == sanitized["kind"] and
+                             row["peerFixture"] == sanitized["peerFixture"]), None)
+            if previous is not None:
+                if previous != sanitized:
+                    previous["blockedStage"] = "conflicting_evidence"
+                    previous["contextRelation"] = "conflicting_context_evidence"
+                    previous["nextEvidenceTool"] = "identity_provenance_reconciliation"
+                    # Visual suspicion cannot be re-labeled into a generic
+                    # task: fail closed by retaining the first exact row.
+                    if previous["kind"] == "suspected_cross_work_visual_reuse":
+                        tasks.remove(previous)
+                continue
+            if len(tasks) < MAX_NATIVE_PROOF_DEBTS_PER_ROW:
+                tasks.append(sanitized)
+
     # An extracted QuickJS/media marker without a matching official app
     # selection cannot prove the provider was eligible or executed. Preserve
     # legitimate excluded-client observations only as client selection facts.
@@ -488,6 +546,7 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             row["nativeExtractionReturnedCount"] = 0
             row["nativePrePlayerHostOutcomes"] = []
             row["nativeSourceScriptShapePatterns"] = []
+            row["nativeProofDebtTasks"] = []
             row["playerVideoFormatUnverified"] = False
             row["independentTerminalHttpStatuses"] = []
             row["nativeHardTimeoutObserved"] = False
@@ -588,6 +647,10 @@ def merge(previous: dict[str, Any], reports: list[dict[str, Any]], *,
                 x for x in (record.get("nativeSourceScriptShapePatterns") or [])
                 if x in {"script_html_2xx", "script_http_missing"}
             ][:2],
+            "nativeProofDebtTasks": [
+                clean for entry in (record.get("nativeProofDebtTasks") or [])[:8]
+                if (clean := sanitize_native_proof_debt(entry)) is not None
+            ][:MAX_NATIVE_PROOF_DEBTS_PER_ROW],
             "playerVideoFormatUnverified": record.get("playerVideoFormatUnverified") is True,
             "independentTerminalHttpStatuses": sorted({
                 v for v in (record.get("independentTerminalHttpStatuses") or [])
