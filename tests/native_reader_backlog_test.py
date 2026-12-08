@@ -109,6 +109,18 @@ assert 'git switch --detach "$TRUSTED_MAIN"' in writer_step
 assert 'if git push origin HEAD:"$BRANCH"; then' in writer_step
 assert 'if [ "$attempt" -eq 6 ]; then' in writer_step
 assert "FIELD_NATIVE_READER_MEMORY_SYNC concurrent_write=true" in writer_step
+# The previous real native corpus 47984143900 imported 40 diagnostics
+# and successfully pushed the sanitized Learning branch, but an orphaned
+# trailing 'fi' made the workflow red *after* publication. Static substring
+# checks missed it. Parse the actual Bash step, not a rewritten mock body.
+import textwrap
+writer_script = writer_step.split("        run: |\\n", 1)[1]
+writer_script = textwrap.dedent(writer_script)
+syntax = subprocess.run(
+    ["bash", "-n"], input=writer_script, text=True, capture_output=True,
+)
+assert syntax.returncode == 0, (syntax.stdout, syntax.stderr)
+
 assert writer_step.index('git switch --detach "$TRUSTED_MAIN"') < writer_step.index('git fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"')
 assert writer_step.index('git fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"') < writer_step.index('python3 scripts/merge_native_reader_backlog.py')
 assert writer_step.index('python3 scripts/merge_native_reader_learning_failures.py') < writer_step.index('git switch -C "$BRANCH" "refs/remotes/origin/$BRANCH"')
