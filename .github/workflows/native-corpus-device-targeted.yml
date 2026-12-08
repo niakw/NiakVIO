@@ -246,6 +246,8 @@ jobs:
     needs: resolve
     strategy:
       fail-fast: false
+      # Limit simultaneous cold Maven downloads across provider families.
+      max-parallel: 2
       matrix: ${{ fromJSON(needs.resolve.outputs.targets) }}
     runs-on: ${{ matrix.device == 'desktop' && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 220
@@ -462,7 +464,10 @@ jobs:
       - name: Set up Gradle runtime
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
-          cache-disabled: true
+          # Reuse public dependency blobs instead of four simultaneous cold
+          # Gradle toolchain/Foojay resolves; never cache signed media URLs,
+          # native credentials, APK execution state or Android AVD under this key.
+          cache-disabled: false
 
       - name: Build official macOS native player bridge once
         if: matrix.device == 'desktop'
