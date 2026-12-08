@@ -660,7 +660,11 @@ jobs:
           ram-size: 2048M
           force-avd-creation: false
           emulator-boot-timeout: 600
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          # A cached AVD default_boot snapshot successfully loaded yet left ADB
+          # offline throughout the Neko-Sama TV job. -no-snapshot-save does NOT
+          # disable loading. Force a cold guest boot for the actual TV evidence;
+          # keep cached AVD files and matching signing/ADB credentials intact.
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash "$GITHUB_WORKSPACE/niakvio/scripts/run_native_corpus_tv_suite.sh"
 
       - name: Clear native residential exit and transient network state

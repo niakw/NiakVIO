@@ -1,3 +1,9 @@
+## 2026-12-08 — Native TV offline emulator: Quick Boot snapshot loaded despite -no-snapshot-save
+
+- Actual source-pinned official NuvioTV run 48060215401, Neko-Sama job 147456466486: AVD cache avd-v6-Linux-tv-api31-android-tv-x86-tv_1080p hit. Android Emulator 37.3.10 logged "Successfully loaded snapshot default_boot", followed by "adb: device offline" until the 600-second boot timeout. The native suite was never invoked; diagnostics logged "files=0 status=no_logs". This is a native harness/boot failure, not a Neko-Sama provider failure.
+- Root configuration error: the execution step used -no-snapshot-save, which allows loading the existing snapshot. Android documented -no-snapshot inhibits both loading and saving. The actual TV execution step now cold-boots, while the cache key, signing/ADB rebind, snapshot preparation step, strict media/identity gates and all four production manifests remain unchanged. No -wipe-data or guest authentication bypass.
+- A static before/after negative/positive contract confirms the precise TV launcher flags are fixed; independent TestBench and official Android TV runtime outcomes are not yet validated at source publication. No provider or media repaired: 0 certified repairs. Check exact-source NuvioTV rerun and differentiate successful boot from actual decoded media.
+
 ## 2026-12-08 — Targeted Learning cohort isolation (plans, Lab, hidden failures)
 
 - Source-pinned real 67movies Learning artifact `48056630049` had `activeProviderFilter=["67movies"]` yet emitted **7** `hidden_failure_discovered_by_learning` proposals for unrelated retained providers (coflix, kehflix, vidlove, animevostfr, voiranime-homes, sadisflix, hindmoviez). Those historical backlog records are legitimate memory but NOT current-session provider-specific outcomes.
