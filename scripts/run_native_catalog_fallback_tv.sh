@@ -106,6 +106,11 @@ PY
     then frames=$((frames+1)); fi
   done
   echo "FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT client=tv fixture=$FIXTURE frames=$frames source=inside_production_player proof_authority=false" | tee -a "$LOG"
+  # SurfaceView buffer provenance requires an exact official in-activity
+  # PixelCopy receipt AND CRC-validated private PNG export. A black window
+  # screenshot alone is not a verdict on a hardware video surface.
+  python3 "$NIAKVIO/scripts/native_tv_surface_ownership.py" \
+    --log "$LOG" --folder "$FRONT_DIR" --fixture "$FIXTURE" | tee -a "$LOG"
   timeout --signal=TERM --kill-after=3s 15s adb logcat -d -v brief 2>/dev/null \
     | python3 -u "$NIAKVIO/scripts/sanitize_native_plugin_console.py" \
       --client tv --provider "$TARGET_PROVIDER" --fixture "$FIXTURE" >> "$LOG" \
