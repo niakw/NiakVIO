@@ -179,6 +179,13 @@ const sourceScriptShapeSeen = new Set();
 const transportTopologyByMedia = new Map();
 const independentTransportConflictByMedia = new Map();
 const identityJoinByScope = new Map();
+// Diagnostic-only correlation between enriched and minimal Node executions.
+// Neither URL similarity nor divergence is media/episode proof.
+const nodeContextRelationByScope = new Map();
+const NODE_CONTEXT_RELATIONS = new Set([
+  'not_run','minimal_failed','invalid_comparison','empty_context',
+  'overlap_observed','no_exact_overlap',
+]);
 // Evidence only: framebuffer similarity can expose suspicious content reuse,
 // but is never a media identity oracle or an executable provider repair hint.
 const visualReuseByPair = new Map();
@@ -236,6 +243,41 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
   let prePlayerFetchSequence = 0;
   const mediaRootStatuses = new Map();
   for (const raw of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const nodeContextAt = raw.indexOf('FIELD_NATIVE_NODE_CONTEXT_DIFF ');
+    if (nodeContextAt >= 0) {
+      const n = fields(raw.slice(nodeContextAt).trim());
+      const provider = String(n.provider || '').trim().toLowerCase();
+      const fixture = String(n.fixture || '').trim().toLowerCase();
+      const relation = String(n.relation || '').trim();
+      const rawOverlap = String(n.exact_url_overlap || '');
+      const overlap = rawOverlap === 'unavailable' ? null
+        : boundedIdentityJoinCount(rawOverlap);
+      if (n.client === 'tv' && /^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
+          && /^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
+          && NODE_CONTEXT_RELATIONS.has(relation)
+          && (overlap !== null || (rawOverlap === 'unavailable'
+              && !['overlap_observed','no_exact_overlap'].includes(relation)))
+          && n.proof_authority === 'false'
+          && n.publication_authority === 'false'
+          && n.provider_mutation_allowed === 'false'
+          && n.raw_address_retained === 'false') {
+        const key = identityJoinKey(sourceLogIndex,'tv',fixture,provider);
+        const row = {
+          client:'tv', fixture, provider, relation, exactUrlOverlap:overlap,
+          diagnosticOnly:true, failureDomain:'cross_runtime_evidence',
+          providerJsMutationAllowed:false, nativePlaybackAuthority:false,
+          proofAuthority:false, publicationAuthority:false,
+          rawAddressRetained:false,
+        };
+        const before = nodeContextRelationByScope.get(key);
+        if (!before && nodeContextRelationByScope.size < 512) {
+          nodeContextRelationByScope.set(key,row);
+        } else if (before && JSON.stringify(before) !== JSON.stringify(row)) {
+          nodeContextRelationByScope.set(key,{...row,relation:'conflicting_context_evidence',
+            exactUrlOverlap:null});
+        }
+      }
+    }
     const identityAt=raw.indexOf('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN ');
     if(identityAt>=0) {
       const f=fields(raw.slice(identityAt).trim());
@@ -1375,6 +1417,9 @@ const capabilityProbes = capabilityRows.map((row) => ({
   promotionEligibleFromReaderAlone: false,
 }));
 
+const nativeNodeContextDiagnostics = [...nodeContextRelationByScope.values()]
+  .sort((a,b)=>a.provider.localeCompare(b.provider)
+    ||a.fixture.localeCompare(b.fixture));
 const nativeVisualReuseDiagnostics = [...visualReuseByPair.values()]
   .sort((a, b) => a.provider.localeCompare(b.provider)
     || a.fixtureA.localeCompare(b.fixtureA)
@@ -1419,6 +1464,11 @@ const payload = {
   nativeExecutionDiagnosticObserved: nativeExecutionDiagnostics.length,
   terminalTransportDiagnosticObserved: terminalTransportDiagnostics.length,
   nativeIdentityJoinObserved: nativeIdentityJoinDiagnostics.length,
+  nativeNodeContextDiagnosticObserved: nativeNodeContextDiagnostics.length,
+  nativeNodeContextExactUrlOverlapObserved: nativeNodeContextDiagnostics
+    .filter((row)=>row.relation==='overlap_observed').length,
+  nativeNodeContextNoExactOverlapObserved: nativeNodeContextDiagnostics
+    .filter((row)=>row.relation==='no_exact_overlap').length,
   nativeVisualReuseDiagnosticObserved: nativeVisualReuseDiagnostics.length,
   nativeVisualReuseSuspected: nativeVisualReuseDiagnostics
     .filter((row) => row.state === 'suspected_cross_work_visual_reuse').length,
@@ -1442,6 +1492,7 @@ const payload = {
   terminalTransportDiagnostics,
   nativeIdentityJoinDiagnostics,
   nativeVisualReuseDiagnostics,
+  nativeNodeContextDiagnostics,
   prePlayerMediaRootTransitions,
   prePlayerFetchHostOutcomes,
   sourceScriptShapeDiagnostics,
@@ -1469,6 +1520,8 @@ const payload = {
     quickJsDiagnosticLearningAllowed: quickJsUnverifiedObservations.length > 0,
     quickJsDiagnosticProviderMutationAllowed: false,
     nativeTransportAmbiguityProviderMutationAllowed: false,
+    nodeContextDiagnosticProviderMutationAllowed: false,
+    nodeContextDiagnosticIdentityAuthority: false,
     visualReuseDiagnosticProviderMutationAllowed: false,
     visualReuseDiagnosticProofAuthority: false,
     nativeTransportDiagnosticLearningAllowed: nativeTransportAmbiguityFailures.length > 0,
