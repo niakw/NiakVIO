@@ -179,6 +179,9 @@ const sourceScriptShapeSeen = new Set();
 const transportTopologyByMedia = new Map();
 const independentTransportConflictByMedia = new Map();
 const identityJoinByScope = new Map();
+// Evidence only: framebuffer similarity can expose suspicious content reuse,
+// but is never a media identity oracle or an executable provider repair hint.
+const visualReuseByPair = new Map();
 const IDENTITY_JOIN_STAGES = new Set([
   'none','native_stream_not_observed','node_native_stream_hash_unmatched',
   'stream_identity_unverified','official_player_unverified',
@@ -267,6 +270,47 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
             publicationAuthority:false,providerJsMutationAllowed:false});
         }else if(!previous&&identityJoinByScope.size<512){
           identityJoinByScope.set(key,observation);
+        }
+      }
+    }
+    const visualAt = raw.indexOf('FIELD_NATIVE_VISUAL_REUSE_SUSPECT ');
+    if (visualAt >= 0) {
+      const v = fields(raw.slice(visualAt).trim());
+      const provider = String(v.provider || '').trim().toLowerCase();
+      const fixtureA = String(v.fixture_a || '').trim().toLowerCase();
+      const fixtureB = String(v.fixture_b || '').trim().toLowerCase();
+      const wholeRaw = String(v.whole_similarity || '');
+      const activeRaw = String(v.active_similarity || '');
+      if (/^[a-z0-9][a-z0-9_-]{0,80}$/.test(provider)
+          && /^[a-z0-9][a-z0-9-]{0,80}$/.test(fixtureA)
+          && /^[a-z0-9][a-z0-9-]{0,80}$/.test(fixtureB)
+          && fixtureA !== fixtureB
+          && /^(?:0|1)(?:\\.[0-9]{1,4})?$/.test(wholeRaw)
+          && /^(?:0|1)(?:\\.[0-9]{1,4})?$/.test(activeRaw)
+          && Number(wholeRaw) >= 0.97 && Number(wholeRaw) <= 1
+          && Number(activeRaw) >= 0.7 && Number(activeRaw) <= 1
+          && v.duration_equal === 'true' && v.proof_authority === 'false') {
+        const pair = [fixtureA, fixtureB].sort();
+        const key = [provider, ...pair].join('\\u0000');
+        const observation = {
+          client: 'tv', provider, fixtureA: pair[0], fixtureB: pair[1],
+          state: 'suspected_cross_work_visual_reuse',
+          wholeSimilarity: Number(wholeRaw), activeColorSimilarity: Number(activeRaw),
+          matchingReportedDuration: true, diagnosticOnly: true,
+          failureDomain: 'content_identity_unverified',
+          providerJsMutationAllowed: false, proofAuthority: false,
+          publicationAuthority: false, nativePlaybackAuthority: false,
+          rawAddressRetained: false,
+        };
+        const previous = visualReuseByPair.get(key);
+        if (!previous && visualReuseByPair.size < 256) {
+          visualReuseByPair.set(key, observation);
+        } else if (previous && JSON.stringify(previous) !== JSON.stringify(observation)) {
+          visualReuseByPair.set(key, {
+            ...observation, state: 'conflicting_visual_observations',
+            diagnosticOnly: true, providerJsMutationAllowed: false,
+            proofAuthority: false, publicationAuthority: false,
+          });
         }
       }
     }
@@ -1331,6 +1375,10 @@ const capabilityProbes = capabilityRows.map((row) => ({
   promotionEligibleFromReaderAlone: false,
 }));
 
+const nativeVisualReuseDiagnostics = [...visualReuseByPair.values()]
+  .sort((a, b) => a.provider.localeCompare(b.provider)
+    || a.fixtureA.localeCompare(b.fixtureA)
+    || a.fixtureB.localeCompare(b.fixtureB));
 const payload = {
   schemaVersion: 5,
   officialClientSha,
@@ -1371,6 +1419,9 @@ const payload = {
   nativeExecutionDiagnosticObserved: nativeExecutionDiagnostics.length,
   terminalTransportDiagnosticObserved: terminalTransportDiagnostics.length,
   nativeIdentityJoinObserved: nativeIdentityJoinDiagnostics.length,
+  nativeVisualReuseDiagnosticObserved: nativeVisualReuseDiagnostics.length,
+  nativeVisualReuseSuspected: nativeVisualReuseDiagnostics
+    .filter((row) => row.state === 'suspected_cross_work_visual_reuse').length,
   nativeIdentityJoinComplete: nativeIdentityJoinDiagnostics.filter((row)=>row.complete).length,
   nativeIdentityJoinIncomplete: nativeIdentityJoinDiagnostics.filter((row)=>!row.complete).length,
   prePlayerMediaRootTransitionObserved: prePlayerMediaRootTransitions.length,
@@ -1390,6 +1441,7 @@ const payload = {
   nativeExecutionDiagnostics,
   terminalTransportDiagnostics,
   nativeIdentityJoinDiagnostics,
+  nativeVisualReuseDiagnostics,
   prePlayerMediaRootTransitions,
   prePlayerFetchHostOutcomes,
   sourceScriptShapeDiagnostics,
@@ -1417,6 +1469,8 @@ const payload = {
     quickJsDiagnosticLearningAllowed: quickJsUnverifiedObservations.length > 0,
     quickJsDiagnosticProviderMutationAllowed: false,
     nativeTransportAmbiguityProviderMutationAllowed: false,
+    visualReuseDiagnosticProviderMutationAllowed: false,
+    visualReuseDiagnosticProofAuthority: false,
     nativeTransportDiagnosticLearningAllowed: nativeTransportAmbiguityFailures.length > 0,
     clientSelectionProviderJsMutationAllowed: false,
     providerLoadJsMutationAllowed: false,
