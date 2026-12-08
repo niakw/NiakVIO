@@ -672,6 +672,41 @@ def _planner_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
         "legacyCodeExecuted": False,
     }
     parent_sha, parent_authority = _candidate_parent_identity(candidate)
+    cross = candidate.get("brain_cross_wave_exploration_parent")
+    source_followup = (
+        cross.get("causalSuccessor")
+        if parent_authority == "sandbox-cross-wave-nonpublishable"
+        and isinstance(cross, dict) and isinstance(cross.get("causalSuccessor"), dict)
+        else {}
+    )
+    verified_followup = {}
+    if (
+        source_followup.get("profile") == "external_player_script_request_bootstrap_v1"
+        and source_followup.get("failureClass") == "media_extraction_gap"
+        and source_followup.get("sourceChildSha256") == parent_sha
+        and source_followup.get("deepestStage") == "player"
+        and source_followup.get("identitySafe") is True
+        and source_followup.get("proofAuthority") is False
+        and source_followup.get("publicationAuthority") is False
+        and re.fullmatch(r"[a-z][a-z0-9_]{0,95}",
+                         str(source_followup.get("sourceProfile") or ""))
+        and type(source_followup.get("sourceRound")) is int
+        and 0 < source_followup["sourceRound"] <= 100
+        and all(type(source_followup.get(field)) is int
+                and 0 < source_followup[field] <= 100000
+                for field in ("successfulPlayerResponseCount", "playerScriptResourceCount",
+                              "playerScriptResourceDelta"))
+        and source_followup["playerScriptResourceDelta"] <= source_followup["playerScriptResourceCount"]
+        and type(source_followup.get("externalScriptBootstrapRequestCount")) is int
+        and source_followup["externalScriptBootstrapRequestCount"] == 0
+    ):
+        verified_followup = {key: source_followup[key] for key in (
+            "profile", "failureClass", "sourceProfile", "sourceChildSha256",
+            "sourceRound", "deepestStage", "identitySafe",
+            "successfulPlayerResponseCount", "playerScriptResourceCount",
+            "playerScriptResourceDelta", "externalScriptBootstrapRequestCount",
+            "proofAuthority", "publicationAuthority",
+        )}
     provider_id = str(candidate.get("canonical_id") or candidate.get("upstream_id") or "")
     experience_prior = _provider_experience_prior(provider_id)
     return {
@@ -679,6 +714,7 @@ def _planner_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
         "upstream_id": _clip_text(candidate.get("upstream_id"), 160),
         "parentArtifactSha256": parent_sha,
         "parentAuthority": parent_authority,
+        **({"crossWaveCausalSuccessor": verified_followup} if verified_followup else {}),
         "metadata": {"supportedTypes": supported_types},
         **({"experiencePrior": experience_prior} if experience_prior else {}),
         "provider_base_reconstruction_required": candidate.get("provider_base_reconstruction_required") is True,

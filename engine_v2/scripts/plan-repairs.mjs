@@ -1411,6 +1411,32 @@ function buildPlan(item) {
   // profile and falsely appears to validate (or reject) the new architecture.
   // Ordinary production and Learning preserve their previous rotation policy.
   const forcePreferredProfile = stringValue(input.forcePreferredStrategy).toLowerCase();
+  // This is an inert, source-child-pinned observation emitted by the common
+  // Brain after a generated/explored HTML player. It only prioritizes ONE
+  // installed sandbox strategy; it cannot grant production/publication proof.
+  const crossWave = asRecord(candidate.crossWaveCausalSuccessor);
+  const crossWaveCausalReady = (
+    explorationMode && !learningMode
+    && stringValue(candidate.parentAuthority).toLowerCase() === "sandbox-cross-wave-nonpublishable"
+    && crossWave.profile === "external_player_script_request_bootstrap_v1"
+    && crossWave.failureClass === "media_extraction_gap"
+    && /^[a-z][a-z0-9_]{0,95}$/.test(stringValue(crossWave.sourceProfile))
+    && /^[0-9a-f]{64}$/.test(stringValue(candidate.parentArtifactSha256))
+    && crossWave.sourceChildSha256 === candidate.parentArtifactSha256
+    && Number.isInteger(crossWave.sourceRound) && crossWave.sourceRound > 0
+    && crossWave.deepestStage === "player"
+    && crossWave.identitySafe === true
+    && crossWave.proofAuthority === false
+    && crossWave.publicationAuthority === false
+    && Number.isInteger(crossWave.successfulPlayerResponseCount)
+    && crossWave.successfulPlayerResponseCount > 0
+    && Number.isInteger(crossWave.playerScriptResourceCount)
+    && crossWave.playerScriptResourceCount > 0
+    && Number.isInteger(crossWave.playerScriptResourceDelta)
+    && crossWave.playerScriptResourceDelta > 0
+    && crossWave.playerScriptResourceDelta <= crossWave.playerScriptResourceCount
+    && crossWave.externalScriptBootstrapRequestCount === 0
+  );
   const learningPreferredProfile = learningMode
     ? stringValue(input.learningPreferredStrategy).toLowerCase()
     : "";
@@ -1515,6 +1541,16 @@ function buildPlan(item) {
   // generations exhaust. postExhaustionStrategyHint still checks the current
   // implementation fingerprint and negative memory: exhausted *base* profiles
   // must not suppress a never-executed causally distinct successor.
+  const crossWaveCausalHint = (
+    crossWaveCausalReady && !forcePreferredProfile
+  )
+    ? postExhaustionStrategyHint(
+        "media_extraction_gap", causalFamilyMemoryMatches,
+        rotateEvery, crossWave.profile, sourceEligibility, providerAttemptMemory,
+      )
+    : { profile: "", method: "", index: -1 };
+  const crossWaveCausalSelected = Boolean(crossWaveCausalHint.profile);
+
   const learningPreferredEligible = (
     learningMode
     && Boolean(learningPreferredProfile)
@@ -1717,6 +1753,8 @@ function buildPlan(item) {
       ? structuredExperienceHint
       : forcePreferredSelectedEarly
         ? earlyForceHint
+        : crossWaveCausalSelected
+          ? crossWaveCausalHint
         : learningPreferredStrategySelectedEarly
           ? earlyLearningHint
           : immediateCausalMethodHint.profile
@@ -2036,6 +2074,9 @@ function buildPlan(item) {
     strategyEscalated,
     forcePreferredRequested: forcePreferredProfile,
     forcePreferredSelected,
+    crossWaveCausalReady,
+    crossWaveCausalSelected,
+    crossWaveCausalProfile: crossWaveCausalSelected ? stringValue(crossWaveCausalHint.profile) : "",
     // Source-pinned FORCE refusal attribution. All values are finite,
     // bounded scheduler metadata; no request URLs or provider bytes.
     forcePreferredCandidateInstalled: forcePreferredCandidateProfiles.includes(forcePreferredProfile),

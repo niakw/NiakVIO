@@ -130,6 +130,134 @@ def capture_cross_wave_exploration_parents(
     return out
 
 
+
+def attach_cross_wave_player_script_followups(
+    captured: dict[str, dict[str, Any]],
+    diagnostics: list[dict[str, Any]],
+    preferred_handoffs: dict[str, Any],
+) -> list[str]:
+    """Bind the Brain's *executed* HTML-player successor to exact child bytes.
+
+    This is one-hop hypothesis ordering, not a FORCE override or media proof.
+    A preferred label, historic parent, or staged JS alone is insufficient.
+    """
+    if not isinstance(preferred_handoffs, dict) or not isinstance(diagnostics, list):
+        return []
+    bound: list[str] = []
+    for provider, record in captured.items():
+        if not isinstance(record, dict):
+            continue
+        candidate = record.get("candidate")
+        payload = record.get("bytes")
+        hint = sanitize_followup_metadata(preferred_handoffs.get(provider))
+        if not isinstance(candidate, dict) or not isinstance(payload, (bytes, bytearray)) or not hint:
+            continue
+        if (
+            hint.get("profile") != "external_player_script_request_bootstrap_v1"
+            or hint.get("failureClass") != "media_extraction_gap"
+            or hint.get("reason") != "player_html_has_unfetched_same_origin_script_resources"
+            or hint.get("deepestStage") != "player"
+            or "html" not in (hint.get("playerResponseKinds") or [])
+            or "same_origin" not in (hint.get("playerScriptResourceOrigins") or [])
+            or hint.get("proofAuthority") is True
+            or hint.get("publicationAuthority") is True
+        ):
+            continue
+        source_profile = str(hint.get("sourceProfile") or "").strip().casefold()
+        if not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", source_profile):
+            continue
+        counts = (
+            "successfulPlayerResponseCount",
+            "successfulPlayerResponseDelta",
+            "playerScriptResourceCount",
+            "playerScriptResourceDelta",
+        )
+        if any(type(hint.get(key)) is not int or not 0 < hint[key] <= 100000 for key in counts):
+            continue
+        if (
+            type(hint.get("externalScriptBootstrapRequestCount")) is not int
+            or hint["externalScriptBootstrapRequestCount"] != 0
+            or hint["playerScriptResourceDelta"] > hint["playerScriptResourceCount"]
+        ):
+            continue
+        digest = hashlib.sha256(bytes(payload)).hexdigest()
+        if str(candidate.get("sha256") or "").casefold() != digest:
+            continue
+        marker = candidate.get("brain_cross_wave_exploration_parent")
+        if not isinstance(marker, dict) or marker.get("sandboxOnly") is not True:
+            continue
+        history = candidate.get("brain_exploration_history")
+        matches = []
+        for event in history if isinstance(history, list) else []:
+            if not isinstance(event, dict):
+                continue
+            network = event.get("network_execution")
+            delta = event.get("network_execution_delta")
+            if (
+                event.get("profile") != source_profile
+                or event.get("accepted") is not False
+                or event.get("explorationOnly") is not True
+                or not isinstance(network, dict) or not isinstance(delta, dict)
+                or network.get("deepestStage") != "player"
+                or "src_attribute" not in (network.get("playerScriptResourceLocations") or [])
+                or "same_origin" not in (network.get("playerScriptResourceOrigins") or [])
+                or type(network.get("externalScriptBootstrapRequestCount")) is not int
+                or network["externalScriptBootstrapRequestCount"] != 0
+                or any(network.get(key) != hint.get(key) for key in (
+                    "successfulPlayerResponseCount", "playerScriptResourceCount",
+                ))
+                or any(delta.get(key) != hint.get(key) for key in (
+                    "successfulPlayerResponseDelta", "playerScriptResourceDelta",
+                ))
+            ):
+                continue
+            before = event.get("identity_contradictions_before")
+            after = event.get("identity_contradictions_after")
+            if type(before) is not int or type(after) is not int or before < 0 or after < 0 or after > before:
+                continue
+            matches.append(event)
+        if len(matches) != 1:
+            continue
+        generated = [
+            row for row in diagnostics
+            if isinstance(row, dict)
+            and cid(row.get("provider")) == provider
+            and row.get("phase") == "attempts"
+            and row.get("status") == "generated"
+            and row.get("profile") == source_profile
+            and row.get("repairSha256") == digest
+        ]
+        explored = [
+            row for row in diagnostics
+            if isinstance(row, dict)
+            and cid(row.get("provider")) == provider
+            and row.get("phase") == "exploration_progress"
+            and row.get("profile") == source_profile
+            and row.get("repairSha256") == digest
+        ]
+        if len(generated) != 1 or len(explored) != 1:
+            continue
+        round_number = generated[0].get("round")
+        if type(round_number) is not int or round_number <= 0 or explored[0].get("round") != round_number:
+            continue
+        marker["causalSuccessor"] = {
+            "profile": "external_player_script_request_bootstrap_v1",
+            "failureClass": "media_extraction_gap",
+            "sourceProfile": source_profile,
+            "sourceChildSha256": digest,
+            "sourceRound": round_number,
+            "deepestStage": "player",
+            "successfulPlayerResponseCount": hint["successfulPlayerResponseCount"],
+            "playerScriptResourceCount": hint["playerScriptResourceCount"],
+            "playerScriptResourceDelta": hint["playerScriptResourceDelta"],
+            "externalScriptBootstrapRequestCount": 0,
+            "identitySafe": True,
+            "proofAuthority": False,
+            "publicationAuthority": False,
+        }
+        bound.append(provider)
+    return sorted(bound)
+
 def replayable_next_wave_parents(
     deferred: set[str],
     captured: dict[str, dict[str, Any]],
@@ -2621,6 +2749,19 @@ def main() -> int:
                     carryover_eligible,
                     source_wave=wave,
                 )
+                bound_successors = attach_cross_wave_player_script_followups(
+                    captured_carryover,
+                    brain_summary.get("attemptDiagnostics") or [],
+                    brain_summary.get("learningPreferredHandoffs") or {},
+                )
+                if bound_successors:
+                    print(
+                        "FIELD_PROVIDER_BRAIN_EXACT_CAUSAL_SUCCESSOR "
+                        f"wave={wave} providers={','.join(bound_successors)} "
+                        "profile=external_player_script_request_bootstrap_v1 "
+                        "source=generated-explored-exact-child publication=false",
+                        flush=True,
+                    )
                 sandbox_exploration_carryover.update(captured_carryover)
                 # Any captured child reached a nonpublishable frontier on exact
                 # bytes; it needs one retest even if the wave has NOT YET
