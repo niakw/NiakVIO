@@ -50,7 +50,7 @@ assert '"bodyKind":"form"' in source
 
 runner = r"""
 const vm=require('vm');
-const src=process.argv[2],calls=[];
+const src=process.argv[2],scenario=process.argv[3]||'html',calls=[];
 function H(type){return {get:(key)=>{key=String(key).toLowerCase();if(key==='content-type')return type;if(key==='content-disposition')return null;if(key==='set-cookie')return null;return null},getSetCookie:()=>[]}}
 function R(url,type,body){return {ok:true,status:200,url,headers:H(type),text:async()=>String(body||''),json:async()=>JSON.parse(String(body||'{}'))}}
 const sandbox={
@@ -61,6 +61,19 @@ const sandbox={
     if(url==='https://demo.example/engine/ajax/search.php'){
       if(method!=='POST') throw new Error('search was not POST');
       if(body!=='query=Fixture%20Movie&page=1') throw new Error('unexpected form body '+body);
+      if(scenario!=='html'){
+        const data={
+          mixed:{results:[
+            {title:'Unrelated Movie',year:2020,source:'https://cdn.example/wrong.m3u8'},
+            {title:'Fixture Movie',year:2018,source:'https://cdn.example/remake.m3u8'},
+            {title:'Fixture Movie',year:2020,source:'https://cdn.example/correct.m3u8'}
+          ]},
+          unrelated:{results:[{title:'Unrelated Movie',year:2020,source:'https://cdn.example/wrong.m3u8'}]},
+          unlabelled:{source:'https://cdn.example/unlabelled.m3u8'}
+        };
+        if(!Object.prototype.hasOwnProperty.call(data,scenario))throw new Error('unknown scenario '+scenario);
+        return R(url,'application/json',JSON.stringify(data[scenario]));
+      }
       return R(url,'text/html; charset=utf-8','<a href="/player/42">Fixture Movie 2020</a>');
     }
     if(url==='https://demo.example/player/42'){
@@ -91,6 +104,24 @@ with tempfile.TemporaryDirectory() as directory:
     )
     assert result.returncode == 0, result.stderr
     data = json.loads(result.stdout.strip())
+    # Execute the generated recovery runtime on *structured recipe responses*.
+    # This route bypassed the identity gate of runtime_response_salvage_v1.
+    variant_results = {}
+    for scenario in ("mixed", "unrelated", "unlabelled"):
+        execution = subprocess.run(
+            ["node", str(runner_path), source, scenario],
+            cwd=ROOT, capture_output=True, text=True, timeout=25,
+        )
+        assert execution.returncode == 0, (scenario, execution.stderr)
+        variant_results[scenario] = json.loads(execution.stdout.strip())
+
+assert [row["url"] for row in variant_results["mixed"]["rows"]] == [
+    "https://cdn.example/correct.m3u8"
+], variant_results["mixed"]
+assert variant_results["unrelated"]["rows"] == [], variant_results["unrelated"]
+assert [row["url"] for row in variant_results["unlabelled"]["rows"]] == [
+    "https://cdn.example/unlabelled.m3u8"
+], variant_results["unlabelled"]
 
 assert len(data["rows"]) == 1, data
 assert data["rows"][0]["url"] == "https://cdn.example/master.m3u8", data
