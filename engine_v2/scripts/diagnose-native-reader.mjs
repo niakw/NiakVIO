@@ -180,6 +180,7 @@ const sourceScriptShapeSeen = new Set();
 const transportTopologyByMedia = new Map();
 const independentTransportConflictByMedia = new Map();
 const identityJoinByScope = new Map();
+const nativeBuildBlockByScope = new Map();
 // Diagnostic-only correlation between enriched and minimal Node executions.
 // Neither URL similarity nor divergence is media/episode proof.
 const nodeContextRelationByScope = new Map();
@@ -195,6 +196,7 @@ const IDENTITY_JOIN_STAGES = new Set([
   'stream_identity_unverified','official_player_unverified',
   'terminal_transport_unverified','missing_sidecar',
   'missing_rotated_sidecar','conflicting_evidence','unclassified',
+  'environment_blocked_gradle_dependency_http_429',
 ]);
 function boundedIdentityJoinCount(value) {
   const str=String(value??'');
@@ -280,6 +282,35 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
           nodeContextRelationByScope.set(key,{...row,relation:'conflicting_context_evidence',
             exactUrlOverlap:null});
         }
+      }
+    }
+    // A compiler classpath HTTP 429 before PluginManager is an infra stop,
+    // never a stream or a provider JS mutation opportunity.
+    const buildAt=raw.indexOf('FIELD_NATIVE_BUILD_BLOCK ');
+    if(buildAt>=0) {
+      const f=fields(raw.slice(buildAt).trim());
+      const provider=String(f.provider||'').trim().toLowerCase();
+      const fixture=String(f.fixture||'').trim().toLowerCase();
+      if(f.client==='tv'&&/^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
+          &&/^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
+          &&f.phase==='gradle_dependency_resolution'
+          &&f.cause==='gradle_dependency_http_429'
+          &&f.provider_executed==='false'&&f.source==='actual_gradle_task'
+          &&f.proof_authority==='false'&&f.publication_authority==='false'
+          &&f.provider_mutation_allowed==='false'
+          &&f.raw_address_retained==='false') {
+        const key=identityJoinKey(sourceLogIndex,'tv',fixture,provider);
+        const row={client:'tv',fixture,provider,
+          phase:'gradle_dependency_resolution',
+          cause:'gradle_dependency_http_429',
+          providerExecuted:false,diagnosticOnly:true,
+          providerJsMutationAllowed:false,nativePlaybackAuthority:false,
+          proofAuthority:false,publicationAuthority:false,
+          rawAddressRetained:false};
+        // Duplicated/conflicting independent records do not create evidence.
+        if(!nativeBuildBlockByScope.has(key)&&nativeBuildBlockByScope.size<512)
+          nativeBuildBlockByScope.set(key,row);
+        else nativeBuildBlockByScope.set(key,null);
       }
     }
     const identityAt=raw.indexOf('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN ');
@@ -1184,6 +1215,14 @@ const providerLoadPriorities = [...loadGrouped.values()]
   .sort((a, b) => b.occurrences - a.occurrences || a.provider.localeCompare(b.provider));
 
 const nativeIdentityJoinDiagnostics=[...identityJoinByScope.values()];
+const nativeBuildEnvironmentBlockDiagnostics=[...nativeBuildBlockByScope.entries()]
+  .filter(([key,row])=>row!==null
+    && identityJoinByScope.get(key)?.complete===false
+    && identityJoinByScope.get(key)?.blockingStage===
+       'environment_blocked_gradle_dependency_http_429')
+  .map(([,row])=>row)
+  .sort((a,b)=>a.provider.localeCompare(b.provider)
+    ||a.fixture.localeCompare(b.fixture));
 const playerObservations = brainReaderRows.map((row) => ({
   provider: String(row.provider || '').toLowerCase(), client: row.client, fixture: row.fixture,
   // READY is only a reader-stage status, never correct-title/episode proof.
@@ -1470,6 +1509,7 @@ const payload = {
   nativeExecutionDiagnosticObserved: nativeExecutionDiagnostics.length,
   terminalTransportDiagnosticObserved: terminalTransportDiagnostics.length,
   nativeIdentityJoinObserved: nativeIdentityJoinDiagnostics.length,
+  nativeBuildEnvironmentBlockObserved: nativeBuildEnvironmentBlockDiagnostics.length,
   nativeNodeContextDiagnosticObserved: nativeNodeContextDiagnostics.length,
   nativeNodeContextExactUrlOverlapObserved: nativeNodeContextDiagnostics
     .filter((row)=>row.relation==='overlap_observed').length,
@@ -1498,6 +1538,7 @@ const payload = {
   nativeExecutionDiagnostics,
   terminalTransportDiagnostics,
   nativeIdentityJoinDiagnostics,
+  nativeBuildEnvironmentBlockDiagnostics,
   nativeVisualReuseDiagnostics,
   nativeNodeContextDiagnostics,
   nativeProofDebtTasks,
@@ -1529,6 +1570,8 @@ const payload = {
     quickJsDiagnosticProviderMutationAllowed: false,
     nativeTransportAmbiguityProviderMutationAllowed: false,
     proofDebtTaskProviderMutationAllowed: false,
+    nativeBuildEnvironmentBlockProviderMutationAllowed: false,
+    nativeBuildEnvironmentBlockPublicationAuthority: false,
     proofDebtTaskPublicationAuthority: false,
     nodeContextDiagnosticProviderMutationAllowed: false,
     nodeContextDiagnosticIdentityAuthority: false,
