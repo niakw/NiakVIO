@@ -57,8 +57,11 @@ assert "testedThisRun" in SCRIPT.read_text(encoding="utf-8")
 attempt_funnel = mod.brain_attempt_funnel({"waves": [{"batches": [{"brain": {
     "attemptDiagnostics": [
         {"provider": "controlled-one", "phase": "attempts", "status": "generated",
+         "round": 1, "profile": "adaptive_runtime_recovery",
          "parentSha256": "a" * 64, "repairSha256": "b" * 64},
-        {"provider": "controlled-one", "phase": "rejected", "status": "degraded",
+        {"provider": "controlled-one", "phase": "rejected", "status": "no_streams",
+         "round": 1, "profile": "adaptive_runtime_recovery",
+         "repairSha256": "b" * 64,
          "reasonCode": "required_category_playable_proof:movie"},
         {"provider": "controlled-two", "phase": "attempts", "status": "generated",
          "parentSha256": "", "repairSha256": "b" * 64},
@@ -68,14 +71,54 @@ attempt_funnel = mod.brain_attempt_funnel({"waves": [{"batches": [{"brain": {
 }}]}], "acceptedProgramCompiledProviders": [], "acceptedRepairCount": 0})
 assert attempt_funnel["generatedAttemptCount"] == 1, attempt_funnel
 assert attempt_funnel["generatedProviders"] == ["controlled-one"]
-assert attempt_funnel["rejectedAttemptCount"] == 2, attempt_funnel
+assert attempt_funnel["rejectedAttemptCount"] == 1, attempt_funnel
+assert attempt_funnel["unattributedRejectedAttemptCount"] == 1, attempt_funnel
 assert attempt_funnel["generatedAndRejectedProviders"] == ["controlled-one"]
-assert attempt_funnel["rejectedReasonCounts"] == {"other": 1, "required_category_playable_proof": 1}
+assert attempt_funnel["rejectedReasonCounts"] == {"required_category_playable_proof": 1}
 assert attempt_funnel["compiledProgramCount"] == 0
 assert attempt_funnel["validatedRepairCount"] == 0
 assert attempt_funnel["publicationAuthority"] is False
 assert "private.invalid" not in json.dumps(attempt_funnel)
 assert mod.brain_attempt_funnel({})["generatedAttemptCount"] == 0
+
+# A rejected no-streams child is a real executed negative only when its
+# exact generated digest, profile, round and provider identify that candidate.
+# Duplicates, wrong child hashes and unpinned legacy rejections cannot inflate
+# the cryptographically attributable counter or confer media proof.
+lineage = mod.brain_attempt_funnel({"waves": [{"batches": [{"brain": {
+    "attemptDiagnostics": [
+        {"provider": "sibling", "round": 2, "profile": "adaptive_runtime_recovery",
+         "phase": "attempts", "status": "generated",
+         "parentSha256": "c" * 64, "repairSha256": "d" * 64},
+        {"provider": "sibling", "round": 2, "profile": "adaptive_runtime_recovery",
+         "phase": "rejected", "status": "no_streams",
+         "repairSha256": "d" * 64, "reasonCode": "required_category_playable_proof"},
+        {"provider": "sibling", "round": 2, "profile": "adaptive_runtime_recovery",
+         "phase": "rejected", "status": "no_streams",
+         "repairSha256": "d" * 64, "reasonCode": "required_category_playable_proof"},
+        {"provider": "sibling", "round": 2, "profile": "adaptive_runtime_recovery",
+         "phase": "rejected", "status": "no_streams",
+         "repairSha256": "e" * 64, "reasonCode": "safety_gate"},
+        {"provider": "sibling", "round": 2, "profile": "adaptive_runtime_recovery",
+         "phase": "rejected", "status": "no_streams", "reasonCode": "safety_gate"},
+        {"provider": "sibling", "round": 3, "profile": "adaptive_runtime_recovery",
+         "phase": "rejected", "status": "no_streams",
+         "repairSha256": "d" * 64, "reasonCode": "safety_gate"},
+    ],
+}}]}], "acceptedRepairCount": 0})
+assert lineage["generatedAttemptCount"] == 1, lineage
+assert lineage["rejectedAttemptCount"] == 1, lineage
+assert lineage["unattributedRejectedAttemptCount"] == 3, lineage
+assert lineage["rejectedReasonCounts"] == {"required_category_playable_proof": 1}, lineage
+assert lineage["generatedAndRejectedProviders"] == ["sibling"], lineage
+assert lineage["validatedRepairCount"] == 0 and lineage["publicationAuthority"] is False
+# The Deep raw audit must expose the exact retested child hash so the shared
+# sanitizer can carry it to this funnel instead of inventing a linkage.
+deep_source = ROOT / "scripts" / "deep_repair_loop.py"
+if deep_source.is_file():
+    deep_text = deep_source.read_text(encoding="utf-8")
+    assert '"repair_sha256": str(candidate_variant.get("sha256") or "")' in deep_text
+
 
 status = {
     "repairQueue": ["a", "b"],

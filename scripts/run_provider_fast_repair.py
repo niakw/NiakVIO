@@ -135,21 +135,45 @@ def current_retest_validated(
     )
 
 def brain_attempt_funnel(brain: dict[str, Any]) -> dict[str, Any]:
-    """Summarize bounded exact-byte generations separately from acceptance.
+    """Report exact generated-to-retested rejection lineage, never acceptance.
 
-    Use only structural phases, canonical provider ids and allowlisted rejection
-    reasons. Never persist URLs, signatures, cookies or signed media addresses.
+    Historic Deep rows can lack the rejected child's SHA even when the
+    generated attempt had one. Such rows are *observed but unattributed*,
+    not silently dropped and not falsely linked to a different candidate.
     """
     generated: set[str] = set()
     rejected: set[str] = set()
     generated_events = 0
     rejected_events = 0
+    unattributed_rejections = 0
     rejected_reasons: dict[str, int] = {}
     allowed_reasons = {
         "required_category_playable_proof", "safety_gate",
         "identity_contradiction", "introduced_runtime_error",
         "inferior_to_selected_variant",
     }
+    evaluated_statuses = {
+        "healthy", "reachable", "no_streams", "blocked", "degraded",
+        "unavailable", "runtime_error", "provider_unreachable",
+    }
+
+    def identity(row: dict[str, Any], *, generated_phase: bool) -> tuple[str, int, str, str] | None:
+        provider = cid(row.get("provider"))
+        number = row.get("round")
+        profile = str(row.get("profile") or "").strip().casefold()
+        digest = str(row.get("repairSha256") or "").strip().casefold()
+        parent_digest = str(row.get("parentSha256") or "").strip().casefold()
+        if not (
+            provider and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,80}", provider)
+            and type(number) is int and 1 <= number <= 5
+            and re.fullmatch(r"[a-z][a-z0-9_]{0,79}", profile)
+            and re.fullmatch(r"[a-f0-9]{64}", digest)
+        ):
+            return None
+        if generated_phase and not re.fullmatch(r"[a-f0-9]{64}", parent_digest):
+            return None
+        return provider, number, profile, digest
+
     for wave in (brain.get("waves") or [])[:6]:
         if not isinstance(wave, dict):
             continue
@@ -157,33 +181,43 @@ def brain_attempt_funnel(brain: dict[str, Any]) -> dict[str, Any]:
             if not isinstance(batch, dict):
                 continue
             inner = batch.get("brain") if isinstance(batch.get("brain"), dict) else {}
-            for row in (inner.get("attemptDiagnostics") or [])[:400]:
-                if not isinstance(row, dict):
+            rows = [row for row in (inner.get("attemptDiagnostics") or [])[:400] if isinstance(row, dict)]
+            generated_keys: set[tuple[str, int, str, str]] = set()
+            for row in rows:
+                if row.get("phase") != "attempts" or row.get("status") != "generated":
                     continue
-                provider = cid(row.get("provider"))
-                phase = str(row.get("phase") or "")
-                status = str(row.get("status") or "")
-                if not provider or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,80}", provider):
+                key = identity(row, generated_phase=True)
+                if key is None or key in generated_keys:
                     continue
-                if phase == "attempts" and status == "generated":
-                    parent = str(row.get("parentSha256") or "")
-                    repair = str(row.get("repairSha256") or "")
-                    if not (re.fullmatch(r"[0-9a-f]{64}", parent)
-                            and re.fullmatch(r"[0-9a-f]{64}", repair)):
-                        continue
-                    generated.add(provider)
-                    generated_events += 1
-                elif phase == "rejected" and status == "degraded":
-                    rejected.add(provider)
-                    rejected_events += 1
-                    reason = str(row.get("reasonCode") or "").split(":", 1)[0]
-                    if reason not in allowed_reasons:
-                        reason = "other"
-                    rejected_reasons[reason] = rejected_reasons.get(reason, 0) + 1
+                generated_keys.add(key)
+                generated.add(key[0])
+                generated_events += 1
+            matched_rejections: set[tuple[str, int, str, str]] = set()
+            for row in rows:
+                if row.get("phase") != "rejected":
+                    continue
+                if str(row.get("status") or "").strip().casefold() not in evaluated_statuses:
+                    continue
+                key = identity(row, generated_phase=False)
+                if key is None or key not in generated_keys:
+                    # Do not infer identity from provider/profile/round alone.
+                    # Multiple candidate parents can share those labels.
+                    unattributed_rejections += 1
+                    continue
+                if key in matched_rejections:
+                    continue
+                matched_rejections.add(key)
+                rejected.add(key[0])
+                rejected_events += 1
+                reason = str(row.get("reasonCode") or "").split(":", 1)[0].strip().casefold()
+                if reason not in allowed_reasons:
+                    reason = "other"
+                rejected_reasons[reason] = rejected_reasons.get(reason, 0) + 1
     return {
         "generatedAttemptCount": generated_events,
         "generatedProviders": sorted(generated),
         "rejectedAttemptCount": rejected_events,
+        "unattributedRejectedAttemptCount": unattributed_rejections,
         "rejectedProviders": sorted(rejected),
         "rejectedReasonCounts": dict(sorted(rejected_reasons.items())),
         "generatedAndRejectedProviders": sorted(generated & rejected),

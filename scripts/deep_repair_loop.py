@@ -1009,6 +1009,10 @@ def main() -> int:
                         {
                             "parent_key": parent_key,
                             "repair_key": candidate_variant.get("key"),
+                            # The exact executed child and its parent must survive
+                            # sanitization, selection and later negative-memory audit.
+                            "parent_sha256": str((candidate_variant.get("runtime_repair") or {}).get("parent_sha256") or ""),
+                            "repair_sha256": str(candidate_variant.get("sha256") or ""),
                             "profile": (candidate_variant.get("runtime_repair") or {}).get("profile"),
                             "brain_plan": copy.deepcopy(candidate_variant.get("brain_repair_plan") or {}),
                             "status": result_variant.get("status"),
