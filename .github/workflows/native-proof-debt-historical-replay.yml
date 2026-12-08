@@ -151,5 +151,5 @@ jobs:
             | tee "$RUNNER_TEMP/pixelcopy-brain-replay.log"
           grep -Fq 'providers=2 fixtures=8' "$RUNNER_TEMP/pixelcopy-brain-replay.log"
           grep -Fq 'strict_joins_recomputed=8' "$RUNNER_TEMP/pixelcopy-brain-replay.log"
-          grep -Fq 'source_reprioritized=4' "$RUNNER_TEMP/pixelcopy-brain-replay.log"
-          echo "FIELD_NATIVE_PIXELCOPY_BRAIN_REPLAY real_native_artifacts=true old_native_bytes_pinned=true current_brain_replayed=true source_reprioritized=4 publication=false certified_repairs=0"
+          grep -Fq 'source_reprioritized=5' "$RUNNER_TEMP/pixelcopy-brain-replay.log"
+          echo "FIELD_NATIVE_PIXELCOPY_BRAIN_REPLAY real_native_artifacts=true old_native_bytes_pinned=true current_brain_replayed=true source_reprioritized=5 publication=false certified_repairs=0"
