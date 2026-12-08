@@ -125,6 +125,12 @@ ANALYSIS_STATUS=0
 node "$NIAKVIO/scripts/analyze_native_corpus_collection.cjs" "$FIXTURE" "$LOG" || ANALYSIS_STATUS=$?
 READER_STATUS=0
 node "$NIAKVIO/scripts/gate_native_reader_result.cjs" "$LOG" || READER_STATUS=$?
+if [[ "$TARGETED" == true ]]; then
+  python3 "$NIAKVIO/scripts/native_gradle_environment_probe.py" \
+    --gradle-log "$GRADLE_LOG" --fixture-log "$LOG" \
+    --fixture "$FIXTURE" --provider "${TARGET_PROVIDER,,}" \
+    --runtime-status "$RUNTIME_STATUS" | tee -a "$LOG"
+fi
 IDENTITY_JOIN_STATUS=0
 if [[ "$TARGETED" == true ]]; then
   if [[ -s "$IDENTITY_FILE" ]]; then
