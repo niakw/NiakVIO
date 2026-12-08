@@ -361,6 +361,14 @@ assert '"PROVIDERS - Remat Test"' in workflow
 assert '"PROVIDERS - Fast Brain Repair"' in workflow
 assert "automation/provider-fast-repair-summary.json" in workflow
 assert "Fast Repair must finish successfully to hand off negative evidence" in workflow
+# Explicit manual dispatch is still fail-closed in the source verifier. A
+# completed-but-cancelled or failed automatic Fast run has no safe negative
+# evidence to ingest; skip it before checkout rather than creating a false
+# failed Learning handoff. Remat partial diagnosis remains eligible.
+assert "github.event.workflow_run.name != 'PROVIDERS - Fast Brain Repair'" in workflow
+assert "github.event.workflow_run.conclusion == 'success'" in workflow
+assert "github.event_name == 'workflow_dispatch' || (" in workflow
+
 assert "workflow_dispatch:" in workflow and "source_run_id:" in workflow and "source_sha:" in workflow
 assert "FIELD_PROVIDER_REPAIR_LEARN_HANDOFF_SOURCE" in workflow
 assert "steps.source.outputs.run_id" in workflow
