@@ -2,6 +2,7 @@
 """Executable bytes do not become negative memory until their Bloc is exercised."""
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
