@@ -32,7 +32,7 @@ const repair = readJson(repairPath, {});
 const targetedLab = targetedLabPath
   ? readJson(targetedLabPath, {})
   : (isRecord(repair.targetedLab) ? repair.targetedLab : {});
-const targetedLabs = Array.isArray(targetedLab.providers)
+const allTargetedLabs = Array.isArray(targetedLab.providers)
   ? targetedLab.providers.filter(isRecord)
   : (targetedLab.providerId ? [targetedLab] : []);
 const diagnostics = readJson(path.join(root, 'diagnostics-report.json'), {});
@@ -55,6 +55,10 @@ const providerInScope = (value) => (
   activeProviderFilter.size === 0
   || activeProviderFilter.has(String(value || '').trim().toLowerCase().replaceAll('_', '-'))
 );
+// A targeted session can read global/persisted Lab observations, but only
+// selected providers may create proposals or active-session summary evidence.
+// The complete learning queue and experiment memory remain durable.
+const targetedLabs = allTargetedLabs.filter((row) => providerInScope(row?.providerId));
 const currentSkills = overrides.runtime_repair?.learned_skills ?? {};
 const learnedSkills = mergeLearnedSkills(previous.learnedSkills, currentSkills);
 const plans = repair.brain?.plans ?? {};
@@ -65,7 +69,15 @@ const maxMemory = Number.isFinite(configuredMemory) ? Math.max(1, Math.min(20000
 const repeatedThreshold = Number(policy.learningLab?.maxRepeatedFailedProfile || 2);
 
 const counts = new Map();
-for (const row of Object.values(plans)) {
+for (const [planKey, row] of Object.entries(plans)) {
+  const match = /^(?:published(?:-v[0-9]+)?|provider):([a-z0-9][a-z0-9_-]{0,127})$/i.exec(planKey);
+  const planProvider = String(
+    row?.providerId || row?.canonicalId || row?.canonical_id
+    || row?.upstream_id || (match ? match[1] : '')
+  ).trim();
+  // Never create a target-family skill from an unrelated plan. Unknown
+  // providers are intentionally ineligible when a target filter is present.
+  if (activeProviderFilter.size && (!planProvider || !providerInScope(planProvider))) continue;
   const failureClass = String(row?.failureClass ?? 'unknown_failure');
   if (failureClass === 'healthy') continue;
   counts.set(failureClass, (counts.get(failureClass) ?? 0) + 1);
@@ -292,6 +304,7 @@ if (unknown >= 3) proposals.push({
   proposal: 'Add stage evidence before adding another repair mutation; never use a generic provider fallback as diagnosis.',
 });
 for (const providerId of learningQueue.hiddenFailureProviders || []) {
+  if (!providerInScope(providerId)) continue;
   proposals.push({
     type: 'hidden_failure_discovered_by_learning',
     priority: 'high',

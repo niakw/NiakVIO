@@ -887,6 +887,55 @@ assert.deepEqual(scopedNativeProposal('test-provider', (payload) => {
   payload.providerReaderFailures[0].failureClasses.media_extraction_gap = true;
 }), [], 'boolean is not a recorded failure count');
 
+// Targeted Learning observations are current-session evidence. Historical
+// peer queue entries remain persisted but cannot generate target proposals.
+const scopedCohortRepair = path.join(tmp, 'cohort-repair.json');
+const scopedCohortQueue = path.join(tmp, 'cohort-queue.json');
+const scopedCohortLab = path.join(tmp, 'cohort-lab.json');
+write(scopedCohortRepair, { brain: { plans: {
+  'published:target-provider': { providerId: 'target-provider', failureClass: 'media_extraction_gap' },
+  'published:peer-one': { providerId: 'peer-one', failureClass: 'search_gap' },
+  'published:peer-two': { providerId: 'peer-two', failureClass: 'search_gap' },
+} }, rounds: [] });
+write(scopedCohortQueue, {
+  schemaVersion: 1, hiddenFailureProviders: ['target-provider', 'peer-one', 'peer-two'],
+  processedThisRun: [],
+});
+write(scopedCohortLab, { providers: [
+  { providerId: 'target-provider', status: 'unresolved', fixtureSlug: 'target-fixture',
+    clients: { tv: { verdict: 'runtime_empty', hiddenFailure: true } } },
+  { providerId: 'peer-one', status: 'unresolved', fixtureSlug: 'peer-fixture',
+    clients: { tv: { verdict: 'runtime_empty', hiddenFailure: true } } },
+] });
+function runScopedLearning(filter) {
+  const suffix = filter || 'all';
+  const scopedOutput = path.join(tmp, 'scoped-cohort-' + suffix);
+  const cli = [script, '--output-dir', scopedOutput,
+    '--repair-report', scopedCohortRepair,
+    '--learning-queue-state', scopedCohortQueue,
+    '--targeted-lab-summary', scopedCohortLab, '--overrides', overrides];
+  if (filter) cli.push('--provider-filter', filter);
+  const result = spawnSync(process.execPath, cli, {cwd: repo, encoding: 'utf8'});
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const state = JSON.parse(fs.readFileSync(path.join(scopedOutput, 'latest.json'), 'utf8'));
+  assert.equal(state.publicationAllowed, false);
+  assert.equal(state.productionWritesAllowed, false);
+  return state;
+}
+const cohortGlobal = runScopedLearning('');
+assert.equal(cohortGlobal.unresolvedFailureCounts.search_gap, 2);
+assert.equal(cohortGlobal.nativeFeedback.targetedLab.providerCount, 2);
+const cohortTarget = runScopedLearning('target-provider');
+assert.deepEqual(cohortTarget.unresolvedFailureCounts, {media_extraction_gap: 1});
+assert.deepEqual(cohortTarget.nativeFeedback.targetedLab.providers.map((x) => x.providerId), ['target-provider']);
+assert.ok(!cohortTarget.proposals.some((x) => x.providerId === 'peer-one' || x.providerId === 'peer-two'));
+assert.ok(!cohortTarget.proposals.some((x) => x.type === 'skill_candidate' && x.failureClass === 'search_gap'));
+assert.ok(cohortTarget.learningQueue.hiddenFailureProviders.includes('peer-one'), 'global queue retained');
+const cohortPeer = runScopedLearning('peer-one');
+assert.deepEqual(cohortPeer.unresolvedFailureCounts, {search_gap: 1});
+assert.deepEqual(cohortPeer.nativeFeedback.targetedLab.providers.map((x) => x.providerId), ['peer-one']);
+assert.ok(!cohortPeer.proposals.some((x) => x.providerId === 'target-provider'));
+
 console.log('learning lab positive/negative memory, native-reader-memory and backlog preservation tests passed');
 
 function write(file, value) {
