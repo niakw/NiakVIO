@@ -265,6 +265,7 @@ TV_HELPERS = PROBE_MODEL + r'''
     // black screenshots alone cannot convict a provider or decoder.
     // The bitmap stays in the test APK's private cache / private external files;
     // a source-scoped host exporter keeps just a bounded visual diagnostic.
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     private fun findTvOfficialPlayerSurface(root: android.view.View?): android.view.SurfaceView? {
         if (root == null) return null
         if (root is androidx.media3.ui.PlayerView) {
