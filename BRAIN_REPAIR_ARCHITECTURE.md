@@ -1,3 +1,31 @@
+### Controlled generated-child execution and real 67movies negative lineage (2026-12-08)
+
+Independent TestBench `48054592497` qualified current source's
+pre-sanitization refusal of forged proof and publication claims.
+TestBench `48055301196` compared **two real historical Fast ZIPs**
+(`48048881191`, `48050907647`) with no private network addresses:
+67movies generated and explored distinct exact child digests that reached
+an HTML player and recorded same-origin script resources, then failed
+to schedule their attested script-bootstrap successor in the following
+waves. Historical output remains **zero repairs**; the bytes of those
+experimental JS children were not retained in the inspected artifacts.
+
+TestBench `48055827932` then performed real-source
+Brain selection → Python plan snapshot → adaptive runtime options →
+runtime JS generation → Node syntax compilation → Node VM execution,
+against a **controlled** HTML player with same-origin script bootstrap
+and static source POST contract. The generated module produced the
+expected controlled HLS source, sent the intended method/body/referer
+and rejected unrelated cross-origin/login/comment requests. This
+demonstrates the *mechanism* can generate and execute an extractor,
+not 67movies service access, the correct movie/episode, native video
+decoding, or any production publication authority.
+
+Current-source three-provider Fast `48054589126` is the next
+strictly separate real production experiment. Its unobserved verdict
+must not be inferred from successful TestBench controls. Four
+production manifests and all published provider JS remain untouched.
+
 ### Source-child-bound causal successor before generic variants exhaust (2026-12-08)
 
 On real 67movies Fast artefacts `48048881191`/`48050907647`, Deep
