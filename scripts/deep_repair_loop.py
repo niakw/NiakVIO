@@ -902,8 +902,19 @@ def main() -> int:
                     accepted_total += 1
                     accepted_provider_id = str(updated_candidate.get("canonical_id") or updated_candidate.get("upstream_id") or "").casefold()
                     accepted_profile = str(repair_event.get("profile") or "")
-                    if accepted_provider_id and accepted_profile:
+                    # Provisional quick/playable improvement may remain an
+                    # experiment but must not persist a runtime auto-apply
+                    # profile. Only the exact identity-positive deep replay
+                    # may modify provider-overrides.json for subsequent runs.
+                    if accepted_provider_id and accepted_profile and durable_promotable:
                         accepted_profile_assignments.setdefault(accepted_provider_id, set()).add(accepted_profile)
+                    elif accepted_provider_id and accepted_profile:
+                        print(
+                            "FIELD_PROVIDER_BRAIN_PROVISIONAL_PROFILE "
+                            f"provider={accepted_provider_id} persisted=false "
+                            "reason=no_positive_content_identity_proof",
+                            flush=True,
+                        )
                     round_audit["accepted"].append(
                         {
                             "parent_key": parent_key,
