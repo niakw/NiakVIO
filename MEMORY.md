@@ -1,3 +1,9 @@
+## 2026-12-08 — Repair→Learning history typed counters, bounded prioritization
+
+- Found coercive counters in `scripts/provider_repair_learn_handoff_v1.py` and `scripts/rank_provider_repair_difficulty.py`: `int(... or 0)` could turn `True` into an historical observation, truncate floats, or terminate the workflow on malformed JSON.
+- Both paths now use `brain_counter_contract.typed_nonnegative_count`. Only native nonnegative JSON integers count; invalid prior history is zero while a new *observed* handoff is counted once. Valid counters remain capped at 20 attempts / 9999 observations. Tests cover malformed values and valid saturation in both existing producer/ranker suites.
+- No provider, client, ProviderBase or manifest changed; no proof, mutation, identity or publication gate relaxed. **0 newly repaired providers; 0 new proven Android TV playback**. Exact-SHA CI verdict must be checked after publication.
+
 ## 2026-12-08 — Causal capability proof and learned skill authority hardening
 
 - Found four branches of `scripts/brain_repair_runtime.py:strategy_causal_exercise_observed` converting network telemetry with `int(... or 0)`; this could treat `True` as one successful provider request/external-script fetch/continuation or truncate a fractional request count into positive evidence. [`7220815d`](https://github.com/niakw/NiakVIO/commit/7220815d78161554bbc9747bd81441f14222d888) reuses the already validated `brain_network_memory._strict_integer_telemetry`: malformed evidence -> `None` (unknown), explicit zero -> false, exact positive -> true. For dual continuation counts a single valid positive suffices; otherwise one invalid count prevents fabricated certainty. Tests exercise each mechanism with bool, fractions, wrong strings, infinities, arrays, objects and valid positives.

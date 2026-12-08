@@ -13,6 +13,19 @@ assert spec and spec.loader
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
+# A corrupt historical count never fabricates a Repair/Learning observation.
+from brain_counter_contract import typed_nonnegative_count
+for invalid in (None, True, False, 2.0, 2.5, "21", "bad", [], {}, -1):
+    assert typed_nonnegative_count(invalid, 9999) == 0, invalid
+assert typed_nonnegative_count(19, 9999) == 19
+assert typed_nonnegative_count(10000, 9999) == 9999
+try:
+    typed_nonnegative_count(1, True)
+except ValueError:
+    pass
+else:
+    raise AssertionError("boolean limit cannot become a bound")
+
 base = {
     "schemaVersion": 1,
     "providers": {
@@ -42,6 +55,23 @@ with tempfile.TemporaryDirectory() as td:
     module.write(path, merged)
     assert module.load(path)["providerCount"] == 3
 
+
+# Quarantine malformed persisted counters, but count the actual new
+# targeted handoff once. Malformed requested attempts do not become proof.
+for malformed in (True, False, 3.5, 3.0, "500", "bad", [], {}, None, -5):
+    prior = {"providers": {"fresh": {"repairObservations": malformed}}}
+    run = {"targetedProviders": ["fresh"], "verifiedProviders": [],
+           "maxAttemptsPerTask": malformed}
+    got = module.merge_summary(prior, run, run_id="321")["providers"]["fresh"]
+    assert got["repairObservations"] == 1, malformed
+    assert got["lastRepairAttemptsPerTask"] == 0, malformed
+    assert got["publicationAllowed"] is False
+bounded = module.merge_summary(
+    {"providers": {"fresh": {"repairObservations": 9999}}},
+    {"targetedProviders": ["fresh"], "maxAttemptsPerTask": 500},
+)["providers"]["fresh"]
+assert bounded["repairObservations"] == 9999
+assert bounded["lastRepairAttemptsPerTask"] == 20
 
 fast_summary = {
     "sourceCensusRunId": "run-current",

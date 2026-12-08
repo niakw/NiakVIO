@@ -1,3 +1,7 @@
+### Typed Repair→Learning handoff observation counters
+
+`provider_repair_learn_handoff_v1.py` and advisory `rank_provider_repair_difficulty.py` use a shared bounded, **typed** counter contract, not `int(... or 0)`. Native nonnegative JSON integers alone can count historical observations; booleans, floats (including integral floats), numeric strings, negatives, and structured input represent zero. Valid values saturate at 20 attempts and 9999 observations. An invalid previous count does not stop counting the one newly observed handoff. This prevents false history penalties and malformed-JSON crashes but cannot prove a repaired provider, film identity, client decoding or publication authority. Regression tests: `tests/provider_repair_learn_handoff_v1_test.py` and `tests/provider_repair_difficulty_test.py`.
+
 ### Causal strategy activity and transferable Learning skill must not be coerced
 
 An executed candidate is not necessarily a causally exercised candidate. For

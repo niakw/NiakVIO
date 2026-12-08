@@ -17,6 +17,7 @@ from typing import Any
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
+from brain_counter_contract import typed_nonnegative_count
 from brain_causal_followup import sanitize_followup_metadata
 from export_retest_brain_evidence import current_sha256
 
@@ -152,7 +153,7 @@ def merge_summary(
     else:
         learn_owned = deferred | remaining
     lost = lost_lanes(summary)
-    attempts = max(0, min(int(summary.get("maxAttemptsPerTask") or 0), 20))
+    attempts = typed_nonnegative_count(summary.get("maxAttemptsPerTask"), 20)
 
     for provider in targeted:
         # Even an explicitly empty Fast handoff is authoritative. The previous
@@ -173,7 +174,7 @@ def merge_summary(
             providers.pop(provider, None)
             continue
         prior = providers.get(provider) if isinstance(providers.get(provider), dict) else {}
-        observations = max(0, min(int(prior.get("repairObservations") or 0) + 1, 9999))
+        observations = min(typed_nonnegative_count(prior.get("repairObservations"), 9999) + 1, 9999)
         if provider_lost_lanes:
             reason = "lost-upstream-positive"
         elif remat_summary and provider in remat_learn:

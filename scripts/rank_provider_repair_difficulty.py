@@ -4,10 +4,16 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+from brain_counter_contract import typed_nonnegative_count
+
 BASE = {"FULL OK": 1, "CANDIDATE OK": 3, "PROOF REFRESH REQUIRED": 3,
         "REGRESSION PROVIDER JS": 5, "CHAIN REACHED": 5, "ROUTE PROVEN": 5,
         "REGRESSION PROVIDER": 6, "NO PROOF": 6, "HARNESS MISMATCH": 7,
@@ -122,7 +128,7 @@ def rank(census: dict[str, Any], plan: dict[str, Any], handoff: dict[str, Any], 
         seen.add(provider)
         historical = memory.get(provider) if isinstance(memory.get(provider), dict) else {}
         proof = proofs.get(provider) if isinstance(proofs.get(provider), dict) else {}
-        old_count = max(0, int(historical.get("repairObservations") or 0))
+        old_count = typed_nonnegative_count(historical.get("repairObservations"), 9999)
         score = grade(source, old_count, proof)
         method = action(source, proof)
         rows.append({

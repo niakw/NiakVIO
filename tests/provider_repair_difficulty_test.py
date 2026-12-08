@@ -29,6 +29,25 @@ assert mod.grade({"status":"DISABLED"}) >= 8
 assert mod.grade({"status":"FULL OK"}) == 1
 assert mod.grade({"status":"CHAIN REACHED"},proof={"kind":"provisional_quick"}) <= 4
 assert "sourceCensusSha" in data and len(data["sourceCensusSha"]) == 40
+# Difficulty is advisory; malformed historical observations cannot
+# falsely penalize providers or break scoring of the entire cohort.
+base_census = {"runId": "123", "triggerSha": "a" * 40,
+               "repairQueue": ["demo"], "brainQueue": [],
+               "providers": [{"provider": "demo", "status": "NO PROOF",
+                              "dominantIssue": "provider_network_zero_result",
+                              "testedThisRun": True}]}
+base_plan = {"sourceRunId": "123", "sourceTriggerSha": "a" * 40, "groups": []}
+for invalid in (True, False, 2.0, 2.5, "500", "junk", [], {}, None, -7):
+    history = {"providers": {"demo": {"repairObservations": invalid}}}
+    test_row = mod.rank(base_census, base_plan, history, {})["providers"][0]
+    assert test_row["historicalRepairObservations"] == 0, invalid
+    assert test_row["difficulty"] == mod.grade(base_census["providers"][0], 0), invalid
+    assert test_row["certifiedNewRepair"] is False
+good = mod.rank(base_census, base_plan,
+                {"providers": {"demo": {"repairObservations": 500}}}, {})["providers"][0]
+assert good["historicalRepairObservations"] == 500
+assert good["difficulty"] >= test_row["difficulty"]
+
 snapshot = load("automation/provider-repair-difficulty-latest.json")
 # A census may commit asynchronously after this particular code SHA.
 # Fast Repair correctly falls back to fresh census scoring until the next
