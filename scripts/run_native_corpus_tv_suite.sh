@@ -306,6 +306,11 @@ PY
       fi
     done
     echo "FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT client=tv fixture=$fixture frames=$capture_frames source=inside_production_player proof_authority=false" | tee -a "$LOG"
+  # SurfaceView buffer provenance requires an exact official in-activity
+  # PixelCopy receipt AND CRC-validated private PNG export. A black window
+  # screenshot alone is not a verdict on a hardware video surface.
+  python3 "$NIAKVIO/scripts/native_tv_surface_ownership.py" \
+    --log "$LOG" --folder "$FRONT_DIR" --fixture "$fixture" | tee -a "$LOG"
   fi
 
   # The normal logcat filter records only explicit structured native markers.
