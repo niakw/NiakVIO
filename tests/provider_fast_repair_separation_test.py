@@ -339,7 +339,14 @@ assert "causal_census_jq=" in workflow
 assert 'old_census" = "$new_census"' in workflow
 assert ".github/triggers/provider-fast-repair.json; then" in workflow
 assert workflow.index("skipped=no_executable_or_causal_evidence_drift") < workflow.index("requeue_target_provider=")
-assert "workflow_run" not in workflow
+# Never allow a workflow_run event to re-trigger a zero-progress Fast Repair.
+# The workflow may legitimately query .workflow_runs[] to avoid overlapping
+# native TV sessions; only an actual event trigger would create this loop.
+trigger_section = workflow.split("\non:\n", 1)[1].split("\npermissions:\n", 1)[0]
+assert "workflow_run:" not in trigger_section
+assert "workflow_dispatch:" in trigger_section
+assert "\n  push:\n" in trigger_section
+assert '.workflow_runs[]' in workflow
 early = (ROOT / "scripts/early_fast_repair_preflight.sh").read_text(encoding="utf-8")
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_REQUEUE" in early
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_CANCEL" in early
