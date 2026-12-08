@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-08",
   "policy": "Positive rows are retained only when an official Nuvio native reader reached a healthy player state for the exact provider/fixture/device. Missing cells mean no positive proof has been retained yet, not a failure.",
   "fixtures": {
     "sinners-movie": {
@@ -62,9 +62,29 @@
     "joker-2019": {
       "label": "Joker 2019",
       "mediaType": "movie"
+    },
+    "sword-art-online-2012-s01e01": {
+      "label": "Sword Art Online 2012 S01E01",
+      "mediaType": "anime"
+    },
+    "attack-on-titan-2013-s01e01": {
+      "label": "Attack On Titan 2013 S01E01",
+      "mediaType": "anime"
     }
   },
   "proofs": [
+    {
+      "provider": "neko-sama",
+      "fixture": "attack-on-titan-2013-s01e01",
+      "mediaType": "anime",
+      "devices": {
+        "tv": {
+          "verifiedAt": "2026-12-08",
+          "runId": "48063514670",
+          "source": "official-native-reader"
+        }
+      }
+    },
     {
       "provider": "animezey",
       "fixture": "breaking-bad-s01e01",
@@ -512,6 +532,18 @@
       "devices": {
         "tv": {
           "verifiedAt": "2026-08-22",
+          "source": "official-native-reader"
+        }
+      }
+    },
+    {
+      "provider": "french-manga",
+      "fixture": "sword-art-online-2012-s01e01",
+      "mediaType": "anime",
+      "devices": {
+        "tv": {
+          "verifiedAt": "2026-12-08",
+          "runId": "48063514670",
           "source": "official-native-reader"
         }
       }
