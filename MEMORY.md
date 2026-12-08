@@ -1,3 +1,10 @@
+## 2026-12-08 — French-Manga SOURCE-PINNED NuvioTV playback qualification handoff
+
+- One-provider Fast Brain [47970134151](https://github.com/niakw/NiakVIO/actions/runs/47970134151) on `c16a2ebd` passed preflight, loaded 45 skills and 4043 negative experiments, ran native-independent Node Deep `french-manga` `healthy score=100 fixtures=1 streams=1 runtime_errors=0`. It generated **0 mutations**, compiled **0 programs**, validated **0 repairs**, and classified `proofValidationOnlyProviders=[french-manga]`, `remainingProviders=[]`, `learningHandoffProviders=[]`; `noProgressReason=no_new_repair_experiment`. This was correct no-patch behavior but a missing player-proof handoff. Fast evidence-only main commit `0c937b08` is separate from the tested code/source SHA.
+- External advice in Fast was correctly excluded: persisted Brain guidance was from `2a58bd44`, not validated `e24a7077`; persistent Learning fallback had unsafe global Core drift after `global_stream_identity_v1.py`. Do **not** disable these source/guidance checks or call a zero-mutation workflow a product success.
+- Triggered official `NATIVE - Device Corpus Tests` via `.github/triggers/native-residential-transport-targeted.json` for exactly `french-manga` + `jujutsu-kaisen-s01e01`, `device=tv`, normal native client transport, `candidateRematerialize=false`, exact trigger HEAD as source. Require TV registered provider selection, correct season/episode, terminal media, decoded image and language/audio/subtitle validation before any quality claim. This is a **request**, not yet native execution proof or certified repair.
+- Concurrent provider projection changes may supersede earlier source runs; retain exact SHAs and never merge stale evidence silently.
+
 ## 2026-12-08 — Fast Brain preflight rejects canonical post-Repair census run ID
 
 - Source-pinned [Fast Repair run 47969829725](https://github.com/niakw/NiakVIO/actions/runs/47969829725) on `b7a4147b` failed at `Validate fast lane contracts` in `tests/provider_repair_difficulty_test.py`, before any French-Manga mutation or provider execution: `rank_provider_repair_difficulty.py:101 ValueError: census run/sha missing or invalid`.
