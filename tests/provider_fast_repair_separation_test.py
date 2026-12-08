@@ -354,6 +354,16 @@ assert 'status=$native_status&per_page=100' in workflow
 assert 'reason=native-run-inventory-unavailable' in workflow
 assert 'reason=native-run-inventory-invalid' in workflow
 early = (ROOT / "scripts/early_fast_repair_preflight.sh").read_text(encoding="utf-8")
+# The native fixture sampler is an independent official-client diagnostic,
+# not an executable Brain Repair source. Its own native run is source-pinned.
+# A native-only sampling edit must not discard a completed zero-accepted Fast
+# portfolio run or manufacture a new repair experiment.
+neutral_native_path = ":(exclude)scripts/run_native_corpus_tv_suite.sh"
+assert neutral_native_path in early, "preflight must ignore native-only fixture sampling"
+assert neutral_native_path in workflow, "late Fast requeue must agree with preflight"
+assert "scripts" in early and "engine_v2" in early
+assert "scripts " in workflow and "engine_v2 providers" in workflow
+
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_REQUEUE" in early
 assert "FIELD_PROVIDER_FAST_REPAIR_EARLY_CANCEL" in early
 assert 'gh workflow run provider-fast-repair.yml' in early

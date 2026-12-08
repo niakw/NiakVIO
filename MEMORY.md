@@ -1,3 +1,9 @@
+## 2026-12-08 — Avoid spurious Fast Brain reruns on unrelated native sampling changes
+
+- Observed the first **9-provider** Fast Repair execution: 9 actually processed in 3 waves, 0 accepted/compiled candidates, **0 validated repairs**, 8 routed to Learning, one French-Manga proof-only native case. A workflow success represented completed diagnostics, **not** functioning media. An overlapping main edit made late publication requeue rather than persist its negative-learning evidence.
+- Found both the early Fast preflight and the late Fast stale gate treated every file under `scripts/` as Brain executable drift. A change to `scripts/run_native_corpus_tv_suite.sh` (which only changes official Android TV fixture selection) therefore invalidated a completed Brain cohort. Both checks now exclude that **one independently source-pinned native fixture sampler**, while retaining all genuine Brain, Core, provider, manifest and causal evidence drift checks. The code/source identity gates remain intact where they prove tested bytes.
+- No proof gates relaxed and no manifests/providers changed. Late Fast results must still be individually checked; preserve zero validated repairs until playback is independently proven.
+
 ## 2026-12-08 — Targeted official TV corpus samples at least two canonical fixtures
 
 - During multi-provider native preparation, found that `run_native_corpus_tv_suite.sh` used `rotating_corpus.py ... --count-per-lane 1` for *all* scopes; for an anime-only target the canonical selector could execute just one anime episode, defeating cross-title validation.

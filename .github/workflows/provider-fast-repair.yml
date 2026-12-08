@@ -528,7 +528,8 @@ jobs:
             if [ "$publication_allowed" != "true" ] &&
                git merge-base --is-ancestor "$GITHUB_SHA" "$remote_main" &&
                git diff --quiet "$GITHUB_SHA" "$remote_main" -- \
-                 scripts engine_v2 providers provider-bases provider-overrides.json \
+                 scripts ':(exclude)scripts/run_native_corpus_tv_suite.sh' \
+                 engine_v2 providers provider-bases provider-overrides.json \
                  manifest.json provider-v3-materialization.json \
                  automation/brain-repair-memory.json \
                  automation/brain-positive-program-memory.json \

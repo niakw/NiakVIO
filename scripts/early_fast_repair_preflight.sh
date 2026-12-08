@@ -13,8 +13,11 @@ if [ "$remote_main" = "$GITHUB_SHA" ]; then
   exit 0
 fi
 
+# Android TV corpus sampling does not change Fast Brain executable behavior.
+# Keep native proof scoped to its own pinned client run, not a new Brain replay.
 executable_paths=(
   scripts
+  ':(exclude)scripts/run_native_corpus_tv_suite.sh'
   engine_v2
   providers
   provider-bases
