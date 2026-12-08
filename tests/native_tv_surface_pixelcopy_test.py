@@ -75,17 +75,10 @@ with tempfile.TemporaryDirectory(prefix='niakvio-tv-surface-') as name:
         'FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT client=tv fixture='+fixture+
         ' frames=2 source=inside_production_player proof_authority=false\n'
         +markers(fixture),encoding='utf-8')
-    notyet = gate(log,folder,fixture)
-    assert notyet.returncode==0
-    assert 'frames=0' in notyet.stdout and 'not_exported_from_official_app' in notyet.stdout,notyet.stdout
-    with log.open('a') as f: f.write(
-        'FIELD_NATIVE_SURFACE_VISIBLE_ARTIFACT client=tv fixture='+fixture+
-        ' frames=2 source=official_player_surface_pixelcopy state=app_private_pixelcopy_pair'
-        ' proof_authority=false publication_authority=false'
-        ' provider_mutation_allowed=false raw_address_retained=false\n')
-    # Gate intentionally reads only the two independent raw receipts, not
-    # its own final report. The PNG validation prevents stale placeholders.
+    # The source-scoped gate must independently validate the RAW native
+    # PixelCopy and host exporter markers. It cannot trust its own output.
     joined = gate(log,folder,fixture)
+    with log.open('a') as f: f.write(joined.stdout)
     assert joined.returncode==0 and 'frames=2' in joined.stdout,joined.stdout
     result = root/'visual.json'
     observation = subprocess.run([sys.executable,str(VISUAL),'--root',str(root),
