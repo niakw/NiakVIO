@@ -44,7 +44,32 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
   const tasks=new Map();
   function add(row) {
     const key=[row.client,row.provider,row.fixture,row.kind].join('\0');
-    if(!tasks.has(key)&&tasks.size<max)tasks.set(key,row);
+    const before=tasks.get(key);
+    if(before&&before.blockedStage!==row.blockedStage) {
+      // Conflicting native attempts cannot be resolved by record order.
+      tasks.set(key,{...row,blockedStage:'conflicting_evidence',
+        contextRelation:'conflicting_context_evidence',
+        nextEvidenceTool:'identity_provenance_reconciliation'});
+    } else if(!before&&tasks.size<max)tasks.set(key,row);
+  }
+  // Strong cross-work visual suspicion is the first evidence task when the
+  // bounded task budget is tight; no extra authority is gained.
+  for(const row of Array.isArray(visualRows)?visualRows:[]) {
+    if(row?.state!=='suspected_cross_work_visual_reuse')continue;
+    const provider=scope(row?.provider,SAFE_PROVIDER);
+    const first=scope(row?.fixtureA,SAFE_FIXTURE),second=scope(row?.fixtureB,SAFE_FIXTURE);
+    if(!provider||!first||!second||first===second)continue;
+    const [fixtureA,fixtureB]=[first,second].sort();
+    add({
+      client:'tv',provider,fixture:fixtureA,fixtureB,
+      kind:'suspected_cross_work_visual_reuse',
+      blockedStage:'stream_identity_unverified',contextRelation:'not_applicable',
+      nextEvidenceTool:'cross_work_segment_and_frame_identity',
+      evidenceAuthority:'diagnostic_only',causalHypothesisStatus:'unproven',
+      providerJsMutationAllowed:false,proofAuthority:false,
+      nativePlaybackAuthority:false,publicationAuthority:false,
+      rawAddressRetained:false,
+    });
   }
   for(const row of Array.isArray(identityRows)?identityRows:[]) {
     const provider=scope(row?.provider,SAFE_PROVIDER);
@@ -63,23 +88,7 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
       rawAddressRetained:false,
     });
   }
-  for(const row of Array.isArray(visualRows)?visualRows:[]) {
-    if(row?.state!=='suspected_cross_work_visual_reuse')continue;
-    const provider=scope(row?.provider,SAFE_PROVIDER);
-    const first=scope(row?.fixtureA,SAFE_FIXTURE),second=scope(row?.fixtureB,SAFE_FIXTURE);
-    if(!provider||!first||!second||first===second)continue;
-    const [fixtureA,fixtureB]=[first,second].sort();
-    add({
-      client:'tv',provider,fixture:fixtureA,fixtureB,
-      kind:'suspected_cross_work_visual_reuse',
-      blockedStage:'stream_identity_unverified',contextRelation:'not_applicable',
-      nextEvidenceTool:'cross_work_segment_and_frame_identity',
-      evidenceAuthority:'diagnostic_only',causalHypothesisStatus:'unproven',
-      providerJsMutationAllowed:false,proofAuthority:false,
-      nativePlaybackAuthority:false,publicationAuthority:false,
-      rawAddressRetained:false,
-    });
-  }
+
   return [...tasks.values()].sort((a,b)=>
     (a.kind==='suspected_cross_work_visual_reuse'?0:1)-
     (b.kind==='suspected_cross_work_visual_reuse'?0:1)
