@@ -21,6 +21,7 @@ status={
 }
 report={
     "resumeRecommended":True,"sourceCensusRunId":"10-pre-repair",
+    "timeBudgetExhausted":True,
     "selectedProviders":["a","b","c","d"],"processedProviders":["a","b"],
     "unvisitedProviders":["c","d"],
 }
@@ -30,6 +31,48 @@ assert targets==["c","d"] and reason=="resume-current-unvisited",(targets,reason
 resolved={**status,"repairQueue":["a","b","d","new"]}
 targets,reason=mod.select_resume_targets(resolved,report)
 assert targets==["d"] and reason=="resume-current-unvisited",(targets,reason)
+
+# Fast Repair can reach its strict causal-family wave cap while an unvisited
+# sibling remains. This is coverage debt, not a failed/accepted provider and
+# not a reason to run already-visited representatives again.
+wave_capped={
+    **report,
+    "timeBudgetExhausted":False,
+    "strictWaveCap":True,
+    "requestedWaves":3,
+    "effectiveWaves":3,
+    "noProgressReason":"unvisited_provider_wave_cap",
+}
+wave_status={
+    **status,
+    "lastRepairAttempt":{
+        **status["lastRepairAttempt"],
+        "timeBudgetExhausted":False,
+        "noProgressReason":"unvisited_provider_wave_cap",
+    },
+}
+targets,reason=mod.select_resume_targets(wave_status,wave_capped)
+assert targets==["c","d"] and reason=="resume-current-unvisited",(targets,reason)
+for bad in (
+    {**wave_capped,"strictWaveCap":False},
+    {**wave_capped,"requestedWaves":4},
+    {**wave_capped,"effectiveWaves":False},
+    {**wave_capped,"requestedWaves":True},
+    {**wave_capped,"noProgressReason":"experiment_variants_exhausted"},
+    {**wave_capped,"timeBudgetExhausted":True},
+    {**wave_capped,"unvisitedProviders":["a"]},
+    {**wave_capped,"resumeRecommended":False},
+):
+    targets,_=mod.select_resume_targets(wave_status,bad)
+    assert targets==[],(bad,targets)
+targets,_=mod.select_resume_targets(
+    {**wave_status,"lastRepairAttempt":{**wave_status["lastRepairAttempt"],
+      "noProgressReason":"experiment_variants_exhausted"}},
+    wave_capped,
+)
+assert targets==[],targets
+targets,_=mod.select_resume_targets(status,wave_capped)
+assert targets==[],targets
 
 for bad in (
     {**report,"resumeRecommended":False},
