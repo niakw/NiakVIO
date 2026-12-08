@@ -29,6 +29,15 @@ for(const forged of [true,false,'6000',Number.NaN,Infinity,-20,0]){
  assert.equal(check({...base,expectedSeconds:forged,playedSeconds:6000}).status,'unknown');
 }
 assert.equal(check({...base,playedSeconds:6000,mediaType:'bogus'}).status,'candidate');
+const {streamIdentity}=require('../scripts/nuvio_client_lab.cjs');
+// A provider's generic 1080p label plus a TMDB/request-injected description
+// looks like a title match; stripping the description MUST remove eligibility.
+const movieFixture={title:'Quantum Harbor',mediaType:'movie',expectedDurationMinutes:100};
+const requestDescriptionOnly={title:'1080p',description:'Quantum Harbor',
+ url:'https://cdn.example/hls/master.m3u8'};
+assert.equal(streamIdentity(requestDescriptionOnly,movieFixture).reason,'expected_title_alias');
+assert.equal(streamIdentity({...requestDescriptionOnly,description:'',sourceDescription:''},movieFixture).status,'unknown');
+assert.equal(check({...base,playedSeconds:6000,titleMatched:false}).status,'unknown');
 // Exercise the SAME strict gate used by official-TV replay, not a copied
 // predicate. No fake HTML or TMDB labels are treated as source evidence.
 const root=path.resolve(__dirname,'..');
