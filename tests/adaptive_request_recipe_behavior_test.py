@@ -95,7 +95,11 @@ const sandbox={
           unlabelled:{source:'https://cdn.example/unlabelled.m3u8'},
           unrelated_id:{results:[{title:'Unrelated Movie',year:2020,id:'bad42'}]},
           wrong_year_id:{results:[{title:'Fixture Movie',year:2018,id:'remake42'}]},
-          matching_id:{results:[{title:'Fixture Movie',year:2020,id:'right42'}]}
+          matching_id:{results:[{title:'Fixture Movie',year:2020,id:'right42'}]},
+          sequel_id:{results:[{title:'Fixture Movie 2',year:2020,id:'sequel42'}]},
+          sequel_source:{results:[{title:'Fixture Movie Returns',year:2020,source:'https://cdn.example/wrong.m3u8'}]},
+          quality_label:{results:[{title:'Fixture Movie VF 1080p',year:2020,source:'https://cdn.example/correct.m3u8'}]},
+          year_label:{results:[{title:'Fixture Movie (2020)',year:2020,source:'https://cdn.example/correct.m3u8'}]}
         };
         if(!Object.prototype.hasOwnProperty.call(data,scenario))throw new Error('unknown scenario '+scenario);
         return R(url,'application/json',JSON.stringify(data[scenario]));
@@ -139,7 +143,7 @@ with tempfile.TemporaryDirectory() as directory:
     # Execute the generated recovery runtime on *structured recipe responses*.
     # This route bypassed the identity gate of runtime_response_salvage_v1.
     variant_results = {}
-    for scenario in ("mixed", "unrelated", "unlabelled"):
+    for scenario in ("mixed", "unrelated", "unlabelled", "sequel_source", "quality_label", "year_label"):
         execution = subprocess.run(
             ["node", str(runner_path), source, scenario],
             cwd=ROOT, capture_output=True, text=True, timeout=25,
@@ -149,7 +153,7 @@ with tempfile.TemporaryDirectory() as directory:
     # Two-step search -> ID-bound source request must never consume the ID
     # of a labelled unrelated work or a same-title, wrong-year remake.
     binding_results = {}
-    for scenario in ("unrelated_id", "wrong_year_id", "matching_id"):
+    for scenario in ("unrelated_id", "wrong_year_id", "matching_id", "sequel_id"):
         execution = subprocess.run(
             ["node", str(runner_path), binding_source, scenario],
             cwd=ROOT, capture_output=True, text=True, timeout=25,
@@ -157,7 +161,7 @@ with tempfile.TemporaryDirectory() as directory:
         assert execution.returncode == 0, (scenario, execution.stderr)
         binding_results[scenario] = json.loads(execution.stdout.strip())
 
-for scenario in ("unrelated_id", "wrong_year_id"):
+for scenario in ("unrelated_id", "wrong_year_id", "sequel_id"):
     result = binding_results[scenario]
     assert result["rows"] == [], (scenario, result)
     assert not any("/api/source/" in item["url"] for item in result["calls"]), (scenario, result)
@@ -177,6 +181,12 @@ assert not any(
     for row in variant_results["mixed"]["calls"]
 ), variant_results["mixed"]
 assert variant_results["unrelated"]["rows"] == [], variant_results["unrelated"]
+assert variant_results["sequel_source"]["rows"] == [], variant_results["sequel_source"]
+assert not any("wrong.m3u8" in row["url"] for row in variant_results["sequel_source"]["calls"]), variant_results["sequel_source"]
+for label in ("quality_label", "year_label"):
+    assert [row["url"] for row in variant_results[label]["rows"]] == [
+        "https://cdn.example/correct.m3u8"
+    ], (label, variant_results[label])
 assert [row["url"] for row in variant_results["unlabelled"]["rows"]] == [
     "https://cdn.example/unlabelled.m3u8"
 ], variant_results["unlabelled"]
