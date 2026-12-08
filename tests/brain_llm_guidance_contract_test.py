@@ -301,6 +301,17 @@ assert mod.rejection_reason({**base_identity,"proposal":{**base_identity["propos
 assert mod.rejection_reason({**base_identity,"proposal":{**base_identity["proposal"],"confidence":0.2}}, .8) == "low_confidence"
 assert mod.rejection_reason({**base_identity,"proposal":{**base_identity["proposal"],"abstain":True}}, .8) == "abstained_or_missing_boolean"
 assert mod.rejection_reason({**base_identity,"proposal":{**base_identity["proposal"],"experiment":{"max_depth":None}}}, .8) == "invalid_experiment"
+# Real 67movies Learning entered Qwen at causal layer=unknown. The
+# rejection's first reason must be that layer/abstention, not a misleading
+# unmapped strategy name. No executable provider output is ever admitted.
+for unsafe,expected in (
+    ({"strategy":"nonexistent-profile","target_layer":"unknown"}, "non_provider_layer"),
+    ({"strategy":"nonexistent-profile","abstain":True}, "abstained_or_missing_boolean"),
+    ({"strategy":"nonexistent-profile","confidence":0.2}, "low_confidence"),
+):
+    combined={**base_identity,"proposal":{**base_identity["proposal"],**unsafe}}
+    assert mod.rejection_reason(combined,.8)==expected, (unsafe, expected)
+    assert mod.sanitize([combined],source_sha="a"*40,brain_llm_sha="b"*40,min_confidence=.8)["rows"]==[], combined
 assert mod.rejection_reason(base_identity, .8) == "eligible_or_duplicate"
 assert "FIELD_BRAIN_LLM_GUIDANCE_FILTER" in SCRIPT.read_text(encoding="utf-8")
 assert "private_content_retained=false" in SCRIPT.read_text(encoding="utf-8")
