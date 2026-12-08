@@ -1,18 +1,19 @@
 {
   "schemaVersion": 1,
   "targetProviders": [
-    "corsflix",
-    "primewire"
+    "french-manga",
+    "67movies",
+    "moiflix"
   ],
   "waves": 3,
   "timeBudgetSeconds": 1800,
   "maxRoundsPerBatch": 2,
   "publishValidated": true,
   "architectureForce": false,
-  "reason": "Bounded three-wave source-pinned Fast run to demonstrate exact nonpublishable child carryover on Corsflix/Primewire after V1 pre-player false negative re-projection and same-run one-hop scheduling fix, independently tested by NiakVIO-TestBench 48040758347. Previous real 48034118927 captured player frontier on wave 2 but 2-wave cap meant no retest; 48039442567 also 0 accepted. No FORCE, no skipped playback proof, no manual provider code, no repeat of identical executed negative method.",
-  "sourceCensusRunId": "48034947715",
+  "reason": "Rotate away from exhausted Corsflix/Primewire: actual three-wave Fast 48042283275 applied captured Primewire exact child in wave3, returned 0 playable and 0 accepted. Test three distinct current repair families instead: French-Manga (candidate replay), 67movies (lookup chain), Moiflix (HTTP route-to-terminal). Brain shared sandbox parent provenance corrected in source 309a23ef; strict identity, native decoder and publication gates unchanged; no provider/manual patch and no historical negatives erased.",
+  "sourceCensusRunId": "48040439542",
   "requestedAt": "2026-12-08",
-  "retry": 91,
-  "cohortRole": "current-3-wave-source-exact-player-frontier-retest",
-  "priorFastRunId": ""
+  "retry": 92,
+  "cohortRole": "candidate-lookup-route-three-family-oracles",
+  "priorFastRunId": "48042283275"
 }
