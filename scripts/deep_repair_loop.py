@@ -498,6 +498,44 @@ def durable_promotion_state(result: dict[str, Any], reason: str) -> tuple[bool, 
     return bool(identity_ok), proof
 
 
+def choose_repair_variant(
+    parent_result: dict[str, Any],
+    variants: list[tuple[dict[str, Any], dict[str, Any]]],
+    *,
+    exploration_chain_enabled: bool,
+) -> tuple[dict[str, Any], dict[str, Any], str]:
+    """Select by executed proof first, raw quality *within* the safe tier.
+
+    The old raw-stream ordering could choose ten identity-contradictory
+    unplayable links over a sibling that reached an observed player frontier.
+    Worse, a higher-count identity-unknown candidate could mask a distinct
+    already identity-verified improvement. Both variants were independently
+    generated and retested; no new requests or synthetic proof are permitted.
+    """
+    if not variants:
+        raise ValueError("cannot select a repair variant from an empty group")
+    ranked = sorted(variants, key=lambda pair: quality_vector(pair[1]), reverse=True)
+    identity_verified: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    provisional: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    diagnostic: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    for candidate, result in ranked:
+        accepted, reason = compare_results(parent_result, result)
+        if accepted:
+            durable, _ = durable_promotion_state(result, reason)
+            (identity_verified if durable else provisional).append((candidate, result))
+        elif exploration_chain_enabled and compare_exploration_progress(parent_result, result)[0]:
+            diagnostic.append((candidate, result))
+    for label, rows in (
+        ("strict_identity_proof", identity_verified),
+        ("provisional_playable_improvement", provisional),
+        ("safe_diagnostic_frontier", diagnostic),
+    ):
+        if rows:
+            selected, result = rows[0]
+            return selected, result, label
+    return ranked[0][0], ranked[0][1], "rejected_best_raw_quality"
+
+
 def learning_deadline_reached() -> bool:
     raw = str(os.environ.get("NUVIO_BRAIN_DEADLINE_EPOCH_MS") or "").strip()
     if not raw:
@@ -792,8 +830,17 @@ def main() -> int:
         retryable_exploration_rejections = 0
         for parent_key, variants in variants_by_parent.items():
             parent_result = current_results[parent_key]
+            selected_candidate, selected_result, selected_tier = choose_repair_variant(
+                parent_result, variants, exploration_chain_enabled=exploration_chain_enabled,
+            )
             ranked = sorted(variants, key=lambda pair: quality_vector(pair[1]), reverse=True)
-            selected_candidate, selected_result = ranked[0]
+            if selected_candidate["key"] != ranked[0][0]["key"]:
+                print(
+                    "FIELD_PROVIDER_BRAIN_SAFE_VARIANT_PRIORITY "
+                    f"parent={parent_key} tier={selected_tier} variants={len(variants)} "
+                    "raw_quality_winner_discarded=true publication_authority=false",
+                    flush=True,
+                )
             accepted, reason = compare_results(parent_result, selected_result)
             durable_promotable, durable_proof = durable_promotion_state(selected_result, reason)
             exploration_ok, exploration_reason = (
