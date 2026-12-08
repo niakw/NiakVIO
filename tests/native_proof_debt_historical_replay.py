@@ -72,7 +72,8 @@ def require(ok: bool, message: str) -> None:
 
 
 def replay(provider: str, archive: Path, scratch: Path, *,
-           source_run: int, source_sha: str, fixtures: tuple[str, ...]) -> dict:
+           source_run: int, source_sha: str, fixtures: tuple[str, ...],
+           reports_out: Path | None = None) -> dict:
     projection = "global-interstellar-2014" if source_run == 48172573874 else "global-all"
     folder = archive / f"native-corpus-tv-{provider}-{projection}-{source_run}"
     original = folder / "native-evidence" / "tv"
@@ -222,6 +223,11 @@ def replay(provider: str, archive: Path, scratch: Path, *,
     )
     require(brain.returncode == 0, f"{provider}: current Brain failed to parse historical official logs")
     data = json.loads(brain_json.read_text(encoding="utf-8"))
+    if reports_out is not None:
+        # Keep the re-diagnosed report private to the runner: persist only
+        # through NiakVIO's separate whitelist-based Learning sanitizer.
+        reports_out.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(brain_json, reports_out / f"tv-{provider}-movie-replay-brain.json")
     tasks = data.get("nativeProofDebtTasks")
     require(isinstance(tasks, list), f"{provider}: no actionable content-proof-debt list")
     require(data.get("nativeIdentityJoinIncomplete") >= len(fixtures),
@@ -326,6 +332,7 @@ def main() -> None:
     p.add_argument("--archive-root", type=Path, required=True)
     p.add_argument("--source-run", type=int, required=True)
     p.add_argument("--source-sha", required=True)
+    p.add_argument("--reports-out", type=Path, default=None)
     args = p.parse_args()
     pinned = PROVEN_RUNS.get(args.source_run)
     require(pinned is not None and
@@ -336,7 +343,7 @@ def main() -> None:
         root = Path(directory)
         results = [replay(provider, args.archive_root, root,
                           source_run=args.source_run, source_sha=args.source_sha,
-                          fixtures=fixtures)
+                          fixtures=fixtures, reports_out=args.reports_out)
                    for provider, fixtures in pinned["cohorts"].items()]
     # No URLs, signatures, media content, filenames or key material.
     for row in results:
