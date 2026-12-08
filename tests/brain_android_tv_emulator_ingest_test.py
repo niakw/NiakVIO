@@ -578,4 +578,72 @@ with tempfile.TemporaryDirectory() as folder:
 
 print("NATIVE_PROOF_DEBT_PERSISTENCE_OK source_pinned=true fixtures=2 obligations=2 publication=false")
 
+
+# The official app did NOT execute in an Android TV Gradle 429 failure.
+# Keep that separate from the "appSelected" / provider runtime evidence
+# and preserve the source-pinned diagnostic between Brain Learning waves.
+gradle_block = {
+    "client": "tv", "provider": "demo", "fixture": "jujutsu-kaisen-s01e01",
+    "phase": "gradle_dependency_resolution", "cause": "gradle_dependency_http_429",
+    "providerExecuted": False, "diagnosticOnly": True,
+    "providerJsMutationAllowed": False, "proofAuthority": False,
+    "publicationAuthority": False, "nativePlaybackAuthority": False,
+    "rawAddressRetained": False,
+    "rawGradleException": "https://repo.maven.apache.org/?token=PRIVATE",
+}
+gradle_report = {
+    "schemaVersion": 5, "evidenceComplete": False, "officialClientSha": "c" * 40,
+    "nativeBuildEnvironmentBlockDiagnostics": [gradle_block],
+}
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    (root / "providers").mkdir()
+    (root / "vf").mkdir()
+    (root / "providers/demo.js").write_bytes(b"fixture byte identity; not executed")
+    (root / "manifest.json").write_text(json.dumps({"scrapers": [
+        {"id": "demo", "enabled": True, "filename": "providers/demo.js"}
+    ]}))
+    (root / "vf/manifest.json").write_text('{"scrapers":[]}')
+    result = mod.merge({}, [gradle_report], source_root=root,
+                       source_sha="a"*40, run_id="48105659700")
+    assert result["rows"] == [] and result["observationCount"] == 0
+    assert result["nativeBuildEnvironmentBlockCount"] == 1, result
+    row = result["nativeBuildEnvironmentBlocks"][0]
+    assert row["provider"] == "demo" and row["fixture"] == "jujutsu-kaisen-s01e01"
+    assert row["sourceNiakvioSha"] == "a"*40
+    assert row["nativeRunId"] == "48105659700"
+    assert row["manifestScope"] == "manifest.json"
+    assert row["manifestProviderSha256"]
+    assert row["providerExecuted"] is False
+    assert row["providerJsMutationAllowed"] is False
+    assert row["publicationAuthority"] is False
+    assert "PRIVATE" not in json.dumps(result) and "repo.maven" not in json.dumps(result)
+    retained = mod.merge(result, [], source_root=root,
+                         source_sha="b"*40, run_id="48105659701")
+    assert retained["nativeBuildEnvironmentBlockCount"] == 1
+    assert retained["nativeBuildEnvironmentBlocks"] == result["nativeBuildEnvironmentBlocks"]
+    duplicate = mod.merge(result, [gradle_report], source_root=root,
+                          source_sha="a"*40, run_id="48105659700")
+    assert duplicate["nativeBuildEnvironmentBlockCount"] == 1
+    for change in (
+        {"providerExecuted": True}, {"proofAuthority": True},
+        {"providerJsMutationAllowed": True}, {"publicationAuthority": True},
+        {"nativePlaybackAuthority": True}, {"rawAddressRetained": True},
+        {"cause": "provider_extraction_failed"},
+        {"phase": "player_runtime"},
+        {"fixture": "private/?token=SECRET"},
+        {"provider": "another-provider"},
+    ):
+        altered = dict(gradle_report)
+        altered["nativeBuildEnvironmentBlockDiagnostics"] = [{**gradle_block, **change}]
+        assert mod.merge({}, [altered], source_root=root,
+                         source_sha="a"*40, run_id="48105659700")[
+                             "nativeBuildEnvironmentBlockCount"] == 0, change
+    historical_tamper = json.loads(json.dumps(result))
+    historical_tamper["nativeBuildEnvironmentBlocks"][0]["proofAuthority"] = True
+    assert mod.merge(historical_tamper, [], source_root=root,
+                     source_sha="b"*40, run_id="48105659701")[
+                         "nativeBuildEnvironmentBlockCount"] == 0
+print("NATIVE_GRADLE_MEMORY_TEST_OK environment_block=1 provider_executed=false repairs_certified=0")
+
 print("Brain Android TV emulator exact-SHA feedback and privacy contract passed")
