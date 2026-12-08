@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import { collectNativeProofDebts } from '../engine_v2/src/native-proof-debt.mjs';
+
+const identity = [
+ {client:'tv',provider:'purstream',fixture:'inception-2010',complete:false,blockingStage:'stream_identity_unverified'},
+ {client:'tv',provider:'neko-sama',fixture:'boruto-naruto-next-generations-2017-s01e01',complete:false,blockingStage:'node_native_stream_hash_unmatched'},
+ {client:'tv',provider:'french-manga',fixture:'jujutsu-kaisen-2020-s01e01',complete:false,blockingStage:'terminal_transport_unverified'},
+ {client:'tv',provider:'kurage',fixture:'maid-sama-2010-s01e01',complete:false,blockingStage:'native_stream_not_observed'},
+ {client:'tv',provider:'verified',fixture:'known-work',complete:true,blockingStage:'none'},
+ {client:'tv',provider:'../../bad',fixture:'bad',complete:false,blockingStage:'unclassified'},
+];
+const context = [
+ {client:'tv',provider:'neko-sama',fixture:'boruto-naruto-next-generations-2017-s01e01',relation:'no_exact_overlap'},
+ {client:'tv',provider:'purstream',fixture:'inception-2010',relation:'overlap_observed'},
+];
+const visual = [
+ {provider:'neko-sama',fixtureA:'high-school-of-the-dead-2010-s01e01',
+  fixtureB:'boruto-naruto-next-generations-2017-s01e01',state:'suspected_cross_work_visual_reuse'},
+ {provider:'wrong',fixtureA:'a',fixtureB:'b',state:'conflicting_visual_observations'},
+];
+const tasks=collectNativeProofDebts(identity,visual,context);
+assert.equal(tasks.length,5,tasks);
+const byProvider=Object.fromEntries(tasks.filter(x=>x.kind!=='suspected_cross_work_visual_reuse').map(x=>[x.provider,x]));
+assert.equal(byProvider['purstream'].nextEvidenceTool,'source_episode_identity_coordinate');
+assert.equal(byProvider['neko-sama'].nextEvidenceTool,'node_url_rotation_vs_native_final_media');
+assert.equal(byProvider['french-manga'].nextEvidenceTool,'hls_segment_decode_and_topology');
+assert.equal(byProvider['kurage'].nextEvidenceTool,'official_client_extraction_trace');
+const visualTask=tasks.find(x=>x.kind==='suspected_cross_work_visual_reuse');
+assert.equal(visualTask.nextEvidenceTool,'cross_work_segment_and_frame_identity');
+assert.equal(tasks[0].kind,'suspected_cross_work_visual_reuse');
+assert.equal(visualTask.fixtureA,'boruto-naruto-next-generations-2017-s01e01');
+assert.equal(visualTask.fixtureB,'high-school-of-the-dead-2010-s01e01');
+for(const row of tasks) {
+  assert.equal(row.providerJsMutationAllowed,false);
+  assert.equal(row.proofAuthority,false);
+  assert.equal(row.nativePlaybackAuthority,false);
+  assert.equal(row.publicationAuthority,false);
+  assert.equal(row.rawAddressRetained,false);
+  assert.equal(row.causalHypothesisStatus,'unproven');
+  assert(!JSON.stringify(row).includes('http'));
+}
+const stable=collectNativeProofDebts(identity,visual,context);
+assert.deepEqual(tasks,stable);
+assert.equal(collectNativeProofDebts(identity,visual,context,2).length,2);
+assert.equal(collectNativeProofDebts([],[],[]).length,0);
+const contradict=collectNativeProofDebts(identity,visual,[
+ ...context,{client:'tv',provider:'neko-sama',fixture:'boruto-naruto-next-generations-2017-s01e01',relation:'overlap_observed'}]);
+assert.equal(contradict.find(x=>x.provider==='neko-sama'&&x.kind!=='suspected_cross_work_visual_reuse').contextRelation,
+ 'conflicting_context_evidence');
+console.log('NATIVE_PROOF_DEBT_TEST_OK tasks=5 strict_no_mutation=true');
