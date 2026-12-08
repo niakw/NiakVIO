@@ -27,6 +27,9 @@ base = {
 assert not guard(wave=1, **base), "first negative wave may motivate a new hypothesis"
 assert guard(wave=2, **base), "second no-gain wave must stop profile replay"
 assert guard(wave=3, **base)
+assert not guard(
+    wave=2, unvisited_provider_count=2, **base
+), "a silent representative must not starve two untested siblings"
 for variation in (
     {"remaining_count": 0},
     {"accepted_count": 1},
@@ -43,3 +46,24 @@ assert module.experiment_rotation_decision(
     max_waves=6, memory_advanced=True,
 ) == "rotate"
 print("Brain causal frontier no-gain rotation guard passed")
+
+# No mutation, progress or counter change on one representative is NOT a
+# verdict on sibling providers. Continue across the independent family frontier
+# within the caller's strict wave cap; do not loop an exhausted single provider.
+for wave in (1, 2):
+    assert module.experiment_rotation_decision(
+        accepted_count=0, remaining_count=3, wave=wave,
+        max_waves=3, memory_advanced=False, unvisited_provider_count=2,
+    ) == "rotate"
+assert module.experiment_rotation_decision(
+    accepted_count=0, remaining_count=3, wave=3,
+    max_waves=3, memory_advanced=False, unvisited_provider_count=2,
+) == "stalled"
+assert module.experiment_rotation_decision(
+    accepted_count=0, remaining_count=3, wave=1,
+    max_waves=3, memory_advanced=False, unvisited_provider_count=0,
+) == "stalled"
+assert module.experiment_rotation_decision(
+    accepted_count=1, remaining_count=2, wave=1,
+    max_waves=3, memory_advanced=False, unvisited_provider_count=2,
+) == "materialize"

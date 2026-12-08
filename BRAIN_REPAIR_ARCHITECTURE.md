@@ -1,3 +1,19 @@
+### Multi-family zero-progress rotation contract
+
+Causal Repair runs one untrusted representative of each family before transferring
+any strategy. If that representative produces zero output and no negative-memory
+delta, its result **does not** prove that an unvisited sibling is equally broken.
+`experiment_rotation_decision` and `repeated_wave_no_frontier` now receive
+the number of remaining providers not yet executed in this run. They permit a
+bounded next wave when this count is positive and prohibit a global "stalled"
+verdict on the whole family. The trusted fanout gate, strict `--waves` cap,
+wall-clock budget, causal audit requirement and publication gates remain
+unchanged. Wave reports persist `unvisitedProviderCount`; the
+`FIELD_PROVIDER_BRAIN_UNVISITED_SIBLING_ROTATION` event makes continued
+cross-provider discovery auditable. This is a **scheduling correction**, not
+a claim of successful media decoding or a blanket provider repair.
+Regression: `tests/provider_brain_causal_frontier_budget_test.py`.
+
 ### Typed Repair→Learning handoff observation counters
 
 `provider_repair_learn_handoff_v1.py` and advisory `rank_provider_repair_difficulty.py` use a shared bounded, **typed** counter contract, not `int(... or 0)`. Native nonnegative JSON integers alone can count historical observations; booleans, floats (including integral floats), numeric strings, negatives, and structured input represent zero. Valid values saturate at 20 attempts and 9999 observations. An invalid previous count does not stop counting the one newly observed handoff. This prevents false history penalties and malformed-JSON crashes but cannot prove a repaired provider, film identity, client decoding or publication authority. Regression tests: `tests/provider_repair_learn_handoff_v1_test.py` and `tests/provider_repair_difficulty_test.py`.

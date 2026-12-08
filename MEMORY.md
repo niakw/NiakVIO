@@ -1,3 +1,10 @@
+## 2026-12-08 — Multi-provider causal frontier: no single silent oracle may stop the family
+
+- Activated an explicit **nine-provider cross-family Fast Repair cohort**: French-Manga (candidate replay); Corsflix, Primewire and Nakios (terminal extraction); Moiflix and Anikototv (route-to-terminal); FrenchStream, 67Movies and ShuttleTV (lookup/learning debt). Selection checked against the current census before scheduling. Strict publication and independent client/media proof remain required.
+- Found that `run_provider_brain_repair.py` could stop after a zero-progress representative even while other matching siblings were still **unvisited**. Both the repeated-wave stall guard and the decision function now distinguish exhausted, already-tested representatives from untested provider IDs. Next bounded wave rotates to an unvisited sibling even when the first experiment did not change negative memory. Added per-wave `unvisitedProviderCount` and explicit audit event; existing wave/time budget still caps execution. Added causal-frontier test cases for zero-memory-progress sibling rotation, bounded exhaustion and accepted-candidate priority.
+- The cohort run was in progress during this diagnosis; neither an in-progress workflow nor a returned stream is a certified playback result. **New repairs: 0 confirmed; new native playback proofs: 0 confirmed.** Do not apply a generated mutation or elevate catalogue status without strict current-byte, identity and decoded-playback evidence.
+- Operator reports should emphasize executed/validated/unvisited counts and failure families rather than displaying Git object identifiers; internal immutable source provenance stays intact.
+
 ## 2026-12-08 — Repair→Learning history typed counters, bounded prioritization
 
 - Found coercive counters in `scripts/provider_repair_learn_handoff_v1.py` and `scripts/rank_provider_repair_difficulty.py`: `int(... or 0)` could turn `True` into an historical observation, truncate floats, or terminate the workflow on malformed JSON.

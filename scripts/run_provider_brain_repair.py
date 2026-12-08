@@ -1356,10 +1356,19 @@ def experiment_rotation_decision(
     wave: int,
     max_waves: int,
     memory_advanced: bool,
+    unvisited_provider_count: int = 0,
 ) -> str:
+    """Rotate to unvisited family siblings even when the first oracle is silent.
+
+    A completed negative experiment may leave memory unchanged. That cannot
+    justify skipping a different provider which has never been exercised.
+    Visited, non-progressing oracles retain the existing bounded stop rule.
+    """
     if accepted_count > 0:
         return "materialize"
-    if remaining_count > 0 and memory_advanced and wave < max_waves:
+    if remaining_count > 0 and wave < max_waves and (
+        memory_advanced or unvisited_provider_count > 0
+    ):
         return "rotate"
     return "exhausted" if memory_advanced else "stalled"
 
@@ -1372,12 +1381,13 @@ def repeated_wave_no_frontier(
     exploration_progress_count: int,
     advisor_rotation_pending: bool,
     observation_complete: bool,
+    unvisited_provider_count: int = 0,
 ) -> bool:
-    """Avoid another costly wave when completed causal audits show no gain.
+    """Stop repeated empty oracles, not an untested causal-family sibling.
 
-    A new executed Advisor hypothesis may still rotate even with no sandbox
-    progress, and an absent/incomplete repair audit can never authorize this
-    early stop. This does not classify unvisited siblings as Learning debt.
+    A completed zero-progress representative is negative evidence for that
+    representative only. An absent/incomplete audit also cannot authorize
+    the stop. Never promote an unvisited sibling to validated or Learning.
     """
     return (
         observation_complete
@@ -1386,6 +1396,7 @@ def repeated_wave_no_frontier(
         and accepted_count == 0
         and exploration_progress_count == 0
         and not advisor_rotation_pending
+        and unvisited_provider_count == 0
     )
 
 
@@ -2664,6 +2675,7 @@ def main() -> int:
                 "evolvedStrategyRotationPending": sorted(evolved_rotation_priority),
                 "evolvedStrategyExecutedCounts": dict(sorted(evolved_rotation_counts.items())),
                 "remainingProviderCount": len(remaining),
+                "unvisitedProviderCount": len(set(remaining) - processed_providers),
                 "experimentMemoryAdvanced": experiment_memory_advanced,
                 "batches": batch_reports,
             })
@@ -2698,9 +2710,11 @@ def main() -> int:
                         flush=True,
                     )
 
+            unvisited_remaining = set(remaining) - processed_providers
             stalled_frontier = repeated_wave_no_frontier(
                 wave=wave,
                 remaining_count=len(remaining),
+                unvisited_provider_count=len(unvisited_remaining),
                 accepted_count=len(durable_accepted_this_wave),
                 exploration_progress_count=sum(
                     int(row.get("causalProgressCount") or 0) for row in batch_reports
@@ -2732,8 +2746,17 @@ def main() -> int:
                     wave=wave,
                     max_waves=waves,
                     memory_advanced=experiment_memory_advanced,
+                    unvisited_provider_count=len(unvisited_remaining),
                 )
             if decision == "rotate":
+                if unvisited_remaining and not experiment_memory_advanced:
+                    print(
+                        "FIELD_PROVIDER_BRAIN_UNVISITED_SIBLING_ROTATION "
+                        f"wave={wave} count={len(unvisited_remaining)} "
+                        f"providers={','.join(sorted(unvisited_remaining))} "
+                        "reason=unvisited_family_frontier_not_representative_failure",
+                        flush=True,
+                    )
                 # A rejected experiment is still useful evidence. Rotate to the
                 # next bounded hypothesis immediately instead of aborting Repair.
                 no_progress_reason = "rotating_rejected_experiment"
