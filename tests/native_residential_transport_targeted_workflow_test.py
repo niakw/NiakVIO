@@ -400,7 +400,16 @@ assert "identity_unknown_hash_correlations=1" in unknown.stdout
 assert "healthy_player_hash_correlations=1" in unknown.stdout
 assert "hls_chain_hash_correlations=1" in unknown.stdout
 assert "blocking_stage=stream_identity_unverified" in unknown.stdout
+assert "node_source_identity_unknown=1" in unknown.stdout
 assert "complete=false" in unknown.stdout
+
+# A source-unknown returned stream with a rotated native URL must be diagnosed
+# as missing SOURCE identity, not as content mismatch or an extractor failure.
+unknown_rotated = run_join(unknown_sidecar, native_log(row_sha="5" * 64))
+assert unknown_rotated.returncode != 0
+assert "hash_correlations=0" in unknown_rotated.stdout
+assert "node_source_identity_unknown=1" in unknown_rotated.stdout
+assert "blocking_stage=stream_identity_unverified" in unknown_rotated.stdout
 
 transport_dead = run_join(base_sidecar, native_log(transport_status=403, extm3u=False))
 assert transport_dead.returncode != 0
@@ -414,7 +423,8 @@ contradiction_sidecar = {**base_sidecar, "rows": [{**base_sidecar["rows"][0], "s
 contradiction = run_join(contradiction_sidecar, native_log())
 assert contradiction.returncode != 0
 assert "identity_conflict_hash_correlations=1" in contradiction.stdout
-assert "blocking_stage=stream_identity_unverified" in contradiction.stdout
+assert "node_source_identity_conflicts=1" in contradiction.stdout
+assert "blocking_stage=conflicting_evidence" in contradiction.stdout
 
 # A direct file returning HTTP 200 is a useful diagnostic but never a
 # substitute for a terminal decoded frame or an HLS media-playlist chain.
