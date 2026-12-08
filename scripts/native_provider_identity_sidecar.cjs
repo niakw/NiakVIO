@@ -8,6 +8,8 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { canonicalFixture } = require('./native_corpus_fixture_resolution.cjs');
 const { compareNodeContexts } = require('./native_identity_context_relation.cjs');
+const { positiveDuration } = require('./native_title_duration_fallback.cjs');
+const { explicitYears, releaseIdentityGuard } = require('./native_fixture_identity_guard.cjs');
 const {
   buildWorkerContext,
   parseWorkerOutput,
@@ -161,6 +163,12 @@ function main(){
       nodeContextUrlComparison:contextRelation};
   });
   const streams=Array.isArray(worker.streams)?worker.streams.slice(0,40):[];
+  // Reference comes from the source-pinned canonical TMDB fixture, never
+  // from the stream/provider's presentation title or an HLS playlist.
+  const rawExpectedSeconds=Number(fixture?.expectedDurationMinutes)*60;
+  const expectedDurationSeconds=positiveDuration(rawExpectedSeconds)?rawExpectedSeconds:null;
+  const fixtureYear=Number(fixture?.year||0);
+  const fixtureMediaType=String(fixture?.mediaType||fixture?.lane||'').trim().toLowerCase();
   const enriched=diagnosticSummary(worker,enrichedDurationMs);
   const differentialClass=!streams.length?'no_enriched_streams'
     : !minimal?.workerOk?'minimal_node_probe_failed'
@@ -170,11 +178,43 @@ function main(){
     const address=String(stream&&stream.url||'').trim();
     if(!address)return null;
     const identity=streamIdentity(stream,fixture);
+    // Title-only movie recognition becomes an *unverified candidate* until
+    // the real official player reports the matching complete runtime.
+    // Do not mistake a requested TMDB UI title for a provider source title.
+    const titleOnlyMovie=fixtureMediaType==='movie'&&identity.status==='match'
+      && identity.reason==='expected_title_alias';
+    // A description can be copied from TMDB. Recheck title provenance with
+    // descriptions removed: provider label/filename/source path must match.
+    const sourceTitleOnly=streamIdentity({...stream,
+      sourceDescription:'',description:''},fixture);
+    const independentTitle=sourceTitleOnly.status==='match'
+      && sourceTitleOnly.reason==='expected_title_alias';
+    const nativeTitleLabels=[
+      stream?.sourceTitle,stream?.sourceLabel,stream?.sourceName,
+      stream?.filename,stream?.title,
+    ].filter(x=>typeof x==='string');
+    const sourceYears=explicitYears(nativeTitleLabels.join(' '));
+    const wrongYear=fixtureYear>0&&sourceYears.some(year=>year!==fixtureYear);
+    const releaseGuard=releaseIdentityGuard(stream,fixture);
+    // Missing category is permissible; an explicitly *different* provider
+    // media category is not. Ignore container types such as HLS and MP4.
+    const providerMedia=String(stream?.niakvioIdentityMediaType
+      ||stream?.mediaType||stream?.type||'').trim().toLowerCase();
+    const declaredCategory=['movie','tv','series','anime'].includes(providerMedia)
+      ?providerMedia==='series'?'tv':providerMedia:null;
+    const metadataFallbackCandidate=titleOnlyMovie&&independentTitle
+      && stream?.niakvioPresentationOnly!==true
+      && (declaredCategory===null||declaredCategory==='movie')
+      && expectedDurationSeconds!==null&&!wrongYear&&!releaseGuard;
     return {
       index,
       streamSha256:sha256(address),
-      status:['match','unknown','contradiction'].includes(identity.status)?identity.status:'unknown',
-      reason:safeReason(identity.reason),
+      status:titleOnlyMovie?'unknown':
+        (['match','unknown','contradiction'].includes(identity.status)?identity.status:'unknown'),
+      reason:titleOnlyMovie
+        ?(metadataFallbackCandidate?'awaiting_native_title_duration':'insufficient_identity_metadata')
+        :safeReason(identity.reason),
+      metadataFallbackCandidate,
     };
   }).filter(Boolean);
   if(rows.some(row=>!SHA64.test(row.streamSha256)))throw new Error('invalid stream digest');
@@ -185,6 +225,7 @@ function main(){
     provider,
     fixture:fixtureSlug,
     providerArtifactSha256,
+    expectedDurationSeconds,
     workerOk:worker.ok===true,
     streamCount:streams.length,
     nodeEnrichedDiagnostic:enriched,
@@ -206,8 +247,10 @@ function main(){
   const matches=rows.filter(r=>r.status==='match').length;
   const contradictions=rows.filter(r=>r.status==='contradiction').length;
   const unknown=rows.filter(r=>r.status==='unknown').length;
+  const fallbackCandidates=rows.filter(r=>r.metadataFallbackCandidate).length;
   console.log('FIELD_NATIVE_PROVIDER_IDENTITY_SIDECAR provider='+provider+' fixture='+fixtureSlug+
     ' streams='+streams.length+' matches='+matches+' unknown='+unknown+' contradictions='+contradictions+
+    ' title_duration_candidates='+fallbackCandidates+
     ' node_context_differential='+differentialClass+
     ' node_context_url_relation='+nodeContextUrlComparison.status+
     ' node_context_exact_overlap='+(nodeContextUrlComparison.exactUrlOverlap??'not_comparable')+

@@ -3,6 +3,7 @@
 
 const fs=require('node:fs');
 const {readerFailureClass}=require('./native_player_diagnostics.cjs');
+const {titleDurationFallback,positiveDuration}=require('./native_title_duration_fallback.cjs');
 
 function parseArgs(argv){const out={};for(let i=0;i<argv.length;i++){const k=argv[i];if(!k.startsWith('--'))throw new Error('unexpected argument: '+k);const v=argv[++i];if(v==null)throw new Error('missing '+k);out[k.slice(2).replace(/-/g,'_')]=v}return out}
 function decode(value){if(!value)return '';let s=String(value).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';try{return Buffer.from(s,'base64').toString('utf8')}catch{return ''}}
@@ -30,11 +31,21 @@ function main(){
   if(sidecar.proofAuthority!==false||sidecar.publicationAuthority!==false||sidecar.nativePlaybackAuthority!==false||sidecar.rawAddressRetained!==false)throw new Error('sidecar authority mismatch');
   if(!shaOk(sidecar.providerArtifactSha256))throw new Error('sidecar provider digest missing');
   if(!Array.isArray(sidecar.rows)||sidecar.rows.length>40)throw new Error('invalid sidecar rows');
+  const expectedDuration=sidecar.expectedDurationSeconds;
+  if(expectedDuration!==undefined&&expectedDuration!==null&&!positiveDuration(expectedDuration))
+    throw new Error('invalid sidecar expected duration');
   const identityByStream=new Map();
   for(const row of sidecar.rows){
     if(!row||!shaOk(row.streamSha256)||!['match','unknown','contradiction'].includes(row.status))throw new Error('invalid sidecar identity row');
+    if(row.metadataFallbackCandidate!==undefined&&typeof row.metadataFallbackCandidate!=='boolean')
+      throw new Error('invalid sidecar identity row');
+    if(row.metadataFallbackCandidate===true
+        && (row.status!=='unknown'||row.reason!=='awaiting_native_title_duration'
+          ||!positiveDuration(expectedDuration)))
+      throw new Error('invalid sidecar identity row');
     const previous=identityByStream.get(row.streamSha256);
-    if(previous&&previous.status!==row.status){
+    if(previous&&(previous.status!==row.status
+      ||previous.metadataFallbackCandidate!==row.metadataFallbackCandidate)){
       // A shared address may have conflicting identity observations. A later
       // positive observation cannot overwrite an unresolved contradiction.
       identityByStream.set(row.streamSha256,{status:'conflict'});
@@ -86,6 +97,8 @@ function main(){
         state:String(f.state||'unknown').toLowerCase(),engine:String(f.engine||''),
         failureStage:String(f.failure_stage||'none').toLowerCase(),httpStatus:Number(f.http_status||0),
         videoWidth:Number(f.video_width||0),videoHeight:Number(f.video_height||0),
+        durationSeconds:/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,6})?$/.test(String(f.duration_seconds||''))
+          ?Number(f.duration_seconds):null,
         audioTrackCount:Number(f.audio_track_count||-1),diagnosticPlayed:f.diagnostic_played==='true',
         productionSurface:f.production_surface==='true',
       });
@@ -118,12 +131,31 @@ function main(){
   const nodeSourceIdentityUnknown=sourceIdentities.filter(row=>row.status==='unknown').length;
   const nodeSourceIdentityConflicts=sourceIdentities.filter(row=>row.status==='contradiction'||row.status==='conflict').length;
   const joined=[];
+  let metadataFallbackMatches=0;
+  let metadataFallbackCandidatesObserved=0;
   for(const [key,streamSha] of nativeRows){
     const identity=identityByStream.get(streamSha);
     const player=players.get(key);
-    if(!identity||identity.status!=='match'||!player||!player.productionSurface||!player.diagnosticPlayed||player.videoWidth<=0||player.videoHeight<=0)continue;
+    if(!identity||!player||!player.productionSurface||!player.diagnosticPlayed
+        ||player.videoWidth<=0||player.videoHeight<=0)continue;
     if(readerFailureClass(player)!=='healthy')continue;
-    joined.push({key,identityReason:identity.reason,transport:transports.get(key)||null});
+    // The request route itself is the category; the provider need not supply
+    // a TMDB ID or a media category. Never infer episode identity from a show
+    // title and runtime without independent season/episode coordinates.
+    const fallback=identity.metadataFallbackCandidate===true&&key.startsWith('movie:')
+      ?titleDurationFallback({
+        titleMatched:true,expectedSeconds:expectedDuration,
+        playedSeconds:player.durationSeconds,mediaType:'movie',
+        durationComplete:true,
+      }):null;
+    if(fallback)metadataFallbackCandidatesObserved++;
+    const fallbackMatched=fallback?.status==='match';
+    if(identity.status!=='match'&&!fallbackMatched)continue;
+    // Old sidecars carrying only a source movie title are not promoted.
+    if(identity.reason==='expected_title_alias')continue;
+    if(fallbackMatched)metadataFallbackMatches++;
+    joined.push({key,identityReason:fallbackMatched?fallback.reason:identity.reason,
+      transport:transports.get(key)||null});
   }
   // Keep the publication-facing identity join STRICT. Separately expose
   // where same-byte Node/TV witnesses diverged, without retaining an HLS URL,
@@ -183,6 +215,8 @@ function main(){
     ' node_source_identity_matches='+nodeSourceIdentityMatches+
     ' node_source_identity_unknown='+nodeSourceIdentityUnknown+
     ' node_source_identity_conflicts='+nodeSourceIdentityConflicts+
+    ' title_duration_candidates_observed='+metadataFallbackCandidatesObserved+
+    ' title_duration_native_matches='+metadataFallbackMatches+
     ' hash_correlations='+hashCorrelations+
     ' identity_unknown_hash_correlations='+identityUnknownCorrelations+
     ' identity_conflict_hash_correlations='+identityConflictCorrelations+
@@ -204,6 +238,7 @@ const SAFE_FAILURE_REASONS=Object.freeze({
   'sidecar provider digest missing':'sidecar_provider_digest_missing',
   'invalid sidecar rows':'invalid_sidecar_rows',
   'invalid sidecar identity row':'invalid_sidecar_identity_row',
+  'invalid sidecar expected duration':'invalid_sidecar_expected_duration',
   'conflicting loaded provider digest':'conflicting_loaded_provider_digest',
   'invalid native stream digest':'invalid_native_stream_digest',
   'official TV loaded provider digest does not match identity sidecar':'loaded_provider_digest_mismatch',

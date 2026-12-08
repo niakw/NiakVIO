@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {spawnSync}=require('node:child_process');
+const {titleDurationFallback:check}=require('../scripts/native_title_duration_fallback.cjs');
+const base={titleMatched:true,expectedSeconds:6000,mediaType:'movie'};
+for(const [playedSeconds,status,tier] of [
+ [6000,'match','10pct'],[5400,'match','10pct'],[6600,'match','10pct'],
+ [4800,'match','20pct'],[7200,'match','20pct'],
+ [4799,'unknown',undefined],[7201,'unknown',undefined],
+ [1,'unknown',undefined],[null,'unknown',undefined],
+]){
+ const got=check({...base,playedSeconds});
+ assert.equal(got.status,status,'duration '+playedSeconds);
+ assert.equal(got.tier,tier,'duration '+playedSeconds);
+}
+assert.equal(check({...base,playedSeconds:6000,titleMatched:false}).status,'unknown');
+assert.equal(check({...base,playedSeconds:6000,releaseAmbiguous:true}).status,'unknown');
+assert.equal(check({...base,playedSeconds:6000,durationComplete:false}).status,'unknown');
+assert.equal(check({...base,playedSeconds:6000,mediaType:''}).status,'candidate');
+assert.equal(check({...base,playedSeconds:6000,mediaType:'tv'}).status,'candidate');
+assert.equal(check({...base,playedSeconds:6000,mediaType:'anime'}).status,'candidate');
+assert.equal(check({...base,playedSeconds:6000,mediaType:'anime',episodeCoordinatesVerified:true}).status,'match');
+for(const forged of [true,false,'6000',Number.NaN,Infinity,-20,0]){
+ assert.equal(check({...base,playedSeconds:forged}).status,'unknown');
+ assert.equal(check({...base,expectedSeconds:forged,playedSeconds:6000}).status,'unknown');
+}
+assert.equal(check({...base,playedSeconds:6000,mediaType:'bogus'}).status,'candidate');
+// Exercise the SAME strict gate used by official-TV replay, not a copied
+// predicate. No fake HTML or TMDB labels are treated as source evidence.
+const root=path.resolve(__dirname,'..');
+const gate=path.join(root,'scripts/gate_native_identity_playback_join.cjs');
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'niakvio-title-duration-'));
+try{
+ const side=path.join(tmp,'sidecar.json'),log=path.join(tmp,'native.log');
+ const provider='demo',fixture='no-tmdb-id-movie';
+ const source='a'.repeat(40),codeSha='b'.repeat(64),mediaSha='c'.repeat(64);
+ const envelope={schemaVersion:1,authority:'current-byte-provider-identity-sidecar',
+    sourceNiakvioSha:source,provider,fixture,providerArtifactSha256:codeSha,
+    expectedDurationSeconds:6000,proofAuthority:false,
+    publicationAuthority:false,nativePlaybackAuthority:false,rawAddressRetained:false,
+    rows:[]};
+ const provider64=Buffer.from(provider).toString('base64');
+ const scope='client=tv fixture='+fixture+' provider64='+provider64;
+ const candidate={streamSha256:mediaSha,status:'unknown',
+   reason:'awaiting_native_title_duration',metadataFallbackCandidate:true};
+ function run({row=candidate,seconds=6000,route='movie',streamSha=mediaSha,
+   expectedDurationSeconds=6000,readerState='ready',playerWidth=640,
+   transport='state=ok kind=hls status=200 extm3u=true'}={}){
+   fs.writeFileSync(side,JSON.stringify({...envelope,expectedDurationSeconds,rows:[row]}));
+   const record=scope+' request_type='+route+' index=0';
+   fs.writeFileSync(log,[
+     'FIELD_NATIVE_PROVIDER_LOAD_RESULT '+scope+' metadata_match=true code_sha256='+codeSha,
+     'FIELD_NATIVE_ROW '+record+' stream_sha256='+streamSha,
+     'FIELD_NATIVE_PLAYER '+record+' state='+readerState+
+        ' engine=nuvio-tv-production production_surface=true diagnostic_played='+(readerState==='ready'?'true':'false')+
+        ' video_width='+playerWidth+' video_height=360 failure_stage=none duration_seconds='+seconds,
+     'FIELD_NATIVE_TRANSPORT '+record+' '+transport,
+   ].join('\n')+'\n');
+   const p=spawnSync(process.execPath,[gate,'--sidecar',side,'--log',log,
+      '--source-sha',source,'--provider',provider,'--fixture',fixture,'--client','tv',
+    ],{encoding:'utf8',timeout:15000});
+   assert.equal(p.error,undefined,String(p.error||''));
+   return {status:p.status,out:p.stdout+p.stderr};
+ }
+ for(const seconds of [4800,5400,6000,6600,7200]){
+   const result=run({seconds});
+   assert.equal(result.status,0,seconds+' '+result.out);
+   assert.match(result.out,/exact_stream_join=true transport_verified=true complete=true/);
+   assert.match(result.out,/title_duration_native_matches=1/);
+ }
+ for(const settings of [
+   {seconds:4799},{seconds:7201},{seconds:0},
+   {seconds:'NaN'},{seconds:6000,route:'tv'},
+   {seconds:6000,streamSha:'d'.repeat(64)},
+   {seconds:6000,readerState:'timeout',playerWidth:0},
+   {seconds:6000,transport:'state=dead kind=hls status=503 extm3u=true'},
+   {row:{streamSha256:mediaSha,status:'match',reason:'expected_title_alias'}},
+   {row:{streamSha256:mediaSha,status:'unknown',reason:'insufficient_identity_metadata'}},
+   {row:{streamSha256:mediaSha,status:'contradiction',reason:'strong_title_mismatch'}},
+   {row:{...candidate,metadataFallbackCandidate:false}},
+   {expectedDurationSeconds:null},
+ ]){
+   const result=run(settings);
+   assert.notEqual(result.status,0,JSON.stringify(settings)+' '+result.out);
+   assert.match(result.out,/complete=false|invalid_sidecar_identity_row/);
+   assert.ok(!result.out.includes(mediaSha)&&!result.out.includes('https://'));
+ }
+ for(const bad of [true,'6000',-1,Number.POSITIVE_INFINITY]){
+   const result=run({expectedDurationSeconds:bad});
+   assert.equal(result.status,2,JSON.stringify(bad));
+   assert.match(result.out,/invalid_sidecar_expected_duration|invalid_sidecar_identity_row/);
+ }
+ console.log('NATIVE_TITLE_DURATION_FALLBACK_OK strong=10pct acceptable=20pct same_title_collision=refused episode_coordinates=required native_gate_cases=23 no_duration_alone=true no_certified_repairs=true');
+}finally{fs.rmSync(tmp,{recursive:true,force:true});}

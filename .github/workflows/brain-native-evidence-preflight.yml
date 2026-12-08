@@ -19,6 +19,9 @@ on:
       - 'tests/native_tv_foreground_ownership_test.py'
       - 'tests/native_tv_visual_probe_test.py'
       - 'scripts/native_provider_identity_sidecar.cjs'
+      - 'scripts/native_title_duration_fallback.cjs'
+      - 'tests/native_title_duration_fallback_test.cjs'
+      - 'scripts/nuvio_client_lab.cjs'
       - 'scripts/gate_native_identity_playback_join.cjs'
       - 'scripts/native_player_diagnostics_codegen.py'
       - 'engine_v2/scripts/diagnose-native-reader.mjs'
@@ -82,6 +85,9 @@ jobs:
           python3 tests/native_node_witness_schedule_test.py
           python3 tests/native_node_witness_real_providers_test.py
           node --check scripts/native_provider_identity_sidecar.cjs
+          node --check scripts/native_title_duration_fallback.cjs
+          node tests/native_title_duration_fallback_test.cjs
+          node tests/nuvio_client_lab.test.cjs
           node --check scripts/gate_native_identity_playback_join.cjs
           node --check engine_v2/scripts/diagnose-native-reader.mjs
           node engine_v2/tests/native-reader-diagnosis.test.mjs
