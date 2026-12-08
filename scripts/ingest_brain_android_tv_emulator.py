@@ -66,6 +66,12 @@ PROOF_DEBT_CONTEXTS = {
     "overlap_observed", "no_exact_overlap", "conflicting_context_evidence",
     "not_applicable",
 }
+PROOF_DEBT_TEMPORAL_STATES = {
+    "not_observed", "static_or_low_change",
+    "transition_into_visible_scene_unverified",
+    "changing_visible_scene_candidate", "visual_transition_unverified",
+    "conflicting_visual_temporal_evidence",
+}
 PROOF_DEBT_TOOLS = {
     "missing_media_identity_or_transport_proof": {
         "source_episode_identity_coordinate",
@@ -102,6 +108,11 @@ def sanitize_native_proof_debt(raw: Any) -> dict[str, Any] | None:
     stage = str(raw.get("blockedStage") or "")
     context = str(raw.get("contextRelation") or "")
     tool = str(raw.get("nextEvidenceTool") or "")
+    temporal_state = str(raw.get("temporalState") or "not_observed")
+    if (temporal_state not in PROOF_DEBT_TEMPORAL_STATES
+            or (temporal_state == "static_or_low_change"
+                and tool != "official_player_terminal_frame_probe")):
+        return None
     if (kind not in PROOF_DEBT_TOOLS or stage not in PROOF_DEBT_STAGES
             or context not in PROOF_DEBT_CONTEXTS
             or tool not in PROOF_DEBT_TOOLS[kind]):
@@ -115,13 +126,15 @@ def sanitize_native_proof_debt(raw: Any) -> dict[str, Any] | None:
         return None
     peer = fresh_peer or durable_peer
     if kind == "suspected_cross_work_visual_reuse":
-        if not peer or context != "not_applicable" or stage != "stream_identity_unverified":
+        if (not peer or temporal_state != "not_observed"
+                or context != "not_applicable" or stage != "stream_identity_unverified"):
             return None
     elif peer or context == "not_applicable":
         return None
     return {
         "kind": kind, "blockedStage": stage, "contextRelation": context,
         "nextEvidenceTool": tool, "peerFixture": peer,
+        "temporalState": temporal_state,
         "causalHypothesisStatus": "unproven",
         "proofAuthority": False, "publicationAuthority": False,
         "nativePlaybackAuthority": False, "providerMutationAuthority": False,
