@@ -1998,8 +1998,9 @@ def _plan_snapshot(plan: dict[str, Any]) -> dict[str, Any]:
         # Learning selected the right successor profile.
         "postExhaustionSourceFailureClass": (
             str(plan.get("postExhaustionSourceFailureClass") or "").strip().casefold()
-            if re.fullmatch(r"[a-z][a-z0-9_]{0,95}",
-                            str(plan.get("postExhaustionSourceFailureClass") or "").strip().casefold())
+            if isinstance(plan.get("postExhaustionSourceFailureClass"), str)
+            and re.fullmatch(r"[a-z][a-z0-9_]{0,95}",
+                            plan["postExhaustionSourceFailureClass"].strip().casefold())
             else ""
         ),
         "postExhaustionStrategyMethod": str(plan.get("postExhaustionStrategyMethod") or ""),
