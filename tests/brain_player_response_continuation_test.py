@@ -66,8 +66,13 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
     '</script><script src="/assets/reader.js"></script><script src="https://evil.example/redirect.js"></script></html>');
   if(/^https:\/\/player\.example\/api\/noise-\d+$/.test(url))
     return response(url,'text/html','<html>noise-only</html>');
+  if(url==='https://player.example/api/member-direct'||url==='https://player.example/api/member-bracket')
+    return response(url,'application/json','{}');
   if(url==='https://player.example/api/config-media')return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
   if(url==='https://player.example/api/dom-media')return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
+  if(url==='https://player.example/assets/reader.js' && process.env.NIAKVIO_DIRECT_MEMBER_CASE==='1')
+    return response(url,'application/javascript',
+      'const e={get:function(){}};const endpoints={api:{direct:"/api/member-direct",bracket:"/api/member-bracket"}},unsafe={api:{media:"https://evil.example/api/media"}};e.get(endpoints.api.direct);e.get(endpoints["api"]["bracket"]);e.get(unsafe.api.media);e.get(runtimeConfig.mediaUrl);');
   if(url==='https://player.example/assets/reader.js' && process.env.NIAKVIO_DOM_CASE==='1')
     return response(url,'application/javascript',
       'const e={get:function(){}};const domRoute=document.querySelector("#media-slot").dataset.mediaRoute;e.get(domRoute);const crossRoute=document.getElementById("cross-origin-slot").getAttribute("data-media-route");e.get(crossRoute);const unsafeRoute=document.getElementById("login-slot").dataset.mediaRoute;e.get(unsafeRoute);');
@@ -136,10 +141,33 @@ with tempfile.TemporaryDirectory() as directory:
         assert dom_run.returncode==0,(profile,dom_run.stdout,dom_run.stderr)
         dom_results[profile]=json.loads(dom_run.stdout)
 
+    # Direct member syntax is statically parsed from the player script.
+    direct_member_results={}
+    for profile in ("external_player_script_request_bootstrap_v1",
+                    "player_response_continuation_v1"):
+        cmd=["node",str(runner_path),str(root / (profile + ".cjs"))]
+        member_run=subprocess.run(
+            cmd,cwd=ROOT,capture_output=True,text=True,timeout=35,
+            env={**os.environ,"NIAKVIO_DIRECT_MEMBER_CASE":"1"},
+        )
+        assert member_run.returncode==0,(profile,member_run.stdout,member_run.stderr)
+        direct_member_results[profile]=json.loads(member_run.stdout)
+
 old = results["external_player_script_request_bootstrap_v1"]
 new = results["player_response_continuation_v1"]
 dom_old=dom_results["external_player_script_request_bootstrap_v1"]
 dom_new=dom_results["player_response_continuation_v1"]
+# Safely compile both dot and bracket object-literal member references.
+# Dynamic runtime members and cross-origin object members stay rejected.
+member_old=direct_member_results["external_player_script_request_bootstrap_v1"]
+member_new=direct_member_results["player_response_continuation_v1"]
+for endpoint in ("/api/member-direct", "/api/member-bracket"):
+    target="https://player.example"+endpoint
+    assert not any(row["url"]==target for row in member_old["calls"]),member_old
+    assert len([row for row in member_new["calls"] if row["url"]==target and row["method"]=="GET"])==1,member_new
+assert not any("evil.example" in row["url"] or "runtimeConfig" in row["url"] for row in member_new["calls"]),member_new
+assert member_new["causal"].get("continuation_external_direct_literal_member_resolved",0)>=2,member_new
+
 dom_url="https://player.example/api/dom-media"
 assert not any(row["url"]==dom_url for row in dom_old["calls"]),dom_old
 assert len([row for row in dom_new["calls"] if row["url"]==dom_url and row["method"]=="GET"])==1,dom_new
