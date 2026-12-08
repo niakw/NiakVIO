@@ -111,6 +111,10 @@ jobs:
           python scripts/reconcile_provider_domain_metadata.py --rebuild
           python scripts/materialize_provider_base_v3_store.py
           python scripts/materialize_provider_v3_all.py
+          # Identical Global/VF/no-anime projection contract to the accepted
+          # release finalizer; stale VF content-addresses are not provider bugs.
+          python scripts/sync_manifest_projection_rows.py
+          python scripts/sync_manifest_projection_rows.py --check
           python scripts/validate_published_provider_config.py
 
       - name: Run repair shard

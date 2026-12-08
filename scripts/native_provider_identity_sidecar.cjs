@@ -3,6 +3,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { canonicalFixture } = require('./native_corpus_fixture_resolution.cjs');
@@ -70,6 +71,37 @@ function diagnosticSummary(worker){
     syntheticTmdbFallbackCount:rows.filter(x=>x&&x.synthetic_fixture_fallback===true).length,
   };
 }
+// Read and execute the *same* owned bytes. The old statSync(path) ->
+// readFileSync(path) -> child require(path) sequence let path replacement
+// invalidate source attestation between checks (CodeQL js/file-system-race).
+function readOwnedProviderBytes(root, providerPath){
+  const owned=path.join(root,'providers');
+  const relative=path.relative(owned,providerPath);
+  if(!relative||path.isAbsolute(relative)||path.dirname(relative)!=='.'||
+     !relative.endsWith('.js')||relative.startsWith('..')){
+    throw new Error('active provider must resolve inside providers/');
+  }
+  const folder=fs.lstatSync(owned);
+  if(!folder.isDirectory()||folder.isSymbolicLink()){
+    throw new Error('active provider directory must be owned and not a symlink');
+  }
+  const fd=fs.openSync(providerPath,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
+  try{
+    if(!fs.fstatSync(fd).isFile()){
+      throw new Error('active provider must be a regular file');
+    }
+    return fs.readFileSync(fd);
+  } finally {fs.closeSync(fd);}
+}
+function withPinnedProviderSnapshot(bytes, callback){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'niakvio-identity-'));
+  try{
+    const snapshot=path.join(dir,'provider.js');
+    fs.writeFileSync(snapshot,bytes,{flag:'wx',mode:0o600});
+    fs.chmodSync(snapshot,0o400);
+    return callback(snapshot);
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+}
 function runWorker(root, providerPath, fixture, mode='enriched'){
   const context=workerContext(fixture,mode);
   const result=spawnSync(process.execPath,[
@@ -93,23 +125,23 @@ function main(){
   const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
   const manifestRow=resolveProvider(manifest,provider);
   const providerPath=path.resolve(path.dirname(manifestPath),String(manifestRow.filename));
-  const relative=path.relative(root,providerPath).replace(/\\/g,'/');
-  if(relative.startsWith('../')||!relative.startsWith('providers/')||!fs.statSync(providerPath).isFile()){
-    throw new Error('active provider must resolve inside providers/');
-  }
   const fixture=canonicalFixture(root,fixtureSlug);
-  const providerArtifactSha256=sha256(fs.readFileSync(providerPath));
-  const worker=runWorker(root,providerPath,fixture,'enriched');
+  const providerBytes=readOwnedProviderBytes(root,providerPath);
+  const providerArtifactSha256=sha256(providerBytes);
+  // Both enriched and minimal probes run the SAME private, read-only snapshot
+  // whose bytes were hashed above; no later path swap can alter the tested code.
+  const {worker,minimal}=withPinnedProviderSnapshot(providerBytes,snapshot=>{
+    const enrichedWorker=runWorker(root,snapshot,fixture,'enriched');
+    const candidateStreams=Array.isArray(enrichedWorker.streams)?enrichedWorker.streams:[];
+    let minimalResult=null;
+    if(candidateStreams.length){
+      try{minimalResult=diagnosticSummary(runWorker(root,snapshot,fixture,'minimal'));}
+      catch(_error){minimalResult={workerOk:false,streamCount:0,selectedSettingsProfile:'unknown',
+        settingsProfilesTested:0,syntheticTmdbFallbackCount:0};}
+    }
+    return {worker:enrichedWorker,minimal:minimalResult};
+  });
   const streams=Array.isArray(worker.streams)?worker.streams.slice(0,40):[];
-  // A positive worker under injected fixture metadata/settings is not
-  // comparable to the TV client's real invocation. Run a second, bounded
-  // minimal-Node probe only for these positive candidates.
-  let minimal=null;
-  if(streams.length){
-    try{minimal=diagnosticSummary(runWorker(root,providerPath,fixture,'minimal'));}
-    catch(_error){minimal={workerOk:false,streamCount:0,selectedSettingsProfile:'unknown',
-      settingsProfilesTested:0,syntheticTmdbFallbackCount:0};}
-  }
   const enriched=diagnosticSummary(worker);
   const differentialClass=!streams.length?'no_enriched_streams'
     : !minimal?.workerOk?'minimal_node_probe_failed'
@@ -165,4 +197,4 @@ function main(){
 if(require.main===module){
   try{main()}catch(error){console.error('native provider identity sidecar failed: '+String(error&&error.message||error).replace(/https?:\/\/\S+/g,'[endpoint]').slice(0,500));process.exit(2)}
 }
-module.exports={findFixture,safeReason,sha256,workerContext,diagnosticSummary};
+module.exports={findFixture,safeReason,sha256,workerContext,diagnosticSummary,readOwnedProviderBytes,withPinnedProviderSnapshot};

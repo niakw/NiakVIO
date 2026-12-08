@@ -61,6 +61,15 @@ assert "count<=120" in mono
 assert "provider_count>120" in sharded
 assert "scripts/nuvio_tv_probe_tmdb_ci.cjs" in mono
 assert "scripts/nuvio_tv_probe_tmdb_ci.cjs" in sharded
+# Same causal failure family: global materialization changes filenames shared
+# with VF, so all eight independent shards must reproject before validating
+# the Global+France union, as release-finalize and monolithic recovery do.
+start = sharded.index("python scripts/materialize_provider_v3_all.py")
+sync = sharded.index("python scripts/sync_manifest_projection_rows.py", start)
+parity = sharded.index("python scripts/sync_manifest_projection_rows.py --check", sync)
+strict = sharded.index("python scripts/validate_published_provider_config.py", parity)
+assert start < sync < parity < strict
+
 # Source-pinned run 47967506876 rebuilt 72 bundles but validated the union
 # before copying new Global hash filenames into shared VF entries, causing
 # videasy mismatch. The same canonical parity contract as release-finalize

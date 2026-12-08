@@ -35,3 +35,36 @@ assert.equal(diagnosticSummary(null).workerOk,false);
 assert.equal(diagnosticSummary(null).streamCount,0);
 assert(!JSON.stringify(info).includes('http'));
 console.log('Native enriched vs minimal Node context diagnostic contract passed');
+
+const fs=require('node:fs');
+const path=require('node:path');
+const os=require('node:os');
+const {readOwnedProviderBytes,withPinnedProviderSnapshot}=
+  require('../scripts/native_provider_identity_sidecar.cjs');
+const isolatedRoot=fs.mkdtempSync(path.join(os.tmpdir(),'niakvio-owned-reader-'));
+try{
+  const providerDir=path.join(isolatedRoot,'providers');
+  fs.mkdirSync(providerDir);
+  const original=path.join(providerDir,'demo.js');
+  const source='module.exports = {getStreams: async () => []};';
+  fs.writeFileSync(original,source,'utf8');
+  const pinned=readOwnedProviderBytes(isolatedRoot,original);
+  assert.equal(pinned.toString('utf8'),source);
+  let snapshotPath='';
+  withPinnedProviderSnapshot(pinned,snapshot=>{
+    snapshotPath=snapshot;
+    // Simulate a filesystem update after the digest/read. The worker must
+    // use the immutable snapshot, not reread the mutable published filename.
+    fs.writeFileSync(original,'module.exports = null;');
+    assert.equal(fs.readFileSync(snapshot,'utf8'),source);
+    assert.equal(fs.statSync(snapshot).mode & 0o222,0);
+  });
+  assert.equal(fs.existsSync(snapshotPath),false);
+  assert.throws(()=>readOwnedProviderBytes(isolatedRoot,path.join(isolatedRoot,'escape.js')),
+    /active provider must resolve inside providers/);
+  const symlink=path.join(providerDir,'alias.js');
+  fs.symlinkSync(original,symlink);
+  assert.throws(()=>readOwnedProviderBytes(isolatedRoot,symlink),
+    /ELOOP|symbolic link|symlink/i);
+}finally{fs.rmSync(isolatedRoot,{recursive:true,force:true});}
+console.log('Native identity sidecar exact source FD and snapshot race contract passed');
