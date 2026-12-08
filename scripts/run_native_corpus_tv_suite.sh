@@ -323,44 +323,13 @@ PY
   echo "FIELD_NATIVE_EVIDENCE_INSTRUMENTED client=tv" | tee -a "$LOG"
   cat "$FRONT_LOG" >> "$LOG" 2>/dev/null || true
 
-  # Sidecar stdout was previously workflow-only: the Brain never observed
-  # its Node-context comparison. Re-emit ONLY allowlisted, count-based facts
-  # from its private JSON, after logcat teardown and before Brain analysis.
-  # Never persist raw URL, URL digest, cookies, headers or query tokens.
+  # Emit only privacy-reviewed context-overlap metrics into the exact
+  # fixture log consumed by Brain. The helper is independent and testable;
+  # URLs and URL digests never leave the sidecar process.
   if [[ -s "$IDENTITY_SIDECAR_FILE" ]]; then
-    python3 - "$IDENTITY_SIDECAR_FILE" <<'PY' | tee -a "$LOG"
-import json
-import re
-import sys
-try:
-    with open(sys.argv[1], encoding='utf-8') as stream:
-        data = json.load(stream)
-    context = data.get('nodeContextUrlComparison')
-    provider = data.get('provider')
-    fixture = data.get('fixture')
-    allowed = {'not_run', 'minimal_failed', 'invalid_comparison',
-               'empty_context', 'overlap_observed', 'no_exact_overlap'}
-    if not (isinstance(context, dict) and context.get('status') in allowed
-            and isinstance(provider, str) and re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,95}', provider)
-            and isinstance(fixture, str) and re.fullmatch(r'[a-z0-9][a-z0-9-]{0,95}', fixture)
-            and context.get('proofAuthority') is False
-            and context.get('publicationAuthority') is False
-            and context.get('rawAddressRetained') is False):
-        raise ValueError('invalid_context_contract')
-    overlap = context.get('exactUrlOverlap')
-    if overlap is not None and (isinstance(overlap, bool) or not isinstance(overlap, int)
-                                or overlap < 0 or overlap > 40):
-        raise ValueError('invalid_overlap')
-    print(f"FIELD_NATIVE_NODE_CONTEXT_DIFF client=tv provider={provider} "
-          f"fixture={fixture} relation={context['status']} "
-          f"exact_url_overlap={overlap if overlap is not None else 'unavailable'} "
-          "proof_authority=false publication_authority=false "
-          "provider_mutation_allowed=false raw_address_retained=false")
-except (OSError, ValueError, TypeError, json.JSONDecodeError):
-    print("FIELD_NATIVE_NODE_CONTEXT_DIFF client=tv state=unavailable "
-          "proof_authority=false publication_authority=false "
-          "provider_mutation_allowed=false raw_address_retained=false")
-PY
+    python3 "$NIAKVIO/scripts/emit_native_node_context_marker.py" \
+      --sidecar "$IDENTITY_SIDECAR_FILE" --provider "${TARGET_PROVIDER,,}" \
+      --fixture "$fixture" --source-sha "$SOURCE_SHA" | tee -a "$LOG"
   fi
 
   # The generated test must prove that the candidate bytes were actually
