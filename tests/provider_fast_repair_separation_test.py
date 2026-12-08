@@ -526,7 +526,7 @@ assert 'if [ "$publication_allowed" = "true" ]; then' in resume_block
 assert 'if [ "${#next_targets[@]}" -gt 12 ]; then' in resume_block
 assert 'if [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD)" ]; then' in resume_block
 assert 'local exact_causal_scope_authorized="${1:-false}"' in resume_block
-assert 'if [ "$exact_causal_scope_authorized" != "true" ]; then' in resume_block
+assert '[ "$exact_causal_scope_authorized" != "true" ]; then' in resume_block
 assert "for state in queued pending requested; do" in resume_block
 assert "reason=other-fast-run-queued" in resume_block
 assert 'target_providers="$next_csv"' in resume_block
