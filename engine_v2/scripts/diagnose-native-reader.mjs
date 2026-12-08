@@ -285,13 +285,13 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
           && /^[a-z0-9][a-z0-9-]{0,80}$/.test(fixtureA)
           && /^[a-z0-9][a-z0-9-]{0,80}$/.test(fixtureB)
           && fixtureA !== fixtureB
-          && /^(?:0|1)(?:\\.[0-9]{1,4})?$/.test(wholeRaw)
-          && /^(?:0|1)(?:\\.[0-9]{1,4})?$/.test(activeRaw)
+          && /^(?:0|1)(?:\.[0-9]{1,4})?$/.test(wholeRaw)
+          && /^(?:0|1)(?:\.[0-9]{1,4})?$/.test(activeRaw)
           && Number(wholeRaw) >= 0.97 && Number(wholeRaw) <= 1
           && Number(activeRaw) >= 0.7 && Number(activeRaw) <= 1
           && v.duration_equal === 'true' && v.proof_authority === 'false') {
         const pair = [fixtureA, fixtureB].sort();
-        const key = [provider, ...pair].join('\\u0000');
+        const key = [provider, ...pair].join('\u0000');
         const observation = {
           client: 'tv', provider, fixtureA: pair[0], fixtureB: pair[1],
           state: 'suspected_cross_work_visual_reuse',
