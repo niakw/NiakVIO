@@ -112,6 +112,76 @@ def proof_key(row: dict[str, Any]) -> tuple[str, str, str]:
     )
 
 
+def strict_native_publication_witness(path: Path, provider: str, fixture: str, device: str) -> bool:
+    """Fail closed: a player-ready observation is NOT decoded, identified media.
+
+    The exact artifact's own scoped native log must agree with the independent
+    identity/transport gate, collection gate and in-player temporal diagnostic.
+    This is deliberately separate from the Brain's healthy-player classifier.
+    Previously retained historical rows are never implicitly re-certified here.
+    """
+    if device != "tv" or not path.name.endswith("-brain.json"):
+        return False
+    log_path = path.with_name(path.name[:-len("-brain.json")] + ".log")
+    try:
+        if not log_path.is_file() or log_path.stat().st_size > 20 * 1024 * 1024:
+            return False
+        lines = log_path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError):
+        return False
+
+    joins: list[dict[str, str]] = []
+    collections: list[dict[str, str]] = []
+    visuals: list[dict[str, str]] = []
+    for raw in lines:
+        at = raw.find("FIELD_NATIVE_")
+        if at < 0:
+            continue
+        record = raw[at:]
+        if not record.startswith((
+            "FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN ",
+            "FIELD_NATIVE_CORPUS_COLLECTION_GATE ",
+            "FIELD_NATIVE_VISUAL_TEMPORAL ",
+        )):
+            continue
+        tokens: dict[str, str] = {}
+        for token in record.split()[1:]:
+            name, sep, value = token.partition("=")
+            if sep and name not in tokens:
+                tokens[name] = value
+        if record.startswith("FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN "):
+            if (tokens.get("provider") == provider
+                    and tokens.get("fixture") == fixture
+                    and tokens.get("client") == device):
+                joins.append(tokens)
+        elif record.startswith("FIELD_NATIVE_CORPUS_COLLECTION_GATE "):
+            if tokens.get("fixture") == fixture:
+                collections.append(tokens)
+        elif (tokens.get("provider") == provider
+              and tokens.get("fixture") == fixture):
+            visuals.append(tokens)
+
+    if len(joins) != 1 or len(collections) != 1 or len(visuals) != 1:
+        return False
+    identity, collection, visual = joins[0], collections[0], visuals[0]
+    return (
+        identity.get("exact_provider_bytes") == "true"
+        and identity.get("exact_stream_join") == "true"
+        and identity.get("transport_verified") == "true"
+        and identity.get("complete") == "true"
+        and identity.get("blocking_stage") == "none"
+        and identity.get("identity_matches", "0").isdecimal()
+        and int(identity["identity_matches"]) >= 1
+        and collection.get("complete") == "true"
+        and collection.get("media_verified", "0").isdecimal()
+        and int(collection["media_verified"]) >= 1
+        and collection.get("player_terminals", "0").isdecimal()
+        and int(collection["player_terminals"]) >= 1
+        and visual.get("in_player_frames") == "2"
+        and visual.get("state") == "changing_visible_scene_candidate"
+    )
+
+
 def merge_diagnostics(results: dict[str, Any], diagnostics_root: Path, run_id: str) -> bool:
     fixtures = fixture_catalog(results)
     results["fixtures"] = fixtures
@@ -136,6 +206,8 @@ def merge_diagnostics(results: dict[str, Any], diagnostics_root: Path, run_id: s
             media_type = str(obs.get("requestType") or "unknown").strip().casefold()
             device = normalize_device(str(obs.get("client") or ""), path)
             if not provider or not fixture or not device:
+                continue
+            if not strict_native_publication_witness(path, provider, fixture, device):
                 continue
             key = (provider, fixture, media_type)
             row = by_key.get(key)

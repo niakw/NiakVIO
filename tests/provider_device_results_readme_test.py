@@ -80,4 +80,67 @@ assert "DISCLAIMER.md" in rendered
 assert "Fixtures de test réellement validées" in rendered
 assert "Cadre des œuvres citées" in rendered
 
+
+# Real artifact-shaped regression: a healthy official player is not, on its
+# own, a provenance/transport/decoded-content proof. Synthetic logs test only
+# the importer decision and NEVER certify a provider or media fixture.
+import json
+import tempfile
+
+def native_log(join_complete: bool, visual_state: str, fixture: str = "demo-movie") -> str:
+    return "\\n".join([
+        "FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=demo fixture=" + fixture
+        + " client=tv exact_provider_bytes=true exact_stream_join=true"
+        + " identity_matches=1 transport_verified=true complete="
+        + str(join_complete).lower() + " blocking_stage="
+        + ("none" if join_complete else "stream_identity_unverified"),
+        "FIELD_NATIVE_CORPUS_COLLECTION_GATE fixture=" + fixture
+        + " complete=true media_verified=1 player_terminals=1",
+        "FIELD_NATIVE_VISUAL_TEMPORAL provider=demo fixture=" + fixture
+        + " in_player_frames=2 state=" + visual_state,
+    ]) + "\\n"
+
+with tempfile.TemporaryDirectory(prefix="native-proof-publish-") as dirname:
+    folder = Path(dirname)
+    artifact = folder / "tv-native-corpus-demo-movie-brain.json"
+    logs = folder / "tv-native-corpus-demo-movie.log"
+    artifact.write_text(json.dumps({
+        "evidenceComplete": True,
+        "generatedAt": "2026-12-08T22:30:00Z",
+        "observations": [{
+            "observationLayer": "player", "failureClass": "healthy",
+            "provider": "demo", "fixture": "demo-movie",
+            "requestType": "movie", "client": "tv"
+        }],
+    }), encoding="utf-8")
+    def fresh():
+        return {"schemaVersion": 1, "fixtures": {}, "proofs": []}
+    # Regression of the false HindMoviez import: healthy player + FAILED join.
+    logs.write_text(native_log(False, "static_or_low_change"), encoding="utf-8")
+    result = fresh()
+    assert not module.merge_diagnostics(result, folder, "48172573874")
+    assert result["proofs"] == []
+    # In-player motion alone does not override an identity mismatch.
+    logs.write_text(native_log(False, "changing_visible_scene_candidate"), encoding="utf-8")
+    assert not module.merge_diagnostics(fresh(), folder, "48172573874")
+    # Identity join alone does not override a static or uncertain video.
+    logs.write_text(native_log(True, "static_or_low_change"), encoding="utf-8")
+    assert not module.merge_diagnostics(fresh(), folder, "48172573874")
+    logs.write_text(native_log(True, "transition_into_visible_scene_unverified"), encoding="utf-8")
+    assert not module.merge_diagnostics(fresh(), folder, "48172573874")
+    # A foreign fixture and conflicting duplicate join must fail closed.
+    logs.write_text(native_log(True, "changing_visible_scene_candidate", "wrong-film"), encoding="utf-8")
+    assert not module.merge_diagnostics(fresh(), folder, "48172573874")
+    logs.write_text(native_log(True, "changing_visible_scene_candidate") +
+                    native_log(False, "changing_visible_scene_candidate").splitlines()[0] + "\\n", encoding="utf-8")
+    assert not module.merge_diagnostics(fresh(), folder, "48172573874")
+    # Only the full independent evidence tuple qualifies for NEW imports.
+    logs.write_text(native_log(True, "changing_visible_scene_candidate"), encoding="utf-8")
+    result = fresh()
+    assert module.merge_diagnostics(result, folder, "48172573874")
+    assert len(result["proofs"]) == 1
+    assert result["proofs"][0]["devices"]["tv"]["runId"] == "48172573874"
+    logs.unlink()
+    assert not module.merge_diagnostics(fresh(), folder, "48172573874")
+
 print("provider device README coverage test passed")
