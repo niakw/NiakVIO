@@ -44,6 +44,7 @@ function main(){
   }
   const lines=fs.readFileSync(a.log,'utf8').split(/\r?\n/);
   let loadedDigest='';
+  let gradleDependencyBlocked=false;
   const nativeRows=new Map();
   const players=new Map();
   const transports=new Map();
@@ -59,6 +60,18 @@ function main(){
       if(shaOk(f.code_sha256)){
         if(loadedDigest&&loadedDigest!==f.code_sha256)throw new Error('conflicting loaded provider digest');
         loadedDigest=f.code_sha256;
+      }
+    }else if(record.startsWith('FIELD_NATIVE_BUILD_BLOCK ')){
+      if (f.client===client && f.fixture===fixture && f.provider===provider
+          && f.phase==='gradle_dependency_resolution'
+          && f.cause==='gradle_dependency_http_429'
+          && f.provider_executed==='false'
+          && f.source==='actual_gradle_task'
+          && f.proof_authority==='false'
+          && f.publication_authority==='false'
+          && f.provider_mutation_allowed==='false'
+          && f.raw_address_retained==='false') {
+        gradleDependencyBlocked=true;
       }
     }else if(record.startsWith('FIELD_NATIVE_ROW ')){
       if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
@@ -82,6 +95,19 @@ function main(){
       unique(transports,key,{state:String(f.state||'unknown'),kind:String(f.kind||'unknown'),status:Number(f.status||0),extm3u:f.extm3u==='true'});
     }
   }
+  // A raw Maven 429 before a single official provider event is a build
+  // environment problem, never a provider digest mismatch or a zero stream.
+  if(gradleDependencyBlocked && !loadedDigest && nativeRows.size===0
+      && players.size===0 && transports.size===0){
+    console.log('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider='+provider+' fixture='+fixture+
+      ' client='+client+' exact_provider_bytes=false exact_stream_join=false'+
+      ' transport_verified=false complete=false native_streams=0'+
+      ' blocking_stage=environment_blocked_gradle_dependency_http_429'+
+      ' proof_authority=false publication_authority=false raw_address_retained=false');
+    process.exitCode=2;
+    return;
+  }
+  if(gradleDependencyBlocked)throw new Error('conflicting native build and runtime evidence');
   if(loadedDigest!==sidecar.providerArtifactSha256)throw new Error('official TV loaded provider digest does not match identity sidecar');
   const joined=[];
   for(const [key,streamSha] of nativeRows){
@@ -157,6 +183,7 @@ const SAFE_FAILURE_REASONS=Object.freeze({
   'conflicting loaded provider digest':'conflicting_loaded_provider_digest',
   'invalid native stream digest':'invalid_native_stream_digest',
   'official TV loaded provider digest does not match identity sidecar':'loaded_provider_digest_mismatch',
+  'conflicting native build and runtime evidence':'conflicting_native_build_and_runtime_evidence',
 });
 try{main()}catch(error){
   const reason=Object.prototype.hasOwnProperty.call(SAFE_FAILURE_REASONS,error&&error.message)
