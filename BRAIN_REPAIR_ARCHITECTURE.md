@@ -1,3 +1,30 @@
+### One-hop cross-wave replay and actual 67movies Learning handoff (2026-12-08)
+
+A real Fast cohort `48048881191` exposed redundant sandbox overlay:
+67movies' nonpublishable player-frontier child was rematerialized as a
+baseline in **both waves 2 and 3**. The intended one-retest guard checked
+priority scheduling only, while `apply_cross_wave_exploration_parents`
+unconditionally re-applied the old parent when another strategy selected the
+same provider. The common overlay now rejects providers already present in
+`sandbox_exploration_replayed`; the caller passes that set and records a
+successful first replay. On a later strategy wave, the published baseline is
+not overwritten by the same child. Exact child SHA, sandbox-only authority,
+budget and selected-family contracts remain unchanged.
+
+NiakVIO-TestBench `48051459097` independently executed the original
+source-pinned orchestration function: wave 2 applies exact child bytes, wave 3
+preserves the published bytes and candidate registry. Provider Non-Regression
+`48051344899` is green on this code. These are replay controls, not media
+validation.
+
+For the real 67movies handoff, source-pinned TestBench `48050888439`
+computed the published JS digest and confirmed that old Census provenance
+is admitted only through the exact current provider bytes + active Repair
+queue. The script successor `external_player_script_request_bootstrap_v1`
+is scheduling-eligible; it has **not** thereby been executed, found terminal
+media, passed identity or decoded on NuvioTV. Fast's 11 identity contradictions
+remain a correct rejection. No production publication authority is granted.
+
 ### Follow-up: same-prefix movie sequels without release-year metadata
 
 Nested items do not always declare their own `year` or `tmdbId`.
