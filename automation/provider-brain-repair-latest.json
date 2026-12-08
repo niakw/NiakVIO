@@ -3,19 +3,21 @@
   "acceptedProgramCompiledProviders": [],
   "acceptedRepairCount": 0,
   "acceptedRepairs": [],
-  "advisorDynamicWaveCeiling": 2,
+  "advisorDynamicWaveCeiling": 1,
   "advisorHypothesisWaveBudget": 1,
   "batchSize": 48,
-  "deferredLearningProviders": [],
-  "effectiveWaves": 2,
-  "elapsedSeconds": 48.867,
+  "deferredLearningProviders": [
+    "nakios"
+  ],
+  "effectiveWaves": 1,
+  "elapsedSeconds": 119.635,
   "executionModel": "family-batched-multi-wave-brain-repair",
   "experienceMemory": {
     "operationalProviderCount": 5,
     "providerCount": 140,
     "schemaVersion": 2,
-    "sourceRunId": "47898351940-post-repair-candidate",
-    "sourceSha": "e730140151921c4bcd5165a175b72797802ae3c2",
+    "sourceRunId": "47970464594",
+    "sourceSha": "0c937b081b0f948c2ea81cc55e46cc82440ca488",
     "strategyCount": 3
   },
   "familyFrontierPendingProviders": [],
@@ -31,15 +33,17 @@
   "healthConcurrency": 0,
   "healthConcurrencyMode": "auto-per-batch",
   "initialStatuses": {
-    "french-manga": "CANDIDATE OK"
+    "nakios": "PROVIDER JS BROKEN"
   },
   "labOnlyWithoutCompiledRepairProviders": [],
-  "learningHandoffProviders": [],
+  "learningHandoffProviders": [
+    "nakios"
+  ],
   "learningPreferredHandoffs": {},
   "maxCodedPostExhaustionAttemptsPerProvider": 3,
   "maxRoundsPerBatch": 2,
-  "maxWaves": 2,
-  "noProgressReason": "no_new_repair_experiment",
+  "maxWaves": 1,
+  "noProgressReason": "experiment_variants_exhausted",
   "nonExecutableLearningProviders": [],
   "positiveProgramRecovery": {
     "durableProviders": [],
@@ -50,16 +54,14 @@
   "postAdvisorConvergenceWaveReserved": false,
   "processedProviderCount": 1,
   "processedProviders": [
-    "french-manga"
+    "nakios"
   ],
-  "proofValidationOnlyProviders": [
-    "french-manga"
-  ],
+  "proofValidationOnlyProviders": [],
   "providerSpecificRules": false,
   "rawLabAcceptedCount": 0,
   "rawLabAcceptedRepairs": [],
   "remainingProviders": [],
-  "requestedWaves": 2,
+  "requestedWaves": 1,
   "resumeRecommended": false,
   "safety": {
     "acceptedMutationRequiresStrictImprovement": true,
@@ -76,16 +78,16 @@
   "schemaVersion": 1,
   "selectedProviderCount": 1,
   "selectedProviders": [
-    "french-manga"
+    "nakios"
   ],
   "selectionSource": "automation/provider-census-status.json:repairQueue",
   "shardCount": 1,
   "shardIndex": 0,
   "skippedEnvironmentProviders": [],
-  "sourceCensusRunId": "47898351940-post-repair-candidate",
+  "sourceCensusRunId": "47970464594",
   "strictWaveCap": true,
   "timeBudgetExhausted": false,
-  "timeBudgetSeconds": 900,
+  "timeBudgetSeconds": 600,
   "unvisitedProviders": [],
   "waves": [
     {
@@ -101,16 +103,39 @@
           "advisorRotationPending": [],
           "batch": 1,
           "brain": {
-            "attemptDiagnostics": [],
+            "attemptDiagnostics": [
+              {
+                "parentSha256": "64d96a90524d132df6185b74908e542c6a7a95bc0d815cc47759a5e3250ef94e",
+                "phase": "attempts",
+                "profile": "adaptive_runtime_recovery",
+                "provider": "nakios",
+                "reasonCode": "",
+                "repairSha256": "a40685951cb57dfeb091cbde562af73ff4ea4d6ca33998d92525069aa5622bf6",
+                "round": 1,
+                "status": "generated"
+              },
+              {
+                "parentSha256": "",
+                "phase": "rejected",
+                "profile": "adaptive_runtime_recovery",
+                "provider": "nakios",
+                "reasonCode": "required_category_playable_proof",
+                "repairSha256": "",
+                "round": 1,
+                "status": "no_streams"
+              }
+            ],
             "harnessDifferentialProviders": [],
             "learnedEvents": 0,
             "learningPreferredHandoffs": {},
             "plans": {
-              "published:french-manga": {
-                "action": "none",
-                "allowedProfiles": [],
+              "published:nakios": {
+                "action": "probe-targeted-repair",
+                "allowedProfiles": [
+                  "adaptive_runtime_recovery"
+                ],
                 "baseExperimentExhausted": false,
-                "derivedFailureClass": "healthy",
+                "derivedFailureClass": "variant_coverage_gap",
                 "exitReason": null,
                 "experimentExhausted": false,
                 "experimentGeneration": 1,
@@ -118,15 +143,32 @@
                 "experimentVariantCount": 5,
                 "explorationChainEnabled": true,
                 "explorationModeEnabled": true,
-                "failureClass": "healthy",
+                "failureClass": "variant_coverage_gap",
                 "forcePlayerResponseContinuationBridge": false,
                 "forcePlayerResponseContinuationBridgeScope": "",
                 "forcePreferredCausalBridge": false,
                 "forcePreferredCausalFailureClass": "",
                 "forcePreferredRequested": "",
                 "forcePreferredSelected": false,
-                "hypotheses": [],
-                "learningDisposition": "none",
+                "hypotheses": [
+                  {
+                    "confidence": 0,
+                    "id": "enumerate-announced-player-variants",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  },
+                  {
+                    "confidence": 0,
+                    "id": "remove-premature-variant-short-circuit",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  }
+                ],
+                "learningDisposition": "core_repair_only",
                 "llmAdvisorApplied": false,
                 "llmAdvisorConfidence": 0,
                 "llmAdvisorExperiment": {},
@@ -140,19 +182,44 @@
                 "llmAdvisorStrategy": "",
                 "metaGapEscalated": false,
                 "negativeMemoryMatches": 0,
-                "parentArtifactSha256": "208f46671beec8abd134ed416d2fdc4669ce64df8f7703f3766be5cb830f0a10",
+                "parentArtifactSha256": "64d96a90524d132df6185b74908e542c6a7a95bc0d815cc47759a5e3250ef94e",
                 "parentAuthority": "published-exact-current-bytes",
                 "positiveProgramFingerprint": "",
-                "postExhaustionCandidateProfiles": [],
+                "postExhaustionCandidateProfiles": [
+                  "player_protocol_family_replay_v1",
+                  "media_response_shape_inference_v1",
+                  "runtime_response_salvage_v1",
+                  "document_request_contract_mining_v1",
+                  "terminal_transition_graph_v1",
+                  "terminal_transition_graph_v2",
+                  "terminal_transition_graph_v3",
+                  "terminal_transition_graph_v4",
+                  "terminal_transition_graph_v5",
+                  "terminal_transition_graph_v6",
+                  "terminal_transition_graph_v7",
+                  "terminal_transition_graph_v8",
+                  "terminal_transition_graph_v9",
+                  "terminal_transition_graph_v10",
+                  "terminal_transition_graph_v11",
+                  "terminal_transition_graph_v12",
+                  "terminal_transition_graph_v13",
+                  "terminal_transition_graph_v14",
+                  "search_response_route_binding_v1",
+                  "terminal_request_program_inference_v1",
+                  "catalogue_inline_token_resolver_v2",
+                  "document_request_contract_mining_v2",
+                  "external_player_script_request_bootstrap_v1",
+                  "player_response_continuation_v1"
+                ],
                 "postExhaustionSourceFailureClass": "",
                 "postExhaustionStrategyMethod": "",
                 "postExhaustionStrategyProfile": "",
-                "providerId": "french-manga",
+                "providerId": "nakios",
                 "providerPositiveProgramProductionRescue": false,
                 "providerPositiveProgramReplay": false,
-                "repairScope": "none",
-                "repairType": "none",
-                "signature": "e6fc71dc52a4131f6c31dfcc",
+                "repairScope": "capability",
+                "repairType": "variant_enumeration",
+                "signature": "9c5dc8cd7f63b9fd3ee69aad",
                 "strategyEscalated": false,
                 "targetCategories": []
               }
@@ -165,51 +232,55 @@
           "causalProgressObserved": true,
           "crossWaveExplorationCarryoverApplied": [],
           "crossWaveExplorationCarryoverCaptured": [],
-          "deferredToLearning": [],
+          "deferredToLearning": [
+            "nakios"
+          ],
           "evolvedStrategyExecutedCounts": {},
           "evolvedStrategyRotationPending": [],
           "familyGroups": [
             {
               "capabilityStrategy": "mixed_embed_resolver",
-              "groupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:provider_returned_streams|depth:lookup",
+              "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
               "providers": [
-                "french-manga"
+                "nakios"
               ],
-              "repairScope": "candidate-replay"
+              "repairScope": "learning"
             }
           ],
           "fixedInLab": [],
-          "genericLearningHandoff": [],
-          "groupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:provider_returned_streams|depth:lookup",
+          "genericLearningHandoff": [
+            "nakios"
+          ],
+          "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
           "harnessDifferentialProviders": [],
           "healthConcurrency": 1,
           "nonExecutableLearningHandoff": [],
-          "proofValidationOnly": [
-            "french-manga"
-          ],
+          "proofValidationOnly": [],
           "providerCount": 1,
           "providers": [
-            "french-manga"
+            "nakios"
           ],
-          "repairScope": "candidate-replay",
+          "repairScope": "learning",
           "unexecutableLlmHandoff": []
         }
       ],
       "causalProgressCount": 0,
       "causalProgressObserved": true,
       "compileRejectedToLearning": [],
-      "deferredToLearning": [],
-      "deferredToLearningCount": 0,
+      "deferredToLearning": [
+        "nakios"
+      ],
+      "deferredToLearningCount": 1,
       "durableMaterializeTargets": [],
       "evolvedStrategyExecutedCounts": {},
       "evolvedStrategyRotationPending": [],
-      "experimentMemoryAdvanced": false,
+      "experimentMemoryAdvanced": true,
       "familyFrontierDeferredProviders": [],
       "familyFrontierGroups": [
-        "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:provider_returned_streams|depth:lookup"
+        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain"
       ],
       "familyFrontierSelectedProviders": [
-        "french-manga"
+        "nakios"
       ],
       "fixedInLab": [],
       "fixedInLabCount": 0,
@@ -217,9 +288,7 @@
       "labOnlyWithoutCompiledRepair": [],
       "nonExecutableLearningHandoff": [],
       "pinnedAdvisorFamilyGroups": [],
-      "proofValidationOnly": [
-        "french-manga"
-      ],
+      "proofValidationOnly": [],
       "rawFixedInLab": [],
       "rawLabAcceptedCount": 0,
       "remainingProviderCount": 0,
