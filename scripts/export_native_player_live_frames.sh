@@ -29,6 +29,30 @@ raise SystemExit(0 if valid else 1)
 PY
 }
 
+# PixelCopy's valid black SurfaceView image may compress to <4096 bytes.
+# Require a structurally valid bounded PNG, not a byte-size proxy or an
+# arbitrary 8-byte PNG magic. Keep the older UIAutomator contract unchanged.
+valid_surface_png() {
+  python3 - "$1" "${BASH_SOURCE[0]%/*}/native_tv_visual_probe.py" <<'PY'
+import importlib.util
+from pathlib import Path
+import sys
+try:
+    file, parser = Path(sys.argv[1]), Path(sys.argv[2])
+    if not file.is_file() or file.stat().st_size < 96 or file.stat().st_size > 32*1024*1024:
+        raise ValueError('invalid_size')
+    spec = importlib.util.spec_from_file_location('niakvio_native_tv_png', parser)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    result = module.inspect_png(file)
+    if result['observability'] not in {'visible_scene_candidate','low_visual_information'}:
+        raise ValueError('invalid_png')
+except (OSError,ValueError,TypeError,ImportError,AttributeError,RuntimeError,IndexError,OverflowError):
+    raise SystemExit(1)
+raise SystemExit(0)
+PY
+}
+
 find_target_package() {
   local package
   # The official UI launch event identifies the *running* production app.
@@ -92,6 +116,37 @@ copy_once() {
   done
 }
 
+copy_surface_once() {
+  local package="$1" frame snapshot tmp
+  for frame in 0 1; do
+    snapshot="$OUT_DIR/official-video-surface-${frame}.png"
+    if valid_surface_png "$snapshot"; then continue; fi
+    rm -f "$snapshot"
+    if [[ ! "$package" =~ ^com\.nuvio[a-zA-Z0-9_.]*$ ]]; then continue; fi
+    tmp="${snapshot}.tmp-${BASHPID}"
+    if timeout 4s adb exec-out run-as "$package" cat "cache/niakvio-native-surface-${FIXTURE}-${frame}.png" > "$tmp" 2>/dev/null &&
+       valid_surface_png "$tmp"; then
+      mv -f "$tmp" "$snapshot"
+    else
+      rm -f "$tmp"
+      if timeout 4s adb exec-out cat "/sdcard/Android/data/${package}/files/niakvio-native-tests/niakvio-native-surface-${FIXTURE}-${frame}.png" > "$tmp" 2>/dev/null &&
+         valid_surface_png "$tmp"; then
+        mv -f "$tmp" "$snapshot"
+      else
+        rm -f "$tmp"
+      fi
+    fi
+  done
+}
+
+count_surface_valid() {
+  local count=0 frame
+  for frame in 0 1; do
+    if valid_surface_png "$OUT_DIR/official-video-surface-${frame}.png"; then count=$((count+1)); fi
+  done
+  printf '%s' "$count"
+}
+
 count_valid() {
   local frames=0 frame
   for frame in 0 1; do
@@ -127,6 +182,30 @@ else
   package="$(find_target_package)"
   copy_once "$package"
   frames="$(count_valid)"
+fi
+# The second UIAutomator frame is written shortly BEFORE the second
+# PixelCopy completes. Give the app-owned surface PNG a bounded opportunity
+# to reach the exporter while the official APK remains installed. Never wait
+# indefinitely for a missing/invalid/secure hardware surface.
+if [[ "$package" =~ ^com\.nuvio[a-zA-Z0-9_.]*$ ]]; then
+  for (( surface_tick=0; surface_tick<8; surface_tick++ )); do
+    copy_surface_once "$package"
+    surface_frames="$(count_surface_valid)"
+    if (( surface_frames==2 )); then break; fi
+    if [[ -f "$LOG_FILE" ]] &&
+       grep -Eq "FIELD_NATIVE_SURFACE_FRAME_CAPTURE client=tv fixture=$FIXTURE frames=0( |$)" "$LOG_FILE"; then
+      break
+    fi
+    if (( WAIT_SECONDS==0 )); then break; fi
+    sleep 0.5
+  done
+else
+  surface_frames="$(count_surface_valid)"
+fi
+if (( surface_frames==2 )); then
+  echo "FIELD_NATIVE_SURFACE_FRAME_EXPORT status=exported client=tv fixture=$FIXTURE frames=2 source=official_player_surface_pixelcopy proof_authority=false publication_authority=false"
+else
+  echo "FIELD_NATIVE_SURFACE_FRAME_EXPORT status=unavailable client=tv fixture=$FIXTURE frames=$surface_frames source=official_player_surface_pixelcopy proof_authority=false publication_authority=false"
 fi
 if (( frames==2 )); then
   status=exported
