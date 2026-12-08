@@ -734,12 +734,73 @@ def merge(previous: dict[str, Any], reports: list[dict[str, Any]], *,
         seen.add(key)
         per_provider[row["provider"]] = per_provider.get(row["provider"], 0) + 1
         result.append(row)
+
+    # Environmental nonexecution is NOT a provider media result and does not
+    # consume a provider's ordinary reader/repair rows. Retain separately,
+    # with strict source/run provenance and an independent 10/provider budget.
+    build_entries: list[dict[str, Any]] = []
+    historical_builds = previous.get("nativeBuildEnvironmentBlocks") if isinstance(previous, dict) else []
+    if not isinstance(historical_builds, list):
+        historical_builds = []
+    for item in historical_builds[:MAX_ROWS]:
+        clean = sanitize_native_gradle_build_block(item)
+        if clean is None:
+            continue
+        old_sha = str(item.get("sourceNiakvioSha") or "")
+        old_run = str(item.get("nativeRunId") or "")
+        old_digest = str(item.get("manifestProviderSha256") or "")
+        old_scope = item.get("manifestScope")
+        if (not SHA40.fullmatch(old_sha) or not old_run.isdigit()
+                or not SHA64.fullmatch(old_digest)
+                or old_scope not in {"manifest.json", "vf/manifest.json"}):
+            continue
+        build_entries.append({
+            **clean, "sourceNiakvioSha": old_sha,
+            "nativeRunId": old_run, "manifestProviderSha256": old_digest,
+            "manifestScope": old_scope,
+            "officialClientSha": (str(item.get("officialClientSha") or "")
+                if SHA40.fullmatch(str(item.get("officialClientSha") or "")) else ""),
+        })
+    for report in reports[:32]:
+        if (not isinstance(report, dict) or report.get("schemaVersion") != 5
+                or type(report.get("evidenceComplete")) is not bool):
+            continue
+        actual_client_sha = str(report.get("officialClientSha") or "")
+        if not SHA40.fullmatch(actual_client_sha):
+            actual_client_sha = ""
+        for item in (report.get("nativeBuildEnvironmentBlockDiagnostics") or [])[:32]:
+            clean = sanitize_native_gradle_build_block(item)
+            if clean is None:
+                continue
+            digest, scope = digest_for(source_root, clean["provider"])
+            if not digest:
+                continue
+            build_entries.append({
+                **clean, "sourceNiakvioSha": source_sha,
+                "nativeRunId": run_id, "manifestProviderSha256": digest,
+                "manifestScope": scope, "officialClientSha": actual_client_sha,
+            })
+    build_seen: set[tuple[str, str, str, str]] = set()
+    build_per_provider: dict[str, int] = {}
+    durable_builds: list[dict[str, Any]] = []
+    for item in reversed(build_entries):
+        key = (item["provider"], item["fixture"],
+               item["sourceNiakvioSha"], item["nativeRunId"])
+        if (key in build_seen or
+                build_per_provider.get(item["provider"], 0) >= MAX_PER_PROVIDER or
+                len(durable_builds) >= MAX_ROWS):
+            continue
+        build_seen.add(key)
+        build_per_provider[item["provider"]] = build_per_provider.get(item["provider"], 0) + 1
+        durable_builds.append(item)
     return {
         "schemaVersion": 1,
         "authority": "official-android-tv-emulator-diagnostic-only",
         "primaryClient": "tv",
         "providerCount": len(per_provider),
         "observationCount": len(result),
+        "nativeBuildEnvironmentBlockCount": len(durable_builds),
+        "nativeBuildEnvironmentBlocks": durable_builds,
         "rows": result,
         "proofAuthority": False, "publicationAuthority": False,
         "nativePlaybackAuthority": False, "providerMutationAuthority": False,
