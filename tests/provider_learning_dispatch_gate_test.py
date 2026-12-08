@@ -652,4 +652,66 @@ stalled_plans["mallumv"]["allowedProfiles"] = ["new-terminal-extractor-v2"]
 new_method = module.select(stalled_brain, {"providers": {}}, stalled_ids)
 assert new_method["eligibleProviders"] == ["mallumv"], new_method
 
+
+# The executed player-frontier handoff is a *new* causal method. A generic
+# Repair plan fingerprint must not hide an untried same-origin script fetch.
+# Neither arbitrary handoff claims nor transport-only counters may dispatch it.
+script_brain = brain()
+script_brain["processedProviders"] = ["demo"]
+script_brain["learningHandoffProviders"] = ["demo"]
+script_brain["learningPreferredHandoffs"] = {"demo": {
+    "profile": "external_player_script_request_bootstrap_v1",
+    "failureClass": "media_extraction_gap",
+    "reason": "player_html_has_unfetched_same_origin_script_resources",
+    "sourceProfile": "adaptive_runtime_recovery",
+    "proofAuthority": False,
+    "publicationAuthority": False,
+    "playerScriptResourceCount": 80,
+}}
+script_selection = module.select(script_brain, ledger, ["demo"])
+assert script_selection["eligibleProviders"] == ["demo"], script_selection
+script_fp = script_selection["eligible"][0]["fingerprint"]
+assert script_fp != fp and len(script_fp) == 64
+script_ledger = module.mark_dispatched(ledger, script_selection)
+assert module.select(script_brain, script_ledger, ["demo"])["suppressedRepeatProviders"] == ["demo"]
+script_brain["learningPreferredHandoffs"]["demo"]["playerScriptResourceCount"] = 180
+assert module.select(script_brain, script_ledger, ["demo"])["suppressedRepeatProviders"] == ["demo"]
+
+continuation = json.loads(json.dumps(script_brain))
+continuation["learningPreferredHandoffs"]["demo"].update({
+    "profile": "player_response_continuation_v1",
+    "reason": "external_player_script_http_2xx_without_executed_continuation",
+    "sourceProfile": "external_player_script_request_bootstrap_v1",
+})
+next_selection = module.select(continuation, script_ledger, ["demo"])
+assert next_selection["eligibleProviders"] == ["demo"], next_selection
+assert next_selection["eligible"][0]["fingerprint"] != script_fp
+assert module.select(continuation, module.mark_dispatched(script_ledger, next_selection), ["demo"])["eligibleProviders"] == []
+
+for invalid in ("not-processed", "not-handoff", "proof-authority", "unregistered-profile",
+                "mismatched-reason", "executed-successor"):
+    bad = json.loads(json.dumps(script_brain))
+    if invalid == "not-processed":
+        bad["processedProviders"] = []
+    elif invalid == "not-handoff":
+        bad["learningHandoffProviders"] = []
+    elif invalid == "proof-authority":
+        bad["learningPreferredHandoffs"]["demo"]["proofAuthority"] = True
+    elif invalid == "unregistered-profile":
+        bad["learningPreferredHandoffs"]["demo"]["profile"] = "untrusted_successor_v1"
+    elif invalid == "mismatched-reason":
+        bad["learningPreferredHandoffs"]["demo"]["reason"] = "external_player_script_http_2xx_without_executed_continuation"
+    else:
+        bad["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"] = [{
+            "provider": "demo", "profile": "external_player_script_request_bootstrap_v1",
+            "phase": "rejected",
+        }]
+    assert module.executed_player_handoff_fingerprint("demo", bad) is None, invalid
+
+# A valid executed successor can be scheduled even when the last Repair plan
+# is exhausted and exposes no executable allowedProfiles.
+no_generic_method = json.loads(json.dumps(script_brain))
+no_generic_method["waves"][0]["batches"][0]["brain"]["plans"]["demo-key"]["allowedProfiles"] = []
+assert module.select(no_generic_method, ledger, ["demo"])["eligibleProviders"] == ["demo"]
+
 print("Provider Learning causal dispatch gate tests passed")

@@ -520,6 +520,76 @@ def latest_plans(brain: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return out
 
 
+def executed_player_handoff_fingerprint(
+    provider: str,
+    brain: dict[str, Any],
+) -> tuple[str, str] | None:
+    """Fingerprint a *new* executed Repair -> Learning method, not retry chatter.
+
+    The outer Repair report already selected an unexecuted successor from a
+    tested source profile. Dispatching the old generic plan instead discarded
+    this distinct, evidence-backed method. This gate only schedules Learning:
+    the target must still pass exact-published-parent and playback gates there.
+    """
+    if provider not in {
+        safe_provider(v) for v in brain.get("processedProviders") or []
+    } or provider not in {
+        safe_provider(v) for v in brain.get("learningHandoffProviders") or []
+    }:
+        return None
+    handoffs = brain.get("learningPreferredHandoffs")
+    raw = handoffs.get(provider) if isinstance(handoffs, dict) else None
+    if not isinstance(raw, dict):
+        return None
+    if raw.get("proofAuthority") is not False or raw.get("publicationAuthority") is not False:
+        return None
+    profile = _stable_text(raw.get("profile"), 96)
+    failure = _stable_text(raw.get("failureClass"), 96)
+    reason = _stable_text(raw.get("reason"), 160)
+    source = _stable_text(raw.get("sourceProfile"), 96)
+    # Strict source-to-successor pairs: no arbitrary caller-supplied profile
+    # gains automatic dispatch by posing as a player-frontier follow-up.
+    transitions = {
+        ("external_player_script_request_bootstrap_v1",
+         "player_html_has_unfetched_same_origin_script_resources"),
+        ("player_response_continuation_v1",
+         "external_player_script_http_2xx_without_executed_continuation"),
+    }
+    if ((profile, reason) not in transitions or failure != "media_extraction_gap"
+            or not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", source)):
+        return None
+    # A later wave that already exercised this successor must not re-dispatch
+    # it from an older handoff. No new method was discovered in that case.
+    for wave in brain.get("waves") or []:
+        if not isinstance(wave, dict):
+            continue
+        for batch in wave.get("batches") or []:
+            if not isinstance(batch, dict):
+                continue
+            summary = batch.get("brain") if isinstance(batch.get("brain"), dict) else {}
+            for attempt in summary.get("attemptDiagnostics") or []:
+                if (isinstance(attempt, dict)
+                        and safe_provider(attempt.get("provider")) == provider
+                        and _stable_text(attempt.get("profile"), 96) == profile
+                        and str(attempt.get("phase") or "") in {"rejected", "exploration_progress"}):
+                    return None
+    identity = {
+        "provider": provider,
+        "failureClass": failure,
+        "newCausalProfile": profile,
+        "sourceExecutedProfile": source,
+        "evidenceReason": reason,
+        "lane": "repair-to-learning-executed-player-successor-v1",
+    }
+    digest = hashlib.sha256(json.dumps(
+        identity, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+    ).encode("utf-8")).hexdigest()
+    signature = hashlib.sha256(
+        f"{failure}|{reason}|{source}".encode("utf-8")
+    ).hexdigest()[:20]
+    return digest, signature
+
+
 def select(
     brain: dict[str, Any],
     ledger: dict[str, Any],
@@ -540,13 +610,20 @@ def select(
         if provider in harness:
             continue
         plan = plans.get(provider)
-        if not isinstance(plan, dict):
-            missing.append(provider)
-            continue
-        fingerprint = plan_fingerprint(provider, plan)
-        if not fingerprint:
-            missing.append(provider)
-            continue
+        successor = executed_player_handoff_fingerprint(provider, brain)
+        if successor:
+            fingerprint, signature_hash = successor
+        else:
+            if not isinstance(plan, dict):
+                missing.append(provider)
+                continue
+            fingerprint = plan_fingerprint(provider, plan)
+            if not fingerprint:
+                missing.append(provider)
+                continue
+            signature_hash = hashlib.sha256(
+                _stable_text(plan.get("signature"), 160).encode("utf-8")
+            ).hexdigest()[:20]
         prior = rows.get(provider) if isinstance(rows.get(provider), dict) else {}
         if fingerprint in dispatched_fingerprints(prior):
             repeats.append(provider)
@@ -554,9 +631,7 @@ def select(
         eligible.append({
             "provider": provider,
             "fingerprint": fingerprint,
-            "signatureHash": hashlib.sha256(
-                _stable_text(plan.get("signature"), 160).encode("utf-8")
-            ).hexdigest()[:20],
+            "signatureHash": signature_hash,
         })
 
     providers = [row["provider"] for row in eligible]

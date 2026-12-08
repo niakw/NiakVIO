@@ -1,3 +1,9 @@
+## 2026-12-08 — Learning dispatch must fingerprint executed player follow-up
+
+- An executed Repair sandbox can discover same-origin script resources without fetching them (FrenchStream, Corsflix, Primewire) and persist `learningPreferredHandoffs` with a distinct `external_player_script_request_bootstrap_v1` successor. The automatic Learning dispatch gate previously fingerprinted only the last generic Repair plan, ignoring that successor. Generic plans with no allowed profiles were not dispatched at all.
+- The dispatcher now recognizes only the narrowly bound, executed and handed-off player-script-fetch or script-continuation transitions. It fingerprints the causal method rather than mutable network counters; a previously exercised successor, an incomplete source execution, nonhandoff, mismatched reason or any proof/publication authority is rejected. Learning still independently checks exact published parent bytes before mutation. No proof shortcut, provider change or new playable result is implied.
+- Added synthetic regression controls for source-to-successor transition, idempotent dispatch, metrics-only drift, exhausted generic plan and fail-closed invalid cases. The native playback campaign is separate and must finish to certify any reader.
+
 ## 2026-12-08 — Reject malformed Brain Repair exhaustion receipts
 
 - Current outer Repair scheduler allowed `int(True)`/`int(1.5)` and clamped malformed variant indices to the final executable slot. An incomplete or malformed negative experiment could prematurely exhaust a family without the real variant execution.
