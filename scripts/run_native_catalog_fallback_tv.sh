@@ -119,7 +119,8 @@ if [[ "$TARGETED" == true ]]; then
   fi
 fi
 echo "FIELD_NATIVE_ADAPTIVE_EVIDENCE client=tv fixture=$FIXTURE runtime=$RUNTIME_STATUS collection=$ANALYSIS_STATUS reader=$READER_STATUS identity_join=$IDENTITY_JOIN_STATUS native_decoded_unverified=true publication_authority=false" | tee -a "$LOG"
-echo "FIELD_NATIVE_ADAPTIVE_FALLBACK client=tv fixture=$FIXTURE providers=$(grep -cve '^ "$PROVIDER_FILE" || true) runtime=$RUNTIME_STATUS player_probe=false" | tee -a "$LOG"
+provider_count="$(wc -l < "$PROVIDER_FILE")"
+echo "FIELD_NATIVE_ADAPTIVE_FALLBACK client=tv fixture=$FIXTURE providers=$provider_count runtime=$RUNTIME_STATUS player_probe=false" | tee -a "$LOG"
 if [[ "$RUNTIME_STATUS" -ne 0 ]]; then exit "$RUNTIME_STATUS"; fi
 if [[ "$ANALYSIS_STATUS" -ne 0 || "$READER_STATUS" -ne 0 || "$IDENTITY_JOIN_STATUS" -ne 0 ]]; then exit 2; fi
 exit 0
