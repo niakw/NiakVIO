@@ -1,3 +1,8 @@
+## 2026-12-08 — Source-correct TV four-family rerun after independent preflight Kotlin false-negative fix
+
+- Actual TV #48077852713: all four native provider jobs failed **before Android app compilation** in `tests/native_evidence_codegen_pipeline_test.py` due a bogus test using 4-probe source and expecting 1-probe generated Kotlin. No execution/decoder/media result may be inferred and **0 new certified repairs**.
+- Fixed source targeted codegen test, made it mandatory in BRAIN preflight. Exact-source NiakVIO preflight `48078425260` SUCCESS and independent TestBench `48079045272` SUCCESS (old-red/new-green) after including both enabled and disabled provider JS required by actual manifest. Source SHA current at new trigger; ensure no uncontrolled provider activation. New official NuvioTV cohort requestVersion=71 targets **Neko-Sama, Purstream, French-Manga and Kurage** with exact provider bytes; real media identity, frames, segments and decoded video still pending client results. **0 certified functional repairs**.
+
 ## 2026-12-08 — Real official NuvioTV targeted startup revealed a false negative in Kotlin preflight
 
 - Actual current-source NuvioTV run `48077852713`, French-Manga native job, failed in fast source test `tests/native_evidence_codegen_pipeline_test.py` line 138: it asserted target adaptive Kotlin must contain `rows.take(1).forEachIndexed` but re-used an earlier full-corpus `tv_source` built deliberately with `max_player_probes=4`; the augmenter with `DISABLE_PLAYER_PROBES=0` correctly preserved `rows.take(4)` and the incorrectly constructed test failed before compiling Android. This is **harness test fixture mismatch**, not a failed provider, stream, client or Brain repair.
