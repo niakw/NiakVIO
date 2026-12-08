@@ -177,6 +177,7 @@ const sourceScriptShapeDiagnostics = [];
 // Keep a retry from consuming all slots before another provider is observed.
 const sourceScriptShapeSeen = new Set();
 const transportTopologyByMedia = new Map();
+const independentTransportConflictByMedia = new Map();
 const TERMINAL_TRANSPORT_KINDS = new Set(['hls', 'dash', 'video', 'html', 'unknown']);
 const TERMINAL_TRANSPORT_STATES = new Set(['dead', 'error']);
 
@@ -625,6 +626,21 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
         && t.hls_child_kind === 'multivariant'
         && t.hls_chain_reason === 'child_unexpected_multivariant'
       );
+      // An independent terminal HLS/DASH GET can contradict a nominal READY
+      // without proving who owns the failure. Scope strictly to source file,
+      // provider, fixture, canonical media type and stream index; persist no URL.
+      if (['tv','mobile','desktop'].includes(String(t.client || '').toLowerCase())
+          && /^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
+          && /^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
+          && ['movie','tv','anime'].includes(requestType)
+          && ['hls','dash','video'].includes(kind)
+          && ['dead','error'].includes(state)
+          && Number.isInteger(index) && index >= 0 && index <= 40
+          && Number.isInteger(status) && status >= 400 && status <= 599) {
+        independentTransportConflictByMedia.set(mediaProbeKey({
+          sourceLogIndex, client: t.client, provider, fixture, requestType, index,
+        }), status);
+      }
       if (t.client === 'tv' && t.route_mode === 'declared'
           && /^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
           && /^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
@@ -714,6 +730,13 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
 
 for (const row of readerRows) {
   Object.assign(row, transportTopologyByMedia.get(mediaProbeKey(row)) || {});
+  // The independent probe may use a different Referer/cookie context; this
+  // is a diagnostic conflict, NOT a direct official player failure.
+  const independentStatus = independentTransportConflictByMedia.get(mediaProbeKey(row));
+  if (Number.isInteger(independentStatus)) {
+    row.independentTransportConflict = true;
+    row.independentTransportStatus = independentStatus;
+  }
   row.failureClass = readerFailureClass(row);
   row.failureDomain = readerFailureDomain(row);
   row.providerMutationEligible = providerMutationEligible(row);

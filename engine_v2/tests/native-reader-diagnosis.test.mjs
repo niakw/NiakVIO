@@ -141,6 +141,41 @@ try {
 
 
   assert.equal(data.readerHealthy, 1);
+
+  // A real-world failure mode: official NuvioTV returns READY and video
+  // dimensions while independent HLS of the SAME stream replies 403. Brain
+  // must not count this as healthy decoding or blame provider JS.
+  const hls403 = `FIELD_NATIVE_TRANSPORT client=tv fixture=sinners-2025 provider64=${b64('PURSTREAM')} request_type=movie route_mode=declared index=0 state=dead kind=hls status=403 extm3u=false`;
+  const readyConflictLog = path.join(tmp, 'tv-ready-independent-hls403.log');
+  const readyConflictOutput = path.join(tmp, 'tv-ready-independent-hls403.json');
+  fs.writeFileSync(readyConflictLog, [...common.slice(0, -1), hls403,
+    common[common.length - 1]].join('\n') + '\n');
+  const readyConflictRun = spawnSync(process.execPath,
+    [script, '--output', readyConflictOutput, readyConflictLog],
+    {cwd: root, encoding: 'utf8'});
+  assert.equal(readyConflictRun.status, 0, readyConflictRun.stderr + readyConflictRun.stdout);
+  const readyConflict = JSON.parse(fs.readFileSync(readyConflictOutput, 'utf8'));
+  assert.equal(readyConflict.readerHealthy, 0);
+  assert.equal(readyConflict.readerFailures, 3);
+  assert.ok(readyConflict.observations.some((row) =>
+    row.provider === 'purstream'
+    && row.failureClass === 'playback_independent_transport_conflict'
+    && row.failureDomain === 'unresolved_media'
+    && row.providerMutationEligible === false
+    && row.independentTransportStatus === 403
+  ));
+  // A peer index must not poison the healthy READY observed on stream 0.
+  const peerConflictOutput = path.join(tmp, 'tv-ready-peer-hls403.json');
+  const peerConflictLog = path.join(tmp, 'tv-ready-peer-hls403.log');
+  fs.writeFileSync(peerConflictLog, [...common.slice(0, -1),
+    hls403.replace('index=0', 'index=1'), common[common.length - 1]].join('\n') + '\n');
+  const peerConflictRun = spawnSync(process.execPath,
+    [script, '--output', peerConflictOutput, peerConflictLog],
+    {cwd: root, encoding: 'utf8'});
+  assert.equal(peerConflictRun.status, 0, peerConflictRun.stderr + peerConflictRun.stdout);
+  const peerConflict = JSON.parse(fs.readFileSync(peerConflictOutput, 'utf8'));
+  assert.equal(peerConflict.readerHealthy, 1);
+  assert.equal(peerConflict.readerFailures, 2);
   // Android TV READY and plausible duration are not decoded playback when
   // width and height are zero. This remains an owner-unknown Brain diagnosis.
   const unverifiedLog = path.join(tmp, 'tv-video-format-unverified.log');
