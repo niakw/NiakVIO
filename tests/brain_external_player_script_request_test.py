@@ -18,7 +18,7 @@ opts={"provider_name":"Synthetic","base_url":"https://provider.example","types":
 "max_pages":8,"max_embeds":6,"max_depth":4,"timeout_ms":3000}
 runner=r"""
 const vm=require('vm'),fs=require('fs');
-const source=fs.readFileSync(process.argv[2],'utf8'),calls=[];
+const source=fs.readFileSync(process.argv[2],'utf8'),calls=[],causal={},mode=process.argv[3]||'success';
 function response(url,type,body,status=200){
  const headers={get:key=>key.toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]};
  return {ok:status>=200&&status<300,status,url,headers,
@@ -32,6 +32,9 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(url.includes('api.themoviedb.org'))return response(url,'application/json',JSON.stringify({title:'Synthetic Movie',original_title:'Synthetic Movie',release_date:'2020-02-02'}));
   if(url==='https://player.example/watch/fixture')return response(url,'text/html',
    '<html><script src="/assets/player.bundle.js"></script><script src="https://evil.example/evil.js"></script></html>');
+  if(url==='https://player.example/assets/player.bundle.js'&&mode==='script-404')return response(url,'application/javascript','',404);
+  if(url==='https://player.example/assets/player.bundle.js'&&mode==='script-type')return response(url,'application/octet-stream','var file="/api/source"');
+  if(url==='https://player.example/assets/player.bundle.js'&&mode==='script-oversize')return response(url,'application/javascript','X'.repeat(131073));
   if(url==='https://player.example/assets/player.bundle.js')return response(url,'application/javascript',
    'const mediaRoute="/api/source";const e={post:function(){},get:function(){}};e.post(mediaRoute,{file:"fixture-id",episode:1});e.get("/login");e.post("/comment",{video:"fixture-id"});fetch("https://evil.example/api/source");');
   if(url==='https://player.example/api/source'){
@@ -43,10 +46,11 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(url.startsWith('https://evil.example')||url.includes('/login')||url.includes('/comment'))throw Error('forbidden target');
   throw Error('unexpected '+method+' '+url);
  }};
+sandbox.__nuvioBrainCausalEvent=function(name){causal[name]=(causal[name]||0)+1};
 sandbox.globalThis=sandbox;
 vm.runInNewContext(source,sandbox,{timeout:5000});
 sandbox.module.exports.getStreams({tmdbId:'11',mediaType:'movie',title:'Synthetic Movie',year:2020})
-.then(rows=>process.stdout.write(JSON.stringify({rows,calls})))
+.then(rows=>process.stdout.write(JSON.stringify({rows,calls,causal})))
 .catch(err=>{console.error(err.stack||err);process.exit(1)});
 """
 with tempfile.TemporaryDirectory() as directory:
@@ -62,10 +66,27 @@ with tempfile.TemporaryDirectory() as directory:
   result=subprocess.run(["node",str(runjs),str(module)],cwd=ROOT,text=True,capture_output=True,timeout=25)
   assert result.returncode==0,(profile,result.stdout,result.stderr)
   results[profile]=json.loads(result.stdout)
+ # Invalid script responses must yield bounded causal diagnostics, not guessed media.
+ negative={}
+ for mode,event in (("script-404","external_script_response_4xx"),
+                    ("script-type","external_script_type_rejected"),
+                    ("script-oversize","external_script_length_rejected")):
+  run=subprocess.run(["node",str(runjs),str(root/"external_player_script_request_bootstrap_v1.cjs"),mode],
+                     cwd=ROOT,text=True,capture_output=True,timeout=25)
+  assert run.returncode==0,(mode,run.stdout,run.stderr)
+  negative[mode]=json.loads(run.stdout)
+  assert negative[mode]["causal"].get(event,0)>=1,(mode,negative[mode])
+  assert not any(row.get("isDirect") is True for row in negative[mode]["rows"]),(mode,negative[mode])
 old=results["document_request_contract_mining_v2"]
 new=results["external_player_script_request_bootstrap_v1"]
 assert not any(row.get("isDirect") is True or row.get("url","").startswith("https://cdn.example/") for row in old["rows"]),old
 assert not any("player.bundle.js" in x["url"] for x in old["calls"]),old
+assert new["causal"].get("external_script_candidates_found",0)>=1,new
+assert new["causal"].get("external_script_fetch_attempted",0)==1,new
+assert new["causal"].get("external_script_response_2xx",0)==1,new
+assert new["causal"].get("external_script_code_accepted",0)==1,new
+assert new["causal"].get("external_script_request_executed",0)==1,new
+assert new["causal"].get("external_script_request_response_accepted",0)==1,new
 assert len(new["rows"])==1,new
 assert new["rows"][0]["url"]=="https://cdn.example/token/opaque",new
 assert new["rows"][0]["isDirect"] is True,new
@@ -77,4 +98,4 @@ assert api[0]["body"]=='{"file":"fixture-id","episode":1}',new
 assert api[0]["redirect"]=="manual",new
 assert api[0]["referer"]=="https://player.example/watch/fixture",new
 assert not any("evil.example" in x["url"] or "/login" in x["url"] or "/comment" in x["url"] for x in new["calls"]),new
-print("FIELD_BRAIN_EXTERNAL_SCRIPT_DIFF inline_v2_media=0 external_script_media=1 same_origin=true static_only=true")
+print("FIELD_BRAIN_EXTERNAL_SCRIPT_DIFF inline_v2_media=0 external_script_media=1 same_origin=true static_only=true causal_rejections=3 bounded=true")

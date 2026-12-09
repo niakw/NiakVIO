@@ -154,7 +154,46 @@ function externalScriptOwned(u,page){try{var a=new URL(u),b=new URL(page),h=a.ho
    <script> tags contain the reader. A script URL only orders a static probe
    and never grants identity, request, media or playback authority. */
 function externalScriptUrls(html,page){var source=s(html).slice(0,262144),rows=[],seen={},re=/<script\b([^>]*)>/gi,m,scanned=0;while((m=re.exec(source))!==null&&scanned++<96){var raw=htmlAttr(m[1],"src");if(!raw||raw.length>1024)continue;var u=abs(raw,page);if(!u||seen[u]||!externalScriptOwned(u,page))continue;seen[u]=1;var path="";try{path=new URL(u).pathname.toLowerCase()}catch(_e){continue}var score=0;if(/(?:^|[\/._-])(?:player|video|stream|source|embed|hls|media|resolver|watch|episode|reader)(?:[\/._-]|$)/.test(path))score+=8;if(/(?:^|[\/._-])(?:app|main|bundle|site|frontend)(?:[\/._-]|$)/.test(path))score+=3;if(/(?:^|[\/._-])(?:analytics|gtag|recaptcha|ads?|cookie|consent|tracking|monitor|vendor|runtime|polyfill)(?:[\/._-]|$)/.test(path))score-=4;rows.push({url:u,score:score,order:scanned})}rows.sort(function(a,b){return b.score-a.score||a.order-b.order});return rows.slice(0,4).map(function(row){return row.url})}
-async function externalPlayerScriptBootstrap(html,page){var scripts=externalScriptUrls(html,page),docs=[];for(var i=0;i<scripts.length&&i<4&&docs.length<6;i++){var u=scripts[i],a=new AbortController(),timer=setTimeout(function(){try{a.abort()}catch(_e){}},c.timeoutMs);try{var headers=Object.assign({Accept:"text/javascript,application/javascript,*/*;q=0.2"},hdr(page,u)),r=await g.fetch(u,{method:"GET",redirect:"manual",headers:headers,signal:a.signal});if(!r||!r.ok||!externalScriptOwned(s(r.url||u),page))continue;var type=r.headers&&typeof r.headers.get==="function"?s(r.headers.get("content-type")):"",length=r.headers&&typeof r.headers.get==="function"?Number(r.headers.get("content-length")||0):0;if(length>131072||type&&!/(?:javascript|ecmascript|text\/plain)/i.test(type))continue;var code=await r.text();if(typeof code!=="string"||code.length>131072||/^\s*<(?:!doctype|html)\b/i.test(code))continue;var rows=bootstrapRows(code,page);for(var j=0;j<rows.length&&j<4&&docs.length<6;j++){if(!externalScriptOwned(rows[j].url,page))continue;var doc=await executeBootstrap(rows[j],page);if(doc&&externalScriptOwned(doc.url,page))docs.push(doc)}}catch(_e){}finally{clearTimeout(timer);try{a.abort()}catch(_e){}}}return docs}
+async function externalPlayerScriptBootstrap(html,page){
+ var scripts=externalScriptUrls(html,page),docs=[];
+ brainCausal(scripts.length?"external_script_candidates_found":"external_script_candidates_empty");
+ for(var i=0;i<scripts.length&&i<4&&docs.length<6;i++){
+  brainCausal("external_script_fetch_attempted");
+  var u=scripts[i],a=new AbortController(),timer=setTimeout(function(){try{a.abort()}catch(_e){}},c.timeoutMs);
+  try{
+   var headers=Object.assign({Accept:"text/javascript,application/javascript,*/*;q=0.2"},hdr(page,u));
+   var r=await g.fetch(u,{method:"GET",redirect:"manual",headers:headers,signal:a.signal});
+   if(!r){brainCausal("external_script_response_missing");continue}
+   if(!r.ok){
+    var status=Number(r.status||0);
+    brainCausal(status>=400&&status<500?"external_script_response_4xx":status>=500&&status<600?"external_script_response_5xx":"external_script_response_other");
+    continue;
+   }
+   if(!externalScriptOwned(s(r.url||u),page)){brainCausal("external_script_redirect_rejected");continue}
+   brainCausal("external_script_response_2xx");
+   var type=r.headers&&typeof r.headers.get==="function"?s(r.headers.get("content-type")):"";
+   var length=r.headers&&typeof r.headers.get==="function"?Number(r.headers.get("content-length")||0):0;
+   if(length>131072){brainCausal("external_script_length_rejected");continue}
+   if(type&&!/(?:javascript|ecmascript|text\/plain)/i.test(type)){brainCausal("external_script_type_rejected");continue}
+   var code=await r.text();
+   if(typeof code!=="string"||code.length>131072){brainCausal("external_script_length_rejected");continue}
+   if(/^\s*<(?:!doctype|html)\b/i.test(code)){brainCausal("external_script_html_rejected");continue}
+   brainCausal("external_script_code_accepted");
+   var rows=bootstrapRows(code,page);
+   if(!rows.length)brainCausal("external_script_static_requests_empty");
+   for(var j=0;j<rows.length&&j<4&&docs.length<6;j++){
+    brainCausal("external_script_request_candidate");
+    if(!externalScriptOwned(rows[j].url,page)){brainCausal("external_script_request_origin_rejected");continue}
+    brainCausal("external_script_request_executed");
+    var doc=await executeBootstrap(rows[j],page);
+    if(doc&&externalScriptOwned(doc.url,page)){brainCausal("external_script_request_response_accepted");docs.push(doc)}
+    else brainCausal("external_script_request_response_missing");
+   }
+  }catch(_e){brainCausal("external_script_fetch_or_parse_error")}
+  finally{clearTimeout(timer);try{a.abort()}catch(_e){}}
+ }
+ return docs
+}
 /* NIAKVIO_EXTERNAL_PLAYER_SCRIPT_END */
 /* NIAKVIO_PLAYER_RESPONSE_CONTINUATION_START */
 function jsStaticLiteralMember(expr,vars,decls,source){if(c.newStrategyId!=="player_response_continuation_v1")return"";var raw=jsStaticUnwrap(expr),seen={},count=0;function declaration(name){if(!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name))return"";var matches=[],rhs="";for(var i=0;i<decls.length;i++)if(decls[i][0]===name)matches.push(decls[i][1]);if(matches.length!==1)return"";var esc=name.replace(/\$/g,"\\$"),assign=new RegExp("\\b"+esc+"\\s*=","g"),uses=source.match(assign)||[];return uses.length===1?matches[0]:""}for(var depth=0;depth<4;depth++){if(!raw||raw.length>1000||seen[raw])return"";seen[raw]=1;var member=raw.replace(/\[\s*(["'])([A-Za-z_$][A-Za-z0-9_$]*)\1\s*\]/g,".$2").replace(/\s*\.\s*/g,".");if(/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(member)){raw=declaration(member);if(!raw)return"";var scalar=staticExpr(raw,vars);if(scalar&&typeof scalar==="string")return scalar;continue}if(!/^[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*){1,3}$/.test(member))return"";var parts=member.split("."),value=declaration(parts.shift());if(!value)return"";for(var i=0;i<parts.length;i++){if(/^(?:__proto__|prototype|constructor)$/.test(parts[i]))return"";var fields=jsObjectParts(value);if(!Object.prototype.hasOwnProperty.call(fields,parts[i]))return"";value=fields[parts[i]]}var resolved=staticExpr(value,vars);if(resolved&&typeof resolved==="string")return resolved;raw=jsStaticUnwrap(value)}return""}
