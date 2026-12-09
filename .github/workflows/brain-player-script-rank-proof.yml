@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - scripts/adaptive_runtime/runtime_recovery_generator.py
+      - scripts/adaptive_runtime/runtime_repair.py
+      - tests/brain_successor_frontier_inheritance_test.py
       - tests/brain_player_script_role_rank_test.py
       - tests/brain_player_response_continuation_test.py
       - scripts/provider_worker.cjs
@@ -35,9 +37,10 @@ jobs:
       - name: Validate generated reader script selection and prior continuation
         run: |
           set -euo pipefail
-          python -m py_compile scripts/adaptive_runtime/runtime_recovery_generator.py tests/brain_player_script_role_rank_test.py scripts/deep_repair_loop.py scripts/brain_network_memory.py tests/brain_external_player_script_request_test.py tests/brain_network_execution_memory_test.py
+          python -m py_compile scripts/adaptive_runtime/runtime_recovery_generator.py tests/brain_player_script_role_rank_test.py scripts/deep_repair_loop.py scripts/brain_network_memory.py tests/brain_external_player_script_request_test.py tests/brain_network_execution_memory_test.py tests/brain_successor_frontier_inheritance_test.py
           python tests/brain_player_script_role_rank_test.py
           python tests/brain_external_player_script_request_test.py
+          python tests/brain_successor_frontier_inheritance_test.py
           python tests/brain_player_response_continuation_test.py
           python tests/brain_network_execution_memory_test.py
           python tests/brain_stale_fast_repair_memory_test.py

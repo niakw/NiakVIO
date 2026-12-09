@@ -2970,6 +2970,135 @@ def _strip_generated_adaptive_wrapper(source_text: str) -> str:
     return "".join(parts)
 
 
+
+def inherited_compiled_player_frontier(
+    source_text: str,
+    new_options: dict[str, Any],
+    candidate: dict[str, Any],
+) -> dict[str, Any]:
+    """Carry trusted, bounded current-parent navigation into a new Brain program.
+
+    Replacing a generated V5 wrapper removes the executable routes of its
+    current-source predecessor. A media successor must extend that predecessor,
+    not silently reconstruct navigation from a stale published catalogue.
+    Only a digest-matching NiakVIO V7 configuration with the SAME base origin
+    qualifies. All request templates are revalidated; no terminal-media proof
+    or publication authority is transferred.
+    """
+    base = _origin(new_options.get("base_url"))
+    marker_call = ADAPTIVE_CALL
+    idx = source_text.rfind(marker_call)
+    if not base or idx < 0:
+        return new_options
+    pos = idx + len(marker_call)
+    # The embedded configuration is a small JSON object, not executable JS.
+    try:
+        prior, end = json.JSONDecoder().raw_decode(source_text[pos:pos + 65536])
+    except (ValueError, TypeError):
+        return new_options
+    if not isinstance(prior, dict) or not source_text[pos + end:].lstrip().startswith(");"):
+        return new_options
+    source_json = source_text[pos:pos + end]
+    signature = (
+        "NUVIO_ADAPTIVE_RUNTIME_CORE_V7:"
+        + hashlib.sha256(source_json.encode("utf-8")).hexdigest()[:12]
+    )
+    if signature not in source_text[:idx]:
+        return new_options
+    old_base = _origin(prior.get("baseUrl"))
+    if old_base != base:
+        return new_options
+    current = dict(new_options)
+    current_types = [str(x) for x in current.get("types") or [] if x in {"movie", "tv", "anime"}]
+    old_types = [str(x) for x in prior.get("types") or [] if x in current_types]
+    if old_types:
+        current["types"] = list(dict.fromkeys([*old_types, *current_types]))
+    for camel, snake, maximum in (
+        ("searchPaths", "search_paths", 36),
+        ("directPaths", "direct_paths", 36),
+        ("transitionPrefixes", "transition_prefixes", 24),
+    ):
+        old = prior.get(camel)
+        if isinstance(old, list):
+            current[snake] = _unique_routes(
+                [x for x in old if isinstance(x, str)],
+                [x for x in current.get(snake) or [] if isinstance(x, str)],
+                limit=maximum,
+            )
+    # A formerly executable POST/GET recipe cannot acquire a new origin,
+    # credential parameter or opaque response token by inheritance.
+    owned = provider_owned_observation_origins(candidate)
+    inherited_recipes: list[dict[str, Any]] = []
+    for raw in (prior.get("requestRecipes") or [])[:32]:
+        if not isinstance(raw, dict):
+            continue
+        if any(_SENSITIVE_REQUEST_KEY.search(str(k)) for k in (raw.get("body") or {})):
+            continue
+        recipe = _safe_request_recipe(raw, peer=False)
+        if not recipe:
+            continue
+        peer = _origin(recipe.get("origin") or base)
+        if peer != base and not provider_owned_observation_origin(peer, owned):
+            continue
+        inherited_recipes.append(recipe)
+    current["request_recipes"] = _unique_request_recipes(
+        inherited_recipes,
+        [v for v in current.get("request_recipes") or [] if isinstance(v, dict)],
+        limit=32,
+    )
+    origins = []
+    for value in [*(prior.get("endpointOrigins") or []), *(current.get("endpoint_origins") or [])]:
+        if not isinstance(value, str):
+            continue
+        peer = _origin(value)
+        if peer and (peer == base or provider_owned_observation_origin(peer, owned)) and peer not in origins:
+            origins.append(peer)
+    current["endpoint_origins"] = origins[:32]
+    # Preserve the previously exercised capabilities and depth, never reduce
+    # security blocklists or substitute the new strategy identity.
+    for camel, snake in (
+        ("runtimeResponseSalvage", "runtime_response_salvage"),
+        ("documentRequestMining", "document_request_mining"),
+        ("scriptedRequestMining", "scripted_request_mining"),
+        ("sessionBootstrap", "session_bootstrap"),
+    ):
+        current[snake] = bool(prior.get(camel) is True or current.get(snake) is True)
+    for camel, snake, bound in (
+        ("maxPages", "max_pages", 40),
+        ("maxEmbeds", "max_embeds", 40),
+        ("maxDepth", "max_depth", 6),
+        ("maxRecipePasses", "max_recipe_passes", 6),
+    ):
+        old = prior.get(camel)
+        if type(old) is int and 0 < old <= bound:
+            current[snake] = min(bound, max(old, int(current.get(snake) or 0)))
+    for camel, snake, bound in (
+        ("blockedHosts", "blocked_hosts", 64),
+        ("blockedPaths", "blocked_path_patterns", 64),
+    ):
+        old = prior.get(camel)
+        if not isinstance(old, list):
+            continue
+        retained = [
+            str(value) for value in old
+            if isinstance(value, str) and len(value) <= 180
+            and not re.search(r"[\s?#@]", value)
+        ]
+        current[snake] = list(dict.fromkeys([
+            *[str(v) for v in current.get(snake) or [] if isinstance(v, str)],
+            *retained,
+        ]))[:bound]
+    current["inherited_compiled_frontier"] = {
+        "searchPaths": len(current.get("search_paths") or []),
+        "directPaths": len(current.get("direct_paths") or []),
+        "requestRecipes": len(current.get("request_recipes") or []),
+        "sourceMarkerVerified": True,
+        "proofAuthority": False,
+        "publicationAuthority": False,
+    }
+    return current
+
+
 def _source_endpoint_origins(source_text: str) -> list[str]:
     output: list[str] = []
     for raw in re.findall(r"https?://[A-Za-z0-9.-]+(?::\d+)?", source_text):
@@ -3064,6 +3193,7 @@ def _apply_adaptive(
                 f"causal profile does not match current Brain plan: requested={profile_name} expected={expected or 'none'}"
             )
     source_text = parent_data.decode("utf-8", errors="strict")
+    options = inherited_compiled_player_frontier(source_text, options, candidate)
     resolver_contract = str(options.get("inline_token_resolver_contract") or "")
     resolver_records: list[dict[str, Any]] = []
     working_data = parent_data
