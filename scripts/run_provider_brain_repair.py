@@ -1715,6 +1715,35 @@ def stalled_experiment_learning_handoff(
     }
 
 
+
+
+def budget_exhausted_learning_disposition(
+    remaining: list[str],
+    processed_providers: set[str],
+    harness_differential: set[str],
+    *,
+    time_budget_exhausted: bool,
+) -> tuple[list[str], set[str]]:
+    """Stop requeueing already-executed, unresolved work after a timed-out run.
+
+    A time cap is not negative evidence against an unvisited provider, and
+    neither a harness differential nor an environment-only witness authorizes
+    a provider mutation. Already-executed unresolved parents belong to
+    independent Learning, with their original experiment history preserved.
+    """
+    if not time_budget_exhausted:
+        return list(remaining), set()
+    eligible = [
+        provider for provider in remaining
+        if provider in processed_providers and provider not in harness_differential
+    ]
+    transferred = stalled_experiment_learning_handoff(
+        eligible, harness_differential,
+    )
+    # Unvisited providers are genuine Fast resume debt, not failed experiments.
+    return [provider for provider in remaining if provider not in transferred], transferred
+
+
 def experiment_rotation_decision(
     *,
     accepted_count: int,
@@ -3260,6 +3289,27 @@ def main() -> int:
             if no_progress_reason in {None, "experiment_variants_exhausted", "no_new_repair_experiment"}:
                 no_progress_reason = "unvisited_provider_wave_cap"
 
+        # An interrupted fourth wave must not discard the earlier executed
+        # frontier nor silently Fast-requeue the same parents forever. The
+        # source-run Brain evidence remains sandbox-only: hand off each
+        # *processed* unresolved provider to Learning, while preserving
+        # genuinely unvisited siblings in the Fast resume queue.
+        remaining, budget_learning_handoff = budget_exhausted_learning_disposition(
+            remaining, processed_providers, all_harness_differential,
+            time_budget_exhausted=time_budget_exhausted,
+        )
+        if budget_learning_handoff:
+            all_deferred.update(budget_learning_handoff)
+            print(
+                "FIELD_PROVIDER_BRAIN_BUDGET_LEARNING_HANDOFF "
+                f"count={len(budget_learning_handoff)} "
+                f"providers={','.join(sorted(budget_learning_handoff))} "
+                f"unvisited={len(unvisited_after_wave_cap)} "
+                "reason=budget_incomplete_executed_parent "
+                "publication=false native_playback=false",
+                flush=True,
+            )
+
         payload = {
             "schemaVersion": 1,
             "executionModel": "family-batched-multi-wave-brain-repair",
@@ -3290,6 +3340,7 @@ def main() -> int:
             "timeBudgetSeconds": time_budget_seconds,
             "elapsedSeconds": round(time.monotonic() - started_monotonic, 3),
             "timeBudgetExhausted": time_budget_exhausted,
+            "budgetLearningHandoffProviders": sorted(budget_learning_handoff),
             "unvisitedProviders": sorted(set(selected) - processed_providers),
             "familyFrontierPendingProviders": sorted(
                 family_frontier_deferred_seen & (set(selected) - processed_providers)
