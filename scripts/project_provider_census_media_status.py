@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 
 from render_provider_census_status import (
-    media_evidence_summary, observed_media_lanes,
+    enabled_manifest_provider_ids, media_evidence_summary, observed_media_lanes,
 )
 from render_provider_census_status_from_state import render
 
@@ -39,7 +39,7 @@ def project(state: dict) -> dict:
         row["mediaPositiveLanes"] = pos
         row["identityPendingLanes"] = pending
         row["mediaEvidenceFresh"] = bool(pos and row.get("testedThisRun") is True)
-    summary = media_evidence_summary(rows)
+    summary = media_evidence_summary(rows, enabled_manifest_provider_ids())
     state["mediaEvidence"] = summary
     state["mediaPositiveProviders"] = summary["mediaPositiveProviders"]
     state["mediaIdentityPendingQueue"] = summary["mediaIdentityPendingQueue"]
@@ -76,6 +76,8 @@ def main() -> int:
     print("FIELD_CENSUS_MEDIA_STATUS_PROJECTION "
           f"providers={len(new['providers'])} "
           f"last_observed_positive={summary['mediaPositiveCount']} "
+          f"census_nondisabled_positive={summary['censusNonDisabledMediaPositiveCount']} "
+          f"manifest_full_ok={summary['manifestEnabledFullOkCount']} "
           f"source_census_positive={summary['mediaPositiveFreshCount']} "
           f"identity_pending={summary['mediaIdentityPendingCount']} "
           "native_playback_authority=false repair_authority=false")
