@@ -96,6 +96,42 @@ try{
    assert.match(result.out,/title_duration_native_matches=1/);
    assert.match(result.out,/request_type=movie/);
  }
+ // Direct MP4/WebM support must be real and strictly source-correlated.
+ // No raw 206, HTML masquerade, missing MIME or identity-unknown success.
+ const encoded=(mime)=>Buffer.from(mime).toString('base64url');
+ for(const [status,mime] of [
+   [206,'video/mp4'],[200,'video/webm'],[206,'application/octet-stream'],
+   [200,'video/mp4; charset=binary'],
+ ]){
+   const tr='state=ok kind=direct status='+status+' extm3u=false content_type64='+encoded(mime);
+   const result=run({transport:tr});
+   assert.equal(result.status,0,JSON.stringify({status,mime})+' '+result.out);
+   assert.match(result.out,/exact_stream_join=true/);
+   assert.match(result.out,/verified_direct_media_joins=1 verified_hls_media_joins=0/);
+   assert.match(result.out,/transport_verified=true complete=true/);
+   assert.match(result.out,/title_duration_native_matches=1/);
+ }
+ for(const bad of [
+   'state=ok kind=direct status=206 extm3u=false',
+   'state=ok kind=direct status=200 extm3u=false',
+   'state=ok kind=direct status=200 extm3u=false content_type64='+encoded('text/html'),
+   'state=ok kind=direct status=206 extm3u=false content_type64='+encoded('text/plain'),
+   'state=ok kind=direct status=200 extm3u=true content_type64='+encoded('video/mp4'),
+   'state=dead kind=direct status=206 extm3u=false content_type64='+encoded('video/mp4'),
+   'state=ok kind=direct status=403 extm3u=false content_type64='+encoded('video/mp4'),
+   'state=ok kind=unknown status=206 extm3u=false content_type64='+encoded('video/mp4'),
+ ]){
+   const result=run({transport:bad});
+   assert.notEqual(result.status,0,bad+' '+result.out);
+   assert.match(result.out,/terminal_transport_unverified/);
+ }
+ const unproven=run({
+   row:{streamSha256:mediaSha,status:'unknown',reason:'insufficient_identity_metadata'},
+   transport:'state=ok kind=direct status=206 extm3u=false content_type64='+encoded('video/mp4'),
+ });
+ assert.notEqual(unproven.status,0,unproven.out);
+ assert.match(unproven.out,/stream_identity_unverified/);
+ 
  for(const settings of [
    {seconds:4799},{seconds:7201},{seconds:0},
    {seconds:'NaN'},{seconds:6000,route:'tv'},
@@ -118,5 +154,5 @@ try{
    assert.equal(result.status,2,JSON.stringify(bad));
    assert.match(result.out,/invalid_sidecar_expected_duration|invalid_sidecar_identity_row/);
  }
- console.log('NATIVE_TITLE_DURATION_FALLBACK_OK strong=10pct acceptable=20pct same_title_collision=refused episode_coordinates=required native_gate_cases=23 no_duration_alone=true no_certified_repairs=true');
+ console.log('NATIVE_TITLE_DURATION_FALLBACK_OK strong=10pct acceptable=20pct direct_mime_verified=true direct_mime_unknown_rejected=true direct_html_rejected=true source_identity_required=true same_title_collision=refused episode_coordinates=required no_duration_alone=true no_certified_repairs=true');
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}

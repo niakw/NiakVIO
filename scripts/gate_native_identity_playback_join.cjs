@@ -9,6 +9,24 @@ function parseArgs(argv){const out={};for(let i=0;i<argv.length;i++){const k=arg
 function decode(value){if(!value)return '';let s=String(value).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';try{return Buffer.from(s,'base64').toString('utf8')}catch{return ''}}
 function fields(line){const out={};const re=/([A-Za-z0-9_]+)=([^\s]+)/g;let m;while((m=re.exec(line))!==null)out[m[1]]=m[2];return out}
 function shaOk(v){return /^[0-9a-f]{64}$/.test(String(v||''))}
+function transportMime(base64Url){
+  // A direct HTTP response needs an independently observed media MIME.
+  // Never retain its URL, host, token or response body in this witness.
+  const raw=String(base64Url||'');
+  if(!/^[A-Za-z0-9_-]{2,256}$/.test(raw))return '';
+  const mime=decode(raw).split(';',1)[0].trim().toLowerCase();
+  return /^(?:video\/[a-z0-9.+-]{1,48}|application\/(?:octet-stream|mp4))$/.test(mime)?mime:'';
+}
+function verifiedTransport(transport){
+  if(!transport||transport.state!=='ok'||!Number.isInteger(transport.status)
+      ||transport.status<200||transport.status>=300)return false;
+  if(transport.kind==='hls')return transport.extm3u===true;
+  // No HLS playlist exists for a progressive MP4/WebM: accept its validated
+  // MIME ONLY after a matching source identity and healthy native decoder.
+  // 200/206 alone, HTML and false EXT-M3U cannot promote a result.
+  if(transport.kind==='direct')return transport.extm3u===false&&Boolean(transport.mediaMime);
+  return false;
+}
 function routeIndex(f){
   const route=String(f.request_type||'');
   const raw=String(f.index??'');
@@ -105,7 +123,9 @@ function main(){
     }else if(record.startsWith('FIELD_NATIVE_TRANSPORT ')){
       if(String(f.client||'')!==client||String(f.fixture||'')!==fixture||decode(f.provider64).toLowerCase()!==provider)continue;
       const key=routeIndex(f);
-      unique(transports,key,{state:String(f.state||'unknown'),kind:String(f.kind||'unknown'),status:Number(f.status||0),extm3u:f.extm3u==='true'});
+      unique(transports,key,{state:String(f.state||'unknown'),kind:String(f.kind||'unknown'),
+        status:Number(f.status||0),extm3u:f.extm3u==='true',
+        mediaMime:transportMime(f.content_type64)});
     }
   }
   // A raw Maven 429 before a single official provider event is a build
@@ -195,7 +215,12 @@ function main(){
     return player?.state==='timeout' && player?.failureStage==='timeout'
       && player?.productionSurface===true;
   }).length;
-  const transportVerified=joined.some(row=>row.transport&&row.transport.state==='ok'&&row.transport.kind==='hls'&&row.transport.status>=200&&row.transport.status<300&&row.transport.extm3u===true);
+  // Accepted HLS and direct files share the same strict provider-bytes,
+  // source-identity, exact-stream and healthy native reader witness.
+  const verifiedTransportRows=joined.filter(row=>verifiedTransport(row.transport));
+  const transportVerified=verifiedTransportRows.length>0;
+  const joinedDirectMediaVerified=verifiedTransportRows.filter(row=>row.transport.kind==='direct').length;
+  const joinedHlsMediaVerified=verifiedTransportRows.filter(row=>row.transport.kind==='hls').length;
   const exactStreamJoin=joined.length>0;
   const nativeRequestTypes=new Set([...nativeRows.keys()].map(key=>key.split(':')[0]));
   const observedRequestType=nativeRequestTypes.size===1?[...nativeRequestTypes][0]:'unknown';
@@ -213,6 +238,8 @@ function main(){
     ' request_type='+observedRequestType+
     ' exact_provider_bytes=true exact_stream_join='+exactStreamJoin+' identity_matches='+joined.length+
     ' transport_verified='+transportVerified+' complete='+complete+
+    ' verified_direct_media_joins='+joinedDirectMediaVerified+
+    ' verified_hls_media_joins='+joinedHlsMediaVerified+
     ' native_streams='+nativeRows.size+
     ' official_player_timeouts='+officialPlayerTimeouts+
     ' node_source_identity_matches='+nodeSourceIdentityMatches+

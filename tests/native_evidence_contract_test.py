@@ -456,7 +456,8 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
         assert "complete=true" in checked.stdout, checked.stdout
 
     # A failed HLS HTTP response or direct-file response cannot masquerade
-    # as a verified HLS transport solely by carrying extm3u=true.
+    # as a verified HLS transport solely by carrying extm3u=true. An actual
+    # independently identified, decoded direct file is tested below.
     for wrong_transport in (
         'state=ok kind=hls status=503 extm3u=true',
         'state=ok kind=direct status=200 extm3u=true',
@@ -467,6 +468,21 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
         refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
         assert refused.returncode != 0, (wrong_transport, refused.stdout, refused.stderr)
         assert "blocking_stage=terminal_transport_unverified" in refused.stdout, refused.stdout
+
+    # Direct MP4 with independent provider-owned work identity and a healthy
+    # native decoder is not excluded merely for lacking a HLS playlist.
+    import base64
+    direct_events = list(synthetic_events)
+    direct_events[3] = direct_events[3].replace(
+        "state=ok kind=hls status=200 extm3u=true",
+        "state=ok kind=direct status=206 extm3u=false content_type64="
+        + base64.urlsafe_b64encode(b"video/mp4").decode().rstrip("="),
+    )
+    join_log.write_text("\n".join(direct_events) + "\n", encoding="utf-8")
+    direct_verified = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+    assert direct_verified.returncode == 0, (direct_verified.stdout, direct_verified.stderr)
+    assert "verified_direct_media_joins=1" in direct_verified.stdout, direct_verified.stdout
+    assert "transport_verified=true" in direct_verified.stdout, direct_verified.stdout
 
     # Partial-content HLS can legitimately be healthy when its playlist was verified.
     partial = list(synthetic_events)
