@@ -10,6 +10,9 @@ on:
       - 'scripts/native_gradle_environment_probe.py'
       - 'tests/native_gradle_environment_test.py'
       - 'scripts/verify_source_pinned_native_child.py'
+      - 'scripts/resolve_native_reader_execution_source.py'
+      - 'tests/native_reader_execution_source_test.py'
+      - '.github/workflows/brain-android-tv-emulator-feedback.yml'
       - 'tests/source_pinned_native_child_provenance_test.py'
       - '.github/workflows/native-source-identity-replay.yml'
       - '.github/workflows/native-corpus-device-targeted.yml'
@@ -89,6 +92,7 @@ jobs:
           python3 tests/native_tv_surface_pixelcopy_test.py
           python3 tests/native_gradle_environment_test.py
           python3 tests/source_pinned_native_child_provenance_test.py
+          python3 tests/native_reader_execution_source_test.py
           python3 tests/native_adaptive_tv_evidence_test.py
           python3 tests/native_node_witness_schedule_test.py
           python3 tests/native_node_witness_real_providers_test.py
