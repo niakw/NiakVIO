@@ -2,7 +2,8 @@
 
 > Auto-generated from automation/provider-census-status.json. Probe interpretation belongs to Repair; WAF overlays are transport-only.
 
-Latest provider census state: **🟢 5 FULL OK · 🟦 1 CANDIDATE OK · 🔹 4 PROOF REFRESH REQUIRED · 🟪 6 ROUTE PROVEN · 🟣 18 CHAIN REACHED · 🔵 28 NO PROOF · 🟧 8 HARNESS MISMATCH · 🟠 1 PROVIDER JS BROKEN · 🔴 1 REGRESSION PROVIDER · ⚫ 26 DISABLED** across **98 providers**.
+Observed media-response Census (manifest-enabled, source-level; NOT native playback): **5 FULL OK · 7 PARTIAL OK**; census-tested media-positive **1** · carried media-positive **11**. Repair diagnosis is reported separately.
+Latest provider Repair diagnostic statuses: **🟢 5 FULL OK · 🟦 1 CANDIDATE OK · 🔹 4 PROOF REFRESH REQUIRED · 🟪 6 ROUTE PROVEN · 🟣 18 CHAIN REACHED · 🔵 28 NO PROOF · 🟧 8 HARNESS MISMATCH · 🟠 1 PROVIDER JS BROKEN · 🔴 1 REGRESSION PROVIDER · ⚫ 26 DISABLED** across **98 providers**.
 Evidence authority: Repair census run 48199218877-post-repair-candidate · SHA e7b044a8d37c · transport overlay 48199218877-repair-waf-final.
 Playback proof freshness (this census only): FULL tested **0/5** · PARTIAL tested **0/0**. Untested FULL/PARTIAL rows are **carried prior playback evidence**, not a new playable-stream validation on this census SHA. The independent availability check is not interchangeable with decoded playback proof.
 Latest Repair/FORCE attempt: **run 48199218877** · selected **1** · candidates **0** · individual validation **not recorded** (aggregate gates passed) · Learning debt recorded **1** · result **experiment_variants_exhausted** (source census 48199218877-pre-repair; historical attempt, not current census proof).
