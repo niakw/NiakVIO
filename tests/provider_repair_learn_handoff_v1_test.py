@@ -265,6 +265,18 @@ with tempfile.TemporaryDirectory() as td:
     )
     assert "sourceProviderArtifactSha256" not in no_source["providers"]["source-pinned"]
 
+# One completed Fast/Remat run may be ingested from workflow_run and later
+# replayed by an explicit source-pinned trigger. Duplicate receipts must
+# enrich sanitized fields without increasing the count of distinct attempts.
+once = module.merge_summary({"schemaVersion": 1, "providers": {}}, fast_summary, run_id="777")
+twice = module.merge_summary(once, fast_summary, run_id="777")
+assert twice == once, (once, twice)
+next_run = module.merge_summary(twice, fast_summary, run_id="778")
+assert next_run["providers"]["exhausted"]["repairObservations"] == (
+    once["providers"]["exhausted"]["repairObservations"] + 1
+), next_run
+assert next_run["providers"]["exhausted"]["lastRepairRunId"] == "778"
+
 # Fast Repair schema v2 may intentionally leave family siblings unvisited. The
 # explicit handoff list is therefore authoritative even when brainRemaining
 # still contains those siblings.
