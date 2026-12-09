@@ -12,7 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from render_provider_census_status import (
-    build_status_rows, media_evidence_summary, observed_media_lanes, render,
+    build_status_rows, enabled_manifest_provider_ids, media_evidence_summary,
+    observed_media_lanes, render,
 )
 
 report = {
@@ -87,6 +88,36 @@ assert summary["mediaIdentityPendingQueue"] == [
 assert summary["mediaPositiveCount"] == 4, summary
 assert summary["mediaIdentityPendingCount"] == 3, summary
 assert summary["nativeDecodedCount"] is None
+assert summary["productionManifestFiltered"] is False
+production = media_evidence_summary(rows, {"healthy", "mixed", "identity-pending"})
+assert production["productionManifestFiltered"] is True, production
+assert production["mediaPositiveCount"] == 3, production
+assert production["mediaIdentityPendingQueue"] == ["identity-pending", "mixed"], production
+assert production["manifestEnabledFullOkProviders"] == ["healthy"], production
+assert production["censusNonDisabledMediaPositiveCount"] == 4, production
+assert production["censusNonDisabledIdentityPendingCount"] == 3, production
+assert production["nativeDecodedCount"] is None
+# The four production manifests, not Census non-DISABLED status, own enabled
+# membership. Disabled entries, absent entries, and spoofed enabled strings
+# must not enter production media counts.
+import json
+import tempfile
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    for rel, records in {
+        "manifest.json": [
+            {"id": "movie-active", "enabled": True},
+            {"id": "not-enabled", "enabled": False},
+            {"id": "truthy-but-not-boolean", "enabled": "true"},
+        ],
+        "vf/manifest.json": [{"id": "vf-active", "enabled": True}],
+        "no-anime/manifest.json": [{"id": "movie-active", "enabled": True}],
+        "vf-no-anime/manifest.json": [{"id": "vf-active", "enabled": True}],
+    }.items():
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps({"scrapers": records}), encoding="utf-8")
+    assert enabled_manifest_provider_ids(root) == {"movie-active", "vf-active"}
 assert summary["nativeDecodedAuthority"] is False
 assert summary["repairAuthority"] is False
 assert observed_media_lanes(
