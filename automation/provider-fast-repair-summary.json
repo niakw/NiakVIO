@@ -1,18 +1,13 @@
 {
   "schemaVersion": 2,
-  "sourceCensusRunId": "48381586094",
-  "sourceCensusSha": "046d155756c070edc3cdd3064318e2baac45251e",
-  "repairRunId": "48382880472",
-  "sourceFastSha": "ea07ce6776bdc753f9d340ad8262fd1902628bf9",
+  "sourceCensusRunId": "48383525091",
+  "sourceCensusSha": "ea07ce6776bdc753f9d340ad8262fd1902628bf9",
+  "repairRunId": "48388152573",
+  "sourceFastSha": "06cf43a68d1c2ac8e84da34d8da4a552e16c6a72",
   "architectureForce": false,
-  "forceCompletenessProviders": [
-    "nakios"
-  ],
+  "forceCompletenessProviders": [],
   "selectedProviders": [
-    "anikototv",
     "corsflix",
-    "moiflix",
-    "nakios",
     "primewire"
   ],
   "candidateProviders": [],
@@ -23,44 +18,785 @@
   "brainFixedInLabProviders": [],
   "brainCompiledProviders": [],
   "brainDeferredLearningProviders": [
-    "anikototv",
-    "moiflix",
-    "nakios"
-  ],
-  "brainBudgetLearningHandoffProviders": [],
-  "brainRemainingProviders": [
     "corsflix",
     "primewire"
   ],
-  "learnHandoffProviders": [
-    "anikototv",
-    "moiflix",
-    "nakios"
+  "brainBudgetLearningHandoffProviders": [],
+  "brainRemainingProviders": [
+    "primewire"
   ],
-  "brainLearningPreferredHandoffs": {},
-  "brainObservedInitialParentSha256ByProvider": {},
-  "brainNoProgressReason": "unvisited_provider_wave_cap",
+  "learnHandoffProviders": [
+    "corsflix",
+    "primewire"
+  ],
+  "brainLearningPreferredHandoffs": {
+    "corsflix": {
+      "profile": "external_player_script_request_bootstrap_v1",
+      "failureClass": "media_extraction_gap",
+      "reason": "player_html_has_unfetched_same_origin_script_resources",
+      "proofAuthority": false,
+      "publicationAuthority": false,
+      "sourceProfile": "adaptive_runtime_recovery",
+      "deepestStage": "player",
+      "providerRequestCount": 302,
+      "successfulProviderRequestCount": 302,
+      "successfulPlayerResponseCount": 2,
+      "fourXxCount": 0,
+      "providerRequestDelta": 152,
+      "successfulProviderRequestDelta": 152,
+      "successfulPlayerResponseDelta": 2,
+      "fourXxDelta": 0,
+      "playerScriptResourceCount": 4,
+      "playerScriptResourceDelta": 4,
+      "externalScriptBootstrapRequestCount": 0,
+      "externalScriptBootstrapRequestDelta": 0,
+      "playerContinuationRequestCount": 0,
+      "playerResponseKinds": [
+        "html"
+      ],
+      "newPlayerResponseKinds": [
+        "html"
+      ],
+      "playerScriptResourceOrigins": [
+        "same_origin"
+      ],
+      "sourceParentSha256": "77c7dcfd039c1340d739461c7270e506b3da610000ded7ad9b0caf859d900afd",
+      "sourceChildSha256": "23ba64abfd9b2fe3c8726c89d8fd8ace4a21e04483aa3c790d6bfa357cb0d380",
+      "sourceChildRound": 1,
+      "sourceFailureClass": "chain_terminal_gap",
+      "sourceExperimentVariant": 0,
+      "sourceExperimentGeneration": 1,
+      "sourceTargetCategories": [
+        "anime",
+        "movie",
+        "tv"
+      ],
+      "sourceNegativeMemoryMatches": 8,
+      "sourceObservedRequestRecipes": [
+        {
+          "route": "/tv?s={query}",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/search?q={query}",
+          "role": "search",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/tv/search?q={query}",
+          "role": "search",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/157336-interstellar",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/{mediaType}?s={query}",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/search?q={query}",
+          "role": "search",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/{mediaType}/search?q={query}",
+          "role": "search",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/1396-breaking-bad",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/1396-b-db-xt",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/1396-breaking-bad-a-quimica-do-mal",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/tv?s={query}",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "anime",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/search?q={query}",
+          "role": "search",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "anime",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/tv/search?q={query}",
+          "role": "search",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "anime",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/577922-tenet",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/577922-inanc",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/577922-verovanje",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/872585-oppenheimer",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/872585-gadget",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/27205-inception",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/27205-el-origen",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/1399-game-of-thrones",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/1399-el-juego-de-tronos",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/1399-igra-prijestolja",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/100088-the-last-of-us",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/100088-bizd-n-geriy-qalanlar",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/66732-stranger-things",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/66732-extrano-al-reves",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/95479-jujutsu-kaisen",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "anime",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/1429-l-attaque-des-titans",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "anime",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        },
+        {
+          "route": "/movies/37854-one-piece",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "anime",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://corsflix.gd"
+        }
+      ]
+    },
+    "primewire": {
+      "profile": "external_player_script_request_bootstrap_v1",
+      "failureClass": "media_extraction_gap",
+      "reason": "player_html_has_unfetched_same_origin_script_resources",
+      "proofAuthority": false,
+      "publicationAuthority": false,
+      "sourceProfile": "chain_terminal_extractor_v1",
+      "deepestStage": "player",
+      "providerRequestCount": 224,
+      "successfulProviderRequestCount": 222,
+      "successfulPlayerResponseCount": 57,
+      "fourXxCount": 2,
+      "providerRequestDelta": 200,
+      "successfulProviderRequestDelta": 198,
+      "successfulPlayerResponseDelta": 57,
+      "fourXxDelta": 2,
+      "playerScriptResourceCount": 2,
+      "playerScriptResourceDelta": 2,
+      "externalScriptBootstrapRequestCount": 0,
+      "externalScriptBootstrapRequestDelta": 0,
+      "playerContinuationRequestCount": 0,
+      "playerResponseKinds": [
+        "html"
+      ],
+      "newPlayerResponseKinds": [
+        "html"
+      ],
+      "playerScriptResourceOrigins": [
+        "same_origin"
+      ],
+      "sourceParentSha256": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333",
+      "sourceChildSha256": "a0a7dc69ddab3ebfbfe3c345b00414fa4352ae357bb13f1c1381b661c7094e13",
+      "sourceChildRound": 1,
+      "sourceFailureClass": "chain_terminal_gap",
+      "sourceExperimentVariant": 4,
+      "sourceExperimentGeneration": 2,
+      "sourceTargetCategories": [
+        "movie",
+        "tv"
+      ],
+      "sourceNegativeMemoryMatches": 5,
+      "sourceObservedRequestRecipes": [
+        {
+          "route": "/{mediaType}/{tmdbId}",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://primewire.gd"
+        },
+        {
+          "route": "/",
+          "role": "other",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://primewire.gd"
+        },
+        {
+          "route": "/?tmdbId={tmdbId}&type={mediaType}",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://primewire.gd"
+        },
+        {
+          "route": "/movie/{tmdbId}",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://primewire.gd"
+        },
+        {
+          "route": "/",
+          "role": "other",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://primewire.gd"
+        },
+        {
+          "route": "/?tmdbId={tmdbId}&type={mediaType}&season={season}&episode={episode}",
+          "role": "episode",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://primewire.gd"
+        }
+      ]
+    }
+  },
+  "brainObservedInitialParentSha256ByProvider": {
+    "primewire": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333",
+    "corsflix": "77c7dcfd039c1340d739461c7270e506b3da610000ded7ad9b0caf859d900afd"
+  },
+  "brainNoProgressReason": "experiment_variants_exhausted",
   "brainAttemptFunnel": {
-    "generatedAttemptCount": 2,
+    "generatedAttemptCount": 4,
     "generatedProviders": [
-      "moiflix",
-      "nakios"
+      "corsflix",
+      "primewire"
     ],
     "rejectedAttemptCount": 2,
     "unattributedRejectedAttemptCount": 0,
     "rejectedProviders": [
-      "moiflix",
-      "nakios"
+      "corsflix",
+      "primewire"
     ],
     "rejectedReasonCounts": {
       "required_category_playable_proof": 2
     },
     "generatedAndRejectedProviders": [
-      "moiflix",
-      "nakios"
+      "corsflix",
+      "primewire"
     ],
-    "explorationOnlyAttemptCount": 0,
-    "explorationOnlyProviders": [],
+    "explorationOnlyAttemptCount": 2,
+    "explorationOnlyProviders": [
+      "corsflix",
+      "primewire"
+    ],
     "withoutDispositionAttemptCount": 0,
     "withoutDispositionProviders": [],
     "compiledProgramCount": 0,
@@ -68,9 +804,7 @@
     "publicationAuthority": false
   },
   "proofValidationOnlyProviders": [],
-  "nonExecutableLearningProviders": [
-    "anikototv"
-  ],
+  "nonExecutableLearningProviders": [],
   "brainTimeBudgetExhausted": false,
   "cohortDeferredProviders": [],
   "cohortCapacity": 10,
@@ -82,6 +816,7 @@
     "french-anime",
     "french-manga",
     "frenchstream",
+    "kurage",
     "moiflix",
     "nakios",
     "primewire",
