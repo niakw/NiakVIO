@@ -91,6 +91,41 @@ console.log("Brain scoped implementation fingerprint contract passed");
 // request parser belongs to V2 and to the media-extraction session follow-up
 // that composes V2; unrelated profiles must remain isolated.
 const generator = fs.readFileSync("scripts/adaptive_runtime/runtime_recovery_generator.py", "utf8");
+// A late role-labelled player bundle must refresh only the two strategies
+// capable of fetching external scripts. Never turn 1,000 previously exhausted
+// non-player strategies into "new implementations" through a dormant helper.
+const roleRankStart = generator.indexOf("/* NIAKVIO_PLAYER_SCRIPT_ROLE_RANK_V1:");
+const roleRankEnd = generator.indexOf("function externalPlayerScriptBootstrap(", roleRankStart);
+assert(roleRankStart > 0 && roleRankEnd > roleRankStart);
+const oldScriptSelection = generator.slice(0, roleRankStart)
+  + String.raw`function externalScriptUrls(html,page){var source=s(html).slice(0,262144),out=[],seen={},re=/<script\b([^>]*)>/gi,m,scanned=0;while((m=re.exec(source))!==null&&scanned++<32&&out.length<4){var raw=htmlAttr(m[1],"src");if(!raw||raw.length>1024)continue;var u=abs(raw,page);if(!u||seen[u]||!externalScriptOwned(u,page))continue;seen[u]=1;out.push(u)}return out}
+`
+  + generator.slice(roleRankEnd);
+for (const affected of [
+  "external_player_script_request_bootstrap_v1",
+  "player_response_continuation_v1",
+]) {
+  assert.notEqual(generatorMaterial(generator, affected),
+    generatorMaterial(oldScriptSelection, affected),
+    "real player script-rank mutation must refresh " + affected);
+}
+for (const unaffected of [
+  "document_request_contract_mining_v2",
+  "document_request_contract_mining_v3",
+  "document_request_contract_mining_v6",
+  "provider_session_bootstrap_replay_v1",
+  "chain_terminal_extractor_v1",
+  "player_media_extractor_v1",
+  "runtime_response_salvage_v1",
+  "route_transition_graph_v2",
+  "media_response_shape_inference_v1",
+]) {
+  assert.equal(generatorMaterial(generator, unaffected),
+    generatorMaterial(oldScriptSelection, unaffected),
+    "unrelated negative-memory fingerprint wrongly refreshed for " + unaffected);
+}
+console.log("Brain player-script ranking ownership and historical negative-memory isolation passed");
+
 const conditionalPreChange = generator
   .replace(
     "function jsStaticConditionalValues(expr,vars,depth,decls,source){",
