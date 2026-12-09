@@ -11,6 +11,8 @@ import copy
 import hashlib
 import json
 import re
+import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
@@ -42,6 +44,7 @@ def restore_exact_fast_player_parent(
     source_generation = handoff.get("preferredSourceExperimentGeneration")
     source_categories = handoff.get("preferredSourceTargetCategories")
     source_negative_matches = handoff.get("preferredSourceNegativeMemoryMatches")
+    source_fast_sha = str(handoff.get("sourceFastSha") or "").strip().casefold()
     if not (
         handoff.get("owner") == "LEARN"
         and handoff.get("status") == "pending"
@@ -71,6 +74,7 @@ def restore_exact_fast_player_parent(
         and re.fullmatch(r"[a-f0-9]{40}", str(handoff.get("sourceCensusSha") or ""))
         and str(handoff.get("sourceCensusRunId") or "").strip()
         and re.fullmatch(r"[0-9]+", str(handoff.get("lastRepairRunId") or ""))
+        and (not handoff.get("sourceFastSha") or bool(re.fullmatch(r"[a-f0-9]{40}", source_fast_sha)))
     ):
         return result
     stage = stage.resolve()
@@ -119,7 +123,54 @@ def restore_exact_fast_player_parent(
         "targetCategories": list(source_categories),
         "negativeMemoryMatches": source_negative_matches,
     }
-    generated, reason = creator(stage, candidate_for_create, profile, round_number)
+    # Fast children can depend on the source run's committed Census/Brain priors.
+    # Replay immutable committed JSON only, never private request recipes.
+    # An exact child SHA match and fresh sandbox baseline are still mandatory.
+    if source_fast_sha:
+        root = Path(__file__).resolve().parents[1]
+        paths = ("automation/brain-repair-experience.json",
+                 "automation/provider-census-status.json")
+        try:
+            subprocess.run(
+                ["git", "merge-base", "--is-ancestor", source_fast_sha, "HEAD"],
+                cwd=root, check=True, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL, timeout=15,
+            )
+            with tempfile.TemporaryDirectory(prefix="brain-fast-source-") as directory:
+                inputs = {}
+                for relative in paths:
+                    contents = subprocess.run(
+                        ["git", "show", f"{source_fast_sha}:{relative}"],
+                        cwd=root, capture_output=True, check=True, timeout=20,
+                    ).stdout
+                    target = Path(directory) / Path(relative).name
+                    target.write_bytes(contents)
+                    inputs[relative] = target
+                old_status = json.loads(
+                    inputs["automation/provider-census-status.json"].read_text(encoding="utf-8")
+                )
+                if (
+                    not isinstance(old_status, dict)
+                    or str(old_status.get("runId") or "") != str(handoff.get("sourceCensusRunId") or "")
+                    or str(old_status.get("triggerSha") or "").casefold()
+                       != str(handoff.get("sourceCensusSha") or "").casefold()
+                ):
+                    return {**result, "reason": "historical_census_source_mismatch"}
+                from adaptive_runtime import runtime_repair as adaptive
+                old_experience = adaptive.EXPERIENCE_PATH
+                old_census = adaptive.CENSUS_STATUS_PATH
+                adaptive.EXPERIENCE_PATH = inputs["automation/brain-repair-experience.json"]
+                adaptive.CENSUS_STATUS_PATH = inputs["automation/provider-census-status.json"]
+                try:
+                    generated, reason = creator(stage, candidate_for_create, profile, round_number)
+                finally:
+                    adaptive.EXPERIENCE_PATH = old_experience
+                    adaptive.CENSUS_STATUS_PATH = old_census
+        except (OSError, ValueError, json.JSONDecodeError,
+                subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            return {**result, "reason": "historical_source_unavailable"}
+    else:
+        generated, reason = creator(stage, candidate_for_create, profile, round_number)
     if not isinstance(generated, dict):
         # Expose only a known execution failure class, never exception content
         # (which could contain private request fields or provider addresses).
@@ -184,6 +235,8 @@ def restore_exact_fast_player_parent(
         "sourceChildSha256": child_sha,
         "sourceParentSha256": parent_sha,
         "sourceProfile": profile,
+        "sourceFastSha": source_fast_sha,
+        "historicalContextReplayed": bool(source_fast_sha),
         "sourceFailureClass": source_failure,
         "sourceExperimentVariant": source_variant,
         "sourceExperimentGeneration": source_generation,

@@ -75,6 +75,7 @@ with TemporaryDirectory() as td:
         {"proofAuthority":True},
         {"nativePlaybackAuthority":True},
         {"sourceCensusSha":""},
+        {"sourceFastSha":"https://unsafe.example/source"},
         {"lastRepairRunId":"oops"},
         {"preferredProfile":"unrelated_v1"},
         {"preferredSourceChildSha256":"0"*64},

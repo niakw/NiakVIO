@@ -548,6 +548,8 @@ def main() -> int:
         "sourceCensusRunId": status_before.get("runId"),
         "sourceCensusSha": status_before.get("triggerSha"),
         "repairRunId": str(os.environ.get("GITHUB_RUN_ID") or "local"),
+        "sourceFastSha": (str(os.environ.get("GITHUB_SHA") or "").strip().casefold()
+                          if re.fullmatch(r"[a-f0-9]{40}", str(os.environ.get("GITHUB_SHA") or "").strip().casefold()) else ""),
         "architectureForce": args.architecture_force,
         "forceCompletenessProviders": sorted(set(targets) & completeness),
         "selectedProviders": selected,

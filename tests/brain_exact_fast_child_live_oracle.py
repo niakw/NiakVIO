@@ -170,6 +170,48 @@ if failures:
                 setattr(adaptive, attribute, original)
     if not all(historical_recovered):
         raise SystemExit("Exact historic child remains unreproducible under pinned archived source context: " + repr(failures))
+    # Exercise automatic source-context recovery with real prior Fast bytes.
+    with tempfile.TemporaryDirectory(prefix="niakvio-fast-automatic-source-") as td:
+        root = Path(td)
+        targets = root / "targets.json"
+        targets.write_text(json.dumps({"targets": list(PROVENANCE)}))
+        stage = root / "stage"
+        subprocess.run(
+            [sys.executable, str(ROOT/"scripts/stage_published.py"),
+             "--stage", str(stage), "--include-file", str(targets)],
+            cwd=ROOT, timeout=120, check=True, capture_output=True, text=True,
+        )
+        for provider, ref in PROVENANCE.items():
+            hint = {
+                "owner": "LEARN", "status": "pending", "sourceLane": "FAST_REPAIR",
+                "reason": "brain-strategy-exhausted", "publicationAllowed": False,
+                "preferredProfile": "external_player_script_request_bootstrap_v1",
+                "preferredFailureClass": "media_extraction_gap",
+                "preferredReason": "player_html_has_unfetched_same_origin_script_resources",
+                "preferredSourceProfile": "adaptive_runtime_recovery",
+                "sourceProviderArtifactSha256": ref["parent"],
+                "preferredSourceParentSha256": ref["parent"],
+                "preferredSourceChildSha256": ref["child"],
+                "preferredSourceChildRound": 1,
+                "preferredSourceFailureClass": "chain_terminal_gap",
+                "preferredSourceExperimentVariant": 0,
+                "preferredSourceExperimentGeneration": 1,
+                "preferredSourceTargetCategories": [],
+                "preferredSourceNegativeMemoryMatches": ref["negativeMemoryMatches"],
+                "sourceCensusRunId": "48302842102",
+                "sourceCensusSha": SOURCE_CENSUS_SHA,
+                "lastRepairRunId": RUN_ID,
+                "sourceFastSha": source_sha,
+            }
+            result = restore_exact_fast_player_parent(
+                stage, stage/"candidates.json", provider, hint,
+            )
+            print("FIELD_BRAIN_FAST_AUTOMATIC_HISTORICAL_SOURCE "
+                  f"provider={provider} source_fast_sha={source_sha[:12]} "
+                  f"exact={result['status']=='restored_sandbox_only'} "
+                  f"reason={result['reason']} publication=false", flush=True)
+            assert result["status"] == "restored_sandbox_only", (provider, result)
+
     print("FIELD_BRAIN_FAST_REAL_CHILD_ORACLE verdict=historical_context_required current_sha_differs=true publication=false native_playback=false")
 else:
     print("FIELD_BRAIN_FAST_REAL_CHILD_ORACLE verdict=sha_identical_children publication=false native_playback=false")

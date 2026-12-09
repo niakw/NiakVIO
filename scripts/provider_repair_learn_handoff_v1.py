@@ -207,6 +207,8 @@ def merge_summary(
             "mediaTypes": provider_lost_lanes,
             "sourceLane": source_lane,
             "lastRepairRunId": str(run_id or prior.get("lastRepairRunId") or "")[:32],
+            "sourceFastSha": (str(summary.get("sourceFastSha") or "").strip().casefold()
+                              if fast_summary and re.fullmatch(r"[a-f0-9]{40}", str(summary.get("sourceFastSha") or "").strip().casefold()) else ""),
             "sourceCensusRunId": str(summary.get("sourceCensusRunId") or "")[:32],
             "sourceCensusSha": str(summary.get("sourceCensusSha") or "").strip().casefold()[:40],
             "lastRepairAttemptsPerTask": attempts,
