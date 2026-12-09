@@ -600,6 +600,11 @@ function postExhaustionStrategyHint(failureClass, memoryRows, rotateEvery, prefe
     // exact currently staged source contains its known defect. Historical
     // family memory / causal classification cannot create applicability.
     // Other already-installed strategies may still be tried normally.
+    // A Learning handoff reporting UNFETCHED player scripts cannot jump to
+    // response continuation merely because the bootstrap implementation has
+    // negative memory. Only an observed script fetch may request continuation.
+    if (row.profile === "player_response_continuation_v1"
+        && sourceEligibility.blockUnfetchedScriptContinuation === true) continue;
     if (row.profile === "html_class_token_exact_v1"
         && sourceEligibility.exactHtmlTokenSource !== true) continue;
     if (row.profile === "search_response_route_binding_v1"
@@ -1440,6 +1445,9 @@ function buildPlan(item) {
   const learningPreferredProfile = learningMode
     ? stringValue(input.learningPreferredStrategy).toLowerCase()
     : "";
+  const learningSourceEligibility = learningPreferredProfile === "external_player_script_request_bootstrap_v1"
+    ? { ...sourceEligibility, blockUnfetchedScriptContinuation: true }
+    : sourceEligibility;
   const rawLearningPreferredFailureClass = learningMode
     ? stringValue(input.learningPreferredFailureClass).toLowerCase()
     : "";
@@ -1568,7 +1576,7 @@ function buildPlan(item) {
         // Learning has an explicit causal failure context. Filter negatives
         // by exact provider/parent/profile, not the old census failure family.
         learningPreferredFailureClass, providerCurrentMemory, rotateEvery,
-        learningPreferredProfile, sourceEligibility, providerAttemptMemory,
+        learningPreferredProfile, learningSourceEligibility, providerAttemptMemory,
       )
     : { profile: "", method: "", index: -1 };
   const learningPreferredSelectedEarly = (
@@ -1774,7 +1782,7 @@ function buildPlan(item) {
                   learningPreferredProfile ? providerCurrentMemory : causalFamilyMemoryMatches,
                   rotateEvery,
                   forcePreferredProfile || learningPreferredProfile,
-                  sourceEligibility,
+                  learningPreferredProfile ? learningSourceEligibility : sourceEligibility,
                   providerAttemptMemory,
                 )
               : { profile: "", method: "", index: -1 };
