@@ -8,6 +8,12 @@ on:
       - scripts/adaptive_runtime/runtime_recovery_generator.py
       - tests/brain_player_script_role_rank_test.py
       - tests/brain_player_response_continuation_test.py
+      - scripts/provider_worker.cjs
+      - scripts/health_check.mjs
+      - scripts/deep_repair_loop.py
+      - scripts/brain_network_memory.py
+      - tests/brain_external_player_script_request_test.py
+      - tests/brain_network_execution_memory_test.py
       - .github/workflows/brain-player-script-rank-proof.yml
 
 permissions:
@@ -29,8 +35,9 @@ jobs:
       - name: Validate generated reader script selection and prior continuation
         run: |
           set -euo pipefail
-          python -m py_compile scripts/adaptive_runtime/runtime_recovery_generator.py tests/brain_player_script_role_rank_test.py
+          python -m py_compile scripts/adaptive_runtime/runtime_recovery_generator.py tests/brain_player_script_role_rank_test.py scripts/deep_repair_loop.py scripts/brain_network_memory.py tests/brain_external_player_script_request_test.py tests/brain_network_execution_memory_test.py
           python tests/brain_player_script_role_rank_test.py
+          python tests/brain_external_player_script_request_test.py
           python tests/brain_player_response_continuation_test.py
           python tests/brain_network_execution_memory_test.py
           python tests/brain_stale_fast_repair_memory_test.py
