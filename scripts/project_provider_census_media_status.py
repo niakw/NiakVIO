@@ -39,7 +39,33 @@ def project(state: dict) -> dict:
         row["mediaPositiveLanes"] = pos
         row["identityPendingLanes"] = pending
         row["mediaEvidenceFresh"] = bool(pos and row.get("testedThisRun") is True)
-    summary = media_evidence_summary(rows, enabled_manifest_provider_ids())
+    enabled = enabled_manifest_provider_ids()
+    summary = media_evidence_summary(rows, enabled)
+    # Product membership is an independent authority boundary. The media
+    # projector must not quietly inherit enabled=false/absent Census rows.
+    actual_positive = sorted(
+        row["provider"] for row in rows
+        if row.get("mediaPositiveLanes")
+        and row["provider"] in enabled
+        and str(row.get("status") or "") != "DISABLED"
+        and row.get("authorityAction") not in {
+            "KEEP_DISABLED", "DISABLE_MANUAL_POLICY",
+            "DISABLE_SOURCE_REMOVED", "DISABLE_AUTHORITY_EXHAUSTED",
+        }
+        and str(row.get("authorityClass") or "") not in {
+            "disabled", "manual-off", "source-removed", "stale-direct",
+        }
+    )
+    print("FIELD_CENSUS_MANIFEST_JOIN "
+          f"enabled={len(enabled)} "
+          f"expected_media_positive={len(actual_positive)} "
+          f"reported_media_positive={summary['mediaPositiveCount']} "
+          f"enabled_missing_meowtv={'meowtv' not in enabled} "
+          f"enabled_has_purstream={'purstream' in enabled}")
+    if summary["mediaPositiveProviders"] != actual_positive:
+        raise ValueError("media-positive production Census join differs from enabled manifests")
+    if any(provider not in enabled for provider in summary["manifestEnabledFullOkProviders"]):
+        raise ValueError("off-manifest FULL OK counted as production")
     state["mediaEvidence"] = summary
     state["mediaPositiveProviders"] = summary["mediaPositiveProviders"]
     state["mediaIdentityPendingQueue"] = summary["mediaIdentityPendingQueue"]
