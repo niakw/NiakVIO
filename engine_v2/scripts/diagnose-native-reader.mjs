@@ -178,6 +178,10 @@ const sourceScriptShapeDiagnostics = [];
 // Keep a retry from consuming all slots before another provider is observed.
 const sourceScriptShapeSeen = new Set();
 const transportTopologyByMedia = new Map();
+// A successful independently probed media-child HLS route may coexist with
+// UNKNOWN source content identity. Preserve this reader-stage observation even
+// when Node/TV signed URLs do not hash-match; never certify a title from it.
+const nativeMediaReceiptByRoute = new Map();
 const independentTransportConflictByMedia = new Map();
 const identityJoinByScope = new Map();
 // Exact source-log + native provider + fixture, not TMDB request metadata.
@@ -920,6 +924,20 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
           transportSubtitleTrackCount: Number.isFinite(Number(t.subtitle_track_count)) ? Number(t.subtitle_track_count) : -1,
           transportSubtitleTrackLanguages: decode(t.subtitle_track_languages64),
         });
+        if (t.client === 'tv' && t.route_mode === 'declared') {
+          const key = mediaProbeKey({
+            sourceLogIndex, client: t.client, fixture, provider, requestType, index,
+          });
+          const validHls = kind === 'hls' && state === 'ok'
+            && Number.isInteger(status) && status >= 200 && status < 300
+            && t.extm3u === 'true'
+            && t.hls_child_kind === 'media'
+            && t.hls_chain_reason === 'media_playlist_child';
+          const receipt = validHls ? 'hls_media_child' : 'not_observed';
+          const existing = nativeMediaReceiptByRoute.get(key);
+          nativeMediaReceiptByRoute.set(key,
+            existing === undefined || existing === receipt ? receipt : 'conflicting');
+        }
       }
       // The independent HLS GET may see HTTP 200 but a malformed
       // master -> master chain. Retain this exact route-scoped *shape*
@@ -1381,6 +1399,10 @@ const playerObservations = brainReaderRows.map((row) => ({
   httpStatus: row.httpStatus, errorCode: row.errorCode, host: row.host,
   durationSeconds: row.durationSeconds, loadBytes: row.loadBytes, loadDurationMs: row.loadDurationMs,
   playerVideoFormatObserved: row.videoWidth > 0 && row.videoHeight > 0,
+  // This is a route-scoped network/reader readiness signal, NOT a media
+  // identity, decoded-moving-frame, audio-UI or publication certification.
+  nativeMediaTransportKind: nativeMediaReceiptByRoute.get(mediaProbeKey(row)) === 'hls_media_child'
+    ? 'hls_media_child' : 'not_observed',
   independentTransportConflict: row.independentTransportConflict === true,
   independentTransportStatus: Number.isInteger(row.independentTransportStatus) ? row.independentTransportStatus : 0,
   playerAudioTrackCount: row.audioTrackCount,
