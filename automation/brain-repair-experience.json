@@ -1499,7 +1499,7 @@
         "/?s={query}",
         "/?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "html_scraper"
     },
     "anikototv": {
@@ -1878,7 +1878,7 @@
       "routeTemplates": [
         "/animes?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "html_scraper"
     },
     "animekai": {
@@ -3007,7 +3007,7 @@
     "anisama": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -3034,7 +3034,7 @@
         "/?s={query}",
         "/recherche?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "arrowtv": {
@@ -3072,7 +3072,7 @@
         "/movie/{tmdbId}",
         "/tv/{tmdbId}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "asiaflix": {
@@ -3331,7 +3331,7 @@
       "requestRecipes": [],
       "routeFamilies": [],
       "routeTemplates": [],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "cinejoy": {
@@ -7008,7 +7008,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "PROVIDER JS BROKEN",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "movy": {
@@ -10910,7 +10910,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "anime=chain_reached",
-        "movie=none",
+        "movie=chain_reached",
         "tv=chain_reached"
       ],
       "hasApiRecipe": false,
@@ -11947,8 +11947,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "48030978233",
-  "sourceSha": "f663dbe7433365e0b12362650c97a04d372c376f",
+  "sourceRunId": "48272906863",
+  "sourceSha": "196681c7d7e4e73f9e0fbef65814af0d00429274",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -11972,12 +11972,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "other",
+          "role": "search",
           "supportRatio": 0.3333
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "other",
           "supportRatio": 0.3333
         }
       ]
@@ -12012,6 +12012,11 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
+          "role": "episode",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
           "role": "player",
           "supportRatio": 1.0
         },
@@ -12023,11 +12028,6 @@
         {
           "providerSupport": 1,
           "role": "detail",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "episode",
           "supportRatio": 1.0
         }
       ]

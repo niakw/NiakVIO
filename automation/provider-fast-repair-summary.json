@@ -1,13 +1,15 @@
 {
   "schemaVersion": 2,
-  "sourceCensusRunId": "48030978233",
-  "sourceCensusSha": "f663dbe7433365e0b12362650c97a04d372c376f",
-  "repairRunId": "48034118927",
+  "sourceCensusRunId": "48272906863",
+  "sourceCensusSha": "196681c7d7e4e73f9e0fbef65814af0d00429274",
+  "repairRunId": "48291950775",
   "architectureForce": false,
   "forceCompletenessProviders": [],
   "selectedProviders": [
-    "corsflix",
-    "primewire"
+    "67movies",
+    "anime-sama",
+    "frenchstream",
+    "moiflix"
   ],
   "candidateProviders": [],
   "retestedProviders": [],
@@ -17,75 +19,54 @@
   "brainFixedInLabProviders": [],
   "brainCompiledProviders": [],
   "brainDeferredLearningProviders": [
-    "corsflix",
-    "primewire"
+    "67movies",
+    "anime-sama",
+    "frenchstream",
+    "moiflix"
   ],
   "brainRemainingProviders": [
-    "primewire"
+    "67movies",
+    "frenchstream"
   ],
   "learnHandoffProviders": [
-    "corsflix",
-    "primewire"
+    "67movies",
+    "anime-sama",
+    "frenchstream",
+    "moiflix"
   ],
-  "brainLearningPreferredHandoffs": {
-    "corsflix": {
-      "profile": "document_request_contract_mining_v2",
-      "failureClass": "media_extraction_gap",
-      "reason": "chain_candidate_reached_successful_player_response_without_terminal_media",
-      "proofAuthority": false,
-      "publicationAuthority": false,
-      "sourceProfile": "terminal_transition_graph_v2",
-      "deepestStage": "player",
-      "providerRequestCount": 302,
-      "successfulProviderRequestCount": 302,
-      "successfulPlayerResponseCount": 1,
-      "fourXxCount": 0,
-      "providerRequestDelta": 152,
-      "successfulProviderRequestDelta": 152,
-      "successfulPlayerResponseDelta": 1,
-      "fourXxDelta": 0,
-      "playerScriptResourceCount": 0,
-      "playerScriptResourceDelta": 0,
-      "externalScriptBootstrapRequestCount": 0,
-      "externalScriptBootstrapRequestDelta": 0,
-      "playerContinuationRequestCount": 0,
-      "playerResponseKinds": [
-        "html"
-      ],
-      "newPlayerResponseKinds": [
-        "html"
-      ]
-    }
-  },
-  "brainObservedInitialParentSha256ByProvider": {
-    "corsflix": "77c7dcfd039c1340d739461c7270e506b3da610000ded7ad9b0caf859d900afd"
-  },
+  "brainLearningPreferredHandoffs": {},
+  "brainObservedInitialParentSha256ByProvider": {},
   "brainNoProgressReason": "experiment_variants_exhausted",
   "brainAttemptFunnel": {
-    "generatedAttemptCount": 3,
+    "generatedAttemptCount": 9,
     "generatedProviders": [
-      "corsflix",
-      "primewire"
+      "67movies",
+      "frenchstream",
+      "moiflix"
     ],
-    "rejectedAttemptCount": 2,
+    "rejectedAttemptCount": 7,
     "unattributedRejectedAttemptCount": 0,
     "rejectedProviders": [
-      "corsflix",
-      "primewire"
+      "67movies",
+      "frenchstream",
+      "moiflix"
     ],
     "rejectedReasonCounts": {
-      "required_category_playable_proof": 2
+      "required_category_playable_proof": 7
     },
     "generatedAndRejectedProviders": [
-      "corsflix",
-      "primewire"
+      "67movies",
+      "frenchstream",
+      "moiflix"
     ],
     "compiledProgramCount": 0,
     "validatedRepairCount": 0,
     "publicationAuthority": false
   },
   "proofValidationOnlyProviders": [],
-  "nonExecutableLearningProviders": [],
+  "nonExecutableLearningProviders": [
+    "anime-sama"
+  ],
   "brainTimeBudgetExhausted": false,
   "cohortDeferredProviders": [],
   "cohortCapacity": 10,
