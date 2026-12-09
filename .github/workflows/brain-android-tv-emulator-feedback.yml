@@ -492,6 +492,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/brain_android_tv_emulator_ingest_test.py
+          python3 tests/native_tv_reader_stage_memory_test.py
           python3 tests/native_reader_execution_source_test.py
 
       - name: Import only already-sanitized official TV native diagnostic JSON
