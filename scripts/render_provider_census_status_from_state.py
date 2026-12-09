@@ -168,11 +168,14 @@ def render(state: dict[str, Any]) -> str:
 
     media_evidence = state.get("mediaEvidence") if isinstance(state.get("mediaEvidence"), dict) else {}
     media_notice = (
-        f"Last-observed transport-positive media: **{media_evidence.get('mediaPositiveCount')} active providers**, "
-        f"including **{media_evidence.get('mediaPositiveFreshCount')} probed in this census**; "
-        f"identity proof queue: **{media_evidence.get('mediaIdentityPendingCount')}**. "
-        "Not native decoded playback or newly accepted repairs; carried evidence is not fresh."
-        if media_evidence.get("scope") == "last-observed-active-provider-lanes"
+        f"Production manifest-enabled providers with last-observed media: "
+        f"**{media_evidence.get('mediaPositiveCount')}**; "
+        f"identity proof pending: **{media_evidence.get('mediaIdentityPendingCount')}**; "
+        f"manifest-enabled FULL OK: **{media_evidence.get('manifestEnabledFullOkCount')}**. "
+        f"Non-disabled Census positive (including off-manifest): "
+        f"**{media_evidence.get('censusNonDisabledMediaPositiveCount')}**. "
+        "This is last-observed diagnostic evidence, not newly repaired or native-decoded media."
+        if media_evidence.get("scope") == "last-observed-production-manifest-active-provider-lanes"
         else ""
     )
     run_id = str(state.get("runId") or "unknown")
