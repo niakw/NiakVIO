@@ -554,6 +554,33 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         provider = safe_id(item.get("provider"), IDENT).replace("_", "-")
         fixture = safe_id(item.get("fixture"), FIXTURE)
+        if sanitized["crossCaptureVisualState"] != "not_observed":
+            # Never persist an injected cross-capture fact from a proof-debt
+            # task alone. It must join an independent exact-scoped Brain
+            # visual receipt from the same official native replay.
+            cross = report.get("nativeVisualCrossCaptureDiagnostics")
+            witnesses = [
+                receipt for receipt in
+                (cross if isinstance(cross, list) else [])[:256]
+                if isinstance(receipt, dict)
+                and receipt.get("client") == "tv"
+                and receipt.get("provider") == provider
+                and receipt.get("fixture") == fixture
+                and receipt.get("state") == sanitized["crossCaptureVisualState"]
+                and receipt.get("diagnosticOnly") is True
+                and receipt.get("proofAuthority") is False
+                and receipt.get("nativePlaybackAuthority") is False
+                and receipt.get("contentIdentityAuthority") is False
+                and receipt.get("publicationAuthority") is False
+                and receipt.get("providerJsMutationAllowed") is False
+                and receipt.get("rawAddressRetained") is False
+                and type(receipt.get("changedFraction")) in (int, float)
+                and .15 <= receipt["changedFraction"] <= 1
+                and type(receipt.get("meanDelta")) in (int, float)
+                and 8 <= receipt["meanDelta"] <= 255
+            ]
+            if len(witnesses) != 1:
+                sanitized["crossCaptureVisualState"] = "not_observed"
         possible = [
             record for (pid, work, _lane), record in samples.items()
             if pid == provider and work == fixture and
