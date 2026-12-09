@@ -102,6 +102,70 @@ def lane_ok(row: dict[str, Any]) -> bool:
     )
 
 
+
+def observed_media_lanes(
+    verdicts: object, declared: object, verified: object = None,
+) -> tuple[list[str], list[str]]:
+    """Extract explicit last-observed media and identity-pending lane signals.
+
+    A media-positive lane is a *diagnostic*, never native decoder or newly
+    repaired authority. Preserve positive lanes of a mixed-failure provider.
+    Fail closed on ambiguous legacy verdict strings and undeclared lanes.
+    """
+    allowed = {
+        str(lane).strip().casefold()
+        for lane in (declared if isinstance(declared, list) else [])
+        if str(lane).strip().casefold() in {"movie", "tv", "anime"}
+    }
+    trusted = {
+        str(lane).strip().casefold()
+        for lane in (verified if isinstance(verified, list) else [])
+        if str(lane).strip().casefold() in allowed
+    }
+    positive = set(trusted)
+    pending = set()
+    for item in verdicts if isinstance(verdicts, list) else []:
+        if not isinstance(item, str) or "=" not in item:
+            continue
+        lane, _, raw = item.partition("=")
+        lane = lane.strip().casefold()
+        state = raw.strip().split("/", 1)[0].strip().casefold()
+        if lane not in allowed:
+            continue
+        if state in {"ok", "playable_verified", "playable_unverified"}:
+            positive.add(lane)
+            if state == "playable_unverified" and lane not in trusted:
+                pending.add(lane)
+    return sorted(positive), sorted(pending)
+
+
+def media_evidence_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Report transport-positive identity debt separately from Repair.
+
+    Carried evidence remains last-observed, never current-SHA native proof.
+    A positive movie lane stays visible when another lane failed (Nakios).
+    """
+    active = [row for row in rows
+              if not _lifecycle_disabled(row)
+              and str(row.get("status") or "") != "DISABLED"]
+    positive = sorted(row["provider"] for row in active if row.get("mediaPositiveLanes"))
+    fresh = sorted(row["provider"] for row in active
+                   if row.get("mediaPositiveLanes") and row.get("testedThisRun") is True)
+    pending = sorted(row["provider"] for row in active if row.get("identityPendingLanes"))
+    return {
+        "scope": "last-observed-active-provider-lanes",
+        "mediaPositiveProviders": positive,
+        "mediaPositiveFreshProviders": fresh,
+        "mediaIdentityPendingQueue": pending,
+        "mediaPositiveCount": len(positive),
+        "mediaPositiveFreshCount": len(fresh),
+        "mediaIdentityPendingCount": len(pending),
+        "nativeDecodedCount": None,
+        "nativeDecodedAuthority": False,
+        "repairAuthority": False,
+    }
+
+
 def _lane_history(history: dict[str, Any], provider: str, lane: str) -> dict[str, Any]:
     providers = history.get("providers") if isinstance(history.get("providers"), dict) else {}
     row = providers.get(provider) if isinstance(providers.get(provider), dict) else {}
@@ -882,7 +946,13 @@ def build_status_rows(
         status_repair_eligible = (
             False if pending_unproven_plan else is_repair_eligible_status(status)
         )
+        positive_lanes, identity_pending_lanes = observed_media_lanes(
+            verdicts, declared, verified
+        )
         out.append({
+            "mediaPositiveLanes": positive_lanes,
+            "identityPendingLanes": identity_pending_lanes,
+            "mediaEvidenceFresh": bool(positive_lanes),
             "provider": provider,
             "status": status,
             "underlyingStatus": underlying_status if status == "DISABLED" else "",
@@ -961,6 +1031,13 @@ def build_status_rows(
         )
 
         carried = _reconcile_carried_green(carried, provider, waf_browser_evidence)
+        carried_positive, carried_pending = observed_media_lanes(
+            carried.get("latestLaneVerdicts"), carried.get("declaredLanes"),
+            carried.get("currentVerifiedLanes")
+        )
+        carried["mediaPositiveLanes"] = carried_positive
+        carried["identityPendingLanes"] = carried_pending
+        carried["mediaEvidenceFresh"] = False
         carried_status = str(carried.get("status") or "")
         if carried_status == "PROVIDER WAF/ANTIBOT" or carried_status in ENVIRONMENT_ONLY_STATES:
             migrated = browser_harness_status(waf_browser_evidence, provider)
@@ -1069,6 +1146,7 @@ def render(
         current_catalogue_ids,
     )
     states = Counter(row["status"] for row in rows)
+    media_summary = media_evidence_summary(rows)
     symptomatic = sorted(row["provider"] for row in rows if row.get("brainCheckRequired") is True)
     repair_queue = sorted(row["provider"] for row in rows if row.get("repairEligible") is True)
     environment_queue = sorted(
@@ -1134,6 +1212,12 @@ def render(
         f"Evidence: run {run_id or 'local'} · SHA {short_sha} · scope **{scope}**.",
         *([attempt_notice] if (attempt_notice := repair_attempt_notice(historical_repair_attempt(baseline), str(run_id))) else []),
         f"Symptomatic providers: **{len(symptomatic)}** · automated repair queue: **{len(repair_queue)}** · lifecycle disabled: **{len(lifecycle_disabled_queue)}** · authority rediscovery: **{len(authority_rediscovery_queue)}** · harness mismatch: **{len(harness_mismatch_queue)}** · environment blocked: **{len(environment_blocked_queue)}**.",
+        f"Last-observed transport-positive media: **{media_summary['mediaPositiveCount']} active providers**, "
+        f"of which **{media_summary['mediaPositiveFreshCount']} probed in this census**; "
+        f"identity/native proof pending: **{media_summary['mediaIdentityPendingCount']} providers**. "
+        "These counts are NOT new repairs or native decoded playback; carried positive lanes "
+        "do not inherit current-run authority.",
+
         "",
         "## Status semantics",
         "",
@@ -1292,6 +1376,9 @@ def main() -> int:
             "triggerSha": str(args.sha),
             "providers": rows,
             "counts": dict(sorted(Counter(row["status"] for row in rows).items())),
+            "mediaEvidence": media_evidence_summary(rows),
+            "mediaPositiveProviders": media_evidence_summary(rows)["mediaPositiveProviders"],
+            "mediaIdentityPendingQueue": media_evidence_summary(rows)["mediaIdentityPendingQueue"],
             "symptomaticProviders": sorted(
                 row["provider"] for row in rows if row.get("brainCheckRequired") is True
             ),
