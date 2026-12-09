@@ -166,6 +166,15 @@ def render(state: dict[str, Any]) -> str:
             emoji = census.STATUS_META.get(status, ("⚪", ""))[0]
             count_parts.append(f"{emoji} {count} {status}")
 
+    media_evidence = state.get("mediaEvidence") if isinstance(state.get("mediaEvidence"), dict) else {}
+    media_notice = (
+        f"Last-observed transport-positive media: **{media_evidence.get('mediaPositiveCount')} active providers**, "
+        f"including **{media_evidence.get('mediaPositiveFreshCount')} probed in this census**; "
+        f"identity proof queue: **{media_evidence.get('mediaIdentityPendingCount')}**. "
+        "Not native decoded playback or newly accepted repairs; carried evidence is not fresh."
+        if media_evidence.get("scope") == "last-observed-active-provider-lanes"
+        else ""
+    )
     run_id = str(state.get("runId") or "unknown")
     sha = str(state.get("triggerSha") or "unknown")
     transport_run = str(state.get("harnessEvidenceRunId") or "")
@@ -247,6 +256,7 @@ def render(state: dict[str, Any]) -> str:
         *([attempt_notice] if attempt_notice else []),
         f"Symptomatic providers: **{len(state.get('symptomaticProviders') or [])}** · automated repair queue: **{len(state.get('repairQueue') or [])}** · lifecycle disabled: **{len(state.get('lifecycleDisabledQueue') or [])}** · authority rediscovery: **{len(state.get('authorityRediscoveryQueue') or [])}** · harness/environment queue: **{len(set(harness_mismatch_queue + client_transport_gap_queue + environment_blocked_queue))}** · harness mismatch: **{len(harness_mismatch_queue)}** · client transport gap: **{len(client_transport_gap_queue)}** · environment blocked: **{len(environment_blocked_queue)}**.",
         transport_status_notice(providers),
+        *([media_notice] if media_notice else []),
         *([residential_notice] if residential_notice else []),
         "",
         "## Status semantics",
