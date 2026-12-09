@@ -64,6 +64,12 @@ def safe_source_generation_plan(
     parent_sha = str(parent_sha or "").strip().casefold()
     profile = str(profile or "").strip().casefold()
     failure = str(raw.get("failureClass") or "").strip().casefold()
+    evolved = str(raw.get("postExhaustionStrategyProfile") or "").strip().casefold()
+    if evolved:
+        from adaptive_runtime import runtime_repair as runtime
+        if (evolved != profile or not runtime._is_causal_strategy_profile(evolved)
+                or raw.get("forcePreferredRequested") or raw.get("forcePreferredSelected") is True):
+            return {}
     cats = raw.get("targetCategories")
     variant = raw.get("experimentVariant")
     generation = raw.get("experimentGeneration")
@@ -78,7 +84,6 @@ def safe_source_generation_plan(
         and isinstance(raw.get("allowedProfiles"), list)
         and profile in raw["allowedProfiles"]
         and raw.get("llmAdvisorApplied") is not True
-        and not raw.get("postExhaustionStrategyProfile")
         and not raw.get("historicalStrategyProfile")
         and failure in {"search_gap", "route_proven_gap", "chain_terminal_gap",
                         "media_extraction_gap", "variant_coverage_gap",
@@ -94,7 +99,7 @@ def safe_source_generation_plan(
     return {
         "providerId": provider, "parentArtifactSha256": parent_sha,
         "action": "probe-targeted-repair", "allowedProfiles": [profile],
-        "llmAdvisorApplied": False, "postExhaustionStrategyProfile": "",
+        "llmAdvisorApplied": False, "postExhaustionStrategyProfile": evolved,
         "historicalStrategyProfile": "", "failureClass": failure,
         "experimentVariant": variant, "experimentGeneration": generation,
         "targetCategories": list(cats), "negativeMemoryMatches": negatives,

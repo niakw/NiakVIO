@@ -355,12 +355,16 @@ def attach_cross_wave_player_script_followups(
                 if isinstance(value, dict)
             )
         for value in plan_candidates:
+            evolved = str(value.get("postExhaustionStrategyProfile") or "").strip().casefold()
+            if evolved:
+                from adaptive_runtime import runtime_repair as adaptive
+                if evolved != source_profile or not adaptive._is_causal_strategy_profile(evolved):
+                    continue
             if (cid(value.get("providerId")) != provider
                     or str(value.get("parentArtifactSha256") or "").casefold() != generated_parent
                     or value.get("action") != "probe-targeted-repair"
                     or source_profile not in (value.get("allowedProfiles") or [])
                     or value.get("llmAdvisorApplied") is True
-                    or value.get("postExhaustionStrategyProfile")
                     or value.get("historicalStrategyProfile")):
                 continue
             variant = value.get("experimentVariant")
@@ -385,6 +389,8 @@ def attach_cross_wave_player_script_followups(
                 raw_hint["sourceExperimentGeneration"] = generation
                 raw_hint["sourceTargetCategories"] = list(categories)
                 raw_hint["sourceNegativeMemoryMatches"] = negative_memory_matches
+                if evolved:
+                    raw_hint["sourcePostExhaustionStrategyProfile"] = evolved
             break
         # Preserve only exact, sanitized templates that generated this
         # already-source-executed child. Do not retain raw URLs or headers.

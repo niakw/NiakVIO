@@ -207,6 +207,11 @@ def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
                 out["sourceExperimentGeneration"] = generation
                 out["sourceTargetCategories"] = list(categories)
                 out["sourceNegativeMemoryMatches"] = memory_matches
+                evolved = str(value.get("sourcePostExhaustionStrategyProfile") or "").strip().casefold()
+                if evolved:
+                    from adaptive_runtime import runtime_repair as adaptive
+                    if evolved == source and adaptive._is_causal_strategy_profile(evolved):
+                        out["sourcePostExhaustionStrategyProfile"] = evolved
                 if "sourceObservedRequestRecipes" in value:
                     safe_recipes = safe_observation_recipes(value["sourceObservedRequestRecipes"])
                     if safe_recipes:
