@@ -2999,11 +2999,30 @@ def inherited_compiled_player_frontier(
     if not isinstance(prior, dict) or not source_text[pos + end:].lstrip().startswith(");"):
         return new_options
     source_json = source_text[pos:pos + end]
-    signature = (
+    # V7's core generator embeds its checksum before the V5 hardener
+    # changes runtimeRevision from the generated V4/V3 label to generic-core-v3
+    # and renames the marker to NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5.
+    # Check that *exact audited transformation* rather than treating a V5
+    # checksum as a bare untrusted comment. Keep legacy source variants bounded.
+    signatures = {
         "NUVIO_ADAPTIVE_RUNTIME_CORE_V7:"
         + hashlib.sha256(source_json.encode("utf-8")).hexdigest()[:12]
-    )
-    if signature not in source_text[:idx]:
+    }
+    hardening_label = '"runtimeRevision":"generic-core-v3"'
+    if hardening_label in source_json:
+        for original in (
+            "generic-core-v4-current-contract-probe",
+            "generic-core-v3-census-focus",
+            "generic-core-v2",
+        ):
+            original_json = source_json.replace(
+                hardening_label, f'"runtimeRevision":"{original}"', 1
+            )
+            signatures.add(
+                "NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5:"
+                + hashlib.sha256(original_json.encode("utf-8")).hexdigest()[:12]
+            )
+    if not any(signature in source_text[:idx] for signature in signatures):
         return new_options
     old_base = _origin(prior.get("baseUrl"))
     if old_base != base:

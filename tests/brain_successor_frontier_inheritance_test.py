@@ -42,6 +42,14 @@ previous={
 }
 source=mod.apply(native,options=previous)
 assert "NUVIO_ADAPTIVE_RUNTIME_CORE_V7:" in source
+v5_spec=importlib.util.spec_from_file_location(
+    "verified_v5",ROOT/"scripts"/"provider_patches"/"adaptive_runtime_recovery_v5.py"
+)
+assert v5_spec and v5_spec.loader
+v5=importlib.util.module_from_spec(v5_spec)
+v5_spec.loader.exec_module(v5)
+verified_source=v5.apply(native,options=previous)
+assert "NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5:" in verified_source
 fresh={
     "provider_name":"Demo","base_url":"https://demo.example",
     "types":["movie"],"search_paths":[],"direct_paths":[],
@@ -55,6 +63,12 @@ fresh={
 candidate={"canonical_id":"demo","metadata":{"baseUrl":"https://demo.example","supportedTypes":["movie"]}}
 merged=brain.inherited_compiled_player_frontier(source,fresh,candidate)
 assert merged["search_paths"]==["/search/{query}"],merged
+verified=brain.inherited_compiled_player_frontier(verified_source,fresh,candidate)
+assert verified["search_paths"]==["/search/{query}"],verified
+assert verified["direct_paths"]==["/watch/{slug}","/episode/{id}"],verified
+assert len(verified.get("request_recipes") or [])==1,verified
+assert verified["new_strategy_id"]=="external_player_script_request_bootstrap_v1"
+assert verified["inherited_compiled_frontier"]["sourceMarkerVerified"] is True
 assert merged["direct_paths"]==["/watch/{slug}","/episode/{id}"],merged
 assert merged["transition_prefixes"]==["/player/"],merged
 assert merged["request_recipes"] and merged["request_recipes"][0]["route"]==recipe["route"],merged
@@ -77,6 +91,14 @@ assert "inherited_compiled_frontier" not in brain.inherited_compiled_player_fron
 tampered=source.replace('"directPaths":["/watch/{slug}","/episode/{id}"]','"directPaths":["/different/{slug}"]',1)
 assert tampered!=source
 assert "inherited_compiled_frontier" not in brain.inherited_compiled_player_frontier(tampered,fresh,candidate)
+verified_tampered=verified_source.replace(
+    '"directPaths":["/watch/{slug}","/episode/{id}"]',
+    '"directPaths":["/different/{slug}"]',1
+)
+assert verified_tampered!=verified_source
+assert "inherited_compiled_frontier" not in brain.inherited_compiled_player_frontier(
+    verified_tampered,fresh,candidate
+)
 # Opaque origin and credential body must not survive the transfer.
 unsafe_recipe={**recipe,"body":{"Authorization":"SECRET","type":"{mediaType}"}}
 malicious=mod.apply(native,options={**previous,"request_recipes":[unsafe_recipe]})
@@ -89,4 +111,4 @@ fenced=brain.inherited_compiled_player_frontier(cross,fresh,candidate)
 assert fenced.get("request_recipes")==[],fenced
 print("FIELD_BRAIN_SUCCESSOR_FRONTIER prior_routes=3 inherited_routes=3 "
       "previous_recipe=1 safe_recipe=1 foreign_recipe=0 credentials_rejected=true "
-      "strategy_new=true digest_attested=true compiled=true publication=false native_playback=false")
+      "strategy_new=true core_v7_and_verified_v5_digest_attested=true compiled=true publication=false native_playback=false")
