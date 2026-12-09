@@ -145,11 +145,29 @@ with tempfile.TemporaryDirectory() as tmp:
     }
     assert safe_observation_recipes([source_template]) == [source_template]
     captured[PROVIDER]["candidate"]["brain_observed_request_recipes"] = [source_template]
+    # The source-executed child owns a plan snapshot that survives a later
+    # provider-summary replan. The summary intentionally carries no matching
+    # plan here to demonstrate exact child plan continuity.
+    captured[PROVIDER]["candidate"]["brain_repair_plan"] = {
+        "providerId": PROVIDER, "parentArtifactSha256": PARENT_DIGEST,
+        "action": "probe-targeted-repair", "allowedProfiles": [SOURCE],
+        "failureClass": "chain_terminal_gap", "experimentVariant": 2,
+        "experimentGeneration": 3, "targetCategories": ["movie"],
+        "negativeMemoryMatches": 1, "llmAdvisorApplied": False,
+        "postExhaustionStrategyProfile": "", "historicalStrategyProfile": "",
+    }
     attached = repair.attach_cross_wave_player_script_followups(
         captured, DIAGNOSTICS, {PROVIDER: HINT},
     )
     assert attached == [PROVIDER], attached
     assert HINT.get("sourceObservedRequestRecipes") == [source_template]
+    assert HINT["sourceParentSha256"] == PARENT_DIGEST
+    assert HINT["sourceChildSha256"] == DIGEST
+    assert HINT["sourceFailureClass"] == "chain_terminal_gap"
+    assert HINT["sourceExperimentVariant"] == 2
+    assert HINT["sourceExperimentGeneration"] == 3
+    assert HINT["sourceTargetCategories"] == ["movie"]
+    assert HINT["sourceNegativeMemoryMatches"] == 1
     stage2 = Path(tmp) / "wave2"
     published = b"// published, not playable\n"
     relative = "providers/controlled.js"

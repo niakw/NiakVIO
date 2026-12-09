@@ -335,9 +335,19 @@ def attach_cross_wave_player_script_followups(
         # Without the original executable recipe, a published-only replay
         # cannot reproduce the actual child. Transfer bounded plan ENUMS
         # only for this uniquely source-matched, non-LLM, single-hop case.
-        for value in (source_plans or {}).values():
-            if not isinstance(value, dict):
-                continue
+        # The final provider-level Brain summary may contain a newer plan
+        # than the one which generated this exact child (especially after
+        # two Deep rounds). Prefer the immutable source-executed snapshot
+        # copied onto these generated child bytes, then the summary fallback.
+        # Both must still match the generated parent SHA/profile and the
+        # non-LLM, one-hop allowlist below.
+        executed_plan = candidate.get("brain_repair_plan")
+        plan_candidates = ([executed_plan] if isinstance(executed_plan, dict) else [])
+        plan_candidates.extend(
+            value for value in (source_plans if isinstance(source_plans, dict) else {}).values()
+            if isinstance(value, dict)
+        )
+        for value in plan_candidates:
             if (cid(value.get("providerId")) != provider
                     or str(value.get("parentArtifactSha256") or "").casefold() != generated_parent
                     or value.get("action") != "probe-targeted-repair"
