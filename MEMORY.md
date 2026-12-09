@@ -1,3 +1,9 @@
+## 2026-12-09 — Census persistence concurrency: no more unpublished green run
+
+- Unresolved exact-source Census [#48227652684](https://github.com/niakw/NiakVIO/actions/runs/48227652684): 93 providers, 184 tasks, 1014 probes, 8 accepted-playable source-media providers (French-Manga, Kurage, Nakios, Neko-Sama, Papadustream, Purstream, Voiranime-Homes, Wookafr) and 0 strict media-identity-verified providers. **Not published**: the separate Census status projection bot moved main before persistence; old workflow emitted `FIELD_CURRENT_BYTES_CENSUS_STALE` then exited successfully. Evidence is historical for its source SHA only, not current canonical source authority.
+
+- New `validate_census_concurrent_publication.py` lease: a newer main is accepted only if it descends from the exact tested source and changed only Census Markdown/media-display fields or documentation, with all canonical status/proof/Repair fields unchanged. Source `GITHUB_SHA` remains the immutable test identity; permitted remote SHA is publication parent only. Provider/runtime/other file drift or changed strict Census diagnosis fails publishing, marks `published=false` and keeps the separate raw artifact. Regression test uses real temp Git commits for allowed and denied races.
+
 ## 2026-12-09 — Census PARTIAL OK follow-through and lifecycle overlay fail-closed
 
 - Audited latest push: projection #48227652776 SUCCESS, non-regression #48227652716 SUCCESS (control-plane-only no-op), and workflow gate #48227652617 SUCCESS. Unrelated CORE Finalize Nuvio TV ABI review remains a genuine hard contract blocker; no bypass.

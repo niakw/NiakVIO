@@ -56,6 +56,8 @@ on:
       - 'tests/provider_census_status_markdown_test.py'
       - 'tests/provider_census_identity_diagnostics_test.py'
       - 'tests/provider_census_scope_history_test.py'
+      - 'scripts/validate_census_concurrent_publication.py'
+      - 'tests/current_bytes_census_projection_lease_test.py'
       - 'tests/global_playback_integrity_policy_test.py'
       - 'tests/manual_tv_live_regressions_v34_test.py'
       - 'tests/global_stream_unknown_quality_projection_test.py'
@@ -95,6 +97,8 @@ on:
       - 'tests/provider_census_status_markdown_test.py'
       - 'tests/provider_census_identity_diagnostics_test.py'
       - 'tests/provider_census_scope_history_test.py'
+      - 'scripts/validate_census_concurrent_publication.py'
+      - 'tests/current_bytes_census_projection_lease_test.py'
       - 'tests/global_playback_integrity_policy_test.py'
       - 'tests/manual_tv_live_regressions_v34_test.py'
 
@@ -264,6 +268,7 @@ jobs:
           python tests/provider_waf_browser_session_test.py
           python tests/provider_census_status_markdown_test.py
           python tests/provider_census_scope_history_test.py
+          python tests/current_bytes_census_projection_lease_test.py
           python tests/provider_materialization_byte_validation_contract_test.py
           python tests/provider_census_incremental_materialization_scope_test.py
           python tests/provider_census_projection_race_test.py
@@ -459,9 +464,18 @@ jobs:
           # ledger merely because this longer run finished later.
           git fetch origin main
           remote_main="$(git rev-parse origin/main)"
+          persist_base="$GITHUB_SHA"
           if [ "$remote_main" != "$GITHUB_SHA" ]; then
-            echo "FIELD_CURRENT_BYTES_CENSUS_STALE source=$GITHUB_SHA remote=$remote_main"
-            exit 0
+            if python scripts/validate_census_concurrent_publication.py \
+                 --source "$GITHUB_SHA" --remote "$remote_main"; then
+              persist_base="$remote_main"
+              echo "FIELD_CURRENT_BYTES_CENSUS_DISPLAY_REBASE source=$GITHUB_SHA remote=$remote_main allowed=true"
+            else
+              echo "FIELD_CURRENT_BYTES_CENSUS_STALE source=$GITHUB_SHA remote=$remote_main published=false" >&2
+              echo "### Census NOT published: changed source/diagnostic authority" >> "$GITHUB_STEP_SUMMARY"
+              echo "The raw evidence remains in the run artifact and is not current canonical proof." >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
           fi
 
           # The census may create candidate/rematerialized workspace state while
@@ -469,7 +483,7 @@ jobs:
           # not those ephemeral candidate files. Evidence was copied to /tmp above,
           # so restore the exact tested tree before deciding whether publication
           # drift is real.
-          git reset --hard "${GITHUB_SHA}"
+          git reset --hard "${persist_base}"
           git clean -fd
 
           python scripts/detect_provider_projection_drift.py             --output "$RUNNER_TEMP/provider-projection-drift-at-persist.json"
