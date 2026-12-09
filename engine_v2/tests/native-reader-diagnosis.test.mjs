@@ -348,7 +348,11 @@ try {
   const badTopologyRun = spawnSync(process.execPath, [
     script, '--output', malformedTopologyOut, malformedTopologyLog,
   ], {cwd:root,encoding:'utf8'});
-  assert.equal(badTopologyRun.status, 0, badTopologyRun.stderr+badTopologyRun.stdout);
+  // A deliberately malformed HLS child makes the overall native evidence
+  // incomplete (exit 2). The written diagnostic must still reject it as an
+  // observed native media-child receipt.
+  assert.ok([0,2].includes(badTopologyRun.status), badTopologyRun.stderr+badTopologyRun.stdout);
+  assert.ok(fs.existsSync(malformedTopologyOut));
   const badTopologyReport = JSON.parse(fs.readFileSync(malformedTopologyOut,'utf8'));
   const badHls = badTopologyReport.observations.find(row =>
     row.provider==='purstream' && row.observationLayer==='player');
