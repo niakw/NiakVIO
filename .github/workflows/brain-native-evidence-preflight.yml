@@ -53,6 +53,7 @@ on:
       - 'automation/brain-runtime-context-evidence.json'
       - 'tests/brain_native_runtime_context_test.py'
       - 'tests/brain_android_tv_emulator_ingest_test.py'
+      - 'tests/brain_native_causal_history_retention_test.py'
       - 'tests/native_tv_reader_stage_memory_test.py'
       - 'tests/native_quickjs_sanitization_test.py'
       - 'scripts/run_native_corpus_tv_suite.sh'
@@ -123,6 +124,7 @@ jobs:
           python3 tests/native_quickjs_sanitization_test.py
           python3 -m py_compile scripts/ingest_brain_android_tv_emulator.py
           python3 tests/brain_android_tv_emulator_ingest_test.py
+          python3 tests/brain_native_causal_history_retention_test.py
           python3 tests/native_archived_hls_receipt_backfill_test.py
           python3 tests/native_source_feedback_recovery_test.py
           python3 tests/native_reader_learning_sync_recovery_test.py
