@@ -49,3 +49,53 @@ def safe_observation_recipes(value: Any) -> list[dict[str, Any]]:
     if len(json.dumps(output, separators=(",", ":"), ensure_ascii=True)) > 48000:
         return []
     return output
+
+def safe_source_generation_plan(
+    raw: Any, *, provider: str, parent_sha: str, profile: str,
+) -> dict[str, Any]:
+    """Freeze source-executed planner enums, tied to the exact parent SHA.
+
+    Never transfer full model prompts, request URLs, private observations,
+    mutation authority, or proof. Only this allowlisted sandbox prior.
+    """
+    if not isinstance(raw, dict):
+        return {}
+    provider = str(provider or "").strip().casefold().replace("_", "-")
+    parent_sha = str(parent_sha or "").strip().casefold()
+    profile = str(profile or "").strip().casefold()
+    failure = str(raw.get("failureClass") or "").strip().casefold()
+    cats = raw.get("targetCategories")
+    variant = raw.get("experimentVariant")
+    generation = raw.get("experimentGeneration")
+    negatives = raw.get("negativeMemoryMatches")
+    if not (
+        re.fullmatch(r"[a-z0-9][a-z0-9-]{0,95}", provider)
+        and re.fullmatch(r"[a-f0-9]{64}", parent_sha)
+        and re.fullmatch(r"[a-z][a-z0-9_]{0,95}", profile)
+        and str(raw.get("providerId") or "").strip().casefold().replace("_", "-") == provider
+        and str(raw.get("parentArtifactSha256") or "").strip().casefold() == parent_sha
+        and raw.get("action") == "probe-targeted-repair"
+        and isinstance(raw.get("allowedProfiles"), list)
+        and profile in raw["allowedProfiles"]
+        and raw.get("llmAdvisorApplied") is not True
+        and not raw.get("postExhaustionStrategyProfile")
+        and not raw.get("historicalStrategyProfile")
+        and failure in {"search_gap", "route_proven_gap", "chain_terminal_gap",
+                        "media_extraction_gap", "variant_coverage_gap",
+                        "transport_blocked", "unknown_failure"}
+        and type(variant) is int and 0 <= variant <= 4
+        and type(generation) is int and 1 <= generation <= 8
+        and type(negatives) is int and 0 <= negatives <= 10000
+        and isinstance(cats, list) and len(cats) <= 3
+        and all(c in {"movie", "tv", "anime"} for c in cats)
+        and len(set(cats)) == len(cats)
+    ):
+        return {}
+    return {
+        "providerId": provider, "parentArtifactSha256": parent_sha,
+        "action": "probe-targeted-repair", "allowedProfiles": [profile],
+        "llmAdvisorApplied": False, "postExhaustionStrategyProfile": "",
+        "historicalStrategyProfile": "", "failureClass": failure,
+        "experimentVariant": variant, "experimentGeneration": generation,
+        "targetCategories": list(cats), "negativeMemoryMatches": negatives,
+    }

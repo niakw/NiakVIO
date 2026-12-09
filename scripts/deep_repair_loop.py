@@ -1002,6 +1002,26 @@ def main() -> int:
                 elif exploration_ok and is_selected:
                     updated_candidate = copy.deepcopy(candidate_variant)
                     exploration_event = copy.deepcopy(updated_candidate.pop("runtime_repair", {}))
+                    # The next Deep round mutates the selected parent's
+                    # brain_repair_plan and request recipes even when its child
+                    # is rejected. Freeze ONLY sanitized generation-time context
+                    # in the executed event before this can happen.
+                    from fast_child_observation_context import (
+                        safe_observation_recipes, safe_source_generation_plan,
+                    )
+                    frozen_plan = safe_source_generation_plan(
+                        updated_candidate.get("brain_repair_plan"),
+                        provider=str(updated_candidate.get("canonical_id") or updated_candidate.get("upstream_id") or ""),
+                        parent_sha=str(exploration_event.get("parent_sha256") or ""),
+                        profile=str(exploration_event.get("profile") or ""),
+                    )
+                    if frozen_plan:
+                        exploration_event["source_generation_plan"] = frozen_plan
+                    frozen_recipes = safe_observation_recipes(
+                        updated_candidate.get("brain_observed_request_recipes")
+                    )
+                    if frozen_recipes:
+                        exploration_event["source_observed_request_recipes"] = frozen_recipes
                     exploration_history = list(current_candidates[parent_key].get("brain_exploration_history") or [])
                     exploration_event.update(
                         {
