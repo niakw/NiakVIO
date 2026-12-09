@@ -312,7 +312,7 @@ try {
         ),
       );
       topologyLines.push(
-        `FIELD_NATIVE_TRANSPORT client=tv fixture=sinners-2025 provider64=${b64('PURSTREAM')} request_type=movie route_mode=declared index=0 state=ok kind=hls status=200 audio_track_count=2 audio_track_languages64=${b64('fr,en')} subtitle_track_count=1 subtitle_track_languages64=${b64('fr')}`,
+        `FIELD_NATIVE_TRANSPORT client=tv fixture=sinners-2025 provider64=${b64('PURSTREAM')} request_type=movie route_mode=declared index=0 state=ok kind=hls status=200 extm3u=true hls_child_kind=media hls_chain_reason=media_playlist_child audio_track_count=2 audio_track_languages64=${b64('fr,en')} subtitle_track_count=1 subtitle_track_languages64=${b64('fr')}`,
       );
     } else {
       topologyLines.push(line);
@@ -333,6 +333,26 @@ try {
   assert.equal(collapsed.transportAudioTrackCount, 2);
   assert.equal(collapsed.transportAudioTrackLanguages, 'fr,en');
   assert.equal(collapsed.transportSubtitleTrackCount, 1);
+  assert.equal(collapsed.nativeMediaTransportKind, 'hls_media_child');
+  assert.equal(topology.nativeIdentityJoinComplete, 0,
+    'HLS reader stage never implies independently certified content');
+  // A malformed/contradictory independent HLS topology cannot be relabeled
+  // as a successfully reached native-media child, even with READY video.
+  const malformedTopologyLog = path.join(tmp, 'tv-bad-hls-child.log');
+  const malformedTopologyOut = path.join(tmp, 'tv-bad-hls-child-brain.json');
+  fs.writeFileSync(malformedTopologyLog, topologyLines.map((line) =>
+    line.includes('FIELD_NATIVE_TRANSPORT ') && line.includes('hls_chain_reason=')
+      ? line.replace('hls_child_kind=media hls_chain_reason=media_playlist_child',
+                     'hls_child_kind=multivariant hls_chain_reason=child_unexpected_multivariant')
+      : line).join('\n') + '\n');
+  const badTopologyRun = spawnSync(process.execPath, [
+    script, '--output', malformedTopologyOut, malformedTopologyLog,
+  ], {cwd:root,encoding:'utf8'});
+  assert.equal(badTopologyRun.status, 0, badTopologyRun.stderr+badTopologyRun.stdout);
+  const badTopologyReport = JSON.parse(fs.readFileSync(malformedTopologyOut,'utf8'));
+  const badHls = badTopologyReport.observations.find(row =>
+    row.provider==='purstream' && row.observationLayer==='player');
+  assert.equal(badHls.nativeMediaTransportKind,'not_observed');
   assert.equal(topology.readerHealthy, 0);
   assert.equal(topology.providerEligibleReaderFailures, 2);
   assert.equal(topology.harnessObservationReaderFailures, 1);
