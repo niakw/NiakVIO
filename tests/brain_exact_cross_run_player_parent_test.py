@@ -50,6 +50,12 @@ with TemporaryDirectory() as td:
     assert restored["proofAuthority"] is False and restored["publicationAuthority"] is False
     assert restored["requiresBaselineRetest"] is True
     assert calls==[("adaptive_runtime_recovery",1,parent_sha)]
+
+    assert source.read_bytes()==b"// published safe provider\n"
+    child=json.loads(registry_path.read_text())["candidates"][0]
+    assert child["sha256"]==child_sha and child["key"]=="published:example"
+    assert child["learning_exact_fast_parent"]["publicationAuthority"] is False
+    assert "brain_exploration_parent" not in child, "Do not invent retested exploration authority"
     # A source-observed recipe is preserved as an exact safe template and used
     # to reconstruct the byte-identical child; it is NOT playback authority.
     from fast_child_observation_context import safe_observation_recipes
@@ -93,12 +99,6 @@ with TemporaryDirectory() as td:
         creator=creator_with_observation)
     assert unsafe["reason"]=="unsafe_observation_recipe_context",unsafe
     assert json.loads(registry_path.read_text())==baseline
-
-    assert source.read_bytes()==b"// published safe provider\n"
-    child=json.loads(registry_path.read_text())["candidates"][0]
-    assert child["sha256"]==child_sha and child["key"]=="published:example"
-    assert child["learning_exact_fast_parent"]["publicationAuthority"] is False
-    assert "brain_exploration_parent" not in child, "Do not invent retested exploration authority"
     def reset():
         registry_path.write_text(json.dumps(baseline),encoding="utf-8")
         calls.clear()
