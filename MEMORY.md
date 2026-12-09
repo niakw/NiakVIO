@@ -1,3 +1,9 @@
+## 2026-12-09 — Native source replay startup failure corrected at orchestration owner
+
+- First workflow #48236576830 and retry #48236792802 both `startup_failure`, zero jobs/check-runs and no provider runtime execution. Reusable workflow graph could not be admitted. This is an orchestration regression, not provider functionality; no negative provider memory from these runs.
+- Replaced nested `uses: ./.github/workflows/native-corpus-device-targeted.yml` job with a bounded 5-task matrix dispatcher that uses the documented GitHub API `return_run_details=true` to obtain the exact real workflow run ID, validates its source commit and event, waits for terminal verdict, and keeps no more than 2 official TV runs concurrently. Same exact work/fixture, strict state gate, actual NuvioTV suites, correct content/decoder checks. Any child failure is surfaced as failure. `0` newly certified provider repairs until those native runs prove terminal media and correct decoded content.
+- New orchestration trigger v3 retriggers the source-pinned replay; no change to the four manifests or any provider JS.
+
 ## 2026-12-09 — Native source-positive replay now exercises actual films/episodes rather than unrelated rotating works
 
 - Root cause in previous native targeted cohort: `targetFixture=""` selects rotating works other than the ones producing media in source Census. This cannot disprove a current positive (e.g. Nakios movie Mon ninja et moi 3), and leaves the Brain with a false cross-client comparison. The strict current-status Census showed 8 active source-positive providers and 11 identity-pending semantic lanes; 0 native functional provider repairs certified.

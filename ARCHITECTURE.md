@@ -1,3 +1,7 @@
+## 2026-12-09 — GitHub Actions startup_failure in new reusable native orchestrator
+
+The first two source-pinned workflow runs **never created jobs** (`startup_failure`) even though the reusable workflow file was registered as active. This is a workflow graph/admission failure, **not** negative provider evidence. The coordinator now calls the *unchanged official targeted native workflow entry point* by GitHub REST `workflow_dispatch` with `return_run_details=true` (2026-03-10 API). The independent source-worklist compiler and exact-provider/fixture verification remain unchanged; each matrix slot starts one official native run, verifies returned run ID + exact source commit + `workflow_dispatch` event, polls until its real terminal conclusion, and only then releases a slot. `max-parallel: 2` now bounds actual concurrent native child workflows. A failed child remains failed, not reclassified as a provider repair. Production manifests and provider JS remain untouched.
+
 ## 2026-12-09 — Exact source-positive film/episode now drives independent official TV replay
 
 The full source Census #48230449302 returned media on 8 manifest-enabled providers / 11 semantic lanes, but targeted Android TV normally rotated to *other* titles when `target_fixture` was empty. These non-matching works cannot confirm or refute the actual source-positive film/episode: a native zero on Nakios for other films should not be misclassified as the failure of its positive movie.

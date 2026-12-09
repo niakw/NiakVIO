@@ -98,9 +98,11 @@ for expected_fragment in (
     "max-parallel: 2","fail-fast: false",
     "tests/source_pinned_native_identity_replay_test.py",
     "scripts/compile_source_pinned_native_identity_replay.py",
-    "uses: ./.github/workflows/native-corpus-device-targeted.yml",
+    "native-corpus-device-targeted.yml",
+    "return_run_details",
+    "workflow_run_id",
     "target_fixture:","matrix.fixture","target_providers:","matrix.provider",
-    "secrets: inherit",
+    "FIELD_SOURCE_NATIVE_TERMINAL",
 ):
     assert expected_fragment in workflow,expected_fragment
 assert "workflow_call:" in native
