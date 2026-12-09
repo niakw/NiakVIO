@@ -143,12 +143,9 @@ with tempfile.TemporaryDirectory() as tmp:
         "executable": True, "source": "current-observation",
         "origin": "https://controlled-family-representative.example",
     }
+    from fast_child_observation_context import safe_source_generation_plan
     assert safe_observation_recipes([source_template]) == [source_template]
-    captured[PROVIDER]["candidate"]["brain_observed_request_recipes"] = [source_template]
-    # The source-executed child owns a plan snapshot that survives a later
-    # provider-summary replan. The summary intentionally carries no matching
-    # plan here to demonstrate exact child plan continuity.
-    captured[PROVIDER]["candidate"]["brain_repair_plan"] = {
+    original_plan = {
         "providerId": PROVIDER, "parentArtifactSha256": PARENT_DIGEST,
         "action": "probe-targeted-repair", "allowedProfiles": [SOURCE],
         "failureClass": "chain_terminal_gap", "experimentVariant": 2,
@@ -156,6 +153,34 @@ with tempfile.TemporaryDirectory() as tmp:
         "negativeMemoryMatches": 1, "llmAdvisorApplied": False,
         "postExhaustionStrategyProfile": "", "historicalStrategyProfile": "",
     }
+    frozen_plan = safe_source_generation_plan(
+        original_plan, provider=PROVIDER, parent_sha=PARENT_DIGEST, profile=SOURCE,
+    )
+    assert frozen_plan and frozen_plan["experimentVariant"] == 2, frozen_plan
+    event = captured[PROVIDER]["candidate"]["brain_exploration_history"][0]
+    event["source_generation_plan"] = frozen_plan
+    event["source_observed_request_recipes"] = [source_template]
+    # Deep round 2 changes the live plan/recipes, even when its generated
+    # variant is rejected. The executed event is the single source authority.
+    captured[PROVIDER]["candidate"]["brain_repair_plan"] = {
+        **original_plan, "parentArtifactSha256": DIGEST,
+        "experimentVariant": 4, "experimentGeneration": 8,
+    }
+    captured[PROVIDER]["candidate"]["brain_observed_request_recipes"] = [
+        {**source_template, "route": "/different?q={query}"}
+    ]
+    assert safe_source_generation_plan(
+        captured[PROVIDER]["candidate"]["brain_repair_plan"],
+        provider=PROVIDER, parent_sha=PARENT_DIGEST, profile=SOURCE,
+    ) == {}
+    assert safe_source_generation_plan(
+        {**original_plan, "targetCategories": ["movie", "movie"]},
+        provider=PROVIDER, parent_sha=PARENT_DIGEST, profile=SOURCE,
+    ) == {}
+    assert safe_source_generation_plan(
+        {**original_plan, "llmAdvisorApplied": True},
+        provider=PROVIDER, parent_sha=PARENT_DIGEST, profile=SOURCE,
+    ) == {}
     attached = repair.attach_cross_wave_player_script_followups(
         captured, DIAGNOSTICS, {PROVIDER: HINT},
     )

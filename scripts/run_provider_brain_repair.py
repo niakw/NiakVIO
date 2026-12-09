@@ -341,12 +341,19 @@ def attach_cross_wave_player_script_followups(
         # copied onto these generated child bytes, then the summary fallback.
         # Both must still match the generated parent SHA/profile and the
         # non-LLM, one-hop allowlist below.
-        executed_plan = candidate.get("brain_repair_plan")
-        plan_candidates = ([executed_plan] if isinstance(executed_plan, dict) else [])
-        plan_candidates.extend(
-            value for value in (source_plans if isinstance(source_plans, dict) else {}).values()
-            if isinstance(value, dict)
-        )
+        # The source-executed event is immutable after Deep round N.
+        # The live candidate brain_repair_plan can be overwritten by N+1,
+        # even if N+1 is rejected and no new bytes are selected.
+        source_context_plan = source_event.get("source_generation_plan")
+        if "source_generation_plan" in source_event:
+            plan_candidates = [source_context_plan] if isinstance(source_context_plan, dict) else []
+        else:
+            executed_plan = candidate.get("brain_repair_plan")
+            plan_candidates = ([executed_plan] if isinstance(executed_plan, dict) else [])
+            plan_candidates.extend(
+                value for value in (source_plans if isinstance(source_plans, dict) else {}).values()
+                if isinstance(value, dict)
+            )
         for value in plan_candidates:
             if (cid(value.get("providerId")) != provider
                     or str(value.get("parentArtifactSha256") or "").casefold() != generated_parent
@@ -382,8 +389,11 @@ def attach_cross_wave_player_script_followups(
         # Preserve only exact, sanitized templates that generated this
         # already-source-executed child. Do not retain raw URLs or headers.
         from fast_child_observation_context import safe_observation_recipes
+        # Only the source-executed generation event may transfer observation
+        # templates. Live candidate recipes might belong to a rejected round,
+        # and a historical event without recipes must fail closed instead.
         observed_templates = safe_observation_recipes(
-            candidate.get("brain_observed_request_recipes")
+            source_event.get("source_observed_request_recipes")
         )
         if observed_templates:
             raw_hint["sourceObservedRequestRecipes"] = observed_templates
