@@ -146,6 +146,10 @@ def brain_attempt_funnel(brain: dict[str, Any]) -> dict[str, Any]:
     generated_events = 0
     rejected_events = 0
     unattributed_rejections = 0
+    exploration_only_events = 0
+    exploration_only_providers: set[str] = set()
+    undisposed_events = 0
+    undisposed_providers: set[str] = set()
     rejected_reasons: dict[str, int] = {}
     allowed_reasons = {
         "required_category_playable_proof", "safety_gate",
@@ -213,6 +217,26 @@ def brain_attempt_funnel(brain: dict[str, Any]) -> dict[str, Any]:
                 if reason not in allowed_reasons:
                     reason = "other"
                 rejected_reasons[reason] = rejected_reasons.get(reason, 0) + 1
+            # A generated child may advance a real player/network frontier
+            # without qualifying for acceptance or final rejection. Join the
+            # *same* child digest, profile, round and provider; do not infer
+            # progression from unrelated historical rows or missing hashes.
+            matched_progress: set[tuple[str, int, str, str]] = set()
+            for row in rows:
+                if (
+                    row.get("phase") != "exploration_progress"
+                    or row.get("reasonCode") != "sandbox_diagnostic_progress"
+                ):
+                    continue
+                key = identity(row, generated_phase=False)
+                if key is not None and key in generated_keys:
+                    matched_progress.add(key)
+            exploration_only = matched_progress - matched_rejections
+            no_disposition = generated_keys - matched_rejections - matched_progress
+            exploration_only_events += len(exploration_only)
+            exploration_only_providers.update(key[0] for key in exploration_only)
+            undisposed_events += len(no_disposition)
+            undisposed_providers.update(key[0] for key in no_disposition)
     return {
         "generatedAttemptCount": generated_events,
         "generatedProviders": sorted(generated),
@@ -221,6 +245,10 @@ def brain_attempt_funnel(brain: dict[str, Any]) -> dict[str, Any]:
         "rejectedProviders": sorted(rejected),
         "rejectedReasonCounts": dict(sorted(rejected_reasons.items())),
         "generatedAndRejectedProviders": sorted(generated & rejected),
+        "explorationOnlyAttemptCount": exploration_only_events,
+        "explorationOnlyProviders": sorted(exploration_only_providers),
+        "withoutDispositionAttemptCount": undisposed_events,
+        "withoutDispositionProviders": sorted(undisposed_providers),
         "compiledProgramCount": len({
             cid(value) for value in (brain.get("acceptedProgramCompiledProviders") or [])
             if cid(value)

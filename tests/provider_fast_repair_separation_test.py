@@ -80,6 +80,54 @@ assert attempt_funnel["validatedRepairCount"] == 0
 assert attempt_funnel["publicationAuthority"] is False
 assert "private.invalid" not in json.dumps(attempt_funnel)
 assert mod.brain_attempt_funnel({})["generatedAttemptCount"] == 0
+assert attempt_funnel["explorationOnlyAttemptCount"] == 0
+assert attempt_funnel["withoutDispositionAttemptCount"] == 0
+
+# Real ten-provider Fast Repair shape: 13 generated, 7 retested/rejected,
+# 6 exact-child exploration progress events. A missing disposition is NOT an
+# implicit success or a second negative, and a forged foreign digest is ignored.
+rows = []
+for number in range(13):
+    provider = f"probe-{number}"
+    digest = f"{number + 1:064x}"
+    base = {"provider": provider, "round": 1,
+            "profile": "adaptive_runtime_recovery", "repairSha256": digest}
+    rows.append({**base, "phase": "attempts", "status": "generated",
+                 "parentSha256": "a" * 64})
+    if number < 7:
+        rows.append({**base, "phase": "rejected", "status": "no_streams",
+                     "reasonCode": "required_category_playable_proof:movie"})
+    else:
+        rows.append({**base, "phase": "exploration_progress", "status": "",
+                     "reasonCode": "sandbox_diagnostic_progress"})
+        rows.append({**base, "phase": "exploration_progress", "status": "",
+                     "reasonCode": "sandbox_diagnostic_progress"})
+rows.append({"provider": "probe-12", "round": 1,
+             "profile": "adaptive_runtime_recovery", "repairSha256": "f" * 64,
+             "phase": "exploration_progress", "reasonCode": "sandbox_diagnostic_progress"})
+funnel = mod.brain_attempt_funnel({"waves": [{"batches": [
+    {"brain": {"attemptDiagnostics": rows}},
+]}], "acceptedProgramCompiledProviders": [], "acceptedRepairCount": 0})
+assert funnel["generatedAttemptCount"] == 13, funnel
+assert funnel["rejectedAttemptCount"] == 7, funnel
+assert funnel["explorationOnlyAttemptCount"] == 6, funnel
+assert funnel["withoutDispositionAttemptCount"] == 0, funnel
+assert funnel["explorationOnlyProviders"] == [f"probe-{i}" for i in range(7, 13)]
+assert funnel["compiledProgramCount"] == funnel["validatedRepairCount"] == 0, funnel
+assert funnel["publicationAuthority"] is False
+rows[-1]["repairSha256"] = "e" * 64
+rows = [row for row in rows if not (
+    row.get("provider") == "probe-12" and row.get("phase") == "exploration_progress"
+    and row.get("repairSha256") == f"{13:064x}"
+)]
+undisposed = mod.brain_attempt_funnel({"waves": [{"batches": [
+    {"brain": {"attemptDiagnostics": rows}},
+]}]})
+assert undisposed["generatedAttemptCount"] == 13
+assert undisposed["explorationOnlyAttemptCount"] == 5
+assert undisposed["withoutDispositionAttemptCount"] == 1
+assert undisposed["withoutDispositionProviders"] == ["probe-12"]
+assert undisposed["validatedRepairCount"] == 0
 
 # A rejected no-streams child is a real executed negative only when its
 # exact generated digest, profile, round and provider identify that candidate.
