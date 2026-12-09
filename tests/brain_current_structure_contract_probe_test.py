@@ -70,7 +70,8 @@ assert execution["rows"][0]["url"] == "https://cdn.example/master.m3u8", executi
 post_calls=[row for row in execution["calls"] if row["url"].startswith("https://demo.example/wp-json/demo/v1/resolve") and row["method"]=="POST"]
 assert post_calls and post_calls[0]["body"]=="tmdb=101&type=movie&year=2020&pid=987", execution
 
-candidate={"canonical_id":"demo","metadata":{"name":"Demo","supportedTypes":["movie"]}}
+# Provider-origin ownership must come from explicit manifest metadata, never a successful HTTP response.
+candidate={"canonical_id":"demo","metadata":{"name":"Demo","baseUrl":"https://demo.example","supportedTypes":["movie"]}}
 result={"tests":[{"fixture":{"title":"Fixture Movie","tmdbId":"101","mediaType":"movie","year":2020},"network_observations":[
 {"stage":"content_lookup","host":"demo.example","method":"GET","proof_url":"https://demo.example/film/fixture-movie","path_pattern":"/film/{value}","status":200,"ok":True,"infrastructure":False,"content_type":"text/html","response_value_hints":[{"key":"pid","value":"987"}]},
 {"stage":"player","host":"demo.example","method":"POST","proof_url":"https://demo.example/wp-json/demo/v1/resolve","path_pattern":"/wp-json/demo/v1/resolve","proof_body_kind":"form","proof_body_fields":["tmdb","type","year","pid"],"proof_body_values":{"tmdb":"101","type":"movie","year":"2020","pid":"987"},"proof_headers":{"content-type":"application/x-www-form-urlencoded","accept":"application/json"},"status":200,"ok":True,"infrastructure":False,"content_type":"application/json"}
