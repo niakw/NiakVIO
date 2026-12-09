@@ -11,6 +11,10 @@ on:
         description: Exact source run head SHA
         required: true
         type: string
+  push:
+    branches: [main]
+    paths:
+      - '.github/triggers/provider-repair-memory-replay.json'
   workflow_run:
     workflows:
       - "Provider Repair Parallel Batch Proof"
@@ -29,7 +33,7 @@ jobs:
     # Cancelled/failed Fast Repair has no authoritative negative evidence to
     # ingest; do not launch a handoff job that is guaranteed to fail the source
     # verification. Remat retains partial-diagnosis eligibility as before.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.name != 'PROVIDERS - Fast Brain Repair' || github.event.workflow_run.conclusion == 'success')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.name != 'PROVIDERS - Fast Brain Repair' || github.event.workflow_run.conclusion == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -55,6 +59,9 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             source_run_id="$DISPATCH_RUN_ID"
             source_sha="$DISPATCH_SHA"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            source_run_id="$(jq -er '.sourceRunId' .github/triggers/provider-repair-memory-replay.json)"
+            source_sha="$(jq -er '.sourceSha' .github/triggers/provider-repair-memory-replay.json)"
           else
             source_run_id="$EVENT_RUN_ID"
             source_sha="$EVENT_SHA"
@@ -71,10 +78,11 @@ jobs:
             "PROVIDERS - Remat Test"|"Provider Repair Parallel Batch Proof"|"PROVIDERS - Fast Brain Repair") ;;
             *) echo "unexpected source workflow: $observed_name" >&2; exit 1 ;;
           esac
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$GITHUB_EVENT_NAME" = "push" ]; then
             [ "$observed_name" = "PROVIDERS - Remat Test" ] || [ "$observed_name" = "PROVIDERS - Fast Brain Repair" ]
           fi
           if [ "$observed_name" = "PROVIDERS - Fast Brain Repair" ]; then
+            [ "$(jq -r '.head_branch // ""' <<<"$meta")" = "main" ] || { echo "Fast Repair must come from main" >&2; exit 1; }
             [ "$(jq -r '.conclusion // ""' <<<"$meta")" = "success" ] || { echo "Fast Repair must finish successfully to hand off negative evidence" >&2; exit 1; }
           fi
           if [ "$observed_name" = "PROVIDERS - Remat Test" ]; then
@@ -83,6 +91,7 @@ jobs:
           fi
           echo "run_id=$source_run_id" >> "$GITHUB_OUTPUT"
           echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
+          echo "source_workflow=$observed_name" >> "$GITHUB_OUTPUT"
           echo "FIELD_PROVIDER_REPAIR_LEARN_HANDOFF_SOURCE run=$source_run_id workflow=$observed_name exact_sha=true"
       - name: Download completed repair proof artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -117,18 +126,56 @@ jobs:
             --run-id "${{ steps.source.outputs.run_id }}" \
             "${args[@]}"
           python tests/provider_repair_learn_handoff_v1_test.py
-      - name: Commit sanitized LEARN handoff only
+      - name: Import source-qualified executed negative Fast experiments
+        if: ${{ steps.source.outputs.source_workflow == 'PROVIDERS - Fast Brain Repair' }}
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+          SOURCE_RUN_ID: ${{ steps.source.outputs.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tests/merge_completed_fast_repair_experiments_test.py
+          shopt -s nullglob globstar
+          memory=(repair-proof-artifacts/**/automation/brain-repair-memory.json)
+          summaries=(repair-proof-artifacts/**/automation/provider-fast-repair-summary.json)
+          [ "${#memory[@]}" -eq 1 ] && [ "${#summaries[@]}" -eq 1 ] || {
+            echo "Missing or ambiguous source-pinned Fast repair memory and summary" >&2
+            exit 1
+          }
+          # Only equivalent executable/provider bytes can borrow these
+          # exact-source negative priors. Changed routes, code or manifests
+          # require a fresh experiment, never a stale memory transplant.
+          if ! git merge-base --is-ancestor "$SOURCE_SHA" HEAD || \
+             ! git diff --quiet "$SOURCE_SHA" HEAD -- \
+                providers provider-bases provider-overrides.json \
+                provider-v3-materialization.json provider-v3-quick-yield.json \
+                manifest.json vf/manifest.json \
+                no-anime/manifest.json vf-no-anime/manifest.json \
+                engine_v2 scripts \
+                ':(exclude)scripts/merge_completed_fast_repair_experiments.py'; then
+            echo "FIELD_FAST_COMPLETED_EXPERIMENT_IMPORT skipped=executable-or-provider-drift source=$SOURCE_SHA publication_authority=false"
+            exit 0
+          fi
+          git show "$SOURCE_SHA:automation/brain-repair-memory.json" > "$RUNNER_TEMP/fast-source-baseline-memory.json"
+          python scripts/merge_completed_fast_repair_experiments.py \
+            --current automation/brain-repair-memory.json \
+            --source-baseline "$RUNNER_TEMP/fast-source-baseline-memory.json" \
+            --source-artifact "${memory[0]}" \
+            --summary "${summaries[0]}" \
+            --census automation/provider-census-status.json \
+            --run-id "$SOURCE_RUN_ID"
+      - name: Commit sanitized LEARN handoff and safe negative memory
         shell: bash
         run: |
           set -euo pipefail
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add automation/provider-repair-learn-handoff-v1.json
+          git add automation/provider-repair-learn-handoff-v1.json automation/brain-repair-memory.json
           if git diff --cached --quiet; then
             echo "FIELD_PROVIDER_REPAIR_LEARN_HANDOFF_PERSIST changed=false"
             exit 0
           fi
-          git commit -m 'data(learn): persist repair handoff'
+          git commit -m 'data(learn): persist repair handoff and executed negatives'
           git pull --rebase origin main
           git push origin HEAD:main
           echo "FIELD_PROVIDER_REPAIR_LEARN_HANDOFF_PERSIST changed=true"
