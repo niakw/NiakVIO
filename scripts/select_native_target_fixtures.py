@@ -58,8 +58,9 @@ def replay_positive_retest_fixtures(
     evidence: dict[str, Any],
     *,
     root: Path | None = None,
+    historical_scheduling_only: bool = False,
 ) -> list[str]:
-    """Prioritize *comparable* current-byte Retest works, never proof or publication.
+    """Prioritize Retest works for native diagnosis, never proof or publication.
 
     Report/evidence are independent observations from the same Retest. Historical
     test rows without current JS digest parity must not influence native scheduling.
@@ -153,7 +154,14 @@ def replay_positive_retest_fixtures(
             x for x in evidence_rows
             if str(x.get("provider") or "").strip().casefold().replace("_", "-") == wanted
             and str(x.get("lane") or "") == lane
-            and str(x.get("providerArtifactSha256") or "").lower() == actual_sha
+            and (
+                bool(re.fullmatch(r"[a-f0-9]{64}", str(x.get("providerArtifactSha256") or "")))
+                and (
+                    str(x.get("providerArtifactSha256")).lower() != actual_sha
+                    if historical_scheduling_only else
+                    str(x.get("providerArtifactSha256")).lower() == actual_sha
+                )
+            )
             and str(x.get("status") or "") == str(row.get("status") or "")
             and int(x.get("playable") or 0) > 0
             and int(x.get("verified") or 0) >= 0
@@ -197,11 +205,23 @@ def select_with_retest(
         manifest, provider, manifest_path, retest_report, retest_evidence,
         root=root,
     )
-    # Mandatory independent baseline is never removed when a positive exists.
-    # No provider/manifest mutation and no input data is treated as proof.
+    # A previous exact provider asset may have been regenerated without the
+    # source-positive work changing. Its proof is stale, but the canonical
+    # fixture itself is useful to isolate native/client regressions.
+    # Only use a stale fixture if no exact-current positive exists in its lane.
+    exact_lanes = {canonical_lane(fixture_by_slug(slug)) for slug in positives}
+    historical = [
+        slug for slug in replay_positive_retest_fixtures(
+            manifest, provider, manifest_path, retest_report, retest_evidence,
+            root=root, historical_scheduling_only=True,
+        )
+        if canonical_lane(fixture_by_slug(slug)) not in exact_lanes
+    ]
+    # Mandatory independent rotating baseline is never removed. Neither a
+    # stale fixture nor exact retest observation grants identity/decoded proof.
     observed: set[str] = set()
     output: list[str] = []
-    for slug in [*positives, *baseline]:
+    for slug in [*positives, *historical, *baseline]:
         if slug not in observed:
             observed.add(slug)
             output.append(slug)
@@ -227,12 +247,21 @@ def main() -> int:
                 manifest, args.provider, args.fixture, args.manifest,
                 report, evidence,
             )
+            historical=[
+                slug for slug in replay_positive_retest_fixtures(
+                    manifest,args.provider,args.manifest,report,evidence,
+                    historical_scheduling_only=True,
+                )
+                if slug in fixtures and slug not in positives
+            ]
         except (FileNotFoundError, json.JSONDecodeError):
-            fixtures, positives=select(manifest,args.provider,args.fixture), []
+            fixtures, positives, historical=select(manifest,args.provider,args.fixture), [], []
         print(
             "FIELD_NATIVE_RETEST_FIXTURE_HANDOFF provider="+args.provider
             +" comparable_positives="+str(len(positives))
-            +" independent_baseline="+str(len(fixtures)-len(positives))
+            +" historical_fixture_candidates="+str(len(historical))
+            +" independent_baseline="+str(len(fixtures)-len(positives)-len(historical))
+            +" historical_proof_reused=false"
             +" proof_authority=false publication=false",
             file=sys.stderr,
         )
