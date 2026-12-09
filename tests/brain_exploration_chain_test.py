@@ -356,6 +356,70 @@ winner,_,tier=deep_loop.choose_repair_variant(
     ],exploration_chain_enabled=True,
 )
 assert winner["key"]=="provisional" and tier=="provisional_playable_improvement",(winner,tier)
+# Real 67movies Learning #48196398345: continuation child reached HTML player
+# but had zero role-attributed continuation requests. Generic player-frontier
+# gain cannot mean *this strategy* was exercised and cannot chain another
+# child on unexecuted continuation code. Contrast a genuinely exercised
+# continuation, external-script bootstrap, and unrelated generic traversal.
+not_exercised={"key":"continuation:old","runtime_repair":{
+    "profile":"player_response_continuation_v1"},
+    "brain_repair_plan":{"failureClass":"media_extraction_gap"}}
+bootstrap_not_exercised={"key":"bootstrap:old","runtime_repair":{
+    "profile":"external_player_script_request_bootstrap_v1"},
+    "brain_repair_plan":{"failureClass":"media_extraction_gap"}}
+exercised_continuation=result("no_streams",100,[
+    {"status":200,"infrastructure":False,"stage":"search"},
+    {"status":200,"infrastructure":False,"stage":"player",
+     "provider_function_names":["playerResponseContinuation"]},
+])
+exercised_bootstrap=result("no_streams",100,[
+    {"status":200,"infrastructure":False,"stage":"search"},
+    {"status":200,"infrastructure":False,"stage":"player",
+     "provider_function_names":["externalPlayerScriptBootstrap"]},
+])
+assert runtime.compare_exploration_progress(old_search,safe_frontier)[0] is True
+assert deep_loop.compare_causally_exercised_exploration_progress(
+    old_search,not_exercised,safe_frontier
+) == (False,"exploration_strategy_not_exercised")
+assert deep_loop.compare_causally_exercised_exploration_progress(
+    old_search,bootstrap_not_exercised,safe_frontier
+) == (False,"exploration_strategy_not_exercised")
+assert deep_loop.compare_causally_exercised_exploration_progress(
+    old_search,not_exercised,exercised_continuation
+)[0] is True
+assert deep_loop.compare_causally_exercised_exploration_progress(
+    old_search,bootstrap_not_exercised,exercised_bootstrap
+)[0] is True
+assert deep_loop.compare_causally_exercised_exploration_progress(
+    old_search,{"key":"generic:normal","runtime_repair":{
+        "profile":"chain_terminal_extractor_v1"}},safe_frontier
+)[0] is True
+assert deep_loop.choose_repair_variant(
+    old_search,[(not_exercised,safe_frontier)],exploration_chain_enabled=True,
+)[2]=="rejected_best_raw_quality"
+assert deep_loop.choose_repair_variant(
+    old_search,[(not_exercised,safe_frontier),
+                (dict(not_exercised,key="continuation:actually-executed"),exercised_continuation)],
+    exploration_chain_enabled=True,
+)[0]["key"]=="continuation:actually-executed"
+assert deep_loop.choose_repair_variant(
+    old_search,[(bootstrap_not_exercised,safe_frontier)],
+    exploration_chain_enabled=True,
+)[2]=="rejected_best_raw_quality"
+assert deep_loop.compare_causally_exercised_exploration_progress(
+    old_search,not_exercised,
+    result("no_streams",100,[{"status":200,"infrastructure":False,"stage":"player"}])
+)[1]=="exploration_strategy_not_exercised"
+assert not deep_loop.compare_causally_exercised_exploration_progress(
+    old_search,not_exercised,result("runtime_error",100,[
+        {"status":200,"infrastructure":False,"stage":"player",
+         "provider_function_names":["playerResponseContinuation"]}])
+)[0], "executed mechanism cannot conceal a client/runtime regression"
+# Strategy contract is already installed in Brain Repair; never duplicate
+# the per-strategy family rules in the Deep selector.
+assert deep_loop.STRATEGY_EXECUTION_PROOF["player_response_continuation_v1"]=="player_continuation_activity"
+assert deep_loop.STRATEGY_EXECUTION_PROOF["external_player_script_request_bootstrap_v1"]=="external_script_bootstrap_request"
+
 try:
     deep_loop.choose_repair_variant(old_search,[],exploration_chain_enabled=True)
 except ValueError:

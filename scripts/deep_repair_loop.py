@@ -28,6 +28,10 @@ from typing import Any
 from brain_fixture_coordinate import positive_fixture_coordinates
 from apply_provider_overrides import load_overrides
 from brain_network_memory import response_field_token
+from brain_repair_runtime import (
+    STRATEGY_EXECUTION_PROOF,
+    strategy_causal_exercise_observed,
+)
 from repair_identity_gate import automatic_repair_identity_gate
 from runtime_repair import (
     compare_exploration_progress,
@@ -498,6 +502,44 @@ def durable_promotion_state(result: dict[str, Any], reason: str) -> tuple[bool, 
     return bool(identity_ok), proof
 
 
+def compare_causally_exercised_exploration_progress(
+    parent_result: dict[str, Any],
+    candidate: dict[str, Any],
+    selected_result: dict[str, Any],
+) -> tuple[bool, str]:
+    """A deeper *generic* network frontier cannot validate an unexercised Bloc.
+
+    This is an execution-stage guard, not a decoded-media proof or a provider
+    repair. An installed evolved strategy must reach its own named causal
+    boundary before Deep can chain its generated child as the next parent.
+    Keep the usual generic frontier comparison for unrelated profiles and
+    the existing strict publication/identity gates for all strategies.
+    """
+    ok, reason = compare_exploration_progress(parent_result, selected_result)
+    if not ok:
+        return ok, reason
+    repair = candidate.get("runtime_repair") if isinstance(candidate, dict) else {}
+    repair = repair if isinstance(repair, dict) else {}
+    profile = str(repair.get("profile") or "").strip().casefold()
+    if profile not in STRATEGY_EXECUTION_PROOF:
+        return ok, reason
+    plan = candidate.get("brain_repair_plan") or {}
+    plan = plan if isinstance(plan, dict) else {}
+    exercised = strategy_causal_exercise_observed(
+        profile,
+        sanitized_network_execution_summary(selected_result),
+        sanitized_network_execution_delta(parent_result, selected_result),
+        failure_class=str(plan.get("failureClass") or ""),
+    )
+    if exercised is True:
+        return ok, reason
+    return (
+        False,
+        "exploration_strategy_not_exercised"
+        if exercised is False else "exploration_strategy_execution_unattributed",
+    )
+
+
 def choose_repair_variant(
     parent_result: dict[str, Any],
     variants: list[tuple[dict[str, Any], dict[str, Any]]],
@@ -523,7 +565,9 @@ def choose_repair_variant(
         if accepted:
             durable, _ = durable_promotion_state(result, reason)
             (identity_verified if durable else provisional).append((candidate, result))
-        elif exploration_chain_enabled and compare_exploration_progress(parent_result, result)[0]:
+        elif exploration_chain_enabled and compare_causally_exercised_exploration_progress(
+            parent_result, candidate, result,
+        )[0]:
             diagnostic.append((candidate, result))
     for label, rows in (
         ("strict_identity_proof", identity_verified),
@@ -844,7 +888,9 @@ def main() -> int:
             accepted, reason = compare_results(parent_result, selected_result)
             durable_promotable, durable_proof = durable_promotion_state(selected_result, reason)
             exploration_ok, exploration_reason = (
-                compare_exploration_progress(parent_result, selected_result)
+                compare_causally_exercised_exploration_progress(
+                    parent_result, selected_candidate, selected_result,
+                )
                 if exploration_chain_enabled and not accepted
                 else (False, "exploration_disabled_or_already_accepted")
             )
