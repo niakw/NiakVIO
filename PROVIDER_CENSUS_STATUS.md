@@ -8,6 +8,7 @@ Playback proof freshness (this census only): FULL tested **0/5** · PARTIAL test
 Latest Repair/FORCE attempt: **run 48199218877** · selected **1** · candidates **0** · individual validation **not recorded** (aggregate gates passed) · Learning debt recorded **1** · result **experiment_variants_exhausted** (source census 48199218877-pre-repair; historical attempt, not current census proof).
 Symptomatic providers: **63** · automated repair queue: **11** · lifecycle disabled: **26** · authority rediscovery: **52** · harness/environment queue: **0** · harness mismatch: **0** · client transport gap: **0** · environment blocked: **0**.
 Transport-status rows (not dispatch queues): **8** · census-tested: **0** · carried: **8** · authority-blocked: **8**. Queue counts exclude authority-blocked providers; carried rows are not fresh transport tests.
+Last-observed transport-positive media: **12 active providers**, including **1 probed in this census**; identity proof queue: **7**. Not native decoded playback or newly accepted repairs; carried evidence is not fresh.
 Residential harness: **available** · private exit compared where matched.
 
 ## Status semantics
