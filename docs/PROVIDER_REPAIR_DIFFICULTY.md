@@ -1,6 +1,6 @@
 # NiakVIO — difficulté estimée par provider
 
-Source census: `48308389922` / `b8bed804bf5b9f08dd58af3b006893c366cdc1d2`.
+Source census: `48310293406` / `b2932f4a91c3a70c672928e5ded08cf1d549ead0`.
 98 recensés; 85 testés à ce census; 5 FULL OK conservés; **0 nouvelle réparation fonctionnelle certifiée**.
 
 Note 1/10 = facile; 10/10 = complexe/bloqué. Diagnostic interne uniquement, aucune autorisation de mutation/publication.
@@ -44,6 +44,7 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | cinemabz | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×3 | player-continuation |
 | corsflix | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×3 | player-continuation |
 | documentary-area | 7/10 | moyenne | ROUTE PROVEN | provider_network_http_error | backend-route-contract |
+| film-a-revoir | 7/10 | moyenne | CHAIN REACHED | provider_waf_challenge | transport-differential |
 | frembed | 7/10 | élevée | CHAIN REACHED | provider_network_zero_result×3 | player-continuation |
 | kurage | 7/10 | moyenne | REGRESSION PROVIDER | provider_network_zero_result | lookup-to-player |
 | latestmovies | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×3 | player-continuation |
@@ -56,8 +57,7 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | anime-sama | 8/10 | moyenne | NO PROOF | provider_network_http_error | lookup-to-player |
 | boredflix | 8/10 | moyenne | CHAIN REACHED | provider_waf_challenge×2, timeout | transport-differential |
 | fawesome | 8/10 | moyenne | NO PROOF | provider_network_zero_result×2 | lookup-to-player |
-| film-a-revoir | 8/10 | moyenne | ROUTE PROVEN | provider_waf_challenge | transport-differential |
-| movish | 8/10 | moyenne | CHAIN REACHED | provider_waf_challenge×3 | transport-differential |
+| movish | 8/10 | moyenne | CHAIN REACHED | provider_waf_challenge×2, timeout | transport-differential |
 | nakios | 8/10 | moyenne | PROVIDER JS BROKEN | provider_returned_streams, provider_network_zero_result | strict-playback-replay |
 | shuttletv | 8/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | stigstream | 8/10 | moyenne | CHAIN REACHED | provider_waf_challenge×3 | transport-differential |
@@ -73,7 +73,7 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | movix-fr | 9/10 | moyenne | PROVIDER JS BROKEN | provider_network_zero_result×2, provider_returned_streams | strict-playback-replay |
 | neobam | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | overlook | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
-| persianstremio | 9/10 | moyenne | DISABLED | provider_network_zero_result×2 | disabled-rediscovery |
+| persianstremio | 9/10 | moyenne | DISABLED | provider_network_http_error×2 | disabled-rediscovery |
 | pstream | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | vidrock | 9/10 | moyenne | DISABLED | provider_network_zero_result×2 | disabled-rediscovery |
 | 1jour1film0626 | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×3 | transport-differential |
@@ -101,7 +101,7 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | fullanime | 10/10 | moyenne | NO PROOF | provider_waf_challenge | transport-differential |
 | ihavenotv | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
 | kehflix | 10/10 | moyenne | DISABLED | provider_network_http_error×3 | disabled-rediscovery |
-| moviebox | 10/10 | moyenne | DISABLED | provider_network_exception, provider_returned_streams | disabled-rediscovery |
+| moviebox | 10/10 | moyenne | DISABLED | provider_network_zero_result×2 | disabled-rediscovery |
 | movieshunt | 10/10 | moyenne | DISABLED | provider_network_http_error | disabled-rediscovery |
 | moviesmod | 10/10 | moyenne | DISABLED | provider_waf_challenge×2 | disabled-rediscovery |
 | playimdb | 10/10 | moyenne | DISABLED | provider_network_zero_result×2 | disabled-rediscovery |

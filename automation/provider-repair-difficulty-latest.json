@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "policy": "difficulty-estimate-only; never validation or mutation authority",
-  "sourceCensusRunId": "48308389922",
-  "sourceCensusSha": "b8bed804bf5b9f08dd58af3b006893c366cdc1d2",
-  "sourceBatchPlanRunId": "48308389922",
+  "sourceCensusRunId": "48310293406",
+  "sourceCensusSha": "b2932f4a91c3a70c672928e5ded08cf1d549ead0",
+  "sourceBatchPlanRunId": "48310293406",
   "providerCount": 98,
   "testedThisRunCount": 85,
   "historicalFullOkCount": 5,
@@ -228,7 +228,7 @@
       ],
       "testedThisRun": true,
       "confidence": "élevée",
-      "historicalRepairObservations": 81,
+      "historicalRepairObservations": 82,
       "repairQueue": true,
       "brainQueue": true,
       "causalGroups": [
@@ -661,6 +661,31 @@
       "certifiedNewRepair": false
     },
     {
+      "provider": "film-a-revoir",
+      "difficulty": 7,
+      "band": "difficile",
+      "status": "CHAIN REACHED",
+      "dominantIssue": "provider_waf_challenge",
+      "declaredLanes": [
+        "movie"
+      ],
+      "evidenceDepth": [
+        "movie=chain_reached"
+      ],
+      "testedThisRun": true,
+      "confidence": "moyenne",
+      "historicalRepairObservations": 1,
+      "repairQueue": false,
+      "brainQueue": true,
+      "causalGroups": [
+        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain"
+      ],
+      "nextAction": "transport-differential",
+      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
+      "additionalEvidence": {},
+      "certifiedNewRepair": false
+    },
+    {
       "provider": "frembed",
       "difficulty": 7,
       "band": "difficile",
@@ -991,36 +1016,11 @@
       "certifiedNewRepair": false
     },
     {
-      "provider": "film-a-revoir",
-      "difficulty": 8,
-      "band": "difficile",
-      "status": "ROUTE PROVEN",
-      "dominantIssue": "provider_waf_challenge",
-      "declaredLanes": [
-        "movie"
-      ],
-      "evidenceDepth": [
-        "movie=lookup_only"
-      ],
-      "testedThisRun": true,
-      "confidence": "moyenne",
-      "historicalRepairObservations": 1,
-      "repairQueue": false,
-      "brainQueue": true,
-      "causalGroups": [
-        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:lookup"
-      ],
-      "nextAction": "transport-differential",
-      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
-      "additionalEvidence": {},
-      "certifiedNewRepair": false
-    },
-    {
       "provider": "movish",
       "difficulty": 8,
       "band": "difficile",
       "status": "CHAIN REACHED",
-      "dominantIssue": "provider_waf_challenge×3",
+      "dominantIssue": "provider_waf_challenge×2, timeout",
       "declaredLanes": [
         "anime",
         "movie",
@@ -1466,7 +1466,7 @@
       "difficulty": 9,
       "band": "complexe/bloqué",
       "status": "DISABLED",
-      "dominantIssue": "provider_network_zero_result×2",
+      "dominantIssue": "provider_network_http_error×2",
       "declaredLanes": [
         "movie",
         "tv"
@@ -2184,14 +2184,14 @@
       "difficulty": 10,
       "band": "complexe/bloqué",
       "status": "DISABLED",
-      "dominantIssue": "provider_network_exception, provider_returned_streams",
+      "dominantIssue": "provider_network_zero_result×2",
       "declaredLanes": [
         "movie",
         "tv"
       ],
       "evidenceDepth": [
-        "movie=chain_reached",
-        "tv=chain_reached"
+        "movie=lookup_only",
+        "tv=lookup_only"
       ],
       "testedThisRun": true,
       "confidence": "moyenne",
