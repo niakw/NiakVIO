@@ -36,6 +36,10 @@ jobs:
             PROVIDER_CENSUS_STATUS.md
             provider-exclusion-policy.json
             provider_catalog.json
+            manifest.json
+            vf/manifest.json
+            no-anime/manifest.json
+            vf-no-anime/manifest.json
           sparse-checkout-cone-mode: false
 
       - name: Validate media evidence classifier on mixed lanes
@@ -56,6 +60,8 @@ jobs:
           s=json.loads(Path('automation/provider-census-status.json').read_text())
           p=s['mediaEvidence']
           assert p['nativeDecodedAuthority'] is False
+          assert p['productionManifestFiltered'] is True
+          assert p['scope'] == 'last-observed-production-manifest-active-provider-lanes'
           assert p['repairAuthority'] is False
           assert p['nativeDecodedCount'] is None
           assert sorted(p['mediaIdentityPendingQueue']) == p['mediaIdentityPendingQueue']
