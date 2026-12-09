@@ -257,6 +257,14 @@ def run():
             valid.replace('active_similarity=0.7637', 'active_similarity=2'),
             valid.replace('duration_equal=true', 'duration_equal=false'),
             *temporal_markers,
+            *cross_markers,
+            cross_markers[0].replace('proof_authority=false','proof_authority=true'),
+            cross_markers[0].replace('sources=official_live_and_video_surface','sources=untrusted'),
+            cross_markers[0].replace('changed_fraction=0.','changed_fraction=NaN.'),
+            'FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=neko-sama fixture=cross-visible '
+            'client=tv request_type=anime exact_provider_bytes=true exact_stream_join=false '
+            'transport_verified=false complete=false native_streams=1 hash_correlations=0 '
+            'blocking_stage=stream_identity_unverified raw_address_retained=false',
             'FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=neko-sama fixture=live-one '
             'client=tv exact_provider_bytes=true exact_stream_join=false '
             'transport_verified=false complete=false native_streams=1 hash_correlations=0 '
@@ -278,6 +286,24 @@ def run():
         assert result['nativeVisualReuseSuspected'] == 1, result.get('nativeVisualReuseDiagnostics')
         assert result['nativeVisualReuseDiagnosticObserved'] == 1
         assert result['nativeVisualTemporalDiagnosticObserved'] == 9
+        assert result['nativeVisualCrossCaptureDiagnosticObserved'] == 1
+        assert len(result['nativeVisualCrossCaptureDiagnostics']) == 1
+        cross=result['nativeVisualCrossCaptureDiagnostics'][0]
+        assert cross['fixture'] == 'cross-visible'
+        assert cross['state'] == 'cross_capture_visible_change_candidate'
+        assert cross['changedFraction'] >= .15 and cross['meanDelta'] >= 8
+        assert cross['proofAuthority'] is False
+        assert cross['nativePlaybackAuthority'] is False
+        assert cross['contentIdentityAuthority'] is False
+        assert cross['providerJsMutationAllowed'] is False
+        cross_debts=[item for item in result['nativeProofDebtTasks']
+                     if item['fixture']=='cross-visible'
+                     and item['kind']=='missing_media_identity_or_transport_proof']
+        assert len(cross_debts) == 1, cross_debts
+        assert cross_debts[0]['crossCaptureVisualState'] == 'cross_capture_visible_change_candidate'
+        assert cross_debts[0]['blockedStage'] == 'stream_identity_unverified'
+        assert cross_debts[0]['nextEvidenceTool'] == 'source_episode_identity_coordinate'
+        assert cross_debts[0]['providerJsMutationAllowed'] is False
         temporal = [item for item in result['nativeVisualTemporalDiagnostics']
                     if item['fixture'] == 'live-one']
         assert len(temporal) == 1 and temporal[0]['inPlayerFrames'] == 2, temporal
