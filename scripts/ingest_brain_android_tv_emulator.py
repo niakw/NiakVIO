@@ -72,6 +72,10 @@ PROOF_DEBT_TEMPORAL_STATES = {
     "changing_visible_scene_candidate", "visual_transition_unverified",
     "conflicting_visual_temporal_evidence",
 }
+PROOF_DEBT_CROSS_CAPTURE_STATES = {
+    "not_observed", "cross_capture_visible_change_candidate",
+    "conflicting_visual_cross_capture_evidence",
+}
 PROOF_DEBT_TOOLS = {
     "missing_media_identity_or_transport_proof": {
         "source_episode_identity_coordinate",
@@ -111,6 +115,9 @@ def sanitize_native_proof_debt(raw: Any) -> dict[str, Any] | None:
     context = str(raw.get("contextRelation") or "")
     tool = str(raw.get("nextEvidenceTool") or "")
     temporal_state = str(raw.get("temporalState") or "not_observed")
+    cross_capture_state = str(raw.get("crossCaptureVisualState") or "not_observed")
+    if cross_capture_state not in PROOF_DEBT_CROSS_CAPTURE_STATES:
+        return None
     if (temporal_state not in PROOF_DEBT_TEMPORAL_STATES
             or (temporal_state == "static_or_low_change"
                 and stage != "official_player_timeout"
@@ -130,6 +137,7 @@ def sanitize_native_proof_debt(raw: Any) -> dict[str, Any] | None:
     peer = fresh_peer or durable_peer
     if kind == "suspected_cross_work_visual_reuse":
         if (not peer or temporal_state != "not_observed"
+                or cross_capture_state != "not_observed"
                 or context != "not_applicable" or stage != "stream_identity_unverified"):
             return None
     elif peer or context == "not_applicable":
@@ -138,6 +146,7 @@ def sanitize_native_proof_debt(raw: Any) -> dict[str, Any] | None:
         "kind": kind, "blockedStage": stage, "contextRelation": context,
         "nextEvidenceTool": tool, "peerFixture": peer,
         "temporalState": temporal_state,
+        "crossCaptureVisualState": cross_capture_state,
         "causalHypothesisStatus": "unproven",
         "proofAuthority": False, "publicationAuthority": False,
         "nativePlaybackAuthority": False, "providerMutationAuthority": False,
