@@ -1,0 +1,45 @@
+name: BRAIN - Recover Completed Source-Positive Native Evidence
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/triggers/brain-native-positive-feedback-recovery.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: brain-native-positive-feedback-recovery
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - name: Checkout trusted, exact NiakVIO recovery source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Validate fail-closed native feedback recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/native_source_feedback_recovery_test.py
+      - name: Ingest completed source-positive NuvioTV evidence without emulator replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/recover_native_source_positive_feedback.py \
+            --repository "$GITHUB_REPOSITORY" \
+            --trigger .github/triggers/brain-native-positive-feedback-recovery.json
