@@ -55,6 +55,11 @@ positive = {"schemaVersion": 1, "entries": [row("4khdhub", "accepted", 1)]}
 current, _ = module.merge_memory(positive, incoming, {"4khdhub"})
 assert current["entries"][0]["lastOutcome"] == "accepted", current
 assert current["entries"][0]["failures"] == 3
+assert current["entries"][0]["consecutiveFailures"] == 0, current
+# Stale consecutive failure counters cannot turn an accepted current parent
+# into a negative-memory strategy veto in the next Brain iteration.
+current["entries"][0]["successes"] = 2
+assert current["entries"][0]["lastOutcome"] == "accepted"
 assert incoming["entries"][0]["failures"] == 3, "no mutation of source artifact"
 for invalid in ({"schemaVersion": 3, "entries": []}, {"schemaVersion": 1, "entries": {}}):
     try:
