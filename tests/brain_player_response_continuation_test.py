@@ -55,7 +55,7 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
  __nuvioBrainCausalEvent:name=>{name=String(name||'');causal[name]=(causal[name]||0)+1;return true;},
  fetch:async(input,init={})=>{
   const url=String(input),method=String(init.method||'GET').toUpperCase(),body=String(init.body||'');
-  calls.push({url,method,body,referer:(init.headers||{}).Referer||'',redirect:init.redirect});
+  calls.push({url,method,body,referer:(init.headers||{}).Referer||'',redirect:init.redirect,range:(init.headers||{}).Range||''});
   if(url.includes('api.themoviedb.org'))return response(url,'application/json',
     JSON.stringify({title:'Synthetic Movie',original_title:'Synthetic Movie',release_date:'2020-02-02'}));
   if(url==='https://player.example/watch/fixture')return response(url,'text/html',
@@ -68,8 +68,19 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
     return response(url,'text/html','<html>noise-only</html>');
   if(url==='https://player.example/api/member-direct'||url==='https://player.example/api/member-bracket')
     return response(url,'application/json','{}');
+  if(url==='https://player.example/api/range-bounded')return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
   if(url==='https://player.example/api/config-media')return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
   if(url==='https://player.example/api/dom-media')return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
+  if(url==='https://player.example/assets/reader.js' && process.env.NIAKVIO_LARGE_SCRIPT_CASE){
+    const headers=init.headers||{},range=headers.Range||'',mode=process.env.NIAKVIO_LARGE_SCRIPT_CASE;
+    if(!range)return response(url,'application/javascript','',200,{'content-length':'262144'});
+    const code='const e={get:function(){}};e.get("/api/range-bounded");e.get("/login");e.get("https://evil.example/api/unsafe");';
+    const end=Buffer.byteLength(code)-1;
+    if(mode==='ignored')return response(url,'application/javascript',code,200,{'content-length':String(end+1)});
+    if(mode==='invalid-range')return response(url,'application/javascript',code,206,{'content-range':'bytes 1-'+(end+1)+'/262144','content-length':String(end+1)});
+    if(mode==='cross-origin')return response('https://evil.example/assets/reader.js','application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end+1)});
+    return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end+1)});
+  }
   if(url==='https://player.example/assets/reader.js' && process.env.NIAKVIO_DIRECT_MEMBER_CASE==='1')
     return response(url,'application/javascript',
       'const e={get:function(){}};const endpoints={api:{direct:"/api/member-direct",bracket:"/api/member-bracket"}},unsafe={api:{media:"https://evil.example/api/media"}};e.get(endpoints.api.direct);e.get(endpoints["api"]["bracket"]);e.get(unsafe.api.media);e.get(runtimeConfig.mediaUrl);');
@@ -152,6 +163,35 @@ with tempfile.TemporaryDirectory() as directory:
         )
         assert member_run.returncode==0,(profile,member_run.stdout,member_run.stderr)
         direct_member_results[profile]=json.loads(member_run.stdout)
+
+
+    # A real-sized external player bundle must never be fully downloaded just
+    # to inspect it.  A same-origin, bounded HTTP 206 prefix is the ONLY escape
+    # from the 128-KiB script limit; an ignored Range, invalid Content-Range,
+    # or cross-origin response must not execute a synthesized request.
+    large_script_results = {}
+    for mode in ("valid", "ignored", "invalid-range", "cross-origin"):
+        cmd = ["node", str(runner_path), str(root / "player_response_continuation_v1.cjs")]
+        run = subprocess.run(
+            cmd, cwd=ROOT, capture_output=True, text=True, timeout=35,
+            env={**os.environ, "NIAKVIO_LARGE_SCRIPT_CASE": mode},
+        )
+        assert run.returncode == 0, (mode, run.stdout, run.stderr)
+        large_script_results[mode] = json.loads(run.stdout)
+    valid = large_script_results["valid"]
+    bounded = "https://player.example/api/range-bounded"
+    assert len([row for row in valid["calls"] if row["url"] == bounded
+                and row["method"] == "GET" and row["redirect"] == "manual"]) == 1, valid
+    assert any(row["url"] == "https://player.example/assets/reader.js"
+               and row["range"] == "bytes=0-131071" and row["redirect"] == "manual"
+               for row in valid["calls"]), valid
+    assert valid["causal"].get("continuation_external_code_accepted", 0) >= 1, valid
+    for mode in ("ignored", "invalid-range", "cross-origin"):
+        rejected = large_script_results[mode]
+        assert not any(row["url"] == bounded for row in rejected["calls"]), (mode, rejected)
+        assert not any("evil.example" in row["url"] or row["url"].endswith("/login")
+                       for row in rejected["calls"]), (mode, rejected)
+        assert rejected["causal"].get("continuation_external_length_rejected", 0) >= 1, (mode, rejected)
 
 old = results["external_player_script_request_bootstrap_v1"]
 new = results["player_response_continuation_v1"]
