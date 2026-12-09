@@ -41,6 +41,10 @@ on:
       - 'scripts/augment_sanitized_native_reader_receipt.py'
       - 'tests/native_archived_hls_receipt_backfill_test.py'
       - 'scripts/recover_native_source_positive_feedback.py'
+      - 'scripts/recover_native_reader_learning_sync.py'
+      - 'tests/native_reader_learning_sync_recovery_test.py'
+      - '.github/workflows/brain-native-reader-learning-recovery.yml'
+      - '.github/triggers/brain-native-reader-learning-recovery.json'
       - 'tests/native_source_feedback_recovery_test.py'
       - '.github/workflows/brain-native-positive-feedback-recovery.yml'
       - '.github/triggers/brain-native-positive-feedback-recovery.json'
@@ -121,6 +125,7 @@ jobs:
           python3 tests/brain_android_tv_emulator_ingest_test.py
           python3 tests/native_archived_hls_receipt_backfill_test.py
           python3 tests/native_source_feedback_recovery_test.py
+          python3 tests/native_reader_learning_sync_recovery_test.py
           python3 tests/native_tv_reader_stage_memory_test.py
           python3 -m py_compile scripts/brain_oracles/native_runtime_context.py scripts/run_brain_learning_queue.py
           python3 tests/brain_native_runtime_context_test.py
