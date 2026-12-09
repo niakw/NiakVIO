@@ -166,6 +166,9 @@ POST_EXHAUSTION_STRATEGY_PROFILES = {
 NON_REPAIRABLE_POLICY_STATUSES = {"excluded"}
 EXPERIENCE_PATH = ROOT / "automation" / "brain-repair-experience.json"
 CENSUS_STATUS_PATH = ROOT / "automation" / "provider-census-status.json"
+# Only an exact source-Fast reconstruction may temporarily set this.
+# New repairs continue to compile against the currently installed generator.
+SOURCE_PINNED_PATCH_SCRIPT_PATH: Path | None = None
 ROUTE_KEYS = ("documented_routes", "candidate_learned_routes", "learned_routes", "candidate_routes", "routes")
 _ROUTE_PLACEHOLDER = re.compile(r"\{(?:query|slug|id|tmdbId|imdbId|year|season|episode|mediaType|type|binding:[A-Za-z0-9_.-]+)\}", re.I)
 _REQUEST_PLACEHOLDER = re.compile(r"\{(?:query|queryDots|slug|id|tmdbId|imdbId|year|season|episode|mediaType|type|binding:[A-Za-z0-9_.-]+)\}", re.I)
@@ -3081,7 +3084,7 @@ def _apply_adaptive(
         if peer not in peers:
             peers.append(peer)
     options["endpoint_origins"] = peers[:32]
-    script = ROOT / "scripts" / "provider_patches" / "adaptive_runtime_recovery_v5.py"
+    script = SOURCE_PINNED_PATCH_SCRIPT_PATH or ROOT / "scripts" / "provider_patches" / "adaptive_runtime_recovery_v5.py"
     spec = importlib.util.spec_from_file_location("nuvio_adaptive_runtime_recovery", script)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"cannot load {script}")

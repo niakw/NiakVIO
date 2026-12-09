@@ -152,7 +152,9 @@ def restore_exact_fast_player_parent(
         # parent/profile/round provenance.
         paths = ("automation/brain-repair-experience.json",
                  "automation/provider-census-status.json",
-                 "provider-overrides.json")
+                 "provider-overrides.json",
+                 "scripts/provider_patches/adaptive_runtime_recovery_v5.py",
+                 "scripts/adaptive_runtime/runtime_recovery_generator.py")
         try:
             subprocess.run(
                 ["git", "merge-base", "--is-ancestor", source_fast_sha, "HEAD"],
@@ -166,7 +168,10 @@ def restore_exact_fast_player_parent(
                         ["git", "show", f"{source_fast_sha}:{relative}"],
                         cwd=root, capture_output=True, check=True, timeout=20,
                     ).stdout
-                    target = Path(directory) / Path(relative).name
+                    # Retain exact relative source hierarchy: the historic
+                    # patch compiler resolves its generator from __file__.
+                    target = Path(directory) / relative
+                    target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(contents)
                     inputs[relative] = target
                 old_status = json.loads(
@@ -183,6 +188,7 @@ def restore_exact_fast_player_parent(
                 old_experience = adaptive.EXPERIENCE_PATH
                 old_census = adaptive.CENSUS_STATUS_PATH
                 old_load_overrides = adaptive.load_overrides
+                old_patch_source = adaptive.SOURCE_PINNED_PATCH_SCRIPT_PATH
                 # Only the internally invoked no-argument loader is source-
                 # pinned. Explicit-path consumers keep their normal semantics.
                 # This transient override is restored even on exceptions.
@@ -193,9 +199,13 @@ def restore_exact_fast_player_parent(
                 adaptive.EXPERIENCE_PATH = inputs["automation/brain-repair-experience.json"]
                 adaptive.CENSUS_STATUS_PATH = inputs["automation/provider-census-status.json"]
                 adaptive.load_overrides = historical_overrides
+                adaptive.SOURCE_PINNED_PATCH_SCRIPT_PATH = inputs[
+                    "scripts/provider_patches/adaptive_runtime_recovery_v5.py"
+                ]
                 try:
                     generated, reason = creator(stage, candidate_for_create, profile, round_number)
                 finally:
+                    adaptive.SOURCE_PINNED_PATCH_SCRIPT_PATH = old_patch_source
                     adaptive.load_overrides = old_load_overrides
                     adaptive.EXPERIENCE_PATH = old_experience
                     adaptive.CENSUS_STATUS_PATH = old_census
