@@ -13,10 +13,10 @@ Residential harness: **available** · private exit compared where matched.
 
 ## Status semantics
 
-- 🟢 **FULL OK** — all declared lanes have retained verified playback evidence; carried rows were not revalidated on this census SHA.
-- 🟡 **PARTIAL OK** — at least one lane has retained verified playback evidence; carried rows were not revalidated on this census SHA.
-- 🟦 **CANDIDATE OK** — an unpublished repair/reconstruction candidate was live/playback verified, but current published bytes have not reproduced it yet.
-- 🔹 **PROOF REFRESH REQUIRED** — current bytes return playable-looking streams without contradiction, but strict decoded/native playback proof is not fresh enough for FULL/PARTIAL certification.
+- 🟢 **FULL OK** — all declared lanes have retained terminal-media response and independent source-identity match in the network probe; this is not native decoded playback, and carried rows were not revalidated on this census SHA.
+- 🟡 **PARTIAL OK** — at least one lane has retained terminal-media response plus independent source identity; unresolved lanes and native decoded playback remain separate.
+- 🟦 **CANDIDATE OK** — an unpublished repair/reconstruction candidate retained media/identity proof; current published provider bytes have not reproduced it; native playback is not implied.
+- 🔹 **PROOF REFRESH REQUIRED** — media responses have been observed without an independent source-identity match; retain streams as positive transport evidence and request identity proof, not another extractor repair.
 - 🟪 **ROUTE PROVEN** — live provider routes are qualified for the declared lanes, but terminal media is not currently verified.
 - 🟣 **CHAIN REACHED** — content/detail/episode/player chain was reached, but no terminal media is verified yet.
 - 🔵 **NO PROOF** — search/lookup ran but no content-specific chain was reached; keep rotating the corpus.
