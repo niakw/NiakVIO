@@ -772,6 +772,62 @@ def _observed_route(
     return _safe_route(pattern), None
 
 
+
+def provider_owned_observation_origins(
+    candidate: dict[str, Any], config: dict[str, Any] | None = None,
+) -> set[str]:
+    """Declared provider origins, never inferred from untrusted network traffic.
+
+    A successful external HTTP response is not evidence that the external
+    host belongs to the provider. Keep these origins distinct from media CDNs,
+    external players and environment/WAF diagnostics.
+    """
+    if not isinstance(candidate, dict):
+        return set()
+    provider = str(candidate.get("canonical_id") or candidate.get("upstream_id") or "").strip().casefold()
+    if not provider:
+        return set()
+    config = load_overrides() if config is None else config
+    patch = _mapping_entry(config.get("provider_patches"), provider)
+    metadata = _provider_metadata(candidate)
+    canonical = candidate.get("canonical") if isinstance(candidate.get("canonical"), dict) else {}
+    endpoint = patch.get("fixed_endpoint") if isinstance(patch.get("fixed_endpoint"), dict) else {}
+    fields = (
+        metadata.get("baseUrl"), metadata.get("base_url"), metadata.get("url"),
+        canonical.get("baseUrl"), canonical.get("base_url"), canonical.get("url"),
+        patch.get("official_site"), patch.get("official_hub"), patch.get("official_api"),
+        endpoint.get("api"),
+    )
+    owned: set[str] = set()
+    for raw in fields:
+        if not isinstance(raw, str) or not raw.strip():
+            continue
+        normalized = _origin(raw)
+        if not normalized:
+            continue
+        parsed = urlparse(normalized)
+        host = (parsed.hostname or "").casefold()
+        if (not host or parsed.username or parsed.password or host in INFRASTRUCTURE_HOSTS
+                or any(host.endswith("." + item) for item in INFRASTRUCTURE_HOSTS)):
+            continue
+        owned.add(host)
+    return owned
+
+
+def provider_owned_observation_origin(origin: Any, owned_hosts: set[str]) -> bool:
+    """Only explicit provider site/API/hub hosts and their DNS descendants."""
+    if not isinstance(origin, str) or not origin or not owned_hosts:
+        return False
+    parsed = urlparse(origin)
+    host = (parsed.hostname or "").casefold()
+    return bool(
+        parsed.scheme in {"http", "https"} and host
+        and not (parsed.username or parsed.password or parsed.query or parsed.fragment)
+        and parsed.path in {"", "/"}
+        and any(host == owned or host.endswith("." + owned) for owned in owned_hosts)
+    )
+
+
 def observed_request_recipes(candidate: dict[str, Any], result: dict[str, Any]) -> list[dict[str, Any]]:
     """Synthesize current provider request programs from current-run evidence.
 
@@ -781,6 +837,9 @@ def observed_request_recipes(candidate: dict[str, Any], result: dict[str, Any]) 
     """
     output: list[dict[str, Any]] = []
     seen: set[str] = set()
+    owned_hosts = provider_owned_observation_origins(candidate)
+    if not owned_hosts:
+        return []
     for raw_test in result.get("tests") or []:
         if not isinstance(raw_test, dict):
             continue
@@ -868,6 +927,10 @@ def observed_request_recipes(candidate: dict[str, Any], result: dict[str, Any]) 
                         "executable": True,
                     }
                     recipe = _safe_request_recipe(recipe_raw, peer=False)
+                    if recipe and not provider_owned_observation_origin(
+                        recipe.get("origin"), owned_hosts,
+                    ):
+                        recipe = None
 
             # Bindings are learned only from a response we can replay. This
             # prevents a dependent player recipe from relying on an unreachable
@@ -1294,9 +1357,11 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
 
     network_hints = _runtime_network_hints(patch)
     validated_positive_user_agent = positive_program_user_agent(provider_id)
+    owned_current_hosts = provider_owned_observation_origins(candidate, config)
     current_request_recipes = [
         recipe for recipe in candidate.get("brain_observed_request_recipes") or []
         if isinstance(recipe, dict) and recipe.get("source") == "current-observation"
+        and provider_owned_observation_origin(recipe.get("origin"), owned_current_hosts)
     ]
     positive_request_recipes = positive_program_request_recipes(provider_id)
     historical_provider_request_recipes = _provider_request_recipes(provider_id)

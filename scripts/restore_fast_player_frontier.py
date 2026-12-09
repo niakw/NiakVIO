@@ -120,7 +120,11 @@ def restore_exact_fast_player_parent(
     if "preferredSourceObservedRequestRecipes" in handoff:
         from fast_child_observation_context import safe_observation_recipes
         raw_recipes = handoff["preferredSourceObservedRequestRecipes"]
-        safe_recipes = safe_observation_recipes(raw_recipes)
+        from adaptive_runtime import runtime_repair as adaptive
+        safe_recipes = safe_observation_recipes(
+            raw_recipes,
+            owned_hosts=adaptive.provider_owned_observation_origins(published),
+        )
         if not safe_recipes:
             return {**result, "reason": "unsafe_observation_recipe_context"}
         candidate_for_create["brain_observed_request_recipes"] = safe_recipes

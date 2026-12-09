@@ -175,6 +175,34 @@ assert all(route not in {"/player/{id}", "/embed/{id}", "/api/sources/{id}", "/a
 assert all(runtime._route_role(route) in runtime.TERMINAL_MEDIA_ROLES for route in early_options["direct_paths"]), early_options["direct_paths"]
 candidate["brain_repair_plan"]["experimentVariant"] = 4
 
+# The old Brain accepted 200 responses from a third-party assistance site
+# as authoritative search/detail routes for an unrelated movie provider.
+# This is bad provider-origin attribution, not an infrastructure success.
+unowned = {
+    "stage":"search", "host":"support.unrelated.example",
+    "method":"GET", "proof_url":"https://support.unrelated.example/help",
+    "path_pattern":"/help", "content_type":"text/html",
+    "status":200, "ok":True, "infrastructure":False,
+}
+result["tests"][0]["network_observations"].insert(2, unowned)
+assert runtime.observed_request_recipes(candidate, result) == recipes, (
+    "200 from an unrelated origin must not be a provider recipe"
+)
+# Even a crafted source recipe carried from a stale Fast handoff must be
+# rejected before it becomes an executable runtime endpoint origin.
+polluted = {**recipes[1], "origin":"https://support.unrelated.example"}
+candidate["brain_observed_request_recipes"] = [polluted, *recipes]
+scoped = runtime._adaptive_runtime_options(candidate, config)
+assert scoped is not None
+assert scoped["request_recipes"][:3] == recipes, scoped["request_recipes"]
+assert all(
+    "support.unrelated.example" not in str(value)
+    for value in scoped.get("endpoint_origins", []) + [
+        str(r.get("origin") or "") for r in scoped["request_recipes"]
+    ]
+), "Foreign public HTTP responses cannot become provider-owned endpoints"
+candidate["brain_observed_request_recipes"] = recipes
+
 # Planner transport must keep causal shape but not raw URL/body/header values.
 spec2 = importlib.util.spec_from_file_location(
     "brain_runtime_observed",

@@ -22,7 +22,9 @@ with TemporaryDirectory() as td:
     generated_bytes=b"// deterministic generated player prerequisite\n"
     child_sha=hashlib.sha256(generated_bytes).hexdigest()
     registry_path=stage/"candidates.json"
-    baseline={"candidates":[{"canonical_id":"example","key":"published:example",
+    baseline={"candidates":[{"canonical_id":"example",
+                 "metadata":{"baseUrl":"https://example.test"},
+                 "key":"published:example",
                  "sha256":parent_sha,"local_path":"providers/example.js"}]}
     registry_path.write_text(json.dumps(baseline),encoding="utf-8")
     safe=dict(owner="LEARN",status="pending",sourceLane="FAST_REPAIR",reason="brain-strategy-exhausted",

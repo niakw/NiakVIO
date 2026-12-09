@@ -13,7 +13,7 @@ from typing import Any
 from urllib.parse import parse_qsl, urlparse
 
 
-def safe_observation_recipes(value: Any) -> list[dict[str, Any]]:
+def safe_observation_recipes(value: Any, *, owned_hosts: set[str] | None = None) -> list[dict[str, Any]]:
     if not isinstance(value, list) or not 0 < len(value) <= 32:
         return []
     from adaptive_runtime import runtime_repair as runtime
@@ -39,6 +39,9 @@ def safe_observation_recipes(value: Any) -> list[dict[str, Any]]:
             parsed = urlparse(origin)
             if (parsed.username or parsed.password or parsed.query or parsed.fragment
                     or parsed.path not in {"", "/"}):
+                return []
+        if owned_hosts is not None:
+            if not runtime.provider_owned_observation_origin(origin, owned_hosts):
                 return []
         recipe["source"] = "current-observation"
         # This requires every source field to survive sanitizer normalization,

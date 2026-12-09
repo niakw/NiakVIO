@@ -516,7 +516,11 @@ def freeze_exploration_generation_context(
     )
     if plan:
         frozen["source_generation_plan"] = plan
-    recipes = safe_observation_recipes(candidate.get("brain_observed_request_recipes"))
+    from adaptive_runtime import runtime_repair as adaptive
+    recipes = safe_observation_recipes(
+        candidate.get("brain_observed_request_recipes"),
+        owned_hosts=adaptive.provider_owned_observation_origins(candidate),
+    )
     if recipes:
         frozen["source_observed_request_recipes"] = recipes
     return frozen

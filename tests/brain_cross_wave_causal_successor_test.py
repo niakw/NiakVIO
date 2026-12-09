@@ -80,6 +80,7 @@ def seed(work: Path, *, history=HISTORY):
     registry = stage / "candidates.json"
     repair.write(registry, {"candidates": [{
         "canonical_id": PROVIDER, "key": "published:" + PROVIDER,
+        "metadata": {"baseUrl":"https://controlled-family-representative.example"},
         "local_path": relative, "sha256": DIGEST,
         "brain_exploration_parent": {"round": 1, "productionAccepted": False},
         "brain_exploration_history": [history],

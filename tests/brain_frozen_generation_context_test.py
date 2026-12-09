@@ -33,7 +33,8 @@ original_plan = {
     "historicalStrategyProfile":"", "postExhaustionStrategyProfile":"",
 }
 candidate = {
-    "canonical_id":PROVIDER, "brain_repair_plan":dict(original_plan),
+    "canonical_id":PROVIDER, "metadata":{"baseUrl":"https://controlled.example"},
+    "brain_repair_plan":dict(original_plan),
     "brain_observed_request_recipes":[dict(original_recipe)],
 }
 event = {"profile":PROFILE, "parent_sha256":PARENT, "round":1}

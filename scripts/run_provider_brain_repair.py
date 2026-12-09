@@ -398,8 +398,10 @@ def attach_cross_wave_player_script_followups(
         # Only the source-executed generation event may transfer observation
         # templates. Live candidate recipes might belong to a rejected round,
         # and a historical event without recipes must fail closed instead.
+        from adaptive_runtime import runtime_repair as adaptive
         observed_templates = safe_observation_recipes(
-            source_event.get("source_observed_request_recipes")
+            source_event.get("source_observed_request_recipes"),
+            owned_hosts=adaptive.provider_owned_observation_origins(candidate),
         )
         if observed_templates:
             raw_hint["sourceObservedRequestRecipes"] = observed_templates
