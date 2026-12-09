@@ -104,6 +104,11 @@ def merge_memory(
             # Never override a current positive outcome with a stale negative.
             merged = copy.deepcopy(before)
             for counter in ("failures", "consecutiveFailures", "successes", "progresses"):
+                # Missing optional counters are not evidence of a zero-valued
+                # field. Adding progresses:0 on every reimport broke the
+                # idempotent continuity contract for executed negatives.
+                if counter not in before and counter not in item:
+                    continue
                 merged[counter] = max(
                     0, int(before.get(counter) or 0), int(item.get(counter) or 0)
                 )
