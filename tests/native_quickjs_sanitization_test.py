@@ -155,6 +155,39 @@ assert late_wire.count("FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv") <= 50
 for forbidden in ("private.example", "https://", "token=", "SECRET", "bodyPreview", "UnknownHostException"):
     assert forbidden not in late_wire, forbidden
 
+# Older bounded sampling retained the first HTTP class witness, but
+# overflowed with varied 2xx hints before a late, typed 403 could be emitted.
+# Verify the *same-event* 4xx+player+HTML tuple survives mixed traffic.
+noisy = [
+    "D/PluginRuntime( 5294): Fetch result: 403 Forbidden url=https://private.example/blob?token=SECRET bodyLen=3 bodyPreview=raw",
+]
+kinds = (
+    "search", "episode/1", "player", "episodes.js",
+    "asset.js", "media/master.m3u8", "media/master.mpd", "blob",
+)
+previews = ("", "#EXTM3U", "<?xml", "<html>", '{"x":1}',
+            "[1]", "const x=1;", "raw")
+for kind in kinds:
+    for preview in previews:
+        size = 0 if not preview else 60
+        noisy.append(
+            f"D/PluginRuntime( 5294): Fetch result: 200 OK "
+            f"url=https://private.example/{kind}?token=SECRET "
+            f"bodyLen={size} bodyPreview={preview}"
+        )
+noisy.append(
+    "D/PluginRuntime( 5294): Fetch result: 403 Forbidden "
+    "url=https://private.example/player?token=SECRET "
+    "bodyLen=300 bodyPreview=<!DOCTYPE html><html>"
+)
+diverse_wire = run("\n".join(noisy) + "\n")
+assert "http_class=4xx resource_kind=player_path_hint response_shape=html_prefix" in diverse_wire, diverse_wire
+assert "http_class=2xx" in diverse_wire, diverse_wire
+assert "observed=66 status_classes_scanned=all_observed_log_events" in diverse_wire, diverse_wire
+assert diverse_wire.count("FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv") <= 50, diverse_wire
+for forbidden in ("private.example", "https://", "token=", "SECRET", "bodyPreview", "<html>"):
+    assert forbidden not in diverse_wire, (forbidden, diverse_wire)
+
 empty = run("")
 assert "events=0" in empty and "FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv" not in empty
 limit = run((lines[1] + "\n") * 105)

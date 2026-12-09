@@ -212,6 +212,9 @@ def main() -> int:
     runtime_unique: dict[tuple[str, ...], dict[str, str]] = {}
     runtime_class_witness: dict[str, dict[str, str]] = {}
     runtime_failure_witness: dict[tuple[str, str], dict[str, str]] = {}
+    # At most 6 HTTP classes * 8 resource kinds * 8 response shapes.
+    # Retain late meaningful pairs even if the first 128 raw signatures fill.
+    runtime_shape_witness: dict[tuple[str, str, str], dict[str, str]] = {}
     last_observed_request_type = "unknown"
 
     def signature(row: dict[str, str]) -> tuple[str, ...]:
@@ -230,6 +233,11 @@ def main() -> int:
                 # independently of the 50-record output sample.
                 if runtime["phase"] == "fetch_status":
                     runtime_class_witness.setdefault(runtime["httpClass"], runtime)
+                    if (runtime["resourceKindHint"] != "unknown"
+                            or runtime["responseShapeHint"] != "unknown"):
+                        hint_key = (runtime["httpClass"], runtime["resourceKindHint"],
+                                    runtime["responseShapeHint"])
+                        runtime_shape_witness.setdefault(hint_key, runtime)
                 else:
                     runtime_failure_witness.setdefault(
                         (runtime["phase"], runtime["category"]), runtime)
@@ -257,18 +265,39 @@ def main() -> int:
 
     selected: list[dict[str, str]] = []
     emitted: set[tuple[str, ...]] = set()
-    for runtime in (
-        *runtime_class_witness.values(),
-        *runtime_failure_witness.values(),
-        *runtime_unique.values(),
-    ):
+
+    def retain(runtime: dict[str, str]) -> None:
         key = signature(runtime)
-        if key in emitted:
-            continue
-        if len(selected) >= 50:
-            break
-        emitted.add(key)
-        selected.append(runtime)
+        if key not in emitted and len(selected) < 50:
+            emitted.add(key)
+            selected.append(runtime)
+
+    # Every observed HTTP class survives at least once; failures are separate
+    # diagnostic families, not inferred provider-owned fetch failures.
+    for runtime in (*runtime_class_witness.values(), *runtime_failure_witness.values()):
+        retain(runtime)
+
+    # Round-robin across classes rather than selecting the first 48 diverse
+    # 2xx responses. Within a class, preserve typed response shape/prefixes
+    # before unknown hints. All values are prior sanitizer allowlist enums.
+    by_class: dict[str, list[dict[str, str]]] = {}
+    for runtime in runtime_shape_witness.values():
+        by_class.setdefault(runtime["httpClass"], []).append(runtime)
+    for group in by_class.values():
+        group.sort(key=lambda row: (
+            row["resourceKindHint"] == "unknown",
+            row["responseShapeHint"] == "unknown",
+            row["responseShapeHint"] == "empty_body",
+            signature(row),
+        ))
+    order = ("5xx", "4xx", "3xx", "2xx", "1xx", "unknown")
+    while len(selected) < 50 and any(by_class.values()):
+        for http_class in order:
+            group = by_class.get(http_class)
+            if group:
+                retain(group.pop(0))
+    for runtime in runtime_unique.values():
+        retain(runtime)
     for runtime in selected:
         print(
             "FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC"

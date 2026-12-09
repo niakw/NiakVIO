@@ -1,3 +1,7 @@
+## 2026-12-09 — Native HTTP response-shape sampling guard under high variety
+
+- Root cause: class-only preservation in previous bounded sampler did not prevent 48 diverse 2xx tuples from evicting an independent late 403 HTML player hint from the same official-client observed log. New shared scanner stores max 6×8×8 sanitized class/resource/prefix enum witnesses and deterministically round-robins classes after reserving class and failure witnesses, max 50 emitted records; no strings, URLs or body persisted. Negative test: 64 distinct 2xx hints + first unknown 403 + later typed player 403, preserving the latter and source safety. This is diagnostic only; exact old Android TV run bytes cannot be upgraded by later pipeline changes, and no new provider repairs are certified. Verify exact source CI and active manifests after commit.
+
 ## 2026-12-09 — Exact official PluginRuntime provider identity instead of substring
 
 - Verified upstream NuvioTV PluginManager constructs scraperId as repositoryId:info.id and PluginRuntime emits Plugin:scraperId. The existing native console sanitizer used normalized substring matching, so a similarly named provider could inject another's QuickJS result. Shared exact final component match and poisoning tests now reject prefix/suffix and punctuation lookalikes. This changes neither provider bytes nor production statuses; evidence-only non-promoting classification. CI on this change is separate from previous successful native and TestBench runs. Current native replay #48256460354 remains source-pinned to older bytes.
