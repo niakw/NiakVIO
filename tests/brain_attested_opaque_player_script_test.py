@@ -43,6 +43,8 @@ runner = r"""
 const fs=require('fs'),vm=require('vm');
 const source=fs.readFileSync(process.argv[2],'utf8'),mode=process.argv[3];
 const calls=[],causal={};
+const trace={};
+
 function response(url,type,body,status=200){
  const headers={get:k=>k.toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]};
  return {ok:status>=200&&status<300,status,url,headers,
@@ -78,8 +80,12 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
 sandbox.globalThis=sandbox;
 sandbox.__nuvioBrainCausalEvent=name=>{causal[name]=(causal[name]||0)+1};
 vm.runInNewContext(source,sandbox,{timeout:5000});
+trace.wrapped=Boolean(sandbox.module.exports.getStreams.__nuvioAdaptive);
+trace.ownerCheck=typeof sandbox.__nuvioReaderTrust==="function"?
+ sandbox.__nuvioReaderTrust('https://player.example/opaque/7ffb',
+  'https://provider.example/', '<html><script src="/assets/player-reader.js"></script></html>'):null;
 sandbox.module.exports.getStreams({tmdbId:'101',mediaType:'movie',title:'Synthetic Movie',year:2020})
- .then(rows=>process.stdout.write(JSON.stringify({rows,calls,causal})))
+ .then(rows=>process.stdout.write(JSON.stringify({rows,calls,causal,trace})))
  .catch(err=>{console.error(err.stack||err);process.exit(1)});
 """
 with tempfile.TemporaryDirectory() as td:
@@ -92,6 +98,11 @@ with tempfile.TemporaryDirectory() as td:
         "external_player_script_request_bootstrap_v1",
     ):
         source=generator.apply(native,{**cfg,"new_strategy_id":profile})
+        assert '"scriptedRequestMining":true' in source,("script_miner_disabled",profile)
+        assert f'"newStrategyId":"{profile}"' in source,("profile_missing",profile)
+        source=source.replace('function install(o,k){',
+          'g.__nuvioReaderTrust=function(u,ref,html){return {anchored:observedReaderHtmlProviderRefAnchored(u,ref),owned:observedReaderHtmlOwned(u,ref,html)};};function install(o,k){')
+
         assert "fixture-video" not in source
         target=folder/(profile+".cjs")
         target.write_text(source,encoding="utf-8")
