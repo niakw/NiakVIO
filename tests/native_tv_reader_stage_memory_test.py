@@ -59,6 +59,32 @@ assert all(row[k] is False for k in (
     "providerMutationAuthority",
 ))
 
+# The real Neko-Sama family has a successfully played HLS child but signed
+# Node vs official TV media URLs differ. The exact native route still advances
+# to reader-ready; never claim that the anime episode identity is verified.
+neko = copy.deepcopy(report)
+for group in ("appSelectionObservations", "extractionHealthyObservations",
+              "observations", "nativeIdentityJoinDiagnostics"):
+    for observation in neko[group]:
+        observation.update(provider="neko-sama",
+                           fixture="high-school-of-the-dead-2010-s01e01",
+                           requestType="anime")
+neko["observations"][0]["nativeMediaTransportKind"] = "hls_media_child"
+neko["observations"][0]["failureClass"] = "healthy"
+neko["nativeIdentityJoinDiagnostics"][0].update(
+    hashCorrelations=0, healthyPlayerHashCorrelations=0,
+    hlsChainHashCorrelations=0)
+neko_row = first(neko)
+assert neko_row["nativeReaderStage"] == "hls_ready_identity_unverified"
+assert neko_row["readerEvidenceComplete"] is False
+assert all(neko_row[k] is False for k in (
+    "nativePlaybackAuthority","proofAuthority","publicationAuthority",
+    "providerMutationAuthority",
+))
+no_hls = copy.deepcopy(neko)
+no_hls["observations"][0]["nativeMediaTransportKind"] = "not_observed"
+assert first(no_hls)["nativeReaderStage"] == "not_observed"
+
 # The real Kurage case: two native results and a timeout cannot inherit READY.
 kurage = copy.deepcopy(report)
 for group in ("appSelectionObservations", "extractionHealthyObservations",
@@ -109,6 +135,6 @@ invalid["appSelectionObservations"][0]["eligible"] = False
 assert first(invalid)["nativeReaderStage"] == "not_observed"
 assert "https://" not in str(row)
 print("FIELD_NATIVE_TV_READER_STAGE_MEMORY "
-      "purstream_hls_ready_preserved=true kurage_timeout_not_promoted=true "
+      "purstream_hls_ready_preserved=true neko_signed_url_rotation_preserved=true kurage_timeout_not_promoted=true "
       "negative_provenance=18 proof_authority=false "
       "provider_mutations=0 native_certifications=0")
