@@ -166,7 +166,8 @@ if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER"
   SELECTED_CANONICAL_FIXTURES=()
   args=(--manifest "$MANIFEST_PATH" --provider "$TARGET_PROVIDER"
     --retest-results "${NIAKVIO}/automation/provider-retest-latest.json"
-    --retest-evidence "${NIAKVIO}/automation/provider-retest-brain-evidence-latest.json")
+    --retest-evidence "${NIAKVIO}/automation/provider-retest-brain-evidence-latest.json"
+    --retest-history "${NIAKVIO}/automation/provider-retest-brain-evidence-history.json")
   for fixture in "${FIXTURES[@]}"; do args+=(--fixture "$fixture"); done
   canonical_output="$(python3 "${NIAKVIO}/scripts/select_native_target_fixtures.py" "${args[@]}")" || {
     echo "FIELD_NATIVE_TARGET_CORPUS_ERROR provider=$TARGET_PROVIDER reason=no_canonical_fixtures" >&2
