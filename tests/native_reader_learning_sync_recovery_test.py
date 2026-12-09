@@ -58,6 +58,45 @@ assert 'brain-learning/proposals' in native
 assert 'python3 scripts/merge_native_reader_backlog.py' in native
 assert 'python3 scripts/merge_native_reader_learning_failures.py' in native
 assert 'git push origin HEAD:"$BRANCH"' in native
+# GitHub Contents returns encoding=none for the existing ~23MiB Learning
+# state. Verify immutable Git blob fallback, exact size/source and safe flags
+# without downloading or exposing user data in this test.
+import base64
+original_fetch = mod.fetch_json
+memory = {
+    "productionWritesAllowed": False,
+    "publicationAllowed": False,
+    "nativeReaderRepairMemory": {
+        "readerLearningFailures": {"importedRunIds": ["48239899535"]},
+    },
+}
+raw = json.dumps(memory).encode()
+digest = "a" * 40
+record = {"type": "file", "encoding": "none", "sha": digest, "size": len(raw)}
+blob = {"encoding": "base64", "sha": digest, "size": len(raw),
+        "content": base64.b64encode(raw).decode()}
+seen = []
+def fake_fetch(url, token):
+    seen.append(url)
+    return record if "/contents/" in url else blob
+mod.fetch_json = fake_fetch
+assert mod.learned_run_ids("niakw/NiakVIO", "MOCK") == {"48239899535"}
+assert any("/git/blobs/" + digest in url for url in seen)
+for bad in [
+    {**blob, "sha": "b" * 40},
+    {**blob, "size": len(raw) + 1},
+    {**blob, "encoding": "none"},
+]:
+    mod.fetch_json = lambda url, token, bad=bad: (
+        record if "/contents/" in url else bad)
+    try:
+        mod.learned_run_ids("niakw/NiakVIO", "MOCK")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("untrusted Git blob memory accepted")
+mod.fetch_json = original_fetch
+
 print("FIELD_NATIVE_LEARNING_SYNC_BACKFILL_TEST "
       "real_completed_runs=6 source_revisions=2 exact_native_provenance=true "
       "learning_branch=brain-learning/proposals no_media_replays=true "
