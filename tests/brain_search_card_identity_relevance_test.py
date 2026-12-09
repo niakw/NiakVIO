@@ -34,7 +34,13 @@ const pages={
           '<a href="/watch/right">Synthetic Movie 2020</a>',
   year:'<a href="/watch/other">Synthetic Movie 2017</a>'+
        '<a href="/watch/right">Synthetic Movie 2020</a>',
-  fallback:'<a href="/watch/right">Watch now</a>'
+  fallback:'<a href="/watch/right">Watch now</a>',
+  wrongtitle:'<a href="/watch/other">Different Film 2020</a>',
+  wrongyear:'<a href="/watch/other">Synthetic Movie 2017</a>',
+  navigation:'<a href="/news/2021">2021 press updates</a>'+
+             '<a href="/watch/right">Watch now</a>',
+  mixed:'<a href="/watch/other">Another Film 2020</a>'+
+        '<a href="/watch/right">Watch now</a>'
 };
 if(!pages[mode])throw Error('invalid fixture scenario');
 const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortController,
@@ -82,20 +88,21 @@ for strategy in ("search_contract_inference_v1", "external_player_script_request
         check=subprocess.run(["node","--check",str(generated)],
                              text=True,capture_output=True,timeout=20)
         assert check.returncode==0,check.stderr
-        for mode in ("matched","year","fallback"):
+        for mode in ("matched","year","fallback","navigation","wrongtitle","wrongyear","mixed"):
             run=subprocess.run(["node",str(script),str(generated),mode],
                                text=True,capture_output=True,timeout=35)
             assert run.returncode==0,(strategy,mode,run.stderr[:900])
             result=json.loads(run.stdout)
             urls=[row.get("url") for row in result["rows"]]
-            assert urls==["https://media.fixture.invalid/right.mp4"], (
+            expected=[] if mode in {"wrongtitle","wrongyear","mixed"} else ["https://media.fixture.invalid/right.mp4"]
+            assert urls==expected, (
                 strategy,mode,urls,result["calls"]
             )
-            assert "https://provider.example/watch/right" in result["calls"]
+            assert ("https://provider.example/watch/right" in result["calls"]) == bool(expected)
             assert "https://provider.example/watch/other" not in result["calls"], (
                 strategy,mode,result["calls"]
             )
-print("FIELD_BRAIN_SEARCH_CARD_IDENTITY guarded_unrelated_title=true "
+print("FIELD_BRAIN_SEARCH_CARD_IDENTITY guarded_unrelated_title=true "+"contradicting_title_blocks_generic_fallback=true "+"contradicting_year_blocks_generic_fallback=true "+"unlabelled_fallback_preserved=true "
       "mismatched_year_rejected=true unlabelled_fallback_preserved=true "
       "source_executors=2 generated_compiled_executed=true "
       "native_playback=false production_repairs=0")
