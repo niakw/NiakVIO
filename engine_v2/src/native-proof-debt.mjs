@@ -35,9 +35,34 @@ function pickTool(stage,relation,requestType='unknown') {
   if(stage==='terminal_transport_unverified')return 'hls_segment_decode_and_topology';
   return 'identity_provenance_reconciliation';
 }
-export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRows=[],max=256,temporalRows=[]) {
+export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRows=[],max=256,temporalRows=[],crossCaptureRows=[]) {
   const contexts=new Map();
   const temporals=new Map();
+  const crossCaptures=new Map();
+  // App-private live screenshot + PixelCopy SurfaceView show distinct visible
+  // scenes after initial black surface. This is diagnostic visual progress
+  // only: neither identity nor decoded playback nor provider mutation proof.
+  for(const row of Array.isArray(crossCaptureRows)?crossCaptureRows:[]) {
+    const provider=scope(row?.provider,SAFE_PROVIDER);
+    const fixture=scope(row?.fixture,SAFE_FIXTURE);
+    const client=String(row?.client||'').trim().toLowerCase();
+    if(!provider||!fixture||client!=='tv'
+      ||row?.state!=='cross_capture_visible_change_candidate'
+      ||row?.proofAuthority!==false
+      ||row?.publicationAuthority!==false
+      ||row?.nativePlaybackAuthority!==false
+      ||row?.providerJsMutationAllowed!==false
+      ||row?.contentIdentityAuthority!==false
+      ||!Number.isFinite(row?.changedFraction)
+      ||row.changedFraction<.15||row.changedFraction>1
+      ||!Number.isFinite(row?.meanDelta)
+      ||row.meanDelta<8||row.meanDelta>255)continue;
+    const key=[client,provider,fixture].join('\0');
+    const before=crossCaptures.get(key);
+    const current={state:row.state,changedFraction:row.changedFraction,meanDelta:row.meanDelta};
+    crossCaptures.set(key,before&&JSON.stringify(before)!==JSON.stringify(current)
+      ?{state:'conflicting_visual_cross_capture_evidence'}:before||current);
+  }
   for(const row of Array.isArray(temporalRows)?temporalRows:[]) {
     const provider=scope(row?.provider,SAFE_PROVIDER);
     const fixture=scope(row?.fixture,SAFE_FIXTURE);
@@ -121,6 +146,7 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
     const context=contexts.get(key);
     const relation=context?.relation||'not_run';
     const temporalState=temporals.get(key)||'not_observed';
+    const crossCaptureVisualState=crossCaptures.get(key)?.state||'not_observed';
     // READY+format with a static/near-black app-private surface is a
     // missing DISPLAY witness. Trace the official player/decoder before
     // rewriting an extractor for a mere URL rotation or title mismatch.
@@ -137,7 +163,7 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
     add({
       client,provider,fixture,requestType,kind:'missing_media_identity_or_transport_proof',
       blockedStage:stage,contextRelation:relation,
-      nextEvidenceTool,temporalState,
+      nextEvidenceTool,temporalState,crossCaptureVisualState,
       evidenceAuthority:'diagnostic_only',causalHypothesisStatus:'unproven',
       providerJsMutationAllowed:false,proofAuthority:false,
       nativePlaybackAuthority:false,publicationAuthority:false,
