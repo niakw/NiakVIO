@@ -107,6 +107,11 @@ def merge_memory(
                 merged[counter] = max(
                     0, int(before.get(counter) or 0), int(item.get(counter) or 0)
                 )
+            # Current accepted provenance must not inherit stale consecutive
+            # failures: the Brain treats any positive consecutiveFailures as
+            # an active negative veto even when lastOutcome stays accepted.
+            if str(before.get("lastOutcome") or "") in {"accepted", "validated", "success"}:
+                merged["consecutiveFailures"] = 0
             if str(before.get("lastOutcome") or "") in NEGATIVE:
                 if int(item.get("failures") or 0) >= int(before.get("failures") or 0):
                     merged["lastOutcome"] = item.get("lastOutcome")
