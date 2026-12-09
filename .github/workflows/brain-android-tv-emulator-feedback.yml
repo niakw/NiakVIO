@@ -407,10 +407,29 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      - name: Resolve actual native execution source from attested TV matrix
+        id: execution_source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/resolve_native_reader_execution_source.py \
+            --repository "$GITHUB_REPOSITORY" \
+            --run-id "$NATIVE_RUN_ID" \
+            --event-head "$NATIVE_SOURCE_SHA" \
+            --output "$GITHUB_OUTPUT"
+
+      - name: Adopt attested native source for downstream Brain routing
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "NATIVE_SOURCE_SHA=${{ steps.execution_source.outputs.sha }}" >> "$GITHUB_ENV"
+
       - name: Checkout exact source executed by the native client
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ env.NATIVE_SOURCE_SHA }}
+          ref: ${{ steps.execution_source.outputs.sha }}
           path: tested-source
           persist-credentials: false
 
@@ -473,6 +492,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/brain_android_tv_emulator_ingest_test.py
+          python3 tests/native_reader_execution_source_test.py
 
       - name: Import only already-sanitized official TV native diagnostic JSON
         if: ${{ steps.candidate.outputs.is_candidate != 'true' }}
