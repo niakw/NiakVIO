@@ -309,7 +309,7 @@ def render(state: dict[str, Any]) -> str:
         ]) + " |")
     lines.extend([
         "",
-        "Playback/route/candidate/history depth is owned by the latest Repair census. Harness transport overlays may refine providers already in the environment queue; exact failed-route network differentials are annotations only. Only a full provider replay with playable, identity-verified, contradiction-free media can promote functional status.",
+        "Playback/route/candidate/history depth is owned by the latest Repair census. Harness transport overlays may refine providers already in the environment queue; exact failed-route network differentials are annotations only. The source-level FULL/PARTIAL labels require independent media response and identity matches without contradictions. Actual product-functional certification additionally requires correct content and decoded moving video on the official native client; an HTTP 200 or player URL alone never proves that.",
         "",
     ])
     return "\n".join(lines)
