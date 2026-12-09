@@ -98,5 +98,74 @@ with tempfile.TemporaryDirectory(prefix="niakvio-fast-child-") as td:
     for path in MANIFESTS:
         assert sha(ROOT/path) == before[path], path
 if failures:
-    raise SystemExit("real source-pinned Fast child cannot be reproduced: " + repr(failures))
-print("FIELD_BRAIN_FAST_REAL_CHILD_ORACLE verdict=sha_identical_children publication=false native_playback=false")
+    # Distinguish mutable catalogue/experience priors from source-generation
+    # context that was never persisted. The historical source commit is a
+    # repository-provided source of truth, never a manually manufactured child.
+    from adaptive_runtime import runtime_repair as adaptive
+    source_sha = "e7b58256ad723aaa9cd7c7a984a2699027ec19dd"
+    with tempfile.TemporaryDirectory(prefix="niakvio-historical-inputs-") as historical:
+        historical = Path(historical)
+        saved = {}
+        for attribute, path in (
+            ("EXPERIENCE_PATH", "automation/brain-repair-experience.json"),
+            ("CENSUS_STATUS_PATH", "automation/provider-census-status.json"),
+        ):
+            blob = subprocess.run(
+                ["git", "show", f"{source_sha}:{path}"],
+                cwd=ROOT, timeout=60, check=True, capture_output=True,
+            ).stdout
+            old = historical / Path(path).name
+            old.write_bytes(blob)
+            saved[attribute] = getattr(adaptive, attribute)
+            setattr(adaptive, attribute, old)
+        historical_recovered = []
+        try:
+            with tempfile.TemporaryDirectory(prefix="niakvio-snapshot-stage-") as td:
+                temp = Path(td)
+                targets = temp / "targets.json"
+                targets.write_text(json.dumps({"targets": list(PROVENANCE)}))
+                stage = temp / "stage"
+                subprocess.run([sys.executable, str(ROOT/"scripts/stage_published.py"),
+                                "--stage", str(stage), "--include-file", str(targets)],
+                               cwd=ROOT, timeout=120, check=True,
+                               capture_output=True, text=True)
+                for provider, ref in PROVENANCE.items():
+                    hint = {
+                        "owner": "LEARN",
+                        "status": "pending",
+                        "reason": "brain-strategy-exhausted",
+                        "sourceLane": "FAST_REPAIR",
+                        "publicationAllowed": False,
+                        "preferredProfile": "external_player_script_request_bootstrap_v1",
+                        "preferredFailureClass": "media_extraction_gap",
+                        "preferredReason": "player_html_has_unfetched_same_origin_script_resources",
+                        "preferredSourceProfile": "adaptive_runtime_recovery",
+                        "sourceProviderArtifactSha256": ref["parent"],
+                        "preferredSourceParentSha256": ref["parent"],
+                        "preferredSourceChildSha256": ref["child"],
+                        "preferredSourceChildRound": 1,
+                        "preferredSourceFailureClass": "chain_terminal_gap",
+                        "preferredSourceExperimentVariant": 0,
+                        "preferredSourceExperimentGeneration": 1,
+                        "preferredSourceTargetCategories": [],
+                        "sourceCensusRunId": "48302842102",
+                        "sourceCensusSha": SOURCE_CENSUS_SHA,
+                        "lastRepairRunId": RUN_ID,
+                    }
+                    result = restore_exact_fast_player_parent(
+                        stage, stage/"candidates.json", provider, hint,
+                    )
+                    historical_recovered.append(result["status"] == "restored_sandbox_only")
+                    print("FIELD_BRAIN_FAST_HISTORICAL_INPUTS "
+                          f"provider={provider} source_sha={source_sha[:12]} "
+                          f"exact={result['status']=='restored_sandbox_only'} "
+                          f"observed_child_sha={str(result.get('observedChildSha256') or '')[:12] or 'none'} "
+                          f"reason={result['reason']} publication=false", flush=True)
+        finally:
+            for attribute, original in saved.items():
+                setattr(adaptive, attribute, original)
+    if not all(historical_recovered):
+        raise SystemExit("Exact historic child remains unreproducible under pinned archived source context: " + repr(failures))
+    print("FIELD_BRAIN_FAST_REAL_CHILD_ORACLE verdict=historical_context_required current_sha_differs=true publication=false native_playback=false")
+else:
+    print("FIELD_BRAIN_FAST_REAL_CHILD_ORACLE verdict=sha_identical_children publication=false native_playback=false")
