@@ -45,6 +45,7 @@ def restore_exact_fast_player_parent(
     source_categories = handoff.get("preferredSourceTargetCategories")
     source_negative_matches = handoff.get("preferredSourceNegativeMemoryMatches")
     source_fast_sha = str(handoff.get("sourceFastSha") or "").strip().casefold()
+    evolved = str(handoff.get("preferredSourcePostExhaustionStrategyProfile") or "").strip().casefold()
     if not (
         handoff.get("owner") == "LEARN"
         and handoff.get("status") == "pending"
@@ -77,6 +78,10 @@ def restore_exact_fast_player_parent(
         and (not handoff.get("sourceFastSha") or bool(re.fullmatch(r"[a-f0-9]{40}", source_fast_sha)))
     ):
         return result
+    if evolved:
+        from adaptive_runtime import runtime_repair as adaptive
+        if evolved != profile or not adaptive._is_causal_strategy_profile(evolved):
+            return {**result, "reason": "unqualified_evolved_source_profile"}
     stage = stage.resolve()
     registry_path = registry_path.resolve()
     if registry_path != stage / "candidates.json" or not registry_path.is_file():
@@ -129,6 +134,7 @@ def restore_exact_fast_player_parent(
         "experimentGeneration": source_generation,
         "targetCategories": list(source_categories),
         "negativeMemoryMatches": source_negative_matches,
+        "postExhaustionStrategyProfile": evolved,
     }
     # Fast children can depend on the source run's committed Census/Brain priors.
     # Replay immutable committed JSON only, never private request recipes.
@@ -243,6 +249,7 @@ def restore_exact_fast_player_parent(
         "sourceParentSha256": parent_sha,
         "sourceProfile": profile,
         "sourceFastSha": source_fast_sha,
+        "sourcePostExhaustionStrategyProfile": evolved,
         "historicalContextReplayed": bool(source_fast_sha),
         "sourceFailureClass": source_failure,
         "sourceExperimentVariant": source_variant,
