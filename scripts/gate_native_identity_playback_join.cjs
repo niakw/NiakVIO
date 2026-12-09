@@ -228,6 +228,11 @@ function main(){
   const blockingStage=complete?'none':
     nativeRows.size===0?'native_stream_not_observed':
     officialPlayerTimeouts>0&&healthyPlayerCorrelations===0?'official_player_timeout':
+    // A native-reader-healthy source title/duration fallback is already a
+    // valid independent identity witness. If its terminal transport fails,
+    // the next causal step is transport, not another identity search, even
+    // when other source-side candidates remain UNKNOWN.
+    joined.length>0&&!transportVerified?'terminal_transport_unverified':
     nodeSourceIdentityMatches===0&&nodeSourceIdentityConflicts>0?'conflicting_evidence':
     nodeSourceIdentityMatches===0&&nodeSourceIdentityUnknown>0?'stream_identity_unverified':
     hashCorrelations===0?'node_native_stream_hash_unmatched':
