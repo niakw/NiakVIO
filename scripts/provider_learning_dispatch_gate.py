@@ -611,7 +611,15 @@ def executed_player_handoff_fingerprint(
         installed_terminal_source = bool(
             re.fullmatch(r"terminal_transition_graph_v(?:[1-9]|1[0-4])", source)
         )
-        if ((source not in valid_sources and not installed_terminal_source)
+        # The installed route-transition family currently has v1..v52.
+        # Fast actually executed route_transition_graph_v2 on 67movies;
+        # rejecting every sibling beyond v1 discarded a valid SHA-matched
+        # successor before it could enter Learning. Range-bound this family
+        # to installed executors, never to arbitrary or future versions.
+        installed_route_source = bool(
+            re.fullmatch(r"route_transition_graph_v(?:[1-9]|[1-4][0-9]|5[0-2])", source)
+        )
+        if ((source not in valid_sources and not installed_terminal_source and not installed_route_source)
                 or raw.get("deepestStage") != "player"
                 or not isinstance(raw.get("playerResponseKinds"), list)
                 or "html" not in raw["playerResponseKinds"]

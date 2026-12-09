@@ -800,6 +800,24 @@ for installed in ("terminal_transition_graph_v2", "terminal_transition_graph_v14
         attempt["profile"] = "terminal_transition_graph_v99"
     assert module.executed_player_handoff_fingerprint("demo", invalid_family) is None
 
+# A real 67movies Fast child ran route_transition_graph_v2. It must not be
+# dropped by the Learning dispatcher simply because the source family
+# advanced beyond v1. Only actually installed v1..v52 may be admitted.
+for installed in ("route_transition_graph_v2", "route_transition_graph_v52"):
+    route_family = json.loads(json.dumps(script_brain))
+    route_family["learningPreferredHandoffs"]["demo"]["sourceProfile"] = installed
+    for attempt in route_family["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"]:
+        attempt["profile"] = installed
+    route_selection = module.select(route_family, ledger, ["demo"])
+    assert route_selection["eligibleProviders"] == ["demo"], (installed, route_selection)
+    assert route_selection["eligible"][0]["executedCausalSourceProfile"] == installed
+    for unavailable in ("route_transition_graph_v0", "route_transition_graph_v53",
+                        "route_transition_graph_v99", "route_transition_graph_v02"):
+        invalid_route = json.loads(json.dumps(route_family))
+        invalid_route["learningPreferredHandoffs"]["demo"]["sourceProfile"] = unavailable
+        for attempt in invalid_route["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"]:
+            attempt["profile"] = unavailable
+        assert module.executed_player_handoff_fingerprint("demo", invalid_route) is None, unavailable
 
 script_fp = script_selection["eligible"][0]["fingerprint"]
 assert script_fp != fp and len(script_fp) == 64
