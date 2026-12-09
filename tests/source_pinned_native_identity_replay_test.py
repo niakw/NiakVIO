@@ -95,7 +95,7 @@ for bad_status in ("wrong_content","no_streams","playable_verified"):
     assert_refused(raw=cloned)
 for field,value in (("title","Wrong movie"),("tmdbId","0")):
     cloned=copy.deepcopy(source)
-    raw=next(x for x in cloned["rows"] if x.get("provider_id")=="nakios"
+    raw=next(x for x in cloned["rows"] if x.get("provider_id")=="purstream"
              and x.get("semantic_type")=="movie")
     raw["samples"][0]["fixture"][field]=value
     assert_refused(raw=cloned)

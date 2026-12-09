@@ -1,3 +1,7 @@
+## 2026-12-09 — Complementary native 6-lane test scoped to its own selected source works
+
+- The six-lane source-positive cohort plan test was adjusted for its own selected Purstream movie fixture on **all three** negative tamper branches (status, fixture title/TMDB, sample status). A stale hardcoded Nakios film fixture was from the **first already-running** five-lane cohort; mutating an unrelated past fixture cannot be expected to reject a current six-lane worklist, so the test would give a false gate failure. Request version moved to 6, preserving the identical six source-positive real works, concurrency and no mutation/publication authority. Existing five-lane run stays untouched; new six-lane run is queued behind it.
+
 ## 2026-12-09 — Official native second cohort covers remaining 6 source-identity lanes, no duplicate providers
 
 - Current main source-positive first cohort [#48237245699](https://github.com/niakw/NiakVIO/actions/runs/48237245699) has **5 distinct providers/lanes**: Nakios movie Mon ninja et moi 3, Movix-FR movie Tenet, Zone-Streaming TV Queen's Gambit S1E1, Neko-Sama anime High School of the Dead S1E1, Papadustream TV Breaking Bad S1E1. NuvioTV evidence from this cohort was still pending at last observation; **do not claim playback success**.
