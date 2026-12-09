@@ -174,7 +174,22 @@ def merge_summary(
             providers.pop(provider, None)
             continue
         prior = providers.get(provider) if isinstance(providers.get(provider), dict) else {}
-        observations = min(typed_nonnegative_count(prior.get("repairObservations"), 9999) + 1, 9999)
+        source_lane = (
+            "REMAT_TEST" if remat_summary
+            else "FAST_REPAIR" if fast_summary
+            else "TARGETED_REPAIR"
+        )
+        # Retries and workflow_run + explicit replay can ingest one exact run
+        # more than once. Rebuild the sanitized handoff fields, but only
+        # debit a new observation for a distinct run/lane receipt.
+        already_ingested = bool(run_id) and (
+            str(prior.get("lastRepairRunId") or "") == str(run_id)
+            and str(prior.get("sourceLane") or "") == source_lane
+        )
+        observations = min(
+            typed_nonnegative_count(prior.get("repairObservations"), 9999)
+            + (0 if already_ingested else 1), 9999
+        )
         if provider_lost_lanes:
             reason = "lost-upstream-positive"
         elif remat_summary and provider in remat_learn:
@@ -185,11 +200,6 @@ def merge_summary(
             reason = "brain-unresolved"
         else:
             reason = "target-not-verified"
-        source_lane = (
-            "REMAT_TEST" if remat_summary
-            else "FAST_REPAIR" if fast_summary
-            else "TARGETED_REPAIR"
-        )
         handoff_row = {
             "owner": "LEARN",
             "status": "pending",
