@@ -43,7 +43,7 @@ native = (
 
 assert "native-reader-learning-sync.yml" in workflow or "recover_native_reader_learning_sync.py" in workflow
 assert "recover_native_reader_learning_sync.py" in workflow
-assert "GH_TOKEN: \${{ github.token }}" in workflow
+assert "GH_TOKEN: ${{ github.token }}" in workflow
 assert "cancel-in-progress: false" in workflow
 assert "timeout-minutes: 130" in workflow
 assert 'branch=brain-learning/proposals' in source
