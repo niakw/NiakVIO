@@ -24,10 +24,12 @@ PROVENANCE = {
     "corsflix": {
         "parent": "77c7dcfd039c1340d739461c7270e506b3da610000ded7ad9b0caf859d900afd",
         "child": "378048e974008d066c5f0afaa408a276549165e4149e4415e43819362226f63d",
+        "negativeMemoryMatches": 8,
     },
     "primewire": {
         "parent": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333",
         "child": "f91a0e155ff273c831b7e7808eb40b0567c60ac0efcff9ac70f1d061deeb0efc",
+        "negativeMemoryMatches": 2,
     },
 }
 
@@ -72,6 +74,7 @@ with tempfile.TemporaryDirectory(prefix="niakvio-fast-child-") as td:
             "preferredSourceExperimentVariant": 0,
             "preferredSourceExperimentGeneration": 1,
             "preferredSourceTargetCategories": [],
+            "preferredSourceNegativeMemoryMatches": ref["negativeMemoryMatches"],
             "sourceCensusRunId": "48302842102",
             "sourceCensusSha": SOURCE_CENSUS_SHA,
             "lastRepairRunId": RUN_ID,
@@ -148,6 +151,7 @@ if failures:
                         "preferredSourceExperimentVariant": 0,
                         "preferredSourceExperimentGeneration": 1,
                         "preferredSourceTargetCategories": [],
+                        "preferredSourceNegativeMemoryMatches": ref["negativeMemoryMatches"],
                         "sourceCensusRunId": "48302842102",
                         "sourceCensusSha": SOURCE_CENSUS_SHA,
                         "lastRepairRunId": RUN_ID,

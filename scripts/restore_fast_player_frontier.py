@@ -41,6 +41,7 @@ def restore_exact_fast_player_parent(
     source_variant = handoff.get("preferredSourceExperimentVariant")
     source_generation = handoff.get("preferredSourceExperimentGeneration")
     source_categories = handoff.get("preferredSourceTargetCategories")
+    source_negative_matches = handoff.get("preferredSourceNegativeMemoryMatches")
     if not (
         handoff.get("owner") == "LEARN"
         and handoff.get("status") == "pending"
@@ -66,6 +67,7 @@ def restore_exact_fast_player_parent(
         and isinstance(source_categories, list) and len(source_categories) <= 3
         and all(item in {"movie", "tv", "anime"} for item in source_categories)
         and len(set(source_categories)) == len(source_categories)
+        and type(source_negative_matches) is int and 0 <= source_negative_matches <= 10000
         and re.fullmatch(r"[a-f0-9]{40}", str(handoff.get("sourceCensusSha") or ""))
         and str(handoff.get("sourceCensusRunId") or "").strip()
         and re.fullmatch(r"[0-9]+", str(handoff.get("lastRepairRunId") or ""))
@@ -115,6 +117,7 @@ def restore_exact_fast_player_parent(
         "experimentVariant": source_variant,
         "experimentGeneration": source_generation,
         "targetCategories": list(source_categories),
+        "negativeMemoryMatches": source_negative_matches,
     }
     generated, reason = creator(stage, candidate_for_create, profile, round_number)
     if not isinstance(generated, dict):

@@ -187,6 +187,7 @@ def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
             variant = value.get("sourceExperimentVariant")
             generation = value.get("sourceExperimentGeneration")
             categories = value.get("sourceTargetCategories")
+            memory_matches = value.get("sourceNegativeMemoryMatches")
             if (
                 failure in {"search_gap", "route_proven_gap", "chain_terminal_gap",
                             "media_extraction_gap", "variant_coverage_gap",
@@ -196,11 +197,13 @@ def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
                 and isinstance(categories, list) and len(categories) <= 3
                 and all(item in {"movie", "tv", "anime"} for item in categories)
                 and len(set(categories)) == len(categories)
+                and type(memory_matches) is int and 0 <= memory_matches <= 10000
             ):
                 out["sourceFailureClass"] = failure
                 out["sourceExperimentVariant"] = variant
                 out["sourceExperimentGeneration"] = generation
                 out["sourceTargetCategories"] = list(categories)
+                out["sourceNegativeMemoryMatches"] = memory_matches
     return out
 
 

@@ -34,7 +34,7 @@ with TemporaryDirectory() as td:
               preferredSourceChildSha256=child_sha,preferredSourceChildRound=1,
               preferredSourceFailureClass="chain_terminal_gap",
               preferredSourceExperimentVariant=0,preferredSourceExperimentGeneration=1,
-              preferredSourceTargetCategories=[],
+              preferredSourceTargetCategories=[], preferredSourceNegativeMemoryMatches=2,
               sourceCensusSha="f"*40,sourceCensusRunId="48306329055",lastRepairRunId="48306329055")
     calls=[]
     def creator(root, candidate, profile, round_number):
@@ -66,6 +66,8 @@ with TemporaryDirectory() as td:
         {"preferredSourceFailureClass":"https://unsafe.example"},
         {"preferredSourceExperimentVariant":True},
         {"preferredSourceExperimentVariant":5},
+        {"preferredSourceNegativeMemoryMatches":True},
+        {"preferredSourceNegativeMemoryMatches":-1},
         {"preferredSourceExperimentGeneration":0},
         {"preferredSourceTargetCategories":["unknown"]},
         {"preferredSourceProfile":"https://unsafe.example"},
@@ -101,6 +103,7 @@ safe_followup=sanitize_followup_metadata({
     "sourceExperimentVariant":0,
     "sourceExperimentGeneration":1,
     "sourceTargetCategories":[],
+    "sourceNegativeMemoryMatches":2,
     "url":"https://never.persist.invalid/path?secret=1",
 })
 assert safe_followup["sourceChildSha256"]=="b"*64
@@ -110,6 +113,7 @@ assert safe_followup["sourceFailureClass"]=="chain_terminal_gap"
 assert safe_followup["sourceExperimentVariant"]==0
 assert safe_followup["sourceExperimentGeneration"]==1
 assert safe_followup["sourceTargetCategories"]==[]
+assert safe_followup["sourceNegativeMemoryMatches"]==2
 assert "never.persist" not in json.dumps(safe_followup)
 assert "sourceChildSha256" not in sanitize_followup_metadata({
     **safe_followup,"profile":"player_response_continuation_v1"})

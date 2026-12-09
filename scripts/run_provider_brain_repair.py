@@ -281,6 +281,7 @@ def attach_cross_wave_player_script_followups(
             generation = value.get("experimentGeneration")
             failure = str(value.get("failureClass") or "").strip().casefold()
             categories = value.get("targetCategories")
+            negative_memory_matches = value.get("negativeMemoryMatches")
             if (
                 failure in {"search_gap", "route_proven_gap", "chain_terminal_gap",
                             "media_extraction_gap", "variant_coverage_gap",
@@ -290,11 +291,14 @@ def attach_cross_wave_player_script_followups(
                 and isinstance(categories, list) and len(categories) <= 3
                 and all(item in {"movie", "tv", "anime"} for item in categories)
                 and len(set(categories)) == len(categories)
+                and type(negative_memory_matches) is int
+                and 0 <= negative_memory_matches <= 10000
             ):
                 raw_hint["sourceFailureClass"] = failure
                 raw_hint["sourceExperimentVariant"] = variant
                 raw_hint["sourceExperimentGeneration"] = generation
                 raw_hint["sourceTargetCategories"] = list(categories)
+                raw_hint["sourceNegativeMemoryMatches"] = negative_memory_matches
             break
         marker["causalSuccessor"] = {
             "profile": "external_player_script_request_bootstrap_v1",

@@ -300,6 +300,8 @@ def merge_summary(
                             handoff_row["preferredSourceExperimentVariant"] = safe_preferred["sourceExperimentVariant"]
                             handoff_row["preferredSourceExperimentGeneration"] = safe_preferred["sourceExperimentGeneration"]
                             handoff_row["preferredSourceTargetCategories"] = list(safe_preferred["sourceTargetCategories"])
+                            if type(safe_preferred.get("sourceNegativeMemoryMatches")) is int:
+                                handoff_row["preferredSourceNegativeMemoryMatches"] = safe_preferred["sourceNegativeMemoryMatches"]
         providers[provider] = handoff_row
 
     return {
