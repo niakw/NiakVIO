@@ -77,6 +77,12 @@ _NETWORK_STAGE_ORDER = {
 _BRAIN_CAUSAL_EVENT_FIELDS = {
     "external_script_candidates_found": ("playerExternalScriptCandidatesFoundCount", "playerExternalScriptCandidatesFoundDelta"),
     "external_script_candidates_empty": ("playerExternalScriptCandidatesEmptyCount", "playerExternalScriptCandidatesEmptyDelta"),
+    "external_script_tags_seen": ("playerExternalScriptTagsSeenCount", "playerExternalScriptTagsSeenDelta"),
+    "external_script_src_missing": ("playerExternalScriptSrcMissingCount", "playerExternalScriptSrcMissingDelta"),
+    "external_script_src_seen": ("playerExternalScriptSrcSeenCount", "playerExternalScriptSrcSeenDelta"),
+    "external_script_url_invalid": ("playerExternalScriptUrlInvalidCount", "playerExternalScriptUrlInvalidDelta"),
+    "external_script_origin_rejected": ("playerExternalScriptOriginRejectedCount", "playerExternalScriptOriginRejectedDelta"),
+    "external_script_duplicate": ("playerExternalScriptDuplicateCount", "playerExternalScriptDuplicateDelta"),
     "external_script_fetch_attempted": ("playerExternalScriptFetchAttemptedCount", "playerExternalScriptFetchAttemptedDelta"),
     "external_script_response_missing": ("playerExternalScriptResponseMissingCount", "playerExternalScriptResponseMissingDelta"),
     "external_script_response_4xx": ("playerExternalScriptResponse4xxCount", "playerExternalScriptResponse4xxDelta"),

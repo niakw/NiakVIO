@@ -29,6 +29,12 @@ const networkObservations = [];
 const BRAIN_CAUSAL_EVENT_OWNERS = new Map([
   ['external_script_candidates_found', 'externalPlayerScriptBootstrap'],
   ['external_script_candidates_empty', 'externalPlayerScriptBootstrap'],
+  ['external_script_tags_seen', 'externalPlayerScriptBootstrap'],
+  ['external_script_src_missing', 'externalPlayerScriptBootstrap'],
+  ['external_script_src_seen', 'externalPlayerScriptBootstrap'],
+  ['external_script_url_invalid', 'externalPlayerScriptBootstrap'],
+  ['external_script_origin_rejected', 'externalPlayerScriptBootstrap'],
+  ['external_script_duplicate', 'externalPlayerScriptBootstrap'],
   ['external_script_fetch_attempted', 'externalPlayerScriptBootstrap'],
   ['external_script_response_missing', 'externalPlayerScriptBootstrap'],
   ['external_script_response_4xx', 'externalPlayerScriptBootstrap'],

@@ -82,6 +82,11 @@ new=results["external_player_script_request_bootstrap_v1"]
 assert not any(row.get("isDirect") is True or row.get("url","").startswith("https://cdn.example/") for row in old["rows"]),old
 assert not any("player.bundle.js" in x["url"] for x in old["calls"]),old
 assert new["causal"].get("external_script_candidates_found",0)>=1,new
+assert new["causal"].get("external_script_tags_seen",0)>=2,new
+assert new["causal"].get("external_script_src_seen",0)>=2,new
+assert new["causal"].get("external_script_origin_rejected",0)>=1,new
+assert new["causal"].get("external_script_src_missing",0)==0,new
+assert new["causal"].get("external_script_url_invalid",0)==0,new
 assert new["causal"].get("external_script_fetch_attempted",0)==1,new
 assert new["causal"].get("external_script_response_2xx",0)==1,new
 assert new["causal"].get("external_script_code_accepted",0)==1,new
