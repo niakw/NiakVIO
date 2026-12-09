@@ -1,0 +1,40 @@
+name: NATIVE - Retained Positive Work Schedule Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/audit_native_retained_positive_schedule.py
+      - .github/workflows/native-retained-positive-schedule-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-retained-positive-schedule-audit-main
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate historical/exact media scheduling boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/native_target_fixture_selection_test.py
+          python3 scripts/audit_native_retained_positive_schedule.py
+      - name: Preserve source-pinned diagnostic (not playback proof)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-retained-positive-work-schedule-${{ github.run_id }}
+          path: native-positive-fixture-schedule-diagnostic.json
+          retention-days: 7
+          if-no-files-found: warn
