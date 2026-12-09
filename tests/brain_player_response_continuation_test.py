@@ -73,13 +73,14 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(url==='https://player.example/api/dom-media')return response(url,'application/json','{"source":"https://cdn.example/token/opaque"}');
   if(url==='https://player.example/assets/reader.js' && process.env.NIAKVIO_LARGE_SCRIPT_CASE){
     const headers=init.headers||{},range=headers.Range||'',mode=process.env.NIAKVIO_LARGE_SCRIPT_CASE;
+    if(!range && (mode==='unknown-length'||mode==='ignored-unknown-length'))return response(url,'application/javascript',code.padEnd(131200,';'),200);
     if(!range)return response(url,'application/javascript','',200,{'content-length':'262144'});
     const code='const e={get:function(){}};e.get("/api/range-bounded");e.get("/login");e.get("https://evil.example/api/unsafe");'+(mode==='utf8-mismatch'?'/*é*/':'');
     const end=(mode==='utf8-mismatch'?code.length:Buffer.byteLength(code))-1;
     if(mode==='short-body')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+(end+7)+'/262144','content-length':String(end+8)});
     if(mode==='declared-length-mismatch')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end)});
     if(mode==='utf8-mismatch')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end+1)});
-    if(mode==='ignored')return response(url,'application/javascript',code,200,{'content-length':String(end+1)});
+    if(mode==='ignored'||mode==='ignored-unknown-length')return response(url,'application/javascript',code,200,{'content-length':String(end+1)});
     if(mode==='invalid-range')return response(url,'application/javascript',code,206,{'content-range':'bytes 1-'+(end+1)+'/262144','content-length':String(end+1)});
     if(mode==='cross-origin')return response('https://evil.example/assets/reader.js','application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end+1)});
     return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end+1)});
@@ -173,7 +174,7 @@ with tempfile.TemporaryDirectory() as directory:
     # from the 128-KiB script limit; an ignored Range, invalid Content-Range,
     # or cross-origin response must not execute a synthesized request.
     large_script_results = {}
-    for mode in ("valid", "ignored", "invalid-range", "cross-origin", "short-body", "declared-length-mismatch", "utf8-mismatch"):
+    for mode in ("valid", "unknown-length", "ignored", "ignored-unknown-length", "invalid-range", "cross-origin", "short-body", "declared-length-mismatch", "utf8-mismatch"):
         cmd = ["node", str(runner_path), str(root / "player_response_continuation_v1.cjs")]
         run = subprocess.run(
             cmd, cwd=ROOT, capture_output=True, text=True, timeout=35,
@@ -189,7 +190,10 @@ with tempfile.TemporaryDirectory() as directory:
                and row["range"] == "bytes=0-131071" and row["redirect"] == "manual"
                for row in valid["calls"]), valid
     assert valid["causal"].get("continuation_external_code_accepted", 0) >= 1, valid
-    for mode in ("ignored", "invalid-range", "cross-origin", "short-body", "declared-length-mismatch", "utf8-mismatch"):
+    no_length = large_script_results["unknown-length"]
+    assert len([row for row in no_length["calls"] if row["url"] == bounded and row["method"] == "GET"]) == 1, no_length
+    assert any(row["url"] == "https://player.example/assets/reader.js" and row["range"] == "bytes=0-131071" for row in no_length["calls"]), no_length
+    for mode in ("ignored", "ignored-unknown-length", "invalid-range", "cross-origin", "short-body", "declared-length-mismatch", "utf8-mismatch"):
         rejected = large_script_results[mode]
         assert not any(row["url"] == bounded for row in rejected["calls"]), (mode, rejected)
         assert not any("evil.example" in row["url"] or row["url"].endswith("/login")
