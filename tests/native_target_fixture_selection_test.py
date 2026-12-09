@@ -134,6 +134,87 @@ with tempfile.TemporaryDirectory() as d:
     assert "historical_fixture_candidates=1" in historical_call.stderr
     assert "historical_proof_reused=false" in historical_call.stderr
 
+    # Archived Retest proof for a work no longer present in the latest
+    # Retest: retain the canonical TMDB work as a test choice ONLY.
+    # This specifically covers the Nakios/The Colony signature.
+    archived_history={
+        "schemaVersion":1,
+        "authority":"historical-exact-bundle-diagnostics-only",
+        "proofAuthority":False, "publicationAuthority":False,
+        "rows":[{
+            "provider":"safe-provider", "lane":"movie",
+            "sourceNiakvioSha":"a"*40, "sourceCensusRunId":"44509646250-retest",
+            "providerArtifactSha256":hashlib.sha256(b"previous-real-parent").hexdigest(),
+            "status":"playable_unverified", "playable":16, "raw":16,
+            "verified":0, "identityReasons":["insufficient_identity_metadata"],
+            "proofAuthority":False, "publicationAuthority":False,
+            "nativePlaybackAuthority":False,
+            "fixture":{"tmdbId":"760873","mediaType":"movie","season":0,"episode":0},
+        }],
+    }
+    history_only_report={"resolved_scope":"explicit","selected_providers":["safe-provider"],"rows":[]}
+    history_only_evidence={
+        "proofAuthority":False,"publicationAuthority":False,
+        "sourceNiakvioSha":"b"*40,"sourceCensusRunId":"123456-retest",
+        "rows":[],
+    }
+    recovered=mod.replay_archived_positive_fixtures(
+        safe_manifest,"safe-provider",manifest_path,archived_history,root=temp,
+    )
+    assert recovered==["colony-2021"],recovered
+    selected,proof=mod.select_with_retest(
+        safe_manifest,"safe-provider",baseline,manifest_path,
+        history_only_report,history_only_evidence,
+        root=temp,retest_history=archived_history,
+    )
+    assert selected==["colony-2021",*baseline] and proof==[],(selected,proof)
+    with_history=temp/"archive.json"
+    with_history.write_text(json.dumps(archived_history),encoding="utf-8")
+    (temp/"retest.json").write_text(json.dumps(history_only_report),encoding="utf-8")
+    (temp/"history-only-evidence.json").write_text(json.dumps(history_only_evidence),encoding="utf-8")
+    on_cli=subprocess.run([
+        sys.executable,str(SCRIPT),"--manifest",str(manifest_path),
+        "--provider","safe-provider",
+        "--fixture",baseline[0],"--fixture",baseline[1],
+        "--retest-results",str(temp/"retest.json"),
+        "--retest-evidence",str(temp/"history-only-evidence.json"),
+        "--retest-history",str(with_history),
+    ],text=True,capture_output=True,check=True)
+    assert on_cli.stdout.splitlines()==selected,on_cli
+    assert "archived_positive_works=1" in on_cli.stderr,on_cli.stderr
+    # Bad historical proof or an ambiguous/contradictory fixture must not
+    # select the archive; no owner-specific heuristics or fake confirmations.
+    invalid=deepcopy(archived_history)
+    invalid["rows"][0]["identityReasons"]=["strong_title_mismatch"]
+    assert mod.replay_archived_positive_fixtures(
+        safe_manifest,"safe-provider",manifest_path,invalid,root=temp,
+    )==[]
+    invalid=deepcopy(archived_history)
+    invalid["rows"][0]["sourceCensusRunId"]="not-attested"
+    assert mod.replay_archived_positive_fixtures(
+        safe_manifest,"safe-provider",manifest_path,invalid,root=temp,
+    )==[]
+    invalid=deepcopy(archived_history)
+    invalid["rows"][0]["nativePlaybackAuthority"]=True
+    assert mod.replay_archived_positive_fixtures(
+        safe_manifest,"safe-provider",manifest_path,invalid,root=temp,
+    )==[]
+    invalid=deepcopy(archived_history)
+    invalid["rows"][0]["fixture"]["tmdbId"]="999999"
+    assert mod.replay_archived_positive_fixtures(
+        safe_manifest,"safe-provider",manifest_path,invalid,root=temp,
+    )==[]
+    invalid=deepcopy(archived_history)
+    invalid["rows"][0]["raw"]=True
+    assert mod.replay_archived_positive_fixtures(
+        safe_manifest,"safe-provider",manifest_path,invalid,root=temp,
+    )==[]
+    invalid=deepcopy(safe_manifest)
+    invalid["scrapers"][0]["enabled"]=False
+    assert mod.replay_archived_positive_fixtures(
+        invalid,"safe-provider",manifest_path,archived_history,root=temp,
+    )==[]
+    # Keep the canonical current Retest CSV/CLI fixture tests unmodified.
     bad_digest=deepcopy(source)
     bad_digest["rows"][0]["providerArtifactSha256"]="0"*64
     baseline_only(evidence=bad_digest)
@@ -185,7 +266,7 @@ node=ROOT/"tests/native_corpus_fixture_resolution_test.cjs"
 subprocess.run(["node",str(node)],cwd=ROOT,check=True)
 suite=(ROOT/"scripts/run_native_corpus_tv_suite.sh").read_text(encoding="utf-8")
 assert "select_native_target_fixtures.py" in suite
-assert "--retest-results" in suite and "--retest-evidence" in suite
+assert "--retest-results" in suite and "--retest-evidence" in suite and "--retest-history" in suite
 assert 'TARGETED_CANONICAL_FILTER=1' in suite
 assert '"$TARGETED_CANONICAL_FILTER" = "1"' in suite
 print("Canonical native fixture and semantic-lane matrix regression passed")
