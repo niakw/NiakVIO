@@ -352,6 +352,26 @@ assert runtime._abstract_observed_value(
 assert runtime._abstract_observed_value(
     "season", "5", context, allow_constant=True
 ) is None, "A query named season must not bind to a different episode"
-print("FIELD_BRAIN_EPISODE_RECIPE_OWNERSHIP S01E01=true S02E05=true path_ambiguity_refused=true")
+# Special season zero is a legitimate series/anime coordinate; the
+# fixture normalizer must retain integer 0 instead of treating it as absent.
+for season, episode in ((0, 1), (0, 0)):
+    context = runtime._fixture_context({"fixture": {
+        "title": "Synthetic Specials", "mediaType": "tv", "tmdbId": "12345",
+        "season": season, "episode": episode,
+    }})
+    assert context["season"] == "0", context
+    assert context["episode"] == str(episode), context
+    route, _ = runtime._observed_route({
+        "proof_url": f"https://demo.example/?season={season}&episode={episode}",
+        "host": "demo.example",
+    }, context)
+    assert route == "/?season={season}&episode={episode}", (season, episode, route)
+    labelled_path, _ = runtime._observed_route({
+        "proof_url": f"https://demo.example/season/{season}/episode/{episode}",
+        "host": "demo.example",
+    }, context)
+    assert labelled_path == "/season/{season}/episode/{episode}", labelled_path
+
+print("FIELD_BRAIN_EPISODE_RECIPE_OWNERSHIP S01E01=true S02E05=true S00E01=true S00E00=true path_ambiguity_refused=true")
 
 print("Brain current-observation request recipe contract passed")

@@ -577,8 +577,11 @@ def _fixture_context(raw_test: dict[str, Any]) -> dict[str, str]:
         "tmdbId": str(fixture.get("tmdbId") or fixture.get("id") or "").strip(),
         "imdbId": str(fixture.get("imdbId") or fixture.get("imdb_id") or "").strip(),
         "year": str(fixture.get("year") or "").strip(),
-        "season": str(fixture.get("season") or "").strip(),
-        "episode": str(fixture.get("episode") or "").strip(),
+        # Season zero is a real specials coordinate, not a missing value.
+        # `or ""` silently erased numeric 0 and prevented any observed
+        # S00E01 request template from being reconstructed.
+        "season": str(fixture.get("season") if fixture.get("season") is not None else "").strip(),
+        "episode": str(fixture.get("episode") if fixture.get("episode") is not None else "").strip(),
         "mediaType": media_type,
     }
 
