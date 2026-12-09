@@ -7,6 +7,8 @@ on:
       - scripts/native_tv_visual_probe.py
       - engine_v2/scripts/diagnose-native-reader.mjs
       - engine_v2/src/native-proof-debt.mjs
+      - scripts/ingest_brain_android_tv_emulator.py
+      - tests/brain_android_tv_emulator_ingest_test.py
       - tests/native_tv_visual_probe_test.py
       - .github/workflows/native-visual-cross-capture-real-replay.yml
   workflow_dispatch:
@@ -148,6 +150,46 @@ jobs:
             'next_tool=source_episode_identity_coordinate '
             'provider_mutation_allowed=false native_playback_authority=false'
           )
+          PY
+      - name: Verify exact Brain visual debt survives safe learning-memory projection
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path.cwd()/'scripts'))
+          from ingest_brain_android_tv_emulator import sanitized_rows
+          report=json.loads(Path('native-cross-capture-brain-diagnosis.json').read_text())
+          projected=sanitized_rows(report)
+          rows=[
+            r for r in projected
+            if r.get('provider')=='french-manga'
+            and r.get('fixture')=='health-anime-95479-s1e1'
+          ]
+          assert len(rows)==1, {
+            'projected_records':len(projected),
+            'matching_rows':len(rows),
+            'raw_debt':report.get('nativeProofDebtTasks',[])[:2],
+            'evidenceComplete':report.get('evidenceComplete'),
+          }
+          debts=[
+            x for x in rows[0].get('nativeProofDebtTasks',[])
+            if x.get('kind')=='missing_media_identity_or_transport_proof'
+          ]
+          assert len(debts)==1,debts
+          debt=debts[0]
+          assert debt['crossCaptureVisualState']=='cross_capture_visible_change_candidate',debt
+          assert debt['blockedStage']=='stream_identity_unverified',debt
+          assert debt['nextEvidenceTool']=='source_episode_identity_coordinate',debt
+          assert debt['providerJsMutationAllowed'] is False
+          assert debt['nativePlaybackAuthority'] is False
+          assert debt['publicationAuthority'] is False
+          assert debt['proofAuthority'] is False
+          assert 'PRIVATE' not in json.dumps(rows)
+          print('FIELD_NATIVE_REAL_BRAIN_MEMORY_JOIN native_source=true '
+                'cross_scene_persistable=true next=source_episode_identity_coordinate '
+                'provider_repair_authority=false native_playback_authority=false')
           PY
       - name: Upload diagnostics without media pixels or signed URLs
         if: always()
