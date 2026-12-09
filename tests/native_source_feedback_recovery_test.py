@@ -50,6 +50,9 @@ if not request["runs"]:
     ]
 rows = mod.validate_request(request)
 assert len(rows) == 6
+refreshed = copy.deepcopy(request)
+refreshed["runs"][1]["expectedNativeReaderStage"] = "hls_ready_identity_unverified"
+assert len(mod.validate_request(refreshed)) == 6
 assert {(x["runId"], x["provider"], x["fixture"], x["sourceSha"]) for x in rows} == set(expected)
 
 def reject(change):
@@ -79,6 +82,7 @@ reject(lambda x: x["runs"][1].__setitem__("sourceSha", x["eventHeadSha"]))
 reject(lambda x: x["runs"][1].__setitem__("provider", "wrong/provider"))
 reject(lambda x: x["runs"][1].__setitem__("fixture", "http://secret.invalid"))
 reject(lambda x: x["runs"][1].__setitem__("fixture", ""))
+reject(lambda x: x["runs"][1].__setitem__("expectedNativeReaderStage", "FULL OK"))
 reject(lambda x: x["runs"][1].__setitem__("provider", ""))
 
 workflow = (ROOT / ".github/workflows/brain-native-positive-feedback-recovery.yml").read_text(encoding="utf-8")
