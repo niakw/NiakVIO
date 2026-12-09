@@ -86,6 +86,10 @@ with tempfile.TemporaryDirectory(prefix="niakvio-fast-child-") as td:
               f"child_exact={got['status']=='restored_sandbox_only'} "
               f"reason={got['reason']} publication=false native_playback=false", flush=True)
         assert not got.get("publicationAuthority")
+        # A nonpublishable generated child must not rewrite either source
+        # bundle in the published baseline copied for the oracle.
+        for row in before_rows:
+            assert sha(stage / row["local_path"]) == row["sha256"], row["canonical_id"]
     for path in MANIFESTS:
         assert sha(ROOT/path) == before[path], path
 if failures:
