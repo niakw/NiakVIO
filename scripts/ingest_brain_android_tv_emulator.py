@@ -800,6 +800,11 @@ def retain_native_history_families(rows: list[dict[str, Any]]) -> list[dict[str,
         observed_keys.add(key)
         unique.append(row)
 
+    # Base the recency decision on the immutable native run number, rather
+    # than reversing an already-reversed prior ledger. The old alternating
+    # reversal silently re-aged source-pinned witnesses across repeated merges.
+    unique.sort(key=lambda row: -int(row["nativeRunId"]))
+
     # Keep one representative for each distinctive observed family. Prioritize
     # causal anomalies so a genuinely rare error survives after a large cohort
     # of generic zeros. The stable original order is used for ties.
