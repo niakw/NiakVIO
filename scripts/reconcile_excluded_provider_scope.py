@@ -51,7 +51,7 @@ def store(path: str, data: dict[str, Any], *, apply: bool) -> None:
 def monotonic_exclusion_updated_at(previous: object, exclusion_date: str = "2026-12-02") -> str:
     """An old product-scope exclusion cannot roll back newer lifecycle state."""
     candidate = str(previous or "").strip()
-    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", candidate):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", candidate):
         return exclusion_date
     try:
         from datetime import date
