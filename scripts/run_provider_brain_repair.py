@@ -186,6 +186,9 @@ def attach_cross_wave_player_script_followups(
     for provider, record in captured.items():
         if not isinstance(record, dict):
             continue
+        def skip(reason: str) -> None:
+            # Enum only. Never log observed URLs, JS, headers or requests.
+            print(f"FIELD_PROVIDER_BRAIN_EXACT_CAUSAL_SKIP provider={provider} reason={reason} publication=false", flush=True)
         candidate = record.get("candidate")
         payload = record.get("bytes")
         raw_hint = preferred_handoffs.get(provider)
@@ -196,9 +199,11 @@ def attach_cross_wave_player_script_followups(
             or raw_hint.get("proofAuthority") is not False
             or raw_hint.get("publicationAuthority") is not False
         ):
+            skip("untrusted_source_handoff")
             continue
         hint = sanitize_followup_metadata(raw_hint)
         if not isinstance(candidate, dict) or not isinstance(payload, (bytes, bytearray)) or not hint:
+            skip("missing_executed_child_or_sanitized_handoff")
             continue
         if (
             hint.get("profile") != "external_player_script_request_bootstrap_v1"
@@ -210,9 +215,11 @@ def attach_cross_wave_player_script_followups(
             or hint.get("proofAuthority") is True
             or hint.get("publicationAuthority") is True
         ):
+            skip("player_script_signature_unqualified")
             continue
         source_profile = str(hint.get("sourceProfile") or "").strip().casefold()
         if not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", source_profile):
+            skip("invalid_source_profile")
             continue
         counts = (
             "successfulPlayerResponseCount",
@@ -221,18 +228,22 @@ def attach_cross_wave_player_script_followups(
             "playerScriptResourceDelta",
         )
         if any(type(hint.get(key)) is not int or not 0 < hint[key] <= 100000 for key in counts):
+            skip("nonpositive_player_or_script_delta")
             continue
         if (
             type(hint.get("externalScriptBootstrapRequestCount")) is not int
             or hint["externalScriptBootstrapRequestCount"] != 0
             or hint["playerScriptResourceDelta"] > hint["playerScriptResourceCount"]
         ):
+            skip("script_bootstrap_already_executed_or_invalid")
             continue
         digest = hashlib.sha256(bytes(payload)).hexdigest()
         if str(candidate.get("sha256") or "").casefold() != digest:
+            skip("executed_child_sha_drift")
             continue
         marker = candidate.get("brain_cross_wave_exploration_parent")
         if not isinstance(marker, dict) or marker.get("sandboxOnly") is not True:
+            skip("missing_sandbox_source_marker")
             continue
         history = candidate.get("brain_exploration_history")
         matches = []
@@ -265,6 +276,15 @@ def attach_cross_wave_player_script_followups(
                 continue
             matches.append(event)
         if len(matches) != 1:
+            source_events = [event for event in (history or []) if isinstance(event, dict)
+                             and event.get("profile") == source_profile]
+            # Identity, script-location and counter mismatches are separated
+            # by the next source-evidence run without exposing private fields.
+            residual_identity = any(type(event.get("identity_contradictions_after")) is int
+                                    and event["identity_contradictions_after"] != 0
+                                    for event in source_events)
+            skip("unresolved_identity_contradictions" if residual_identity
+                 else "no_unique_source_exploration_network_match")
             continue
         generated = [
             row for row in diagnostics
@@ -284,9 +304,11 @@ def attach_cross_wave_player_script_followups(
             and row.get("repairSha256") == digest
         ]
         if len(generated) != 1 or len(explored) != 1:
+            skip("no_unique_generated_and_explored_child")
             continue
         round_number = generated[0].get("round")
         if type(round_number) is not int or not 1 <= round_number <= 5 or explored[0].get("round") != round_number:
+            skip("source_round_drift")
             continue
         generated_parent = str(generated[0].get("parentSha256") or "").strip().casefold()
         runtime_repair = candidate.get("runtime_repair")
@@ -296,6 +318,7 @@ def attach_cross_wave_player_script_followups(
         )
         if (not re.fullmatch(r"[a-f0-9]{64}", generated_parent)
                 or runtime_parent != generated_parent):
+            skip("source_parent_sha_drift")
             continue
         raw_hint["sourceParentSha256"] = generated_parent
         raw_hint["sourceChildSha256"] = digest
