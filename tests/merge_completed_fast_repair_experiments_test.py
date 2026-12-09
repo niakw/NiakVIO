@@ -56,6 +56,7 @@ by_provider = {r["providerId"]: r for r in merged["entries"]}
 assert set(by_provider) == {"alpha", "beta"}, (counts, by_provider)
 assert by_provider["alpha"]["lastOutcome"] == "accepted", by_provider
 assert by_provider["alpha"]["successes"] == 2, by_provider
+assert by_provider["alpha"]["consecutiveFailures"] == 0, by_provider
 assert by_provider["beta"]["lastOutcome"] == "rejected", by_provider
 assert counts["accepted"] == 2 and counts["sourceNewExecuted"] == 2, counts
 assert counts["selected"] == 7 and counts["eligible"] == 6, counts
