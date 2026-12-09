@@ -263,6 +263,7 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "nativeRuntimeUnattributedHttpClasses": [],
                 "nativeRuntimeResourceKindHints": [],
                 "nativeRuntimeResponseShapeHints": [],
+                "nativeRuntimeResponseHintPairs": [],
                 "nativeExtractionZeroObserved": False,
                 "nativeExtractionPositiveObserved": False,
                 "nativeExtractionReturnedCount": 0,
@@ -461,6 +462,25 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             value = str(raw.get(raw_key) or "")
             if value in allowed and value not in row[field] and len(row[field]) < 8:
                 row[field].append(value)
+        # Preserve *same-event* co-occurrence. Independent flat lists cannot
+        # distinguish an HTML search page from an HLS playlist on a different
+        # request and must never be treated as a proved request-stage chain.
+        kind = raw.get("resourceKindHint")
+        shape = raw.get("responseShapeHint")
+        http_class = raw.get("httpClass")
+        if (raw.get("phase") == "fetch_status"
+                and kind in NATIVE_RUNTIME_RESOURCE_HINTS
+                and shape in NATIVE_RUNTIME_RESPONSE_SHAPES
+                and http_class in NATIVE_RUNTIME_HTTP_CLASSES
+                and (kind != "unknown" or shape != "unknown")):
+            hint = {
+                "httpClass": http_class,
+                "resourceKindHint": kind,
+                "responseShapeHint": shape,
+            }
+            if (hint not in row["nativeRuntimeResponseHintPairs"]
+                    and len(row["nativeRuntimeResponseHintPairs"]) < 12):
+                row["nativeRuntimeResponseHintPairs"].append(hint)
 
     # Provider-runtime fetch sequence can reveal that the same HLS root was
     # consumed successfully and then forbidden on a later pre-player request.
@@ -744,6 +764,7 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             row["quickJsReturned"] = 0
             row["nativeRuntimeResourceKindHints"] = []
             row["nativeRuntimeResponseShapeHints"] = []
+            row["nativeRuntimeResponseHintPairs"] = []
             row["nativeExtractionZeroObserved"] = False
             row["nativeExtractionPositiveObserved"] = False
             row["nativeExtractionReturnedCount"] = 0
@@ -778,6 +799,9 @@ def causal_reader_history_family(row: dict[str, Any]) -> tuple[Any, ...]:
         tuple(row.get("nativeRuntimeUnattributedHttpClasses") or []),
         tuple(row.get("nativeRuntimeResourceKindHints") or []),
         tuple(row.get("nativeRuntimeResponseShapeHints") or []),
+        tuple(sorted((x["httpClass"], x["resourceKindHint"], x["responseShapeHint"])
+                     for x in row.get("nativeRuntimeResponseHintPairs") or []
+                     if isinstance(x, dict))),
         tuple(row.get("quickJsErrors") or []),
         tuple(row.get("quickJsPhases") or []),
         tuple(row.get("nativeSourceScriptShapePatterns") or []),
@@ -938,6 +962,18 @@ def merge(previous: dict[str, Any], reports: list[dict[str, Any]], *,
                 x for x in (record.get("nativeRuntimeResponseShapeHints") or [])
                 if x in NATIVE_RUNTIME_RESPONSE_SHAPES
             ][:8],
+            "nativeRuntimeResponseHintPairs": [
+                {
+                    "httpClass": x["httpClass"],
+                    "resourceKindHint": x["resourceKindHint"],
+                    "responseShapeHint": x["responseShapeHint"],
+                }
+                for x in (record.get("nativeRuntimeResponseHintPairs") or [])[:12]
+                if isinstance(x, dict)
+                and x.get("httpClass") in NATIVE_RUNTIME_HTTP_CLASSES
+                and x.get("resourceKindHint") in NATIVE_RUNTIME_RESOURCE_HINTS
+                and x.get("responseShapeHint") in NATIVE_RUNTIME_RESPONSE_SHAPES
+            ],
             "nativeExtractionZeroObserved": record.get("nativeExtractionZeroObserved") is True,
             "nativeExtractionPositiveObserved": record.get("nativeExtractionPositiveObserved") is True,
             "nativeExtractionReturnedCount": safe_count(record.get("nativeExtractionReturnedCount"))
