@@ -170,6 +170,19 @@ def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
         safe_fields = sanitize_player_response_fields(value.get(field))
         if safe_fields:
             out[field] = safe_fields
+    # Only content-addressed, non-executable metadata is transferable. An
+    # actual Learning sandbox must re-create and verify these exact bytes.
+    if profile == PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE and source:
+        parent = str(value.get("sourceParentSha256") or "").strip().casefold()
+        child = str(value.get("sourceChildSha256") or "").strip().casefold()
+        round_number = value.get("sourceChildRound")
+        if (re.fullmatch(r"[a-f0-9]{64}", parent)
+                and re.fullmatch(r"[a-f0-9]{64}", child)
+                and parent != child
+                and type(round_number) is int and 1 <= round_number <= 5):
+            out["sourceParentSha256"] = parent
+            out["sourceChildSha256"] = child
+            out["sourceChildRound"] = round_number
     return out
 
 

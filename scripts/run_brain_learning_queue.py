@@ -51,6 +51,7 @@ from brain_repair_runtime import (
     strategy_causal_exercise_observed,
     strategy_successor_handoff_authorized,
 )
+from restore_fast_player_frontier import restore_exact_fast_player_parent
 from brain_source_family_state import (
     RESOLVER_CONTRACT,
     RESOLVER_FAILURE_CLASS,
@@ -4002,6 +4003,33 @@ def main() -> int:
                     handoff_profile = str(handoff_row.get("preferredProfile") or "").strip().casefold()
                     handoff_failure = str(handoff_row.get("preferredFailureClass") or "").strip().casefold()
                     handoff_reason = str(handoff_row.get("preferredReason") or "").strip().casefold()
+                    # A published-only Learning baseline cannot execute a
+                    # script-fetch successor if its Fast exploratory parent
+                    # was the bytecode that actually reached the player.
+                    # Recreate it once by content SHA, never trust metadata
+                    # alone or silently declare the previous HTML replayed.
+                    if attempts_this_phase == 0 and not request_contract_replay and not resolver_replay:
+                        exact_parent = restore_exact_fast_player_parent(
+                            stage, full_registry_path, provider_id, handoff_row,
+                        )
+                        if exact_parent["status"] == "restored_sandbox_only":
+                            full_registry = load_json(full_registry_path, {})
+                            write_json(target_path, targeted_registry(full_registry, provider_id))
+                            print(
+                                "FIELD_BRAIN_FAST_EXACT_CHILD_RECREATED "
+                                f"provider={provider_id} "
+                                f"parent={exact_parent['parentSha256'][:12]} "
+                                f"child={exact_parent['childSha256'][:12]} "
+                                "baseline_retest_required=true publication=false",
+                                flush=True,
+                            )
+                        elif handoff_row.get("preferredSourceChildSha256"):
+                            print(
+                                "FIELD_BRAIN_FAST_EXACT_CHILD_UNAVAILABLE "
+                                f"provider={provider_id} reason={exact_parent['reason']} "
+                                "publication=false",
+                                flush=True,
+                            )
                     handoff_valid = bool(
                         re.fullmatch(r"[a-z][a-z0-9_]{0,95}", handoff_profile)
                         and re.fullmatch(r"[a-z][a-z0-9_]{0,95}", handoff_failure)

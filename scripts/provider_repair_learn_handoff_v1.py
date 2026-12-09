@@ -276,6 +276,20 @@ def merge_summary(
                 digest = current_sha256(root or SCRIPT_DIR.parent, provider)
                 if digest == observed:
                     handoff_row["sourceProviderArtifactSha256"] = digest
+                    raw_preferred = preferred.get(provider) if isinstance(preferred, dict) else None
+                    safe_preferred = sanitize_followup_metadata(raw_preferred)
+                    # Cross-run executable provenance only if the generated
+                    # child was directly derived from still-published bytes.
+                    # A second-generation child requires a separate chain.
+                    if (
+                        safe_preferred.get("profile") == "external_player_script_request_bootstrap_v1"
+                        and safe_preferred.get("sourceParentSha256") == digest
+                        and re.fullmatch(r"[a-f0-9]{64}", str(safe_preferred.get("sourceChildSha256") or ""))
+                        and type(safe_preferred.get("sourceChildRound")) is int
+                    ):
+                        handoff_row["preferredSourceParentSha256"] = digest
+                        handoff_row["preferredSourceChildSha256"] = safe_preferred["sourceChildSha256"]
+                        handoff_row["preferredSourceChildRound"] = safe_preferred["sourceChildRound"]
         providers[provider] = handoff_row
 
     return {

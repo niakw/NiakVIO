@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Recreate one source-pinned Fast player-frontier child, never publish it.
+
+Only a deterministic, SHA-identical reconstruction from still-published bytes
+can become a Learning sandbox baseline. Network/player proof must be retested.
+No provider or manifest production file is written.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any, Callable
+
+PROVIDER_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,95}$")
+DIGEST = re.compile(r"^[a-f0-9]{64}$")
+PROFILE = re.compile(r"^[a-z][a-z0-9_]{0,95}$")
+
+
+def restore_exact_fast_player_parent(
+    stage: Path,
+    registry_path: Path,
+    provider: str,
+    handoff: dict[str, Any],
+    *,
+    creator: Callable[..., tuple[dict[str, Any] | None, str | None]] | None = None,
+) -> dict[str, Any]:
+    """Fail closed on stale provenance, bytes drift, or mismatched generated JS."""
+    provider = str(provider or "").strip().casefold().replace("_", "-")
+    result: dict[str, Any] = {"status": "not_restored", "reason": "unqualified"}
+    if not PROVIDER_ID.fullmatch(provider) or not isinstance(handoff, dict):
+        return result
+    parent_sha = str(handoff.get("sourceProviderArtifactSha256") or "").strip().casefold()
+    source_parent = str(handoff.get("preferredSourceParentSha256") or "").strip().casefold()
+    child_sha = str(handoff.get("preferredSourceChildSha256") or "").strip().casefold()
+    profile = str(handoff.get("preferredSourceProfile") or "").strip().casefold()
+    round_number = handoff.get("preferredSourceChildRound")
+    if not (
+        handoff.get("owner") == "LEARN"
+        and handoff.get("status") == "pending"
+        and handoff.get("sourceLane") == "FAST_REPAIR"
+        and handoff.get("reason") in {"brain-strategy-exhausted", "brain-unresolved"}
+        and handoff.get("publicationAllowed") is False
+        and handoff.get("proofAuthority") is not True
+        and handoff.get("nativePlaybackAuthority") is not True
+        and handoff.get("preferredProfile") == "external_player_script_request_bootstrap_v1"
+        and handoff.get("preferredFailureClass") == "media_extraction_gap"
+        and handoff.get("preferredReason") == "player_html_has_unfetched_same_origin_script_resources"
+        and DIGEST.fullmatch(parent_sha)
+        and source_parent == parent_sha
+        and DIGEST.fullmatch(child_sha)
+        and child_sha != parent_sha
+        and PROFILE.fullmatch(profile)
+        and type(round_number) is int and 1 <= round_number <= 5
+        and re.fullmatch(r"[a-f0-9]{40}", str(handoff.get("sourceCensusSha") or ""))
+        and str(handoff.get("sourceCensusRunId") or "").strip()
+        and re.fullmatch(r"[0-9]+", str(handoff.get("lastRepairRunId") or ""))
+    ):
+        return result
+    stage = stage.resolve()
+    registry_path = registry_path.resolve()
+    if registry_path != stage / "candidates.json" or not registry_path.is_file():
+        return {**result, "reason": "invalid_registry"}
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    rows = registry.get("candidates") if isinstance(registry, dict) else None
+    if not isinstance(rows, list):
+        return {**result, "reason": "invalid_registry"}
+    indices = [
+        i for i, row in enumerate(rows)
+        if isinstance(row, dict)
+        and str(row.get("canonical_id") or row.get("upstream_id") or "").strip().casefold().replace("_", "-") == provider
+    ]
+    if len(indices) != 1:
+        return {**result, "reason": "provider_scope_mismatch"}
+    index = indices[0]
+    published = rows[index]
+    local = str(published.get("local_path") or "")
+    original = (stage / local).resolve()
+    try:
+        original.relative_to((stage / "providers").resolve())
+    except ValueError:
+        return {**result, "reason": "unsafe_parent_path"}
+    if not original.is_file():
+        return {**result, "reason": "missing_published_bytes"}
+    observed = hashlib.sha256(original.read_bytes()).hexdigest()
+    if observed != parent_sha or str(published.get("sha256") or "").casefold() != observed:
+        return {**result, "reason": "published_byte_drift"}
+    if creator is None:
+        from runtime_repair import create_repair_candidate
+        creator = create_repair_candidate
+    generated, reason = creator(stage, published, profile, round_number)
+    if not isinstance(generated, dict):
+        return {**result, "reason": "generation_unavailable"}
+    generated_local = (stage / str(generated.get("local_path") or "")).resolve()
+    try:
+        generated_local.relative_to((stage / "providers" / "runtime-repairs").resolve())
+        safe_to_delete = generated_local != original
+    except ValueError:
+        safe_to_delete = False
+    def reject(why: str) -> dict[str, Any]:
+        if safe_to_delete and generated_local.is_file():
+            generated_local.unlink()
+        return {**result, "reason": why}
+    if not safe_to_delete or not generated_local.is_file():
+        return reject("unsafe_generated_path")
+    actual_child = hashlib.sha256(generated_local.read_bytes()).hexdigest()
+    provenance = generated.get("runtime_repair")
+    if not isinstance(provenance, dict):
+        return reject("missing_generated_provenance")
+    if (
+        actual_child != child_sha
+        or str(generated.get("sha256") or "").casefold() != child_sha
+        or str(provenance.get("parent_sha256") or "").casefold() != parent_sha
+        or str(provenance.get("profile") or "").casefold() != profile
+        or provenance.get("round") != round_number
+        or str(generated.get("canonical_id") or generated.get("upstream_id") or "").casefold().replace("_", "-") != provider
+        or generated.get("provider_base_change_authorized") is True
+    ):
+        return reject("generated_child_sha_or_provenance_mismatch")
+    child = copy.deepcopy(generated)
+    child["key"] = published.get("key")
+    child["learning_exact_fast_parent"] = {
+        "sourceRunId": str(handoff.get("lastRepairRunId")),
+        "sourceChildSha256": child_sha,
+        "sourceParentSha256": parent_sha,
+        "sourceProfile": profile,
+        "sandboxOnly": True,
+        "requiresBaselineRetest": True,
+        "proofAuthority": False,
+        "publicationAuthority": False,
+        "nativePlaybackAuthority": False,
+    }
+    registry["candidates"][index] = child
+    registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {"status": "restored_sandbox_only", "reason": "exact_recreated_child", "provider": provider,
+            "parentSha256": parent_sha, "childSha256": child_sha, "requiresBaselineRetest": True,
+            "proofAuthority": False, "publicationAuthority": False}

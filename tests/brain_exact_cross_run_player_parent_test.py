@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Proof that Fast->Learning never substitutes stale or unproven child bytes."""
+from __future__ import annotations
+import hashlib
+import json
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+from restore_fast_player_frontier import restore_exact_fast_player_parent
+from brain_causal_followup import sanitize_followup_metadata
+
+with TemporaryDirectory() as td:
+    stage=Path(td)/"stage"
+    (stage/"providers").mkdir(parents=True)
+    source=stage/"providers"/"example.js"
+    source.write_text("// published safe provider\n",encoding="utf-8")
+    parent_sha=hashlib.sha256(source.read_bytes()).hexdigest()
+    generated_bytes=b"// deterministic generated player prerequisite\n"
+    child_sha=hashlib.sha256(generated_bytes).hexdigest()
+    registry_path=stage/"candidates.json"
+    baseline={"candidates":[{"canonical_id":"example","key":"published:example",
+                 "sha256":parent_sha,"local_path":"providers/example.js"}]}
+    registry_path.write_text(json.dumps(baseline),encoding="utf-8")
+    safe=dict(owner="LEARN",status="pending",sourceLane="FAST_REPAIR",reason="brain-strategy-exhausted",
+              publicationAllowed=False,preferredProfile="external_player_script_request_bootstrap_v1",
+              preferredFailureClass="media_extraction_gap",
+              preferredReason="player_html_has_unfetched_same_origin_script_resources",
+              preferredSourceProfile="adaptive_runtime_recovery",
+              sourceProviderArtifactSha256=parent_sha,preferredSourceParentSha256=parent_sha,
+              preferredSourceChildSha256=child_sha,preferredSourceChildRound=1,
+              sourceCensusSha="f"*40,sourceCensusRunId="48306329055",lastRepairRunId="48306329055")
+    calls=[]
+    def creator(root, candidate, profile, round_number):
+        calls.append((profile,round_number,candidate["sha256"]))
+        target=root/"providers"/"runtime-repairs"/"example-child.js"
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(generated_bytes)
+        return ({**candidate,"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),
+                 "local_path":str(target.relative_to(root)),"runtime_repair":{
+                     "profile":profile,"round":round_number,"parent_sha256":candidate["sha256"]}},None)
+    restored=restore_exact_fast_player_parent(stage,registry_path,"example",safe,creator=creator)
+    assert restored["status"]=="restored_sandbox_only",restored
+    assert restored["proofAuthority"] is False and restored["publicationAuthority"] is False
+    assert restored["requiresBaselineRetest"] is True
+    assert calls==[("adaptive_runtime_recovery",1,parent_sha)]
+    assert source.read_bytes()==b"// published safe provider\n"
+    child=json.loads(registry_path.read_text())["candidates"][0]
+    assert child["sha256"]==child_sha and child["key"]=="published:example"
+    assert child["learning_exact_fast_parent"]["publicationAuthority"] is False
+    assert "brain_exploration_parent" not in child, "Do not invent retested exploration authority"
+    def reset():
+        registry_path.write_text(json.dumps(baseline),encoding="utf-8")
+        calls.clear()
+    for changed in (
+        {"sourceProviderArtifactSha256":"a"*64},
+        {"preferredSourceParentSha256":"a"*64},
+        {"preferredSourceChildRound":0},
+        {"preferredSourceChildRound":True},
+        {"preferredSourceProfile":"https://unsafe.example"},
+        {"publicationAllowed":True},
+        {"proofAuthority":True},
+        {"nativePlaybackAuthority":True},
+        {"sourceCensusSha":""},
+        {"lastRepairRunId":"oops"},
+        {"preferredProfile":"unrelated_v1"},
+        {"preferredSourceChildSha256":"0"*64},
+    ):
+        reset()
+        result=restore_exact_fast_player_parent(stage,registry_path,"example",{**safe,**changed},creator=creator)
+        assert result["status"]=="not_restored",(changed,result)
+        assert json.loads(registry_path.read_text())==baseline
+        if changed.get("preferredSourceChildSha256") == "0"*64:
+            assert not (stage/"providers"/"runtime-repairs"/"example-child.js").exists()
+    reset()
+    source.write_text("// changed published provider\n")
+    drift=restore_exact_fast_player_parent(stage,registry_path,"example",safe,creator=creator)
+    assert drift["reason"]=="published_byte_drift"
+    assert not calls and json.loads(registry_path.read_text())==baseline
+
+safe_followup=sanitize_followup_metadata({
+    "profile":"external_player_script_request_bootstrap_v1",
+    "failureClass":"media_extraction_gap",
+    "reason":"player_html_has_unfetched_same_origin_script_resources",
+    "sourceProfile":"adaptive_runtime_recovery",
+    "sourceChildSha256":"b"*64,
+    "sourceParentSha256":"a"*64,
+    "sourceChildRound":1,
+    "url":"https://never.persist.invalid/path?secret=1",
+})
+assert safe_followup["sourceChildSha256"]=="b"*64
+assert safe_followup["sourceParentSha256"]=="a"*64
+assert safe_followup["sourceChildRound"]==1
+assert "never.persist" not in json.dumps(safe_followup)
+assert "sourceChildSha256" not in sanitize_followup_metadata({
+    **safe_followup,"profile":"player_response_continuation_v1"})
+print("brain cross-run exact player parent sandbox restore contract passed")

@@ -247,8 +247,20 @@ def attach_cross_wave_player_script_followups(
         if len(generated) != 1 or len(explored) != 1:
             continue
         round_number = generated[0].get("round")
-        if type(round_number) is not int or round_number <= 0 or explored[0].get("round") != round_number:
+        if type(round_number) is not int or not 1 <= round_number <= 5 or explored[0].get("round") != round_number:
             continue
+        generated_parent = str(generated[0].get("parentSha256") or "").strip().casefold()
+        runtime_repair = candidate.get("runtime_repair")
+        runtime_parent = (
+            str(runtime_repair.get("parent_sha256") or "").strip().casefold()
+            if isinstance(runtime_repair, dict) else ""
+        )
+        if (not re.fullmatch(r"[a-f0-9]{64}", generated_parent)
+                or runtime_parent != generated_parent):
+            continue
+        raw_hint["sourceParentSha256"] = generated_parent
+        raw_hint["sourceChildSha256"] = digest
+        raw_hint["sourceChildRound"] = round_number
         marker["causalSuccessor"] = {
             "profile": "external_player_script_request_bootstrap_v1",
             "failureClass": "media_extraction_gap",
