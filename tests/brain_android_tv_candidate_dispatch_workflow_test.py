@@ -100,7 +100,7 @@ assert '      actions: write' in workflow[workflow.index("  recover-missed-candi
 # Negative verdicts must be routed on their original official-TV source bytes,
 # with only the exact CI-validated Brain gitlink. No provider retry on this path.
 for needle in (
-    'ref: ${{ env.NATIVE_SOURCE_SHA }}',
+    'ref: ${{ steps.prior_tv.outputs.source_sha }}',
     'ref: ${{ steps.brain_pin.outputs.sha }}',
     "automation/brain-pinned-source.json",
     "Resolve source-pinned pre-candidate observation for negative learning",
