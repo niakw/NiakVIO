@@ -31,6 +31,7 @@ from brain_network_memory import response_field_token
 from brain_repair_runtime import (
     STRATEGY_EXECUTION_PROOF,
     strategy_causal_exercise_observed,
+    strategy_successor_handoff_authorized,
 )
 from repair_identity_gate import automatic_repair_identity_gate
 from runtime_repair import (
@@ -525,14 +526,26 @@ def compare_causally_exercised_exploration_progress(
         return ok, reason
     plan = candidate.get("brain_repair_plan") or {}
     plan = plan if isinstance(plan, dict) else {}
+    summary = sanitized_network_execution_summary(selected_result)
+    delta = sanitized_network_execution_delta(parent_result, selected_result)
+    failure = str(plan.get("failureClass") or "")
     exercised = strategy_causal_exercise_observed(
-        profile,
-        sanitized_network_execution_summary(selected_result),
-        sanitized_network_execution_delta(parent_result, selected_result),
-        failure_class=str(plan.get("failureClass") or ""),
+        profile, summary, delta, failure_class=failure,
     )
-    if exercised is True:
+    successor = strategy_successor_handoff_authorized(
+        profile, summary, delta, failure_class=failure,
+    )
+    # A player-continuation Bloc can successfully execute extracted script
+    # rows WITHOUT emitting a single role-attributed continuation request.
+    # This is real internal execution evidence, not an authorized transition
+    # to another player/terminal strategy. The actual 67movies Learning
+    # artifact had 4 external rows executed and 0 continuation requests.
+    # Do not mark the Bloc unexercised or debit it as a functional negative:
+    # hold this intermediary frontier until a discriminating request is seen.
+    if successor is True:
         return ok, reason
+    if exercised is True:
+        return False, "exploration_strategy_successor_unproven"
     return (
         False,
         "exploration_strategy_not_exercised"

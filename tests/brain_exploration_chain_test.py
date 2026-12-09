@@ -384,6 +384,44 @@ assert deep_loop.compare_causally_exercised_exploration_progress(
 assert deep_loop.compare_causally_exercised_exploration_progress(
     old_search,bootstrap_not_exercised,safe_frontier
 ) == (False,"exploration_strategy_not_exercised")
+# Artifact-level 67movies oracle: archived Learning #48196398345 contains
+# playerContinuationExternalRowExecutedCount=4 while
+# playerContinuationRequestCount=0. The installed Brain registry correctly
+# says this Bloc WAS internally exercised but the NEXT causal transition
+# cannot be authorized. The old Deep over-promoted both generic player HTML
+# and this internal-only scripted execution to a successor child.
+real_internal_only=result("no_streams",100,[
+    {"status":200,"infrastructure":False,"stage":"search"},
+    {"status":200,"infrastructure":False,"stage":"player"},
+])
+real_internal_only["tests"][0]["brain_causal_events"]={
+    "continuation_external_row_executed":4,
+}
+internal_summary=deep_loop.sanitized_network_execution_summary(real_internal_only)
+internal_delta=deep_loop.sanitized_network_execution_delta(
+    old_search,real_internal_only)
+assert internal_summary["playerContinuationExternalRowExecutedCount"]==4
+assert internal_summary["playerContinuationRequestCount"]==0
+assert deep_loop.strategy_causal_exercise_observed(
+    "player_response_continuation_v1", internal_summary, internal_delta,
+    failure_class="media_extraction_gap",
+) is True
+assert deep_loop.strategy_successor_handoff_authorized(
+    "player_response_continuation_v1", internal_summary, internal_delta,
+    failure_class="media_extraction_gap",
+) is False
+assert deep_loop.compare_causally_exercised_exploration_progress(
+    old_search,not_exercised,real_internal_only
+) == (False,"exploration_strategy_successor_unproven")
+assert deep_loop.choose_repair_variant(
+    old_search,[(not_exercised,real_internal_only)],exploration_chain_enabled=True
+)[2]=="rejected_best_raw_quality"
+assert deep_loop.choose_repair_variant(
+    old_search,[
+        (not_exercised,real_internal_only),
+        (dict(not_exercised,key="cont:actual-network"),exercised_continuation),
+    ],exploration_chain_enabled=True,
+)[0]["key"]=="cont:actual-network"
 assert deep_loop.compare_causally_exercised_exploration_progress(
     old_search,not_exercised,exercised_continuation
 )[0] is True
