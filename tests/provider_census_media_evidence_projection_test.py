@@ -106,13 +106,13 @@ with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
     for rel, records in {
         "manifest.json": [
-            {"id": "movie-active", "enabled": True},
+            {"id": "MOVIE-ACTIVE", "enabled": True},
             {"id": "not-enabled", "enabled": False},
             {"id": "truthy-but-not-boolean", "enabled": "true"},
         ],
-        "vf/manifest.json": [{"id": "vf-active", "enabled": True}],
+        "vf/manifest.json": [{"id": "VF-ACTIVE", "enabled": True}],
         "no-anime/manifest.json": [{"id": "movie-active", "enabled": True}],
-        "vf-no-anime/manifest.json": [{"id": "vf-active", "enabled": True}],
+        "vf-no-anime/manifest.json": [{"id": "VF-ACTIVE", "enabled": True}],
     }.items():
         target = root / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -132,6 +132,24 @@ md = render(report, run_id="controlled", sha="a"*40, authority_status=authority)
 assert "Last-observed transport-positive media: **3 active providers**" in md
 assert "identity/native proof pending: **2 providers**" in md
 assert "These counts are NOT new repairs or native decoded playback" in md
+from render_provider_census_status_from_state import render as render_projected_state
+visible = render_projected_state({
+    "schemaVersion": 3,
+    "runId": "controlled",
+    "triggerSha": "a" * 40,
+    "counts": {},
+    "providers": list(by.values()),
+    "mediaEvidence": production,
+    "symptomaticProviders": [],
+    "repairQueue": [],
+    "lifecycleDisabledQueue": ["disabled"],
+    "authorityRediscoveryQueue": [],
+})
+assert "| Media observed lanes | Identity pending lanes |" in visible
+mixed_line = next(line for line in visible.splitlines() if "| **mixed** |" in line)
+assert "| movie | movie |" in mixed_line, mixed_line
+assert "manifest-enabled FULL OK: **1**" in visible, visible
+assert "Non-disabled Census positive (including off-manifest): **4**" in visible
 print("FIELD_CENSUS_MEDIA_EVIDENCE_LEDGER "
       "transport_positive=4 fresh=3 identity_pending=3 "
       "mixed_lane_preserved=true disabled_excluded=true "
