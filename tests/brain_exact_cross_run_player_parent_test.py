@@ -31,6 +31,9 @@ with TemporaryDirectory() as td:
               preferredSourceProfile="adaptive_runtime_recovery",
               sourceProviderArtifactSha256=parent_sha,preferredSourceParentSha256=parent_sha,
               preferredSourceChildSha256=child_sha,preferredSourceChildRound=1,
+              preferredSourceFailureClass="chain_terminal_gap",
+              preferredSourceExperimentVariant=0,preferredSourceExperimentGeneration=1,
+              preferredSourceTargetCategories=[],
               sourceCensusSha="f"*40,sourceCensusRunId="48306329055",lastRepairRunId="48306329055")
     calls=[]
     def creator(root, candidate, profile, round_number):
@@ -59,6 +62,11 @@ with TemporaryDirectory() as td:
         {"preferredSourceParentSha256":"a"*64},
         {"preferredSourceChildRound":0},
         {"preferredSourceChildRound":True},
+        {"preferredSourceFailureClass":"https://unsafe.example"},
+        {"preferredSourceExperimentVariant":True},
+        {"preferredSourceExperimentVariant":5},
+        {"preferredSourceExperimentGeneration":0},
+        {"preferredSourceTargetCategories":["unknown"]},
         {"preferredSourceProfile":"https://unsafe.example"},
         {"publicationAllowed":True},
         {"proofAuthority":True},
@@ -88,11 +96,19 @@ safe_followup=sanitize_followup_metadata({
     "sourceChildSha256":"b"*64,
     "sourceParentSha256":"a"*64,
     "sourceChildRound":1,
+    "sourceFailureClass":"chain_terminal_gap",
+    "sourceExperimentVariant":0,
+    "sourceExperimentGeneration":1,
+    "sourceTargetCategories":[],
     "url":"https://never.persist.invalid/path?secret=1",
 })
 assert safe_followup["sourceChildSha256"]=="b"*64
 assert safe_followup["sourceParentSha256"]=="a"*64
 assert safe_followup["sourceChildRound"]==1
+assert safe_followup["sourceFailureClass"]=="chain_terminal_gap"
+assert safe_followup["sourceExperimentVariant"]==0
+assert safe_followup["sourceExperimentGeneration"]==1
+assert safe_followup["sourceTargetCategories"]==[]
 assert "never.persist" not in json.dumps(safe_followup)
 assert "sourceChildSha256" not in sanitize_followup_metadata({
     **safe_followup,"profile":"player_response_continuation_v1"})

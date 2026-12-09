@@ -183,6 +183,24 @@ def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
             out["sourceParentSha256"] = parent
             out["sourceChildSha256"] = child
             out["sourceChildRound"] = round_number
+            failure = _token(value.get("sourceFailureClass"))
+            variant = value.get("sourceExperimentVariant")
+            generation = value.get("sourceExperimentGeneration")
+            categories = value.get("sourceTargetCategories")
+            if (
+                failure in {"search_gap", "route_proven_gap", "chain_terminal_gap",
+                            "media_extraction_gap", "variant_coverage_gap",
+                            "transport_blocked", "unknown_failure"}
+                and type(variant) is int and 0 <= variant <= 4
+                and type(generation) is int and 1 <= generation <= 8
+                and isinstance(categories, list) and len(categories) <= 3
+                and all(item in {"movie", "tv", "anime"} for item in categories)
+                and len(set(categories)) == len(categories)
+            ):
+                out["sourceFailureClass"] = failure
+                out["sourceExperimentVariant"] = variant
+                out["sourceExperimentGeneration"] = generation
+                out["sourceTargetCategories"] = list(categories)
     return out
 
 

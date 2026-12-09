@@ -135,6 +135,7 @@ def attach_cross_wave_player_script_followups(
     captured: dict[str, dict[str, Any]],
     diagnostics: list[dict[str, Any]],
     preferred_handoffs: dict[str, Any],
+    source_plans: dict[str, Any] | None = None,
 ) -> list[str]:
     """Bind the Brain's *executed* HTML-player successor to exact child bytes.
 
@@ -261,6 +262,40 @@ def attach_cross_wave_player_script_followups(
         raw_hint["sourceParentSha256"] = generated_parent
         raw_hint["sourceChildSha256"] = digest
         raw_hint["sourceChildRound"] = round_number
+        # The adaptive generator consumes selected Brain failure/variant.
+        # Without the original executable recipe, a published-only replay
+        # cannot reproduce the actual child. Transfer bounded plan ENUMS
+        # only for this uniquely source-matched, non-LLM, single-hop case.
+        for value in (source_plans or {}).values():
+            if not isinstance(value, dict):
+                continue
+            if (cid(value.get("providerId")) != provider
+                    or str(value.get("parentArtifactSha256") or "").casefold() != generated_parent
+                    or value.get("action") != "probe-targeted-repair"
+                    or source_profile not in (value.get("allowedProfiles") or [])
+                    or value.get("llmAdvisorApplied") is True
+                    or value.get("postExhaustionStrategyProfile")
+                    or value.get("historicalStrategyProfile")):
+                continue
+            variant = value.get("experimentVariant")
+            generation = value.get("experimentGeneration")
+            failure = str(value.get("failureClass") or "").strip().casefold()
+            categories = value.get("targetCategories")
+            if (
+                failure in {"search_gap", "route_proven_gap", "chain_terminal_gap",
+                            "media_extraction_gap", "variant_coverage_gap",
+                            "transport_blocked", "unknown_failure"}
+                and type(variant) is int and 0 <= variant <= 4
+                and type(generation) is int and 1 <= generation <= 8
+                and isinstance(categories, list) and len(categories) <= 3
+                and all(item in {"movie", "tv", "anime"} for item in categories)
+                and len(set(categories)) == len(categories)
+            ):
+                raw_hint["sourceFailureClass"] = failure
+                raw_hint["sourceExperimentVariant"] = variant
+                raw_hint["sourceExperimentGeneration"] = generation
+                raw_hint["sourceTargetCategories"] = list(categories)
+            break
         marker["causalSuccessor"] = {
             "profile": "external_player_script_request_bootstrap_v1",
             "failureClass": "media_extraction_gap",
@@ -2777,6 +2812,7 @@ def main() -> int:
                     captured_carryover,
                     brain_summary.get("attemptDiagnostics") or [],
                     brain_summary.get("learningPreferredHandoffs") or {},
+                    brain_summary.get("plans") or {},
                 )
                 if bound_successors:
                     print(

@@ -37,6 +37,10 @@ def restore_exact_fast_player_parent(
     child_sha = str(handoff.get("preferredSourceChildSha256") or "").strip().casefold()
     profile = str(handoff.get("preferredSourceProfile") or "").strip().casefold()
     round_number = handoff.get("preferredSourceChildRound")
+    source_failure = str(handoff.get("preferredSourceFailureClass") or "").strip().casefold()
+    source_variant = handoff.get("preferredSourceExperimentVariant")
+    source_generation = handoff.get("preferredSourceExperimentGeneration")
+    source_categories = handoff.get("preferredSourceTargetCategories")
     if not (
         handoff.get("owner") == "LEARN"
         and handoff.get("status") == "pending"
@@ -54,6 +58,14 @@ def restore_exact_fast_player_parent(
         and child_sha != parent_sha
         and PROFILE.fullmatch(profile)
         and type(round_number) is int and 1 <= round_number <= 5
+        and source_failure in {"search_gap", "route_proven_gap", "chain_terminal_gap",
+                               "media_extraction_gap", "variant_coverage_gap",
+                               "transport_blocked", "unknown_failure"}
+        and type(source_variant) is int and 0 <= source_variant <= 4
+        and type(source_generation) is int and 1 <= source_generation <= 8
+        and isinstance(source_categories, list) and len(source_categories) <= 3
+        and all(item in {"movie", "tv", "anime"} for item in source_categories)
+        and len(set(source_categories)) == len(source_categories)
         and re.fullmatch(r"[a-f0-9]{40}", str(handoff.get("sourceCensusSha") or ""))
         and str(handoff.get("sourceCensusRunId") or "").strip()
         and re.fullmatch(r"[0-9]+", str(handoff.get("lastRepairRunId") or ""))
@@ -88,11 +100,32 @@ def restore_exact_fast_player_parent(
     if observed != parent_sha or str(published.get("sha256") or "").casefold() != observed:
         return {**result, "reason": "published_byte_drift"}
     if creator is None:
-        from runtime_repair import create_repair_candidate
+        # The production Fast runner deliberately puts the adaptive runtime
+        # BEFORE the base runtime on sys.path. Calling only the base creator
+        # returned structural_profile_made_no_change on both real sources.
+        from adaptive_runtime.runtime_repair import create_repair_candidate
         creator = create_repair_candidate
-    generated, reason = creator(stage, published, profile, round_number)
+    candidate_for_create = copy.deepcopy(published)
+    candidate_for_create["brain_repair_plan"] = {
+        "providerId": provider,
+        "parentArtifactSha256": parent_sha,
+        "action": "probe-targeted-repair",
+        "allowedProfiles": [profile],
+        "failureClass": source_failure,
+        "experimentVariant": source_variant,
+        "experimentGeneration": source_generation,
+        "targetCategories": list(source_categories),
+    }
+    generated, reason = creator(stage, candidate_for_create, profile, round_number)
     if not isinstance(generated, dict):
-        return {**result, "reason": "generation_unavailable"}
+        # Expose only a known execution failure class, never exception content
+        # (which could contain private request fields or provider addresses).
+        category = str(reason or "").split(":", 1)[0].strip().casefold()
+        safe_categories = {"structural_profile_made_no_change",
+                           "patch_exception", "missing_parent_artifact",
+                           "artifact_validation_failed", "unsafe_parent_path"}
+        safe_reason = category if category in safe_categories else "unknown"
+        return {**result, "reason": "generation_unavailable:" + safe_reason}
     generated_local = (stage / str(generated.get("local_path") or "")).resolve()
     try:
         generated_local.relative_to((stage / "providers" / "runtime-repairs").resolve())
@@ -113,7 +146,14 @@ def restore_exact_fast_player_parent(
         actual_child != child_sha
         or str(generated.get("sha256") or "").casefold() != child_sha
         or str(provenance.get("parent_sha256") or "").casefold() != parent_sha
-        or str(provenance.get("profile") or "").casefold() != profile
+        or not (
+            str(provenance.get("profile") or "").casefold() == profile
+            or (
+                profile == "adaptive_runtime_recovery"
+                and str(provenance.get("profile") or "") == ""
+                and provenance.get("strategy") == profile
+            )
+        )
         or provenance.get("round") != round_number
         or str(generated.get("canonical_id") or generated.get("upstream_id") or "").casefold().replace("_", "-") != provider
         or generated.get("provider_base_change_authorized") is True
@@ -126,6 +166,9 @@ def restore_exact_fast_player_parent(
         "sourceChildSha256": child_sha,
         "sourceParentSha256": parent_sha,
         "sourceProfile": profile,
+        "sourceFailureClass": source_failure,
+        "sourceExperimentVariant": source_variant,
+        "sourceExperimentGeneration": source_generation,
         "sandboxOnly": True,
         "requiresBaselineRetest": True,
         "proofAuthority": False,

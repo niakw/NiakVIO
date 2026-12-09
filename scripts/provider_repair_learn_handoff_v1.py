@@ -290,6 +290,16 @@ def merge_summary(
                         handoff_row["preferredSourceParentSha256"] = digest
                         handoff_row["preferredSourceChildSha256"] = safe_preferred["sourceChildSha256"]
                         handoff_row["preferredSourceChildRound"] = safe_preferred["sourceChildRound"]
+                        if (
+                            safe_preferred.get("sourceFailureClass")
+                            and type(safe_preferred.get("sourceExperimentVariant")) is int
+                            and type(safe_preferred.get("sourceExperimentGeneration")) is int
+                            and isinstance(safe_preferred.get("sourceTargetCategories"), list)
+                        ):
+                            handoff_row["preferredSourceFailureClass"] = safe_preferred["sourceFailureClass"]
+                            handoff_row["preferredSourceExperimentVariant"] = safe_preferred["sourceExperimentVariant"]
+                            handoff_row["preferredSourceExperimentGeneration"] = safe_preferred["sourceExperimentGeneration"]
+                            handoff_row["preferredSourceTargetCategories"] = list(safe_preferred["sourceTargetCategories"])
         providers[provider] = handoff_row
 
     return {
