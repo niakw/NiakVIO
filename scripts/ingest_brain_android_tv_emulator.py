@@ -33,6 +33,15 @@ NATIVE_RUNTIME_CATEGORIES = {
     "http_error", "runtime_error", "unclassified_runtime_error",
 }
 NATIVE_RUNTIME_HTTP_CLASSES = {"unknown", "1xx", "2xx", "3xx", "4xx", "5xx"}
+NATIVE_RUNTIME_RESOURCE_HINTS = {
+    "unknown", "hls_manifest", "dash_manifest", "episode_script",
+    "javascript_asset", "search_path_hint", "episode_path_hint",
+    "player_path_hint",
+}
+NATIVE_RUNTIME_RESPONSE_SHAPES = {
+    "unknown", "empty_body", "hls_prefix", "xml_prefix", "html_prefix",
+    "json_object_prefix", "json_array_prefix", "javascript_prefix",
+}
 TV_PROMISE_STATUSES = {"bridge_ok", "promise_delivery_gap", "baseline_failed"}
 QUICKJS_CLASSES = {
     "none", "reference_error", "type_error", "syntax_error", "timeout",
@@ -252,6 +261,8 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "nativeRuntimeUnattributedPhases": [],
                 "nativeRuntimeUnattributedCategories": [],
                 "nativeRuntimeUnattributedHttpClasses": [],
+                "nativeRuntimeResourceKindHints": [],
+                "nativeRuntimeResponseShapeHints": [],
                 "nativeExtractionZeroObserved": False,
                 "nativeExtractionPositiveObserved": False,
                 "nativeExtractionReturnedCount": 0,
@@ -444,6 +455,8 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             ("nativeRuntimeUnattributedPhases", "phase", NATIVE_RUNTIME_PHASES),
             ("nativeRuntimeUnattributedCategories", "category", NATIVE_RUNTIME_CATEGORIES),
             ("nativeRuntimeUnattributedHttpClasses", "httpClass", NATIVE_RUNTIME_HTTP_CLASSES),
+            ("nativeRuntimeResourceKindHints", "resourceKindHint", NATIVE_RUNTIME_RESOURCE_HINTS),
+            ("nativeRuntimeResponseShapeHints", "responseShapeHint", NATIVE_RUNTIME_RESPONSE_SHAPES),
         ):
             value = str(raw.get(raw_key) or "")
             if value in allowed and value not in row[field] and len(row[field]) < 8:
@@ -729,6 +742,8 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             row["quickJsPhases"] = []
             row["quickJsErrors"] = []
             row["quickJsReturned"] = 0
+            row["nativeRuntimeResourceKindHints"] = []
+            row["nativeRuntimeResponseShapeHints"] = []
             row["nativeExtractionZeroObserved"] = False
             row["nativeExtractionPositiveObserved"] = False
             row["nativeExtractionReturnedCount"] = 0
@@ -761,6 +776,8 @@ def causal_reader_history_family(row: dict[str, Any]) -> tuple[Any, ...]:
         tuple(row.get("nativeRuntimeUnattributedPhases") or []),
         tuple(row.get("nativeRuntimeUnattributedCategories") or []),
         tuple(row.get("nativeRuntimeUnattributedHttpClasses") or []),
+        tuple(row.get("nativeRuntimeResourceKindHints") or []),
+        tuple(row.get("nativeRuntimeResponseShapeHints") or []),
         tuple(row.get("quickJsErrors") or []),
         tuple(row.get("quickJsPhases") or []),
         tuple(row.get("nativeSourceScriptShapePatterns") or []),
@@ -912,6 +929,14 @@ def merge(previous: dict[str, Any], reports: list[dict[str, Any]], *,
             "nativeRuntimeUnattributedHttpClasses": [
                 x for x in (record.get("nativeRuntimeUnattributedHttpClasses") or [])
                 if x in NATIVE_RUNTIME_HTTP_CLASSES
+            ][:8],
+            "nativeRuntimeResourceKindHints": [
+                x for x in (record.get("nativeRuntimeResourceKindHints") or [])
+                if x in NATIVE_RUNTIME_RESOURCE_HINTS
+            ][:8],
+            "nativeRuntimeResponseShapeHints": [
+                x for x in (record.get("nativeRuntimeResponseShapeHints") or [])
+                if x in NATIVE_RUNTIME_RESPONSE_SHAPES
             ][:8],
             "nativeExtractionZeroObserved": record.get("nativeExtractionZeroObserved") is True,
             "nativeExtractionPositiveObserved": record.get("nativeExtractionPositiveObserved") is True,
