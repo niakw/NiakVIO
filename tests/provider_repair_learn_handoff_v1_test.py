@@ -367,7 +367,12 @@ assert "Fast Repair must finish successfully to hand off negative evidence" in w
 # failed Learning handoff. Remat partial diagnosis remains eligible.
 assert "github.event.workflow_run.name != 'PROVIDERS - Fast Brain Repair'" in workflow
 assert "github.event.workflow_run.conclusion == 'success'" in workflow
-assert "github.event_name == 'workflow_dispatch' || (" in workflow
+assert "github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (" in workflow
+assert "source_workflow=$observed_name" in workflow
+assert "merge_completed_fast_repair_experiments.py" in workflow
+assert "skipped=executable-or-provider-drift" in workflow
+assert "automation/brain-repair-memory.json" in workflow
+assert "head_branch //" in workflow
 
 assert "workflow_dispatch:" in workflow and "source_run_id:" in workflow and "source_sha:" in workflow
 assert "FIELD_PROVIDER_REPAIR_LEARN_HANDOFF_SOURCE" in workflow
