@@ -1,0 +1,70 @@
+name: Provider Census media-positive status projection
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/project_provider_census_media_status.py
+      - .github/workflows/provider-census-media-status-projection.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: provider-census-media-status-projection-main
+  cancel-in-progress: true
+
+jobs:
+  project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact current main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Validate media evidence classifier on mixed lanes
+        run: |
+          set -euo pipefail
+          python3 tests/provider_census_media_evidence_projection_test.py
+          python3 -m py_compile scripts/project_provider_census_media_status.py
+
+      - name: Project existing Census state without granting playback proof
+        run: |
+          set -euo pipefail
+          python3 scripts/project_provider_census_media_status.py \
+            --status automation/provider-census-status.json \
+            --markdown PROVIDER_CENSUS_STATUS.md
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          s=json.loads(Path('automation/provider-census-status.json').read_text())
+          p=s['mediaEvidence']
+          assert p['nativeDecodedAuthority'] is False
+          assert p['repairAuthority'] is False
+          assert p['nativeDecodedCount'] is None
+          assert sorted(p['mediaIdentityPendingQueue']) == p['mediaIdentityPendingQueue']
+          assert len(p['mediaPositiveProviders']) == p['mediaPositiveCount']
+          assert len(p['mediaIdentityPendingQueue']) == p['mediaIdentityPendingCount']
+          print('FIELD_CENSUS_STATUS_PRODUCT_GUARD validated=true manifests_untouched=true')
+          PY
+
+      - name: Persist ONLY source-derived status projection
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          changes="$(git diff --name-only)"
+          test -z "$changes" || test "$(printf '%s\n' "$changes" | sort)" = "$(printf '%s\n' automation/provider-census-status.json PROVIDER_CENSUS_STATUS.md | sort)"
+          git add -- automation/provider-census-status.json PROVIDER_CENSUS_STATUS.md
+          if git diff --cached --quiet; then
+            echo "FIELD_CENSUS_MEDIA_STATUS_PUBLISHED changed=false"
+            exit 0
+          fi
+          git diff --cached --stat
+          git commit -m "data(census): preserve observable media positives separately from proof status"
+          git push origin HEAD:main
+          echo "FIELD_CENSUS_MEDIA_STATUS_PUBLISHED changed=true repair_authority=false"
