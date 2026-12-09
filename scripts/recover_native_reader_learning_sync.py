@@ -29,8 +29,33 @@ def learned_run_ids(repository: str, token: str) -> set[str]:
     url = (f"https://api.github.com/repos/{repository}/contents/{path}"
            f"?ref={LEARNING_BRANCH}")
     data = fetch_json(url, token)
-    require(data.get("encoding") == "base64", "unreadable learning branch state")
-    state = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
+    # The Learning state has already exceeded GitHub Contents' 1 MiB inline
+    # encoding limit (roughly 23 MiB across many native/Brain experiments).
+    # Read its immutable Git blob by the content SHA instead of treating a
+    # large, valid memory file as nonexistent or loading mutable raw URLs.
+    if data.get("encoding") != "base64":
+        content_sha = data.get("sha")
+        expected_bytes = data.get("size")
+        require(data.get("type") == "file"
+                and isinstance(content_sha, str)
+                and len(content_sha) == 40
+                and all(v in "0123456789abcdef" for v in content_sha)
+                and type(expected_bytes) is int
+                and 0 < expected_bytes <= 64 * 1024 * 1024,
+                "invalid large Learning state blob reference")
+        blob = fetch_json(
+            f"https://api.github.com/repos/{repository}/git/blobs/{content_sha}",
+            token,
+        )
+        require(blob.get("sha") == content_sha
+                and blob.get("encoding") == "base64"
+                and blob.get("size") == expected_bytes,
+                "Git blob does not match immutable Learning file")
+        data = blob
+    require(data.get("encoding") == "base64", "unreadable Learning blob")
+    raw = base64.b64decode(data.get("content") or "")
+    require(0 < len(raw) <= 64 * 1024 * 1024, "unsafe Learning memory size")
+    state = json.loads(raw.decode("utf-8"))
     require(state.get("productionWritesAllowed") is False
             and state.get("publicationAllowed") is False,
             "learning branch unexpectedly carries production authority")
