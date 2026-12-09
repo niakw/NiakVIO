@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import copy
 import importlib.util
 from pathlib import Path
 
@@ -16,7 +17,7 @@ def load(name: str, path: Path):
 runtime=load("accepted_trace_runtime",ROOT/"scripts/adaptive_runtime/runtime_repair.py")
 compiler=load("accepted_trace_compiler",ROOT/"scripts/compile_brain_accepted_program_v3.py")
 
-candidate={"canonical_id":"demo"}
+candidate={"canonical_id":"demo","metadata":{"baseUrl":"https://provider.example"}}
 result={
     "status":"healthy",
     "tests":[{
@@ -69,6 +70,7 @@ program={
         "new_strategy_id":"provider_positive_program_replay_v1",
     },
 }
+source_program=copy.deepcopy(program)
 augmented=runtime.augment_accepted_runtime_program(candidate,result,program)
 assert augmented is program
 recipes=program["options"]["request_recipes"]
@@ -79,6 +81,17 @@ assert recipes[1]["role"]=="player",recipes
 assert recipes[1]["route"]=="/api/source/{binding:id}",recipes
 assert recipes[1]["requiredBindings"]==["id"],recipes
 assert recipes[1]["streamProof"] is True,recipes
+
+# A successful current network request is NOT sufficient authority on its own.
+# Only an explicitly declared provider origin may contribute executable
+# winning-trace recipes; a foreign or unknown host must stay untrusted.
+for unowned in (
+    {"canonical_id":"demo"},
+    {"canonical_id":"demo","metadata":{"baseUrl":"https://another-provider.example"}},
+):
+    unsafe_program=copy.deepcopy(source_program)
+    runtime.augment_accepted_runtime_program(unowned,result,unsafe_program)
+    assert unsafe_program["options"]["request_recipes"]==[],unsafe_program
 
 compiled=compiler.compile_program(program,"demo")
 assert compiled["searchRequestPlan"],compiled
