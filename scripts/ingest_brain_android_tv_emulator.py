@@ -261,6 +261,10 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "nativeSourceScriptShapePatterns": [],
                 "nativeProofDebtTasks": [],
                 "playerVideoFormatUnverified": False,
+                # Actual reader readiness and content identity are independent axes.
+                # READY+decoded format+HLS receipt is a diagnostic even if an
+                # audio-UI observer or the independent title proof is missing.
+                "nativeReaderStage": "not_observed",
                 "independentTerminalHttpStatuses": [],
                 "playerStates": [], "playerFailureClasses": [],
                 "readerEvidenceComplete": report["evidenceComplete"],
@@ -348,6 +352,56 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             and raw.get("routeMode") == "declared"
         ):
             row["playerVideoFormatUnverified"] = True
+
+    # Retain exact-source, same-work reader progress even when an independent
+    # identity join fails and the audio/subtitle UI makes evidenceComplete=false.
+    # This never authorizes player certification, repair, status promotion or
+    # publication. Require the actual positive official route and independent
+    # HLS witness for the *same* provider/fixture/request type.
+    joins = report.get("nativeIdentityJoinDiagnostics")
+    joins = joins if isinstance(joins, list) else []
+    for row in samples.values():
+        if not (row["appSelected"] is True
+                and row["nativeExtractionPositiveObserved"] is True
+                and "ready" in row["playerStates"]):
+            continue
+        ready = [
+            raw for raw in failure_rows[:400]
+            if isinstance(raw, dict)
+            and raw.get("client") == "tv"
+            and raw.get("provider", "").lower().replace("_", "-") == row["provider"]
+            and raw.get("fixture") == row["fixture"]
+            and raw.get("requestType") == row["requestType"]
+            and raw.get("observationLayer") == "player"
+            and raw.get("routeMode") == "declared"
+            and raw.get("state") == "ready"
+            and raw.get("failureStage") == "none"
+            and raw.get("playerVideoFormatObserved") is True
+            and raw.get("independentTransportConflict") is False
+        ]
+        witnesses = [
+            j for j in joins[:256]
+            if isinstance(j, dict)
+            and j.get("client") == "tv"
+            and j.get("provider") == row["provider"]
+            and j.get("fixture") == row["fixture"]
+            and j.get("requestType") == row["requestType"]
+            and j.get("complete") is False
+            and j.get("blockingStage") == "stream_identity_unverified"
+            and type(j.get("hashCorrelations")) is int
+            and j["hashCorrelations"] > 0
+            and type(j.get("healthyPlayerHashCorrelations")) is int
+            and j["healthyPlayerHashCorrelations"] > 0
+            and type(j.get("hlsChainHashCorrelations")) is int
+            and j["hlsChainHashCorrelations"] > 0
+            and j.get("nodeSourceIdentityConflicts") == 0
+            and j.get("diagnosticOnly") is True
+            and j.get("publicationAuthority") is False
+            and j.get("providerJsMutationAllowed") is False
+            and j.get("rawAddressRetained") is False
+        ]
+        if len(ready) == 1 and len(witnesses) == 1:
+            row["nativeReaderStage"] = "hls_ready_identity_unverified"
 
     # PluginRuntime is a global Android logger, not an owned provider event.
     # Admit only strict, already-redacted enums for a single observed native
@@ -670,6 +724,7 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             row["nativeSourceScriptShapePatterns"] = []
             row["nativeProofDebtTasks"] = []
             row["playerVideoFormatUnverified"] = False
+            row["nativeReaderStage"] = "not_observed"
             row["independentTerminalHttpStatuses"] = []
             row["nativeHardTimeoutObserved"] = False
             row["nativeHardTimeoutMs"] = 0
@@ -774,6 +829,9 @@ def merge(previous: dict[str, Any], reports: list[dict[str, Any]], *,
                 if (clean := sanitize_native_proof_debt(entry)) is not None
             ][:MAX_NATIVE_PROOF_DEBTS_PER_ROW],
             "playerVideoFormatUnverified": record.get("playerVideoFormatUnverified") is True,
+            "nativeReaderStage": record.get("nativeReaderStage")
+                if record.get("nativeReaderStage") == "hls_ready_identity_unverified"
+                else "not_observed",
             "independentTerminalHttpStatuses": sorted({
                 v for v in (record.get("independentTerminalHttpStatuses") or [])
                 if type(v) is int and 400 <= v <= 599
