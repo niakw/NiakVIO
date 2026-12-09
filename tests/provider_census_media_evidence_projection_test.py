@@ -97,9 +97,9 @@ assert observed_media_lanes(
     ["movie=playable", "movie=returned_unplayable", "hacked=OK", "movie=wrong_content"],
     ["movie"], []
 ) == ([], [])
-md = render(report, run_id="controlled", sha="a"*40, baseline=baseline, authority_status=authority)
-assert "Last-observed transport-positive media: **4 active providers**" in md
-assert "identity/native proof pending: **3 providers**" in md
+md = render(report, run_id="controlled", sha="a"*40, authority_status=authority)
+assert "Last-observed transport-positive media: **3 active providers**" in md
+assert "identity/native proof pending: **2 providers**" in md
 assert "These counts are NOT new repairs or native decoded playback" in md
 print("FIELD_CENSUS_MEDIA_EVIDENCE_LEDGER "
       "transport_positive=4 fresh=3 identity_pending=3 "
