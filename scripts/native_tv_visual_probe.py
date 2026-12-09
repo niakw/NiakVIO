@@ -64,6 +64,14 @@ def inspect_png(path):
     # histogram alone cannot distinguish the same static UI/thumbnail from
     # moving media across distinct works.
     temporal_grid = []
+    # Fixed normalized player-region samples permit comparison between the
+    # official full-screen player capture and the private video SurfaceView,
+    # whose native PNG dimensions commonly differ. Pixel arrays are in-memory
+    # only and are excluded from persisted diagnostic JSON.
+    norm_x = [int(width * (.08 + .84 * (i + .5) / 16)) for i in range(16)]
+    norm_y = [int(height * (.15 + .62 * (i + .5) / 9)) for i in range(9)]
+    norm_rows = set(norm_y)
+    normalized_grid = []
     for y in range(height):
         filt = raw[offset]
         row = bytearray(raw[offset + 1:offset + row_size + 1])
@@ -87,6 +95,10 @@ def inspect_png(path):
                     predictor = (left, above, upper_left)[distances.index(min(distances))]
                 row[i] = (row[i] + predictor) & 255
         previous = row
+        if y in norm_rows:
+            for x in norm_x:
+                index = x * bpp
+                normalized_grid.append(tuple(row[index:index + 3]))
         if y < int(.15 * height) or y >= int(.77 * height) or y % 22:
             continue
         for x in range(int(.08 * width), int(.92 * width), 22):
@@ -108,6 +120,43 @@ def inspect_png(path):
         'observability': 'visible_scene_candidate' if active / total >= .1 else 'low_visual_information',
         '_whole': whole_hist, '_active': active_hist,
         '_temporal_grid': temporal_grid, '_dimensions': (width, height),
+        '_normalized_grid': normalized_grid,
+    }
+
+
+def cross_capture_change(live, surface):
+    """Two *different* in-player image sources show visible different scenes.
+
+    A media picture in both capture sources is more informative than a black
+    splash -> picture transition, but this is diagnostic only: a changed UI,
+    subtitle or overlay could still account for some differences, and source
+    title/episode identity and terminal decoding remain independently gated.
+    """
+    left, right = live.get('_normalized_grid'), surface.get('_normalized_grid')
+    if (not left or not right or len(left) != 16 * 9 or len(right) != len(left)
+            or live.get('observability') != 'visible_scene_candidate'
+            or surface.get('observability') != 'visible_scene_candidate'):
+        return {
+            'crossCaptureVisualState': 'unavailable',
+            'crossCaptureChangedFraction': None, 'crossCaptureMeanDelta': None,
+        }
+    moved, total = 0, 0
+    for a, b in zip(left, right):
+        d = tuple(abs(x - y) for x, y in zip(a, b))
+        total += sum(d)
+        if max(d) >= 24 and sum(d) >= 45:
+            moved += 1
+    fraction = moved / len(left)
+    mean = total / (3 * len(left))
+    state = (
+        'cross_capture_visible_change_candidate'
+        if fraction >= .15 and mean >= 8 else
+        'cross_capture_static_or_low_change'
+    )
+    return {
+        'crossCaptureVisualState': state,
+        'crossCaptureChangedFraction': round(fraction, 4),
+        'crossCaptureMeanDelta': round(mean, 2),
     }
 
 
@@ -314,6 +363,20 @@ def diagnose(root, logs_dir, provider):
                   '_whole': [], '_active': [], '_temporal_grid': [], '_dimensions': None}
         temporal = {'temporalState': 'unavailable',
                     'temporalChangedFraction': None, 'temporalMeanDelta': None}
+        cross_capture = {
+            'crossCaptureVisualState': 'unavailable',
+            'crossCaptureChangedFraction': None, 'crossCaptureMeanDelta': None,
+        }
+        if verified_live and verified_surface:
+            # Only exact-fixture official in-player receipts allow this
+            # independent second-image comparison. Never borrow a post-test
+            # screenshot, an unknown foreground or another fixture.
+            try:
+                cross_capture = cross_capture_change(
+                    inspect_png(live_frames[1]), inspect_png(surface_frames[1])
+                )
+            except (ValueError, OSError, zlib.error, IndexError, struct.error):
+                pass
         if verified_live or verified_surface:
             capture_source = ('official_player_surface_pixelcopy'
                               if verified_surface else 'official_player_live')
@@ -356,6 +419,7 @@ def diagnose(root, logs_dir, provider):
             'captureSource': capture_source,
             'inPlayerFrames': 2 if verified_live or verified_surface else 0,
             **temporal,
+            **cross_capture,
             **result,
         })
     pairs = []
@@ -429,6 +493,21 @@ def main():
             f"FIELD_NATIVE_VISUAL_TEMPORAL provider={a.provider.lower()} fixture={row['fixture']} "
             f"state={row['temporalState']} in_player_frames=2 "
             f"changed_fraction={fraction:.4f} mean_delta={mean:.2f} "
+            "proof_authority=false publication_authority=false "
+            "provider_mutation_allowed=false raw_address_retained=false"
+        )
+    for row in report['observations']:
+        if row.get('crossCaptureVisualState') != 'cross_capture_visible_change_candidate':
+            continue
+        fraction = row.get('crossCaptureChangedFraction')
+        mean = row.get('crossCaptureMeanDelta')
+        if type(fraction) is not float or type(mean) is not float:
+            continue
+        print(
+            f"FIELD_NATIVE_VISUAL_CROSS_CAPTURE provider={a.provider.lower()} fixture={row['fixture']} "
+            "state=cross_capture_visible_change_candidate sources=official_live_and_video_surface "
+            f"changed_fraction={fraction:.4f} mean_delta={mean:.2f} "
+            "media_decode_authority=false content_identity_authority=false "
             "proof_authority=false publication_authority=false "
             "provider_mutation_allowed=false raw_address_retained=false"
         )
