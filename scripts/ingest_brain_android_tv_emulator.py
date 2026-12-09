@@ -388,12 +388,6 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             and j.get("requestType") == row["requestType"]
             and j.get("complete") is False
             and j.get("blockingStage") == "stream_identity_unverified"
-            and type(j.get("hashCorrelations")) is int
-            and j["hashCorrelations"] > 0
-            and type(j.get("healthyPlayerHashCorrelations")) is int
-            and j["healthyPlayerHashCorrelations"] > 0
-            and type(j.get("hlsChainHashCorrelations")) is int
-            and j["hlsChainHashCorrelations"] > 0
             and j.get("nodeSourceIdentityConflicts") == 0
             and j.get("diagnosticOnly") is True
             and j.get("publicationAuthority") is False
@@ -401,7 +395,25 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             and j.get("rawAddressRetained") is False
         ]
         if len(ready) == 1 and len(witnesses) == 1:
-            row["nativeReaderStage"] = "hls_ready_identity_unverified"
+            witness = witnesses[0]
+            # Older reports correlate an exact native HLS stream SHA with
+            # the source-side URL. A newer native analyzer also preserves a
+            # same-route HLS child receipt when signed URLs rotate across
+            # Node/TV sessions (e.g. actual Neko-Sama). Neither grants
+            # independent film/episode identity.
+            exact_hash_hls = (
+                type(witness.get("hashCorrelations")) is int
+                and witness["hashCorrelations"] > 0
+                and type(witness.get("healthyPlayerHashCorrelations")) is int
+                and witness["healthyPlayerHashCorrelations"] > 0
+                and type(witness.get("hlsChainHashCorrelations")) is int
+                and witness["hlsChainHashCorrelations"] > 0
+            )
+            same_native_route_hls = (
+                ready[0].get("nativeMediaTransportKind") == "hls_media_child"
+            )
+            if exact_hash_hls or same_native_route_hls:
+                row["nativeReaderStage"] = "hls_ready_identity_unverified"
 
     # PluginRuntime is a global Android logger, not an owned provider event.
     # Admit only strict, already-redacted enums for a single observed native
