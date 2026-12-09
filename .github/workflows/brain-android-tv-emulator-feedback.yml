@@ -9,11 +9,19 @@ on:
     inputs:
       candidate_run_id:
         description: Exact native candidate run ID for independent verdict ingestion
-        required: true
+        required: false
         type: string
       candidate_source_sha:
         description: Exact 40-character NiakVIO SHA executed by the native candidate
-        required: true
+        required: false
+        type: string
+      native_run_id:
+        description: Completed official source-positive native run to ingest
+        required: false
+        type: string
+      native_event_head_sha:
+        description: GitHub dispatch HEAD of the completed native run (not its executed source)
+        required: false
         type: string
   push:
     branches: [main]
@@ -374,13 +382,13 @@ jobs:
           echo "FIELD_BRAIN_CANDIDATE_RECOVERY status=no_unlearned_candidate"
 
   ingest:
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.candidate_run_id != '' && inputs.candidate_source_sha != '') || (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')) }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && ((inputs.candidate_run_id != '' && inputs.candidate_source_sha != '') || (inputs.native_run_id != '' && inputs.native_event_head_sha != ''))) || (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 14
     env:
       GH_TOKEN: ${{ github.token }}
-      NATIVE_RUN_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.candidate_run_id || github.event.workflow_run.id }}
-      NATIVE_SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.candidate_source_sha || github.event.workflow_run.head_sha }}
+      NATIVE_RUN_ID: ${{ github.event_name == 'workflow_dispatch' && (inputs.native_run_id || inputs.candidate_run_id) || github.event.workflow_run.id }}
+      NATIVE_SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && (inputs.native_event_head_sha || inputs.candidate_source_sha) || github.event.workflow_run.head_sha }}
     steps:
       - name: Verify upstream native execution provenance before loading artifacts
         shell: bash
