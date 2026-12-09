@@ -48,6 +48,40 @@ on:
         required: false
         default: ""
         type: string
+  workflow_call:
+    inputs:
+      device:
+        type: string
+        required: false
+        default: tv
+      target_providers:
+        type: string
+        required: false
+        default: ""
+      target_fixture:
+        type: string
+        required: false
+        default: ""
+      residential_exit:
+        type: boolean
+        required: false
+        default: false
+      candidate_rematerialize:
+        type: boolean
+        required: false
+        default: false
+      candidate_required_marker:
+        type: string
+        required: false
+        default: ""
+      source_sha:
+        type: string
+        required: false
+        default: ""
+      brain_candidate_experiment_json:
+        type: string
+        required: false
+        default: ""
   push:
     branches: [main]
     paths:
@@ -58,7 +92,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: native-corpus-device-targeted-${{ inputs.source_sha || github.sha }}-${{ inputs.device || 'tv' }}
+  group: native-corpus-device-targeted-${{ inputs.source_sha || github.sha }}-${{ inputs.device || 'tv' }}-${{ inputs.target_providers || 'all' }}-${{ inputs.target_fixture || 'all' }}
   cancel-in-progress: true
 
 jobs:
@@ -132,7 +166,11 @@ jobs:
           source_sha = str(os.environ.get("INPUT_SOURCE_SHA") or os.environ.get("WORKFLOW_SHA") or "").strip().lower()
           brain_candidate_experiment = str(os.environ.get("INPUT_BRAIN_CANDIDATE_EXPERIMENT_JSON") or "").strip()
 
-          if event == "push":
+          # workflow_call inherits the caller's "push" event name. When
+          # source_sha is explicitly provided, the caller's pinned provider
+          # and exact positive fixture must NOT be overwritten by the older
+          # rotating wide-cohort trigger.
+          if event == "push" and not str(os.environ.get("INPUT_SOURCE_SHA") or "").strip():
               trigger = Path(".github/triggers/native-residential-transport-targeted.json")
               payload = json.loads(trigger.read_text(encoding="utf-8"))
               device = str(payload.get("device") or "tv").strip().lower()

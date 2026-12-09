@@ -1,0 +1,75 @@
+name: NATIVE - Source-Pinned Positive Identity Replays
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/triggers/native-source-identity-replay.json'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: native-source-pinned-identity-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.compile.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - id: compile
+        name: Compile strict source-positive official TV targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/source_pinned_native_identity_replay_test.py
+          python3 scripts/compile_source_pinned_native_identity_replay.py \
+            --status automation/provider-census-status.json \
+            --trigger .github/triggers/native-source-identity-replay.json \
+            --overrides provider-overrides.json \
+            --output "$RUNNER_TEMP/native-identity-targets.json"
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json,os
+          from pathlib import Path
+          path=Path(os.environ["RUNNER_TEMP"])/"native-identity-targets.json"
+          report=json.loads(path.read_text(encoding="utf-8"))
+          assert report["publicationAuthority"] is False
+          assert report["providerMutationAuthority"] is False
+          rows=[{"provider":row["provider"],"lane":row["lane"],
+                 "fixture":row["fixture"]} for row in report["tasks"]]
+          print("matrix="+json.dumps({"include":rows},separators=(",",":")))
+          PY
+      - name: Retain observed source worklist without URLs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: source-native-identity-worklist-${{ github.run_id }}
+          path: ${{ runner.temp }}/native-identity-targets.json
+          retention-days: 8
+
+  source-pinned-native-tv:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/native-corpus-device-targeted.yml
+    with:
+      device: tv
+      target_providers: ${{ matrix.provider }}
+      target_fixture: ${{ matrix.fixture }}
+      source_sha: ${{ github.sha }}
+      residential_exit: false
+      candidate_rematerialize: false
+    secrets: inherit
