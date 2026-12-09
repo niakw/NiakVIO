@@ -123,13 +123,21 @@ jobs:
               raise RuntimeError("native dispatch returned no verifiable run id")
           print(f"FIELD_SOURCE_NATIVE_DISPATCH provider={provider} lane={lane} fixture={fixture} run={run_id} source_pinned=true")
           print(f"FIELD_SOURCE_NATIVE_RUN_URL https://github.com/{repo}/actions/runs/{run_id}")
-          deadline=time.monotonic()+225*60
+          dispatch_monotonic=time.monotonic()
+          deadline=dispatch_monotonic+225*60
+          # GitHub's returned workflow_run_id can be temporarily unindexed.
+          # Only the first 120 seconds after an exact dispatch may retry
+          # a 404; later 404 remains a hard source/workflow error.
           while time.monotonic()<deadline:
               req=urllib.request.Request(prefix+f"/actions/runs/{run_id}",headers=headers)
               try:
                   with urllib.request.urlopen(req,timeout=30) as resp:
                       child=json.load(resp)
               except urllib.error.HTTPError as error:
+                  if error.code==404 and time.monotonic()-dispatch_monotonic<120:
+                      print("FIELD_SOURCE_NATIVE_POLL_RETRY status=404 reason=run_not_yet_indexed")
+                      time.sleep(8)
+                      continue
                   if error.code not in (403,429,500,502,503,504):
                       raise
                   print("FIELD_SOURCE_NATIVE_POLL_RETRY status="+str(error.code))

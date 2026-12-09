@@ -83,6 +83,10 @@ assert "FIELD_NATIVE_TARGET_SOURCE_ATTESTATION" in child
 assert ('ref: $'+'{{ matrix.sourceSha }}') in child
 assert ('ref: $'+'{{ inputs.source_sha || github.sha }}') in child
 assert "return_run_details" in workflow
+assert "dispatch_monotonic=time.monotonic()" in workflow
+assert "error.code==404 and time.monotonic()-dispatch_monotonic<120" in workflow
+assert "reason=run_not_yet_indexed" in workflow
+assert "time.sleep(8)" in workflow
 assert 'child.get("head_sha")!=sha' not in workflow
 assert "max-parallel: 2" in workflow
 print("FIELD_SOURCE_NATIVE_CHILD_HEAD_DRIFT_TEST passed=true "
