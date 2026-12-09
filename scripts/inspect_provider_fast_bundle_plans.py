@@ -13,8 +13,9 @@ import json
 import re
 from pathlib import Path
 
+from current_provider_scope import projection_active_provider_rows
+
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / "manifest.json"
 OVERRIDES = ROOT / "provider-overrides.json"
 
 
@@ -24,6 +25,19 @@ def load(path: Path):
 
 def cid(value: object) -> str:
     return str(value or "").strip().casefold().replace("_", "-")
+
+
+def active_bundle_rows(root: Path = ROOT) -> dict[str, dict]:
+    """Select the same audited Global+France executable union as the sweep.
+
+    France-only paths are normalized to providers/ by current_provider_scope.
+    Missing/escaped/discrepant assets still fail at that shared authority gate.
+    """
+    return {
+        cid(row.get("id")): row
+        for row in projection_active_provider_rows(root)
+        if isinstance(row, dict) and cid(row.get("id"))
+    }
 
 
 def compact(value: str, limit: int = 900) -> str:
@@ -89,12 +103,7 @@ def main() -> int:
     parser.add_argument("--provider", action="append", required=True)
     args = parser.parse_args()
 
-    manifest = load(MANIFEST)
-    rows = {
-        cid(row.get("id")): row
-        for row in manifest.get("scrapers") or []
-        if isinstance(row, dict) and cid(row.get("id"))
-    }
+    rows = active_bundle_rows()
     overrides = load(OVERRIDES)
     patches = overrides.get("provider_patches") if isinstance(overrides.get("provider_patches"), dict) else {}
     failed: list[str] = []
