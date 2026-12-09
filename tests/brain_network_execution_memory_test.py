@@ -195,6 +195,12 @@ trace_result = {
     "tests": [{
         "network_observations": [],
         "brain_causal_events": {
+            "external_script_candidates_found": 3,
+            "external_script_fetch_attempted": 2,
+            "external_script_response_4xx": 1,
+            "external_script_length_rejected": 4,
+            "external_script_code_accepted": 1,
+            "external_script_request_executed": 1,
             "continuation_invoked": 1,
             "continuation_doc_seen": 8,
             "continuation_row_extracted": 6,
@@ -285,6 +291,12 @@ trace_result = {
     }],
 }
 trace_summary = deep.sanitized_network_execution_summary(trace_result)
+assert trace_summary["playerExternalScriptCandidatesFoundCount"] == 3, trace_summary
+assert trace_summary["playerExternalScriptFetchAttemptedCount"] == 2, trace_summary
+assert trace_summary["playerExternalScriptResponse4xxCount"] == 1, trace_summary
+assert trace_summary["playerExternalScriptLengthRejectedCount"] == 4, trace_summary
+assert trace_summary["playerExternalScriptCodeAcceptedCount"] == 1, trace_summary
+assert trace_summary["playerExternalScriptRequestExecutedCount"] == 1, trace_summary
 assert trace_summary["playerContinuationInvocationCount"] == 1, trace_summary
 assert trace_summary["playerContinuationDocumentCount"] == 8, trace_summary
 assert trace_summary["playerContinuationRowExtractedCount"] == 6, trace_summary
@@ -372,6 +384,12 @@ assert trace_summary["playerContinuationExternalUrlIdentifierRhsConditionalCount
 assert trace_summary["playerContinuationExternalUrlIdentifierRhsOtherCount"] == 49, trace_summary
 assert "PRIVATE" not in repr(trace_summary), trace_summary
 trace_delta = deep.sanitized_network_execution_delta({"tests": []}, trace_result)
+assert trace_delta["playerExternalScriptCandidatesFoundDelta"] == 3, trace_delta
+assert trace_delta["playerExternalScriptFetchAttemptedDelta"] == 2, trace_delta
+assert trace_delta["playerExternalScriptResponse4xxDelta"] == 1, trace_delta
+assert trace_delta["playerExternalScriptLengthRejectedDelta"] == 4, trace_delta
+assert trace_delta["playerExternalScriptCodeAcceptedDelta"] == 1, trace_delta
+assert trace_delta["playerExternalScriptRequestExecutedDelta"] == 1, trace_delta
 assert trace_delta["playerContinuationInvocationDelta"] == 1, trace_delta
 assert trace_delta["playerContinuationDocumentDelta"] == 8, trace_delta
 assert trace_delta["playerContinuationRowExtractedDelta"] == 6, trace_delta
