@@ -1,8 +1,58 @@
 {
   "schemaVersion": 3,
-  "runId": "48197913429-post-repair-candidate",
-  "triggerSha": "0d7f38354f3a94aecea298b2559a10392f36acba",
+  "runId": "48199218877-post-repair-candidate",
+  "triggerSha": "e7b044a8d37ccbdaa108787411b08d38d005bab4",
   "providers": [
+    {
+      "provider": "corsflix",
+      "status": "CHAIN REACHED",
+      "underlyingStatus": "",
+      "color": "🟣",
+      "declaredLanes": [
+        "anime",
+        "movie",
+        "tv"
+      ],
+      "currentVerifiedLanes": [],
+      "historicalProof": [],
+      "candidateProof": [],
+      "routeProof": [],
+      "latestLaneVerdicts": [
+        "anime=no_streams/provider_network_zero_result",
+        "movie=no_streams/provider_network_zero_result",
+        "tv=no_streams/provider_network_zero_result"
+      ],
+      "dominantIssue": "provider_network_zero_result×3",
+      "searchProgress": [
+        "anime: 4 works tested / 3 retained misses / 8 retained chain hits",
+        "movie: 4 works tested / 4 retained misses / 8 retained chain hits",
+        "tv: 4 works tested / 3 retained misses / 8 retained chain hits"
+      ],
+      "evidenceDepth": [
+        "anime=chain_reached",
+        "movie=chain_reached",
+        "tv=chain_reached"
+      ],
+      "harnessTransportClass": "not-applicable",
+      "harnessTransportEvidence": [],
+      "authorityRepairEligible": true,
+      "authorityAction": "KEEP_ROUTE_AUTHORITY",
+      "authorityClass": "hub-or-redirect",
+      "authorityConfidence": "high",
+      "authorityReasons": [
+        "authoritative_route_source",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:CHAIN REACHED"
+      ],
+      "authorityKnown": true,
+      "onboardingRuntimePlanState": "",
+      "action": "finish terminal extractor/validation; do not promote before verified media",
+      "brainCheckRequired": true,
+      "statusRepairEligible": true,
+      "repairEligible": true,
+      "testedThisRun": true
+    },
     {
       "provider": "67movies",
       "status": "NO PROOF",
@@ -51,7 +101,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
-      "testedThisRun": true,
+      "testedThisRun": false,
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
@@ -118,56 +168,6 @@
       "residentialProviderReplayReclassified": true
     },
     {
-      "provider": "corsflix",
-      "status": "CHAIN REACHED",
-      "underlyingStatus": "",
-      "color": "🟣",
-      "declaredLanes": [
-        "anime",
-        "movie",
-        "tv"
-      ],
-      "currentVerifiedLanes": [],
-      "historicalProof": [],
-      "candidateProof": [],
-      "routeProof": [],
-      "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result",
-        "movie=no_streams/provider_network_zero_result",
-        "tv=no_streams/provider_network_zero_result"
-      ],
-      "dominantIssue": "provider_network_zero_result×3",
-      "searchProgress": [
-        "anime: 4 works tested / 3 retained misses / 8 retained chain hits",
-        "movie: 4 works tested / 4 retained misses / 8 retained chain hits",
-        "tv: 4 works tested / 3 retained misses / 8 retained chain hits"
-      ],
-      "evidenceDepth": [
-        "anime=chain_reached",
-        "movie=chain_reached",
-        "tv=chain_reached"
-      ],
-      "harnessTransportClass": "not-applicable",
-      "harnessTransportEvidence": [],
-      "authorityRepairEligible": true,
-      "authorityAction": "KEEP_ROUTE_AUTHORITY",
-      "authorityClass": "hub-or-redirect",
-      "authorityConfidence": "high",
-      "authorityReasons": [
-        "authoritative_route_source",
-        "current_bytes_lack_production_freshness_authority",
-        "production_proof:no-current-byte-production-proof",
-        "current_status:CHAIN REACHED"
-      ],
-      "authorityKnown": true,
-      "onboardingRuntimePlanState": "",
-      "action": "finish terminal extractor/validation; do not promote before verified media",
-      "brainCheckRequired": true,
-      "statusRepairEligible": true,
-      "repairEligible": true,
-      "testedThisRun": true
-    },
-    {
       "provider": "primewire",
       "status": "CHAIN REACHED",
       "underlyingStatus": "",
@@ -211,7 +211,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
-      "testedThisRun": true
+      "testedThisRun": false
     },
     {
       "provider": "1jour1film0626",
@@ -5331,26 +5331,21 @@
   "environmentBlockedQueue": [],
   "harnessQueue": [],
   "lastRepairAttempt": {
-    "runId": "48197913429",
-    "sourceCensusRunId": "48197913429-pre-repair",
-    "recordedAgainstCensusRunId": "48197913429-post-repair-candidate",
+    "runId": "48199218877",
+    "sourceCensusRunId": "48199218877-pre-repair",
+    "recordedAgainstCensusRunId": "48199218877-post-repair-candidate",
     "mode": "repair",
     "selectedProviders": [
-      "67movies",
-      "anime-sama",
-      "corsflix",
-      "primewire"
+      "corsflix"
     ],
     "candidateProviders": [],
     "validatedProviders": [],
     "validationBasis": "aggregate-gates-only",
     "acceptedRepairCount": 0,
     "deferredToLearningSlotProviders": [
-      "67movies",
-      "anime-sama",
-      "primewire"
+      "corsflix"
     ],
-    "noProgressReason": "unvisited_provider_wave_cap",
+    "noProgressReason": "experiment_variants_exhausted",
     "timeBudgetExhausted": false,
     "canonicalOutcome": "success",
     "candidateGateOutcome": "success",
@@ -5358,8 +5353,8 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "48197913429-repair-waf-final",
-  "harnessEvidenceSha": "0d7f38354f3a94aecea298b2559a10392f36acba",
+  "harnessEvidenceRunId": "48199218877-repair-waf-final",
+  "harnessEvidenceSha": "e7b044a8d37ccbdaa108787411b08d38d005bab4",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "1jour1film0626",
