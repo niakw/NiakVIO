@@ -89,7 +89,8 @@ def run():
         # visible frames as diagnostic-only, never as decode or title authority.
         for slug, live_color, surface_color in [
             ('cross-visible', base, lambda x, y: (210, 15, 15)),
-            ('cross-static', base, base),
+            ('cross-static', lambda x, y: (120, 75, 190),
+             lambda x, y: (120, 75, 190)),
             ('cross-black', lambda x, y: (0, 0, 0), base),
         ]:
             live_fixture(images, workspace, slug, lambda x, y: (0, 0, 0),
