@@ -240,6 +240,29 @@ with tempfile.TemporaryDirectory() as tmp:
     assert negative_learning["learningPreferredFallbackProfile"] == "document_request_contract_mining_v2", negative_learning
     assert negative_learning["postExhaustionStrategyProfile"] == "document_request_contract_mining_v2", negative_learning
 
+    # A different real handoff starts BEFORE fetching external player scripts.
+    # After an exact executed bootstrap negative, the next fallback MUST NOT
+    # jump to response continuation without a source-executed script fetch.
+    # This reproduces the Cinemabz/Kidraz misselection seen in real Learning.
+    document_negative = {
+        **script_executed_negative,
+        "profile": "document_request_contract_mining_v2",
+    }
+    missing_script_plan = planner(
+        from_brain, [script_executed_negative, document_negative],
+        mode="learning", learning_preferred=SUCCESSOR,
+    )
+    assert missing_script_plan["learningPreferredSelected"] is False, missing_script_plan
+    assert missing_script_plan["postExhaustionStrategyProfile"] != "player_response_continuation_v1", missing_script_plan
+    assert missing_script_plan["learningPreferredFallbackProfile"] != "player_response_continuation_v1", missing_script_plan
+    # The explicitly chosen continuation after genuine bootstrap evidence is
+    # a distinct handoff and remains selectable; do not globally ban the tool.
+    continuation_plan = planner(
+        from_brain, [], mode="learning",
+        learning_preferred="player_response_continuation_v1",
+    )
+    assert continuation_plan["postExhaustionStrategyProfile"] == "player_response_continuation_v1", continuation_plan
+
     # A missing/tampered proof must fall back to ordinary Brain selection.
     invalid = copy.deepcopy(from_brain)
     invalid["crossWaveCausalSuccessor"]["sourceChildSha256"] = "0" * 64
