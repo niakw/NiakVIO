@@ -204,52 +204,87 @@ def main() -> int:
         parser.error("target provider and fixture must be canonical identifiers")
     provider64 = base64.urlsafe_b64encode(provider.encode("ascii")).decode("ascii").rstrip("=")
     count = 0
-    runtime_count = 0
-    # Native plugin console splits request identity and return count over two
-    # lines. Without this join, result request_type=unknown cannot match the
-    # exact app-selected route and Brain silently loses real zero-stream data.
+    runtime_observed = 0
+    # Keep bounded enums only. First-50 raw events can hide late HTTP
+    # 4xx/5xx and incorrectly report 2xx-only to the diagnostic Brain.
+    runtime_unique: dict[tuple[str, ...], dict[str, str]] = {}
+    runtime_class_witness: dict[str, dict[str, str]] = {}
+    runtime_failure_witness: dict[tuple[str, str], dict[str, str]] = {}
     last_observed_request_type = "unknown"
+
+    def signature(row: dict[str, str]) -> tuple[str, ...]:
+        return tuple(row[key] for key in (
+            "phase", "category", "httpClass", "resourceKindHint",
+            "responseShapeHint", "owner",
+        ))
+
     for line in sys.stdin:
         result = extract_line(line, provider, fixture)
-        if not result:
+        if result is None:
             runtime = extract_runtime_line(line) if args.client == "tv" else None
-            if runtime is not None and runtime_count < 50:
-                print(
-                    "FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC"
-                    f" client=tv fixture={fixture} provider64={provider64}"
-                    f" phase={runtime['phase']} category={runtime['category']}"
-                    f" http_class={runtime['httpClass']}"
-                    f" resource_kind={runtime['resourceKindHint']}"
-                    f" response_shape={runtime['responseShapeHint']}"
-                    " owner=client_runtime_unattributed provider_mutation_allowed=false"
-                    " proof_authority=false raw_content_logged=false",
-                    flush=True,
-                )
-                runtime_count += 1
+            if runtime is not None:
+                runtime_observed = min(999999, runtime_observed + 1)
+                # Class witnesses cover the entire captured fixture log,
+                # independently of the 50-record output sample.
+                if runtime["phase"] == "fetch_status":
+                    runtime_class_witness.setdefault(runtime["httpClass"], runtime)
+                else:
+                    runtime_failure_witness.setdefault(
+                        (runtime["phase"], runtime["category"]), runtime)
+                key = signature(runtime)
+                if key not in runtime_unique and len(runtime_unique) < 128:
+                    runtime_unique[key] = runtime
             continue
         if result["phase"] == "call":
             last_observed_request_type = result["requestType"]
         elif result["phase"] in {"result", "error", "missing_export"}:
             if result["requestType"] == "unknown" and last_observed_request_type in {"movie", "tv", "anime"}:
                 result["requestType"] = last_observed_request_type
-            # A completed invocation cannot authorize the next result row.
             last_observed_request_type = "unknown"
-        # Format is intentionally fixed and contains only short enum/numeric
-        # values. The raw message is never copied, including error stacks.
+        # Do not stop scanning the transport just because 100 QuickJS
+        # records have been emitted.
+        if count < 100:
+            print(
+                "FIELD_NATIVE_QUICKJS_DIAGNOSTIC"
+                f" client={args.client} fixture={fixture} provider64={provider64}"
+                f" phase={result['phase']} category={result['category']}"
+                f" request_type={result['requestType']} count={result['count']}",
+                flush=True,
+            )
+            count += 1
+
+    selected: list[dict[str, str]] = []
+    emitted: set[tuple[str, ...]] = set()
+    for runtime in (
+        *runtime_class_witness.values(),
+        *runtime_failure_witness.values(),
+        *runtime_unique.values(),
+    ):
+        key = signature(runtime)
+        if key in emitted:
+            continue
+        if len(selected) >= 50:
+            break
+        emitted.add(key)
+        selected.append(runtime)
+    for runtime in selected:
         print(
-            "FIELD_NATIVE_QUICKJS_DIAGNOSTIC"
-            f" client={args.client} fixture={fixture} provider64={provider64}"
-            f" phase={result['phase']} category={result['category']}"
-            f" request_type={result['requestType']} count={result['count']}",
+            "FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC"
+            f" client=tv fixture={fixture} provider64={provider64}"
+            f" phase={runtime['phase']} category={runtime['category']}"
+            f" http_class={runtime['httpClass']}"
+            f" resource_kind={runtime['resourceKindHint']}"
+            f" response_shape={runtime['responseShapeHint']}"
+            " owner=client_runtime_unattributed provider_mutation_allowed=false"
+            " proof_authority=false raw_content_logged=false",
             flush=True,
         )
-        count += 1
-        if count >= 100:
-            break
     print(
         "FIELD_NATIVE_RUNTIME_LOG_SUMMARY"
         f" client={args.client} fixture={fixture} provider64={provider64}"
-        f" events={runtime_count} owner=client_runtime_unattributed"
+        f" events={len(selected)} observed={runtime_observed}"
+        " status_classes_scanned=all_observed_log_events"
+        " owner=client_runtime_unattributed"
         " provider_mutation_allowed=false proof_authority=false raw_content_logged=false",
         flush=True,
     )

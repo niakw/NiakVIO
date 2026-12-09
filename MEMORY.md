@@ -1,3 +1,7 @@
+## 2026-12-09 — Native HTTP sample late-class preservation (diagnostic-only)
+
+- Fixed shared sanitizer control-plane gap: former first-50 PluginRuntime events and hard break at 100 QuickJS logs could lose late 4xx/5xx/error and lead to a false observed 2xx-only diagnosis. New bounded 50 distinct enum sampler reserves HTTP-class and runtime-error witnesses across entire transient captured log; existing 100 QuickJS output is preserved without halting scanning. Negative test: 90 repeated successful HTTP, 105 QuickJS results, late 403 plus DNS error; privacy constraints remain. Android TV run 48256460354 uses earlier source, so no new provider result is credited to this change. 0 certified repairs, no active manifest/JS mutations. Confirm new exact-source CI independently.
+
 ## 2026-12-09 — Brain response-hint safety hardened and source-pinned TestBench passed (zero provider repairs)
 
 - Brain-LLM 2af2f69a4a8ef56f2f71167ede22ef7fc9f7f158 closes malformed/unpaired status hint attribution: same-event whitelisted tuples must be typed, internally consistent with complete native HTTP class list; mixed 2xx/4xx must remain mixed even when 4xx lacks a response prefix; 5xx or malformed tuples cannot be promoted. CI 48256986965, security 48256986820, CodeQL 48256988209 all SUCCESS. Prior transient external Brain source 0147d069 superseded; no provider mutation permission.

@@ -120,6 +120,26 @@ legacy = mod.extract_runtime_line(runtime_lines[2])
 assert legacy["resourceKindHint"] == "unknown"
 assert legacy["responseShapeHint"] == "unknown"
 
+# Late HTTP classes/errors must survive the 50-event runtime budget and
+# the 100-event QuickJS budget without exposing sensitive raw content.
+late = [
+    'D/PluginRuntime( 5294): Fetch result: 200 OK url=https://private.example/search?token=SECRET bodyLen=12 bodyPreview={"x":1}'
+] * 90
+late += ['D/Plugin:repo:FRENCH-MANGA( 5294): getStreams returned: 0 streams'] * 105
+late += [
+    "D/PluginRuntime( 5294): Fetch result: 403 Forbidden url=https://private.example/player?token=SECRET bodyLen=0 bodyPreview=",
+    "E/PluginRuntime( 5294): Fetch error: java.net.UnknownHostException: https://private.example/?key=SECRET",
+]
+late_wire = run("\n".join(late) + "\n")
+assert "http_class=2xx" in late_wire and "http_class=4xx" in late_wire
+assert "resource_kind=player_path_hint response_shape=empty_body" in late_wire
+assert "phase=fetch_error category=dns_error" in late_wire
+assert "events=100 raw_content_logged=false proof_authority=false" in late_wire
+assert "observed=92 status_classes_scanned=all_observed_log_events" in late_wire
+assert late_wire.count("FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv") <= 50
+for forbidden in ("private.example", "https://", "token=", "SECRET", "bodyPreview", "UnknownHostException"):
+    assert forbidden not in late_wire, forbidden
+
 empty = run("")
 assert "events=0" in empty and "FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv" not in empty
 limit = run((lines[1] + "\n") * 105)
