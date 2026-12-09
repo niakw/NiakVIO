@@ -110,6 +110,62 @@ def extract_line(line: str, provider: str, fixture: str) -> dict[str, str] | Non
 
 
 
+def runtime_response_hints(message: str) -> tuple[str, str]:
+    """Classify transient official fetch logs without retaining URLs or body text.
+
+    The first 300 response characters are a *prefix*, never a parsed response
+    or correct-content witness. Host, signed path, query and body are not
+    emitted, hashed or persisted. PluginRuntime is global and unattributed.
+    """
+    from urllib.parse import urlsplit
+
+    # Official NuvioTV: Fetch result: <status> ... url=... bodyLen=N
+    # bodyPreview=<first 300 characters>. No URL/body is ever returned.
+    marker = re.search(
+        r"\burl=(https?://\S+)\s+bodyLen=(\d{1,8})\s+bodyPreview=",
+        message[:8192], re.I,
+    )
+    if marker is None:
+        return "unknown", "unknown"
+    path = urlsplit(marker.group(1)).path.lower()
+    if path.endswith(".m3u8"):
+        kind = "hls_manifest"
+    elif path.endswith(".mpd"):
+        kind = "dash_manifest"
+    elif re.search(r"(?:^|/)(?:episodes?\.js|saisons?\.js)$", path):
+        kind = "episode_script"
+    elif path.endswith(".js"):
+        kind = "javascript_asset"
+    elif re.search(r"(?:^|/)(?:search|recherche|lookup)(?:/|$)", path):
+        kind = "search_path_hint"
+    elif re.search(r"(?:^|/)(?:episode|ep|saison|season)(?:[-_/]|$)", path):
+        kind = "episode_path_hint"
+    elif re.search(r"(?:^|/)(?:embed|player|watch|play)(?:[-_/]|$)", path):
+        kind = "player_path_hint"
+    else:
+        kind = "unknown"
+
+    length = int(marker.group(2))
+    preview = message[marker.end():marker.end() + 300].lstrip("\ufeff \r\n\t")
+    if length == 0:
+        shape = "empty_body"
+    elif preview.startswith("#EXTM3U"):
+        shape = "hls_prefix"
+    elif preview.startswith("<MPD") or preview.startswith("<?xml"):
+        shape = "xml_prefix"
+    elif re.match(r"(?i)<!doctype\s+html|<html\b|<head\b|<body\b", preview):
+        shape = "html_prefix"
+    elif preview.startswith("{"):
+        shape = "json_object_prefix"
+    elif preview.startswith("["):
+        shape = "json_array_prefix"
+    elif re.match(r"(?i)(?:var|let|const|function|import|export)\b|(?:window|document)\.", preview):
+        shape = "javascript_prefix"
+    else:
+        shape = "unknown"
+    return kind, shape
+
+
 def extract_runtime_line(line: str) -> dict[str, str] | None:
     match = RUNTIME_TAG.search(line)
     if not match:
@@ -123,10 +179,16 @@ def extract_runtime_line(line: str) -> dict[str, str] | None:
         (name for name, pattern in RUNTIME_ERROR_KINDS if pattern.search(message)),
         "unclassified_runtime_error",
     )
+    resource_kind, response_shape = (
+        runtime_response_hints(message) if phase == "fetch_status"
+        else ("unknown", "unknown")
+    )
     return {
         "phase": phase,
         "category": category,
         "httpClass": status.group(1) + "xx" if status else "unknown",
+        "resourceKindHint": resource_kind,
+        "responseShapeHint": response_shape,
         "owner": "client_runtime_unattributed",
     }
 
@@ -157,6 +219,8 @@ def main() -> int:
                     f" client=tv fixture={fixture} provider64={provider64}"
                     f" phase={runtime['phase']} category={runtime['category']}"
                     f" http_class={runtime['httpClass']}"
+                    f" resource_kind={runtime['resourceKindHint']}"
+                    f" response_shape={runtime['responseShapeHint']}"
                     " owner=client_runtime_unattributed provider_mutation_allowed=false"
                     " proof_authority=false raw_content_logged=false",
                     flush=True,
