@@ -90,6 +90,36 @@ assert "owner=client_runtime_unattributed provider_mutation_allowed=false" in ru
 for forbidden in ("https://", "SECRET", "token=", "Authorization", "private.example", "bodyPreview"):
     assert forbidden not in runtime_wire, forbidden
 
+# Actual official PluginRuntime has both bodyLen and a 300-character
+# bodyPreview. Only bounded *enums* may leave the transient logcat stream.
+# A shape/prefix hint is not parsed media, request ownership or film identity.
+shape_lines = [
+    'D/PluginRuntime( 5294): Fetch result: 200 OK url=https://private.example/search?token=SECRET bodyLen=42 bodyPreview={"title":"SECRET","token":"MORESECRET"}',
+    'D/PluginRuntime( 5294): Fetch result: 200 OK url=https://private.example/episodes.js?key=SECRET bodyLen=900 bodyPreview=const privateToken = "SECRET";',
+    'D/PluginRuntime( 5294): Fetch result: 200 OK url=https://private.example/embed/example?sig=SECRET bodyLen=200 bodyPreview=<!DOCTYPE html><html lang="fr"><head>',
+    'D/PluginRuntime( 5294): Fetch result: 200 OK url=https://private.example/media/master.m3u8?sig=SECRET bodyLen=100 bodyPreview=#EXTM3U',
+    'D/PluginRuntime( 5294): Fetch result: 403 Forbidden url=https://private.example/player?token=SECRET bodyLen=0 bodyPreview=',
+    'D/PluginRuntime( 5294): Fetch result: 200 OK url=https://private.example/blob?token=SECRET bodyLen=3 bodyPreview=STR',
+]
+shape_wire = run("\n".join(shape_lines) + "\n")
+for expected in (
+    "resource_kind=search_path_hint response_shape=json_object_prefix",
+    "resource_kind=episode_script response_shape=javascript_prefix",
+    "resource_kind=player_path_hint response_shape=html_prefix",
+    "resource_kind=hls_manifest response_shape=hls_prefix",
+    "resource_kind=player_path_hint response_shape=empty_body",
+    "resource_kind=unknown response_shape=unknown",
+):
+    assert expected in shape_wire, (expected, shape_wire)
+for forbidden in (
+    "private.example", "https://", "token=", "Authorization", "MORESECRET",
+    "SECRET", "bodyPreview", "bodyLen", "privateToken", "<html", "#EXTM3U",
+):
+    assert forbidden not in shape_wire, (forbidden, shape_wire)
+legacy = mod.extract_runtime_line(runtime_lines[2])
+assert legacy["resourceKindHint"] == "unknown"
+assert legacy["responseShapeHint"] == "unknown"
+
 empty = run("")
 assert "events=0" in empty and "FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv" not in empty
 limit = run((lines[1] + "\n") * 105)
