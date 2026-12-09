@@ -195,6 +195,24 @@ with tempfile.TemporaryDirectory(prefix="niakvio-disabled-current-census-") as t
     # A newer sharded-only status must not be mistaken for a published full
     # current-byte census, nor silently inherit the previous run's proof.
     (root / f"automation/current-bytes-full-provider-census-{run_id}-summary.json").unlink()
+    # A decorated post-repair snapshot may never be used to reactivate
+    # a disabled provider via the prior numeric run's evidence.
+    decorated = dict(status, runId=f"{run_id}-post-repair-candidate")
+    write(root / "automation/provider-census-status.json", decorated)
+    try:
+        mod.census_inputs(root)
+    except mod.CensusEvidenceNotPublished as exc:
+        assert "scoped/repair overlay" in str(exc)
+        assert "no lifecycle authority" in str(exc)
+    else:
+        raise AssertionError("post-repair overlay was treated as a full proof")
+    try:
+        mod.validate_candidate(root, "demo")
+    except mod.CensusEvidenceNotPublished:
+        pass
+    else:
+        raise AssertionError("post-repair overlay reactivated a disabled provider")
+    write(root / "automation/provider-census-status.json", status)
     try:
         mod.census_inputs(root)
     except mod.CensusEvidenceNotPublished as exc:

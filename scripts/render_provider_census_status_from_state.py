@@ -258,7 +258,22 @@ def render(state: dict[str, Any]) -> str:
         "> Auto-generated from automation/provider-census-status.json. Probe interpretation belongs to Repair; WAF overlays are transport-only.",
         *([superseded_notice, ""] if superseded_notice else []),
         "",
-        "Latest provider census state: **" + " · ".join(count_parts) + f"** across **{len(providers)} providers**.",
+        *(
+            [
+                "Observed media-response Census (manifest-enabled, source-level; NOT native playback): **"
+                + str(media_evidence.get("mediaResponseFullOkCount", "?"))
+                + " FULL OK · "
+                + str(media_evidence.get("mediaResponsePartialOkCount", "?"))
+                + " PARTIAL OK**; census-tested media-positive **"
+                + str(media_evidence.get("mediaResponseFreshCount", "?"))
+                + "** · carried media-positive **"
+                + str(media_evidence.get("mediaResponseCarriedCount", "?"))
+                + "**. Repair diagnosis is reported separately."
+            ]
+            if media_evidence.get("scope") == "last-observed-production-manifest-active-provider-lanes"
+            else []
+        ),
+        "Latest provider Repair diagnostic statuses: **" + " · ".join(count_parts) + f"** across **{len(providers)} providers**.",
         evidence_line + ".",
         freshness_line,
         *([attempt_notice] if attempt_notice else []),

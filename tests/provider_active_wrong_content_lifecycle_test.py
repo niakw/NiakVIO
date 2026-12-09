@@ -166,6 +166,22 @@ with tempfile.TemporaryDirectory(prefix="niakvio-wrong-content-lifecycle-") as t
         assert provider_path.read_bytes() == provider_before
         sys.argv = [str(SCRIPT), "--apply", "--provider", "demo"]
         assert mod.main() == 2
+        # A nonnumeric Repair overlay (the real production condition) must
+        # defer unattended disables, without silently using the old numeric
+        # Census or changing live provider/manifest bytes.
+        write(root / "automation/provider-census-status.json",
+              {**status, "runId": f"{run_id}-post-repair-candidate"})
+        sys.argv = [str(SCRIPT), "--apply"]
+        assert mod.main() == 0
+        overlay_receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        assert overlay_receipt["deferred"] is True
+        assert overlay_receipt["sourceCensusRunId"] == f"{run_id}-post-repair-candidate"
+        assert "scoped/repair overlay" in overlay_receipt["details"]
+        assert overlay_receipt["eligible"] == [] and overlay_receipt["applied"] == []
+        assert (root / "manifest.json").read_bytes() == manifest_before
+        assert provider_path.read_bytes() == provider_before
+        sys.argv = [str(SCRIPT), "--apply", "--provider", "demo"]
+        assert mod.main() == 2
     finally:
         mod.ROOT, mod.LATEST, sys.argv = original_root, original_latest, original_argv
 

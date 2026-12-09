@@ -213,8 +213,18 @@ def census_inputs(root: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str,
     status = load(root / "automation/provider-census-status.json")
     run_id = str(status.get("runId") or "").strip()
     trigger_sha = str(status.get("triggerSha") or "").strip().casefold()
-    if not run_id.isdigit() or len(trigger_sha) != 40:
+    if not run_id or len(trigger_sha) != 40:
         raise EligibilityError("canonical census is missing runId/triggerSha")
+    # Repair/candidate and scoped census overlays deliberately use decorated
+    # run IDs (e.g. '48199218877-post-repair-candidate'). Those are useful
+    # diagnostics but cannot name an exact published *full* raw census.
+    # Defer unattended lifecycle safely instead of crashing or stripping the
+    # suffix to borrow older, unrelated proof. Explicit selection still fails.
+    if not run_id.isdigit():
+        raise CensusEvidenceNotPublished(
+            f"canonical census {run_id} is a scoped/repair overlay, "
+            "not a published full current-byte census; no lifecycle authority"
+        )
     summary_path = root / f"automation/current-bytes-full-provider-census-{run_id}-summary.json"
     raw_path = root / f"automation/current-bytes-full-provider-census-{run_id}.json"
     missing = [str(path.relative_to(root)) for path in (summary_path, raw_path) if not path.is_file()]

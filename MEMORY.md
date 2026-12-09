@@ -1,3 +1,9 @@
+## 2026-12-09 — Census PARTIAL OK follow-through and lifecycle overlay fail-closed
+
+- Audited latest push: projection #48227652776 SUCCESS, non-regression #48227652716 SUCCESS (control-plane-only no-op), and workflow gate #48227652617 SUCCESS. Unrelated CORE Finalize Nuvio TV ABI review remains a genuine hard contract blocker; no bypass.
+- Found two real regressions in workflows triggered by this census change: product-policy gate uses `tests/provider_census_state_markdown_test.py` which still asserted old “verified playback evidence” text, despite current source identity + terminal response semantics; updated assertions and added mixed-lane source PARTIAL counter test. Provider Disabled Lifecycle calls `census_inputs` with `runId=48199218877-post-repair-candidate` and throws a fatal `EligibilityError`, even though that decorated overlay has no full-current-byte authority. It must defer safely (`CensusEvidenceNotPublished`), not coerce to numeric or activate anything. Added negative tests for both wrong-content disable and disabled reactivation.
+- Source-media 5 FULL / 7 PARTIAL are now the **first** status line. The old 5 FULL / 0 strict PARTIAL are retained under **Repair diagnostic status**, with no mutation of Repair, verified lanes, native decoded playback, or production manifests. Strict binary source authority (numeric run + exact full raw report) remains mandatory for lifecycle changes.
+
 ## 2026-12-09 — Census PARTIAL OK statistics are a separate source-media response axis
 
 - Root cause: strict Census `status` requires independent media identity before marking PARTIAL OK and also collapses mixed source lanes to their dominant failure. The persisted state showed 5 FULL OK / 0 strict PARTIAL but 12 manifest-enabled providers with retained positive source media, seven identity pending; Nakios movie-positive/TV-failed was incorrectly invisible in the old summary.

@@ -76,8 +76,8 @@ assert "🟢 1 FULL OK" in text, text
 assert "FULL tested **0/1**" in text, text
 assert "PARTIAL tested **0/0**" in text, text
 assert "carried prior playback evidence" in text, text
-assert "FULL OK** — all declared lanes have retained verified playback evidence" in text, text
-assert "PARTIAL OK** — at least one lane has retained verified playback evidence" in text, text
+assert "FULL OK** — all declared lanes have retained terminal-media response and independent source-identity match" in text, text
+assert "PARTIAL OK** — at least one lane has retained terminal-media response plus independent source identity" in text, text
 assert "carried rows were not revalidated on this census SHA" in text, text
 assert "current verified playback" not in text, text
 assert "🟧 1 HARNESS MISMATCH" in text, text
@@ -91,6 +91,49 @@ assert "harness/environment queue: **1**" in text, text
 assert "| **waf** | 🟧 **HARNESS MISMATCH** | carried |" in text, text
 assert "native-policy-reachable" in text, text
 assert "transport evidence only" in text, text
+
+# Strict Repair labels must not erase a separate functional positive from a
+# mixed-lane provider; this display does NOT create native playback proof.
+from copy import deepcopy
+functional = deepcopy(state)
+functional["providers"].append({
+    **deepcopy(state["providers"][0]),
+    "provider": "mixed-source",
+    "status": "PROVIDER JS BROKEN",
+    "color": "🟠",
+    "declaredLanes": ["movie", "tv"],
+    "currentVerifiedLanes": [],
+    "latestLaneVerdicts": [
+        "movie=playable_unverified/provider_returned_streams",
+        "tv=no_streams/provider_network_http_error",
+    ],
+    "mediaResponseTier": "PARTIAL OK",
+    "mediaPositiveLanes": ["movie"],
+    "identityPendingLanes": ["movie"],
+    "testedThisRun": False,
+})
+functional["counts"]["PROVIDER JS BROKEN"] = 1
+functional["mediaEvidence"] = {
+    "scope": "last-observed-production-manifest-active-provider-lanes",
+    "mediaPositiveCount": 2,
+    "mediaIdentityPendingCount": 1,
+    "manifestEnabledFullOkCount": 1,
+    "censusNonDisabledMediaPositiveCount": 2,
+    "mediaResponseFullOkCount": 1,
+    "mediaResponsePartialOkCount": 1,
+    "mediaResponseFreshCount": 0,
+    "mediaResponseCarriedCount": 2,
+}
+functional_text = mod.render(functional)
+assert "Media-response tier (manifest-enabled, last observed, NOT native playback)" in functional_text
+assert "**1 FULL OK** · **1 PARTIAL OK**" in functional_text
+assert "mixed-source** | 🟠 **PROVIDER JS BROKEN**" in functional_text
+assert "| PARTIAL OK |" in next(
+    line for line in functional_text.splitlines()
+    if "| **mixed-source** |" in line
+), functional_text
+assert functional["providers"][-1]["currentVerifiedLanes"] == []
+assert "native playback" in functional_text
 
 # Authority-gated dispatch counts are not network-health counts.
 transport_rows = (
