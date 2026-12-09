@@ -350,8 +350,10 @@ assert conditional_alt_calls[0]["body"] == '{"file":"fixture-id"}', new
 # The previous external-script profile now emits bounded fetch diagnostics.
 # It must still be unable to execute the *second-hop* continuation.
 assert not any(name.startswith("continuation_") for name in old.get("causal", {})), old
-# This fixture has inline requests but no external <script src> candidates.
-assert old["causal"].get("external_script_candidates_empty", 0) >= 1, old
+# The old external-script profile must neither fetch an untrusted script
+# nor execute continuation requests, even if the bounded origin guard skips
+# its script-selection phase entirely.
+assert old["causal"].get("external_script_fetch_attempted", 0) == 0, old
 assert new["causal"].get("continuation_invoked", 0) >= 1, new
 assert new["causal"].get("continuation_doc_seen", 0) >= 1, new
 assert new["causal"].get("continuation_row_extracted", 0) >= 2, new
