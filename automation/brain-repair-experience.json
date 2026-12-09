@@ -1499,7 +1499,7 @@
         "/?s={query}",
         "/?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "anikototv": {
@@ -1878,7 +1878,7 @@
       "routeTemplates": [
         "/animes?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "animekai": {
@@ -3072,7 +3072,7 @@
         "/movie/{tmdbId}",
         "/tv/{tmdbId}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "asiaflix": {
@@ -7008,7 +7008,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "PROVIDER JS BROKEN",
       "strategy": "mixed_embed_resolver"
     },
     "movy": {
@@ -11113,7 +11113,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "movie=lookup_only",
-        "tv=lookup_only"
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -11947,8 +11947,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "48272906863",
-  "sourceSha": "196681c7d7e4e73f9e0fbef65814af0d00429274",
+  "sourceRunId": "48302842102",
+  "sourceSha": "c1bcc41892d004e5105df4597cbac36a59eb0dcd",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -11972,12 +11972,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "other",
           "supportRatio": 0.3333
         },
         {
           "providerSupport": 1,
-          "role": "other",
+          "role": "search",
           "supportRatio": 0.3333
         }
       ]
@@ -11992,12 +11992,12 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "detail",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "detail",
+          "role": "search",
           "supportRatio": 1.0
         }
       ]
@@ -12012,12 +12012,7 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "episode",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "player",
+          "role": "detail",
           "supportRatio": 1.0
         },
         {
@@ -12027,7 +12022,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "detail",
+          "role": "episode",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
+          "role": "player",
           "supportRatio": 1.0
         }
       ]
