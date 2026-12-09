@@ -9,6 +9,10 @@ on:
       - 'scripts/capture_native_device_frontend.sh'
       - 'scripts/native_gradle_environment_probe.py'
       - 'tests/native_gradle_environment_test.py'
+      - 'scripts/verify_source_pinned_native_child.py'
+      - 'tests/source_pinned_native_child_provenance_test.py'
+      - '.github/workflows/native-source-identity-replay.yml'
+      - '.github/workflows/native-corpus-device-targeted.yml'
       - 'scripts/gate_native_identity_playback_join.cjs'
       - 'engine_v2/src/native-proof-debt.mjs'
       - 'tests/native_proof_debt_test.mjs'
@@ -84,6 +88,7 @@ jobs:
           python3 tests/native_tv_visual_probe_test.py
           python3 tests/native_tv_surface_pixelcopy_test.py
           python3 tests/native_gradle_environment_test.py
+          python3 tests/source_pinned_native_child_provenance_test.py
           python3 tests/native_adaptive_tv_evidence_test.py
           python3 tests/native_node_witness_schedule_test.py
           python3 tests/native_node_witness_real_providers_test.py

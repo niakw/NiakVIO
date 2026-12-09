@@ -1,3 +1,7 @@
+## 2026-12-09 — Explicit CI execution of source-pin child provenance negative contract
+
+- Added `tests/source_pinned_native_child_provenance_test.py` to the actual **native source replay plan** and to **BRAIN Native Evidence Preflight** (with both helper + workflow paths in triggers), so the verified orchestrator invariants run before future real work. The previous source replay v7 job may be queued on the older commit; its already-installed helper still operates, and the independent source native preflight on this commit checks the strict negative tamper suite. No change to six fixture works or provider JS/manifests; no renewed redundant native dispatch.
+
 ## 2026-12-09 — Root cause: source-pinned official TV child rejected after mutable main advances
 
 - Found `.github/workflows/native-source-identity-replay.yml` falsely rejected source-pinned child jobs when `workflow_dispatch` event `head_sha` moved with `main`, even though the official child's `resolve` and `native-corpus` actually check out explicit `inputs.source_sha` / `matrix.sourceSha`. This was a structural orchestration false negative, not a provider or media decode failure.

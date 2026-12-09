@@ -35,6 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/source_pinned_native_identity_replay_test.py
+          python3 tests/source_pinned_native_child_provenance_test.py
           python3 scripts/compile_source_pinned_native_identity_replay.py \
             --status automation/provider-census-status.json \
             --trigger .github/triggers/native-source-identity-replay.json \
