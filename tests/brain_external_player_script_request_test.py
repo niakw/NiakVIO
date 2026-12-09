@@ -31,7 +31,7 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   calls.push({url,method,body,redirect:init.redirect,referer:(init.headers||{}).Referer||''});
   if(url.includes('api.themoviedb.org'))return response(url,'application/json',JSON.stringify({title:'Synthetic Movie',original_title:'Synthetic Movie',release_date:'2020-02-02'}));
   if(url==='https://player.example/watch/fixture')return response(url,'text/html',
-   '<html><script src="/assets/player.bundle.js"></script><script src="https://evil.example/evil.js"></script></html>');
+   '<html><script data-expr="1 > 0" src="/assets/player.bundle.js"></script><script src="https://evil.example/evil.js"></script></html>');
   if(url==='https://player.example/assets/player.bundle.js'&&mode==='script-404')return response(url,'application/javascript','',404);
   if(url==='https://player.example/assets/player.bundle.js'&&mode==='script-type')return response(url,'application/octet-stream','var file="/api/source"');
   if(url==='https://player.example/assets/player.bundle.js'&&mode==='script-oversize')return response(url,'application/javascript','X'.repeat(131073));
@@ -103,4 +103,4 @@ assert api[0]["body"]=='{"file":"fixture-id","episode":1}',new
 assert api[0]["redirect"]=="manual",new
 assert api[0]["referer"]=="https://player.example/watch/fixture",new
 assert not any("evil.example" in x["url"] or "/login" in x["url"] or "/comment" in x["url"] for x in new["calls"]),new
-print("FIELD_BRAIN_EXTERNAL_SCRIPT_DIFF inline_v2_media=0 external_script_media=1 same_origin=true static_only=true causal_rejections=3 bounded=true")
+print("FIELD_BRAIN_EXTERNAL_SCRIPT_DIFF inline_v2_media=0 external_script_media=1 same_origin=true static_only=true causal_rejections=3 quoted_gt_attribute=true bounded=true")
