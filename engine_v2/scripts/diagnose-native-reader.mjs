@@ -196,6 +196,7 @@ const NODE_CONTEXT_RELATIONS = new Set([
 // but is never a media identity oracle or an executable provider repair hint.
 const visualReuseByPair = new Map();
 const visualTemporalByScope = new Map();
+const visualCrossCaptureByScope = new Map();
 const NATIVE_VISUAL_TEMPORAL_STATES = new Set([
   'static_or_low_change','transition_into_visible_scene_unverified',
   'changing_visible_scene_candidate','visual_transition_unverified',
@@ -436,6 +437,46 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
           visualTemporalByScope.set(key,row);
         else if(before&&JSON.stringify(before)!==JSON.stringify(row))
           visualTemporalByScope.set(key,{...row,temporalState:'conflicting_visual_temporal_evidence'});
+      }
+    }
+    const crossAt=raw.indexOf('FIELD_NATIVE_VISUAL_CROSS_CAPTURE ');
+    if(crossAt>=0) {
+      const t=fields(raw.slice(crossAt).trim());
+      const provider=String(t.provider||'').trim().toLowerCase();
+      const fixture=String(t.fixture||'').trim().toLowerCase();
+      const rawFraction=String(t.changed_fraction||'');
+      const rawMean=String(t.mean_delta||'');
+      if(/^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
+          &&/^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
+          &&t.state==='cross_capture_visible_change_candidate'
+          &&t.sources==='official_live_and_video_surface'
+          &&/^(?:0|1)(?:\.[0-9]{1,4})?$/.test(rawFraction)
+          &&Number(rawFraction)>=.15&&Number(rawFraction)<=1
+          &&/^(?:0|[1-9][0-9]{0,2})(?:\.[0-9]{1,2})?$/.test(rawMean)
+          &&Number(rawMean)>=8&&Number(rawMean)<=255
+          &&t.media_decode_authority==='false'
+          &&t.content_identity_authority==='false'
+          &&t.proof_authority==='false'
+          &&t.publication_authority==='false'
+          &&t.provider_mutation_allowed==='false'
+          &&t.raw_address_retained==='false') {
+        const key=identityJoinKey(sourceLogIndex,'tv',fixture,provider);
+        const row={
+          client:'tv',provider,fixture,
+          state:'cross_capture_visible_change_candidate',
+          changedFraction:Number(rawFraction),meanDelta:Number(rawMean),
+          diagnosticOnly:true,providerJsMutationAllowed:false,
+          proofAuthority:false,nativePlaybackAuthority:false,
+          contentIdentityAuthority:false,publicationAuthority:false,
+          rawAddressRetained:false,
+        };
+        const before=visualCrossCaptureByScope.get(key);
+        if(!before&&visualCrossCaptureByScope.size<512)
+          visualCrossCaptureByScope.set(key,row);
+        else if(before&&JSON.stringify(before)!==JSON.stringify(row))
+          visualCrossCaptureByScope.set(key,{
+            ...row,state:'conflicting_visual_cross_capture_evidence',
+          });
       }
     }
     const visualAt = raw.indexOf('FIELD_NATIVE_VISUAL_REUSE_SUSPECT ');
@@ -1571,13 +1612,16 @@ const nativeNodeContextDiagnostics = [...nodeContextRelationByScope.values()]
 const nativeVisualTemporalDiagnostics = [...visualTemporalByScope.values()]
   .sort((a,b)=>a.provider.localeCompare(b.provider)
     ||a.fixture.localeCompare(b.fixture));
+const nativeVisualCrossCaptureDiagnostics = [...visualCrossCaptureByScope.values()]
+  .sort((a,b)=>a.provider.localeCompare(b.provider)
+    ||a.fixture.localeCompare(b.fixture));
 const nativeVisualReuseDiagnostics = [...visualReuseByPair.values()]
   .sort((a, b) => a.provider.localeCompare(b.provider)
     || a.fixtureA.localeCompare(b.fixtureA)
     || a.fixtureB.localeCompare(b.fixtureB));
 const nativeProofDebtTasks = collectNativeProofDebts(
   nativeIdentityJoinDiagnostics,nativeVisualReuseDiagnostics,nativeNodeContextDiagnostics,
-  256,nativeVisualTemporalDiagnostics);
+  256,nativeVisualTemporalDiagnostics,nativeVisualCrossCaptureDiagnostics);
 const payload = {
   schemaVersion: 5,
   officialClientSha,
@@ -1626,6 +1670,7 @@ const payload = {
     .filter((row)=>row.relation==='no_exact_overlap').length,
   nativeVisualReuseDiagnosticObserved: nativeVisualReuseDiagnostics.length,
   nativeVisualTemporalDiagnosticObserved: nativeVisualTemporalDiagnostics.length,
+  nativeVisualCrossCaptureDiagnosticObserved: nativeVisualCrossCaptureDiagnostics.length,
   nativeVisualReuseSuspected: nativeVisualReuseDiagnostics
     .filter((row) => row.state === 'suspected_cross_work_visual_reuse').length,
   nativeIdentityJoinComplete: nativeIdentityJoinDiagnostics.filter((row)=>row.complete).length,
@@ -1651,6 +1696,7 @@ const payload = {
   nativeBuildEnvironmentBlockDiagnostics,
   nativeVisualReuseDiagnostics,
   nativeVisualTemporalDiagnostics,
+  nativeVisualCrossCaptureDiagnostics,
   nativeNodeContextDiagnostics,
   nativeProofDebtTasks,
   prePlayerMediaRootTransitions,
