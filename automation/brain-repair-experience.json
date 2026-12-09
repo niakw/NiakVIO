@@ -1438,7 +1438,7 @@
     "anidb": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -1466,7 +1466,7 @@
         "/watch/${slug}",
         "/?search={query}"
       ],
-      "status": "PROVIDER NETWORK BLOCKED",
+      "status": "CHAIN REACHED",
       "strategy": "html_scraper"
     },
     "aniflix-uno": {
@@ -6438,7 +6438,7 @@
         "/api/v2",
         "/api/trpc/catalog.anilistInfo,episodes.source,episodes.source?batch=1&input="
       ],
-      "status": "REGRESSION PROVIDER",
+      "status": "PROOF REFRESH REQUIRED",
       "strategy": "html_scraper"
     },
     "latestmovies": {
@@ -7008,7 +7008,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "PROVIDER JS BROKEN",
       "strategy": "mixed_embed_resolver"
     },
     "movy": {
@@ -10909,8 +10909,8 @@
     "vuflix": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=chain_reached",
-        "movie=none",
+        "anime=none",
+        "movie=chain_reached",
         "tv=none"
       ],
       "hasApiRecipe": false,
@@ -11113,7 +11113,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "movie=lookup_only",
-        "tv=lookup_only"
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -11947,8 +11947,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "48344433874",
-  "sourceSha": "9e0a0136c9135c9324eafa0544933bdfaaf5386c",
+  "sourceRunId": "48381586094",
+  "sourceSha": "046d155756c070edc3cdd3064318e2baac45251e",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -11972,12 +11972,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "other",
           "supportRatio": 0.3333
         },
         {
           "providerSupport": 1,
-          "role": "other",
+          "role": "search",
           "supportRatio": 0.3333
         }
       ]
@@ -11992,12 +11992,12 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "detail",
+          "role": "search",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "detail",
           "supportRatio": 1.0
         }
       ]
@@ -12012,12 +12012,7 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "detail",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "player",
+          "role": "episode",
           "supportRatio": 1.0
         },
         {
@@ -12027,7 +12022,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "episode",
+          "role": "detail",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
+          "role": "player",
           "supportRatio": 1.0
         }
       ]

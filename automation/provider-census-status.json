@@ -6399,20 +6399,52 @@
   "environmentBlockedQueue": [],
   "harnessQueue": [],
   "lastRepairAttempt": {
-    "runId": "48380447606",
-    "sourceCensusRunId": "",
-    "recordedAgainstCensusRunId": "48376674606",
-    "mode": "repair",
-    "selectedProviders": [],
+    "runId": "48382880472",
+    "sourceCensusRunId": "48381586094",
+    "selectedProviders": [
+      "anikototv",
+      "corsflix",
+      "moiflix",
+      "nakios",
+      "primewire"
+    ],
     "candidateProviders": [],
     "validatedProviders": [],
-    "validationBasis": "gate-not-passed",
     "acceptedRepairCount": 0,
-    "deferredToLearningSlotProviders": [],
-    "noProgressReason": "canonical-skipped",
+    "deferredToLearningSlotProviders": [
+      "anikototv",
+      "moiflix",
+      "nakios"
+    ],
+    "noProgressReason": "unvisited_provider_wave_cap",
+    "brainAttemptFunnel": {
+      "generatedAttemptCount": 2,
+      "generatedProviders": [
+        "moiflix",
+        "nakios"
+      ],
+      "rejectedAttemptCount": 2,
+      "unattributedRejectedAttemptCount": 0,
+      "rejectedProviders": [
+        "moiflix",
+        "nakios"
+      ],
+      "rejectedReasonCounts": {
+        "required_category_playable_proof": 2
+      },
+      "generatedAndRejectedProviders": [
+        "moiflix",
+        "nakios"
+      ],
+      "explorationOnlyAttemptCount": 0,
+      "explorationOnlyProviders": [],
+      "withoutDispositionAttemptCount": 0,
+      "withoutDispositionProviders": [],
+      "compiledProgramCount": 0,
+      "validatedRepairCount": 0,
+      "publicationAuthority": false
+    },
     "timeBudgetExhausted": false,
-    "canonicalOutcome": "skipped",
-    "candidateGateOutcome": "skipped",
     "publicationAllowed": false
   },
   "targetedTransportBlockedQueue": [],
