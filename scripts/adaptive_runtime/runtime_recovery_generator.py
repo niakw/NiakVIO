@@ -391,6 +391,11 @@ function observedReaderHtmlOwned(u,ref,html){try{
  if(bootstrapPlayerPathIntent(a.pathname)||
     /(?:^|[\/._-])(?:player|stream|video|reader)(?:[\/._-]|$)/i.test(a.pathname))
    return true;
+ /* Generic third-party HTML documents can contain a reader-named asset.
+    Without a player path marker, require an opaque *instance* identifier
+    rather than granting all /page or generic content URLs reader authority. */
+ var leaf=a.pathname.split("/").filter(Boolean).pop()||"";
+ if(!/^[A-Za-z0-9_-]{4,80}$/.test(leaf)||!/[0-9]/.test(leaf))return false;
  var body=typeof html==="string"&&html.length<=131072?html:"";
  if(!body)return false;
  var scripts=externalScriptUrls(body,a.toString());
