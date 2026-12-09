@@ -128,11 +128,62 @@ with tempfile.TemporaryDirectory() as tmp:
     initial_registry=reg3.read_bytes()
     assert mod.apply_cross_wave_exploration_parents(
         stage3,reg3,carry,["demo"],target_wave=3,
-        already_replayed=set(applied),
+        already_replayed={f"demo:{digest}"},
     )==[]
     assert reg3.read_bytes()==initial_registry
     assert (stage3/fresh_rel).read_bytes()==fresh
     assert not (stage3/rel).exists()
+
+    # A new source-observed player child is distinct from an old tested SHA.
+    from copy import deepcopy
+    changed=deepcopy(carry)
+    payload2=b"// second distinct, source-observed player child\n"
+    digest2=mod.hashlib.sha256(payload2).hexdigest()
+    child2=changed["demo"]["candidate"]
+    child2["sha256"]=digest2
+    child2["brain_cross_wave_exploration_parent"]["sourceWave"]=2
+    child2["brain_cross_wave_exploration_parent"]["causalSuccessor"]={
+        "profile":"external_player_script_request_bootstrap_v1",
+        "sourceChildSha256":digest2, "identitySafe":True,
+        "proofAuthority":False, "publicationAuthority":False,
+    }
+    changed["demo"]["bytes"]=payload2
+    once={f"demo:{digest}"}
+    assert mod.replayable_next_wave_parents(
+        {"demo"},changed,once,wave=2,max_waves=4,
+        budget_remaining_seconds=600,min_start_batch_seconds=120,
+    )=={"demo"}, "a distinct causal child must be replayable once"
+    stage4=root/"wave-4"/"stage"
+    (stage4/fresh_rel).parent.mkdir(parents=True,exist_ok=True)
+    (stage4/fresh_rel).write_bytes(fresh)
+    reg4=stage4/"candidates.json"
+    reg4.write_text(json.dumps(original_registry),encoding="utf-8")
+    assert mod.apply_cross_wave_exploration_parents(
+        stage4,reg4,changed,["demo"],target_wave=3,already_replayed=once,
+    )==["demo"]
+    assert (stage4/rel).read_bytes()==payload2
+    twice={f"demo:{digest}",f"demo:{digest2}"}
+    assert mod.replayable_next_wave_parents(
+        {"demo"},changed,twice,wave=2,max_waves=4,
+        budget_remaining_seconds=600,min_start_batch_seconds=120,
+    )==set(), "identical child must not replay"
+    third=deepcopy(changed)
+    payload3=b"// third candidate\n"
+    digest3=mod.hashlib.sha256(payload3).hexdigest()
+    third["demo"]["candidate"]["sha256"]=digest3
+    third["demo"]["candidate"]["brain_cross_wave_exploration_parent"]["causalSuccessor"]["sourceChildSha256"]=digest3
+    third["demo"]["bytes"]=payload3
+    assert mod.replayable_next_wave_parents(
+        {"demo"},third,twice,wave=2,max_waves=4,
+        budget_remaining_seconds=600,min_start_batch_seconds=120,
+    )==set(), "strict two-distinct-children cap"
+    invalid=deepcopy(changed)
+    del invalid["demo"]["candidate"]["brain_cross_wave_exploration_parent"]["causalSuccessor"]
+    assert mod.replayable_next_wave_parents(
+        {"demo"},invalid,once,wave=2,max_waves=4,
+        budget_remaining_seconds=600,min_start_batch_seconds=120,
+    )==set(), "no second replay without an exact causal successor"
+
     # The replay gate must be called from the real orchestration, not just
     # tested as an optional utility argument.
     assert "already_replayed=sandbox_exploration_replayed" in SCRIPT.read_text(encoding="utf-8")
@@ -163,7 +214,7 @@ with tempfile.TemporaryDirectory() as tmp:
         advisor_rotation_pending=False,observation_complete=True,
     ) is True, "without exact pending child this is a genuine stall"
     assert mod.replayable_next_wave_parents(
-        set(carry),carry,{"demo"},wave=2,max_waves=3,
+        set(carry),carry,{f"demo:{digest}"},wave=2,max_waves=3,
         budget_remaining_seconds=600,min_start_batch_seconds=120,
     )==set(), "already replayed child cannot defeat a genuine stall"
     assert mod.replayable_next_wave_parents(
@@ -175,7 +226,7 @@ with tempfile.TemporaryDirectory() as tmp:
         budget_remaining_seconds=119,min_start_batch_seconds=120,
     )==set(), "insufficient next-wave budget"
     assert mod.replayable_next_wave_parents(
-        {"demo"},carry,{"demo"},wave=1,max_waves=3,
+        {"demo"},carry,{f"demo:{digest}"},wave=1,max_waves=3,
         budget_remaining_seconds=600,min_start_batch_seconds=120,
     )==set(), "one exact child may not replay indefinitely"
     assert mod.replayable_next_wave_parents(

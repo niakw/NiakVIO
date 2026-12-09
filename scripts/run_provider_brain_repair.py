@@ -71,6 +71,44 @@ def cid(value: object) -> str:
     return str(value or "").strip().casefold().replace("_", "-")
 
 
+# Exact-child replay: permit one new source-executed causal player child,
+# but never repeat identical bytes or exceed the bounded per-provider quota.
+MAX_EXACT_PLAYER_REPLAYS_PER_PROVIDER = 2
+
+
+def sandbox_exploration_replay_key(provider: str, candidate: dict[str, Any]) -> str:
+    name = cid(provider)
+    digest = str(candidate.get("sha256") or "").strip().casefold()
+    return f"{name}:{digest}" if name and re.fullmatch(r"[a-f0-9]{64}", digest) else ""
+
+
+def exact_cross_wave_replay_eligible(
+    provider: str, candidate: dict[str, Any], replayed: set[str],
+) -> bool:
+    key = sandbox_exploration_replay_key(provider, candidate)
+    if not key:
+        return False
+    previous = {
+        row for row in replayed
+        if isinstance(row, str) and row.startswith(cid(provider) + ":")
+        and re.fullmatch(r"[a-f0-9]{64}", row.split(":", 1)[1])
+    }
+    if key in previous or len(previous) >= MAX_EXACT_PLAYER_REPLAYS_PER_PROVIDER:
+        return False
+    if not previous:
+        return True
+    marker = candidate.get("brain_cross_wave_exploration_parent")
+    successor = marker.get("causalSuccessor") if isinstance(marker, dict) else None
+    return bool(
+        isinstance(successor, dict)
+        and successor.get("profile") == "external_player_script_request_bootstrap_v1"
+        and successor.get("sourceChildSha256") == key.split(":", 1)[1]
+        and successor.get("identitySafe") is True
+        and successor.get("proofAuthority") is False
+        and successor.get("publicationAuthority") is False
+    )
+
+
 def capture_cross_wave_exploration_parents(
     stage: Path,
     registry_path: Path,
@@ -338,7 +376,7 @@ def replayable_next_wave_parents(
     """
     if wave >= max_waves or budget_remaining_seconds < min_start_batch_seconds:
         return set()
-    wanted = deferred - replayed
+    wanted = deferred
     chosen: set[str] = set()
     for provider in sorted(wanted):
         record = captured.get(provider)
@@ -363,6 +401,8 @@ def replayable_next_wave_parents(
                != hashlib.sha256(bytes(payload)).hexdigest()
         ):
             continue
+        if not exact_cross_wave_replay_eligible(provider, candidate, replayed):
+            continue
         chosen.add(provider)
     return chosen
 
@@ -382,8 +422,8 @@ def apply_cross_wave_exploration_parents(
     silently overwrite that wave's freshly published baseline with a child
     whose one authorized retest was already executed.
     """
-    used = {cid(value) for value in (already_replayed or set()) if cid(value)}
-    wanted = {cid(value) for value in providers if cid(value)} - used
+    used = set(already_replayed or set())
+    wanted = {cid(value) for value in providers if cid(value)}
     if not wanted or not carryover:
         return []
     registry = load(registry_path, {})
@@ -421,7 +461,8 @@ def apply_cross_wave_exploration_parents(
         except ValueError:
             continue
         digest = hashlib.sha256(bytes(payload)).hexdigest()
-        if str(carried.get("sha256") or "").casefold() != digest:
+        if (str(carried.get("sha256") or "").casefold() != digest
+                or not exact_cross_wave_replay_eligible(provider, carried, used)):
             continue
         carried["key"] = str(fresh.get("key") or carried.get("key") or "")
         carried["brain_cross_wave_exploration_parent"] = {
@@ -2636,7 +2677,10 @@ def main() -> int:
                     target_wave=wave,
                     already_replayed=sandbox_exploration_replayed,
                 )
-                sandbox_exploration_replayed.update(carryover_applied)
+                for provider in carryover_applied:
+                    sandbox_exploration_replayed.add(sandbox_exploration_replay_key(
+                        provider, sandbox_exploration_carryover[provider]["candidate"],
+                    ))
                 sandbox_exploration_priority.difference_update(carryover_applied)
                 env = os.environ.copy()
                 batch_concurrency = health_concurrency_for_batch(requested_health_concurrency, len(batch))
