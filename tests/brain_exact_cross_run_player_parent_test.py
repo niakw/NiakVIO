@@ -11,6 +11,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from restore_fast_player_frontier import restore_exact_fast_player_parent
 from brain_causal_followup import sanitize_followup_metadata
+from run_brain_learning_queue import fast_exact_child_successor_blocked
 
 with TemporaryDirectory() as td:
     stage=Path(td)/"stage"
@@ -112,4 +113,27 @@ assert safe_followup["sourceTargetCategories"]==[]
 assert "never.persist" not in json.dumps(safe_followup)
 assert "sourceChildSha256" not in sanitize_followup_metadata({
     **safe_followup,"profile":"player_response_continuation_v1"})
+blocked_handoff = {
+    "preferredProfile": "external_player_script_request_bootstrap_v1",
+    "sourceProviderArtifactSha256": "a" * 64,
+    "preferredSourceChildSha256": "b" * 64,
+}
+assert fast_exact_child_successor_blocked(
+    blocked_handoff, {"status": "not_restored", "reason": "generated_child_sha_or_provenance_mismatch"},
+    "a" * 64,
+)
+assert not fast_exact_child_successor_blocked(
+    blocked_handoff, {"status": "restored_sandbox_only"}, "a" * 64,
+)
+assert not fast_exact_child_successor_blocked(
+    blocked_handoff, {"status": "not_restored"}, "c" * 64,
+)
+assert not fast_exact_child_successor_blocked(
+    {**blocked_handoff, "preferredSourceChildSha256": ""},
+    {"status": "not_restored"}, "a" * 64,
+)
+assert not fast_exact_child_successor_blocked(
+    {**blocked_handoff, "preferredProfile": "player_response_continuation_v1"},
+    {"status": "not_restored"}, "a" * 64,
+)
 print("brain cross-run exact player parent sandbox restore contract passed")
