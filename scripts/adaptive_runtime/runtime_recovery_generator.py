@@ -335,7 +335,53 @@ if(c.newStrategyId==="media_response_shape_inference_v1"){rows=responseShapeRows
 else
 /* NIAKVIO_RESPONSE_SHAPE_IDENTITY_CORRELATION_END */
 {var scopedIdentityRows=identityScopedSalvageRows(body,base,m,q);if(scopedIdentityRows!==null){rows=scopedIdentityRows}else if(body&&typeof body==="object"){rows=jsonUrls(body,base,0,[],{})}else{var raw=s(body);try{rows=jsonUrls(JSON.parse(raw),base,0,[],{})}catch(_e){rows=urls(raw,base)}}}rows=episodeFilter(rows,q).sort(function(a,b){return score(b,m,q)-score(a,m,q)});for(var j=0;j<rows.length&&cand.length<c.maxPages*2;j++){var u=s(rows[j]);if(!u||seen[u])continue;seen[u]=1;cand.push({url:u,referer:base})}}for(var k=0;k<cand.length&&out.length<c.maxEmbeds;k++)out=out.concat(await resolve(cand[k].url,cand[k].referer,0,{},q));return unique(out).slice(0,c.maxEmbeds)}
-function install(o,k){if(!o||typeof o[k]!=="function")return false;var depth=o[k].__nuvioAdaptive?Number(o[k].__nuvioAdaptiveDepth||1):0;if(depth&&(!c.retainVerifiedPredecessor||depth!==1))return false;var old=o[k];var w=async function(){var native=[],captured=[],capturedSeen={},runtimeDocs=[],originalFetch=g.fetch,self=this,callArgs=arguments;if(typeof originalFetch==="function")g.fetch=async function(input,init){var u=inputUrl(input),ref=requestHeader(init,"referer")||c.baseUrl+"/",captureKey=u+"|"+ref;if(captureCandidate(u)&&!capturedSeen[captureKey]){capturedSeen[captureKey]=1;captured.push({url:u,referer:ref})}var response=await originalFetch.apply(this,arguments);if(c.runtimeResponseSalvage&&response&&response.ok&&runtimeDocs.length<12&&typeof response.clone==="function"){try{var copy=response.clone(),type=copy.headers&&typeof copy.headers.get==="function"?s(copy.headers.get("content-type")):"";if(/(?:json|text|javascript|xml|html)/i.test(type)||!type){var body=await copy.text();if(body&&body.length<=786432)runtimeDocs.push({url:s(copy.url||u),type:type,body:body,referer:ref})}}catch(_e){}}return response};try{native=await old.apply(self,callArgs)}catch(_){}finally{if(typeof originalFetch==="function")g.fetch=originalFetch}var query=args(callArgs),normalized=await normalizeNative(native,query);if(normalized.length)return normalized;if(c.runtimeResponseSalvage&&runtimeDocs.length){var salvaged=await salvageRuntimeResponses(runtimeDocs,query);if(salvaged.length)return capturedRows(salvaged)}if(captured.length){var resolved=[];for(var ci=0;ci<captured.length&&resolved.length<c.maxEmbeds;ci++){var cap=captured[ci]||{};resolved=resolved.concat(await resolve(s(cap.url),s(cap.referer)||c.baseUrl+"/",0,{},query))}if(resolved.length)return capturedRows(resolved)}var r=await recover(query);var safeNative=Array.isArray(native)?native.filter(function(row){var u=row&&s(row.url);return !!u&&!U[u]&&!bad(u)}):[];return r.length?r:safeNative};w.__nuvioAdaptive=true;w.__nuvioAdaptiveDepth=depth+1;o[k]=w;return true}
+/* NIAKVIO_OBSERVED_READER_HTML_SCRIPT_CAPTURE_V1
+   The provider's *native* reader may fetch an opaque owned player page before
+   returning zero rows. Route recovery never sees this response: captureCandidate
+   requires lexical URL intent and requestRecipe does not own native fetches.
+   Capture only bounded HTML via clone() during the original getStreams call,
+   and compile same-origin static requests after the native reader has failed.
+   No remote script is evaluated and no page body survives this invocation. */
+function observedReaderHtmlOwned(u){try{var a=new URL(s(u)),b=new URL(c.baseUrl);return (a.origin===b.origin||c.endpointOrigins.indexOf(a.origin)>=0)&&externalScriptOwned(a.toString(),a.toString())}catch(_e){return false}}
+async function observedReaderScriptReplay(docs,q){
+ var out=[],seen={},metaRow=null;
+ for(var i=0;i<docs.length&&i<3&&out.length<c.maxEmbeds;i++){
+  var entry=docs[i];if(!entry||!observedReaderHtmlOwned(entry.url))continue;
+  var responses=await documentRequestBootstrap(entry.body,entry.url,q);
+  for(var j=0;j<responses.length&&j<6&&out.length<c.maxEmbeds;j++){
+   var response=responses[j];if(!response||!response.url)continue;
+   var proof=s(response.proof)||mediaProof(response.url,response.type,response.body,response.disposition);
+   if(proof&&proof!=="extension"){
+    out.push({url:response.url,referer:entry.url,direct:true,proof:proof});
+    continue;
+   }
+   if(metaRow===null)metaRow=await meta(q);
+   var urlsToTry=recipeCandidates(response,metaRow,q);
+   for(var k=0;k<urlsToTry.length&&k<6&&out.length<c.maxEmbeds;k++){
+    var url=urlsToTry[k];if(seen[url])continue;seen[url]=1;
+    out=out.concat(await resolve(url,response.url,0,{},q));
+   }
+  }
+ }
+ return unique(out).slice(0,c.maxEmbeds)
+}
+function install(o,k){if(!o||typeof o[k]!=="function")return false;var depth=o[k].__nuvioAdaptive?Number(o[k].__nuvioAdaptiveDepth||1):0;if(depth&&(!c.retainVerifiedPredecessor||depth!==1))return false;var old=o[k];var w=async function(){var native=[],captured=[],capturedSeen={},runtimeDocs=[],observedReaderHtml=[],observedReaderHtmlSeen={},originalFetch=g.fetch,self=this,callArgs=arguments;if(typeof originalFetch==="function")g.fetch=async function(input,init){var u=inputUrl(input),ref=requestHeader(init,"referer")||c.baseUrl+"/",captureKey=u+"|"+ref;if(captureCandidate(u)&&!capturedSeen[captureKey]){capturedSeen[captureKey]=1;captured.push({url:u,referer:ref})}var response=await originalFetch.apply(this,arguments);
+if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="function"&&observedReaderHtml.length<3){
+ try{
+  var observedUrl=s(response.url||u),observedType=response.headers&&typeof response.headers.get==="function"?s(response.headers.get("content-type")):"";
+  var observedSize=response.headers&&typeof response.headers.get==="function"?Number(response.headers.get("content-length")||0):0;
+  if(observedReaderHtmlOwned(observedUrl)&&!observedReaderHtmlSeen[observedUrl]&&
+     (!observedType||/(?:text\/html|application\/xhtml\+xml|text\/plain)/i.test(observedType))&&
+     (!Number.isFinite(observedSize)||observedSize<=131072)){
+   var observedText=await response.clone().text();
+   if(typeof observedText==="string"&&observedText.length<=131072&&/<script\b/i.test(observedText)){
+    observedReaderHtmlSeen[observedUrl]=1;
+    observedReaderHtml.push({url:observedUrl,body:observedText});
+   }
+  }
+ }catch(_e){}
+}
+if(c.runtimeResponseSalvage&&response&&response.ok&&runtimeDocs.length<12&&typeof response.clone==="function"){try{var copy=response.clone(),type=copy.headers&&typeof copy.headers.get==="function"?s(copy.headers.get("content-type")):"";if(/(?:json|text|javascript|xml|html)/i.test(type)||!type){var body=await copy.text();if(body&&body.length<=786432)runtimeDocs.push({url:s(copy.url||u),type:type,body:body,referer:ref})}}catch(_e){}}return response};try{native=await old.apply(self,callArgs)}catch(_){}finally{if(typeof originalFetch==="function")g.fetch=originalFetch}var query=args(callArgs),normalized=await normalizeNative(native,query);if(normalized.length)return normalized;if(c.scriptedRequestMining&&observedReaderHtml.length){var observed=await observedReaderScriptReplay(observedReaderHtml,query);if(observed.length)return capturedRows(observed)}if(c.runtimeResponseSalvage&&runtimeDocs.length){var salvaged=await salvageRuntimeResponses(runtimeDocs,query);if(salvaged.length)return capturedRows(salvaged)}if(captured.length){var resolved=[];for(var ci=0;ci<captured.length&&resolved.length<c.maxEmbeds;ci++){var cap=captured[ci]||{};resolved=resolved.concat(await resolve(s(cap.url),s(cap.referer)||c.baseUrl+"/",0,{},query))}if(resolved.length)return capturedRows(resolved)}var r=await recover(query);var safeNative=Array.isArray(native)?native.filter(function(row){var u=row&&s(row.url);return !!u&&!U[u]&&!bad(u)}):[];return r.length?r:safeNative};w.__nuvioAdaptive=true;w.__nuvioAdaptiveDepth=depth+1;o[k]=w;return true}
 var ok=false;try{if(typeof module!=="undefined"&&module.exports)ok=install(module.exports,"getStreams")}catch(_){}try{if(g&&typeof g.getStreams==="function"){if(ok&&typeof module!=="undefined"&&module.exports)g.getStreams=module.exports.getStreams;else install(g,"getStreams")}}catch(_){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
 '''.replace("MARKER_PLACEHOLDER", marker).replace("CONFIG_PLACEHOLDER", serialized)

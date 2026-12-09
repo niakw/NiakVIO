@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Causal diff: real native getStreams HTTP HTML must reach Brain static miner.
+
+The fixture uses an intentionally opaque route without "watch"/"player" in
+its URL, so lexical URL capture and search fallback cannot find the HTML.
+Only the new bounded response-clone bridge can inspect its owned <script>.
+Never executes downloaded JS or promotes returned URLs to native playback.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location(
+    "native_reader_html_capture", ROOT / "scripts/adaptive_runtime/runtime_recovery_generator.py",
+)
+assert spec and spec.loader
+generator = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(generator)
+parent = ('module.exports={getStreams:async function(){'
+          'await globalThis.fetch("https://provider.example/r/7ffb");return []}};')
+options = {
+    "provider_name": "Synthetic",
+    "base_url": "https://provider.example",
+    "endpoint_origins": ["https://provider.example"],
+    "types": ["movie"],
+    "search_paths": [],
+    "direct_paths": [],
+    "request_recipes": [],
+    "document_request_mining": True,
+    "scripted_request_mining": True,
+    "max_pages": 8, "max_embeds": 6, "max_depth": 4,
+    "timeout_ms": 2000,
+}
+runner = r"""
+const fs=require('fs'),vm=require('vm');
+const source=fs.readFileSync(process.argv[2],'utf8'),mode=process.argv[3]||'owned';
+const calls=[],causal={};
+function response(url,type,body,status=200){
+ const headers={get:k=>k.toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]};
+ return {ok:status>=200&&status<300,status,url,headers,
+  text:async()=>String(body),json:async()=>JSON.parse(String(body)),
+  clone(){return response(url,type,body,status)}};
+}
+const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortController,
+ setTimeout,clearTimeout,fetch:async(input,init={})=>{
+  const url=String(input),method=String(init.method||'GET'),body=String(init.body||'');
+  calls.push({url,method,body,redirect:init.redirect});
+  if(url.includes('api.themoviedb.org'))return response(url,'application/json',
+    '{"title":"Synthetic Movie","original_title":"Synthetic Movie","release_date":"2020-01-01"}');
+  if(url==='https://provider.example/r/7ffb')return response(url,'text/html',
+   '<html><script src="'+(mode==='foreign'?'https://evil.example/tracker.js':'/assets/source-reader.js')+'"></script></html>');
+  if(url==='https://provider.example/assets/source-reader.js')return response(url,'application/javascript',
+   'const path="/api/source";fetch(path,{method:"POST",body:JSON.stringify({media:"fixture-video"})});fetch("/login");fetch("https://evil.example/private");');
+  if(url==='https://provider.example/api/source'){
+   if(method!=='POST'||body!=='{"media":"fixture-video"}')return response(url,'application/json','{"error":"wrong-method"}',405);
+   return response(url,'application/json','{"source":"https://media.example/token/opaque"}');
+  }
+  if(url==='https://media.example/token/opaque')return response(url,'application/vnd.apple.mpegurl',
+   '#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\npart.ts\n#EXT-X-ENDLIST\n');
+  if(url.startsWith('https://evil.example')||url.includes('/login'))throw Error('forbidden');
+  return response(url,'text/plain','missing',404);
+ }};
+sandbox.globalThis=sandbox;
+sandbox.__nuvioBrainCausalEvent=n=>{causal[n]=(causal[n]||0)+1};
+vm.runInNewContext(source,sandbox,{timeout:5000});
+sandbox.module.exports.getStreams({tmdbId:'101',mediaType:'movie',title:'Synthetic Movie',year:2020})
+ .then(rows=>process.stdout.write(JSON.stringify({rows,calls,causal})))
+ .catch(err=>{console.error(err.stack||err);process.exit(1)});
+"""
+with tempfile.TemporaryDirectory() as td:
+    folder = Path(td)
+    runner_path = folder / "runner.cjs"
+    runner_path.write_text(runner, encoding="utf-8")
+    outputs = {}
+    for profile in ("document_request_contract_mining_v2",
+                    "external_player_script_request_bootstrap_v1"):
+        source = generator.apply(parent, {**options, "new_strategy_id": profile})
+        assert "fixture-video" not in source
+        module = folder / (profile + ".cjs")
+        module.write_text(source, encoding="utf-8")
+        for mode in ("owned", "foreign"):
+            result = subprocess.run(
+                ["node", str(runner_path), str(module), mode],
+                cwd=ROOT, capture_output=True, text=True, timeout=30,
+            )
+            assert result.returncode == 0, (profile, mode, result.stderr[:400])
+            outputs[profile, mode] = json.loads(result.stdout)
+    old = outputs["document_request_contract_mining_v2", "owned"]
+    new = outputs["external_player_script_request_bootstrap_v1", "owned"]
+    blocked = outputs["external_player_script_request_bootstrap_v1", "foreign"]
+    terminal = "https://media.example/token/opaque"
+    assert not any(row.get("url") == terminal for row in old["rows"]), old
+    assert len([row for row in new["rows"]
+                if row.get("url") == terminal and row.get("isDirect")]) == 1, new
+    assert not any(row.get("url") == terminal for row in blocked["rows"]), blocked
+    assert len([call for call in new["calls"]
+                if call["url"] == "https://provider.example/assets/source-reader.js"]) == 1, new
+    posts = [call for call in new["calls"]
+             if call["url"] == "https://provider.example/api/source"]
+    assert len(posts) == 1 and posts[0]["method"] == "POST", new
+    assert posts[0]["body"] == '{"media":"fixture-video"}', posts
+    assert new["causal"].get("external_script_fetch_attempted", 0) >= 1, new
+    assert new["causal"].get("external_script_request_executed", 0) >= 1, new
+    assert not any("evil.example" in call["url"] or "/login" in call["url"]
+                   for value in outputs.values() for call in value["calls"]), outputs
+    print(
+        "FIELD_BRAIN_NATIVE_READER_HTML_BRIDGE "
+        "old_media=0 new_media=1 unlabelled_player_route=true "
+        "owned_html_response_cloned=true same_origin_static_post=true "
+        "cross_origin_blocked=true js_not_executed=true "
+        "native_playback=false publication=false"
+    )
