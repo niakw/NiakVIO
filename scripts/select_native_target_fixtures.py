@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from rotating_corpus import fixture_by_slug, canonical_lane
+from rotating_corpus import fixture_by_slug, canonical_lane, all_fixtures
 
 
 def select(manifest: dict[str, Any], provider: str, fixture_slugs: list[str]) -> list[str]:
@@ -190,6 +190,120 @@ def replay_positive_retest_fixtures(
     return selected
 
 
+
+def replay_archived_positive_fixtures(
+    manifest: dict[str, Any],
+    provider: str,
+    manifest_path: Path,
+    history: dict[str, Any],
+    *,
+    root: Path | None = None,
+) -> list[str]:
+    """Recover archived positive *works* when they vanished from latest Retest.
+
+    Previous provider bytes are never executable candidates or current proof.
+    A canonical fixture can be scheduled only after a strict history schema,
+    provider ownership, exact old source provenance and unambiguous TMDB/S/E
+    mapping. Deliberately do not use arbitrary media URLs or archived titles.
+    """
+    if not isinstance(history, dict) or not (
+        history.get("schemaVersion") == 1
+        and history.get("authority") == "historical-exact-bundle-diagnostics-only"
+        and history.get("proofAuthority") is False
+        and history.get("publicationAuthority") is False
+    ):
+        return []
+    wanted = str(provider or "").strip().casefold().replace("_", "-")
+    active = [
+        row for row in manifest.get("scrapers") or []
+        if isinstance(row, dict)
+        and str(row.get("id") or "").strip().casefold().replace("_", "-") == wanted
+        and row.get("enabled") is True
+    ]
+    if len(active) != 1:
+        return []
+    types = active[0].get("canonicalSupportedTypes") or active[0].get("supportedTypes") or []
+    declared = {str(kind).strip().casefold() for kind in types
+                if str(kind).strip().casefold() in {"movie", "tv", "anime"}}
+    base = manifest_path.resolve().parent
+    if root is None:
+        root = base.parent if base.name in {"vf", "no-anime", "vf-no-anime"} else base
+    root = Path(root).resolve()
+    owned = (base / str(active[0].get("filename") or "")).resolve()
+    try:
+        owned.relative_to(root / "providers")
+    except ValueError:
+        return []
+    if not owned.is_file():
+        return []
+    # Only match independent canonical registry identities; archived evidence
+    # never supplies title text, year, release or media classification.
+    registry: dict[tuple[str, str, int, int], list[str]] = {}
+    for canonical in all_fixtures():
+        slug = str(canonical.get("slug") or "")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,95}", slug):
+            continue
+        lane = canonical_lane(canonical)
+        if lane not in declared:
+            continue
+        key = (lane, str(canonical.get("tmdbId") or ""),
+               int(canonical.get("season") or 0),
+               int(canonical.get("episode") or 0))
+        registry.setdefault(key, []).append(slug)
+    rejected_reasons = {
+        "wrong_season_episode", "wrong_episode", "strong_title_mismatch",
+        "forbidden_title_alias", "media_filename_title_mismatch",
+        "fixture_duration_mismatch", "provider_tmdb_route_mismatch",
+        "provider_source_coordinate_mismatch", "provider_source_title_mismatch",
+    }
+    winners: dict[str, tuple[int, str]] = {}
+    for item in history.get("rows") or []:
+        if not isinstance(item, dict):
+            continue
+        if str(item.get("provider") or "").strip().casefold().replace("_", "-") != wanted:
+            continue
+        lane = str(item.get("lane") or "").strip().casefold()
+        fixture = item.get("fixture")
+        if lane not in declared or not isinstance(fixture, dict):
+            continue
+        if (item.get("proofAuthority") is not False
+                or item.get("publicationAuthority") is not False
+                or item.get("nativePlaybackAuthority") is not False
+                or str(item.get("status") or "") not in {"playable_unverified", "playable_verified"}
+                or type(item.get("playable")) is not int
+                or not 1 <= item["playable"] <= 40
+                or type(item.get("raw")) is not int
+                or not item["playable"] <= item["raw"] <= 10000
+                or type(item.get("verified")) is not int
+                or not 0 <= item["verified"] <= item["playable"]
+                or not re.fullmatch(r"[a-f0-9]{64}", str(item.get("providerArtifactSha256") or ""))
+                or str(item.get("providerArtifactSha256")) == "0" * 64
+                or not re.fullmatch(r"[a-f0-9]{40}", str(item.get("sourceNiakvioSha") or ""))
+                or not re.fullmatch(r"[0-9]+-retest", str(item.get("sourceCensusRunId") or ""))):
+            continue
+        reasons = item.get("identityReasons")
+        if not isinstance(reasons, list) or any(
+            not isinstance(reason, str) or reason in rejected_reasons
+            for reason in reasons
+        ):
+            continue
+        if type(fixture.get("season")) is not int or type(fixture.get("episode")) is not int:
+            continue
+        tmdb = str(fixture.get("tmdbId") or "")
+        if not re.fullmatch(r"[0-9]{1,9}", tmdb):
+            continue
+        key = (lane, tmdb, fixture["season"], fixture["episode"])
+        candidates = registry.get(key, [])
+        if len(candidates) != 1:
+            continue
+        slug = candidates[0]
+        ranked = (-item["playable"], slug)
+        if lane not in winners or ranked < winners[lane]:
+            winners[lane] = ranked
+    return [winners[lane][1] for lane in sorted(winners)]
+
+
+
 def select_with_retest(
     manifest: dict[str, Any],
     provider: str,
@@ -199,8 +313,9 @@ def select_with_retest(
     retest_evidence: dict[str, Any],
     *,
     root: Path | None = None,
+    retest_history: dict[str, Any] | None = None,
 ) -> tuple[list[str], list[str]]:
-    """One exact-media Retest work + one independent rotating work per lane."""
+    """Exact Retest, previous-work diagnostic, then independent rotating."""
     baseline = select(manifest, provider, baseline_fixtures)
     positives = replay_positive_retest_fixtures(
         manifest, provider, manifest_path, retest_report, retest_evidence,
@@ -218,11 +333,19 @@ def select_with_retest(
         )
         if canonical_lane(fixture_by_slug(slug)) not in exact_lanes
     ]
+    history_candidates = replay_archived_positive_fixtures(
+        manifest, provider, manifest_path, retest_history or {}, root=root
+    )
+    already = {canonical_lane(fixture_by_slug(slug)) for slug in [*positives, *historical]}
+    history_only = [
+        slug for slug in history_candidates
+        if canonical_lane(fixture_by_slug(slug)) not in already
+    ]
     # Mandatory independent rotating baseline is never removed. Neither a
-    # stale fixture nor exact retest observation grants identity/decoded proof.
+    # stale fixture nor archived Retest grants identity/decoded proof.
     observed: set[str] = set()
     output: list[str] = []
-    for slug in [*positives, *historical, *baseline]:
+    for slug in [*positives, *historical, *history_only, *baseline]:
         if slug not in observed:
             observed.add(slug)
             output.append(slug)
@@ -236,6 +359,7 @@ def main() -> int:
     p.add_argument("--fixture",action="append",default=[],required=True)
     p.add_argument("--retest-results", type=Path)
     p.add_argument("--retest-evidence", type=Path)
+    p.add_argument("--retest-history", type=Path)
     args=p.parse_args()
     manifest=json.loads(args.manifest.read_text(encoding="utf-8"))
     if bool(args.retest_results) != bool(args.retest_evidence):
@@ -244,10 +368,20 @@ def main() -> int:
         try:
             report=json.loads(args.retest_results.read_text(encoding="utf-8"))
             evidence=json.loads(args.retest_evidence.read_text(encoding="utf-8"))
+            history = (
+                json.loads(args.retest_history.read_text(encoding="utf-8"))
+                if args.retest_history and args.retest_history.is_file() else {}
+            )
             fixtures, positives=select_with_retest(
                 manifest, args.provider, args.fixture, args.manifest,
-                report, evidence,
+                report, evidence, retest_history=history,
             )
+            archived = [
+                slug for slug in replay_archived_positive_fixtures(
+                    manifest,args.provider,args.manifest,history
+                )
+                if slug in fixtures and slug not in positives
+            ]
             historical=[
                 slug for slug in replay_positive_retest_fixtures(
                     manifest,args.provider,args.manifest,report,evidence,
@@ -256,12 +390,13 @@ def main() -> int:
                 if slug in fixtures and slug not in positives
             ]
         except (FileNotFoundError, json.JSONDecodeError):
-            fixtures, positives, historical=select(manifest,args.provider,args.fixture), [], []
+            fixtures, positives, historical, archived=select(manifest,args.provider,args.fixture), [], [], []
         print(
             "FIELD_NATIVE_RETEST_FIXTURE_HANDOFF provider="+args.provider
             +" comparable_positives="+str(len(positives))
             +" historical_fixture_candidates="+str(len(historical))
-            +" independent_baseline="+str(len(fixtures)-len(positives)-len(historical))
+            +" archived_positive_works="+str(len([x for x in archived if x not in historical]))
+            +" independent_baseline="+str(len(fixtures)-len(set([*positives,*historical,*archived])))
             +" historical_proof_reused=false"
             +" proof_authority=false publication=false",
             file=sys.stderr,
