@@ -75,7 +75,7 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
     const headers=init.headers||{},range=headers.Range||'',mode=process.env.NIAKVIO_LARGE_SCRIPT_CASE;
     if(!range)return response(url,'application/javascript','',200,{'content-length':'262144'});
     const code='const e={get:function(){}};e.get("/api/range-bounded");e.get("/login");e.get("https://evil.example/api/unsafe");'+(mode==='utf8-mismatch'?'/*é*/':'');
-    const end=Buffer.byteLength(code)-1;
+    const end=(mode==='utf8-mismatch'?code.length:Buffer.byteLength(code))-1;
     if(mode==='short-body')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+(end+7)+'/262144','content-length':String(end+8)});
     if(mode==='declared-length-mismatch')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end)});
     if(mode==='utf8-mismatch')return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end+1)});
