@@ -18,8 +18,7 @@ def chunk(kind, payload):
     return struct.pack('>I', len(payload)) + kind + payload + struct.pack('>I', crc)
 
 
-def fake_png(path, color):
-    width, height = 88, 88
+def fake_png(path, color, width=88, height=88):
     lines = []
     for y in range(height):
         scan = bytearray()
@@ -83,6 +82,37 @@ def run():
         live_fixture(images, workspace, 'live-transition', lambda x, y: (0,0,0),
                      '1500.149', base)
         live_fixture(images, workspace, 'live-black', lambda x, y: (0, 0, 0), '1500.149')
+        # Real official TV traces can contain both an in-player fullscreen
+        # screenshot and a source-owned PixelCopy SurfaceView frame. The first
+        # PixelCopy may be black while the fullscreen later snapshot and second
+        # PixelCopy show DIFFERENT actual scenes. Compare their normalized
+        # visible frames as diagnostic-only, never as decode or title authority.
+        for slug, live_color, surface_color in [
+            ('cross-visible', base, lambda x, y: (210, 15, 15)),
+            ('cross-static', base, base),
+            ('cross-black', lambda x, y: (0, 0, 0), base),
+        ]:
+            live_fixture(images, workspace, slug, lambda x, y: (0, 0, 0),
+                         '1500.149', live_color)
+            folder = images / slug
+            fake_png(folder / 'official-video-surface-0.png',
+                     lambda x, y: (0, 0, 0), 176, 176)
+            fake_png(folder / 'official-video-surface-1.png',
+                     surface_color, 176, 176)
+            with (workspace / f'tv-native-corpus-{slug}.log').open('a', encoding='utf8') as stream:
+                stream.write(
+                    f'FIELD_NATIVE_SURFACE_FRAME_CAPTURE client=tv fixture={slug} '
+                    'frames=2 source=official_player_surface_pixelcopy status=copied '
+                    'during_player=true proof_authority=false publication_authority=false\n'
+                    f'FIELD_NATIVE_SURFACE_FRAME_EXPORT client=tv fixture={slug} '
+                    'frames=2 source=official_player_surface_pixelcopy status=exported '
+                    'proof_authority=false publication_authority=false\n'
+                    f'FIELD_NATIVE_SURFACE_VISIBLE_ARTIFACT client=tv fixture={slug} '
+                    'frames=2 source=official_player_surface_pixelcopy '
+                    'state=app_private_pixelcopy_pair proof_authority=false '
+                    'publication_authority=false provider_mutation_allowed=false '
+                    'raw_address_retained=false\n'
+                )
         live_fixture(images, workspace, 'live-bad', base, '1500.149')
         (images / 'live-bad/official-player-live-1.png').write_bytes(b'invalid')
         fixture(images, workspace, 'different-scene', lambda x, y: (210, 15, 15), '1500.149')
@@ -128,7 +158,7 @@ def run():
         assert report['proofAuthority'] is False
         assert report['publicationAuthority'] is False
         assert report['rawAddressRetained'] is False
-        assert len(report['observations']) == 19, report
+        assert len(report['observations']) == 22, report
         pairs = report['suspectedPairs']
         assert len(pairs) == 1, pairs
         assert {pairs[0]['fixtureA'], pairs[0]['fixtureB']} == {'live-one', 'live-two'}, pairs
@@ -136,7 +166,7 @@ def run():
         assert 'FIELD_NATIVE_VISUAL_REUSE_SUSPECT' in process.stdout
         temporal_markers = [s for s in process.stdout.splitlines()
                             if s.startswith('FIELD_NATIVE_VISUAL_TEMPORAL ')]
-        assert len(temporal_markers) == 6, temporal_markers
+        assert len(temporal_markers) == 9, temporal_markers
         assert any('fixture=live-one state=changing_visible_scene_candidate' in s
                    for s in temporal_markers)
         assert any('fixture=live-transition state=transition_into_visible_scene_unverified' in s
@@ -172,6 +202,21 @@ def run():
         assert by_name['live-transition']['temporalState'] == 'transition_into_visible_scene_unverified'
         assert by_name['live-transition']['observability'] == 'visible_scene_candidate'
         assert by_name['live-transition']['temporalChangedFraction'] >= .04
+        assert by_name['cross-visible']['temporalState'] == 'transition_into_visible_scene_unverified'
+        assert by_name['cross-visible']['crossCaptureVisualState'] == 'cross_capture_visible_change_candidate'
+        assert by_name['cross-visible']['crossCaptureChangedFraction'] >= .15
+        assert by_name['cross-visible']['crossCaptureMeanDelta'] >= 8
+        assert by_name['cross-static']['crossCaptureVisualState'] == 'cross_capture_static_or_low_change'
+        assert by_name['cross-black']['crossCaptureVisualState'] == 'unavailable'
+        cross_markers = [s for s in process.stdout.splitlines()
+                         if s.startswith('FIELD_NATIVE_VISUAL_CROSS_CAPTURE ')]
+        assert len(cross_markers) == 1, cross_markers
+        assert 'fixture=cross-visible' in cross_markers[0]
+        assert all(field in cross_markers[0] for field in (
+            'media_decode_authority=false', 'content_identity_authority=false',
+            'proof_authority=false', 'publication_authority=false',
+            'provider_mutation_allowed=false', 'raw_address_retained=false',
+        ))
         assert by_name['live-black']['observability'] == 'low_visual_information'
         assert by_name['live-bad']['observability'] == 'invalid_or_unsupported_png'
         assert by_name['live-bad']['temporalState'] == 'unavailable'
@@ -193,7 +238,7 @@ def run():
         # It MUST NOT be characterized as cross-work video reuse.
         assert not any('static-' in item[key] for item in pairs
                        for key in ('fixtureA', 'fixtureB'))
-        print('NATIVE_VISUAL_PROBE_TEST_OK fixtures=19 suspected_pairs=1 static_same_color_rejected=true temporal_motion_scoped=true authority=false')
+        print('NATIVE_VISUAL_PROBE_TEST_OK fixtures=22 suspected_pairs=1 cross_capture_guarded=true static_same_color_rejected=true temporal_motion_scoped=true authority=false')
 
         # Pass markers through the ACTUAL Brain script, not a local reimplementation.
         # All rows are diagnostic-only; invalid decimals, booleans and duplicate
@@ -231,7 +276,7 @@ def run():
         result = json.loads(brain_file.read_text(encoding='utf8'))
         assert result['nativeVisualReuseSuspected'] == 1, result.get('nativeVisualReuseDiagnostics')
         assert result['nativeVisualReuseDiagnosticObserved'] == 1
-        assert result['nativeVisualTemporalDiagnosticObserved'] == 6
+        assert result['nativeVisualTemporalDiagnosticObserved'] == 9
         temporal = [item for item in result['nativeVisualTemporalDiagnostics']
                     if item['fixture'] == 'live-one']
         assert len(temporal) == 1 and temporal[0]['inPlayerFrames'] == 2, temporal
