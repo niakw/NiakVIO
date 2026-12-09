@@ -139,27 +139,75 @@ def observed_media_lanes(
     return sorted(positive), sorted(pending)
 
 
-def media_evidence_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+
+def enabled_manifest_provider_ids(root: Path | None = None) -> set[str]:
+    """The four deployed projections, not non-DISABLED Census rows, own activation."""
+    if root is None:
+        root = Path(__file__).resolve().parents[1]
+    result: set[str] = set()
+    for relative in (
+        "manifest.json", "vf/manifest.json",
+        "no-anime/manifest.json", "vf-no-anime/manifest.json",
+    ):
+        path = root / relative
+        payload = load(path)
+        entries = payload.get("scrapers")
+        if not isinstance(entries, list):
+            raise ValueError(f"{relative}: missing production scrapers")
+        ids: set[str] = set()
+        for row in entries:
+            if not isinstance(row, dict):
+                raise ValueError(f"{relative}: invalid provider entry")
+            provider = str(row.get("id") or "").strip().casefold().replace("_", "-")
+            if not provider or provider in ids:
+                raise ValueError(f"{relative}: ambiguous provider identity")
+            ids.add(provider)
+            if row.get("enabled") is True:
+                result.add(provider)
+    if not result:
+        raise ValueError("all four production manifests have zero enabled providers")
+    return result
+
+
+def media_evidence_summary(rows: list[dict[str, Any]], enabled_provider_ids: set[str] | None = None) -> dict[str, Any]:
     """Report transport-positive identity debt separately from Repair.
 
     Carried evidence remains last-observed, never current-SHA native proof.
     A positive movie lane stays visible when another lane failed (Nakios).
     """
-    active = [row for row in rows
-              if not _lifecycle_disabled(row)
-              and str(row.get("status") or "") != "DISABLED"]
+    non_disabled = [row for row in rows
+                    if not _lifecycle_disabled(row)
+                    and str(row.get("status") or "") != "DISABLED"]
+    census_positive = sorted(row["provider"] for row in non_disabled if row.get("mediaPositiveLanes"))
+    census_pending = sorted(row["provider"] for row in non_disabled if row.get("identityPendingLanes"))
+    allowed = (
+        {str(x).strip().casefold() for x in enabled_provider_ids}
+        if enabled_provider_ids is not None else
+        {row["provider"] for row in non_disabled}
+    )
+    active = [row for row in non_disabled if row["provider"] in allowed]
     positive = sorted(row["provider"] for row in active if row.get("mediaPositiveLanes"))
     fresh = sorted(row["provider"] for row in active
                    if row.get("mediaPositiveLanes") and row.get("testedThisRun") is True)
     pending = sorted(row["provider"] for row in active if row.get("identityPendingLanes"))
+    full = sorted(row["provider"] for row in active if row.get("status") == "FULL OK")
     return {
-        "scope": "last-observed-active-provider-lanes",
+        "scope": ("last-observed-production-manifest-active-provider-lanes"
+                  if enabled_provider_ids is not None
+                  else "last-observed-non-disabled-census-provider-lanes"),
+        "productionManifestFiltered": enabled_provider_ids is not None,
         "mediaPositiveProviders": positive,
         "mediaPositiveFreshProviders": fresh,
         "mediaIdentityPendingQueue": pending,
         "mediaPositiveCount": len(positive),
         "mediaPositiveFreshCount": len(fresh),
         "mediaIdentityPendingCount": len(pending),
+        "manifestEnabledFullOkProviders": full,
+        "manifestEnabledFullOkCount": len(full),
+        "censusNonDisabledMediaPositiveProviders": census_positive,
+        "censusNonDisabledIdentityPendingProviders": census_pending,
+        "censusNonDisabledMediaPositiveCount": len(census_positive),
+        "censusNonDisabledIdentityPendingCount": len(census_pending),
         "nativeDecodedCount": None,
         "nativeDecodedAuthority": False,
         "repairAuthority": False,
@@ -1134,6 +1182,7 @@ def render(
     waf_browser_evidence: dict[str, Any] | None = None,
     authority_status: dict[str, Any] | None = None,
     current_catalogue_ids: set[str] | None = None,
+    enabled_manifest_ids: set[str] | None = None,
 ) -> str:
     rows = build_status_rows(
         report,
@@ -1146,7 +1195,7 @@ def render(
         current_catalogue_ids,
     )
     states = Counter(row["status"] for row in rows)
-    media_summary = media_evidence_summary(rows)
+    media_summary = media_evidence_summary(rows, enabled_manifest_ids)
     symptomatic = sorted(row["provider"] for row in rows if row.get("brainCheckRequired") is True)
     repair_queue = sorted(row["provider"] for row in rows if row.get("repairEligible") is True)
     environment_queue = sorted(
@@ -1212,11 +1261,21 @@ def render(
         f"Evidence: run {run_id or 'local'} · SHA {short_sha} · scope **{scope}**.",
         *([attempt_notice] if (attempt_notice := repair_attempt_notice(historical_repair_attempt(baseline), str(run_id))) else []),
         f"Symptomatic providers: **{len(symptomatic)}** · automated repair queue: **{len(repair_queue)}** · lifecycle disabled: **{len(lifecycle_disabled_queue)}** · authority rediscovery: **{len(authority_rediscovery_queue)}** · harness mismatch: **{len(harness_mismatch_queue)}** · environment blocked: **{len(environment_blocked_queue)}**.",
-        f"Last-observed transport-positive media: **{media_summary['mediaPositiveCount']} active providers**, "
-        f"of which **{media_summary['mediaPositiveFreshCount']} probed in this census**; "
-        f"identity/native proof pending: **{media_summary['mediaIdentityPendingCount']} providers**. "
-        "These counts are NOT new repairs or native decoded playback; carried positive lanes "
-        "do not inherit current-run authority.",
+        (
+            f"Production manifest-enabled providers with last-observed media: "
+            f"**{media_summary['mediaPositiveCount']}**; "
+            f"identity proof pending: **{media_summary['mediaIdentityPendingCount']}**; "
+            f"manifest-enabled FULL OK: **{media_summary['manifestEnabledFullOkCount']}**. "
+            f"Non-disabled Census positives (including off-manifest): "
+            f"**{media_summary['censusNonDisabledMediaPositiveCount']}**. "
+            "These are last-observed signals, NOT new repairs or decoded native video."
+            if media_summary["productionManifestFiltered"] else
+            f"Last-observed transport-positive media: **{media_summary['mediaPositiveCount']} active providers**, "
+            f"of which **{media_summary['mediaPositiveFreshCount']} probed in this census**; "
+            f"identity/native proof pending: **{media_summary['mediaIdentityPendingCount']} providers**. "
+            "These counts are NOT new repairs or native decoded playback; carried positive lanes "
+            "do not inherit current-run authority."
+        ),
 
         "",
         "## Status semantics",
@@ -1365,6 +1424,7 @@ def main() -> int:
             waf_browser_evidence=waf_browser_evidence,
             authority_status=authority_status,
             current_catalogue_ids=current_catalogue_ids,
+            enabled_manifest_ids=enabled_manifest_provider_ids(),
         ),
         encoding="utf-8",
     )
@@ -1376,9 +1436,9 @@ def main() -> int:
             "triggerSha": str(args.sha),
             "providers": rows,
             "counts": dict(sorted(Counter(row["status"] for row in rows).items())),
-            "mediaEvidence": media_evidence_summary(rows),
-            "mediaPositiveProviders": media_evidence_summary(rows)["mediaPositiveProviders"],
-            "mediaIdentityPendingQueue": media_evidence_summary(rows)["mediaIdentityPendingQueue"],
+            "mediaEvidence": media_evidence_summary(rows, enabled_manifest_provider_ids()),
+            "mediaPositiveProviders": media_evidence_summary(rows, enabled_manifest_provider_ids())["mediaPositiveProviders"],
+            "mediaIdentityPendingQueue": media_evidence_summary(rows, enabled_manifest_provider_ids())["mediaIdentityPendingQueue"],
             "symptomaticProviders": sorted(
                 row["provider"] for row in rows if row.get("brainCheckRequired") is True
             ),
