@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Source-owned search card ranking: avoid unrelated media on opaque URLs.
+
+Proof is a generated JS executable on synthetic pages, not third-party playback.
+Title-in-link is a bounded confidence gate; unlabelled pages keep the old fallback.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location(
+    "brain_search_card_identity", ROOT / "scripts/adaptive_runtime/runtime_recovery_generator.py"
+)
+assert spec and spec.loader
+generator = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(generator)
+parent = "module.exports={getStreams:async function(){return []}};\n"
+runner = r"""
+const vm = require('vm'), fs = require('fs'), source = fs.readFileSync(process.argv[2], 'utf8');
+const mode = process.argv[3], calls = [];
+function response(url,type,body,status=200){
+  return {ok:status>=200&&status<300,status,url,
+    headers:{get:key=>String(key).toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]},
+    text:async()=>String(body),json:async()=>JSON.parse(String(body)),
+    clone(){return response(url,type,body,status)}};
+}
+const pages={
+  matched:'<a href="/watch/other">Other Film 2020</a>'+
+          '<a href="/watch/right">Synthetic Movie 2020</a>',
+  year:'<a href="/watch/other">Synthetic Movie 2017</a>'+
+       '<a href="/watch/right">Synthetic Movie 2020</a>',
+  fallback:'<a href="/watch/right">Watch now</a>'
+};
+if(!pages[mode])throw Error('invalid fixture scenario');
+const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortController,
+  setTimeout,clearTimeout,
+  fetch:async(input,init={})=>{
+    const url=String(input);calls.push(url);
+    if(calls.length>100)throw Error('unbounded fetch');
+    if(url.includes('api.themoviedb.org'))return response(url,'application/json',
+      '{"title":"Synthetic Movie","original_title":"Synthetic Movie","release_date":"2020-03-01"}');
+    if(url.startsWith('https://provider.example/?s='))
+      return response(url,'text/html',pages[mode]);
+    if(url==='https://provider.example/watch/other')
+      return response(url,'text/html','<video src="https://media.fixture.invalid/other.mp4"></video>');
+    if(url==='https://provider.example/watch/right')
+      return response(url,'text/html','<video src="https://media.fixture.invalid/right.mp4"></video>');
+    return response(url,'text/html','not found',404);
+  }};
+sandbox.globalThis=sandbox;
+vm.runInNewContext(source,sandbox,{timeout:5000});
+if(typeof sandbox.module.exports.getStreams!=='function')throw Error('missing generated getStreams');
+sandbox.module.exports.getStreams({tmdbId:'101',mediaType:'movie',
+ title:'Synthetic Movie',year:2020}).then(rows=>{
+  process.stdout.write(JSON.stringify({rows,calls}));
+}).catch(e=>{process.stderr.write(String(e.stack||e));process.exit(1)});
+"""
+for strategy in ("search_contract_inference_v1", "external_player_script_request_bootstrap_v1"):
+    source = generator.apply(parent, options={
+        "provider_name":"Synthetic",
+        "base_url":"https://provider.example",
+        "types":["movie"],
+        "search_paths":["/?s={query}"],
+        "direct_paths":[],
+        "request_recipes":[],
+        "new_strategy_id":strategy,
+        "max_pages":8,"max_embeds":6,"max_depth":4,
+        "alias_search":False,"timeout_ms":1800,
+    })
+    assert "function contextualSearchUrls(" in source
+    with tempfile.TemporaryDirectory(prefix="brain-search-identity-") as td:
+        path=Path(td)
+        generated=path/"provider.cjs"
+        script=path/"runner.cjs"
+        generated.write_text(source,encoding="utf-8")
+        script.write_text(runner,encoding="utf-8")
+        check=subprocess.run(["node","--check",str(generated)],
+                             text=True,capture_output=True,timeout=20)
+        assert check.returncode==0,check.stderr
+        for mode in ("matched","year","fallback"):
+            run=subprocess.run(["node",str(script),str(generated),mode],
+                               text=True,capture_output=True,timeout=35)
+            assert run.returncode==0,(strategy,mode,run.stderr[:900])
+            result=json.loads(run.stdout)
+            urls=[row.get("url") for row in result["rows"]]
+            assert urls==["https://media.fixture.invalid/right.mp4"], (
+                strategy,mode,urls,result["calls"]
+            )
+            assert "https://provider.example/watch/right" in result["calls"]
+            assert "https://provider.example/watch/other" not in result["calls"], (
+                strategy,mode,result["calls"]
+            )
+print("FIELD_BRAIN_SEARCH_CARD_IDENTITY guarded_unrelated_title=true "
+      "mismatched_year_rejected=true unlabelled_fallback_preserved=true "
+      "source_executors=2 generated_compiled_executed=true "
+      "native_playback=false production_repairs=0")
