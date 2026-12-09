@@ -1,12 +1,24 @@
 {
   "schemaVersion": 2,
-  "sourceCensusRunId": "48310293406",
-  "sourceCensusSha": "b2932f4a91c3a70c672928e5ded08cf1d549ead0",
-  "repairRunId": "48313173830",
+  "sourceCensusRunId": "48344433874",
+  "sourceCensusSha": "9e0a0136c9135c9324eafa0544933bdfaaf5386c",
+  "repairRunId": "48363153894",
+  "sourceFastSha": "b64287f4dee15cc35a424d60eebfc4694b4a7187",
   "architectureForce": false,
-  "forceCompletenessProviders": [],
+  "forceCompletenessProviders": [
+    "nakios"
+  ],
   "selectedProviders": [
-    "corsflix"
+    "67movies",
+    "anikototv",
+    "anime-sama",
+    "corsflix",
+    "french-anime",
+    "frenchstream",
+    "moiflix",
+    "nakios",
+    "primewire",
+    "shuttletv"
   ],
   "candidateProviders": [],
   "retestedProviders": [],
@@ -16,25 +28,373 @@
   "brainFixedInLabProviders": [],
   "brainCompiledProviders": [],
   "brainDeferredLearningProviders": [
+    "67movies",
+    "anikototv",
+    "anime-sama",
+    "french-anime",
+    "frenchstream",
+    "moiflix",
+    "nakios",
+    "primewire",
+    "shuttletv"
+  ],
+  "brainBudgetLearningHandoffProviders": [
+    "67movies",
+    "french-anime",
+    "frenchstream",
+    "moiflix",
+    "primewire",
+    "shuttletv"
+  ],
+  "brainRemainingProviders": [
     "corsflix"
   ],
-  "brainRemainingProviders": [],
   "learnHandoffProviders": [
-    "corsflix"
+    "67movies",
+    "anikototv",
+    "anime-sama",
+    "french-anime",
+    "frenchstream",
+    "moiflix",
+    "nakios",
+    "primewire",
+    "shuttletv"
   ],
-  "brainLearningPreferredHandoffs": {},
-  "brainObservedInitialParentSha256ByProvider": {},
-  "brainNoProgressReason": "no_new_repair_experiment",
+  "brainLearningPreferredHandoffs": {
+    "67movies": {
+      "profile": "external_player_script_request_bootstrap_v1",
+      "failureClass": "media_extraction_gap",
+      "reason": "player_html_has_unfetched_same_origin_script_resources",
+      "proofAuthority": false,
+      "publicationAuthority": false,
+      "sourceProfile": "runtime_response_salvage_v1",
+      "deepestStage": "player",
+      "providerRequestCount": 336,
+      "successfulProviderRequestCount": 280,
+      "successfulPlayerResponseCount": 8,
+      "fourXxCount": 56,
+      "providerRequestDelta": 288,
+      "successfulProviderRequestDelta": 232,
+      "successfulPlayerResponseDelta": 8,
+      "fourXxDelta": 56,
+      "playerScriptResourceCount": 16,
+      "playerScriptResourceDelta": 16,
+      "externalScriptBootstrapRequestCount": 0,
+      "externalScriptBootstrapRequestDelta": 0,
+      "playerContinuationRequestCount": 0,
+      "playerResponseKinds": [
+        "html"
+      ],
+      "newPlayerResponseKinds": [
+        "html"
+      ],
+      "playerScriptResourceOrigins": [
+        "same_origin"
+      ],
+      "sourceParentSha256": "60d23ee73213d6dddf4a47cea2aff1a9da0eb6b818a61a7ba42db67de7766eac",
+      "sourceChildSha256": "4b97076b1472f00c88d0fb3d91a51fd933232ba27895e6b1bc0275697f755fc2",
+      "sourceChildRound": 1,
+      "sourceFailureClass": "search_gap",
+      "sourceExperimentVariant": 4,
+      "sourceExperimentGeneration": 2,
+      "sourceTargetCategories": [
+        "anime",
+        "movie",
+        "tv"
+      ],
+      "sourceNegativeMemoryMatches": 8,
+      "sourcePostExhaustionStrategyProfile": "runtime_response_salvage_v1",
+      "sourceObservedRequestRecipes": [
+        {
+          "route": "/?s={query}",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://67movies.gd"
+        },
+        {
+          "route": "/?s={query}",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://67movies.gd"
+        },
+        {
+          "route": "/?s={query}",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "anime",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://67movies.gd"
+        }
+      ]
+    },
+    "primewire": {
+      "profile": "external_player_script_request_bootstrap_v1",
+      "failureClass": "media_extraction_gap",
+      "reason": "player_html_has_unfetched_same_origin_script_resources",
+      "proofAuthority": false,
+      "publicationAuthority": false,
+      "sourceProfile": "adaptive_runtime_recovery",
+      "deepestStage": "player",
+      "providerRequestCount": 224,
+      "successfulProviderRequestCount": 216,
+      "successfulPlayerResponseCount": 4,
+      "fourXxCount": 8,
+      "providerRequestDelta": 200,
+      "successfulProviderRequestDelta": 192,
+      "successfulPlayerResponseDelta": 4,
+      "fourXxDelta": 8,
+      "playerScriptResourceCount": 8,
+      "playerScriptResourceDelta": 8,
+      "externalScriptBootstrapRequestCount": 0,
+      "externalScriptBootstrapRequestDelta": 0,
+      "playerContinuationRequestCount": 0,
+      "playerResponseKinds": [
+        "html"
+      ],
+      "newPlayerResponseKinds": [
+        "html"
+      ],
+      "playerScriptResourceOrigins": [
+        "same_origin"
+      ],
+      "sourceParentSha256": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333",
+      "sourceChildSha256": "32109452305a36d2d4611d983869f0c42ffc17af2db1787886a58d012a118173",
+      "sourceChildRound": 1,
+      "sourceFailureClass": "chain_terminal_gap",
+      "sourceExperimentVariant": 3,
+      "sourceExperimentGeneration": 1,
+      "sourceTargetCategories": [
+        "movie",
+        "tv"
+      ],
+      "sourceNegativeMemoryMatches": 4,
+      "sourceObservedRequestRecipes": [
+        {
+          "route": "/{mediaType}/{tmdbId}",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://primewire.gd"
+        },
+        {
+          "route": "/",
+          "role": "other",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://primewire.gd"
+        },
+        {
+          "route": "/?tmdbId={tmdbId}&type={mediaType}",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "movie",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://primewire.gd"
+        },
+        {
+          "route": "/movie/{tmdbId}",
+          "role": "detail",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://primewire.gd"
+        },
+        {
+          "route": "/",
+          "role": "other",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://primewire.gd"
+        },
+        {
+          "route": "/?tmdbId={tmdbId}&type={mediaType}&season={season}&episode={season}",
+          "role": "episode",
+          "method": "GET",
+          "bodyKind": "none",
+          "body": {},
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "response": "html-or-text",
+          "semanticType": "tv",
+          "streamProof": false,
+          "requiredBindings": [],
+          "executable": true,
+          "source": "current-observation",
+          "origin": "https://primewire.gd"
+        }
+      ]
+    },
+    "shuttletv": {
+      "profile": "external_player_script_request_bootstrap_v1",
+      "failureClass": "media_extraction_gap",
+      "reason": "player_html_has_unfetched_same_origin_script_resources",
+      "proofAuthority": false,
+      "publicationAuthority": false,
+      "sourceProfile": "search_contract_inference_v1",
+      "deepestStage": "player",
+      "providerRequestCount": 336,
+      "successfulProviderRequestCount": 336,
+      "successfulPlayerResponseCount": 180,
+      "fourXxCount": 0,
+      "providerRequestDelta": 240,
+      "successfulProviderRequestDelta": 240,
+      "successfulPlayerResponseDelta": 180,
+      "fourXxDelta": 0,
+      "playerScriptResourceCount": 256,
+      "playerScriptResourceDelta": 256,
+      "externalScriptBootstrapRequestCount": 0,
+      "externalScriptBootstrapRequestDelta": 0,
+      "playerContinuationRequestCount": 0,
+      "playerResponseKinds": [
+        "html"
+      ],
+      "newPlayerResponseKinds": [
+        "html"
+      ],
+      "playerScriptResourceOrigins": [
+        "same_origin"
+      ],
+      "sourceParentSha256": "5c64b14001acd553e4487f80102ef341ac862b0fb6c51777a8c5e4d4550fba24",
+      "sourceChildSha256": "f0d6f16f50adb34c3c02e18e23f6119a082c260629aeaef95cd4c5b916e9cd8c",
+      "sourceChildRound": 1
+    }
+  },
+  "brainObservedInitialParentSha256ByProvider": {
+    "67movies": "60d23ee73213d6dddf4a47cea2aff1a9da0eb6b818a61a7ba42db67de7766eac",
+    "primewire": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333",
+    "shuttletv": "5c64b14001acd553e4487f80102ef341ac862b0fb6c51777a8c5e4d4550fba24"
+  },
+  "brainNoProgressReason": "time_budget_exhausted_during_batch",
   "brainAttemptFunnel": {
-    "generatedAttemptCount": 0,
-    "generatedProviders": [],
-    "rejectedAttemptCount": 0,
+    "generatedAttemptCount": 14,
+    "generatedProviders": [
+      "67movies",
+      "french-anime",
+      "frenchstream",
+      "moiflix",
+      "nakios",
+      "primewire",
+      "shuttletv"
+    ],
+    "rejectedAttemptCount": 10,
     "unattributedRejectedAttemptCount": 0,
-    "rejectedProviders": [],
-    "rejectedReasonCounts": {},
-    "generatedAndRejectedProviders": [],
-    "explorationOnlyAttemptCount": 0,
-    "explorationOnlyProviders": [],
+    "rejectedProviders": [
+      "67movies",
+      "french-anime",
+      "frenchstream",
+      "moiflix",
+      "nakios",
+      "primewire",
+      "shuttletv"
+    ],
+    "rejectedReasonCounts": {
+      "required_category_playable_proof": 10
+    },
+    "generatedAndRejectedProviders": [
+      "67movies",
+      "french-anime",
+      "frenchstream",
+      "moiflix",
+      "nakios",
+      "primewire",
+      "shuttletv"
+    ],
+    "explorationOnlyAttemptCount": 4,
+    "explorationOnlyProviders": [
+      "67movies",
+      "frenchstream",
+      "primewire",
+      "shuttletv"
+    ],
     "withoutDispositionAttemptCount": 0,
     "withoutDispositionProviders": [],
     "compiledProgramCount": 0,
@@ -43,9 +403,10 @@
   },
   "proofValidationOnlyProviders": [],
   "nonExecutableLearningProviders": [
-    "corsflix"
+    "anikototv",
+    "anime-sama"
   ],
-  "brainTimeBudgetExhausted": false,
+  "brainTimeBudgetExhausted": true,
   "cohortDeferredProviders": [],
   "cohortCapacity": 10,
   "repairQueueAfter": [
