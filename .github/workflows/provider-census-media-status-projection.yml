@@ -25,6 +25,17 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          sparse-checkout: |
+            scripts/render_provider_census_status.py
+            scripts/render_provider_census_status_from_state.py
+            scripts/project_provider_census_media_status.py
+            tests/provider_census_media_evidence_projection_test.py
+            automation/provider-census-status.json
+            automation/provider-fast-repair-summary.json
+            PROVIDER_CENSUS_STATUS.md
+            provider-exclusion-policy.json
+            provider_catalog.json
+          sparse-checkout-cone-mode: false
 
       - name: Validate media evidence classifier on mixed lanes
         run: |
