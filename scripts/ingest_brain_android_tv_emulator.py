@@ -855,15 +855,26 @@ def retain_native_history_families(rows: list[dict[str, Any]]) -> list[dict[str,
         family_first.setdefault(key, (i, row))
 
     def family_priority(row: dict[str, Any]) -> tuple[int, ...]:
+        # Source-pinned *positive* native extraction is an observed product
+        # capability, even when the reader is short or media identity
+        # contradicts the request. A globally unattributed HTTP fetch_status
+        # is NOT more informative than that actual provider-owned result.
+        # Old order placed generic PluginRuntime observations first and
+        # silently evicted both Papadustream movie successes in a 17-work
+        # native run as soon as the 10/provider budget was saturated.
+        errors = set(row.get("nativeRuntimeUnattributedPhases") or [])
+        errors.discard("fetch_status")
         return (
-            int(bool(row.get("nativeRuntimeUnattributedPhases")
-                     or row.get("nativeRuntimeUnattributedCategories"))),
-            int(row.get("nativeReaderStage") == "hls_ready_identity_unverified"),
+            int(row.get("nativeExtractionPositiveObserved") is True),
+            int(bool(row.get("playerStates"))
+                or row.get("nativeReaderStage") == "hls_ready_identity_unverified"),
+            int(bool(errors or row.get("quickJsErrors"))),
             int(bool(row.get("nativeSourceScriptShapePatterns")
                      or row.get("nativeHlsTopologyPatterns"))),
+            int(bool(row.get("nativeRuntimeUnattributedPhases")
+                     or row.get("nativeRuntimeUnattributedCategories"))),
             int(bool(row.get("nativeProofDebtTasks"))),
             int(bool(row.get("playerFailureClasses"))),
-            int(row.get("nativeExtractionPositiveObserved") is True),
         )
 
     per_provider: dict[str, int] = {}

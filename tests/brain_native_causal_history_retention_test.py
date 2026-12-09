@@ -107,3 +107,73 @@ assert fetch not in newer, "same family should prefer the newest source-run repr
 print("FIELD_NATIVE_HISTORY_CAUSAL_RETENTION old_rare_fetch_evicted=true "
       "new_rare_fetch_and_hls_ready_preserved=true bounded_provider_rows=10 "
       "no_provider_mutation=true no_native_certification=true")
+
+
+# Reproduction of the real Papadustream class of failure from official
+# native run 48256460354: one READY with contradictory movie identity and
+# one short_media native result, both provider-owned non-empty extraction.
+# 17 concurrent works supplied many generic global PluginRuntime diagnostics;
+# these must not evict both positive works from the 10-row memory budget.
+# Fixture rows here are synthetic, NEVER a playback certification.
+def papadustream_positive(fixture: str, state: str) -> dict:
+    item = row("papadustream", fixture, 48256460354)
+    item.update(
+        requestType="movie",
+        nativeExtractionZeroObserved=False,
+        nativeExtractionPositiveObserved=True,
+        nativeExtractionReturnedCount=1,
+        quickJsReturned=1,
+        quickJsPhases=["call", "result"],
+        playerStates=[state],
+        playerFailureClasses=["short_media"] if state == "short_media" else [],
+        nativeProofDebtTasks=[{
+            "kind": "missing_media_identity_or_transport_proof",
+            "blockedStage": "conflicting_evidence" if state == "ready"
+                             else "node_native_stream_hash_unmatched",
+            "nextEvidenceTool": "identity_provenance_reconciliation" if state == "ready"
+                                else "node_native_final_media_receipt",
+        }],
+    )
+    return item
+
+deadpool = papadustream_positive("deadpool-2016", "short_media")
+ready_conflict = papadustream_positive("health-movie-157336", "ready")
+generic_rows = []
+for i in range(17):
+    item = row("papadustream", f"generic-zero-{i}", 48256460354)
+    item.update(
+        nativeRuntimeUnattributedPhases=["fetch_status"],
+        nativeRuntimeUnattributedCategories=["none"],
+        nativeRuntimeUnattributedHttpClasses=["2xx", "4xx"],
+        nativeRuntimeResponseHintPairs=[{
+            "httpClass": "2xx",
+            "resourceKindHint": ["player_path_hint", "episode_script", "search_path_hint"][i % 3],
+            "responseShapeHint": [
+                "html_prefix", "json_object_prefix", "hls_prefix",
+                "empty_body", "javascript_prefix", "unknown",
+            ][i % 6],
+        }],
+        quickJsPhases=["call", "result"],
+    )
+    generic_rows.append(item)
+older_error = row("papadustream", "old-dns-witness", 48239923147, family="fetch")
+crowded = mod.retain_native_history_families([
+    *generic_rows, deadpool, ready_conflict, older_error,
+])
+assert len(crowded) == 10, crowded
+assert deadpool in crowded, "one short native stream must survive generic zero-family overflow"
+assert ready_conflict in crowded, "READY with identity conflict is positive extraction, NOT certified playback"
+assert older_error in crowded, "native error family cannot be hidden by generic 2xx/4xx"
+assert all(x.get("proofAuthority") is False
+           and x.get("publicationAuthority") is False
+           and x.get("providerMutationAuthority") is False
+           for x in crowded)
+assert sum(x.get("nativeExtractionPositiveObserved") is True for x in crowded) == 2
+assert all(x.get("nativeRunId") != str(48256460354) or
+           x.get("provider") == "papadustream" for x in crowded)
+
+print("FIELD_NATIVE_HISTORY_SOURCE_POSITIVES_RETAINED "
+      "real_run_reproduced=48256460354 provider=papadustream "
+      "positive_short_media=true positive_ready_conflicting_identity=true "
+      "distinct_transport_error_preserved=true capped=10 "
+      "identity_certified=false provider_repairs=0")
