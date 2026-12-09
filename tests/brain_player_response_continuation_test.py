@@ -347,7 +347,10 @@ conditional_alt_calls = [
 ]
 assert len(conditional_alt_calls) == 1 and conditional_alt_calls[0]["redirect"] == "manual", new
 assert conditional_alt_calls[0]["body"] == '{"file":"fixture-id"}', new
-assert old.get("causal") == {}, old
+# The previous external-script profile now emits bounded fetch diagnostics.
+# It must still be unable to execute the *second-hop* continuation.
+assert not any(name.startswith("continuation_") for name in old.get("causal", {})), old
+assert old["causal"].get("external_script_candidates_found", 0) >= 1, old
 assert new["causal"].get("continuation_invoked", 0) >= 1, new
 assert new["causal"].get("continuation_doc_seen", 0) >= 1, new
 assert new["causal"].get("continuation_row_extracted", 0) >= 2, new
