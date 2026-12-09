@@ -8,6 +8,7 @@ merely because this display projection was generated.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 from pathlib import Path
 
@@ -64,7 +65,8 @@ def main() -> int:
                       "latestLaneVerdicts", "repairEligible", "brainCheckRequired"):
             if row.get(field) != old.get(field):
                 raise ValueError("attempted to alter provider proof: " + field)
-    document = render(new)
+    # Markdown presentation sorts rows; never mutate source Census ordering.
+    document = render(copy.deepcopy(new))
     serialized = json.dumps(new, ensure_ascii=False, indent=2) + "\n"
     if args.status.read_text(encoding="utf-8") != serialized:
         args.status.write_text(serialized, encoding="utf-8")
