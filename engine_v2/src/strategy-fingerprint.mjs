@@ -164,6 +164,22 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
   const raw = String(source || "").replace(/\r\n/g, "\n");
   const wanted = String(profile || "").trim().toLowerCase();
   let scoped = raw;
+  // A bounded DOM script-ranking improvement changes ONLY the two profiles
+  // that fetch external player JS. Other scripted-request strategies do not
+  // call externalScriptUrls(), so their exhausted implementation memory must
+  // not be invalidated by new, dormant helper bytes.
+  if (wanted !== "external_player_script_request_bootstrap_v1"
+      && wanted !== "player_response_continuation_v1") {
+    const rankBegin = "/* NIAKVIO_PLAYER_SCRIPT_ROLE_RANK_V1:";
+    const rankStart = scoped.indexOf(rankBegin);
+    if (rankStart >= 0) {
+      const next = scoped.indexOf("function externalPlayerScriptBootstrap(", rankStart);
+      if (next < 0) throw new Error("ranked external player-script helper is unterminated");
+      const legacy = String.raw`function externalScriptUrls(html,page){var source=s(html).slice(0,262144),out=[],seen={},re=/<script\b([^>]*)>/gi,m,scanned=0;while((m=re.exec(source))!==null&&scanned++<32&&out.length<4){var raw=htmlAttr(m[1],"src");if(!raw||raw.length>1024)continue;var u=abs(raw,page);if(!u||seen[u]||!externalScriptOwned(u,page))continue;seen[u]=1;out.push(u)}return out}
+`;
+      scoped = scoped.slice(0, rankStart) + legacy + scoped.slice(next);
+    }
+  }
   if (wanted !== "external_player_script_request_bootstrap_v1"
       && wanted !== "player_response_continuation_v1") {
     const begin = "/* NIAKVIO_EXTERNAL_PLAYER_SCRIPT_START */";
