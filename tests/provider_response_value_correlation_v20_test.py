@@ -123,7 +123,13 @@ assert "PROVIDER_RESPONSE_VALUE_CORRELATION_V20" in materializer_text
 # V18.4 JSON-text decoding and its sanitized trace must survive V20.2.
 assert "NIAKVIO_PROVIDER_CORRELATED_VALUE_JSON_TEXT_V18_4" in base_text
 assert "function _spv184Trace" in base_text
-assert "_spv20ProviderValuesFromJson(JSON.parse(rawSearchValue), meta)" in base_text
+# V21.19 replaced the old V20 JSON selector with a season/media-type-aware
+# selector. Preserve *executed* JSON-text correlation and the stricter
+# exact-content scoring; never restore the obsolete V20 call just for a test.
+assert "function _spv219JsonProviderValues(value, meta, season, mediaType)" in base_text
+assert "_spv219JsonProviderValues(JSON.parse(rawSearchValue), meta, season, mediaType)" in base_text
+assert "_spv219JsonProviderValues(searchPayload.value, meta, season, mediaType)" in base_text
+assert "_spv211CandidateIdentityScore(label, href, meta, mediaType, season)" in base_text
 
 migration_text = (ROOT / "scripts" / "upgrade_provider_response_value_correlation_v20_2.py").read_text(encoding="utf-8").casefold()
 for forbidden in ("animesama", "animevostfr", "french-manga", "movieblast", "animezey", "cineby"):
