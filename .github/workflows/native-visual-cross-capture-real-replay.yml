@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - scripts/native_tv_visual_probe.py
+      - engine_v2/scripts/diagnose-native-reader.mjs
+      - engine_v2/src/native-proof-debt.mjs
       - tests/native_tv_visual_probe_test.py
       - .github/workflows/native-visual-cross-capture-real-replay.yml
   workflow_dispatch:
@@ -66,7 +68,8 @@ jobs:
             --root old-native-artifact/native-evidence/tv \
             --logs-dir old-native-artifact \
             --provider FRENCH-MANGA \
-            --output native-cross-capture-replay-diagnostic.json
+            --output native-cross-capture-replay-diagnostic.json \
+            | tee native-visual-replay-markers.log
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -95,11 +98,64 @@ jobs:
                 'source=official_NuvioTV_pixelcopy native_decode_authority=false '
                 'content_identity_authority=false publication_authority=false')
           PY
+      - name: Replay native visual marker through common Brain on real source log
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp old-native-artifact/tv-native-corpus-health-anime-95479-s1e1.log \
+            native-visual-brain-replay.log
+          grep '^FIELD_NATIVE_VISUAL_CROSS_CAPTURE ' native-visual-replay-markers.log \
+            >> native-visual-brain-replay.log
+          NIAKVIO_BRAIN_NONBLOCKING=1 node engine_v2/scripts/diagnose-native-reader.mjs \
+            --output native-cross-capture-brain-diagnosis.json \
+            native-visual-brain-replay.log
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          brain=json.loads(Path('native-cross-capture-brain-diagnosis.json').read_text())
+          cross=[
+            x for x in brain.get('nativeVisualCrossCaptureDiagnostics', [])
+            if x.get('client')=='tv' and x.get('provider')=='french-manga'
+            and x.get('fixture')=='health-anime-95479-s1e1'
+          ]
+          assert len(cross)==1, cross
+          marker=cross[0]
+          assert marker['state']=='cross_capture_visible_change_candidate', marker
+          assert marker['changedFraction']>=.15
+          assert marker['meanDelta']>=8
+          assert marker['nativePlaybackAuthority'] is False
+          assert marker['contentIdentityAuthority'] is False
+          assert marker['providerJsMutationAllowed'] is False
+          tasks=[
+            x for x in brain.get('nativeProofDebtTasks', [])
+            if x.get('client')=='tv' and x.get('provider')=='french-manga'
+            and x.get('fixture')=='health-anime-95479-s1e1'
+            and x.get('kind')=='missing_media_identity_or_transport_proof'
+          ]
+          assert len(tasks)==1, tasks
+          debt=tasks[0]
+          assert debt['crossCaptureVisualState']=='cross_capture_visible_change_candidate', debt
+          assert debt['blockedStage']=='stream_identity_unverified', debt
+          assert debt['nextEvidenceTool']=='source_episode_identity_coordinate', debt
+          assert debt['providerJsMutationAllowed'] is False
+          assert debt['proofAuthority'] is False
+          assert debt['nativePlaybackAuthority'] is False
+          assert debt['publicationAuthority'] is False
+          print(
+            'FIELD_NATIVE_REAL_BRAIN_VISUAL_JOIN '
+            'source=official_TV_source_artifact '
+            'cross_scene_recorded=true identity_debt_preserved=true '
+            'next_tool=source_episode_identity_coordinate '
+            'provider_mutation_allowed=false native_playback_authority=false'
+          )
+          PY
       - name: Upload diagnostics without media pixels or signed URLs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: native-cross-capture-real-replay-${{ github.run_id }}
-          path: native-cross-capture-replay-diagnostic.json
+          path: |
+            native-cross-capture-replay-diagnostic.json
+            native-cross-capture-brain-diagnosis.json
           if-no-files-found: warn
           retention-days: 7
