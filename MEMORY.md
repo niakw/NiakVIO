@@ -1,3 +1,9 @@
+## 2026-12-09 — Real source Census eight-provider Brain-family integration oracle
+
+- Added `tests/provider_brain_current_census_identity_families_test.py` which runs the actual source-pinned `build_provider_repair_batch_plan.py` against the **persisted real Census** instead of only synthetic fixtures. On source #48230449302 its expected eight fresh enabled providers span **11 identity-pending semantic lanes** across movie/TV/anime. Checks Nakios, Movix-FR, Zone-Streaming protect playable lanes while targeting missing lanes, verifies Papadustream/Purstream/Kurage/Neko-Sama/French-Manga identity debt is retained even outside automatic Repair, enforces disabled exclusion, family matching, source SHA/run, and zero permission to mutate/publish/native certify. If a later Census supersedes this source, generic invariants still apply without freezing old stats.
+- Test runs in the full current-byte Census preflight (no network requests made by the test). This is an integration oracle validating Brain's observed proof handoff, **not an accepted provider repair or a decoded playback demonstration**.
+- Separately the Lifecycle/Exclusion policy oscillation fixed-point #48235207188 **SUCCESS** and reported `state=already-reconciled`, with no new bot commit; last non-regression #48235207330 **SUCCESS**. These are control-plane gates, not provider functionality.
+
 ## 2026-12-09 — Root cause of Census publication churn: Lifecycle ↔ Exclusion writes oscillated
 
 - Fresh Census #48230449302 **was published** and showed 8 current source-media positives among 93 tested; 0 independently identity-verified and 0 accepted repairs. Subsequent Brain lane-proof work on main was source-pinned, but two bot workflows caused non-executable main drift during follow-up runs.
