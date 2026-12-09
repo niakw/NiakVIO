@@ -229,7 +229,10 @@ async function playerResponseContinuation(docs,page){brainCausal("continuation_i
 function resolvedPlayerScriptScope(html,page,ref){
  try{
   if(!ref||!externalScriptOwned(page,page)||!/^https?:\/\//.test(s(ref)))return false;
-  var a=new URL(page),p=a.pathname.toLowerCase(),body=s(html).slice(0,131072);
+  var a=new URL(page),r=new URL(ref),base=new URL(c.baseUrl);
+  /* Never elevate an arbitrary Referer into provider authority. */
+  if(r.origin!==base.origin&&c.endpointOrigins.indexOf(r.origin)<0)return false;
+  var p=a.pathname.toLowerCase(),body=s(html).slice(0,131072);
   if(!/(?:^|\/)(?:e|v|embed|watch|player|video|stream)(?:\/|$)/i.test(p)&&
      playerScore(page,ref)<160)return false;
   var assets=externalScriptUrls(body,page);
