@@ -311,13 +311,21 @@ def attach_cross_wave_player_script_followups(
             skip("source_round_drift")
             continue
         generated_parent = str(generated[0].get("parentSha256") or "").strip().casefold()
-        runtime_repair = candidate.get("runtime_repair")
-        runtime_parent = (
-            str(runtime_repair.get("parent_sha256") or "").strip().casefold()
-            if isinstance(runtime_repair, dict) else ""
-        )
-        if (not re.fullmatch(r"[a-f0-9]{64}", generated_parent)
-                or runtime_parent != generated_parent):
+        # Deep consumes runtime_repair when the executed child is selected:
+        # its immutable parent/round provenance is preserved in the *executed*
+        # exploration_history event, not on the final candidate. Requiring a
+        # stale runtime_repair object made every real successor unbindable.
+        source_event = matches[0]
+        executed_parent = str(source_event.get("parent_sha256") or "").strip().casefold()
+        source_marker = candidate.get("brain_exploration_parent")
+        if (
+            not re.fullmatch(r"[a-f0-9]{64}", generated_parent)
+            or executed_parent != generated_parent
+            or source_event.get("round") != round_number
+            or not isinstance(source_marker, dict)
+            or source_marker.get("round") != round_number
+            or source_marker.get("productionAccepted") is not False
+        ):
             skip("source_parent_sha_drift")
             continue
         raw_hint["sourceParentSha256"] = generated_parent

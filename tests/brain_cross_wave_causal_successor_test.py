@@ -43,6 +43,8 @@ HINT = {
 }
 HISTORY = {
     "profile": SOURCE, "accepted": False, "explorationOnly": True,
+    "parent_sha256": hashlib.sha256(b"// synthetic published parent\n").hexdigest(),
+    "round": 1,
     "identity_contradictions_before": 0,
     "identity_contradictions_after": 0,
     "network_execution": {
@@ -58,11 +60,13 @@ HISTORY = {
         "playerScriptResourceDelta": 256,
     },
 }
+PARENT_BYTES = b"// synthetic published parent\n"
+PARENT_DIGEST = hashlib.sha256(PARENT_BYTES).hexdigest()
 PAYLOAD = b"// synthetic sandbox-only test parent\n"
 DIGEST = hashlib.sha256(PAYLOAD).hexdigest()
 DIAGNOSTICS = [
     {"provider": PROVIDER, "phase": "attempts", "status": "generated",
-     "profile": SOURCE, "repairSha256": DIGEST, "round": 1},
+     "profile": SOURCE, "repairSha256": DIGEST, "parentSha256": PARENT_DIGEST, "round": 1},
     {"provider": PROVIDER, "phase": "exploration_progress",
      "profile": SOURCE, "repairSha256": DIGEST, "round": 1},
 ]
@@ -292,6 +296,11 @@ with tempfile.TemporaryDirectory() as tmp:
         (DIAGNOSTICS, HINT, {**HISTORY, "identity_contradictions_before": 3, "identity_contradictions_after": 3}),
         # Even reduced-but-unresolved contradictions cannot certify identity safety.
         (DIAGNOSTICS, HINT, {**HISTORY, "identity_contradictions_before": 3, "identity_contradictions_after": 1}),
+        # Parent authority comes from the executed exploration event,
+        # not a stale or fabricated runtime_repair object on the child.
+        (DIAGNOSTICS, HINT, {**HISTORY, "parent_sha256": "0" * 64}),
+        (DIAGNOSTICS, HINT, {**HISTORY, "round": 2}),
+        ([{**DIAGNOSTICS[0], "parentSha256": "0" * 64}, DIAGNOSTICS[1]], HINT, HISTORY),
     ]:
         other = seed(Path(tmp) / ("negative-" + str(len(str(altered_diagnostics)) + len(str(altered_hint)) + len(str(altered_history)))))
         other[PROVIDER]["candidate"]["brain_exploration_history"] = [altered_history]
