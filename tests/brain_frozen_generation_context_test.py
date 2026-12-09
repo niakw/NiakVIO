@@ -67,6 +67,22 @@ for invalid in (
     candidate["brain_repair_plan"] = invalid
     assert "source_generation_plan" not in deep.freeze_exploration_generation_context(candidate,event)
 assert not any("private" in str(v) for v in frozen.values())
+
+# An installed, exact child-owned evolved strategy is deterministic source
+# context, distinct from arbitrary/missing profiles or explicit FORCE.
+evolved = {**original_plan, "postExhaustionStrategyProfile":PROFILE}
+candidate["brain_repair_plan"] = evolved
+candidate["brain_observed_request_recipes"] = [dict(original_recipe)]
+exact_evolved = deep.freeze_exploration_generation_context(candidate,event)
+assert exact_evolved["source_generation_plan"]["postExhaustionStrategyProfile"] == PROFILE
+for unsafe_evolved in (
+    {**evolved, "postExhaustionStrategyProfile":"route_transition_graph_v99"},
+    {**evolved, "forcePreferredRequested":PROFILE},
+    {**evolved, "postExhaustionStrategyProfile":"route_transition_graph_v2"},
+):
+    candidate["brain_repair_plan"] = unsafe_evolved
+    assert "source_generation_plan" not in deep.freeze_exploration_generation_context(candidate,event)
+
 print("FIELD_BRAIN_DEEP_FROZEN_EXECUTED_CONTEXT "
       "old_mutable_candidate_drift_rejected=true frozen_parent_sha=true "
       "frozen_plan_round1=true frozen_recipes_round1=true "

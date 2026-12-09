@@ -99,6 +99,36 @@ with TemporaryDirectory() as td:
         creator=creator_with_observation)
     assert unsafe["reason"]=="unsafe_observation_recipe_context",unsafe
     assert json.loads(registry_path.read_text())==baseline
+    # A source-executed installed evolved strategy must reach the SAME
+    # generator options on Learning. Without this field, historical child
+    # bytes differ even though the source profile string is correct.
+    registry_path.write_text(json.dumps(baseline),encoding="utf-8")
+    evolved_handoff = {
+        **safe_recipe_handoff,
+        "preferredSourceProfile":"route_transition_graph_v2",
+        "preferredSourcePostExhaustionStrategyProfile":"route_transition_graph_v2",
+    }
+    def evolved_creator(root,candidate,profile,round_number):
+        plan = candidate.get("brain_repair_plan") or {}
+        if plan.get("postExhaustionStrategyProfile") != profile:
+            return None,"missing_installed_evolved_profile"
+        return creator_with_observation(root,candidate,profile,round_number)
+    evolved_rebuilt=restore_exact_fast_player_parent(
+        stage,registry_path,"example",evolved_handoff,creator=evolved_creator)
+    assert evolved_rebuilt["status"]=="restored_sandbox_only",evolved_rebuilt
+    evolved_row=json.loads(registry_path.read_text())["candidates"][0]
+    assert evolved_row["learning_exact_fast_parent"]["sourcePostExhaustionStrategyProfile"]=="route_transition_graph_v2"
+    for altered in (
+        {"preferredSourcePostExhaustionStrategyProfile":"route_transition_graph_v99"},
+        {"preferredSourcePostExhaustionStrategyProfile":"adaptive_runtime_recovery"},
+        {"preferredSourceProfile":"route_transition_graph_v99",
+         "preferredSourcePostExhaustionStrategyProfile":"route_transition_graph_v99"},
+    ):
+        registry_path.write_text(json.dumps(baseline),encoding="utf-8")
+        refused=restore_exact_fast_player_parent(
+            stage,registry_path,"example",{**evolved_handoff,**altered},creator=evolved_creator)
+        assert refused["status"]=="not_restored",(altered,refused)
+        assert json.loads(registry_path.read_text())==baseline
     def reset():
         registry_path.write_text(json.dumps(baseline),encoding="utf-8")
         calls.clear()

@@ -151,12 +151,13 @@ with tempfile.TemporaryDirectory() as tmp:
         "failureClass": "chain_terminal_gap", "experimentVariant": 2,
         "experimentGeneration": 3, "targetCategories": ["movie"],
         "negativeMemoryMatches": 1, "llmAdvisorApplied": False,
-        "postExhaustionStrategyProfile": "", "historicalStrategyProfile": "",
+        "postExhaustionStrategyProfile": SOURCE, "historicalStrategyProfile": "",
     }
     frozen_plan = safe_source_generation_plan(
         original_plan, provider=PROVIDER, parent_sha=PARENT_DIGEST, profile=SOURCE,
     )
     assert frozen_plan and frozen_plan["experimentVariant"] == 2, frozen_plan
+    assert frozen_plan["postExhaustionStrategyProfile"] == SOURCE
     event = captured[PROVIDER]["candidate"]["brain_exploration_history"][0]
     event["source_generation_plan"] = frozen_plan
     event["source_observed_request_recipes"] = [source_template]
@@ -193,6 +194,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert HINT["sourceExperimentGeneration"] == 3
     assert HINT["sourceTargetCategories"] == ["movie"]
     assert HINT["sourceNegativeMemoryMatches"] == 1
+    assert HINT["sourcePostExhaustionStrategyProfile"] == SOURCE
+    from brain_causal_followup import sanitize_followup_metadata
+    assert sanitize_followup_metadata(HINT)["sourcePostExhaustionStrategyProfile"] == SOURCE
     stage2 = Path(tmp) / "wave2"
     published = b"// published, not playable\n"
     relative = "providers/controlled.js"
