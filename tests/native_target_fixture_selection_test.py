@@ -99,6 +99,41 @@ with tempfile.TemporaryDirectory() as d:
         )
         assert a==baseline and b==[],(a,b)
 
+    # A previous media-positive provider asset can still identify a canonical
+    # WORK when source bytes have changed. This is diagnostic scheduling, not
+    # current-byte proof, so the exact positive list must remain empty.
+    previous=deepcopy(source)
+    previous["rows"][0]["providerArtifactSha256"]=hashlib.sha256(
+        b"real-looking-previous-provider-asset-bytes"
+    ).hexdigest()
+    historical_result, historical_current=mod.select_with_retest(
+        safe_manifest,"safe-provider",baseline,manifest_path,retest,previous,root=temp,
+    )
+    assert historical_current==[],historical_current
+    assert historical_result==["health-movie-157336",*baseline],historical_result
+    assert mod.replay_positive_retest_fixtures(
+        safe_manifest,"safe-provider",manifest_path,retest,previous,root=temp,
+    )==[]
+    assert mod.replay_positive_retest_fixtures(
+        safe_manifest,"safe-provider",manifest_path,retest,previous,root=temp,
+        historical_scheduling_only=True,
+    )==["health-movie-157336"]
+    (temp/"retest.json").write_text(json.dumps(retest),encoding="utf-8")
+    historical_file=temp/"historical.json"
+    historical_file.write_text(json.dumps(previous),encoding="utf-8")
+    historical_call=subprocess.run([
+        sys.executable,str(SCRIPT),"--manifest",str(manifest_path),
+        "--provider","safe-provider",
+        "--fixture",baseline[0],"--fixture",baseline[1],
+        "--retest-results",str(temp/"retest.json"),
+        "--retest-evidence",str(historical_file),
+    ],text=True,capture_output=True)
+    assert historical_call.returncode == 0
+    assert historical_call.stdout.splitlines()==historical_result
+    assert "comparable_positives=0" in historical_call.stderr
+    assert "historical_fixture_candidates=1" in historical_call.stderr
+    assert "historical_proof_reused=false" in historical_call.stderr
+
     bad_digest=deepcopy(source)
     bad_digest["rows"][0]["providerArtifactSha256"]="0"*64
     baseline_only(evidence=bad_digest)
