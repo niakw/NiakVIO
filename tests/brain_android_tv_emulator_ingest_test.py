@@ -598,6 +598,62 @@ for change in (
     tampered["nativeProofDebtTasks"][0].update(change)
     assert mod.sanitized_rows(tampered)[0]["nativeProofDebtTasks"] == [], change
 
+# Real official TV cross-source visual receipts must survive Brain -> Python
+# sanitation -> durable learning memory. A bare/forged debt marker cannot
+# fabricate video movement, source identity, or provider repair authority.
+cross_proof = json.loads(json.dumps(proof))
+cross_proof["nativeProofDebtTasks"] = [{
+    **debt,
+    "temporalState": "transition_into_visible_scene_unverified",
+    "crossCaptureVisualState": "cross_capture_visible_change_candidate",
+}]
+cross_receipt = {
+    "client": "tv", "provider": "demo", "fixture": "jujutsu-kaisen-s01e01",
+    "state": "cross_capture_visible_change_candidate",
+    "changedFraction": .9236, "meanDelta": 83.74,
+    "diagnosticOnly": True, "proofAuthority": False,
+    "nativePlaybackAuthority": False, "contentIdentityAuthority": False,
+    "publicationAuthority": False, "providerJsMutationAllowed": False,
+    "rawAddressRetained": False,
+}
+cross_proof["nativeVisualCrossCaptureDiagnostics"] = [cross_receipt]
+cross_row = mod.sanitized_rows(cross_proof)[0]["nativeProofDebtTasks"]
+assert len(cross_row) == 1, cross_row
+assert cross_row[0]["crossCaptureVisualState"] == "cross_capture_visible_change_candidate"
+assert cross_row[0]["nextEvidenceTool"] == "source_episode_identity_coordinate"
+assert cross_row[0]["proofAuthority"] is False
+assert cross_row[0]["providerJsMutationAllowed"] is False
+
+for injected in (
+    {"crossCaptureVisualState": "verified_decoded_media"},
+    {"crossCaptureVisualState": "https://PRIVATE.example/?secret=TOKEN"},
+    {"crossCaptureVisualState": True},
+):
+    spoofed = json.loads(json.dumps(cross_proof))
+    spoofed["nativeProofDebtTasks"][0].update(injected)
+    assert mod.sanitized_rows(spoofed)[0]["nativeProofDebtTasks"] == [], injected
+for invalid_receipt in (
+    None,
+    {**cross_receipt, "proofAuthority": True},
+    {**cross_receipt, "contentIdentityAuthority": True},
+    {**cross_receipt, "provider": "other-provider"},
+    {**cross_receipt, "fixture": "other-episode"},
+    {**cross_receipt, "changedFraction": True},
+    {**cross_receipt, "state": "verified_decoded_media"},
+):
+    spoofed = json.loads(json.dumps(cross_proof))
+    spoofed["nativeVisualCrossCaptureDiagnostics"] = (
+        [] if invalid_receipt is None else [invalid_receipt]
+    )
+    tasks = mod.sanitized_rows(spoofed)[0]["nativeProofDebtTasks"]
+    assert len(tasks) == 1 and tasks[0]["crossCaptureVisualState"] == "not_observed", invalid_receipt
+    assert tasks[0]["nextEvidenceTool"] == "source_episode_identity_coordinate"
+for extra in ({**cross_receipt, "meanDelta": 80},):
+    spoofed = json.loads(json.dumps(cross_proof))
+    spoofed["nativeVisualCrossCaptureDiagnostics"].append(extra)
+    tasks = mod.sanitized_rows(spoofed)[0]["nativeProofDebtTasks"]
+    assert len(tasks) == 1 and tasks[0]["crossCaptureVisualState"] == "not_observed"
+
 # A visible screenshot after zero native streams must never establish
 # cross-work visual reuse or be attached to a different provider/fixture.
 visual = json.loads(json.dumps(proof))
@@ -660,6 +716,18 @@ with tempfile.TemporaryDirectory() as folder:
     assert stored_temporal["temporalState"] == "static_or_low_change"
     assert stored_temporal["nextEvidenceTool"] == "official_player_terminal_frame_probe"
     assert stored_temporal["providerJsMutationAllowed"] is False
+    cross_ledger = mod.merge({}, [cross_proof], source_root=root,
+                             source_sha=source_sha, run_id="48079287382")
+    stored_cross = cross_ledger["rows"][0]["nativeProofDebtTasks"][0]
+    assert stored_cross["crossCaptureVisualState"] == "cross_capture_visible_change_candidate"
+    assert stored_cross["nextEvidenceTool"] == "source_episode_identity_coordinate"
+    assert stored_cross["providerJsMutationAllowed"] is False
+    assert stored_cross["nativePlaybackAuthority"] is False
+    assert stored_cross["publicationAuthority"] is False
+    cross_next = mod.merge(cross_ledger, [], source_root=root,
+                           source_sha=source_sha, run_id="48079287383")
+    assert cross_next["rows"][0]["nativeProofDebtTasks"][0] == stored_cross
+    assert "PRIVATE" not in json.dumps(cross_next)
     temporal_next = mod.merge(temporal_ledger, [], source_root=root,
                               source_sha=source_sha, run_id="48079287383")
     assert temporal_next["rows"][0]["nativeProofDebtTasks"][0] == stored_temporal
