@@ -368,11 +368,22 @@ async function observedReaderHtmlPrefix(response){
  }
  var text=await clone.text();return typeof text==="string"?text.slice(0,limit):""
 }
-function observedReaderHtmlOwned(u){try{var a=new URL(s(u)),b=new URL(c.baseUrl);return (a.origin===b.origin||c.endpointOrigins.indexOf(a.origin)>=0)&&externalScriptOwned(a.toString(),a.toString())}catch(_e){return false}}
+/* Separate ephemeral navigational player trust from provider ownership:
+   a provider-owned Referer and explicit player path may authorize bounded
+   same-origin script inspection on a reached third-party player page.
+   This NEVER marks the external host provider-owned or grants media proof. */
+function observedReaderHtmlOwned(u,ref){try{
+ var a=new URL(s(u)),b=new URL(c.baseUrl);
+ if(!externalScriptOwned(a.toString(),a.toString()))return false;
+ if(a.origin===b.origin||c.endpointOrigins.indexOf(a.origin)>=0)return true;
+ var r=new URL(s(ref));if(r.origin!==b.origin&&c.endpointOrigins.indexOf(r.origin)<0)return false;
+ return bootstrapPlayerPathIntent(a.pathname)||
+   /(?:^|[\/._-])(?:player|stream|video|reader)(?:[\/._-]|$)/i.test(a.pathname)
+}catch(_e){return false}}
 async function observedReaderScriptReplay(docs,q){
  var out=[],seen={},metaRow=null;
  for(var i=0;i<docs.length&&i<3&&out.length<c.maxEmbeds;i++){
-  var entry=docs[i];if(!entry||!observedReaderHtmlOwned(entry.url))continue;brainCausal("observed_reader_html_selected");if(externalScriptUrls(entry.body,entry.url).length)brainCausal("observed_reader_script_candidates");else brainCausal("observed_reader_script_empty");
+  var entry=docs[i];if(!entry||!observedReaderHtmlOwned(entry.url,entry.ref))continue;brainCausal("observed_reader_html_selected");if(externalScriptUrls(entry.body,entry.url).length)brainCausal("observed_reader_script_candidates");else brainCausal("observed_reader_script_empty");
   var responses=await documentRequestBootstrap(entry.body,entry.url,q);if(responses.length)brainCausal("observed_reader_bootstrap_docs");
   for(var j=0;j<responses.length&&j<6&&out.length<c.maxEmbeds;j++){
    var response=responses[j];if(!response||!response.url)continue;
@@ -396,7 +407,7 @@ if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="func
  try{
   var observedUrl=s(response.url||u),observedType=response.headers&&typeof response.headers.get==="function"?s(response.headers.get("content-type")):"";
   
-  if(observedReaderHtmlOwned(observedUrl)&&!observedReaderHtmlSeen[observedUrl]&&
+  if(observedReaderHtmlOwned(observedUrl,ref)&&!observedReaderHtmlSeen[observedUrl]&&
      (!observedType||/(?:text\/html|application\/xhtml\+xml|text\/plain)/i.test(observedType))){
     observedReaderHtmlInspected++;
    var observedText=await observedReaderHtmlPrefix(response);
@@ -419,7 +430,7 @@ if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="func
      if(/(?:^|[\/._-])(?:analytics|vendor|ads?|cookie|tracking|polyfill)(?:[\/._-]|$)/.test(scriptPath))pageScore-=5;
     }
     try{if(bootstrapPlayerPathIntent(new URL(observedUrl).pathname))pageScore+=10}catch(_e){}
-    observedReaderHtml.push({url:observedUrl,body:observedText,score:pageScore});
+    observedReaderHtml.push({url:observedUrl,body:observedText,score:pageScore,ref:ref});
     observedReaderHtml.sort(function(a,b){return b.score-a.score});
     if(observedReaderHtml.length>3)observedReaderHtml.pop();
    }

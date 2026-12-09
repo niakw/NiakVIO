@@ -68,6 +68,14 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
       mode==='late-script'?'Z'.repeat(140000)+tag:tag;
    return response(url,'text/html',html);
   }
+  if(url==='https://player.example/embed/opaque'||url==='https://player.example/page/opaque')
+   return response(url,'text/html','<html><script src="'+(mode==='foreign-script'?'https://other.example/track.js':'/assets/source-reader.js')+'"></script></html>');
+  if(url==='https://player.example/assets/source-reader.js')return response(url,'application/javascript',
+   'const path="/api/source";fetch(path,{method:"POST",body:JSON.stringify({media:"fixture-video"})});');
+  if(url==='https://player.example/api/source'){
+   if(method!=='POST'||body!=='{"media":"fixture-video"}')return response(url,'application/json','{"error":"wrong-method"}',405);
+   return response(url,'application/json','{"source":"https://media.example/token/opaque"}');
+  }
   if(url==='https://provider.example/assets/source-reader.js')return response(url,'application/javascript',
    'const path="/api/source";fetch(path,{method:"POST",body:JSON.stringify({media:"fixture-video"})});fetch("/login");fetch("https://evil.example/private");');
   if(url==='https://provider.example/api/source'){
@@ -79,6 +87,7 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(url.startsWith('https://evil.example')||url.includes('/login'))throw Error('forbidden');
   return response(url,'text/plain','missing',404);
  }};
+sandbox.__probeMode=mode;
 sandbox.globalThis=sandbox;
 sandbox.__nuvioBrainCausalEvent=n=>{causal[n]=(causal[n]||0)+1};
 vm.runInNewContext(source,sandbox,{timeout:5000});
@@ -161,6 +170,39 @@ with tempfile.TemporaryDirectory() as td:
                    for row in crowded["document_request_contract_mining_v2"]["rows"])
     assert any(row.get("url") == terminal and row.get("isDirect")
                for row in crowded["external_player_script_request_bootstrap_v1"]["rows"]), crowded
+    # External player HTML is a *temporary navigation scope*, never a new
+    # provider-owned origin. Require the exact provider-owned Referer and
+    # player path before any same-origin static script fetch.
+    foreign_parent = (
+        'module.exports={getStreams:async function(){'
+        'const mode=globalThis.__probeMode;'
+        'const page=mode==="foreign-generic"?"https://player.example/page/opaque":'
+        '"https://player.example/embed/opaque";'
+        'await globalThis.fetch(page,{headers:{Referer:'
+        'mode==="foreign-untrusted-ref"?"https://other.example/":"https://provider.example/"}});'
+        'return []}};'
+    )
+    foreign_results={}
+    for profile in ("document_request_contract_mining_v2",
+                    "external_player_script_request_bootstrap_v1"):
+        foreign_js=generator.apply(foreign_parent,{**options,"new_strategy_id":profile})
+        assert "fixture-video" not in foreign_js
+        file_path=folder/("foreign-player-"+profile+".cjs")
+        file_path.write_text(foreign_js,encoding="utf-8")
+        for mode in ("foreign-trusted","foreign-untrusted-ref","foreign-generic","foreign-script"):
+            run=subprocess.run(["node",str(runner_path),str(file_path),mode],
+                               cwd=ROOT,capture_output=True,text=True,timeout=30)
+            assert run.returncode==0,(profile,mode,run.stderr[:400])
+            foreign_results[profile,mode]=json.loads(run.stdout)
+    assert not any(row.get("url")==terminal for row in foreign_results["document_request_contract_mining_v2","foreign-trusted"]["rows"])
+    trusted=foreign_results["external_player_script_request_bootstrap_v1","foreign-trusted"]
+    assert any(row.get("url")==terminal and row.get("isDirect") for row in trusted["rows"]),trusted
+    assert trusted["causal"].get("observed_reader_html_selected",0)>=1,trusted
+    for mode in ("foreign-untrusted-ref","foreign-generic","foreign-script"):
+        blocked=foreign_results["external_player_script_request_bootstrap_v1",mode]
+        assert not any(row.get("url")==terminal for row in blocked["rows"]),(mode,blocked)
+        assert not any("player.example/assets/source-reader.js" in row["url"] for row in blocked["calls"]),(mode,blocked)
+    assert not any("other.example" in row["url"] for result in foreign_results.values() for row in result["calls"])
     print(
         "FIELD_BRAIN_NATIVE_READER_HTML_BRIDGE "
         "old_media=0 new_media=1 unlabelled_player_route=true "
