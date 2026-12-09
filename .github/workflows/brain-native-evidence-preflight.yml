@@ -38,6 +38,10 @@ on:
       - 'engine_v2/tests/native-reader-diagnosis.test.mjs'
       - 'scripts/sanitize_native_plugin_console.py'
       - 'scripts/ingest_brain_android_tv_emulator.py'
+      - 'scripts/recover_native_source_positive_feedback.py'
+      - 'tests/native_source_feedback_recovery_test.py'
+      - '.github/workflows/brain-native-positive-feedback-recovery.yml'
+      - '.github/triggers/brain-native-positive-feedback-recovery.json'
       - 'scripts/brain_oracles/native_runtime_context.py'
       - 'scripts/run_brain_learning_queue.py'
       - 'automation/brain-runtime-context-evidence.json'
@@ -113,6 +117,7 @@ jobs:
           python3 tests/native_quickjs_sanitization_test.py
           python3 -m py_compile scripts/ingest_brain_android_tv_emulator.py
           python3 tests/brain_android_tv_emulator_ingest_test.py
+          python3 tests/native_source_feedback_recovery_test.py
           python3 tests/native_tv_reader_stage_memory_test.py
           python3 -m py_compile scripts/brain_oracles/native_runtime_context.py scripts/run_brain_learning_queue.py
           python3 tests/brain_native_runtime_context_test.py
