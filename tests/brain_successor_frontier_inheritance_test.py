@@ -69,6 +69,40 @@ assert verified["direct_paths"]==["/watch/{slug}","/episode/{id}"],verified
 assert len(verified.get("request_recipes") or [])==1,verified
 assert verified["new_strategy_id"]=="external_player_script_request_bootstrap_v1"
 assert verified["inherited_compiled_frontier"]["sourceMarkerVerified"] is True
+assert verified["inherited_compiled_frontier"]["parentLayerCount"]==1
+layer_options={**verified,"retain_verified_predecessor_runtime":True}
+new_v5=v5.apply(native,options=layer_options)
+layered=brain.compose_verified_player_runtime(verified_source,native,new_v5)
+assert layered.count("/* NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5:")==2
+layered_frontier=brain.inherited_compiled_player_frontier(layered,fresh,candidate)
+assert layered_frontier["inherited_compiled_frontier"]["parentLayerCount"]==2
+with tempfile.TemporaryDirectory(prefix="brain-frontier-layers-") as directory:
+    path=Path(directory)/"layered.cjs"
+    path.write_text(layered,encoding="utf-8")
+    subprocess.run(["node","--check",str(path)],check=True,capture_output=True,timeout=20)
+    probe="""
+const fs=require('fs'),vm=require('vm');
+const src=fs.readFileSync(process.argv[2],'utf8');
+const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortController,
+  setTimeout,clearTimeout,Uint8Array,fetch:async()=>{throw Error('network forbidden')}};
+sandbox.globalThis=sandbox;
+vm.runInNewContext(src,sandbox,{timeout:5000});
+if(typeof sandbox.module.exports.getStreams!=='function'
+  ||sandbox.module.exports.getStreams.__nuvioAdaptiveDepth!==2)
+  process.exit(2);
+console.log('layers=2');
+"""
+    compiled=subprocess.run(["node","-e",probe,str(path)],capture_output=True,
+                            text=True,timeout=20)
+    assert compiled.returncode==0,(compiled.stdout,compiled.stderr)
+    assert "layers=2" in compiled.stdout,compiled.stdout
+# An incorrect predecessor boundary must fail closed instead of duplicating JS.
+try:
+    brain.compose_verified_player_runtime(verified_source,native,"bad code")
+except ValueError:
+    pass
+else:
+    raise AssertionError("unverified successor code must be rejected")
 assert merged["direct_paths"]==["/watch/{slug}","/episode/{id}"],merged
 assert merged["transition_prefixes"]==["/player/"],merged
 assert merged["request_recipes"] and merged["request_recipes"][0]["route"]==recipe["route"],merged
@@ -111,4 +145,4 @@ fenced=brain.inherited_compiled_player_frontier(cross,fresh,candidate)
 assert fenced.get("request_recipes")==[],fenced
 print("FIELD_BRAIN_SUCCESSOR_FRONTIER prior_routes=3 inherited_routes=3 "
       "previous_recipe=1 safe_recipe=1 foreign_recipe=0 credentials_rejected=true "
-      "strategy_new=true core_v7_and_verified_v5_digest_attested=true compiled=true publication=false native_playback=false")
+      "strategy_new=true core_v7_and_verified_v5_digest_attested=true compiled=true two_layers_installed=true publication=false native_playback=false")

@@ -3112,10 +3112,33 @@ def inherited_compiled_player_frontier(
         "directPaths": len(current.get("direct_paths") or []),
         "requestRecipes": len(current.get("request_recipes") or []),
         "sourceMarkerVerified": True,
+        "parentLayerCount": 2 if prior.get("retainVerifiedPredecessor") is True else 1,
         "proofAuthority": False,
         "publicationAuthority": False,
     }
     return current
+
+
+
+def compose_verified_player_runtime(
+    parent_source: str, stripped_native: str, successor_source: str,
+) -> str:
+    """Add one bounded successor to the SHA-attested previous V5 runtime.
+
+    The predecessor stays executable. The successor may inspect the original
+    player's network responses and extend it only after that reader returns no
+    playable media. This avoids forcing a new strategy to rediscover an already
+    reached page. No arbitrary JS from the network is executed by the Brain.
+    """
+    base = stripped_native.rstrip()
+    if not base or not successor_source.startswith(base + "\n"):
+        raise ValueError("adaptive_successor_source_prefix_mismatch")
+    follower = successor_source[len(base):].lstrip("\r\n")
+    if not follower.startswith("/* NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5:"):
+        raise ValueError("adaptive_successor_wrapper_unverified")
+    if not parent_source.rstrip().endswith(");"):
+        raise ValueError("adaptive_parent_wrapper_unterminated")
+    return parent_source.rstrip() + "\n" + follower
 
 
 def _source_endpoint_origins(source_text: str) -> list[str]:
@@ -3228,6 +3251,19 @@ def _apply_adaptive(
         source_text = working_data.decode("utf-8", errors="strict")
     native_source = _strip_generated_adaptive_wrapper(source_text)
     options = dict(options)
+    inherited = options.get("inherited_compiled_frontier")
+    attested_parent = isinstance(inherited, dict) and inherited.get("sourceMarkerVerified") is True
+    layer_count = int(inherited.get("parentLayerCount") or 0) if attested_parent else 0
+    if layer_count > 1:
+        # A third runtime layer may be expensive or cause recursive hooks.
+        # Let Brain choose a distinct program instead of silently no-oping.
+        raise ValueError("adaptive_successor_layer_budget_exhausted")
+    retain_parent = bool(
+        attested_parent and layer_count == 1
+        and "/* NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5:" in source_text
+    )
+    if retain_parent:
+        options["retain_verified_predecessor_runtime"] = True
     peers = list(options.get("endpoint_origins") or [])
     for peer in _source_endpoint_origins(native_source):
         if peer not in peers:
@@ -3239,7 +3275,10 @@ def _apply_adaptive(
         raise RuntimeError(f"cannot load {script}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    patched = module.apply(source_text, options=options).encode("utf-8")
+    emitted = module.apply(native_source if retain_parent else source_text, options=options)
+    if retain_parent:
+        emitted = compose_verified_player_runtime(source_text, native_source, emitted)
+    patched = emitted.encode("utf-8")
     if patched == parent_data:
         return parent_data, []
     adaptive_record = {
@@ -3249,6 +3288,8 @@ def _apply_adaptive(
         "engine": "adaptive_runtime_recovery",
         "phase": "runtime",
         "revision": 5,
+        "retained_verified_predecessor_runtime": retain_parent,
+        "runtime_layer_count": 2 if retain_parent else 1,
         "options": options,
     }
     return patched, [*resolver_records, adaptive_record]
