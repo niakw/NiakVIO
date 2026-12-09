@@ -145,8 +145,14 @@ def restore_exact_fast_player_parent(
     # An exact child SHA match and fresh sandbox baseline are still mandatory.
     if source_fast_sha:
         root = Path(__file__).resolve().parents[1]
+        # Reconstruct the *generator inputs*, not just its history. Targeted
+        # Learning's runtime-profile preparation rewrites provider-overrides.json
+        # before Fast replay. Its current overrides are NOT the Fast source
+        # configuration, and can silently alter generated JS despite matching
+        # parent/profile/round provenance.
         paths = ("automation/brain-repair-experience.json",
-                 "automation/provider-census-status.json")
+                 "automation/provider-census-status.json",
+                 "provider-overrides.json")
         try:
             subprocess.run(
                 ["git", "merge-base", "--is-ancestor", source_fast_sha, "HEAD"],
@@ -176,11 +182,21 @@ def restore_exact_fast_player_parent(
                 from adaptive_runtime import runtime_repair as adaptive
                 old_experience = adaptive.EXPERIENCE_PATH
                 old_census = adaptive.CENSUS_STATUS_PATH
+                old_load_overrides = adaptive.load_overrides
+                # Only the internally invoked no-argument loader is source-
+                # pinned. Explicit-path consumers keep their normal semantics.
+                # This transient override is restored even on exceptions.
+                def historical_overrides(path=None):
+                    return old_load_overrides(
+                        inputs["provider-overrides.json"] if path is None else path
+                    )
                 adaptive.EXPERIENCE_PATH = inputs["automation/brain-repair-experience.json"]
                 adaptive.CENSUS_STATUS_PATH = inputs["automation/provider-census-status.json"]
+                adaptive.load_overrides = historical_overrides
                 try:
                     generated, reason = creator(stage, candidate_for_create, profile, round_number)
                 finally:
+                    adaptive.load_overrides = old_load_overrides
                     adaptive.EXPERIENCE_PATH = old_experience
                     adaptive.CENSUS_STATUS_PATH = old_census
         except (OSError, ValueError, json.JSONDecodeError,
