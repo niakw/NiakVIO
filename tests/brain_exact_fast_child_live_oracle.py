@@ -84,6 +84,11 @@ with tempfile.TemporaryDirectory(prefix="niakvio-fast-child-") as td:
               f"provider={provider} source_run={RUN_ID} "
               f"parent_match={ref['parent'] == next((row['sha256'] for row in before_rows if row['canonical_id']==provider),None)} "
               f"child_exact={got['status']=='restored_sandbox_only'} "
+              f"observed_child_sha={str(got.get('observedChildSha256') or '')[:12] or 'none'} "
+              f"child_sha_matches={str(got.get('generatedShaMatchesExpected', 'unobserved')).lower()} "
+              f"parent_provenance={str(got.get('parentProvenanceMatches', 'unobserved')).lower()} "
+              f"profile_provenance={str(got.get('profileProvenanceMatches', 'unobserved')).lower()} "
+              f"round_provenance={str(got.get('roundProvenanceMatches', 'unobserved')).lower()} "
               f"reason={got['reason']} publication=false native_playback=false", flush=True)
         assert not got.get("publicationAuthority")
         # A nonpublishable generated child must not rewrite either source

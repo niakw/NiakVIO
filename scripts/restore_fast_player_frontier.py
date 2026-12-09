@@ -142,23 +142,38 @@ def restore_exact_fast_player_parent(
     provenance = generated.get("runtime_repair")
     if not isinstance(provenance, dict):
         return reject("missing_generated_provenance")
-    if (
-        actual_child != child_sha
-        or str(generated.get("sha256") or "").casefold() != child_sha
-        or str(provenance.get("parent_sha256") or "").casefold() != parent_sha
-        or not (
-            str(provenance.get("profile") or "").casefold() == profile
-            or (
-                profile == "adaptive_runtime_recovery"
-                and str(provenance.get("profile") or "") == ""
-                and provenance.get("strategy") == profile
-            )
+    generated_sha_match = (
+        actual_child == child_sha and
+        str(generated.get("sha256") or "").casefold() == child_sha
+    )
+    parent_match = str(provenance.get("parent_sha256") or "").casefold() == parent_sha
+    profile_match = (
+        str(provenance.get("profile") or "").casefold() == profile
+        or (
+            profile == "adaptive_runtime_recovery"
+            and str(provenance.get("profile") or "") == ""
+            and provenance.get("strategy") == profile
         )
-        or provenance.get("round") != round_number
-        or str(generated.get("canonical_id") or generated.get("upstream_id") or "").casefold().replace("_", "-") != provider
-        or generated.get("provider_base_change_authorized") is True
-    ):
-        return reject("generated_child_sha_or_provenance_mismatch")
+    )
+    round_match = provenance.get("round") == round_number
+    provider_match = (
+        str(generated.get("canonical_id") or generated.get("upstream_id") or "")
+        .casefold().replace("_", "-") == provider
+    )
+    if (not generated_sha_match or not parent_match or not profile_match
+            or not round_match or not provider_match
+            or generated.get("provider_base_change_authorized") is True):
+        # Expose only content SHA and enum-like validity bits; never leak
+        # generated JS, request URLs, headers or source-specific metadata.
+        return {
+            **reject("generated_child_sha_or_provenance_mismatch"),
+            "observedChildSha256": actual_child,
+            "generatedShaMatchesExpected": generated_sha_match,
+            "parentProvenanceMatches": parent_match,
+            "profileProvenanceMatches": profile_match,
+            "roundProvenanceMatches": round_match,
+            "providerProvenanceMatches": provider_match,
+        }
     child = copy.deepcopy(generated)
     child["key"] = published.get("key")
     child["learning_exact_fast_parent"] = {
