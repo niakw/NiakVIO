@@ -131,10 +131,21 @@ def planner(candidate, negative_memory=None, *, mode="deep", learning_preferred=
 
 with tempfile.TemporaryDirectory() as tmp:
     captured = seed(Path(tmp))
+    from fast_child_observation_context import safe_observation_recipes
+    source_template = {
+        "route": "/search?q={query}", "role": "search", "method": "GET",
+        "bodyKind": "none", "body": {}, "headerNames": [], "response": "html-or-text",
+        "semanticType": "movie", "streamProof": False, "requiredBindings": [],
+        "executable": True, "source": "current-observation",
+        "origin": "https://controlled-family-representative.example",
+    }
+    assert safe_observation_recipes([source_template]) == [source_template]
+    captured[PROVIDER]["candidate"]["brain_observed_request_recipes"] = [source_template]
     attached = repair.attach_cross_wave_player_script_followups(
         captured, DIAGNOSTICS, {PROVIDER: HINT},
     )
     assert attached == [PROVIDER], attached
+    assert HINT.get("sourceObservedRequestRecipes") == [source_template]
     stage2 = Path(tmp) / "wave2"
     published = b"// published, not playable\n"
     relative = "providers/controlled.js"

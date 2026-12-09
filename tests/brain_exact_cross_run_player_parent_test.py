@@ -50,6 +50,50 @@ with TemporaryDirectory() as td:
     assert restored["proofAuthority"] is False and restored["publicationAuthority"] is False
     assert restored["requiresBaselineRetest"] is True
     assert calls==[("adaptive_runtime_recovery",1,parent_sha)]
+    # A source-observed recipe is preserved as an exact safe template and used
+    # to reconstruct the byte-identical child; it is NOT playback authority.
+    from fast_child_observation_context import safe_observation_recipes
+    source_template = {
+        "route":"/search?q={query}", "role":"search", "method":"GET",
+        "bodyKind":"none", "body":{}, "headerNames":[], "response":"html-or-text",
+        "semanticType":"movie", "streamProof":False, "requiredBindings":[],
+        "executable":True, "source":"current-observation", "origin":"https://example.test",
+    }
+    assert safe_observation_recipes([source_template]) == [source_template]
+    assert safe_observation_recipes([{**source_template, "route":"/video?token=secret"}]) == []
+    assert safe_observation_recipes([{**source_template, "origin":"https://a:b@example.test"}]) == []
+    assert safe_observation_recipes([{**source_template, "body":{"Authorization":"secret"}}]) == []
+    template_child_bytes = (b"// child from safely observed source template\\n" +
+                            json.dumps([source_template],sort_keys=True).encode())
+    template_child_sha = hashlib.sha256(template_child_bytes).hexdigest()
+    def creator_with_observation(root,candidate,profile,round_number):
+        recipes=candidate.get("brain_observed_request_recipes")
+        if recipes != [source_template]:
+            return (None,"missing_observed_templates")
+        target=root/"providers"/"runtime-repairs"/"example-observed.js"
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(template_child_bytes)
+        return ({**candidate,"sha256":template_child_sha,
+                 "local_path":str(target.relative_to(root)),"runtime_repair":{
+                     "profile":profile,"round":round_number,
+                     "parent_sha256":candidate["sha256"]}},None)
+    reset_registry_for_recipe=baseline
+    registry_path.write_text(json.dumps(reset_registry_for_recipe),encoding="utf-8")
+    safe_recipe_handoff={**safe,"preferredSourceChildSha256":template_child_sha,
+                         "preferredSourceObservedRequestRecipes":[source_template]}
+    matched=restore_exact_fast_player_parent(
+        stage,registry_path,"example",safe_recipe_handoff,creator=creator_with_observation)
+    assert matched["status"]=="restored_sandbox_only",matched
+    assert matched["proofAuthority"] is False
+    registry_path.write_text(json.dumps(baseline),encoding="utf-8")
+    unsafe=restore_exact_fast_player_parent(
+        stage,registry_path,"example",
+        {**safe_recipe_handoff,"preferredSourceObservedRequestRecipes":[{
+            **source_template,"route":"/player?access_token=secret"}]},
+        creator=creator_with_observation)
+    assert unsafe["reason"]=="unsafe_observation_recipe_context",unsafe
+    assert json.loads(registry_path.read_text())==baseline
+
     assert source.read_bytes()==b"// published safe provider\n"
     child=json.loads(registry_path.read_text())["candidates"][0]
     assert child["sha256"]==child_sha and child["key"]=="published:example"

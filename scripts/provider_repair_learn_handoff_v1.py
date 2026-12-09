@@ -292,6 +292,8 @@ def merge_summary(
                         handoff_row["preferredSourceParentSha256"] = digest
                         handoff_row["preferredSourceChildSha256"] = safe_preferred["sourceChildSha256"]
                         handoff_row["preferredSourceChildRound"] = safe_preferred["sourceChildRound"]
+                        if safe_preferred.get("sourceObservedRequestRecipes"):
+                            handoff_row["preferredSourceObservedRequestRecipes"] = list(safe_preferred["sourceObservedRequestRecipes"])
                         if (
                             safe_preferred.get("sourceFailureClass")
                             and type(safe_preferred.get("sourceExperimentVariant")) is int

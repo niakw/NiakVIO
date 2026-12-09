@@ -112,6 +112,13 @@ def restore_exact_fast_player_parent(
         from adaptive_runtime.runtime_repair import create_repair_candidate
         creator = create_repair_candidate
     candidate_for_create = copy.deepcopy(published)
+    if "preferredSourceObservedRequestRecipes" in handoff:
+        from fast_child_observation_context import safe_observation_recipes
+        raw_recipes = handoff["preferredSourceObservedRequestRecipes"]
+        safe_recipes = safe_observation_recipes(raw_recipes)
+        if not safe_recipes:
+            return {**result, "reason": "unsafe_observation_recipe_context"}
+        candidate_for_create["brain_observed_request_recipes"] = safe_recipes
     candidate_for_create["brain_repair_plan"] = {
         "providerId": provider,
         "parentArtifactSha256": parent_sha,

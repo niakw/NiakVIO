@@ -130,6 +130,9 @@ def effective_causal_failure_class(row: dict[str, Any]) -> str:
     return PLAYER_RESPONSE_FOLLOWUP_FAILURE
 
 
+from fast_child_observation_context import safe_observation_recipes
+
+
 def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
     """Return the inert allowlisted handoff metadata or an empty object."""
     if not isinstance(value, dict):
@@ -204,6 +207,10 @@ def sanitize_followup_metadata(value: Any) -> dict[str, Any]:
                 out["sourceExperimentGeneration"] = generation
                 out["sourceTargetCategories"] = list(categories)
                 out["sourceNegativeMemoryMatches"] = memory_matches
+                if "sourceObservedRequestRecipes" in value:
+                    safe_recipes = safe_observation_recipes(value["sourceObservedRequestRecipes"])
+                    if safe_recipes:
+                        out["sourceObservedRequestRecipes"] = safe_recipes
     return out
 
 

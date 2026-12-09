@@ -338,6 +338,14 @@ def attach_cross_wave_player_script_followups(
                 raw_hint["sourceTargetCategories"] = list(categories)
                 raw_hint["sourceNegativeMemoryMatches"] = negative_memory_matches
             break
+        # Preserve only exact, sanitized templates that generated this
+        # already-source-executed child. Do not retain raw URLs or headers.
+        from fast_child_observation_context import safe_observation_recipes
+        observed_templates = safe_observation_recipes(
+            candidate.get("brain_observed_request_recipes")
+        )
+        if observed_templates:
+            raw_hint["sourceObservedRequestRecipes"] = observed_templates
         marker["causalSuccessor"] = {
             "profile": "external_player_script_request_bootstrap_v1",
             "failureClass": "media_extraction_gap",
