@@ -501,6 +501,7 @@ jobs:
           set -euo pipefail
           python3 tests/brain_android_tv_emulator_ingest_test.py
           python3 tests/native_tv_reader_stage_memory_test.py
+          python3 tests/native_archived_hls_receipt_backfill_test.py
           python3 tests/native_reader_execution_source_test.py
 
       - name: Import only already-sanitized official TV native diagnostic JSON
@@ -519,6 +520,10 @@ jobs:
             echo "FIELD_BRAIN_ANDROID_TV_ARTIFACT status=no_sanitized_reports run=$NATIVE_RUN_ID"
             exit 0
           fi
+          # Reclassify EXISTING official HLS child + READY signals only within
+          # the same source-attested artifact; this never repeats media tests.
+          python3 scripts/augment_sanitized_native_reader_receipt.py \
+            --diagnostics-root "$RUNNER_TEMP/official-tv-evidence"
           python3 scripts/ingest_brain_android_tv_emulator.py \
             --reports "$RUNNER_TEMP/official-tv-evidence" \
             --source-root tested-source \
