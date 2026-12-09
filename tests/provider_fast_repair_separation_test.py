@@ -112,7 +112,7 @@ assert funnel["generatedAttemptCount"] == 13, funnel
 assert funnel["rejectedAttemptCount"] == 7, funnel
 assert funnel["explorationOnlyAttemptCount"] == 6, funnel
 assert funnel["withoutDispositionAttemptCount"] == 0, funnel
-assert funnel["explorationOnlyProviders"] == [f"probe-{i}" for i in range(7, 13)]
+assert funnel["explorationOnlyProviders"] == sorted(f"probe-{i}" for i in range(7, 13))
 assert funnel["compiledProgramCount"] == funnel["validatedRepairCount"] == 0, funnel
 assert funnel["publicationAuthority"] is False
 rows[-1]["repairSha256"] = "e" * 64
