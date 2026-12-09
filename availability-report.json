@@ -1,14 +1,14 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-08T15:47:10.126566+00:00",
+  "generated_at": "2026-12-09T01:59:52.359676+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 72,
   "status_counts": {
-    "healthy": 8,
+    "healthy": 5,
     "reachable": 0,
     "blocked": 17,
-    "degraded": 0,
-    "no_streams": 41,
+    "degraded": 1,
+    "no_streams": 43,
     "provider_unreachable": 0,
     "runtime_error": 0,
     "unavailable": 6,
@@ -1633,18 +1633,14 @@
     },
     {
       "id": "hindmoviez",
-      "status": "healthy",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
-      "hosts": [
-        "abc.teissacraxeiquo-2004.workers.dev"
-      ],
-      "response_categories": [
-        "playable"
-      ],
+      "consecutive_successes": 0,
+      "hosts": [],
+      "response_categories": [],
       "host_health": {
         "share.kujeucoixeti-6043.workers.dev": {
           "last_checked_at": "2026-12-08T15:47:10.126566+00:00",
@@ -2422,18 +2418,14 @@
     },
     {
       "id": "meowtv",
-      "status": "healthy",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
-      "hosts": [
-        "cdn.ngcloud.app"
-      ],
-      "response_categories": [
-        "playable"
-      ],
+      "consecutive_successes": 0,
+      "hosts": [],
+      "response_categories": [],
       "host_health": {
         "cdn2.slowcloud.live": {
           "last_checked_at": "2026-12-08T15:47:10.126566+00:00",
@@ -2867,17 +2859,15 @@
     },
     {
       "id": "mugiwarastream",
-      "status": "healthy",
+      "status": "degraded",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
-      "hosts": [
-        "prx-1564-ant-q.vmpx.online"
-      ],
+      "consecutive_successes": 0,
+      "hosts": [],
       "response_categories": [
-        "playable"
+        "endpoint_reachable"
       ],
       "host_health": {
         "prx-1328-ant.vmwesa.online": {
@@ -3046,11 +3036,11 @@
           "consecutive_blocked": 0
         },
         "prx-1356-ant-w.vmpx.online": {
-          "last_checked_at": "2026-12-08T15:47:10.126566+00:00",
-          "last_category": "not_returned",
+          "last_checked_at": "2026-12-09T01:59:52.359676+00:00",
+          "last_category": "endpoint_reachable",
           "reachable": false,
-          "http_status": null,
-          "latency_ms": null,
+          "http_status": 200,
+          "latency_ms": 351,
           "kind": "hls",
           "consecutive_hard_failures": 0,
           "consecutive_successes": 0,
