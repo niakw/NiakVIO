@@ -113,6 +113,37 @@ fast_summary = {
 }
 fast = module.merge_summary({"schemaVersion":1,"providers":{}}, fast_summary, run_id="777")
 assert set(fast["providers"]) == {"exhausted", "remaining-one"}, fast
+# Real Fast 48353608684 processed 10/10 but did not transfer six
+# already-executed unresolved providers at budget exhaustion. Preserve the
+# distinction between strategy exhaustion and a timed-out source experiment.
+budget_summary = {
+    "sourceCensusRunId": "48344433874",
+    "sourceCensusSha": "a" * 40,
+    "selectedProviders": [f"provider-{i}" for i in range(10)],
+    "validatedProviders": [],
+    "brainDeferredLearningProviders": [f"provider-{i}" for i in range(10)],
+    "brainBudgetLearningHandoffProviders": [f"provider-{i}" for i in range(6)],
+    "brainTimeBudgetExhausted": True,
+    "brainRemainingProviders": [],
+    "learnHandoffProviders": [f"provider-{i}" for i in range(10)],
+}
+budget_registry=module.merge_summary(
+    {"schemaVersion": 1, "providers": {}}, budget_summary, run_id="48353608684"
+)
+assert budget_registry["providerCount"] == 10, budget_registry
+for i in range(10):
+    row=budget_registry["providers"][f"provider-{i}"]
+    assert row["reason"] == ("brain-unresolved" if i < 6 else "brain-strategy-exhausted"), row
+    assert row["sourceLane"]=="FAST_REPAIR" and row["publicationAllowed"] is False
+    assert row["lastRepairRunId"]=="48353608684"
+# A forged budget subset without an actual timeout must not rewrite reasons.
+not_timed_out=module.merge_summary(
+    {"providers": {}}, {**budget_summary, "brainTimeBudgetExhausted": False},
+    run_id="48353608685",
+)
+assert all(row["reason"] == "brain-strategy-exhausted"
+           for row in not_timed_out["providers"].values())
+
 assert fast["providers"]["exhausted"]["preferredProfile"]=="media_response_shape_inference_v1",fast
 assert fast["providers"]["exhausted"]["preferredFailureClass"]=="media_extraction_gap",fast
 assert fast["providers"]["exhausted"]["preferredDeepestStage"]=="player",fast

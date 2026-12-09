@@ -139,6 +139,13 @@ def merge_summary(
         for provider in (safe_provider(x) for x in summary.get("brainRemainingProviders") or [])
         if provider
     }
+    budget_incomplete = {
+        provider
+        for provider in (
+            safe_provider(x) for x in summary.get("brainBudgetLearningHandoffProviders") or []
+        )
+        if provider in deferred and summary.get("brainTimeBudgetExhausted") is True
+    }
     explicit_handoff = {
         provider
         for provider in (safe_provider(x) for x in summary.get("learnHandoffProviders") or [])
@@ -194,6 +201,11 @@ def merge_summary(
             reason = "lost-upstream-positive"
         elif remat_summary and provider in remat_learn:
             reason = "remat-candidate-unverified"
+        elif provider in budget_incomplete:
+            # Previously executed, source-evidenced, but interrupted by the
+            # portfolio clock. Learning already accepts brain-unresolved as
+            # sandbox debt; do not falsely consume an exhausted strategy.
+            reason = "brain-unresolved"
         elif provider in deferred:
             reason = "brain-strategy-exhausted"
         elif provider in remaining:

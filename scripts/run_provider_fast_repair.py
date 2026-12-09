@@ -561,6 +561,12 @@ def main() -> int:
         "brainFixedInLabProviders": sorted(fixed),
         "brainCompiledProviders": sorted(compiled),
         "brainDeferredLearningProviders": deferred_learning,
+        # A budget interruption is not strategy exhaustion. Preserve the
+        # exact executed-but-unresolved subset for Learning diagnostics.
+        "brainBudgetLearningHandoffProviders": sorted({
+            cid(value) for value in brain.get("budgetLearningHandoffProviders") or []
+            if cid(value) and cid(value) in set(deferred_learning)
+        }),
         "brainRemainingProviders": remaining_brain,
         "learnHandoffProviders": learn_handoff,
         "brainLearningPreferredHandoffs": preferred_handoffs,
