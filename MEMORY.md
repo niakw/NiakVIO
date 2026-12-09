@@ -1,3 +1,7 @@
+## 2026-12-09 — Exact official PluginRuntime provider identity instead of substring
+
+- Verified upstream NuvioTV PluginManager constructs scraperId as repositoryId:info.id and PluginRuntime emits Plugin:scraperId. The existing native console sanitizer used normalized substring matching, so a similarly named provider could inject another's QuickJS result. Shared exact final component match and poisoning tests now reject prefix/suffix and punctuation lookalikes. This changes neither provider bytes nor production statuses; evidence-only non-promoting classification. CI on this change is separate from previous successful native and TestBench runs. Current native replay #48256460354 remains source-pinned to older bytes.
+
 ## 2026-12-09 — Native HTTP sample late-class preservation (diagnostic-only)
 
 - Fixed shared sanitizer control-plane gap: former first-50 PluginRuntime events and hard break at 100 QuickJS logs could lose late 4xx/5xx/error and lead to a false observed 2xx-only diagnosis. New bounded 50 distinct enum sampler reserves HTTP-class and runtime-error witnesses across entire transient captured log; existing 100 QuickJS output is preserved without halting scanning. Negative test: 90 repeated successful HTTP, 105 QuickJS results, late 403 plus DNS error; privacy constraints remain. Android TV run 48256460354 uses earlier source, so no new provider result is credited to this change. 0 certified repairs, no active manifest/JS mutations. Confirm new exact-source CI independently.

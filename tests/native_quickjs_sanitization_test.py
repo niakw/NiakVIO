@@ -31,6 +31,21 @@ assert observed[1]["count"] == "0"
 assert observed[2]["category"] == "reference_error"
 assert observed[3]["category"] == "network_error"
 
+# Exact official PluginRuntime scraperId is repository:providerId.
+# Similar names and prefixes from other providers must not own this run.
+for spoofed in (
+    "D/Plugin:repo:NOT-FRENCH-MANGA( 5294): getStreams returned: 2 streams",
+    "D/Plugin:repo:FRENCH-MANGA-DECOY( 5294): getStreams returned: 2 streams",
+    "D/Plugin:repo:FRENCH-MANGA2( 5294): Calling getStreams with tmdbId=95479 type=anime",
+    "D/Plugin:repo:FRENCHMANGA( 5294): getStreams returned: 2 streams",
+):
+    assert mod.extract_line(spoofed, P, FIXTURE) is None, spoofed
+assert mod.extract_line(
+    "D/Plugin:repo:FRENCH-MANGA( 5294): getStreams returned: 2 streams",
+    P, FIXTURE
+)["count"] == "2"
+
+
 def run(payload: str) -> str:
     child = subprocess.run(
         [sys.executable, str(SCRIPT), "--provider", P, "--fixture", FIXTURE, "--client", "tv"],

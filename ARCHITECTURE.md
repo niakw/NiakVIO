@@ -1,3 +1,7 @@
+## 2026-12-09 — Prevent adjacent-provider QuickJS log attribution
+
+The official NuvioTV PluginManager passes the exact scraper ID as repository-id:provider-id to PluginRuntime, which logs it as Plugin:repository-id:provider-id. Native diagnostics previously compared normalized substrings: names such as french-manga and french-manga-decoy could cross-own QuickJS results, violating provenance. The common sanitizer now requires case-insensitive exact equality of the final tagged provider ID, with negative tests for prefix/suffix and separator lookalikes. This is diagnostic attribution only, not a provider repair or terminal playback proof; the production manifests and provider JavaScript remain unchanged.
+
 ## 2026-12-09 — Bounded native HTTP diagnosis now preserves late observed classes
 
 The transient official TV PluginRuntime sanitizer no longer emits only the first 50 network events or stops scanning after 100 QuickJS messages: both previously hid late 403/5xx and runtime errors and could cause Brain to misclassify mixed observed traffic as 2xx-only. It now scans the whole captured fixture log, reserving class/failure witnesses within 50 enum-only emitted events and recording total observations. Its class coverage applies only to the captured log, not all upstream traffic. A synthetic late-403/DNS-after-90-200-and-105-QuickJS regression protects the behavior. No provider JS, manifest, media proof or publication authority changes; old native observations are not retroactively upgraded.

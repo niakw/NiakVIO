@@ -80,7 +80,9 @@ def extract_line(line: str, provider: str, fixture: str) -> dict[str, str] | Non
     tag, message = match.groups()
     # Tags may have the official repository UUID before the provider ID; a
     # source from a different scraper cannot be assigned to this provider.
-    if normalize(provider) not in normalize(tag):
+    # Official NuvioTV scraperId is "<repository-id>:<canonical-provider-id>".
+    # Substring/normalization joins can wrongly attribute another provider.
+    if tag.rsplit(":", 1)[-1].casefold() != provider:
         return None
     phase = next((name for name, pattern in PHASE_PATTERNS if pattern.search(message)), "")
     if not phase:
