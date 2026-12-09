@@ -1,257 +1,12 @@
 {
   "schemaVersion": 1,
-  "sourceRunId": "48310293406",
-  "sourceTriggerSha": "b2932f4a91c3a70c672928e5ded08cf1d549ead0",
+  "sourceRunId": "48312145203-post-repair-candidate",
+  "sourceTriggerSha": "4f9b361d696c538bf55d79ae657e89985f54c2e3",
   "unresolvedProviderCount": 67,
-  "identityProofProviderCount": 7,
-  "identityProofLaneCount": 10,
-  "identityProofFamilyCount": 8,
-  "identityProofFamilies": [
-    {
-      "familyId": "anime|episode-source-title-and-season-episode|html_scraper|html_scraper",
-      "lane": "anime",
-      "proofMode": "episode-source-title-and-season-episode",
-      "capabilityStrategy": "html_scraper",
-      "runtimeFamily": "html_scraper",
-      "providerCount": 1,
-      "providers": [
-        "papadustream"
-      ],
-      "tasks": [
-        {
-          "provider": "papadustream",
-          "lane": "anime",
-          "protectedMediaLanes": [
-            "anime",
-            "movie",
-            "tv"
-          ],
-          "missingMediaLanes": [],
-          "requiredEvidence": "independent provider-owned source title and exact season/episode, plus official NuvioTV moving-scene/decoder evidence; duration alone cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    },
-    {
-      "familyId": "anime|episode-source-title-and-season-episode|mixed_embed_resolver|mixed_embed_resolver",
-      "lane": "anime",
-      "proofMode": "episode-source-title-and-season-episode",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamily": "mixed_embed_resolver",
-      "providerCount": 2,
-      "providers": [
-        "french-manga",
-        "neko-sama"
-      ],
-      "tasks": [
-        {
-          "provider": "french-manga",
-          "lane": "anime",
-          "protectedMediaLanes": [
-            "anime"
-          ],
-          "missingMediaLanes": [],
-          "requiredEvidence": "independent provider-owned source title and exact season/episode, plus official NuvioTV moving-scene/decoder evidence; duration alone cannot pass"
-        },
-        {
-          "provider": "neko-sama",
-          "lane": "anime",
-          "protectedMediaLanes": [
-            "anime"
-          ],
-          "missingMediaLanes": [],
-          "requiredEvidence": "independent provider-owned source title and exact season/episode, plus official NuvioTV moving-scene/decoder evidence; duration alone cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    },
-    {
-      "familyId": "movie|movie-title-duration-with-independent-source-title|html_scraper|html_scraper",
-      "lane": "movie",
-      "proofMode": "movie-title-duration-with-independent-source-title",
-      "capabilityStrategy": "html_scraper",
-      "runtimeFamily": "html_scraper",
-      "providerCount": 1,
-      "providers": [
-        "papadustream"
-      ],
-      "tasks": [
-        {
-          "provider": "papadustream",
-          "lane": "movie",
-          "protectedMediaLanes": [
-            "anime",
-            "movie",
-            "tv"
-          ],
-          "missingMediaLanes": [],
-          "requiredEvidence": "independent original title/year plus complete native measured duration with 10/20-percent tiers; contradictory title or incomplete HLS cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    },
-    {
-      "familyId": "movie|movie-title-duration-with-independent-source-title|mixed_embed_resolver|mixed_embed_resolver",
-      "lane": "movie",
-      "proofMode": "movie-title-duration-with-independent-source-title",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamily": "mixed_embed_resolver",
-      "providerCount": 2,
-      "providers": [
-        "movix-fr",
-        "nakios"
-      ],
-      "tasks": [
-        {
-          "provider": "movix-fr",
-          "lane": "movie",
-          "protectedMediaLanes": [
-            "movie"
-          ],
-          "missingMediaLanes": [
-            "anime",
-            "tv"
-          ],
-          "requiredEvidence": "independent original title/year plus complete native measured duration with 10/20-percent tiers; contradictory title or incomplete HLS cannot pass"
-        },
-        {
-          "provider": "nakios",
-          "lane": "movie",
-          "protectedMediaLanes": [
-            "movie"
-          ],
-          "missingMediaLanes": [
-            "tv"
-          ],
-          "requiredEvidence": "independent original title/year plus complete native measured duration with 10/20-percent tiers; contradictory title or incomplete HLS cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    },
-    {
-      "familyId": "movie|movie-title-duration-with-independent-source-title|official_domain_hub|official_domain_hub",
-      "lane": "movie",
-      "proofMode": "movie-title-duration-with-independent-source-title",
-      "capabilityStrategy": "official_domain_hub",
-      "runtimeFamily": "official_domain_hub",
-      "providerCount": 1,
-      "providers": [
-        "purstream"
-      ],
-      "tasks": [
-        {
-          "provider": "purstream",
-          "lane": "movie",
-          "protectedMediaLanes": [
-            "movie",
-            "tv"
-          ],
-          "missingMediaLanes": [],
-          "requiredEvidence": "independent original title/year plus complete native measured duration with 10/20-percent tiers; contradictory title or incomplete HLS cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    },
-    {
-      "familyId": "tv|episode-source-title-and-season-episode|html_scraper|html_scraper",
-      "lane": "tv",
-      "proofMode": "episode-source-title-and-season-episode",
-      "capabilityStrategy": "html_scraper",
-      "runtimeFamily": "html_scraper",
-      "providerCount": 1,
-      "providers": [
-        "papadustream"
-      ],
-      "tasks": [
-        {
-          "provider": "papadustream",
-          "lane": "tv",
-          "protectedMediaLanes": [
-            "anime",
-            "movie",
-            "tv"
-          ],
-          "missingMediaLanes": [],
-          "requiredEvidence": "independent provider-owned source title and exact season/episode, plus official NuvioTV moving-scene/decoder evidence; duration alone cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    },
-    {
-      "familyId": "tv|episode-source-title-and-season-episode|mixed_embed_resolver|mixed_embed_resolver",
-      "lane": "tv",
-      "proofMode": "episode-source-title-and-season-episode",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamily": "mixed_embed_resolver",
-      "providerCount": 1,
-      "providers": [
-        "zone-streaming"
-      ],
-      "tasks": [
-        {
-          "provider": "zone-streaming",
-          "lane": "tv",
-          "protectedMediaLanes": [
-            "tv"
-          ],
-          "missingMediaLanes": [
-            "anime",
-            "movie"
-          ],
-          "requiredEvidence": "independent provider-owned source title and exact season/episode, plus official NuvioTV moving-scene/decoder evidence; duration alone cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    },
-    {
-      "familyId": "tv|episode-source-title-and-season-episode|official_domain_hub|official_domain_hub",
-      "lane": "tv",
-      "proofMode": "episode-source-title-and-season-episode",
-      "capabilityStrategy": "official_domain_hub",
-      "runtimeFamily": "official_domain_hub",
-      "providerCount": 1,
-      "providers": [
-        "purstream"
-      ],
-      "tasks": [
-        {
-          "provider": "purstream",
-          "lane": "tv",
-          "protectedMediaLanes": [
-            "movie",
-            "tv"
-          ],
-          "missingMediaLanes": [],
-          "requiredEvidence": "independent provider-owned source title and exact season/episode, plus official NuvioTV moving-scene/decoder evidence; duration alone cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    }
-  ],
+  "identityProofProviderCount": 0,
+  "identityProofLaneCount": 0,
+  "identityProofFamilyCount": 0,
+  "identityProofFamilies": [],
   "dynamicVariantProviderCount": 6,
   "dynamicVariantProviders": [
     "hindmoviez",
@@ -262,7 +17,7 @@
     "stigstream"
   ],
   "lifecycleSuppressedDynamicProviders": [
-    "persianstremio"
+    "moviebox"
   ],
   "dynamicVariantCurrentObservedProviders": [
     "1jour1film0626",
@@ -284,6 +39,7 @@
     "anisama",
     "arrowtv",
     "boredflix",
+    "castle",
     "chillflix",
     "cinegram",
     "cinemabz",
@@ -308,11 +64,13 @@
     "fullanime",
     "hexa",
     "hianime",
+    "hindmoviez",
     "ihavenotv",
     "kehflix",
     "kidraz",
     "kurage",
     "latestmovies",
+    "meowtv",
     "moiflix",
     "moviebite",
     "moviebox",
@@ -320,6 +78,7 @@
     "moviesmod",
     "movish",
     "movix-fr",
+    "mugiwarastream",
     "nakios",
     "neko-sama",
     "neobam",
@@ -335,6 +94,7 @@
     "reanime-to",
     "rivestream-app",
     "rivestream-ru",
+    "sadisflix",
     "showbox",
     "shuttletv",
     "skstream",
@@ -354,13 +114,14 @@
     "watch-cartoon-online",
     "watchott",
     "waveanime",
+    "webflix",
     "wookafr",
     "youtitou",
     "zone-streaming",
     "zone-telechargement"
   ],
-  "dynamicVariantFallbackUsed": true,
-  "groupCount": 32,
+  "dynamicVariantFallbackUsed": false,
+  "groupCount": 31,
   "executionModel": {
     "default": "family/signature batch",
     "liveProbeConcurrency": "audit_provider_quick_yield ThreadPool",
@@ -468,11 +229,13 @@
       ],
       "harnessTransportClasses": [],
       "transportSignature": "not-applicable",
-      "providerCount": 4,
+      "providerCount": 6,
       "providers": [
         "cinemabz",
         "frembed",
         "latestmovies",
+        "movix-fr",
+        "nakios",
         "neonflix"
       ],
       "freshMediaProtection": {},
@@ -480,7 +243,10 @@
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
-      "dynamicVariantProviders": [],
+      "dynamicVariantProviders": [
+        "movix-fr",
+        "nakios"
+      ],
       "executionPolicy": "batch-first",
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
@@ -815,65 +581,6 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "mixed-lane-learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
-      "repairScope": "mixed-lane-learning",
-      "runtimeFamilies": [
-        "mixed_embed_resolver"
-      ],
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "network_zero_result",
-      "evidenceDepthSignature": "chain",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "evidenceDepths": [
-        "chain"
-      ],
-      "dominantIssues": [
-        "network_zero_result"
-      ],
-      "harnessTransportClasses": [],
-      "transportSignature": "not-applicable",
-      "providerCount": 2,
-      "providers": [
-        "movix-fr",
-        "nakios"
-      ],
-      "freshMediaProtection": {
-        "movix-fr": {
-          "protectedLanes": [
-            "movie"
-          ],
-          "missingLanes": [
-            "anime",
-            "tv"
-          ],
-          "identityPendingLanes": [
-            "movie"
-          ]
-        },
-        "nakios": {
-          "protectedLanes": [
-            "movie"
-          ],
-          "missingLanes": [
-            "tv"
-          ],
-          "identityPendingLanes": [
-            "movie"
-          ]
-        }
-      },
-      "action": "source-current terminal media exists on protected lanes; diagnose ONLY missing lanes through Brain read-only family learning, retain independent identity proof debt and prohibit broad provider mutation",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [
-        "movix-fr",
-        "nakios"
-      ],
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
       "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
       "repairScope": "terminal-extraction",
       "runtimeFamilies": [
@@ -927,17 +634,7 @@
       "providers": [
         "french-manga"
       ],
-      "freshMediaProtection": {
-        "french-manga": {
-          "protectedLanes": [
-            "anime"
-          ],
-          "missingLanes": [],
-          "identityPendingLanes": [
-            "anime"
-          ]
-        }
-      },
+      "freshMediaProtection": {},
       "action": "replay/rematerialize retained candidate knowledge against current bytes before new mutation",
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
@@ -1458,21 +1155,7 @@
       "providers": [
         "papadustream"
       ],
-      "freshMediaProtection": {
-        "papadustream": {
-          "protectedLanes": [
-            "anime",
-            "movie",
-            "tv"
-          ],
-          "missingLanes": [],
-          "identityPendingLanes": [
-            "anime",
-            "movie",
-            "tv"
-          ]
-        }
-      },
+      "freshMediaProtection": {},
       "action": "current execution proves playable output but fewer variants than the provider announced; keep publication authority unchanged and send completeness repair to Brain Learning",
       "selectionAuthorities": [
         "provider-census-sharded-latest.json:dynamic-variant-debt"

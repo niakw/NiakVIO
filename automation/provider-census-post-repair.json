@@ -13,7 +13,7 @@
   "fixture_selection_policy": "retained-proof-first-then-provider-targeted-then-representative-then-three-corpus-rotated",
   "provider_count": 3,
   "task_count": 7,
-  "probe_count": 19,
+  "probe_count": 17,
   "rotated_task_count": 4,
   "max_samples_per_lane": 4,
   "raw_provider_count": 0,
@@ -53,19 +53,20 @@
     }
   },
   "status_counts": {
-    "no_streams": 7
+    "no_streams": 6,
+    "timeout": 1
   },
   "debug_stage_counts": {
-    "provider_network_http_error": 1,
-    "provider_network_zero_result": 6
+    "provider_network_zero_result": 6,
+    "timeout": 1
   },
   "debug_stage_providers": {
-    "provider_network_http_error": [
-      "anime-sama"
-    ],
     "provider_network_zero_result": [
       "corsflix",
       "shuttletv"
+    ],
+    "timeout": [
+      "anime-sama"
     ]
   },
   "rows": [
@@ -73,582 +74,37 @@
       "provider_id": "anime-sama",
       "provider_name": "🐍 Anime-Sama",
       "semantic_type": "anime",
-      "fixture_title": "Hell Teacher: Jigoku Sensei Nube",
+      "fixture_title": "Jujutsu Kaisen",
       "fixture": {
-        "tmdbId": "259544",
+        "slug": "health-anime-95479-s1e1",
+        "tmdbId": "95479",
         "mediaType": "anime",
-        "category": "anime",
-        "title": "Hell Teacher: Jigoku Sensei Nube",
-        "year": 2025,
+        "title": "Jujutsu Kaisen",
+        "year": 2020,
         "season": 1,
         "episode": 1
       },
-      "streams_returned": 0,
-      "announced_player_candidates": 0,
-      "announced_variant_candidates": 0,
-      "announced_player_hosts": [],
-      "announced_quality_heights": [],
-      "explored_player_requests": 0,
-      "explored_player_hosts": [],
-      "variant_fanout_state": "not-observed",
-      "status": "no_streams",
-      "debug_stage": "provider_network_http_error",
-      "debug_model": {
-        "strategy": "mixed_embed_resolver",
-        "source_runtime_family": "catalogue-episodes-js",
-        "reconstruction_state": "learning-clean-seed",
-        "identity_mode": "catalog_search",
-        "requires_tmdb_before_run": true,
-        "supported_types": [
-          "anime"
-        ],
-        "route_count": 2,
-        "route_kinds": [
-          "detail"
-        ],
-        "has_api_recipe": false,
-        "official_site": "https://anime-sama.to",
-        "official_hub": "https://anime-sama.wiki/",
-        "official_api": null
-      },
-      "debug_fetch_count": 24,
-      "debug_provider_fetch_count": 23,
-      "debug_progress_stage": "lookup_only",
-      "debug_fetches": [
-        {
-          "url": "https://api.themoviedb.org/3/tv/259544?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "https://api.themoviedb.org/3/tv/259544?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 200,
-          "content_type": "application/json",
-          "challenge": "",
-          "response_shape": {
-            "kind": "json",
-            "top": "object",
-            "keys": [
-              "adult",
-              "backdrop_path",
-              "created_by",
-              "episode_run_time",
-              "first_air_date",
-              "genres",
-              "homepage",
-              "id",
-              "in_production",
-              "languages",
-              "last_air_date",
-              "last_episode_to_air",
-              "name",
-              "next_episode_to_air",
-              "networks",
-              "number_of_episodes"
-            ]
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 70
-        },
-        {
-          "url": "https://animes-sama.fr/catalogue//saison1/vostfr/episodes.js",
-          "response_url": "https://animes-sama.fr/catalogue//saison1/vostfr/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://animes-sama.fr/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 424
-        },
-        {
-          "url": "https://animes-sama.fr/catalogue//vostfr/episodes.js",
-          "response_url": "https://animes-sama.fr/catalogue//vostfr/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://animes-sama.fr/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 441
-        },
-        {
-          "url": "https://anime-sama.to/catalogue//saison1/vostfr/episodes.js",
-          "response_url": "https://anime-sama.to/catalogue//saison1/vostfr/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 408
-        },
-        {
-          "url": "https://anime-sama.to/catalogue//vostfr/episodes.js",
-          "response_url": "https://anime-sama.to/catalogue//vostfr/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 406
-        },
-        {
-          "url": "https://animes-sama.fr/catalogue//saison1/vf/episodes.js",
-          "response_url": "https://animes-sama.fr/catalogue//saison1/vf/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://animes-sama.fr/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 416
-        },
-        {
-          "url": "https://animes-sama.fr/catalogue//vf/episodes.js",
-          "response_url": "https://animes-sama.fr/catalogue//vf/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://animes-sama.fr/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 402
-        },
-        {
-          "url": "https://anime-sama.to/catalogue//saison1/vf/episodes.js",
-          "response_url": "https://anime-sama.to/catalogue//saison1/vf/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 388
-        },
-        {
-          "url": "https://anime-sama.to/catalogue//vf/episodes.js",
-          "response_url": "https://anime-sama.to/catalogue//vf/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 385
-        },
-        {
-          "url": "https://animes-sama.fr/template-php/defaut/fetch.php",
-          "response_url": "https://animes-sama.fr/template-php/defaut/fetch.php",
-          "method": "POST",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "content-type": "application/x-www-form-urlencoded",
-            "referer": "https://animes-sama.fr/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 166
-        },
-        {
-          "url": "https://anime-sama.to/catalogue//saison1/vostfr/episodes.js",
-          "response_url": "https://anime-sama.to/catalogue//saison1/vostfr/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 113
-        },
-        {
-          "url": "https://anime-sama.to/catalogue//vostfr/episodes.js",
-          "response_url": "https://anime-sama.to/catalogue//vostfr/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 110
-        },
-        {
-          "url": "https://anime-sama.to/catalogue//saison1/vf/episodes.js",
-          "response_url": "https://anime-sama.to/catalogue//saison1/vf/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 111
-        },
-        {
-          "url": "https://anime-sama.to/catalogue//vf/episodes.js",
-          "response_url": "https://anime-sama.to/catalogue//vf/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 114
-        },
-        {
-          "url": "https://anime-sama.to/template-php/defaut/fetch.php",
-          "response_url": "https://anime-sama.to/template-php/defaut/fetch.php",
-          "method": "POST",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "content-type": "application/x-www-form-urlencoded",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 0,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 0,
-            "anchors": 0,
-            "classTokens": [],
-            "idTokens": [],
-            "classFacts": [],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 294
-        },
-        {
-          "url": "https://anime-sama.store/catalogue//saison1/vostfr/episodes.js",
-          "response_url": "https://anime-sama.store/catalogue//saison1/vostfr/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.store/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 222
-        },
-        {
-          "url": "https://anime-sama.store/catalogue//vostfr/episodes.js",
-          "response_url": "https://anime-sama.store/catalogue//vostfr/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.store/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 229
-        },
-        {
-          "url": "https://anime-sama.to/catalogue//saison1/vostfr/episodes.js",
-          "response_url": "https://anime-sama.to/catalogue//saison1/vostfr/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 114
-        },
-        {
-          "url": "https://anime-sama.to/catalogue//vostfr/episodes.js",
-          "response_url": "https://anime-sama.to/catalogue//vostfr/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 111
-        },
-        {
-          "url": "https://anime-sama.store/catalogue//saison1/vf/episodes.js",
-          "response_url": "https://anime-sama.store/catalogue//saison1/vf/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.store/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 247
-        },
-        {
-          "url": "https://anime-sama.store/catalogue//vf/episodes.js",
-          "response_url": "https://anime-sama.store/catalogue//vf/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.store/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 262
-        },
-        {
-          "url": "https://anime-sama.to/catalogue//saison1/vf/episodes.js",
-          "response_url": "https://anime-sama.to/catalogue//saison1/vf/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 112
-        },
-        {
-          "url": "https://anime-sama.to/catalogue//vf/episodes.js",
-          "response_url": "https://anime-sama.to/catalogue//vf/episodes.js",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "referer": "https://anime-sama.to/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 112
-        },
-        {
-          "url": "https://anime-sama.store/template-php/defaut/fetch.php",
-          "response_url": "https://anime-sama.store/template-php/defaut/fetch.php",
-          "method": "POST",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "content-type": "application/x-www-form-urlencoded",
-            "referer": "https://anime-sama.store/",
-            "user-agent": "Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 404,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": null,
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 221
-        }
-      ],
-      "debug_provider_value_trace_v18": null,
-      "debug_provider_value_trace_history_v21": [],
-      "debug_provider_runtime_dispatch_error_v1": null,
-      "debug_identity_reasons": [],
-      "stderr_tail": "FIELD_TMDB_PROBE_CONTEXT state=core_ready credential_visible=false metadata_hydrated=false dynamic=true core_capability=true\n",
+      "status": "timeout",
+      "debug_stage": "timeout",
       "raw": 0,
       "playable": 0,
       "verified": 0,
       "contradictions": 0,
-      "identity_safe": true,
-      "duration_ms": 32353,
-      "sample_count": 4,
+      "duration_ms": 89055,
+      "sample_count": 2,
+      "streams_returned": null,
+      "announced_player_candidates": null,
+      "announced_variant_candidates": null,
+      "announced_player_hosts": null,
+      "announced_quality_heights": null,
+      "explored_player_requests": null,
+      "explored_player_hosts": null,
+      "variant_fanout_state": null,
       "fanout_fixture_title": "Mushoku Tensei: Jobless Reincarnation",
+      "debug_progress_stage": "none",
       "sample_titles": [
         "Mushoku Tensei: Jobless Reincarnation",
-        "Jujutsu Kaisen",
-        "Failure Frame: I Became the Strongest and Annihilated Everything with Low-Level Spells",
-        "Hell Teacher: Jigoku Sensei Nube"
+        "Jujutsu Kaisen"
       ],
       "adaptive_rotated": true,
       "samples": [
@@ -663,22 +119,22 @@
             "season": 1,
             "episode": 1
           },
-          "status": "no_streams",
-          "debug_stage": "provider_network_http_error",
-          "debug_progress_stage": "lookup_only",
+          "status": "timeout",
+          "debug_stage": "timeout",
+          "debug_progress_stage": null,
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 9042,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
+          "duration_ms": 45029,
+          "streams_returned": null,
+          "announced_player_candidates": null,
+          "announced_variant_candidates": null,
+          "announced_player_hosts": null,
+          "announced_quality_heights": null,
+          "explored_player_requests": null,
+          "explored_player_hosts": null,
+          "variant_fanout_state": null
         },
         {
           "fixture_title": "Jujutsu Kaisen",
@@ -691,95 +147,39 @@
             "season": 1,
             "episode": 1
           },
-          "status": "no_streams",
-          "debug_stage": "provider_network_http_error",
-          "debug_progress_stage": "lookup_only",
+          "status": "timeout",
+          "debug_stage": "timeout",
+          "debug_progress_stage": null,
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 7486,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Failure Frame: I Became the Strongest and Annihilated Everything with Low-Level Spells",
-          "fixture": {
-            "tmdbId": "245285",
-            "mediaType": "anime",
-            "category": "anime",
-            "title": "Failure Frame: I Became the Strongest and Annihilated Everything with Low-Level Spells",
-            "year": 2024,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_network_http_error",
-          "debug_progress_stage": "lookup_only",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 9646,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Hell Teacher: Jigoku Sensei Nube",
-          "fixture": {
-            "tmdbId": "259544",
-            "mediaType": "anime",
-            "category": "anime",
-            "title": "Hell Teacher: Jigoku Sensei Nube",
-            "year": 2025,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_network_http_error",
-          "debug_progress_stage": "lookup_only",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 5886,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
+          "duration_ms": 44026,
+          "streams_returned": null,
+          "announced_player_candidates": null,
+          "announced_variant_candidates": null,
+          "announced_player_hosts": null,
+          "announced_quality_heights": null,
+          "explored_player_requests": null,
+          "explored_player_hosts": null,
+          "variant_fanout_state": null
         }
       ],
       "provider_budget_seconds": 90,
-      "provider_budget_exhausted": false
+      "provider_budget_exhausted": true
     },
     {
       "provider_id": "corsflix",
       "provider_name": "🎬 CorsFlix",
       "semantic_type": "anime",
-      "fixture_title": "High School DxD",
+      "fixture_title": "Record of Ragnarok",
       "fixture": {
-        "slug": "high-school-dxd-2012-s01e01",
-        "tmdbId": "45950",
+        "slug": "record-of-ragnarok-2021-s01e01",
+        "tmdbId": "114868",
         "mediaType": "anime",
         "category": "anime",
-        "title": "High School DxD",
-        "year": 2012,
+        "title": "Record of Ragnarok",
+        "year": 2021,
         "season": 1,
         "episode": 1
       },
@@ -818,8 +218,8 @@
       "debug_progress_stage": "lookup_only",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/tv/45950?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "https://api.themoviedb.org/3/tv/45950?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/tv/114868?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/tv/114868?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
@@ -854,11 +254,11 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 98
+          "duration_ms": 118
         },
         {
-          "url": "https://corsflix.gd/tv?s=High+School+DxD",
-          "response_url": "https://corsflix.gd/tv?s=High+School+DxD",
+          "url": "https://corsflix.gd/tv?s=Valkyrie+Apocalypse",
+          "response_url": "https://corsflix.gd/tv?s=Valkyrie+Apocalypse",
           "method": "GET",
           "request_headers": {
             "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
@@ -939,11 +339,11 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 288
+          "duration_ms": 358
         },
         {
-          "url": "https://corsflix.gd/tv?s=%E3%83%8F%E3%82%A4%E3%82%B9%E3%82%AF%E3%83%BC%E3%83%ABD%C3%97D",
-          "response_url": "https://corsflix.gd/tv?s=%E3%83%8F%E3%82%A4%E3%82%B9%E3%82%AF%E3%83%BC%E3%83%ABD%C3%97D",
+          "url": "https://corsflix.gd/tv?s=%E7%B5%82%E6%9C%AB%E3%81%AE%E3%83%AF%E3%83%AB%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%AC",
+          "response_url": "https://corsflix.gd/tv?s=%E7%B5%82%E6%9C%AB%E3%81%AE%E3%83%AF%E3%83%AB%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%AC",
           "method": "GET",
           "request_headers": {
             "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
@@ -1027,8 +427,8 @@
           "duration_ms": 94
         },
         {
-          "url": "https://corsflix.gd/tv?s=%E6%81%B6%E9%AD%94%E9%AB%98%E6%A0%A1",
-          "response_url": "https://corsflix.gd/tv?s=%E6%81%B6%E9%AD%94%E9%AB%98%E6%A0%A1",
+          "url": "https://corsflix.gd/tv?s=Sh%C5%ABmatsu+no+Valkyrie",
+          "response_url": "https://corsflix.gd/tv?s=Sh%C5%ABmatsu+no+Valkyrie",
           "method": "GET",
           "request_headers": {
             "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
@@ -1109,7 +509,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 91
+          "duration_ms": 92
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -1122,26 +522,26 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 2818,
+      "duration_ms": 3144,
       "sample_count": 4,
-      "fanout_fixture_title": "Record of Ragnarok",
+      "fanout_fixture_title": "High School DxD",
       "sample_titles": [
-        "Record of Ragnarok",
-        "KONOSUBA - God's blessing on this wonderful world!",
+        "High School DxD",
         "One-Punch Man",
-        "High School DxD"
+        "KONOSUBA - God's blessing on this wonderful world!",
+        "Record of Ragnarok"
       ],
       "adaptive_rotated": true,
       "samples": [
         {
-          "fixture_title": "Record of Ragnarok",
+          "fixture_title": "High School DxD",
           "fixture": {
-            "slug": "record-of-ragnarok-2021-s01e01",
-            "tmdbId": "114868",
+            "slug": "high-school-dxd-2012-s01e01",
+            "tmdbId": "45950",
             "mediaType": "anime",
             "category": "anime",
-            "title": "Record of Ragnarok",
-            "year": 2021,
+            "title": "High School DxD",
+            "year": 2012,
             "season": 1,
             "episode": 1
           },
@@ -1152,36 +552,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 734,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "KONOSUBA - God's blessing on this wonderful world!",
-          "fixture": {
-            "slug": "konosuba-god-s-blessing-on-this-wonderful-world-2016-s01e01",
-            "tmdbId": "65844",
-            "mediaType": "anime",
-            "category": "anime",
-            "title": "KONOSUBA - God's blessing on this wonderful world!",
-            "year": 2016,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 576,
+          "duration_ms": 862,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -1210,7 +581,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 568,
+          "duration_ms": 622,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -1221,14 +592,14 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "High School DxD",
+          "fixture_title": "KONOSUBA - God's blessing on this wonderful world!",
           "fixture": {
-            "slug": "high-school-dxd-2012-s01e01",
-            "tmdbId": "45950",
+            "slug": "konosuba-god-s-blessing-on-this-wonderful-world-2016-s01e01",
+            "tmdbId": "65844",
             "mediaType": "anime",
             "category": "anime",
-            "title": "High School DxD",
-            "year": 2012,
+            "title": "KONOSUBA - God's blessing on this wonderful world!",
+            "year": 2016,
             "season": 1,
             "episode": 1
           },
@@ -1239,7 +610,36 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 580,
+          "duration_ms": 608,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Record of Ragnarok",
+          "fixture": {
+            "slug": "record-of-ragnarok-2021-s01e01",
+            "tmdbId": "114868",
+            "mediaType": "anime",
+            "category": "anime",
+            "title": "Record of Ragnarok",
+            "year": 2021,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "lookup_only",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 676,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -1257,14 +657,14 @@
       "provider_id": "corsflix",
       "provider_name": "🎬 CorsFlix",
       "semantic_type": "movie",
-      "fixture_title": "Guardians of the Galaxy Vol. 2",
+      "fixture_title": "Mad Max: Fury Road",
       "fixture": {
-        "slug": "guardians-of-the-galaxy-vol-2-2017",
-        "tmdbId": "283995",
+        "slug": "mad-max-fury-road-2015",
+        "tmdbId": "76341",
         "mediaType": "movie",
         "category": "movie",
-        "title": "Guardians of the Galaxy Vol. 2",
-        "year": 2017
+        "title": "Mad Max: Fury Road",
+        "year": 2015
       },
       "streams_returned": 0,
       "announced_player_candidates": 0,
@@ -1301,8 +701,8 @@
       "debug_progress_stage": "lookup_only",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/movie/283995?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "https://api.themoviedb.org/3/movie/283995?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/movie/76341?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/movie/76341?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
@@ -1337,181 +737,573 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 76
-        },
-        {
-          "url": "https://corsflix.gd/tv?s=Les+Gardiens+de+la+Galaxie+Vol.+2",
-          "response_url": "https://corsflix.gd/tv?s=Les+Gardiens+de+la+Galaxie+Vol.+2",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "accept-language": "fr-FR,fr,en-US,en",
-            "user-agent": "Mozilla/5.0 NiakVIO/3, Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 287
-        },
-        {
-          "url": "https://corsflix.gd/tv?s=Guardians+of+the+Galaxy+Vol.+2",
-          "response_url": "https://corsflix.gd/tv?s=Guardians+of+the+Galaxy+Vol.+2",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "accept-language": "fr-FR,fr,en-US,en",
-            "user-agent": "Mozilla/5.0 NiakVIO/3, Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
           "duration_ms": 94
         },
         {
-          "url": "https://corsflix.gd/tv?s=Guardians+of+the+Galaxy+2",
-          "response_url": "https://corsflix.gd/tv?s=Guardians+of+the+Galaxy+2",
+          "url": "https://corsflix.gd/tv?s=Mad+Max+%3A+Fury+Road",
+          "response_url": "https://corsflix.gd/tv?s=Mad+Max+%3A+Fury+Road",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "accept-language": "fr-FR,fr,en-US,en",
+            "user-agent": "Mozilla/5.0 NiakVIO/3, Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 442
+        },
+        {
+          "url": "https://corsflix.gd/tv?s=Mad+Max%3A+Fury+Road",
+          "response_url": "https://corsflix.gd/tv?s=Mad+Max%3A+Fury+Road",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "accept-language": "fr-FR,fr,en-US,en",
+            "user-agent": "Mozilla/5.0 NiakVIO/3, Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 95
+        },
+        {
+          "url": "https://corsflix.gd/tv?s=Max+ha%27zoem%3A+kvish+ha%27za%27am",
+          "response_url": "https://corsflix.gd/tv?s=Max+ha%27zoem%3A+kvish+ha%27za%27am",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "accept-language": "fr-FR,fr,en-US,en",
+            "user-agent": "Mozilla/5.0 NiakVIO/3, Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 93
+        }
+      ],
+      "debug_provider_value_trace_v18": null,
+      "debug_provider_value_trace_history_v21": [],
+      "debug_provider_runtime_dispatch_error_v1": null,
+      "debug_identity_reasons": [],
+      "stderr_tail": "FIELD_TMDB_PROBE_CONTEXT state=core_ready credential_visible=false metadata_hydrated=false dynamic=true core_capability=true\n",
+      "raw": 0,
+      "playable": 0,
+      "verified": 0,
+      "contradictions": 0,
+      "identity_safe": true,
+      "duration_ms": 3146,
+      "sample_count": 4,
+      "fanout_fixture_title": "Guardians of the Galaxy Vol. 2",
+      "sample_titles": [
+        "Guardians of the Galaxy Vol. 2",
+        "Shutter Island",
+        "Barbie",
+        "Mad Max: Fury Road"
+      ],
+      "adaptive_rotated": true,
+      "samples": [
+        {
+          "fixture_title": "Guardians of the Galaxy Vol. 2",
+          "fixture": {
+            "slug": "guardians-of-the-galaxy-vol-2-2017",
+            "tmdbId": "283995",
+            "mediaType": "movie",
+            "category": "movie",
+            "title": "Guardians of the Galaxy Vol. 2",
+            "year": 2017
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "lookup_only",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 773,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Shutter Island",
+          "fixture": {
+            "slug": "shutter-island-2010",
+            "tmdbId": "11324",
+            "mediaType": "movie",
+            "category": "movie",
+            "title": "Shutter Island",
+            "year": 2010
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "lookup_only",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 639,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Barbie",
+          "fixture": {
+            "slug": "barbie-2023",
+            "tmdbId": "346698",
+            "mediaType": "movie",
+            "category": "movie",
+            "title": "Barbie",
+            "year": 2023
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "lookup_only",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 589,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Mad Max: Fury Road",
+          "fixture": {
+            "slug": "mad-max-fury-road-2015",
+            "tmdbId": "76341",
+            "mediaType": "movie",
+            "category": "movie",
+            "title": "Mad Max: Fury Road",
+            "year": 2015
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "lookup_only",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 737,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        }
+      ],
+      "provider_budget_seconds": 90,
+      "provider_budget_exhausted": false
+    },
+    {
+      "provider_id": "corsflix",
+      "provider_name": "🎬 CorsFlix",
+      "semantic_type": "tv",
+      "fixture_title": "House of the Dragon",
+      "fixture": {
+        "slug": "house-of-the-dragon-s01e01-flemmix-catalogue",
+        "tmdbId": "94997",
+        "mediaType": "tv",
+        "category": "tv",
+        "title": "House of the Dragon",
+        "year": 2022,
+        "season": 1,
+        "episode": 1
+      },
+      "streams_returned": 0,
+      "announced_player_candidates": 0,
+      "announced_variant_candidates": 0,
+      "announced_player_hosts": [],
+      "announced_quality_heights": [],
+      "explored_player_requests": 0,
+      "explored_player_hosts": [],
+      "variant_fanout_state": "not-observed",
+      "status": "no_streams",
+      "debug_stage": "provider_network_zero_result",
+      "debug_model": {
+        "strategy": "mixed_embed_resolver",
+        "source_runtime_family": "catalogue-html-embed",
+        "reconstruction_state": "learning-clean-seed",
+        "identity_mode": "catalog_search",
+        "requires_tmdb_before_run": true,
+        "supported_types": [
+          "movie",
+          "tv",
+          "anime"
+        ],
+        "route_count": 1,
+        "route_kinds": [
+          "search"
+        ],
+        "has_api_recipe": true,
+        "official_site": "https://corsflix.gd",
+        "official_hub": null,
+        "official_api": null
+      },
+      "debug_fetch_count": 4,
+      "debug_provider_fetch_count": 3,
+      "debug_progress_stage": "lookup_only",
+      "debug_fetches": [
+        {
+          "url": "https://api.themoviedb.org/3/tv/94997?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/tv/94997?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "created_by",
+              "episode_run_time",
+              "first_air_date",
+              "genres",
+              "homepage",
+              "id",
+              "in_production",
+              "languages",
+              "last_air_date",
+              "last_episode_to_air",
+              "name",
+              "next_episode_to_air",
+              "networks",
+              "number_of_episodes"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 81
+        },
+        {
+          "url": "https://corsflix.gd/tv?s=House+of+the+Dragon",
+          "response_url": "https://corsflix.gd/tv?s=House+of+the+Dragon",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "accept-language": "fr-FR,fr,en-US,en",
+            "user-agent": "Mozilla/5.0 NiakVIO/3, Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 317
+        },
+        {
+          "url": "https://corsflix.gd/tv?s=%D0%94%D0%BE%D0%BC+%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D0%B0",
+          "response_url": "https://corsflix.gd/tv?s=%D0%94%D0%BE%D0%BC+%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D0%B0",
           "method": "GET",
           "request_headers": {
             "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
@@ -1593,317 +1385,10 @@
           "declared_player_hosts": [],
           "declared_quality_heights": [],
           "duration_ms": 96
-        }
-      ],
-      "debug_provider_value_trace_v18": null,
-      "debug_provider_value_trace_history_v21": [],
-      "debug_provider_runtime_dispatch_error_v1": null,
-      "debug_identity_reasons": [],
-      "stderr_tail": "FIELD_TMDB_PROBE_CONTEXT state=core_ready credential_visible=false metadata_hydrated=false dynamic=true core_capability=true\n",
-      "raw": 0,
-      "playable": 0,
-      "verified": 0,
-      "contradictions": 0,
-      "identity_safe": true,
-      "duration_ms": 2742,
-      "sample_count": 4,
-      "fanout_fixture_title": "Mad Max: Fury Road",
-      "sample_titles": [
-        "Mad Max: Fury Road",
-        "Barbie",
-        "Shutter Island",
-        "Guardians of the Galaxy Vol. 2"
-      ],
-      "adaptive_rotated": true,
-      "samples": [
-        {
-          "fixture_title": "Mad Max: Fury Road",
-          "fixture": {
-            "slug": "mad-max-fury-road-2015",
-            "tmdbId": "76341",
-            "mediaType": "movie",
-            "category": "movie",
-            "title": "Mad Max: Fury Road",
-            "year": 2015
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 679,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Barbie",
-          "fixture": {
-            "slug": "barbie-2023",
-            "tmdbId": "346698",
-            "mediaType": "movie",
-            "category": "movie",
-            "title": "Barbie",
-            "year": 2023
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 574,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Shutter Island",
-          "fixture": {
-            "slug": "shutter-island-2010",
-            "tmdbId": "11324",
-            "mediaType": "movie",
-            "category": "movie",
-            "title": "Shutter Island",
-            "year": 2010
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 558,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Guardians of the Galaxy Vol. 2",
-          "fixture": {
-            "slug": "guardians-of-the-galaxy-vol-2-2017",
-            "tmdbId": "283995",
-            "mediaType": "movie",
-            "category": "movie",
-            "title": "Guardians of the Galaxy Vol. 2",
-            "year": 2017
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 563,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        }
-      ],
-      "provider_budget_seconds": 90,
-      "provider_budget_exhausted": false
-    },
-    {
-      "provider_id": "corsflix",
-      "provider_name": "🎬 CorsFlix",
-      "semantic_type": "tv",
-      "fixture_title": "Shōgun",
-      "fixture": {
-        "slug": "shgun-2024-s01e01",
-        "tmdbId": "126308",
-        "mediaType": "tv",
-        "category": "tv",
-        "title": "Shōgun",
-        "year": 2024,
-        "season": 1,
-        "episode": 1
-      },
-      "streams_returned": 0,
-      "announced_player_candidates": 0,
-      "announced_variant_candidates": 0,
-      "announced_player_hosts": [],
-      "announced_quality_heights": [],
-      "explored_player_requests": 0,
-      "explored_player_hosts": [],
-      "variant_fanout_state": "not-observed",
-      "status": "no_streams",
-      "debug_stage": "provider_network_zero_result",
-      "debug_model": {
-        "strategy": "mixed_embed_resolver",
-        "source_runtime_family": "catalogue-html-embed",
-        "reconstruction_state": "learning-clean-seed",
-        "identity_mode": "catalog_search",
-        "requires_tmdb_before_run": true,
-        "supported_types": [
-          "movie",
-          "tv",
-          "anime"
-        ],
-        "route_count": 1,
-        "route_kinds": [
-          "search"
-        ],
-        "has_api_recipe": true,
-        "official_site": "https://corsflix.gd",
-        "official_hub": null,
-        "official_api": null
-      },
-      "debug_fetch_count": 4,
-      "debug_provider_fetch_count": 3,
-      "debug_progress_stage": "lookup_only",
-      "debug_fetches": [
-        {
-          "url": "https://api.themoviedb.org/3/tv/126308?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "https://api.themoviedb.org/3/tv/126308?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 200,
-          "content_type": "application/json",
-          "challenge": "",
-          "response_shape": {
-            "kind": "json",
-            "top": "object",
-            "keys": [
-              "adult",
-              "backdrop_path",
-              "created_by",
-              "episode_run_time",
-              "first_air_date",
-              "genres",
-              "homepage",
-              "id",
-              "in_production",
-              "languages",
-              "last_air_date",
-              "last_episode_to_air",
-              "name",
-              "next_episode_to_air",
-              "networks",
-              "number_of_episodes"
-            ]
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 67
-        },
-        {
-          "url": "https://corsflix.gd/tv?s=Sh%C5%8Dgun",
-          "response_url": "https://corsflix.gd/tv?s=Sh%C5%8Dgun",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "accept-language": "fr-FR,fr,en-US,en",
-            "user-agent": "Mozilla/5.0 NiakVIO/3, Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 293
-        },
-        {
-          "url": "https://corsflix.gd/tv?s=%E5%B9%95%E5%BA%9C%E5%B0%86%E5%86%9B",
-          "response_url": "https://corsflix.gd/tv?s=%E5%B9%95%E5%BA%9C%E5%B0%86%E5%86%9B",
+          "url": "https://corsflix.gd/tv?s=La+Maison+du+Dragon+%2F+House+of+the+Dragon",
+          "response_url": "https://corsflix.gd/tv?s=La+Maison+du+Dragon+%2F+House+of+the+Dragon",
           "method": "GET",
           "request_headers": {
             "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
@@ -1985,91 +1470,6 @@
           "declared_player_hosts": [],
           "declared_quality_heights": [],
           "duration_ms": 94
-        },
-        {
-          "url": "https://corsflix.gd/tv?s=%D8%B4%D9%88%DA%AF%D8%A7%D9%86",
-          "response_url": "https://corsflix.gd/tv?s=%D8%B4%D9%88%DA%AF%D8%A7%D9%86",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*, application/json,text/html,application/xhtml+xml,text/plain,*/*",
-            "accept-language": "fr-FR,fr,en-US,en",
-            "user-agent": "Mozilla/5.0 NiakVIO/3, Mozilla/5.0 NiakVIO/3"
-          },
-          "status": 200,
-          "content_type": "text/html",
-          "challenge": "",
-          "response_shape": {
-            "kind": "html",
-            "sampleBytes": 26180,
-            "forms": 0,
-            "iframes": 0,
-            "videos": 0,
-            "sources": 0,
-            "scripts": 1,
-            "anchors": 0,
-            "classTokens": [
-              "brand",
-              "chips",
-              "ft",
-              "ic"
-            ],
-            "idTokens": [
-              "bar",
-              "bi",
-              "fill",
-              "lg",
-              "rl"
-            ],
-            "classFacts": [
-              {
-                "token": "brand",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "chips",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ft",
-                "count": 1,
-                "tags": [
-                  "div"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              },
-              {
-                "token": "ic",
-                "count": 1,
-                "tags": [
-                  "span"
-                ],
-                "selfHref": 0,
-                "nestedAnchors": 0,
-                "signals": []
-              }
-            ],
-            "markers": []
-          },
-          "declared_player_candidate_count": 0,
-          "declared_url_player_candidate_count": 0,
-          "declared_indexed_player_candidate_count": 0,
-          "declared_player_hosts": [],
-          "declared_quality_heights": [],
-          "duration_ms": 102
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -2082,26 +1482,26 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 2606,
+      "duration_ms": 2808,
       "sample_count": 4,
-      "fanout_fixture_title": "House of the Dragon",
+      "fanout_fixture_title": "Shōgun",
       "sample_titles": [
-        "House of the Dragon",
-        "Black Mirror",
+        "Shōgun",
         "The Last of Us",
-        "Shōgun"
+        "Black Mirror",
+        "House of the Dragon"
       ],
       "adaptive_rotated": true,
       "samples": [
         {
-          "fixture_title": "House of the Dragon",
+          "fixture_title": "Shōgun",
           "fixture": {
-            "slug": "house-of-the-dragon-s01e01-flemmix-catalogue",
-            "tmdbId": "94997",
+            "slug": "shgun-2024-s01e01",
+            "tmdbId": "126308",
             "mediaType": "tv",
             "category": "tv",
-            "title": "House of the Dragon",
-            "year": 2022,
+            "title": "Shōgun",
+            "year": 2024,
             "season": 1,
             "episode": 1
           },
@@ -2112,36 +1512,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 656,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Black Mirror",
-          "fixture": {
-            "slug": "black-mirror-2011-s01e01",
-            "tmdbId": "42009",
-            "mediaType": "tv",
-            "category": "tv",
-            "title": "Black Mirror",
-            "year": 2011,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_network_zero_result",
-          "debug_progress_stage": "lookup_only",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 591,
+          "duration_ms": 730,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -2170,7 +1541,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 554,
+          "duration_ms": 603,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -2181,14 +1552,14 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Shōgun",
+          "fixture_title": "Black Mirror",
           "fixture": {
-            "slug": "shgun-2024-s01e01",
-            "tmdbId": "126308",
+            "slug": "black-mirror-2011-s01e01",
+            "tmdbId": "42009",
             "mediaType": "tv",
             "category": "tv",
-            "title": "Shōgun",
-            "year": 2024,
+            "title": "Black Mirror",
+            "year": 2011,
             "season": 1,
             "episode": 1
           },
@@ -2199,7 +1570,36 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 564,
+          "duration_ms": 586,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "House of the Dragon",
+          "fixture": {
+            "slug": "house-of-the-dragon-s01e01-flemmix-catalogue",
+            "tmdbId": "94997",
+            "mediaType": "tv",
+            "category": "tv",
+            "title": "House of the Dragon",
+            "year": 2022,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "lookup_only",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 599,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -2298,7 +1698,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 156
+          "duration_ms": 208
         },
         {
           "url": "https://shuttletv.gd/recherche?q=Jujutsu+Kaisen",
@@ -2382,7 +1782,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 315
+          "duration_ms": 380
         },
         {
           "url": "https://shuttletv.gd/recherche?query=Jujutsu+Kaisen",
@@ -2466,7 +1866,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 99
+          "duration_ms": 124
         },
         {
           "url": "https://shuttletv.gd/recherche?q=%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6",
@@ -2550,7 +1950,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 97
+          "duration_ms": 127
         },
         {
           "url": "https://shuttletv.gd/recherche?query=%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6",
@@ -2634,7 +2034,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 97
+          "duration_ms": 123
         },
         {
           "url": "https://shuttletv.gd/recherche?q=%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98",
@@ -2718,7 +2118,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 95
+          "duration_ms": 121
         },
         {
           "url": "https://shuttletv.gd/recherche?query=%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98",
@@ -2802,7 +2202,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 93
+          "duration_ms": 120
         },
         {
           "url": "https://shuttletv.gd/recherche?q=Jujutsu+Kaisen",
@@ -2886,7 +2286,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 91
+          "duration_ms": 118
         },
         {
           "url": "https://shuttletv.gd/recherche?query=Jujutsu+Kaisen",
@@ -2970,7 +2370,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 92
+          "duration_ms": 125
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -2983,7 +2383,7 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 1317,
+      "duration_ms": 1639,
       "sample_count": 1,
       "fanout_fixture_title": "Jujutsu Kaisen",
       "sample_titles": [
@@ -3009,7 +2409,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 1161,
+          "duration_ms": 1477,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -3106,7 +2506,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 163
+          "duration_ms": 318
         },
         {
           "url": "https://shuttletv.gd/recherche?q=Interstellar",
@@ -3190,7 +2590,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 321
+          "duration_ms": 312
         },
         {
           "url": "https://shuttletv.gd/recherche?query=Interstellar",
@@ -3274,7 +2674,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 102
+          "duration_ms": 100
         },
         {
           "url": "https://shuttletv.gd/recherche?q=%E6%98%9F%E9%99%85%E7%A9%BF%E8%B6%8A",
@@ -3358,7 +2758,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 100
+          "duration_ms": 99
         },
         {
           "url": "https://shuttletv.gd/recherche?query=%E6%98%9F%E9%99%85%E7%A9%BF%E8%B6%8A",
@@ -3442,7 +2842,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 100
+          "duration_ms": 98
         },
         {
           "url": "https://shuttletv.gd/recherche?q=%E6%98%9F%E9%9A%9B%E5%95%9F%E7%A4%BA%E9%8C%84",
@@ -3526,7 +2926,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 105
+          "duration_ms": 97
         },
         {
           "url": "https://shuttletv.gd/recherche?query=%E6%98%9F%E9%9A%9B%E5%95%9F%E7%A4%BA%E9%8C%84",
@@ -3610,7 +3010,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 96
+          "duration_ms": 94
         },
         {
           "url": "https://shuttletv.gd/recherche?q=Interstellar",
@@ -3694,7 +3094,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 96
+          "duration_ms": 95
         },
         {
           "url": "https://shuttletv.gd/recherche?query=Interstellar",
@@ -3778,7 +3178,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 97
+          "duration_ms": 98
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -3791,7 +3191,7 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 1356,
+      "duration_ms": 1521,
       "sample_count": 1,
       "fanout_fixture_title": "Interstellar",
       "sample_titles": [
@@ -3815,7 +3215,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 1199,
+          "duration_ms": 1353,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -3914,7 +3314,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 154
+          "duration_ms": 227
         },
         {
           "url": "https://shuttletv.gd/recherche?q=Breaking+Bad",
@@ -3998,7 +3398,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 297
+          "duration_ms": 303
         },
         {
           "url": "https://shuttletv.gd/recherche?query=Breaking+Bad",
@@ -4082,7 +3482,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 100
+          "duration_ms": 102
         },
         {
           "url": "https://shuttletv.gd/recherche?q=B%C9%99db%C9%99xt",
@@ -4166,7 +3566,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 96
+          "duration_ms": 97
         },
         {
           "url": "https://shuttletv.gd/recherche?query=B%C9%99db%C9%99xt",
@@ -4250,7 +3650,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 97
+          "duration_ms": 99
         },
         {
           "url": "https://shuttletv.gd/recherche?q=Breaking+Bad%3A+A+Qu%C3%ADmica+do+Mal",
@@ -4334,7 +3734,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 98
+          "duration_ms": 97
         },
         {
           "url": "https://shuttletv.gd/recherche?query=Breaking+Bad%3A+A+Qu%C3%ADmica+do+Mal",
@@ -4418,7 +3818,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 97
+          "duration_ms": 96
         },
         {
           "url": "https://shuttletv.gd/recherche?q=Breaking+Bad",
@@ -4502,7 +3902,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 92
+          "duration_ms": 95
         },
         {
           "url": "https://shuttletv.gd/recherche?query=Breaking+Bad",
@@ -4586,7 +3986,7 @@
           "declared_indexed_player_candidate_count": 0,
           "declared_player_hosts": [],
           "declared_quality_heights": [],
-          "duration_ms": 93
+          "duration_ms": 101
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -4599,7 +3999,7 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 1224,
+      "duration_ms": 1404,
       "sample_count": 1,
       "fanout_fixture_title": "Breaking Bad",
       "sample_titles": [
@@ -4625,7 +4025,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 1147,
+          "duration_ms": 1245,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
