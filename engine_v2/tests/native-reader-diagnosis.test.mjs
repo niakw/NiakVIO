@@ -498,7 +498,7 @@ try {
     `FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=error category=reference_error request_type=movie count=0`,
     `FIELD_NATIVE_QUICKJS_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=error category=https://secret.example/token=PRIVATE request_type=movie count=0`,
     `FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=fetch_error category=dns_error http_class=unknown owner=client_runtime_unattributed provider_mutation_allowed=false proof_authority=false raw_content_logged=false`,
-    `FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=fetch_status category=none http_class=4xx owner=client_runtime_unattributed provider_mutation_allowed=false proof_authority=false raw_content_logged=false`,
+    `FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=fetch_status category=none http_class=4xx resource_kind=episode_script response_shape=html_prefix owner=client_runtime_unattributed provider_mutation_allowed=false proof_authority=false raw_content_logged=false`,
     `FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC client=tv fixture=sinners-2025 provider64=${b64('MOVIESDRIVE')} phase=fetch_error category=https://secret.example/token=PRIVATE http_class=unknown owner=client_runtime_unattributed provider_mutation_allowed=false proof_authority=false raw_content_logged=false`,
   );
   fs.writeFileSync(jsLog, noMedia.join('\n') + '\n');
@@ -517,6 +517,14 @@ try {
   assert.equal(jsData.quickJsUnverifiedObserved, 2);
   assert.equal(jsData.runtimeLogDiagnosticObserved, 2);
   assert.equal(jsData.runtimeLogUnattributedObserved, 2);
+  assert.equal(jsData.runtimeLogDiagnostics[1].httpClass, '4xx');
+  assert.equal(jsData.runtimeLogDiagnostics[1].resourceKindHint, 'episode_script');
+  assert.equal(jsData.runtimeLogDiagnostics[1].responseShapeHint, 'html_prefix');
+  assert.ok(jsData.runtimeLogUnattributedObservations.some((x) =>
+    x.httpClass === '4xx' && x.resourceKindHint === 'episode_script'
+    && x.responseShapeHint === 'html_prefix'
+    && x.providerMutationEligible === false
+    && x.nativePlaybackAuthority === false));
   assert.equal(jsData.nativeTransportAmbiguityObserved, 1);
   assert.equal(jsData.policy.nativeTransportAmbiguityProviderMutationAllowed, false);
   assert.equal(jsData.policy.nativeTransportDiagnosticLearningAllowed, true);
