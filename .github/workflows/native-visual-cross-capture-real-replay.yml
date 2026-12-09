@@ -1,0 +1,105 @@
+name: NATIVE - Cross-source Visual Proof Real Replay
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/native_tv_visual_probe.py
+      - tests/native_tv_visual_probe_test.py
+      - .github/workflows/native-visual-cross-capture-real-replay.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: native-cross-capture-real-replay-main
+  cancel-in-progress: true
+
+jobs:
+  replay-real-native-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: niakw/NiakVIO
+    steps:
+      - name: Checkout exact new analyzer and regression contracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout source-pinned old analyzer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO
+          ref: 17d7b771806e50c9667c62a870a091c3b48a8e7f
+          path: old-analyzer
+          persist-credentials: false
+          sparse-checkout: scripts/native_tv_visual_probe.py
+          sparse-checkout-cone-mode: false
+      - name: Verify source snapshots and synthetic guards
+        run: |
+          set -euo pipefail
+          test "$(git -C old-analyzer rev-parse HEAD)" = 17d7b771806e50c9667c62a870a091c3b48a8e7f
+          python3 tests/native_tv_visual_probe_test.py
+      - name: Fetch previous official NuvioTV real native captures
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download 48201507226 \
+            --name native-corpus-tv-french-manga-global-all-48201507226 \
+            --dir old-native-artifact
+          test -s old-native-artifact/native-evidence/tv/health-anime-95479-s1e1/official-video-surface-1.png
+          test -s old-native-artifact/native-evidence/tv/health-anime-95479-s1e1/official-player-live-1.png
+          test -s old-native-artifact/tv-native-corpus-health-anime-95479-s1e1.log
+      - name: Old source loses visible cross-capture progress, new preserves it
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 old-analyzer/scripts/native_tv_visual_probe.py \
+            --root old-native-artifact/native-evidence/tv \
+            --logs-dir old-native-artifact \
+            --provider FRENCH-MANGA \
+            --output /tmp/old-visual.json
+          python3 scripts/native_tv_visual_probe.py \
+            --root old-native-artifact/native-evidence/tv \
+            --logs-dir old-native-artifact \
+            --provider FRENCH-MANGA \
+            --output native-cross-capture-replay-diagnostic.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          old=json.loads(Path('/tmp/old-visual.json').read_text())
+          current=json.loads(Path('native-cross-capture-replay-diagnostic.json').read_text())
+          def selected(p):
+              return next(row for row in p['observations']
+                          if row['fixture'] == 'health-anime-95479-s1e1')
+          a,b=selected(old),selected(current)
+          assert a['temporalState'] == 'transition_into_visible_scene_unverified', a
+          assert a.get('crossCaptureVisualState') is None, a
+          assert b['temporalState'] == 'transition_into_visible_scene_unverified', b
+          assert b['captureSource'] == 'official_player_surface_pixelcopy', b
+          assert b['inPlayerFrames'] == 2, b
+          assert b['crossCaptureVisualState'] == 'cross_capture_visible_change_candidate', b
+          assert b['crossCaptureChangedFraction'] >= .15, b
+          assert b['crossCaptureMeanDelta'] >= 8, b
+          assert current['proofAuthority'] is False
+          assert current['publicationAuthority'] is False
+          assert current['screenshotContentPersisted'] is False
+          assert current['rawAddressRetained'] is False
+          print('FIELD_NATIVE_REAL_VISUAL_OLD_RED_NEW_GREEN '
+                f"old_transition_only=true new_cross_visible=true "
+                f"fraction={b['crossCaptureChangedFraction']} "
+                f"mean_delta={b['crossCaptureMeanDelta']} "
+                'source=official_NuvioTV_pixelcopy native_decode_authority=false '
+                'content_identity_authority=false publication_authority=false')
+          PY
+      - name: Upload diagnostics without media pixels or signed URLs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-cross-capture-real-replay-${{ github.run_id }}
+          path: native-cross-capture-replay-diagnostic.json
+          if-no-files-found: warn
+          retention-days: 7
