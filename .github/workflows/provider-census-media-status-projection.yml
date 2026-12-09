@@ -81,8 +81,22 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          changes="$(git diff --name-only)"
-          test -z "$changes" || test "$(printf '%s\n' "$changes" | sort)" = "$(printf '%s\n' automation/provider-census-status.json PROVIDER_CENSUS_STATUS.md | sort)"
+          # A projection may change only the Markdown or only the JSON.
+          # Treat the allowed paths as a whitelist, not an all-files-required set.
+          unexpected="$(git diff --name-only | grep -Ev '^(automation/provider-census-status\\.json|PROVIDER_CENSUS_STATUS\\.md)          git add -- automation/provider-census-status.json PROVIDER_CENSUS_STATUS.md
+          if git diff --cached --quiet; then
+            echo "FIELD_CENSUS_MEDIA_STATUS_PUBLISHED changed=false"
+            exit 0
+          fi
+          git diff --cached --stat
+          git commit -m "data(census): preserve observable media positives separately from proof status"
+          git push origin HEAD:main
+          echo "FIELD_CENSUS_MEDIA_STATUS_PUBLISHED changed=true repair_authority=false"
+ || true)"
+          if [ -n "$unexpected" ]; then
+            echo "FIELD_CENSUS_MEDIA_STATUS_PUBLISH_BLOCKED unapproved_diff" >&2
+            exit 1
+          fi
           git add -- automation/provider-census-status.json PROVIDER_CENSUS_STATUS.md
           if git diff --cached --quiet; then
             echo "FIELD_CENSUS_MEDIA_STATUS_PUBLISHED changed=false"
