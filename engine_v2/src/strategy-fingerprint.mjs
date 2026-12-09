@@ -233,6 +233,28 @@ export function profileGeneratorFingerprintMaterial(source, profile) {
     }
   }
   if (wanted !== "player_response_continuation_v1") {
+    // The bounded ternary literal-member addition changes only continuation.
+    // These shared helper bytes are executed by many previously exhausted
+    // siblings, but the new branch is guarded by the continuation strategy.
+    // Restore exact historical fingerprint material for those siblings so
+    // negative memory does not incorrectly reset across the provider cohort.
+    scoped = scoped
+      .replace(
+        "function jsStaticConditionalValues(expr,vars,depth,decls,source){",
+        "function jsStaticConditionalValues(expr,vars,depth){",
+      )
+      .replace(
+        'if(!value&&c.newStrategyId==="player_response_continuation_v1")value=jsStaticLiteralMember(branch,vars,decls,source);',
+        "",
+      )
+      .replaceAll(
+        "jsStaticConditionalValues(branch,vars,depth+1,decls,source)",
+        "jsStaticConditionalValues(branch,vars,depth+1)",
+      )
+      .replaceAll(
+        "jsStaticConditionalValues(rhs,vars,0,decls,source)",
+        "jsStaticConditionalValues(rhs,vars,0)",
+      );
     // The added source context is only used by the continuation-specific RHS.
     // Normalize it for historical sibling fingerprints; do not make unchanged
     // external bootstrap and document-mining implementations look new.

@@ -91,6 +91,43 @@ console.log("Brain scoped implementation fingerprint contract passed");
 // request parser belongs to V2 and to the media-extraction session follow-up
 // that composes V2; unrelated profiles must remain isolated.
 const generator = fs.readFileSync("scripts/adaptive_runtime/runtime_recovery_generator.py", "utf8");
+const conditionalPreChange = generator
+  .replace(
+    "function jsStaticConditionalValues(expr,vars,depth,decls,source){",
+    "function jsStaticConditionalValues(expr,vars,depth){",
+  )
+  .replace(
+    'if(!value&&c.newStrategyId==="player_response_continuation_v1")value=jsStaticLiteralMember(branch,vars,decls,source);',
+    "",
+  )
+  .replace(
+    "jsStaticConditionalValues(branch,vars,depth+1,decls,source)",
+    "jsStaticConditionalValues(branch,vars,depth+1)",
+  )
+  .replace(
+    "jsStaticConditionalValues(rhs,vars,0,decls,source)",
+    "jsStaticConditionalValues(rhs,vars,0)",
+  );
+assert.notEqual(conditionalPreChange, generator,
+  "fixture must mutate the exact new compiler source, not a stale template");
+assert.notEqual(generatorMaterial(generator, "player_response_continuation_v1"),
+  generatorMaterial(conditionalPreChange, "player_response_continuation_v1"),
+  "new conditional-member compiler must refresh the owning strategy fingerprint");
+for (const unaffected of [
+  "external_player_script_request_bootstrap_v1",
+  "document_request_contract_mining_v2",
+  "document_request_contract_mining_v3",
+  "provider_session_bootstrap_replay_v1",
+  "media_response_shape_inference_v1",
+  "player_media_extractor_v1",
+  "chain_terminal_extractor_v1",
+]) {
+  assert.equal(generatorMaterial(generator, unaffected),
+    generatorMaterial(conditionalPreChange, unaffected),
+    "conditional-member-only code must not resurrect sibling negative memory: " + unaffected);
+}
+console.log("Brain conditional-member sibling fingerprint isolation passed");
+
 const literalArrayJoinNeedle = "function jsLiteralArrayJoin(expr,vars){";
 const rhsFallbackNeedle = 'if(c.newStrategyId==="player_response_continuation_v1"){var member=jsStaticLiteralMember(raw,vars,decls,source);';
 assert(generator.includes(rhsFallbackNeedle), "bounded same-origin RHS fallback absent");

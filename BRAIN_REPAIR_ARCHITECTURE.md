@@ -1,3 +1,7 @@
+## 2026-12-09 — Isolate a changed conditional URL compiler from unrelated Learning fingerprints
+
+The bounded conditional-member resolver runs only under `player_response_continuation_v1`, but its JavaScript helper source is included in the shared generated runtime for many profiles. When calculating a `strategyImplementationFingerprint`, canonicalize the four changes to `jsStaticConditionalValues` back to historical bytes for every *unaffected* sibling profile; the continuation profile retains the actual changed bytes and therefore a fresh fingerprint. This is not permission to discard or reset negative memory globally. Regression fixture compares the new and historical generator material on seven sibling strategies and proves only the owning strategy changes.
+
 ### Targeted Learning proposal isolation, not memory erasure (2026-12-08)
 
 A `--provider-filter` Learning run must distinguish **global durable
