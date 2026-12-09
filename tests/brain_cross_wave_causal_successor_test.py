@@ -277,6 +277,10 @@ with tempfile.TemporaryDirectory() as tmp:
         (DIAGNOSTICS, {**HINT, "proofAuthority": True}, HISTORY),
         (DIAGNOSTICS, {**HINT, "publicationAuthority": True}, HISTORY),
         (DIAGNOSTICS, HINT, {**HISTORY, "identity_contradictions_after": 1}),
+        # A stable nonzero contradiction is NOT safe merely because it did not increase.
+        (DIAGNOSTICS, HINT, {**HISTORY, "identity_contradictions_before": 3, "identity_contradictions_after": 3}),
+        # Even reduced-but-unresolved contradictions cannot certify identity safety.
+        (DIAGNOSTICS, HINT, {**HISTORY, "identity_contradictions_before": 3, "identity_contradictions_after": 1}),
     ]:
         other = seed(Path(tmp) / ("negative-" + str(len(str(altered_diagnostics)) + len(str(altered_hint)) + len(str(altered_history)))))
         other[PROVIDER]["candidate"]["brain_exploration_history"] = [altered_history]

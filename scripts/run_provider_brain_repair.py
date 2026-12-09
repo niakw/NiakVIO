@@ -261,7 +261,7 @@ def attach_cross_wave_player_script_followups(
                 continue
             before = event.get("identity_contradictions_before")
             after = event.get("identity_contradictions_after")
-            if type(before) is not int or type(after) is not int or before < 0 or after < 0 or after > before:
+            if type(before) is not int or type(after) is not int or before < 0 or after != 0:
                 continue
             matches.append(event)
         if len(matches) != 1:
