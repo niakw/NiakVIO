@@ -152,7 +152,8 @@ jobs:
                 manifest.json vf/manifest.json \
                 no-anime/manifest.json vf-no-anime/manifest.json \
                 engine_v2 scripts \
-                ':(exclude)scripts/merge_completed_fast_repair_experiments.py'; then
+                ':(exclude)scripts/merge_completed_fast_repair_experiments.py' \
+                ':(exclude)scripts/merge_stale_fast_repair_memory.py'; then
             echo "FIELD_FAST_COMPLETED_EXPERIMENT_IMPORT skipped=executable-or-provider-drift source=$SOURCE_SHA publication_authority=false"
             exit 0
           fi
