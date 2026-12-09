@@ -25,7 +25,7 @@ def safe_observation_recipes(value: Any) -> list[dict[str, Any]]:
         if not recipe:
             return []
         route = str(recipe.get("route") or "")
-        if re.search(r"https?://|\\|[\\r\\n]", route, re.I):
+        if "://" in route or "\\" in route or "\r" in route or "\n" in route:
             return []
         query = route.partition("?")[2]
         if any(runtime._SENSITIVE_REQUEST_KEY.search(key)
