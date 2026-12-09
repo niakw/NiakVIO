@@ -1,3 +1,8 @@
+## 2026-12-09 — Source-positive native replay runner plan gate: false test assertion corrected
+
+- Source-pinned workflow #48237027714 **started normally** after replacing nested reusable admission, but the `plan` job 148074542638 stopped in `tests/source_pinned_native_identity_replay_test.py` at line 107: `AssertionError: target_fixture:`. The *actual source compiler, real five-provider TMDB worklist, negative tampering fixtures and CLI invocation completed before the obsolete YAML assertion*. No provider/Android TV execution occurred.
+- Root cause: test retained `target_fixture:` / `target_providers:` anchor for old `workflow_call` YAML, whereas current graph sends JSON keys `target_fixture` and `target_providers` via REST `workflow_dispatch` with run ID. Corrected **test** to assert the current REST contract; bumped trigger version 4 to rerun same bounded five-source cohort. Never mark this as failed provider playback or a successful native repair.
+
 ## 2026-12-09 — Native source replay startup failure corrected at orchestration owner
 
 - First workflow #48236576830 and retry #48236792802 both `startup_failure`, zero jobs/check-runs and no provider runtime execution. Reusable workflow graph could not be admitted. This is an orchestration regression, not provider functionality; no negative provider memory from these runs.

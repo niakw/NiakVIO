@@ -101,7 +101,7 @@ for expected_fragment in (
     "native-corpus-device-targeted.yml",
     "return_run_details",
     "workflow_run_id",
-    "target_fixture:","matrix.fixture","target_providers:","matrix.provider",
+    "target_fixture","matrix.fixture","target_providers","matrix.provider",
     "FIELD_SOURCE_NATIVE_TERMINAL",
 ):
     assert expected_fragment in workflow,expected_fragment
