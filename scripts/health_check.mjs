@@ -190,6 +190,10 @@ function sanitizeStructuredError(value) {
 const BRAIN_CAUSAL_EVENT_KEYS = new Set([
   'external_script_candidates_found',
   'external_script_candidates_empty',
+  'observed_reader_html_selected',
+  'observed_reader_script_candidates',
+  'observed_reader_script_empty',
+  'observed_reader_bootstrap_docs',
   'external_script_tags_seen',
   'external_script_src_missing',
   'external_script_src_seen',

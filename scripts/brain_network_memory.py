@@ -22,6 +22,10 @@ _CONTINUATION_INTERNAL_FIELDS = (
     # Same-origin reader-script diagnostics are inert evidence, not proof.
     "playerExternalScriptCandidatesFoundCount",
     "playerExternalScriptCandidatesEmptyCount",
+    "playerObservedReaderHtmlSelectedCount",
+    "playerObservedReaderScriptCandidatesCount",
+    "playerObservedReaderScriptEmptyCount",
+    "playerObservedReaderBootstrapDocsCount",
     "playerExternalScriptTagsSeenCount",
     "playerExternalScriptSrcMissingCount",
     "playerExternalScriptSrcSeenCount",
@@ -135,6 +139,10 @@ _CONTINUATION_INTERNAL_FIELDS = (
 _CONTINUATION_INTERNAL_DELTA_FIELDS = (
     "playerExternalScriptCandidatesFoundDelta",
     "playerExternalScriptCandidatesEmptyDelta",
+    "playerObservedReaderHtmlSelectedDelta",
+    "playerObservedReaderScriptCandidatesDelta",
+    "playerObservedReaderScriptEmptyDelta",
+    "playerObservedReaderBootstrapDocsDelta",
     "playerExternalScriptTagsSeenDelta",
     "playerExternalScriptSrcMissingDelta",
     "playerExternalScriptSrcSeenDelta",

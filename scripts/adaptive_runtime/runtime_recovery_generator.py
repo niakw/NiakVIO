@@ -346,8 +346,8 @@ function observedReaderHtmlOwned(u){try{var a=new URL(s(u)),b=new URL(c.baseUrl)
 async function observedReaderScriptReplay(docs,q){
  var out=[],seen={},metaRow=null;
  for(var i=0;i<docs.length&&i<3&&out.length<c.maxEmbeds;i++){
-  var entry=docs[i];if(!entry||!observedReaderHtmlOwned(entry.url))continue;
-  var responses=await documentRequestBootstrap(entry.body,entry.url,q);
+  var entry=docs[i];if(!entry||!observedReaderHtmlOwned(entry.url))continue;brainCausal("observed_reader_html_selected");if(externalScriptUrls(entry.body,entry.url).length)brainCausal("observed_reader_script_candidates");else brainCausal("observed_reader_script_empty");
+  var responses=await documentRequestBootstrap(entry.body,entry.url,q);if(responses.length)brainCausal("observed_reader_bootstrap_docs");
   for(var j=0;j<responses.length&&j<6&&out.length<c.maxEmbeds;j++){
    var response=responses[j];if(!response||!response.url)continue;
    var proof=s(response.proof)||mediaProof(response.url,response.type,response.body,response.disposition);

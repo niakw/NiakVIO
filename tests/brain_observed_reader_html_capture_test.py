@@ -109,6 +109,10 @@ with tempfile.TemporaryDirectory() as td:
     assert len(posts) == 1 and posts[0]["method"] == "POST", new
     assert posts[0]["body"] == '{"media":"fixture-video"}', posts
     assert new["causal"].get("external_script_fetch_attempted", 0) >= 1, new
+    assert new["causal"].get("observed_reader_html_selected", 0) >= 1, new
+    assert new["causal"].get("observed_reader_script_candidates", 0) >= 1, new
+    assert new["causal"].get("observed_reader_script_empty", 0) == 0, new
+    assert new["causal"].get("observed_reader_bootstrap_docs", 0) >= 1, new
     assert new["causal"].get("external_script_request_executed", 0) >= 1, new
     assert not any("evil.example" in call["url"] or "/login" in call["url"]
                    for value in outputs.values() for call in value["calls"]), outputs
