@@ -15,7 +15,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from native_manifest_projection import active_provider_manifest
 from rotating_corpus import fixture_by_slug, canonical_lane
 from select_native_target_fixtures import (
-    select_with_retest, replay_positive_retest_fixtures, select,
+    select_with_retest, replay_positive_retest_fixtures,
+    replay_archived_positive_fixtures, select,
 )
 
 PROVIDERS = (
@@ -26,6 +27,7 @@ PROVIDERS = (
 def run() -> dict:
     report = json.loads((ROOT / "automation/provider-retest-latest.json").read_text())
     evidence = json.loads((ROOT / "automation/provider-retest-brain-evidence-latest.json").read_text())
+    archived = json.loads((ROOT / "automation/provider-retest-brain-evidence-history.json").read_text())
     raw = subprocess.check_output([
         sys.executable, str(ROOT / "scripts/rotating_corpus.py"),
         "select", "--lane", "all", "--count-per-lane", "2",
@@ -41,12 +43,18 @@ def run() -> dict:
         baseline = select(data, provider, rotating)
         selected, exact = select_with_retest(
             data, provider, rotating, location, report, evidence, root=ROOT,
+            retest_history=archived,
         )
         historical = replay_positive_retest_fixtures(
             data, provider, location, report, evidence,
             root=ROOT, historical_scheduling_only=True,
         )
         candidate = [x for x in historical if x in selected and x not in exact]
+        archived_candidates = [
+            x for x in replay_archived_positive_fixtures(
+                data, provider, location, archived, root=ROOT
+            ) if x in selected and x not in exact and x not in candidate
+        ]
         if selected[:len(exact)] != exact:
             raise ValueError(provider + ": exact current positives not first")
         if any(x not in selected for x in baseline):
@@ -62,6 +70,7 @@ def run() -> dict:
             "sourcePinned": True,
             "exactCurrentPositiveWorks": exact,
             "priorPositiveWorksForSchedulingOnly": candidate,
+            "archivedPositiveWorksForSchedulingOnly": archived_candidates,
             "independentRotatingWorks": baseline,
             "selectedCanonicalWorks": selected,
             "sourceIdentityOrNativeDecodeProven": False,
@@ -72,6 +81,7 @@ def run() -> dict:
         print("FIELD_NATIVE_POSITIVE_SCHEDULE"
               + f" provider={provider} exact={len(exact)}"
               + f" prior_works_only={len(candidate)}"
+              + f" archive_only={len(archived_candidates)}"
               + f" baseline={len(baseline)}"
               + f" selected={','.join(selected)}"
               + " historical_proof_reused=false native_playback_claim=false")
