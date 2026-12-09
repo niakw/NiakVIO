@@ -13,6 +13,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+from census_media_observation_history import retain_media_observation
+
 GOOD = "playable_verified"
 
 STATUS_META = {
@@ -148,10 +150,12 @@ def media_response_tier(row: dict[str, Any]) -> str:
     """
     if str(row.get("status") or "") == "DISABLED" or _lifecycle_disabled(row):
         return "DISABLED"
-    positive, _ = observed_media_lanes(
-        row.get("latestLaneVerdicts"), row.get("declaredLanes"),
-        row.get("currentVerifiedLanes"),
-    )
+    positive = row.get("mediaPositiveLanes")
+    if not isinstance(positive, list):
+        positive, _ = observed_media_lanes(
+            row.get("latestLaneVerdicts"), row.get("declaredLanes"),
+            row.get("currentVerifiedLanes"),
+        )
     if not positive:
         return "NO MEDIA OBSERVED"
     declared = {str(x).strip().casefold() for x in row.get("declaredLanes") or []}
@@ -210,7 +214,8 @@ def media_evidence_summary(rows: list[dict[str, Any]], enabled_provider_ids: set
     active = [row for row in non_disabled if row["provider"] in allowed]
     positive = sorted(row["provider"] for row in active if row.get("mediaPositiveLanes"))
     fresh = sorted(row["provider"] for row in active
-                   if row.get("mediaPositiveLanes") and row.get("testedThisRun") is True)
+                   if row.get("mediaLatestPositiveLanes") and row.get("testedThisRun") is True)
+    historical_only = sorted(set(positive) - set(fresh))
     pending = sorted(row["provider"] for row in active if row.get("identityPendingLanes"))
     full = sorted(row["provider"] for row in active if media_response_tier(row) == "FULL OK")
     partial = sorted(row["provider"] for row in active if media_response_tier(row) == "PARTIAL OK")
@@ -224,6 +229,10 @@ def media_evidence_summary(rows: list[dict[str, Any]], enabled_provider_ids: set
         "mediaIdentityPendingQueue": pending,
         "mediaPositiveCount": len(positive),
         "mediaPositiveFreshCount": len(fresh),
+        "mediaLatestSourcePositiveProviders": fresh,
+        "mediaLatestSourcePositiveCount": len(fresh),
+        "mediaHistoricalOnlyPositiveProviders": historical_only,
+        "mediaHistoricalOnlyPositiveCount": len(historical_only),
         "mediaResponseFullOkProviders": full,
         "mediaResponseFullOkCount": len(full),
         "mediaResponsePartialOkProviders": partial,
@@ -942,6 +951,9 @@ def build_status_rows(
     waf_browser_evidence: dict[str, Any] | None = None,
     authority_status: dict[str, Any] | None = None,
     current_catalogue_ids: set[str] | None = None,
+    media_history: dict[str, Any] | None = None,
+    observation_run_id: str = "",
+    observation_sha: str = "",
 ) -> list[dict[str, Any]]:
     history = history or {}
     baseline = baseline or {}
@@ -949,6 +961,13 @@ def build_status_rows(
     provider_overrides = provider_overrides or {}
     waf_browser_evidence = waf_browser_evidence or {}
     authority_status = authority_status or {}
+    media_seeds = (media_history or {}).get("providers")
+    media_seeds = media_seeds if isinstance(media_seeds, dict) else {}
+    baseline_rows = {
+        str(x.get("provider") or "").strip().casefold(): x
+        for x in baseline.get("providers") or []
+        if isinstance(x, dict) and x.get("provider")
+    }
     by: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in report.get("rows") or []:
         if not isinstance(row, dict):
@@ -1064,6 +1083,15 @@ def build_status_rows(
             "repairEligible": status_repair_eligible and authority["authorityRepairEligible"],
             "testedThisRun": True,
         })
+        retain_media_observation(
+            out[-1], observed_media_lanes,
+            previous=baseline_rows.get(provider),
+            seeded=media_seeds.get(provider),
+            census_run_id=observation_run_id,
+            census_sha=observation_sha,
+            previous_run_id=str(baseline.get("runId") or ""),
+            previous_sha=str(baseline.get("triggerSha") or ""),
+        )
         out[-1]["mediaResponseTier"] = media_response_tier(out[-1])
 
     # Retain prior rows only for identities still in the exact current
@@ -1143,6 +1171,13 @@ def build_status_rows(
             authority,
         )
         carried["testedThisRun"] = False
+        retain_media_observation(
+            carried, observed_media_lanes,
+            previous=previous,
+            seeded=media_seeds.get(provider),
+            previous_run_id=str(baseline.get("runId") or ""),
+            previous_sha=str(baseline.get("triggerSha") or ""),
+        )
         carried["mediaResponseTier"] = media_response_tier(carried)
         out.append(carried)
     return out
@@ -1214,6 +1249,7 @@ def render(
     authority_status: dict[str, Any] | None = None,
     current_catalogue_ids: set[str] | None = None,
     enabled_manifest_ids: set[str] | None = None,
+    media_history: dict[str, Any] | None = None,
 ) -> str:
     rows = build_status_rows(
         report,
@@ -1224,6 +1260,9 @@ def render(
         waf_browser_evidence,
         authority_status,
         current_catalogue_ids,
+        media_history,
+        str(run_id),
+        str(sha),
     )
     states = Counter(row["status"] for row in rows)
     media_summary = media_evidence_summary(rows, enabled_manifest_ids)
@@ -1293,8 +1332,10 @@ def render(
         *([attempt_notice] if (attempt_notice := repair_attempt_notice(historical_repair_attempt(baseline), str(run_id))) else []),
         f"Symptomatic providers: **{len(symptomatic)}** · automated repair queue: **{len(repair_queue)}** · lifecycle disabled: **{len(lifecycle_disabled_queue)}** · authority rediscovery: **{len(authority_rediscovery_queue)}** · harness mismatch: **{len(harness_mismatch_queue)}** · environment blocked: **{len(environment_blocked_queue)}**.",
         (
-            f"Production manifest-enabled providers with last-observed media: "
-            f"**{media_summary['mediaPositiveCount']}**; "
+            f"Production manifest-enabled providers with last-recorded media: "
+            f"**{media_summary['mediaPositiveCount']}** "
+            f"(latest-census positive **{media_summary['mediaLatestSourcePositiveCount']}**, "
+            f"historical-only **{media_summary['mediaHistoricalOnlyPositiveCount']}**); "
             f"identity proof pending: **{media_summary['mediaIdentityPendingCount']}**; "
             f"manifest-enabled FULL OK: **{media_summary['manifestEnabledFullOkCount']}**. "
             f"Non-disabled Census positives (including off-manifest): "
@@ -1385,6 +1426,7 @@ def main() -> int:
     parser.add_argument("--json-output", type=Path, default=None)
     parser.add_argument("--history", type=Path, default=Path("automation/provider-census-proof-history.json"))
     parser.add_argument("--baseline-status", type=Path, default=Path("automation/provider-census-status.json"))
+    parser.add_argument("--media-history", type=Path, default=Path("automation/provider-census-media-history.json"))
     parser.add_argument("--candidate-evidence", type=Path, default=Path("automation/provider-history-evidence-v1.json"))
     parser.add_argument("--repair-candidate-evidence", type=Path, default=Path("automation/provider-repair-candidate-evidence.json"))
     parser.add_argument("--provider-overrides", type=Path, default=Path("provider-overrides.json"))
@@ -1397,6 +1439,9 @@ def main() -> int:
     report = load(args.report)
     history = load(args.history) if args.history.is_file() else {}
     baseline = load(args.baseline_status) if args.baseline_status.is_file() else {}
+    media_history = load(args.media_history) if args.media_history.is_file() else {}
+    if media_history and media_history.get("schemaVersion") != 1:
+        raise ValueError("unrecognized historical media-response seed schema")
     # Recover lost display metadata from the already-persisted sibling summary.
     # An existing canonical Repair/FORCE attempt always takes precedence.
     summary_path = args.baseline_status.with_name("provider-fast-repair-summary.json")
@@ -1430,6 +1475,9 @@ def main() -> int:
         waf_browser_evidence,
         authority_status,
         current_catalogue_ids,
+        media_history,
+        str(args.run_id),
+        str(args.sha),
     )
     # A true all-current-source census must be an exact identity set, not a
     # historical 99+12 blend that makes CI green while retired sources remain
@@ -1463,6 +1511,7 @@ def main() -> int:
             authority_status=authority_status,
             current_catalogue_ids=current_catalogue_ids,
             enabled_manifest_ids=enabled_manifest_provider_ids(),
+            media_history=media_history,
         ),
         encoding="utf-8",
     )

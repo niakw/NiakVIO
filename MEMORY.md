@@ -1,3 +1,9 @@
+## 2026-12-09 — Census latest timeout must retain prior media-positive evidence
+
+- Source Census 48230449302 in Git snapshot 37aa7c6cb342c5b0919f808afc92bcd48f8dc758 showed 13 manifest-enabled transport positives (5 FULL OK, 8 PARTIAL OK); later Census 48272906863 showed 11 (5 FULL OK, 6 PARTIAL OK). Movix-FR and Nakios movie was playable_unverified/provider_returned_streams before timeout on identical published provider JS and four manifests. Neither run certifies native decoded frames.
+- General fix preserves explicit per-declared-lane source-pinned witnesses across fresh negative probes, while retaining the latest verdict and displaying fresh versus historical-only positive counts. The source-pinned archive contains all 15 Census-positive IDs / 22 lanes from that historical snapshot, including off-manifest entries which remain excluded from production.
+- Independent source-pinned TestBench old/red new/green still required. Fast Repair 48291950775 separate four-family campaign; no repair publication or native playback inferred from Census status projection. Certified media repairs newly validated: 0.
+
 ## 2026-12-09 — Repair scoped strategy fingerprint continuity after conditional member compiler evolution
 
 - Preceding bounded static-conditional URL fix on NiakVIO a9298f83 changed the shared `jsStaticConditionalValues` signature, branch resolver and invocation arguments outside the `NIAKVIO_PLAYER_RESPONSE_CONTINUATION` marker. Although code execution is continuation-only, `profileGeneratorFingerprintMaterial` would have treated all earlier sibling implementations as new. This could invalidate exhausted negative memory and induce many unnecessary Learning replays.

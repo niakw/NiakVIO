@@ -5,7 +5,10 @@ on:
     branches: [main]
     paths:
       - scripts/project_provider_census_media_status.py
+      - scripts/census_media_observation_history.py
       - scripts/render_provider_census_status.py
+      - automation/provider-census-media-history.json
+      - tests/provider_census_historical_media_attribution_test.py
       - scripts/render_provider_census_status_from_state.py
       - manifest.json
       - vf/manifest.json
@@ -36,7 +39,10 @@ jobs:
             scripts/render_provider_census_status.py
             scripts/render_provider_census_status_from_state.py
             scripts/project_provider_census_media_status.py
+            scripts/census_media_observation_history.py
             tests/provider_census_media_evidence_projection_test.py
+            tests/provider_census_historical_media_attribution_test.py
+            automation/provider-census-media-history.json
             automation/provider-census-status.json
             automation/provider-fast-repair-summary.json
             PROVIDER_CENSUS_STATUS.md
@@ -52,7 +58,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 tests/provider_census_media_evidence_projection_test.py
-          python3 -m py_compile scripts/project_provider_census_media_status.py
+          python3 tests/provider_census_historical_media_attribution_test.py
+          python3 -m py_compile scripts/project_provider_census_media_status.py scripts/census_media_observation_history.py
 
       - name: Project existing Census state without granting playback proof
         run: |

@@ -11,7 +11,8 @@ ALLOWED = frozenset({"PROVIDER_CENSUS_STATUS.md", "automation/provider-census-st
                      "ARCHITECTURE.md", "MEMORY.md"})
 DISPLAY_ROOT = frozenset({"mediaEvidence", "mediaPositiveProviders", "mediaIdentityPendingQueue"})
 DISPLAY_ROW = frozenset({"mediaResponseTier", "mediaPositiveLanes", "identityPendingLanes",
-                         "mediaEvidenceFresh"})
+                         "mediaEvidenceFresh", "mediaLatestPositiveLanes",
+                         "mediaLastObservedWitnesses"})
 STATUS = "automation/provider-census-status.json"
 
 

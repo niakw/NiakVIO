@@ -14,17 +14,19 @@ from pathlib import Path
 
 from render_provider_census_status import (
     enabled_manifest_provider_ids, media_evidence_summary, media_response_tier,
-    observed_media_lanes,
+    observed_media_lanes, retain_media_observation,
 )
 from render_provider_census_status_from_state import render
 
 
-def project(state: dict) -> dict:
+def project(state: dict, media_history: dict | None = None) -> dict:
     if state.get("schemaVersion") != 3:
         raise ValueError("unrecognized Census schema")
     rows = state.get("providers")
     if not isinstance(rows, list) or not rows:
         raise ValueError("Census has no providers")
+    seeds = (media_history or {}).get("providers")
+    seeds = seeds if isinstance(seeds, dict) else {}
     seen = set()
     for row in rows:
         if not isinstance(row, dict):
@@ -33,13 +35,15 @@ def project(state: dict) -> dict:
         if not provider or provider in seen:
             raise ValueError("Census provider IDs are missing or duplicated")
         seen.add(provider)
-        pos, pending = observed_media_lanes(
-            row.get("latestLaneVerdicts"), row.get("declaredLanes"),
-            row.get("currentVerifiedLanes")
+        retain_media_observation(
+            row, observed_media_lanes,
+            previous=dict(row),
+            seeded=seeds.get(provider),
+            census_run_id=str(state.get("runId") or ""),
+            census_sha=str(state.get("triggerSha") or ""),
+            previous_run_id=str(state.get("runId") or ""),
+            previous_sha=str(state.get("triggerSha") or ""),
         )
-        row["mediaPositiveLanes"] = pos
-        row["identityPendingLanes"] = pending
-        row["mediaEvidenceFresh"] = bool(pos and row.get("testedThisRun") is True)
         row["mediaResponseTier"] = media_response_tier(row)
     enabled = enabled_manifest_provider_ids()
     summary = media_evidence_summary(rows, enabled)
@@ -80,10 +84,14 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--status", type=Path, required=True)
     ap.add_argument("--markdown", type=Path, required=True)
+    ap.add_argument("--media-history", type=Path, default=Path("automation/provider-census-media-history.json"))
     args = ap.parse_args()
     state = json.loads(args.status.read_text(encoding="utf-8"))
     before = json.loads(json.dumps(state))
-    new = project(state)
+    media_history = json.loads(args.media_history.read_text(encoding="utf-8")) if args.media_history.is_file() else {}
+    if media_history and media_history.get("schemaVersion") != 1:
+        raise ValueError("unrecognized historical media-response seed schema")
+    new = project(state, media_history)
     for field in ("runId", "triggerSha", "counts", "repairQueue", "brainQueue",
                   "symptomaticProviders", "lastRepairAttempt"):
         if new.get(field) != before.get(field):
@@ -104,6 +112,8 @@ def main() -> int:
     print("FIELD_CENSUS_MEDIA_STATUS_PROJECTION "
           f"providers={len(new['providers'])} "
           f"last_observed_positive={summary['mediaPositiveCount']} "
+          f"latest_source_positive={summary['mediaLatestSourcePositiveCount']} "
+          f"historical_only_positive={summary['mediaHistoricalOnlyPositiveCount']} "
           f"census_nondisabled_positive={summary['censusNonDisabledMediaPositiveCount']} "
           f"manifest_full_ok={summary['manifestEnabledFullOkCount']} "
           f"source_census_positive={summary['mediaPositiveFreshCount']} "

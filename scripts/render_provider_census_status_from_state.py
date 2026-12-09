@@ -171,8 +171,8 @@ def render(state: dict[str, Any]) -> str:
         f"Media-response tier (manifest-enabled, last observed, NOT native playback): "
         f"**{media_evidence.get('mediaResponseFullOkCount', '?')} FULL OK** · "
         f"**{media_evidence.get('mediaResponsePartialOkCount', '?')} PARTIAL OK**; "
-        f"source-census tested media-positive **{media_evidence.get('mediaResponseFreshCount', '?')}** · "
-        f"carried media-positive **{media_evidence.get('mediaResponseCarriedCount', '?')}**. "
+        f"latest-census media-positive **{media_evidence.get('mediaLatestSourcePositiveCount', media_evidence.get('mediaResponseFreshCount', '?'))}** · "
+        f"historical-only media-positive **{media_evidence.get('mediaHistoricalOnlyPositiveCount', media_evidence.get('mediaResponseCarriedCount', '?'))}**. "
         f"Production manifest-enabled providers with last-observed media: "
         f"**{media_evidence.get('mediaPositiveCount')}**; "
         f"identity proof pending: **{media_evidence.get('mediaIdentityPendingCount')}**; "
@@ -266,10 +266,10 @@ def render(state: dict[str, Any]) -> str:
                 + str(media_evidence.get("mediaResponseFullOkCount", "?"))
                 + " FULL OK · "
                 + str(media_evidence.get("mediaResponsePartialOkCount", "?"))
-                + " PARTIAL OK**; census-tested media-positive **"
-                + str(media_evidence.get("mediaResponseFreshCount", "?"))
-                + "** · carried media-positive **"
-                + str(media_evidence.get("mediaResponseCarriedCount", "?"))
+                + " PARTIAL OK**; latest-census media-positive **"
+                + str(media_evidence.get("mediaLatestSourcePositiveCount", media_evidence.get("mediaResponseFreshCount", "?")))
+                + "** · historical-only media-positive **"
+                + str(media_evidence.get("mediaHistoricalOnlyPositiveCount", media_evidence.get("mediaResponseCarriedCount", "?")))
                 + "**. Repair diagnosis is reported separately."
             ]
             if media_evidence.get("scope") == "last-observed-production-manifest-active-provider-lanes"
@@ -297,8 +297,8 @@ def render(state: dict[str, Any]) -> str:
         "**Important:** browser/OkHttp reachability is transport evidence only. It never promotes playback status and never authorizes provider-code mutation by itself. "
         "Media-response PARTIAL OK reports at least one retained media response, including identity-pending or mixed-lane providers; it does not change the Repair diagnostic, currentVerifiedLanes, activation or native decoder proof.",
         "",
-        "| Provider | Status | Run | Declared lanes | Verified lanes | Media observed lanes | Identity pending lanes | Retained proof | Candidate proof | Route proof | Authority | Corpus progress | Evidence depth | Harness transport | Residential probe | Residential replay | Network differential | Latest lane verdicts | Dominant issue | Next action | Media response tier |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Provider | Status | Run | Declared lanes | Verified lanes | Media observed lanes | Identity pending lanes | Latest-census media lanes | Retained proof | Candidate proof | Route proof | Authority | Corpus progress | Evidence depth | Harness transport | Residential probe | Residential replay | Network differential | Latest lane verdicts | Dominant issue | Next action | Media response tier |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ])
     for row in providers:
         status = str(row.get("status") or "")
@@ -313,6 +313,7 @@ def render(state: dict[str, Any]) -> str:
             cell(joined(row.get("currentVerifiedLanes"))),
             cell(joined(row.get("mediaPositiveLanes"))),
             cell(joined(row.get("identityPendingLanes"))),
+            cell(joined(row.get("mediaLatestPositiveLanes"))),
             cell(joined(row.get("historicalProof"))),
             cell(joined(row.get("candidateProof"))),
             cell(joined(row.get("routeProof"))),
