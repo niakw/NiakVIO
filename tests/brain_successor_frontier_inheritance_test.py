@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory(prefix="brain-frontier-layers-") as directory:
     subprocess.run(["node","--check",str(path)],check=True,capture_output=True,timeout=20)
     probe="""
 const fs=require('fs'),vm=require('vm');
-const src=fs.readFileSync(process.argv[2],'utf8');
+const src=fs.readFileSync(process.argv[1],'utf8');
 const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortController,
   setTimeout,clearTimeout,Uint8Array,fetch:async()=>{throw Error('network forbidden')}};
 sandbox.globalThis=sandbox;
