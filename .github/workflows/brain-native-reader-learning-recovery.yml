@@ -1,0 +1,45 @@
+name: BRAIN - Recover Completed Native Reader Learning
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/triggers/brain-native-reader-learning-recovery.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: brain-native-reader-learning-recovery
+  cancel-in-progress: false
+
+jobs:
+  recover-native-learning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - name: Checkout trusted, exact NiakVIO Learning recovery source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Validate source-pinned, Learning-only recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/native_reader_learning_sync_recovery_test.py
+      - name: Import six completed official NuvioTV diagnoses into durable Learning memory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/recover_native_reader_learning_sync.py \
+            --repository "$GITHUB_REPOSITORY" \
+            --trigger .github/triggers/brain-native-reader-learning-recovery.json
