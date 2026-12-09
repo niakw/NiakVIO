@@ -64,6 +64,76 @@ assert mod.action_for_row(allwish_like,"none","waf_challenge")[0]=="learning"
 network_only={**allwish_like,"dominantIssue":"provider_network_exception"}
 assert mod.action_for_row(network_only,"none","network_exception")[0]=="learning"
 
+# Current-bytes media-positive siblings must not share a blanket extractor
+# mutation with a zero-media failure of the same nominal runtime family.
+mixed={
+    "status":"PROVIDER JS BROKEN","brainCheckRequired":True,
+    "declaredLanes":["movie","tv"],
+    "latestLaneVerdicts":[
+        "movie=playable_unverified/provider_returned_streams",
+        "tv=no_streams/provider_network_zero_result",
+    ],
+    "mediaPositiveLanes":["movie"],"identityPendingLanes":["movie"],
+    "currentVerifiedLanes":[],"testedThisRun":True,
+}
+assert mod.fresh_source_media_lanes(mixed)==(["movie"],["movie"],["tv"])
+assert mod.causal_scope_for_row(
+    "nakios",mixed,"chain","network_zero_result",dynamic_debt=None,
+    brain_required=True,authority_rediscovery=set(),environment_owned=set(),
+)[0]=="mixed-lane-learning"
+assert mod.causal_scope_for_row(
+    "movix-fr",{**mixed,"declaredLanes":["movie","tv","anime"]},"chain","network_zero_result",
+    dynamic_debt=None,brain_required=True,authority_rediscovery={"movix-fr"},
+    environment_owned=set(),
+)[0]=="mixed-lane-learning"
+assert mod.causal_scope_for_row(
+    "zone-streaming",{**mixed,"latestLaneVerdicts":[
+        "movie=timeout","tv=playable_unverified/provider_returned_streams",
+        "anime=timeout"],"mediaPositiveLanes":["tv"],"identityPendingLanes":["tv"],
+        "declaredLanes":["movie","tv","anime"]},"chain","timeout",
+    dynamic_debt=None,brain_required=True,authority_rediscovery={"zone-streaming"},
+    environment_owned=set(),
+)[0]=="mixed-lane-learning"
+assert mod.causal_scope_for_row(
+    "nakios",mixed,"chain","waf_challenge",dynamic_debt=None,
+    brain_required=True,authority_rediscovery=set(),environment_owned={"nakios"},
+)[0]=="harness-compatibility"
+assert mod.causal_scope_for_row(
+    "french-manga",{**mixed,"status":"CANDIDATE OK"},"lookup","provider_returned_streams",
+    dynamic_debt=None,brain_required=True,authority_rediscovery=set(),environment_owned=set(),
+)[0]=="candidate-replay"
+assert mod.fresh_source_media_lanes({**mixed,"testedThisRun":False})==([],[],["movie","tv"])
+assert mod.fresh_source_media_lanes({**mixed,"status":"DISABLED"})==([],[],["movie","tv"])
+assert mod.fresh_source_media_lanes({**mixed,"latestLaneVerdicts":[
+    "movie=wrong_content/provider_returned_wrong_content","tv=no_streams"
+]})==([],[],["movie","tv"])
+assert mod.fresh_source_media_lanes({**mixed,"mediaPositiveLanes":["tv"]})==([],[],["movie","tv"])
+proof_rows=[
+    {"provider":"nakios",**mixed},
+    {"provider":"purstream","status":"PROOF REFRESH REQUIRED","testedThisRun":True,
+     "declaredLanes":["movie","tv"],"currentVerifiedLanes":[],
+     "latestLaneVerdicts":["movie=playable_unverified/provider_returned_streams",
+                            "tv=playable_unverified/provider_returned_streams"],
+     "mediaPositiveLanes":["movie","tv"],"identityPendingLanes":["movie","tv"]},
+    {"provider":"neko-sama","status":"PROOF REFRESH REQUIRED","testedThisRun":True,
+     "declaredLanes":["anime"],"currentVerifiedLanes":[],
+     "latestLaneVerdicts":["anime=playable_unverified/provider_returned_streams"],
+     "mediaPositiveLanes":["anime"],"identityPendingLanes":["anime"]},
+    {"provider":"disabled","status":"DISABLED","testedThisRun":True,
+     "declaredLanes":["anime"],"currentVerifiedLanes":[],
+     "latestLaneVerdicts":["anime=playable_unverified/provider_returned_streams"],
+     "mediaPositiveLanes":["anime"],"identityPendingLanes":["anime"]},
+]
+families=mod.identity_proof_families(proof_rows,{}, {}, {"disabled"}, {"nakios","purstream","neko-sama","disabled"})
+assert len({pid for group in families for pid in group["providers"]})==3
+assert sum(len(group["tasks"]) for group in families)==4
+assert all(g["executionPolicy"]=="diagnostic-only-no-provider-mutation" and g["automaticPublicationAllowed"] is False for g in families)
+assert sorted({g["proofMode"] for g in families})==[
+    "episode-source-title-and-season-episode",
+    "movie-title-duration-with-independent-source-title",
+]
+assert not mod.identity_proof_families(proof_rows,{}, {}, {"disabled"}, set())
+
 
 # Environment ownership still outranks semantic depth. Domain/backend authority
 # rediscovery is advisory for read-only Brain diagnosis and must not monopolize

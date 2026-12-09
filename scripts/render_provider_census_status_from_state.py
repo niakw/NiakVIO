@@ -234,13 +234,15 @@ def render(state: dict[str, Any]) -> str:
     fresh_full = sum(row.get("testedThisRun") is True for row in full_rows)
     fresh_partial = sum(row.get("testedThisRun") is True for row in partial_rows)
     freshness_line = (
-        "Playback proof freshness (this census only): FULL tested **"
+        "Strict Repair identity-proof source freshness (not native playback): "
+        "FULL status rows source-tested **"
         + str(fresh_full) + "/" + str(len(full_rows))
-        + "** · PARTIAL tested **"
+        + "** · PARTIAL status rows source-tested **"
         + str(fresh_partial) + "/" + str(len(partial_rows))
-        + "**. Untested FULL/PARTIAL rows are **carried prior playback evidence**, "
-          "not a new playable-stream validation on this census SHA. "
-          "The independent availability check is not interchangeable with decoded playback proof."
+        + "**. These counts describe the **strict Repair status**, not the "
+          "independent media-response tiers above; all strict FULL/PARTIAL rows "
+          "not tested by this source are **carried historical identity evidence**. "
+          "No network-source count is proof of correct native decoded playback."
     )
 
     superseded_notice = (

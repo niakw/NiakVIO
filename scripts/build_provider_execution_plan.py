@@ -114,6 +114,17 @@ def lane_for(group:dict[str,Any], *, authority_qualified:bool=False)->dict[str,A
     scope=str(group.get("repairScope") or "learning")
     transport=str(group.get("transportSignature") or "not-applicable")
 
+    if scope=="mixed-lane-learning":
+        return {
+            "owner":"BRAIN_LEARNING",
+            "lane":"BRAIN_LEARNING",
+            "workflow":"brain-learning-lab.yml",
+            "dispatchAllowed":True,
+            "mutatesProduction":False,
+            "fallbackLane":None,
+            "decision":"fresh media-positive lanes are protected; isolate missing categories by evidence and require strict official-native/source identity proof before any provider-wide candidate mutation",
+            "applicationBlocker":"do not rewrite current playable lanes while repairing other categories",
+        }
     if scope=="variant-coverage":
         return {
             "owner":"BRAIN_LEARNING",

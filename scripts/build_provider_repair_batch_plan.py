@@ -119,6 +119,89 @@ def action_for_row(row:dict[str,Any], depth:str, issue:str)->tuple[str,str]:
         )
     return action_for(status,depth,issue)
 
+def fresh_source_media_lanes(row:dict[str,Any])->tuple[list[str],list[str],list[str]]:
+    """Only explicit media observations from THIS source run protect a lane.
+
+    A retained old positive must not suppress a new failed source probe. The
+    status projection is diagnostic-only; it cannot invent positive lanes.
+    """
+    declared={cid(x) for x in row.get("declaredLanes") or [] if cid(x) in {"movie","tv","anime"}}
+    if not declared or row.get("testedThisRun") is not True:
+        return [],[],sorted(declared)
+    if str(row.get("status") or "").upper()=="DISABLED":
+        return [],[],sorted(declared)
+    observed=set()
+    pending=set()
+    for entry in row.get("latestLaneVerdicts") or []:
+        if not isinstance(entry,str) or "=" not in entry:
+            continue
+        lane, _, raw=entry.partition("=")
+        lane=cid(lane)
+        verdict=raw.strip().split("/",1)[0].strip().casefold()
+        if lane in declared and verdict in {"ok","playable_verified","playable_unverified"}:
+            observed.add(lane)
+            if verdict=="playable_unverified":
+                pending.add(lane)
+    if isinstance(row.get("mediaPositiveLanes"),list):
+        observed &= {cid(x) for x in row["mediaPositiveLanes"]}
+    if isinstance(row.get("identityPendingLanes"),list):
+        pending &= {cid(x) for x in row["identityPendingLanes"]}
+    verified={cid(x) for x in row.get("currentVerifiedLanes") or []}
+    pending=(pending & observed)-verified
+    return sorted(observed),sorted(pending),sorted(declared-observed)
+
+
+def identity_proof_families(rows:list[dict[str,Any]], patches:dict, caps:dict,
+                            disabled_ids:set[str], allowed_fresh:set[str]|None)->list[dict[str,Any]]:
+    """A read-only, family-scoped queue for positive media without identity.
+
+    It is intentionally separate from Repair groups and is NEVER a provider
+    mutation, publication, native decode or proof of the right film/episode.
+    """
+    buckets:dict[tuple[str,str,str,str],list[dict[str,Any]]]=defaultdict(list)
+    for row in rows:
+        if not isinstance(row,dict):
+            continue
+        provider=cid(row.get("provider"))
+        if not provider or provider in disabled_ids:
+            continue
+        if allowed_fresh is not None and provider not in allowed_fresh:
+            continue
+        observed,pending,missing=fresh_source_media_lanes(row)
+        if not observed or not pending:
+            continue
+        patch=patches.get(provider) if isinstance(patches.get(provider),dict) else {}
+        cap=caps.get(provider) if isinstance(caps.get(provider),dict) else {}
+        family=scalar(patch.get("source_runtime_family") or patch.get("runtime_family") or patch.get("capability") or cap.get("strategy"))
+        strategy=scalar(cap.get("strategy") or patch.get("capability"))
+        for lane in pending:
+            mode="movie-title-duration-with-independent-source-title" if lane=="movie" else "episode-source-title-and-season-episode"
+            buckets[(lane,mode,strategy,family)].append({
+                "provider":provider, "lane":lane,
+                "protectedMediaLanes":observed,
+                "missingMediaLanes":missing,
+                "requiredEvidence":(
+                    "independent original title/year plus complete native measured duration with 10/20-percent tiers; contradictory title or incomplete HLS cannot pass"
+                    if lane=="movie" else
+                    "independent provider-owned source title and exact season/episode, plus official NuvioTV moving-scene/decoder evidence; duration alone cannot pass"
+                ),
+            })
+    return [{
+        "familyId":"|".join(key),
+        "lane":key[0],
+        "proofMode":key[1],
+        "capabilityStrategy":key[2],
+        "runtimeFamily":key[3],
+        "providerCount":len(members),
+        "providers":sorted(member["provider"] for member in members),
+        "tasks":sorted(members,key=lambda member:member["provider"]),
+        "executionPolicy":"diagnostic-only-no-provider-mutation",
+        "sourceIdentityRequired":True,
+        "officialNativeDecoderRequired":True,
+        "automaticPublicationAllowed":False,
+    } for key,members in sorted(buckets.items())]
+
+
 def causal_scope_for_row(
     provider:str,
     row:dict[str,Any],
@@ -134,6 +217,12 @@ def causal_scope_for_row(
         return (
             "harness-compatibility",
             "current census assigns transport/harness ownership; compare browser/native/residential transport before any provider mutation",
+        )
+    fresh_positive, _fresh_identity_pending, fresh_missing=fresh_source_media_lanes(row)
+    if brain_required and fresh_positive and fresh_missing and row.get("status")!="CANDIDATE OK":
+        return (
+            "mixed-lane-learning",
+            "source-current terminal media exists on protected lanes; diagnose ONLY missing lanes through Brain read-only family learning, retain independent identity proof debt and prohibit broad provider mutation",
         )
     if provider in authority_rediscovery:
         observed_scope, _observed_reason = action_for_row(row, depth, issue)
@@ -246,6 +335,13 @@ def main()->int:
     caps=overrides.get("provider_capabilities") if isinstance(overrides.get("provider_capabilities"),dict) else {}
     groups:dict[tuple[str,...],list[dict[str,Any]]]=defaultdict(list)
     rows=status.get("providers") if isinstance(status.get("providers"),list) else []
+    media_summary=status.get("mediaEvidence") if isinstance(status.get("mediaEvidence"),dict) else {}
+    allowed_fresh=(
+        {cid(x) for x in media_summary.get("mediaPositiveFreshProviders") or []}
+        if media_summary.get("productionManifestFiltered") is True
+        else None
+    )
+    proof_families=identity_proof_families(rows,patches,caps,disabled_ids,allowed_fresh)
     for row in rows:
         if not isinstance(row,dict):
             continue
@@ -300,6 +396,9 @@ def main()->int:
             "harnessTransportClass":scalar(row.get("harnessTransportClass"), "not-applicable"),
             "declaredLanes":row.get("declaredLanes") or [],
             "currentVerifiedLanes":row.get("currentVerifiedLanes") or [],
+            "freshMediaProtectedLanes":fresh_source_media_lanes(row)[0],
+            "freshMissingMediaLanes":fresh_source_media_lanes(row)[2],
+            "freshIdentityPendingLanes":fresh_source_media_lanes(row)[1],
             "action":action,
             "selectionAuthority":(
                 "provider-census-sharded-latest.json:dynamic-variant-debt"
@@ -360,6 +459,12 @@ def main()->int:
             "transportSignature":transport_signature,
             "providerCount":len(providers),
             "providers":providers,
+            "freshMediaProtection":{
+                member["provider"]:{"protectedLanes":member["freshMediaProtectedLanes"],
+                                    "missingLanes":member["freshMissingMediaLanes"],
+                                    "identityPendingLanes":member["freshIdentityPendingLanes"]}
+                for member in members if member["freshMediaProtectedLanes"]
+            },
             "action":action,
             "selectionAuthorities":authorities,
             "dynamicVariantProviders":dynamic_members,
@@ -372,6 +477,10 @@ def main()->int:
         "sourceRunId":status.get("runId"),
         "sourceTriggerSha":status.get("triggerSha"),
         "unresolvedProviderCount":sum(x["providerCount"] for x in out_groups),
+        "identityProofProviderCount":len({pid for family in proof_families for pid in family["providers"]}),
+        "identityProofLaneCount":sum(len(family["tasks"]) for family in proof_families),
+        "identityProofFamilyCount":len(proof_families),
+        "identityProofFamilies":proof_families,
         "dynamicVariantProviderCount":len(completeness_debt),
         "dynamicVariantProviders":sorted(completeness_debt),
         "lifecycleSuppressedDynamicProviders":disabled_dynamic,
@@ -383,12 +492,14 @@ def main()->int:
             "liveProbeConcurrency":"audit_provider_quick_yield ThreadPool",
             "fixturePolicy":"adaptive rotating corpus per lane",
             "providerLocalRepair":"exception path only",
+            "identityProof":"read-only independent source/native proof; never provider mutation or publication",
+            "mixedMediaLanes":"Brain Learning must protect current media-positive lanes and isolate missing lanes",
         },
         "groups":out_groups,
     }
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"PROVIDER_REPAIR_BATCH_PLAN_OK providers={payload['unresolvedProviderCount']} groups={payload['groupCount']}")
+    print(f"PROVIDER_REPAIR_BATCH_PLAN_OK providers={payload['unresolvedProviderCount']} groups={payload['groupCount']} identity_proof_providers={payload['identityProofProviderCount']} identity_proof_lanes={payload['identityProofLaneCount']} identity_families={payload['identityProofFamilyCount']}")
     return 0
 
 if __name__=="__main__":
