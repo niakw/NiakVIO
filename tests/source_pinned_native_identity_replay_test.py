@@ -37,15 +37,40 @@ if str(status.get("runId"))!=str(trigger.get("sourceCensusRunId")):
 
 plan=mod.compile_targets(status,source,trigger,overrides,raw_path)
 expected={
-    ("nakios","movie"):"mon-ninja-et-moi-3",
-    ("movix-fr","movie"):"health-movie-577922",
-    ("zone-streaming","tv"):"the-queen-s-gambit-2020-s01e01",
-    ("neko-sama","anime"):"high-school-of-the-dead-2010-s01e01",
-    ("papadustream","tv"):"health-tv-1396-s1e1",
+    ("french-manga","anime"):"health-anime-95479-s1e1",
+    ("kurage","anime"):"health-anime-1429-s1e1",
+    ("purstream","movie"):"health-movie-157336",
+    ("purstream","tv"):"health-tv-1396-s1e1",
+    ("papadustream","anime"):"health-anime-95479-s1e1",
+    ("papadustream","movie"):"health-movie-157336",
 }
 actual={(r["provider"],r["lane"]):r["fixture"] for r in plan["tasks"]}
 assert actual==expected,(actual,expected)
-assert plan["taskCount"]==5 and plan["providerCount"]==5
+assert plan["taskCount"]==6 and plan["providerCount"]==4
+
+# The first (already dispatched) native cohort and this nonoverlapping cohort
+# cover ALL eleven real source media-positive identity debt lanes. They cannot
+# accidentally replay a prior provider/lane and count it as wider coverage.
+first_cohort={
+    ("nakios","movie"),("movix-fr","movie"),("zone-streaming","tv"),
+    ("neko-sama","anime"),("papadustream","tv"),
+}
+positive_rows={
+    str(row["provider"]).strip().casefold().replace("_","-"):row
+    for row in status.get("providers") or [] if isinstance(row,dict)
+}
+fresh=set((status.get("mediaEvidence") or {}).get("mediaPositiveFreshProviders") or [])
+all_pending={
+    (p,task["lane"])
+    for family in mod.identity_proof_families(
+        list(positive_rows.values()),overrides.get("provider_patches") or {},
+        overrides.get("provider_capabilities") or {},set(),fresh)
+    for task in family["tasks"]
+    for p in (task["provider"],)
+}
+assert set(actual).isdisjoint(first_cohort)
+assert set(actual)|first_cohort==all_pending,(set(actual)|first_cohort,all_pending)
+assert len(all_pending)==11 and len({p for p,_ in all_pending})==8
 assert plan["nativeDecodedCount"] is None
 assert plan["proofAuthority"] is False
 assert plan["publicationAuthority"] is False
@@ -64,7 +89,7 @@ assert_refused(state={**status,"mediaEvidence":{
     **status["mediaEvidence"],"mediaPositiveFreshProviders":["castle"]}})
 for bad_status in ("wrong_content","no_streams","playable_verified"):
     cloned=copy.deepcopy(source)
-    raw=next(x for x in cloned["rows"] if x.get("provider_id")=="nakios"
+    raw=next(x for x in cloned["rows"] if x.get("provider_id")=="purstream"
              and x.get("semantic_type")=="movie")
     raw["status"]=bad_status
     assert_refused(raw=cloned)
@@ -75,7 +100,7 @@ for field,value in (("title","Wrong movie"),("tmdbId","0")):
     raw["samples"][0]["fixture"][field]=value
     assert_refused(raw=cloned)
 cloned=copy.deepcopy(source)
-raw=next(x for x in cloned["rows"] if x.get("provider_id")=="nakios"
+raw=next(x for x in cloned["rows"] if x.get("provider_id")=="purstream"
          and x.get("semantic_type")=="movie")
 raw["samples"][0]["status"]="no_streams"
 assert_refused(raw=cloned)
@@ -110,6 +135,6 @@ assert 'if event == "push" and not str(os.environ.get("INPUT_SOURCE_SHA") or "")
 assert "inputs.target_providers || 'all'" in native
 assert "inputs.target_fixture || 'all'" in native
 print("FIELD_SOURCE_PINNED_NATIVE_IDENTITY_TEST_OK"
-      " source_real=true providers=5 tasks=5 lanes=3"
+      " source_real=true providers=4 tasks=6 lanes=3"
       " missing_slug_resolved=true forged_or_stale_rejected=true"
       " native_certifications=0")
