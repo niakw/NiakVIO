@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Real-family shape: one generated candidate crosses player and script frontiers.
+
+2016-12-08 source-pinned official Learning 48189603779 (Frenchstream) and
+48189619317 (Neobam) supplied exact executed, sanitized CPU evidence.
+These fixtures encode only safe counts/enums, never signed URLs or playback.
+"""
+import copy
+import importlib.util
+import sys
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+spec=importlib.util.spec_from_file_location("brain_cross_stage_causal",
+    ROOT/"scripts/brain_causal_followup.py")
+mod=importlib.util.module_from_spec(spec)
+assert spec and spec.loader
+spec.loader.exec_module(mod)
+
+def executed_script(provider,previous,rank,request_count,script_count,script_resources):
+    return {
+        "providerId":provider, "profile":"external_player_script_request_bootstrap_v1",
+        "failureClass":"media_extraction_gap",
+        "parentArtifactSha256":"a"*64,
+        "executionObserved":True,
+        "causalExerciseObserved":True,
+        "lastOutcome":"exploration_progress_nonpublishable",
+        "lastSeenAt":"2026-12-09T00:00:00Z",
+        "lastExecutionEvidence":{
+            "identityContradictionsBefore":0,
+            "identityContradictionsAfter":0,
+        },
+        "networkExecutionSummary":{
+            "deepestStage":"player","providerRequestCount":request_count,
+            "successfulProviderRequestCount":request_count-1,
+            "successfulPlayerResponseCount":4,
+            "responseKinds":["html"],"playerScriptResourceCount":script_resources,
+            "playerScriptResourceOrigins":["cross_origin","same_origin"],
+            "playerScriptResourceLocations":["src_attribute"],
+            "externalScriptBootstrapRequestCount":script_count,
+            "externalScriptBootstrapStatusBuckets":{"2xx":script_count,"4xx":0},
+            "externalScriptBootstrapResponseKinds":["html"],
+            "playerContinuationRequestCount":0,
+        },
+        "networkExecutionDelta":{
+            "parentDeepestStage":previous,
+            "candidateDeepestStage":"player",
+            "stageAdvanced":True,"stageRankDelta":rank,
+            "externalScriptBootstrapRequestDelta":script_count,
+            "playerContinuationRequestDelta":0,
+        },
+    }
+
+families=[
+    ("frenchstream","search",3,42,3,12),
+    ("neobam","content_lookup",2,40,7,4),
+]
+for provider,previous,rank,request_count,script_count,script_resources in families:
+    entry=executed_script(provider,previous,rank,request_count,script_count,script_resources)
+    decision=mod.player_response_followup([entry],provider)
+    assert decision is not None,provider
+    assert decision["profile"]=="player_response_continuation_v1",decision
+    assert decision["sourceProfile"]=="external_player_script_request_bootstrap_v1"
+    assert decision["reason"]=="external_player_script_http_2xx_without_executed_continuation"
+    assert decision["externalScriptBootstrapTwoXxCount"]==script_count
+    assert decision["playerContinuationRequestCount"]==0
+    assert decision["proofAuthority"] is False
+    assert decision["publicationAuthority"] is False
+    assert "http://" not in repr(decision) and "https://" not in repr(decision)
+    for name,change in [
+        ("unknown-source-stage",lambda e:e["networkExecutionDelta"].update(parentDeepestStage="unknown")),
+        ("stage-not-advanced",lambda e:e["networkExecutionDelta"].update(stageAdvanced=False)),
+        ("invalid-stage-rank",lambda e:e["networkExecutionDelta"].update(stageRankDelta=0)),
+        ("boolean-stage-rank",lambda e:e["networkExecutionDelta"].update(stageRankDelta=True)),
+        ("no-script-response",lambda e:e["networkExecutionSummary"]["externalScriptBootstrapStatusBuckets"].update({"2xx":0})),
+        ("no-script-request",lambda e:e["networkExecutionSummary"].update(externalScriptBootstrapRequestCount=0)),
+        ("no-script-delta",lambda e:e["networkExecutionDelta"].update(externalScriptBootstrapRequestDelta=0)),
+        ("no-script-response-kind",lambda e:e["networkExecutionSummary"].update(externalScriptBootstrapResponseKinds=[])),
+        ("inappropriate-media-kind",lambda e:e["networkExecutionSummary"].update(externalScriptBootstrapResponseKinds=["media"])),
+        ("no-same-origin",lambda e:e["networkExecutionSummary"].update(playerScriptResourceOrigins=["cross_origin"])),
+        ("no-src-attribute",lambda e:e["networkExecutionSummary"].update(playerScriptResourceLocations=[])),
+        ("player-unobserved",lambda e:e["networkExecutionSummary"].update(successfulPlayerResponseCount=0)),
+        ("identity-contradiction",lambda e:e["lastExecutionEvidence"].update(identityContradictionsAfter=1)),
+        ("unexecuted",lambda e:e.update(executionObserved=False)),
+        ("causal-not-exercised",lambda e:e.update(causalExerciseObserved=False)),
+        ("wrong-parent",lambda e:e.update(parentArtifactSha256="")),
+        ("already-continued",lambda e:e["networkExecutionSummary"].update(playerContinuationRequestCount=1)),
+    ]:
+        invalid=copy.deepcopy(entry)
+        change(invalid)
+        choice=mod.player_response_followup([invalid],provider)
+        assert not choice or choice["profile"]!="player_response_continuation_v1",(provider,name,choice)
+    assert mod.player_response_followup([entry],"unrelated-provider") is None
+    consumed={
+        **entry,"profile":"player_response_continuation_v1",
+        "lastSeenAt":"2026-12-09T01:00:00Z",
+    }
+    choice=mod.player_response_followup([entry,consumed],provider)
+    assert not choice or choice["profile"]!="player_response_continuation_v1",(provider,choice)
+    # A same-stage player plus impossible stageAdvanced is still excluded.
+    invalid=copy.deepcopy(entry)
+    invalid["networkExecutionDelta"]["parentDeepestStage"]="player"
+    assert mod.player_response_followup([invalid],provider) is None
+print("BRAIN_CROSS_STAGE_SCRIPT_CONTINUATION_OK real_family_shapes=2 "
+      "poisoned_controls=34 source_scoped=true no_url_leak=true "
+      "playback_certified=false provider_repairs=0")

@@ -222,8 +222,25 @@ def _external_script_continuation_followup(
         ):
             continue
         if (str(summary.get("deepestStage") or "") != "player"
-                or str(delta.get("candidateDeepestStage") or "") != "player"
-                or str(delta.get("parentDeepestStage") or "") != "player"):
+                or str(delta.get("candidateDeepestStage") or "") != "player"):
+            continue
+        parent_stage = str(delta.get("parentDeepestStage") or "")
+        if parent_stage == "player":
+            # Preserve the old same-stage contract: an unrelated new-stage
+            # signal cannot be used to manufacture a continuation.
+            if delta.get("stageAdvanced") is True:
+                continue
+        elif parent_stage in {"none", "search", "content_lookup", "detail", "episode"}:
+            # One Brain-generated candidate can first reach the player AND
+            # successfully bootstrap its external same-origin scripts. This
+            # crosses two causal frontiers in a single execution; the older
+            # rule silently discarded the second, source-executed witness.
+            # Require a positive, exact ranked stage advance rather than
+            # deducing it from 2xx or merely counting provider requests.
+            if (delta.get("stageAdvanced") is not True
+                    or (_stage_rank_delta(delta.get("stageRankDelta")) or 0) <= 0):
+                continue
+        else:
             continue
         if _bounded_int(summary.get("successfulProviderRequestCount")) <= 0:
             continue
@@ -257,8 +274,9 @@ def _external_script_continuation_followup(
         if (_bounded_int(summary.get("playerContinuationRequestCount")) > 0
                 or _bounded_int(delta.get("playerContinuationRequestDelta")) > 0):
             continue
-        if delta.get("stageAdvanced") is True:
-            continue
+        # Stage-advance ownership is checked above. A real earlier player
+        # frontier can coexist with a *new* script-fetch frontier in the same
+        # execution, but scripts require all the independent guards above.
         scripts.append((stamp, index, row))
     for stamp, index, source in sorted(scripts, reverse=True):
         parent = str(source.get("parentArtifactSha256") or "").strip().casefold()
