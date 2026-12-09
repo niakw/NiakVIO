@@ -42,11 +42,17 @@ const source=fs.readFileSync(process.argv[2],'utf8'),mode=process.argv[3]||'owne
 const calls=[],causal={};
 function response(url,type,body,status=200){
  const headers={get:k=>k.toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]};
- return {ok:status>=200&&status<300,status,url,headers,
+ const raw=new TextEncoder().encode(String(body));
+ const stream=(mode==='streaming-oversize'&&url==='https://provider.example/r/7ffb')?
+  {getReader(){let offset=0;return {
+   async read(){if(offset>=raw.length)return {done:true,value:undefined};const value=raw.subarray(offset,Math.min(raw.length,offset+4096));offset+=value.byteLength;return {done:false,value}},
+   cancel(){return Promise.resolve()},releaseLock(){}
+  }}}:undefined;
+ return {ok:status>=200&&status<300,status,url,headers,body:stream,
   text:async()=>String(body),json:async()=>JSON.parse(String(body)),
   clone(){return response(url,type,body,status)}};
 }
-const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortController,
+const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortController,TextDecoder,
  setTimeout,clearTimeout,fetch:async(input,init={})=>{
   const url=String(input),method=String(init.method||'GET'),body=String(init.body||'');
   calls.push({url,method,body,redirect:init.redirect});
@@ -56,8 +62,12 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
    '<html><script src="/assets/vendor-'+url.slice(-1)+'.js"></script></html>');
   if(/^https:\/\/provider\.example\/assets\/vendor-[123]\.js$/.test(url))return response(url,'application/javascript',
    'const unrelatedLibrary=true;');
-  if(url==='https://provider.example/r/7ffb')return response(url,'text/html',
-   '<html><script src="'+(mode==='foreign'?'https://evil.example/tracker.js':'/assets/source-reader.js')+'"></script></html>');
+  if(url==='https://provider.example/r/7ffb'){
+   const tag='<html><script src="'+(mode==='foreign'?'https://evil.example/tracker.js':'/assets/source-reader.js')+'"></script></html>';
+   const html=(mode==='oversize'||mode==='streaming-oversize')?tag+'Z'.repeat(160000):
+      mode==='late-script'?'Z'.repeat(140000)+tag:tag;
+   return response(url,'text/html',html);
+  }
   if(url==='https://provider.example/assets/source-reader.js')return response(url,'application/javascript',
    'const path="/api/source";fetch(path,{method:"POST",body:JSON.stringify({media:"fixture-video"})});fetch("/login");fetch("https://evil.example/private");');
   if(url==='https://provider.example/api/source'){
@@ -87,7 +97,7 @@ with tempfile.TemporaryDirectory() as td:
         assert "fixture-video" not in source
         module = folder / (profile + ".cjs")
         module.write_text(source, encoding="utf-8")
-        for mode in ("owned", "foreign"):
+        for mode in ("owned", "foreign", "oversize", "streaming-oversize", "late-script"):
             result = subprocess.run(
                 ["node", str(runner_path), str(module), mode],
                 cwd=ROOT, capture_output=True, text=True, timeout=30,
@@ -97,11 +107,18 @@ with tempfile.TemporaryDirectory() as td:
     old = outputs["document_request_contract_mining_v2", "owned"]
     new = outputs["external_player_script_request_bootstrap_v1", "owned"]
     blocked = outputs["external_player_script_request_bootstrap_v1", "foreign"]
+    oversized = outputs["external_player_script_request_bootstrap_v1", "oversize"]
+    streaming = outputs["external_player_script_request_bootstrap_v1", "streaming-oversize"]
+    late = outputs["external_player_script_request_bootstrap_v1", "late-script"]
     terminal = "https://media.example/token/opaque"
     assert not any(row.get("url") == terminal for row in old["rows"]), old
     assert len([row for row in new["rows"]
                 if row.get("url") == terminal and row.get("isDirect")]) == 1, new
     assert not any(row.get("url") == terminal for row in blocked["rows"]), blocked
+    assert any(row.get("url") == terminal and row.get("isDirect") for row in oversized["rows"]), oversized
+    assert any(row.get("url") == terminal and row.get("isDirect") for row in streaming["rows"]), streaming
+    assert not any(row.get("url") == terminal for row in late["rows"]), late
+    assert oversized["causal"].get("observed_reader_html_selected", 0) >= 1, oversized
     assert len([call for call in new["calls"]
                 if call["url"] == "https://provider.example/assets/source-reader.js"]) == 1, new
     posts = [call for call in new["calls"]

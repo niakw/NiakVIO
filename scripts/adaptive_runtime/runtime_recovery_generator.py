@@ -342,6 +342,32 @@ else
    Capture only bounded HTML via clone() during the original getStreams call,
    and compile same-origin static requests after the native reader has failed.
    No remote script is evaluated and no page body survives this invocation. */
+/* Bounded reader HTML prefix: unlike rejecting >128 KiB pages outright,
+   inspect the same first 128 KiB that the worker's responseStructure sees.
+   Do not evaluate remote scripts, persist response bodies or consume the
+   original response stream. Stream reading is bounded even for huge pages. */
+async function observedReaderHtmlPrefix(response){
+ var clone=response.clone(),limit=131072;
+ if(clone.body&&typeof clone.body.getReader==="function"&&typeof TextDecoder==="function"){
+  var reader=clone.body.getReader(),decoder=new TextDecoder(),out="",bytes=0;
+  try{
+   while(bytes<limit){
+    var part=await reader.read();if(!part||part.done)break;
+    var chunk=part.value;if(!chunk||!chunk.byteLength)continue;
+    var take=Math.min(chunk.byteLength,limit-bytes);
+    out+=decoder.decode(chunk.subarray(0,take),{stream:true});
+    bytes+=take;
+    if(take<chunk.byteLength)break;
+   }
+   out+=decoder.decode();
+  }finally{
+   try{var cancelled=reader.cancel();if(cancelled&&typeof cancelled.catch==="function")cancelled.catch(function(){})}catch(_e){}
+   try{reader.releaseLock()}catch(_e){}
+  }
+  return out;
+ }
+ var text=await clone.text();return typeof text==="string"?text.slice(0,limit):""
+}
 function observedReaderHtmlOwned(u){try{var a=new URL(s(u)),b=new URL(c.baseUrl);return (a.origin===b.origin||c.endpointOrigins.indexOf(a.origin)>=0)&&externalScriptOwned(a.toString(),a.toString())}catch(_e){return false}}
 async function observedReaderScriptReplay(docs,q){
  var out=[],seen={},metaRow=null;
@@ -365,18 +391,18 @@ async function observedReaderScriptReplay(docs,q){
  }
  return unique(out).slice(0,c.maxEmbeds)
 }
-function install(o,k){if(!o||typeof o[k]!=="function")return false;var depth=o[k].__nuvioAdaptive?Number(o[k].__nuvioAdaptiveDepth||1):0;if(depth&&(!c.retainVerifiedPredecessor||depth!==1))return false;var old=o[k];var w=async function(){var native=[],captured=[],capturedSeen={},runtimeDocs=[],observedReaderHtml=[],observedReaderHtmlSeen={},observedReaderHtmlScanned=0,originalFetch=g.fetch,self=this,callArgs=arguments;if(typeof originalFetch==="function")g.fetch=async function(input,init){var u=inputUrl(input),ref=requestHeader(init,"referer")||c.baseUrl+"/",captureKey=u+"|"+ref;if(captureCandidate(u)&&!capturedSeen[captureKey]){capturedSeen[captureKey]=1;captured.push({url:u,referer:ref})}var response=await originalFetch.apply(this,arguments);
-if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="function"&&observedReaderHtmlScanned<16){
+function install(o,k){if(!o||typeof o[k]!=="function")return false;var depth=o[k].__nuvioAdaptive?Number(o[k].__nuvioAdaptiveDepth||1):0;if(depth&&(!c.retainVerifiedPredecessor||depth!==1))return false;var old=o[k];var w=async function(){var native=[],captured=[],capturedSeen={},runtimeDocs=[],observedReaderHtml=[],observedReaderHtmlSeen={},observedReaderHtmlInspected=0,originalFetch=g.fetch,self=this,callArgs=arguments;if(typeof originalFetch==="function")g.fetch=async function(input,init){var u=inputUrl(input),ref=requestHeader(init,"referer")||c.baseUrl+"/",captureKey=u+"|"+ref;if(captureCandidate(u)&&!capturedSeen[captureKey]){capturedSeen[captureKey]=1;captured.push({url:u,referer:ref})}var response=await originalFetch.apply(this,arguments);
+if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="function"&&observedReaderHtmlInspected<32){
  try{
   var observedUrl=s(response.url||u),observedType=response.headers&&typeof response.headers.get==="function"?s(response.headers.get("content-type")):"";
-  var observedSize=response.headers&&typeof response.headers.get==="function"?Number(response.headers.get("content-length")||0):0;
+  
   if(observedReaderHtmlOwned(observedUrl)&&!observedReaderHtmlSeen[observedUrl]&&
-     (!observedType||/(?:text\/html|application\/xhtml\+xml|text\/plain)/i.test(observedType))&&
-     (!Number.isFinite(observedSize)||observedSize<=131072)){
-   var observedText=await response.clone().text();
+     (!observedType||/(?:text\/html|application\/xhtml\+xml|text\/plain)/i.test(observedType))){
+    observedReaderHtmlInspected++;
+   var observedText=await observedReaderHtmlPrefix(response);
    if(typeof observedText==="string"&&observedText.length<=131072&&/<script\b/i.test(observedText)){
     observedReaderHtmlSeen[observedUrl]=1;
-    observedReaderHtmlScanned++;
+    
     /* NIAKVIO_OBSERVED_READER_PAGE_PRIORITY_V1:
        Keep just the three strongest same-origin HTML response documents.
        Native readers commonly fetch several generic pages before their
