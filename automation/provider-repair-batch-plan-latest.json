@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "sourceRunId": "48381586094",
-  "sourceTriggerSha": "046d155756c070edc3cdd3064318e2baac45251e",
-  "unresolvedProviderCount": 66,
-  "identityProofProviderCount": 7,
-  "identityProofLaneCount": 10,
-  "identityProofFamilyCount": 8,
+  "sourceRunId": "48383525091",
+  "sourceTriggerSha": "ea07ce6776bdc753f9d340ad8262fd1902628bf9",
+  "unresolvedProviderCount": 67,
+  "identityProofProviderCount": 5,
+  "identityProofLaneCount": 8,
+  "identityProofFamilyCount": 7,
   "identityProofFamilies": [
     {
       "familyId": "anime|episode-source-title-and-season-episode|html_scraper|html_scraper",
@@ -13,21 +13,11 @@
       "proofMode": "episode-source-title-and-season-episode",
       "capabilityStrategy": "html_scraper",
       "runtimeFamily": "html_scraper",
-      "providerCount": 2,
+      "providerCount": 1,
       "providers": [
-        "kurage",
         "papadustream"
       ],
       "tasks": [
-        {
-          "provider": "kurage",
-          "lane": "anime",
-          "protectedMediaLanes": [
-            "anime"
-          ],
-          "missingMediaLanes": [],
-          "requiredEvidence": "independent provider-owned source title and exact season/episode, plus official NuvioTV moving-scene/decoder evidence; duration alone cannot pass"
-        },
         {
           "provider": "papadustream",
           "lane": "anime",
@@ -101,35 +91,6 @@
             "tv"
           ],
           "missingMediaLanes": [],
-          "requiredEvidence": "independent original title/year plus complete native measured duration with 10/20-percent tiers; contradictory title or incomplete HLS cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    },
-    {
-      "familyId": "movie|movie-title-duration-with-independent-source-title|mixed_embed_resolver|mixed_embed_resolver",
-      "lane": "movie",
-      "proofMode": "movie-title-duration-with-independent-source-title",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamily": "mixed_embed_resolver",
-      "providerCount": 1,
-      "providers": [
-        "movix-fr"
-      ],
-      "tasks": [
-        {
-          "provider": "movix-fr",
-          "lane": "movie",
-          "protectedMediaLanes": [
-            "movie"
-          ],
-          "missingMediaLanes": [
-            "anime",
-            "tv"
-          ],
           "requiredEvidence": "independent original title/year plus complete native measured duration with 10/20-percent tiers; contradictory title or incomplete HLS cannot pass"
         }
       ],
@@ -260,7 +221,6 @@
     "stigstream"
   ],
   "lifecycleSuppressedDynamicProviders": [
-    "moviebox",
     "persianstremio"
   ],
   "dynamicVariantCurrentObservedProviders": [
@@ -359,7 +319,7 @@
     "zone-telechargement"
   ],
   "dynamicVariantFallbackUsed": true,
-  "groupCount": 31,
+  "groupCount": 30,
   "executionModel": {
     "default": "family/signature batch",
     "liveProbeConcurrency": "audit_provider_quick_yield ThreadPool",
@@ -467,12 +427,13 @@
       ],
       "harnessTransportClasses": [],
       "transportSignature": "not-applicable",
-      "providerCount": 5,
+      "providerCount": 6,
       "providers": [
         "cinemabz",
         "film-a-revoir",
         "frembed",
         "latestmovies",
+        "movix-fr",
         "neonflix"
       ],
       "freshMediaProtection": {},
@@ -480,7 +441,9 @@
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
-      "dynamicVariantProviders": [],
+      "dynamicVariantProviders": [
+        "movix-fr"
+      ],
       "executionPolicy": "batch-first",
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
@@ -605,7 +568,7 @@
       "transportSignature": "not-applicable",
       "providerCount": 3,
       "providers": [
-        "boredflix",
+        "anisama",
         "hianime",
         "vuflix"
       ],
@@ -818,6 +781,38 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain",
+      "repairScope": "learning",
+      "runtimeFamilies": [
+        "mixed_embed_resolver"
+      ],
+      "runtimeFamilySignature": "mixed_embed_resolver",
+      "causalIssueSignature": "waf_challenge",
+      "evidenceDepthSignature": "chain",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "waf_challenge"
+      ],
+      "harnessTransportClasses": [],
+      "transportSignature": "not-applicable",
+      "providerCount": 2,
+      "providers": [
+        "boredflix",
+        "movish"
+      ],
+      "freshMediaProtection": {},
+      "action": "domain/backend authority is unresolved but is not a prerequisite for read-only Brain diagnosis; learn from current runtime evidence while keeping production mutation gated",
+      "selectionAuthorities": [
+        "provider-census-status.json:brainCheckRequired"
+      ],
+      "dynamicVariantProviders": [],
+      "executionPolicy": "batch-first",
+      "providerLocalFallback": "only-after-shared-profile-failure"
+    },
+    {
       "groupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:provider_returned_streams|depth:lookup",
       "repairScope": "candidate-replay",
       "runtimeFamilies": [
@@ -958,6 +953,37 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
+      "groupId": "learning|html_scraper|runtime:html_scraper|issue:timeout|depth:lookup",
+      "repairScope": "learning",
+      "runtimeFamilies": [
+        "html_scraper"
+      ],
+      "runtimeFamilySignature": "html_scraper",
+      "causalIssueSignature": "timeout",
+      "evidenceDepthSignature": "lookup",
+      "capabilityStrategy": "html_scraper",
+      "evidenceDepths": [
+        "lookup"
+      ],
+      "dominantIssues": [
+        "timeout"
+      ],
+      "harnessTransportClasses": [],
+      "transportSignature": "not-applicable",
+      "providerCount": 1,
+      "providers": [
+        "kurage"
+      ],
+      "freshMediaProtection": {},
+      "action": "queue by signature for Brain learning; provider-local repair only after shared profiles fail",
+      "selectionAuthorities": [
+        "provider-census-status.json:brainCheckRequired"
+      ],
+      "dynamicVariantProviders": [],
+      "executionPolicy": "batch-first",
+      "providerLocalFallback": "only-after-shared-profile-failure"
+    },
+    {
       "groupId": "learning|html_scraper|runtime:html_scraper|issue:timeout|depth:none",
       "repairScope": "learning",
       "runtimeFamilies": [
@@ -1022,68 +1048,6 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:none",
-      "repairScope": "learning",
-      "runtimeFamilies": [
-        "mixed_embed_resolver"
-      ],
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "timeout",
-      "evidenceDepthSignature": "none",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "evidenceDepths": [
-        "none"
-      ],
-      "dominantIssues": [
-        "timeout"
-      ],
-      "harnessTransportClasses": [],
-      "transportSignature": "not-applicable",
-      "providerCount": 1,
-      "providers": [
-        "anisama"
-      ],
-      "freshMediaProtection": {},
-      "action": "domain/backend authority is unresolved but is not a prerequisite for read-only Brain diagnosis; learn from current runtime evidence while keeping production mutation gated",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain",
-      "repairScope": "learning",
-      "runtimeFamilies": [
-        "mixed_embed_resolver"
-      ],
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "waf_challenge",
-      "evidenceDepthSignature": "chain",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "evidenceDepths": [
-        "chain"
-      ],
-      "dominantIssues": [
-        "waf_challenge"
-      ],
-      "harnessTransportClasses": [],
-      "transportSignature": "not-applicable",
-      "providerCount": 1,
-      "providers": [
-        "movish"
-      ],
-      "freshMediaProtection": {},
-      "action": "domain/backend authority is unresolved but is not a prerequisite for read-only Brain diagnosis; learn from current runtime evidence while keeping production mutation gated",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
       "groupId": "mixed-lane-learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
       "repairScope": "mixed-lane-learning",
       "runtimeFamilies": [
@@ -1098,52 +1062,6 @@
       ],
       "dominantIssues": [
         "network_zero_result"
-      ],
-      "harnessTransportClasses": [],
-      "transportSignature": "not-applicable",
-      "providerCount": 1,
-      "providers": [
-        "movix-fr"
-      ],
-      "freshMediaProtection": {
-        "movix-fr": {
-          "protectedLanes": [
-            "movie"
-          ],
-          "missingLanes": [
-            "anime",
-            "tv"
-          ],
-          "identityPendingLanes": [
-            "movie"
-          ]
-        }
-      },
-      "action": "source-current terminal media exists on protected lanes; diagnose ONLY missing lanes through Brain read-only family learning, retain independent identity proof debt and prohibit broad provider mutation",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [
-        "movix-fr"
-      ],
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "mixed-lane-learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain",
-      "repairScope": "mixed-lane-learning",
-      "runtimeFamilies": [
-        "mixed_embed_resolver"
-      ],
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "timeout",
-      "evidenceDepthSignature": "chain",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "evidenceDepths": [
-        "chain"
-      ],
-      "dominantIssues": [
-        "timeout"
       ],
       "harnessTransportClasses": [],
       "transportSignature": "not-applicable",
