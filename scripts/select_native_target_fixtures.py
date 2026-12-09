@@ -156,6 +156,7 @@ def replay_positive_retest_fixtures(
             and str(x.get("lane") or "") == lane
             and (
                 bool(re.fullmatch(r"[a-f0-9]{64}", str(x.get("providerArtifactSha256") or "")))
+                and str(x.get("providerArtifactSha256")) != "0" * 64
                 and (
                     str(x.get("providerArtifactSha256")).lower() != actual_sha
                     if historical_scheduling_only else
