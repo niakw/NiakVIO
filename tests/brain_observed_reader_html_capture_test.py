@@ -52,6 +52,10 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   calls.push({url,method,body,redirect:init.redirect});
   if(url.includes('api.themoviedb.org'))return response(url,'application/json',
     '{"title":"Synthetic Movie","original_title":"Synthetic Movie","release_date":"2020-01-01"}');
+  if(/^https:\/\/provider\.example\/noise-[123]$/.test(url))return response(url,'text/html',
+   '<html><script src="/assets/vendor-'+url.slice(-1)+'.js"></script></html>');
+  if(/^https:\/\/provider\.example\/assets\/vendor-[123]\.js$/.test(url))return response(url,'application/javascript',
+   'const unrelatedLibrary=true;');
   if(url==='https://provider.example/r/7ffb')return response(url,'text/html',
    '<html><script src="'+(mode==='foreign'?'https://evil.example/tracker.js':'/assets/source-reader.js')+'"></script></html>');
   if(url==='https://provider.example/assets/source-reader.js')return response(url,'application/javascript',
@@ -108,6 +112,34 @@ with tempfile.TemporaryDirectory() as td:
     assert new["causal"].get("external_script_request_executed", 0) >= 1, new
     assert not any("evil.example" in call["url"] or "/login" in call["url"]
                    for value in outputs.values() for call in value["calls"]), outputs
+    # Three unrelated, 2xx HTML/script responses precede the opaque reader.
+    # A FIFO limit of 3 hides the only real script, while a bounded
+    # source-owned role ranking must retain it without touching foreign URLs.
+    crowded_parent = (
+        'module.exports={getStreams:async function(){'
+        'await globalThis.fetch("https://provider.example/noise-1");'
+        'await globalThis.fetch("https://provider.example/noise-2");'
+        'await globalThis.fetch("https://provider.example/noise-3");'
+        'await globalThis.fetch("https://provider.example/r/7ffb");'
+        'return []}};'
+    )
+    crowded = {}
+    for profile in ("document_request_contract_mining_v2",
+                    "external_player_script_request_bootstrap_v1"):
+        crowded_js = generator.apply(crowded_parent, {**options, "new_strategy_id": profile})
+        assert "fixture-video" not in crowded_js
+        file_path = folder / ("crowded-" + profile + ".cjs")
+        file_path.write_text(crowded_js, encoding="utf-8")
+        run = subprocess.run(
+            ["node", str(runner_path), str(file_path), "owned"],
+            cwd=ROOT, capture_output=True, text=True, timeout=30,
+        )
+        assert run.returncode == 0, (profile, run.stderr[:400])
+        crowded[profile] = json.loads(run.stdout)
+    assert not any(row.get("url") == terminal
+                   for row in crowded["document_request_contract_mining_v2"]["rows"])
+    assert any(row.get("url") == terminal and row.get("isDirect")
+               for row in crowded["external_player_script_request_bootstrap_v1"]["rows"]), crowded
     print(
         "FIELD_BRAIN_NATIVE_READER_HTML_BRIDGE "
         "old_media=0 new_media=1 unlabelled_player_route=true "

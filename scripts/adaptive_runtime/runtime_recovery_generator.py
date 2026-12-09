@@ -365,8 +365,8 @@ async function observedReaderScriptReplay(docs,q){
  }
  return unique(out).slice(0,c.maxEmbeds)
 }
-function install(o,k){if(!o||typeof o[k]!=="function")return false;var depth=o[k].__nuvioAdaptive?Number(o[k].__nuvioAdaptiveDepth||1):0;if(depth&&(!c.retainVerifiedPredecessor||depth!==1))return false;var old=o[k];var w=async function(){var native=[],captured=[],capturedSeen={},runtimeDocs=[],observedReaderHtml=[],observedReaderHtmlSeen={},originalFetch=g.fetch,self=this,callArgs=arguments;if(typeof originalFetch==="function")g.fetch=async function(input,init){var u=inputUrl(input),ref=requestHeader(init,"referer")||c.baseUrl+"/",captureKey=u+"|"+ref;if(captureCandidate(u)&&!capturedSeen[captureKey]){capturedSeen[captureKey]=1;captured.push({url:u,referer:ref})}var response=await originalFetch.apply(this,arguments);
-if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="function"&&observedReaderHtml.length<3){
+function install(o,k){if(!o||typeof o[k]!=="function")return false;var depth=o[k].__nuvioAdaptive?Number(o[k].__nuvioAdaptiveDepth||1):0;if(depth&&(!c.retainVerifiedPredecessor||depth!==1))return false;var old=o[k];var w=async function(){var native=[],captured=[],capturedSeen={},runtimeDocs=[],observedReaderHtml=[],observedReaderHtmlSeen={},observedReaderHtmlScanned=0,originalFetch=g.fetch,self=this,callArgs=arguments;if(typeof originalFetch==="function")g.fetch=async function(input,init){var u=inputUrl(input),ref=requestHeader(init,"referer")||c.baseUrl+"/",captureKey=u+"|"+ref;if(captureCandidate(u)&&!capturedSeen[captureKey]){capturedSeen[captureKey]=1;captured.push({url:u,referer:ref})}var response=await originalFetch.apply(this,arguments);
+if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="function"&&observedReaderHtmlScanned<16){
  try{
   var observedUrl=s(response.url||u),observedType=response.headers&&typeof response.headers.get==="function"?s(response.headers.get("content-type")):"";
   var observedSize=response.headers&&typeof response.headers.get==="function"?Number(response.headers.get("content-length")||0):0;
@@ -376,7 +376,26 @@ if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="func
    var observedText=await response.clone().text();
    if(typeof observedText==="string"&&observedText.length<=131072&&/<script\b/i.test(observedText)){
     observedReaderHtmlSeen[observedUrl]=1;
-    observedReaderHtml.push({url:observedUrl,body:observedText});
+    observedReaderHtmlScanned++;
+    /* NIAKVIO_OBSERVED_READER_PAGE_PRIORITY_V1:
+       Keep just the three strongest same-origin HTML response documents.
+       Native readers commonly fetch several generic pages before their
+       actual player. A first-three queue loses the only useful script.
+       Score only static, source-owned script URLs and generic path intent.
+       The score does not confer any terminal-media or identity proof. */
+    var knownScripts=externalScriptUrls(observedText,observedUrl),pageScore=0;
+    for(var pi=0;pi<knownScripts.length&&pi<4;pi++){
+     var scriptPath="";
+     try{scriptPath=new URL(knownScripts[pi]).pathname.toLowerCase()}catch(_e){}
+     pageScore+=2;
+     if(/(?:^|[\/._-])(?:player|source|stream|video|hls|media|reader|resolver|embed)(?:[\/._-]|$)/.test(scriptPath))pageScore+=12;
+     else if(/(?:^|[\/._-])(?:app|main|bundle|chunk|chunks)(?:[\/._-]|$)/.test(scriptPath))pageScore+=3;
+     if(/(?:^|[\/._-])(?:analytics|vendor|ads?|cookie|tracking|polyfill)(?:[\/._-]|$)/.test(scriptPath))pageScore-=5;
+    }
+    try{if(bootstrapPlayerPathIntent(new URL(observedUrl).pathname))pageScore+=10}catch(_e){}
+    observedReaderHtml.push({url:observedUrl,body:observedText,score:pageScore});
+    observedReaderHtml.sort(function(a,b){return b.score-a.score});
+    if(observedReaderHtml.length>3)observedReaderHtml.pop();
    }
   }
  }catch(_e){}
