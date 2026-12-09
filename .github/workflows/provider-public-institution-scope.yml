@@ -8,6 +8,7 @@ on:
       - 'provider-exclusion-policy.json'
       - 'scripts/reconcile_excluded_provider_scope.py'
       - 'tests/provider_public_institution_scope_test.py'
+      - 'tests/provider_lifecycle_exclusion_fixed_point_test.py'
       - 'scripts/render_provider_census_status_from_state.py'
       - 'tests/provider_census_state_markdown_test.py'
       - '.github/workflows/provider-public-institution-scope.yml'
@@ -48,6 +49,7 @@ jobs:
             python3 scripts/reconcile_excluded_provider_scope.py --apply
             python3 scripts/reconcile_excluded_provider_scope.py --check
             python3 tests/provider_public_institution_scope_test.py
+            python3 tests/provider_lifecycle_exclusion_fixed_point_test.py
             python3 tests/provider_census_state_markdown_test.py
             python3 scripts/native_manifest_projection.py validate --require-retired-absent
             # This does not recompute or rewrite historical census numbers:

@@ -48,6 +48,19 @@ def store(path: str, data: dict[str, Any], *, apply: bool) -> None:
             target.write_text(encoded, encoding="utf-8")
 
 
+def monotonic_exclusion_updated_at(previous: object, exclusion_date: str = "2026-12-02") -> str:
+    """An old product-scope exclusion cannot roll back newer lifecycle state."""
+    candidate = str(previous or "").strip()
+    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", candidate):
+        return exclusion_date
+    try:
+        from datetime import date
+        date.fromisoformat(candidate)
+    except ValueError:
+        return exclusion_date
+    return max(candidate, exclusion_date)
+
+
 def retire_policy() -> tuple[list[str], set[str]]:
     doc = load("provider-exclusion-policy.json")
     if doc.get("reentryAllowed") is not False:
@@ -219,7 +232,7 @@ def reconcile(*, apply: bool) -> dict[str, Any]:
             "permanentlyExcluded": True,
             "source": "user-request-2026-12-02",
         }
-    lifecycle["updatedAt"] = "2026-12-02"
+    lifecycle["updatedAt"] = monotonic_exclusion_updated_at(lifecycle.get("updatedAt"))
     store("automation/provider-disabled-lifecycle.json", lifecycle, apply=apply)
 
     for path, prefix in (

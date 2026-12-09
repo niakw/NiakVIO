@@ -69,6 +69,7 @@ jobs:
           # chance to move that exact artifact into provider-disabled/.
           python scripts/reconcile_provider_static_authority.py --apply
           python tests/provider_static_authority_france_only_test.py
+          python tests/provider_lifecycle_exclusion_fixed_point_test.py
           python tests/provider_disabled_current_census_reactivation_test.py
           python tests/provider_active_wrong_content_lifecycle_test.py
           python tests/current_bytes_census_lifecycle_handoff_test.py

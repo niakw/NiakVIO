@@ -381,7 +381,14 @@ def reconcile_materialization_report(
     doc["staticKnowledgeProviderCount"] = int(static_provider_count)
     doc["generation"] = generation
     doc["lifecycleScopeReconciled"] = True
-    doc["lifecycleReconciledArchivedProviders"] = removed
+    # This field is a cumulative terminal archive ledger. Exclusion Policy
+    # already retained institutions here; clearing it on a later no-op
+    # Lifecycle run caused a write/reconcile oscillation on main.
+    previous_archived = {
+        cid(value) for value in (doc.get("lifecycleReconciledArchivedProviders") or [])
+        if cid(value)
+    }
+    doc["lifecycleReconciledArchivedProviders"] = sorted(previous_archived | set(removed))
     if apply:
         dump_json(MATERIALIZATION_PATH, doc)
     return {"providerCount": len(rows), "removed": removed, "generation": doc["generation"]}
