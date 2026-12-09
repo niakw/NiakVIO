@@ -1,3 +1,9 @@
+## 2026-12-09 — Census PARTIAL OK statistics are a separate source-media response axis
+
+- Root cause: strict Census `status` requires independent media identity before marking PARTIAL OK and also collapses mixed source lanes to their dominant failure. The persisted state showed 5 FULL OK / 0 strict PARTIAL but 12 manifest-enabled providers with retained positive source media, seven identity pending; Nakios movie-positive/TV-failed was incorrectly invisible in the old summary.
+- Fix: distinct `mediaResponseTier` (FULL OK / PARTIAL OK / NO MEDIA OBSERVED / DISABLED) and corresponding manifest-scoped statistics, without mutating strict diagnostic status, Repair/Learning queues, currentVerifiedLanes, or manifests. Observed last-known count becomes **5 FULL OK + 7 PARTIAL OK**, with **1 source-census-tested and 11 carried**; 0 new Brain functional repairs and 0 newly certified correct native playback from this classification change.
+- Negative gates: wrong/unplayable/no-stream results cannot create PARTIAL OK; mixed lanes retain their causal failures; retired/disabled/off-manifest providers excluded; source historical and official NuvioTV attestations are never conflated. See `tests/provider_census_media_evidence_projection_test.py` and the provider non-regression suite.
+
 ## 2026-12-09 — Official native visual witness survives Python Brain memory, independently proved
 
 - **Causal defect after the initial native visual Brain fix:** `engine_v2/scripts/diagnose-native-reader.mjs` emitted/remembered `crossCaptureVisualState` on `nativeProofDebtTasks`, but `scripts/ingest_brain_android_tv_emulator.py::sanitize_native_proof_debt` silently removed it when persisting Brain/Learning experience. This meant a real official video-scene observation would be rediscovered and the Brain could repeat an already-eliminated hypothesis.

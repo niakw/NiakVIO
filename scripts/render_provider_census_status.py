@@ -139,6 +139,28 @@ def observed_media_lanes(
     return sorted(positive), sorted(pending)
 
 
+def media_response_tier(row: dict[str, Any]) -> str:
+    """Last-observed media response tier, independent of Repair diagnosis.
+
+    PARTIAL OK here means an explicitly returned playable-looking media response
+    on >=1 declared lane; identity and native decoding can still be unverified.
+    It is NOT the strict Repair status, a publication gate or current-SHA proof.
+    """
+    if str(row.get("status") or "") == "DISABLED" or _lifecycle_disabled(row):
+        return "DISABLED"
+    positive, _ = observed_media_lanes(
+        row.get("latestLaneVerdicts"), row.get("declaredLanes"),
+        row.get("currentVerifiedLanes"),
+    )
+    if not positive:
+        return "NO MEDIA OBSERVED"
+    declared = {str(x).strip().casefold() for x in row.get("declaredLanes") or []}
+    verified = {str(x).strip().casefold() for x in row.get("currentVerifiedLanes") or []}
+    if row.get("status") == "FULL OK" and declared and declared.issubset(verified):
+        return "FULL OK"
+    return "PARTIAL OK"
+
+
 
 def enabled_manifest_provider_ids(root: Path | None = None) -> set[str]:
     """The four deployed projections, not non-DISABLED Census rows, own activation."""
@@ -190,7 +212,8 @@ def media_evidence_summary(rows: list[dict[str, Any]], enabled_provider_ids: set
     fresh = sorted(row["provider"] for row in active
                    if row.get("mediaPositiveLanes") and row.get("testedThisRun") is True)
     pending = sorted(row["provider"] for row in active if row.get("identityPendingLanes"))
-    full = sorted(row["provider"] for row in active if row.get("status") == "FULL OK")
+    full = sorted(row["provider"] for row in active if media_response_tier(row) == "FULL OK")
+    partial = sorted(row["provider"] for row in active if media_response_tier(row) == "PARTIAL OK")
     return {
         "scope": ("last-observed-production-manifest-active-provider-lanes"
                   if enabled_provider_ids is not None
@@ -201,6 +224,12 @@ def media_evidence_summary(rows: list[dict[str, Any]], enabled_provider_ids: set
         "mediaIdentityPendingQueue": pending,
         "mediaPositiveCount": len(positive),
         "mediaPositiveFreshCount": len(fresh),
+        "mediaResponseFullOkProviders": full,
+        "mediaResponseFullOkCount": len(full),
+        "mediaResponsePartialOkProviders": partial,
+        "mediaResponsePartialOkCount": len(partial),
+        "mediaResponseFreshCount": len(fresh),
+        "mediaResponseCarriedCount": len(positive) - len(fresh),
         "mediaIdentityPendingCount": len(pending),
         "manifestEnabledFullOkProviders": full,
         "manifestEnabledFullOkCount": len(full),
@@ -1035,6 +1064,7 @@ def build_status_rows(
             "repairEligible": status_repair_eligible and authority["authorityRepairEligible"],
             "testedThisRun": True,
         })
+        out[-1]["mediaResponseTier"] = media_response_tier(out[-1])
 
     # Retain prior rows only for identities still in the exact current
     # runtime-visible catalogue. Earlier full sharded censuses measured 99
@@ -1113,6 +1143,7 @@ def build_status_rows(
             authority,
         )
         carried["testedThisRun"] = False
+        carried["mediaResponseTier"] = media_response_tier(carried)
         out.append(carried)
     return out
 
@@ -1277,6 +1308,12 @@ def render(
             "do not inherit current-run authority."
         ),
 
+        f"Last-observed media response tier (not native playback): "
+        f"**{media_summary['mediaResponseFullOkCount']} FULL OK** · "
+        f"**{media_summary['mediaResponsePartialOkCount']} PARTIAL OK**; "
+        f"fresh in source census **{media_summary['mediaResponseFreshCount']}**, "
+        f"carried **{media_summary['mediaResponseCarriedCount']}**. "
+        "The separate Repair status remains authoritative for diagnosis and publication.",
         "",
         "## Status semantics",
         "",
@@ -1289,6 +1326,7 @@ def render(
         "**Important:** provider_network_zero_result is not a healthy-provider verdict. Search/lookup-only stays NO PROOF only when no retained positive/candidate/route proof exists; "
         "a content-specific detail/episode/player chain becomes CHAIN REACHED; ROUTE PROVEN preserves qualified live provider routes without pretending terminal media worked; "
         "CANDIDATE OK preserves verified playback from an unpublished repair/reconstruction candidate that current published bytes have not reproduced; PARTIAL OK still requires at least one verified playable lane. "
+        "The strict Repair status PARTIAL OK requires verified media on a declared lane; the separate media-response tier PARTIAL OK only needs a last-observed playable-looking media response, with identity/native proof explicitly pending. "
         "A carried row is last-known evidence, not a claim that this scoped run re-probed it. Repair eligibility is the intersection of runtime status and provider address/backend authority.",
         "",
         "| Provider | Status | Run | Declared lanes | Verified lanes | Retained proof | Candidate proof | Route proof | Authority | Corpus progress | Evidence depth | Harness transport | Latest lane verdicts | Dominant issue | Next action |",

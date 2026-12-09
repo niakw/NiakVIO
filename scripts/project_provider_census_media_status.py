@@ -13,7 +13,8 @@ import json
 from pathlib import Path
 
 from render_provider_census_status import (
-    enabled_manifest_provider_ids, media_evidence_summary, observed_media_lanes,
+    enabled_manifest_provider_ids, media_evidence_summary, media_response_tier,
+    observed_media_lanes,
 )
 from render_provider_census_status_from_state import render
 
@@ -39,6 +40,7 @@ def project(state: dict) -> dict:
         row["mediaPositiveLanes"] = pos
         row["identityPendingLanes"] = pending
         row["mediaEvidenceFresh"] = bool(pos and row.get("testedThisRun") is True)
+        row["mediaResponseTier"] = media_response_tier(row)
     enabled = enabled_manifest_provider_ids()
     summary = media_evidence_summary(rows, enabled)
     # Product membership is an independent authority boundary. The media
@@ -106,6 +108,9 @@ def main() -> int:
           f"manifest_full_ok={summary['manifestEnabledFullOkCount']} "
           f"source_census_positive={summary['mediaPositiveFreshCount']} "
           f"identity_pending={summary['mediaIdentityPendingCount']} "
+          f"media_response_full={summary['mediaResponseFullOkCount']} "
+          f"media_response_partial={summary['mediaResponsePartialOkCount']} "
+          f"media_response_carried={summary['mediaResponseCarriedCount']} "
           "native_playback_authority=false repair_authority=false")
     return 0
 

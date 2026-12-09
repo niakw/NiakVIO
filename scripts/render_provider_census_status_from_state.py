@@ -168,6 +168,11 @@ def render(state: dict[str, Any]) -> str:
 
     media_evidence = state.get("mediaEvidence") if isinstance(state.get("mediaEvidence"), dict) else {}
     media_notice = (
+        f"Media-response tier (manifest-enabled, last observed, NOT native playback): "
+        f"**{media_evidence.get('mediaResponseFullOkCount', '?')} FULL OK** · "
+        f"**{media_evidence.get('mediaResponsePartialOkCount', '?')} PARTIAL OK**; "
+        f"source-census tested media-positive **{media_evidence.get('mediaResponseFreshCount', '?')}** · "
+        f"carried media-positive **{media_evidence.get('mediaResponseCarriedCount', '?')}**. "
         f"Production manifest-enabled providers with last-observed media: "
         f"**{media_evidence.get('mediaPositiveCount')}**; "
         f"identity proof pending: **{media_evidence.get('mediaIdentityPendingCount')}**; "
@@ -272,10 +277,11 @@ def render(state: dict[str, Any]) -> str:
         lines.append(f"- {emoji} **{status}** — {description}.")
     lines.extend([
         "",
-        "**Important:** browser/OkHttp reachability is transport evidence only. It never promotes playback status and never authorizes provider-code mutation by itself.",
+        "**Important:** browser/OkHttp reachability is transport evidence only. It never promotes playback status and never authorizes provider-code mutation by itself. "
+        "Media-response PARTIAL OK reports at least one retained media response, including identity-pending or mixed-lane providers; it does not change the Repair diagnostic, currentVerifiedLanes, activation or native decoder proof.",
         "",
-        "| Provider | Status | Run | Declared lanes | Verified lanes | Media observed lanes | Identity pending lanes | Retained proof | Candidate proof | Route proof | Authority | Corpus progress | Evidence depth | Harness transport | Residential probe | Residential replay | Network differential | Latest lane verdicts | Dominant issue | Next action |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Provider | Status | Run | Declared lanes | Verified lanes | Media observed lanes | Identity pending lanes | Retained proof | Candidate proof | Route proof | Authority | Corpus progress | Evidence depth | Harness transport | Residential probe | Residential replay | Network differential | Latest lane verdicts | Dominant issue | Next action | Media response tier |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ])
     for row in providers:
         status = str(row.get("status") or "")
@@ -306,10 +312,11 @@ def render(state: dict[str, Any]) -> str:
             cell(joined(row.get("latestLaneVerdicts"))),
             cell(row.get("dominantIssue") or "none"),
             cell(row.get("action") or "—"),
+            cell(row.get("mediaResponseTier") or census.media_response_tier(row)),
         ]) + " |")
     lines.extend([
         "",
-        "Playback/route/candidate/history depth is owned by the latest Repair census. Harness transport overlays may refine providers already in the environment queue; exact failed-route network differentials are annotations only. The source-level FULL/PARTIAL labels require independent media response and identity matches without contradictions. Actual product-functional certification additionally requires correct content and decoded moving video on the official native client; an HTTP 200 or player URL alone never proves that.",
+        "Playback/route/candidate/history depth is owned by the latest Repair census. Harness transport overlays may refine providers already in the environment queue; exact failed-route network differentials are annotations only. The strict Repair FULL/PARTIAL diagnostic labels require independent media response and identity matches without contradictions. The separate last-observed media response tier can show PARTIAL OK without identity proof and never changes Repair queues. Actual product-functional certification additionally requires correct content and decoded moving video on the official native client; an HTTP 200 or player URL alone never proves that.",
         "",
     ])
     return "\n".join(lines)

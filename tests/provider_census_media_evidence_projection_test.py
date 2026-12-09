@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from render_provider_census_status import (
     build_status_rows, enabled_manifest_provider_ids, media_evidence_summary,
-    observed_media_lanes, render,
+    observed_media_lanes, media_response_tier, render,
 )
 
 report = {
@@ -68,6 +68,14 @@ assert by["mixed"]["status"] == "PROVIDER JS BROKEN"
 assert by["mixed"]["mediaPositiveLanes"] == ["movie"]
 assert by["mixed"]["identityPendingLanes"] == ["movie"]
 assert by["mixed"]["repairEligible"] is True
+assert by["mixed"]["mediaResponseTier"] == "PARTIAL OK"
+assert by["mixed"]["status"] == "PROVIDER JS BROKEN"  # retain causal diagnosis
+assert by["mixed"]["currentVerifiedLanes"] == []  # never promote proof
+assert by["identity-pending"]["mediaResponseTier"] == "PARTIAL OK"
+assert by["healthy"]["mediaResponseTier"] == "FULL OK"
+assert by["not-media"]["mediaResponseTier"] == "NO MEDIA OBSERVED"
+assert by["disabled"]["mediaResponseTier"] == "DISABLED"
+assert by["carried-positive"]["mediaResponseTier"] == "PARTIAL OK"
 assert by["not-media"]["mediaPositiveLanes"] == []
 assert by["not-media"]["identityPendingLanes"] == []
 assert by["disabled"]["status"] == "DISABLED"
@@ -87,11 +95,20 @@ assert summary["mediaIdentityPendingQueue"] == [
 ], summary
 assert summary["mediaPositiveCount"] == 4, summary
 assert summary["mediaIdentityPendingCount"] == 3, summary
+assert summary["mediaResponseFullOkProviders"] == ["healthy"], summary
+assert summary["mediaResponsePartialOkProviders"] == ["carried-positive", "identity-pending", "mixed"], summary
+assert summary["mediaResponseFullOkCount"] == 1, summary
+assert summary["mediaResponsePartialOkCount"] == 3, summary
+assert summary["mediaResponseFreshCount"] == 3, summary
+assert summary["mediaResponseCarriedCount"] == 1, summary
 assert summary["nativeDecodedCount"] is None
 assert summary["productionManifestFiltered"] is False
 production = media_evidence_summary(rows, {"healthy", "mixed", "identity-pending"})
 assert production["productionManifestFiltered"] is True, production
 assert production["mediaPositiveCount"] == 3, production
+assert production["mediaResponseFullOkCount"] == 1, production
+assert production["mediaResponsePartialOkCount"] == 2, production
+assert production["mediaResponseCarriedCount"] == 0, production
 assert production["mediaIdentityPendingQueue"] == ["identity-pending", "mixed"], production
 assert production["manifestEnabledFullOkProviders"] == ["healthy"], production
 assert production["censusNonDisabledMediaPositiveCount"] == 4, production
@@ -149,6 +166,9 @@ assert "| Media observed lanes | Identity pending lanes |" in visible
 mixed_line = next(line for line in visible.splitlines() if "| **mixed** |" in line)
 assert "| movie | movie |" in mixed_line, mixed_line
 assert "manifest-enabled FULL OK: **1**" in visible, visible
+assert "**1 FULL OK** · **2 PARTIAL OK**" in visible, visible
+assert "Media response tier |" in visible, visible
+assert "| PARTIAL OK |" in next(line for line in visible.splitlines() if "| **mixed** |" in line), visible
 assert "Non-disabled Census positive (including off-manifest): **4**" in visible
 print("FIELD_CENSUS_MEDIA_EVIDENCE_LEDGER "
       "transport_positive=4 fresh=3 identity_pending=3 "
