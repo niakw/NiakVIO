@@ -85,6 +85,11 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
     if(mode==='cross-origin')return response('https://evil.example/assets/reader.js','application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end+1)});
     return response(url,'application/javascript',code,206,{'content-range':'bytes 0-'+end+'/262144','content-length':String(end+1)});
   }
+    if(url==='https://player.example/assets/reader.js' && process.env.NIAKVIO_CONDITIONAL_MEMBER_CASE==='1')
+    return response(url,'application/javascript',
+      "const e={get:function(){}};const routes={api:{a:\"/api/conditional-member-a\",b:\"/api/conditional-member-b\",cross:\"https://evil.example/api/media\",login:\"/login\"}};const picked=runtimeFlag?routes.api.a:routes[\"api\"][\"b\"];e.get(picked);const rejected=runtimeFlag?routes.api.cross:routes.api.login;e.get(rejected);");
+  if(url==='https://player.example/api/conditional-member-a'||url==='https://player.example/api/conditional-member-b')
+    return response(url,'application/json','{}');
   if(url==='https://player.example/assets/reader.js' && process.env.NIAKVIO_DIRECT_MEMBER_CASE==='1')
     return response(url,'application/javascript',
       'const e={get:function(){}};const endpoints={api:{direct:"/api/member-direct",bracket:"/api/member-bracket"}},unsafe={api:{media:"https://evil.example/api/media"}};e.get(endpoints.api.direct);e.get(endpoints["api"]["bracket"]);e.get(unsafe.api.media);e.get(runtimeConfig.mediaUrl);');
@@ -168,6 +173,31 @@ with tempfile.TemporaryDirectory() as directory:
         assert member_run.returncode==0,(profile,member_run.stdout,member_run.stderr)
         direct_member_results[profile]=json.loads(member_run.stdout)
 
+
+
+    # A conditional player URL may reference two immutable object-literal
+    # members. Compile only bounded same-origin media-intent members without
+    # executing the script or treating unknown branches as proof of playback.
+    conditional_member_results={}
+    for profile in ("external_player_script_request_bootstrap_v1",
+                    "player_response_continuation_v1"):
+        cmd=["node",str(runner_path),str(root / (profile + ".cjs"))]
+        conditional_run=subprocess.run(
+            cmd,cwd=ROOT,capture_output=True,text=True,timeout=35,
+            env={**os.environ,"NIAKVIO_CONDITIONAL_MEMBER_CASE":"1"},
+        )
+        assert conditional_run.returncode==0,(profile,conditional_run.stdout,conditional_run.stderr)
+        conditional_member_results[profile]=json.loads(conditional_run.stdout)
+    old_conditional=conditional_member_results["external_player_script_request_bootstrap_v1"]
+    new_conditional=conditional_member_results["player_response_continuation_v1"]
+    for endpoint in ("/api/conditional-member-a", "/api/conditional-member-b"):
+        target="https://player.example"+endpoint
+        assert not any(row["url"]==target for row in old_conditional["calls"]),old_conditional
+        rows=[row for row in new_conditional["calls"] if row["url"]==target]
+        assert len(rows)==1 and rows[0]["method"]=="GET" and rows[0]["redirect"]=="manual",new_conditional
+    assert len([row for row in new_conditional["calls"] if "/api/conditional-member-" in row["url"]])==2,new_conditional
+    assert not any("evil.example" in row["url"] or row["url"].endswith("/login")
+                   for row in new_conditional["calls"]),new_conditional
 
     # A real-sized external player bundle must never be fully downloaded just
     # to inspect it.  A same-origin, bounded HTTP 206 prefix is the ONLY escape
