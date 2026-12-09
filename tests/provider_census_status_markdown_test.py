@@ -119,7 +119,7 @@ assert rows["partial"]["status"] == "PARTIAL OK"
 assert rows["proof-refresh"]["status"] == "PROOF REFRESH REQUIRED"
 assert rows["proof-refresh"]["brainCheckRequired"] is False
 assert rows["proof-refresh"]["repairEligible"] is False
-assert "strict decoded/native playback proof" in rows["proof-refresh"]["action"]
+assert "refresh independent source identity and native decoded playback separately" in rows["proof-refresh"]["action"]
 assert rows["no-proof"]["status"] == "NO PROOF"
 assert rows["chain"]["status"] == "CHAIN REACHED"
 assert rows["candidate"]["status"] == "CANDIDATE OK"
