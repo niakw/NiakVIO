@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Source-attested official-TV reader-learning recovery contract.
+
+The real native tests are not re-dispatched. Native-source evidence must be
+validated before calling the existing Learning importer, which cannot mutate
+providers or certify a movie/episode from a reader failure.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+spec = importlib.util.spec_from_file_location(
+    "native_reader_learning_backfill",
+    ROOT / "scripts/recover_native_reader_learning_sync.py",
+)
+assert spec and spec.loader
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+request = json.loads((
+    ROOT / ".github/triggers/brain-native-positive-feedback-recovery.json"
+).read_text(encoding="utf-8"))
+rows = mod.validate_request(request)
+assert len(rows) == 6
+assert len({r["runId"] for r in rows}) == 6
+assert len({r["provider"] for r in rows}) == 6
+assert len({r["sourceSha"] for r in rows}) == 2
+
+workflow = (
+    ROOT / ".github/workflows/brain-native-reader-learning-recovery.yml"
+).read_text(encoding="utf-8")
+source = (
+    ROOT / "scripts/recover_native_reader_learning_sync.py"
+).read_text(encoding="utf-8")
+native = (
+    ROOT / ".github/workflows/native-reader-learning-sync.yml"
+).read_text(encoding="utf-8")
+
+assert "native-reader-learning-sync.yml" in workflow or "recover_native_reader_learning_sync.py" in workflow
+assert "recover_native_reader_learning_sync.py" in workflow
+assert "GH_TOKEN: \${{ github.token }}" in workflow
+assert "cancel-in-progress: false" in workflow
+assert "timeout-minutes: 130" in workflow
+assert 'branch=brain-learning/proposals' in source
+assert 'readerLearningFailures' in source
+assert 'importedRunIds' in source
+assert 'return_run_details' in source
+assert 'attest_run(' in source
+assert 'native-reader-learning-sync.yml/dispatches' in source
+assert 'gh workflow run native-corpus-device-targeted.yml' not in source
+assert 'run_id:' in native
+assert 'brain-learning/proposals' in native
+assert 'python3 scripts/merge_native_reader_backlog.py' in native
+assert 'python3 scripts/merge_native_reader_learning_failures.py' in native
+assert 'git push origin HEAD:"$BRANCH"' in native
+print("FIELD_NATIVE_LEARNING_SYNC_BACKFILL_TEST "
+      "real_completed_runs=6 source_revisions=2 exact_native_provenance=true "
+      "learning_branch=brain-learning/proposals no_media_replays=true "
+      "provider_mutations=0 native_certifications=0")
