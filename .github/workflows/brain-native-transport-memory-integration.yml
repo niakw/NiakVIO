@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'automation/brain-pinned-source.json'
+      - 'automation/brain-android-tv-emulator-history.json'
+      - 'scripts/ingest_brain_android_tv_emulator.py'
+      - 'tests/brain_native_causal_history_retention_test.py'
       - 'brain-llm'
       - 'scripts/assert_brain_native_transport_integration.py'
       - '.github/workflows/brain-native-transport-memory-integration.yml'
@@ -37,5 +40,6 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m py_compile scripts/assert_brain_native_transport_integration.py
+          python3 tests/brain_native_causal_history_retention_test.py
           python3 scripts/assert_brain_native_transport_integration.py
           echo "FIELD_BRAIN_NATIVE_MEMORY_GATE source=official_tv_existing_archive diagnostic=true media_certified=false provider_repaired=false"
