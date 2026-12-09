@@ -260,6 +260,17 @@ const RUNTIME_LOG_CATEGORIES = new Set([
   'none', 'tls_error', 'dns_error', 'timeout', 'connection_error',
   'http_error', 'runtime_error', 'unclassified_runtime_error',
 ]);
+// Hint-only classifications emitted by the transient native console sanitizer.
+// They do not prove which provider initiated the request or any valid media.
+const RUNTIME_RESOURCE_HINTS = new Set([
+  'unknown', 'hls_manifest', 'dash_manifest', 'episode_script',
+  'javascript_asset', 'search_path_hint', 'episode_path_hint',
+  'player_path_hint',
+]);
+const RUNTIME_SHAPE_HINTS = new Set([
+  'unknown', 'empty_body', 'hls_prefix', 'xml_prefix', 'html_prefix',
+  'json_object_prefix', 'json_array_prefix', 'javascript_prefix',
+]);
 const APP_SELECTION_REASONS = new Set([
   'plugins_globally_disabled', 'scraper_disabled_locally',
   'unsupported_media_type', 'not_selected_by_app',
@@ -787,6 +798,8 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
         && RUNTIME_LOG_PHASES.has(row.phase)
         && RUNTIME_LOG_CATEGORIES.has(row.category)
         && ['unknown', '1xx', '2xx', '3xx', '4xx', '5xx'].includes(row.http_class)
+        && RUNTIME_RESOURCE_HINTS.has(row.resource_kind || 'unknown')
+        && RUNTIME_SHAPE_HINTS.has(row.response_shape || 'unknown')
         && row.owner === 'client_runtime_unattributed'
         && row.provider_mutation_allowed === 'false'
         && row.proof_authority === 'false'
@@ -795,6 +808,8 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
         runtimeLogDiagnostics.push({
           client:'tv', provider, fixture,
           phase:row.phase, category:row.category, httpClass:row.http_class,
+          resourceKindHint:row.resource_kind || 'unknown',
+          responseShapeHint:row.response_shape || 'unknown',
           failureDomain:'client_runtime_unattributed',
           providerMutationEligible:false, nativePlaybackAuthority:false,
           proofAuthority:false, publicationAuthority:false,
