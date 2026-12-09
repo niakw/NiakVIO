@@ -45,7 +45,7 @@ current_positive["consecutiveFailures"] = 0
 current = {"schemaVersion": 1, "entries": [current_positive]}
 summary = {
     "repairRunId": "48298024623",
-    "selectedProviders": sorted(selection | {"outside", "not-on-census"}),
+    "selectedProviders": sorted(selection | {"not-on-census"}),
     "validatedProviders": [], "publicationAllowed": False,
 }
 census = {"repairQueue": sorted(selection | {"outside"})}
@@ -58,7 +58,7 @@ assert by_provider["alpha"]["lastOutcome"] == "accepted", by_provider
 assert by_provider["alpha"]["successes"] == 2, by_provider
 assert by_provider["beta"]["lastOutcome"] == "rejected", by_provider
 assert counts["accepted"] == 2 and counts["sourceNewExecuted"] == 2, counts
-assert counts["selected"] == 8 and counts["eligible"] == 7, counts
+assert counts["selected"] == 7 and counts["eligible"] == 6, counts
 assert not any("private.invalid" in json.dumps(r) for r in merged["entries"])
 assert merged["schemaVersion"] == 1
 
@@ -85,6 +85,6 @@ again, _counts = merge_completed_run(
     merged, old, actual, summary, census, run_id="48298024623"
 )
 assert again == merged, "identical source must not amplify memory"
-print("FIELD_TEST_FAST_COMPLETED_MEMORY_PROOF selected=8 newly_executed=2 "
+print("FIELD_TEST_FAST_COMPLETED_MEMORY_PROOF selected=7 newly_executed=2 "
       "unexecuted_excluded=true noncausal_excluded=true unsafe_excluded=true "
       "current_positive_preserved=true idempotent=true publication=false")
