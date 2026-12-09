@@ -650,24 +650,49 @@ def _abstract_observed_value(
         return "{query}"
     if fixture.get("slug") and folded.strip("/") == fixture["slug"]:
         return "{slug}"
-    for field, placeholder in (
-        ("tmdbId", "{tmdbId}"),
-        ("imdbId", "{imdbId}"),
-        ("year", "{year}"),
-        ("season", "{season}"),
-        ("episode", "{episode}"),
-        ("mediaType", "{mediaType}"),
-    ):
-        known = fixture.get(field) or ""
-        if known and folded == known.casefold():
-            return placeholder
 
+    lowered = name.casefold()
+    # The common S01E01 fixture makes numeric season and episode identical.
+    # Respect the *observed parameter name* before comparing fixture values:
+    # the previous value-first lookup silently rewrote episode=1 as
+    # episode={season}, requesting a wrong episode on S02E05.
+    episode_keys = {"episode", "ep", "episodes", "episode_number", "episodenumber"}
+    season_keys = {"season", "saison", "seasons", "season_number", "seasonnumber"}
+    if lowered in episode_keys | season_keys:
+        field = "episode" if lowered in episode_keys else "season"
+        known = fixture.get(field) or ""
+        return "{" + field + "}" if known and folded == known.casefold() else None
+
+    # Pagination, language and quality constants are not season/episode
+    # placeholders merely because their numeric values coincide with S01E01.
+    if allow_constant and lowered in _SAFE_CONSTANT_KEYS:
+        return value if re.fullmatch(r"[A-Za-z0-9_.:+/-]{1,48}", value) else None
+
+    # An explicit previously-observed response binding is stronger than an
+    # accidental equal-number fixture match (such as a provider's ID=1).
     if bindings and value in bindings:
         bind_name = _binding_name(bindings[value])
         if bind_name:
             return "{binding:" + bind_name + "}"
 
-    lowered = name.casefold()
+    matches = [
+        placeholder
+        for field, placeholder in (
+            ("tmdbId", "{tmdbId}"),
+            ("imdbId", "{imdbId}"),
+            ("year", "{year}"),
+            ("season", "{season}"),
+            ("episode", "{episode}"),
+            ("mediaType", "{mediaType}"),
+        )
+        if (fixture.get(field) or "") and folded == fixture[field].casefold()
+    ]
+    # A path segment or anonymous parameter matching two different fixture
+    # fields has no proven role. Fail closed instead of guessing season first.
+    if len(matches) > 1:
+        return None
+    if matches:
+        return matches[0]
     if lowered in _QUERY_KEYS:
         return "{query}"
     if lowered in {"tmdb", "tmdbid", "tmdb_id"}:
@@ -712,8 +737,16 @@ def _observed_route(
             if not segment_raw:
                 continue
             segment = unquote(segment_raw)
+            # Labelled paths can disambiguate equal S/E numbers; unlabelled
+            # numeric paths have no role proof and must not be replayed.
+            preceding = segments[-1].casefold() if segments else ""
+            segment_key = (
+                "season" if preceding in {"season", "seasons", "saison"}
+                else "episode" if preceding in {"episode", "episodes", "ep"}
+                else "path"
+            )
             abstracted = _abstract_observed_value(
-                "path", segment, fixture, allow_constant=False, bindings=bindings
+                segment_key, segment, fixture, allow_constant=False, bindings=bindings
             )
             if abstracted:
                 segments.append(abstracted)

@@ -302,4 +302,56 @@ assert execution["rows"], execution
 assert execution["rows"][0]["url"] == "https://cdn.example/master.m3u8", execution
 assert execution["rows"][0]["isDirect"] is True, execution
 
+# Real Fast 48363153894 extracted a source recipe with season={season}
+# AND episode={season} from an observed S01E01 fixture. This accidentally
+# requested the season number as episode on nonidentical S/E coordinates.
+# The correction belongs to common Brain observation inference, never the
+# individual provider, and it cannot fabricate an unobserved request.
+for season, episode in ((1, 1), (2, 5)):
+    context = runtime._fixture_context({"fixture": {
+        "title": "Synthetic Series", "mediaType": "tv", "tmdbId": "12345",
+        "season": season, "episode": episode,
+    }})
+    url = f"https://demo.example/?tmdbId=12345&season={season}&episode={episode}&page=1"
+    route, origin = runtime._observed_route({
+        "proof_url": url, "host": "demo.example",
+    }, context)
+    assert route == (
+        "/?tmdbId={tmdbId}&season={season}&episode={episode}&page=1"
+    ), (season, episode, route)
+    assert origin == "https://demo.example", origin
+    # A POST body is subject to the same semantic provenance, not season-first
+    # numeric substitution, and no secret/raw observation must survive.
+    assert runtime._abstract_observed_value(
+        "episode", str(episode), context, allow_constant=True
+    ) == "{episode}"
+    assert runtime._abstract_observed_value(
+        "season", str(season), context, allow_constant=True
+    ) == "{season}"
+    path, _ = runtime._observed_route({
+        "proof_url": f"https://demo.example/season/{season}/episode/{episode}",
+        "host": "demo.example",
+    }, context)
+    assert path == "/season/{season}/episode/{episode}", path
+    # Without segment labels S01E01 cannot establish which "1" is season
+    # and which is episode; do not generate plausible but wrong JS bytes.
+    unlabelled, _ = runtime._observed_route({
+        "proof_url": f"https://demo.example/watch/{season}/{episode}",
+        "host": "demo.example",
+    }, context)
+    if season == episode:
+        assert unlabelled is None, unlabelled
+
+context = runtime._fixture_context({"fixture": {
+    "title": "Synthetic Series", "mediaType": "tv",
+    "season": 2, "episode": 5,
+}})
+assert runtime._abstract_observed_value(
+    "episode", "2", context, allow_constant=True
+) is None, "A query named episode must not bind to a different season"
+assert runtime._abstract_observed_value(
+    "season", "5", context, allow_constant=True
+) is None, "A query named season must not bind to a different episode"
+print("FIELD_BRAIN_EPISODE_RECIPE_OWNERSHIP S01E01=true S02E05=true path_ambiguity_refused=true")
+
 print("Brain current-observation request recipe contract passed")
