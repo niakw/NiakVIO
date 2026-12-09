@@ -748,6 +748,108 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
     return accepted[:96]
 
 
+def causal_reader_history_family(row: dict[str, Any]) -> tuple[Any, ...]:
+    """Bounded, sanitized failure/playback family independent of fixture name.
+
+    First-ten-most-recent retention silently discarded a rare historical
+    Purstream fetch-error witness after six new native imports; 10 other
+    generic zero-stream works displaced the one independently discriminating
+    source/run. Protect one representative per evidence family before filling
+    remaining per-provider slots with newest same-family siblings.
+    """
+    return (
+        tuple(row.get("nativeRuntimeUnattributedPhases") or []),
+        tuple(row.get("nativeRuntimeUnattributedCategories") or []),
+        tuple(row.get("nativeRuntimeUnattributedHttpClasses") or []),
+        tuple(row.get("quickJsErrors") or []),
+        tuple(row.get("quickJsPhases") or []),
+        tuple(row.get("nativeSourceScriptShapePatterns") or []),
+        tuple(row.get("nativeHlsTopologyPatterns") or []),
+        tuple(row.get("playerFailureClasses") or []),
+        tuple(row.get("playerStates") or []),
+        row.get("nativeReaderStage") == "hls_ready_identity_unverified",
+        row.get("nativeExtractionPositiveObserved") is True,
+        row.get("nativeExtractionZeroObserved") is True,
+        row.get("sameMediaRootSuccessThenForbidden") is True,
+        row.get("hlsPlaylist2xxNearProviderBudgetZeroObserved") is True,
+        row.get("nativeHardTimeoutObserved") is True,
+        tuple(sorted((
+            str(item.get("kind") or ""),
+            str(item.get("blockedStage") or ""),
+            str(item.get("nextEvidenceTool") or ""),
+        ) for item in (row.get("nativeProofDebtTasks") or [])
+          if isinstance(item, dict))),
+    )
+
+
+def retain_native_history_families(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Deduplicate by exact run/work then prefer distinct causal families.
+
+    Input is newest-first sanitized observations. No additional content
+    authority and no provider JS mutation is inferred by retaining a memory.
+    """
+    unique = []
+    observed_keys = set()
+    for row in rows:
+        key = (
+            row["provider"], row["providerArtifactSha256"],
+            row["nativeRunId"], row["fixture"], row["requestType"],
+        )
+        if key in observed_keys:
+            continue
+        observed_keys.add(key)
+        unique.append(row)
+
+    # Keep one representative for each distinctive observed family. Prioritize
+    # causal anomalies so a genuinely rare error survives after a large cohort
+    # of generic zeros. The stable original order is used for ties.
+    family_first: dict[tuple[Any, ...], tuple[int, dict[str, Any]]] = {}
+    for i, row in enumerate(unique):
+        key = (row["provider"], causal_reader_history_family(row))
+        family_first.setdefault(key, (i, row))
+
+    def family_priority(row: dict[str, Any]) -> tuple[int, ...]:
+        return (
+            int(bool(row.get("nativeRuntimeUnattributedPhases")
+                     or row.get("nativeRuntimeUnattributedCategories"))),
+            int(row.get("nativeReaderStage") == "hls_ready_identity_unverified"),
+            int(bool(row.get("nativeSourceScriptShapePatterns")
+                     or row.get("nativeHlsTopologyPatterns"))),
+            int(bool(row.get("nativeProofDebtTasks"))),
+            int(bool(row.get("playerFailureClasses"))),
+            int(row.get("nativeExtractionPositiveObserved") is True),
+        )
+
+    per_provider: dict[str, int] = {}
+    selected_indices = set()
+    for index, row in sorted(
+        family_first.values(),
+        key=lambda item: (
+            tuple(-v for v in family_priority(item[1])),
+            item[0],
+        ),
+    ):
+        provider = row["provider"]
+        if per_provider.get(provider, 0) >= MAX_PER_PROVIDER:
+            continue
+        if provider not in per_provider and len(per_provider) >= MAX_PROVIDERS:
+            continue
+        per_provider[provider] = per_provider.get(provider, 0) + 1
+        selected_indices.add(index)
+
+    for index, row in enumerate(unique):
+        if index in selected_indices:
+            continue
+        provider = row["provider"]
+        if per_provider.get(provider, 0) >= MAX_PER_PROVIDER:
+            continue
+        if provider not in per_provider and len(per_provider) >= MAX_PROVIDERS:
+            continue
+        per_provider[provider] = per_provider.get(provider, 0) + 1
+        selected_indices.add(index)
+    return [row for i, row in enumerate(unique) if i in selected_indices][:MAX_ROWS]
+
+
 def merge(previous: dict[str, Any], reports: list[dict[str, Any]], *,
           source_root: Path, source_sha: str, run_id: str) -> dict[str, Any]:
     if not SHA40.fullmatch(source_sha) or not run_id.isdigit():
@@ -870,21 +972,7 @@ def merge(previous: dict[str, Any], reports: list[dict[str, Any]], *,
                 "nativeRunId": run_id, "manifestScope": scope,
             })
 
-    seen: set[tuple[str, str, str, str, str]] = set()
-    per_provider: dict[str, int] = {}
-    result = []
-    for row in reversed(entries):
-        key = (
-            row["provider"], row["providerArtifactSha256"],
-            row["nativeRunId"], row["fixture"], row["requestType"],
-        )
-        if key in seen or per_provider.get(row["provider"], 0) >= MAX_PER_PROVIDER:
-            continue
-        if row["provider"] not in per_provider and len(per_provider) >= MAX_PROVIDERS:
-            continue
-        seen.add(key)
-        per_provider[row["provider"]] = per_provider.get(row["provider"], 0) + 1
-        result.append(row)
+    result = retain_native_history_families(list(reversed(entries)))
 
     # Environmental nonexecution is NOT a provider media result and does not
     # consume a provider's ordinary reader/repair rows. Retain separately,
