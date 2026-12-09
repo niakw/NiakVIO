@@ -36,12 +36,17 @@ assert "scripts/detect_provider_projection_drift.py" in persist
 assert "FIELD_CURRENT_BYTES_CENSUS_DEFERRED reason=unpublished-provider-projection" in persist
 # Census probing may mutate candidate workspace files. The publication race
 # guard must evaluate the immutable GITHUB_SHA, not those ephemeral candidates.
-reset_at=persist.index('git reset --hard "${GITHUB_SHA}"')
+reset_at=persist.index('git reset --hard "${persist_base}"')
 clean_at=persist.index("git clean -fd", reset_at)
-detect_at=persist.index("scripts/detect_provider_projection_drift.py")
+detect_at=persist.index("scripts/detect_provider_projection_drift.py", reset_at)
 defer_at=persist.index("FIELD_CURRENT_BYTES_CENSUS_DEFERRED")
-assert reset_at < clean_at < detect_at < defer_at
-assert persist.count('git reset --hard "${GITHUB_SHA}"') == 1
+lease_at=persist.index("python scripts/validate_census_concurrent_publication.py")
+assert lease_at < reset_at < clean_at < detect_at < defer_at
+assert persist.count('git reset --hard "${persist_base}"') == 1
+assert 'persist_base="$GITHUB_SHA"' in persist
+assert 'persist_base="$remote_main"' in persist
+assert '--source "$GITHUB_SHA" --remote "$remote_main"' in persist
+assert 'FIELD_CURRENT_BYTES_CENSUS_STALE source=$GITHUB_SHA remote=$remote_main published=false' in persist
 assert "gh workflow run provider-projection-reconcile.yml" in persist
 
 print("current-byte census projection race guard passed")

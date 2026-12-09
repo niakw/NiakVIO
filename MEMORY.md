@@ -1,3 +1,7 @@
+## 2026-12-09 — Census lease test contract updated for the proved safe publication parent
+
+- Source Census [#48230158381](https://github.com/niakw/NiakVIO/actions/runs/48230158381) initially failed at preflight, before provider probes, solely because `tests/provider_census_projection_race_test.py` still asserted the old literal `git reset --hard "${GITHUB_SHA}"` after the correct safe lease changed the publication parent to `${persist_base}`. The actual new synthetic Git lease test passed, including display-only rebase and strict-diagnostic/provider-byte rejection. Updated the existing preflight to require guard verification before reset and source SHA retention rather than a stale literal. Included this test in both workflow file-change triggers. No providers/manifests modified, no new functional repairs certified.
+
 ## 2026-12-09 — Census persistence concurrency: no more unpublished green run
 
 - Unresolved exact-source Census [#48227652684](https://github.com/niakw/NiakVIO/actions/runs/48227652684): 93 providers, 184 tasks, 1014 probes, 8 accepted-playable source-media providers (French-Manga, Kurage, Nakios, Neko-Sama, Papadustream, Purstream, Voiranime-Homes, Wookafr) and 0 strict media-identity-verified providers. **Not published**: the separate Census status projection bot moved main before persistence; old workflow emitted `FIELD_CURRENT_BYTES_CENSUS_STALE` then exited successfully. Evidence is historical for its source SHA only, not current canonical source authority.
