@@ -1,0 +1,38 @@
+name: BRAIN - Exact Historical Fast Child Oracle
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tests/brain_exact_fast_child_live_oracle.py
+      - .github/workflows/brain-exact-fast-child-source-oracle.yml
+
+permissions:
+  contents: read
+
+jobs:
+  exact-source-child:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - name: Checkout SHA without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install locked runner tooling
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Recreate real Fast source children and verify exact SHA or fail closed
+        run: |
+          set -euo pipefail
+          python tests/brain_exact_cross_run_player_parent_test.py
+          python tests/brain_exact_fast_child_live_oracle.py
