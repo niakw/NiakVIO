@@ -128,6 +128,9 @@ for expected_fragment in (
     "workflow_run_id",
     "target_fixture","matrix.fixture","target_providers","matrix.provider",
     "FIELD_SOURCE_NATIVE_TERMINAL",
+    "FIELD_SOURCE_NATIVE_SOURCE_ATTESTED",
+    "read_resolve_job_log",
+    "verify_source_pinned_native_child",
 ):
     assert expected_fragment in workflow,expected_fragment
 assert "workflow_call:" in native

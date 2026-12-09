@@ -281,6 +281,17 @@ jobs:
               for selected_device in devices
               for spec in target_specs
           ]
+          # Sanitized selected inputs go to stderr (stdout is GITHUB_OUTPUT).
+          # Actual native job checks out matrix.sourceSha independently of
+          # the mutable workflow-dispatch event HEAD.
+          if device == "tv" and len(providers) == 1 and target_fixture:
+              print(
+                  "FIELD_NATIVE_TARGET_SOURCE_ATTESTATION "
+                  f"source_sha={source_sha} provider={providers[0]} "
+                  f"fixture={target_fixture} device=tv "
+                  f"candidate={str(candidate_rematerialize).lower()}",
+                  file=sys.stderr,
+              )
           print("targets=" + json.dumps({"include": targets}, separators=(",", ":")))
 
           PY

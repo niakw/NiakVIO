@@ -74,12 +74,18 @@ jobs:
       NIAKVIO_SOURCE_SHA: ${{ github.sha }}
       NIAKVIO_REPOSITORY: ${{ github.repository }}
     steps:
+      - name: Checkout exact source pin verifier (read only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - name: Dispatch exact official TV suite and observe its terminal verdict
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import json,os,sys,time,urllib.request,urllib.error
+          from scripts.verify_source_pinned_native_child import verify_child,read_resolve_job_log
           repo=os.environ["NIAKVIO_REPOSITORY"]
           sha=os.environ["NIAKVIO_SOURCE_SHA"]
           provider=os.environ["NIAKVIO_PROVIDER"]
@@ -128,10 +134,36 @@ jobs:
                   print("FIELD_SOURCE_NATIVE_POLL_RETRY status="+str(error.code))
                   time.sleep(25)
                   continue
-              if child.get("head_sha")!=sha or child.get("event")!="workflow_dispatch":
-                  raise RuntimeError("native child run source/event mismatch")
+              if child.get("event")!="workflow_dispatch" or child.get("path")!=".github/workflows/native-corpus-device-targeted.yml":
+                  raise RuntimeError("native child event/workflow mismatch")
+              # GitHub event HEAD is the mutable dispatch branch, NOT the
+              # exact pinned provider JS source selected by the native job.
               if child.get("status")=="completed":
+                  job_url=prefix+f"/actions/runs/{run_id}/jobs?per_page=100"
+                  with urllib.request.urlopen(urllib.request.Request(job_url,headers=headers),timeout=30) as resp:
+                      job_rows=json.load(resp).get("jobs") or []
+                  resolve=[item for item in job_rows if item.get("name")=="resolve"
+                           and item.get("conclusion")=="success"]
+                  if len(resolve)!=1:
+                      raise RuntimeError("native child resolve did not prove source")
+                  log_url=prefix+f"/actions/jobs/{resolve[0]['id']}/logs"
+                  resolve_log=None
+                  for trial in range(4):
+                      try:
+                          resolve_log=read_resolve_job_log(log_url,headers)
+                          break
+                      except (urllib.error.HTTPError,urllib.error.URLError,TimeoutError) as exc:
+                          if trial==3:
+                              raise RuntimeError("native source attestation unavailable") from exc
+                          time.sleep(8)
+                  verified,reason=verify_child(
+                      child,job_rows,resolve_log,
+                      source_sha=sha,provider=provider,fixture=fixture,run_id=run_id)
+                  if not verified:
+                      print(f"FIELD_SOURCE_NATIVE_ATTESTATION_BLOCKED provider={provider} fixture={fixture} run={run_id} reason={reason}")
+                      raise RuntimeError("native child source pin or reader scope not attested")
                   conclusion=str(child.get("conclusion") or "unknown")
+                  print(f"FIELD_SOURCE_NATIVE_SOURCE_ATTESTED provider={provider} fixture={fixture} run={run_id} reason={reason} tested_sha={sha}")
                   print(f"FIELD_SOURCE_NATIVE_TERMINAL provider={provider} lane={lane} fixture={fixture} run={run_id} conclusion={conclusion} source_identity_still_requires_proof=true")
                   sys.exit(0 if conclusion=="success" else 1)
               time.sleep(25)
