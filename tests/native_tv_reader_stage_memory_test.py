@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Real-family replay: native media readiness survives independent proof debt.
+
+Purstream's real Android TV diagnosis observed ready video + HLS child + source
+hash correlation, but lacked provider-owned movie title and player audio UI
+observer. Kurage's real diagnosis observed extracted rows but reader timeout.
+Neither observation may grant identity, decode certification, mutation or FULL.
+"""
+from __future__ import annotations
+import copy
+import importlib.util
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location(
+    "native_tv_evidence_ingest", ROOT / "scripts/ingest_brain_android_tv_emulator.py")
+assert spec and spec.loader
+mod = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = mod
+spec.loader.exec_module(mod)
+
+PROVIDER = "purstream"
+FIXTURE = "health-movie-157336"
+SCOPE = dict(client="tv", provider=PROVIDER, fixture=FIXTURE, requestType="movie")
+report = {
+    "schemaVersion": 5, "evidenceComplete": False, "officialClientSha": "a" * 40,
+    "appSelectionObservations": [{**SCOPE, "eligible": True}],
+    "extractionHealthyObservations": [{
+        **SCOPE, "routeMode": "declared", "observationLayer": "extraction",
+        "state": "non_empty", "failureClass": "healthy", "returnedCount": 1,
+    }],
+    "observations": [{
+        **SCOPE, "routeMode": "declared", "observationLayer": "player",
+        "state": "ready", "failureStage": "none", "failureClass": "playback_audio_ui_observer_empty",
+        "playerVideoFormatObserved": True, "independentTransportConflict": False,
+    }],
+    "nativeIdentityJoinDiagnostics": [{
+        **SCOPE, "complete": False, "blockingStage": "stream_identity_unverified",
+        "hashCorrelations": 1, "healthyPlayerHashCorrelations": 1,
+        "hlsChainHashCorrelations": 1, "nodeSourceIdentityConflicts": 0,
+        "diagnosticOnly": True, "publicationAuthority": False,
+        "providerJsMutationAllowed": False, "rawAddressRetained": False,
+    }],
+}
+def first(payload):
+    rows = mod.sanitized_rows(payload)
+    assert len(rows) == 1, rows
+    return rows[0]
+
+row = first(report)
+assert row["nativeReaderStage"] == "hls_ready_identity_unverified", row
+assert row["readerEvidenceComplete"] is False
+assert row["nativeExtractionPositiveObserved"] is True
+assert row["nativeExtractionReturnedCount"] == 1
+assert row["playerStates"] == ["ready"]
+assert all(row[k] is False for k in (
+    "nativePlaybackAuthority","proofAuthority","publicationAuthority",
+    "providerMutationAuthority",
+))
+
+# The real Kurage case: two native results and a timeout cannot inherit READY.
+kurage = copy.deepcopy(report)
+for group in ("appSelectionObservations", "extractionHealthyObservations",
+              "observations", "nativeIdentityJoinDiagnostics"):
+    for observation in kurage[group]:
+        observation.update(provider="kurage",fixture="health-anime-1429-s1e1",requestType="anime")
+kurage["extractionHealthyObservations"][0]["returnedCount"] = 2
+kurage["observations"][0].update(state="timeout",failureStage="timeout",
+    failureClass="playback_telemetry_unresolved",playerVideoFormatObserved=False)
+kurage["nativeIdentityJoinDiagnostics"][0].update(
+    blockingStage="official_player_timeout",hashCorrelations=0,
+    healthyPlayerHashCorrelations=0,hlsChainHashCorrelations=0)
+assert first(kurage)["nativeReaderStage"] == "not_observed"
+
+mutations = [
+    ("appSelectionObservations", "eligible", False),
+    ("extractionHealthyObservations", "returnedCount", 0),
+    ("extractionHealthyObservations", "state", "empty"),
+    ("observations", "state", "timeout"),
+    ("observations", "failureStage", "player"),
+    ("observations", "playerVideoFormatObserved", False),
+    ("observations", "independentTransportConflict", True),
+    ("nativeIdentityJoinDiagnostics", "hashCorrelations", 0),
+    ("nativeIdentityJoinDiagnostics", "healthyPlayerHashCorrelations", 0),
+    ("nativeIdentityJoinDiagnostics", "hlsChainHashCorrelations", 0),
+    ("nativeIdentityJoinDiagnostics", "nodeSourceIdentityConflicts", 1),
+    ("nativeIdentityJoinDiagnostics", "blockingStage", "conflicting_evidence"),
+    ("nativeIdentityJoinDiagnostics", "diagnosticOnly", False),
+    ("nativeIdentityJoinDiagnostics", "publicationAuthority", True),
+    ("nativeIdentityJoinDiagnostics", "provider", "kurage"),
+    ("nativeIdentityJoinDiagnostics", "fixture", "wrong-movie"),
+]
+for group,field,value in mutations:
+    changed = copy.deepcopy(report)
+    changed[group][0][field] = value
+    row = first(changed)
+    assert row["nativeReaderStage"] == "not_observed", (group,field,row)
+    assert row["nativePlaybackAuthority"] is False
+
+duplicate = copy.deepcopy(report)
+duplicate["nativeIdentityJoinDiagnostics"].append(copy.deepcopy(duplicate["nativeIdentityJoinDiagnostics"][0]))
+assert first(duplicate)["nativeReaderStage"] == "not_observed"
+
+# No native media stage is admissible from an unselected provider, regardless
+# of forged counters, and the same sanitized memory cannot carry raw URLs.
+invalid = copy.deepcopy(report)
+invalid["appSelectionObservations"][0]["eligible"] = False
+assert first(invalid)["nativeReaderStage"] == "not_observed"
+assert "https://" not in str(row)
+print("FIELD_NATIVE_TV_READER_STAGE_MEMORY "
+      "purstream_hls_ready_preserved=true kurage_timeout_not_promoted=true "
+      "negative_provenance=18 proof_authority=false "
+      "provider_mutations=0 native_certifications=0")
