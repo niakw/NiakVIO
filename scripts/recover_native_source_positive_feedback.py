@@ -56,6 +56,12 @@ def validate_request(data: dict[str, Any]) -> list[dict[str, Any]]:
                 and SHA.fullmatch(row["sourceSha"]), "invalid source pin")
         require(row["sourceSha"] != event_head,
                 "this recovery only covers attested drift sources")
+        # Reimporting an already-seen historical run is permitted only to
+        # fill a specifically validated, still-missing diagnostic stage.
+        # It never authorizes film identity, provider mutation or playback.
+        expected = row.get("expectedNativeReaderStage")
+        require(expected is None or expected == "hls_ready_identity_unverified",
+                "invalid stage reclassification request")
     return rows
 
 
@@ -118,6 +124,8 @@ def observed_in_main(repo: str, token: str, row: dict[str, Any]) -> bool:
         and x.get("provider") == row["provider"]
         and x.get("fixture") == row["fixture"]
         and x.get("sourceNiakvioSha") == row["sourceSha"]
+        and (row.get("expectedNativeReaderStage") is None
+             or x.get("nativeReaderStage") == row["expectedNativeReaderStage"])
         and all(x.get(k) is False for k in (
             "proofAuthority", "nativePlaybackAuthority",
             "publicationAuthority", "providerMutationAuthority"))
