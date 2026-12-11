@@ -1,0 +1,141 @@
+{
+  "brainLlmSha": "f4147a98d5841dc9544fffe9a4a0ef851d70f161",
+  "directMutationAuthority": false,
+  "minConfidence": 0.8,
+  "proofAuthority": false,
+  "providerCount": 3,
+  "publicationAuthority": false,
+  "rawMutationContentRetained": false,
+  "rows": [
+    {
+      "confidence": 0.86,
+      "experiment": {
+        "aliasSearch": false,
+        "documentRequestMining": true,
+        "maxDepth": 6,
+        "maxEmbeds": 36,
+        "maxPages": 20,
+        "maxRecipePasses": 6,
+        "recipePolicy": "current_plus_provider_peer",
+        "responseSalvage": true,
+        "roleOrder": [
+          "player",
+          "source",
+          "api",
+          "episode",
+          "detail",
+          "search",
+          "other"
+        ],
+        "routePolicy": "owned_only",
+        "sessionBootstrap": false,
+        "terminalOnly": true
+      },
+      "experimentFingerprint": "f98d3e11747b94c2cfcf6d916df46479f127c5f3d2cd13d5a360e791719c257b",
+      "failureClass": "media_extraction_gap",
+      "priorOnly": true,
+      "profile": "player_media_extractor_v1",
+      "providerId": "67movies",
+      "strategy": "meta-gap-terminal-media-composition",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.86,
+      "experiment": {
+        "aliasSearch": true,
+        "documentRequestMining": true,
+        "maxDepth": 5,
+        "maxEmbeds": 20,
+        "maxPages": 32,
+        "maxRecipePasses": 5,
+        "recipePolicy": "current_plus_provider_peer",
+        "responseSalvage": true,
+        "roleOrder": [
+          "search",
+          "api",
+          "detail",
+          "player",
+          "source",
+          "episode",
+          "other"
+        ],
+        "routePolicy": "owned_plus_peer_generic",
+        "sessionBootstrap": false,
+        "terminalOnly": false
+      },
+      "experimentFingerprint": "f563c9e34edc01f92e9ebea0dc0488918658aaaed580712202a33389bc627e66",
+      "failureClass": "search_gap",
+      "priorOnly": true,
+      "profile": "proven_route_terminal_traversal_v1",
+      "providerId": "67movies",
+      "strategy": "meta-gap-route-terminal-fallback",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": false,
+        "documentRequestMining": false,
+        "maxDepth": 6,
+        "maxEmbeds": 24,
+        "maxPages": 30,
+        "maxRecipePasses": 4,
+        "recipePolicy": "current_plus_provider_peer",
+        "responseSalvage": true,
+        "roleOrder": [
+          "search",
+          "detail",
+          "episode",
+          "player",
+          "source",
+          "api",
+          "other"
+        ],
+        "routePolicy": "owned_plus_peer_generic",
+        "sessionBootstrap": true,
+        "terminalOnly": false
+      },
+      "experimentFingerprint": "6d5994dc0f7b38e76ca801eb2f507e4da75067220a7656e2b87b7793edd098fd",
+      "failureClass": "route-proven-gap",
+      "priorOnly": true,
+      "profile": "proven_route_terminal_traversal_v1",
+      "providerId": "skstream",
+      "strategy": "search-detail-player-terminal-traversal",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": false,
+        "documentRequestMining": false,
+        "maxDepth": 5,
+        "maxEmbeds": 24,
+        "maxPages": 24,
+        "maxRecipePasses": 4,
+        "recipePolicy": "current_plus_provider_peer",
+        "responseSalvage": false,
+        "roleOrder": [
+          "search",
+          "detail",
+          "episode",
+          "player",
+          "source",
+          "api",
+          "other"
+        ],
+        "routePolicy": "owned_plus_peer",
+        "sessionBootstrap": false,
+        "terminalOnly": false
+      },
+      "experimentFingerprint": "16ad894fc3c03be89539c14fb749def9501831b455f58f6f6f475b20acd36ad6",
+      "failureClass": "route-proven-gap",
+      "priorOnly": true,
+      "profile": "proven_route_terminal_traversal_v1",
+      "providerId": "youtitou",
+      "strategy": "search-detail-player-terminal-traversal",
+      "targetLayer": "provider"
+    }
+  ],
+  "schemaVersion": 2,
+  "sourceSha": "ce218837224b1594198727d7f57dafa1b1b275f6"
+}
