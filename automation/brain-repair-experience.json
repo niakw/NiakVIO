@@ -6,7 +6,9 @@
       "castle",
       "hindmoviez",
       "meowtv",
+      "movix-fr",
       "mugiwarastream",
+      "nakios",
       "webflix"
     ],
     "version": 1
@@ -1138,7 +1140,7 @@
       ]
     }
   ],
-  "operationalProviderCount": 5,
+  "operationalProviderCount": 7,
   "providerCount": 140,
   "providers": {
     "1jour1film0626": {
@@ -2389,7 +2391,7 @@
     "animesultra": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -3007,7 +3009,7 @@
     "anisama": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=chain_reached"
+        "anime=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -3034,7 +3036,7 @@
         "/?s={query}",
         "/recherche?q={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "arrowtv": {
@@ -6836,8 +6838,8 @@
     "moviesmod": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=lookup_only",
-        "tv=lookup_only"
+        "movie=none",
+        "tv=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -6992,7 +6994,7 @@
         "tv"
       ],
       "officialHost": "movix.free",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/?s={query}"
@@ -7008,7 +7010,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "PARTIAL OK",
       "strategy": "mixed_embed_resolver"
     },
     "movy": {
@@ -7887,7 +7889,7 @@
         "tv"
       ],
       "officialHost": "nakios.live",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [
         {
           "body": {},
@@ -8022,7 +8024,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "PARTIAL OK",
       "strategy": "mixed_embed_resolver"
     },
     "neko-sama": {
@@ -8493,7 +8495,7 @@
         "/search/{slug}/",
         "/movie/{slug}"
       ],
-      "status": "PROOF REFRESH REQUIRED",
+      "status": "CHAIN REACHED",
       "strategy": "html_scraper"
     },
     "persianstremio": {
@@ -10813,7 +10815,7 @@
         "movie",
         "tv"
       ],
-      "officialHost": "www.voirserie.org",
+      "officialHost": "www.voirserie.ong",
       "operational": false,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
@@ -10910,7 +10912,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "anime=chain_reached",
-        "movie=chain_reached",
+        "movie=none",
         "tv=none"
       ],
       "hasApiRecipe": false,
@@ -11947,8 +11949,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "48383525091",
-  "sourceSha": "ea07ce6776bdc753f9d340ad8262fd1902628bf9",
+  "sourceRunId": "49008942168",
+  "sourceSha": "3712c6800e7566ae6d0303b7891533a7a5a37bee",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -11992,43 +11994,52 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "detail",
+          "role": "search",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "detail",
           "supportRatio": 1.0
         }
       ]
     },
     "mixed_embed_resolver": {
       "commonRequestRecipes": [],
-      "commonRouteTemplates": [],
-      "greenProviderCount": 1,
+      "commonRouteTemplates": [
+        {
+          "providerSupport": 2,
+          "role": "search",
+          "route": "/?s={query}",
+          "supportRatio": 0.6667
+        }
+      ],
+      "greenProviderCount": 3,
       "greenProviders": [
-        "mugiwarastream"
+        "movix-fr",
+        "mugiwarastream",
+        "nakios"
       ],
       "routeFamilies": [
         {
-          "providerSupport": 1,
-          "role": "detail",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
+          "providerSupport": 3,
           "role": "search",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "player",
-          "supportRatio": 1.0
+          "role": "episode",
+          "supportRatio": 0.3333
         },
         {
           "providerSupport": 1,
-          "role": "episode",
-          "supportRatio": 1.0
+          "role": "player",
+          "supportRatio": 0.3333
+        },
+        {
+          "providerSupport": 1,
+          "role": "detail",
+          "supportRatio": 0.3333
         }
       ]
     }
