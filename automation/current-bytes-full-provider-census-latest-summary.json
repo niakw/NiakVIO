@@ -84,23 +84,27 @@
     "webflix"
   ],
   "debugStageCounts": {
-    "provider_network_exception": 9,
-    "provider_network_http_error": 28,
-    "provider_network_zero_result": 75,
+    "provider_network_exception": 13,
+    "provider_network_http_error": 33,
+    "provider_network_zero_result": 70,
     "provider_returned_streams": 4,
-    "provider_waf_challenge": 48,
-    "timeout": 15
+    "provider_returned_wrong_content": 1,
+    "provider_waf_challenge": 45,
+    "timeout": 13
   },
   "debugStageProviders": {
     "provider_network_exception": [
       "animekai",
       "emnexmovies",
+      "kurage",
+      "rivestream-ru",
       "videasy",
       "vidlove",
       "voiranime"
     ],
     "provider_network_http_error": [
       "anikototv",
+      "anime-sama",
       "anime-ultime",
       "coflix",
       "documentary-area",
@@ -108,7 +112,9 @@
       "kehflix",
       "moiflix",
       "movieshunt",
-      "persianstremio",
+      "movish",
+      "neobam",
+      "papadustream",
       "rivestream-app",
       "skstream",
       "vidfast",
@@ -128,37 +134,38 @@
       "cinemabz",
       "corsflix",
       "fawesome",
+      "film-a-revoir",
       "flixer",
       "frembed",
       "frenchstream",
       "fsharetv",
       "hexa",
       "kidraz",
-      "kurage",
       "latestmovies",
       "moviebite",
       "moviebox",
-      "neobam",
       "neonflix",
       "overlook",
-      "papadustream",
       "playimdb",
       "primewire",
       "pstream",
       "rarefilmm",
-      "reanime-to",
       "shuttletv",
       "skstream",
       "uhdmovies",
       "vidlink",
       "vidrock",
       "watchott",
+      "zone-streaming",
       "zone-telechargement"
     ],
     "provider_returned_streams": [
       "neko-sama",
       "purstream",
       "zone-streaming"
+    ],
+    "provider_returned_wrong_content": [
+      "wookafr"
     ],
     "provider_waf_challenge": [
       "1jour1film0626",
@@ -173,7 +180,6 @@
       "cinetimes",
       "dulourd",
       "fexini",
-      "film-a-revoir",
       "flemmix",
       "franime",
       "french-anime",
@@ -191,12 +197,12 @@
     ],
     "timeout": [
       "anidb",
-      "anime-sama",
       "anisama",
       "boredflix",
       "flixhq",
       "hianime",
-      "rivestream-ru",
+      "persianstremio",
+      "reanime-to",
       "vuflix",
       "zone-streaming"
     ]
@@ -239,7 +245,7 @@
   ],
   "providerCount": 98,
   "rawMinusStateTestedCount": 8,
-  "runId": 49008942168,
+  "runId": 49009933069,
   "schemaVersion": 3,
   "scope": "merged-shards",
   "stateTestedProviderCount": 83,
@@ -249,18 +255,21 @@
     "DISABLED": 26,
     "FULL OK": 5,
     "HARNESS MISMATCH": 8,
-    "NO PROOF": 26,
+    "NO PROOF": 25,
     "PARTIAL OK": 2,
     "PROOF REFRESH REQUIRED": 2,
+    "PROVIDER NETWORK BLOCKED": 1,
     "REGRESSION PROVIDER": 2,
     "ROUTE PROVEN": 6
   },
   "testedProviderCount": 91,
-  "triggerSha": "3712c6800e7566ae6d0303b7891533a7a5a37bee",
+  "triggerSha": "2e068915594d8452b61d16c614ebfa23c76445fc",
   "verifiedOutsideStateProviders": [],
   "verifiedProviderCount": 0,
   "verifiedProviders": [],
   "verifiedWithoutStateTestMarkerProviders": [],
-  "wrongContentProviderCount": 0,
-  "wrongContentProviders": []
+  "wrongContentProviderCount": 1,
+  "wrongContentProviders": [
+    "wookafr"
+  ]
 }
