@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
-  "runId": "49143369120",
-  "triggerSha": "0ed5f2ba58a36b606e4dcba65bb363eb7210837d",
+  "runId": "49154708030",
+  "triggerSha": "dd195c6d8e46f2681f54af258c85f231f5bf2618",
   "providers": [
     {
       "mediaPositiveLanes": [],
@@ -416,9 +416,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "anime-sama",
-      "status": "ROUTE PROVEN",
+      "status": "NO PROOF",
       "underlyingStatus": "",
-      "color": "🟪",
+      "color": "🔵",
       "declaredLanes": [
         "anime"
       ],
@@ -431,14 +431,14 @@
         "6 live routes / anime"
       ],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_http_error"
+        "anime=timeout"
       ],
-      "dominantIssue": "provider_network_http_error",
+      "dominantIssue": "timeout",
       "searchProgress": [
-        "anime: 8 works tested / 2 retained misses"
+        "anime: 2 works tested / 2 retained misses"
       ],
       "evidenceDepth": [
-        "anime=lookup_only"
+        "anime=none"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -454,7 +454,7 @@
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "replay qualified route fixtures and finish terminal extraction/validation",
+      "action": "continue corpus proof search; BRAIN checks",
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
@@ -755,14 +755,14 @@
         "1 live routes / anime"
       ],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result"
+        "anime=no_streams/provider_network_http_error"
       ],
-      "dominantIssue": "provider_network_zero_result",
+      "dominantIssue": "provider_network_http_error",
       "searchProgress": [
         "anime: 4 works tested / 45 retained misses"
       ],
       "evidenceDepth": [
-        "anime=lookup_only"
+        "anime=none"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -1321,15 +1321,15 @@
         "1 live routes / anime, movie, tv"
       ],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_http_error",
-        "movie=no_streams/provider_network_http_error",
-        "tv=no_streams/provider_network_http_error"
+        "anime=timeout",
+        "movie=timeout",
+        "tv=timeout"
       ],
-      "dominantIssue": "provider_network_http_error×3",
+      "dominantIssue": "timeout×3",
       "searchProgress": [
-        "anime: 8 works tested / 0 retained misses",
-        "movie: 8 works tested / 0 retained misses",
-        "tv: 8 works tested / 0 retained misses"
+        "anime: 5 works tested / 0 retained misses",
+        "movie: 5 works tested / 0 retained misses",
+        "tv: 5 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
         "anime=none",
@@ -1746,9 +1746,9 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "movie=no_streams/provider_network_zero_result"
+        "movie=no_streams/provider_network_http_error"
       ],
-      "dominantIssue": "provider_network_zero_result",
+      "dominantIssue": "provider_network_http_error",
       "searchProgress": [
         "movie: 8 works tested / 22 retained misses"
       ],
@@ -1778,10 +1778,18 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      ],
+      "networkDifferentialClass": "residential-native-route-reachable",
+      "networkDifferentialEvidence": [
+        "movie: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_http_error, github-desktop-okhttp=okhttp_jvm_http_error, github-direct=direct_http_http_error, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
+      ],
+      "residentialProviderReplayReclassified": true
     },
     {
       "mediaPositiveLanes": [],
@@ -1919,7 +1927,7 @@
       ],
       "dominantIssue": "timeout×2",
       "searchProgress": [
-        "movie: 5 works tested / 23 retained misses",
+        "movie: 3 works tested / 21 retained misses",
         "tv: 3 works tested / 1 retained misses / 4 retained chain hits"
       ],
       "evidenceDepth": [
@@ -2148,11 +2156,11 @@
         "1 live routes / anime"
       ],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_http_error"
+        "anime=timeout"
       ],
-      "dominantIssue": "provider_network_http_error",
+      "dominantIssue": "timeout",
       "searchProgress": [
-        "anime: 8 works tested / 3 retained misses"
+        "anime: 5 works tested / 2 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -3082,14 +3090,14 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result",
+        "anime=no_streams/provider_waf_challenge",
         "movie=no_streams/provider_waf_challenge",
-        "tv=no_streams/provider_network_http_error"
+        "tv=no_streams/provider_waf_challenge"
       ],
-      "dominantIssue": "provider_network_zero_result, provider_waf_challenge, provider_network_http_error",
+      "dominantIssue": "provider_waf_challenge×3",
       "searchProgress": [
-        "anime: 8 works tested / 30 retained misses / 2 retained chain hits",
-        "movie: 8 works tested / 22 retained misses",
+        "anime: 8 works tested / 29 retained misses / 2 retained chain hits",
+        "movie: 8 works tested / 23 retained misses",
         "tv: 8 works tested / 13 retained misses / 7 retained chain hits"
       ],
       "evidenceDepth": [
@@ -3149,7 +3157,7 @@
       ],
       "dominantIssue": "provider_returned_streams",
       "searchProgress": [
-        "anime: 6 works tested / 0 retained misses / 1 retained chain hit"
+        "anime: 1 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
         "anime=chain_reached"
@@ -3181,8 +3189,8 @@
         {
           "lane": "anime",
           "response": "playable_unverified",
-          "snapshotRunId": "49143369120",
-          "snapshotTriggerSha": "0ed5f2ba58a36b606e4dcba65bb363eb7210837d",
+          "snapshotRunId": "49154708030",
+          "snapshotTriggerSha": "dd195c6d8e46f2681f54af258c85f231f5bf2618",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
@@ -3483,7 +3491,7 @@
       ],
       "dominantIssue": "provider_network_zero_result×2",
       "searchProgress": [
-        "movie: 8 works tested / 0 retained misses / 7 retained chain hits",
+        "movie: 8 works tested / 0 retained misses / 8 retained chain hits",
         "tv: 8 works tested / 1 retained misses / 8 retained chain hits"
       ],
       "evidenceDepth": [
@@ -3746,16 +3754,16 @@
         {
           "lane": "movie",
           "response": "playable_unverified",
-          "snapshotRunId": "49143369120",
-          "snapshotTriggerSha": "0ed5f2ba58a36b606e4dcba65bb363eb7210837d",
+          "snapshotRunId": "49154708030",
+          "snapshotTriggerSha": "dd195c6d8e46f2681f54af258c85f231f5bf2618",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         },
         {
           "lane": "tv",
           "response": "playable_unverified",
-          "snapshotRunId": "49143369120",
-          "snapshotTriggerSha": "0ed5f2ba58a36b606e4dcba65bb363eb7210837d",
+          "snapshotRunId": "49154708030",
+          "snapshotTriggerSha": "dd195c6d8e46f2681f54af258c85f231f5bf2618",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
@@ -3787,7 +3795,7 @@
       ],
       "dominantIssue": "provider_network_zero_result",
       "searchProgress": [
-        "movie: 8 works tested / 15 retained misses / 6 retained chain hits"
+        "movie: 8 works tested / 17 retained misses / 3 retained chain hits"
       ],
       "evidenceDepth": [
         "movie=chain_reached"
@@ -4715,14 +4723,14 @@
         "1 live routes / anime"
       ],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result"
+        "anime=timeout"
       ],
-      "dominantIssue": "provider_network_zero_result",
+      "dominantIssue": "timeout",
       "searchProgress": [
-        "anime: 8 works tested / 32 retained misses"
+        "anime: 3 works tested / 31 retained misses"
       ],
       "evidenceDepth": [
-        "anime=lookup_only"
+        "anime=none"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -4879,14 +4887,14 @@
       ],
       "dominantIssue": "timeout×3",
       "searchProgress": [
-        "anime: 2 works tested / 0 retained misses",
+        "anime: 3 works tested / 0 retained misses",
         "movie: 2 works tested / 0 retained misses",
-        "tv: 2 works tested / 0 retained misses"
+        "tv: 3 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
         "anime=chain_reached",
         "movie=none",
-        "tv=none"
+        "tv=chain_reached"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -5279,14 +5287,14 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result",
-        "movie=no_streams/provider_network_http_error",
+        "anime=timeout",
+        "movie=no_streams/provider_network_zero_result",
         "tv=playable_unverified/provider_returned_streams"
       ],
-      "dominantIssue": "provider_network_zero_result, provider_network_http_error, provider_returned_streams",
+      "dominantIssue": "timeout, provider_network_zero_result, provider_returned_streams",
       "searchProgress": [
-        "anime: 8 works tested / 0 retained misses / 8 retained chain hits",
-        "movie: 8 works tested / 9 retained misses / 5 retained chain hits",
+        "anime: 8 works tested / 0 retained misses / 7 retained chain hits",
+        "movie: 7 works tested / 9 retained misses / 5 retained chain hits",
         "tv: 1 works tested / 0 retained misses / 4 retained chain hits"
       ],
       "evidenceDepth": [
@@ -5321,8 +5329,8 @@
         {
           "lane": "tv",
           "response": "playable_unverified",
-          "snapshotRunId": "49143369120",
-          "snapshotTriggerSha": "0ed5f2ba58a36b606e4dcba65bb363eb7210837d",
+          "snapshotRunId": "49154708030",
+          "snapshotTriggerSha": "dd195c6d8e46f2681f54af258c85f231f5bf2618",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
@@ -5929,11 +5937,11 @@
     "DISABLED": 26,
     "FULL OK": 5,
     "HARNESS MISMATCH": 8,
-    "NO PROOF": 24,
+    "NO PROOF": 25,
     "PARTIAL OK": 2,
     "PROOF REFRESH REQUIRED": 2,
     "REGRESSION PROVIDER": 2,
-    "ROUTE PROVEN": 7
+    "ROUTE PROVEN": 6
   },
   "mediaEvidence": {
     "scope": "last-observed-production-manifest-active-provider-lanes",
@@ -6451,6 +6459,7 @@
     "documentary-area",
     "dulourd",
     "emnexmovies",
+    "film-a-revoir",
     "hianime",
     "ihavenotv",
     "moiflix",
@@ -6469,6 +6478,7 @@
     "anisama",
     "documentary-area",
     "emnexmovies",
+    "film-a-revoir",
     "french-manga",
     "hianime",
     "moiflix",
@@ -6487,6 +6497,7 @@
     "anisama",
     "documentary-area",
     "emnexmovies",
+    "film-a-revoir",
     "hianime",
     "moiflix",
     "skstream",
