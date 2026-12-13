@@ -643,6 +643,25 @@ def phase_experiment_entries(
             progresses = 0
             outcome = "executed_inconclusive"
             reason = "causal_capability_not_exercised"
+            if profile == "external_player_script_request_bootstrap_v1":
+                # In the actual Corsflix Learning run, the selected reader
+                # yielded nine inline/no-src script tags and zero external
+                # candidates/fetches, although *aggregate* player telemetry
+                # included other src-attribute resources. These observations
+                # do not prove that the target reader owns those resources.
+                # Preserve the specific evidence class for Brain/LLM rotation;
+                # a failed capability exercise is not a negative repair.
+                def counted(name: str) -> int:
+                    value = network_execution.get(name)
+                    return value if type(value) is int and value > 0 else 0
+                if (
+                    counted("playerExternalScriptTagsSeenCount") > 0
+                    and counted("playerExternalScriptSrcMissingCount") > 0
+                    and counted("playerExternalScriptCandidatesEmptyCount") > 0
+                    and counted("playerExternalScriptSrcSeenCount") == 0
+                    and counted("playerExternalScriptFetchAttemptedCount") == 0
+                ):
+                    reason = "external_script_src_unavailable_at_executed_reader_frontier"
 
         harness_contradiction = (
             copy.deepcopy(parent_contradiction)
@@ -2819,6 +2838,81 @@ def declared_type(
     return values[0]
 
 
+def exact_fast_source_fixture(
+    config: dict[str, Any],
+    handoff: dict[str, Any],
+    media_type: str,
+    restored: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Choose one immutable fixture matching an observed Fast detail recipe.
+
+    Historical Fast reached a player on a content-dependent request. Learning
+    used only its rotating fixture cursor, even when the exact-source child was
+    restored, so an unrelated movie could be mistaken for a reproduction of
+    the earlier frontier. Match *both* the source-owned, bounded observed
+    detail route and the current immutable fixture identity. This selects only
+    a diagnostic work item: neither a URL nor a matching title is media proof.
+    No route, host, cookie, body or observed URL enters output/memory.
+    """
+    if not isinstance(handoff, dict) or not isinstance(restored, dict):
+        return None
+    if restored.get("status") != "restored_sandbox_only":
+        return None
+    parent = str(handoff.get("sourceProviderArtifactSha256") or "").casefold()
+    source_parent = str(handoff.get("preferredSourceParentSha256") or "").casefold()
+    child = str(handoff.get("preferredSourceChildSha256") or "").casefold()
+    if (handoff.get("publicationAllowed") is not False
+            or handoff.get("sourceLane") != "FAST_REPAIR"
+            or not re.fullmatch(r"[a-f0-9]{64}", parent)
+            or not re.fullmatch(r"[a-f0-9]{64}", child)
+            or source_parent != parent
+            or str(restored.get("parentSha256") or "").casefold() != parent
+            or str(restored.get("childSha256") or "").casefold() != child):
+        return None
+    if media_type not in {"movie", "tv", "anime"}:
+        return None
+    pools = config.get("fixtures") if isinstance(config.get("fixtures"), dict) else {}
+    pool = pools.get(media_type) if isinstance(pools.get(media_type), list) else []
+    recipes = handoff.get("preferredSourceObservedRequestRecipes")
+    if not isinstance(recipes, list):
+        return None
+    # Match exact title slug too. Site-local numeric identifiers do not by
+    # themselves prove a TMDB identity; this is never used for publication.
+    import unicodedata
+
+    def slug(value: object) -> str:
+        value = unicodedata.normalize("NFKD", str(value or ""))
+        ascii_text = value.encode("ascii", "ignore").decode("ascii").casefold()
+        return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", ascii_text)).strip("-")
+
+    observed: set[tuple[str, str]] = set()
+    for recipe in recipes[:64]:
+        if not isinstance(recipe, dict):
+            continue
+        if (recipe.get("executable") is not True
+                or recipe.get("streamProof") is not False
+                or recipe.get("role") != "detail"
+                or recipe.get("semanticType") != media_type
+                or str(recipe.get("method") or "").upper() != "GET"):
+            continue
+        path = str(recipe.get("route") or "")
+        matched = re.fullmatch(r"/movies/([1-9][0-9]{0,8})-([a-z0-9]+(?:-[a-z0-9]+){0,14})", path)
+        if matched:
+            observed.add((matched.group(1), matched.group(2)))
+    if not observed:
+        return None
+    for fixture in pool[:40]:
+        if not isinstance(fixture, dict):
+            continue
+        if _semantic_type(fixture.get("mediaType")) != media_type:
+            continue
+        identity = str(fixture.get("tmdbId") or "")
+        candidate_slug = slug(fixture.get("title") or fixture.get("label"))
+        if candidate_slug and (identity, candidate_slug) in observed:
+            return copy.deepcopy(fixture)
+    return None
+
+
 def choose_fixture(config: dict[str, Any], provider_state: dict[str, Any], media_type: str) -> dict[str, Any]:
     fixtures = config.get("fixtures") if isinstance(config.get("fixtures"), dict) else {}
     pool = fixtures.get(media_type) if isinstance(fixtures.get(media_type), list) else []
@@ -4539,6 +4633,18 @@ def main() -> int:
                     census=census_authority,
                 )
                 fixture = choose_fixture(health_config, state, media_type)
+                source_fixture = exact_fast_source_fixture(
+                    health_config, handoff_row, media_type, exact_parent,
+                )
+                if source_fixture is not None:
+                    fixture = source_fixture
+                    print(
+                        "FIELD_BRAIN_FAST_SOURCE_FIXTURE_REPLAY "
+                        f"provider={provider_id} coordinate={fixture_coordinate(fixture)} "
+                        "source=source-attested-detail-recipe "
+                        "diagnostic_only=true playback_authority=false",
+                        flush=True,
+                    )
                 allowed_lanes = authoritative_declared_types(
                     provider_id, candidate, manifest=manifest_authority,
                     census=census_authority,

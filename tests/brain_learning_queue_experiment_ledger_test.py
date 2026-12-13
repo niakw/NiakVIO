@@ -944,4 +944,134 @@ assert 'state["lastFixture"] = ""' in source
 assert 'state["lastClients"] = {}' in source
 assert 'not in {"playable", "not_executed_no_mutation"}' in source
 
+
+# The 13 December real Corsflix Fast handoff carried an observed Interstellar
+# detail route. Learning's persisted fixture cursor had rotated to Avatar and
+# then The Dark Knight and Guardians (three different works), so none of its
+# client Labs reproduced the original route witness. Align just the *first*
+# exact-source diagnostic to the immutable matching corpus fixture; do not
+# infer playable content from a route or numeric identifier alone.
+source_fixture = {
+    "movie": [
+        {"tmdbId": "19995", "mediaType": "movie", "title": "Avatar"},
+        {"tmdbId": "157336", "mediaType": "movie", "title": "Interstellar", "year": 2014},
+    ],
+    "tv": [
+        {"tmdbId": "1396", "mediaType": "tv", "title": "Breaking Bad", "season": 1, "episode": 1},
+    ],
+}
+fast_parent = "a" * 64
+fast_child = "b" * 64
+real_fast = {
+    "sourceLane": "FAST_REPAIR",
+    "publicationAllowed": False,
+    "sourceProviderArtifactSha256": fast_parent,
+    "preferredSourceParentSha256": fast_parent,
+    "preferredSourceChildSha256": fast_child,
+    "preferredSourceObservedRequestRecipes": [
+        {"method": "GET", "role": "search", "semanticType": "movie",
+         "route": "/search?q={query}", "executable": True, "streamProof": False},
+        {"method": "GET", "role": "detail", "semanticType": "movie",
+         "route": "/movies/157336-interstellar", "executable": True, "streamProof": False},
+        {"method": "GET", "role": "detail", "semanticType": "tv",
+         "route": "/movies/1396-breaking-bad", "executable": True, "streamProof": False},
+    ],
+}
+fast_restored = {
+    "status": "restored_sandbox_only",
+    "parentSha256": fast_parent,
+    "childSha256": fast_child,
+}
+source_config = {"fixtures": source_fixture}
+selected_movie = queue.exact_fast_source_fixture(
+    source_config, real_fast, "movie", fast_restored,
+)
+assert selected_movie["tmdbId"] == "157336", selected_movie
+selected_tv = queue.exact_fast_source_fixture(
+    source_config, real_fast, "tv", fast_restored,
+)
+assert selected_tv["tmdbId"] == "1396" and selected_tv["episode"] == 1, selected_tv
+cursor = {"fixtureCursor": {"movie": 0}}
+assert queue.exact_fast_source_fixture(
+    source_config, real_fast, "movie", fast_restored,
+)["tmdbId"] == "157336"
+assert cursor["fixtureCursor"]["movie"] == 0
+assert queue.exact_fast_source_fixture(
+    source_config, real_fast, "movie",
+    {**fast_restored, "status": "not_restored"},
+) is None
+for patch in (
+    {"preferredSourceChildSha256": "c" * 64},
+    {"sourceProviderArtifactSha256": "c" * 64},
+    {"publicationAllowed": True},
+    {"sourceLane": "untrusted"},
+    {"preferredSourceObservedRequestRecipes": [
+        {"method": "GET", "role": "detail", "semanticType": "movie",
+         "route": "https://evil.example/movies/157336-interstellar",
+         "executable": True, "streamProof": False},
+    ]},
+    {"preferredSourceObservedRequestRecipes": [
+        {"method": "GET", "role": "detail", "semanticType": "movie",
+         "route": "/movies/157336-avatar",
+         "executable": True, "streamProof": False},
+    ]},
+    {"preferredSourceObservedRequestRecipes": [
+        {"method": "POST", "role": "detail", "semanticType": "movie",
+         "route": "/movies/157336-interstellar",
+         "executable": True, "streamProof": False},
+    ]},
+):
+    assert queue.exact_fast_source_fixture(
+        source_config, {**real_fast, **patch}, "movie", fast_restored,
+    ) is None, patch
+
+# Persist the *specific* observed no-src frontier, not a generic failed
+# provider execution. This is diagnostic only and never adds negative failures.
+script_plan = {**plan, "failureClass": "media_extraction_gap",
+    "allowedProfiles": ["external_player_script_request_bootstrap_v1"]}
+script_event = {
+    "profile": "external_player_script_request_bootstrap_v1",
+    "brain_plan": script_plan,
+    "reason": "safety_gate:no_playable_proof",
+    "network_execution": {
+        "providerRequestCount": 54,
+        "successfulProviderRequestCount": 53,
+        "successfulPlayerResponseCount": 1,
+        "playerExternalScriptTagsSeenCount": 9,
+        "playerExternalScriptSrcMissingCount": 9,
+        "playerExternalScriptCandidatesEmptyCount": 9,
+        "playerExternalScriptSrcSeenCount": 0,
+        "playerExternalScriptFetchAttemptedCount": 0,
+    },
+    "network_execution_delta": {
+        "providerRequestDelta": 0,
+        "successfulProviderRequestDelta": 2,
+        "successfulPlayerResponseDelta": 0,
+        "externalScriptBootstrapRequestDelta": 0,
+    },
+}
+script_repair = {
+    "attemptedProfiles": ["external_player_script_request_bootstrap_v1"],
+    "report": {"rounds": [{
+        "attempts": [{"profile": "external_player_script_request_bootstrap_v1",
+                      "status": "generated", "brain_plan": script_plan}],
+        "accepted": [], "exploration_progress": [],
+        "rejected": [script_event],
+    }]},
+}
+script_entries = queue.phase_experiment_entries(
+    "corsflix", script_plan, script_repair, {"status": "unresolved"},
+)
+assert len(script_entries) == 1, script_entries
+assert script_entries[0]["lastOutcome"] == "executed_inconclusive", script_entries
+assert script_entries[0]["lastReason"] == "external_script_src_unavailable_at_executed_reader_frontier", script_entries
+assert script_entries[0]["failures"] == 0, script_entries
+assert script_entries[0]["networkExecutionSummary"]["playerExternalScriptSrcMissingCount"] == 9
+normal_script = copy.deepcopy(script_repair)
+normal_script["report"]["rounds"][0]["rejected"][0]["network_execution"]["playerExternalScriptSrcSeenCount"] = 2
+normal_entries = queue.phase_experiment_entries(
+    "corsflix", script_plan, normal_script, {"status": "unresolved"},
+)
+assert normal_entries[0]["lastReason"] == "causal_capability_not_exercised", normal_entries
+
 print("Brain fair-share exact experiment ledger contract passed")
