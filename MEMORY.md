@@ -1,3 +1,9 @@
+## 2026-12-14 — Promote independently validated Brain-LLM reader provenance to exact NiakVIO gitlink
+
+- Promoted only the tested Brain-LLM adapter source from exact historical pinned source to verified new commit after Brain-LLM full CI #49181805838, security inventory #49181805776 and TestBench independent old-red/new-green #49181910750 all SUCCESS. The exact gitlink now matches automation/brain-pinned-source.json; no moving branch or ad hoc public model substitution.
+- Qwen receives typed, bounded reader script-src, script candidate and fetch counts from actual Corsflix experiment #49174017003, plus a non-authoritative reader-vs-aggregate attribution distinction. The previous pin silently lost these counters. Metadata has no raw body/cookie/host/signed media.
+- Zero accepted repairs, zero newly proven native playback, no published provider JS/ProviderBase/overrides or four-manifest change. Targeted gitlink pin and unrelated provider non-regression remain to be verified on exact NiakVIO commit.
+
 ## 2026-12-14 — Primewire Brain profile gate targeted CI fixture correction
 
 - First targeted CI #49181366107 failed in a *test expectation* at line 209: the new source intentionally sorts **both** rejected profile names in an empty/unselected-plan case. The test incorrectly expected only the broad rejected profile and ignored the routine matcher input, although both are off-contract. Corrected expected ordered pair; Brain gate unchanged. Re-run exact SHA required. No functional provider repair claimed.

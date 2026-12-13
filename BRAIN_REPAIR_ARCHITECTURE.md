@@ -1,3 +1,7 @@
+## Reader evidence provenance and Brain-LLM exact pin (2026-12-14)
+
+The Brain->LLM adapter now preserves bounded typed counters for *selected executed reader script scans* separately from aggregate player-script resource observations. A script resource observed anywhere in a provider test does not show that the script belongs to the reader where the selected Brain strategy executed. Missing src, zero script-fetch, and missing media are causal diagnostic signals, never successful mutations, resolved identity or native playback. Only the exact validated Brain-LLM gitlink from `automation/brain-pinned-source.json` may be loaded by operational workflows; the switch requires full external Brain CI, security inventory and independent old/red-new/green evidence.
+
 ## 2026-12-09 — Isolate a changed conditional URL compiler from unrelated Learning fingerprints
 
 The bounded conditional-member resolver runs only under `player_response_continuation_v1`, but its JavaScript helper source is included in the shared generated runtime for many profiles. When calculating a `strategyImplementationFingerprint`, canonicalize the four changes to `jsStaticConditionalValues` back to historical bytes for every *unaffected* sibling profile; the continuation profile retains the actual changed bytes and therefore a fresh fingerprint. This is not permission to discard or reset negative memory globally. Regression fixture compares the new and historical generator material on seven sibling strategies and proves only the owning strategy changes.

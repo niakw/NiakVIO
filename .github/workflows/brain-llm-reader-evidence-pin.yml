@@ -1,0 +1,31 @@
+name: BRAIN - Pinned Reader Evidence Authority
+on:
+  push:
+    branches: [main]
+    paths:
+      - brain-llm
+      - automation/brain-pinned-source.json
+      - .github/workflows/brain-llm-reader-evidence-pin.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exact-source-pin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Assert single source of validated Brain authority
+        run: |
+          python scripts/resolve_validated_brain_pin.py
+          python tests/brain_submodule_exact_pin_test.py
+          python tests/brain_llm_guidance_contract_test.py
+          python tests/brain_learning_sandbox_fingerprint_suppression_test.py
