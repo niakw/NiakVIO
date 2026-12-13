@@ -145,6 +145,12 @@ jobs:
           # Only equivalent executable/provider bytes can borrow these
           # exact-source negative priors. Changed routes, code or manifests
           # require a fresh experiment, never a stale memory transplant.
+          # The Learning dispatch gate schedules/rejects work; it neither
+          # generates providers nor executes player requests. Its corrected
+          # exact-child deduplication can evolve while SOURCE_SHA still has
+          # identical provider, runtime, manifests, and Brain execution
+          # semantics. Exclude only that scheduler from the executable-byte
+          # compatibility check; all provider/runtime source stays guarded.
           if ! git merge-base --is-ancestor "$SOURCE_SHA" HEAD || \
              ! git diff --quiet "$SOURCE_SHA" HEAD -- \
                 providers provider-bases provider-overrides.json \
@@ -153,7 +159,8 @@ jobs:
                 no-anime/manifest.json vf-no-anime/manifest.json \
                 engine_v2 scripts \
                 ':(exclude)scripts/merge_completed_fast_repair_experiments.py' \
-                ':(exclude)scripts/merge_stale_fast_repair_memory.py'; then
+                ':(exclude)scripts/merge_stale_fast_repair_memory.py' \
+                ':(exclude)scripts/provider_learning_dispatch_gate.py'; then
             echo "FIELD_FAST_COMPLETED_EXPERIMENT_IMPORT skipped=executable-or-provider-drift source=$SOURCE_SHA publication_authority=false"
             exit 0
           fi
