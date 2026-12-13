@@ -1,0 +1,30 @@
+name: BRAIN - Learning Planner Profile Authority
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/run_brain_learning_sandbox.py
+      - tests/brain_learning_sandbox_fingerprint_suppression_test.py
+      - .github/workflows/brain-learning-planner-profile-authority.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  learning-plan-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Validate Brain-authorized candidate selection and negative memory
+        run: |
+          python -m py_compile scripts/run_brain_learning_sandbox.py
+          python tests/brain_learning_sandbox_fingerprint_suppression_test.py
+          python tests/brain_learning_unexecuted_evolved_suppression_test.py
+          python tests/brain_learning_nonpublishable_chain_test.py

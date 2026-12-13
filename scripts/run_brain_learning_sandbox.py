@@ -404,6 +404,37 @@ def _learning_preferred_plan_locked(plan: dict[str, Any]) -> bool:
     )
 
 
+def planner_authorized_learning_profiles(
+    plan: dict[str, Any],
+    routine: list[str],
+    broad: list[str],
+) -> tuple[list[str], list[str], list[str]]:
+    """Intersect exploratory matchers with exact Brain planner authority.
+
+    The routine matcher is Brain-wrapped and normally authorized already.
+    The broad/base matcher deliberately ignores the planner; without this
+    intersection Learning would request non-allowlisted mutations and the
+    generator would reject them as brain_profile_contract_mismatch. Never
+    promote a broad match to mutation authority; nor turn an absent/hold plan
+    into a runnable experiment. Preserve Brain's original allowed profile
+    ordering and all independent negative-memory checks downstream.
+    """
+    allowed_raw = plan.get("allowedProfiles") if isinstance(plan, dict) else None
+    authorized = (
+        {value for value in allowed_raw if isinstance(value, str) and value.strip()}
+        if isinstance(allowed_raw, list)
+        and plan.get("action") == "probe-targeted-repair"
+        else set()
+    )
+    ordinary = [value for value in routine if value in authorized]
+    exploratory = [value for value in broad if value in authorized]
+    refused = sorted({
+        value for value in [*routine, *broad]
+        if isinstance(value, str) and value and value not in authorized
+    })
+    return ordinary, exploratory, refused
+
+
 def _learning_quick_argv(argv: list[str]) -> list[str]:
     """Give Learning a bounded multi-step sandbox without changing production authority."""
     out = list(argv)
@@ -452,6 +483,22 @@ def main() -> int:
         if target_provider and provider_id != target_provider:
             plan["learningTargetSkipped"] = True
             return []
+        routine, broad, off_contract = planner_authorized_learning_profiles(
+            plan, routine, broad,
+        )
+        if off_contract:
+            # Exclude only the unauthorized experiment, not the whole family.
+            # This is evidence for Brain planner/selector misalignment and
+            # never executable permission for these profiles.
+            plan["learningOffContractProfiles"] = off_contract[:16]
+            print(
+                "FIELD_BRAIN_LEARNING_PROFILE_AUTHORITY "
+                f"provider={provider_id or 'unknown'} "
+                f"off_contract={len(off_contract)} "
+                f"authorized={len(set(routine + broad))} "
+                "generated_unauthorized=0 publication=false",
+                file=sys.stderr,
+            )
         provider_version = _version(candidate)
         signature = str(plan.get("signature") or plan.get("failureClass") or "unknown_failure")
         failure_class = str(plan.get("failureClass") or "unknown_failure")

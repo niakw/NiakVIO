@@ -170,6 +170,71 @@ assert guard([noop], **{**params, "current_fingerprint": "d" * 64}) is False
 assert guard([noop], **{**params, "candidate": legacy_candidate}) is False
 assert guard([noop], **{**params, "signature": "different-failure-family"}) is False
 
+
+# Real 13 December Primewire Learning #49176667953: the Brain authorized
+# retained_candidate_replay_v1 / player_media_extractor_v1, but the broad
+# matcher proposed adaptive_runtime_recovery three times. The lower-level
+# generator correctly failed brain_profile_contract_mismatch each time.
+# An exploratory method must never be treated as authorized merely because
+# its generic runtime pattern matches.
+primewire_plan = {
+    "action": "probe-targeted-repair",
+    "providerId": "primewire",
+    "allowedProfiles": [
+        "player_media_extractor_v1",
+        "retained_candidate_replay_v1",
+    ],
+}
+routine, exploratory, refused = mod.planner_authorized_learning_profiles(
+    primewire_plan,
+    ["player_media_extractor_v1"],
+    ["adaptive_runtime_recovery", "retained_candidate_replay_v1"],
+)
+assert routine == ["player_media_extractor_v1"], routine
+assert exploratory == ["retained_candidate_replay_v1"], exploratory
+assert refused == ["adaptive_runtime_recovery"], refused
+assert "adaptive_runtime_recovery" not in set(routine + exploratory)
+
+# Genuine sibling exploration is still possible when explicitly selected by
+# the Brain; profile ordering, negative-memory suppression and the downstream
+# generator's strict allowedProfiles contract are not bypassed.
+for action in ("none", "collect-more-evidence", "deferred_retry", ""):
+    r, b, rejected = mod.planner_authorized_learning_profiles(
+        {**primewire_plan, "action": action},
+        ["player_media_extractor_v1"],
+        ["retained_candidate_replay_v1", "adaptive_runtime_recovery"],
+    )
+    assert r == b == [], (action, r, b)
+    assert len(rejected) == 3, (action, rejected)
+assert mod.planner_authorized_learning_profiles(
+    {}, ["player_media_extractor_v1"], ["adaptive_runtime_recovery"]
+) == ([], [], ["adaptive_runtime_recovery"])
+assert mod.planner_authorized_learning_profiles(
+    {**primewire_plan, "allowedProfiles": []},
+    ["player_media_extractor_v1"], ["adaptive_runtime_recovery"]
+) == ([], [], ["adaptive_runtime_recovery", "player_media_extractor_v1"])
+for malformed in ("all", 4, True, None, {"adaptive_runtime_recovery": True}):
+    r, b, _ = mod.planner_authorized_learning_profiles(
+        {**primewire_plan, "allowedProfiles": malformed},
+        ["player_media_extractor_v1"], ["adaptive_runtime_recovery"],
+    )
+    assert r == b == [], malformed
+assert mod.planner_authorized_learning_profiles(
+    {**primewire_plan, "allowedProfiles": ["adaptive_runtime_recovery"]},
+    [], ["adaptive_runtime_recovery"],
+) == ([], ["adaptive_runtime_recovery"], [])
+assert mod.planner_authorized_learning_profiles(
+    {**primewire_plan, "allowedProfiles": [
+        "retained_candidate_replay_v1", "player_media_extractor_v1",
+    ]},
+    ["player_media_extractor_v1"],
+    ["retained_candidate_replay_v1", "player_media_extractor_v1"],
+) == (
+    ["player_media_extractor_v1"],
+    ["retained_candidate_replay_v1", "player_media_extractor_v1"],
+    [],
+)
+
 print(
     "FIELD_BRAIN_LEARNING_IMPLEMENTATION_SUPPRESSION "
     "changed_impl_replay=true same_impl_blocked=true legacy_fail_closed=true"
