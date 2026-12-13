@@ -1,0 +1,28 @@
+name: BRAIN - Exact Child Learning Dispatch
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/provider_learning_dispatch_gate.py
+      - tests/provider_learning_dispatch_gate_test.py
+      - .github/workflows/brain-exact-child-learning-dispatch.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exact-child-dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Compile real Brain dispatcher and original regression
+        run: python -m py_compile scripts/provider_learning_dispatch_gate.py tests/provider_learning_dispatch_gate_test.py
+      - name: Replay sanitized real Corsflix historical-ledger negative and all dispatch controls
+        run: python tests/provider_learning_dispatch_gate_test.py

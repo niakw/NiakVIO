@@ -566,10 +566,30 @@ def executed_player_handoff_fingerprint(
     if ((profile, reason) not in transitions or failure != "media_extraction_gap"
             or not re.fullmatch(r"[a-z][a-z0-9_]{0,95}", source)):
         return None
+    # Only a child attested by BOTH Brain generation and Deep exploration
+    # can open a fresh Learning experiment. Legacy handoffs without these
+    # fields preserve their historical coarse fingerprint. A partial/malformed
+    # exact-child claim must never fall back to the coarse identity.
+    exact_child = None
     if profile in {
         "document_request_contract_mining_v2",
         "external_player_script_request_bootstrap_v1",
     }:
+        exact_fields = ("sourceParentSha256", "sourceChildSha256", "sourceChildRound")
+        present = [field in raw for field in exact_fields]
+        if any(present):
+            if not all(present):
+                return None
+            parent_digest = str(raw["sourceParentSha256"] or "").strip().casefold()
+            child_digest = str(raw["sourceChildSha256"] or "").strip().casefold()
+            child_round = raw["sourceChildRound"]
+            if (not FINGERPRINT.fullmatch(parent_digest)
+                    or not FINGERPRINT.fullmatch(child_digest)
+                    or parent_digest == child_digest
+                    or type(child_round) is not int
+                    or not 1 <= child_round <= 5):
+                return None
+            exact_child = (parent_digest, child_digest, child_round)
         # A player-script successor is just as dependent on a real generated
         # and retested player-reaching child as document mining. A success
         # counter or the handoff claim alone cannot authorize either method.
@@ -647,6 +667,11 @@ def executed_player_handoff_fingerprint(
                     and 1 <= row["round"] <= 5
                     and FINGERPRINT.fullmatch(str(row.get("parentSha256") or "").casefold())
                     and FINGERPRINT.fullmatch(str(row.get("repairSha256") or "").casefold())
+                    and (exact_child is None or (
+                        str(row.get("parentSha256") or "").strip().casefold() == exact_child[0]
+                        and str(row.get("repairSha256") or "").strip().casefold() == exact_child[1]
+                        and row["round"] == exact_child[2]
+                    ))
                 }
                 if any(
                     safe_provider(row.get("provider")) == provider
@@ -685,6 +710,12 @@ def executed_player_handoff_fingerprint(
         "evidenceReason": reason,
         "lane": "repair-to-learning-executed-player-successor-v1",
     }
+    if exact_child is not None:
+        identity.update({
+            "sourceParentSha256": exact_child[0],
+            "sourceChildSha256": exact_child[1],
+            "sourceChildRound": exact_child[2],
+        })
     digest = hashlib.sha256(json.dumps(
         identity, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
     ).encode("utf-8")).hexdigest()

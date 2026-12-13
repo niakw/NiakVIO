@@ -826,6 +826,82 @@ assert module.select(script_brain, script_ledger, ["demo"])["suppressedRepeatPro
 script_brain["learningPreferredHandoffs"]["demo"]["playerScriptResourceCount"] = 180
 assert module.select(script_brain, script_ledger, ["demo"])["suppressedRepeatProviders"] == ["demo"]
 
+# Real 13 December Fast #49153541218: Corsflix generated/explored a
+# terminal_transition_graph_v1 child reaching an HTML player with 0 streams.
+# The historical ledger already contains the coarse fingerprint below; old
+# routing suppressed a different, source-attested exact child as a repeat.
+# Neither this fixture nor dispatch authority claims native playback.
+corsflix = json.loads(json.dumps(script_brain))
+corsflix["processedProviders"] = ["corsflix"]
+corsflix["learningHandoffProviders"] = ["corsflix"]
+corsflix_parent = "77c7dcfd039c1340d739461c7270e506b3da610000ded7ad9b0caf859d900afd"
+corsflix_child = "dc98fa4ca84724bee380fe3a1d0212ca976217f5313a53d8862289a62d08d54f"
+corsflix_handoff = dict(corsflix["learningPreferredHandoffs"]["demo"])
+corsflix_handoff.update({
+    "sourceProfile": "terminal_transition_graph_v1",
+    "sourceParentSha256": corsflix_parent,
+    "sourceChildSha256": corsflix_child,
+    "sourceChildRound": 1,
+    "providerRequestDelta": 186,
+    "successfulProviderRequestDelta": 154,
+    "successfulPlayerResponseCount": 10,
+    "successfulPlayerResponseDelta": 10,
+    "playerScriptResourceCount": 20,
+})
+corsflix["learningPreferredHandoffs"] = {"corsflix": corsflix_handoff}
+corsflix["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"] = [
+    {"provider": "corsflix", "round": 1, "profile": "terminal_transition_graph_v1",
+     "phase": "attempts", "status": "generated",
+     "parentSha256": corsflix_parent, "repairSha256": corsflix_child},
+    {"provider": "corsflix", "round": 1, "profile": "terminal_transition_graph_v1",
+     "phase": "exploration_progress", "repairSha256": corsflix_child},
+]
+historical_corsflix_coarse = "cba095d64066be34df8b88f4a63b538c674c951374287b82102038c0ffa80813"
+legacy_corsflix = json.loads(json.dumps(corsflix))
+for field in ("sourceParentSha256", "sourceChildSha256", "sourceChildRound"):
+    legacy_corsflix["learningPreferredHandoffs"]["corsflix"].pop(field)
+assert module.executed_player_handoff_fingerprint("corsflix", legacy_corsflix)[0] == historical_corsflix_coarse
+corsflix_ledger = {"providers": {"corsflix": {
+    "dispatchedFingerprints": [historical_corsflix_coarse],
+}}}
+assert module.select(legacy_corsflix, corsflix_ledger, ["corsflix"])["eligibleProviders"] == []
+corsflix_selected = module.select(corsflix, corsflix_ledger, ["corsflix"])
+assert corsflix_selected["eligibleProviders"] == ["corsflix"], corsflix_selected
+exact_fp = corsflix_selected["eligible"][0]["fingerprint"]
+assert exact_fp != historical_corsflix_coarse
+corsflix_dispatched = module.mark_dispatched(corsflix_ledger, corsflix_selected)
+assert module.select(corsflix, corsflix_dispatched, ["corsflix"])["suppressedRepeatProviders"] == ["corsflix"]
+
+# A different child becomes a distinct experiment only with fresh matching
+# generated+explored telemetry. Plain counters, malformed claims, or hash
+# drift never restart an exhausted strategy.
+new_child = json.loads(json.dumps(corsflix))
+new_digest = "e" * 64
+new_child["learningPreferredHandoffs"]["corsflix"]["sourceChildSha256"] = new_digest
+for entry in new_child["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"]:
+    entry["repairSha256"] = new_digest
+new_selected = module.select(new_child, corsflix_dispatched, ["corsflix"])
+assert new_selected["eligibleProviders"] == ["corsflix"], new_selected
+assert new_selected["eligible"][0]["fingerprint"] != exact_fp
+for field, value in (
+    ("sourceChildSha256", "f" * 64),
+    ("sourceParentSha256", "a" * 64),
+    ("sourceChildRound", 2),
+    ("sourceChildSha256", "invalid"),
+    ("sourceParentSha256", corsflix_child),
+    ("sourceChildRound", True),
+):
+    bad = json.loads(json.dumps(corsflix))
+    bad["learningPreferredHandoffs"]["corsflix"][field] = value
+    assert module.executed_player_handoff_fingerprint("corsflix", bad) is None, (field, value)
+for absent in ("sourceParentSha256", "sourceChildSha256", "sourceChildRound"):
+    bad = json.loads(json.dumps(corsflix))
+    bad["learningPreferredHandoffs"]["corsflix"].pop(absent)
+    assert module.executed_player_handoff_fingerprint("corsflix", bad) is None, absent
+bad_progress = json.loads(json.dumps(corsflix))
+bad_progress["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"][1]["repairSha256"] = "f" * 64
+assert module.executed_player_handoff_fingerprint("corsflix", bad_progress) is None
+
 continuation = json.loads(json.dumps(script_brain))
 continuation["learningPreferredHandoffs"]["demo"].update({
     "profile": "player_response_continuation_v1",
