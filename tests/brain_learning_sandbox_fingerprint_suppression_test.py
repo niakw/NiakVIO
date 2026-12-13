@@ -208,7 +208,7 @@ for action in ("none", "collect-more-evidence", "deferred_retry", ""):
     assert len(rejected) == 3, (action, rejected)
 assert mod.planner_authorized_learning_profiles(
     {}, ["player_media_extractor_v1"], ["adaptive_runtime_recovery"]
-) == ([], [], ["adaptive_runtime_recovery"])
+) == ([], [], ["adaptive_runtime_recovery", "player_media_extractor_v1"])
 assert mod.planner_authorized_learning_profiles(
     {**primewire_plan, "allowedProfiles": []},
     ["player_media_extractor_v1"], ["adaptive_runtime_recovery"]

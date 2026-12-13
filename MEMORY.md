@@ -1,3 +1,7 @@
+## 2026-12-14 — Primewire Brain profile gate targeted CI fixture correction
+
+- First targeted CI #49181366107 failed in a *test expectation* at line 209: the new source intentionally sorts **both** rejected profile names in an empty/unselected-plan case. The test incorrectly expected only the broad rejected profile and ignored the routine matcher input, although both are off-contract. Corrected expected ordered pair; Brain gate unchanged. Re-run exact SHA required. No functional provider repair claimed.
+
 ## 2026-12-14 — Primewire Learning broad matcher escaped planner profile authority
 
 - Inspected Primewire Learning #49176667953 immutable artifact #16702473481 (not green CI alone). Three child attempts requested adaptive_runtime_recovery with `not_generated:brain_profile_contract_mismatch`; other selected player/replay profiles were executed, with the player reached but 0 stream and 0 certified repairs.
