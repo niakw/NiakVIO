@@ -1,13 +1,14 @@
 {
   "schemaVersion": 2,
-  "sourceCensusRunId": "49008942168",
-  "sourceCensusSha": "3712c6800e7566ae6d0303b7891533a7a5a37bee",
-  "repairRunId": "49009641302",
-  "sourceFastSha": "2e068915594d8452b61d16c614ebfa23c76445fc",
+  "sourceCensusRunId": "49141249911",
+  "sourceCensusSha": "9a5307a6bd3092e156e98cfab4420736652a56db",
+  "repairRunId": "49141942149",
+  "sourceFastSha": "1a72aaed63f4ecd675ea83719226f518fd892622",
   "architectureForce": false,
   "forceCompletenessProviders": [],
   "selectedProviders": [
     "anikototv",
+    "anime-sama",
     "corsflix",
     "moiflix",
     "papadustream",
@@ -22,6 +23,7 @@
   "brainCompiledProviders": [],
   "brainDeferredLearningProviders": [
     "anikototv",
+    "anime-sama",
     "moiflix",
     "papadustream",
     "primewire"
@@ -33,6 +35,7 @@
   ],
   "learnHandoffProviders": [
     "anikototv",
+    "anime-sama",
     "moiflix",
     "papadustream",
     "primewire"
@@ -44,18 +47,18 @@
       "reason": "player_html_has_unfetched_same_origin_script_resources",
       "proofAuthority": false,
       "publicationAuthority": false,
-      "sourceProfile": "terminal_transition_graph_v2",
+      "sourceProfile": "chain_terminal_extractor_v1",
       "deepestStage": "player",
       "providerRequestCount": 224,
-      "successfulProviderRequestCount": 222,
-      "successfulPlayerResponseCount": 15,
-      "fourXxCount": 2,
+      "successfulProviderRequestCount": 224,
+      "successfulPlayerResponseCount": 160,
+      "fourXxCount": 0,
       "providerRequestDelta": 200,
-      "successfulProviderRequestDelta": 198,
-      "successfulPlayerResponseDelta": 15,
-      "fourXxDelta": 2,
-      "playerScriptResourceCount": 2,
-      "playerScriptResourceDelta": 2,
+      "successfulProviderRequestDelta": 200,
+      "successfulPlayerResponseDelta": 160,
+      "fourXxDelta": 0,
+      "playerScriptResourceCount": 256,
+      "playerScriptResourceDelta": 256,
       "externalScriptBootstrapRequestCount": 0,
       "externalScriptBootstrapRequestDelta": 0,
       "playerContinuationRequestCount": 0,
@@ -66,130 +69,12 @@
         "html"
       ],
       "playerScriptResourceOrigins": [
+        "cross_origin",
         "same_origin"
       ],
       "sourceParentSha256": "d7b51a82ac08ee41561f36f6fa49205e2e4b21be93a41d2353d321ad610cb333",
-      "sourceChildSha256": "6842c6bcf76a7b7bbbd1da793ec4c4e0946de34c9aa5477f7f9c7ec436b334fe",
-      "sourceChildRound": 1,
-      "sourceFailureClass": "chain_terminal_gap",
-      "sourceExperimentVariant": 4,
-      "sourceExperimentGeneration": 2,
-      "sourceTargetCategories": [
-        "movie",
-        "tv"
-      ],
-      "sourceNegativeMemoryMatches": 7,
-      "sourcePostExhaustionStrategyProfile": "terminal_transition_graph_v2",
-      "sourceObservedRequestRecipes": [
-        {
-          "route": "/{mediaType}/{tmdbId}",
-          "role": "detail",
-          "method": "GET",
-          "bodyKind": "none",
-          "body": {},
-          "headerNames": [
-            "accept",
-            "user-agent"
-          ],
-          "response": "html-or-text",
-          "semanticType": "movie",
-          "streamProof": false,
-          "requiredBindings": [],
-          "executable": true,
-          "source": "current-observation",
-          "origin": "https://primewire.gd"
-        },
-        {
-          "route": "/",
-          "role": "other",
-          "method": "GET",
-          "bodyKind": "none",
-          "body": {},
-          "headerNames": [
-            "accept",
-            "user-agent"
-          ],
-          "response": "html-or-text",
-          "semanticType": "movie",
-          "streamProof": false,
-          "requiredBindings": [],
-          "executable": true,
-          "source": "current-observation",
-          "origin": "https://primewire.gd"
-        },
-        {
-          "route": "/?tmdbId={tmdbId}&type={mediaType}",
-          "role": "detail",
-          "method": "GET",
-          "bodyKind": "none",
-          "body": {},
-          "headerNames": [
-            "accept",
-            "user-agent"
-          ],
-          "response": "html-or-text",
-          "semanticType": "movie",
-          "streamProof": false,
-          "requiredBindings": [],
-          "executable": true,
-          "source": "current-observation",
-          "origin": "https://primewire.gd"
-        },
-        {
-          "route": "/movie/{tmdbId}",
-          "role": "detail",
-          "method": "GET",
-          "bodyKind": "none",
-          "body": {},
-          "headerNames": [
-            "accept",
-            "user-agent"
-          ],
-          "response": "html-or-text",
-          "semanticType": "tv",
-          "streamProof": false,
-          "requiredBindings": [],
-          "executable": true,
-          "source": "current-observation",
-          "origin": "https://primewire.gd"
-        },
-        {
-          "route": "/",
-          "role": "other",
-          "method": "GET",
-          "bodyKind": "none",
-          "body": {},
-          "headerNames": [
-            "accept",
-            "user-agent"
-          ],
-          "response": "html-or-text",
-          "semanticType": "tv",
-          "streamProof": false,
-          "requiredBindings": [],
-          "executable": true,
-          "source": "current-observation",
-          "origin": "https://primewire.gd"
-        },
-        {
-          "route": "/?tmdbId={tmdbId}&type={mediaType}&season={season}&episode={episode}",
-          "role": "episode",
-          "method": "GET",
-          "bodyKind": "none",
-          "body": {},
-          "headerNames": [
-            "accept",
-            "user-agent"
-          ],
-          "response": "html-or-text",
-          "semanticType": "tv",
-          "streamProof": false,
-          "requiredBindings": [],
-          "executable": true,
-          "source": "current-observation",
-          "origin": "https://primewire.gd"
-        }
-      ]
+      "sourceChildSha256": "1780cfbd2146bc5e4bbd3c693a3c97f5542fefcb9bc54a92696972b04e6aecd3",
+      "sourceChildRound": 1
     }
   },
   "brainObservedInitialParentSha256ByProvider": {
@@ -211,7 +96,8 @@
       "primewire"
     ],
     "rejectedReasonCounts": {
-      "required_category_playable_proof": 3
+      "other": 1,
+      "required_category_playable_proof": 2
     },
     "generatedAndRejectedProviders": [
       "moiflix",
@@ -230,7 +116,8 @@
   },
   "proofValidationOnlyProviders": [],
   "nonExecutableLearningProviders": [
-    "anikototv"
+    "anikototv",
+    "anime-sama"
   ],
   "brainTimeBudgetExhausted": false,
   "cohortDeferredProviders": [],
