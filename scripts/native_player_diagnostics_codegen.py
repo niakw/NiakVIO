@@ -166,7 +166,11 @@ TV_HELPERS = PROBE_MODEL + r'''
             val device = UiDevice.getInstance(instrumentation)
             val label = context.getString(R.string.cd_audio_tracks)
             val button = findTvControlButton(device, label)
-                ?: return TvAudioTrackProbe()
+            if (button == null) {
+                android.util.Log.i("NiakvioCorpus",
+                    "FIELD_NATIVE_TV_TRACK_UI observer=audio state=control_missing radio_rows=0 language_rows=0 proof_authority=false")
+                return TvAudioTrackProbe()
+            }
             button.click()
             device.waitForIdle()
             device.wait(Until.hasObject(By.clazz("android.widget.RadioButton")), 1200L)
@@ -188,9 +192,15 @@ TV_HELPERS = PROBE_MODEL + r'''
             } else {
                 languages.size
             }
+            // Diagnostic-only: never turn HLS-declared audio variants into
+            // player UI evidence, and never persist actual Compose node text.
+            android.util.Log.i("NiakvioCorpus",
+                "FIELD_NATIVE_TV_TRACK_UI observer=audio state=${if (count > 0) "rows_observed" else "empty_after_click"} radio_rows=${radioRows.size.coerceAtMost(128)} language_rows=${languages.size.coerceAtMost(128)} proof_authority=false")
             device.pressBack()
             TvAudioTrackProbe(count, languages.joinToString(","))
         } catch (_: Throwable) {
+            android.util.Log.i("NiakvioCorpus",
+                "FIELD_NATIVE_TV_TRACK_UI observer=audio state=observer_exception radio_rows=0 language_rows=0 proof_authority=false")
             TvAudioTrackProbe()
         }
     }
@@ -209,7 +219,11 @@ TV_HELPERS = PROBE_MODEL + r'''
             val device = UiDevice.getInstance(instrumentation)
             val controlLabel = context.getString(R.string.cd_subtitles)
             val button = findTvControlButton(device, controlLabel)
-                ?: return TvSubtitleTrackProbe()
+            if (button == null) {
+                android.util.Log.i("NiakvioCorpus",
+                    "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=control_missing source_rows=0 language_rows=0 proof_authority=false")
+                return TvSubtitleTrackProbe()
+            }
             button.click()
             device.waitForIdle()
             val builtIn = context.getString(R.string.subtitle_built_in)
@@ -229,6 +243,8 @@ TV_HELPERS = PROBE_MODEL + r'''
                 visibleLanguages = visibleTvLanguageNodes(device)
             }
             val languages = visibleLanguages.map { it.first }.distinct()
+            android.util.Log.i("NiakvioCorpus",
+                "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=${if (internalNodes.isNotEmpty()) "source_rows_observed" else "source_rows_absent"} source_rows=${internalNodes.size.coerceAtMost(128)} language_rows=${languages.size.coerceAtMost(128)} proof_authority=false")
             device.pressBack()
             TvSubtitleTrackProbe(
                 count = internalNodes.size,
@@ -236,6 +252,8 @@ TV_HELPERS = PROBE_MODEL + r'''
                 labels = languages.joinToString(" | "),
             )
         } catch (_: Throwable) {
+            android.util.Log.i("NiakvioCorpus",
+                "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=observer_exception source_rows=0 language_rows=0 proof_authority=false")
             TvSubtitleTrackProbe()
         }
     }

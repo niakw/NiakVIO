@@ -405,4 +405,21 @@ for required in (
     assert required in tv, required
 assert tv.index('val visible = runCatching { visibleTvPlayerError(instrumentation) }') < tv.index('NativePlayerProbe("timeout", "nuvio-tv-production"')
 
+# Official TV Purstream #49397488870: HLS offered 2 fr/en audio and 2 fr/en
+# subtitle tracks, but the Compose UI observer found 0 / unknown. Emit only
+# enum/counters from the actual official UI, never raw node strings or guessed
+# counts taken from HLS. These markers are diagnostic, NOT playback proof.
+for kind, states in (
+    ("audio", ("control_missing", "rows_observed", "empty_after_click", "observer_exception")),
+    ("subtitle", ("control_missing", "source_rows_observed", "source_rows_absent", "observer_exception")),
+):
+    assert f"FIELD_NATIVE_TV_TRACK_UI observer={kind}" in tv
+    for state in states:
+        assert f"state={state}" in tv, (kind, state)
+assert 'radio_rows=${radioRows.size.coerceAtMost(128)}' in tv
+assert 'source_rows=${internalNodes.size.coerceAtMost(128)}' in tv
+assert 'language_rows=${languages.size.coerceAtMost(128)}' in tv
+assert 'proof_authority=false' in tv
+assert "FIELD_NATIVE_TV_TRACK_UI" not in mobile
+
 print("native player diagnostics codegen tests passed")
