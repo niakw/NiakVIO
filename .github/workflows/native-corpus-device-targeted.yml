@@ -101,6 +101,7 @@ jobs:
     timeout-minutes: 8
     outputs:
       targets: ${{ steps.resolve.outputs.targets }}
+      source_owned_candidate: ${{ steps.resolve.outputs.source_owned_candidate }}
       desktop_sha: ${{ steps.heads.outputs.desktop_sha }}
       mobile_sha: ${{ steps.heads.outputs.mobile_sha }}
       tv_sha: ${{ steps.heads.outputs.tv_sha }}
@@ -294,6 +295,11 @@ jobs:
                   file=sys.stderr,
               )
           print("targets=" + json.dumps({"include": targets}, separators=(",", ":")))
+          # A push-triggered source-owned candidate comes from the exact
+          # persisted trigger, not workflow_dispatch inputs (which are empty).
+          candidate_scope = len(targets) == 1 and targets[0]["device"] == "tv" \
+              and targets[0]["candidateRematerialize"] is True
+          print("source_owned_candidate=" + str(candidate_scope).lower())
 
           PY
 
@@ -790,7 +796,7 @@ jobs:
     # Separate privileged coordinator: native app builds retain read-only tokens.
     # workflow_run chains can terminate before the negative V29 result is learned.
     needs: [resolve, native-corpus]
-    if: ${{ always() && needs.resolve.result == 'success' && needs.native-corpus.result != 'cancelled' && inputs.candidate_rematerialize == true }}
+    if: ${{ always() && needs.resolve.result == 'success' && needs.native-corpus.result != 'cancelled' && needs.resolve.outputs.source_owned_candidate == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
