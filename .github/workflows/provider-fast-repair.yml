@@ -718,14 +718,12 @@ jobs:
               requeue_target_provider=""
             fi
             original_requeue_budget="$requeue_budget"
-            if ! requeue_budget="$(python3 scripts/normalize_fast_repair_dispatch_budget.py "$requeue_budget")"; then
-              echo "FIELD_PROVIDER_FAST_REPAIR_REQUEUE rejected=invalid_budget requested=$original_requeue_budget action=learning_handoff"
+            requeue_budget="$(python3 scripts/normalize_fast_repair_dispatch_budget.py "$requeue_budget")" || {
+              echo "FIELD_PROVIDER_FAST_REPAIR_DISPATCH_BUDGET rejected=requested_invalid choice=none action=learning_handoff"
               record_learning_debt
               exit 0
-            fi
-            if [[ "$requeue_budget" != "$original_requeue_budget" ]]; then
-              echo "FIELD_PROVIDER_FAST_REPAIR_DISPATCH_BUDGET requested=$original_requeue_budget allowed=$requeue_budget rule=bounded-floor"
-            fi
+            }
+            echo "FIELD_PROVIDER_FAST_REPAIR_DISPATCH_BUDGET requested=$original_requeue_budget allowed=$requeue_budget rule=bounded-floor"
             args=(gh workflow run provider-fast-repair.yml
               --repo "$GITHUB_REPOSITORY" --ref main
               -f prior_fast_run_id="$GITHUB_RUN_ID"
