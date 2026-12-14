@@ -183,6 +183,38 @@ with tempfile.TemporaryDirectory() as tmp:
         {**original_plan, "llmAdvisorApplied": True},
         provider=PROVIDER, parent_sha=PARENT_DIGEST, profile=SOURCE,
     ) == {}
+    # A generated and executed script successor which fails without causal
+    # progression must not be reattached in wave 4 of the same campaign.
+    script_attempts = [
+        {"provider": PROVIDER, "profile": SUCCESSOR, "phase": "attempts",
+         "status": "generated", "repairSha256": DIGEST, "round": 1},
+        {"provider": PROVIDER, "profile": SUCCESSOR, "phase": "rejected",
+         "status": "no_streams", "repairSha256": DIGEST, "round": 1},
+    ]
+    failed = repair.executed_nonprogress_script_followups(
+        {"attemptDiagnostics": script_attempts}
+    )
+    assert failed == {PROVIDER}
+    assert repair.executed_nonprogress_script_followups(
+        {"attemptDiagnostics": script_attempts[1:]}
+    ) == set(), "unexecuted hints cannot exhaust"
+    assert repair.executed_nonprogress_script_followups(
+        {"attemptDiagnostics": script_attempts + [
+            {**script_attempts[1], "phase": "exploration_progress"}
+        ]}
+    ) == set(), "novel causal evidence must permit replanning"
+    assert repair.executed_nonprogress_script_followups(
+        {"attemptDiagnostics": [
+            {**script_attempts[0], "repairSha256": "bad"},
+            script_attempts[1],
+        ]}
+    ) == set(), "missing exact bytes cannot exhaust"
+    blocked_hint = copy.deepcopy(HINT)
+    assert repair.attach_cross_wave_player_script_followups(
+        captured, DIAGNOSTICS, {PROVIDER: blocked_hint},
+        previously_failed_script_followups=failed,
+    ) == [], "duplicate same-run no-gain script successor"
+    assert blocked_hint == HINT, "suppression must not transfer authority"
     attached = repair.attach_cross_wave_player_script_followups(
         captured, DIAGNOSTICS, {PROVIDER: HINT},
     )
@@ -373,5 +405,6 @@ print(
     "FIELD_BRAIN_CROSS_WAVE_CAUSAL_EXECUTOR "
     "exact_generated_explored_child=true script_successor_selected_before_exhaustion=true "
     "wrong_child_and_unsafe_identity_rejected=true "
+    "same_run_executed_no_gain_successor_suppressed=true "
     "publication_authority=false native_playback=false production_repairs=0"
 )
