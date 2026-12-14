@@ -4907,24 +4907,20 @@
     },
     "mugiwarastream": {
       "source": {
-        "kind": "upstream",
+        "kind": "upstream-current",
         "sourceId": "gowaru",
-        "sha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-        "providerUrl": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/refs/heads/main/providers/mugiwarastream.js",
-        "wantedSha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-        "capturedAt": "2026-09-01T19:52:18+00:00",
-        "currentSha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-        "mode": "lkg-current-byte-exact"
+        "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/mugiwarastream.js",
+        "sha256": "7898f16f4bc33e252c4284947a6987863b61ebbff66a0bbd5f2d945e673aaa60"
       },
       "routeData": [
         {
-          "route": "/api/search?q={query}",
+          "route": "/sitemap.xml",
           "origin": "https://www.mugiwara-no-streaming.com",
-          "role": "search",
+          "role": "detail",
           "method": "GET",
           "semanticType": "anime",
           "fixture": "jujutsu-kaisen-s01e01",
-          "requestIndex": 3,
+          "requestIndex": 4,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -4941,21 +4937,17 @@
           "proofBodyKind": "none",
           "proofBodyValues": {},
           "status": 200,
-          "contentType": "application/json",
+          "contentType": "application/xml",
           "proofModelVersion": 5,
           "source": {
-            "kind": "upstream",
+            "kind": "upstream-current",
             "sourceId": "gowaru",
-            "sha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "providerUrl": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/refs/heads/main/providers/mugiwarastream.js",
-            "wantedSha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "capturedAt": "2026-09-01T19:52:18+00:00",
-            "currentSha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "mode": "lkg-current-byte-exact"
+            "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/mugiwarastream.js",
+            "sha256": "7898f16f4bc33e252c4284947a6987863b61ebbff66a0bbd5f2d945e673aaa60"
           },
-          "taskStreamCount": 5,
-          "taskRawStreamCount": 5,
-          "taskLastRequestIndex": 11
+          "taskStreamCount": 10,
+          "taskRawStreamCount": 10,
+          "taskLastRequestIndex": 17
         },
         {
           "route": "/catalogue/{slug}/episodes/saison1",
@@ -4964,7 +4956,7 @@
           "method": "GET",
           "semanticType": "anime",
           "fixture": "jujutsu-kaisen-s01e01",
-          "requestIndex": 4,
+          "requestIndex": 5,
           "providerValueCorrelation": true,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -4984,61 +4976,17 @@
           "contentType": "text/html; charset=utf-8",
           "proofModelVersion": 5,
           "source": {
-            "kind": "upstream",
+            "kind": "upstream-current",
             "sourceId": "gowaru",
-            "sha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "providerUrl": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/refs/heads/main/providers/mugiwarastream.js",
-            "wantedSha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "capturedAt": "2026-09-01T19:52:18+00:00",
-            "currentSha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "mode": "lkg-current-byte-exact"
+            "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/mugiwarastream.js",
+            "sha256": "7898f16f4bc33e252c4284947a6987863b61ebbff66a0bbd5f2d945e673aaa60"
           },
-          "taskStreamCount": 5,
-          "taskRawStreamCount": 5,
-          "taskLastRequestIndex": 11
+          "taskStreamCount": 10,
+          "taskRawStreamCount": 10,
+          "taskLastRequestIndex": 17
         },
         {
-          "route": "/embed/wa805bkcrb02",
-          "origin": "https://smoothpre.com",
-          "role": "player",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestIndex": 5,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept-language": "fr-FR,fr,en-US,en",
-              "referer": "https://www.mugiwara-no-streaming.com/",
-              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html; charset=UTF-8",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "upstream",
-            "sourceId": "gowaru",
-            "sha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "providerUrl": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/refs/heads/main/providers/mugiwarastream.js",
-            "wantedSha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "capturedAt": "2026-09-01T19:52:18+00:00",
-            "currentSha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "mode": "lkg-current-byte-exact"
-          },
-          "taskStreamCount": 5,
-          "taskRawStreamCount": 5,
-          "taskLastRequestIndex": 11
-        },
-        {
-          "route": "/embed-e6um2aain6bf.html",
+          "route": "/embed-hg9srndukcud.html",
           "origin": "https://ansembed.net",
           "role": "player",
           "method": "GET",
@@ -5051,7 +4999,8 @@
             "method": "GET",
             "headers": {
               "accept-language": "fr-FR,fr,en-US,en",
-              "referer": "https://www.mugiwara-no-streaming.com/",
+              "origin": "https://ansembed.net/",
+              "referer": "https://ansembed.net/",
               "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
             }
           },
@@ -5064,34 +5013,30 @@
           "contentType": "text/html; charset=utf-8",
           "proofModelVersion": 5,
           "source": {
-            "kind": "upstream",
+            "kind": "upstream-current",
             "sourceId": "gowaru",
-            "sha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "providerUrl": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/refs/heads/main/providers/mugiwarastream.js",
-            "wantedSha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "capturedAt": "2026-09-01T19:52:18+00:00",
-            "currentSha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "mode": "lkg-current-byte-exact"
+            "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/mugiwarastream.js",
+            "sha256": "7898f16f4bc33e252c4284947a6987863b61ebbff66a0bbd5f2d945e673aaa60"
           },
-          "taskStreamCount": 5,
-          "taskRawStreamCount": 5,
-          "taskLastRequestIndex": 11
+          "taskStreamCount": 10,
+          "taskRawStreamCount": 10,
+          "taskLastRequestIndex": 17
         },
         {
-          "route": "/shell.php?videoid={id}",
-          "origin": "https://video.sibnet.ru",
-          "role": "detail",
+          "route": "/embed-zuqgniy6i1h2.html",
+          "origin": "https://uqload.co",
+          "role": "player",
           "method": "GET",
           "semanticType": "anime",
           "fixture": "jujutsu-kaisen-s01e01",
           "requestIndex": 7,
-          "providerValueCorrelation": true,
+          "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
             "method": "GET",
             "headers": {
               "accept-language": "fr-FR,fr,en-US,en",
-              "referer": "https://video.sibnet.ru/",
+              "referer": "https://uqload.co/",
               "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
             }
           },
@@ -5101,29 +5046,99 @@
           "proofBodyKind": "none",
           "proofBodyValues": {},
           "status": 200,
-          "contentType": "text/html; charset=windows-1251",
+          "contentType": "text/html; charset=UTF-8",
           "proofModelVersion": 5,
           "source": {
-            "kind": "upstream",
+            "kind": "upstream-current",
             "sourceId": "gowaru",
-            "sha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "providerUrl": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/refs/heads/main/providers/mugiwarastream.js",
-            "wantedSha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "capturedAt": "2026-09-01T19:52:18+00:00",
-            "currentSha256": "86555c3525d2a97495aba98ed9f24186e83ff933e763790955fafac580a747cc",
-            "mode": "lkg-current-byte-exact"
+            "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/mugiwarastream.js",
+            "sha256": "7898f16f4bc33e252c4284947a6987863b61ebbff66a0bbd5f2d945e673aaa60"
           },
-          "taskStreamCount": 5,
-          "taskRawStreamCount": 5,
-          "taskLastRequestIndex": 11
+          "taskStreamCount": 10,
+          "taskRawStreamCount": 10,
+          "taskLastRequestIndex": 17
+        },
+        {
+          "route": "/embed-gnua4of15joa.html",
+          "origin": "https://uqload.co",
+          "role": "player",
+          "method": "GET",
+          "semanticType": "anime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestIndex": 10,
+          "providerValueCorrelation": false,
+          "externalIdentityCorrelation": false,
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "accept-language": "fr-FR,fr,en-US,en",
+              "referer": "https://uqload.co/",
+              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+            }
+          },
+          "requestSpecReusable": true,
+          "requestSpecSubstitutions": [],
+          "requestSpecResidue": [],
+          "proofBodyKind": "none",
+          "proofBodyValues": {},
+          "status": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "proofModelVersion": 5,
+          "source": {
+            "kind": "upstream-current",
+            "sourceId": "gowaru",
+            "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/mugiwarastream.js",
+            "sha256": "7898f16f4bc33e252c4284947a6987863b61ebbff66a0bbd5f2d945e673aaa60"
+          },
+          "taskStreamCount": 10,
+          "taskRawStreamCount": 10,
+          "taskLastRequestIndex": 17
+        },
+        {
+          "route": "/embed-k1vb0xfb5gpe.html",
+          "origin": "https://ansembed.net",
+          "role": "player",
+          "method": "GET",
+          "semanticType": "anime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestIndex": 13,
+          "providerValueCorrelation": false,
+          "externalIdentityCorrelation": false,
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "accept-language": "fr-FR,fr,en-US,en",
+              "origin": "https://ansembed.net/",
+              "referer": "https://ansembed.net/",
+              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+            }
+          },
+          "requestSpecReusable": true,
+          "requestSpecSubstitutions": [],
+          "requestSpecResidue": [],
+          "proofBodyKind": "none",
+          "proofBodyValues": {},
+          "status": 200,
+          "contentType": "text/html; charset=utf-8",
+          "proofModelVersion": 5,
+          "source": {
+            "kind": "upstream-current",
+            "sourceId": "gowaru",
+            "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/mugiwarastream.js",
+            "sha256": "7898f16f4bc33e252c4284947a6987863b61ebbff66a0bbd5f2d945e673aaa60"
+          },
+          "taskStreamCount": 10,
+          "taskRawStreamCount": 10,
+          "taskLastRequestIndex": 17
         }
       ],
       "routes": [
-        "/api/search?q={query}",
+        "/sitemap.xml",
         "/catalogue/{slug}/episodes/saison1",
-        "/embed/wa805bkcrb02",
-        "/embed-e6um2aain6bf.html",
-        "/shell.php?videoid={id}"
+        "/embed-hg9srndukcud.html",
+        "/embed-zuqgniy6i1h2.html",
+        "/embed-gnua4of15joa.html",
+        "/embed-k1vb0xfb5gpe.html"
       ]
     },
     "neko-sama": {
@@ -5131,7 +5146,7 @@
         "kind": "upstream-current",
         "sourceId": "gowaru",
         "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/neko-sama.js",
-        "sha256": "0c3513c70f19eabedc1da7444c410518dac6962d99252a35568ffa7002c2e96e"
+        "sha256": "7f1a137d48c756687f477211c3e29d78a83e4ee40df2fc6066f252ebf4e0f535"
       },
       "routeData": [
         {
@@ -5164,7 +5179,7 @@
             "kind": "upstream-current",
             "sourceId": "gowaru",
             "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/neko-sama.js",
-            "sha256": "0c3513c70f19eabedc1da7444c410518dac6962d99252a35568ffa7002c2e96e"
+            "sha256": "7f1a137d48c756687f477211c3e29d78a83e4ee40df2fc6066f252ebf4e0f535"
           },
           "taskStreamCount": 4,
           "taskRawStreamCount": 4,
@@ -5200,14 +5215,14 @@
             "kind": "upstream-current",
             "sourceId": "gowaru",
             "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/neko-sama.js",
-            "sha256": "0c3513c70f19eabedc1da7444c410518dac6962d99252a35568ffa7002c2e96e"
+            "sha256": "7f1a137d48c756687f477211c3e29d78a83e4ee40df2fc6066f252ebf4e0f535"
           },
           "taskStreamCount": 4,
           "taskRawStreamCount": 4,
           "taskLastRequestIndex": 12
         },
         {
-          "route": "/embed-k1vb0xfb5gpe.html",
+          "route": "/embed-hg9srndukcud.html",
           "origin": "https://ansembed.net",
           "role": "player",
           "method": "GET",
@@ -5237,14 +5252,14 @@
             "kind": "upstream-current",
             "sourceId": "gowaru",
             "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/neko-sama.js",
-            "sha256": "0c3513c70f19eabedc1da7444c410518dac6962d99252a35568ffa7002c2e96e"
+            "sha256": "7f1a137d48c756687f477211c3e29d78a83e4ee40df2fc6066f252ebf4e0f535"
           },
           "taskStreamCount": 4,
           "taskRawStreamCount": 4,
           "taskLastRequestIndex": 12
         },
         {
-          "route": "/embed-hg9srndukcud.html",
+          "route": "/embed-k1vb0xfb5gpe.html",
           "origin": "https://ansembed.net",
           "role": "player",
           "method": "GET",
@@ -5274,7 +5289,7 @@
             "kind": "upstream-current",
             "sourceId": "gowaru",
             "url": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/main/providers/neko-sama.js",
-            "sha256": "0c3513c70f19eabedc1da7444c410518dac6962d99252a35568ffa7002c2e96e"
+            "sha256": "7f1a137d48c756687f477211c3e29d78a83e4ee40df2fc6066f252ebf4e0f535"
           },
           "taskStreamCount": 4,
           "taskRawStreamCount": 4,
@@ -5284,8 +5299,8 @@
       "routes": [
         "/fr/data/search.json",
         "/anime/{slug}",
-        "/embed-k1vb0xfb5gpe.html",
-        "/embed-hg9srndukcud.html"
+        "/embed-hg9srndukcud.html",
+        "/embed-k1vb0xfb5gpe.html"
       ]
     },
     "netmirror": {
