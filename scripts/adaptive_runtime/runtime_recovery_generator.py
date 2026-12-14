@@ -512,7 +512,7 @@ else
    inspect the same first 128 KiB that the worker's responseStructure sees.
    Do not evaluate remote scripts, persist response bodies or consume the
    original response stream. Stream reading is bounded even for huge pages. */
-async /* NIAKVIO_OBSERVED_READER_INDEPENDENT_TAIL_SAMPLES_V1
+/* NIAKVIO_OBSERVED_READER_INDEPENDENT_TAIL_SAMPLES_V1
    The structure observer checks both HTML head/tail. The executable reader
    must have the same bounded opportunity to inspect late script src tags.
    Independent fragments NEVER get concatenated: doing so could fabricate
