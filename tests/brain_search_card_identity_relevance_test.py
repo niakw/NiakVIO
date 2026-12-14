@@ -30,6 +30,7 @@ function response(url,type,body,status=200){
     clone(){return response(url,type,body,status)}};
 }
 const pages={
+  blocked_media_host:'<a href="/watch/right">Synthetic Movie 2020</a>',
   matched:'<a href="/watch/other">Other Film 2020</a>'+
           '<a href="/watch/right">Synthetic Movie 2020</a>',
   year:'<a href="/watch/other">Synthetic Movie 2017</a>'+
@@ -59,13 +60,15 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
     if(url.startsWith('https://provider.example/?s='))
       return response(url,'text/html',pages[mode]);
     if(url==='https://provider.example/watch/other')
-      return response(url,'text/html','<video src="https://media.fixture.invalid/other.mp4"></video>');
+      return response(url,'text/html','<video src="https://media.fixture.example/other.mp4"></video>');
     if(url==='https://provider.example/watch/right')
-      return response(url,'text/html','<video src="https://media.fixture.invalid/right.mp4"></video>');
+      return response(url,'text/html',mode==='blocked_media_host'
+        ?'<video src="https://media.fixture.invalid/right.mp4"></video>'
+        :'<video src="https://media.fixture.example/right.mp4"></video>');
     if(url==='https://provider.example/watch/series-s1-ep2')
-      return response(url,'text/html','<video src="https://media.fixture.invalid/other.mp4"></video>');
+      return response(url,'text/html','<video src="https://media.fixture.example/other.mp4"></video>');
     if(url==='https://provider.example/watch/series-s1-ep3')
-      return response(url,'text/html','<video src="https://media.fixture.invalid/right.mp4"></video>');
+      return response(url,'text/html','<video src="https://media.fixture.example/right.mp4"></video>');
     return response(url,'text/html','not found',404);
   }};
 sandbox.globalThis=sandbox;
@@ -100,13 +103,13 @@ for strategy in ("search_contract_inference_v1", "external_player_script_request
         check=subprocess.run(["node","--check",str(generated)],
                              text=True,capture_output=True,timeout=20)
         assert check.returncode==0,check.stderr
-        for mode in ("matched","year","fallback","navigation","wrongtitle","wrongyear","mixed","wrong_episode_tv","correct_episode_tv","wrong_episode_anime","correct_episode_anime"):
+        for mode in ("matched","year","fallback","navigation","wrongtitle","wrongyear","mixed","wrong_episode_tv","correct_episode_tv","wrong_episode_anime","correct_episode_anime","blocked_media_host"):
             run=subprocess.run(["node",str(script),str(generated),mode],
                                text=True,capture_output=True,timeout=35)
             assert run.returncode==0,(strategy,mode,run.stderr[:900])
             result=json.loads(run.stdout)
             urls=[row.get("url") for row in result["rows"]]
-            expected=[] if mode in {"wrongtitle","wrongyear","mixed","wrong_episode_tv","wrong_episode_anime"} else ["https://media.fixture.invalid/right.mp4"]
+            expected=[] if mode in {"wrongtitle","wrongyear","mixed","wrong_episode_tv","wrong_episode_anime","blocked_media_host"} else ["https://media.fixture.example/right.mp4"]
             assert urls==expected, (
                 strategy,mode,urls,result["calls"]
             )
@@ -114,11 +117,11 @@ for strategy in ("search_contract_inference_v1", "external_player_script_request
                 assert ("https://provider.example/watch/series-s1-ep3" in result["calls"]) == bool(expected), (strategy,mode,result["calls"])
                 assert "https://provider.example/watch/series-s1-ep2" not in result["calls"], (strategy,mode,result["calls"])
             else:
-                assert ("https://provider.example/watch/right" in result["calls"]) == bool(expected)
+                assert ("https://provider.example/watch/right" in result["calls"]) == (bool(expected) or mode == "blocked_media_host")
             assert "https://provider.example/watch/other" not in result["calls"], (
                 strategy,mode,result["calls"]
             )
 print("FIELD_BRAIN_SEARCH_CARD_IDENTITY guarded_unrelated_title=true "+"wrong_episode_tv_anime_blocks_generic_fallback=true "+"contradicting_title_blocks_generic_fallback=true "+"contradicting_year_blocks_generic_fallback=true "+"unlabelled_fallback_preserved=true "
       "mismatched_year_rejected=true unlabelled_fallback_preserved=true "
-      "source_executors=2 generated_compiled_executed=true "
+      "source_executors=2 generated_compiled_executed=true invalid_media_host_blocked=true "
       "native_playback=false production_repairs=0")
