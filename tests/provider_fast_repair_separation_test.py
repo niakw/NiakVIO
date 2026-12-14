@@ -469,7 +469,7 @@ assert 'old_plan" == "$new_plan"' in scope_script
 assert 'old_handoff" == "$new_handoff"' in scope_script
 assert "FIELD_PROVIDER_FAST_REPAIR_STALE_TARGET_SCOPE" in scope_script
 assert "fast_repair_target_scope_stable" in scope_script
-assert "map(del(.dynamicVariantTargetProviders))" in early
+assert "map(del(.dynamicVariantTargetProviders))" in (ROOT / "scripts/early_fast_repair_preflight.sh").read_text(encoding="utf-8")
 assert "map(del(.dynamicVariantTargetProviders))" in scope_script
 assert 'source_ref:automation/provider-repair-batch-plan-latest.json' in scope_script
 assert 'remote_ref:automation/provider-repair-learn-handoff-v1.json' in scope_script
