@@ -221,6 +221,40 @@ assert mod.proof_first_cohort(cohort_status, ["french-anime", "french-manga"], l
     ["french-manga", "french-anime"], []
 )
 
+# A completed zero-acceptance Fast attempt is Learning-owned until new source
+# media appears. Automatic Fast rotates to different providers rather than
+# consuming its ten slots on the same negative experiments. Explicit operator
+# scope must remain independently retestable.
+exhausted_status = {**cohort_status,
+    "lastRepairAttempt": {
+        "runId": "49367690653", "sourceCensusRunId": "49363655812",
+        "acceptedRepairCount": 0, "candidateProviders": [], "validatedProviders": [],
+        "selectedProviders": ["french-manga", "papadustream", "primewire", "67movies"],
+        "deferredToLearningSlotProviders": ["french-manga", "papadustream", "primewire", "67movies"],
+        "noProgressReason": "experiment_variants_exhausted",
+    },
+    "mediaEvidence": {"mediaPositiveFreshProviders": ["papadustream"]},
+}
+assert mod.exhausted_learning_debt(exhausted_status) == {"french-manga", "primewire", "67movies"}
+auto_selected, auto_deferred = mod.proof_first_cohort(
+    exhausted_status, eligible, avoid_exhausted=True,
+)
+assert len(auto_selected) == 9, (auto_selected, auto_deferred)
+assert not {"french-manga", "primewire", "67movies"} & set(auto_selected)
+assert "papadustream" in auto_selected
+assert set(auto_selected) | set(auto_deferred) == set(eligible)
+assert mod.proof_first_cohort(exhausted_status, eligible)[0] == chosen
+for bad in (
+    {"acceptedRepairCount": 1},
+    {"candidateProviders": ["primewire"]},
+    {"deferredToLearningSlotProviders": ["outsider"]},
+    {"runId": "not-credible"},
+):
+    altered = {**exhausted_status, "lastRepairAttempt": {
+        **exhausted_status["lastRepairAttempt"], **bad,
+    }}
+    assert mod.exhausted_learning_debt(altered) == set(), bad
+
 assert mod.selected_targets(status, {"b"}) == ["b"]
 assert mod.selected_targets(
     status, {"b", "c"}, allow_stale_requested=True

@@ -289,12 +289,46 @@ def dynamic_completeness_targets(status: dict[str, Any], plan: dict[str, Any]) -
 
 
 
+def exhausted_learning_debt(status: dict[str, Any]) -> set[str]:
+    """Only proven zero-gain Fast debt is auto-deferred; explicit retests remain possible.
+
+    This is a scheduler hint, not a proof status or a repair eligibility change.
+    A newer current-source media observation overrides the historical negative.
+    """
+    prior = status.get("lastRepairAttempt")
+    if not isinstance(prior, dict):
+        return set()
+    if (prior.get("noProgressReason") != "experiment_variants_exhausted"
+            or type(prior.get("acceptedRepairCount")) is not int
+            or prior["acceptedRepairCount"] != 0
+            or prior.get("candidateProviders") != []
+            or prior.get("validatedProviders") != []
+            or not re.fullmatch(r"[0-9]{6,18}", str(prior.get("runId") or ""))
+            or not re.fullmatch(r"[0-9]{6,18}", str(prior.get("sourceCensusRunId") or ""))):
+        return set()
+    selected, deferred = prior.get("selectedProviders"), prior.get("deferredToLearningSlotProviders")
+    if (not isinstance(selected, list) or not isinstance(deferred, list)
+            or not selected or not deferred
+            or any(not isinstance(p, str) or not cid(p) for p in selected + deferred)):
+        return set()
+    selected_ids, deferred_ids = {cid(p) for p in selected}, {cid(p) for p in deferred}
+    if not deferred_ids <= selected_ids:
+        return set()
+    media = status.get("mediaEvidence") if isinstance(status.get("mediaEvidence"), dict) else {}
+    fresh = {cid(p) for p in media.get("mediaPositiveFreshProviders") or [] if isinstance(p, str)}
+    for row in status.get("providers") or []:
+        if isinstance(row, dict) and row.get("testedThisRun") is True and row.get("mediaLatestPositiveLanes"):
+            fresh.add(cid(row.get("provider")))
+    return deferred_ids - fresh
+
+
 def proof_first_cohort(
     status: dict[str, Any],
     providers: list[str],
     *,
     limit: int = 10,
     difficulty: dict[str, int] | None = None,
+    avoid_exhausted: bool = False,
 ) -> tuple[list[str], list[str]]:
     """Select a bounded, reproducible near-proof cohort before complex cases.
 
@@ -341,9 +375,13 @@ def proof_first_cohort(
             extra = provider_difficulty_grade(row)
         return (tier, int(extra), -positive_lanes, provider)
 
-    ordered = sorted({cid(value) for value in providers if cid(value)}, key=priority)
+    scope = {cid(value) for value in providers if cid(value)}
+    exhausted = (exhausted_learning_debt(status) & scope) if avoid_exhausted else set()
+    ordered = sorted(scope - exhausted, key=priority)
     cap = max(1, min(int(limit), 10))
-    return ordered[:cap], ordered[cap:]
+    # Keep exhausted candidates visible as Learning debt. Do not silently fill
+    # a ten-slot Fast cohort with the same unchanged failed experiments.
+    return ordered[:cap], ordered[cap:] + sorted(exhausted, key=priority)
 
 
 def selected_targets(
@@ -427,6 +465,7 @@ def main() -> int:
                 }
         targets, cohort_deferred = proof_first_cohort(
             status_before, targets, limit=10, difficulty=difficulty,
+            avoid_exhausted=not bool(requested),
         )
         print(f"FIELD_PROVIDER_FAST_REPAIR_DIFFICULTY source={'current-census' if difficulty else 'fallback-live-score'} rated={len(difficulty)} publication_authority=false", flush=True)
         print(
