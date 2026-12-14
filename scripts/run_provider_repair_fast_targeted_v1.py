@@ -276,6 +276,7 @@ def main() -> int:
         "tests/global_identity_policy_ownership_test.py",
         "tests/runtime_route_plan_cap_v1_test.py",
         "tests/provider_wings_family_candidate_selection_test.py",
+        "tests/brain_neko_catalogue_source_experience_test.py",
         "tests/neko_catalogue_source_identity_v4_test.py",
     ):
         run(sys.executable, test)

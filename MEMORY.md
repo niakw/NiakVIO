@@ -1,3 +1,8 @@
+## 2026-12-14 — Brain negative experience seeded and compiled into actual prior store
+
+- Corrected strict Brain historical schema: each case `evidence` must use the allowlisted `repo-history` source category; run IDs are kept in bounded textual signals, never inserted into the evidence enum. No new mutation/publication authority.
+- Committed the Neko-Sama wrong-series default-search case to **both** `automation/brain-historical-experience-seed.json` and generated `automation/brain-repair-experience.json` (same sanitized record). Added a test of loader, exact store equality, family Lego presence and prior-only authority. The synthetic runtime differential and real cohort still require exact-SHA CI before product verdict. **0 native certified repairs**.
+
 ## 2026-12-14 — Neko-Sama search default wrong-work root cause and family-level source-title selection (CI pending)
 
 - Inspected exact source-pinned Fast Repair #49290293117 wave-01 artifact, generated candidate and live chain: *Super Dragon Ball Heroes* S01E01 requested, but Neko-Sama site lookup selected *One Piece Saga 1 East Blue* episode 1, then Vidmoly returned HLS 200 with duration ratio **2.778**. The resulting `wrong_content` is correct and is not a WAF failure or a playback success.
