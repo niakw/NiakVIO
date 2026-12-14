@@ -211,6 +211,27 @@ for forbidden in (
 assert "Open or refresh Brain architecture PR" in learning
 assert "apply_brain_llm_force_mutations.py" not in learning
 
+
+# Real 14 December recognition-repair #49182357203 failed during Maven
+# dependency resolution (HTTP 429 at central maven-resources-plugin 3.3.1)
+# before any provider mutation. This must remain an explicit environment
+# failure, not be miscounted as a broken provider or ignored by a green CI.
+# Retain a bounded 429-only retry and fail closed on all other Maven errors.
+waf_maven = handoff[handoff.index("      - name: Install locked tooling"):handoff.index(
+    "      - name: Prove one canonical Learn Force repair implementation"
+)]
+assert "cache: maven" in handoff
+assert "cache-dependency-path: tools/waf-okhttp-probe/pom.xml" in handoff
+assert 'npm ci --ignore-scripts --no-audit --no-fund' in waf_maven
+assert "mvn -B -q -U -f tools/waf-okhttp-probe/pom.xml -DskipTests package" in waf_maven
+assert "for attempt in 1 2 3; do" in waf_maven
+assert "status code: 429" in waf_maven and "Too Many Requests" in waf_maven
+assert "reason=non-429" in waf_maven
+assert "reason=upstream-429 attempts=3" in waf_maven
+assert "validation=unchanged" in waf_maven
+assert "exit 1" in waf_maven
+assert "exit 0" in waf_maven
+
 print("provider Repair/FORCE scheduled-Learning ownership contract passed")
 
 

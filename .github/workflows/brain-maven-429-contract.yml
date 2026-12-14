@@ -1,0 +1,28 @@
+name: BRAIN - Maven 429 Repair Bootstrap Contract
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/provider-recognition-repair-v6.yml
+      - tests/provider_repair_learning_escalation_workflow_test.py
+      - .github/workflows/brain-maven-429-contract.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  enforce-strict-upstream-retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Check production workflow Maven bootstrap and fail-closed security policy
+        run: |
+          python tests/provider_repair_learning_escalation_workflow_test.py
+          python tests/workflow_security_policy_test.py

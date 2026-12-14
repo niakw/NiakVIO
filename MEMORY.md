@@ -1,3 +1,8 @@
+## 2026-12-14 — Repair/FORCE workflow environmental Maven 429 recovery (not provider repair)
+
+- Source-pinned LEARN/FORCE recognition run #49182357203 exited at **Install locked tooling**, before Deep/Brain/provider execution. Maven Central returned HTTP 429 on `maven-resources-plugin:3.3.1`; this is environment/dependency access, not an actual provider failure. No accepted mutations or Android TV media were tested by that run.
+- Kept exact same Maven package and npm install/validation contracts but enabled pom-scoped Maven cache and a strictly bounded 3-attempt recovery **only** on 429. Immediate non-429 failure, three consecutive 429s still fail closed with explicit markers, no cached executable provider/Brain output, no bypass of compilation. Targeted workflow contract/CI and live follow-up required; no provider/manifests changed.
+
 ## 2026-12-14 — Corsflix second-layer cap correctly enforced, Brain preflight previously wasted two mutations
 
 - Real source-pinned two-provider Learning #49181586847 finished its experiment job, **0 functional repairs, 0 media**. Corsflix used same Fast-attested Interstellar movie; an executed `player_protocol_family_replay_v1` made nonpublishable player-frontier progress, then two `media_response_shape_inference_v1` attempts failed before code generation with `patch_exception:ValueError:adaptive_successor_layer_budget_exhausted`. Primewire executed only Brain-authorized `player_media_extractor_v1`, no `brain_profile_contract_mismatch` (prior three wasted mutations removed), still 0 media.

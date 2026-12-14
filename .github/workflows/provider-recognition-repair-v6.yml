@@ -163,10 +163,38 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Maven Central returned 429 before any actual Repair could begin
+          # in real run 49182357203. Cache only Maven dependencies, never
+          # executable Brain/provider artefacts or compiled proof output.
+          cache: maven
+          cache-dependency-path: tools/waf-okhttp-probe/pom.xml
       - name: Install locked tooling
+        shell: bash
         run: |
+          set -euo pipefail
           npm ci --ignore-scripts --no-audit --no-fund
-          mvn -q -f tools/waf-okhttp-probe/pom.xml -DskipTests package
+          maven_log="$RUNNER_TEMP/waf-okhttp-maven-install.log"
+          for attempt in 1 2 3; do
+            if mvn -B -q -U -f tools/waf-okhttp-probe/pom.xml -DskipTests package > "$maven_log" 2>&1; then
+              echo "FIELD_PROVIDER_REPAIR_MAVEN_SETUP result=success attempt=$attempt validation=unchanged"
+              exit 0
+            fi
+            cat "$maven_log" >&2
+            # Only a transient upstream 429 may be retried. Compilation
+            # errors, bad checksums, missing source and non-429 failures must
+            # fail immediately, never become a 'green' skipped probe.
+            if ! grep -Eq 'status code: 429|Too Many Requests( \(429\))?' "$maven_log"; then
+              echo "FIELD_PROVIDER_REPAIR_MAVEN_SETUP result=failed reason=non-429 attempt=$attempt" >&2
+              exit 1
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "FIELD_PROVIDER_REPAIR_MAVEN_SETUP result=blocked reason=upstream-429 attempts=3" >&2
+              exit 1
+            fi
+            echo "FIELD_PROVIDER_REPAIR_MAVEN_RETRY reason=upstream-429 attempt=$attempt attempts_max=3" >&2
+            sleep "$((attempt * 15))"
+          done
+          exit 1
 
       - name: Prove one canonical Learn Force repair implementation
         shell: bash
