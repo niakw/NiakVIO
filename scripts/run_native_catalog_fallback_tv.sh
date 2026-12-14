@@ -49,12 +49,19 @@ TARGET_PROVIDER="$ADAPTIVE_TARGET"
 SOURCE_SHA="$(git -C "$NIAKVIO" rev-parse HEAD)"
 IDENTITY_FILE="$FRONT_DIR/provider-identity.json"
 IDENTITY_STATUS=0
+# The official fallback loads published bytes. Compare against Git at the
+# source SHA, not a local candidate; preserve explicitly local-lab semantics.
+IDENTITY_SNAPSHOT_ARGS=()
+if [[ "$ALLOW_LOCAL_MANIFEST" != "1" ]]; then
+  IDENTITY_SNAPSHOT_ARGS+=(--published-source-snapshot true)
+fi
 # Single targeted provider policy owns both playback and identity.
 if [[ "$TARGETED" == true ]]; then
   node "$NIAKVIO/scripts/native_provider_identity_sidecar.cjs" \
     --root "$NIAKVIO" --manifest "$TARGET_MANIFEST" \
     --provider "$TARGET_PROVIDER" --fixture "$FIXTURE" \
-    --source-sha "$SOURCE_SHA" --output "$IDENTITY_FILE" || IDENTITY_STATUS=$?
+    --source-sha "$SOURCE_SHA" --output "$IDENTITY_FILE" \
+    "${IDENTITY_SNAPSHOT_ARGS[@]}" || IDENTITY_STATUS=$?
 else
   rm -f "$IDENTITY_FILE"
 fi

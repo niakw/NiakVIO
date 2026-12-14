@@ -107,6 +107,37 @@ function readOwnedProviderBytes(root, providerPath){
     return fs.readFileSync(fd);
   } finally {fs.closeSync(fd);}
 }
+// A rotated native fixture loads PUBLISHED bytes while the working tree may
+// hold an isolated candidate. Resolve the published manifest and bundle from
+// the immutable exact-source Git tree instead of a candidate-mutated worktree.
+function gitSourceBlob(root, sourceSha, relative) {
+  if(!SHA40.test(sourceSha) ||
+      !(relative==='manifest.json' || relative==='vf/manifest.json' ||
+        /^providers\/[a-z0-9][a-z0-9_.-]*\.js$/i.test(relative))) {
+    throw new Error('invalid published source reference');
+  }
+  const proc=spawnSync('git',['show',sourceSha+':'+relative],{
+    cwd:root,timeout:15000,maxBuffer:12*1024*1024,
+  });
+  if(proc.error||proc.status!==0||!Buffer.isBuffer(proc.stdout)){
+    throw new Error('immutable published source unavailable');
+  }
+  return proc.stdout;
+}
+function readPublishedProviderBytes(root, manifestPath, provider, sourceSha) {
+  const relativeManifest=path.relative(root,manifestPath).replace(/\\/g,'/');
+  if(!['manifest.json','vf/manifest.json'].includes(relativeManifest)){
+    throw new Error('unsupported published manifest');
+  }
+  const manifest=JSON.parse(gitSourceBlob(root,sourceSha,relativeManifest).toString('utf8'));
+  const publishedRow=resolveProvider(manifest,provider);
+  const publishedPath=path.posix.normalize(path.posix.join(
+    path.posix.dirname(relativeManifest),String(publishedRow.filename||'').replace(/\\/g,'/')));
+  if(!/^providers\/[a-z0-9][a-z0-9_.-]*\.js$/i.test(publishedPath)){
+    throw new Error('published provider escapes canonical provider directory');
+  }
+  return gitSourceBlob(root,sourceSha,publishedPath);
+}
 function withPinnedProviderSnapshot(bytes, callback){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'niakvio-identity-'));
   try{
@@ -136,11 +167,20 @@ function main(){
   const sourceSha=String(a.source_sha||'').trim().toLowerCase();
   if(!provider||!fixtureSlug||!SHA40.test(sourceSha))throw new Error('provider, fixture and exact source SHA are required');
   const manifestPath=path.resolve(root,a.manifest||'manifest.json');
-  const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
-  const manifestRow=resolveProvider(manifest,provider);
-  const providerPath=path.resolve(path.dirname(manifestPath),String(manifestRow.filename));
+  if(a.published_source_snapshot!==undefined &&
+      !['true','false'].includes(a.published_source_snapshot))
+    throw new Error('invalid published snapshot switch');
+  const usePublishedSource=a.published_source_snapshot==='true';
   const fixture=canonicalFixture(root,fixtureSlug);
-  const providerBytes=readOwnedProviderBytes(root,providerPath);
+  let providerBytes;
+  if(usePublishedSource){
+    providerBytes=readPublishedProviderBytes(root,manifestPath,provider,sourceSha);
+  }else{
+    const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
+    const manifestRow=resolveProvider(manifest,provider);
+    const providerPath=path.resolve(path.dirname(manifestPath),String(manifestRow.filename));
+    providerBytes=readOwnedProviderBytes(root,providerPath);
+  }
   const providerArtifactSha256=sha256(providerBytes);
   // Both enriched and minimal probes run the SAME private, read-only snapshot
   // whose bytes were hashed above; no later path swap can alter the tested code.
@@ -225,6 +265,7 @@ function main(){
     provider,
     fixture:fixtureSlug,
     providerArtifactSha256,
+    providerByteSource:usePublishedSource?'published-git-ref':'workspace',
     expectedDurationSeconds,
     workerOk:worker.ok===true,
     streamCount:streams.length,
@@ -259,9 +300,11 @@ function main(){
     ' node_settings_profile='+enriched.selectedSettingsProfile+
     ' node_enriched_ms='+enriched.durationMs+
     ' node_minimal_ms='+(minimal?.durationMs??'not_run')+
-    ' exact_bundle=true raw_address_retained=false playback_authority=false');
+    ' exact_bundle=true provider_byte_source='+(usePublishedSource?'published-git-ref':'workspace')+
+    ' raw_address_retained=false playback_authority=false');
 }
 if(require.main===module){
   try{main()}catch(error){console.error('native provider identity sidecar failed: '+String(error&&error.message||error).replace(/https?:\/\/\S+/g,'[endpoint]').slice(0,500));process.exit(2)}
 }
-module.exports={findFixture,safeReason,sha256,workerContext,diagnosticSummary,readOwnedProviderBytes,withPinnedProviderSnapshot};
+module.exports={findFixture,safeReason,sha256,workerContext,diagnosticSummary,
+  readOwnedProviderBytes,readPublishedProviderBytes,withPinnedProviderSnapshot};
