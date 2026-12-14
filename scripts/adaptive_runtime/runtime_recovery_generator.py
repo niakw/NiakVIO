@@ -518,7 +518,7 @@ async /* NIAKVIO_OBSERVED_READER_INDEPENDENT_TAIL_SAMPLES_V1
    Independent fragments NEVER get concatenated: doing so could fabricate
    tags/imports across an unobserved gap. No address or HTML is persisted. */
 async function observedReaderHtmlSamples(response){
- var clone=response.clone(),headLimit=65536,tailLimit=65536,readCap=524288;
+ var clone=response.clone(),headLimit=131072,tailLimit=65536,readCap=524288;
  if(clone.body&&typeof clone.body.getReader==="function"&&typeof TextDecoder==="function"){
   var reader=clone.body.getReader(),decoder=new TextDecoder(),head="",tail="",chars=0,bytes=0,complete=false;
   try{
@@ -543,12 +543,12 @@ async function observedReaderHtmlSamples(response){
    try{reader.releaseLock()}catch(_e){}
   }
   if(!complete)return[head];
-  return chars>131072?[head,tail]:chars<=headLimit?[head]:[head,tail];
+  return chars>131072?[head.slice(0,65536),tail]:[head];
  }
  var body=await clone.text();
  if(typeof body!=="string")return[];
  if(body.length>readCap)return[body.slice(0,headLimit)];
- return body.length>131072?[body.slice(0,headLimit),body.slice(-tailLimit)]:[body];
+ return body.length>131072?[body.slice(0,65536),body.slice(-tailLimit)]:[body];
 }
 /* Separate ephemeral navigational player trust from provider ownership:
    a provider-owned Referer and explicit player path may authorize bounded
