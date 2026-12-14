@@ -122,7 +122,13 @@ const sandbox={
   } else if(u.origin==='https://neko-sama.fr'&&u.pathname==='/anime/jujutsu-kaisen'){
     body=content;type='text/html';
   } else {status=404;}
-  return {ok:status===200,status,url:mode==='cross-origin'&&u.pathname==='/anime/jujutsu-kaisen'?'https://evil.test/details':url,
+  return {ok:status===200,status,url:u.pathname==='/anime/jujutsu-kaisen'
+     ?(mode==='cross-origin'?'https://evil.test/details':
+       mode==='moved-host'?'https://neko-sama-fr.com/anime/jujutsu-kaisen':
+       mode==='moved-private'?'https://127.0.0.1/anime/jujutsu-kaisen':
+       mode==='moved-query'?'https://neko-sama-fr.com/anime/jujutsu-kaisen?q=evil':
+       mode==='moved-credentials'?'https://user:pass@neko-sama-fr.com/anime/jujutsu-kaisen':
+       mode==='moved-wrong-slug'?'https://neko-sama-fr.com/anime/other-anime':url):url,
    headers:{get:()=>type},text:async()=>body,json:async()=>JSON.parse(body)};
  },
  _crawlDirectMedia:async(player,ref)=>{
@@ -166,8 +172,19 @@ with tempfile.TemporaryDirectory(prefix="neko-json-brain-family-") as directory:
     assert stream["niakvioIdentitySeason"] == stream["niakvioIdentityEpisode"] == 1
     assert stream["niakvioIdentityMediaType"] == "anime"
     assert result["calls"] == ["/fr/data/search.json", "/anime/jujutsu-kaisen"], result
-    for mode in ("wrong-title", "wrong-season", "wrong-episode", "duplicate-part", "private-host", "cross-origin"):
+    for mode in ("wrong-title", "wrong-season", "wrong-episode", "duplicate-part",
+                 "private-host", "cross-origin", "moved-private", "moved-query",
+                 "moved-credentials", "moved-wrong-slug"):
         negative = replay(source, mode)
         assert not negative["rows"], (mode, negative)
         assert not negative["playerCalls"], (mode, negative)
-    print("Neko JSON candidate: pinned paired routes selected, old=0 new=1 correct source S01E01, 12 selection + 6 runtime negatives fail closed; source-pinned candidate only, no native playback")
+    moved = replay(source, "moved-host")
+    assert len(moved["rows"]) == 1, moved
+    assert moved["rows"][0]["headers"]["Referer"] == "https://neko-sama-fr.com/anime/jujutsu-kaisen", moved
+    old_guard = 'if(finalUrl.origin!==expectedOrigin\n      && !catalogueJsonSamePathRedirect(url,finalUrl,expectedOrigin,kind,allowRelocated))return null;'
+    legacy = js.replace(old_guard, "if(finalUrl.origin!==expectedOrigin)return null;", 1)
+    assert legacy != js
+    old_redirect = d / "old_redirect.cjs"
+    old_redirect.write_text(legacy, encoding="utf-8")
+    assert replay(old_redirect, "moved-host")["rows"] == []
+    print("Neko JSON candidate: exact source S01E01, redirect old=0 new=1 with moved referer, 12 selector + 10 runtime negatives; not native playback")

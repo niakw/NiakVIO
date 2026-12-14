@@ -19,7 +19,22 @@ function catalogueJsonSafeHost(url) {
     return true;
   }catch(_e){return false}
 }
-async function catalogueJsonRequest(url,kind,referer,expectedOrigin) {
+/* NIAKVIO_CATALOGUE_JSON_SOURCE_REDIRECT_V2
+   Source-pinned root JSON may return a same-slug detail from a moved HTTPS
+   provider domain. Accept the actual response redirect, never guess a host.
+   No relocation of the catalogue authority or a different content path. */
+function catalogueJsonSamePathRedirect(requestUrl, finalUrl, originalOrigin, kind,allowed) {
+  if(kind!=="html"||allowed!==true||!catalogueJsonSafeHost(finalUrl.toString()))return false;
+  try {
+    var requested=new URL(requestUrl);
+    if(requested.origin!==originalOrigin||requested.search||requested.hash)return false;
+    if(finalUrl.search||finalUrl.hash)return false;
+    var path=requested.pathname.replace(/\/+$/,"");
+    if(!/^\/anime\/[a-z0-9][a-z0-9-]{0,180}$/i.test(path))return false;
+    return finalUrl.pathname.replace(/\/+$/,"")===path;
+  }catch(_e){return false}
+}
+async function catalogueJsonRequest(url,kind,referer,expectedOrigin,allowRelocated) {
   if(!catalogueJsonSafeHost(url))return null;
   try {
     var response=await g.fetch(url,{headers:{
@@ -28,7 +43,8 @@ async function catalogueJsonRequest(url,kind,referer,expectedOrigin) {
     }});
     if(!response||!response.ok)return null;
     var finalUrl=new URL(response.url||url);
-    if(finalUrl.origin!==expectedOrigin)return null;
+    if(finalUrl.origin!==expectedOrigin
+      && !catalogueJsonSamePathRedirect(url,finalUrl,expectedOrigin,kind,allowRelocated))return null;
     return response;
   }catch(_e){return null}
 }
@@ -66,8 +82,10 @@ async function catalogueJsonSeasons(meta) {
   }
   if(!picked||ambiguous)return [];
   var detail=root.origin+"/anime/"+encodeURIComponent(picked.slug);
-  var pageResponse=await catalogueJsonRequest(detail,"html",root.origin+"/",root.origin);
+  var pageResponse=await catalogueJsonRequest(detail,"html",root.origin+"/",root.origin,true);
   if(!pageResponse)return [];
+  var resolvedDetail=s(pageResponse.url||detail);
+  if(!catalogueJsonSafeHost(resolvedDetail))return [];
   var page="";
   try{page=await pageResponse.text()}catch(_e){return []}
   if(typeof page!=="string"||page.length>1048576||page.length<40)return [];
@@ -124,7 +142,7 @@ async function catalogueJsonSeasons(meta) {
     if((langCounts[label]||0)>=2)continue;
     var rows=[];
     try{if(typeof _crawlDirectMedia==="function")
-      rows=await _crawlDirectMedia([player.url],detail,3)}catch(_e){rows=[]}
+      rows=await _crawlDirectMedia([player.url],resolvedDetail,3)}catch(_e){rows=[]}
     if(!Array.isArray(rows))continue;
     for(var ri=0;ri<rows.length&&output.length<8;ri++){
       var row=rows[ri];if(!row||!catalogueJsonSafeHost(row.url))continue;
@@ -144,7 +162,7 @@ async function catalogueJsonSeasons(meta) {
       copy.niakvioIdentitySeason=meta.season;
       copy.niakvioIdentityEpisode=meta.episode;
       copy.niakvioPresentationOnly=true;
-      if(!copy.headers)copy.headers={Referer:detail};
+      if(!copy.headers)copy.headers={Referer:resolvedDetail};
       output.push(copy);langCounts[label]=(langCounts[label]||0)+1;
       if(langCounts[label]>=2)break;
     }
