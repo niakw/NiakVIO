@@ -604,10 +604,6 @@ jobs:
                git merge-base --is-ancestor "$GITHUB_SHA" "$remote_main" &&
                git diff --quiet "$GITHUB_SHA" "$remote_main" -- \
                  scripts ':(exclude)scripts/run_native_corpus_tv_suite.sh' \
-                 ':(exclude)scripts/native_player_diagnostics_codegen.py' \
-                 ':(exclude)scripts/drain_native_frontend_phase.sh' \
-                 ':(exclude)scripts/capture_native_device_frontend.sh' \
-                 ':(exclude)scripts/watch_native_device_frontend.sh' \
                  ':(exclude)scripts/provider_learning_dispatch_gate.py' \
                  ':(exclude)scripts/plan_learning_family_dispatch.py' \
                  ':(exclude)scripts/dispatch_learning_family_cohorts.sh' \
@@ -717,13 +713,6 @@ jobs:
               requeue_force="${requeue_vals[5]:-false}"
               requeue_target_provider=""
             fi
-            original_requeue_budget="$requeue_budget"
-            requeue_budget="$(python3 scripts/normalize_fast_repair_dispatch_budget.py "$requeue_budget")" || {
-              echo "FIELD_PROVIDER_FAST_REPAIR_DISPATCH_BUDGET rejected=requested_invalid choice=none action=learning_handoff"
-              record_learning_debt
-              exit 0
-            }
-            echo "FIELD_PROVIDER_FAST_REPAIR_DISPATCH_BUDGET requested=$original_requeue_budget allowed=$requeue_budget rule=bounded-floor"
             args=(gh workflow run provider-fast-repair.yml
               --repo "$GITHUB_REPOSITORY" --ref main
               -f prior_fast_run_id="$GITHUB_RUN_ID"
