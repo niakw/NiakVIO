@@ -114,4 +114,68 @@ with tempfile.TemporaryDirectory() as raw:
         pass
     else:
         raise AssertionError("conflicting duplicate source candidate accepted")
-print("NATIVE_SOURCE_FAMILY_HISTORY_OK current_candidate=true secrets_absent=true native_decode_false=true")
+# A persisted, official-TV exact-byte zero is a causal negative, not an
+# invitation to replay unchanged code on the same episode. New candidate
+# bytes, fixture or upstream source digest must remain eligible.
+from prepare_native_candidate_remat import exact_source_family_zero_witness  # noqa: E402
+
+with tempfile.TemporaryDirectory() as raw:
+    ledger = Path(raw) / "native-history.json"
+    rejected = {
+        "schemaVersion": 1,
+        "authority": "native-source-family-candidate-diagnostic-only",
+        "publicationAuthority": False,
+        "nativePlaybackAuthority": False,
+        "providerMutationAuthority": False,
+        "rows": [{
+            "nativeRunId": "49326759352", "provider": "neko-sama",
+            "nativeFixture": "jujutsu-kaisen-2020-s01e01",
+            "candidateJsSha256": CANDIDATE_SHA,
+            "upstreamSourceSha256": PRIOR_SHA,
+            "sourceFamily": "catalogue-json-anime-seasons-v1",
+            "status": "source-owned-candidate-runtime-attested",
+            "candidateExtractionState": "native_zero_stream",
+            "candidateRawStreamCount": 0,
+            "officialTvTestAssetByteMatched": True,
+            "runtimeByteMatched": True,
+            "runtimeResultObserved": True,
+            "runtimeRestoredObserved": True,
+            "nativeDecodedVideoCertified": False,
+            "nativeIdentityCertified": False,
+            "functionalRepairCertified": False,
+            "publicationAllowed": False,
+        }],
+    }
+    def witness(data, *, provider="neko-sama", fixture="jujutsu-kaisen-2020-s01e01",
+                digest=CANDIDATE_SHA, source=PRIOR_SHA):
+        ledger.write_text(json.dumps(data), encoding="utf-8")
+        return exact_source_family_zero_witness(
+            provider, fixture, digest, source, ledger_path=ledger
+        )
+
+    assert witness(rejected) == "49326759352"
+    assert witness(rejected, digest="e"*64) == ""
+    assert witness(rejected, fixture="spy-x-family-2022-s01e01") == ""
+    assert witness(rejected, source="e"*64) == ""
+    assert witness(rejected, provider="purstream") == ""
+    for key, invalid in (
+        ("runtimeByteMatched", False), ("runtimeResultObserved", False),
+        ("runtimeRestoredObserved", False), ("candidateRawStreamCount", 2),
+        ("candidateRawStreamCount", False), ("candidateExtractionState", "not_observed"),
+        ("status", "source-owned-candidate-runtime-unproven"),
+        ("functionalRepairCertified", True), ("publicationAllowed", True),
+        ("nativeDecodedVideoCertified", True),
+    ):
+        state = json.loads(json.dumps(rejected))
+        state["rows"][0][key] = invalid
+        assert witness(state) == "", (key, invalid)
+    state = json.loads(json.dumps(rejected))
+    state["publicationAuthority"] = True
+    try:
+        witness(state)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("untrusted native ledger allowed to suppress replay")
+
+print("NATIVE_SOURCE_FAMILY_HISTORY_OK current_candidate=true secrets_absent=true native_decode_false=true exact_repeat_guard=true")

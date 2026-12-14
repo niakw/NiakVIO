@@ -31,6 +31,78 @@ BRAIN_EXPERIMENT_TYPE = "native-blocking-player-origin-priority"
 BRAIN_RUNTIME_SCOPE = "native-blocking-fetch"
 BRAIN_MARKER = "NIAKVIO_PROVIDER_NATIVE_BLOCKING_ORIGIN_PRIORITY_EXPERIMENT_V29"
 BRAIN_LEDGER = ROOT / "automation" / "brain-native-candidate-experiments.json"
+NATIVE_FAMILY_HISTORY = ROOT / "automation" / "native-source-family-candidate-history.json"
+
+
+def exact_source_family_zero_witness(
+    provider: str,
+    fixture: str,
+    candidate_sha: str,
+    upstream_sha: str,
+    *,
+    ledger_path: Path | None = None,
+) -> str:
+    """Return a prior official-TV zero-stream run for *identical* candidate bytes.
+
+    Historic source-route positives cannot override an already executed and
+    restored zero-stream candidate. New executable bytes, upstream source
+    provenance or a genuinely different fixture remain eligible. The ledger
+    has no power to declare provider repairs, only suppress exact repeats.
+    """
+    ledger_file = ledger_path or NATIVE_FAMILY_HISTORY
+    if not ledger_file.is_file():
+        return ""
+    data = json.loads(ledger_file.read_text(encoding="utf-8"))
+    if (
+        not isinstance(data, dict)
+        or data.get("schemaVersion") != 1
+        or data.get("authority") != "native-source-family-candidate-diagnostic-only"
+        or any(data.get(key) is not False for key in (
+            "publicationAuthority", "nativePlaybackAuthority",
+            "providerMutationAuthority",
+        ))
+        or not isinstance(data.get("rows"), list)
+    ):
+        raise ValueError("untrusted native family diagnostic history")
+    if not re.fullmatch(r"[a-z][a-z0-9-]{1,79}", provider):
+        raise ValueError("invalid native family provider identity")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,95}", fixture):
+        raise ValueError("invalid native family fixture identity")
+    if not re.fullmatch(r"[0-9a-f]{64}", candidate_sha) or not re.fullmatch(
+        r"[0-9a-f]{64}", upstream_sha
+    ):
+        raise ValueError("native family digest must be exact")
+    witnesses = []
+    for row in data["rows"]:
+        if not isinstance(row, dict):
+            continue
+        if any(row.get(k) != v for k, v in (
+            ("provider", provider), ("nativeFixture", fixture),
+            ("candidateJsSha256", candidate_sha),
+            ("upstreamSourceSha256", upstream_sha),
+            ("sourceFamily", "catalogue-json-anime-seasons-v1"),
+            ("status", "source-owned-candidate-runtime-attested"),
+            ("candidateExtractionState", "native_zero_stream"),
+        )):
+            continue
+        if type(row.get("candidateRawStreamCount")) is not int or row["candidateRawStreamCount"] != 0:
+            continue
+        if any(row.get(key) is not True for key in (
+            "officialTvTestAssetByteMatched", "runtimeByteMatched",
+            "runtimeResultObserved", "runtimeRestoredObserved",
+        )):
+            continue
+        if any(row.get(key) is not False for key in (
+            "nativeDecodedVideoCertified", "nativeIdentityCertified",
+            "functionalRepairCertified", "publicationAllowed",
+        )):
+            continue
+        run = str(row.get("nativeRunId") or "")
+        if re.fullmatch(r"[0-9]{8,20}", run):
+            witnesses.append(run)
+    return sorted(witnesses)[-1] if witnesses else ""
+
+
 HOST = re.compile(r"(?=.{1,253}$)[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?")
 SHA40 = re.compile(r"[a-f0-9]{40}")
 SHA64 = re.compile(r"[a-f0-9]{64}")
@@ -877,6 +949,17 @@ def main() -> None:
         and 'c.mode==="catalogue_json_seasons_v1"' in candidate_source
     ):
         raise ValueError("source-pinned JSON family selection did not reach executable candidate")
+    if family_witness:
+        prior_run = exact_source_family_zero_witness(
+            provider, args.target_fixture, candidate_sha,
+            str(family_witness.get("sourceSha256") or ""),
+        )
+        if prior_run:
+            raise ValueError(
+                "exact native source-family candidate already returned zero streams "
+                f"on this fixture in official TV run {prior_run}; require changed "
+                "candidate bytes or new causal source/fixture evidence"
+            )
     if brain_experiment:
         fingerprint = brain_experiment["experimentFingerprint"]
         data_marker = (
