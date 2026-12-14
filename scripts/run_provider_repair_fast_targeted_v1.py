@@ -275,6 +275,7 @@ def main() -> int:
         "tests/provider_source_plan_v15_contract_test.py",
         "tests/global_identity_policy_ownership_test.py",
         "tests/runtime_route_plan_cap_v1_test.py",
+        "tests/provider_wings_family_candidate_selection_test.py",
     ):
         run(sys.executable, test)
 
@@ -306,6 +307,16 @@ def main() -> int:
         "--overrides", "provider-overrides.json",
     )
     verify_structured_plan_wiring(targets)
+
+    # Candidate-only causal Lego selection from source-pinned, cross-lane route
+    # evidence. No production DATA is committed; full gate still blocks publish.
+    lego_cmd = [
+        sys.executable, "scripts/select_proven_wings_family_candidate_v1.py",
+        "--recovery", str(MERGED_REPORT.relative_to(ROOT)),
+    ]
+    for provider in targets:
+        lego_cmd.extend(["--provider", provider])
+    run(*lego_cmd)
 
     for provider in targets:
         run(sys.executable, "scripts/materialize_provider_v3_one.py", provider)
