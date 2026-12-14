@@ -130,3 +130,40 @@ bad = subprocess.run(
 )
 assert bad.returncode != 0, "invalid watcher process must not be trusted"
 print("Native frontend terminal drain: real receipt required, bounded, multi-client safe")
+
+
+# Exact, immutable, redacted corpus stream replaces a lossy second logcat
+# subscriber; the screenshot phase must be observed, never synthesized.
+for path in (
+    ROOT / "scripts/run_native_corpus_tv_suite.sh",
+    ROOT / "scripts/run_native_catalog_fallback_tv.sh",
+    ROOT / "scripts/run_native_corpus_mobile_suite.sh",
+    ROOT / "scripts/run_native_catalog_fallback_mobile.sh",
+):
+    c = "mobile" if "mobile" in path.name else "tv"
+    expected = f'bash "$FRONTEND_WATCHER" {c} "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG"'
+    assert path.read_text(encoding="utf-8").count(expected) == 1
+assert 'SOURCE=(tail -n +1 --follow=name --retry --sleep-interval=0.1 -- "$BACKEND_LOG")' in WATCHER.read_text(encoding="utf-8")
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    backend = root / "backend.log"
+    backend.write_text("\n".join([
+        "I/NiakvioCorpus: FIELD_NATIVE_PROVIDER_BEGIN client=tv fixture=health-tv-1396-s1e1",
+        "I/NiakvioCorpus: FIELD_NATIVE_PLAYER_ENTRY client=tv",
+        "I/NiakvioCorpus: FIELD_NATIVE_PLAYER_BEGIN client=tv",
+        "I/NiakvioCorpus: FIELD_NATIVE_PLAYER client=tv state=ready",
+        "I/NiakvioCorpus: FIELD_NATIVE_CORPUS_END client=tv fixture=health-tv-1396-s1e1",
+    ]) + "\n", encoding="utf-8")
+    capture = root / "capture.sh"
+    capture.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$2" >> "$3/observed.txt"\n', encoding="utf-8")
+    capture.chmod(0o755)
+    result = subprocess.run(
+        ["timeout", "--signal=TERM", "--kill-after=1s", "2s", "bash",
+         str(WATCHER), "tv", str(root), str(capture), str(backend)],
+        capture_output=True, text=True, timeout=5,
+    )
+    assert result.returncode in (0, 124), (result.stdout, result.stderr)
+    phases = (root / "observed.txt").read_text(encoding="utf-8").splitlines()
+    assert phases == ["provider-loading", "player-start", "player-result", "corpus-end"], phases
+print("Native frontend single-source logcat: exact source end + actual screenshot receipt")

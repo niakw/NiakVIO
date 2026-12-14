@@ -251,7 +251,7 @@ for fixture in "${FIXTURES[@]}"; do
   # diagnostics have a separate, enum-only sanitizer.
   adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V '*:S' > >(tee "$LOG") 2>&1 &
   LOGCAT_PID=$!
-  bash "$FRONTEND_WATCHER" tv "$FRONT_DIR" "$FRONTEND_CAPTURE" > >(tee "$FRONT_LOG") 2>&1 &
+  bash "$FRONTEND_WATCHER" tv "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG" > >(tee "$FRONT_LOG") 2>&1 &
   WATCH_PID=$!
 
   # Copy UIAutomator frames while the test APK and app cache still exist.

@@ -29,7 +29,16 @@ capture_http_terminal() {
 # Watch only NiakVIO's structured/sanitized tags. Official client debug tags may
 # contain raw provider URLs; they are not needed because every phase marker below
 # is emitted explicitly through NiakvioCorpus/NiakvioEvidence.
-adb logcat -v brief -s NiakvioCorpus:I NiakvioEvidence:I '*:S' | while IFS= read -r line; do
+BACKEND_LOG="${4:-}"
+# Use the same already-sanitized live log read by Brain. A second independent
+# logcat subscriber lost the official CORPUS_END in Purstream #49403029565.
+# Only a real captured frame can produce FIELD_NATIVE_FRONTEND_CAPTURE.
+if [[ -n "$BACKEND_LOG" ]]; then
+  SOURCE=(tail -n +1 --follow=name --retry --sleep-interval=0.1 -- "$BACKEND_LOG")
+else
+  SOURCE=(adb logcat -v brief -s NiakvioCorpus:I NiakvioEvidence:I '*:S')
+fi
+"${SOURCE[@]}" | while IFS= read -r line; do
   case "$line" in
     *FIELD_NATIVE_UI_LAUNCHED*) capture_once "ui-launched" ;;
     *FIELD_NATIVE_REPOSITORY_LOAD_BEGIN*) capture_once "repository-load" ;;
