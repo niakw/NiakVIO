@@ -1,3 +1,9 @@
+## 2026-12-14 — Source-owned JSON anime catalogue family authored, selection pending
+
+- Fresh source-pinned upstream Neko-Sama route recovery at #49295419240 produced 4 streams for Jujutsu Kaisen from `https://neko-sama.fr/fr/data/search.json` + `/anime/{slug}`, while current NiakVIO Neko-Sama uses unrelated WordPress `https://animes-sama.su/?s=` and returned 0 for 4 source fixtures. The failure is Brain/selector family mismatch, not false non-regression accounting.
+- Independently inspected upstream source code contract: JSON `[{name,slug}]` then detail `<script id=js-seasons-data>` containing explicit season sections, `episods[language][]` indexed by episode `num` with `players[].src`. The same upstream retains WordPress only as complement. No code copied.
+- Authored reusable clean-room `catalogue_json_anime_runtime_common.py` and family branch in shared anime runtime; requires independently source-authored exact catalogue title, safe same-origin detail, explicitly numbered season+episode, unique episode across parts, bounded distinct source hosts, existing terminal hoster crawler, and guarded managed source coordinates. Production Neko mode remains `neko_wp` unless Brain candidate-only source-pinned selector chooses the family; no manifests or provider overrides updated here. Synthetic tests and real candidate replay pending, **0 newly certified NuvioTV repairs**.
+
 ## 2026-12-14 — Purstream official Android TV exact candidate result, native acceptance still denied
 
 - Exact native run #49289668129 (source pinned) successfully exercised candidate ProviderBase JS on **official NuvioTV Android TV** via temporary plugin-manager candidate injection and restoration; count=1 stream and Node minimal/enriched URL overlap=1. Official player surface captured two 1280x720 moving frames (Arizona/New Mexico desert imagery) with playback duration 3500.08 seconds, but independent correct-work visual identity was not established.

@@ -6,6 +6,7 @@ from typing import Any
 
 from provider_patch_blocks import replace_managed_fix
 import anime_catalogue_runtime_common as common
+from catalogue_json_anime_runtime_common import CATALOGUE_JSON_SEASONS_JS
 
 MANAGED_FIX_ID = "PROVIDER.NEKO-SAMA.RUNTIME.V1"
 MARKER = "NIAKVIO_NEKO_SAMA_RUNTIME_V2"
@@ -107,7 +108,7 @@ def _neko_wrapper() -> str:
     end = common.WRAPPER.find("\n\n  function fullEpisodes(html){", start)
     if start < 0 or end < 0:
         raise ValueError("shared anime runtime Neko block anchors missing")
-    return common.WRAPPER[:start] + NEKO_BLOCK + common.WRAPPER[end:]
+    return common.WRAPPER[:start] + NEKO_BLOCK + "\n" + CATALOGUE_JSON_SEASONS_JS + common.WRAPPER[end:]
 
 
 def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> str:
