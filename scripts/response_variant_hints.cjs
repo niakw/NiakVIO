@@ -157,4 +157,19 @@ function extractResponseVariantHints(value, options = {}) {
   };
 }
 
-module.exports = { extractResponseVariantHints };
+// A security/interstitial document is never evidence of a playable reader,
+// variant, quality or player host. Keep HTTP/WAF diagnostics in the network
+// trace, but quarantine candidate hints even when a challenge returned 200.
+// Do not alter the underlying HTTP response, provider bytes or content parser.
+function quarantineChallengeVariantHints(hints, challenge) {
+  if (!challenge) return hints;
+  return {
+    declared_player_candidate_count: 0,
+    declared_url_player_candidate_count: 0,
+    declared_indexed_player_candidate_count: 0,
+    declared_player_hosts: [],
+    declared_quality_heights: [],
+  };
+}
+
+module.exports = { extractResponseVariantHints, quarantineChallengeVariantHints };

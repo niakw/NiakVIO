@@ -13,7 +13,8 @@ const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { webcrypto } = require('node:crypto');
 const { guardedFetch } = require('./network_guard.cjs');
-const { extractResponseVariantHints } = require('./response_variant_hints.cjs');
+const { extractResponseVariantHints, quarantineChallengeVariantHints } = require('./response_variant_hints.cjs');
+const { challengeKind } = require('./provider_response_challenge.cjs');
 const { providerCallNames } = require('./provider_callsite.cjs');
 const { responseStructure } = require('./response_structure.cjs');
 const { observeMediaResponse } = require('./media_observation.cjs');
@@ -892,7 +893,24 @@ function installPolyfills(context = {}) {
               }
               return ref;
             } });
-          const hints = extractResponseVariantHints(value, { baseUrl: response.url || rawRequestUrl });
+          // The same security-interstitial attribution applies to the
+          // disposable provider worker, not just the TMDB/census bridge.
+          // Reuse the already sampled bounded response body; never persist it.
+          const responseChallenge = challengeKind({
+            body: typeof value === 'string' ? value.slice(0, 65536) : '',
+            contentType: String(response.headers.get('content-type') || ''),
+            server: String(response.headers.get('server') || ''),
+            cfRay: String(response.headers.get('cf-ray') || ''),
+            cfMitigated: String(response.headers.get('cf-mitigated') || ''),
+          }) || (
+            observation.http_observation?.page_signal === 'challenge_markup'
+            || observation.http_observation?.page_signal === 'captcha_markup'
+              ? 'generic' : ''
+          );
+          const hints = quarantineChallengeVariantHints(
+            extractResponseVariantHints(value, { baseUrl: response.url || rawRequestUrl }),
+            responseChallenge,
+          );
           observation.declared_player_candidate_count = Math.max(
             Number(observation.declared_player_candidate_count || 0),
             Number(hints.declared_player_candidate_count || 0),

@@ -1,0 +1,36 @@
+name: BRAIN - WAF Challenge Variant Hint Attribution
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/response_variant_hints.cjs
+      - scripts/nuvio_tv_probe_tmdb_ci.cjs
+      - scripts/provider_worker.cjs
+      - tests/provider_response_variant_hints_test.py
+      - .github/workflows/brain-waf-variant-attribution.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  challenge-hints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - name: Validate both diagnostic callsites and challenge-vs-ordinary contract
+        run: |
+          node --check scripts/response_variant_hints.cjs
+          node --check scripts/nuvio_tv_probe_tmdb_ci.cjs
+          node --check scripts/provider_worker.cjs
+          python tests/provider_response_variant_hints_test.py
+          python tests/provider_response_challenge_test.py

@@ -9,7 +9,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
-const { extractResponseVariantHints } = require('./response_variant_hints.cjs');
+const { extractResponseVariantHints, quarantineChallengeVariantHints } = require('./response_variant_hints.cjs');
 const { challengeKind } = require('./provider_response_challenge.cjs');
 const { safeDiagnosticUrl } = require('./diagnostic_url_sanitizer.cjs');
 
@@ -340,6 +340,9 @@ if (typeof originalFetch === 'function') {
           cfRay,
           cfMitigated,
         });
+        // The script/URL links on a WAF challenge are not media candidates.
+        // Preserve the challenge and response shape for transport diagnosis.
+        responseVariantHints = quarantineChallengeVariantHints(responseVariantHints, challenge);
       }
       trace.push({
         url: safeUrl(url, contentType),

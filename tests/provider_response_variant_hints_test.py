@@ -5,7 +5,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 MODULE=ROOT/"scripts"/"response_variant_hints.cjs"
 runner=r"""
-const {extractResponseVariantHints}=require(process.argv[1]);
+const {extractResponseVariantHints,quarantineChallengeVariantHints}=require(process.argv[1]);
+const {challengeKind}=require(process.argv[2]);
 const coflixRoot={status:true,message:[
  {server_link:"https://srv-a.example/e/root",version:"VF"},
  {server_link:"https://srv-b.example/e/root",version:"VF"}
@@ -25,6 +26,26 @@ const papa='<h3>480p Download Links</h3> "link":"https://filemoon.test/e/1" '+
  '<h3>2160p 4K Download Links</h3> "link":"https://multiup.test/e/6"';
 const nav='<a href="https://example.test/about">About</a><img src="https://cdn.example/poster.jpg">';
 const indexedNav='<nav><a role="menuitem" data-i="0">Accueil</a><a role="menuitem" data-i="1">Films</a></nav>';
+// Representative *shape* of the 14 Dec full census: 38 challenged requests
+// across 13 providers incorrectly announced player links from WAF HTML.
+// Do not persist the challenge page, full routes or cookies.
+const challengeBody='<html><head><title>Just a moment...</title></head><body>'+
+ '<div id="cf-chl-abc">Checking your browser</div>'+
+ '<a href="/watch/false">Play</a>'+
+ '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>'+
+ '</body></html>';
+const rawWaf=extractResponseVariantHints(challengeBody,{baseUrl:"https://site.test/search"});
+const wafKind=challengeKind({body:challengeBody,contentType:"text/html",server:"cloudflare"});
+const wafNeutral=quarantineChallengeVariantHints(rawWaf,wafKind);
+const ordinaryBody='<main><a href="/watch/real">Lecteur 1080p</a></main>';
+const ordinaryKind=challengeKind({body:ordinaryBody,contentType:"text/html",server:""});
+const ordinaryRaw=extractResponseVariantHints(ordinaryBody,{baseUrl:"https://site.test/film"});
+const ordinaryKept=quarantineChallengeVariantHints(ordinaryRaw,ordinaryKind);
+const fakeProse='<main><p>Our Cloudflare security check is described here.</p><a href="/player/real">Lecteur</a></main>';
+const proseKind=challengeKind({body:fakeProse,contentType:"text/html"});
+const proseHints=quarantineChallengeVariantHints(
+ extractResponseVariantHints(fakeProse,{baseUrl:"https://site.test/film"}),proseKind);
+
 console.log(JSON.stringify({
  coflixRoot:extractResponseVariantHints(coflixRoot,{baseUrl:"https://coflix.test/ajax/player"}),
  coflixA:extractResponseVariantHints(coflixA,{baseUrl:"https://srv-a.example/e/root"}),
@@ -32,10 +53,12 @@ console.log(JSON.stringify({
  coflixIndexed:extractResponseVariantHints(coflixIndexed,{baseUrl:"https://coflix.ac/film/interstellar/"}),
  papa:extractResponseVariantHints(papa,{baseUrl:"https://papa.test/movie/x"}),
  nav:extractResponseVariantHints(nav,{baseUrl:"https://example.test/"}),
- indexedNav:extractResponseVariantHints(indexedNav,{baseUrl:"https://example.test/"})
+ indexedNav:extractResponseVariantHints(indexedNav,{baseUrl:"https://example.test/"}),
+ wafRaw:rawWaf,wafNeutral,wafKind,ordinaryRaw,ordinaryKept,ordinaryKind,
+ proseKind,proseHints
 }));
 """
-proc=subprocess.run(["node","-e",runner,str(MODULE)],cwd=ROOT,text=True,capture_output=True,check=False)
+proc=subprocess.run(["node","-e",runner,str(MODULE),str(ROOT/"scripts"/"provider_response_challenge.cjs")],cwd=ROOT,text=True,capture_output=True,check=False)
 assert proc.returncode == 0, proc.stdout + proc.stderr
 data=json.loads(proc.stdout)
 assert data["coflixRoot"]["declared_player_candidate_count"]==2,data
@@ -51,6 +74,24 @@ assert data["papa"]["declared_player_hosts"]==["doply.test","filemoon.test","mul
 assert data["papa"]["declared_quality_heights"]==[480,720,1080,2160],data
 assert data["nav"]["declared_player_candidate_count"]==0,data
 assert data["indexedNav"]["declared_player_candidate_count"]==0,data
+assert data["wafKind"]=="cloudflare",data
+assert data["wafRaw"]["declared_player_candidate_count"]>=1,data
+assert data["wafNeutral"]=={
+    "declared_player_candidate_count":0,
+    "declared_url_player_candidate_count":0,
+    "declared_indexed_player_candidate_count":0,
+    "declared_player_hosts":[],
+    "declared_quality_heights":[],
+},data
+assert data["ordinaryKind"]=="" and data["ordinaryKept"]==data["ordinaryRaw"],data
+assert data["ordinaryKept"]["declared_player_candidate_count"]>=1,data
+assert data["proseKind"]=="" and data["proseHints"]["declared_player_candidate_count"]>=1,data
+bridge=(ROOT/"scripts"/"nuvio_tv_probe_tmdb_ci.cjs").read_text(encoding="utf-8")
+assert "responseVariantHints = quarantineChallengeVariantHints(responseVariantHints, challenge)" in bridge
+worker_guard=(ROOT/"scripts"/"provider_worker.cjs").read_text(encoding="utf-8")
+assert "const responseChallenge = challengeKind({" in worker_guard
+assert "quarantineChallengeVariantHints(" in worker_guard
+assert "observation.http_observation?.page_signal === 'challenge_markup'" in worker_guard
 serialized=json.dumps(data)
 assert "/e/1" not in serialized and "https://filemoon.test/e/1" not in serialized,data
 worker=(ROOT/"scripts"/"provider_worker.cjs").read_text(encoding="utf-8")
