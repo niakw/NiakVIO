@@ -242,6 +242,8 @@ assert anime_lego_spec and anime_lego_spec.loader
 anime_lego = importlib.util.module_from_spec(anime_lego_spec)
 anime_lego_spec.loader.exec_module(anime_lego)
 anime_js = anime_lego.WRAPPER.replace(
+    "INLINE_EPISODE_SCRIPT_PLACEHOLDER", anime_lego.INLINE_EPISODE_SCRIPT,
+).replace(
     "CONFIG_PLACEHOLDER",
     json.dumps({
         "base": "https://anime-sama.to",
@@ -250,6 +252,7 @@ anime_js = anime_lego.WRAPPER.replace(
         "targetStreams": 3,
     }),
 )
+assert "INLINE_EPISODE_SCRIPT_PLACEHOLDER" not in anime_js
 runtime_export = 'try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"anime-sama",resolve:resolve}}catch(_e){}'
 assert anime_js.count(runtime_export) == 1
 anime_js = anime_js.replace(
@@ -276,7 +279,11 @@ console.log("ANIME_SAMA_S00_RUNTIME_ABI_OK");
 """
 anime_check = subprocess.run(
     ["node", "-e", anime_js], cwd=ROOT, text=True,
-    capture_output=True, check=True, timeout=30,
+    capture_output=True, check=False, timeout=30,
+)
+assert anime_check.returncode == 0, (
+    "Anime-Sama S00 native-ABI synthetic runtime failed: "
+    + anime_check.stderr[:1400]
 )
 assert "ANIME_SAMA_S00_RUNTIME_ABI_OK" in anime_check.stdout
 print("Anime-Sama owned Lego preserves explicit season zero in real Node runtime")
