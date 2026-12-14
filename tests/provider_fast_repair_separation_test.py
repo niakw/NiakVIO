@@ -430,7 +430,7 @@ for required in (
     "requeue_target_providers",
     "-f target_providers=\"$requeue_target_providers\"",
     "-f waves=\"$requeue_waves\"",
-    "-f time_budget_seconds=\"$requeue_budget\"",
+    '-f time_budget_seconds="$(python3 scripts/normalize_fast_repair_dispatch_budget.py "$requeue_budget")"',
     "-f max_rounds_per_batch=\"$requeue_rounds\"",
 ):
     assert required in workflow, required
