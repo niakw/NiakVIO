@@ -1,3 +1,10 @@
+## 2026-12-14 — Generated ProviderBase strict recipe masks sibling authorities (CI pending)
+
+- Fast 10-provider run #49277613850 executed sanitizer V21 successfully; wave 1 still failed production acceptance on two Papadustream anime/tv lanes (Purstream one verified TestBench lane, Neko-Sama playable without verification). This is an actual source behavior gap separate from the fixed harness contract.
+- Causal source inspection: in generated `_spv4GetStreams`, a zero-result `apiRecipe` with `allowGenericFallback=false` returned immediately before independently declared `externalIdentityPlan` or `searchRequestPlan` could execute. Papadustream carries both strict API and external IMDb identity plans. The early return is deterministic; whether the remaining external plan can currently deliver a media remains unproven.
+- Corrected only common ProviderBase **generator**: after strict recipe failure, try bounded explicitly structured SearchRequestPlan then ExternalIdentityPlan before returning empty; retain fail-closed generic route restriction. In the external identity resolver, direct media rejected for wrong episode is no longer reinserted into the unscoped nested-page crawler.
+- Added source-generated JS differential covering old/new behavior, exact episode, wrong episode, no IMDb, no sibling authority, recipe-priority and Referer. No manual Papadustream modification, no variant manifest or production ProviderBase committed. Native NuvioTV playback and newly accepted repairs remain **0** pending exact-SHA replay.
+
 ## 2026-12-14 — Repair fast batch V21 sanitizer contract restored (CI pending)
 
 - Source-pinned parallel batch #49276155109 first wave died before actionable provider acceptance at `tests/provider_yield_identity_diagnostics_v21_test.py`: `yield_diag.safe_identity_diagnostics` was absent from the public `audit_provider_repair_yield_v6.py` wrapper, while the actual sanitizer remained in `audit_provider_repair_yield_v6_impl.py`. Shared V16 through V21.8 checks had passed before this import contract failure. This was a harness/wrapper failure, not evidence that the four tested providers failed playback.

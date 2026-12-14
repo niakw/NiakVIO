@@ -4128,7 +4128,9 @@ async function _resolveExternalIdentityPlan(meta, mediaType, season, episode) {
           if (_dedupeStreamRows(planStreams).length >= 40) return _dedupeStreamRows(planStreams).slice(0, 40);
         }
       }
-      const nested = _uniq(urls.filter(_crawlEligible)).slice(0, 10);
+      /* Direct media rejected for a different episode must not be recrawled
+         through the unscoped nested-page crawler. */
+      const nested = _uniq(urls.filter(value => !_directMedia(value) && _crawlEligible(value))).slice(0, 10);
       if (nested.length) {
         const crawled = await _crawlDirectMedia(nested, payload.base || url, 2);
         if (crawled.length) planStreams.push(...crawled);
@@ -5069,6 +5071,7 @@ const type = _text(mediaType || "movie").toLowerCase();
 const hasProofValue = Array.isArray(NIAKVIO_PROVIDER_MODEL.providerValuePlan) && NIAKVIO_PROVIDER_MODEL.providerValuePlan.length > 0;
 const hasProofRecipe = !!NIAKVIO_PROVIDER_MODEL.apiRecipe;
 const hasProofSearch = Array.isArray(NIAKVIO_PROVIDER_MODEL.searchRequestPlan) && NIAKVIO_PROVIDER_MODEL.searchRequestPlan.length > 0;
+const hasProofExternal = Array.isArray(NIAKVIO_PROVIDER_MODEL.externalIdentityPlan) && NIAKVIO_PROVIDER_MODEL.externalIdentityPlan.length > 0;
 let proofMeta = null;
 if (hasProofValue || hasProofRecipe || hasProofSearch) proofMeta = await _tmdb(tmdbId, type);
 /* NIAKVIO_PROVIDER_RAW_TMDB_ROUTE_IDENTITY_V19 */
@@ -5091,7 +5094,20 @@ if (hasProofRecipe) {
   } else {
     const recipePrimary = await _resolveApiRecipe(proofMeta, type, season, episode);
     if (Array.isArray(recipePrimary) && recipePrimary.length) return recipePrimary;
-    if (NIAKVIO_PROVIDER_MODEL.apiRecipe.allowGenericFallback !== true) return [];
+    if (NIAKVIO_PROVIDER_MODEL.apiRecipe.allowGenericFallback !== true) {
+      /* NIAKVIO_PROVIDER_PROOF_SIBLING_FALLBACK_V21
+         Recipe strictness blocks generic guesses, not independent evidence-backed
+         SearchRequestPlan/ExternalIdentityPlan authorities. Never browse arbitrary routes. */
+      if (hasProofSearch && proofMeta && proofMeta.title) {
+        const siblingSearch = await _resolveSearchRequestPlan(proofMeta, type, season, episode);
+        if (Array.isArray(siblingSearch) && siblingSearch.length) return siblingSearch;
+      }
+      if (hasProofExternal && proofMeta && proofMeta.imdbId) {
+        const siblingExternal = await _resolveExternalIdentityPlan(proofMeta, type, season, episode);
+        if (Array.isArray(siblingExternal) && siblingExternal.length) return siblingExternal;
+      }
+      return [];
+    }
   }
 }
 if (hasProofSearch && proofMeta && proofMeta.title) {
