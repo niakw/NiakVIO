@@ -80,7 +80,8 @@ with tempfile.TemporaryDirectory() as raw:
     log = (
         "FIELD_NATIVE_CANDIDATE_RUNTIME_BYTE_CHECK client=tv sha256=" +
         CANDIDATE_SHA + " matched=true runtime=official_plugin_manager\n" +
-        "FIELD_NATIVE_CANDIDATE_RUNTIME_RESULT client=tv count=2\n" +
+        "FIELD_NATIVE_CANDIDATE_RUNTIME_RESULT client=tv sha256=" +
+        CANDIDATE_SHA + " count=2 authority=diagnostic_only\n" +
         "FIELD_NATIVE_CANDIDATE_RESTORED client=tv\n" +
         "Authorization=Bearer SECRET_COOKIE\n" +
         "https://cdn.invalid/master.m3u8?token=SECRET_SIGNED_HLS\n"
