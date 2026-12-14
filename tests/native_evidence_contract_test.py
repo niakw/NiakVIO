@@ -510,7 +510,7 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
     assert 'String(prefix, 4, 4, Charsets.US_ASCII) != "ftyp"' in transport_source
     assert "mediaSignature = directContainerSignature(response.magicPrefix)" in transport_source
     assert "media_signature=${transport.mediaSignature}" in android_player
-    assert "media_signature" in text("scripts/gate_native_identity_playback_join.cjs")
+    assert "media_signature" in (ROOT / "scripts/gate_native_identity_playback_join.cjs").read_text(encoding="utf-8")
 
     # Partial-content HLS can legitimately be healthy when its playlist was verified.
     partial = list(synthetic_events)
