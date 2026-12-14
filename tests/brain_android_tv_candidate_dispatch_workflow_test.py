@@ -120,4 +120,18 @@ assert workflow.index("Persist isolated Brain candidate verdict") < workflow.ind
 assert workflow.index("Route executed candidate negative through Brain") < workflow.index("Persist non-authoritative Brain TV diagnostic memory on main")
 assert "if: ${{ steps.candidate.outputs.is_candidate != 'true' && hashFiles(" in workflow
 assert "modelExecuted" in workflow[workflow.index("Route executed candidate negative through Brain"):workflow.index("Route the exact TV replay through Brain")]
+# Source-owned family candidates use the same official TV staged bytes, but
+# are not LLM Core mutations. Avoid attributing an observed result to a Brain
+# experiment that never generated this provider-family Lego.
+assert "is_brain_candidate=" in workflow
+assert "source_owned_family" in workflow
+assert "candidateSourceFamily" in workflow
+assert "candidateSourceEvidence" in workflow
+assert "familyPriorRevalidationRequired" in workflow
+assert "mixed Brain mutation and source-family provenance" in workflow
+assert "candidate origin not recognized; refuse Brain mutation attribution" in workflow
+assert "steps.candidate.outputs.is_brain_candidate == 'true'" in workflow
+assert "Record source-owned family candidate as diagnostic-only" in workflow
+assert "production_repair=false" in workflow
+
 print("Brain Android TV source-pinned candidate dispatch workflow contract passed")
