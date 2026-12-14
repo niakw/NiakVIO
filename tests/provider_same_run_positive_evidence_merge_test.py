@@ -134,10 +134,10 @@ assert conflict_applied == []
 assert conflict_rows["epsilon"]["status"] == "wrong_content"
 assert conflict_rows["epsilon"]["contradictions"] == 1
 assert len(conflict_rows["epsilon"]["samples"]) == 2
-assert conflict_merged["same_run_positive_evidence_merge"]["conflictCount"] == 1
+assert conflict_merged["same_run_positive_evidence_merge"]["conflictCount"] == 2
 assert conflict_merged["accepted_playable_providers"] == []
 assert conflict_merged["verified_providers"] == []
-assert conflict_merged["wrong_content_providers"] == ["epsilon"]
+assert conflict_merged["wrong_content_providers"] == ["epsilon", "zeta"]
 assert conflict_merged["playable_providers"] == ["epsilon"]
 
 
