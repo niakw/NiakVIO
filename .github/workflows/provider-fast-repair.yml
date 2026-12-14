@@ -717,7 +717,7 @@ jobs:
               --repo "$GITHUB_REPOSITORY" --ref main
               -f prior_fast_run_id="$GITHUB_RUN_ID"
               -f waves="$requeue_waves"
-              -f time_budget_seconds="$requeue_budget"
+              -f time_budget_seconds="$(python3 scripts/normalize_fast_repair_dispatch_budget.py "$requeue_budget")"
               -f max_rounds_per_batch="$requeue_rounds"
               -f publish_validated="$requeue_publish"
               -f architecture_force="$requeue_force")
