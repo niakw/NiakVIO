@@ -49,7 +49,7 @@ WRAPPER = r'''
       var rawId=s((obj&&(obj.tmdbId||obj.tmdb_id||obj.id))
         ||(typeof first==="string"||typeof first==="number"?first:"")||ctx.tmdbId)
         .replace(/^tmdb:/i,"");
-      if(!/^\\d{1,12}$/.test(rawId))return null;
+      if(!/^\d{1,12}$/.test(rawId))return null;
       try{
         var coreGet=g&&g.__nuvioCoreGetTmdbDataV1;
         if(typeof coreGet!=="function")return null;
