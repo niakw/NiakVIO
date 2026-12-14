@@ -129,7 +129,7 @@ baseline = js.replace('"mode":"catalogue_json_seasons_v1"', '"mode":"neko_wp"', 
 runner = r"""
 const fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(process.argv[2],'utf8');
-const mode=process.argv[3],calls=[],playerCalls=[];
+const mode=process.argv[3],calls=[],playerCalls=[],coreCalls=[];
 const catalog=mode==='wrong-title'?[{name:'One Piece',slug:'one-piece'}]:
  [{name:'Jujutsu Kaisen',slug:'jujutsu-kaisen'}];
 function episodes(name,number,part=''){
@@ -144,7 +144,18 @@ const content='<html><h1>Jujutsu Kaisen</h1><script id="js-seasons-data" type="a
 const sandbox={
  module:{exports:{getStreams:async()=>[]}},exports:{},
  URL,URLSearchParams,Date,Promise,console,Buffer,atob:(x)=>Buffer.from(x,'base64').toString('utf8'),
- __nuvioMediaContext:{tmdbMetadata:{title:'Jujutsu Kaisen'},mediaType:'anime'},
+ __nuvioMediaContext:mode.startsWith('native-')?undefined:
+  {tmdbMetadata:{title:'Jujutsu Kaisen'},mediaType:'anime'},
+ __nuvioCoreGetTmdbDataV1:mode==='native-no-core'?undefined:async(request)=>{
+  coreCalls.push(request);
+  if(mode==='native-core-throws')throw new Error('test Core unavailable');
+  return {
+    state:'ok',
+    tmdbId:mode==='native-wrong-id'?'123456':request.tmdbId,
+    tmdbNamespace:mode==='native-wrong-namespace'?'movie':request.tmdbNamespace,
+    metadata:mode==='native-missing-title'?{}:{name:'Jujutsu Kaisen'}
+  };
+ },
  fetch:async(url,opt={})=>{
   url=String(url);calls.push(url);
   const u=new URL(url);
@@ -171,8 +182,11 @@ const sandbox={
 sandbox.globalThis=sandbox;
 vm.runInNewContext(source,sandbox,{timeout:5000});
 (async()=>{
- const rows=await sandbox.module.exports.getStreams('95479','anime',1,1);
- process.stdout.write(JSON.stringify({rows,calls:calls.map(x=>new URL(x).pathname),playerCalls}));
+ const id=mode==='native-invalid-id'?'untrusted':'95479';
+ const type=mode==='native-movie'?'movie':'anime';
+ const episode=mode==='native-wrong-episode'?2:1;
+ const rows=await sandbox.module.exports.getStreams(id,type,1,episode);
+ process.stdout.write(JSON.stringify({rows,calls:calls.map(x=>new URL(x).pathname),playerCalls,coreCalls}));
 })().catch(err=>{console.error(err.stack||err);process.exit(1)});
 """
 with tempfile.TemporaryDirectory(prefix="neko-json-brain-family-") as directory:
@@ -197,6 +211,26 @@ with tempfile.TemporaryDirectory(prefix="neko-json-brain-family-") as directory:
     assert before["rows"] == [] and not before["playerCalls"], before
     result = replay(source, "positive")
     assert len(result["rows"]) == 1, result
+    assert result["coreCalls"] == [], result
+    # Actual NuvioTV ABI does not provide Node's __nuvioMediaContext.
+    # Core must supply authenticated TMDB aliases without changing the
+    # source-owned episode/identity gates or creating a synthetic title.
+    native = replay(source, "native-positional")
+    assert len(native["rows"]) == 1, native
+    assert native["calls"] == ["/fr/data/search.json", "/anime/jujutsu-kaisen"], native
+    assert len(native["coreCalls"]) == 1, native
+    assert native["coreCalls"][0] == {
+        "tmdbId": "95479", "mediaType": "anime", "tmdbNamespace": "tv",
+        "season": 1, "episode": 1,
+    }, native
+    assert native["rows"][0]["niakvioIdentityAuthority"] == "provider-source-coordinate-v1"
+    for native_case in ("native-no-core", "native-core-throws",
+                        "native-wrong-id", "native-wrong-namespace",
+                        "native-missing-title", "native-invalid-id",
+                        "native-wrong-episode", "native-movie"):
+        case = replay(source, native_case)
+        assert not case["rows"], (native_case, case)
+        assert not case["playerCalls"], (native_case, case)
     stream = result["rows"][0]
     assert stream["url"] == "https://cdn.test/S01E01/master.m3u8"
     assert stream["niakvioIdentityAuthority"] == "provider-source-coordinate-v1"
