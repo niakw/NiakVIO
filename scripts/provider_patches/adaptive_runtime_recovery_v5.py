@@ -152,6 +152,10 @@ def apply(text: str, options: dict[str, Any] | None = None, **kwargs: Any) -> st
                 'var proof=s(doc.proof)||mediaProof(page,doc.type,doc.body,doc.disposition);if(proof)return[{url:page,referer:ref||requested,direct:true,proof:proof}];var body=s(doc.body),out=[],contractDocs=await probeCurrentContracts(body,page,q);',
                 'var proof=s(doc.proof)||mediaProof(page,doc.type,doc.body,doc.disposition);if(proof==="extension"){if(mediaType(doc.type))proof="mime";else if(mediaDisposition(doc.disposition))proof="disposition";else if(mediaBody(doc.body))proof="body";else proof=""}if(proof)return[{url:page,referer:ref||requested,direct:true,proof:proof}];var body=s(doc.body),out=[],contractDocs=await probeCurrentContracts(body,page,q);',
             ),
+            (
+                'var proof=s(doc.proof)||mediaProof(page,doc.type,doc.body,doc.disposition);if(proof)return[{url:page,referer:ref||requested,direct:true,proof:proof}];var body=s(doc.body),out=[],typedHints=typedHosterSources(body,page,q);',
+                'var proof=s(doc.proof)||mediaProof(page,doc.type,doc.body,doc.disposition);if(proof==="extension"){if(mediaType(doc.type))proof="mime";else if(mediaDisposition(doc.disposition))proof="disposition";else if(mediaBody(doc.body))proof="body";else proof=""}if(proof)return[{url:page,referer:ref||requested,direct:true,proof:proof}];var body=s(doc.body),out=[],typedHints=typedHosterSources(body,page,q);',
+            ),
         ),
         "resolved_page_positive_proof",
     )

@@ -1,3 +1,8 @@
+## 2026-12-14 — V5 verified-media source-shape parity after typed Video.js Lego (CI pending)
+
+- Real Brain script workflow #49273941100: typed Video.js **generated runtime differential succeeded** old=0/new=1 on opaque host path plus four negative controls, but the next preflight adaptive_binary_probe_test.py failed in adaptive_runtime_recovery_v5.py because the V5 guarded source rewrite expected the old `var body=...,out=[],contractDocs` source shape. This is an integration/materializer failure; no provider execution or repair outcome can be inferred from that red CI.
+- Added a distinct narrow source-shape variant for `typedHints=typedHosterSources` to V5's verified-media proof transformer. The matched output retains extension-is-not-proof and exact probe requirements. No gate was bypassed; preexisting variants preserved. Tests must now run through real V5 wrapper and differential. **0 accepted repairs**.
+
 ## 2026-12-14 — Typed hoster Lego now reaches durable Brain/Repair/Learning causal memory (CI pending)
 
 - Audit found a second omission: the generated Video.js Lego emitted two sanitized causal events, but provider_worker.cjs did not have these event-to-executable-owner bindings, and Deep/Brain network memory would silently discard them. Thus an observed typed-player success could not become a reusable learning datum even after returning streams.
