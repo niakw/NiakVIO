@@ -16,6 +16,14 @@ assert "TextDecoder" not in mod.WRAPPER
 assert "NIAKVIO_TICKETED_ENCRYPTED_API_RUNTIME_V1" in mod.WRAPPER
 assert mod.MANAGED_FIX_ID == "PROVIDER.GENERIC.TICKETED_ENCRYPTED.API.V1"
 assert mod.GENERIC_REUSABLE is True
+# All ALTCHA challenge attempts share only immutable SHA-256 constants.
+# They still require their own nonce and fresh single-use ticket.
+assert mod.WRAPPER.count("var SHA256_K=")==1
+assert mod.WRAPPER.count("var K=SHA256_K;")==1
+assert "sha256(salt+String(n))===target" in mod.WRAPPER
+assert "sha256(S(ch.salt)+String(n))" not in mod.WRAPPER
+assert "ticketSingleUsePerServer" in PATCH.read_text(encoding="utf-8")
+
 
 cfg={
  "providerId":"demo-ticketed","providerName":"Demo Ticketed",
@@ -26,7 +34,7 @@ cfg={
  "subtitleMoviePath":"/subs/movie/{id}","subtitleTvPath":"/subs/tv/{id}/{season}/{episode}",
  "serverQueryKey":"s","decryptUrl":"https://decrypt.demo.test/dec","decryptBodyField":"data",
  "servers":[{"id":"dcloud","label":"DCloud"},{"id":"acme","label":"Acme"},{"id":"movie-only","label":"MovieOnly","movieOnly":True}],
- "maxPow":20,"maxStreams":8,"maxSubtitles":12,"userAgent":"NiakVIO-Test",
+ "maxPow":40,"maxStreams":8,"maxSubtitles":12,"userAgent":"NiakVIO-Test",
 }
 compiled=mod.WRAPPER.replace("CONFIG_PLACEHOLDER",json.dumps(cfg,separators=(",",":")))
 harness=r'''
@@ -38,8 +46,8 @@ globalThis.fetch=async function(url,opt){
  url=String(url);opt=opt||{};const headers=opt.headers||{};calls.push({url,headers,body:String(opt.body||""),method:String(opt.method||"GET")});
  if(url==="https://api.demo.test/subs/movie/19995")return R(url,[{url:"https://subs.example/fr.vtt",language:"fr",name:"French"}]);
  if(url==="https://api.demo.test/subs/tv/120089/1/1")return R(url,[{url:"https://subs.example/anime-fr.vtt",language:"fr"}]);
- if(url==="https://api.demo.test/altcha/challenge")return R(url,{algorithm:"SHA-256",challenge:"590c9f8430c7435807df8ba9a476e3f1295d46ef210f6efae2043a4c085a569e",maxnumber:0,salt:"test",signature:"sig"});
- if(url==="https://api.demo.test/streams/ticket"){const b=JSON.parse(String(opt.body||"{}")),d=JSON.parse(Buffer.from(String(b.altcha||""),"base64").toString("utf8"));if(d.number!==0||d.salt!=="test")throw new Error("ALTCHA mismatch");ticketNo++;return R(url,{ticket:"ticket-"+ticketNo})}
+ if(url==="https://api.demo.test/altcha/challenge")return R(url,{algorithm:"SHA-256",challenge:"cefaef766de65a7384333fb99cc21c0e65e04e53df10d4439d70eb70b505a02d",maxnumber:40,salt:"test",signature:"sig"});
+ if(url==="https://api.demo.test/streams/ticket"){const b=JSON.parse(String(opt.body||"{}")),d=JSON.parse(Buffer.from(String(b.altcha||""),"base64").toString("utf8"));if(d.number!==37||d.salt!=="test")throw new Error("ALTCHA mismatch");ticketNo++;return R(url,{ticket:"ticket-"+ticketNo})}
  if(url.startsWith("https://api.demo.test/streams/movie/19995")){if(!headers["X-Stream-Ticket"])throw new Error("movie ticket missing");const s=new URL(url).searchParams.get("s");return R(url,{n:"n-"+s,d:"movie-"+s})}
  if(url.startsWith("https://api.demo.test/streams/tv/120089/1/1")){if(!headers["X-Stream-Ticket"])throw new Error("tv ticket missing");const s=new URL(url).searchParams.get("s");return R(url,{n:"n-"+s,d:"anime-"+s})}
  if(url==="https://decrypt.demo.test/dec"){const b=JSON.parse(String(opt.body||"{}")),d=b.data&&b.data.d;

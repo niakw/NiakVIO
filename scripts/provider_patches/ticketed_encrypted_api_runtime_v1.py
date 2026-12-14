@@ -46,13 +46,17 @@ function path(t,q){return S(t).replace(/\{(?:id|tmdbId)\}/g,encodeURIComponent(q
 function addQuery(url,key,value){if(!key)return url;return url+(url.indexOf("?")>=0?"&":"?")+encodeURIComponent(key)+"="+encodeURIComponent(value)}
 async function J(url,opt){try{var r=await g.fetch(url,opt||{});if(!r||!r.ok)return null;return await r.json()}catch(_e){return null}}
 function rr(x,n){return (x>>>n)|(x<<(32-n))}
+// ALTCHA can require hundreds of thousands of hashes per single-use ticket.
+// Never allocate SHA-256's 64-word constant table on every nonce. Keep the
+// immutable constants within the generic resolver, not in persistent memory.
+var SHA256_K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
 function sha256(input){
   var s=unescape(encodeURIComponent(String(input))),bytes=[],i,j;
   for(i=0;i<s.length;i++)bytes.push(s.charCodeAt(i)&255);
   var bitHi=Math.floor((bytes.length*8)/4294967296),bitLo=(bytes.length*8)>>>0;
   bytes.push(128);while(bytes.length%64!==56)bytes.push(0);
   bytes.push((bitHi>>>24)&255,(bitHi>>>16)&255,(bitHi>>>8)&255,bitHi&255,(bitLo>>>24)&255,(bitLo>>>16)&255,(bitLo>>>8)&255,bitLo&255);
-  var K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+  var K=SHA256_K;
   var Hh=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225],w=new Array(64);
   for(i=0;i<bytes.length;i+=64){
     for(j=0;j<16;j++)w[j]=((bytes[i+4*j]<<24)|(bytes[i+4*j+1]<<16)|(bytes[i+4*j+2]<<8)|bytes[i+4*j+3])>>>0;
@@ -69,7 +73,9 @@ function solve(ch){
   var algo=S(ch.algorithm||"SHA-256").toUpperCase().replace(/_/g,"-");
   if(algo!=="SHA-256"&&algo!=="SHA256")return"";
   var declared=Number(ch.maxnumber!=null?ch.maxnumber:ch.maxNumber),limit=Math.min(isFinite(declared)&&declared>=0?declared:c.maxPow,c.maxPow);
-  for(var n=0;n<=limit;n++)if(sha256(S(ch.salt)+String(n))===S(ch.challenge).toLowerCase())return b64(JSON.stringify({algorithm:ch.algorithm||"SHA-256",challenge:ch.challenge,number:n,salt:ch.salt,signature:ch.signature}));
+  // Challenge and salt remain immutable throughout this particular solve.
+  var salt=S(ch.salt),target=S(ch.challenge).toLowerCase();
+  for(var n=0;n<=limit;n++)if(sha256(salt+String(n))===target)return b64(JSON.stringify({algorithm:ch.algorithm||"SHA-256",challenge:ch.challenge,number:n,salt:ch.salt,signature:ch.signature}));
   return""
 }
 async function ticket(){
