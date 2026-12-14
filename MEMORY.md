@@ -1,3 +1,10 @@
+## 2026-12-14 — Purstream official Android TV exact candidate result, native acceptance still denied
+
+- Exact native run #49289668129 (source pinned) successfully exercised candidate ProviderBase JS on **official NuvioTV Android TV** via temporary plugin-manager candidate injection and restoration; count=1 stream and Node minimal/enriched URL overlap=1. Official player surface captured two 1280x720 moving frames (Arizona/New Mexico desert imagery) with playback duration 3500.08 seconds, but independent correct-work visual identity was not established.
+- The production provider LOAD event hashed the existing published JS, not the temporarily injected candidate bytes. A separate `FIELD_NATIVE_CANDIDATE_RUNTIME_BYTE_CHECK` and `FIELD_NATIVE_CANDIDATE_RUNTIME_RESULT` pinned candidate bytes and count. Strict production identity gate failed `loaded_provider_digest_mismatch` intentionally; **do not change the production digest to force the join**, or call this a failed provider extractor.
+- Two HLS transport audio tracks FR/EN and two subtitle tracks FR/EN were observed, but native player UI reported zero audio tracks and no verified subtitle selection. Missing `corpus-end` UI phase, native media_verified=0, gate `production_playback_never_verified`; accepted repairs=**0**. Owner is native candidate vs production byte namespace + player UI observations, not Purstream provider extraction (which returned 1 stream). 
+- Persisted corresponding prior-only historical case in both Brain seed and compiled experience JSON; no publish, secret, media URL, runtime override, or manual provider patch.
+
 ## 2026-12-14 — Executable inline episode matrix family in Brain/Provider Lego (CI pending)
 
 - Independent current Anime-Sama upstream documents that `eps1/eps2` represent reader slots, whereas array index represents episode; `epsJeton` and `/api/lien.php` resolve ephemeral player links. The old NiakVIO adapter fetched external `episodes.js` only; historical network 404/HTML suggests contract drift but a currently live inline source is not independently proven on Android TV.
