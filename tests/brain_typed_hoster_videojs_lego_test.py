@@ -47,8 +47,10 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
    const good='<script>const player = videojs("v"); player.src([{src:"https://hoster.example/c8d64b57",type:"application/vnd.apple.mpegurl"}]);</script>';
    const decoy='<script>const preview="player.src([{src:\u0027https://hoster.example/c8d64b57\u0027,type:\u0027application/vnd.apple.mpegurl\u0027}])"; // player.src([{src:"https://hoster.example/c8d64b57",type:"application/vnd.apple.mpegurl"}])</script>';
    const other='<script>player.src([{src:"https://hoster.example/c8d64b57",type:"application/javascript"}]);</script>';
+   const privateIp='<script>player.src([{src:"http://127.0.0.1/private",type:"application/vnd.apple.mpegurl"}]);</script>';
+   const localIpv6='<script>player.src([{src:"http://[::1]/private",type:"application/vnd.apple.mpegurl"}]);</script>';
    const wrong='<script>player.src([{src:"https://hoster.example/S02E05/c8d64b57",type:"application/vnd.apple.mpegurl"}]);</script>';
-   return response(url,"text/html",mode==="decoy"?decoy:mode==="wrong-episode"?wrong:mode==="wrong-type"?other:good);
+   return response(url,"text/html",mode==="decoy"?decoy:mode==="wrong-episode"?wrong:mode==="wrong-type"?other:mode==="private-ip"?privateIp:mode==="local-ipv6"?localIpv6:good);
   }
   if(url==="https://hoster.example/c8d64b57" || url==="https://hoster.example/S02E05/c8d64b57"){
    if(mode==="html-response")return response(url,"text/html","<html>not a media stream</html>");
@@ -91,10 +93,13 @@ with tempfile.TemporaryDirectory(prefix="niakvio-typed-hoster-") as directory:
     assert positive["causal"].get("typed_hoster_terminal_media_probed",0)>=1,positive
     probes=[row for row in positive["calls"] if row["url"]=="https://hoster.example/c8d64b57"]
     assert len(probes)==1 and probes[0]["method"]=="GET",positive
-    for mode in ("decoy","wrong-type","wrong-episode","html-response"):
+    for mode in ("decoy","wrong-type","wrong-episode","html-response","private-ip","local-ipv6"):
         result=run(source,mode)
         assert not any((row.get("url","")=="https://hoster.example/c8d64b57" or row.get("url","").startswith("https://hoster.example/S02E05/")) and row.get("isDirect") is True
                        for row in result["rows"]),(mode,result)
+        if mode in ("private-ip", "local-ipv6"):
+            assert not any("127.0.0.1" in row["url"] or "[::1]" in row["url"]
+                           for row in result["calls"]),(mode,result)
         if mode!="html-response":
             assert not any((row["url"]=="https://hoster.example/c8d64b57" or row["url"].startswith("https://hoster.example/S02E05/")) for row in result["calls"]),(mode,result)
-    print("typed-host Video.js Lego: old=0 new=1 fixture; four negative controls passed; no native playback asserted")
+    print("typed-host Video.js Lego: old=0 new=1 fixture; six negative controls passed; no native playback asserted")

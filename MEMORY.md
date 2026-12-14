@@ -1,3 +1,8 @@
+## 2026-12-14 — Typed hoster source-hint SSRF boundary (CI pending)
+
+- After successful source-pinned Brain V5 test #49274283192 (old=0/new=1 opaque-path media proof plus four negative controls), restricted the new Video.js typed-source probing to the existing public-origin `externalScriptOwned` guard and rejected literal IPv6 address targets. This avoids increasing the resolver's SSRF surface through a MIME label; validated resolver success still requires actual media response proof.
+- Added loopback IPv4 and IPv6 negative source objects in the generated-JS differential. Existing private-host and cross-source tests are preserved. No production provider/ProviderBase/manifests changed; no new native decoded media or accepted repair.
+
 ## 2026-12-14 — V5 verified-media source-shape parity after typed Video.js Lego (CI pending)
 
 - Real Brain script workflow #49273941100: typed Video.js **generated runtime differential succeeded** old=0/new=1 on opaque host path plus four negative controls, but the next preflight adaptive_binary_probe_test.py failed in adaptive_runtime_recovery_v5.py because the V5 guarded source rewrite expected the old `var body=...,out=[],contractDocs` source shape. This is an integration/materializer failure; no provider execution or repair outcome can be inferred from that red CI.

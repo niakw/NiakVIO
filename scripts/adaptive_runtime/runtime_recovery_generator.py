@@ -400,7 +400,7 @@ function typedHosterSources(html,page,q){
      srcMatch=row.match(/(?:^|[,{\s])(?:["']?src["']?)\s*:\s*(["'])([^"'<>]{1,1600})\1/i),
      typeMatch=row.match(/(?:^|[,{\s])(?:["']?type["']?)\s*:\s*(["'])([^"'<>]{1,100})\1/i);
     if(!srcMatch||!typeMatch||!(/^(?:video\/(?:mp4|webm|ogg)|application\/(?:vnd\.apple\.mpegurl|x-mpegurl|dash\+xml))$/i.test(s(typeMatch[2]))))continue;
-    var u=abs(srcMatch[2],page);if(!u||bad(u)||seen[u])continue;
+    var u=abs(srcMatch[2],page);if(!u||bad(u)||seen[u]||!externalScriptOwned(u,u))continue;/* Never fetch literal IPv6 private/link-local targets through a media hint. */try{if(new URL(u).hostname.charAt(0)==="[")continue}catch(_e){continue}
     var marker=episodeMarker(u,q);if(marker.marked&&!marker.matches)continue;
     seen[u]=1;out.push(u);
    }
