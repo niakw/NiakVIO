@@ -265,7 +265,7 @@ const RUNTIME_LOG_CATEGORIES = new Set([
 const RUNTIME_RESOURCE_HINTS = new Set([
   'unknown', 'hls_manifest', 'dash_manifest', 'episode_script',
   'javascript_asset', 'search_path_hint', 'episode_path_hint',
-  'player_path_hint',
+  'player_path_hint', 'tmdb_metadata', 'tmdb_episode', 'tmdb_other',
 ]);
 const RUNTIME_SHAPE_HINTS = new Set([
   'unknown', 'empty_body', 'hls_prefix', 'xml_prefix', 'html_prefix',

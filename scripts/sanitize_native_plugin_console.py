@@ -129,8 +129,18 @@ def runtime_response_hints(message: str) -> tuple[str, str]:
     )
     if marker is None:
         return "unknown", "unknown"
-    path = urlsplit(marker.group(1)).path.lower()
-    if path.endswith(".m3u8"):
+    # Only the official TMDB origin is classified as Core metadata traffic.
+    # This never identifies the owning provider and never retains URLs or keys.
+    parsed_url = urlsplit(marker.group(1))
+    path = parsed_url.path.lower()
+    if (parsed_url.hostname or "").lower() == "api.themoviedb.org":
+        if re.fullmatch(r"/3/(?:movie|tv)/\d{1,12}", path):
+            kind = "tmdb_metadata"
+        elif re.fullmatch(r"/3/tv/\d{1,12}/season/\d{1,4}/episode/\d{1,4}", path):
+            kind = "tmdb_episode"
+        else:
+            kind = "tmdb_other"
+    elif path.endswith(".m3u8"):
         kind = "hls_manifest"
     elif path.endswith(".mpd"):
         kind = "dash_manifest"

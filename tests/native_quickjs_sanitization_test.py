@@ -131,6 +131,29 @@ for forbidden in (
     "SECRET", "bodyPreview", "bodyLen", "privateToken", "<html", "#EXTM3U",
 ):
     assert forbidden not in shape_wire, (forbidden, shape_wire)
+# Core TMDB requests must not be conflated with provider catalogue
+# responses. All hints stay unattributed, bounded and secret-free.
+tmdb_lines = [
+    'D/PluginRuntime( 5294): Fetch result: 200 OK url=https://api.themoviedb.org/3/tv/95479?api_key=SECRET bodyLen=18 bodyPreview={"name":"SECRET"}',
+    'D/PluginRuntime( 5294): Fetch result: 200 OK url=https://api.themoviedb.org/3/tv/95479/season/1/episode/1?api_key=SECRET bodyLen=10 bodyPreview={"id":123}',
+    'D/PluginRuntime( 5294): Fetch result: 200 OK url=https://api.themoviedb.org/3/find/tt12345?api_key=SECRET bodyLen=10 bodyPreview={"id":123}',
+    'D/PluginRuntime( 5294): Fetch result: 200 OK url=https://api.themoviedb.org.evil.example/3/tv/95479?api_key=SECRET bodyLen=10 bodyPreview={"id":123}',
+]
+tmdb_wire = run("\n".join(tmdb_lines) + "\n")
+assert "resource_kind=tmdb_metadata response_shape=json_object_prefix" in tmdb_wire, tmdb_wire
+assert "resource_kind=tmdb_episode response_shape=json_object_prefix" in tmdb_wire, tmdb_wire
+assert "resource_kind=tmdb_other response_shape=json_object_prefix" in tmdb_wire, tmdb_wire
+assert "resource_kind=unknown response_shape=json_object_prefix" in tmdb_wire, tmdb_wire
+assert "owner=client_runtime_unattributed provider_mutation_allowed=false" in tmdb_wire
+for forbidden in ("api.themoviedb.org", "evil.example", "SECRET", "https://", "api_key"):
+    assert forbidden not in tmdb_wire, (forbidden, tmdb_wire)
+assert {"tmdb_metadata", "tmdb_episode", "tmdb_other"} <= (
+    __import__("importlib").import_module("scripts.ingest_brain_android_tv_emulator").NATIVE_RUNTIME_RESOURCE_HINTS
+)
+reader = (ROOT / "engine_v2/scripts/diagnose-native-reader.mjs").read_text(encoding="utf-8")
+for hint in ("tmdb_metadata", "tmdb_episode", "tmdb_other"):
+    assert f"'{hint}'" in reader, hint
+
 legacy = mod.extract_runtime_line(runtime_lines[2])
 assert legacy["resourceKindHint"] == "unknown"
 assert legacy["responseShapeHint"] == "unknown"

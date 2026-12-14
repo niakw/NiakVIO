@@ -36,7 +36,7 @@ NATIVE_RUNTIME_HTTP_CLASSES = {"unknown", "1xx", "2xx", "3xx", "4xx", "5xx"}
 NATIVE_RUNTIME_RESOURCE_HINTS = {
     "unknown", "hls_manifest", "dash_manifest", "episode_script",
     "javascript_asset", "search_path_hint", "episode_path_hint",
-    "player_path_hint",
+    "player_path_hint", "tmdb_metadata", "tmdb_episode", "tmdb_other",
 }
 NATIVE_RUNTIME_RESPONSE_SHAPES = {
     "unknown", "empty_body", "hls_prefix", "xml_prefix", "html_prefix",
