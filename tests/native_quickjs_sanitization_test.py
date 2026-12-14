@@ -158,6 +158,18 @@ reader = (ROOT / "engine_v2/scripts/diagnose-native-reader.mjs").read_text(encod
 for hint in ("tmdb_metadata", "tmdb_episode", "tmdb_other"):
     assert f"'{hint}'" in reader, hint
 
+# A source-owned JSON search endpoint is a catalogue hint, not a Core
+# metadata endpoint. Do not retain response URLs or infer ownership.
+catalogue_wire = run(
+    'D/PluginRuntime( 5294): Fetch result: 200 OK '
+    'url=https://catalogue.example/fr/data/search.json?token=SECRET '
+    'bodyLen=23 bodyPreview=[{"name":"SECRET"}]' + "\n"
+)
+assert "resource_kind=search_path_hint response_shape=json_array_prefix" in catalogue_wire, catalogue_wire
+assert "tmdb_metadata" not in catalogue_wire
+for forbidden in ("catalogue.example", "SECRET", "https://", "token="):
+    assert forbidden not in catalogue_wire
+
 legacy = mod.extract_runtime_line(runtime_lines[2])
 assert legacy["resourceKindHint"] == "unknown"
 assert legacy["responseShapeHint"] == "unknown"

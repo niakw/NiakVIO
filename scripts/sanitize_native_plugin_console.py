@@ -148,7 +148,7 @@ def runtime_response_hints(message: str) -> tuple[str, str]:
         kind = "episode_script"
     elif path.endswith(".js"):
         kind = "javascript_asset"
-    elif re.search(r"(?:^|/)(?:search|recherche|lookup)(?:/|$)", path):
+    elif re.search(r"(?:^|/)(?:search|recherche|lookup)(?:/|\.json$|$)", path):
         kind = "search_path_hint"
     elif re.search(r"(?:^|/)(?:episode|ep|saison|season)(?:[-_/]|$)", path):
         kind = "episode_path_hint"
