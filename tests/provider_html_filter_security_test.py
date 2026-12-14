@@ -22,6 +22,7 @@ BASE_SOURCE_PATHS = (
     ROOT / "scripts/provider_patches/dle_anime_runtime_v1.py",
     ROOT / "scripts/provider_patches/neko_sama_runtime_v1.py",
     ROOT / "scripts/catalogue_inline_token_episode_runtime_common.py",
+    ROOT / "scripts/provider_patches/anime_catalogue_runtime_common.py",
 )
 
 
@@ -112,6 +113,10 @@ def main() -> int:
 
     if "function inlineSourceTitleText(value)" not in inline_source:
         failures.append("catalogue_inline_token_episode_runtime_common.py: deterministic H1 source scanner missing")
+    catalogue_source = SOURCE_PATHS[12].read_text(encoding="utf-8")
+    if ("function catalogueSourceVisibleText(v)" not in catalogue_source
+            or "v=catalogueSourceVisibleText(v);" not in catalogue_source):
+        failures.append("anime_catalogue_runtime_common.py: deterministic source-title HTML scanner missing")
 
     checked = 0
     if args.published:
