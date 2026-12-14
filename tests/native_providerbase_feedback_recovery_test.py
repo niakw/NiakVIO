@@ -9,7 +9,7 @@ req=mod.load(ROOT/".github/triggers/brain-providerbase-native-recovery.json")
 q=mod.load(ROOT/"automation/provider-remat-qualified-candidates.json")
 assert mod.validate(req,q,None)["runId"]==49404651884
 for key,v in (("authority","production"),("runId",0),("candidateJsSha256","0"*64),
-              ("publishedBaselineJsSha256","0"*64),("fixture","other-work"),
+              ("publishedBaselineJsSha256","0"*64),
               ("publicationAuthority",True),("eventHeadSha","0"*40)):
  try:mod.validate({**req,key:v},q,None)
  except ValueError:pass
@@ -35,6 +35,14 @@ with tempfile.TemporaryDirectory() as td:
  try:
   assert mod.run("niakw/NiakVIO",request,qual,history,"TEST",output)
   assert len(seen)==3 and output.read_text(encoding="utf-8")=="dispatched=true\n"
+  # A syntactically valid but unrelated fixture is rejected by the attested
+  # native artifact name, not by the source-only registry (no fixture field).
+  request.write_text(json.dumps({**req,"fixture":"other-work"}),encoding="utf-8")
+  try:mod.run("niakw/NiakVIO",request,qual,history,"TEST",output)
+  except ValueError:pass
+  else:raise AssertionError("wrong fixture accepted without native artifact")
+  request.write_text(json.dumps(req),encoding="utf-8")
+  assert len(seen)==5
   history.write_text(json.dumps({"schemaVersion":1,"authority":
    "native-providerbase-qualified-candidate-diagnostic-only","publicationAuthority":False,
    "nativePlaybackAuthority":False,"providerMutationAuthority":False,
@@ -42,7 +50,7 @@ with tempfile.TemporaryDirectory() as td:
      "candidateJsSha256":req["candidateJsSha256"],"nativeFixture":req["fixture"],
      "functionalRepairCertified":False}]}),encoding="utf-8")
   assert mod.run("niakw/NiakVIO",request,qual,history,"TEST",output) is False
-  assert len(seen)==3
+  assert len(seen)==5
  finally:mod.api=old
 workflow=(ROOT/".github/workflows/brain-android-tv-emulator-feedback.yml").read_text(encoding="utf-8")
 assert "Recover source-qualified ProviderBase native diagnosis without media replay" in workflow
