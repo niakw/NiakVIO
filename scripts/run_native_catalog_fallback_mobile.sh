@@ -38,6 +38,9 @@ WATCH_PID=$!
 RUNTIME_STATUS=0
 "$MOBILE_ROOT/gradlew" -p "$MOBILE_ROOT" ":composeApp:$MOBILE_TASK" -Pnuvio.android.distribution=full --console=plain || RUNTIME_STATUS=$?
 sleep 1
+# Gradle's terminal log can outrun synchronous screenshot collection. Only
+# the real watcher receipt, never an inferred marker, satisfies this drain.
+bash "$NIAKVIO/scripts/drain_native_frontend_phase.sh" mobile "$LOG" "$FRONT_LOG" "$WATCH_PID" 12
 kill "$WATCH_PID" 2>/dev/null || true
 wait "$WATCH_PID" 2>/dev/null || true
 kill "$LOGCAT_PID" 2>/dev/null || true

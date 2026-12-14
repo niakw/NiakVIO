@@ -70,3 +70,63 @@ assert observed([entry, begin, entry, begin, actual, actual]) == [
     "player-start", "player-result"
 ], "one screenshot per actual phase"
 print("Native frontend watcher exact PLAYER vs ENTRY/BEGIN screenshot timing contract passed")
+
+
+# Real 14 Dec Purstream Android TV #49397488870 emitted CORPUS_END while its
+# player-result screenshot was still being processed. The old script killed
+# the watcher with that terminal capture unconsumed. A bounded drain may only
+# accept a real capture receipt, not manufacture media_verified or UI tracks.
+DRAIN = ROOT / "scripts/drain_native_frontend_phase.sh"
+for suite_path in (
+    ROOT / "scripts/run_native_corpus_tv_suite.sh",
+    ROOT / "scripts/run_native_catalog_fallback_tv.sh",
+    ROOT / "scripts/run_native_corpus_mobile_suite.sh",
+    ROOT / "scripts/run_native_catalog_fallback_mobile.sh",
+):
+    source = suite_path.read_text(encoding="utf-8")
+    client = "mobile" if "mobile" in suite_path.name else "tv"
+    expected = f'bash "$NIAKVIO/scripts/drain_native_frontend_phase.sh" {client} "$LOG" "$FRONT_LOG" "$WATCH_PID" 12'
+    assert source.count(expected) == 1, (suite_path, "no terminal frontend drain")
+    assert source.index(expected) < source.index('kill "$WATCH_PID"'), suite_path
+
+assert "proof_authority=false" in DRAIN.read_text(encoding="utf-8")
+assert "FIELD_NATIVE_FRONTEND_CAPTURE client=$CLIENT phase=corpus-end screenshot=" in DRAIN.read_text(encoding="utf-8")
+
+def check_drain(front_value: str, *, backend_end: bool = True, delayed: bool = False) -> str:
+    import threading
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        backend, frontend = root / "backend.log", root / "frontend.log"
+        backend.write_text(
+            "I/NiakvioCorpus: FIELD_NATIVE_CORPUS_END client=tv fixture=health-tv-1396-s1e1 errors=0\n"
+            if backend_end else "FIELD_NATIVE_CORPUS_BEGIN client=tv fixture=health-tv-1396-s1e1\n",
+            encoding="utf-8",
+        )
+        frontend.write_text("" if delayed else front_value, encoding="utf-8")
+        timer = None
+        if delayed:
+            timer = threading.Timer(0.2, lambda: frontend.write_text(front_value, encoding="utf-8"))
+            timer.start()
+        result = subprocess.run(
+            ["bash", str(DRAIN), "tv", str(backend), str(frontend), str(os.getpid()), "1"],
+            capture_output=True, text=True, timeout=5,
+        )
+        if timer is not None:
+            timer.join(timeout=3)
+        assert result.returncode == 0, (result.stdout, result.stderr)
+        return result.stdout.strip()
+
+
+real_end = "FIELD_NATIVE_FRONTEND_CAPTURE client=tv phase=corpus-end screenshot=tv-20261214T214835Z-corpus-end.png bytes=10610\n"
+assert "status=observed" in check_drain(real_end)
+assert "status=observed" in check_drain(real_end, delayed=True)
+assert "status=no_backend_terminal" in check_drain(real_end, backend_end=False)
+assert "status=missing" in check_drain(
+    "FIELD_NATIVE_FRONTEND_CAPTURE client=mobile phase=corpus-end screenshot=mobile-20261214T214835Z-corpus-end.png bytes=10610\n"
+), "an unrelated client's screenshot cannot close the TV phase"
+bad = subprocess.run(
+    ["bash", str(DRAIN), "tv", "/missing", "/missing", "0", "1"],
+    capture_output=True, text=True, timeout=3,
+)
+assert bad.returncode != 0, "invalid watcher process must not be trusted"
+print("Native frontend terminal drain: real receipt required, bounded, multi-client safe")

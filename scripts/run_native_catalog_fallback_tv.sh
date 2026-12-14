@@ -89,6 +89,9 @@ if [[ -n "$LIVE_EXPORT_PID" ]]; then
   kill "$LIVE_EXPORT_PID" 2>/dev/null || true
   wait "$LIVE_EXPORT_PID" 2>/dev/null || true
 fi
+# Gradle's terminal log can outrun synchronous screenshot collection. Only
+# the real watcher receipt, never an inferred marker, satisfies this drain.
+bash "$NIAKVIO/scripts/drain_native_frontend_phase.sh" tv "$LOG" "$FRONT_LOG" "$WATCH_PID" 12
 kill "$WATCH_PID" 2>/dev/null || true
 wait "$WATCH_PID" 2>/dev/null || true
 kill "$LOGCAT_PID" 2>/dev/null || true
