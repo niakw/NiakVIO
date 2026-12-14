@@ -446,7 +446,7 @@ def player_response_followup(
         source_reader_scripts_possible = reader_pages == 0 or reader_candidates > 0
         script_unexplored = bool(
             source_reader_scripts_possible
-            "html" in player_kinds
+            and "html" in player_kinds
             and _bounded_int(summary.get("successfulPlayerResponseCount")) > 0
             and _bounded_int(summary.get("playerScriptResourceCount")) > 0
             and "same_origin" in {
