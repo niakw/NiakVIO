@@ -22,8 +22,10 @@ with tempfile.TemporaryDirectory(prefix="niakvio-brain-family-scope-") as tmp:
     scope.ROOT = Path(tmp)
     folder = scope.ROOT / "scripts" / "provider_patches"
     folder.mkdir(parents=True)
+    (scope.ROOT / "scripts" / "catalogue_inline_token_episode_runtime_common.py").write_text(
+        "INLINE_EPISODE_SCRIPT = 'ephemeral'\n", encoding="utf-8")
     (folder / "anime_wrapper.py").write_text(
-        "from family_runtime_common import apply_runtime\n", encoding="utf-8")
+        "from family_runtime_common import apply_runtime\nfrom catalogue_inline_token_episode_runtime_common import INLINE_EPISODE_SCRIPT\n", encoding="utf-8")
     (folder / "neko_wrapper.py").write_text(
         "import family_runtime_common as shared\n", encoding="utf-8")
     (folder / "movie_wrapper.py").write_text(
@@ -46,6 +48,9 @@ with tempfile.TemporaryDirectory(prefix="niakvio-brain-family-scope-") as tmp:
     mode, providers, reasons = scope.classify([family],docs,docs)
     assert mode=="providers" and providers==["anime-test","neko-test"],(mode,providers,reasons)
     assert reasons==["patch:"+family+":anime-test,neko-test"],reasons
+    mode, providers, reasons = scope.classify(
+        ["scripts/catalogue_inline_token_episode_runtime_common.py"], docs, docs)
+    assert mode == "providers" and providers == ["anime-test"], (mode, providers, reasons)
     # Direct patch ownership remains exact.
     mode, providers, _ = scope.classify(
         ["scripts/provider_patches/movie_wrapper.py"], docs, docs)

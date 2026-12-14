@@ -93,6 +93,41 @@ assert (
     != module.publication_contract_sha(config_a, static_global_changed)
 )
 
+# An imported first-party JS family renderer must be a provider-scoped
+# executable input; unrelated provider policy hashes remain unchanged.
+with tempfile.TemporaryDirectory(prefix="provider-family-fingerprint-") as raw:
+    temporary = Path(raw)
+    family_dir = temporary / "scripts" / "provider_patches"
+    family_dir.mkdir(parents=True)
+    (temporary / "scripts" / "catalogue_inline_token_episode_runtime_common.py").write_text(
+        "INLINE_EPISODE_SCRIPT = 'v1'\n", encoding="utf-8")
+    (family_dir / "anime_adapter.py").write_text(
+        "from catalogue_inline_token_episode_runtime_common import INLINE_EPISODE_SCRIPT\n",
+        encoding="utf-8")
+    (family_dir / "movie_adapter.py").write_text(
+        "def apply(code): return code\n", encoding="utf-8")
+    local_config = {
+        "provider_patches": {
+            "anime-test": {"provider_lego_scripts": ["scripts/provider_patches/anime_adapter.py"]},
+            "movie-test": {"provider_lego_scripts": ["scripts/provider_patches/movie_adapter.py"]},
+        },
+        "provider_capabilities": {},
+    }
+    prior_root = module.ROOT
+    try:
+        module.ROOT = temporary
+        family_paths = module._provider_script_paths(local_config, "anime-test")
+        assert "scripts/catalogue_inline_token_episode_runtime_common.py" in family_paths
+        anime1 = module.provider_policy_sha(local_config, "anime-test", {"providers": {}})
+        movie1 = module.provider_policy_sha(local_config, "movie-test", {"providers": {}})
+        (temporary / "scripts" / "catalogue_inline_token_episode_runtime_common.py").write_text(
+            "INLINE_EPISODE_SCRIPT = 'v2'\n", encoding="utf-8")
+        anime2 = module.provider_policy_sha(local_config, "anime-test", {"providers": {}})
+        movie2 = module.provider_policy_sha(local_config, "movie-test", {"providers": {}})
+        assert anime1 != anime2 and movie1 == movie2, (anime1, anime2, movie1, movie2)
+    finally:
+        module.ROOT = prior_root
+
 # Shared Core Lego source is part of the global publication fingerprint.
 # A Core source change must invalidate already-published provider bytes instead
 # of passing projection reconcile as a false fixed point.

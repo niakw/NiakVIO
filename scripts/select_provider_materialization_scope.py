@@ -137,7 +137,7 @@ def transitively_imported_shared_patch_owners(
     expands to ALL providers. Only a literal Python import in a registered
     provider script is accepted as proof of a narrower family blast radius.
     """
-    if not path.startswith("scripts/provider_patches/") or not path.endswith(".py"):
+    if not path.startswith("scripts/") or not path.endswith(".py"):
         return set()
     # Global cross-provider identity/presentation patches have an independent
     # materializer owner and cannot be narrowed by unrelated wrapper imports.
@@ -256,7 +256,10 @@ def classify(
                 reasons.append(f"providers:{path}:{','.join(sorted(changed))}")
             continue
 
-        if path.startswith("scripts/provider_patches/") and path.endswith(".py"):
+        if path.startswith("scripts/") and path.endswith(".py") and (
+            path.startswith("scripts/provider_patches/")
+            or Path(path).name.startswith("catalogue_")
+        ):
             before_overrides = before_docs.get("provider-overrides.json", {})
             after_overrides = after_docs.get("provider-overrides.json", {})
             owners = patch_script_owners(path, before_overrides, after_overrides)

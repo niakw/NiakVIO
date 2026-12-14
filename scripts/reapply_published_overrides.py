@@ -14,6 +14,7 @@ manifest, LKG state and provenance record.
 from __future__ import annotations
 
 import argparse
+import ast
 import base64
 import hashlib
 import importlib.util
@@ -813,6 +814,44 @@ def _contract_file_hashes(relatives: set[str]) -> dict[str, str]:
     return files
 
 
+def _local_provider_python_imports(relative: str) -> set[str]:
+    """Static local imports that change the bytes emitted by one authored Lego.
+
+    Hash the family renderer source, not just its direct registered adapter.
+    Resolve literal local Python AST imports only, never execute a module.
+    """
+    if not relative.startswith("scripts/") or not relative.endswith(".py"):
+        return set()
+    root = ROOT.resolve()
+    source = (root / relative).resolve()
+    if not source.is_relative_to(root / "scripts") or not source.is_file():
+        return set()
+    try:
+        tree = ast.parse(source.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, SyntaxError):
+        return set()
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(item.name for item in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            if node.module:
+                names.add(node.module)
+                for item in node.names:
+                    names.add(node.module + "." + item.name)
+    imports: set[str] = set()
+    for name in sorted(names):
+        if not name or not all(part.isidentifier() for part in name.split(".")):
+            continue
+        relpath = name.replace(".", "/") + ".py"
+        for candidate in (root / "scripts" / relpath, root / "scripts/provider_patches" / relpath):
+            resolved = candidate.resolve()
+            if resolved.is_relative_to(root / "scripts") and resolved.is_file():
+                imports.add(resolved.relative_to(root).as_posix())
+                break
+    return imports
+
+
 def _provider_script_paths(config: dict[str, Any], provider_id: str) -> set[str]:
     patches = config.get("provider_patches")
     row = patches.get(provider_id) if isinstance(patches, dict) else None
@@ -826,6 +865,14 @@ def _provider_script_paths(config: dict[str, Any], provider_id: str) -> set[str]
             relative = str(value or "").strip()
             if relative:
                 paths.add(relative)
+    pending = sorted(paths)
+    while pending:
+        if len(paths) > 96:
+            raise ValueError(f"{provider_id}: provider-local authoring dependency fanout >96")
+        for dep in sorted(_local_provider_python_imports(pending.pop())):
+            if dep not in paths:
+                paths.add(dep)
+                pending.append(dep)
     return paths
 
 
