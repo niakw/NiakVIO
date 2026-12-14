@@ -54,10 +54,13 @@ assert any(
 
 declared = mod.current_family(ROOT, "anime-sama")
 assert declared["declaredLegacyEpisodeScriptRoutes"] >= 2
-assert declared["inlineTokenLegoPresent"] is False
+assert declared["inlineTokenLegoPresent"] is True
 assert declared["currentSiteContractVerified"] is False
 candidate = mod.discriminate(inline, declared)
-assert candidate["diagnosticFamily"] == "catalogue_inline_token_contract_drift_candidate"
+assert candidate["diagnosticFamily"] == "catalogue_source_contract_unresolved"
+assert candidate["candidateMutationAllowed"] is False
+absent = dict(declared, inlineTokenLegoPresent=False)
+assert mod.discriminate(inline, absent)["diagnosticFamily"] == "catalogue_inline_token_contract_drift_candidate"
 assert candidate["requiresOfficialClientReplay"] is True
 assert candidate["candidateMutationAllowed"] is False
 assert mod.discriminate(shell, declared)["diagnosticFamily"] == "catalogue_source_contract_unresolved"

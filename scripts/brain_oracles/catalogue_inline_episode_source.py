@@ -91,6 +91,15 @@ def current_family(root: Path, provider: str) -> dict:
             if "epsJeton" in code and "/api/lien.php" in code:
                 supports_tokens = True
                 break
+            if ("catalogue_inline_token_episode_runtime_common" in code
+                    and "INLINE_EPISODE_SCRIPT" in code):
+                shared = root / "scripts/catalogue_inline_token_episode_runtime_common.py"
+                if shared.is_file():
+                    body = shared.read_text("utf-8")
+                    if ("NIAKVIO_CATALOGUE_INLINE_TOKEN_EPISODE_FAMILY_V1" in body
+                            and "epsJeton" in body and "/api/lien.php" in body):
+                        supports_tokens = True
+                        break
     return {
         "schemaVersion": 1,
         "provider": provider,
