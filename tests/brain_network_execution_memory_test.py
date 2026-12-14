@@ -1915,3 +1915,57 @@ assert queue.player_response_causal_followup(
 ) is None
 
 print("Brain sanitized network execution memory contract passed")
+
+# Canonical Repair (not only the Learning queue) must distinguish executed JS
+# from a causally exercised external-script bootstrap. Corsflix's exact second
+# wave saw six successful player pages and 12 aggregate resource hints, yet 36
+# selected reader HTML documents had zero usable script-src candidates/fetches.
+noncausal_summary = {
+    "providerRequestCount": 286,
+    "successfulPlayerResponseCount": 6,
+    "playerScriptResourceCount": 12,
+    "externalScriptBootstrapRequestCount": 0,
+    "playerObservedReaderHtmlSelectedCount": 36,
+    "playerObservedReaderScriptCandidatesCount": 0,
+    "playerExternalScriptFetchAttemptedCount": 0,
+}
+assert runtime.strategy_causal_exercise_observed(
+    "external_player_script_request_bootstrap_v1",
+    noncausal_summary, {"providerRequestDelta": 25},
+) is False
+for historical_outcome in ("rejected", "exploration_progress_nonpublishable"):
+    inert = {
+        "executionObserved": True,
+        "causalExerciseObserved": False,
+        "lastOutcome": historical_outcome,
+        "failures": 0,
+        "consecutiveFailures": 0,
+    }
+    assert runtime.repair_negative_memory_causal_qualified(inert) is False
+    assert inert["lastOutcome"] == "executed_inconclusive", inert
+    assert inert["lastReason"] == "causal_capability_not_exercised", inert
+    assert inert["failures"] == inert["consecutiveFailures"] == 0, inert
+# An earlier genuine failure is retained, not erased by an inconclusive
+# subsequent attempt under the same exact experiment identity.
+older_failure = {
+    "executionObserved": True, "causalExerciseObserved": False,
+    "lastOutcome": "rejected", "failures": 3, "consecutiveFailures": 2,
+}
+assert runtime.repair_negative_memory_causal_qualified(older_failure) is False
+assert older_failure["failures"] == 3 and older_failure["consecutiveFailures"] == 0
+assert runtime.strategy_causal_exercise_observed(
+    "external_player_script_request_bootstrap_v1",
+    {**noncausal_summary, "externalScriptBootstrapRequestCount": 1}, {},
+) is True
+causal = {"executionObserved": True, "causalExerciseObserved": True,
+          "lastOutcome": "rejected", "failures": 1, "consecutiveFailures": 1}
+assert runtime.repair_negative_memory_causal_qualified(causal) is True
+assert causal["lastOutcome"] == "rejected" and causal["failures"] == 1
+unknown = {"executionObserved": True, "causalExerciseObserved": None,
+           "lastOutcome": "rejected", "failures": 1}
+assert runtime.repair_negative_memory_causal_qualified(unknown) is True
+# Both canonical negative-event paths must honor this exact causal gate;
+# a passing pure helper alone does not demonstrate pipeline integration.
+brain_source = (ROOT / "scripts" / "brain_repair_runtime.py").read_text(encoding="utf-8")
+assert brain_source.count("if not repair_negative_memory_causal_qualified(mem):") == 2
+

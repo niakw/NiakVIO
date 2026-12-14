@@ -282,6 +282,24 @@ def strategy_causal_exercise_observed(
     raise RuntimeError(f"unsupported strategy execution proof: {proof}")
 
 
+def repair_negative_memory_causal_qualified(mem: dict[str, Any]) -> bool:
+    """Never debit a generated-and-executed child whose mechanism was not used.
+
+    The exact child may have performed hundreds of requests while never
+    emitting the selected strategy's role-specific request. That is a genuine
+    execution with an inconclusive causal test, not a failed extraction method.
+    Preserve any earlier failure count, but never increment it or penalize a
+    learned skill for this unexercised observation. An unknown legacy verdict
+    does not acquire invented execution proof.
+    """
+    if mem.get("causalExerciseObserved") is not False:
+        return True
+    mem["lastOutcome"] = "executed_inconclusive"
+    mem["lastReason"] = "causal_capability_not_exercised"
+    mem["consecutiveFailures"] = 0
+    return False
+
+
 def strategy_successor_handoff_authorized(
     profile: object,
     network_summary: object,
@@ -2622,13 +2640,17 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
                     if not profile:
                         continue
                     mem = memory_entry(plan, profile)
-                    mem["failures"] = int(mem.get("failures") or 0) + 1
-                    mem["consecutiveFailures"] = int(mem.get("consecutiveFailures") or 0) + 1
-                    mem["progresses"] = int(mem.get("progresses") or 0) + 1
                     mem["lastOutcome"] = "exploration_progress_nonpublishable"
                     mem["lastReason"] = _clip_text(progress.get("reason"), 160)
                     mem["executionObserved"] = True
                     persist_execution_frontier(mem, progress)
+                    if not repair_negative_memory_causal_qualified(mem):
+                        # Genuine JS execution, but its intended request was
+                        # never emitted: record the observation, not a failure.
+                        continue
+                    mem["failures"] = int(mem.get("failures") or 0) + 1
+                    mem["consecutiveFailures"] = int(mem.get("consecutiveFailures") or 0) + 1
+                    mem["progresses"] = int(mem.get("progresses") or 0) + 1
                     negative_experiment_events += 1
 
         for round_row in report.get("rounds") or []:
@@ -2654,12 +2676,16 @@ def annotate_and_learn(output_dir: Path, mode: str) -> dict[str, Any]:
                 failure_class = str(plan.get("failureClass") or "")
                 if memory_policy.get("enabled") is True and profile:
                     mem = memory_entry(plan, profile)
-                    mem["failures"] = int(mem.get("failures") or 0) + 1
-                    mem["consecutiveFailures"] = int(mem.get("consecutiveFailures") or 0) + 1
                     mem["lastOutcome"] = "rejected"
                     mem["lastReason"] = _clip_text(rejected.get("reason"), 160)
                     mem["executionObserved"] = True
                     persist_execution_frontier(mem, rejected)
+                    if not repair_negative_memory_causal_qualified(mem):
+                        # Do not poison negative memory or learned-skill scores:
+                        # no role-specific execution, even if requests grew.
+                        continue
+                    mem["failures"] = int(mem.get("failures") or 0) + 1
+                    mem["consecutiveFailures"] = int(mem.get("consecutiveFailures") or 0) + 1
                     negative_experiment_events += 1
                 skill_id = learned_skill_id(plan, profile)
                 skill = skills.get(skill_id)
