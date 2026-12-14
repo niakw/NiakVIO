@@ -147,9 +147,13 @@ assert "resource_kind=unknown response_shape=json_object_prefix" in tmdb_wire, t
 assert "owner=client_runtime_unattributed provider_mutation_allowed=false" in tmdb_wire
 for forbidden in ("api.themoviedb.org", "evil.example", "SECRET", "https://", "api_key"):
     assert forbidden not in tmdb_wire, (forbidden, tmdb_wire)
-assert {"tmdb_metadata", "tmdb_episode", "tmdb_other"} <= (
-    __import__("importlib").import_module("scripts.ingest_brain_android_tv_emulator").NATIVE_RUNTIME_RESOURCE_HINTS
+brain_spec = importlib.util.spec_from_file_location(
+    "brain_native_ingest", ROOT / "scripts/ingest_brain_android_tv_emulator.py"
 )
+assert brain_spec and brain_spec.loader
+brain_mod = importlib.util.module_from_spec(brain_spec)
+brain_spec.loader.exec_module(brain_mod)
+assert {"tmdb_metadata", "tmdb_episode", "tmdb_other"} <= brain_mod.NATIVE_RUNTIME_RESOURCE_HINTS
 reader = (ROOT / "engine_v2/scripts/diagnose-native-reader.mjs").read_text(encoding="utf-8")
 for hint in ("tmdb_metadata", "tmdb_episode", "tmdb_other"):
     assert f"'{hint}'" in reader, hint
