@@ -50,7 +50,27 @@ jobs:
       contents: read
       actions: write
     steps:
+      - name: Checkout trusted Brain recovery scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Recover source-qualified ProviderBase native diagnosis without media replay
+        id: qualified
+        if: ${{ github.event_name == 'push' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/recover_qualified_providerbase_native_feedback.py \
+            --repository "$GITHUB_REPOSITORY" \
+            --request .github/triggers/brain-providerbase-native-recovery.json \
+            --qualification automation/provider-remat-qualified-candidates.json \
+            --history automation/native-providerbase-candidate-history.json
+
       - name: Recover at most one unlearned candidate verdict from native artifacts
+        if: ${{ steps.qualified.outputs.dispatched != 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

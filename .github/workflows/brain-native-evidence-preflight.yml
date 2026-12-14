@@ -57,6 +57,9 @@ on:
       - 'tests/native_tv_reader_stage_memory_test.py'
       - 'tests/native_quickjs_sanitization_test.py'
       - 'scripts/persist_native_source_family_candidate.py'
+      - 'scripts/recover_qualified_providerbase_native_feedback.py'
+      - 'tests/native_providerbase_feedback_recovery_test.py'
+      - '.github/triggers/brain-providerbase-native-recovery.json'
       - 'scripts/ingest_qualified_providerbase_native_candidate.py'
       - 'tests/native_providerbase_qualified_candidate_history_test.py'
       - 'scripts/prepare_native_candidate_remat.py'
@@ -124,6 +127,7 @@ jobs:
           python3 tests/native_node_witness_real_providers_test.py
           python3 tests/brain_android_tv_candidate_dispatch_workflow_test.py
           python3 tests/native_source_family_candidate_history_test.py
+          python3 tests/native_providerbase_feedback_recovery_test.py
           python3 tests/native_providerbase_qualified_candidate_history_test.py
           python3 tests/native_candidate_identity_join_contract_test.py
           node --check scripts/native_provider_identity_sidecar.cjs
