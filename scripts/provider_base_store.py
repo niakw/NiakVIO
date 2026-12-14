@@ -4141,6 +4141,91 @@ async function _resolveSearchRequestPlan(meta, mediaType, season, episode) {
   }
   return _dedupeStreamRows(planStreams).slice(0, 40);
 }
+/* NIAKVIO_PROVIDER_SOURCE_OWNED_EPISODE_PLAYLIST_V23
+   Transferable source-owned family: EPISODES=[{season,episode,title,url}].
+   Parse, match and probe the site-provided exact S/E HLS, never construct or
+   persist a signed URL/token. Refresh the same catalogue page at most once
+   after a rejected master; never reuse an expired token or another episode. */
+function _spv23StructuredEpisodes(html, pageUrl, imdbId, mediaType, season, episode) {
+  const absent = {present:false, candidates:[]};
+  const media = _mediaNamespace(mediaType);
+  if (media === "movie" || !/^tt\d{5,12}$/i.test(_text(imdbId))) return absent;
+  const s = Number(season), e = Number(episode);
+  if (!Number.isInteger(s) || s < 0 || s > 999 ||
+      !Number.isInteger(e) || e < 1 || e > 9999) return absent;
+  const source = _text(html).slice(0, 1048576);
+  const marker = /\bEPISODES\s*=\s*\[/gi.exec(source);
+  if (!marker) return absent;
+  const begin = source.indexOf("[", marker.index);
+  if (begin < 0) return {present:true, candidates:[]};
+  let end = -1, depth = 0, quoted = false, escaped = false;
+  const limit = Math.min(source.length, begin + 262144);
+  for (let i=begin; i<limit; i++) {
+    const ch = source.charAt(i);
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') quoted = false;
+      continue;
+    }
+    if (ch === '"') { quoted = true; continue; }
+    if (ch === "[") depth++;
+    if (ch === "]" && --depth === 0) { end = i+1; break; }
+  }
+  if (end < 0) return {present:true, candidates:[]};
+  let rows = [];
+  try {
+    const value = JSON.parse(source.slice(begin,end));
+    if (Array.isArray(value)) rows = value.slice(0,1500);
+  } catch (_) { return {present:true, candidates:[]}; }
+  let parentHost = "";
+  try { parentHost = new URL(_text(pageUrl)).hostname.toLowerCase().replace(/^www\./, ""); }
+  catch (_) { return {present:true, candidates:[]}; }
+  const found = [], seen = new Set();
+  for (const item of rows) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    if (Number(item.season) !== s || Number(item.episode) !== e) continue;
+    const raw = _text(item.url);
+    if (!raw || raw.length > 2000) continue;
+    const url = _absolute(raw,pageUrl);
+    if (!url || seen.has(url) || !_directMedia(url)) continue;
+    let parsed;
+    try { parsed = new URL(url); } catch (_) { continue; }
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    if (parsed.protocol !== "https:" || !parentHost || host !== parentHost) continue;
+    let path;
+    try { path = decodeURIComponent(parsed.pathname); } catch (_) { continue; }
+    const expected = new RegExp(
+      "/(?:hls/)?(?:p/\\d+/[A-Za-z0-9_-]+/)?s\\d+/serial/"
+      + _text(imdbId) + "/0*" + s + "/0*" + e + "/playlist\\.m3u8$", "i"
+    );
+    if (!expected.test(path)) continue;
+    const marker = _externalEpisodeMarker(url,s,e);
+    if (!marker.marked || !marker.matches) continue;
+    seen.add(url);
+    found.push(url);
+    if (found.length >= 8) break;
+  }
+  return {present:true, candidates:found};
+}
+async function _spv23VerifiedHlsEpisodes(rows, pageUrl, requestSpec) {
+  const headers = _externalPlaybackHeaders(requestSpec);
+  const result = [];
+  for (const url of rows.slice(0,3)) {
+    try {
+      const response = await _fetch(url, {
+        method:"GET",
+        headers:_requestHeadersCasefold(headers, {Referer:pageUrl})
+      });
+      if (!response || !response.ok) continue;
+      const body = await response.text();
+      if (!/^#EXTM3U(?:\r?\n|$)/.test(_text(body).trimStart())) continue;
+      result.push(..._streams([url], pageUrl, headers));
+    } catch (_) {}
+    if (result.length >= 3) break;
+  }
+  return _dedupeStreamRows(result).slice(0,3);
+}
 async function _resolveExternalIdentityPlan(meta, mediaType, season, episode) {
   const plans = Array.isArray(NIAKVIO_PROVIDER_MODEL.externalIdentityPlan)
     ? NIAKVIO_PROVIDER_MODEL.externalIdentityPlan : [];
@@ -4171,6 +4256,36 @@ async function _resolveExternalIdentityPlan(meta, mediaType, season, episode) {
         values
       );
       const payload = await _recipePayload(url, {}, requestSpec, values);
+      if (typeof payload.value === "string") {
+        const first = _spv23StructuredEpisodes(
+          payload.value, payload.base || url, values.imdbId, media, season, episode
+        );
+        if (first.present) {
+          let proven = await _spv23VerifiedHlsEpisodes(
+            first.candidates, payload.base || url, requestSpec
+          );
+          if (proven.length) {
+            planStreams.push(...proven);
+            if (_dedupeStreamRows(planStreams).length >= 40) return _dedupeStreamRows(planStreams).slice(0,40);
+            continue;
+          }
+          if (first.candidates.length) {
+            try {
+              const next = await _recipePayload(url, {}, requestSpec, values);
+              const fresh = typeof next.value === "string" ? _spv23StructuredEpisodes(
+                next.value, next.base || url, values.imdbId, media, season, episode
+              ) : {present:false,candidates:[]};
+              const used = new Set(first.candidates);
+              const freshOnly = fresh.candidates.filter(value=>!used.has(value));
+              proven = await _spv23VerifiedHlsEpisodes(freshOnly, next.base || url, requestSpec);
+              if (proven.length) planStreams.push(...proven);
+            } catch (_) {}
+          }
+          // Structured, source-owned episode tables are authoritative for
+          // this plan: don't reintroduce stale/wrong HLS via generic URL scans.
+          continue;
+        }
+      }
       const urls = typeof payload.value === "string"
         ? _extractUrls(payload.value, payload.base)
         : _sourceUrls(payload.value, payload.base);
