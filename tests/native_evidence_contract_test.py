@@ -484,6 +484,34 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
     assert "verified_direct_media_joins=1" in direct_verified.stdout, direct_verified.stdout
     assert "transport_verified=true" in direct_verified.stdout, direct_verified.stdout
 
+    # A MIME-less direct 206 response is not proof by itself. A real bounded
+    # MP4 ftyp box, read during that same post-player HTTP request, is the
+    # only additional permitted direct-media witness. Independent source
+    # identity and the exact native stream join still have to succeed.
+    for signature, accepted in (("mp4_ftyp", True), ("none", False),
+                                ("html", False), ("mpegts", False)):
+        changed = list(synthetic_events)
+        changed[3] = changed[3].replace(
+            "state=ok kind=hls status=200 extm3u=true",
+            f"state=ok kind=direct status=206 extm3u=false media_signature={signature}",
+        )
+        join_log.write_text("\n".join(changed) + "\n", encoding="utf-8")
+        checked = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+        assert (checked.returncode == 0) == accepted, (signature, checked.stdout, checked.stderr)
+        assert ("verified_direct_media_joins=1" in checked.stdout) == accepted
+        if accepted:
+            changed[1] = changed[1].replace(stream_sha, "d" * 64)
+            join_log.write_text("\n".join(changed) + "\n", encoding="utf-8")
+            wrong_join = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)
+            assert wrong_join.returncode != 0
+            assert "blocking_stage=node_native_stream_hash_unmatched" in wrong_join.stdout
+
+    assert "private fun directContainerSignature(prefix: ByteArray): String" in transport_source
+    assert 'String(prefix, 4, 4, Charsets.US_ASCII) != "ftyp"' in transport_source
+    assert "mediaSignature = directContainerSignature(response.magicPrefix)" in transport_source
+    assert "media_signature=${transport.mediaSignature}" in android_player
+    assert "media_signature" in text("scripts/gate_native_identity_playback_join.cjs")
+
     # Partial-content HLS can legitimately be healthy when its playlist was verified.
     partial = list(synthetic_events)
     partial[3] = partial[3].replace('status=200', 'status=206')
