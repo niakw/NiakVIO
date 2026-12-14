@@ -27,7 +27,11 @@ def normalize(raw: object) -> int:
     value = str(raw or "").strip()
     if not re.fullmatch(r"[1-9][0-9]{0,4}", value):
         raise ValueError("invalid positive budget")
-    allowed = [x for x in workflow_budgets() if x <= int(value)]
+    choices = workflow_budgets()
+    requested = int(value)
+    if requested > choices[-1]:
+        raise ValueError("requested seconds above maximum workflow choice")
+    allowed = [x for x in choices if x <= requested]
     if not allowed:
         raise ValueError("no admissible budget at or below requested seconds")
     return allowed[-1]
