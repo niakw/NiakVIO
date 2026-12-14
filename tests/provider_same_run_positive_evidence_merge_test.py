@@ -109,4 +109,35 @@ assert merged["accepted_playable_providers"] == ["alpha", "beta"]
 assert merged["wrong_content_providers"] == ["gamma"]
 assert {row["provider"] for row in applied} == {"alpha", "delta"}
 
-print("same-run positive evidence monotonic merge test passed")
+
+# Across distinct provider families, explicit identity rejection and same-fixture
+# contradictions cannot be erased by a numerically stronger quick positive.
+conflict_base = {"rows": [
+    {"provider_id": "epsilon", "semantic_type": "tv", "status": "wrong_content",
+     "raw": 1, "playable": 1, "verified": 0, "contradictions": 1,
+     "samples": [{"fixture": {"tmdbId": "10", "mediaType": "tv", "season": 1, "episode": 1},
+                  "fixture_title": "Same episode", "status": "wrong_content"}]},
+    {"provider_id": "zeta", "semantic_type": "anime", "status": "no_streams",
+     "raw": 0, "playable": 0, "verified": 0, "contradictions": 0},
+]}
+conflict_supplement = {"rows": [
+    {"provider_id": "epsilon", "semantic_type": "tv", "status": "playable_verified",
+     "raw": 2, "playable": 2, "verified": 2, "contradictions": 0, "identity_safe": True,
+     "samples": [{"fixture": {"tmdbId": "10", "mediaType": "tv", "season": 1, "episode": 1},
+                  "fixture_title": "Same episode", "status": "playable_verified"}]},
+    {"provider_id": "zeta", "semantic_type": "anime", "status": "playable_verified",
+     "raw": 2, "playable": 2, "verified": 2, "contradictions": 0, "identity_safe": False},
+]}
+conflict_merged, conflict_applied = mod.merge(conflict_base, conflict_supplement)
+conflict_rows = {row["provider_id"]: row for row in conflict_merged["rows"]}
+assert conflict_applied == []
+assert conflict_rows["epsilon"]["status"] == "wrong_content"
+assert conflict_rows["epsilon"]["contradictions"] == 1
+assert len(conflict_rows["epsilon"]["samples"]) == 2
+assert conflict_merged["same_run_positive_evidence_merge"]["conflictCount"] == 1
+assert conflict_merged["accepted_playable_providers"] == []
+assert conflict_merged["verified_providers"] == []
+assert conflict_merged["wrong_content_providers"] == ["epsilon"]
+assert conflict_merged["playable_providers"] == ["epsilon"]
+
+print("same-run positive evidence monotonic and identity-conflict merge test passed")
