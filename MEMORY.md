@@ -1,3 +1,9 @@
+## 2026-12-15 — Diagnostic différentiel des chemins média entre sessions Node
+
+- Provenance : cohorte source-pinned #49422741207, Webflix VF Node enrichi 0 et minimal non exécuté, Mugiwarastream publié Global Node 2/2 mais 0 URL exactes communes, Purstream publié Global Node 1/1 avec 1 URL exacte commune. Aucun de ces compteurs ne certifie une lecture native ni un épisode.
+- Nouveau fait diagnostic calculé en mémoire dans scripts/native_identity_context_relation.cjs : intersection de (origin,pathname) hachés localement, sans query/fragment et sans conserver les hashes ni leurs composants ; expose SEULEMENT un compteur originPathOverlap dans le sidecar et le log du workflow. Des URL /watch?v=S01E01 et /watch?v=S02E05 donnent le même origin+path : ce compteur NE certifie donc JAMAIS l'identité de saison/épisode, ni une URL native. Le Brain peut comparer cet indice aux différences d'URL exactes sans dégrader le garde de validation.
+- Workflow source exact re-déclenché par le code et son test adversarial. Aucun JS provider ni les quatre manifests modifiés, réparation native certifiée 0. Une prochaine collecte reste distincte d'un verdict Android TV.
+
 ## 2026-12-15 — Requalification contexte : cohorte de 3 lecteurs positifs, pas de replay aveugle
 
 - Après le correctif Brain de priorité context gap, la campagne BRAIN - Native Node Context Differential était encore figée sur French-Manga, Neko-Sama, Kurage, Purstream film et Papadustream. Elle écartait le principal témoin Webflix, et forçait manifest.json même pour un provider VF publié.

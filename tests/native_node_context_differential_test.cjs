@@ -16,15 +16,28 @@ const other={url:'https://unit.example/other/master.m3u8?token=opaque-c'};
 const comparable=compareNodeContexts([a],[aCopy],true);
 assert.equal(comparable.status,'overlap_observed');
 assert.equal(comparable.exactUrlOverlap,1);
+assert.equal(comparable.originPathOverlap,1);
 assert.deepEqual([comparable.enrichedCount,comparable.minimalCount],[1,1]);
 const rotatedResult=compareNodeContexts([a],[rotated],true);
 assert.equal(rotatedResult.status,'no_exact_overlap');
 assert.equal(rotatedResult.exactUrlOverlap,0);
+assert.equal(rotatedResult.originPathOverlap,1);
+assert.equal(rotatedResult.proofAuthority,false);
 // A changed query does NOT establish a changed work or a failed provider.
 assert.equal(rotatedResult.proofAuthority,false);
 assert.equal(rotatedResult.publicationAuthority,false);
 assert.equal(rotatedResult.rawAddressRetained,false);
 assert.equal(compareNodeContexts([a],[other],true).status,'no_exact_overlap');
+assert.equal(compareNodeContexts([a],[other],true).originPathOverlap,0);
+assert.equal(compareNodeContexts([a],[],true).originPathOverlap,0);
+assert.equal(compareNodeContexts([a],null,false).originPathOverlap,null);
+const differentEpisodeSamePath=compareNodeContexts(
+ [{url:'https://unit.example/watch?v=S01E01'}],
+ [{url:'https://unit.example/watch?v=S02E05'}],true);
+assert.equal(differentEpisodeSamePath.exactUrlOverlap,0);
+assert.equal(differentEpisodeSamePath.originPathOverlap,1);
+assert.equal(differentEpisodeSamePath.proofAuthority,false);
+assert.equal(differentEpisodeSamePath.publicationAuthority,false);
 assert.equal(compareNodeContexts([a],[],true).status,'empty_context');
 assert.equal(compareNodeContexts([a],null,false).status,'not_run');
 assert.equal(compareNodeContexts([a],[],false).status,'minimal_failed');
@@ -36,6 +49,7 @@ for(const result of [comparable,rotatedResult]) {
   const serialized=JSON.stringify(result);
   assert(!serialized.includes('unit.example')&&!serialized.includes('token='));
   assert(!('digests' in result));
+  assert(!('originPathDigests' in result));
 }
 console.log('NATIVE_NODE_CONTEXT_PRIMITIVE_OK no_network=true authority=false');
 

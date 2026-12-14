@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/native_provider_identity_sidecar.cjs'
+      - 'scripts/native_identity_context_relation.cjs'
+      - 'tests/native_node_context_differential_test.cjs'
       - 'tests/native_provider_worker_context_differential.test.cjs'
       - '.github/workflows/brain-native-node-context-differential.yml'
 
@@ -53,6 +55,7 @@ jobs:
           set -euo pipefail
           node --check scripts/native_provider_identity_sidecar.cjs
           node tests/native_provider_worker_context_differential.test.cjs
+          node tests/native_node_context_differential_test.cjs
       - name: Run exact published source with enriched and minimal Node context
         shell: bash
         env:
@@ -80,6 +83,7 @@ jobs:
                 " enriched="+str(p["streamCount"])+
                 " minimal="+str((p.get("nodeMinimalDiagnostic") or {}).get("streamCount","not_run"))+
                 " class="+p.get("nodeContextDifferentialClass","missing")+
+                " origin_path_overlap="+str((p.get("nodeContextUrlComparison") or {}).get("originPathOverlap","not_comparable"))+
                 " synthetic_tmdb="+str((p.get("nodeEnrichedDiagnostic") or {}).get("syntheticTmdbFallbackCount",0))+
                 " source_sha="+p["sourceNiakvioSha"]+
                 " proof_authority=false")

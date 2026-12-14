@@ -295,6 +295,7 @@ function main(){
     ' node_context_differential='+differentialClass+
     ' node_context_url_relation='+nodeContextUrlComparison.status+
     ' node_context_exact_overlap='+(nodeContextUrlComparison.exactUrlOverlap??'not_comparable')+
+    ' node_context_origin_path_overlap='+(nodeContextUrlComparison.originPathOverlap??'not_comparable')+
     ' node_minimal_streams='+(minimal?.streamCount??'not_run')+
     ' node_synthetic_tmdb_calls='+enriched.syntheticTmdbFallbackCount+
     ' node_settings_profile='+enriched.selectedSettingsProfile+
