@@ -36,6 +36,10 @@ def identity_safe(row: dict) -> bool:
 
 impl.identity_safe = identity_safe
 
+# Stable public entrypoint for the sanitizer used by Repair yield diagnostics.
+# Retain a single implementation and its eight-row, redacted-output limits.
+safe_identity_diagnostics = impl.safe_identity_diagnostics
+
 
 def _output_path(argv: list[str]) -> Path:
     if "--output" in argv:
