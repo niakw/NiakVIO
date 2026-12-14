@@ -40,14 +40,14 @@ def row(route: str, **kwargs: object) -> dict:
     return value
 
 
-def trial(rows: list[dict]) -> tuple[bool, list, dict]:
+def trial(rows: list[dict], lkg: dict | None = None) -> tuple[bool, list, dict]:
     overrides = {"provider_patches": {"neko-sama": {
         "official_site": "https://animes-sama.su",
         "provider_lego_scripts": [LEGO],
         "provider_lego_options": {LEGO: {"base": "https://animes-sama.su"}},
     }}}
     merged = {"providers": [{"providerId": "neko-sama", "routeData": rows}]}
-    changed, selected = apply_candidate(overrides, merged, {"neko-sama"})
+    changed, selected = apply_candidate(overrides, merged, {"neko-sama"}, lkg=lkg)
     return changed, selected, overrides
 
 
@@ -80,6 +80,38 @@ bad_pairs = [
 for bad in bad_pairs:
     altered, chosen, _ = trial(bad)
     assert not altered and not chosen, bad
+
+# A Fast Repair wave may rediscover only the legacy WP family while a
+# different, source-pinned current JSON family is retained in durable LKG.
+# The historical proof can seed an *isolated candidate*, never acceptance.
+lkg = {"providers": {"neko-sama": {
+    "source": positives[0]["source"],
+    "routeData": positives,
+}}}
+legacy_wp = [{"route": "/wp-content/themes/animestream-child/player/",
+              "origin": "https://animes-sama.su", "status": 200}]
+changed, replayed, recovered = trial(legacy_wp, lkg=lkg)
+assert changed and len(replayed) == 1, (changed, replayed)
+assert replayed[0]["sourceEvidence"] == "persisted-exact-source-route-proof-lkg"
+assert replayed[0]["liveRevalidationRequired"] is True
+assert replayed[0]["freshPlaybackEvidence"] is False
+assert replayed[0]["candidateOnlyPrior"] is True
+assert recovered["provider_patches"]["neko-sama"]["provider_lego_options"][LEGO]["base"] == SITE
+
+# Fresh/current JSON-route evidence (including a negative) must supersede
+# LKG. A tampered root source cannot masquerade as two pinned route proofs.
+assert trial([row("/fr/data/search.json", taskStreamCount=0)], lkg=lkg)[1] == []
+bad_lkg = json.loads(json.dumps(lkg))
+bad_lkg["providers"]["neko-sama"]["source"]["sha256"] = "b" * 64
+assert trial(legacy_wp, lkg=bad_lkg)[1] == []
+assert trial(legacy_wp, lkg={"providers": {}})[1] == []
+
+# Exercise the exact persisted evidence available to subsequent real waves.
+durable_lkg = json.loads((ROOT / "automation/provider-route-proof-lkg.json").read_text(encoding="utf-8"))
+_, durable_selected, _ = trial(legacy_wp, lkg=durable_lkg)
+assert len(durable_selected) == 1, "Neko source-pinned durable JSON prior not selected"
+assert durable_selected[0]["sourceFixture"] == "jujutsu-kaisen-s01e01"
+assert durable_selected[0]["nativePlaybackCertified"] is False
 
 cfg = {
     "mode": "catalogue_json_seasons_v1",
