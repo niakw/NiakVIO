@@ -1,3 +1,9 @@
+## 2026-12-14 — Repair generic URL boundary closed after typed hoster SSRF negative
+
+- Exact new Video.js Lego CI #49274631139 failed a meaningful security negative: the typed detector rejected 127.0.0.1, but the older generic URL crawler still requested it twice. This is a shared Core filtering defect, not a bad test or provider. CI did not pass; non-regression for that SHA was green but not security proof.
+- The generator's common `bad()` URL boundary now rejects literal loopback/private/link-local/reserved IPv4, IPv6 literals, local hostnames and URL userinfo, before both typed and generic media resolution. Public domains and normal URL paths are unchanged. Existing old=0/new=1 VM test and six negative controls must all pass, including no network request for 127.0.0.1 or [::1]. Server-side DNS resolution and native client networking are independent security controls; no claim of full DNS rebinding defense.
+- No production provider/ProviderBase/manifest changes. 0 accepted repairs; no native playback proof.
+
 ## 2026-12-14 — Typed hoster source-hint SSRF boundary (CI pending)
 
 - After successful source-pinned Brain V5 test #49274283192 (old=0/new=1 opaque-path media proof plus four negative controls), restricted the new Video.js typed-source probing to the existing public-origin `externalScriptOwned` guard and rejected literal IPv6 address targets. This avoids increasing the resolver's SSRF surface through a MIME label; validated resolver success still requires actual media response proof.
