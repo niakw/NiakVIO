@@ -103,5 +103,11 @@ for needle in (
 script = (ROOT / "scripts/prepare_native_candidate_remat.py").read_text(encoding="utf-8")
 assert "familyPriorRevalidationRequired" in script
 assert '"publicationAllowed": False' in script
+assert "source_owned_candidate: ${{ steps.resolve.outputs.source_owned_candidate }}" in workflow
+assert "needs.resolve.outputs.source_owned_candidate == 'true'" in workflow
+assert "source_owned_candidate=" in workflow
+candidate_job = workflow[workflow.index("  brain-candidate-feedback:"):workflow.index("  cross-runtime-gate:")]
+assert "inputs.candidate_rematerialize == true" not in candidate_job
+assert "needs.native-corpus.result != 'cancelled'" in candidate_job
 assert "source-pinned JSON family selection did not reach executable candidate" in script
 print("NATIVE_ANIME_JSON_FAMILY_CANDIDATE_OK source_pair_pinned=true isolated=true tv_revalidation_required=true")
