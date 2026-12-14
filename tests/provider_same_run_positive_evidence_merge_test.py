@@ -140,4 +140,50 @@ assert conflict_merged["verified_providers"] == []
 assert conflict_merged["wrong_content_providers"] == ["epsilon"]
 assert conflict_merged["playable_providers"] == ["epsilon"]
 
+
+
+# Reject a supplemental wrong-work observation even when the earlier same-run
+# base row was verified. Distinct anime/movie/TV lanes must never borrow
+# identity authority from each other's stream counters.
+reverse_base = {"rows": [
+    {"provider_id": "movie-proof", "semantic_type": "movie",
+     "status": "playable_verified", "raw": 2, "playable": 2,
+     "verified": 2, "contradictions": 0,
+     "samples": [{"fixture_title": "Movie A", "status": "playable_verified"}]},
+    {"provider_id": "anime-proof", "semantic_type": "anime",
+     "status": "no_streams", "raw": 0, "playable": 0, "verified": 0,
+     "contradictions": 0, "identity_safe": False},
+    {"provider_id": "tv-proof", "semantic_type": "tv",
+     "status": "playable_unverified", "raw": 1, "playable": 1,
+     "verified": 0, "contradictions": 0},
+]}
+reverse_supplement = {"rows": [
+    {"provider_id": "movie-proof", "semantic_type": "movie",
+     "status": "wrong_content", "raw": 0, "playable": 0,
+     "verified": 0, "contradictions": 1,
+     "samples": [{"fixture_title": "Movie B", "status": "wrong_content"}]},
+    {"provider_id": "anime-proof", "semantic_type": "anime",
+     "status": "playable_verified", "raw": 3, "playable": 3,
+     "verified": 3, "contradictions": 0, "identity_safe": True},
+    {"provider_id": "tv-proof", "semantic_type": "tv",
+     "status": "no_streams", "raw": 0, "playable": 0,
+     "verified": 0, "contradictions": 0, "identity_safe": False},
+]}
+reverse_merged, reverse_applied = mod.merge(reverse_base, reverse_supplement)
+reverse = {r["provider_id"]: r for r in reverse_merged["rows"]}
+assert reverse_applied == []
+assert reverse["movie-proof"]["status"] == "wrong_content"
+assert reverse["movie-proof"]["identity_safe"] is False
+assert reverse["movie-proof"]["contradictions"] == 1
+assert len(reverse["movie-proof"]["samples"]) == 2
+assert reverse["anime-proof"]["identity_safe"] is False
+assert reverse["anime-proof"]["verified"] == 0
+assert reverse["tv-proof"]["identity_safe"] is False
+assert reverse_merged["verified_providers"] == []
+assert reverse_merged["accepted_playable_providers"] == []
+assert reverse_merged["same_run_positive_evidence_merge"]["conflictCount"] == 3
+assert reverse_merged["wrong_content_providers"] == [
+    "anime-proof", "movie-proof", "tv-proof"
+]
+
 print("same-run positive evidence monotonic and identity-conflict merge test passed")

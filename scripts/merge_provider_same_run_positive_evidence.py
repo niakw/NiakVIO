@@ -155,19 +155,41 @@ def merge(base: dict[str, Any], supplement: dict[str, Any]) -> tuple[dict[str, A
     conflicts: list[dict[str, Any]] = []
 
     for source in supplement.get("rows") or []:
-        if not isinstance(source, dict) or not positive(source):
+        if not isinstance(source, dict):
             continue
         row_key = key(source)
         if not all(row_key):
             continue
         pos = index.get(row_key)
         prior = rows[pos] if pos is not None else {}
-        # A stronger count on another fixture cannot erase an observed
-        # wrong-title/episode regression from the current run.
-        if pos is not None and contradicted(prior):
+        # Same-run negative identity evidence is authoritative even when the
+        # supplementary row does not carry a positive stream count. Otherwise
+        # an already-positive base row silently hides a wrong-title observation.
+        # This remains scoped to the same provider and semantic type.
+        if pos is not None and not identity_safe(source):
+            merge_samples(prior, source)
+            prior["identity_safe"] = False
+            if contradicted(source):
+                # Status alone can prove wrong content even with a zero count;
+                # persist an explicit contradiction rather than a false OK.
+                prior["status"] = "wrong_content"
+                prior["contradictions"] = max(
+                    1, int(prior.get("contradictions") or 0)
+                    if str(prior.get("contradictions") or 0).isdigit() else 0,
+                    int(source.get("contradictions") or 0)
+                    if str(source.get("contradictions") or 0).isdigit() else 0,
+                )
+            conflicts.append({"provider": row_key[0], "semanticType": row_key[1],
+                              "reason": "supplement_identity_rejection"})
+            continue
+        if not positive(source):
+            continue
+        # An explicit unsafe identity verdict is as binding as a contradiction
+        # counter: a higher rank cannot erase it.
+        if pos is not None and not identity_safe(prior):
             merge_samples(prior, source)
             conflicts.append({"provider": row_key[0], "semanticType": row_key[1],
-                              "reason": "prior_identity_contradiction"})
+                              "reason": "prior_identity_rejection"})
             continue
         if pos is not None and positive_rank(source) <= positive_rank(prior):
             continue
