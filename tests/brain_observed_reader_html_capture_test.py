@@ -43,7 +43,7 @@ const calls=[],causal={};
 function response(url,type,body,status=200){
  const headers={get:k=>k.toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]};
  const raw=new TextEncoder().encode(String(body));
- const stream=(mode==='streaming-oversize'&&url==='https://provider.example/r/7ffb')?
+ const stream=(mode.startsWith('streaming-')&&url==='https://provider.example/r/7ffb')?
   {getReader(){let offset=0;return {
    async read(){if(offset>=raw.length)return {done:true,value:undefined};const value=raw.subarray(offset,Math.min(raw.length,offset+4096));offset+=value.byteLength;return {done:false,value}},
    cancel(){return Promise.resolve()},releaseLock(){}
@@ -72,7 +72,9 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
    }
    const tag='<html><script src="'+(mode==='foreign'?'https://evil.example/tracker.js':'/assets/source-reader.js')+'"></script></html>';
    const html=(mode==='oversize'||mode==='streaming-oversize')?tag+'Z'.repeat(160000):
-      mode==='late-script'?'Z'.repeat(140000)+tag:tag;
+      (mode==='late-script'||mode==='streaming-late-script')?'Z'.repeat(140000)+tag:
+      mode==='streaming-medium-script'?'Z'.repeat(90000)+tag:
+      mode==='streaming-too-large-late'?'Z'.repeat(650000)+tag:tag;
    return response(url,'text/html',html);
   }
   if(url==='https://provider.example/embed/fixture')
@@ -118,7 +120,9 @@ with tempfile.TemporaryDirectory() as td:
         module = folder / (profile + ".cjs")
         module.write_text(source, encoding="utf-8")
         for mode in ("owned", "foreign", "oversize", "streaming-oversize", "late-script",
-                     "inline-embed", "inline-private", "inline-decoy", "inline-html-only"):
+                     "streaming-late-script", "streaming-medium-script",
+                     "streaming-too-large-late", "inline-embed", "inline-private",
+                     "inline-decoy", "inline-html-only"):
             result = subprocess.run(
                 ["node", str(runner_path), str(module), mode],
                 cwd=ROOT, capture_output=True, text=True, timeout=30,
@@ -142,6 +146,9 @@ with tempfile.TemporaryDirectory() as td:
     oversized = outputs["external_player_script_request_bootstrap_v1", "oversize"]
     streaming = outputs["external_player_script_request_bootstrap_v1", "streaming-oversize"]
     late = outputs["external_player_script_request_bootstrap_v1", "late-script"]
+    late_stream = outputs["external_player_script_request_bootstrap_v1", "streaming-late-script"]
+    medium_stream = outputs["external_player_script_request_bootstrap_v1", "streaming-medium-script"]
+    too_large = outputs["external_player_script_request_bootstrap_v1", "streaming-too-large-late"]
     terminal = "https://media.example/token/opaque"
     assert not any(row.get("url") == terminal for row in old["rows"]), old
     assert len([row for row in new["rows"]
@@ -149,7 +156,11 @@ with tempfile.TemporaryDirectory() as td:
     assert not any(row.get("url") == terminal for row in blocked["rows"]), blocked
     assert any(row.get("url") == terminal and row.get("isDirect") for row in oversized["rows"]), oversized
     assert any(row.get("url") == terminal and row.get("isDirect") for row in streaming["rows"]), streaming
-    assert not any(row.get("url") == terminal for row in late["rows"]), late
+    assert any(row.get("url") == terminal and row.get("isDirect") for row in late["rows"]), late
+    assert any(row.get("url") == terminal and row.get("isDirect") for row in late_stream["rows"]), late_stream
+    assert any(row.get("url") == terminal and row.get("isDirect") for row in medium_stream["rows"]), medium_stream
+    assert not any(row.get("url") == terminal for row in too_large["rows"]), too_large
+    assert late_stream["causal"].get("external_script_fetch_attempted",0)>=1,late_stream
     assert oversized["causal"].get("observed_reader_html_selected", 0) >= 1, oversized
     assert len([call for call in new["calls"]
                 if call["url"] == "https://provider.example/assets/source-reader.js"]) == 1, new
@@ -231,5 +242,6 @@ with tempfile.TemporaryDirectory() as td:
         "old_media=0 new_media=1 unlabelled_player_route=true "
         "owned_html_response_cloned=true same_origin_static_post=true "
         "cross_origin_blocked=true js_not_executed=true "
-        "native_playback=false publication=false"
+        "native_playback=false publication=false head_tail_independent=true "
+        "stream_late_script=true stream_contiguous_short=true over_budget_blocked=true"
     )
