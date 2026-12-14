@@ -1,3 +1,8 @@
+## 2026-12-14 — Video.js typed-host differential fixture refinement (CI pending)
+
+- The first fixture used a media-named /fixture-media path, and the existing generic resolver already resolved it (differential red, not product failure). Requalified to an opaque same-origin host path /c8d64b57 with no extension or media-intent lexical token, so only Video.js typed source-probe should follow it. Still requires live source-bound and native reader proof.
+- Exact generated VM test updated; generator/production bytes unchanged. No accepted repair or native playback.
+
 ## 2026-12-14 — Generated Video.js source-object hoster Lego (CI pending)
 
 - Rechecked actual Repair #49270419285: two targeted providers, 2 waves, Frenchstream adaptive and exact script-bootstrap children both generated/executed but 0 stream and 0 accepted; Anikototv no executable child; preservation gate failed with one historical-positive loss. This is a genuine failed product run, not a passing repair. Main evidence report was persisted to automation/provider-brain-repair-49270419285.json by the existing workflow.

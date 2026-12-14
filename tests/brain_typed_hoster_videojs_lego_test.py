@@ -44,13 +44,13 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
     title:"Synthetic Movie",release_date:"2020-01-01"
   }));
   if(url==="https://hoster.example/watch/fixture"){
-   const good='<script>const player = videojs("v"); player.src([{src:"https://cdn.example/fixture-media",type:"application/vnd.apple.mpegurl"}]);</script>';
-   const decoy='<script>const preview="player.src([{src:\u0027https://cdn.example/fixture-media\u0027,type:\u0027application/vnd.apple.mpegurl\u0027}])"; // player.src([{src:"https://cdn.example/fixture-media",type:"application/vnd.apple.mpegurl"}])</script>';
-   const other='<script>player.src([{src:"https://cdn.example/fixture-media",type:"application/javascript"}]);</script>';
-   const wrong='<script>player.src([{src:"https://cdn.example/S02E05/fixture-media",type:"application/vnd.apple.mpegurl"}]);</script>';
+   const good='<script>const player = videojs("v"); player.src([{src:"https://hoster.example/c8d64b57",type:"application/vnd.apple.mpegurl"}]);</script>';
+   const decoy='<script>const preview="player.src([{src:\u0027https://hoster.example/c8d64b57\u0027,type:\u0027application/vnd.apple.mpegurl\u0027}])"; // player.src([{src:"https://hoster.example/c8d64b57",type:"application/vnd.apple.mpegurl"}])</script>';
+   const other='<script>player.src([{src:"https://hoster.example/c8d64b57",type:"application/javascript"}]);</script>';
+   const wrong='<script>player.src([{src:"https://hoster.example/S02E05/c8d64b57",type:"application/vnd.apple.mpegurl"}]);</script>';
    return response(url,"text/html",mode==="decoy"?decoy:mode==="wrong-episode"?wrong:mode==="wrong-type"?other:good);
   }
-  if(url==="https://cdn.example/fixture-media" || url==="https://cdn.example/S02E05/fixture-media"){
+  if(url==="https://hoster.example/c8d64b57" || url==="https://hoster.example/S02E05/c8d64b57"){
    if(mode==="html-response")return response(url,"text/html","<html>not a media stream</html>");
    return response(url,"application/vnd.apple.mpegurl","#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\npart.ts\n#EXT-X-ENDLIST\n");
   }
@@ -83,18 +83,18 @@ with tempfile.TemporaryDirectory(prefix="niakvio-typed-hoster-") as directory:
         return json.loads(proc.stdout)
     baseline=run(old,"positive")
     positive=run(source,"positive")
-    assert not any(row.get("url")=="https://cdn.example/fixture-media" and row.get("isDirect") is True
+    assert not any(row.get("url")=="https://hoster.example/c8d64b57" and row.get("isDirect") is True
                    for row in baseline["rows"]),baseline
-    direct=[row for row in positive["rows"] if row.get("url")=="https://cdn.example/fixture-media" and row.get("isDirect") is True]
+    direct=[row for row in positive["rows"] if row.get("url")=="https://hoster.example/c8d64b57" and row.get("isDirect") is True]
     assert len(direct)==1,positive
     assert (direct[0].get("headers") or {}).get("Referer")=="https://hoster.example/watch/fixture",positive
     assert positive["causal"].get("typed_hoster_terminal_media_probed",0)>=1,positive
-    probes=[row for row in positive["calls"] if row["url"]=="https://cdn.example/fixture-media"]
+    probes=[row for row in positive["calls"] if row["url"]=="https://hoster.example/c8d64b57"]
     assert len(probes)==1 and probes[0]["method"]=="GET",positive
     for mode in ("decoy","wrong-type","wrong-episode","html-response"):
         result=run(source,mode)
-        assert not any(row.get("url","").startswith("https://cdn.example/") and row.get("isDirect") is True
+        assert not any((row.get("url","")==="https://hoster.example/c8d64b57" or row.get("url","").startswith("https://hoster.example/S02E05/")) and row.get("isDirect") is True
                        for row in result["rows"]),(mode,result)
         if mode!="html-response":
-            assert not any(row["url"].startswith("https://cdn.example/") for row in result["calls"]),(mode,result)
+            assert not any((row["url"]=="https://hoster.example/c8d64b57" or row["url"].startswith("https://hoster.example/S02E05/")) for row in result["calls"]),(mode,result)
     print("typed-host Video.js Lego: old=0 new=1 fixture; four negative controls passed; no native playback asserted")
