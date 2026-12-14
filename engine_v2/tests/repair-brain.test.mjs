@@ -183,6 +183,96 @@ assert.ok(censusPlans["published:chain-prior"].allowedProfiles.includes("adaptiv
 assert.equal(censusPlans["published:network-prior"].failureClass, "provider_transport_gap");
 assert.ok(censusPlans["published:network-prior"].allowedProfiles.includes("adaptive_runtime_recovery"));
 
+ 
+// Executed Fast #49398786431: Anikototv and Anime-Sama were ROUTE PROVEN
+// but planner returned unknown_failure/allowedProfiles=[] after a successful
+// detail/episode observation with no terminal result. A current depth floor
+// must yield an executable *diagnostic hypothesis*, never playback authority.
+// Independent error and identity classifications still outrank the prior.
+const unclassifiedRoutePayload = {
+  ...censusPayload,
+  items: [
+    {
+      key: "published:route-detail-unclassified",
+      candidate: {
+        canonical_id: "route-detail-unclassified",
+        metadata: { supportedTypes: ["anime"] },
+        censusPrior: { status: "ROUTE PROVEN", knowledgeRole: "monotonic-diagnostic-prior-only" },
+      },
+      result: {
+        status: "runtime_error",
+        evidence: { streams_playable: 0, streams_returned: 0 },
+        tests: [{ status: "runtime_error", fixture: { mediaType: "anime", category: "anime" },
+          network_observations: [{ stage: "detail", status: 200, infrastructure: false }] }],
+      },
+      state: {},
+    },
+    {
+      key: "published:route-episode-unclassified",
+      candidate: {
+        canonical_id: "route-episode-unclassified",
+        metadata: { supportedTypes: ["tv"] },
+        censusPrior: { status: "ROUTE PROVEN", knowledgeRole: "monotonic-diagnostic-prior-only" },
+      },
+      result: {
+        status: "runtime_error",
+        evidence: { streams_playable: 0, streams_returned: 0 },
+        tests: [{ status: "runtime_error", fixture: { mediaType: "tv", category: "tv" },
+          network_observations: [{ stage: "episode", status: 200, infrastructure: false }] }],
+      },
+      state: {},
+    },
+    {
+      key: "published:no-prior-unclassified",
+      candidate: {
+        canonical_id: "no-prior-unclassified",
+        metadata: { supportedTypes: ["anime"] },
+      },
+      result: {
+        status: "runtime_error",
+        evidence: { streams_playable: 0, streams_returned: 0 },
+        tests: [{ status: "runtime_error", fixture: { mediaType: "anime" },
+          network_observations: [{ stage: "detail", status: 200, infrastructure: false }] }],
+      },
+      state: {},
+    },
+    {
+      key: "published:route-identity-contradiction",
+      candidate: {
+        canonical_id: "route-identity-contradiction",
+        metadata: { supportedTypes: ["anime"] },
+        censusPrior: { status: "ROUTE PROVEN", knowledgeRole: "monotonic-diagnostic-prior-only" },
+      },
+      result: {
+        status: "runtime_error",
+        evidence: { streams_playable: 0, streams_returned: 0, identity_contradiction_count: 1 },
+        tests: [{ status: "runtime_error", fixture: { mediaType: "anime" },
+          network_observations: [{ stage: "detail", status: 200, infrastructure: false }] }],
+      },
+      state: {},
+    },
+  ],
+};
+const unclassifiedRun = spawnSync(process.execPath, [planner], {
+  input: JSON.stringify(unclassifiedRoutePayload), encoding: "utf8",
+});
+assert.equal(unclassifiedRun.status, 0, unclassifiedRun.stderr);
+const unclassified = JSON.parse(unclassifiedRun.stdout).plans;
+for (const id of ["route-detail-unclassified", "route-episode-unclassified"]) {
+  const resolved = unclassified["published:" + id];
+  assert.equal(resolved.failureClass, "route_proven_gap", id);
+  assert.equal(resolved.derivedFailureClass, "route_proven_gap", id);
+  assert.equal(resolved.censusPriorApplied, true, id);
+  assert.equal(resolved.action, "probe-targeted-repair", id);
+  assert.ok(resolved.allowedProfiles.includes("adaptive_runtime_recovery"), id);
+}
+assert.equal(unclassified["published:no-prior-unclassified"].failureClass, "unknown_failure");
+assert.equal(unclassified["published:no-prior-unclassified"].action, "collect-more-evidence");
+assert.deepEqual(unclassified["published:no-prior-unclassified"].allowedProfiles, []);
+assert.equal(unclassified["published:route-identity-contradiction"].failureClass, "identity_mismatch");
+assert.deepEqual(unclassified["published:route-identity-contradiction"].allowedProfiles, []);
+
+
 const variantPriorPayload = {
   mode: "learning",
   policy: dirtyPayload.policy,

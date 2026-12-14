@@ -2443,10 +2443,23 @@ function applyCensusPrior(rawEvidence, candidate) {
 
   if (status === "CHAIN REACHED") {
     // Census is a floor, never a ceiling. Once the current bytes reproduce the
-    // historical player depth, let fresher causal evidence (for example
-    // media_extraction_gap) drive the next repair instead of pinning the
-    // provider forever to chain_terminal_gap.
-    if (pipelineStageRank(currentStage) >= pipelineStageRank("player")) return evidence;
+    // historical player depth, let fresher causal evidence drive the next
+    // repair instead of pinning it forever to chain_terminal_gap.
+    if (pipelineStageRank(currentStage) >= pipelineStageRank("player")) {
+      // Real Fast #49398786431 demonstrated unknown_failure + zero authorized
+      // experiments despite a later player/route frontier. A stage observation
+      // is diagnostic depth, NOT playable media or identity proof. When the
+      // current classification itself is unknown, name the missing terminal
+      // capability instead of silently abandoning the executable plan.
+      if (currentFailure === "unknown_failure") {
+        return withPrior(
+          "media_extraction_gap",
+          currentStage,
+          "observed_player_but_unclassified_terminal_gap",
+        );
+      }
+      return evidence;
+    }
     return withPrior(
       "chain_terminal_gap",
       "player",
@@ -2454,7 +2467,17 @@ function applyCensusPrior(rawEvidence, candidate) {
     );
   }
   if (status === "ROUTE PROVEN") {
-    if (pipelineStageRank(currentStage) >= pipelineStageRank("detail")) return evidence;
+    if (pipelineStageRank(currentStage) >= pipelineStageRank("detail")) {
+      if (currentFailure === "unknown_failure") {
+        return withPrior(
+          pipelineStageRank(currentStage) >= pipelineStageRank("player")
+            ? "media_extraction_gap" : "route_proven_gap",
+          currentStage,
+          "observed_route_but_unclassified_terminal_gap",
+        );
+      }
+      return evidence;
+    }
     return withPrior(
       "route_proven_gap",
       "detail",
