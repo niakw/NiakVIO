@@ -2,9 +2,14 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
+# This test loads the production renderer with spec_from_file_location.
+# Python does not add that module's directory to sys.path, so its sibling
+# census_media_observation_history import failed before any WAF diagnostic ran.
+sys.path.insert(0, str(ROOT / "scripts"))
 
 spec=importlib.util.spec_from_file_location("merge_residential", ROOT/"scripts/merge_waf_network_profiles.py")
 assert spec and spec.loader
