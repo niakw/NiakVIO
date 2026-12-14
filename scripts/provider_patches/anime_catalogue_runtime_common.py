@@ -27,7 +27,7 @@ WRAPPER = r'''
     if(Array.isArray(alt))for(var i=0;i<alt.length;i++)out.push(alt[i]&&(alt[i].title||alt[i].name));
     return uniq(out).slice(0,6)
   }
-  function requestMeta(args){
+  async function requestMeta(args){
     var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};
     try{ctx=g&&g.__nuvioMediaContext||{}}catch(_e){}
     var md=mdRow((obj&&(obj.tmdbMetadata||obj.tmdb_metadata||obj.metadata))||ctx.tmdbMetadata||null);
@@ -39,7 +39,32 @@ WRAPPER = r'''
     if(rawSeason==null||rawEpisode==null||s(rawSeason)===""||s(rawEpisode)==="")return null;
     var season=Number(rawSeason),episode=Number(rawEpisode);
     if(!Number.isInteger(season)||season<0||season>1000||!Number.isInteger(episode)||episode<1||episode>10000)return null;
-    var aliases=aliasesFrom(md);if(!aliases.length)return null;
+    var aliases=aliasesFrom(md);
+    /* NIAKVIO_ANIME_CATALOGUE_NATIVE_CORE_METADATA_V1
+       Official NuvioTV calls getStreams(tmdbId,type,season,episode) without
+       Node's __nuvioMediaContext. Reuse Core's authenticated TMDB capability;
+       never accept a caller-supplied title or invent a show/episode identity.
+       Enriched Node context remains the first, source-exact fast path. */
+    if(!aliases.length){
+      var rawId=s((obj&&(obj.tmdbId||obj.tmdb_id||obj.id))
+        ||(typeof first==="string"||typeof first==="number"?first:"")||ctx.tmdbId)
+        .replace(/^tmdb:/i,"");
+      if(!/^\\d{1,12}$/.test(rawId))return null;
+      try{
+        var coreGet=g&&g.__nuvioCoreGetTmdbDataV1;
+        if(typeof coreGet!=="function")return null;
+        var coreResult=await coreGet({
+          tmdbId:rawId,mediaType:"anime",tmdbNamespace:"tv",
+          season:season,episode:episode
+        });
+        if(!coreResult||coreResult.state!=="ok"
+          ||s(coreResult.tmdbId)!==rawId
+          ||coreResult.tmdbNamespace!=="tv")return null;
+        md=mdRow(coreResult);
+      }catch(_coreError){return null}
+      aliases=aliasesFrom(md);
+      if(!aliases.length)return null;
+    }
     var seasonCounts={};if(Array.isArray(md.seasons)){for(var i=0;i<md.seasons.length;i++){var row=md.seasons[i]||{},sn=Number(row.season_number),ec=Number(row.episode_count);if(sn>0&&ec>0)seasonCounts[sn]=ec}}
     return {aliases:aliases,title:aliases[0],season:season,episode:episode,seasonCounts:seasonCounts,type:"tv"}
   }
@@ -203,7 +228,7 @@ WRAPPER = r'''
     if(!ep||ep.id==null)return [];var u=c.base+"/playback/"+encodeURIComponent(String(ep.id))+"/manifest.mpd",quality="HD",mpd=await text(u,"application/dash+xml,text/xml,*/*"),re=/height=["'](\d+)["']/g,m,max=0;while((m=re.exec(mpd))){var h=Number(m[1]);if(h>max)max=h}if(max)quality=String(max)+"p";return [stream(u,c.name+" [VOSTFR]","VOSTFR",quality,"dash",{"Origin":c.base})]
   }
 
-  async function resolve(args){var meta=requestMeta(args);if(!meta)return [];if(c.mode==="neko_wp")return await neko(meta);if(c.mode==="catalogue_json_seasons_v1")return await catalogueJsonSeasons(meta);if(c.mode==="fullanime_php")return await fullanime(meta);if(c.mode==="animevost_api")return await animevost(meta);if(c.mode==="waveanime_api")return await wave(meta);return []}
+  async function resolve(args){var meta=await requestMeta(args);if(!meta)return [];if(c.mode==="neko_wp")return await neko(meta);if(c.mode==="catalogue_json_seasons_v1")return await catalogueJsonSeasons(meta);if(c.mode==="fullanime_php")return await fullanime(meta);if(c.mode==="animevost_api")return await animevost(meta);if(c.mode==="waveanime_api")return await wave(meta);return []}
   function install(container,key){if(!container||typeof container[key]!=="function"||container[key].__niakvioAnimeCatalogueRuntimeV1)return false;var wrapped=async function(){try{return await resolve(arguments)}catch(_e){return []}};wrapped.__niakvioAnimeCatalogueRuntimeV1=true;container[key]=wrapped;return true}
   var installed=false;try{if(typeof module!=="undefined"&&module.exports)installed=install(module.exports,"getStreams")||installed}catch(_e){}try{if(g&&typeof g.getStreams==="function"){if(installed&&typeof module!=="undefined"&&module.exports)g.getStreams=module.exports.getStreams;else install(g,"getStreams")}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
