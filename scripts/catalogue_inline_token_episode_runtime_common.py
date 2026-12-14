@@ -44,6 +44,28 @@ async function inlineCatalogueSlugs(base, query) {
   return out;
 }
 
+/* NIAKVIO_CATALOGUE_INLINE_SOURCE_TITLE_SCANNER_V2
+   Source-title evidence is visible text, never a tag attribute or UI label.
+   A tag with a quoted '>' is not an end tag; malformed markup fails closed. */
+function inlineSourceTitleText(value) {
+  var src=txt(value),out="",inside=false,quote="";
+  if(src.length>1200)return "";
+  for(var i=0;i<src.length;i++){
+    var ch=src.charAt(i);
+    if(inside){
+      if(quote){if(ch===quote)quote=""}
+      else if(ch==='"'||ch==="'")quote=ch;
+      else if(ch===">"){inside=false;out+=" "}
+    }else if(ch==="<"){
+      var next=src.charAt(i+1);
+      if(!/[A-Za-z/!]/.test(next))return "";
+      inside=true;out+=" ";
+    }else out+=ch;
+  }
+  if(inside)return "";
+  return txt(out).replace(/&(?:amp|nbsp|quot);/gi," ").replace(/\s+/g," ").trim();
+}
+
 async function inlineEpisodeSources(base, catalogueSlug, lang, q, requestedTitles) {
   if(q.type==="movie"||!/^[a-z0-9][a-z0-9-]{0,180}$/i.test(txt(catalogueSlug)))return [];
   if(!Number.isInteger(q.season)||q.season<0||!Number.isInteger(q.episode)||q.episode<1)return [];
@@ -71,7 +93,7 @@ async function inlineEpisodeSources(base, catalogueSlug, lang, q, requestedTitle
   var h1=/<h1\b[^>]*>([\s\S]{1,700}?)<\/h1>/i.exec(html);
   if(!h1)return [];
   // The actual title must be source-owned, NOT copied from request metadata.
-  var sourceTitle=txt(h1[1].replace(/<[^>]*>/g," ").replace(/&(?:amp|nbsp|quot);/gi," ")).replace(/\s+/g," ").trim();
+  var sourceTitle=inlineSourceTitleText(h1[1]);
   var titleSlug=slug(sourceTitle.replace(/\s*[-|—]\s*(?:saison|season)\s*\d{1,3}\s*$/i,""));
   if(!(requestedTitles||[]).some(function(v){return slug(v).length>=6&&slug(v)===titleSlug}))return [];
   var scripts="",scriptRe=/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi,scriptMatch,count=0;

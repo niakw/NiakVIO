@@ -21,6 +21,7 @@ BASE_SOURCE_PATHS = (
     ROOT / "scripts/provider_patches/voiranime_anime_runtime_v2.py",
     ROOT / "scripts/provider_patches/dle_anime_runtime_v1.py",
     ROOT / "scripts/provider_patches/neko_sama_runtime_v1.py",
+    ROOT / "scripts/catalogue_inline_token_episode_runtime_common.py",
 )
 
 
@@ -91,6 +92,7 @@ def main() -> int:
     voiranime_source = SOURCE_PATHS[8].read_text(encoding="utf-8")
     dle_source = SOURCE_PATHS[9].read_text(encoding="utf-8")
     neko_source = SOURCE_PATHS[10].read_text(encoding="utf-8")
+    inline_source = SOURCE_PATHS[11].read_text(encoding="utf-8")
     if "function _htmlVisibleText(value)" not in base_source:
         failures.append("provider_base_store.py: missing deterministic HTML text scanner")
     if "function plainHtml(v)" not in alias_source:
@@ -107,6 +109,9 @@ def main() -> int:
         failures.append("dle_anime_runtime_v1.py: missing deterministic HTML text scanner")
     if 'function nekoVisibleText(v){var src=String(v==null?"":v)' not in neko_source:
         failures.append("neko_sama_runtime_v1.py: missing deterministic HTML text scanner")
+
+    if "function inlineSourceTitleText(value)" not in inline_source:
+        failures.append("catalogue_inline_token_episode_runtime_common.py: deterministic H1 source scanner missing")
 
     checked = 0
     if args.published:

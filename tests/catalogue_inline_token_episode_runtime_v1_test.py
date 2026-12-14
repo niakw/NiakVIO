@@ -19,6 +19,8 @@ generated=anime.apply(
  model)
 marker="NIAKVIO_CATALOGUE_INLINE_TOKEN_EPISODE_FAMILY_V1"
 assert generated.count(marker)==1
+assert "NIAKVIO_CATALOGUE_INLINE_SOURCE_TITLE_SCANNER_V2" in generated
+assert "replace(/<[^>]*>/g" not in generated
 assert "INLINE_EPISODE_SCRIPT_PLACEHOLDER" not in generated
 oldCall='if(q.type!=="movie")rows=await inlineEpisodeSources(base,s,language,q,expectedTitles);'
 assert generated.count(oldCall)==1
@@ -30,7 +32,11 @@ const source=fs.readFileSync(process.argv[2],'utf8');
 const mode=process.argv[3],requestedEpisode=Number(process.argv[4]||2);
 const calls=[],base='https://animes-sama.fr';
 const payload = '<script>var eps1=["lien:A1","lien:A2"]; var eps2=["lien:B1","lien:B2"]; var eps3=["","lien:C2"]; var epsJeton="PRIVATE_JETON_FIXTURE";</script>';
-const title=mode==='wrong-title'?'One Piece':'Jujutsu Kaisen';
+const title=mode==='wrong-title'?'One Piece':
+ mode==='nested-title'?'Jujutsu <span>Kaisen</span>':
+ mode==='attribute-title'?'<span title="Jujutsu Kaisen">One Piece</span>':
+ mode==='malformed-title'?'Jujutsu <span title="unterminated>Kaisen':
+ 'Jujutsu Kaisen';
 const html='<html><h1>'+title+'</h1>'+payload+'</html>';
 const respond=(url,body,ok=true,kind='text/html')=>({ok,status:ok?200:404,url,
  headers:{get:()=>kind},text:async()=>body,json:async()=>JSON.parse(body)});
@@ -102,9 +108,11 @@ with tempfile.TemporaryDirectory(prefix="inline-episode-lego-") as directory:
         noResult=replay(source,mode)
         assert not noResult["urls"],(mode,noResult)
 
+    nested=replay(source,"nested-title")
+    assert nested["apiIds"]==["A2","B2","C2"] and len(nested["urls"])==3,nested
     assert replay(source,"positive",1)["apiIds"]==["A1","B1"]
     assert replay(source,"positive",3)["apiCount"]==0
-    for mode in ("wrong-title","no-jeton","empty-html","api-403","private-player"):
+    for mode in ("wrong-title","attribute-title","malformed-title","no-jeton","empty-html","api-403","private-player"):
         negative=replay(source,mode)
         assert not negative["urls"],(mode,negative)
     print("INLINE_EPISODE_LEGO_V1 baseline=0 direct=3 search_cards=3 E2 slots E1=2 E3=0 eight negatives; compiled managed JS; terminal stub only; no native playback")
