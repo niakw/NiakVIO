@@ -1135,6 +1135,39 @@
         "repo-history"
       ],
       "lesson": "Prevalidate typed source grammar against the family contract and return the rejected grammar to the single model correction. Once a contract-valid grammar fails the trusted materialized oracle, treat it as a Brain compiler defect instead of spending more model retries."
+    },
+    {
+      "id": "hist-2026-12-14-source-owned-api-catalogue-episode-identity",
+      "firstObserved": "2026-12-14",
+      "providers": [
+        "purstream"
+      ],
+      "symptomFamilies": [
+        "playable_media_identity_unknown",
+        "insufficient_identity_metadata",
+        "source_owned_catalogue_fields_dropped",
+        "episodic_media_identity_terminal_url"
+      ],
+      "failureClass": "content_identity_gap",
+      "solutionClass": "source_owned_api_recipe_coordinate_preservation_v22",
+      "transferableSignals": [
+        "Exact Fast Repair source-pinned run 49287063542 vs 49283290866: Purstream tv S01E01 playable_unverified -> playable_verified after shared ProviderBase V22; both source HLS paths returned HTTP 200.",
+        "Before: content identity unknown with insufficient_identity_metadata despite HLS segments. After: identity_reason=provider_source_coordinate, source catalogue title/year + server S/E media URL agreed.",
+        "Source bug: _resolveApiRecipe selected a catalogue row through _recipeScore but retained only id/base, discarding the provider-owned title/year before returning _streams.",
+        "Family remedy: propagate selected response title/year; attach existing managed source-coordinate proof only when server-supplied final media path contains exact numeric TMDB and explicit season/episode.",
+        "Generated JS differential: old title evidence missing -> new source-owned identity present; seven negative paths deny wrong title/year/id/season/episode/generic URL.",
+        "Purstream movie was already playable_verified via fixture-duration, not a new identity-repair result. NuvioTV-native terminal visual playback was not checked."
+      ],
+      "avoid": [
+        "Creating source authority from the requested TMDB title or a generic display label.",
+        "Treating media HTTP 200, HLS segment 206, duration match alone, or a request URL as proof that the right episode was decoded.",
+        "Copying source title/year without exact selected catalogue row, verified media path coordinates, or without negative adjacent-episode tests.",
+        "Promoting this historical TestBench positive to native Android TV FULL OK or production approval without native frame+identity join."
+      ],
+      "evidence": [
+        "repo-history"
+      ],
+      "lesson": "A provider-owned API catalogue result may select the correct work but lose its title/year as the resolver reduces it to id/base. Preserve independently returned title/year through shared Core and match exact TMDB/S/E coordinates on the terminal server-returned path before emitting source-coordinate provenance. The source-pinned Purstream S01E01 TestBench changed from playable_unverified to playable_verified with no additional stream fabricated. Keep generic URLs, wrong title/year and adjacent episodes fail-closed. Native reader playback remains unverified."
     }
   ]
 }
