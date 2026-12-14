@@ -371,12 +371,17 @@ PY
       --runtime-status "$RUNTIME_STATUS" | tee -a "$LOG"
   fi
   IDENTITY_JOIN_STATUS=0
+  IDENTITY_CANDIDATE_ARGS=()
+  if [[ -n "${NIAKVIO_NATIVE_CANDIDATE_SHA256:-}" ]]; then
+    IDENTITY_CANDIDATE_ARGS+=(--candidate-sha256 "$NIAKVIO_NATIVE_CANDIDATE_SHA256")
+  fi
   if [[ -s "$IDENTITY_SIDECAR_FILE" ]]; then
     # The Brain reads fixture LOGS, not job-console stdout. Keep the emitted
     # allowlisted causal verdict and preserve BOTH process exit codes.
     node "$IDENTITY_PLAYBACK_GATE" \
       --sidecar "$IDENTITY_SIDECAR_FILE" --log "$LOG" --client tv \
       --provider "$TARGET_PROVIDER" --fixture "$fixture" --source-sha "$SOURCE_SHA" \
+      "${IDENTITY_CANDIDATE_ARGS[@]}" \
       2>&1 | tee -a "$LOG"
     identity_join_pipe=("${PIPESTATUS[@]}")
     IDENTITY_JOIN_STATUS="${identity_join_pipe[0]}"
