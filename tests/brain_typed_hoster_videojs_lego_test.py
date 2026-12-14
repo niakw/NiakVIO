@@ -93,7 +93,7 @@ with tempfile.TemporaryDirectory(prefix="niakvio-typed-hoster-") as directory:
     assert len(probes)==1 and probes[0]["method"]=="GET",positive
     for mode in ("decoy","wrong-type","wrong-episode","html-response"):
         result=run(source,mode)
-        assert not any((row.get("url","")==="https://hoster.example/c8d64b57" or row.get("url","").startswith("https://hoster.example/S02E05/")) and row.get("isDirect") is True
+        assert not any((row.get("url","")=="https://hoster.example/c8d64b57" or row.get("url","").startswith("https://hoster.example/S02E05/")) and row.get("isDirect") is True
                        for row in result["rows"]),(mode,result)
         if mode!="html-response":
             assert not any((row["url"]=="https://hoster.example/c8d64b57" or row["url"].startswith("https://hoster.example/S02E05/")) for row in result["calls"]),(mode,result)
