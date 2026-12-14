@@ -512,27 +512,43 @@ else
    inspect the same first 128 KiB that the worker's responseStructure sees.
    Do not evaluate remote scripts, persist response bodies or consume the
    original response stream. Stream reading is bounded even for huge pages. */
-async function observedReaderHtmlPrefix(response){
- var clone=response.clone(),limit=131072;
+async /* NIAKVIO_OBSERVED_READER_INDEPENDENT_TAIL_SAMPLES_V1
+   The structure observer checks both HTML head/tail. The executable reader
+   must have the same bounded opportunity to inspect late script src tags.
+   Independent fragments NEVER get concatenated: doing so could fabricate
+   tags/imports across an unobserved gap. No address or HTML is persisted. */
+async function observedReaderHtmlSamples(response){
+ var clone=response.clone(),headLimit=65536,tailLimit=65536,readCap=524288;
  if(clone.body&&typeof clone.body.getReader==="function"&&typeof TextDecoder==="function"){
-  var reader=clone.body.getReader(),decoder=new TextDecoder(),out="",bytes=0;
+  var reader=clone.body.getReader(),decoder=new TextDecoder(),head="",tail="",chars=0,bytes=0,complete=false;
   try{
-   while(bytes<limit){
-    var part=await reader.read();if(!part||part.done)break;
+   while(bytes<readCap){
+    var part=await reader.read();
+    if(!part||part.done){complete=true;break}
     var chunk=part.value;if(!chunk||!chunk.byteLength)continue;
-    var take=Math.min(chunk.byteLength,limit-bytes);
-    out+=decoder.decode(chunk.subarray(0,take),{stream:true});
-    bytes+=take;
+    var take=Math.min(chunk.byteLength,readCap-bytes);
+    var piece=decoder.decode(chunk.subarray(0,take),{stream:true});
+    bytes+=take;chars+=piece.length;
+    if(head.length<headLimit)head+=(piece.slice(0,headLimit-head.length));
+    tail=(tail+piece).slice(-tailLimit);
     if(take<chunk.byteLength)break;
    }
-   out+=decoder.decode();
+   if(complete){
+    var last=decoder.decode();chars+=last.length;
+    if(head.length<headLimit)head+=last.slice(0,headLimit-head.length);
+    tail=(tail+last).slice(-tailLimit);
+   }
   }finally{
    try{var cancelled=reader.cancel();if(cancelled&&typeof cancelled.catch==="function")cancelled.catch(function(){})}catch(_e){}
    try{reader.releaseLock()}catch(_e){}
   }
-  return out;
+  if(!complete)return[head];
+  return chars>131072?[head,tail]:chars<=headLimit?[head]:[head,tail];
  }
- var text=await clone.text();return typeof text==="string"?text.slice(0,limit):""
+ var body=await clone.text();
+ if(typeof body!=="string")return[];
+ if(body.length>readCap)return[body.slice(0,headLimit)];
+ return body.length>131072?[body.slice(0,headLimit),body.slice(-tailLimit)]:[body];
 }
 /* Separate ephemeral navigational player trust from provider ownership:
    a provider-owned Referer and explicit player path may authorize bounded
@@ -647,9 +663,11 @@ if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="func
   if((observedReaderHtmlOwned(observedUrl,requestRef)||observedReaderHtmlProviderRefAnchored(observedUrl,requestRef))&&!observedReaderHtmlSeen[observedUrl]&&
      (!observedType||/(?:text\/html|application\/xhtml\+xml|text\/plain)/i.test(observedType))){
     observedReaderHtmlInspected++;
-   var observedText=await observedReaderHtmlPrefix(response);
+   var observedTexts=await observedReaderHtmlSamples(response),observedAccepted=false;
+   for(var oi=0;oi<observedTexts.length&&oi<2;oi++){
+   var observedText=observedTexts[oi];
    if(typeof observedText==="string"&&observedText.length<=131072&&/<script\b/i.test(observedText)&&observedReaderHtmlOwned(observedUrl,requestRef,observedText)){
-    observedReaderHtmlSeen[observedUrl]=1;
+    observedAccepted=true;
     
     /* NIAKVIO_OBSERVED_READER_PAGE_PRIORITY_V1:
        Keep just the three strongest same-origin HTML response documents.
@@ -671,6 +689,8 @@ if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="func
     observedReaderHtml.sort(function(a,b){return b.score-a.score});
     if(observedReaderHtml.length>3)observedReaderHtml.pop();
    }
+   }
+   if(observedAccepted)observedReaderHtmlSeen[observedUrl]=1;
   }
  }catch(_e){}
 }

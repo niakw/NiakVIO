@@ -52,7 +52,7 @@ function response(url,type,body,status=200){
   clone(){return response(url,type,body,status)}};
 }
 const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortController,
- setTimeout,clearTimeout,__omitRef:mode==='no-ref',
+ setTimeout,clearTimeout,__omitRef:mode==='no-ref'||mode==='tail-no-ref',
  fetch:async(input,init={})=>{
   const url=String(input),method=String(init.method||'GET'),body=String(init.body||'');
   calls.push({url,method,body});
@@ -62,6 +62,9 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
    let script=mode==='foreign-script'?'https://evil.example/reader.js':
       mode==='generic'?'https://player.example/assets/main.js':
       'https://player.example/assets/player-reader.js';
+   if(mode.startsWith('tail-'))return response(url,'text/html',
+      '<html><script>const noExternalSource=1;</script>'+ ' '.repeat(150000) +
+      '<script src="'+(mode==='tail-foreign'?'https://evil.example/reader.js':'/assets/player-reader.js')+'"></script></html>');
    return response(url,'text/html','<html><script src="'+script+'"></script></html>');
   }
   if(url==='https://player.example/assets/player-reader.js')return response(url,'application/javascript',
@@ -106,7 +109,7 @@ with tempfile.TemporaryDirectory() as td:
         assert "fixture-video" not in source
         target=folder/(profile+".cjs")
         target.write_text(source,encoding="utf-8")
-        for mode in ("attested","no-ref","foreign-script","generic"):
+        for mode in ("attested","no-ref","foreign-script","generic","tail-attested","tail-no-ref","tail-foreign"):
             completed=subprocess.run(
                 ["node",str(runner_path),str(target),mode],
                 cwd=ROOT,encoding="utf-8",text=True,capture_output=True,timeout=30,
@@ -122,7 +125,13 @@ with tempfile.TemporaryDirectory() as td:
     assert new["causal"].get("external_script_request_executed",0)>=1,new
     post=[c for c in new["calls"] if c["url"]=="https://player.example/api/source"]
     assert len(post)==1 and post[0]["method"]=="POST" and post[0]["body"]=='{"media":"fixture-video"}',post
-    for mode in ("no-ref","foreign-script","generic"):
+    tail = outputs["external_player_script_request_bootstrap_v1", "tail-attested"]
+    old_tail = outputs["document_request_contract_mining_v2", "tail-attested"]
+    assert not any(row.get("url")==terminal for row in old_tail["rows"]),old_tail
+    assert len([row for row in tail["rows"] if row.get("url")==terminal and row.get("isDirect")])==1,tail
+    assert tail["causal"].get("external_script_fetch_attempted",0)>=1,tail
+    assert tail["causal"].get("external_script_request_executed",0)>=1,tail
+    for mode in ("no-ref","foreign-script","generic","tail-no-ref","tail-foreign"):
         negative=outputs["external_player_script_request_bootstrap_v1",mode]
         assert not any(row.get("url")==terminal for row in negative["rows"]),(mode,negative)
     assert not any(c["url"].startswith("https://evil.example") or "/login" in c["url"]
@@ -132,5 +141,6 @@ with tempfile.TemporaryDirectory() as td:
         "old_media=0 new_media=1 real_referer_required=true "
         "third_party_opaque_path=true source_script_same_origin=true "
         "generic_script_denied=true cross_origin_script_denied=true "
-        "remote_js_execution=false publication=false native_playback=false"
+        "remote_js_execution=false publication=false native_playback=false "
+        "independent_head_tail=true late_script_executed=true foreign_tail_denied=true"
     )
