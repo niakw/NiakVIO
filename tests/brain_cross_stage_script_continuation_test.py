@@ -58,6 +58,11 @@ families=[
 ]
 for provider,previous,rank,request_count,script_count,script_resources in families:
     entry=executed_script(provider,previous,rank,request_count,script_count,script_resources)
+    inline_import=copy.deepcopy(entry)
+    inline_import["networkExecutionSummary"]["playerScriptResourceLocations"]=["inline_import"]
+    inline_decision=mod.player_response_followup([inline_import],provider)
+    assert inline_decision and inline_decision["profile"]=="player_response_continuation_v1",inline_decision
+    assert inline_decision["proofAuthority"] is False
     decision=mod.player_response_followup([entry],provider)
     assert decision is not None,provider
     assert decision["profile"]=="player_response_continuation_v1",decision
@@ -102,6 +107,26 @@ for provider,previous,rank,request_count,script_count,script_resources in famili
     invalid=copy.deepcopy(entry)
     invalid["networkExecutionDelta"]["parentDeepestStage"]="player"
     assert mod.player_response_followup([invalid],provider) is None
+inline_only=executed_script("inline-origin","episode",2,20,0,4)
+inline_only["profile"]="search_contract_inference_v1"
+inline_only["failureClass"]="chain_terminal_gap"
+inline_only["networkExecutionSummary"].update({
+    "statusBuckets":{"2xx":19,"4xx":0},"networkFailureCount":0,
+    "playerResponseKinds":["html"],"playerScriptResourceLocations":["inline_import"],
+})
+inline_only["networkExecutionDelta"].update({
+    "providerRequestDelta":15,"successfulProviderRequestDelta":14,
+    "statusBucketDelta":{"2xx":14,"4xx":0},"playerScriptResourceDelta":4,
+})
+choice=mod.player_response_followup([inline_only],"inline-origin")
+assert choice and choice["profile"]=="external_player_script_request_bootstrap_v1",choice
+assert choice["proofAuthority"] is False and choice["publicationAuthority"] is False
+for locations,origins in (([],["same_origin"]),(["inline_import"],["cross_origin"])):
+    invalid=copy.deepcopy(inline_only)
+    invalid["networkExecutionSummary"]["playerScriptResourceLocations"]=locations
+    invalid["networkExecutionSummary"]["playerScriptResourceOrigins"]=origins
+    disallowed=mod.player_response_followup([invalid],"inline-origin")
+    assert not disallowed or disallowed["profile"]!="external_player_script_request_bootstrap_v1",disallowed
 print("BRAIN_CROSS_STAGE_SCRIPT_CONTINUATION_OK real_family_shapes=2 "
       "poisoned_controls=34 source_scoped=true no_url_leak=true "
       "playback_certified=false provider_repairs=0")

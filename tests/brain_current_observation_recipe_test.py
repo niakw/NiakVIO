@@ -248,7 +248,7 @@ source = generator.apply(
 )
 runner = r"""
 const vm=require('vm');
-const src=process.argv[2],calls=[];
+const src=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function H(type){return {get:(key)=>{key=String(key).toLowerCase();if(key==='content-type')return type;if(key==='content-disposition')return null;if(key==='set-cookie')return null;return null},getSetCookie:()=>[]}}
 function R(url,type,body,status=200){return {ok:status>=200&&status<300,status,url,headers:H(type),text:async()=>String(body||''),json:async()=>JSON.parse(String(body||'{}'))}}
 const sandbox={
@@ -287,8 +287,10 @@ import tempfile
 with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "bound-chain.cjs"
     path.write_text(runner, encoding="utf-8")
+    source_path = Path(directory) / "generated-provider.cjs"
+    source_path.write_text(source, encoding="utf-8")
     completed = subprocess.run(
-        ["node", str(path), source],
+        ["node", str(path), str(source_path)],
         cwd=ROOT,
         capture_output=True,
         text=True,

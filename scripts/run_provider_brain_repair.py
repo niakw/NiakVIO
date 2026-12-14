@@ -258,7 +258,7 @@ def attach_cross_wave_player_script_followups(
                 or event.get("explorationOnly") is not True
                 or not isinstance(network, dict) or not isinstance(delta, dict)
                 or network.get("deepestStage") != "player"
-                or "src_attribute" not in (network.get("playerScriptResourceLocations") or [])
+                or not {"src_attribute", "inline_import"} & set(network.get("playerScriptResourceLocations") or [])
                 or "same_origin" not in (network.get("playerScriptResourceOrigins") or [])
                 or type(network.get("externalScriptBootstrapRequestCount")) is not int
                 or network["externalScriptBootstrapRequestCount"] != 0

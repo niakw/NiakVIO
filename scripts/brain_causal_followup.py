@@ -299,7 +299,7 @@ def _external_script_continuation_followup(
             continue
         if "same_origin" not in set(summary.get("playerScriptResourceOrigins") or []):
             continue
-        if "src_attribute" not in set(summary.get("playerScriptResourceLocations") or []):
+        if not {"src_attribute", "inline_import"} & set(summary.get("playerScriptResourceLocations") or []):
             continue
         fetched = _bounded_int(summary.get("externalScriptBootstrapRequestCount"))
         fetched_delta = _bounded_int(delta.get("externalScriptBootstrapRequestDelta"))
@@ -440,10 +440,10 @@ def player_response_followup(
                 str(x or "").casefold()
                 for x in summary.get("playerScriptResourceOrigins") or []
             }
-            and "src_attribute" in {
+            and bool({"src_attribute", "inline_import"} & {
                 str(x or "").casefold()
                 for x in summary.get("playerScriptResourceLocations") or []
-            }
+            })
             and _bounded_int(delta.get("playerScriptResourceDelta")) > 0
             and _bounded_int(summary.get("externalScriptBootstrapRequestCount")) == 0
             and _bounded_int(delta.get("externalScriptBootstrapRequestDelta")) == 0

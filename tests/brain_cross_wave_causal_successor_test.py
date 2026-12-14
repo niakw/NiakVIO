@@ -198,6 +198,19 @@ with tempfile.TemporaryDirectory() as tmp:
     assert HINT["sourcePostExhaustionStrategyProfile"] == SOURCE
     from brain_causal_followup import sanitize_followup_metadata
     assert sanitize_followup_metadata(HINT)["sourcePostExhaustionStrategyProfile"] == SOURCE
+    # Inline-only exact child: generated/executed parent provenance is mandatory.
+    inline_captured = seed(Path(tmp) / "inline-import")
+    inline_event=inline_captured[PROVIDER]["candidate"]["brain_exploration_history"][0]
+    inline_event["network_execution"]["playerScriptResourceLocations"]=["inline_import"]
+    inline_event["source_generation_plan"]=frozen_plan
+    inline_event["source_observed_request_recipes"]=[source_template]
+    inline_hint=copy.deepcopy(HINT)
+    imported=repair.attach_cross_wave_player_script_followups(
+        inline_captured, DIAGNOSTICS, {PROVIDER:inline_hint},
+    )
+    assert imported == [PROVIDER], imported
+    assert inline_hint["sourceChildSha256"]==DIGEST
+    assert inline_hint["proofAuthority"] is False and inline_hint["publicationAuthority"] is False
     stage2 = Path(tmp) / "wave2"
     published = b"// published, not playable\n"
     relative = "providers/controlled.js"
