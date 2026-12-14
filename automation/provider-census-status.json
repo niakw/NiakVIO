@@ -178,9 +178,9 @@
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
-        "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
-        "tv: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
+        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
+        "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
       ]
     },
     {
@@ -1068,7 +1068,13 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED"
+      "mediaResponseTier": "NO MEDIA OBSERVED",
+      "networkDifferentialClass": "residential-unavailable",
+      "networkDifferentialEvidence": [
+        "anime: github-browser=browser_timeout, github-okhttp=okhttp_jvm_timeout, github-desktop-okhttp=okhttp_jvm_timeout, github-direct=direct_http_error, residential-browser=unavailable, residential-okhttp=unavailable, residential-desktop-okhttp=unavailable, residential-direct=unavailable",
+        "movie: github-browser=browser_timeout, github-okhttp=okhttp_jvm_timeout, github-desktop-okhttp=okhttp_jvm_timeout, github-direct=direct_http_error, residential-browser=unavailable, residential-okhttp=unavailable, residential-desktop-okhttp=unavailable, residential-direct=unavailable",
+        "tv: github-browser=browser_timeout, github-okhttp=okhttp_jvm_timeout, github-desktop-okhttp=okhttp_jvm_timeout, github-direct=direct_http_error, residential-browser=unavailable, residential-okhttp=unavailable, residential-desktop-okhttp=unavailable, residential-direct=unavailable"
+      ]
     },
     {
       "mediaPositiveLanes": [],
@@ -3617,7 +3623,12 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED"
+      "mediaResponseTier": "NO MEDIA OBSERVED",
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
+      ]
     },
     {
       "mediaPositiveLanes": [],
@@ -6452,8 +6463,8 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "",
-  "harnessEvidenceSha": "",
+  "harnessEvidenceRunId": "49377712388-waf-transport",
+  "harnessEvidenceSha": "1faf87601fefade3bcba171c128510399d7dc38f",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "1jour1film0626",
@@ -6482,6 +6493,7 @@
     "anikototv",
     "anime-sama",
     "anisama",
+    "boredflix",
     "documentary-area",
     "emnexmovies",
     "french-manga",
@@ -6519,7 +6531,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 23,
+    "matchedProviderLanes": 5,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -6532,7 +6544,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 23,
+    "matchedProviderLanes": 5,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -6711,19 +6723,19 @@
       },
       {
         "provider": "67movies",
-        "providerArtifactSha256": "f3e78ead7922f1e21a2f97a5b457098c282bb6c7e2c9cdece5f0825e6f8c9817",
+        "providerArtifactSha256": "2fa47f8e747727892e1eecdb8ead63cda25471abd4cc7853de3820720c1d4fef",
         "lane": "anime",
         "status": "no_streams",
-        "debugStage": "provider_network_zero_result",
-        "sampleCount": 4,
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 1,
         "sampleDebugStages": [
-          "provider_network_zero_result"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
@@ -6731,28 +6743,28 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "58595888f7795c2f5f99cd62e5f72b9a6742450f",
-          "providerBundleSha256": "f3e78ead7922f1e21a2f97a5b457098c282bb6c7e2c9cdece5f0825e6f8c9817",
-          "runId": "46029655050",
+          "sourceNiakvioSha": "9a9a842b7cbf82d8411eee4cfc2c8a4791544e71",
+          "providerBundleSha256": "2fa47f8e747727892e1eecdb8ead63cda25471abd4cc7853de3820720c1d4fef",
+          "runId": "49377712388",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "67movies",
-        "providerArtifactSha256": "f3e78ead7922f1e21a2f97a5b457098c282bb6c7e2c9cdece5f0825e6f8c9817",
+        "providerArtifactSha256": "2fa47f8e747727892e1eecdb8ead63cda25471abd4cc7853de3820720c1d4fef",
         "lane": "movie",
         "status": "no_streams",
-        "debugStage": "provider_network_zero_result",
-        "sampleCount": 4,
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 1,
         "sampleDebugStages": [
-          "provider_network_zero_result"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
@@ -6760,28 +6772,28 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "58595888f7795c2f5f99cd62e5f72b9a6742450f",
-          "providerBundleSha256": "f3e78ead7922f1e21a2f97a5b457098c282bb6c7e2c9cdece5f0825e6f8c9817",
-          "runId": "46029655050",
+          "sourceNiakvioSha": "9a9a842b7cbf82d8411eee4cfc2c8a4791544e71",
+          "providerBundleSha256": "2fa47f8e747727892e1eecdb8ead63cda25471abd4cc7853de3820720c1d4fef",
+          "runId": "49377712388",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "67movies",
-        "providerArtifactSha256": "f3e78ead7922f1e21a2f97a5b457098c282bb6c7e2c9cdece5f0825e6f8c9817",
+        "providerArtifactSha256": "2fa47f8e747727892e1eecdb8ead63cda25471abd4cc7853de3820720c1d4fef",
         "lane": "tv",
         "status": "no_streams",
-        "debugStage": "provider_network_zero_result",
-        "sampleCount": 4,
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 1,
         "sampleDebugStages": [
-          "provider_network_zero_result"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
@@ -6789,9 +6801,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "58595888f7795c2f5f99cd62e5f72b9a6742450f",
-          "providerBundleSha256": "f3e78ead7922f1e21a2f97a5b457098c282bb6c7e2c9cdece5f0825e6f8c9817",
-          "runId": "46029655050",
+          "sourceNiakvioSha": "9a9a842b7cbf82d8411eee4cfc2c8a4791544e71",
+          "providerBundleSha256": "2fa47f8e747727892e1eecdb8ead63cda25471abd4cc7853de3820720c1d4fef",
+          "runId": "49377712388",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8590,6 +8602,7 @@
       },
       {
         "provider": "primewire",
+        "providerArtifactSha256": "742342d1d970edf6b4748567acc9f16f7c0d7bfd1f3ee84d4426766f4fe6a054",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_network_zero_result",
@@ -8607,10 +8620,18 @@
         "playable": 0,
         "verified": 0,
         "contradictions": 0,
-        "identitySafe": true
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "9a9a842b7cbf82d8411eee4cfc2c8a4791544e71",
+          "providerBundleSha256": "742342d1d970edf6b4748567acc9f16f7c0d7bfd1f3ee84d4426766f4fe6a054",
+          "runId": "49377712388",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
       },
       {
         "provider": "primewire",
+        "providerArtifactSha256": "742342d1d970edf6b4748567acc9f16f7c0d7bfd1f3ee84d4426766f4fe6a054",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_network_zero_result",
@@ -8628,7 +8649,14 @@
         "playable": 0,
         "verified": 0,
         "contradictions": 0,
-        "identitySafe": true
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "9a9a842b7cbf82d8411eee4cfc2c8a4791544e71",
+          "providerBundleSha256": "742342d1d970edf6b4748567acc9f16f7c0d7bfd1f3ee84d4426766f4fe6a054",
+          "runId": "49377712388",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
       },
       {
         "provider": "pstream",
@@ -9772,38 +9800,82 @@
     },
     "lastAttempt": {
       "available": true,
-      "providerCount": 12,
+      "providerCount": 2,
       "refreshedProviders": [
         "1jour1film0626",
+        "67movies",
+        "allwish",
+        "anidb",
         "aniflix-uno",
+        "anikototv",
+        "anime-sama",
         "animejlprovider",
         "animeonsen",
         "animesalt",
+        "animesultra",
+        "animevost-fr",
+        "anisama",
         "arrowtv",
         "boredflix",
         "chillflix",
         "cinegram",
-        "cinetimes"
+        "cinetimes",
+        "coflix",
+        "corsflix",
+        "documentary-area",
+        "dulourd",
+        "emnexmovies",
+        "fexini",
+        "film-a-revoir",
+        "flemmix",
+        "flixer",
+        "franime",
+        "french-anime",
+        "french-manga",
+        "fullanime",
+        "hianime",
+        "ihavenotv",
+        "kehflix",
+        "kurage",
+        "mallumv",
+        "moiflix",
+        "moviebox",
+        "moviesmod",
+        "movy",
+        "mugiwarastream",
+        "neko-sama",
+        "primewire",
+        "pstream",
+        "purstream",
+        "rivestream-app",
+        "rivestream-ru",
+        "sadisflix",
+        "sekai",
+        "showbox",
+        "shuttletv",
+        "skstream",
+        "videasy",
+        "vidfast",
+        "vidrock",
+        "voirserie",
+        "vostfree",
+        "vuflix",
+        "watch-cartoon-online",
+        "watchott",
+        "waveanime",
+        "yflix",
+        "youtitou",
+        "zone-streaming"
       ],
       "replayedProviders": [
-        "1jour1film0626",
-        "aniflix-uno",
-        "animejlprovider",
-        "animeonsen",
-        "arrowtv",
-        "cinegram",
-        "cinetimes",
-        "dulourd",
-        "fexini",
-        "ihavenotv",
-        "watch-cartoon-online",
-        "waveanime"
+        "67movies",
+        "primewire"
       ],
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
-      "sourceNiakvioSha": "db6517d2380e892b7773a910241db202a0defce3",
-      "runId": "48295744860",
+      "sourceNiakvioSha": "9a9a842b7cbf82d8411eee4cfc2c8a4791544e71",
+      "runId": "49377712388",
       "proofAuthority": false,
       "publicationAuthority": false
     },
