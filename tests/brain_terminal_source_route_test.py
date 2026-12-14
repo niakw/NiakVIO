@@ -8,6 +8,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Generated JS can exceed Linux MAX_ARG_STRLEN (128 KiB): pass exact bytes by file.
+def _node_source_path(directory, source: str) -> str:
+    path = Path(directory) / "generated-program.cjs"
+    path.write_text(source, encoding="utf-8")
+    return str(path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 ADAPTIVE = SCRIPTS / "adaptive_runtime"
@@ -105,7 +112,7 @@ wrapped = generator.apply(
 
 runner = r"""
 const vm=require('vm');
-const src=process.argv[2],calls=[];
+const src=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function H(type){return {get:(key)=>String(key).toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]}}
 function R(url,type,body,status=200){return {ok:status>=200&&status<300,status,url,headers:H(type),text:async()=>String(body||''),json:async()=>JSON.parse(String(body||'{}'))}}
 const sandbox={
@@ -129,7 +136,7 @@ with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "source-chain.cjs"
     path.write_text(runner, encoding="utf-8")
     completed = subprocess.run(
-        ["node", str(path), wrapped],
+        ["node", str(path), _node_source_path(directory, wrapped)],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -170,7 +177,7 @@ module.exports={getStreams:async function(){
 
 capture_runner = r"""
 const vm=require('vm');
-const src=process.argv[2],calls=[];
+const src=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function header(init,name){
   const h=(init||{}).headers||{},wanted=String(name).toLowerCase();
   for(const k of Object.keys(h)) if(String(k).toLowerCase()===wanted) return String(h[k]||'');
@@ -203,7 +210,7 @@ with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "capture-referer.cjs"
     path.write_text(capture_runner, encoding="utf-8")
     completed = subprocess.run(
-        ["node", str(path), captured_wrapped],
+        ["node", str(path), _node_source_path(directory, captured_wrapped)],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -239,7 +246,7 @@ partial_wrapped = generator.apply(
 
 partial_runner = r"""
 const vm=require('vm');
-const src=process.argv[2];
+const src=require('fs').readFileSync(process.argv[2],'utf8');
 function H(values){return {get:(key)=>values[String(key).toLowerCase()]||null,getSetCookie:()=>[]}}
 const sandbox={
   module:{exports:{}},exports:{},URL,AbortController,setTimeout,clearTimeout,Uint8Array,
@@ -264,7 +271,7 @@ with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "partial-content.cjs"
     path.write_text(partial_runner, encoding="utf-8")
     completed = subprocess.run(
-        ["node", str(path), partial_wrapped],
+        ["node", str(path), _node_source_path(directory, partial_wrapped)],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -304,7 +311,7 @@ module.exports={getStreams:async function(){
 
 adapter_runner = r"""
 const vm=require('vm');
-const src=process.argv[2],calls=[];
+const src=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function H(values){return {get:(key)=>values[String(key).toLowerCase()]||null,getSetCookie:()=>[]}}
 const sandbox={
   module:{exports:{}},exports:{},URL,AbortController,setTimeout,clearTimeout,Uint8Array,decodeURIComponent,
@@ -329,7 +336,7 @@ with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "terminal-adapters.cjs"
     path.write_text(adapter_runner, encoding="utf-8")
     completed = subprocess.run(
-        ["node", str(path), adapter_wrapped],
+        ["node", str(path), _node_source_path(directory, adapter_wrapped)],
         cwd=ROOT,
         capture_output=True,
         text=True,

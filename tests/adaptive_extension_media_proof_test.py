@@ -7,6 +7,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+# Generated JS can exceed Linux MAX_ARG_STRLEN (128 KiB): pass exact bytes by file.
+def _node_source_path(directory, source: str) -> str:
+    path = Path(directory) / "generated-program.cjs"
+    path.write_text(source, encoding="utf-8")
+    return str(path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 script = ROOT / "scripts" / "provider_patches" / "adaptive_runtime_recovery_v5.py"
 spec = importlib.util.spec_from_file_location("adaptive_v5", script)
@@ -32,7 +39,7 @@ assert module.apply(source, options=options) == source
 
 runner = r"""
 const vm=require('vm');
-const src=process.argv[2],calls=[];
+const src=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function headers(type,length=0){return{get:(k)=>{k=String(k).toLowerCase();if(k==='content-type')return type;if(k==='content-length')return length?String(length):null;return null},getSetCookie:()=>[]}}
 function htmlResponse(url,body){return{ok:true,status:200,url,headers:headers('text/html; charset=utf-8'),text:async()=>body,arrayBuffer:async()=>Buffer.from(body).buffer}}
 const hls='#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\nseg.ts\n#EXT-X-ENDLIST\n';
@@ -60,7 +67,7 @@ sandbox.module.exports.getStreams({tmdbId:'157336',mediaType:'movie',title:'Inte
 with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "runner.cjs"
     path.write_text(runner, encoding="utf-8")
-    result = subprocess.run(["node", str(path), source], capture_output=True, text=True, timeout=25)
+    result = subprocess.run(["node", str(path), _node_source_path(directory, source)], capture_output=True, text=True, timeout=25)
     assert result.returncode == 0, result.stderr
     data = json.loads(result.stdout.strip())
 

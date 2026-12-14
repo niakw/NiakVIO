@@ -8,6 +8,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Generated JS can exceed Linux MAX_ARG_STRLEN (128 KiB): pass exact bytes by file.
+def _node_source_path(directory, source: str) -> str:
+    path = Path(directory) / "generated-program.cjs"
+    path.write_text(source, encoding="utf-8")
+    return str(path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 ADAPTIVE = SCRIPTS / "adaptive_runtime"
@@ -57,7 +64,7 @@ json_source = generator.apply(
 )
 json_runner = r"""
 const vm=require('vm');
-const src=process.argv[2],calls=[];
+const src=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function H(type){return {get:(key)=>{key=String(key).toLowerCase();if(key==='content-type')return type;if(key==='content-disposition'||key==='content-range'||key==='set-cookie')return null;return null},getSetCookie:()=>[]}}
 function R(url,type,body,status=200){return {ok:status>=200&&status<400,status,url,headers:H(type),text:async()=>String(body||''),json:async()=>JSON.parse(String(body||'{}'))}}
 const sandbox={
@@ -84,7 +91,7 @@ with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "json-episode.cjs"
     path.write_text(json_runner, encoding="utf-8")
     completed = subprocess.run(
-        ["node", str(path), json_source],
+        ["node", str(path), _node_source_path(directory, json_source)],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -109,7 +116,7 @@ native = (
 html_source = generator.apply(native, options=base_options)
 html_runner = r"""
 const vm=require('vm');
-const src=process.argv[2],calls=[];
+const src=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function H(type){return {get:(key)=>{key=String(key).toLowerCase();if(key==='content-type')return type;if(key==='content-disposition'||key==='content-range'||key==='set-cookie')return null;return null},getSetCookie:()=>[]}}
 function R(url,type,body,status=200){return {ok:status>=200&&status<400,status,url,headers:H(type),text:async()=>String(body||''),json:async()=>JSON.parse(String(body||'{}'))}}
 const sandbox={
@@ -134,7 +141,7 @@ with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "html-episode.cjs"
     path.write_text(html_runner, encoding="utf-8")
     completed = subprocess.run(
-        ["node", str(path), html_source],
+        ["node", str(path), _node_source_path(directory, html_source)],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -159,7 +166,7 @@ query_native = (
 query_source = generator.apply(query_native, options=base_options)
 query_runner = r"""
 const vm=require('vm');
-const src=process.argv[2],calls=[];
+const src=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function H(type){return {get:(key)=>{key=String(key).toLowerCase();if(key==='content-type')return type;if(key==='content-disposition'||key==='content-range'||key==='set-cookie')return null;return null},getSetCookie:()=>[]}}
 function R(url,type,body,status=200){return {ok:status>=200&&status<400,status,url,headers:H(type),text:async()=>String(body||''),json:async()=>JSON.parse(String(body||'{}'))}}
 const sandbox={
@@ -183,7 +190,7 @@ with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "query-episode.cjs"
     path.write_text(query_runner, encoding="utf-8")
     completed = subprocess.run(
-        ["node", str(path), query_source],
+        ["node", str(path), _node_source_path(directory, query_source)],
         cwd=ROOT,
         capture_output=True,
         text=True,

@@ -6,6 +6,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+# Generated JS can exceed Linux MAX_ARG_STRLEN (128 KiB): pass exact bytes by file.
+def _node_source_path(directory, source: str) -> str:
+    path = Path(directory) / "generated-program.cjs"
+    path.write_text(source, encoding="utf-8")
+    return str(path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 
 def load(path: Path, name: str):
@@ -45,7 +52,7 @@ assert '"contractProbes"' in source
 assert '"executable":false' in source
 
 runner = r"""
-const vm=require('vm');const src=process.argv[2],calls=[];
+const vm=require('vm');const src=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function H(type){return {get:(key)=>{key=String(key).toLowerCase();if(key==='content-type')return type;if(key==='content-length'||key==='content-disposition'||key==='set-cookie')return null;return null},getSetCookie:()=>[]}}
 function R(url,type,body,status=200){return {ok:status>=200&&status<300,status,url,headers:H(type),clone(){return R(url,type,body,status)},text:async()=>String(body||''),json:async()=>JSON.parse(String(body||'{}'))}}
 let detail='<div class="cfp-player" data-cfp="{&quot;rest&quot;:&quot;https:\\/\\/demo.example\\/wp-json\\/demo\\/v1\\/resolve&quot;,&quot;params&quot;:{&quot;tmdb&quot;:101,&quot;type&quot;:&quot;movie&quot;,&quot;year&quot;:&quot;2020&quot;,&quot;pid&quot;:987},&quot;labels&quot;:{&quot;src1&quot;:&quot;Server 1&quot;,&quot;src2&quot;:&quot;Server 2&quot;}}"><div class="cfp-menu" data-src="1"><span class="cfp-menu-count">10</span>';for(let i=0;i<10;i++)detail+='<button class="cfp-item" data-i="'+i+'" role="menuitem">Source '+i+'</button>';detail+='</div><div class="cfp-menu" data-src="2"><span class="cfp-menu-count">9</span>';for(let i=10;i<19;i++)detail+='<button class="cfp-item" data-i="'+i+'" role="menuitem">Source '+i+'</button>';detail+='</div></div>';
@@ -62,7 +69,7 @@ sandbox.module.exports.getStreams({tmdbId:'101',mediaType:'movie',title:'Fixture
 with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "contract-probe.cjs"
     path.write_text(runner, encoding="utf-8")
-    completed = subprocess.run(["node", str(path), source], cwd=ROOT, capture_output=True, text=True, timeout=30)
+    completed = subprocess.run(["node", str(path), _node_source_path(directory, source)], cwd=ROOT, capture_output=True, text=True, timeout=30)
     assert completed.returncode == 0, completed.stderr
     execution = json.loads(completed.stdout.strip())
 assert execution["rows"], execution

@@ -9,6 +9,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Generated JS can exceed Linux MAX_ARG_STRLEN (128 KiB): pass exact bytes by file.
+def _node_source_path(directory, source: str) -> str:
+    path = Path(directory) / "generated-program.cjs"
+    path.write_text(source, encoding="utf-8")
+    return str(path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 ADAPTIVE = SCRIPTS / "adaptive_runtime"
@@ -45,7 +52,7 @@ def run_case(player_url: str, body: str, expected: str) -> dict:
     source = generator.apply(native, options=OPTIONS)
     runner = rf"""
 const vm=require('vm');
-const src=process.argv[2];
+const src=require('fs').readFileSync(process.argv[2],'utf8');
 const player={json.dumps(player_url)};
 const expected={json.dumps(expected)};
 const body={json.dumps(body)};
@@ -75,7 +82,7 @@ sandbox.module.exports.getStreams({{tmdbId:'101',mediaType:'movie',title:'Fixtur
         path = Path(directory) / "runner.cjs"
         path.write_text(runner, encoding="utf-8")
         completed = subprocess.run(
-            ["node", str(path), source],
+            ["node", str(path), _node_source_path(directory, source)],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -143,7 +150,7 @@ guard_native = (
 guard_source = generator.apply(guard_native, options=OPTIONS)
 guard_runner = r"""
 const vm=require('vm');
-const src=process.argv[2],calls=[];
+const src=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function H(type){return {get:(key)=>{key=String(key).toLowerCase();if(key==='content-type')return type;if(key==='content-disposition'||key==='content-range'||key==='set-cookie')return null;return null},getSetCookie:()=>[]}}
 function R(url,type,body,status=200){return {ok:status>=200&&status<400,status,url,headers:H(type),text:async()=>String(body||''),json:async()=>JSON.parse(String(body||'{}'))}}
 const sandbox={
@@ -168,7 +175,7 @@ with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "guard-runner.cjs"
     path.write_text(guard_runner, encoding="utf-8")
     completed = subprocess.run(
-        ["node", str(path), guard_source],
+        ["node", str(path), _node_source_path(directory, guard_source)],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -196,7 +203,7 @@ handoff_native = (
 handoff_source = generator.apply(handoff_native, options=OPTIONS)
 handoff_runner = r"""
 const vm=require('vm');
-const src=process.argv[2],calls=[];
+const src=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function H(type){return {get:(key)=>{key=String(key).toLowerCase();if(key==='content-type')return type;if(key==='content-disposition'||key==='content-range'||key==='set-cookie')return null;return null},getSetCookie:()=>[]}}
 function R(url,type,body,status=200){return {ok:status>=200&&status<400,status,url,headers:H(type),text:async()=>String(body||''),json:async()=>JSON.parse(String(body||'{}'))}}
 const sandbox={
@@ -227,7 +234,7 @@ with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "handoff-runner.cjs"
     path.write_text(handoff_runner, encoding="utf-8")
     completed = subprocess.run(
-        ["node", str(path), handoff_source],
+        ["node", str(path), _node_source_path(directory, handoff_source)],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -287,7 +294,7 @@ html_binding_source = generator.apply(
 )
 html_binding_runner = r"""
 const vm=require('vm');
-const src=process.argv[2],calls=[];
+const src=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function H(type){return {get:(key)=>{key=String(key).toLowerCase();if(key==='content-type')return type;if(key==='content-disposition'||key==='content-range'||key==='set-cookie')return null;return null},getSetCookie:()=>[]}}
 function R(url,type,body,status=200){return {ok:status>=200&&status<400,status,url,headers:H(type),text:async()=>String(body||''),json:async()=>JSON.parse(String(body||'{}'))}}
 const sandbox={
@@ -313,7 +320,7 @@ with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / "html-binding-runner.cjs"
     path.write_text(html_binding_runner, encoding="utf-8")
     completed = subprocess.run(
-        ["node", str(path), html_binding_source],
+        ["node", str(path), _node_source_path(directory, html_binding_source)],
         cwd=ROOT,
         capture_output=True,
         text=True,

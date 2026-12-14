@@ -7,6 +7,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+# Generated JS can exceed Linux MAX_ARG_STRLEN (128 KiB): pass exact bytes by file.
+def _node_source_path(directory, source: str) -> str:
+    path = Path(directory) / "generated-program.cjs"
+    path.write_text(source, encoding="utf-8")
+    return str(path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 script = ROOT / "scripts" / "provider_patches" / "adaptive_runtime_recovery_v5.py"
 spec = importlib.util.spec_from_file_location("adaptive_request_recipe_v5", script)
@@ -73,7 +80,7 @@ binding_source = module.apply(
 
 runner = r"""
 const vm=require('vm');
-const src=process.argv[2],scenario=process.argv[3]||'html',calls=[];
+const src=require('fs').readFileSync(process.argv[2],'utf8'),scenario=process.argv[3]||'html',calls=[];
 function H(type){return {get:(key)=>{key=String(key).toLowerCase();if(key==='content-type')return type;if(key==='content-disposition')return null;if(key==='set-cookie')return null;return null},getSetCookie:()=>[]}}
 function R(url,type,body){return {ok:true,status:200,url,headers:H(type),text:async()=>String(body||''),json:async()=>JSON.parse(String(body||'{}'))}}
 const sandbox={
@@ -156,7 +163,7 @@ with tempfile.TemporaryDirectory() as directory:
     runner_path = Path(directory) / "request-recipe.cjs"
     runner_path.write_text(runner, encoding="utf-8")
     result = subprocess.run(
-        ["node", str(runner_path), source],
+        ["node", str(runner_path), _node_source_path(directory, source)],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -169,7 +176,7 @@ with tempfile.TemporaryDirectory() as directory:
     variant_results = {}
     for scenario in ("mixed", "unrelated", "unlabelled", "sequel_source", "quality_label", "year_label", "related_source", "nested_work_sources", "recommendation_only", "nested_sequel_source", "nested_quality_label"):
         execution = subprocess.run(
-            ["node", str(runner_path), source, scenario],
+            ["node", str(runner_path), _node_source_path(directory, source), scenario],
             cwd=ROOT, capture_output=True, text=True, timeout=25,
         )
         assert execution.returncode == 0, (scenario, execution.stderr)
@@ -179,7 +186,7 @@ with tempfile.TemporaryDirectory() as directory:
     binding_results = {}
     for scenario in ("unrelated_id", "wrong_year_id", "matching_id", "sequel_id", "html_wrong_id", "html_mixed_id", "html_unlabelled_id", "related_id", "nested_work_id", "recommendation_only", "nested_sequel_source", "nested_sequel_id"):
         execution = subprocess.run(
-            ["node", str(runner_path), binding_source, scenario],
+            ["node", str(runner_path), _node_source_path(directory, binding_source), scenario],
             cwd=ROOT, capture_output=True, text=True, timeout=25,
         )
         assert execution.returncode == 0, (scenario, execution.stderr)
