@@ -92,7 +92,12 @@ if [ "$base_executable_stable" = "true" ]; then
                   )
                 }
             ]
+          # Variant fanout debt is an independent Learning/coverage lane,
+          # not newly executable terminal-extraction evidence. Its count can
+          # change after WAF/Census overlays without authorizing the same Fast
+          # extraction trial again. Keep causal family/route signature strict.
           | sort_by(.groupId)
+          | map(del(.dynamicVariantTargetProviders))
         ' 2>/dev/null
   }
 

@@ -469,6 +469,8 @@ assert 'old_plan" == "$new_plan"' in scope_script
 assert 'old_handoff" == "$new_handoff"' in scope_script
 assert "FIELD_PROVIDER_FAST_REPAIR_STALE_TARGET_SCOPE" in scope_script
 assert "fast_repair_target_scope_stable" in scope_script
+assert "map(del(.dynamicVariantTargetProviders))" in early
+assert "map(del(.dynamicVariantTargetProviders))" in scope_script
 assert 'source_ref:automation/provider-repair-batch-plan-latest.json' in scope_script
 assert 'remote_ref:automation/provider-repair-learn-handoff-v1.json' in scope_script
 assert ".github/triggers/provider-fast-repair.json; then" in workflow
@@ -587,6 +589,13 @@ if shutil.which("jq"):
     refreshed["groups"][0]["dynamicVariantProviders"].append("another-unrelated")
     refreshed["groups"].append({"groupId":"unrelated-census","providers":["some-other"]})
     assert family_scope(refreshed)==baseline_plan
+    # Real WAF/Census overlay 49381696712 changed Papadustream's
+    # dynamicVariantProviders without changing its terminal extraction
+    # signature or current fixture media. This is coverage/LEARN debt,
+    # not authority to requeue an unchanged 0-candidate Fast trial.
+    selected_variant_only=deepcopy(refreshed)
+    selected_variant_only["groups"][0]["dynamicVariantProviders"].append("primewire")
+    assert family_scope(selected_variant_only)==baseline_plan
     changed=deepcopy(refreshed)
     changed["groups"][0]["causalIssueSignature"]="new_provider_cause"
     assert family_scope(changed)!=baseline_plan
