@@ -415,7 +415,12 @@ for kind, states in (
 ):
     assert f"FIELD_NATIVE_TV_TRACK_UI observer={kind}" in tv
     for state in states:
-        assert f"state={state}" in tv, (kind, state)
+        # Fixed states are direct enum tokens; dynamic states are Kotlin
+        # conditional string literal branches, never raw UI text.
+        if state in {"rows_observed", "empty_after_click", "source_rows_observed", "source_rows_absent"}:
+            assert f'"{state}"' in tv, (kind, state)
+        else:
+            assert f"state={state}" in tv, (kind, state)
 assert 'radio_rows=${radioRows.size.coerceAtMost(128)}' in tv
 assert 'source_rows=${internalNodes.size.coerceAtMost(128)}' in tv
 assert 'language_rows=${languages.size.coerceAtMost(128)}' in tv
