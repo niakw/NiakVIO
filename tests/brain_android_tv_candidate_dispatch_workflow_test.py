@@ -134,4 +134,12 @@ assert "steps.candidate.outputs.is_brain_candidate == 'true'" in workflow
 assert "Record source-owned family candidate as diagnostic-only" in workflow
 assert "production_repair=false" in workflow
 
+assert 'kind="source_owned_providerbase"' in workflow
+assert "validate_qualification(p, qualified" in workflow
+assert "automation/provider-remat-qualified-candidates.json" in workflow
+assert "Retain qualified ProviderBase candidate native diagnosis without LLM credit" in workflow
+assert "native-providerbase-candidate-history.json" in workflow
+assert "steps.candidate.outputs.is_brain_candidate == 'true'" in workflow
+assert "candidate origin not recognized; refuse Brain mutation attribution" in workflow
+assert "certified=false" in workflow
 print("Brain Android TV source-pinned candidate dispatch workflow contract passed")

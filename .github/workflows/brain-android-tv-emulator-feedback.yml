@@ -492,6 +492,14 @@ jobs:
                 and re.fullmatch(r"[a-f0-9]{64}",str(p.get("publishedBaselineJsSha256") or ""))
                 and p.get("candidateJsSha256")!=p.get("publishedBaselineJsSha256")):
               kind="source_owned_family"
+          elif (p.get("generatedByBrain") is False
+                and p.get("generatedByProviderBase") is True
+                and not p.get("candidateSourceFamily")):
+              # A source-qualified ProviderBase candidate has no Brain LLM credit.
+              from scripts.ingest_qualified_providerbase_native_candidate import validate_qualification
+              qualified=json.loads(Path("automation/provider-remat-qualified-candidates.json").read_text(encoding="utf-8"))
+              validate_qualification(p, qualified, os.environ["NATIVE_SOURCE_SHA"])
+              kind="source_owned_providerbase"
           else:
               raise SystemExit("candidate origin not recognized; refuse Brain mutation attribution")
           with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as out:
@@ -512,6 +520,18 @@ jobs:
             --run-id "$NATIVE_RUN_ID"
           echo "FIELD_BRAIN_NATIVE_SOURCE_FAMILY status=diagnostic_persisted only_candidate=true brain_mutation=false production_repair=false"
           echo "Source-owned family native candidate: sanitized diagnostic stored; no Brain LLM mutation or production repair inferred." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Retain qualified ProviderBase candidate native diagnosis without LLM credit
+        if: ${{ steps.candidate.outputs.candidate_origin == 'source_owned_providerbase' }}
+        run: |
+          set -euo pipefail
+          python3 scripts/ingest_qualified_providerbase_native_candidate.py \
+            --artifacts "$RUNNER_TEMP/native-candidate-evidence" \
+            --qualification automation/provider-remat-qualified-candidates.json \
+            --ledger automation/native-providerbase-candidate-history.json \
+            --source-sha "$NATIVE_SOURCE_SHA" \
+            --run-id "$NATIVE_RUN_ID"
+          echo "FIELD_BRAIN_NATIVE_PROVIDERBASE status=diagnostic_persisted brain_mutation=false published=false certified=false"
 
       - name: Persist isolated Brain candidate verdict
         if: ${{ steps.candidate.outputs.is_candidate == 'true' && steps.candidate.outputs.is_brain_candidate == 'true' }}
@@ -857,7 +877,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ ! -f automation/brain-android-tv-emulator-history.json ] && [ ! -f automation/brain-native-candidate-experiments.json ] && [ ! -f automation/native-source-family-candidate-history.json ]; then
+          if [ ! -f automation/brain-android-tv-emulator-history.json ] && [ ! -f automation/brain-native-candidate-experiments.json ] && [ ! -f automation/native-source-family-candidate-history.json ] && [ ! -f automation/native-providerbase-candidate-history.json ]; then
             echo "NIAKVIO_BRAIN_CANDIDATE_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
             echo "FIELD_BRAIN_ANDROID_TV_PERSIST status=no_diagnostic"
             exit 0
@@ -868,6 +888,9 @@ jobs:
           fi
           if [ -f automation/native-source-family-candidate-history.json ]; then
             git add automation/native-source-family-candidate-history.json
+          fi
+          if [ -f automation/native-providerbase-candidate-history.json ]; then
+            git add automation/native-providerbase-candidate-history.json
           fi
           if git diff --cached --quiet; then
             echo "NIAKVIO_BRAIN_CANDIDATE_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
