@@ -1,39 +1,12 @@
 {
   "schemaVersion": 1,
-  "sourceRunId": "49359704533",
-  "sourceTriggerSha": "73929f2443b717c62c88ec8ea33db9b0ca50f3e4",
+  "sourceRunId": "49360782062",
+  "sourceTriggerSha": "4eca7bf5c69ca216b7642e1f50a40673661ead24",
   "unresolvedProviderCount": 68,
-  "identityProofProviderCount": 2,
-  "identityProofLaneCount": 2,
-  "identityProofFamilyCount": 2,
+  "identityProofProviderCount": 1,
+  "identityProofLaneCount": 1,
+  "identityProofFamilyCount": 1,
   "identityProofFamilies": [
-    {
-      "familyId": "movie|movie-title-duration-with-independent-source-title|official_domain_hub|official_domain_hub",
-      "lane": "movie",
-      "proofMode": "movie-title-duration-with-independent-source-title",
-      "capabilityStrategy": "official_domain_hub",
-      "runtimeFamily": "official_domain_hub",
-      "providerCount": 1,
-      "providers": [
-        "purstream"
-      ],
-      "tasks": [
-        {
-          "provider": "purstream",
-          "lane": "movie",
-          "protectedMediaLanes": [
-            "movie",
-            "tv"
-          ],
-          "missingMediaLanes": [],
-          "requiredEvidence": "independent original title/year plus complete native measured duration with 10/20-percent tiers; contradictory title or incomplete HLS cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    },
     {
       "familyId": "tv|episode-source-title-and-season-episode|mixed_embed_resolver|mixed_embed_resolver",
       "lane": "tv",
@@ -139,7 +112,6 @@
     "playimdb",
     "primewire",
     "pstream",
-    "purstream",
     "rarefilmm",
     "reanime-to",
     "rivestream-app",
@@ -169,7 +141,7 @@
     "zone-telechargement"
   ],
   "dynamicVariantFallbackUsed": true,
-  "groupCount": 32,
+  "groupCount": 33,
   "executionModel": {
     "default": "family/signature batch",
     "liveProbeConcurrency": "audit_provider_quick_yield ThreadPool",
@@ -197,10 +169,9 @@
       ],
       "harnessTransportClasses": [],
       "transportSignature": "not-applicable",
-      "providerCount": 12,
+      "providerCount": 11,
       "providers": [
         "fawesome",
-        "film-a-revoir",
         "flixer",
         "frenchstream",
         "hexa",
@@ -279,9 +250,10 @@
       ],
       "harnessTransportClasses": [],
       "transportSignature": "not-applicable",
-      "providerCount": 4,
+      "providerCount": 5,
       "providers": [
         "cinemabz",
+        "film-a-revoir",
         "frembed",
         "latestmovies",
         "neonflix"
@@ -323,39 +295,6 @@
       ],
       "freshMediaProtection": {},
       "action": "domain/backend authority is unresolved, but current transport evidence must be reproduced through browser/native/residential clients before any Domain or provider mutation",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_zero_result|depth:chain",
-      "repairScope": "learning",
-      "runtimeFamilies": [
-        "html_scraper"
-      ],
-      "runtimeFamilySignature": "html_scraper",
-      "causalIssueSignature": "network_zero_result",
-      "evidenceDepthSignature": "chain",
-      "capabilityStrategy": "html_scraper",
-      "evidenceDepths": [
-        "chain"
-      ],
-      "dominantIssues": [
-        "network_zero_result"
-      ],
-      "harnessTransportClasses": [],
-      "transportSignature": "not-applicable",
-      "providerCount": 3,
-      "providers": [
-        "fsharetv",
-        "rarefilmm",
-        "vidlink"
-      ],
-      "freshMediaProtection": {},
-      "action": "domain/backend authority is unresolved but is not a prerequisite for read-only Brain diagnosis; learn from current runtime evidence while keeping production mutation gated",
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
@@ -485,6 +424,38 @@
       "providers": [
         "documentary-area",
         "watchott"
+      ],
+      "freshMediaProtection": {},
+      "action": "domain/backend authority is unresolved but is not a prerequisite for read-only Brain diagnosis; learn from current runtime evidence while keeping production mutation gated",
+      "selectionAuthorities": [
+        "provider-census-status.json:brainCheckRequired"
+      ],
+      "dynamicVariantProviders": [],
+      "executionPolicy": "batch-first",
+      "providerLocalFallback": "only-after-shared-profile-failure"
+    },
+    {
+      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_zero_result|depth:chain",
+      "repairScope": "learning",
+      "runtimeFamilies": [
+        "html_scraper"
+      ],
+      "runtimeFamilySignature": "html_scraper",
+      "causalIssueSignature": "network_zero_result",
+      "evidenceDepthSignature": "chain",
+      "capabilityStrategy": "html_scraper",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "network_zero_result"
+      ],
+      "harnessTransportClasses": [],
+      "transportSignature": "not-applicable",
+      "providerCount": 2,
+      "providers": [
+        "fsharetv",
+        "vidlink"
       ],
       "freshMediaProtection": {},
       "action": "domain/backend authority is unresolved but is not a prerequisite for read-only Brain diagnosis; learn from current runtime evidence while keeping production mutation gated",
@@ -822,6 +793,37 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
+      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_http_error|depth:chain",
+      "repairScope": "learning",
+      "runtimeFamilies": [
+        "html_scraper"
+      ],
+      "runtimeFamilySignature": "html_scraper",
+      "causalIssueSignature": "network_http_error",
+      "evidenceDepthSignature": "chain",
+      "capabilityStrategy": "html_scraper",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "network_http_error"
+      ],
+      "harnessTransportClasses": [],
+      "transportSignature": "not-applicable",
+      "providerCount": 1,
+      "providers": [
+        "rarefilmm"
+      ],
+      "freshMediaProtection": {},
+      "action": "domain/backend authority is unresolved but is not a prerequisite for read-only Brain diagnosis; learn from current runtime evidence while keeping production mutation gated",
+      "selectionAuthorities": [
+        "provider-census-status.json:brainCheckRequired"
+      ],
+      "dynamicVariantProviders": [],
+      "executionPolicy": "batch-first",
+      "providerLocalFallback": "only-after-shared-profile-failure"
+    },
+    {
       "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_zero_result|depth:lookup",
       "repairScope": "learning",
       "runtimeFamilies": [
@@ -1012,20 +1014,20 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "mixed-lane-learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+      "groupId": "mixed-lane-learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain",
       "repairScope": "mixed-lane-learning",
       "runtimeFamilies": [
         "mixed_embed_resolver"
       ],
       "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "network_zero_result",
+      "causalIssueSignature": "timeout",
       "evidenceDepthSignature": "chain",
       "capabilityStrategy": "mixed_embed_resolver",
       "evidenceDepths": [
         "chain"
       ],
       "dominantIssues": [
-        "network_zero_result"
+        "timeout"
       ],
       "harnessTransportClasses": [],
       "transportSignature": "not-applicable",
