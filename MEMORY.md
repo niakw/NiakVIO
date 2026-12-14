@@ -1,3 +1,9 @@
+## 2026-12-14 — HTTP Origin root-slash normalization after source-pinned Papadustream 403 (CI pending)
+
+- Parsed exact Fast Repair wave #49288933591 Papadustream TV request facts (no token/body): catalogue `/series/{imdbId}` HTTP 200; attempted same-site HLS HTTP 403 with `Origin: https://papadustream.club/` (invalid serialized Origin root slash) and Referer at www series page. The HLS has no proven valid session; **this specific malformed header is real but not yet sufficient to explain 403**. Re-fetch after signed episode-table candidate still produced zero verified media.
+- Fixed common generated `_requestHeadersCasefold` transport for both request and final playback header hints: if a supplied `Origin` is an exact HTTP(S) URL origin with only trailing root slash and no path/query/hash/userinfo, send `URL.origin` without slash. Preserve otherwise; no guessed domain, changed authentication, cache bypass, cookies or WAF workarounds. The prior source normalized casing but still emitted a root path in `Origin`.
+- Extended generated-JS differential: old `Origin: https://catalogue.test/`, new `Origin: https://catalogue.test` on fetch and stream playback, while retaining exact Referer and ordinary Accept-Language. Exact real-sha CI and official native reader proof remain pending. Repaired Papadustream categories **0**.
+
 ## 2026-12-14 — Source-owned signed episode playlist Lego from external upstream evidence (CI pending)
 
 - Re-examined exact Papadustream Fast Repair trace #49287063542: Shōgun S01E01 IMDb series page HTTP 200; obsolete HLS `/hls/s4/serial/.../1/1/playlist.m3u8` HTTP 403 (twice), `/api/play/grant` HTTP 400. Anime series page 200, but an unrelated API 404, still 0 real streams. No successful media / no claimed repaired provider.

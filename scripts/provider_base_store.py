@@ -1706,7 +1706,22 @@ function _requestHeadersCasefold(...sources) {
       if (!name || value == null) continue;
       const key = name.toLowerCase();
       if (names[key] !== undefined) delete out[names[key]];
-      out[name] = value;
+      let normalizedValue = value;
+      // HTTP Origin is a serialized origin, not a document URL. Some learned
+      // request recipes carry a trailing "/" which browsers never send.
+      // Normalize only an exact root URL; never silently strip a path/query.
+      if (key === "origin" && typeof value === "string") {
+        try {
+          const candidate = new URL(_text(value));
+          if (/^https?:$/.test(candidate.protocol) &&
+              (candidate.pathname === "/" || candidate.pathname === "") &&
+              !candidate.search && !candidate.hash &&
+              !candidate.username && !candidate.password) {
+            normalizedValue = candidate.origin;
+          }
+        } catch (_) {}
+      }
+      out[name] = normalizedValue;
       names[key] = name;
     }
   }
