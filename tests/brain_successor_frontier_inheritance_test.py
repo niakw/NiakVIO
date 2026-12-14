@@ -76,6 +76,31 @@ layered=brain.compose_verified_player_runtime(verified_source,native,new_v5)
 assert layered.count("/* NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5:")==2
 layered_frontier=brain.inherited_compiled_player_frontier(layered,fresh,candidate)
 assert layered_frontier["inherited_compiled_frontier"]["parentLayerCount"]==2
+# Third-layer generation is *not* a safe workaround. Its repeated
+# ValueError in live Corsflix Learning #49181586847 consumed two mutation
+# attempts despite the trusted parent already containing two runtime wrappers.
+# The shared matcher must exclude all additive adaptive profiles at the
+# attested cap and preserve non-adaptive alternatives, before generation.
+from unittest.mock import patch
+
+assert brain.adaptive_successor_layer_limit(layered,fresh,candidate)
+assert not brain.adaptive_successor_layer_limit(verified_source,fresh,candidate)
+assert not brain.adaptive_successor_layer_limit(native,fresh,candidate)
+assert not brain.adaptive_successor_layer_limit(layered,{"base_url":"https://else.example"},candidate)
+layer_result={"status":"no_streams","evidence":{"streams_playable":0,"streams_returned":0}}
+with patch.object(brain, "_adaptive_runtime_options", return_value=fresh), patch.object(
+    brain._base, "matching_profiles",
+    return_value=["media_response_shape_inference_v1","adaptive_runtime_recovery",brain.SAFE_STRUCTURED_PARSE_PROFILE],
+):
+    blocked=brain.matching_profiles(candidate,layer_result,layered,{})
+    assert blocked == [brain.SAFE_STRUCTURED_PARSE_PROFILE], blocked
+    assert candidate["brain_runtime_layer_exhaustion"]["reason"] == "adaptive_successor_layer_budget_exhausted"
+    assert candidate["brain_runtime_layer_exhaustion"]["proofAuthority"] is False
+    assert candidate["brain_runtime_layer_exhaustion"]["requiresNewArchitecture"] is True
+    allowed=brain.matching_profiles(candidate,layer_result,verified_source,{})
+    assert "media_response_shape_inference_v1" in allowed, allowed
+    assert "adaptive_runtime_recovery" in allowed, allowed
+
 with tempfile.TemporaryDirectory(prefix="brain-frontier-layers-") as directory:
     path=Path(directory)/"layered.cjs"
     path.write_text(layered,encoding="utf-8")

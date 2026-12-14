@@ -2921,6 +2921,31 @@ def _html_class_token_applicable(source_text: str) -> bool:
     return isinstance(patched, str) and patched != source_text
 
 
+def adaptive_successor_layer_limit(
+    source_text: str,
+    new_options: dict[str, Any],
+    candidate: dict[str, Any],
+) -> bool:
+    """Fail closed before generation when an attested second wrapper is full.
+
+    This mirrors the exact provenance check in _apply_adaptive. It does NOT
+    relax the two-layer safety guard or treat a wrapper/URL as playable media.
+    Brain can instead route the unresolved family to a new architecture
+    strategy; repeated unexecuted third-layer mutations teach nothing.
+    """
+    if not isinstance(source_text, str) or not isinstance(new_options, dict):
+        return False
+    inherited = inherited_compiled_player_frontier(
+        source_text, new_options, candidate,
+    ).get("inherited_compiled_frontier")
+    return bool(
+        isinstance(inherited, dict)
+        and inherited.get("sourceMarkerVerified") is True
+        and type(inherited.get("parentLayerCount")) is int
+        and inherited["parentLayerCount"] >= 2
+    )
+
+
 def matching_profiles(candidate: dict[str, Any], result: dict[str, Any], source_text: str, config: dict[str, Any] | None = None) -> list[str]:
     config = config or load_overrides()
     matches = list(_base.matching_profiles(candidate, result, source_text, config))
@@ -2939,6 +2964,25 @@ def matching_profiles(candidate: dict[str, Any], result: dict[str, Any], source_
     if _adaptive_failure(result):
         options = _adaptive_runtime_options(candidate, config)
         if options is not None:
+            if adaptive_successor_layer_limit(source_text, options, candidate):
+                # The generator would reject every additive adaptive/causal
+                # candidate before producing any bytes. Do not spend Learning
+                # attempts on the same structurally impossible third layer.
+                # Preserve structurally independent non-adaptive profiles.
+                matches = [
+                    value for value in matches
+                    if value != "adaptive_runtime_recovery"
+                    and not _is_causal_strategy_profile(value)
+                ]
+                candidate["brain_runtime_layer_exhaustion"] = {
+                    "reason": "adaptive_successor_layer_budget_exhausted",
+                    "sourceMarkerVerified": True,
+                    "maxExecutableLayers": 2,
+                    "requiresNewArchitecture": True,
+                    "proofAuthority": False,
+                    "publicationAuthority": False,
+                }
+                return matches
             causal = str(options.get("new_strategy_id") or "").strip()
             # The final causal strategy is addressable as its own profile so
             # success/failure memory is attributed to the actual strategy rather

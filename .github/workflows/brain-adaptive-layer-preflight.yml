@@ -1,0 +1,32 @@
+name: BRAIN - Attested Adaptive Successor Layer Preflight
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/adaptive_runtime/runtime_repair.py
+      - tests/brain_successor_frontier_inheritance_test.py
+      - .github/workflows/brain-adaptive-layer-preflight.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-attested-layer-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - name: Validate attested two-layer source preflight and compile real generated JS
+        run: |
+          python -m py_compile scripts/adaptive_runtime/runtime_repair.py
+          python tests/brain_successor_frontier_inheritance_test.py
+          python tests/brain_causal_strategy_profile_test.py
