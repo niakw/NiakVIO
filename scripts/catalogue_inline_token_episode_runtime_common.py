@@ -8,6 +8,42 @@ from __future__ import annotations
 
 INLINE_EPISODE_SCRIPT = r'''
 /* NIAKVIO_CATALOGUE_INLINE_TOKEN_EPISODE_FAMILY_V1 */
+/* NIAKVIO_CATALOGUE_SOURCE_OWNED_SEARCH_CARDS_V1
+   Current catalogue cards carry source-owned data-nom title and data-url.
+   A no-hit/default recommendation cannot authorize another series. */
+async function inlineCatalogueSlugs(base, query) {
+  if(!txt(query)||slug(query).length<6)return [];
+  var configured;
+  try { configured=new URL(base); }
+  catch(_e){return []}
+  if(configured.protocol!=="https:"||configured.username||configured.password)return [];
+  var request=configured.origin+"/catalogue/?search="+encodeURIComponent(query)+"&page=1",response;
+  try{
+    response=typeof _fetch==="function"
+      ?await _fetch(request,{headers:{Referer:configured.origin+"/",Accept:"text/html,application/xhtml+xml,*/*"}})
+      :await g.fetch(request,{headers:{Referer:configured.origin+"/",Accept:"text/html,application/xhtml+xml,*/*"}});
+    if(!response||!response.ok)return [];
+    var finalUrl=new URL(response.url||request);
+    if(finalUrl.origin!==configured.origin||finalUrl.pathname!=="/catalogue/")return [];
+  }catch(_e){return []}
+  var html="";
+  try{html=await response.text()}catch(_e){return []}
+  if(typeof html!=="string"||html.length>262144||html.length<30)return [];
+  var out=[],re=/<(?:div|a)\b([^>]{1,1400})>/gi,m,seen=Object.create(null),scanned=0;
+  while((m=re.exec(html))!==null&&scanned++<180&&out.length<4){
+    var attrs=m[1],name=/\bdata-nom\s*=\s*(["'])([^"']{1,250})\1/i.exec(attrs);
+    var link=/\bdata-url\s*=\s*(["'])([^"']{1,900})\1/i.exec(attrs);
+    if(!name||!link||slug(name[2])!==slug(query))continue;
+    try{
+      var parsed=new URL(link[2].replace(/&amp;/gi,"&"),configured.origin);
+      var hit=/^\/catalogue\/([a-z0-9][a-z0-9-]{0,180})\/?$/i.exec(parsed.pathname);
+      if(parsed.origin!==configured.origin||!hit||parsed.search||parsed.hash)continue;
+      if(!seen[hit[1]]){seen[hit[1]]=true;out.push(hit[1])}
+    }catch(_e){}
+  }
+  return out;
+}
+
 async function inlineEpisodeSources(base, catalogueSlug, lang, q, requestedTitles) {
   if(q.type==="movie"||!/^[a-z0-9][a-z0-9-]{0,180}$/i.test(txt(catalogueSlug)))return [];
   if(!Number.isInteger(q.season)||q.season<0||!Number.isInteger(q.episode)||q.episode<1)return [];

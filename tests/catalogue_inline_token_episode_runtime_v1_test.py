@@ -39,8 +39,19 @@ const fetch=async (url,init={})=>{
  const p=new URL(url),q=p.pathname+p.search;
  if(/\/episodes\.js$/.test(p.pathname))return respond(url,'',false);
  if(/\/saison1\/vostfr\/$/.test(p.pathname)){
+   if(mode.startsWith('search-')&&!p.pathname.includes('/jjk-2018/'))return respond(url,'',false);
    return respond(url,mode==='empty-html'?'<html><h1>Jujutsu Kaisen</h1></html>':
      mode==='no-jeton'?html.replace('epsJeton','missing'):html);
+ }
+ if(p.pathname==='/catalogue/' && p.searchParams.has('search')){
+   const card=(mode==='search-wrong')
+     ?'<div id="list_catalog"><div data-nom="One Piece" data-url="/catalogue/one-piece/"></div></div>'
+     :'<div id="list_catalog"><div data-url="/catalogue/jjk-2018/" data-nom="Jujutsu Kaisen"></div></div>';
+   const rendered=(mode==='search-hostile')
+     ?'<div data-nom="Jujutsu Kaisen" data-url="https://attacker.invalid/catalogue/jjk-2018/"></div>'
+     :card;
+   const final=mode==='search-redirect'?'https://attacker.invalid/catalogue/?search=jjk':url;
+   return respond(final,rendered);
  }
  if(p.pathname==='/api/lien.php'){
   if(mode==='api-403')return respond(url,'',false);
@@ -84,9 +95,16 @@ with tempfile.TemporaryDirectory(prefix="inline-episode-lego-") as directory:
     assert positive["apiIds"]==["A2","B2","C2"],positive
     assert len(positive["urls"])==3 and set(positive["langs"])=={"VOSTFR"},positive
     assert not positive["calledWrongSlot"]
+    searchPositive=replay(source,"search-positive")
+    assert searchPositive["apiIds"]==["A2","B2","C2"],searchPositive
+    assert len(searchPositive["urls"])==3,searchPositive
+    for mode in ("search-wrong","search-hostile","search-redirect"):
+        noResult=replay(source,mode)
+        assert not noResult["urls"],(mode,noResult)
+
     assert replay(source,"positive",1)["apiIds"]==["A1","B1"]
     assert replay(source,"positive",3)["apiCount"]==0
     for mode in ("wrong-title","no-jeton","empty-html","api-403","private-player"):
         negative=replay(source,mode)
         assert not negative["urls"],(mode,negative)
-    print("INLINE_EPISODE_LEGO_V1 baseline=0 new=3 exact E2 slots E1=2 empty E3=0 5 negatives; compiled managed JS; terminal stub only; no native playback")
+    print("INLINE_EPISODE_LEGO_V1 baseline=0 direct=3 search_cards=3 E2 slots E1=2 E3=0 eight negatives; compiled managed JS; terminal stub only; no native playback")
