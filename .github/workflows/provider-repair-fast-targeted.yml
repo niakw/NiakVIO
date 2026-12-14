@@ -12,6 +12,9 @@ on:
       - scripts/run_provider_repair_pipeline_v6.py
       - scripts/run_provider_repair_fast_targeted_v1.py
       - scripts/select_proven_wings_family_candidate_v1.py
+      - scripts/select_proven_anime_json_family_candidate_v1.py
+      - tests/provider_anime_json_family_candidate_selection_test.py
+      - scripts/provider_patches/catalogue_json_anime_runtime_common.py
       - scripts/provider_patches/anime_catalogue_runtime_common.py
       - scripts/provider_patches/neko_sama_runtime_v1.py
       - tests/neko_catalogue_source_identity_v4_test.py
@@ -216,6 +219,7 @@ jobs:
             automation/provider-repair-fast-yield.json
             automation/provider-repair-fast-summary.json
             automation/provider-wings-candidate-selection.json
+            automation/provider-anime-json-candidate-selection.json
             automation/provider-route-proof-lkg.json
             provider-v3-quick-yield.json
 

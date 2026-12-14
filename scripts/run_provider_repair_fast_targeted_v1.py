@@ -276,6 +276,7 @@ def main() -> int:
         "tests/global_identity_policy_ownership_test.py",
         "tests/runtime_route_plan_cap_v1_test.py",
         "tests/provider_wings_family_candidate_selection_test.py",
+        "tests/provider_anime_json_family_candidate_selection_test.py",
         "tests/brain_neko_catalogue_source_experience_test.py",
         "tests/neko_catalogue_source_identity_v4_test.py",
         "tests/catalogue_inline_token_episode_runtime_v1_test.py",
@@ -322,6 +323,16 @@ def main() -> int:
     for provider in targets:
         lego_cmd.extend(["--provider", provider])
     run(*lego_cmd)
+
+    # A separate source-pinned anime family: JSON catalogue + exact season
+    # table. This changes only the candidate checkout's provider Lego options.
+    anime_cmd = [
+        sys.executable, "scripts/select_proven_anime_json_family_candidate_v1.py",
+        "--recovery", str(MERGED_REPORT.relative_to(ROOT)),
+    ]
+    for provider in targets:
+        anime_cmd.extend(["--provider", provider])
+    run(*anime_cmd)
 
     for provider in targets:
         run(sys.executable, "scripts/materialize_provider_v3_one.py", provider)
