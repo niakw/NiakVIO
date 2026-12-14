@@ -1991,8 +1991,8 @@ def no_executable_mechanism_identity(
         if not isinstance(value, str):
             return ()
         match = re.fullmatch(
-            r"([a-z0-9._-]{1,96})\\|([a-f0-9]{12,64})\\|"
-            r"g[1-9][0-9]{0,2}\\|v[0-9]{1,3}\\|"
+            r"([a-z0-9._-]{1,96})\|([a-f0-9]{12,64})\|"
+            r"g[1-9][0-9]{0,2}\|v[0-9]{1,3}\|"
             r"([a-z0-9_,.-]{1,150})",
             value.strip().casefold(),
         )
