@@ -2140,6 +2140,42 @@ function _recipeSourceUrls(value, base, recipe) {
   if (!recipe || !recipe.directSourcesOnly) return urls;
   return urls.filter(_directMedia);
 }
+/* NIAKVIO_PROVIDER_API_RECIPE_SOURCE_COORDINATE_V22
+   A selected API catalogue row may carry independently observed title/year
+   evidence. Preserve it only for episodic media whose SERVER-RETURNED URL
+   explicitly contains the same TMDB identifier and exact S/E coordinates.
+   Neither a request title nor a generic 200/HLS is source identity proof. */
+function _spv36ApiRecipeProvenEpisode(rows, providerMatch, meta, mediaType, season, episode) {
+  if (!Array.isArray(rows) || !rows.length || !providerMatch || !meta) return rows;
+  const media = _mediaNamespace(mediaType);
+  if (media !== "tv" && media !== "anime") return rows;
+  const sourceTitle = _text(providerMatch.sourceTitle).trim();
+  const expectedTitles = _spv4Titles(meta).map(_slug).filter(Boolean);
+  if (!sourceTitle || !expectedTitles.includes(_slug(sourceTitle))) return rows;
+  const sourceYear = _text(providerMatch.sourceYear).slice(0, 4);
+  const expectedYear = _text(meta.year).slice(0, 4);
+  if (expectedYear && (!/^(?:19|20)\d{2}$/.test(sourceYear) || sourceYear !== expectedYear)) return rows;
+  const tmdbId = _text(meta.tmdbId).trim();
+  if (!/^\d{1,16}$/.test(tmdbId)) return rows;
+  const s = Number(season), e = Number(episode);
+  if (!Number.isInteger(s) || s < 0 || s > 999 ||
+      !Number.isInteger(e) || e < 1 || e > 9999) return rows;
+  const coordinate = new RegExp(
+    "(?:^|/)(?:tv|series|shows)/" + tmdbId +
+    "(?:-[a-z0-9]{1,32})?/S0*" + s + "/E0*" + e + "(?:/|$)", "i"
+  );
+  return rows.map(function(row) {
+    if (!row || typeof row !== "object") return row;
+    let path = "";
+    try {
+      const parsed = new URL(_text(row.url));
+      if (!/^https?:$/.test(parsed.protocol)) return row;
+      path = decodeURIComponent(parsed.pathname || "");
+    } catch (_) { return row; }
+    if (!coordinate.test(path)) return row;
+    return _spv36AttachEpisodeIdentity([row], sourceTitle, media, s, e)[0] || row;
+  });
+}
 function _recipePlaybackContext(recipe, requestSpec, base) {
   const raw = requestSpec && requestSpec.headers && typeof requestSpec.headers === "object"
     ? requestSpec.headers
@@ -2451,7 +2487,11 @@ async function _resolveApiRecipe(meta, mediaType, season, episode) {
             .sort((a, b) => b.score - a.score);
           if (!rows.length) continue;
           const id = _recipeValue(rows[0].row, recipe.idFields || ["id","_id","media_id","post_id"]);
-          if (id) return { id, base };
+          if (id) return {
+            id, base,
+            sourceTitle: _recipeValue(rows[0].row, recipe.titleFields || ["title","name","post_title","original_title"]),
+            sourceYear: _recipeValue(rows[0].row, recipe.yearFields || ["year","release_date","first_air_date"]).slice(0, 4)
+          };
         } catch (error) {
           const match = _text(error && error.message).match(/provider_http_(\d+)/i);
           const status = match ? Number(match[1]) : 0;
@@ -2490,18 +2530,16 @@ async function _resolveApiRecipe(meta, mediaType, season, episode) {
         const playback = _recipePlaybackContext(recipe, requestSpec, base);
         if (typeof payload.value === "string") {
           const urls = _extractUrls(payload.value, payload.base).filter(_directMedia);
-          if (urls.length) return _streams(
-            urls,
-            playback.referer,
-            playback.headers
-          );
+          if (urls.length) {
+            const rows = _streams(urls, playback.referer, playback.headers);
+            return _spv36ApiRecipeProvenEpisode(rows, providerMatch, meta, media, season, episode);
+          }
         } else {
           const urls = _recipeSourceUrls(payload.value, payload.base, recipe);
-          if (urls.length) return _streams(
-            urls,
-            playback.referer,
-            playback.headers
-          );
+          if (urls.length) {
+            const rows = _streams(urls, playback.referer, playback.headers);
+            return _spv36ApiRecipeProvenEpisode(rows, providerMatch, meta, media, season, episode);
+          }
         }
       } catch (_) {}
     }
