@@ -50,11 +50,26 @@ WRAPPER = r'''
   /* NIAKVIO_ANIME_CATALOGUE_SOURCE_TITLE_GATE_V1
      A search hit or constructed URL is never proof of a work's identity.
      Read a title from the provider's detail HTML before selecting episodes. */
+  /* Scan bounded HTML title fragments without a regex that can swallow
+     malformed tag boundaries. Quoted '>' in attributes stays inside the tag. */
+  function catalogueSourceVisibleText(v){
+    var src=s(v),out="",inTag=false,quote="";
+    for(var i=0;i<src.length;i++){
+      var ch=src.charAt(i);
+      if(inTag){
+        if(quote){if(ch===quote)quote="";}
+        else if(ch==='"'||ch==="'")quote=ch;
+        else if(ch===">"){inTag=false;out+=" ";}
+      }else if(ch==="<"){inTag=true;out+=" ";}
+      else out+=ch;
+    }
+    return out.replace(/&(?:nbsp|amp|quot|apos|#39);/gi," ")
+      .replace(/\s+/g," ").trim();
+  }
   function catalogueSourceTitle(html,aliases){
     var src=s(html).slice(0,196608),raw=[],m;
     function add(v){
-      v=s(v).replace(/<[^>]*>/g," ").replace(/&(?:nbsp|amp|quot|apos|#39);/gi," ")
-        .replace(/\s+/g," ").trim();
+      v=catalogueSourceVisibleText(v);
       v=v.replace(/\s*(?:[-|—]\s*)?(?:Neko[- ]?Sama|Anime[- ]?Sama)\s*$/i,"").trim();
       v=v.replace(/\s*[-|—]\s*(?:saison|season)\s*\d{1,3}\s*$/i,"").trim();
       if(v&&v.length<=250&&!raw.includes(v))raw.push(v);
