@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = "NIAKVIO_PROVIDER_NATIVE_PLAYER_HEDGE_V27"
+ANIME_JSON_FAMILY_MARKER = "NIAKVIO_CATALOGUE_JSON_SEASONS_SOURCE_FAMILY_V1"
 # Additional causal signatures are only source-owned generic Core/ProviderBase
 # mechanisms. The caller cannot substitute provider-specific executable code.
 REQUIRED_MARKERS = {
@@ -22,6 +23,7 @@ REQUIRED_MARKERS = {
     "NIAKVIO_PROVIDER_NATIVE_BLOCKING_ORIGIN_PRIORITY_EXPERIMENT_V29",
     "NIAKVIO_PROVIDER_NATIVE_HLS_ROOT_RECEIPT_V30",
     "NIAKVIO_PROVIDER_NATIVE_HLS_RECEIPT_DEDUPE_V31",
+    ANIME_JSON_FAMILY_MARKER,
 }
 
 
@@ -666,6 +668,68 @@ def write(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def _canonical_episode_fixture(value: str) -> str:
+    """Compare the source fixture to the native corpus without inventing identity.
+
+    The native corpus prefixes a release year, while source-pinned Repair
+    fixtures omit it. No arbitrary title/episode/season substitutions.
+    """
+    raw = str(value or "").strip().casefold()
+    raw = re.sub(r"-(?:19|20)[0-9]{2}-(s[0-9]{2,3}e[0-9]{2,3})$", r"-\1", raw)
+    return raw if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*-s[0-9]{2,3}e[0-9]{2,3}", raw) else ""
+
+
+def _stage_pinned_anime_json_family(provider: str, fixture: str) -> dict:
+    """Select an authored family Lego from exact-source LKG in this workspace.
+
+    This is deliberately separate from Brain LLM Core experiments and only
+    supplies an isolated native *candidate*. It never promotes publication.
+    """
+    from rotating_corpus import fixture_by_slug, canonical_lane
+    from select_proven_anime_json_family_candidate_v1 import apply_candidate
+
+    try:
+        native_fixture = fixture_by_slug(fixture)
+    except KeyError as exc:
+        raise ValueError("unrecognized source-pinned native fixture") from exc
+    if canonical_lane(native_fixture) != "anime":
+        raise ValueError("source-pinned anime family requires an anime fixture")
+
+    overrides_path = ROOT / "provider-overrides.json"
+    registry_path = ROOT / "automation/provider-route-proof-lkg.json"
+    overrides = json.loads(overrides_path.read_text(encoding="utf-8"))
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    changed, selected = apply_candidate(
+        overrides, {"providers": []}, {provider}, lkg=registry,
+    )
+    if not changed or len(selected) != 1 or selected[0].get("provider") != provider:
+        raise ValueError("source-pinned JSON family not uniquely selected or already active")
+    witness = selected[0]
+    if (
+        witness.get("sourcePinned") is not True
+        or witness.get("candidateOnlyPrior") is not True
+        or witness.get("liveRevalidationRequired") is not True
+        or witness.get("freshPlaybackEvidence") is not False
+        or witness.get("sourceEvidence") != "persisted-exact-source-route-proof-lkg"
+        or not SHA64.fullmatch(str(witness.get("sourceSha256") or ""))
+        or _canonical_episode_fixture(str(witness.get("sourceFixture") or "")) == ""
+        or _canonical_episode_fixture(str(witness["sourceFixture"])) != _canonical_episode_fixture(fixture)
+    ):
+        raise ValueError("source-pinned JSON family fixture/provenance mismatch")
+    lego = witness["lego"]
+    selected_options = overrides["provider_patches"][provider]["provider_lego_options"][lego]
+    if (
+        selected_options.get("mode") != "catalogue_json_seasons_v1"
+        or selected_options.get("base") != "https://" + str(witness.get("baseHost") or "")
+    ):
+        raise ValueError("source-pinned JSON family materialization options invalid")
+    overrides_path.write_text(
+        json.dumps(overrides, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return witness
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--provider", required=True)
@@ -676,6 +740,7 @@ def main() -> None:
     p.add_argument("--client-root", default="")
     p.add_argument("--required-marker", default="")
     p.add_argument("--brain-experiment-json", default="")
+    p.add_argument("--target-fixture", default="")
     args = p.parse_args()
 
     required_marker = args.required_marker.strip()
@@ -698,6 +763,10 @@ def main() -> None:
             proof.get("provider") != provider
             or proof.get("manifest") != args.manifest
             or proof.get("requiredCoreMarker", "") != required_marker
+            or (
+                required_marker == ANIME_JSON_FAMILY_MARKER
+                and proof.get("nativeTargetFixture") != args.target_fixture
+            )
         ):
             raise ValueError("candidate provenance mismatch")
         candidate_sha = str(proof.get("candidateJsSha256") or "")
@@ -736,6 +805,8 @@ def main() -> None:
     if os.environ.get("NUVIO_PROVIDER_V3_CONTEXT") != "workspace":
         raise ValueError("candidate requires ephemeral workspace materialization")
     baseline_sha = sha256(local_js)
+    if required_marker == ANIME_JSON_FAMILY_MARKER and args.brain_experiment_json.strip():
+        raise ValueError("source-owned JSON family may not accept a Brain experiment payload")
     if args.brain_experiment_json.strip():
         if required_marker == V31_MARKER:
             brain_experiment = _validate_brain_hls_dedupe_experiment(
@@ -773,6 +844,10 @@ def main() -> None:
         raise ValueError("Brain native experiment requires its source-owned Core marker")
     if not brain_experiment and required_marker in {BRAIN_MARKER, V30_MARKER, V31_MARKER}:
         raise ValueError("Brain native marker requires a Brain experiment")
+    family_witness = (
+        _stage_pinned_anime_json_family(provider, args.target_fixture)
+        if required_marker == ANIME_JSON_FAMILY_MARKER else None
+    )
     child_env = os.environ.copy()
     if brain_experiment:
         if brain_experiment["providerArtifactSha256"] != baseline_sha:
@@ -797,6 +872,11 @@ def main() -> None:
         raise ValueError("candidate did not rematerialize changed ProviderBase bytes")
     if required_marker and required_marker not in candidate_source:
         raise ValueError("candidate did not materialize required source-owned Core marker")
+    if family_witness and not (
+        "NIAKVIO_CATALOGUE_JSON_SEASONS_SOURCE_FAMILY_V1" in candidate_source
+        and 'c.mode==="catalogue_json_seasons_v1"' in candidate_source
+    ):
+        raise ValueError("source-pinned JSON family selection did not reach executable candidate")
     if brain_experiment:
         fingerprint = brain_experiment["experimentFingerprint"]
         data_marker = (
@@ -811,6 +891,12 @@ def main() -> None:
         "sourceNiakvioSha": source_sha, "publishedBaselineJsSha256": baseline_sha,
         "candidateJsSha256": candidate_sha, "candidateByteChanged": True,
         "requiredCoreMarker": required_marker,
+        "nativeTargetFixture": args.target_fixture if family_witness else "",
+        "candidateSourceFamily": family_witness.get("family", "") if family_witness else "",
+        "candidateSourceFixture": family_witness.get("sourceFixture", "") if family_witness else "",
+        "candidateSourceSha256": family_witness.get("sourceSha256", "") if family_witness else "",
+        "candidateSourceEvidence": family_witness.get("sourceEvidence", "") if family_witness else "",
+        "familyPriorRevalidationRequired": bool(family_witness),
         "generatedByBrain": bool(brain_experiment), "generatedByProviderBase": True,
         "brainExperimentFingerprint": (
             brain_experiment["experimentFingerprint"] if brain_experiment else ""
