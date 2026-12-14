@@ -1,3 +1,9 @@
+## 2026-12-14 — Executable inline episode matrix family in Brain/Provider Lego (CI pending)
+
+- Independent current Anime-Sama upstream documents that `eps1/eps2` represent reader slots, whereas array index represents episode; `epsJeton` and `/api/lien.php` resolve ephemeral player links. The old NiakVIO adapter fetched external `episodes.js` only; historical network 404/HTML suggests contract drift but a currently live inline source is not independently proven on Android TV.
+- Added clean-room reusable family module `scripts/catalogue_inline_token_episode_runtime_common.py`, composed into existing managed Anime-Sama Lego. Strict provider-owned HTTPS H1 title, JSON slot arrays, exact season+episode, no slot compaction, bounded link API only after a title match, private-host denial, common terminal resolver for real media and legacy JS fallback. Updated the read-only Brain classifier to detect the installed module without treating code presence as current site proof.
+- Created executable Node VM differential on the actual generated managed JS: old 0 versus new exact E2 slots, adjacent E1/E3, five negative cases, no actual HLS or native playback asserted. Integrated tests in source-pinned Fast Repair workflow; 4 production manifests/ProviderBase/active flags unchanged. Credential redaction for inline `j,l` query previously committed and preserved. **0 certified native repairs pending exact-SHA replay.**
+
 ## 2026-12-14 — Inline player link token redaction (before family runtime)
 
 - Discovered that the new independently observed HTML inline-episode family uses `/api/lien.php?j=<page-session>&l=<opaque-link>`. Both short query keys bypassed generic credential-key redaction, and failed probe traces emitted the raw URL even when success traces were sanitized. These could leak opaque server values into Brain/Lab persisted artifacts.
