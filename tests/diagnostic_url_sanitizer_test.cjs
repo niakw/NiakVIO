@@ -32,6 +32,13 @@ assert.equal(decodeURIComponent(encodedValue).includes(openaiLike), false);
 const malformed = safeDiagnosticUrl('not-a-url/' + openaiLike, { contentType: 'application/vnd.apple.mpegurl' });
 assert.equal(malformed.includes(openaiLike), false);
 
+const inlineOpaqueLink = safeDiagnosticUrl('https://provider.example/api/lien.php?j=PRIVATE_JETON_A&l=PRIVATE_LINK_B');
+assert.equal(inlineOpaqueLink.includes('PRIVATE_JETON_A'), false);
+assert.equal(inlineOpaqueLink.includes('PRIVATE_LINK_B'), false);
+assert.match(inlineOpaqueLink, /j=%3Credacted%3E/);
+assert.match(inlineOpaqueLink, /l=%3Credacted%3E/);
+assert.equal(safeDiagnosticUrl('https://provider.example/catalogue/?j=1&l=2'), 'https://provider.example/catalogue/?j=1&l=2');
+
 const normal = 'https://provider.example/catalogue/title?id=123';
 assert.equal(safeDiagnosticUrl(normal), normal);
 

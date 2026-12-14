@@ -1,3 +1,8 @@
+## 2026-12-14 — Inline player link token redaction (before family runtime)
+
+- Discovered that the new independently observed HTML inline-episode family uses `/api/lien.php?j=<page-session>&l=<opaque-link>`. Both short query keys bypassed generic credential-key redaction, and failed probe traces emitted the raw URL even when success traces were sanitized. These could leak opaque server values into Brain/Lab persisted artifacts.
+- Fixed central diagnostic URL redaction only for the exact `/api/lien.php` path and its `j,l` keys, plus worker route-proof trace and probe HTTP-exception branch. Ordinary `j,l` query keys on unrelated catalogue URLs remain undisturbed. Contract test includes opaque tokens and negative ordinary URL. This is diagnostic confidentiality, **not a hoster repair**. No authentication bypass, signed URL or cookie persisted. **0 native certified repairs.**
+
 ## 2026-12-14 — Brain negative experience seeded and compiled into actual prior store
 
 - Corrected strict Brain historical schema: each case `evidence` must use the allowlisted `repo-history` source category; run IDs are kept in bounded textual signals, never inserted into the evidence enum. No new mutation/publication authority.

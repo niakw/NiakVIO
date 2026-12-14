@@ -42,6 +42,7 @@ function safeDiagnosticUrl(raw, options = {}) {
       if (credentialSafePath !== decodedPath) url.pathname = credentialSafePath;
     } catch {}
 
+    const inlineLink = /\/api\/lien\.php$/i.test(url.pathname);
     const media = MEDIA_CONTENT.test(contentType) || MEDIA_PATH.test(url.pathname);
     if (media) {
       const parts = url.pathname.split('/').map((part) => opaqueMediaSegment(part) ? '<redacted>' : part);
@@ -51,7 +52,7 @@ function safeDiagnosticUrl(raw, options = {}) {
     const params = new URLSearchParams();
     for (const [name, value] of url.searchParams.entries()) {
       let safeValue = redactCredentialShaped(value);
-      if (SENSITIVE_QUERY_KEY.test(name) || media) safeValue = '<redacted>';
+      if (SENSITIVE_QUERY_KEY.test(name) || media || (inlineLink && /^(?:j|l)$/i.test(name))) safeValue = '<redacted>';
       params.append(name, safeValue);
     }
     const query = params.toString();

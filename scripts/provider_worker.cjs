@@ -365,7 +365,7 @@ function routeProofSanitizedUrl(input) {
     const raw = typeof input === 'string' ? input : input?.url;
     const url = new URL(String(raw || ''));
     for (const key of [...url.searchParams.keys()]) {
-      if (ROUTE_PROOF_SENSITIVE_KEY.test(key)) url.searchParams.set(key, '<redacted>');
+      if (ROUTE_PROOF_SENSITIVE_KEY.test(key) || (/\/api\/lien\.php$/i.test(url.pathname) && /^(?:j|l)$/i.test(key))) url.searchParams.set(key, '<redacted>');
     }
     return url.toString().slice(0, 1600);
   } catch {

@@ -365,7 +365,7 @@ if (typeof originalFetch === 'function') {
       return response;
     } catch (error) {
       trace.push({
-        url, response_url: '', method,
+        url: safeUrl(url), response_url: '', method,
         request_headers: safeReplayRequestHeaders(input, init),
         status: 0, duration_ms: Date.now() - started,
         error: String(error?.name || 'Error'),
