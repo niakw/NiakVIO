@@ -121,6 +121,36 @@ inline_only["networkExecutionDelta"].update({
 choice=mod.player_response_followup([inline_only],"inline-origin")
 assert choice and choice["profile"]=="external_player_script_request_bootstrap_v1",choice
 assert choice["proofAuthority"] is False and choice["publicationAuthority"] is False
+# Source-bound contradiction from live 67movies (run 49268431214):
+# 256 global script sightings, but 36 *actually selected* native reader HTMLs
+# have zero external script candidates. The global aggregate must not
+# authorize a new external-script child. This is planning, not playback proof.
+misattributed=copy.deepcopy(inline_only)
+misattributed["networkExecutionSummary"].update({
+    "playerScriptResourceCount":256,
+    "playerObservedReaderHtmlSelectedCount":36,
+    "playerObservedReaderScriptCandidatesCount":0,
+    "playerObservedReaderScriptEmptyCount":36,
+})
+misattributed["networkExecutionDelta"]["playerScriptResourceDelta"]=256
+blocked=mod.player_response_followup([misattributed],"inline-origin")
+assert blocked and blocked["profile"]=="document_request_contract_mining_v2",blocked
+# A positive candidate from the exact selected reader HTML authorizes a
+# strategy hypothesis (never a repair or content-identity assertion).
+source_bound=copy.deepcopy(misattributed)
+source_bound["networkExecutionSummary"]["playerObservedReaderScriptCandidatesCount"]=2
+source_bound["networkExecutionSummary"]["playerObservedReaderScriptEmptyCount"]=34
+allowed=mod.player_response_followup([source_bound],"inline-origin")
+assert allowed and allowed["profile"]=="external_player_script_request_bootstrap_v1",allowed
+assert allowed["playerObservedReaderHtmlSelectedCount"]==36,allowed
+assert allowed["playerObservedReaderScriptCandidatesCount"]==2,allowed
+assert "https://" not in repr(allowed) and allowed["publicationAuthority"] is False
+# Do not synthesize source proof from booleans. A noninteger candidate
+# counter must fail closed under the canonical telemetry sanitizer.
+poisoned=copy.deepcopy(misattributed)
+poisoned["networkExecutionSummary"]["playerObservedReaderScriptCandidatesCount"]=True
+denied=mod.player_response_followup([poisoned],"inline-origin")
+assert denied and denied["profile"]=="document_request_contract_mining_v2",denied
 for locations,origins in (([],["same_origin"]),(["inline_import"],["cross_origin"])):
     invalid=copy.deepcopy(inline_only)
     invalid["networkExecutionSummary"]["playerScriptResourceLocations"]=locations
@@ -128,5 +158,5 @@ for locations,origins in (([],["same_origin"]),(["inline_import"],["cross_origin
     disallowed=mod.player_response_followup([invalid],"inline-origin")
     assert not disallowed or disallowed["profile"]!="external_player_script_request_bootstrap_v1",disallowed
 print("BRAIN_CROSS_STAGE_SCRIPT_CONTINUATION_OK real_family_shapes=2 "
-      "poisoned_controls=34 source_scoped=true no_url_leak=true "
+      "poisoned_controls=37 source_scoped=true reader_global_false_positive_rejected=true no_url_leak=true "
       "playback_certified=false provider_repairs=0")

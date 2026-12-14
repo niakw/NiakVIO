@@ -36,6 +36,9 @@ _COUNTER_FIELDS = (
     "fourXxDelta",
     "playerScriptResourceCount",
     "playerScriptResourceDelta",
+    "playerObservedReaderHtmlSelectedCount",
+    "playerObservedReaderScriptCandidatesCount",
+    "playerObservedReaderScriptEmptyCount",
     "externalScriptBootstrapRequestCount",
     "externalScriptBootstrapRequestDelta",
     "externalScriptBootstrapTwoXxCount",
@@ -432,7 +435,17 @@ def player_response_followup(
         # source must expose script src attributes, and no script bootstrap may
         # have been exercised yet. Cross-origin-only or URL-free observations
         # never authorize this pivot.
+        # A global playerScriptResourceCount describes *all* observed HTML,
+        # not necessarily the exact native reader which this successor replays.
+        # Once the executed child has selected a reader document, its own
+        # script candidates outweigh unrelated resource sightings. A zero
+        # selected-reader candidate count vetoes this external-script pivot.
+        # Legacy/unselected observations remain tentative and inert.
+        reader_pages = _bounded_int(summary.get("playerObservedReaderHtmlSelectedCount"))
+        reader_candidates = _bounded_int(summary.get("playerObservedReaderScriptCandidatesCount"))
+        source_reader_scripts_possible = reader_pages == 0 or reader_candidates > 0
         script_unexplored = bool(
+            source_reader_scripts_possible
             "html" in player_kinds
             and _bounded_int(summary.get("successfulPlayerResponseCount")) > 0
             and _bounded_int(summary.get("playerScriptResourceCount")) > 0
