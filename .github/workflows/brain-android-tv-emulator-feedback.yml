@@ -504,8 +504,14 @@ jobs:
       - name: Record source-owned family candidate as diagnostic-only
         if: ${{ steps.candidate.outputs.candidate_origin == 'source_owned_family' }}
         run: |
-          echo "FIELD_BRAIN_NATIVE_SOURCE_FAMILY status=artifact_attested only_candidate=true brain_mutation=false production_repair=false"
-          echo "Source-owned family native candidate: artifact retained; no Brain LLM mutation or production repair inferred." >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          python3 scripts/persist_native_source_family_candidate.py \
+            --artifacts "$RUNNER_TEMP/native-candidate-evidence" \
+            --ledger automation/native-source-family-candidate-history.json \
+            --source-sha "$NATIVE_SOURCE_SHA" \
+            --run-id "$NATIVE_RUN_ID"
+          echo "FIELD_BRAIN_NATIVE_SOURCE_FAMILY status=diagnostic_persisted only_candidate=true brain_mutation=false production_repair=false"
+          echo "Source-owned family native candidate: sanitized diagnostic stored; no Brain LLM mutation or production repair inferred." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Persist isolated Brain candidate verdict
         if: ${{ steps.candidate.outputs.is_candidate == 'true' && steps.candidate.outputs.is_brain_candidate == 'true' }}
@@ -851,7 +857,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ ! -f automation/brain-android-tv-emulator-history.json ] && [ ! -f automation/brain-native-candidate-experiments.json ]; then
+          if [ ! -f automation/brain-android-tv-emulator-history.json ] && [ ! -f automation/brain-native-candidate-experiments.json ] && [ ! -f automation/native-source-family-candidate-history.json ]; then
             echo "NIAKVIO_BRAIN_CANDIDATE_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
             echo "FIELD_BRAIN_ANDROID_TV_PERSIST status=no_diagnostic"
             exit 0
@@ -859,6 +865,9 @@ jobs:
           git add automation/brain-android-tv-emulator-history.json
           if [ -f automation/brain-native-candidate-experiments.json ]; then
             git add automation/brain-native-candidate-experiments.json
+          fi
+          if [ -f automation/native-source-family-candidate-history.json ]; then
+            git add automation/native-source-family-candidate-history.json
           fi
           if git diff --cached --quiet; then
             echo "NIAKVIO_BRAIN_CANDIDATE_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
