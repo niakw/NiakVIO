@@ -25,10 +25,24 @@ NEKO_BLOCK = r'''  /* NIAKVIO_NEKO_SEARCH_SEASON_EPLISTER_V3_TERMINAL_CRAWL */
     while((m=re.exec(html||""))!==null&&out.length<40){var u=abs(m[1],c.base),sl=s(m[2]).toLowerCase();if(!u||seen[u]||sl===root||!(sl.indexOf(root+"-")===0))continue;seen[u]=1;var sm=sl.match(/-(?:saison|saga)-(\d+)/),sn=sm?parseInt(sm[1],10):null,rank=0;if(wantedSeason&&sn===wantedSeason)rank+=40;else if(wantedSeason&&sn)rank-=Math.min(20,Math.abs(sn-wantedSeason)*2);else if(sn==null)rank-=10;if(/(^|-)(oav|special|film|films|movie|recap|fan-letter)(-|$)/.test(sl))rank-=25;out.push({url:u,season:sn,score:rank})}
     out.sort(function(a,b){return b.score-a.score});return out
   }
-  async function nekoFollowHub(url,html,wantedSeason,targetEp){
-    var pages=nekoSiblingPages(html,url,wantedSeason),fallback=null;
-    for(var i=0;i<pages.length&&i<5;i++){var h=await text(pages[i].url,"text/html,*/*"),eps=nekoEpisodes(h);if(!eps.length)continue;if(targetEp&&eps.some(function(e){return e.num===targetEp}))return {url:pages[i].url,episodes:eps};if(!fallback)fallback={url:pages[i].url,episodes:eps}}
-    return fallback
+  function nekoSeasonCompatible(url,wantedSeason){
+    try{
+      var path=new URL(url).pathname,m=path.match(/-saison-(\d{1,3})(?:\/|$)/i);
+      return !m||Number(m[1])===wantedSeason;
+    }catch(_e){return false}
+  }
+  async function nekoFollowHub(url,html,meta){
+    var pages=nekoSiblingPages(html,url,meta.season);
+    for(var i=0;i<pages.length&&i<5;i++){
+      if(!nekoSeasonCompatible(pages[i].url,meta.season))continue;
+      var h=await text(pages[i].url,"text/html,*/*");
+      var sourceTitle=catalogueSourceTitle(h,meta.aliases);
+      if(!sourceTitle)continue;
+      var eps=nekoEpisodes(h);
+      if(eps.some(function(e){return e.num===meta.episode}))
+        return {url:pages[i].url,episodes:eps,sourceTitle:sourceTitle};
+    }
+    return null
   }
   function nekoCandidateScore(url,title,wantedSeason){
     var sl=s(url).replace(/.*\/anime\//,"").replace(/\/$/,"").toLowerCase(),sm=sl.match(/-(?:saison|saga)-(\d+)/),sn=sm?parseInt(sm[1],10):null,clean=sl.replace(/-(?:saison|saga)-\d+$/,"").replace(/-/g," "),v=score(clean,title);
@@ -43,8 +57,32 @@ NEKO_BLOCK = r'''  /* NIAKVIO_NEKO_SEARCH_SEASON_EPLISTER_V3_TERMINAL_CRAWL */
       var title=meta.aliases[ai],words=norm(title).split(/\s+/).filter(Boolean),queries=[title];if(words.length>2)queries.push(words.slice(0,2).join(" "));if(words.length>3)queries.push(words.slice(0,3).join(" "));
       var links=[];for(var qi=0;qi<queries.length&&!links.length;qi++)links=await nekoSearch(queries[qi]);
       links.sort(function(a,b){return nekoCandidateScore(b,title,meta.season)-nekoCandidateScore(a,title,meta.season)});
-      for(var i=0;i<links.length&&i<7;i++){var u=links[i],h=await text(u,"text/html,*/*");if(h.length<1000)continue;var eps=nekoEpisodes(h);if(!eps.length){var hub=await nekoFollowHub(u,h,meta.season,meta.episode);if(hub)return hub;continue}if(eps.some(function(e){return e.num===meta.episode}))return {url:u,episodes:eps}}
-      var direct=c.base+"/anime/"+slug(title)+"/",dh=await text(direct,"text/html,*/*");if(dh.length>1000){var deps=nekoEpisodes(dh);if(deps.some(function(e){return e.num===meta.episode}))return {url:direct,episodes:deps};var found=await nekoFollowHub(direct,dh,meta.season,meta.episode);if(found)return found}
+      for(var i=0;i<links.length&&i<7;i++){
+        var u=links[i];
+        // A season-rank bonus must not turn unrelated search results into
+        // another show; the upstream source sometimes returns a default list.
+        if(nekoCandidateScore(u,title,meta.season)<65||!nekoSeasonCompatible(u,meta.season))continue;
+        var h=await text(u,"text/html,*/*");if(h.length<1000)continue;
+        var sourceTitle=catalogueSourceTitle(h,meta.aliases);if(!sourceTitle)continue;
+        var eps=nekoEpisodes(h);
+        if(!eps.length){
+          var hub=await nekoFollowHub(u,h,meta);
+          if(hub)return hub;
+          continue;
+        }
+        if(eps.some(function(e){return e.num===meta.episode}))
+          return {url:u,episodes:eps,sourceTitle:sourceTitle};
+      }
+      var direct=c.base+"/anime/"+slug(title)+"/",dh=await text(direct,"text/html,*/*");
+      if(dh.length>1000){
+        var directTitle=catalogueSourceTitle(dh,meta.aliases);
+        if(!directTitle)continue;
+        var deps=nekoEpisodes(dh);
+        if(deps.some(function(e){return e.num===meta.episode}))
+          return {url:direct,episodes:deps,sourceTitle:directTitle};
+        var found=await nekoFollowHub(direct,dh,meta);
+        if(found)return found;
+      }
     }
     return null
   }

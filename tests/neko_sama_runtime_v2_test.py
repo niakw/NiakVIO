@@ -20,4 +20,11 @@ assert 'nekoFollowHub' in wrapper
 assert 'saison|saga' in wrapper
 assert wrapper.count('async function neko(meta)') == 1
 assert wrapper.count('function fullEpisodes(html)') == 1
-print('neko-sama v2 search/season/eplister runtime contract passed')
+
+assert 'NIAKVIO_ANIME_CATALOGUE_SOURCE_TITLE_GATE_V1' in wrapper
+assert 'catalogueSourceTitle(h,meta.aliases)' in wrapper
+assert 'nekoCandidateScore(u,title,meta.season)<65' in wrapper
+assert 'nekoSeasonCompatible(u,meta.season)' in wrapper
+assert 'nekoFollowHub(u,h,meta)' in wrapper
+
+print('neko-sama v2 search/season/eplister and source-title identity contract passed')

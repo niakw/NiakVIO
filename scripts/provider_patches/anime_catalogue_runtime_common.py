@@ -47,6 +47,47 @@ WRAPPER = r'''
   async function text(url,accept){try{var r=await g.fetch(url,{headers:headers(accept)});if(!r||!r.ok)return "";return await r.text()}catch(_e){return ""}}
   async function json(url){try{var r=await g.fetch(url,{headers:headers("application/json,text/plain,*/*")});if(!r||!r.ok)return null;return await r.json()}catch(_e){return null}}
   function score(title,query){var a=norm(title),b=norm(query);if(!a||!b)return 0;if(a===b)return 100;if(a.indexOf(b)>=0||b.indexOf(a)>=0)return 70;var words=b.split(/\s+/),n=0;for(var i=0;i<words.length;i++)if(words[i].length>2&&a.split(/\s+/).indexOf(words[i])>=0)n+=12;return n}
+  /* NIAKVIO_ANIME_CATALOGUE_SOURCE_TITLE_GATE_V1
+     A search hit or constructed URL is never proof of a work's identity.
+     Read a title from the provider's detail HTML before selecting episodes. */
+  function catalogueSourceTitle(html,aliases){
+    var src=s(html).slice(0,196608),raw=[],m;
+    function add(v){
+      v=s(v).replace(/<[^>]*>/g," ").replace(/&(?:nbsp|amp|quot|apos|#39);/gi," ")
+        .replace(/\s+/g," ").trim();
+      v=v.replace(/\s*(?:[-|—]\s*)?(?:Neko[- ]?Sama|Anime[- ]?Sama)\s*$/i,"").trim();
+      v=v.replace(/\s*[-|—]\s*(?:saison|season)\s*\d{1,3}\s*$/i,"").trim();
+      if(v&&v.length<=250&&!raw.includes(v))raw.push(v);
+    }
+    // A detail-page H1 is preferred over a document-title fallback. Never
+    // search arbitrary cards, recommendations, scripts or JSON for an alias.
+    var first=/<h1\b[^>]*>([\s\S]{1,900}?)<\/h1>/i.exec(src);
+    if(first)add(first[1]);
+    if(!raw.length){
+      var og=/<meta\b[^>]*(?:property|name)=["']og:title["'][^>]*content=["']([^"']{1,300})["']/i.exec(src)
+          ||/<meta\b[^>]*content=["']([^"']{1,300})["'][^>]*(?:property|name)=["']og:title["']/i.exec(src);
+      if(og)add(og[1]);
+    }
+    if(!raw.length){
+      var title=/<title\b[^>]*>([\s\S]{1,400}?)<\/title>/i.exec(src);
+      if(title)add(title[1]);
+    }
+    for(var i=0;i<raw.length;i++){
+      var source=norm(raw[i]);
+      for(var j=0;j<arr(aliases).length;j++){
+        var requested=norm(aliases[j]);
+        if(requested.length>=6&&source===requested)return raw[i];
+        // Document-title endings such as "saison 1" or "VF" may follow
+        // the exact provider-owned title, not a different franchise/film.
+        if(requested.length>=6&&source.indexOf(requested+" ")===0){
+          var suffix=source.slice(requested.length).trim();
+          if(/^(?:saison|season)\s+\d{1,3}(?:\s+(?:vf|vostfr))?$/.test(suffix)
+            || /^(?:vf|vostfr)$/.test(suffix))return raw[i];
+        }
+      }
+    }
+    return "";
+  }
   function lang(label){var x=s(label).toUpperCase();return x.indexOf("VF")===0?"VF":"VOSTFR"}
   function stream(url,name,language,quality,type,extraHeaders){var h={"Referer":c.base+"/"};if(extraHeaders)for(var k in extraHeaders)h[k]=extraHeaders[k];return {url:url,name:name,title:name,language:language||"fr",quality:quality||"HD",type:type||null,provider:c.provider,headers:h}}
 

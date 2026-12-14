@@ -1168,6 +1168,38 @@
         "repo-history"
       ],
       "lesson": "A provider-owned API catalogue result may select the correct work but lose its title/year as the resolver reduces it to id/base. Preserve independently returned title/year through shared Core and match exact TMDB/S/E coordinates on the terminal server-returned path before emitting source-coordinate provenance. The source-pinned Purstream S01E01 TestBench changed from playable_unverified to playable_verified with no additional stream fabricated. Keep generic URLs, wrong title/year and adjacent episodes fail-closed. Native reader playback remains unverified."
+    },
+    {
+      "id": "hist-2026-12-14-neko-catalogue-cross-title-default-search",
+      "firstObserved": "2026-12-14",
+      "providers": [
+        "neko-sama"
+      ],
+      "symptomFamilies": [
+        "wrong_content",
+        "search_zero_hit_default_result",
+        "provider_catalogue_title_mismatch",
+        "fixture_duration_mismatch"
+      ],
+      "failureClass": "wrong_content",
+      "solutionClass": "source_owned_catalogue_title_gate",
+      "transferableSignals": [
+        "Fast Repair exact-source run 49290293117: fixture Super Dragon Ball Heroes S01E01 returned One Piece Saga 1 East Blue episode 1 via the same Neko-Sama HTML search path; stream HLS HTTP 200 yet duration ratio 2.778, identity wrong_content",
+        "Shared anime catalogue Neko Lego sorted search hrefs, accepted any page containing the requested episode ordinal without confirming provider-owned series title",
+        "Source detail HTML H1/og:title/document title must independently match TMDB alias before trusting episode-list coordinates; a matching requested URL/number alone is insufficient",
+        "Keep explicit source season path, episode ordinal, player Referer and all independent media checks; do not copy request labels into evidence"
+      ],
+      "avoid": [
+        "accepting the first eplister row just because epl-num equals requested episode",
+        "synthesizing a correct title or season from the caller fixture",
+        "counting HTTP 200/player HLS as correct work identity",
+        "promoting candidate-only checks to native playback proof"
+      ],
+      "evidence": [
+        "github-actions-run-49290293117",
+        "actual-generated-lego-synthetic-differential"
+      ],
+      "lesson": "Reusable Brain search/selection mechanism: require source-owned title congruence before crawling episode/media, reject default unrelated result, test old wrong -> new rejected plus verified positive fixture and fail-closed negatives; no claim of native playback or new functional repair until source-pinned official reader replay."
     }
   ]
 }
