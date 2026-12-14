@@ -153,7 +153,10 @@ TV_HELPERS = PROBE_MODEL + r'''
     ): List<Pair<String, androidx.test.uiautomator.UiObject2>> {
         return device.findObjects(By.text(java.util.regex.Pattern.compile(".+")))
             .mapNotNull { node ->
-                normalizeTvVisibleLanguage(node.text)?.let { language -> language to node }
+                // Compose recomposes while the UIAutomator tree is traversed.
+                // One stale node is not evidence that the whole UI lacks tracks.
+                val visible = runCatching { node.text }.getOrNull()
+                normalizeTvVisibleLanguage(visible)?.let { language -> language to node }
             }
             .distinctBy { it.first }
     }
@@ -162,8 +165,10 @@ TV_HELPERS = PROBE_MODEL + r'''
         instrumentation: android.app.Instrumentation,
         context: android.content.Context,
     ): TvAudioTrackProbe {
+        var stage = "resolve-device"
         return try {
             val device = UiDevice.getInstance(instrumentation)
+            stage = "find-control"
             val label = context.getString(R.string.cd_audio_tracks)
             val button = findTvControlButton(device, label)
             if (button == null) {
@@ -171,10 +176,13 @@ TV_HELPERS = PROBE_MODEL + r'''
                     "FIELD_NATIVE_TV_TRACK_UI observer=audio state=control_missing radio_rows=0 language_rows=0 proof_authority=false")
                 return TvAudioTrackProbe()
             }
+            stage = "open-overlay"
             button.click()
+            stage = "await-overlay"
             device.waitForIdle()
             device.wait(Until.hasObject(By.clazz("android.widget.RadioButton")), 1200L)
             Thread.sleep(500L)
+            stage = "read-rows"
             val radioRows = device.findObjects(By.clazz("android.widget.RadioButton"))
             val semanticLanguages = radioRows.mapNotNull { track ->
                 sequenceOf(track.text, track.contentDescription)
@@ -192,15 +200,31 @@ TV_HELPERS = PROBE_MODEL + r'''
             } else {
                 languages.size
             }
-            // Diagnostic-only: never turn HLS-declared audio variants into
-            // player UI evidence, and never persist actual Compose node text.
+            // Distinguish the official overlay's empty-track default state
+            // from UiAutomator failing to observe an overlay at all.
+            // Neither state may borrow track authority from the HLS master.
+            stage = "observe-overlay"
+            val titleVisible = device.hasObject(By.text(context.getString(R.string.audio_dialog_title)))
+            val defaultVisible = device.hasObject(By.text(context.getString(R.string.audio_lang_default)))
+            val state = when {
+                count > 0 -> "rows_observed"
+                titleVisible && defaultVisible -> "ui_default_only"
+                titleVisible -> "empty_after_click"
+                else -> "overlay_unconfirmed"
+            }
             android.util.Log.i("NiakvioCorpus",
-                "FIELD_NATIVE_TV_TRACK_UI observer=audio state=${if (count > 0) "rows_observed" else "empty_after_click"} radio_rows=${radioRows.size.coerceAtMost(128)} language_rows=${languages.size.coerceAtMost(128)} proof_authority=false")
+                "FIELD_NATIVE_TV_TRACK_UI observer=audio state=${state} title_visible=${titleVisible} default_visible=${defaultVisible} radio_rows=${radioRows.size.coerceAtMost(128)} language_rows=${languages.size.coerceAtMost(128)} proof_authority=false")
+            stage = "close-overlay"
             device.pressBack()
             TvAudioTrackProbe(count, languages.joinToString(","))
-        } catch (_: Throwable) {
+        } catch (error: Throwable) {
+            val cause = when (error.javaClass.simpleName) {
+                "StaleObjectException" -> "stale-ui-object"
+                "UiObjectNotFoundException" -> "ui-object-missing"
+                else -> "observer-error"
+            }
             android.util.Log.i("NiakvioCorpus",
-                "FIELD_NATIVE_TV_TRACK_UI observer=audio state=observer_exception radio_rows=0 language_rows=0 proof_authority=false")
+                "FIELD_NATIVE_TV_TRACK_UI observer=audio state=observer_exception stage=${stage} cause=${cause} radio_rows=0 language_rows=0 proof_authority=false")
             TvAudioTrackProbe()
         }
     }
@@ -215,8 +239,10 @@ TV_HELPERS = PROBE_MODEL + r'''
         instrumentation: android.app.Instrumentation,
         context: android.content.Context,
     ): TvSubtitleTrackProbe {
+        var stage = "resolve-device"
         return try {
             val device = UiDevice.getInstance(instrumentation)
+            stage = "find-control"
             val controlLabel = context.getString(R.string.cd_subtitles)
             val button = findTvControlButton(device, controlLabel)
             if (button == null) {
@@ -224,7 +250,9 @@ TV_HELPERS = PROBE_MODEL + r'''
                     "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=control_missing source_rows=0 language_rows=0 proof_authority=false")
                 return TvSubtitleTrackProbe()
             }
+            stage = "open-overlay"
             button.click()
+            stage = "await-overlay"
             device.waitForIdle()
             val builtIn = context.getString(R.string.subtitle_built_in)
             Thread.sleep(500L)
@@ -232,28 +260,50 @@ TV_HELPERS = PROBE_MODEL + r'''
             // The subtitle overlay first presents a language rail. If "Off" is
             // selected, no Built-in option row exists yet. Select the first real
             // visible language so the production UI materializes its source rows.
+            stage = "read-subtitle-rows"
             var internalNodes = device.findObjects(By.text(builtIn))
             var visibleLanguages = visibleTvLanguageNodes(device)
             if (internalNodes.isEmpty() && visibleLanguages.isNotEmpty()) {
-                visibleLanguages.first().second.click()
+                stage = "select-language"
+                val selectedLanguage = visibleLanguages.first().first
+                // The first Compose node can become stale between scanning
+                // and clicking. Re-resolve the SAME language at most once;
+                // never switch to a different source or synthesize a row.
+                val firstClick = runCatching { visibleLanguages.first().second.click() }
+                if (firstClick.isFailure) {
+                    val refreshed = visibleTvLanguageNodes(device)
+                    val selectedNode = refreshed.firstOrNull { it.first == selectedLanguage }?.second
+                    if (selectedNode == null) throw firstClick.exceptionOrNull() ?: IllegalStateException("stale-subtitle-selector")
+                    selectedNode.click()
+                    android.util.Log.i("NiakvioCorpus",
+                        "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=language-click-retried proof_authority=false")
+                }
+                stage = "await-source-rows"
                 device.waitForIdle()
                 device.wait(Until.hasObject(By.text(builtIn)), 2500L)
                 Thread.sleep(350L)
                 internalNodes = device.findObjects(By.text(builtIn))
                 visibleLanguages = visibleTvLanguageNodes(device)
             }
+            stage = "observe-source-rows"
             val languages = visibleLanguages.map { it.first }.distinct()
             android.util.Log.i("NiakvioCorpus",
                 "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=${if (internalNodes.isNotEmpty()) "source_rows_observed" else "source_rows_absent"} source_rows=${internalNodes.size.coerceAtMost(128)} language_rows=${languages.size.coerceAtMost(128)} proof_authority=false")
+            stage = "close-overlay"
             device.pressBack()
             TvSubtitleTrackProbe(
                 count = internalNodes.size,
                 languages = languages.joinToString(","),
                 labels = languages.joinToString(" | "),
             )
-        } catch (_: Throwable) {
+        } catch (error: Throwable) {
+            val cause = when (error.javaClass.simpleName) {
+                "StaleObjectException" -> "stale-ui-object"
+                "UiObjectNotFoundException" -> "ui-object-missing"
+                else -> "observer-error"
+            }
             android.util.Log.i("NiakvioCorpus",
-                "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=observer_exception source_rows=0 language_rows=0 proof_authority=false")
+                "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=observer_exception stage=${stage} cause=${cause} source_rows=0 language_rows=0 proof_authority=false")
             TvSubtitleTrackProbe()
         }
     }
