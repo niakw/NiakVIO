@@ -1,3 +1,9 @@
+## 2026-12-14 — Atomic validated Brain-LLM evidence adapter pin and gitlink (CI pending)
+
+- Brain LLM new advisor evidence consumer 48b29a4 passed exact Brain CI #49275147353, reader attribution #49275147162, security inventory #49275147108. NiakVIO generated typed Video.js hoster resolution + generic URL security passed CI #49275029247 and four-manifest nonregression #49275029216.
+- Promoted Brain LLM gitlink and `automation/brain-pinned-source.json` atomically to the same validated Brain revision. This activates the two bounded typed Video.js probe counters/deltas in Brain advisor input; all permissions remain diagnostic-only. No model output is assigned mutation, identity, media or publication authority. Separate NiakVIO exact pin CI and its source contracts are still needed.
+- Production providers, ProviderBase and four manifests unchanged; historical provider Repair remains **0 accepted**, **0 verified native playback**. New source-bound live representative or sibling is not yet demonstrated.
+
 ## 2026-12-14 — Repair generic URL boundary closed after typed hoster SSRF negative
 
 - Exact new Video.js Lego CI #49274631139 failed a meaningful security negative: the typed detector rejected 127.0.0.1, but the older generic URL crawler still requested it twice. This is a shared Core filtering defect, not a bad test or provider. CI did not pass; non-regression for that SHA was green but not security proof.
