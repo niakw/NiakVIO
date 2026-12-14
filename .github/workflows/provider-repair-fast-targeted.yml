@@ -35,7 +35,8 @@ on:
       - tests/provider_source_episode_playlist_v23_test.py
       - tests/provider_api_recipe_source_coordinate_v22_test.py
       - tests/brain_api_recipe_source_experience_test.py
-      - automation/brain-historical-experience-seed.json
+      # The historical Brain seed is prior-only. Validate it through Brain/CORE
+      # contract tests, not by repeating the same fixed ten-provider source sweep.
       - tests/provider_case_insensitive_request_headers_test.py
       - tests/provider_proven_sibling_fallback_v21_test.py
       - scripts/audit_provider_repair_yield_v6_impl.py

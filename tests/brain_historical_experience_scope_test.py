@@ -147,4 +147,11 @@ assert "production manifest files have other digests" in remat_case["transferabl
 assert "no publication" in remat_case["transferableSignals"][2].lower()
 assert all("FULL OK" not in marker or "native" in marker.lower() for marker in remat_case["avoid"])
 
+targeted_sweep = (ROOT / ".github/workflows/provider-repair-fast-targeted.yml").read_text(encoding="utf-8")
+push_only = targeted_sweep.split("  workflow_dispatch:", 1)[0]
+assert "- automation/brain-historical-experience-seed.json" not in push_only, (
+    "historical prior-only memory updates must not blindly repeat the fixed source batch"
+)
+assert "  workflow_dispatch:" in targeted_sweep
+
 print("Brain historical NiakVIO experience and privacy-scope contract passed")
