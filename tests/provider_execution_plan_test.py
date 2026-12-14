@@ -154,6 +154,39 @@ for required in (
 ):
     assert required in source,required
 
+# Automatically selected exhausted Fast debt must be routed to Learning before
+# Autopilot turns its plan into explicit workflow_dispatch target_providers.
+# Other siblings in the same family still execute their Fast proof.
+negative_attempt={
+    "runId":"49367690653","sourceCensusRunId":"49363655812",
+    "acceptedRepairCount":0,"candidateProviders":[],"validatedProviders":[],
+    "selectedProviders":["route","chain"],
+    "deferredToLearningSlotProviders":["route"],
+    "noProgressReason":"experiment_variants_exhausted",
+}
+exhausted_status={**status,"lastRepairAttempt":negative_attempt,
+                  "mediaEvidence":{"mediaPositiveFreshProviders":[]}}
+deferred=mod.build(batch,exhausted_status,{"green"})
+debt_row=next(row for row in deferred["executions"] if "route" in row["providers"])
+chain_row=next(row for row in deferred["executions"] if "chain" in row["providers"])
+assert debt_row["lane"]=="BRAIN_LEARNING" and debt_row["fastExhaustedLearningDebt"] is True
+assert debt_row["dispatchAllowed"] is True and debt_row["mutatesProduction"] is False
+assert "#fast-exhausted-learning" in debt_row["groupId"]
+assert chain_row["lane"]=="FAST_REPAIR" and chain_row["dispatchAllowed"] is True
+assert deferred["providerCount"]==out["providerCount"]
+assert deferred["blockedExecutionCount"]==0
+assert all("route" not in row["providers"] for row in deferred["executions"]
+           if row["lane"]=="FAST_REPAIR")
+assert mod.build(batch,{**exhausted_status,
+    "mediaEvidence":{"mediaPositiveFreshProviders":["route"]}},{"green"})["providersByLane"]["FAST_REPAIR"] == ["chain","route"]
+for invalid in ({"acceptedRepairCount":1},
+                {"candidateProviders":["route"]},
+                {"deferredToLearningSlotProviders":["outside"]},
+                {"runId":"unknown"}):
+    attempt={**negative_attempt,**invalid}
+    restored=mod.build(batch,{**exhausted_status,"lastRepairAttempt":attempt},{"green"})
+    assert "route" in restored["providersByLane"]["FAST_REPAIR"],invalid
+
 print("provider causal execution router contract passed")
 
 

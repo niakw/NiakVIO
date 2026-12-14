@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+from brain_exhausted_learning_debt import exhausted_learning_debt
 BATCH=ROOT/"automation/provider-repair-batch-plan-latest.json"
 REFINED=ROOT/"automation/provider-repair-batch-refined-latest.json"
 STATUS=ROOT/"automation/provider-census-status.json"
@@ -245,18 +249,35 @@ def build(batch:dict[str,Any],status:dict[str,Any],dynamic_repair:set[str] | Non
         providers=sorted({str(x).strip().casefold() for x in group.get("providers") or [] if str(x).strip()})
         if not providers:
             continue
-        partitions:list[tuple[list[str],bool]]=[(providers,False)]
-        if str(group.get("repairScope") or "")=="transport":
+        partitions:list[tuple[list[str],bool,str]]=[(providers,False,"")]
+        scope=str(group.get("repairScope") or "")
+        if scope=="transport":
             qualified=[p for p in providers if str((status_rows.get(p) or {}).get("authorityAction") or "") in QUALIFIED_TRANSPORT_AUTHORITY_ACTIONS]
             qualified_set=set(qualified)
             unresolved=[p for p in providers if p not in qualified_set]
             partitions=[]
-            if unresolved: partitions.append((unresolved,False))
-            if qualified: partitions.append((qualified,True))
-        for partition_providers,authority_qualified in partitions:
+            if unresolved: partitions.append((unresolved,False,""))
+            if qualified: partitions.append((qualified,True,""))
+        elif scope in {"route-to-terminal","terminal-extraction","missing-lanes"}:
+            # Autopilot dispatches its automatically selected FAST cohort as an
+            # explicit target_providers argument. Deferring only inside the Fast
+            # runner therefore cannot prevent unchanged failed automatic runs.
+            # Route exactly attested zero-gain debt to Learning *before* dispatch.
+            exhausted=set(providers) & exhausted_learning_debt(status)
+            if exhausted:
+                partitions=[]
+                viable=sorted(set(providers)-exhausted)
+                if viable: partitions.append((viable,False,""))
+                partitions.append((sorted(exhausted),False,"fast-exhausted-learning"))
+        for partition_providers,authority_qualified,deferred_reason in partitions:
             route=lane_for(group,authority_qualified=authority_qualified)
             group_id=str(group.get("groupId") or "")
-            if len(partitions)>1:
+            if deferred_reason=="fast-exhausted-learning":
+                route=lane_for({"repairScope":"learning"})
+                route["decision"]="executed zero-gain Fast exhausted; a new causal Learning strategy or fresh source media proof is required before automatic Fast redispatch"
+                route["applicationBlocker"]="no unchanged Fast rerun or provider mutation; persistent negative methods remain binding"
+                group_id += "#fast-exhausted-learning"
+            elif len(partitions)>1 and scope=="transport":
                 group_id += "#authority-qualified" if authority_qualified else "#domain-unresolved"
             row={
                 "groupId":group_id,
@@ -271,6 +292,7 @@ def build(batch:dict[str,Any],status:dict[str,Any],dynamic_repair:set[str] | Non
                 "selectionAuthorities":group.get("selectionAuthorities") or [],
                 "dynamicVariantProviders":group.get("dynamicVariantProviders") or [],
                 "authorityQualified":authority_qualified,
+                "fastExhaustedLearningDebt":deferred_reason=="fast-exhausted-learning",
                 **route,
             }
             if row["lane"]=="DOMAIN_REFRESH":
