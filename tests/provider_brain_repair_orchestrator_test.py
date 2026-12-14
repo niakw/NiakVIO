@@ -366,6 +366,41 @@ with tempfile.TemporaryDirectory() as tmp:
         assert same_family_multi["providers"]==["b"],same_family_multi
         assert same_family_multi["deferred"]==["c"],same_family_multi
 
+        # Real 49239751770: explicitly targeted Primewire and Corsflix were
+        # placed in waves 1 and 2, respectively. Neither executed its
+        # source-pinned player-script successor with --strict-wave-cap 2.
+        # The tiny explicit cohort must be observed in wave 1, leaving
+        # wave 2 for the *exact* explored children, without family fanout.
+        packed=mod.pack_explicit_small_causal_cohort(
+            mod.repair_wave_frontier(["b","c"],trusted_family_keys=set()),
+            ["b","c"],["c","b"],
+            wave=1,max_waves=2,strict_wave_cap=True,batch_size=48,
+        )
+        assert packed["providers"]==["c","b"],packed
+        assert packed["deferred"]==[] and packed["explicitCohortPacked"] is True,packed
+        replay=mod.repair_wave_frontier(
+            ["b","c"],visited_in_run={"b","c"},
+            pinned={"b","c"},trusted_family_keys=set(),
+        )
+        assert set(replay["providers"])=={"b","c"},replay
+        assert replay["deferred"]==[],replay
+        for changes in (
+            {"wave":2}, {"max_waves":1}, {"strict_wave_cap":False},
+            {"batch_size":1}, {"requested":["c"]},
+            {"remaining":["a","b","c","d","e","solo"],
+             "requested":["a","b","c","d","e","solo"]},
+        ):
+            kwargs={"wave":1,"max_waves":2,"strict_wave_cap":True,"batch_size":48}
+            kwargs.update({k:v for k,v in changes.items() if k not in {"remaining","requested"}})
+            test_remaining=changes.get("remaining",["b","c"])
+            test_requested=changes.get("requested",["b","c"])
+            baseline=mod.repair_wave_frontier(test_remaining,trusted_family_keys=set())
+            rejected=mod.pack_explicit_small_causal_cohort(
+                baseline,test_remaining,test_requested,**kwargs,
+            )
+            assert rejected is baseline,(changes,rejected)
+
+
 
         trusted={
             "runtime_repair":{"learned_skills":{

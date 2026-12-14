@@ -1687,6 +1687,52 @@ def repair_wave_frontier(
     }
 
 
+def pack_explicit_small_causal_cohort(
+    frontier: dict[str, Any],
+    remaining: list[str],
+    requested: list[str],
+    *,
+    wave: int,
+    max_waves: int,
+    strict_wave_cap: bool,
+    batch_size: int,
+) -> dict[str, Any]:
+    """Pack a tiny *explicit* diagnostic cohort before its causal replay wave.
+
+    Default family scouting remains one untrusted oracle at a time for large
+    portfolio runs. In a user-selected two-wave cohort, spending wave 2 on
+    another fresh sibling would strand the wave-1 generated/executed child.
+    Run up to 4 explicitly selected providers independently in wave 1; reserve
+    the existing second wave for their source-pinned, single-hop successor.
+    Never infer transferable family trust or grant publication authority.
+    """
+    members = list(dict.fromkeys(cid(v) for v in remaining if cid(v)))
+    explicit = {cid(v) for v in requested if cid(v)}
+    if (
+        not strict_wave_cap
+        or wave != 1
+        or max_waves < 2
+        or not 1 < len(members) <= min(4, batch_size)
+        or set(members) != explicit
+    ):
+        return frontier
+    original = [cid(v) for v in frontier.get("providers") or [] if cid(v) in explicit]
+    chosen = list(dict.fromkeys([*original, *members]))
+    if set(chosen) != set(members):
+        return frontier
+    print(
+        "FIELD_PROVIDER_BRAIN_EXPLICIT_COHORT_FIRST_WAVE "
+        f"selected={len(chosen)} max_waves={max_waves} "
+        "causal_replay_reserved=true transfer_trust=false publication=false",
+        flush=True,
+    )
+    return {
+        **frontier,
+        "providers": chosen,
+        "deferred": [],
+        "explicitCohortPacked": True,
+    }
+
 def health_concurrency_for_batch(requested: int, batch_count: int) -> int:
     """Bound network concurrency to the actual packed Deep batch size."""
     # PROVIDER_BRAIN_BATCH_CONCURRENCY_V1
@@ -2732,6 +2778,13 @@ def main() -> int:
                 pinned=advisor_rotation_priority | evolved_rotation_priority | sandbox_exploration_priority,
                 visited_in_run=processed_providers,
                 rows=rows,
+            )
+            frontier = pack_explicit_small_causal_cohort(
+                frontier, remaining, args.provider,
+                wave=wave,
+                max_waves=waves,
+                strict_wave_cap=bool(args.strict_wave_cap),
+                batch_size=batch_size,
             )
             wave_input = list(frontier.get("providers") or [])
             family_deferred_this_wave = {
