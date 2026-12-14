@@ -98,6 +98,12 @@ with tempfile.TemporaryDirectory() as temp:
             raise AssertionError("incorrectly accepted " + label)
         except ValueError:
             pass
+    missing_host = artifact(root, "second", "b"*64, "", 0)
+    try:
+        mod.compare(left, missing_host, "first", "second", FIXTURE)
+        raise AssertionError("missing media host wrongly considered independent")
+    except ValueError:
+        pass
     shared = artifact(root, "second", "b"*64, "left.example", 0)
     try:
         mod.compare(left, shared, "first", "second", FIXTURE)

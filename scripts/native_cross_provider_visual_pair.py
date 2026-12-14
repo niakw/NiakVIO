@@ -26,6 +26,8 @@ MAX_MEMBER = 32 * 1024 * 1024
 
 
 def member(archive: zipfile.ZipFile, name: str) -> bytes:
+    if sum(info.filename == name for info in archive.infolist()) != 1:
+        raise ValueError("ambiguous_artifact_member")
     info = archive.getinfo(name)
     if info.file_size < 1 or info.file_size > MAX_MEMBER:
         raise ValueError("unsafe_or_empty_artifact_member")
@@ -113,7 +115,7 @@ def compare(left: Path, right: Path, left_provider: str, right_provider: str, fi
             and FIXTURE.fullmatch(fixture) and left_provider != right_provider):
         raise ValueError("cross_provider_scope_must_be_distinct")
     a, b = witness(left, left_provider, fixture), witness(right, right_provider, fixture)
-    if not a["hosts"].isdisjoint(b["hosts"]):
+    if not a["hosts"] or not b["hosts"] or not a["hosts"].isdisjoint(b["hosts"]):
         raise ValueError("shared_media_host_cannot_claim_independent_backend")
     first, second = a["pixels"], b["pixels"]
     if len(first) != 144 or len(second) != len(first):

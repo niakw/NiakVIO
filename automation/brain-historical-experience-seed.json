@@ -1299,6 +1299,40 @@
         "native-labs"
       ],
       "lesson": "Two distinct providers gained reproducible source-qualified results when built through shared ProviderBase and per-provider materialization. A second independent workflow reproduced both candidate-byte hashes and source matches, but the live manifests reference different bundles. Preserve positive generated-byte fingerprints as reusable Brain priors; replay only exact candidates inside official NuvioTV and promote only after the actual published-byte and terminal-media proof chain. Do not equate reproducibility, HTTP 200, or source FULL OK with a deployed repair."
+    },
+    {
+      "id": "hist-2026-12-14-published-native-cross-provider-scene-concordance",
+      "firstObserved": "2026-12-14",
+      "providers": [
+        "purstream",
+        "webflix"
+      ],
+      "symptomFamilies": [
+        "native_playback_proof_gap",
+        "node_native_stream_hash_unmatched",
+        "same_fixture_two_published_video_surfaces",
+        "volatile_media_urls"
+      ],
+      "failureClass": "native_playback_proof_gap",
+      "solutionClass": "strict_published_source_cross_provider_pixelcopy_corroboration_without_identity_authority",
+      "transferableSignals": [
+        "Official Purstream Global Android TV #49397488870 and Webflix VF Android TV #49405865647 both executed their different published JS digests through NuvioTV, returned a TV stream, reached READY video, and exported 2 authentic PixelCopy frames per work.",
+        "Identical requested Breaking Bad S01E01 source-pinned fixture, independent observed media host names and different provider code; native frame-1 images across runs are nearly identical: full 640x360 RMS=3.812/255, only 0.16% of pixels differ by more than 24 in any channel.",
+        "Repeat Purstream official TV #49403029565 confirmed almost identical visual frame to Purstream #49397488870, RMS 3.167/255; a different anime frame from Mugiwarastream #49404651884 is strongly dissimilar (normalized RMS > 132).",
+        "Reusable scripts/native_cross_provider_visual_pair.py verifies zip sidecar/provider digest+official player+real app-private PixelCopy and compares 144 private normalized samples, yielding RMS=4.381/255 on Purstream/Webflix. Positive means visual corroboration only, NOT correct episode or decoded work certification.",
+        "Both cross-provider native source runs were formally FAILED by identity/UI gates. Webflix node_native_stream_hash_unmatched and Purstream audio/subtitle UI observation deficit remain unresolved, as does independently source-owned same-execution episode identity."
+      ],
+      "avoid": [
+        "assuming identical visual frame proves correct movie/season/episode; independent providers can share the same wrong source",
+        "granting FULL OK, native media identity, provider repair, publication or LLM generation authority from PixelCopy similarity alone",
+        "using a candidate provider in a published-only comparison without matching isolated candidate attestation and restoration",
+        "equating different media host names with independently owned backends or using URL hashes as proof across rotating sessions",
+        "persisting screenshots, HLS signed URLs, raw request headers, cookies or temporary media tokens in Brain memory"
+      ],
+      "evidence": [
+        "native-labs"
+      ],
+      "lesson": "Correlate two immutable source-pinned official NuvioTV published-provider video-surface frame pairs as a diagnostic witness to avoid rediscovering already video-positive extraction routes. Require exact same fixture, different published provider digests, actual player READY, genuine app-private PixelCopy, visible transitions and distinct observed media hosts; negative/ambiguous evidence remains non-promoting. The next causal tool is independent source-owned season/episode identity attached to the selected media in the SAME native execution; this cannot be replaced by a TMDB request title, URL hash from a different session or one still image."
     }
   ]
 }
