@@ -1,132 +1,23 @@
 {
   "schemaVersion": 1,
-  "sourceRunId": "49186060355",
-  "sourceTriggerSha": "6c0e592f6f28253d6ce2c5bdfd6c646170bd5481",
+  "sourceRunId": "49233197808-post-repair-candidate",
+  "sourceTriggerSha": "ea488a798c6089b31947359e3a04ab41c5fe9426",
   "unresolvedProviderCount": 67,
-  "identityProofProviderCount": 3,
-  "identityProofLaneCount": 4,
-  "identityProofFamilyCount": 4,
-  "identityProofFamilies": [
-    {
-      "familyId": "anime|episode-source-title-and-season-episode|mixed_embed_resolver|mixed_embed_resolver",
-      "lane": "anime",
-      "proofMode": "episode-source-title-and-season-episode",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamily": "mixed_embed_resolver",
-      "providerCount": 1,
-      "providers": [
-        "neko-sama"
-      ],
-      "tasks": [
-        {
-          "provider": "neko-sama",
-          "lane": "anime",
-          "protectedMediaLanes": [
-            "anime"
-          ],
-          "missingMediaLanes": [],
-          "requiredEvidence": "independent provider-owned source title and exact season/episode, plus official NuvioTV moving-scene/decoder evidence; duration alone cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    },
-    {
-      "familyId": "movie|movie-title-duration-with-independent-source-title|official_domain_hub|official_domain_hub",
-      "lane": "movie",
-      "proofMode": "movie-title-duration-with-independent-source-title",
-      "capabilityStrategy": "official_domain_hub",
-      "runtimeFamily": "official_domain_hub",
-      "providerCount": 1,
-      "providers": [
-        "purstream"
-      ],
-      "tasks": [
-        {
-          "provider": "purstream",
-          "lane": "movie",
-          "protectedMediaLanes": [
-            "movie",
-            "tv"
-          ],
-          "missingMediaLanes": [],
-          "requiredEvidence": "independent original title/year plus complete native measured duration with 10/20-percent tiers; contradictory title or incomplete HLS cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    },
-    {
-      "familyId": "tv|episode-source-title-and-season-episode|mixed_embed_resolver|mixed_embed_resolver",
-      "lane": "tv",
-      "proofMode": "episode-source-title-and-season-episode",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamily": "mixed_embed_resolver",
-      "providerCount": 1,
-      "providers": [
-        "zone-streaming"
-      ],
-      "tasks": [
-        {
-          "provider": "zone-streaming",
-          "lane": "tv",
-          "protectedMediaLanes": [
-            "tv"
-          ],
-          "missingMediaLanes": [
-            "anime",
-            "movie"
-          ],
-          "requiredEvidence": "independent provider-owned source title and exact season/episode, plus official NuvioTV moving-scene/decoder evidence; duration alone cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    },
-    {
-      "familyId": "tv|episode-source-title-and-season-episode|official_domain_hub|official_domain_hub",
-      "lane": "tv",
-      "proofMode": "episode-source-title-and-season-episode",
-      "capabilityStrategy": "official_domain_hub",
-      "runtimeFamily": "official_domain_hub",
-      "providerCount": 1,
-      "providers": [
-        "purstream"
-      ],
-      "tasks": [
-        {
-          "provider": "purstream",
-          "lane": "tv",
-          "protectedMediaLanes": [
-            "movie",
-            "tv"
-          ],
-          "missingMediaLanes": [],
-          "requiredEvidence": "independent provider-owned source title and exact season/episode, plus official NuvioTV moving-scene/decoder evidence; duration alone cannot pass"
-        }
-      ],
-      "executionPolicy": "diagnostic-only-no-provider-mutation",
-      "sourceIdentityRequired": true,
-      "officialNativeDecoderRequired": true,
-      "automaticPublicationAllowed": false
-    }
-  ],
-  "dynamicVariantProviderCount": 5,
+  "identityProofProviderCount": 0,
+  "identityProofLaneCount": 0,
+  "identityProofFamilyCount": 0,
+  "identityProofFamilies": [],
+  "dynamicVariantProviderCount": 6,
   "dynamicVariantProviders": [
     "hindmoviez",
     "meowtv",
     "movix-fr",
     "nakios",
+    "papadustream",
     "stigstream"
   ],
   "lifecycleSuppressedDynamicProviders": [
-    "persianstremio"
+    "moviebox"
   ],
   "dynamicVariantCurrentObservedProviders": [
     "1jour1film0626",
@@ -148,6 +39,7 @@
     "anisama",
     "arrowtv",
     "boredflix",
+    "castle",
     "chillflix",
     "cinegram",
     "cinemabz",
@@ -172,17 +64,22 @@
     "fullanime",
     "hexa",
     "hianime",
+    "hindmoviez",
     "ihavenotv",
     "kehflix",
     "kidraz",
     "kurage",
     "latestmovies",
+    "meowtv",
     "moiflix",
     "moviebite",
     "moviebox",
     "movieshunt",
     "moviesmod",
     "movish",
+    "movix-fr",
+    "mugiwarastream",
+    "nakios",
     "neko-sama",
     "neobam",
     "neonflix",
@@ -197,6 +94,7 @@
     "reanime-to",
     "rivestream-app",
     "rivestream-ru",
+    "sadisflix",
     "showbox",
     "shuttletv",
     "skstream",
@@ -216,12 +114,13 @@
     "watch-cartoon-online",
     "watchott",
     "waveanime",
+    "webflix",
     "wookafr",
     "youtitou",
     "zone-streaming",
     "zone-telechargement"
   ],
-  "dynamicVariantFallbackUsed": true,
+  "dynamicVariantFallbackUsed": false,
   "groupCount": 31,
   "executionModel": {
     "default": "family/signature batch",
@@ -1135,7 +1034,9 @@
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
-      "dynamicVariantProviders": [],
+      "dynamicVariantProviders": [
+        "papadustream"
+      ],
       "executionPolicy": "batch-first",
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
