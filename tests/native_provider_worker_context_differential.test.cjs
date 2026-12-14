@@ -77,3 +77,17 @@ try{
     /ELOOP|symbolic link|symlink/i);
 }finally{fs.rmSync(isolatedRoot,{recursive:true,force:true});}
 console.log('Native identity sidecar exact source FD and snapshot race contract passed');
+
+// Positive native cohort must exercise the correct PUBLISHED catalogue. A
+// Webflix/global probe would test a different scope than the VF TV reader.
+const workflow=fs.readFileSync(path.join(__dirname,
+  '../.github/workflows/brain-native-node-context-differential.yml'),'utf8');
+assert.match(workflow,/provider: webflix\s+fixture: health-tv-1396-s1e1\s+manifest: vf\/manifest\.json/);
+assert.match(workflow,/provider: mugiwarastream\s+fixture: health-anime-95479-s1e1\s+manifest: manifest\.json/);
+assert.match(workflow,/provider: purstream\s+fixture: health-tv-1396-s1e1\s+manifest: manifest\.json/);
+assert(workflow.includes('MANIFEST_PATH: ${{ matrix.manifest }}'));
+assert(workflow.includes('--root . --manifest "$MANIFEST_PATH"'));
+for(const stale of ['french-manga','neko-sama','kurage','papadustream']) {
+ assert(!workflow.includes('provider: '+stale),'old no-progress provider reselected: '+stale);
+}
+console.log('Native Node context positive cohort: 3 exact catalogue scopes verified');

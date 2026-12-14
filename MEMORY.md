@@ -1,3 +1,9 @@
+## 2026-12-15 — Requalification contexte : cohorte de 3 lecteurs positifs, pas de replay aveugle
+
+- Après le correctif Brain de priorité context gap, la campagne BRAIN - Native Node Context Differential était encore figée sur French-Manga, Neko-Sama, Kurage, Purstream film et Papadustream. Elle écartait le principal témoin Webflix, et forçait manifest.json même pour un provider VF publié.
+- Correction workflow sur main : cohorte Webflix publié VF health-tv-1396-s1e1 (vf/manifest.json), Mugiwarastream baseline publiée Global health-anime-95479-s1e1, Purstream publié Global health-tv-1396-s1e1 ; champs manifest passés explicitement au sidecar. Un vrai test de contrat empêche de rabattre Webflix sur Global ou de réintroduire aveuglément les quatre anciens cas. Identité/lecture Android TV restent distinctes de ce diagnostic Node, candidate Mugiwara distincte de baseline, 0 réparation native acceptée.
+- Exécution déclenchée par changement du workflow ; résultat à distinguer du statut success d'une simple CI. Aucun manifest, JS provider, ProviderBase ni seuil d'acceptation changé.
+
 ## 2026-12-15 — Brain route le hash-mismatch Node/native vers sa cause testable
 
 - Observé, non certifié : main avant changement était dd317b3 (dernier commit de cycle des providers désactivés), le run Webflix publié #49417091465 et la requalification Purstream #49411212771 étaient encore en cours à la lecture GitHub. Logs Webflix #49405865647 : 1 flux natif, READY 1080p, deux PixelCopy, HTTP 206 direct, UI audio vide, sous-titres control_missing ; identité node_native_stream_hash_unmatched et diagnostic Node enrichi=1, minimal=0. Cette différence constitue une hypothèse de contexte/settings, PAS la preuve que l'URL signée tourne, ni la preuve d'un bon épisode.

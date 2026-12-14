@@ -25,16 +25,16 @@ jobs:
       max-parallel: 5
       matrix:
         include:
-          - provider: french-manga
+          # Reuse actual native media positives before replaying stalled cohorts.
+          - provider: webflix
+            fixture: health-tv-1396-s1e1
+            manifest: vf/manifest.json
+          - provider: mugiwarastream
             fixture: health-anime-95479-s1e1
-          - provider: neko-sama
-            fixture: high-school-of-the-dead-2010-s01e01
-          - provider: kurage
-            fixture: black-clover-2017-s01e01
+            manifest: manifest.json
           - provider: purstream
-            fixture: health-movie-157336
-          - provider: papadustream
-            fixture: health-anime-95479-s1e1
+            fixture: health-tv-1396-s1e1
+            manifest: manifest.json
     steps:
       - name: Checkout exact provider and Brain bytes
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -60,11 +60,12 @@ jobs:
           TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
           PROVIDER_ID: ${{ matrix.provider }}
           FIXTURE_SLUG: ${{ matrix.fixture }}
+          MANIFEST_PATH: ${{ matrix.manifest }}
         run: |
           set -euo pipefail
           mkdir -p native-parity-output
           node scripts/native_provider_identity_sidecar.cjs \
-            --root . --manifest manifest.json \
+            --root . --manifest "$MANIFEST_PATH" \
             --provider "$PROVIDER_ID" --fixture "$FIXTURE_SLUG" \
             --source-sha "$GITHUB_SHA" \
             --output "native-parity-output/${PROVIDER_ID}.json"

@@ -1,3 +1,9 @@
+## 2026-12-15 — Cohorte ciblée contexte Node sur vrais médias positifs
+
+- Le workflow BRAIN - Native Node Context Differential bascule de cinq fixtures historiques sans nouveau verdict média vers une cohorte source-pinned de 3 providers avec lecteur natif positif/candidat : Webflix (Breaking Bad S01E01, VF publié), Mugiwarastream (Jujutsu Kaisen S01E01, Global publié baseline), Purstream (Breaking Bad S01E01, Global publié). La différence candidat/baseline de Mugiwara reste une limite de preuve : ce workflow ne teste PAS la version candidate.
+- Le workflow fournit explicitement manifest par fixture : vf/manifest.json pour Webflix, manifest.json pour les deux autres. Même JS source-pinned dans les deux modes Node enrichi/minimal ; 3 workers bornés par 18 minutes, sans mutation provider, sans transport URL brut persisté, sans pouvoir Android TV ou publication.
+- Contrat dans tests/native_provider_worker_context_differential.test.cjs : matrice, scopes et consommation effective du manifeste propres aux trois cas. Les anciennes preuves restent historiques ; tout nouvel échec de workflow doit être distingué des résultats natifs déjà observés.
+
 ## 2026-12-15 — Priorité Brain : différentiel de contexte avant rotation d'URL native
 
 - Observation source-pinned : Webflix VF publié, NuvioTV #49405865647, Breaking Bad S01E01 : lecteur READY 1080p, 1 flux réel et 2 images PixelCopy, mais node_native_stream_hash_unmatched. Le sidecar Node exact provider produit 1 flux avec contexte enrichi, 0 avec contexte minimal ; son écart de contexte n'explique pas à lui seul l'URL native différente.
