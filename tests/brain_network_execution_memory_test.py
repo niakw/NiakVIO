@@ -1969,3 +1969,36 @@ assert runtime.repair_negative_memory_causal_qualified(unknown) is True
 brain_source = (ROOT / "scripts" / "brain_repair_runtime.py").read_text(encoding="utf-8")
 assert brain_source.count("if not repair_negative_memory_causal_qualified(mem):") == 2
 
+
+# Generated typed hoster Lego counters must traverse worker -> Repair -> Learning.
+# The origin/URL/body/cookies never enter this receipt.
+worker_source = (ROOT / "scripts" / "provider_worker.cjs").read_text(encoding="utf-8")
+assert "['typed_hoster_terminal_media_probed', 'resolve']" in worker_source
+assert "['typed_hoster_reader_terminal_probed', 'observedReaderScriptReplay']" in worker_source
+typed_replay = {"tests": [{"network_observations": [], "brain_causal_events": {
+    "typed_hoster_terminal_media_probed": 2,
+    "typed_hoster_reader_terminal_probed": 1,
+    "untrusted_private_token": 999,
+}}]}
+typed_summary = deep.sanitized_network_execution_summary(typed_replay)
+assert typed_summary["playerTypedHosterTerminalCount"] == 2, typed_summary
+assert typed_summary["playerTypedHosterReaderTerminalCount"] == 1, typed_summary
+typed_delta = deep.sanitized_network_execution_delta({"tests": []}, typed_replay)
+assert typed_delta["playerTypedHosterTerminalDelta"] == 2, typed_delta
+assert typed_delta["playerTypedHosterReaderTerminalDelta"] == 1, typed_delta
+stored_summary = sanitize_network_execution_summary(typed_summary)
+stored_delta = sanitize_network_execution_delta(typed_delta)
+assert stored_summary["playerTypedHosterTerminalCount"] == 2, stored_summary
+assert stored_summary["playerTypedHosterReaderTerminalCount"] == 1, stored_summary
+assert stored_delta["playerTypedHosterTerminalDelta"] == 2, stored_delta
+assert stored_delta["playerTypedHosterReaderTerminalDelta"] == 1, stored_delta
+for forbidden in ("untrusted_private_token", "https:", "cookie", "authorization"):
+    assert forbidden not in repr(stored_summary), (forbidden, stored_summary)
+
+# Malformed evidence must never create an event-count positive through int(bool).
+for forged in (True, False, 1.25, float("inf"), {}, [], "1.2", "not-a-number"):
+    bogus = {"tests":[{"brain_causal_events":{"typed_hoster_terminal_media_probed":forged}}]}
+    counted = deep.sanitized_network_execution_summary(bogus)
+    assert counted["playerTypedHosterTerminalCount"] == 0,(forged,counted)
+    assert sanitize_network_execution_summary({"playerTypedHosterTerminalCount":forged})[
+        "playerTypedHosterTerminalCount"] == 0, forged

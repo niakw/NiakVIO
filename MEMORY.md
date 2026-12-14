@@ -1,3 +1,9 @@
+## 2026-12-14 — Typed hoster Lego now reaches durable Brain/Repair/Learning causal memory (CI pending)
+
+- Audit found a second omission: the generated Video.js Lego emitted two sanitized causal events, but provider_worker.cjs did not have these event-to-executable-owner bindings, and Deep/Brain network memory would silently discard them. Thus an observed typed-player success could not become a reusable learning datum even after returning streams.
+- Added exact owner allowlist to provider worker (`resolve` and `observedReaderScriptReplay` respectively), mapped two inert counts and deltas through deep_repair_loop and brain_network_memory, without URLs, cookies, headers or source bodies. Central telemetry aggregation now uses strict integer parser instead of `int(raw or 0)`, rejecting booleans/fractions as false evidence.
+- Added contract tests for event-to-owner lookup, raw-to-sanitized summary/delta and invalid telemetry. Native NuvioTV decode and actual provider repair still NOT proven; no production provider/manifests/ProviderBase modified. The distinct JavaScript fixture CI and exact SHA proof must both pass before field promotion.
+
 ## 2026-12-14 — Video.js typed-host differential fixture refinement (CI pending)
 
 - The first fixture used a media-named /fixture-media path, and the existing generic resolver already resolved it (differential red, not product failure). Requalified to an opaque same-origin host path /c8d64b57 with no extension or media-intent lexical token, so only Video.js typed source-probe should follow it. Still requires live source-bound and native reader proof.

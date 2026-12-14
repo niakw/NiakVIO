@@ -27,7 +27,7 @@ from typing import Any
 
 from brain_fixture_coordinate import positive_fixture_coordinates
 from apply_provider_overrides import load_overrides
-from brain_network_memory import response_field_token
+from brain_network_memory import response_field_token, _strict_integer_telemetry
 from brain_repair_runtime import (
     STRATEGY_EXECUTION_PROOF,
     strategy_causal_exercise_observed,
@@ -83,6 +83,8 @@ _BRAIN_CAUSAL_EVENT_FIELDS = {
     "observed_reader_bootstrap_docs": ("playerObservedReaderBootstrapDocsCount", "playerObservedReaderBootstrapDocsDelta"),
     "observed_reader_embedded_candidate": ("playerObservedReaderEmbeddedCandidateCount", "playerObservedReaderEmbeddedCandidateDelta"),
     "observed_reader_embedded_terminal": ("playerObservedReaderEmbeddedTerminalCount", "playerObservedReaderEmbeddedTerminalDelta"),
+    "typed_hoster_terminal_media_probed": ("playerTypedHosterTerminalCount", "playerTypedHosterTerminalDelta"),
+    "typed_hoster_reader_terminal_probed": ("playerTypedHosterReaderTerminalCount", "playerTypedHosterReaderTerminalDelta"),
     "external_script_tags_seen": ("playerExternalScriptTagsSeenCount", "playerExternalScriptTagsSeenDelta"),
     "external_script_src_missing": ("playerExternalScriptSrcMissingCount", "playerExternalScriptSrcMissingDelta"),
     "external_script_src_seen": ("playerExternalScriptSrcSeenCount", "playerExternalScriptSrcSeenDelta"),
@@ -223,10 +225,9 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
         if not isinstance(events, dict):
             continue
         for event, (summary_field, _delta_field) in _BRAIN_CAUSAL_EVENT_FIELDS.items():
-            try:
-                value = max(0, min(256, int(events.get(event) or 0)))
-            except (TypeError, ValueError, OverflowError):
-                value = 0
+            # A boolean or fractional event is not evidence that the Lego ran.
+            raw_count = _strict_integer_telemetry(events.get(event))
+            value = max(0, min(256, raw_count)) if raw_count is not None else 0
             brain_causal_counts[summary_field] = min(
                 256, brain_causal_counts[summary_field] + value
             )
