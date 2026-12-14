@@ -36,6 +36,8 @@ on:
       - 'scripts/nuvio_client_lab.cjs'
       - 'scripts/gate_native_identity_playback_join.cjs'
       - 'scripts/native_player_diagnostics_codegen.py'
+      - 'scripts/prepare_native_corpus_validation.py'
+      - 'tests/native_evidence_contract_test.py'
       - 'engine_v2/scripts/diagnose-native-reader.mjs'
       - 'engine_v2/tests/native-reader-diagnosis.test.mjs'
       - 'scripts/sanitize_native_plugin_console.py'
@@ -120,6 +122,7 @@ jobs:
           python3 tests/native_frontend_player_result_watcher_test.py
           python3 tests/native_tv_foreground_ownership_test.py
           python3 tests/native_tv_visual_probe_test.py
+          python3 tests/native_evidence_contract_test.py
           python3 tests/native_cross_provider_visual_pair_test.py
           python3 tests/native_tv_surface_pixelcopy_test.py
           python3 tests/native_gradle_environment_test.py
