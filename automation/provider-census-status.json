@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
-  "runId": "49233197808-post-repair-candidate",
-  "triggerSha": "ea488a798c6089b31947359e3a04ab41c5fe9426",
+  "runId": "49239751770-post-repair-candidate",
+  "triggerSha": "ca05a30483ae2cdddc37e6304a08796387b4bb57",
   "providers": [
     {
       "mediaPositiveLanes": [],
@@ -33,6 +33,58 @@
       ],
       "evidenceDepth": [
         "anime=chain_reached",
+        "movie=chain_reached",
+        "tv=chain_reached"
+      ],
+      "harnessTransportClass": "not-applicable",
+      "harnessTransportEvidence": [],
+      "authorityRepairEligible": true,
+      "authorityAction": "KEEP_ROUTE_AUTHORITY",
+      "authorityClass": "hub-or-redirect",
+      "authorityConfidence": "high",
+      "authorityReasons": [
+        "authoritative_route_source",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:CHAIN REACHED"
+      ],
+      "authorityKnown": true,
+      "onboardingRuntimePlanState": "",
+      "action": "finish terminal extractor/validation; do not promote before verified media",
+      "brainCheckRequired": true,
+      "statusRepairEligible": true,
+      "repairEligible": true,
+      "testedThisRun": true,
+      "mediaLatestPositiveLanes": [],
+      "mediaLastObservedWitnesses": [],
+      "mediaResponseTier": "NO MEDIA OBSERVED"
+    },
+    {
+      "mediaPositiveLanes": [],
+      "identityPendingLanes": [],
+      "mediaEvidenceFresh": false,
+      "provider": "primewire",
+      "status": "CHAIN REACHED",
+      "underlyingStatus": "",
+      "color": "🟣",
+      "declaredLanes": [
+        "movie",
+        "tv"
+      ],
+      "currentVerifiedLanes": [],
+      "historicalProof": [],
+      "candidateProof": [],
+      "routeProof": [],
+      "latestLaneVerdicts": [
+        "movie=no_streams/provider_network_zero_result",
+        "tv=no_streams/provider_network_zero_result"
+      ],
+      "dominantIssue": "provider_network_zero_result×2",
+      "searchProgress": [
+        "movie: 4 works tested / 0 retained misses / 8 retained chain hits",
+        "tv: 4 works tested / 0 retained misses / 8 retained chain hits"
+      ],
+      "evidenceDepth": [
         "movie=chain_reached",
         "tv=chain_reached"
       ],
@@ -3566,58 +3618,6 @@
       "mediaPositiveLanes": [],
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
-      "provider": "primewire",
-      "status": "CHAIN REACHED",
-      "underlyingStatus": "",
-      "color": "🟣",
-      "declaredLanes": [
-        "movie",
-        "tv"
-      ],
-      "currentVerifiedLanes": [],
-      "historicalProof": [],
-      "candidateProof": [],
-      "routeProof": [],
-      "latestLaneVerdicts": [
-        "movie=no_streams/provider_network_zero_result",
-        "tv=no_streams/provider_network_zero_result"
-      ],
-      "dominantIssue": "provider_network_zero_result×2",
-      "searchProgress": [
-        "movie: 8 works tested / 0 retained misses / 8 retained chain hits",
-        "tv: 8 works tested / 0 retained misses / 8 retained chain hits"
-      ],
-      "evidenceDepth": [
-        "movie=chain_reached",
-        "tv=chain_reached"
-      ],
-      "harnessTransportClass": "not-applicable",
-      "harnessTransportEvidence": [],
-      "authorityRepairEligible": true,
-      "authorityAction": "KEEP_ROUTE_AUTHORITY",
-      "authorityClass": "hub-or-redirect",
-      "authorityConfidence": "high",
-      "authorityReasons": [
-        "authoritative_route_source",
-        "current_bytes_lack_production_freshness_authority",
-        "production_proof:no-current-byte-production-proof",
-        "current_status:CHAIN REACHED"
-      ],
-      "authorityKnown": true,
-      "onboardingRuntimePlanState": "",
-      "action": "finish terminal extractor/validation; do not promote before verified media",
-      "brainCheckRequired": true,
-      "statusRepairEligible": true,
-      "repairEligible": true,
-      "testedThisRun": false,
-      "mediaLatestPositiveLanes": [],
-      "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED"
-    },
-    {
-      "mediaPositiveLanes": [],
-      "identityPendingLanes": [],
-      "mediaEvidenceFresh": false,
       "provider": "pstream",
       "status": "NO PROOF",
       "underlyingStatus": "",
@@ -6366,26 +6366,32 @@
   "environmentBlockedQueue": [],
   "harnessQueue": [],
   "lastRepairAttempt": {
-    "runId": "49238385309",
-    "sourceCensusRunId": "",
-    "recordedAgainstCensusRunId": "49233197808-post-repair-candidate",
+    "runId": "49239751770",
+    "sourceCensusRunId": "49239751770-pre-repair",
+    "recordedAgainstCensusRunId": "49239751770-post-repair-candidate",
     "mode": "repair",
-    "selectedProviders": [],
+    "selectedProviders": [
+      "corsflix",
+      "primewire"
+    ],
     "candidateProviders": [],
     "validatedProviders": [],
-    "validationBasis": "gate-not-passed",
+    "validationBasis": "aggregate-gates-only",
     "acceptedRepairCount": 0,
-    "deferredToLearningSlotProviders": [],
-    "noProgressReason": "canonical-skipped",
+    "deferredToLearningSlotProviders": [
+      "corsflix",
+      "primewire"
+    ],
+    "noProgressReason": "experiment_variants_exhausted",
     "timeBudgetExhausted": false,
-    "canonicalOutcome": "skipped",
-    "candidateGateOutcome": "skipped",
-    "publicationAllowed": false
+    "canonicalOutcome": "success",
+    "candidateGateOutcome": "success",
+    "publicationAllowed": true
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "49233197808-repair-waf-final",
-  "harnessEvidenceSha": "ea488a798c6089b31947359e3a04ab41c5fe9426",
+  "harnessEvidenceRunId": "49239751770-repair-waf-final",
+  "harnessEvidenceSha": "ca05a30483ae2cdddc37e6304a08796387b4bb57",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "1jour1film0626",
