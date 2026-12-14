@@ -39,7 +39,23 @@ def key(row: dict[str, Any]) -> tuple[str, str]:
 
 
 def identity_safe(row: dict[str, Any]) -> bool:
-    return int(row.get("contradictions") or 0) == 0 and str(row.get("status") or "") != "wrong_content"
+    # A producer's explicit identity verdict is authoritative even when its
+    # aggregate contradiction counter is zero (e.g. unknown source title).
+    if "identity_safe" in row and row["identity_safe"] is not True:
+        return False
+    try:
+        contradictions = int(row.get("contradictions") or 0)
+    except (TypeError, ValueError):
+        return False
+    return contradictions == 0 and str(row.get("status") or "").strip().casefold() != "wrong_content"
+
+
+def contradicted(row: dict[str, Any]) -> bool:
+    try:
+        count = int(row.get("contradictions") or 0)
+    except (TypeError, ValueError):
+        return True
+    return count > 0 or str(row.get("status") or "").strip().casefold() == "wrong_content"
 
 
 def positive_rank(row: dict[str, Any]) -> tuple[int, int, int]:
@@ -77,7 +93,9 @@ def merge_samples(primary: dict[str, Any], prior: dict[str, Any]) -> None:
         for source in group:
             if not isinstance(source, dict):
                 continue
-            marker = fixture_identity(source) or json.dumps(source, sort_keys=True, separators=(",", ":"))
+            # Same fixture may have both a failed and a successful observation.
+            # Deduplicate identical observations, never distinct verdicts.
+            marker = json.dumps(source, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
             if marker in seen:
                 continue
             seen.add(marker)
@@ -134,6 +152,7 @@ def merge(base: dict[str, Any], supplement: dict[str, Any]) -> tuple[dict[str, A
     rows = [deepcopy(row) for row in output.get("rows") or [] if isinstance(row, dict)]
     index = {key(row): pos for pos, row in enumerate(rows) if all(key(row))}
     applied: list[dict[str, Any]] = []
+    conflicts: list[dict[str, Any]] = []
 
     for source in supplement.get("rows") or []:
         if not isinstance(source, dict) or not positive(source):
@@ -143,6 +162,13 @@ def merge(base: dict[str, Any], supplement: dict[str, Any]) -> tuple[dict[str, A
             continue
         pos = index.get(row_key)
         prior = rows[pos] if pos is not None else {}
+        # A stronger count on another fixture cannot erase an observed
+        # wrong-title/episode regression from the current run.
+        if pos is not None and contradicted(prior):
+            merge_samples(prior, source)
+            conflicts.append({"provider": row_key[0], "semanticType": row_key[1],
+                              "reason": "prior_identity_contradiction"})
+            continue
         if pos is not None and positive_rank(source) <= positive_rank(prior):
             continue
         replacement = deepcopy(source)
@@ -172,7 +198,9 @@ def merge(base: dict[str, Any], supplement: dict[str, Any]) -> tuple[dict[str, A
     output["same_run_positive_evidence_merge"] = {
         "appliedCount": len(applied),
         "applied": applied,
-        "policy": "identity-safe current-run evidence is monotonic by verified/playable/raw",
+        "conflictCount": len(conflicts),
+        "conflicts": conflicts,
+        "policy": "monotonic only when identity is safe and previous contradictions are preserved",
     }
     return output, applied
 
