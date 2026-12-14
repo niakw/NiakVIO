@@ -37,16 +37,17 @@
       "automaticPublicationAllowed": false
     }
   ],
-  "dynamicVariantProviderCount": 5,
+  "dynamicVariantProviderCount": 6,
   "dynamicVariantProviders": [
     "hindmoviez",
     "meowtv",
     "movix-fr",
     "nakios",
+    "papadustream",
     "stigstream"
   ],
   "lifecycleSuppressedDynamicProviders": [
-    "persianstremio"
+    "moviebox"
   ],
   "dynamicVariantCurrentObservedProviders": [
     "1jour1film0626",
@@ -68,6 +69,7 @@
     "anisama",
     "arrowtv",
     "boredflix",
+    "castle",
     "chillflix",
     "cinegram",
     "cinemabz",
@@ -92,17 +94,22 @@
     "fullanime",
     "hexa",
     "hianime",
+    "hindmoviez",
     "ihavenotv",
     "kehflix",
     "kidraz",
     "kurage",
     "latestmovies",
+    "meowtv",
     "moiflix",
     "moviebite",
     "moviebox",
     "movieshunt",
     "moviesmod",
     "movish",
+    "movix-fr",
+    "mugiwarastream",
+    "nakios",
     "neko-sama",
     "neobam",
     "neonflix",
@@ -112,10 +119,12 @@
     "playimdb",
     "primewire",
     "pstream",
+    "purstream",
     "rarefilmm",
     "reanime-to",
     "rivestream-app",
     "rivestream-ru",
+    "sadisflix",
     "showbox",
     "shuttletv",
     "skstream",
@@ -135,12 +144,13 @@
     "watch-cartoon-online",
     "watchott",
     "waveanime",
+    "webflix",
     "wookafr",
     "youtitou",
     "zone-streaming",
     "zone-telechargement"
   ],
-  "dynamicVariantFallbackUsed": true,
+  "dynamicVariantFallbackUsed": false,
   "groupCount": 35,
   "executionModel": {
     "default": "family/signature batch",
@@ -1175,7 +1185,9 @@
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
-      "dynamicVariantProviders": [],
+      "dynamicVariantProviders": [
+        "papadustream"
+      ],
       "executionPolicy": "batch-first",
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
@@ -1263,7 +1275,17 @@
       "providers": [
         "meowtv"
       ],
-      "freshMediaProtection": {},
+      "freshMediaProtection": {
+        "meowtv": {
+          "protectedLanes": [
+            "anime",
+            "movie",
+            "tv"
+          ],
+          "missingLanes": [],
+          "identityPendingLanes": []
+        }
+      },
       "action": "current execution proves playable output but fewer variants than the provider announced; keep publication authority unchanged and send completeness repair to Brain Learning",
       "selectionAuthorities": [
         "provider-census-sharded-latest.json:dynamic-variant-debt"
