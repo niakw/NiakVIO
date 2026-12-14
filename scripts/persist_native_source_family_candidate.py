@@ -76,6 +76,7 @@ def diagnostic(artifact_root: Path, source_sha: str, run_id: str) -> dict:
     logpaths = sorted(artifact_root.rglob("tv-native-corpus-*.log"))
     checks = {"runtimeByteMatched": False, "runtimeResultObserved": False,
               "runtimeRestoredObserved": False}
+    native_counts: set[int] = set()
     for path in logpaths[:16]:
         if not path.is_file() or path.stat().st_size > 16_000_000:
             continue
@@ -85,9 +86,17 @@ def diagnostic(artifact_root: Path, source_sha: str, run_id: str) -> dict:
                 if ("sha256=" + candidate_sha + " matched=true runtime=official_plugin_manager") in line:
                     checks["runtimeByteMatched"] = True
             if "FIELD_NATIVE_CANDIDATE_RUNTIME_RESULT client=tv" in line:
-                checks["runtimeResultObserved"] = True
+                if ("sha256=" + candidate_sha + " ") not in line or "authority=diagnostic_only" not in line:
+                    continue
+                count_match = re.search(r"\\bcount=(0|[1-9][0-9]?)\\b", line)
+                if count_match:
+                    native_counts.add(int(count_match.group(1)))
+                    checks["runtimeResultObserved"] = True
             if "FIELD_NATIVE_CANDIDATE_RESTORED client=tv" in line:
                 checks["runtimeRestoredObserved"] = True
+    if len(native_counts) > 1:
+        raise ValueError("conflicting native candidate runtime result counts")
+    reported = next(iter(native_counts)) if native_counts else None
     # These are diagnostic source-stage facts, not decoding/identity proof:
     # downstream media-identity and frame gates remain independent.
     return {
@@ -99,6 +108,11 @@ def diagnostic(artifact_root: Path, source_sha: str, run_id: str) -> dict:
         "candidateJsSha256": candidate_sha,
         "officialTvTestAssetByteMatched": True,
         **checks,
+        "candidateRawStreamCount": reported,
+        "candidateExtractionState": (
+            "native_zero_stream" if reported == 0 else
+            "native_stream_rows_unverified" if reported is not None else "not_observed"
+        ),
         "nativeDecodedVideoCertified": False,
         "nativeIdentityCertified": False,
         "functionalRepairCertified": False,
