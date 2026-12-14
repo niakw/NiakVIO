@@ -88,7 +88,7 @@ def diagnostic(artifact_root: Path, source_sha: str, run_id: str) -> dict:
             if "FIELD_NATIVE_CANDIDATE_RUNTIME_RESULT client=tv" in line:
                 if ("sha256=" + candidate_sha + " ") not in line or "authority=diagnostic_only" not in line:
                     continue
-                count_match = re.search(r"\\bcount=(0|[1-9][0-9]?)\\b", line)
+                count_match = re.search(r"\bcount=(0|[1-9][0-9]?)\b", line)
                 if count_match:
                     native_counts.add(int(count_match.group(1)))
                     checks["runtimeResultObserved"] = True
