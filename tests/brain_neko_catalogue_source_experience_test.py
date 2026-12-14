@@ -31,3 +31,20 @@ assert "NIAKVIO_ANIME_CATALOGUE_SOURCE_TITLE_GATE_V1" in shared
 assert "catalogueSourceTitle(h,meta.aliases)" in neko
 assert "tests/neko_catalogue_source_identity_v4_test.py" in (ROOT/"scripts/run_provider_repair_fast_targeted_v1.py").read_text(encoding="utf-8")
 print("BRAIN_NEKO_SOURCE_TITLE_PRIOR_OK source_pinned_negative=true publication_authority=false")
+
+# A second independently observed current-site solution, not an overwrite of the
+# older WordPress wrong-title negative: preserve both in Brain causal memory.
+new_id="hist-2026-12-14-neko-json-source-pinned-redirect-real-two-hls"
+assert sum(c["id"]==new_id for c in seed["cases"])==1
+assert sum(c["id"]==new_id for c in loaded)==1
+assert sum(c["id"]==new_id for c in experience["historicalCases"])==1
+new_row=next(c for c in loaded if c["id"]==new_id)
+assert new_row==next(c for c in experience["historicalCases"] if c["id"]==new_id)
+assert new_row["providers"]==["neko-sama"]
+assert new_row["evidence"]==["repo-history"]
+assert new_row["solutionClass"]=="source_pinned_json_catalogue_and_bounded_detail_redirect_v2"
+assert "2 playable HLS HTTP 200" in new_row["transferableSignals"][1]
+assert experience["role"]=="repair-prior-only"
+assert experience["safety"]["directMutationAuthority"] is False
+print("BRAIN_NEKO_JSON_REAL_TWO_HLS_PRIOR_OK native_authority=false publication=false")
+
