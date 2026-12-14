@@ -61,7 +61,7 @@ function catalogueJsonSourceTitle(entry,aliases) {
 async function catalogueJsonSeasons(meta) {
   // Runs only in the candidate with a source-pinned, cross-route JSON plan.
   var base=s(c.base).replace(/\/+$/,""),root;
-  try {root=new URL(base);if(root.pathname!=="/"||root.search||root.hash)return []}
+  try {root=new URL(base);if((root.pathname!==""&&root.pathname!=="/")||root.search||root.hash)return []}
   catch(_e){return []}
   if(!catalogueJsonSafeHost(base))return [];
   if(!Number.isInteger(meta.season)||meta.season<1||meta.season>1000

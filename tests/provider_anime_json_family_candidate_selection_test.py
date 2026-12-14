@@ -130,6 +130,11 @@ runner = r"""
 const fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(process.argv[2],'utf8');
 const mode=process.argv[3],calls=[],playerCalls=[],coreCalls=[];
+// NuvioTV's Java URL parser returns empty path for a bare HTTPS origin;
+// WHATWG Node URL returns '/'. Mirror only that verified native difference.
+class NativeRootURL extends URL {
+  get pathname(){ const p=super.pathname; return mode.startsWith('native-url-')&&p==='/'?'':p; }
+}
 const catalog=mode==='wrong-title'?[{name:'One Piece',slug:'one-piece'}]:
  [{name:'Jujutsu Kaisen',slug:'jujutsu-kaisen'}];
 function episodes(name,number,part=''){
@@ -143,7 +148,7 @@ const content='<html><h1>Jujutsu Kaisen</h1><script id="js-seasons-data" type="a
  JSON.stringify(seasons)+'</script></html>';
 const sandbox={
  module:{exports:{getStreams:async()=>[]}},exports:{},
- URL,URLSearchParams,Date,Promise,console,Buffer,atob:(x)=>Buffer.from(x,'base64').toString('utf8'),
+ URL:mode.startsWith('native-url-')?NativeRootURL:URL,URLSearchParams,Date,Promise,console,Buffer,atob:(x)=>Buffer.from(x,'base64').toString('utf8'),
  __nuvioMediaContext:mode.startsWith('native-')?undefined:
   {tmdbMetadata:{title:'Jujutsu Kaisen'},mediaType:'anime'},
  __nuvioCoreGetTmdbDataV1:mode==='native-no-core'?undefined:async(request)=>{
@@ -224,6 +229,30 @@ with tempfile.TemporaryDirectory(prefix="neko-json-brain-family-") as directory:
         "season": 1, "episode": 1,
     }, native
     assert native["rows"][0]["niakvioIdentityAuthority"] == "provider-source-coordinate-v1"
+    # The official QuickJS URL polyfill uses java.net.URL.path: a bare
+    # hostname has pathname="" (not "/" as in Node). The old strict root
+    # check stopped before the first source JSON request.
+    old_root = js.replace(
+        'if((root.pathname!==""&&root.pathname!=="/")||root.search||root.hash)return []',
+        'if(root.pathname!=="/"||root.search||root.hash)return []', 1,
+    )
+    assert old_root != js
+    old_root_path = d / "native_root_old.cjs"
+    old_root_path.write_text(old_root, encoding="utf-8")
+    prior_native_url = replay(old_root_path, "native-url-positional")
+    assert not prior_native_url["rows"] and not prior_native_url["calls"], prior_native_url
+    current_native_url = replay(source, "native-url-positional")
+    assert len(current_native_url["rows"]) == 1, current_native_url
+    assert current_native_url["calls"] == ["/fr/data/search.json", "/anime/jujutsu-kaisen"], current_native_url
+    assert len(current_native_url["coreCalls"]) == 1, current_native_url
+    # Accept only the two representations of origin root: not a non-root
+    # pathname, which would change the source authority being queried.
+    nonroot = js.replace('"base":"https://neko-sama.fr"', '"base":"https://neko-sama.fr/fr"', 1)
+    assert nonroot != js
+    nonroot_path = d / "native_nonroot.cjs"
+    nonroot_path.write_text(nonroot, encoding="utf-8")
+    reject_nonroot = replay(nonroot_path, "native-url-positional")
+    assert not reject_nonroot["rows"] and not reject_nonroot["calls"], reject_nonroot
     for native_case in ("native-no-core", "native-core-throws",
                         "native-wrong-id", "native-wrong-namespace",
                         "native-missing-title", "native-invalid-id",
@@ -253,4 +282,4 @@ with tempfile.TemporaryDirectory(prefix="neko-json-brain-family-") as directory:
     old_redirect = d / "old_redirect.cjs"
     old_redirect.write_text(legacy, encoding="utf-8")
     assert replay(old_redirect, "moved-host")["rows"] == []
-    print("Neko JSON candidate: exact source S01E01, redirect old=0 new=1 with moved referer, 12 selector + 10 runtime negatives; not native playback")
+    print("Neko JSON candidate: exact source S01E01, redirect old=0 new=1 with moved referer, native blank-root baseline=0 fixed=1 and non-root denied, 12 selector + 10 runtime negatives; not native playback")
