@@ -73,6 +73,35 @@ const minimalRuntimeGap=collectNativeProofDebts([
 assert.equal(minimalRuntimeGap.length,1);
 assert.equal(minimalRuntimeGap[0].nextEvidenceTool,'official_vs_node_request_context');
 assert.equal(minimalRuntimeGap[0].proofAuthority,false);
+// Node enriched positive + minimal zero, and an official native stream row
+// exists. Prioritize a context differential over blindly chasing URL hashes.
+// This diagnostic neither validates S/E identity nor grants publication.
+const publishedWebflixContextGap=collectNativeProofDebts([{
+ client:'tv',provider:'webflix',fixture:'health-tv-1396-s1e1',requestType:'tv',
+ complete:false,blockingStage:'node_native_stream_hash_unmatched',
+}],[],[{
+ client:'tv',provider:'webflix',fixture:'health-tv-1396-s1e1',
+ relation:'empty_context',enrichedCount:1,minimalCount:0,
+}]);
+assert.equal(publishedWebflixContextGap.length,1);
+assert.equal(publishedWebflixContextGap[0].nextEvidenceTool,'official_vs_node_request_context');
+for(const property of ['proofAuthority','publicationAuthority','nativePlaybackAuthority','providerJsMutationAllowed','rawAddressRetained']) {
+ assert.equal(publishedWebflixContextGap[0][property],false);
+}
+// Do NOT infer a context gap from an absent/failed minimal run or an empty
+// diagnostic lacking validated positive/zero counts.
+for(const context of [
+ {relation:'empty_context'},
+ {relation:'minimal_failed'},
+ {relation:'invalid_comparison'},
+ {relation:'no_exact_overlap',enrichedCount:1,minimalCount:1},
+]) {
+ const task=collectNativeProofDebts([{
+  client:'tv',provider:'webflix',fixture:'health-tv-1396-s1e1',requestType:'tv',
+  complete:false,blockingStage:'node_native_stream_hash_unmatched',
+ }],[],[{client:'tv',provider:'webflix',fixture:'health-tv-1396-s1e1',...context}])[0];
+ assert.notEqual(task.nextEvidenceTool,'official_vs_node_request_context');
+}
 const legacyEmpty=collectNativeProofDebts([
  {client:'tv',provider:'kurage',fixture:'black-clover-2017-s01e01',
   complete:false,blockingStage:'native_stream_not_observed'},

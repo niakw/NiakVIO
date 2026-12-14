@@ -155,7 +155,7 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
       ?'official_player_timeout_trace'
       :temporalState==='static_or_low_change'
       ?'official_player_terminal_frame_probe'
-      :stage==='native_stream_not_observed'
+      :(stage==='native_stream_not_observed'||stage==='node_native_stream_hash_unmatched')
         &&relation==='empty_context'
         &&context?.enrichedCount>0&&context?.minimalCount===0
         ?'official_vs_node_request_context'

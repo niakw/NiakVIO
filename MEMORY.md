@@ -1,3 +1,9 @@
+## 2026-12-15 — Brain route le hash-mismatch Node/native vers sa cause testable
+
+- Observé, non certifié : main avant changement était dd317b3 (dernier commit de cycle des providers désactivés), le run Webflix publié #49417091465 et la requalification Purstream #49411212771 étaient encore en cours à la lecture GitHub. Logs Webflix #49405865647 : 1 flux natif, READY 1080p, deux PixelCopy, HTTP 206 direct, UI audio vide, sous-titres control_missing ; identité node_native_stream_hash_unmatched et diagnostic Node enrichi=1, minimal=0. Cette différence constitue une hypothèse de contexte/settings, PAS la preuve que l'URL signée tourne, ni la preuve d'un bon épisode.
+- Corrigé au niveau Brain : engine_v2/src/native-proof-debt.mjs étend le routage official_vs_node_request_context à node_native_stream_hash_unmatched si et seulement si le différentiel de contexte explicitement mesuré porte relation=empty_context, enrichedCount>0, minimalCount===0. Sinon, le routage historique est préservé. Tests adversariaux dans tests/native_proof_debt_test.mjs. Aucun provider JS, manifest, Core, lecteur, ou autorité de certification modifiés.
+- État de preuve lors de l'écriture : octets proposés pour validation CI, aucun nouveau média natif certifié, 0 réparation. Distinction : diagnostic ciblé produit, validation unitaire/CI et Android TV distincts. Aucune URL/token/signature de média persisté.
+
 ## 2026-12-14 — Direct MP4 sans MIME : signature binaire réelle, identité toujours bloquante
 
 - Source réelle : NuvioTV officiel Webflix publié VF #49405865647 Breaking Bad S01E01 : flux natif=1, reader READY 1920x1080, PixelCopy frames=2, transport direct HTTP 206 sans Content-Type, media_hint source visible, **jointure identité indépendante FAIL** `node_native_stream_hash_unmatched`. Une réponse 206 seule ne doit PAS être assimilée à du MP4, et l'absence de MIME ne doit pas classer le décodage vidéo réussi comme défaut provider.

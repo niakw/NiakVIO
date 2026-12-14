@@ -1,3 +1,9 @@
+## 2026-12-15 — Priorité Brain : différentiel de contexte avant rotation d'URL native
+
+- Observation source-pinned : Webflix VF publié, NuvioTV #49405865647, Breaking Bad S01E01 : lecteur READY 1080p, 1 flux réel et 2 images PixelCopy, mais node_native_stream_hash_unmatched. Le sidecar Node exact provider produit 1 flux avec contexte enrichi, 0 avec contexte minimal ; son écart de contexte n'explique pas à lui seul l'URL native différente.
+- Correction Brain, sans changement provider/client : engine_v2/src/native-proof-debt.mjs choisit maintenant official_vs_node_request_context pour la famille node_native_stream_hash_unmatched uniquement si un empty_context authentifié comporte enrichedCount>0 et minimalCount===0. Cela étend la règle qui couvrait déjà native_stream_not_observed. Une comparaison absente, invalide, en échec ou deux ensembles non vides ne déclenchent pas ce choix. Le différentiel sert à prioriser une collecte de preuve, jamais à certifier l'identité ni à autoriser une mutation provider.
+- Contre-tests : tests/native_proof_debt_test.mjs couvre le vrai schéma Webflix, les diagnostics invalides/absents et tous les interdits d'autorité. Contrôle CI à réaliser sur les octets publiés ; aucune nouvelle réparation certifiée attribuable à cette mutation.
+
 ## 2026-12-14 — Closed-loop diagnostic pour candidats ProviderBase source-qualifiés
 
 La chaîne Brain comporte maintenant trois origines disjointes : (1) mutation générée par Brain/LLM (`generatedByBrain=true`) ; (2) correction source-owned d'une famille compilée, `catalogue-json-anime-seasons-v1` ; (3) **candidat déterministe ProviderBase rematérialisé**, qualifié au préalable par un TestBench indépendant et *non attribuable au LLM*. La troisième origine était rejetée comme `candidate origin not recognized` pendant les feedbacks réels Mugiwarastream #49407999710 et #49408015088.
