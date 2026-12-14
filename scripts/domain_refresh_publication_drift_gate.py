@@ -46,6 +46,9 @@ SAFE_FILES = {
     "automation/provider-census-proof-history.json",
     "automation/provider-repair-batch-plan-latest.json",
     "automation/provider-repair-batch-refined-latest.json",
+    # Repair-only exact-upstream route memory is not production input. A safe
+    # evidence append must not starve a canonical 72-provider rebuild.
+    "automation/provider-route-proof-lkg.json",
     "automation/provider-targeted-regression-recovery-latest.json",
     "automation/provider-waf-browser-session-latest.json",
     "automation/provider-onboarding-pending-census-latest.json",
