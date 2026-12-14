@@ -120,7 +120,15 @@ assert "const startRe = /<(?:a|div|article|li)" in base
 resolver_start = base.index("async function _resolveProviderValuePlan")
 resolver_end = base.index("async function _resolveSearchRequestPlan", resolver_start)
 resolver = base[resolver_start:resolver_end]
-assert resolver.count("providerValues = _spv215CatalogueProviderValues(") == 1
+# V21.9 deliberately retains the correlated V21.5 HTML-card fallback
+# alongside the strict JSON value; the old direct assignment is superseded.
+# Keep the V21.5 behavior oracle above, and assert the live composite wiring
+# rather than requiring an obsolete pre-V21.9 statement.
+assert resolver.count("const catalogueProviderValues = _spv215CatalogueProviderValues(") == 1
+assert "providerValues = _spv219JsonProviderValues(JSON.parse(rawSearchValue), meta, season, mediaType);" in resolver
+assert 'id: providerValues.id || catalogueProviderValues.id || ""' in resolver
+assert 'slug: providerValues.slug || catalogueProviderValues.slug || ""' in resolver
+assert 'id: catalogueProviderValues.id || providerValues.id' not in resolver
 assert "const nextProviderValues = _spv205StrictProviderValues(" in resolver
 assert "const nextProviderValues = _spv215CatalogueProviderValues(" not in resolver
 
