@@ -205,7 +205,7 @@ def lane_statuses_from_quick(data: dict[str, Any]) -> dict[str, dict[str, set[st
 def verified_lanes_from_quick(data: dict[str, Any]) -> dict[str, set[str]]:
     statuses = lane_statuses_from_quick(data)
     return {
-        pid: {lane for lane, lane_states in lanes.items() if "playable_verified" in lane_states}
+        pid: {lane for lane, lane_states in lanes.items() if canon("playable_verified") in lane_states}
         for pid, lanes in statuses.items()
     }
 

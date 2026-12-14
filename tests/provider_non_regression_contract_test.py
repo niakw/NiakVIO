@@ -146,3 +146,25 @@ assert "FIELD_PROVIDER_NON_REGRESSION_SCOPE mode=representative-force" in _workf
 assert 'representative_scope="$(python3 - <<\'PY\'' in _workflow_force
 assert 'cfg.get("targetProviders")' in _workflow_force
 assert 'mode=="force"' in _workflow_force
+
+
+
+# A source row reports `playable_verified`, but lane_statuses_from_quick()
+# canonicalizes underscores to hyphens before verified_lanes_from_quick().
+# Exact observed verified statuses must survive the representation boundary.
+_synthetic_quick = {
+    "rows": [
+        {"provider_id": "castle", "semantic_type": "movie", "status": "playable_verified", "playable": 1, "verified": 1},
+        {"provider_id": "castle", "semantic_type": "tv", "status": "playable_verified", "playable": 1, "verified": 1},
+        {"provider_id": "purstream", "semantic_type": "movie", "status": "playable_unverified", "playable": 1, "verified": 0},
+        {"provider_id": "anime-sama", "semantic_type": "anime", "status": "no_streams", "playable": 0, "verified": 0},
+        {"provider_id": "unsafe", "semantic_type": "tv", "status": "wrong_content", "playable": 0, "verified": 0},
+        {"provider_id": "missing", "semantic_type": "anime", "status": "timeout", "playable": 0, "verified": 0},
+    ]
+}
+assert _gate.lane_statuses_from_quick(_synthetic_quick)["castle"]["movie"] == {"playable-verified"}
+_asserted_verified = _gate.verified_lanes_from_quick(_synthetic_quick)
+assert _asserted_verified["castle"] == {"movie", "tv"}, _asserted_verified
+for _pid in ("purstream", "anime-sama", "unsafe", "missing"):
+    assert not _asserted_verified.get(_pid), (_pid, _asserted_verified)
+assert "canon(\"playable_verified\") in lane_states" in _gate_source
