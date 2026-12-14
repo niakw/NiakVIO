@@ -851,4 +851,29 @@ with tempfile.TemporaryDirectory() as directory:
         output, issued = run_followup(**changes)
         assert not issued and "dispatched=true" not in output, (changes, output, issued)
 
+# Real #49402694021: GitHub workflow_dispatch rejected 1000 seconds on stale
+# handoff; normalization must inspect its exact allowed choices and never
+# increase operator budget or replay from native-only instrumentation drift.
+BUDGET_NORMALIZER = ROOT / "scripts/normalize_fast_repair_dispatch_budget.py"
+for raw, wanted in (("600","600"),("900","900"),("1000","900"),
+                    ("1200","1200"),("1600","1200"),("1800","1800"),("2400","2400")):
+    p=subprocess.run(["python3",str(BUDGET_NORMALIZER),raw],
+                     cwd=ROOT,capture_output=True,text=True,timeout=5)
+    assert p.returncode==0 and p.stdout.strip()==wanted, (raw,p.stdout,p.stderr)
+for raw in ("0","599","-1","bad","99999"):
+    p=subprocess.run(["python3",str(BUDGET_NORMALIZER),raw],
+                     cwd=ROOT,capture_output=True,text=True,timeout=5)
+    assert p.returncode!=0, raw
+assert "normalize_fast_repair_dispatch_budget.py" in early
+assert "normalize_fast_repair_dispatch_budget.py" in workflow
+assert "FIELD_PROVIDER_FAST_REPAIR_DISPATCH_BUDGET" in workflow
+for rel in (
+    "scripts/native_player_diagnostics_codegen.py",
+    "scripts/drain_native_frontend_phase.sh",
+    "scripts/capture_native_device_frontend.sh",
+    "scripts/watch_native_device_frontend.sh",
+):
+    pathspec=f"':(exclude){rel}'"
+    assert pathspec in early and pathspec in workflow, rel
+
 print("provider fast repair separation contract passed")

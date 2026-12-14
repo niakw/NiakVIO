@@ -18,6 +18,10 @@ fi
 executable_paths=(
   scripts
   ':(exclude)scripts/run_native_corpus_tv_suite.sh'
+  ':(exclude)scripts/native_player_diagnostics_codegen.py'
+  ':(exclude)scripts/drain_native_frontend_phase.sh'
+  ':(exclude)scripts/capture_native_device_frontend.sh'
+  ':(exclude)scripts/watch_native_device_frontend.sh'
   ':(exclude)scripts/provider_learning_dispatch_gate.py'
   ':(exclude)scripts/plan_learning_family_dispatch.py'
   ':(exclude)scripts/dispatch_learning_family_cohorts.sh'
@@ -134,6 +138,14 @@ if [ -n "$remote_trigger_blob" ] && { [ "$GITHUB_EVENT_NAME" = "push" ] || [ "$r
   source_kind="remote-main-trigger"
 fi
 
+original_budget="$budget"
+budget="$(python3 scripts/normalize_fast_repair_dispatch_budget.py "$budget")" || {
+  echo "FIELD_PROVIDER_FAST_REPAIR_EARLY_REQUEUE_INVALID_BUDGET requested=$original_budget action=stop" >&2
+  exit 2
+}
+if [[ "$budget" != "$original_budget" ]]; then
+  echo "FIELD_PROVIDER_FAST_REPAIR_DISPATCH_BUDGET requested=$original_budget allowed=$budget rule=bounded-floor"
+fi
 args=(gh workflow run provider-fast-repair.yml
   --repo "$GITHUB_REPOSITORY" --ref main
   -f waves="$waves"
