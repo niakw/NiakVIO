@@ -61,6 +61,8 @@ with tempfile.TemporaryDirectory() as raw:
     assert unknown["status"] == "source-owned-candidate-runtime-unproven"
     assert unknown["officialTvTestAssetByteMatched"] is True
     assert unknown["runtimeByteMatched"] is False
+    assert unknown["candidateRawStreamCount"] is None
+    assert unknown["candidateExtractionState"] == "not_observed"
     assert unknown["nativeDecodedVideoCertified"] is False
     assert unknown["functionalRepairCertified"] is False
     for field, invalid in (
@@ -90,6 +92,8 @@ with tempfile.TemporaryDirectory() as raw:
     assert all(first[k] for k in (
         "runtimeByteMatched", "runtimeResultObserved", "runtimeRestoredObserved"
     ))
+    assert first["candidateRawStreamCount"] == 2
+    assert first["candidateExtractionState"] == "native_stream_rows_unverified"
     assert first["nativeDecodedVideoCertified"] is False
     assert first["nativeIdentityCertified"] is False
     assert first["functionalRepairCertified"] is False
