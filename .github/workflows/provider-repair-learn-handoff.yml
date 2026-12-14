@@ -126,6 +126,28 @@ jobs:
             --run-id "${{ steps.source.outputs.run_id }}" \
             "${args[@]}"
           python tests/provider_repair_learn_handoff_v1_test.py
+      - name: Persist source-qualified positive Remat candidates, not repairs
+        if: ${{ steps.source.outputs.source_workflow == 'PROVIDERS - Remat Test' }}
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+          SOURCE_RUN_ID: ${{ steps.source.outputs.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tests/remat_positive_candidate_qualification_test.py
+          shopt -s nullglob globstar
+          summaries=(repair-proof-artifacts/**/automation/provider-remat-test-latest.json)
+          retests=(repair-proof-artifacts/**/automation/provider-retest-latest.json)
+          [ "${#summaries[@]}" -eq 1 ] && [ "${#retests[@]}" -eq 1 ] || {
+            echo "Missing or ambiguous source-pinned Remat and strict Retest reports" >&2
+            exit 1
+          }
+          archive_root="$(dirname "$(dirname "${summaries[0]}")")"
+          python scripts/import_completed_remat_qualification.py \
+            --summary "${summaries[0]}" --retest "${retests[0]}" \
+            --archive-root "$archive_root" \
+            --ledger automation/provider-remat-qualified-candidates.json \
+            --source-run-id "$SOURCE_RUN_ID" --source-sha "$SOURCE_SHA"
       - name: Import source-qualified executed negative Fast experiments
         if: ${{ steps.source.outputs.source_workflow == 'PROVIDERS - Fast Brain Repair' }}
         env:
@@ -178,7 +200,7 @@ jobs:
           set -euo pipefail
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add automation/provider-repair-learn-handoff-v1.json automation/brain-repair-memory.json
+          git add automation/provider-repair-learn-handoff-v1.json automation/brain-repair-memory.json automation/provider-remat-qualified-candidates.json
           if git diff --cached --quiet; then
             echo "FIELD_PROVIDER_REPAIR_LEARN_HANDOFF_PERSIST changed=false"
             exit 0
