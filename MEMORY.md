@@ -1,3 +1,9 @@
+## 2026-12-14 — Repair ciblé : second passage borné pour le successeur causal exact (validation en attente)
+
+- Le run Repair/FORCE Corsflix #49183744882 a exécuté un enfant `adaptive_runtime_recovery` sans média accepté, puis a enregistré `FIELD_PROVIDER_BRAIN_EXACT_CAUSAL_SUCCESSOR` pour `external_player_script_request_bootstrap_v1`. Le caller limitait Repair à une vague : impossible de retester les octets exploratoires en baseline et d'exécuter le successeur dans ce run. **0 réparation fonctionnelle**, 0 nouvelle preuve Android TV ; l'observation concerne la progression sandbox seulement.
+- Correction générique proposée : conserver une vague pour Repair en cohorte large et FORCE représentatif, mais autoriser deux vagues au maximum pour un Repair ciblé à un ou deux providers. La deuxième vague reste conditionnée au plan Brain, aux octets SHA-vérifiés, à la mémoire négative, au temps restant et aux contrôles de publication existants. Aucune activation ni modification ProviderBase, providers ou manifests par ce changement.
+- Le census #49230899352 a terminé **en échec de publication pour révision supersédée** : son résultat ne peut pas devenir preuve courante après divergence du code exécutable. Les chiffres historiques doivent rester séparés des retests post-correctif. Validation des tests ciblés, de la seconde vague et d'une éventuelle lecture réelle : **non effectuée à cet instant**.
+
 ## 2026-12-14 — Quarantine WAF-response fake media/variant hints in both probe harnesses
 
 - Inspected exact current-byte full provider census #49186060355: **50 WAF-tagged fixture rows**, 134 WAF-challenged fetches, and **38 challenged responses with nonzero declared player candidates** across 13 providers. One HTTP 403 challenge advertised both its own origin and `challenges.cloudflare.com;` as "player" hosts. These are **false diagnostic hints**, not player-chain evidence; 0 providers freshly native-content verified in that census.

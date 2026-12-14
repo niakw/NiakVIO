@@ -15,7 +15,8 @@ spec.loader.exec_module(pipeline)
 for required in (
     'brain_rounds_per_batch = 1',
     '"--max-rounds-per-batch", str(brain_rounds_per_batch)',
-    'brain_waves = 1 if args.mode == "repair" or targeted_force else 3',
+    'targeted_repair = args.mode == "repair" and 1 <= len(targets) <= 2',
+    'brain_waves = 2 if targeted_repair else (1 if args.mode == "repair" or targeted_force else 3)',
     '"--waves", str(brain_waves)',
     'brain_cmd.append("--strict-wave-cap")',
     'targeted_only=args.mode in {"repair", "force"}',
@@ -23,9 +24,9 @@ for required in (
 ):
     assert required in source, required
 
-# Automatic Learning -> canonical Repair and representative FORCE both execute
-# the exact selected hypothesis once. Only broader FORCE cohorts retain the
-# three-wave rotation budget.
+# A one/two-provider Repair may execute one source-attested child successor
+# in a second bounded wave; broad Repair and representative FORCE stay at one.
+# Broader FORCE retains the three-wave rotation budget.
 assert 'args.mode == "repair" or targeted_force' in source
 assert 'else 3' in source
 assert '600 if args.mode == "repair" or targeted_force' in source

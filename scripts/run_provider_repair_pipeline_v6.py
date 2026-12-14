@@ -1079,12 +1079,17 @@ def main() -> int:
         # multiplies the same work and obscures attribution.
         brain_rounds_per_batch = 1
         targeted_force = args.mode == "force" and len(targets) <= 2
-        # Automatic Repair and representative FORCE are both one-hypothesis
-        # qualification lanes. A targeted FORCE already names the exact new
-        # executor to prove; spending later waves on fallbacks both obscures
-        # attribution and can consume the whole budget before that verdict is
-        # persisted. Broader FORCE cohorts retain bounded three-wave rotation.
-        brain_waves = 1 if args.mode == "repair" or targeted_force else 3
+        # In a one/two-provider Repair cohort, wave 1 can discover an exact,
+        # nonpublishable player child plus its source-attested causal successor.
+        # A hard one-wave cap discards that successor before its byte-pinned
+        # baseline retest. Allow ONE bounded follow-up wave in this narrow
+        # cohort only. The Brain still stops if no novel executable evidence is
+        # available; source SHA, negative memory, identity, decoder and
+        # publication gates remain unchanged.
+        # Large Repair cohorts and representative FORCE retain one hypothesis
+        # wave; broader FORCE retains three, always under the caller time cap.
+        targeted_repair = args.mode == "repair" and 1 <= len(targets) <= 2
+        brain_waves = 2 if targeted_repair else (1 if args.mode == "repair" or targeted_force else 3)
         brain_time_budget_seconds = (
             600 if args.mode == "repair" or targeted_force
             else 900
