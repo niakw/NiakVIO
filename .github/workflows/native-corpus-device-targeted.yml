@@ -34,7 +34,7 @@ on:
         default: false
         type: boolean
       candidate_required_marker:
-        description: Optional source-owned Core marker required in exact candidate JS
+        description: Optional source-owned Core or family marker required in exact candidate JS
         required: false
         default: ""
         type: string
@@ -203,7 +203,8 @@ jobs:
                                      "NIAKVIO_PROVIDER_NATIVE_FETCH_CAPABILITY_GATE_V28",
                                      "NIAKVIO_PROVIDER_NATIVE_BLOCKING_ORIGIN_PRIORITY_EXPERIMENT_V29",
                                      "NIAKVIO_PROVIDER_NATIVE_HLS_ROOT_RECEIPT_V30",
-                                     "NIAKVIO_PROVIDER_NATIVE_HLS_RECEIPT_DEDUPE_V31"}:
+                                     "NIAKVIO_PROVIDER_NATIVE_HLS_RECEIPT_DEDUPE_V31",
+                                     "NIAKVIO_CATALOGUE_JSON_SEASONS_SOURCE_FAMILY_V1"}:
               raise SystemExit("invalid native candidate source-owned Core marker")
           if candidate_marker and not candidate_rematerialize:
               raise SystemExit("candidate marker without isolated candidate materialization")
@@ -451,6 +452,7 @@ jobs:
             --manifest "$NIAKVIO_TARGET_MANIFEST" \
             --required-marker "$NIAKVIO_CANDIDATE_REQUIRED_MARKER" \
             --brain-experiment-json "$NIAKVIO_BRAIN_CANDIDATE_EXPERIMENT_JSON" \
+            --target-fixture "$NIAKVIO_TARGET_FIXTURE" \
             --source-sha "$NIAKVIO_SOURCE_SHA"
           # App repository selection remains a real SHA-pinned HTTPS manifest.
           # Only the diagnostic instrumentation executes the checked local candidate.
@@ -509,6 +511,7 @@ jobs:
             --provider "$NIAKVIO_TARGET_PROVIDER" \
             --manifest "$NIAKVIO_TARGET_MANIFEST" \
             --required-marker "$NIAKVIO_CANDIDATE_REQUIRED_MARKER" \
+            --target-fixture "$NIAKVIO_TARGET_FIXTURE" \
             --client-root nuvio-tv
           CANDIDATE_SHA="$(python3 -c 'import json; from pathlib import Path; proof=json.loads(Path("niakvio/automation/native-candidate-remat-proof.json").read_text()); assert proof["officialTvTestAssetByteMatched"] is True; print(proof["candidateJsSha256"])')"
           [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{64}$ ]]
