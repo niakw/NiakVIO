@@ -520,6 +520,27 @@ function observedReaderHtmlOwned(u,ref,html){try{
  var markup=/<(?:video|source|iframe)\b/i.test(body)&&scripts.length>0;
  return strong||markup
 }catch(_e){return false}}
+/* NIAKVIO_OBSERVED_READER_STATIC_EMBED_HANDOFF_V1:
+   Static DOM from the actually reached native reader, not unrelated script
+   hints. Never evaluate scripts or treat an iframe URL as media proof. */
+function readerStaticEmbeds(html,page){
+ var source=s(html).slice(0,131072)
+  .replace(/<!--[\s\S]*?(?:-->|$)/g,"")
+  .replace(/<script\b[\s\S]*?(?:<\/script\s*>|$)/gi,""),
+  re=/<(iframe|video|source)\b((?:"[^"]*"|'[^']*'|[^'">]){0,2048})>/gi,
+  m,out=[],seen={},scanned=0;
+ while((m=re.exec(source))!==null&&scanned++<24&&out.length<4){
+  var raw=htmlAttr(m[2],"src")||htmlAttr(m[2],"data-src");
+  if(!raw||raw.length>1024)continue;
+  var url=abs(raw,page);if(!url||seen[url]||bad(url)||!externalScriptOwned(url,url))continue;
+  try{
+   var path=new URL(url).pathname+new URL(url).search;
+   if(m[1].toLowerCase()==="iframe"&&!/(?:^|[\/._-])(?:embed|player|watch|play|stream|video|reader|source|e|v)(?:[\/?#._-]|$)/i.test(path))continue;
+   seen[url]=1;out.push(url);
+  }catch(_e){}
+ }
+ return out;
+}
 async function observedReaderScriptReplay(docs,q){
  var out=[],seen={},metaRow=null;
  for(var i=0;i<docs.length&&i<3&&out.length<c.maxEmbeds;i++){
@@ -537,6 +558,20 @@ async function observedReaderScriptReplay(docs,q){
    for(var k=0;k<urlsToTry.length&&k<6&&out.length<c.maxEmbeds;k++){
     var url=urlsToTry[k];if(seen[url])continue;seen[url]=1;
     out=out.concat(await resolve(url,response.url,0,{},q));
+   }
+  }
+  /* A source-owned iframe may lead to a terminal response without a script
+     src. Require independently observed MIME/body proof, not URL extension. */
+  if(!out.length&&c.newStrategyId==="external_player_script_request_bootstrap_v1"){
+   var embeds=episodeFilter(readerStaticEmbeds(entry.body,entry.url),q);
+   for(var ei=0;ei<embeds.length&&ei<3&&out.length<c.maxEmbeds;ei++){
+    brainCausal("observed_reader_embedded_candidate");
+    var reached=await resolve(embeds[ei],entry.url,0,{},q);
+    for(var ri=0;ri<reached.length&&out.length<c.maxEmbeds;ri++){
+     var hit=reached[ri];
+     if(!hit||hit.direct!==true||!hit.proof||hit.proof==="extension")continue;
+     out.push(hit);brainCausal("observed_reader_embedded_terminal");
+    }
    }
   }
  }

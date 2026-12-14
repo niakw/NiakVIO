@@ -1,3 +1,9 @@
+## 2026-12-14 — 67movies two-wave Repair verdict and inline-reader Brain handoff (CI pending)
+
+- Source-pinned run #49264306677 on c5bba68b7d3b: 67movies targeted; two exact waves; proven_route_terminal_traversal_v1 then external_player_script_request_bootstrap_v1. 0 returned, 0 playable, 0 verified, 0 accepted repairs; Quick 3 tasks/3 probes also 0. No NuvioTV decode. Workflow succeeded, product did not.
+- Real selected reader HTML: 36 HTML pages with 36 script tags lacking src; 0 selected static script candidates, 0 external fetch. Aggregate 256 playerScriptResourceCount came from other network responses and is not source-bound executable proof.
+- Shared Brain/Core change, NOT a provider patch: replay bounded static DOM iframe/video/source only from the actually selected reader HTML after script recovery yields nothing. Block private addresses and unrelated paths; require stronger-than-extension terminal proof; strict identity/publication gate unchanged. Synthetic differential (old 0/new 1), poison/private and HTML-200 controls to be CI-tested. Sanitized causal counters added. This mechanism is unverified on real 67movies, pending current-SHA CI and live retest. Four manifests and provider/ProviderBase bytes untouched. **0 certified repairs**.
+
 ## 2026-12-14 — Four-family Repair forensic verdict and isolated exact 67movies continuation
 
 - Exact current run #49243424875 (d4ab279d6bb4) executed four representative providers in one canonical wave. Brain generated/compiled/tested Kurage adaptive child (two Deep playable-looking streams) but strict positive content identity was missing; no accepted repair, no native NuvioTV decode. A transient quick-yield attempt reported Kurage raw=1 playable=1 verified=0. No production provider changed.

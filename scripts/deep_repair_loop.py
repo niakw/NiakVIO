@@ -81,6 +81,8 @@ _BRAIN_CAUSAL_EVENT_FIELDS = {
     "observed_reader_script_candidates": ("playerObservedReaderScriptCandidatesCount", "playerObservedReaderScriptCandidatesDelta"),
     "observed_reader_script_empty": ("playerObservedReaderScriptEmptyCount", "playerObservedReaderScriptEmptyDelta"),
     "observed_reader_bootstrap_docs": ("playerObservedReaderBootstrapDocsCount", "playerObservedReaderBootstrapDocsDelta"),
+    "observed_reader_embedded_candidate": ("playerObservedReaderEmbeddedCandidateCount", "playerObservedReaderEmbeddedCandidateDelta"),
+    "observed_reader_embedded_terminal": ("playerObservedReaderEmbeddedTerminalCount", "playerObservedReaderEmbeddedTerminalDelta"),
     "external_script_tags_seen": ("playerExternalScriptTagsSeenCount", "playerExternalScriptTagsSeenDelta"),
     "external_script_src_missing": ("playerExternalScriptSrcMissingCount", "playerExternalScriptSrcMissingDelta"),
     "external_script_src_seen": ("playerExternalScriptSrcSeenCount", "playerExternalScriptSrcSeenDelta"),

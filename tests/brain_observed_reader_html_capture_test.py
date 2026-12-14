@@ -63,11 +63,22 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   if(/^https:\/\/provider\.example\/assets\/vendor-[123]\.js$/.test(url))return response(url,'application/javascript',
    'const unrelatedLibrary=true;');
   if(url==='https://provider.example/r/7ffb'){
+   if(mode.startsWith('inline-')){
+    const embed=mode==='inline-private'?'http://127.0.0.1/embed/fixture':'/embed/fixture';
+    const html=mode==='inline-decoy'?
+      '<html><script>const decoy="<iframe src=/embed/fixture>";</script></html>':
+      '<html><script>window.reader={};</script><iframe src="'+embed+'"></iframe></html>';
+    return response(url,'text/html',html);
+   }
    const tag='<html><script src="'+(mode==='foreign'?'https://evil.example/tracker.js':'/assets/source-reader.js')+'"></script></html>';
    const html=(mode==='oversize'||mode==='streaming-oversize')?tag+'Z'.repeat(160000):
       mode==='late-script'?'Z'.repeat(140000)+tag:tag;
    return response(url,'text/html',html);
   }
+  if(url==='https://provider.example/embed/fixture')
+   return mode==='inline-html-only'
+    ?response(url,'text/html','<html>no media</html>')
+    :response(url,'application/vnd.apple.mpegurl','#EXTM3U\n#EXTINF:6,\npart.ts\n');
   if(url==='https://player.example/embed/opaque'||url==='https://player.example/page/opaque')
    return response(url,'text/html','<html><script src="'+(mode==='foreign-script'?'https://other.example/track.js':'/assets/source-reader.js')+'"></script></html>');
   if(url==='https://player.example/assets/source-reader.js')return response(url,'application/javascript',
@@ -106,13 +117,25 @@ with tempfile.TemporaryDirectory() as td:
         assert "fixture-video" not in source
         module = folder / (profile + ".cjs")
         module.write_text(source, encoding="utf-8")
-        for mode in ("owned", "foreign", "oversize", "streaming-oversize", "late-script"):
+        for mode in ("owned", "foreign", "oversize", "streaming-oversize", "late-script",
+                     "inline-embed", "inline-private", "inline-decoy", "inline-html-only"):
             result = subprocess.run(
                 ["node", str(runner_path), str(module), mode],
                 cwd=ROOT, capture_output=True, text=True, timeout=30,
             )
             assert result.returncode == 0, (profile, mode, result.stderr[:400])
             outputs[profile, mode] = json.loads(result.stdout)
+    old_inline = outputs["document_request_contract_mining_v2", "inline-embed"]
+    new_inline = outputs["external_player_script_request_bootstrap_v1", "inline-embed"]
+    assert not old_inline["rows"], old_inline
+    assert len(new_inline["rows"]) == 1 and new_inline["rows"][0]["isDirect"], new_inline
+    assert new_inline["rows"][0]["url"] == "https://provider.example/embed/fixture", new_inline
+    assert new_inline["causal"].get("observed_reader_embedded_candidate", 0) >= 1, new_inline
+    assert new_inline["causal"].get("observed_reader_embedded_terminal", 0) >= 1, new_inline
+    for negative in ("inline-private", "inline-decoy", "inline-html-only"):
+        evidence = outputs["external_player_script_request_bootstrap_v1", negative]
+        assert not any(row.get("isDirect") for row in evidence["rows"]), (negative, evidence)
+        assert not any("127.0.0.1" in call["url"] for call in evidence["calls"]), (negative, evidence)
     old = outputs["document_request_contract_mining_v2", "owned"]
     new = outputs["external_player_script_request_bootstrap_v1", "owned"]
     blocked = outputs["external_player_script_request_bootstrap_v1", "foreign"]

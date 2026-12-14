@@ -34,6 +34,8 @@ const BRAIN_CAUSAL_EVENT_OWNERS = new Map([
   ['observed_reader_script_candidates', 'observedReaderScriptReplay'],
   ['observed_reader_script_empty', 'observedReaderScriptReplay'],
   ['observed_reader_bootstrap_docs', 'observedReaderScriptReplay'],
+  ['observed_reader_embedded_candidate', 'observedReaderScriptReplay'],
+  ['observed_reader_embedded_terminal', 'observedReaderScriptReplay'],
   ['external_script_tags_seen', 'externalPlayerScriptBootstrap'],
   ['external_script_src_missing', 'externalPlayerScriptBootstrap'],
   ['external_script_src_seen', 'externalPlayerScriptBootstrap'],
