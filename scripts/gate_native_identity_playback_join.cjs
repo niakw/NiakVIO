@@ -44,6 +44,10 @@ function main(){
   const provider=String(a.provider||'').trim().toLowerCase();
   const fixture=String(a.fixture||'').trim();
   const client=String(a.client||'tv').trim();
+  const candidateSha=String(a.candidate_sha256||'').trim();
+  if(candidateSha && !shaOk(candidateSha))throw new Error('invalid candidate digest');
+  if(candidateSha && candidateSha!==sidecar.providerArtifactSha256)
+    throw new Error('candidate digest does not match exact source sidecar');
   if(sidecar.schemaVersion!==1||sidecar.authority!=='current-byte-provider-identity-sidecar')throw new Error('invalid sidecar envelope');
   if(sidecar.sourceNiakvioSha!==sourceSha||sidecar.provider!==provider||sidecar.fixture!==fixture)throw new Error('sidecar scope mismatch');
   if(sidecar.proofAuthority!==false||sidecar.publicationAuthority!==false||sidecar.nativePlaybackAuthority!==false||sidecar.rawAddressRetained!==false)throw new Error('sidecar authority mismatch');
@@ -73,6 +77,10 @@ function main(){
   }
   const lines=fs.readFileSync(a.log,'utf8').split(/\r?\n/);
   let loadedDigest='';
+  let candidateByteAttested=false;
+  let candidateResultAttested=false;
+  let candidateRestoredAttested=false;
+  let candidateReportedCount=-1;
   let gradleDependencyBlocked=false;
   const nativeRows=new Map();
   const players=new Map();
@@ -90,6 +98,22 @@ function main(){
         if(loadedDigest&&loadedDigest!==f.code_sha256)throw new Error('conflicting loaded provider digest');
         loadedDigest=f.code_sha256;
       }
+    }else if(candidateSha&&record.startsWith('FIELD_NATIVE_CANDIDATE_RUNTIME_BYTE_CHECK ')){
+      if(f.client===client&&decode(f.provider64).toLowerCase()===provider
+          &&f.sha256===candidateSha&&f.matched==='true'
+          &&f.runtime==='official_plugin_manager'
+          &&f.production_playback_authority==='false')candidateByteAttested=true;
+    }else if(candidateSha&&record.startsWith('FIELD_NATIVE_CANDIDATE_RUNTIME_RESULT ')){
+      if(f.client===client&&decode(f.provider64).toLowerCase()===provider
+          &&f.sha256===candidateSha&&f.runtime==='official_plugin_manager'
+          &&f.authority==='diagnostic_only'&&/^(?:0|[1-9][0-9]?)$/.test(String(f.count||''))){
+        candidateResultAttested=true;
+        candidateReportedCount=Number(f.count);
+      }
+    }else if(candidateSha&&record.startsWith('FIELD_NATIVE_CANDIDATE_RESTORED ')){
+      if(f.client===client&&decode(f.provider64).toLowerCase()===provider
+          &&f.exact_previous_state==='true'&&f.diagnostic_only==='true')
+        candidateRestoredAttested=true;
     }else if(record.startsWith('FIELD_NATIVE_BUILD_BLOCK ')){
       if (f.client===client && f.fixture===fixture && f.provider===provider
           && f.phase==='gradle_dependency_resolution'
@@ -141,7 +165,21 @@ function main(){
     return;
   }
   if(gradleDependencyBlocked)throw new Error('conflicting native build and runtime evidence');
-  if(loadedDigest!==sidecar.providerArtifactSha256)throw new Error('official TV loaded provider digest does not match identity sidecar');
+  // The real PluginManager first loads the PUBLISHED bundle, then the official
+  // instrumentation runs an isolated source-pinned candidate and restores the
+  // published bundle. A candidate sidecar describes candidate bytes, never the
+  // manager's original published hash. Require all three actual runtime markers
+  // instead of accepting a fake loaded==candidate digest.
+  if(candidateSha){
+    if(!shaOk(loadedDigest)||!candidateByteAttested||!candidateResultAttested
+        ||!candidateRestoredAttested)throw new Error('candidate runtime attestation incomplete');
+    if(candidateReportedCount>0&&nativeRows.size===0)
+      throw new Error('candidate reports streams but native rows are missing');
+    if(candidateReportedCount===0&&nativeRows.size>0)
+      throw new Error('candidate zero conflicts with native stream rows');
+  }else if(loadedDigest!==sidecar.providerArtifactSha256){
+    throw new Error('official TV loaded provider digest does not match identity sidecar');
+  }
   // Evaluate the source-side identity evidence BEFORE comparing signed URLs.
   // If Node has only unknown source metadata, a hash mismatch cannot prove an
   // extractor failure or even identify which episode was decoded on Android.
@@ -241,7 +279,8 @@ function main(){
     'terminal_transport_unverified';
   console.log('FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider='+provider+' fixture='+fixture+' client='+client+
     ' request_type='+observedRequestType+
-    ' exact_provider_bytes=true exact_stream_join='+exactStreamJoin+' identity_matches='+joined.length+
+    ' exact_provider_bytes=true candidate_only='+Boolean(candidateSha)+
+    ' publication_authority=false exact_stream_join='+exactStreamJoin+' identity_matches='+joined.length+
     ' transport_verified='+transportVerified+' complete='+complete+
     ' verified_direct_media_joins='+joinedDirectMediaVerified+
     ' verified_hls_media_joins='+joinedHlsMediaVerified+
@@ -277,6 +316,11 @@ const SAFE_FAILURE_REASONS=Object.freeze({
   'conflicting loaded provider digest':'conflicting_loaded_provider_digest',
   'invalid native stream digest':'invalid_native_stream_digest',
   'official TV loaded provider digest does not match identity sidecar':'loaded_provider_digest_mismatch',
+  'invalid candidate digest':'invalid_candidate_digest',
+  'candidate digest does not match exact source sidecar':'candidate_sidecar_digest_mismatch',
+  'candidate runtime attestation incomplete':'candidate_runtime_attestation_incomplete',
+  'candidate reports streams but native rows are missing':'candidate_rows_missing',
+  'candidate zero conflicts with native stream rows':'candidate_count_conflict',
   'conflicting native build and runtime evidence':'conflicting_native_build_and_runtime_evidence',
 });
 try{main()}catch(error){
