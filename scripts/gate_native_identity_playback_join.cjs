@@ -24,7 +24,8 @@ function verifiedTransport(transport){
   // No HLS playlist exists for a progressive MP4/WebM: accept its validated
   // MIME ONLY after a matching source identity and healthy native decoder.
   // 200/206 alone, HTML and false EXT-M3U cannot promote a result.
-  if(transport.kind==='direct')return transport.extm3u===false&&Boolean(transport.mediaMime);
+  if(transport.kind==='direct')return transport.extm3u===false
+    &&(Boolean(transport.mediaMime)||transport.mediaSignature==='mp4_ftyp');
   return false;
 }
 function routeIndex(f){
@@ -149,7 +150,8 @@ function main(){
       const key=routeIndex(f);
       unique(transports,key,{state:String(f.state||'unknown'),kind:String(f.kind||'unknown'),
         status:Number(f.status||0),extm3u:f.extm3u==='true',
-        mediaMime:transportMime(f.content_type64)});
+        mediaMime:transportMime(f.content_type64),
+        mediaSignature:String(f.media_signature||'none')});
     }
   }
   // A raw Maven 429 before a single official provider event is a build
