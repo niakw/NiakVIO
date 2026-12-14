@@ -1689,12 +1689,35 @@ function _runtimeDiscoveryOnlyUrl(url) {
     return false;
   }
 }
+/* NIAKVIO_PROVIDER_CASE_INSENSITIVE_REQUEST_HEADERS_V21_1
+   The fetch bridge uses WHATWG Headers, which APPENDS colliding object keys
+   (Accept/accept, User-Agent/user-agent, Referer/referer). Collapse them first,
+   preserving the last explicit value, for both native and Node fetch paths.
+   Do not parse/split comma-separated Accept/Accept-Language; they are valid. */
+function _requestHeadersCasefold(...sources) {
+  const out = {}, names = Object.create(null);
+  for (const source of sources) {
+    if (!source || typeof source !== "object") continue;
+    const entries = typeof source.forEach === "function"
+      ? (() => { const pairs = []; source.forEach((v, k) => pairs.push([k, v])); return pairs; })()
+      : Object.entries(source);
+    for (const [rawName, value] of entries) {
+      const name = _text(rawName).trim();
+      if (!name || value == null) continue;
+      const key = name.toLowerCase();
+      if (names[key] !== undefined) delete out[names[key]];
+      out[name] = value;
+      names[key] = name;
+    }
+  }
+  return out;
+}
 async function _fetch(url, options) {
   if (_runtimeDiscoveryOnlyUrl(url)) throw new Error("provider_discovery_only_host");
   if (_providerDeadlineExceeded()) throw _providerTimeoutError();
   const requestOptions = options && typeof options === "object" ? Object.assign({}, options) : {};
   requestOptions.redirect = requestOptions.redirect || "follow";
-  requestOptions.headers = Object.assign({
+  requestOptions.headers = _requestHeadersCasefold({
     "Accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
     "User-Agent": "Mozilla/5.0 NiakVIO/3"
   }, requestOptions.headers || {});
@@ -1994,8 +2017,7 @@ function _outputQuality(value) {
   return "";
 }
 function _streams(urls, referer, extraHeaders) {
-  const headers = Object.assign({}, extraHeaders || {});
-  if (referer) headers.Referer = referer;
+  const headers = _requestHeadersCasefold(extraHeaders || {}, referer ? { Referer: referer } : {});
   const hasHeaders = Object.keys(headers).length > 0;
   return _uniq(urls)
     .map(_rewriteOutputUrl)
