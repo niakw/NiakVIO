@@ -1,3 +1,9 @@
+## 2026-12-14 — Host-resolver cookie scope family, generated-byte differential (CI pending)
+
+- External comparison to Gowaru's host-specific QuickJS resolvers exposed a generic runtime boundary: NiakVIO's shared adaptive reader sent the referrer's source-site session cookies to a third-party embed target because cookieHeader() merged `J[origin(ref)]` into `J[origin(u)]`. A Referer is not authorization to send private cookies to another origin. A third-party video host can reject the polluted request, independently of any provider parser.
+- Fixed only the shared generated reader to send cookies scoped to the **requested origin**; distinct hoster sessions are still retained by their own Set-Cookie. Existing cross-origin Referer remains intact, cookie data are not persisted to diagnostics.
+- Expanded the actual generated JS VM test: provider anonymous cache + session recovery; provider cookie MUST NOT leak to partner iframe; partner's own cookie MUST be carried to its own media page. Same Brain script-selection proof workflow; strict media/identity and production four manifests unchanged. This is a causal synthetic demonstration, **not an accepted provider repair or native NuvioTV playback**. Review current SHA CI and any real stage migration before family propagation.
+
 ## 2026-12-14 — External host-resolver audit and session-sensitive Brain reader cache (CI pending)
 
 - Compared current Brain generator to the actively maintained Gowaru QuickJS resolver library; Nuvio's resolver architecture already tracks Gowaru/AIO/Yoru as upstream references but doesn't import hoster resolution logic as reusable Brain/Core skills. Independent references examined: CloudStream ExtractorApi, yt-dlp generic extractor, MediaFlow Proxy/Light, Hydra AI recovery and PhoenixRepair/PMCoder/AgentTether research. These are candidate mechanisms, **not verified provider repairs**; review license and NuvioTV compatibility before code transfer.

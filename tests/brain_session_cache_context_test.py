@@ -56,12 +56,22 @@ const sandbox = {
   fetch: async (url, opts = {}) => {
     url = String(url);
     const cookie = (opts.headers || {}).Cookie || "";
-    calls.push({url, hasSession: cookie.includes("session=ready")});
+    calls.push({url, hasSession: cookie.includes("session=ready"), hasHoster: cookie.includes("hoster=own")});
     if (url === "https://provider.example/private") {
       return reply(url, cookie.includes("session=ready") ? "authenticated" : "anonymous");
     }
     if (url === "https://provider.example/bootstrap") {
       return reply(url, "session-open", ["session=ready; Path=/; HttpOnly"]);
+    }
+    if (url === "https://partner.example/embed") {
+      return reply(url, cookie.includes("session=ready") ? "leaked-provider-session" : "partner-anonymous");
+    }
+    if (url === "https://partner.example/login") {
+      return reply(url, "partner-bootstrap", ["hoster=own; Path=/; HttpOnly"]);
+    }
+    if (url === "https://partner.example/play") {
+      return reply(url, cookie.includes("hoster=own") && !cookie.includes("session=ready")
+        ? "partner-authenticated" : "wrong-cookie-scope");
     }
     throw new Error("unexpected request");
   },
@@ -89,6 +99,18 @@ assert.equal(typeof req, "function", "exact generated reader was not instrumente
   assert.equal(privateCalls[0].hasSession, false);
   assert.equal(privateCalls[1].hasSession, true);
   assert.equal(privateCalls[2].hasSession, true);
+  // Source cookies must not be sent to a different video host, even though
+  // Referer points at the source. The player host's own session must survive.
+  const partner = await req("https://partner.example/embed", false, ref);
+  assert.equal(partner.body, "partner-anonymous", "source cookies leaked to a third-party player");
+  const partnerBoot = await req("https://partner.example/login", false, ref);
+  assert.equal(partnerBoot.body, "partner-bootstrap");
+  const player = await req("https://partner.example/play", false, ref);
+  assert.equal(player.body, "partner-authenticated", "player's own cookie must be retained");
+  const partnerCalls = calls.filter(c => c.url.startsWith("https://partner.example/"));
+  assert.equal(partnerCalls.length, 3);
+  assert(partnerCalls.every(c => !c.hasSession), "a source cookie crossed video-host origins");
+  assert.equal(partnerCalls[2].hasHoster, true);
   console.log("Generated reader session cache differential: passed; no media playback asserted");
 })().catch(err => {console.error(err.stack || err); process.exitCode = 1;});
 """
