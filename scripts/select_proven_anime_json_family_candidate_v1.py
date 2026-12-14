@@ -121,8 +121,51 @@ def proven_json_catalogue(
     return "", "", {}
 
 
+def reusable_lkg_json_pair(registry: dict[str, Any], provider: str) -> dict[str, Any] | None:
+    """Return one exact-source paired route prior, never an acceptance verdict.
+
+    Persisted LKG is allowed to *seed* a fresh isolated candidate when the
+    current recovery wave only explored another family (e.g. legacy WordPress).
+    A current JSON-route negative must instead win over the older prior.
+    """
+    if not isinstance(registry, dict):
+        return None
+    providers = registry.get("providers")
+    entry = providers.get(provider) if isinstance(providers, dict) else None
+    if not isinstance(entry, dict):
+        return None
+    source = entry.get("source")
+    if not isinstance(source, dict):
+        return None
+    if (
+        source.get("kind") not in {"upstream", "upstream-current"}
+        or not PIN.fullmatch(str(source.get("sha256") or ""))
+        or not str(source.get("url") or "").endswith(f"/providers/{provider}.js")
+        or not str(source.get("sourceId") or "").strip()
+    ):
+        return None
+    rows = [
+        item for item in entry.get("routeData") or []
+        if isinstance(item, dict)
+        and item.get("route") in {"/fr/data/search.json", "/anime/{slug}"}
+    ]
+    if len(rows) != 2 or {row["route"] for row in rows} != {
+        "/fr/data/search.json", "/anime/{slug}"
+    }:
+        return None
+    for row in rows:
+        pinned = row.get("source")
+        if not isinstance(pinned, dict) or any(
+            pinned.get(key) != source.get(key)
+            for key in ("kind", "sourceId", "sha256", "url")
+        ):
+            return None
+    return {"routeData": rows}
+
+
 def apply_candidate(
-    overrides: dict[str, Any], merged: dict[str, Any], targets: set[str]
+    overrides: dict[str, Any], merged: dict[str, Any], targets: set[str],
+    lkg: dict[str, Any] | None = None,
 ) -> tuple[bool, list[dict[str, Any]]]:
     patches = overrides.get("provider_patches")
     if not isinstance(patches, dict):
@@ -136,9 +179,30 @@ def apply_candidate(
     changed = False
     for provider in sorted(targets):
         patch, observation = patches.get(provider), observations.get(provider)
-        if not isinstance(patch, dict) or not isinstance(observation, dict):
+        if not isinstance(patch, dict):
             continue
+        if not isinstance(observation, dict):
+            observation = {}
         adapter, base, provenance = proven_json_catalogue(observation, provider)
+        if not adapter and isinstance(lkg, dict):
+            # A current observation of these exact JSON paths (even a failed
+            # one) supersedes stored LKG. Other-family routes do not.
+            current_json = [
+                row for row in observation.get("routeData") or []
+                if isinstance(row, dict)
+                and row.get("route") in {"/fr/data/search.json", "/anime/{slug}"}
+            ]
+            if not current_json:
+                prior = reusable_lkg_json_pair(lkg, provider)
+                if prior:
+                    adapter, base, provenance = proven_json_catalogue(prior, provider)
+                    if adapter:
+                        provenance.update({
+                            "sourceEvidence": "persisted-exact-source-route-proof-lkg",
+                            "freshPlaybackEvidence": False,
+                            "liveRevalidationRequired": True,
+                            "candidateOnlyPrior": True,
+                        })
         if not adapter:
             continue
         # The existing authored provider Lego remains the only runnable code.
@@ -169,6 +233,7 @@ def apply_candidate(
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--recovery", type=Path, required=True)
+    parser.add_argument("--lkg", type=Path, default=Path("automation/provider-route-proof-lkg.json"))
     parser.add_argument("--overrides", type=Path, default=Path("provider-overrides.json"))
     parser.add_argument("--output", type=Path, default=Path("automation/provider-anime-json-candidate-selection.json"))
     parser.add_argument("--provider", action="append", required=True)
@@ -178,7 +243,11 @@ def main() -> int:
     merged = json.loads(absolute(args.recovery).read_text(encoding="utf-8"))
     override_path = absolute(args.overrides)
     overrides = json.loads(override_path.read_text(encoding="utf-8"))
-    changed, selected = apply_candidate(overrides, merged, {canon(x) for x in args.provider})
+    registry_path = absolute(args.lkg)
+    registry = json.loads(registry_path.read_text(encoding="utf-8")) if registry_path.is_file() else {}
+    changed, selected = apply_candidate(
+        overrides, merged, {canon(x) for x in args.provider}, lkg=registry
+    )
     if changed:
         override_path.write_text(json.dumps(overrides, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     report = {
