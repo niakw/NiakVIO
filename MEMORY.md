@@ -1,3 +1,9 @@
+## 2026-12-14 — Source-current 10-provider fast cohort + 2 preservation controls launched (CI pending)
+
+- Validated executable active union of Global and France manifests on NiakVIO current main. Bounded `provider-repair-fast-targeted.yml` trigger now explicitly selects ten distinct active providers: anime-sama, purstream, neko-sama, papadustream, movix-fr, nakios, videasy, vidlink, flixer, hexa. Separate historical-positive preservation witnesses: mugiwarastream, castle. The 10 cases span movie, episodic and anime HTTP/iframe/API topologies and are not an inference that all share one causal bug.
+- The Fast workflow itself is read-only at GitHub contents permission level and preserves strict candidate validation; no automatic production activation. This run is evidence scouting (24 max, 4 per batch, 6 max parallel), independent of the two-wave canonical Brain Repair and the concurrently running source parity/census. No publication or functional repair is assumed because the trigger exists or the run launches. Current source pin: f44e6227b8544eb7dda5236cfcea30bab045ce7f; validated Brain LLM source: 48b29a433ca180fafc843f6f3863348d746a3b1d.
+- Future sibling promotion requires a real materialized Brain-generated child, content identity, native playback and cross-platform non-regression. At commit time **0 newly certified provider repairs**.
+
 ## 2026-12-14 — Atomic validated Brain-LLM evidence adapter pin and gitlink (CI pending)
 
 - Brain LLM new advisor evidence consumer 48b29a4 passed exact Brain CI #49275147353, reader attribution #49275147162, security inventory #49275147108. NiakVIO generated typed Video.js hoster resolution + generic URL security passed CI #49275029247 and four-manifest nonregression #49275029216.
