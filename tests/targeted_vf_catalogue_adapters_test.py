@@ -7,6 +7,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+# Generated runtime JS can exceed the OS per-argument size limit.
+def _node_source_path(directory, source: str) -> str:
+    path = Path(directory) / "generated-program.cjs"
+    path.write_text(source, encoding="utf-8")
+    return str(path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
@@ -18,7 +25,7 @@ BASE_PROVIDER = "module.exports={getStreams:async function(){return []}};\n"
 def run_node(source: str, responses: dict, provider: str) -> dict:
     runner = r'''
 const vm=require('vm');
-const source=process.argv[2];
+const source=require('fs').readFileSync(process.argv[2],'utf8');
 const responses=JSON.parse(process.argv[3]);
 const calls=[];
 function makeResponse(url,row){return {
@@ -40,7 +47,7 @@ sandbox.module.exports.getStreams({tmdbId:'157336',mediaType:'movie',title:'Inte
         path = Path(tmp) / "runner.cjs"
         path.write_text(runner, encoding="utf-8")
         process = subprocess.run(
-            ["node", str(path), source, json.dumps(responses)],
+            ["node", str(path), _node_source_path(tmp, source), json.dumps(responses)],
             capture_output=True,
             text=True,
             timeout=20,

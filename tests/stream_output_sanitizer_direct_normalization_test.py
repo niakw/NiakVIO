@@ -7,6 +7,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+# Generated runtime JS can exceed the OS per-argument size limit.
+def _node_source_path(directory, source: str) -> str:
+    path = Path(directory) / "generated-program.cjs"
+    path.write_text(source, encoding="utf-8")
+    return str(path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PATCH = ROOT / "scripts" / "provider_patches" / "stream_output_sanitizer_v6.py"
 
@@ -55,7 +62,7 @@ module.exports={getStreams:async function(){return [
 
     runner = r'''
 const vm=require('vm');
-const source=process.argv[2];
+const source=require('fs').readFileSync(process.argv[2],'utf8');
 function makeResponse(url,type,bytes,disposition){
   let offset=0;
   return {
@@ -108,7 +115,7 @@ sandbox.module.exports.getStreams({tmdbId:'1',mediaType:'movie'})
         runner_path = Path(directory) / "sanitizer-direct-test.cjs"
         runner_path.write_text(runner, encoding="utf-8")
         process = subprocess.run(
-            ["node", str(runner_path), patched],
+            ["node", str(runner_path), _node_source_path(directory, patched)],
             capture_output=True,
             text=True,
             timeout=20,
@@ -175,7 +182,7 @@ module.exports={getStreams:async function(){return [
         runner_path = Path(directory) / "sanitizer-all-bad-test.cjs"
         runner_path.write_text(runner, encoding="utf-8")
         process = subprocess.run(
-            ["node", str(runner_path), all_bad_patched],
+            ["node", str(runner_path), _node_source_path(directory, all_bad_patched)],
             capture_output=True,
             text=True,
             timeout=20,
@@ -205,7 +212,7 @@ module.exports={getStreams:async function(){return [
     )
     native_runner = r'''
 const vm=require('vm');
-const source=process.argv[2];
+const source=require('fs').readFileSync(process.argv[2],'utf8');
 let calls=0,active=0,maxActive=0;
 const sandbox={module:{exports:{}},exports:{},URL,AbortController,setTimeout,clearTimeout,Uint8Array,encodeURIComponent};
 sandbox.globalThis=sandbox;
@@ -228,7 +235,7 @@ sandbox.module.exports.getStreams({tmdbId:'1',mediaType:'movie'}).then(rows=>{
         runner_path = Path(directory) / "sanitizer-native-deadline-test.cjs"
         runner_path.write_text(native_runner, encoding="utf-8")
         process = subprocess.run(
-            ["node", str(runner_path), native_patched],
+            ["node", str(runner_path), _node_source_path(directory, native_patched)],
             capture_output=True,
             text=True,
             timeout=20,

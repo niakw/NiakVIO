@@ -7,6 +7,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+# Generated runtime JS can exceed the OS per-argument size limit.
+def _node_source_path(directory, source: str) -> str:
+    path = Path(directory) / "generated-program.cjs"
+    path.write_text(source, encoding="utf-8")
+    return str(path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PATCH = ROOT / "scripts" / "provider_patches" / "stream_output_sanitizer_v12.py"
 
@@ -19,7 +26,7 @@ spec.loader.exec_module(module)
 def run(patched: str) -> dict:
     runner = r'''
 const vm=require('vm');
-const source=process.argv[2];
+const source=require('fs').readFileSync(process.argv[2],'utf8');
 function response(url){
   const bytes=[0,0,0,24,102,116,121,112,1,2,3,4,5,6,7,8];
   let used=false;
@@ -47,7 +54,7 @@ sandbox.module.exports.getStreams({tmdbId:'1',mediaType:'movie'})
         path = Path(directory) / "multi-variant.cjs"
         path.write_text(runner, encoding="utf-8")
         process = subprocess.run(
-            ["node", str(path), patched],
+            ["node", str(path), _node_source_path(directory, patched)],
             capture_output=True,
             text=True,
             timeout=25,
@@ -140,7 +147,7 @@ module.exports={getStreams:async function(){return [{
     assert "NUVIO_STREAM_OUTPUT_MULTI_AUDIO_FRONTIER_V12" in master_patched
     assert "probeLimit=Math.min(candidates.length,16)" in master_patched
     master_runner = r"""
-const vm=require('vm');const source=process.argv[2];const enc=t=>new Uint8Array(Buffer.from(t,'utf8'));
+const vm=require('vm');const source=require('fs').readFileSync(process.argv[2],'utf8');const enc=t=>new Uint8Array(Buffer.from(t,'utf8'));
 function response(url,type,text){let used=false,b=enc(text);return {ok:true,status:200,url,headers:{get:k=>String(k).toLowerCase()==='content-type'?type:''},body:{getReader:()=>({read:async()=>used?{done:true}:{done:false,value:(used=true,b)},cancel:async()=>{}})}}}
 const child='#EXTM3U\n#EXT-X-TARGETDURATION:120\n#EXTINF:120,\nseg.ts\n#EXT-X-ENDLIST\n';
 const master='#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",LANGUAGE="fr",NAME="Français",DEFAULT=YES,URI="fr.m3u8"\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",LANGUAGE="en",NAME="English",AUTOSELECT=YES,URI="en.m3u8"\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,AUDIO="aud"\nvideo.m3u8\n';
@@ -154,7 +161,7 @@ sandbox.module.exports.getStreams({tmdbId:'1',mediaType:'movie'}).then(rows=>con
         runner_path = Path(directory) / "multi-audio-master.cjs"
         runner_path.write_text(master_runner, encoding="utf-8")
         process = subprocess.run(
-            ["node", str(runner_path), master_patched],
+            ["node", str(runner_path), _node_source_path(directory, master_patched)],
             capture_output=True,
             text=True,
             timeout=25,

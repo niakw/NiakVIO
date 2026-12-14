@@ -1,3 +1,9 @@
+## 2026-12-14 — Completion of generated-source argv family and proof gate (CI pending)
+
+- Expanded OS argv-limit audit beyond 'src=process.argv[2]' to 'source=process.argv[2]'. Six more synthetic test families still transferred generated JS in an argv token: short_hls_preview_guard, adaptive_runtime_repair, targeted_vf_catalogue_adapters, stream_output_sanitizer_multi_variant, brain_scripted_request_contract_mining, stream_output_sanitizer_direct_normalization. All now load exact source from a temporary file before VM execution; fixture responses and identity/media decisions unchanged.
+- The previous expanded BRAIN proof #49239094064 failed on an unrelated obsolete fixture dependency: french_manga_player_capture_v1_test.py references missing provider_patches/french_manga_player_capture_v1.py on current main. Removed this obsolete test from the *new* reader proof workflow only; its test file and production providers are untouched. Added adaptive_runtime_repair and scripted_request source-run tests to validate the next generic source growth boundary.
+- Live canonical Repair #49238385309 had already failed preflight with E2BIG at adaptive_request_recipe_behavior_test.py before this family-wide correction. No Primewire/Corsflix execution yet; **0 accepted repairs**. Need requalification on new source SHA, then live Repair. No published manifest or ProviderBase changes.
+
 ## 2026-12-14 — Generated JS subprocess argv E2BIG test-family repair (CI pending)
 
 - Live canonical Repair #49238385309 again failed before any provider executed. After fixing brain_current_observation_recipe_test.py, the next preflight adaptive_request_recipe_behavior_test.py line 158 hit the same Linux OSError [Errno 7] Argument list too long: node. Previous #49237771473 was not a provider failure either. Both are harness-generated-source growth bugs, 0 providers tested, 0 repairs accepted.

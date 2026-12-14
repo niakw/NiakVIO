@@ -8,6 +8,13 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+# Generated runtime JS can exceed the OS per-argument size limit.
+def _node_source_path(directory, source: str) -> str:
+    path = Path(directory) / "generated-program.cjs"
+    path.write_text(source, encoding="utf-8")
+    return str(path)
+
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,7 +149,7 @@ with tempfile.TemporaryDirectory() as directory:
     # accepted, and a media-looking .mp4 must be network-verified before return.
     runner = r'''
 const vm=require('vm');
-const source=process.argv[2];
+const source=require('fs').readFileSync(process.argv[2],'utf8');
 const calls=[];
 const responses={
   'https://new-demo.example/?s=Fixture%20Movie':{url:'https://new-demo.example/search/final',type:'text/html',body:'<a href="../film/fixture-movie">Fixture Movie 2020</a>',cookies:['session=abc; Path=/']},
@@ -165,7 +172,7 @@ sandbox.module.exports.getStreams({tmdbId:'1',mediaType:'movie',title:'Fixture M
 '''
     runner_path = stage / "nested-player-test.cjs"
     runner_path.write_text(runner, encoding="utf-8")
-    process = subprocess.run(["node", str(runner_path), refreshed_source], capture_output=True, text=True, timeout=20)
+    process = subprocess.run(["node", str(runner_path), _node_source_path(directory, refreshed_source)], capture_output=True, text=True, timeout=20)
     assert process.returncode == 0, process.stderr
     payload = json.loads(process.stdout.strip())
     rows = payload["rows"]
@@ -192,13 +199,13 @@ sandbox.module.exports.getStreams({tmdbId:'1',mediaType:'movie',title:'Fixture M
     assert native_error is None, native_error
     native_generated = (stage / native_repaired["local_path"]).read_text(encoding="utf-8")
     native_runner = r'''
-const vm=require('vm');const source=process.argv[2],calls=[];
+const vm=require('vm');const source=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 const sandbox={module:{exports:{}},exports:{},URL,AbortController,setTimeout,clearTimeout,Uint8Array,fetch:async(url)=>{calls.push(String(url));return {ok:true,status:200,url:'https://native.example/final/opaque',headers:{get:(k)=>k.toLowerCase()==='content-type'?'video/mp4':null,getSetCookie:()=>[]},text:async()=>''}}};sandbox.globalThis=sandbox;
 vm.runInNewContext(source,sandbox,{timeout:5000});sandbox.module.exports.getStreams({tmdbId:'1',mediaType:'movie',title:'Fixture Movie',year:2020}).then(rows=>console.log(JSON.stringify({rows,calls}))).catch(e=>{console.error(e);process.exit(1)});
 '''
     native_runner_path = stage / "native-opaque-test.cjs"
     native_runner_path.write_text(native_runner, encoding="utf-8")
-    native_process = subprocess.run(["node", str(native_runner_path), native_generated], capture_output=True, text=True, timeout=20)
+    native_process = subprocess.run(["node", str(native_runner_path), _node_source_path(directory, native_generated)], capture_output=True, text=True, timeout=20)
     assert native_process.returncode == 0, native_process.stderr
     native_payload = json.loads(native_process.stdout.strip())
     assert len(native_payload["rows"]) == 1, native_payload

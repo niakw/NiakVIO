@@ -6,6 +6,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+# Generated runtime JS can exceed the OS per-argument size limit.
+def _node_source_path(directory, source: str) -> str:
+    path = Path(directory) / "generated-program.cjs"
+    path.write_text(source, encoding="utf-8")
+    return str(path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 patch_path = ROOT / 'scripts/provider_patches/stream_output_sanitizer_v5.py'
 spec = importlib.util.spec_from_file_location('stream_output_sanitizer_v5', patch_path)
@@ -23,7 +30,7 @@ assert 'NUVIO_STREAM_OUTPUT_SANITIZER_UTF8_BOM_V5' in patched
 
 runner = r'''
 const vm=require('vm');
-const source=process.argv[2];
+const source=require('fs').readFileSync(process.argv[2],'utf8');
 function response(url,text,type='application/vnd.apple.mpegurl'){
   const bytes=new TextEncoder().encode(text);
   return {ok:true,status:200,url,headers:{get:(k)=>k.toLowerCase()==='content-type'?type:''},body:null,arrayBuffer:async()=>bytes.buffer};
@@ -44,7 +51,7 @@ Promise.resolve(sandbox.module.exports.getStreams()).then(result=>{console.log(J
 with tempfile.TemporaryDirectory() as tmp:
     js = Path(tmp) / 'runner.cjs'
     js.write_text(runner)
-    proc = subprocess.run(['node', str(js), patched], capture_output=True, text=True, timeout=20)
+    proc = subprocess.run(['node', str(js), _node_source_path(tmp, patched)], capture_output=True, text=True, timeout=20)
     assert proc.returncode == 0, proc.stderr
     result = json.loads(proc.stdout.strip().splitlines()[-1])
     assert [row['url'] for row in result] == ['https://s1.fsvid.lol/troll/master.m3u8'], result

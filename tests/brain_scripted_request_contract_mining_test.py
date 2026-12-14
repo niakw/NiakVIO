@@ -7,6 +7,13 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+# Generated runtime JS can exceed the OS per-argument size limit.
+def _node_source_path(directory, source: str) -> str:
+    path = Path(directory) / "generated-program.cjs"
+    path.write_text(source, encoding="utf-8")
+    return str(path)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 
 spec = importlib.util.spec_from_file_location(
@@ -57,7 +64,7 @@ for forbidden in ("abc123", "evil-secret", "https://evil.example/api"):
 
 runner = r"""
 const vm=require('vm');
-const source=process.argv[2],calls=[];
+const source=require('fs').readFileSync(process.argv[2],'utf8'),calls=[];
 function headers(type){return {
   get:(name)=>String(name||'').toLowerCase()==='content-type'?type:null,
   getSetCookie:()=>[],
@@ -114,7 +121,7 @@ with tempfile.TemporaryDirectory() as directory:
     runner_path = Path(directory) / "runner.cjs"
     runner_path.write_text(runner, encoding="utf-8")
     proc = subprocess.run(
-        ["node", str(runner_path), generated],
+        ["node", str(runner_path), _node_source_path(directory, generated)],
         cwd=ROOT,
         capture_output=True,
         text=True,
