@@ -169,11 +169,51 @@ def capture_cross_wave_exploration_parents(
 
 
 
+def executed_nonprogress_script_followups(summary: dict[str, Any]) -> set[str]:
+    """Only executed exact-byte script probes that failed without causal gain.
+
+    A suggested-but-unexecuted profile or a progressed child cannot suppress
+    a new strategy. Publication/acceptance is handled by independent gates.
+    """
+    attempts = [row for row in summary.get("attemptDiagnostics") or [] if isinstance(row, dict)]
+    profile = "external_player_script_request_bootstrap_v1"
+    def identity(row: dict[str, Any]) -> tuple[str, str, int] | None:
+        if str(row.get("profile") or "") != profile:
+            return None
+        provider = cid(row.get("provider"))
+        digest = str(row.get("repairSha256") or "").lower()
+        round_number = row.get("round")
+        if (not provider or not re.fullmatch(r"[a-f0-9]{64}", digest)
+                or type(round_number) is not int or not 1 <= round_number <= 5):
+            return None
+        return (provider, digest, round_number)
+    generated = {
+        record for row in attempts
+        if row.get("phase") == "attempts" and row.get("status") == "generated"
+        if (record := identity(row)) is not None
+    }
+    progressed = {
+        record for row in attempts
+        if row.get("phase") == "exploration_progress"
+        if (record := identity(row)) is not None
+    }
+    rejected = {
+        record for row in attempts
+        if row.get("phase") == "rejected"
+        and row.get("status") in {"no_streams", "runtime_error", "unavailable"}
+        if (record := identity(row)) is not None
+        and record in generated and record not in progressed
+    }
+    return {provider for provider, _digest, _round in rejected}
+
+
 def attach_cross_wave_player_script_followups(
     captured: dict[str, dict[str, Any]],
     diagnostics: list[dict[str, Any]],
     preferred_handoffs: dict[str, Any],
     source_plans: dict[str, Any] | None = None,
+    *,
+    previously_failed_script_followups: set[str] | None = None,
 ) -> list[str]:
     """Bind the Brain's *executed* HTML-player successor to exact child bytes.
 
@@ -192,6 +232,9 @@ def attach_cross_wave_player_script_followups(
         candidate = record.get("candidate")
         payload = record.get("bytes")
         raw_hint = preferred_handoffs.get(provider)
+        if provider in (previously_failed_script_followups or set()):
+            skip("script_successor_already_executed_without_frontier_gain")
+            continue
         # A caller-supplied publication/proof claim must be refused, not
         # silently laundered into false by the sanitizing projection.
         if (
@@ -2747,6 +2790,7 @@ def main() -> int:
     sandbox_exploration_carryover: dict[str, dict[str, Any]] = {}
     sandbox_exploration_replayed: set[str] = set()
     sandbox_exploration_priority: set[str] = set()
+    failed_script_followups: set[str] = set()
     advisor_rotation_priority: set[str] = set()
     evolved_rotation_priority: set[str] = set()
     evolved_rotation_counts: dict[str, int] = {}
@@ -2895,6 +2939,9 @@ def main() -> int:
                 accepted = accepted_rows(repair_report)
                 fixed = fixed_providers(health)
                 brain_summary = sanitized_brain(repair_report)
+                failed_script_followups.update(
+                    executed_nonprogress_script_followups(brain_summary)
+                )
                 harness_differential = {
                     cid(value)
                     for value in brain_summary.get("harnessDifferentialProviders") or []
@@ -3010,6 +3057,7 @@ def main() -> int:
                     brain_summary.get("attemptDiagnostics") or [],
                     brain_summary.get("learningPreferredHandoffs") or {},
                     brain_summary.get("plans") or {},
+                    previously_failed_script_followups=failed_script_followups,
                 )
                 if bound_successors:
                     print(
