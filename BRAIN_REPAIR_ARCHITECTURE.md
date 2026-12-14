@@ -1,3 +1,9 @@
+## 2026-12-15 — Cohorte réelle : recoupement chemin média validé dans Brain
+
+- Run source-pinned **#49423482283**, parent 97ec8070c6de94a51bdebb3f011b6c7724beb639 : 3/3 jobs Node de diagnostic SUCCESS, aucune certification Android. Mugiwarastream publié Global : enriched=2, minimal=2, node identity matches=2, URL exactes communes=0, origin+pathname communs=2. Purstream publié Global : enriched=1, minimal=1, URL exactes=1, origin+pathname=1. Webflix publié VF : enriched=0, minimal NOT RUN, pas d'inférence de panne native. Aucune URL, host ou hash média retenu.
+- L'expérience `hist-2026-12-15-node-session-url-drift-positive-native-cohort` est maintenant persistée dans les DEUX magasins historiques consommables par le Brain (`automation/brain-historical-experience-seed.json`, `automation/brain-repair-experience.json`) comme historical-prior-only. Sa famille distingue URL complète changeante d'un chemin commun, tout en rappelant qu'un même chemin de lecteur peut servir un épisode différent selon les paramètres.
+- Verdict : hypothèse de paramètres de session renforcée pour Mugi (sans établir leur rôle exact), témoin stable Purstream, Webflix courant négatif Node. Reprise native Webflix #49417091465 et Purstream #49411212771 toujours non concluantes à la dernière consultation. 0 réparation native acceptée ; aucune publication ni provider patch.
+
 ## 2026-12-15 — Diagnostic différentiel des chemins média entre sessions Node
 
 - Provenance : cohorte source-pinned #49422741207, Webflix VF Node enrichi 0 et minimal non exécuté, Mugiwarastream publié Global Node 2/2 mais 0 URL exactes communes, Purstream publié Global Node 1/1 avec 1 URL exacte commune. Aucun de ces compteurs ne certifie une lecture native ni un épisode.
