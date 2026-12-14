@@ -155,7 +155,101 @@ function externalScriptOwned(u,page){try{var a=new URL(u),b=new URL(page),h=a.ho
    external scripts from a bounded DOM scan; do not assume the first four
    <script> tags contain the reader. A script URL only orders a static probe
    and never grants identity, request, media or playback authority. */
-function externalScriptUrls(html,page,diagnostics){var source=s(html).slice(0,262144),rows=[],seen={},re=/<script\b((?:"[^"]*"|\'[^\']*\'|[^\'">]){0,8192})>/gi,m,scanned=0;while((m=re.exec(source))!==null&&scanned++<96){if(diagnostics)diagnostics.tags++;var raw=htmlAttr(m[1],"src");if(!raw||raw.length>1024){if(diagnostics)diagnostics.srcMissing++;continue}if(diagnostics)diagnostics.srcSeen++;var u=abs(raw,page);if(!u){if(diagnostics)diagnostics.urlInvalid++;continue}if(seen[u]){if(diagnostics)diagnostics.duplicates++;continue}if(!externalScriptOwned(u,page)){if(diagnostics)diagnostics.originRejected++;continue}seen[u]=1;var path="";try{path=new URL(u).pathname.toLowerCase()}catch(_e){continue}var score=0;if(/(?:^|[\/._-])(?:player|video|stream|source|embed|hls|media|resolver|watch|episode|reader)(?:[\/._-]|$)/.test(path))score+=8;if(/(?:^|[\/._-])(?:app|main|bundle|site|frontend)(?:[\/._-]|$)/.test(path))score+=3;if(/(?:^|[\/._-])(?:analytics|gtag|recaptcha|ads?|cookie|consent|tracking|monitor|vendor|runtime|polyfill)(?:[\/._-]|$)/.test(path))score-=4;rows.push({url:u,score:score,order:scanned})}rows.sort(function(a,b){return b.score-a.score||a.order-b.order});return rows.slice(0,4).map(function(row){return row.url})}
+/* NIAKVIO_SOURCE_OWNED_INLINE_MODULE_IMPORTS_V1:
+   Network response_structure exposes src_attribute AND inline_import;
+   runtime bootstrap must consume statically literal module imports too.
+   Neither module JS nor its imported code is ever evaluated. */
+function staticModuleImportLiterals(code){
+ var source=s(code).slice(0,65536),tokens=[],pos=0;
+ while(pos<source.length&&tokens.length<8192){
+  var ch=source[pos],next=source[pos+1];
+  if(/\s/.test(ch)){pos++;continue}
+  if(ch==="/"&&next==="/"){var e=source.indexOf("\n",pos+2);pos=e<0?source.length:e+1;continue}
+  if(ch==="/"&&next==="*"){var e=source.indexOf("*/",pos+2);pos=e<0?source.length:e+2;continue}
+  if(ch==="'"||ch==='"'||ch===String.fromCharCode(96)){
+   var quote=ch,value="",safe=ch!==String.fromCharCode(96),closed=false;pos++;
+   while(pos<source.length){
+    var current=source[pos++];
+    if(current===quote){closed=true;break}
+    if(current==="\\"){safe=false;pos++;continue}
+    value+=current;
+   }
+   tokens.push({type:closed&&safe?"str":"opaque",value:closed&&safe?value:""});
+   continue;
+  }
+  var previous=tokens[tokens.length-1];
+  var regexStart=!previous||previous.value==="="||previous.value==="("||previous.value===":"||
+   previous.value===","||previous.value==="["||previous.value==="!"||previous.value===";"||
+   previous.value==="{"||previous.value==="return"||previous.value==="throw";
+  if(ch==="/"&&regexStart){
+   var inClass=false;pos++;
+   while(pos<source.length){
+    var current=source[pos++];
+    if(current==="\\"){pos++;continue}
+    if(current==="[")inClass=true;
+    else if(current==="]")inClass=false;
+    else if(current==="/"&&!inClass)break;
+    else if(current==="\n"||current==="\r")break;
+   }
+   while(pos<source.length&&/[a-z]/i.test(source[pos]))pos++;
+   tokens.push({type:"opaque",value:""});
+   continue;
+  }
+  var name=source.slice(pos,pos+128).match(/^[A-Za-z_$][\w$]*/);
+  if(name){tokens.push({type:"id",value:name[0]});pos+=name[0].length;continue}
+  tokens.push({type:"punct",value:ch});pos++;
+ }
+ var out=[],seen={};
+ function add(value){
+  if(typeof value!=="string"||!value||value.length>1024||seen[value])return;
+  seen[value]=1;out.push(value);
+ }
+ for(var i=0;i<tokens.length&&out.length<16;i++){
+  if(tokens[i].type!=="id"||tokens[i].value!=="import"||(i&&tokens[i-1].value==="."))continue;
+  var next=tokens[i+1];
+  if(next&&next.type==="str"){add(next.value);continue}
+  if(next&&next.value==="("&&tokens[i+2]&&tokens[i+2].type==="str"&&tokens[i+3]&&tokens[i+3].value===")"){
+   add(tokens[i+2].value);continue;
+  }
+  if(next&&next.value===".")continue;
+  for(var j=i+1;j<tokens.length&&j<i+65;j++){
+   if(tokens[j].value===";"||tokens[j].value==="import")break;
+   if(tokens[j].value==="from"&&tokens[j+1]&&tokens[j+1].type==="str"){add(tokens[j+1].value);break}
+  }
+ }
+ return out;
+}
+function externalScriptUrls(html,page,diagnostics){
+ var source=s(html).slice(0,262144),rows=[],seen={},
+  re=/<!--[\s\S]*?(?:-->|$)|<script\b((?:"[^"]*"|'[^']*'|[^'">]){0,8192})>([\s\S]*?)(?:<\/script\s*>|$)/gi,
+  m,scanned=0;
+ function add(raw,order,fromImport){
+  if(!raw||raw.length>1024)return;
+  var u=abs(raw,page);if(!u){if(diagnostics)diagnostics.urlInvalid++;return}
+  if(seen[u]){if(diagnostics)diagnostics.duplicates++;return}
+  if(!externalScriptOwned(u,page)){if(diagnostics)diagnostics.originRejected++;return}
+  var path="";try{path=new URL(u).pathname.toLowerCase()}catch(_e){return}
+  if(fromImport&&!(/\.m?js$/i.test(path)||/(?:\/_app\/|\/assets\/|\/chunks\/)/i.test(path)))return;
+  seen[u]=1;
+  if(diagnostics&&fromImport)diagnostics.inlineImportSeen=(diagnostics.inlineImportSeen||0)+1;
+  var score=0;
+  if(/(?:^|[\/._-])(?:player|video|stream|source|embed|hls|media|resolver|watch|episode|reader)(?:[\/._-]|$)/.test(path))score+=8;
+  if(/(?:^|[\/._-])(?:app|main|bundle|site|frontend)(?:[\/._-]|$)/.test(path))score+=3;
+  if(/(?:^|[\/._-])(?:analytics|gtag|recaptcha|ads?|cookie|consent|tracking|monitor|vendor|runtime|polyfill)(?:[\/._-]|$)/.test(path))score-=4;
+  rows.push({url:u,score:score,order:order});
+ }
+ while((m=re.exec(source))!==null&&scanned<96){
+  if(m[1]===undefined)continue;
+  scanned++;if(diagnostics)diagnostics.tags++;
+  var raw=htmlAttr(m[1],"src");
+  if(raw&&raw.length<=1024){if(diagnostics)diagnostics.srcSeen++;add(raw,scanned,false);continue}
+  if(diagnostics)diagnostics.srcMissing++;
+  var imports=staticModuleImportLiterals(m[2]||"");
+  for(var j=0;j<imports.length&&j<16;j++)add(imports[j],scanned,true);
+ }
+ rows.sort(function(a,b){return b.score-a.score||a.order-b.order});
+ return rows.slice(0,4).map(function(row){return row.url});
+}
 async function externalPlayerScriptBootstrap(html,page){
  var diag={tags:0,srcMissing:0,srcSeen:0,urlInvalid:0,duplicates:0,originRejected:0},scripts=externalScriptUrls(html,page,diag),docs=[];for(var dk=0;dk<Math.min(16,diag.tags);dk++)brainCausal("external_script_tags_seen");for(var dk=0;dk<Math.min(16,diag.srcMissing);dk++)brainCausal("external_script_src_missing");for(var dk=0;dk<Math.min(16,diag.srcSeen);dk++)brainCausal("external_script_src_seen");for(var dk=0;dk<Math.min(16,diag.urlInvalid);dk++)brainCausal("external_script_url_invalid");for(var dk=0;dk<Math.min(16,diag.originRejected);dk++)brainCausal("external_script_origin_rejected");for(var dk=0;dk<Math.min(16,diag.duplicates);dk++)brainCausal("external_script_duplicate");
  brainCausal(scripts.length?"external_script_candidates_found":"external_script_candidates_empty");

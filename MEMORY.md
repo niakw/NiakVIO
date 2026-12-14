@@ -1,3 +1,9 @@
+## 2026-12-14 — Static module imports at the *executed* HTML reader frontier (CI pending)
+
+- Shared adaptive runtime root: response_structure.cjs already diagnoses inline_import resources, but generated externalScriptUrls() only consumed script[src]. The exact Corsflix #49233197808 selected reader saw zero src despite aggregate player script resource hints; there is no proof that live Corsflix itself contains an import, so the patch is for the shared confirmed mechanism mismatch.
+- Generator now parses bounded literal static ES module imports from executed source-owned HTML. It excludes strings, comments and regexes and retains same-origin, blocked-host/path, MIME, size, request budget, identity, terminal-media and publication gates. JavaScript is never evaluated.
+- Differential synthetic source-execution test in brain_external_player_script_request_test.py covers old document miner (0 fixture media), new bootstrap (1 fixture terminal media) via an inline import, negative decoy string/comment and cross-origin target. CI/current SHA proof and **actual provider streaming still pending**; **0 new functional repairs, 0 NuvioTV decoded**; provider JS, ProviderBase and four manifests unchanged.
+
 ## 2026-12-14 — Brain Repair causal non-exercise memory guard (post-Corsflix audit; CI pending)
 
 - Re-examined exact Corsflix #49233197808 wave-2 memory: `external_player_script_request_bootstrap_v1` **compiled and executed a generated child**, received six successful HTML player responses and 12 aggregate player-script resource hints, but 36 *selected reader* HTMLs had zero usable script candidates. `playerExternalScriptFetchAttemptedCount=0`, `externalScriptBootstrapRequestCount=0`, `causalExerciseObserved=false`. Thus the external-script mechanism was **not exercised**; calling it an actual failed external-script extraction is stronger than the proof. Neither media nor native decode was observed.

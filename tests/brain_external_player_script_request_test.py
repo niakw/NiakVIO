@@ -31,7 +31,9 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   calls.push({url,method,body,redirect:init.redirect,referer:(init.headers||{}).Referer||''});
   if(url.includes('api.themoviedb.org'))return response(url,'application/json',JSON.stringify({title:'Synthetic Movie',original_title:'Synthetic Movie',release_date:'2020-02-02'}));
   if(url==='https://player.example/watch/fixture')return response(url,'text/html',
-   '<html><script data-expr="1 > 0" src="/assets/player.bundle.js"></script><script src="https://evil.example/evil.js"></script></html>');
+   mode==='inline-module' ? `<html><script type="module">const decoy="import('/assets/decoy.js')";/* import "/assets/nope.js" */import { play } from "/assets/player.bundle.js"; import("https://evil.example/evil.js");</script></html>`
+   : mode==='inline-decoy' ? `<html><script>const decoy="import('/assets/player.bundle.js')";/* import "/assets/player.bundle.js" */</script></html>`
+   : '<html><script data-expr="1 > 0" src="/assets/player.bundle.js"></script><script src="https://evil.example/evil.js"></script></html>');
   if(url==='https://player.example/assets/player.bundle.js'&&mode==='script-404')return response(url,'application/javascript','',404);
   if(url==='https://player.example/assets/player.bundle.js'&&mode==='script-type')return response(url,'application/octet-stream','var file="/api/source"');
   if(url==='https://player.example/assets/player.bundle.js'&&mode==='script-oversize')return response(url,'application/javascript','X'.repeat(131073));
@@ -77,6 +79,32 @@ with tempfile.TemporaryDirectory() as directory:
   negative[mode]=json.loads(run.stdout)
   assert negative[mode]["causal"].get(event,0)>=1,(mode,negative[mode])
   assert not any(row.get("isDirect") is True for row in negative[mode]["rows"]),(mode,negative[mode])
+ # Source-owned inline module imports must be static request hints.
+ # JavaScript comments, strings and cross-origin targets must never be fetched.
+ inline_results={}
+ for profile,mode in (
+     ("document_request_contract_mining_v2","inline-module"),
+     ("external_player_script_request_bootstrap_v1","inline-module"),
+     ("external_player_script_request_bootstrap_v1","inline-decoy"),
+ ):
+  run=subprocess.run(["node",str(runjs),str(root/(profile+".cjs")),mode],
+                     cwd=ROOT,text=True,capture_output=True,timeout=25)
+  assert run.returncode==0,(profile,mode,run.stdout,run.stderr)
+  inline_results[(profile,mode)]=json.loads(run.stdout)
+ old_inline=inline_results[("document_request_contract_mining_v2","inline-module")]
+ new_inline=inline_results[("external_player_script_request_bootstrap_v1","inline-module")]
+ decoy_inline=inline_results[("external_player_script_request_bootstrap_v1","inline-decoy")]
+ assert not any(row.get("isDirect") is True for row in old_inline["rows"]),old_inline
+ assert len(new_inline["rows"])==1 and new_inline["rows"][0]["isDirect"] is True,new_inline
+ assert new_inline["rows"][0]["url"]=="https://cdn.example/token/opaque",new_inline
+ assert new_inline["causal"].get("external_script_src_missing",0)>=1,new_inline
+ assert new_inline["causal"].get("external_script_candidates_found",0)>=1,new_inline
+ assert new_inline["causal"].get("external_script_fetch_attempted",0)==1,new_inline
+ assert sum("player.bundle.js" in x["url"] for x in new_inline["calls"])==1,new_inline
+ assert not any("evil.example" in x["url"] or "decoy.js" in x["url"] or "nope.js" in x["url"] for x in new_inline["calls"]),new_inline
+ assert not any("player.bundle.js" in x["url"] for x in decoy_inline["calls"]),decoy_inline
+ assert not any(row.get("isDirect") is True for row in decoy_inline["rows"]),decoy_inline
+
 old=results["document_request_contract_mining_v2"]
 new=results["external_player_script_request_bootstrap_v1"]
 assert not any(row.get("isDirect") is True or row.get("url","").startswith("https://cdn.example/") for row in old["rows"]),old
