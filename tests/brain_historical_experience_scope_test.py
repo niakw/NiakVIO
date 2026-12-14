@@ -132,4 +132,19 @@ assert mod.load_historical_cases() and any(
     case["id"] == identity_case["id"] for case in mod.load_historical_cases()
 )
 
+
+remat_id = "hist-2026-12-14-repeatable-providerbase-candidate-not-published"
+remat = [case for case in seed["cases"] if case.get("id") == remat_id]
+assert len(remat) == 1
+remat_case = next(row for row in mod.load_historical_cases() if row["id"] == remat_id)
+saved = json.loads((ROOT / "automation/brain-repair-experience.json").read_text(encoding="utf-8"))
+replayed = [row for row in saved["historicalCases"] if row["id"] == remat_id]
+assert len(replayed) == 1 and replayed[0] == remat_case
+assert remat_case["providers"] == ["mugiwarastream", "webflix"]
+assert remat_case["solutionClass"] == "repeatable_providerbase_rematerialization_then_source_pinned_native_byte_join"
+assert saved["safety"]["directMutationAuthority"] is False
+assert "production manifest files have other digests" in remat_case["transferableSignals"][1]
+assert "no publication" in remat_case["transferableSignals"][2].lower()
+assert all("FULL OK" not in marker or "native" in marker.lower() for marker in remat_case["avoid"])
+
 print("Brain historical NiakVIO experience and privacy-scope contract passed")
