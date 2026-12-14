@@ -128,6 +128,7 @@ TRANSPORT_HELPERS = r'''
         val rootPlaylistKind: String = "none",
         val childPlaylistKind: String = "none",
         val hlsChainReason: String = "none",
+        val mediaSignature: String = "none",
     )
 
     data class LogoProbe(
@@ -187,7 +188,29 @@ TRANSPORT_HELPERS = r'''
 
     private fun hostOnly(raw: String): String = try { java.net.URI(raw).host.orEmpty().lowercase() } catch (_: Throwable) { "" }
 
-    private fun requestText(url: String, headers: Map<String, String>?, range: Boolean = false): Triple<Int, String, String> {
+    private data class HttpTextResponse(
+        val status: Int,
+        val contentType: String,
+        val body: String,
+        val magicPrefix: ByteArray,
+    )
+
+    // MIME-less direct media: require an actual ISO BMFF ftyp box and a
+    // recognized major brand from the same bounded post-player HTTP request.
+    // HTTP 200/206 alone, HTML and arbitrary binary remain insufficient.
+    private fun directContainerSignature(prefix: ByteArray): String {
+        if (prefix.size < 12) return "none"
+        val boxSize = (0..3).fold(0L) { total, i ->
+            (total shl 8) or (prefix[i].toLong() and 255L)
+        }
+        if (boxSize !in 12L..1048576L ||
+            String(prefix, 4, 4, Charsets.US_ASCII) != "ftyp") return "none"
+        val brand = String(prefix, 8, 4, Charsets.US_ASCII).lowercase(java.util.Locale.ROOT)
+        return if (brand in setOf("isom", "iso2", "iso3", "iso4", "iso5", "iso6",
+                "mp41", "mp42", "avc1", "dash", "m4v ", "qt  ", "m4a ")) "mp4_ftyp" else "none"
+    }
+
+    private fun requestText(url: String, headers: Map<String, String>?, range: Boolean = false): HttpTextResponse {
         val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
         connection.instanceFollowRedirects = true
         connection.connectTimeout = 8_000
@@ -199,17 +222,18 @@ TRANSPORT_HELPERS = r'''
             val status = connection.responseCode
             val contentType = connection.contentType.orEmpty()
             val input = if (status in 200..299) connection.inputStream else connection.errorStream
-            val body = if (input == null) "" else input.bufferedReader().use { reader ->
-                val out = StringBuilder()
-                val buffer = CharArray(8192)
-                while (out.length < 262144) {
-                    val count = reader.read(buffer, 0, minOf(buffer.size, 262144 - out.length))
+            val bytes = if (input == null) byteArrayOf() else input.use { stream ->
+                val out = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                while (out.size() < 262144) {
+                    val count = stream.read(buffer, 0, minOf(buffer.size, 262144 - out.size()))
                     if (count <= 0) break
-                    out.append(buffer, 0, count)
+                    out.write(buffer, 0, count)
                 }
-                out.toString()
+                out.toByteArray()
             }
-            Triple(status, contentType, body)
+            HttpTextResponse(status, contentType, String(bytes, Charsets.UTF_8),
+                bytes.copyOfRange(0, minOf(64, bytes.size)))
         } finally {
             connection.disconnect()
         }
@@ -368,7 +392,8 @@ TRANSPORT_HELPERS = r'''
             val lower = url.lowercase()
             val hlsHint = lower.contains(".m3u8") || lower.contains("/hls/") || lower.contains("/hls2/")
             val directHint = Regex("\\.(?:mp4|mkv|webm|m4v)(?:[?#]|$)", RegexOption.IGNORE_CASE).containsMatchIn(url)
-            val (status, contentType, body) = requestText(url, headers, range = directHint)
+            val response = requestText(url, headers, range = directHint)
+            val (status, contentType, body) = response
             if (status !in 200..299) {
                 TransportProbe("dead", if (hlsHint) "hls" else if (directHint) "direct" else "unknown", status, contentType, false, null, host, hint)
             } else if (hlsHint || contentType.contains("mpegurl", ignoreCase = true) || body.trimStart().startsWith("#EXTM3U", ignoreCase = true)) {
@@ -433,7 +458,8 @@ TRANSPORT_HELPERS = r'''
             } else if (contentType.contains("text/html", ignoreCase = true) || body.trimStart().startsWith("<!doctype html", ignoreCase = true) || body.trimStart().startsWith("<html", ignoreCase = true)) {
                 TransportProbe("dead", "html", status, contentType, false, null, host, hint)
             } else if (directHint || contentType.startsWith("video/", ignoreCase = true) || status == 206) {
-                TransportProbe("ok", "direct", status, contentType, false, null, host, hint)
+                TransportProbe("ok", "direct", status, contentType, false, null, host, hint,
+                    mediaSignature = directContainerSignature(response.magicPrefix))
             } else {
                 TransportProbe("unknown", "unknown", status, contentType, false, null, host, hint)
             }
