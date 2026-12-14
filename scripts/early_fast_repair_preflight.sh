@@ -67,6 +67,9 @@ if [ "$base_executable_stable" = "true" ]; then
   fi
   early_targets="$(printf '%s' "$early_targets" | tr '[:upper:]_' '[:lower:]-' | sed 's/[[:space:]]//g')"
 
+  # Variant fanout debt belongs to independent Learning/coverage work,
+  # not to Fast terminal-extraction execution. WAF/Census refreshes must
+  # not requeue an unchanged zero-candidate Fast trial for that count alone.
   causal_plan_slice() {
     local ref="$1"
     git show "$ref:automation/provider-repair-batch-plan-latest.json" 2>/dev/null \
@@ -92,10 +95,6 @@ if [ "$base_executable_stable" = "true" ]; then
                   )
                 }
             ]
-          # Variant fanout debt is an independent Learning/coverage lane,
-          # not newly executable terminal-extraction evidence. Its count can
-          # change after WAF/Census overlays without authorizing the same Fast
-          # extraction trial again. Keep causal family/route signature strict.
           | sort_by(.groupId)
           | map(del(.dynamicVariantTargetProviders))
         ' 2>/dev/null
