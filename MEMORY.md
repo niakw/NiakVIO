@@ -1,3 +1,10 @@
+## 2026-12-14 — Verified Neko-Sama live candidate recovery and durable Brain prior
+
+- Exact post-redirect Fast Repair #49306205947 wave-01 raw artifact 16762341447: `neko-sama` Jujutsu Kaisen S01E01 generated JSON-family candidate returned **2 HLS HTTP 200 media**, `raw=2 playable=2 verified=2 contradictions=0`, `playable_verified`, managed `provider_source_coordinate`, duration ratio `0.99656458`. The old source #49305058964 wave-01 returned 0 for current Neko. This is a genuine TestBench candidate recovery, **not an official NuvioTV-native full repair**.
+- Both streams reached the same provider-owned JSON catalogue and real same-slug redirected anime page, with source episode metadata and common reader headers. The full 4-provider Repair wave still **fails** because Papadustream anime and TV remain lost; do not promote Neko alone without exact post-publication tests and non-regression.
+- Persisted this strategy as `hist-2026-12-14-neko-json-source-pinned-redirect-real-two-hls` into BOTH `automation/brain-historical-experience-seed.json` and generated `automation/brain-repair-experience.json`; source/identity/negative guard signals are first-party and sanitized, `publicationAuthority=false`.
+- Projection #49307474718 and #49308947331 terminated from concurrent evidence or Brain seed+test commits while rebuilding active providers; latest main requires a full queued Projection run. Fixes to source scanner, transitive family fingerprint and LKG-only evidence rebase have landed, but **active published Anime-Sama safety bytes and four manifests not yet certified**. Certified native repairs remain **0**.
+
 ## 2026-12-14 — Repair published Anime-Sama source-security drift at family ownership level (exact CI pending)
 
 - Four-version nonreg #49305058945 found unsafe HTML tag stripping still embedded in active published `providers/anime-sama--nuvio--1ec0fee00f61b301.js`. It originates in `scripts/catalogue_inline_token_episode_runtime_common.py` imported by a registered provider Lego, not in the primary provider script. The earlier source-only safety audit missed that imported module.
