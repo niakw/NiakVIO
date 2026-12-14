@@ -217,11 +217,11 @@ assert "apply_brain_llm_force_mutations.py" not in learning
 # before any provider mutation. This must remain an explicit environment
 # failure, not be miscounted as a broken provider or ignored by a green CI.
 # Retain a bounded 429-only retry and fail closed on all other Maven errors.
-waf_maven = handoff[handoff.index("      - name: Install locked tooling"):handoff.index(
+waf_maven = workflow[workflow.index("      - name: Install locked tooling"):workflow.index(
     "      - name: Prove one canonical Learn Force repair implementation"
 )]
-assert "cache: maven" in handoff
-assert "cache-dependency-path: tools/waf-okhttp-probe/pom.xml" in handoff
+assert "cache: maven" in workflow
+assert "cache-dependency-path: tools/waf-okhttp-probe/pom.xml" in workflow
 assert 'npm ci --ignore-scripts --no-audit --no-fund' in waf_maven
 assert "mvn -B -q -U -f tools/waf-okhttp-probe/pom.xml -DskipTests package" in waf_maven
 assert "for attempt in 1 2 3; do" in waf_maven
