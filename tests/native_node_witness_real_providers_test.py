@@ -23,6 +23,8 @@ expected={
 }
 assert len(ledger["witnesses"])==len(expected)
 assert set(item["provider"] for item in ledger["witnesses"])==set(expected)
+current_count = 0
+superseded_count = 0
 for row in ledger["witnesses"]:
     provider=row["provider"]
     matched=[item for item in manifest["scrapers"] if
@@ -31,12 +33,26 @@ for row in ledger["witnesses"]:
     filename=matched[0]["filename"]
     assert filename.startswith("providers/") and ".." not in filename
     actual=hashlib.sha256((ROOT/filename).read_bytes()).hexdigest()
-    assert actual==row["providerArtifactSha256"],(provider,"witness stale")
     selected=witnesses(manifest,provider,manifest_path,ledger,root=ROOT)
-    assert selected==[expected[provider]],(provider,selected)
+    if actual==row["providerArtifactSha256"]:
+        # Only exact current bytes retain Node scheduling eligibility.
+        assert selected==[expected[provider]],(provider,selected)
+        current_count+=1
+    else:
+        # Keep the older positive in historical memory, but do not claim it
+        # validates newly published code. The scheduler must fail closed.
+        assert selected==[],(provider,"stale Node witness scheduled",selected)
+        superseded_count+=1
     stale=copy.deepcopy(ledger)
     stale["witnesses"]=[{**entry, "providerArtifactSha256":"0"*64}
                          if entry["provider"]==provider else entry
                          for entry in stale["witnesses"]]
     assert witnesses(manifest,provider,manifest_path,stale,root=ROOT)==[]
-print("FIELD_NATIVE_REAL_NODE_WITNESSES providers=4 current_published_bytes=true stale_rejected=true canonical_fixtures=true native_decoded=false identity_verified=false production_repairs=0")
+assert current_count + superseded_count == len(expected)
+print(
+    f"FIELD_NATIVE_REAL_NODE_WITNESSES archived={len(expected)} "
+    f"current_published_byte_witnesses={current_count} "
+    f"superseded_witnesses={superseded_count} "
+    "stale_rejected=true canonical_fixtures=true native_decoded=false "
+    "identity_verified=false production_repairs=0"
+)
