@@ -61,6 +61,10 @@ on:
       - 'tests/native_source_family_candidate_history_test.py'
       - 'scripts/run_native_corpus_tv_suite.sh'
       - 'scripts/run_native_catalog_fallback_tv.sh'
+      - 'scripts/run_native_corpus_mobile_suite.sh'
+      - 'scripts/run_native_catalog_fallback_mobile.sh'
+      - 'scripts/drain_native_frontend_phase.sh'
+      - 'tests/native_frontend_player_result_watcher_test.py'
       - 'tests/native_adaptive_tv_evidence_test.py'
       - 'scripts/native_node_witness_schedule.py'
       - 'tests/native_node_witness_schedule_test.py'
@@ -102,6 +106,11 @@ jobs:
           bash -n scripts/export_native_player_live_frames.sh
           bash -n scripts/capture_native_device_frontend.sh
           bash -n scripts/run_native_corpus_tv_suite.sh
+          bash -n scripts/run_native_catalog_fallback_tv.sh
+          bash -n scripts/run_native_corpus_mobile_suite.sh
+          bash -n scripts/run_native_catalog_fallback_mobile.sh
+          bash -n scripts/drain_native_frontend_phase.sh
+          python3 tests/native_frontend_player_result_watcher_test.py
           python3 tests/native_tv_foreground_ownership_test.py
           python3 tests/native_tv_visual_probe_test.py
           python3 tests/native_tv_surface_pixelcopy_test.py
