@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "requestedAt": "2026-12-14",
+  "requestedAt": "2026-12-15",
   "device": "tv",
   "targetProviders": [
-    "webflix"
+    "purstream"
   ],
   "targetFixture": "health-tv-1396-s1e1",
   "residentialExit": false,
-  "reason": "Exact published VF Webflix official Android TV Breaking Bad S01E01 source-pinned diagnostic: earlier #49405865647 proved one direct 206 stream, NuvioTV 1920x1080 READY, two PixelCopy frames, no Content-Type MIME and node-native final URL SHA mismatch. New shared native transport code now inspects actual bounded HTTP range bytes for ISO BMFF ftyp rather than treating HTTP 206 as proof; BRAIN Native Evidence Preflight #49416621259 success. Require actual MP4 magic, same-execution work identity, player frames, audio/subtitle UI, independent native identity join. If no identity join still 0 certified repairs.",
-  "requestVersion": 93,
-  "retryCause": "New causal generic MP4 signature detector and strict join negatives already tested; not identical no-gain provider rerun. Source published VF unchanged, candidateRematerialize false, no publication.",
+  "reason": "Official published Global Purstream Breaking Bad S01E01 source-pinned Android TV. Previous native playback was 720p with actual PixelCopy frames and strict HLS/identity join; audio UI empty and subtitles observer_exception despite independent HLS fr/en renditions. New *read-only attached PlayerView Media3 tracks* witness measures exposed/supported/selected tracks directly from official playback, after PixelCopy and before Compose UI actions. It must distinguish media tracks from UI observation gaps without assuming audio output, correct episode or publication. No provider JS or manifest changed.",
+  "requestVersion": 94,
+  "retryCause": "New Media3 same-activity track observer and Brain diagnostic, tested on new source including negative count and single-default anti-false-positive contracts. Not a replay of previous unchanged UI-only probes. CandidateRematerialize false; require official decoded media + independent source work identity + audio/subtitle UI before native certification.",
   "candidateRematerialize": false,
   "candidateRequiredMarker": "",
   "provider": "",

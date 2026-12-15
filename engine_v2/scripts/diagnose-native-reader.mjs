@@ -1120,8 +1120,20 @@ const nativeTvMedia3TrackDiagnostics = brainReaderRows.filter(row=>
 ).slice(0,256).map(row=>{
   const observed=row.media3TrackState==='observed' && row.state==='ready'
     && row.videoWidth>0 && row.videoHeight>0;
-  const audioUiGap=observed && row.media3AudioSelected>0 && row.audioTrackCount===0;
-  const subtitleUiGap=observed && row.media3TextFormats>0 && row.subtitleTrackCount===0;
+  // Media3 track-format lists are not necessarily selectable alternatives.
+  // Never label a single default audio format a broken track-selection UI,
+  // and refuse impossible counts supplied by untrusted native logs.
+  const coherent=(formats,supported,selected)=>
+    formats>=0 && supported>=0 && selected>=0
+    && supported<=formats && selected<=supported;
+  const audioCoherent=coherent(row.media3AudioFormats,
+    row.media3AudioSupported,row.media3AudioSelected);
+  const textCoherent=coherent(row.media3TextFormats,
+    row.media3TextSupported,row.media3TextSelected);
+  const audioUiGap=observed && audioCoherent && row.media3AudioSupported>=2
+    && row.media3AudioSelected>0 && row.audioTrackCount===0;
+  const subtitleUiGap=observed && textCoherent && row.media3TextSupported>0
+    && row.subtitleTrackCount===0;
   return {
     client:'tv', provider:String(row.provider||'').toLowerCase(),
     fixture:row.fixture, requestType:row.requestType, index:row.index,
