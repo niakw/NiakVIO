@@ -88,6 +88,9 @@ on:
       - 'tests/native_tv_track_observer_navigation_test.py'
       - 'tests/native_tv_media3_track_observer_brain_test.cjs'
       - 'tests/native_tv_media3_track_ingest_test.py'
+      - 'tests/brain_native_media3_pinned_route_test.py'
+      - 'automation/brain-pinned-source.json'
+      - 'brain-llm'
       - 'tests/native_tv_instrumentation_scope_test.py'
       - 'tests/native_evidence_codegen_pipeline_test.py'
       - 'tests/native_residential_transport_targeted_workflow_test.py'
@@ -177,3 +180,9 @@ jobs:
           node tests/native_provider_worker_context_differential.test.cjs
           python3 tests/native_residential_transport_targeted_workflow_test.py
           echo "FIELD_BRAIN_NATIVE_EVIDENCE_PREFLIGHT status=pass fixture_screenshots=mock-only node_context=synthetic current_source=$GITHUB_SHA native_playback_proof=false"
+      - name: Validate source-pinned real TV Media3-to-Brain causal routing
+        shell: bash
+        run: |
+          set -euo pipefail
+          git submodule update --init --depth 1 brain-llm
+          PYTHONPATH=brain-llm/src python3 tests/brain_native_media3_pinned_route_test.py
