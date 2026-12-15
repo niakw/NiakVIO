@@ -31,6 +31,7 @@ const mode=process.argv[3],requested="Super Dragon Ball Heroes",calls=[];
 const pad='<!-- source HTML extension -->'.repeat(60);
 const anchor="/anime/one-piece-saga-1-east-blue/";
 const good="/anime/super-dragon-ball-heroes-saison-1/";
+const spoof="https://attacker.example/anime/super-dragon-ball-heroes-saison-1/?forward=https://animes-sama.su";
 function episodePage(title,series,ep=1){
  return '<html><h1>'+title+'</h1><ul class="eplister"><a href="'+series.replace(/\/$/,'')+'-episode-'+ep+'/"><div class="epl-num">'+ep+'</div></a></ul>'+pad+'</html>';
 }
@@ -55,7 +56,7 @@ const fetch=async (url,opt={})=>{
  const u=new URL(url),q=u.pathname+u.search;
  let content='';
  if(q.startsWith('/?s=')) {
-   content='<a href="'+anchor+'">One Piece</a>'+
+   content=(mode==='origin-spoof' ? '<a href="'+spoof+'">Super Dragon Ball Heroes</a>':'<a href="'+anchor+'">One Piece</a>')+
     (mode==='match'||mode==='wrong-season' ? '<a href="'+good+'">Super Dragon Ball Heroes</a>':'')+pad;
  } else {
    content=responses[u.pathname]||'';
@@ -71,7 +72,7 @@ sandbox.globalThis=sandbox;
 vm.runInNewContext(source,sandbox,{timeout:5000});
 (async()=>{
  const rows=await sandbox.module.exports.getStreams('80020','anime',1,1);
- process.stdout.write(JSON.stringify({urls:rows.map(x=>x.url),calls:calls.map(x=>new URL(x).pathname)}));
+ process.stdout.write(JSON.stringify({urls:rows.map(x=>x.url),calls:calls.map(x=>new URL(x).pathname),foreignFetches:calls.filter(x=>new URL(x).hostname==='attacker.example').length}));
 })().catch(err=>{console.error(err.stack||err);process.exit(1)});
 """
 with tempfile.TemporaryDirectory(prefix="neko-catalogue-identity-") as d:
@@ -93,6 +94,8 @@ with tempfile.TemporaryDirectory(prefix="neko-catalogue-identity-") as d:
  positive=replay(after,"match")
  assert positive["urls"]==["https://cdn.test/correct/master.m3u8"],positive
  assert not any('/one-piece-saga-1-east-blue/' in u for u in positive["calls"]),positive
+ spoofed=replay(after,"origin-spoof")
+ assert not spoofed["urls"] and spoofed["foreignFetches"]==0,spoofed
  for mode in ("no-title","wrong-season"):
   negative=replay(after,mode)
   assert not negative["urls"],(mode,negative)

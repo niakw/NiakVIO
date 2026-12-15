@@ -21,6 +21,16 @@ WRAPPER = r'''
   function norm(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/[^a-z0-9]+/g," ").trim()}
   function slug(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").replace(/-+/g,"-")}
   function abs(url,base){try{return new URL(s(url),base).toString()}catch(_e){return ""}}
+  /* NIAKVIO_ANIME_CATALOGUE_OWN_ORIGIN_V2
+     Identity comes from a parsed source URL origin, not substring matching. */
+  function catalogueOwnedPath(url){
+    try{
+      var source=new URL(s(url),c.base),origin=new URL(c.base);
+      if(!/^https?:$/.test(source.protocol)||source.origin!==origin.origin
+         ||source.username||source.password)return "";
+      return source.pathname||"";
+    }catch(_e){return ""}
+  }
   function mdRow(raw){if(raw&&raw.state==="ok"&&raw.metadata)raw=raw.metadata;return raw&&typeof raw==="object"?raw:{}}
   function aliasesFrom(md){
     var alt=md.alternative_titles&&(md.alternative_titles.titles||md.alternative_titles.results||md.alternative_titles),out=[md.title,md.name,md.original_title,md.original_name];

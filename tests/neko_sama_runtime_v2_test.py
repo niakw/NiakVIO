@@ -26,5 +26,9 @@ assert 'catalogueSourceTitle(h,meta.aliases)' in wrapper
 assert 'nekoCandidateScore(u,title,meta.season)<65' in wrapper
 assert 'nekoSeasonCompatible(u,meta.season)' in wrapper
 assert 'nekoFollowHub(u,h,meta)' in wrapper
+assert 'NIAKVIO_ANIME_CATALOGUE_OWN_ORIGIN_V2' in wrapper
+assert 'if(!u||!catalogueOwnedPath(u)||seen[u])continue' in wrapper
+assert 'if(catalogueOwnedPath(u))' in wrapper
+assert 'u.indexOf("animes-sama.su")' not in wrapper
 
 print('neko-sama v2 search/season/eplister and source-title identity contract passed')

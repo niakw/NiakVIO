@@ -20,15 +20,19 @@ NEKO_BLOCK = r'''  /* NIAKVIO_NEKO_SEARCH_SEASON_EPLISTER_V3_TERMINAL_CRAWL */
     while((m=re.exec(block))!==null&&out.length<500){var u=abs(m[1],c.base),num=parseInt(s(m[4]),10)||parseInt(m[2],10),sn=m[3]?parseInt(m[3],10):null;if(!u||!num||seen[num])continue;seen[num]=1;out.push({url:u,num:num,season:sn,label:"Épisode "+num})}
     return out
   }
-  function nekoRootSlug(url){var sl=s(url).replace(/.*\/anime\//,"").replace(/\/$/,"").toLowerCase();return sl.replace(/-(?:saison|saga)-\d+$/,"")}
+  function nekoRootSlug(url){
+    var path=catalogueOwnedPath(url).toLowerCase(),m=path.match(/^\/anime\/([a-z0-9-]+)\/?$/);
+    return m?m[1].replace(/-(?:saison|saga)-\d+$/,""):""
+  }
   function nekoSiblingPages(html,sourceUrl,wantedSeason){
     var out=[],seen={},root=nekoRootSlug(sourceUrl),re=/href=["']([^"']*\/anime\/([a-z0-9-]+?)\/?)['"]/gi,m;
-    while((m=re.exec(html||""))!==null&&out.length<40){var u=abs(m[1],c.base),sl=s(m[2]).toLowerCase();if(!u||seen[u]||sl===root||!(sl.indexOf(root+"-")===0))continue;seen[u]=1;var sm=sl.match(/-(?:saison|saga)-(\d+)/),sn=sm?parseInt(sm[1],10):null,rank=0;if(wantedSeason&&sn===wantedSeason)rank+=40;else if(wantedSeason&&sn)rank-=Math.min(20,Math.abs(sn-wantedSeason)*2);else if(sn==null)rank-=10;if(/(^|-)(oav|special|film|films|movie|recap|fan-letter)(-|$)/.test(sl))rank-=25;out.push({url:u,season:sn,score:rank})}
+    while((m=re.exec(html||""))!==null&&out.length<40){var u=abs(m[1],c.base),sl=s(m[2]).toLowerCase();if(!u||!catalogueOwnedPath(u)||seen[u]||sl===root||!(sl.indexOf(root+"-")===0))continue;seen[u]=1;var sm=sl.match(/-(?:saison|saga)-(\d+)/),sn=sm?parseInt(sm[1],10):null,rank=0;if(wantedSeason&&sn===wantedSeason)rank+=40;else if(wantedSeason&&sn)rank-=Math.min(20,Math.abs(sn-wantedSeason)*2);else if(sn==null)rank-=10;if(/(^|-)(oav|special|film|films|movie|recap|fan-letter)(-|$)/.test(sl))rank-=25;out.push({url:u,season:sn,score:rank})}
     out.sort(function(a,b){return b.score-a.score});return out
   }
   function nekoSeasonCompatible(url,wantedSeason){
     try{
-      var path=new URL(url).pathname,m=path.match(/-saison-(\d{1,3})(?:\/|$)/i);
+      var path=catalogueOwnedPath(url);if(!path)return false;
+      var m=path.match(/-saison-(\d{1,3})(?:\/|$)/i);
       return !m||Number(m[1])===wantedSeason;
     }catch(_e){return false}
   }
@@ -46,12 +50,14 @@ NEKO_BLOCK = r'''  /* NIAKVIO_NEKO_SEARCH_SEASON_EPLISTER_V3_TERMINAL_CRAWL */
     return null
   }
   function nekoCandidateScore(url,title,wantedSeason){
-    var sl=s(url).replace(/.*\/anime\//,"").replace(/\/$/,"").toLowerCase(),sm=sl.match(/-(?:saison|saga)-(\d+)/),sn=sm?parseInt(sm[1],10):null,clean=sl.replace(/-(?:saison|saga)-\d+$/,"").replace(/-/g," "),v=score(clean,title);
+    var path=catalogueOwnedPath(url).toLowerCase(),match=path.match(/^\/anime\/([a-z0-9-]+)\/?$/);
+    if(!match)return -1000;
+    var sl=match[1],sm=sl.match(/-(?:saison|saga)-(\d+)/),sn=sm?parseInt(sm[1],10):null,clean=sl.replace(/-(?:saison|saga)-\d+$/,"").replace(/-/g," "),v=score(clean,title);
     if(wantedSeason&&sn===wantedSeason)v+=40;else if(wantedSeason&&sn)v-=Math.min(60,Math.abs(sn-wantedSeason)*20);else if(sn==null)v-=5;if(/(^|-)(oav|special|film|films|movie|recap|fan-letter)(-|$)/.test(sl))v-=25;return v
   }
   async function nekoSearch(query){
     var h=await text(c.base+"/?s="+encodeURIComponent(query),"text/html,*/*");if(h.length<500)return [];
-    var out=[],seen={},re=/href=["']([^"']*\/anime\/[^"']+)["']/gi,m;while((m=re.exec(h))!==null&&out.length<40){var u=abs(m[1],c.base);if(!u||seen[u])continue;seen[u]=1;out.push(u)}return out
+    var out=[],seen={},re=/href=["']([^"']*\/anime\/[^"']+)["']/gi,m;while((m=re.exec(h))!==null&&out.length<40){var u=abs(m[1],c.base);if(!u||!catalogueOwnedPath(u)||seen[u])continue;seen[u]=1;out.push(u)}return out
   }
   async function nekoFindSeries(meta){
     for(var ai=0;ai<meta.aliases.length&&ai<5;ai++){
@@ -98,7 +104,7 @@ NEKO_BLOCK = r'''  /* NIAKVIO_NEKO_SEARCH_SEASON_EPLISTER_V3_TERMINAL_CRAWL */
     var series=await nekoFindSeries(meta);if(!series||!series.episodes||!series.episodes.length)return [];
     var ep=null;for(var i=0;i<series.episodes.length;i++)if(series.episodes[i].num===meta.episode){ep=series.episodes[i];break}if(!ep)return [];
     var eh=await text(ep.url,"text/html,*/*"),buttons=nekoButtons(eh),ordered=buttons.filter(function(b){return b.language==="VF"}).concat(buttons.filter(function(b){return b.language==="VOSTFR"})),out=[],have={};
-    for(var j=0;j<ordered.length&&out.length<2;j++){var btn=ordered[j],language=btn.language;if(have[language])continue;var u=btn.url;if(u.indexOf("animes-sama.su")>=0){var ph=await text(u,"text/html,*/*"),im=ph.match(/class=["'][^"']*player-iframe[^"']*["'][\s\S]{0,400}?src=["']([^"']+)["']/i)||ph.match(/<iframe[^>]*src=["']([^"']+)["']/i);if(!im)continue;u=abs(im[1].replace(/&#0*38;/g,"&"),btn.url)}if(!u)continue;var direct=[];try{if(typeof _crawlDirectMedia==="function")direct=await _crawlDirectMedia([u],ep.url,2)}catch(_e){direct=[]}if(!Array.isArray(direct)||!direct.length)continue;var st=Object.assign({},direct[0]);st.name=c.name+" ["+language+"]";st.title=(st.title||c.name)+" ["+language+"] "+(ep.label||("Épisode "+meta.episode));st.language=language;st.provider="neko-sama";if(!st.headers)st.headers={"Referer":ep.url};out.push(st);have[language]=1}
+    for(var j=0;j<ordered.length&&out.length<2;j++){var btn=ordered[j],language=btn.language;if(have[language])continue;var u=btn.url;if(catalogueOwnedPath(u)){var ph=await text(u,"text/html,*/*"),im=ph.match(/class=["'][^"']*player-iframe[^"']*["'][\s\S]{0,400}?src=["']([^"']+)["']/i)||ph.match(/<iframe[^>]*src=["']([^"']+)["']/i);if(!im)continue;u=abs(im[1].replace(/&#0*38;/g,"&"),btn.url)}if(!u)continue;var direct=[];try{if(typeof _crawlDirectMedia==="function")direct=await _crawlDirectMedia([u],ep.url,2)}catch(_e){direct=[]}if(!Array.isArray(direct)||!direct.length)continue;var st=Object.assign({},direct[0]);st.name=c.name+" ["+language+"]";st.title=(st.title||c.name)+" ["+language+"] "+(ep.label||("Épisode "+meta.episode));st.language=language;st.provider="neko-sama";if(!st.headers)st.headers={"Referer":ep.url};out.push(st);have[language]=1}
     return out
   }'''
 

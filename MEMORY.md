@@ -1,3 +1,10 @@
+## 2026-12-15 — Anime catalogue origin spoof in generated Neko-Sama Lego (V40 security)
+
+- Source-level reproducible bug in managed Neko-Sama Lego: a remote URL with /anime/ in the path and animes-sama.su only inside its query passed an origin-substring branch. Greedy raw-URL /anime/ replacement also treated third-party text as the provider's source-owned slug. An unrelated host is not catalogue source identity.
+- Shared generated anime catalogue adds parsed, exact HTTP(S) source-origin helper catalogueOwnedPath; Neko search, sibling, season and own-player decisions must call it. Title slug extraction is now anchored to the parsed /anime/ pathname. Third-party hoster URLs remain eligible for ordinary validated resolver traversal, but never for own-site page fetch. This is a generator/Lego correction, not a manual published-provider JS patch.
+- The existing generated-Lego Node VM test now checks the hostile-origin link is not fetched, that no media comes from it, while preserving correct source-title and season positives and wrong-content negatives. Pending official TV run #49616115002 is on prior exact published SHA, not this source edit; no new native certification is implied.
+- CodeQL current high alerts #3147 and #3003 remain release blockers until a fresh exact-SHA full matrix and Final Gate prove otherwise. Five historical non-regression obligations remain unresolved, as do client ABI reviews. **0 newly certified provider repairs.**
+
 ## 2026-12-15 — V39 current-byte outcomes, CodeQL source coordinates, native-positive replay
 
 - Current main at investigation: 6ae1697cc63c4a4960785ada6e3633c5b2187f9b, manifests 5.21.196. Projection reconciliation #49605541388 SUCCESS, ProviderBase identity proof #49605541559 SUCCESS. Repair #49605541317 workflow SUCCESS but **0 newly certified repairs**. Non-regression #49605541305 FAIL on anime-sama, french-manga, kurage, purstream, videasy, no bypass.
