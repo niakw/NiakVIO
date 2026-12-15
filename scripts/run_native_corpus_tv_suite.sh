@@ -249,9 +249,12 @@ for fixture in "${FIXTURES[@]}"; do
   # Save only structured official test events. Raw runtime/provider logcat
   # can contain API credentials and signed media URLs; transient console
   # diagnostics have a separate, enum-only sanitizer.
-  adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V '*:S' > >(tee -a "$LOG") 2>&1 &
+   # Direct O_APPEND sinks preserve exact sanitized log evidence while ensuring
+   # child loggers cannot inherit emulator-runner stdout through an orphan tee.
+   # Watchers read the same live log; stop/wait their owned PIDs before analysis.
+  adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V '*:S' >> "$LOG" 2>&1 &
   LOGCAT_PID=$!
-  bash "$FRONTEND_WATCHER" tv "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG" > >(tee "$FRONT_LOG") 2>&1 &
+  bash "$FRONTEND_WATCHER" tv "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG" > "$FRONT_LOG" 2>&1 &
   WATCH_PID=$!
 
   # A separate exact-fixture watcher only captures the genuine CORPUS_END.
@@ -316,9 +319,9 @@ for fixture in "${FIXTURES[@]}"; do
   wait "$WATCH_PID" 2>/dev/null || true
   kill "$LOGCAT_PID" 2>/dev/null || true
   wait "$LOGCAT_PID" 2>/dev/null || true
-  # The single logcat tee owns the canonical log until wait completes.
-  # Append the true terminal screenshot receipt only AFTER that writer exits,
-  # otherwise buffered logcat could overwrite the Brain-facing receipt.
+  # Wait for the direct O_APPEND logcat writer to exit before adding
+  # the real terminal screenshot receipt; never infer or synthesize one.
+  # No untracked tee inherits stdout after the native suite terminates.
   [[ ! -s "$TERMINAL_WATCH_LOG" ]] || cat "$TERMINAL_WATCH_LOG" >> "$LOG"
 
   # Live exporter executes before Gradle teardown. Retry once after the
