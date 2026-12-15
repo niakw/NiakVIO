@@ -34,7 +34,7 @@ function cardIdentity(html,q){var id=q.tmdbId,type=q.transport==="movie"?"movie"
  var href=new RegExp("href\\s*=\\s*[\"']/"+type+"/"+id+"(?:[/?#\"'])","i");
  return card.test(html||"")||href.test(html||"")}
 function detailUrl(q){return c.siteBase+"/"+(q.transport==="movie"?"movie":"tv")+"/"+q.tmdbId}
-function htmlDecode(v){return s(v).replace(/&amp;/gi,"&").replace(/&#0*39;|&apos;/gi,"'").replace(/&quot;/gi,'"').replace(/&lt;/gi,"<").replace(/&gt;/gi,">")}
+function htmlDecode(v){return s(v).replace(/&#0*39;|&apos;/gi,"'").replace(/&quot;/gi,'"').replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&amp;/gi,"&")}
 function preloadUrl(html,q){var re=/\bdata-preload-src\s*=\s*["']([^"']+)["']/ig,m;while((m=re.exec(html||""))!==null){var raw=htmlDecode(m[1]);try{var u=new URL(raw,c.siteBase);if(u.hostname===new URL(c.embedBase).hostname&&u.pathname.indexOf("/"+q.tmdbId)>=0)return u}catch(_e){}}return null}
 function queryHas(query,key){var parts=s(query).replace(/^\?/,"").split("&");for(var i=0;i<parts.length;i++){if(decodeURIComponent((parts[i].split("=")[0]||"").replace(/\+/g," "))===key)return true}return false}
 function queryAdd(query,key,value){var q=s(query).replace(/^\?/,"");if(queryHas(q,key))return q;var pair=encodeURIComponent(key)+"="+encodeURIComponent(value);return q?q+"&"+pair:pair}
