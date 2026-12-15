@@ -565,9 +565,16 @@ def fill(
         if provider in seen_wanted and provider not in by_provider:
             by_provider[provider]=public_row(raw)
 
+    # A surviving post-negative-filter Qwen/cache row already supplies this
+    # provider's one active advisor hypothesis. Do not layer a generic
+    # synthesized alternative over it; only fill genuinely missing providers.
+    covered={
+        canon(row.get("providerId")) for row in rows
+        if isinstance(row,dict) and canon(row.get("providerId"))
+    }
     added=[]
     for provider in wanted:
-        if provider in source_frontier:
+        if provider in source_frontier or provider in covered:
             continue
         row=by_provider.get(provider)
         if row is None:
