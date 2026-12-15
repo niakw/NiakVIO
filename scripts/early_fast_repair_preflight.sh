@@ -18,6 +18,9 @@ fi
 executable_paths=(
   scripts
   ':(exclude)scripts/run_native_corpus_tv_suite.sh'
+  # Native-only generated instrumentation/navigation never changes the
+  # executable Brain provider repair or published JS under test.
+  ':(exclude)scripts/augment_native_corpus_request_contract.py'
   ':(exclude)scripts/native_player_diagnostics_codegen.py'
   ':(exclude)scripts/drain_native_frontend_phase.sh'
   ':(exclude)scripts/capture_native_device_frontend.sh'
