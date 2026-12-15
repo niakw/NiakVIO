@@ -25,6 +25,20 @@ audio = block("private fun probeTvAudioTracks(", "private data class TvSubtitleT
 subtitle = block("private fun probeTvIntegratedSubtitleTracks(", "private fun visibleTvPlayerError(")
 click = block("private fun clickTvControlSameLabel(", "private fun visibleTvLanguageNodes(")
 finder = block("private fun findTvControlButton(", "private fun clickTvControlSameLabel(")
+source_rows = block("private fun visibleTvBuiltInSourceNodes(", "private fun probeTvAudioTracks(")
+
+# NuvioTV official 7834d932 exposes Built-in SourceChip under SubtitleOptionCard
+# Role.RadioButton. Require direct Text or actual merged Card semantics.
+assert "By.text(builtIn)" in source_rows
+assert 'By.clazz("android.widget.RadioButton")' in source_rows
+assert "node.contentDescription" in source_rows
+assert "Regex.escape(builtIn)" in source_rows
+assert "label.containsMatchIn(it)" in source_rows
+assert "return if (merged.isNotEmpty()) merged else direct" in source_rows
+assert "FIELD_NATIVE_TV_SUBTITLE_A11Y exact_rows=" in source_rows
+assert tv.count("visibleTvBuiltInSourceNodes(device, builtIn)") == 2
+assert "transport.subtitleTrackCount" not in source_rows
+assert "media3TextSupported" not in source_rows
 
 # NuvioTV official 7834d932 (the SHA in Purstream #49483091874) handles
 # KEYCODE_MEDIA_AUDIO_TRACK and KEYCODE_CAPTIONS in PlayerScreen.onPreviewKeyEvent.

@@ -123,6 +123,11 @@ assert 'if (device.wait(Until.findObject(By.text(subtitleOverlayTitle)), 1200L) 
 assert '!titleVisible -> "overlay_unconfirmed"' in tv
 assert '!overlayConfirmed -> "overlay_unconfirmed"' in tv
 assert "visibleTvLanguageNodes" in tv
+assert "visibleTvBuiltInSourceNodes" in tv
+assert 'By.clazz("android.widget.RadioButton")' in tv
+assert "Regex.escape(builtIn)" in tv
+assert "FIELD_NATIVE_TV_SUBTITLE_A11Y exact_rows=" in tv
+assert "internalNodes = visibleTvBuiltInSourceNodes(device, builtIn)" in tv
 assert 'By.text(java.util.regex.Pattern.compile(".+"))' in tv
 assert "maxOf(radioRows.size, languages.size)" in tv
 assert "visibleLanguages.first().second.click()" in tv

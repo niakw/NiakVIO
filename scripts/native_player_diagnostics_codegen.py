@@ -190,6 +190,28 @@ TV_HELPERS = PROBE_MODEL + r'''
             .distinctBy { it.first }
     }
 
+    // The official NuvioTV SubtitleOptionCard is a clickable Compose Card
+    // with Role.RadioButton. Its nested Built-in SourceChip can appear as an
+    // exact Text node or as merged accessibility text on the clickable Card.
+    // Read visible UI semantics only; never infer subtitle rows from HLS.
+    private fun visibleTvBuiltInSourceNodes(
+        device: UiDevice,
+        builtIn: String,
+    ): List<androidx.test.uiautomator.UiObject2> {
+        val direct = device.findObjects(By.text(builtIn))
+        val label = Regex("""(?iu)(?<!\p{L})${Regex.escape(builtIn)}(?!\p{L})""")
+        val merged = device.findObjects(By.clazz("android.widget.RadioButton"))
+            .filter { node ->
+                sequenceOf(
+                    runCatching { node.text }.getOrNull(),
+                    runCatching { node.contentDescription }.getOrNull(),
+                ).filterNotNull().any { label.containsMatchIn(it) }
+            }
+        android.util.Log.i("NiakvioCorpus",
+            "FIELD_NATIVE_TV_SUBTITLE_A11Y exact_rows=${direct.size.coerceAtMost(128)} merged_rows=${merged.size.coerceAtMost(128)} proof_authority=false")
+        return if (merged.isNotEmpty()) merged else direct
+    }
+
     private fun probeTvAudioTracks(
         instrumentation: android.app.Instrumentation,
         context: android.content.Context,
@@ -327,7 +349,7 @@ TV_HELPERS = PROBE_MODEL + r'''
             // selected, no Built-in option row exists yet. Select the first real
             // visible language so the production UI materializes its source rows.
             stage = "read-subtitle-rows"
-            var internalNodes = device.findObjects(By.text(builtIn))
+            var internalNodes = visibleTvBuiltInSourceNodes(device, builtIn)
             var visibleLanguages = visibleTvLanguageNodes(device)
             if (internalNodes.isEmpty() && visibleLanguages.isNotEmpty()) {
                 stage = "select-language"
@@ -348,7 +370,7 @@ TV_HELPERS = PROBE_MODEL + r'''
                 device.waitForIdle()
                 device.wait(Until.hasObject(By.text(builtIn)), 2500L)
                 Thread.sleep(350L)
-                internalNodes = device.findObjects(By.text(builtIn))
+                internalNodes = visibleTvBuiltInSourceNodes(device, builtIn)
                 visibleLanguages = visibleTvLanguageNodes(device)
             }
             stage = "observe-source-rows"
