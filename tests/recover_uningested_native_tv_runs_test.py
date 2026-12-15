@@ -83,5 +83,12 @@ try:
     mod.choose(repo, ledger, duplicates)
 except ValueError: pass
 else: raise AssertionError("ambiguous real archives")
+workflow = (root/".github/workflows/brain-android-tv-emulator-feedback.yml").read_text(encoding="utf-8")
+assert "native_backfill_depth:" in workflow
+assert '[[ "$PRIOR_BACKFILL_DEPTH" =~ ^[0-3]$ ]] || exit 2' in workflow
+assert 'if [ "$PRIOR_BACKFILL_DEPTH" -ge 3 ]; then' in workflow
+assert 'native_backfill_depth="$((PRIOR_BACKFILL_DEPTH + 1))"' in workflow
+assert "status=bounded_chain_complete max_dispatches=3" in workflow
+
 print("NATIVE_TV_BACKFILL_FAIL_CLOSED_OK exact_run=true candidate_rejected=true "
       "processed_run_skipped=true stale_rejected=true model_executed=false media_replay=false")

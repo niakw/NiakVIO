@@ -23,6 +23,11 @@ on:
         description: GitHub dispatch HEAD of the completed native run (not its executed source)
         required: false
         type: string
+      native_backfill_depth:
+        description: Bounded number of sequential missing-TV archive recoveries; never a playback count
+        required: false
+        default: "0"
+        type: string
   push:
     branches: [main]
     paths:
@@ -1166,8 +1171,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PRIOR_NATIVE_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.native_run_id || github.event_name == 'workflow_run' && github.event.workflow_run.id || '' }}
+          PRIOR_BACKFILL_DEPTH: ${{ github.event_name == 'workflow_dispatch' && inputs.native_backfill_depth || '0' }}
         run: |
           set -euo pipefail
+          # Each evidence-only recovery chain is capped at THREE dispatches.
+          # The nightly schedule may continue independently after review.
+          [[ "$PRIOR_BACKFILL_DEPTH" =~ ^[0-3]$ ]] || exit 2
+          if [ "$PRIOR_BACKFILL_DEPTH" -ge 3 ]; then
+            echo "FIELD_BRAIN_NATIVE_TV_BACKFILL status=bounded_chain_complete max_dispatches=3"
+            exit 0
+          fi
           if [[ -n "$PRIOR_NATIVE_RUN" ]]; then
             [[ "$PRIOR_NATIVE_RUN" =~ ^[0-9]{8,20}$ ]] || exit 2
           fi
@@ -1202,6 +1215,6 @@ jobs:
           PY
           )
           [[ "$run" =~ ^[0-9]{8,20}$ && "$source" =~ ^[0-9a-f]{40}$ ]]
-          gh workflow run brain-android-tv-emulator-feedback.yml --repo "$GITHUB_REPOSITORY" --ref main -f native_run_id="$run" -f native_event_head_sha="$source"
-          echo "FIELD_BRAIN_NATIVE_TV_BACKFILL status=dispatched run=$run provider_mutation=false playback_replay=false"
+          gh workflow run brain-android-tv-emulator-feedback.yml --repo "$GITHUB_REPOSITORY" --ref main -f native_run_id="$run" -f native_event_head_sha="$source" -f native_backfill_depth="$((PRIOR_BACKFILL_DEPTH + 1))"
+          echo "FIELD_BRAIN_NATIVE_TV_BACKFILL status=dispatched run=$run depth=$((PRIOR_BACKFILL_DEPTH + 1)) max=3 provider_mutation=false playback_replay=false"
 
