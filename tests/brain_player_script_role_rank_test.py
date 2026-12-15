@@ -11,6 +11,7 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location(
@@ -89,7 +90,8 @@ const sandbox={
     'const analyticsSeen=true;');
   if(url==='https://cdn.example/hls/master.m3u8') return response(url,
     'application/vnd.apple.mpegurl','#EXTM3U\n#EXTINF:8,\nsegment.ts\n');
-  if(url.startsWith('https://evil.example'))throw Error('cross-origin escaped');
+  const parsed=new URL(url,'https://player.example');
+  if(parsed.hostname==='evil.example'||parsed.hostname.endsWith('.evil.example'))throw Error('cross-origin escaped');
   return response(url,'text/plain','not found',404);
  }
 };
@@ -99,6 +101,23 @@ sandbox.module.exports.getStreams({tmdbId:'11',mediaType:'movie',title:'Syntheti
  .then(rows=>process.stdout.write(JSON.stringify({calls,causal,returned:rows.length})))
  .catch(e=>{console.error(e.stack||e);process.exit(1)});
 """
+def foreign_host_url(raw: str) -> bool:
+    try:
+        host = (urlsplit(raw).hostname or "").lower()
+        return host == "evil.example" or host.endswith(".evil.example")
+    except ValueError:
+        return True
+
+
+def is_player_asset_url(raw: str) -> bool:
+    try:
+        parsed = urlsplit(raw)
+        return (parsed.scheme == "https" and parsed.hostname == "player.example"
+                and parsed.path.startswith("/assets/"))
+    except ValueError:
+        return False
+
+
 with tempfile.TemporaryDirectory() as folder:
     root = Path(folder)
     (root / "runner.cjs").write_text(runner, encoding="utf-8")
@@ -118,14 +137,13 @@ with tempfile.TemporaryDirectory() as folder:
             assert run.returncode == 0, (profile, mode, run.stdout, run.stderr)
             obj = json.loads(run.stdout)
             urls = [row["url"] for row in obj["calls"]]
-            assert not any(url.startswith("https://evil.example") for url in urls), (profile, mode, obj)
+            assert not any(foreign_host_url(url) for url in urls), (profile, mode, obj)
             reader = "https://player.example/assets/player-resolver.js"
             terminal = "https://player.example/api/terminal-player"
             if mode == "ranked":
                 assert urls.count(reader) == 1, (profile, mode, obj)
                 assert urls.count(terminal) == 1, (profile, mode, obj)
-                assert len([url for url in urls if url.startswith(
-                    "https://player.example/assets/")]) <= 4, (profile, mode, obj)
+                assert len([url for url in urls if is_player_asset_url(url)]) <= 4, (profile, mode, obj)
                 assert obj["calls"][urls.index(terminal)]["redirect"] == "manual", obj
             elif mode == "fallback":
                 for expected in ("analytics-0.js", "vendor-1.js"):
