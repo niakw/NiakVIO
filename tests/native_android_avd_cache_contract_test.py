@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 ANDROID = (ROOT / ".github/workflows/native-mobile-android-reader.yml").read_text(encoding="utf-8")
@@ -10,6 +11,7 @@ prebuild = (ROOT / "scripts/prebuild_native_android_reader_suite.sh").read_text(
 tv_suite = (ROOT / "scripts/run_native_corpus_tv_suite.sh").read_text(encoding="utf-8")
 mobile_suite = (ROOT / "scripts/run_native_corpus_mobile_suite.sh").read_text(encoding="utf-8")
 ios_suite = (ROOT / "scripts/run_native_corpus_ios_suite.sh").read_text(encoding="utf-8")
+watcher = (ROOT / "scripts/watch_native_device_frontend.sh").read_text(encoding="utf-8")
 
 assert "avd-v6-${{ runner.os }}-tv-api31-android-tv-x86-tv_1080p" in TV
 assert "avd-v6-${{ runner.os }}-mobile-api35-google_apis-x86_64-pixel_2" in ANDROID
@@ -51,12 +53,16 @@ for suite in (tv_suite, mobile_suite):
     # Android Lab evidence must be visible while the single persistent AVD is
     # still executing, not dumped only after Gradle returns.
     assert 'live_logcat=true' in suite
-    # Producer and watcher receipts share one sanitized file. All late logcat
-    # bytes must APPEND, never reopen a prior offset and overwrite a real
-    # screenshot receipt that Brain has not ingested yet.
-    assert '> >(tee -a "$LOG") 2>&1 &' in suite
-    assert '> >(tee "$LOG") 2>&1 &' not in suite
-    assert '> >(tee "$FRONT_LOG") 2>&1 &' in suite
+    # Android logging must use owned direct-file background writers, not the
+    # retired process-substitution tee that kept emulator-runner stdout open.
+    # O_APPEND preserves late frontend receipts in the same log.
+    assert re.search(r'(?m)^\s*adb logcat -v brief .* >> "\$LOG" 2>&1 &$', suite)
+    assert re.search(r'(?m)^\s*bash "\$FRONTEND_WATCHER" (?:tv|mobile) .* > "\$FRONT_LOG" 2>&1 &$', suite)
+    assert 'LOGCAT_PID=$!' in suite and 'WATCH_PID=$!' in suite
+    assert 'kill "$LOGCAT_PID"' in suite and 'wait "$LOGCAT_PID"' in suite
+    assert 'kill "$WATCH_PID"' in suite and 'wait "$WATCH_PID"' in suite
+    assert 'cat "$FRONT_LOG" >> "$LOG"' in suite
+    assert '> >(tee' not in suite
     if 'adb logcat -d' in suite:
         # Live logcat remains the canonical stream; a single bounded
         # post-fixture dump is permitted only for transient PluginRuntime
@@ -70,14 +76,22 @@ for suite in (tv_suite, mobile_suite):
         assert '--client tv --provider "$TARGET_PROVIDER" --fixture "$fixture" >> "$LOG"' in suite
         assert 'raw_content_logged=false' in suite
 
-# The one-fixture fallbacks use the same canonical stream. A late capture
-# receipt must survive an asynchronous tee producer for ALL Android lanes.
+# One-fixture fallback uses precisely the same owned writer lifecycle.
 for suffix in ("tv", "mobile"):
     fallback = (ROOT / f"scripts/run_native_catalog_fallback_{suffix}.sh").read_text(
         encoding="utf-8"
     )
-    assert '> >(tee -a "$LOG") 2>&1 &' in fallback
-    assert '> >(tee "$LOG") 2>&1 &' not in fallback
+    assert re.search(r'(?m)^adb logcat -v brief .* >> "\$LOG" 2>&1 &$', fallback)
+    assert re.search(r'(?m)^bash "\$FRONTEND_WATCHER" (?:tv|mobile) .* > "\$FRONT_LOG" 2>&1 &$', fallback)
+    assert 'LOGCAT_PID=$!' in fallback and 'WATCH_PID=$!' in fallback
+    assert 'kill "$LOGCAT_PID"' in fallback and 'wait "$LOGCAT_PID"' in fallback
+    assert 'kill "$WATCH_PID"' in fallback and 'wait "$WATCH_PID"' in fallback
+    assert 'cat "$FRONT_LOG" >> "$LOG"' in fallback
+    assert '> >(tee' not in fallback
+# Watcher reads the selected log through an owned shell descriptor; no
+# detached tail follower may inherit runner stdout after Gradle completes.
+assert 'exec 3< "$BACKEND_LOG"' in watcher
+assert 'tail --follow' not in watcher
 
 # Demonstrate the data-loss mechanism, not only a string assertion: an old
 # file-offset writer destroys a late receipt, while append-mode always keeps it.
@@ -120,4 +134,4 @@ assert '\ncat "$LOG"\n' not in ios_suite
 assert "NuvioPlayerBridgeFactory" in (ROOT / "scripts/prepare_native_ios_reader_acceptance.py").read_text(encoding="utf-8")
 assert "PluginRepository.executeScraper" in (ROOT / "scripts/prepare_native_ios_reader_acceptance.py").read_text(encoding="utf-8")
 
-print("native platform persistence contract passed: android_tv_mobile_one_workflow=true tv_single_boot=true android_single_boot=true ios_simulator=true live_logs=true app_selection_gate=true")
+print("native platform persistence contract passed: android_tv_mobile_one_workflow=true tv_single_boot=true android_single_boot=true ios_simulator=true live_logs=true log_writer_fd_owned=true app_selection_gate=true")
