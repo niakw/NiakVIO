@@ -97,6 +97,20 @@ with tempfile.TemporaryDirectory() as tmp_raw:
         "subtitle_variant_matrix64=${b64(transport.subtitleVariantMatrix)}",
     ):
         assert required in tv_out, required
+    # Official upstream NuvioTV baselineprofile.NuvioUi.prepareHome already
+    # requires guest sign-in bypass before a TV playback journey. A fresh
+    # client otherwise stays on the QR/error screen while the instrumented
+    # provider worker records an unattributed zero. Observe real home state
+    # before any published-provider execution; never invent playback success.
+    assert "private fun prepareTvGuestSession(instrumentation: android.app.Instrumentation)" in tv_out
+    assert "private fun tvGuestHomeVisible(" in tv_out
+    assert 'val guestLabel = "Continue without account"' in tv_out
+    assert 'listOf("Essential", "Continue", "Profile 1")' in tv_out
+    assert "prepareTvGuestSession(instrumentation)" in tv_out
+    assert "FIELD_NATIVE_TV_ONBOARDING client=tv state=" in tv_out
+    assert "auth_still_visible=" in tv_out
+    assert "test_only=true provider_mutation_allowed=false playback_authority=false" in tv_out
+    assert "FIELD_NATIVE_TV_ONBOARDING client=mobile" not in tv_out
     assert "private fun sha256(value: String): String" in tv_out
     assert '.joinToString("") { "%02x".format(it.toInt() and 0xff) }' in tv_out
     assert "stream_sha256=${sha256(row.url)}" in tv_out
