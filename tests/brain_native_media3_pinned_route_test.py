@@ -31,9 +31,18 @@ ledger=json.loads((ROOT/"automation/brain-android-tv-emulator-history.json").rea
 observations=_provider_android_tv_emulator_observations(
     ledger,"purstream",current_bundle_sha256=digest,active_manifest_scopes=["manifest.json"]
 )
-matched=[row for row in observations if row.get("sourceRunId")=="49430900590"]
-assert len(matched)==1, "expected source-pinned official Purstream TV witness"
+# Brain retains one representative per causal signature within four slots.
+# The historical audio observer debt remains a source-pinned oracle even after
+# newer, genuinely improved Purstream UI runs; never pin a single old run ID.
+old_audio_runs={"49483091874","49447486947","49430900590"}
+matched=[row for row in observations if row.get("sourceRunId") in old_audio_runs
+         and row.get("nativeTvAudioUiObserverGap") is True]
+assert matched, "Brain dropped the source-pinned historical audio UI causal family"
 row=matched[0]
+original=next(x for x in ledger["rows"]
+              if x.get("nativeRunId")==row["sourceRunId"])
+assert original["providerArtifactSha256"]==digest
+assert original["sourceNiakvioSha"]==row["sourceNiakvioSha"]
 assert row["nativeTvAudioUiObserverGap"] is True, "upstream Brain lost attached Media3/UI causal fact"
 assert row["nativeExtractionPositiveObserved"] is True and "ready" in row["playerStates"]
 assert row["readerEvidenceComplete"] is False

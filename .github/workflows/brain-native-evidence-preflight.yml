@@ -90,6 +90,7 @@ on:
       - 'tests/native_tv_media3_track_observer_brain_test.cjs'
       - 'tests/native_tv_media3_track_ingest_test.py'
       - 'tests/brain_native_media3_pinned_route_test.py'
+      - 'tests/brain_native_subtitle_ui_pinned_route_test.py'
       - 'automation/brain-pinned-source.json'
       - 'brain-llm'
       - 'tests/native_tv_instrumentation_scope_test.py'
@@ -192,4 +193,5 @@ jobs:
           set -euo pipefail
           git submodule update --init --depth 1 brain-llm
           PYTHONPATH=brain-llm/src python3 tests/brain_native_media3_pinned_route_test.py
+          PYTHONPATH=brain-llm/src python3 tests/brain_native_subtitle_ui_pinned_route_test.py
           PYTHONPATH=brain-llm/src python3 tests/brain_native_media_identity_pinned_route_test.py
