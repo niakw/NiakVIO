@@ -2,6 +2,7 @@
 """Regenerate source-pinned difficulty notes; a score is never a proof gate."""
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -108,6 +109,16 @@ def rank(census: dict[str, Any], plan: dict[str, Any], handoff: dict[str, Any], 
         raise ValueError("census run/sha missing or invalid")
     if str(plan.get("sourceRunId") or "") != run or str(plan.get("sourceTriggerSha") or "").casefold() != sha:
         raise ValueError("batch/census provenance mismatch")
+    # A Census run identifier only pins the census and its batch plan. Repair
+    # handoff observations and proof evidence can be updated afterwards without
+    # changing that identifier. Bind the advisory snapshot to ALL four inputs,
+    # otherwise a valid fresh ranking looks like corrupted stale notes.
+    rank_input_digest = hashlib.sha256(
+        json.dumps(
+            {"census": census, "plan": plan, "handoff": handoff, "evidence": evidence},
+            ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
+    ).hexdigest()
     memory = handoff.get("providers") if isinstance(handoff.get("providers"), dict) else {}
     proofs = evidence.get("observations") if isinstance(evidence.get("observations"), dict) else {}
     groups: dict[str, list[str]] = {}
@@ -187,7 +198,8 @@ def rank(census: dict[str, Any], plan: dict[str, Any], handoff: dict[str, Any], 
     return {
         "schemaVersion": 1, "policy": "difficulty-estimate-only; never validation or mutation authority",
         "sourceCensusRunId": run, "sourceCensusSha": sha,
-        "sourceBatchPlanRunId": plan.get("sourceRunId"), "providerCount": len(rows),
+        "sourceBatchPlanRunId": plan.get("sourceRunId"),
+        "sourceRankInputsSha256": rank_input_digest, "providerCount": len(rows),
         "testedThisRunCount": sum(row["testedThisRun"] for row in rows),
         "historicalFullOkCount": sum(row["status"] == "FULL OK" for row in rows),
         "certifiedNewRepairCount": 0, "bandCounts": bands,

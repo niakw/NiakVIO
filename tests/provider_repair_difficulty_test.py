@@ -48,12 +48,27 @@ good = mod.rank(base_census, base_plan,
 assert good["historicalRepairObservations"] == 500
 assert good["difficulty"] >= test_row["difficulty"]
 
+# Distinguish an independently updated handoff/proof ledger from an
+# inconsistent snapshot on the EXACT SAME ranking inputs. This guards
+# against a Fast Repair preflight failure after unrelated census commits.
+with_same_inputs = mod.rank(base_census, base_plan, {}, {})
+recomputed = mod.rank(base_census, base_plan, {}, {})
+assert with_same_inputs["sourceRankInputsSha256"] == recomputed["sourceRankInputsSha256"]
+changed_handoff = mod.rank(base_census, base_plan, {"providers": {"demo": {"repairObservations": 500}}}, {})
+assert changed_handoff["sourceCensusRunId"] == with_same_inputs["sourceCensusRunId"]
+assert changed_handoff["sourceCensusSha"] == with_same_inputs["sourceCensusSha"]
+assert changed_handoff["sourceRankInputsSha256"] != with_same_inputs["sourceRankInputsSha256"]
+changed_evidence = mod.rank(base_census, base_plan, {}, {"observations": {"demo": {"kind": "cross_client_divergence"}}})
+assert changed_evidence["sourceRankInputsSha256"] != with_same_inputs["sourceRankInputsSha256"]
+assert changed_evidence["productionMutationAuthority"] is False
+assert changed_evidence["certifiedNewRepairCount"] == 0
 snapshot = load("automation/provider-repair-difficulty-latest.json")
 # A census may commit asynchronously after this particular code SHA.
 # Fast Repair correctly falls back to fresh census scoring until the next
 # sharded-census regeneration; stale note artifacts may not grant authority.
 same_source=(snapshot["sourceCensusRunId"]==data["sourceCensusRunId"]
-             and snapshot["sourceCensusSha"]==data["sourceCensusSha"])
+             and snapshot["sourceCensusSha"]==data["sourceCensusSha"]
+             and snapshot.get("sourceRankInputsSha256") == data["sourceRankInputsSha256"])
 if same_source:
     assert snapshot["providerCount"] == data["providerCount"]
     assert snapshot["quickQualificationCohort"] == data["quickQualificationCohort"]
