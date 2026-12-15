@@ -31,9 +31,12 @@ LOG="${WORKSPACE}/mobile-native-corpus-${FIXTURE}.log"
 mkdir -p "$FRONT_DIR"
 rm -f "$FRONT_LOG" "$LOG"
 adb logcat -c || true
-adb logcat -v brief -s NiakvioCorpus:I NiakvioEvidence:I '*:S' > >(tee -a "$LOG") 2>&1 &
+ # Direct O_APPEND sinks preserve exact sanitized log evidence while ensuring
+ # child loggers cannot inherit emulator-runner stdout through an orphan tee.
+ # Watchers read the same live log; stop/wait their owned PIDs before analysis.
+adb logcat -v brief -s NiakvioCorpus:I NiakvioEvidence:I '*:S' >> "$LOG" 2>&1 &
 LOGCAT_PID=$!
-bash "$FRONTEND_WATCHER" mobile "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG" > >(tee "$FRONT_LOG") 2>&1 &
+bash "$FRONTEND_WATCHER" mobile "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG" > "$FRONT_LOG" 2>&1 &
 WATCH_PID=$!
 RUNTIME_STATUS=0
 "$MOBILE_ROOT/gradlew" -p "$MOBILE_ROOT" ":composeApp:$MOBILE_TASK" -Pnuvio.android.distribution=full --console=plain || RUNTIME_STATUS=$?
