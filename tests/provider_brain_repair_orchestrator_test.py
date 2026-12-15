@@ -401,6 +401,54 @@ with tempfile.TemporaryDirectory() as tmp:
             assert rejected is baseline,(changes,rejected)
 
 
+        # Real #49509685019: a ten-provider, one-wave *explicit* Fast
+        # cohort previously observed only seven because untrusted siblings
+        # were omitted by the representative-only family frontier. Every
+        # requested member must now receive an independent first-wave probe.
+        # This is NOT a learned strategy transfer or playback claim.
+        requested_ten=[f"explicit-{i}" for i in range(10)]
+        representative_only={
+            "providers":[requested_ten[0],requested_ten[5]],
+            "deferred":[name for name in requested_ten
+                        if name not in {requested_ten[0],requested_ten[5]}],
+            "frontierFamilies":["family-a","family-b"],
+            "fanoutFamilies":[],
+            "pinnedFamilies":[],
+        }
+        expanded=mod.pack_explicit_single_wave_cohort(
+            representative_only, requested_ten, list(reversed(requested_ten)),
+            wave=1,max_waves=1,strict_wave_cap=True,batch_size=48,
+        )
+        assert len(expanded["providers"])==10,expanded
+        assert set(expanded["providers"])==set(requested_ten),expanded
+        assert expanded["providers"][:2]==representative_only["providers"],expanded
+        assert expanded["deferred"]==[],expanded
+        assert expanded["singleWaveIndependentCoverage"] is True,expanded
+        assert expanded["fanoutFamilies"]==[],expanded
+        assert expanded["explicitCohortPacked"] is True,expanded
+        for changes in (
+            {"wave":2}, {"max_waves":2}, {"strict_wave_cap":False},
+            {"batch_size":4},
+            {"requested":requested_ten[:-1]},
+            {"remaining":requested_ten+["eleventh"]},
+            {"remaining":requested_ten+["eleventh"],
+             "requested":requested_ten+["eleventh"]},
+        ):
+            kwargs={"wave":1,"max_waves":1,
+                    "strict_wave_cap":True,"batch_size":48}
+            kwargs.update({k:v for k,v in changes.items()
+                           if k not in {"remaining","requested"}})
+            rejected=mod.pack_explicit_single_wave_cohort(
+                representative_only,
+                changes.get("remaining",requested_ten),
+                changes.get("requested",requested_ten),**kwargs,
+            )
+            assert rejected is representative_only,(changes,rejected)
+        assert orchestrator_source.count(
+            "frontier = pack_explicit_single_wave_cohort("
+        )==1
+
+
 
         trusted={
             "runtime_repair":{"learned_skills":{
