@@ -311,7 +311,11 @@ jobs:
       max-parallel: 2
       matrix: ${{ fromJSON(needs.resolve.outputs.targets) }}
     runs-on: ${{ matrix.device == 'desktop' && 'macos-15' || 'ubuntu-latest' }}
-    timeout-minutes: 220
+    # A single-provider, exact-fixture official-TV test normally finishes
+    # Gradle in ~12-14 minutes. Never burn a 220-minute runner again because
+    # an emulator/logging child retains stdout after its evidence was saved.
+    # Wider corpus and desktop/mobile remain on their previous 220m budget.
+    timeout-minutes: ${{ matrix.device == 'tv' && matrix.provider != 'declared-type' && matrix.fixture != 'all' && 55 || 220 }}
     env:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
