@@ -143,7 +143,10 @@ for path in (
     c = "mobile" if "mobile" in path.name else "tv"
     expected = f'bash "$FRONTEND_WATCHER" {c} "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG"'
     assert path.read_text(encoding="utf-8").count(expected) == 1
-assert 'SOURCE=(tail -n +1 --follow=name --retry --sleep-interval=0.1 -- "$BACKEND_LOG")' in WATCHER.read_text(encoding="utf-8")
+watcher_source = WATCHER.read_text(encoding="utf-8")
+assert 'exec 3< "$BACKEND_LOG"' in watcher_source
+assert 'if IFS= read -r line <&3; then' in watcher_source
+assert 'SOURCE=(tail -n +1 --follow=name' not in watcher_source
 
 with tempfile.TemporaryDirectory() as td:
     root = Path(td)
