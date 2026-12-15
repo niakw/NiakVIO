@@ -518,8 +518,12 @@ def targeted_learning_synthesis_census(
         if "waf" in issue or "challenge" in issue:
             continue
         extra.add(provider)
+    # Do not let 600–1000 unrelated Repair providers consume the first
+    # max_rows synthetic slots before a small, explicit Learning cohort.
+    # This is an ephemeral source-pinned planning view, not a queue mutation.
     queue={
-        canon(raw) for raw in census.get("repairQueue") or [] if canon(raw)
+        canon(raw) for raw in census.get("repairQueue") or []
+        if canon(raw) and canon(raw) in selected
     }
     return {**census,"repairQueue":sorted(queue | extra)}
 
