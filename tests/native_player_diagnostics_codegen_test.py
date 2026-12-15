@@ -111,6 +111,12 @@ assert 'player.setTrackSelectionParameters(' not in tv
 assert 'ExoPlayer.Builder' not in tv
 assert "track.contentDescription" in tv
 assert "findTvControlButton" in tv
+assert 'clickTvControlSameLabel(device, label, button, "audio")' in tv
+assert 'clickTvControlSameLabel(device, controlLabel, button, "subtitle")' in tv
+assert 'if (titleVisible) device.pressBack()' in tv
+assert 'if (overlayConfirmed) device.pressBack()' in tv
+assert '!titleVisible -> "overlay_unconfirmed"' in tv
+assert '!overlayConfirmed -> "overlay_unconfirmed"' in tv
 assert "visibleTvLanguageNodes" in tv
 assert 'By.text(java.util.regex.Pattern.compile(".+"))' in tv
 assert "maxOf(radioRows.size, languages.size)" in tv

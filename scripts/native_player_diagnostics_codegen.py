@@ -158,6 +158,26 @@ TV_HELPERS = PROBE_MODEL + r'''
         return device.wait(Until.findObject(By.desc(label)), 2500L)
     }
 
+    // The playing Compose UI may recompose between finding and clicking a
+    // control. Retry one time by the SAME accessibility description only.
+    private fun clickTvControlSameLabel(
+        device: UiDevice,
+        label: String,
+        initial: androidx.test.uiautomator.UiObject2,
+        observer: String,
+    ) {
+        try {
+            initial.click()
+        } catch (error: Throwable) {
+            if (error.javaClass.simpleName != "StaleObjectException") throw error
+            val refreshed = device.wait(Until.findObject(By.desc(label)), 600L)
+                ?: throw error
+            refreshed.click()
+            android.util.Log.i("NiakvioCorpus",
+                "FIELD_NATIVE_TV_TRACK_UI observer=${observer} state=control-click-retried proof_authority=false")
+        }
+    }
+
     private fun visibleTvLanguageNodes(
         device: UiDevice,
     ): List<Pair<String, androidx.test.uiautomator.UiObject2>> {
@@ -187,7 +207,7 @@ TV_HELPERS = PROBE_MODEL + r'''
                 return TvAudioTrackProbe()
             }
             stage = "open-overlay"
-            button.click()
+            clickTvControlSameLabel(device, label, button, "audio")
             stage = "await-overlay"
             device.waitForIdle()
             device.wait(Until.hasObject(By.clazz("android.widget.RadioButton")), 1200L)
@@ -216,17 +236,22 @@ TV_HELPERS = PROBE_MODEL + r'''
             stage = "observe-overlay"
             val titleVisible = device.hasObject(By.text(context.getString(R.string.audio_dialog_title)))
             val defaultVisible = device.hasObject(By.text(context.getString(R.string.audio_lang_default)))
+            // A failed overlay click must not borrow unrelated TV text/radio
+            // rows or navigate back out of the production player.
             val state = when {
+                !titleVisible -> "overlay_unconfirmed"
                 count > 0 -> "rows_observed"
-                titleVisible && defaultVisible -> "ui_default_only"
-                titleVisible -> "empty_after_click"
-                else -> "overlay_unconfirmed"
+                defaultVisible -> "ui_default_only"
+                else -> "empty_after_click"
             }
             android.util.Log.i("NiakvioCorpus",
                 "FIELD_NATIVE_TV_TRACK_UI observer=audio state=${state} title_visible=${titleVisible} default_visible=${defaultVisible} radio_rows=${radioRows.size.coerceAtMost(128)} language_rows=${languages.size.coerceAtMost(128)} proof_authority=false")
             stage = "close-overlay"
-            device.pressBack()
-            TvAudioTrackProbe(count, languages.joinToString(","))
+            if (titleVisible) device.pressBack()
+            TvAudioTrackProbe(
+                if (titleVisible) count else 0,
+                if (titleVisible) languages.joinToString(",") else "",
+            )
         } catch (error: Throwable) {
             val cause = when (error.javaClass.simpleName) {
                 "StaleObjectException" -> "stale-ui-object"
@@ -261,7 +286,7 @@ TV_HELPERS = PROBE_MODEL + r'''
                 return TvSubtitleTrackProbe()
             }
             stage = "open-overlay"
-            button.click()
+            clickTvControlSameLabel(device, controlLabel, button, "subtitle")
             stage = "await-overlay"
             device.waitForIdle()
             val builtIn = context.getString(R.string.subtitle_built_in)
@@ -297,14 +322,20 @@ TV_HELPERS = PROBE_MODEL + r'''
             }
             stage = "observe-source-rows"
             val languages = visibleLanguages.map { it.first }.distinct()
+            val overlayConfirmed = internalNodes.isNotEmpty() || languages.isNotEmpty()
+            val state = when {
+                !overlayConfirmed -> "overlay_unconfirmed"
+                internalNodes.isNotEmpty() -> "source_rows_observed"
+                else -> "source_rows_absent"
+            }
             android.util.Log.i("NiakvioCorpus",
-                "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=${if (internalNodes.isNotEmpty()) "source_rows_observed" else "source_rows_absent"} source_rows=${internalNodes.size.coerceAtMost(128)} language_rows=${languages.size.coerceAtMost(128)} proof_authority=false")
+                "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=${state} source_rows=${internalNodes.size.coerceAtMost(128)} language_rows=${languages.size.coerceAtMost(128)} proof_authority=false")
             stage = "close-overlay"
-            device.pressBack()
+            if (overlayConfirmed) device.pressBack()
             TvSubtitleTrackProbe(
-                count = internalNodes.size,
-                languages = languages.joinToString(","),
-                labels = languages.joinToString(" | "),
+                count = if (overlayConfirmed) internalNodes.size else -1,
+                languages = if (overlayConfirmed) languages.joinToString(",") else "",
+                labels = if (overlayConfirmed) languages.joinToString(" | ") else "",
             )
         } catch (error: Throwable) {
             val cause = when (error.javaClass.simpleName) {
