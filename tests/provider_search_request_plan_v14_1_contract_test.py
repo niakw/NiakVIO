@@ -38,13 +38,20 @@ for marker in (
 # URL-origin and detail eligibility must remain upstream of V14.1 scoring. V15
 # may pass the current search-response base into the same origin gate; the
 # property matters, not the exact callback spelling.
-score_at = base.index("_spv14LabelScoreForUrl(html, base, url, meta, mediaType, season)")
+# Scope the order assertion to the actual V4 detail pipeline. V37 invokes the
+# same label scorer inside a separate helper; a global first-occurrence search
+# incorrectly interprets that helper declaration as runtime scoring order.
+details_start = base.index("function _spv4HtmlDetails(")
+details_end = base.index("function _spv4JsonRows(", details_start)
+details = base[details_start:details_end]
+score_at = details.index("_spv14LabelScoreForUrl(html, base, url, meta, mediaType, season)")
 origin_candidates = [
-    base.find(".filter(_spv4SameProviderOrigin)"),
-    base.find(".filter(url => _spv4SameProviderOrigin(url, base))"),
+    details.find(".filter(_spv4SameProviderOrigin)"),
+    details.find(".filter(url => _spv4SameProviderOrigin(url, base))"),
 ]
 origin_candidates = [value for value in origin_candidates if value >= 0]
 assert origin_candidates and min(origin_candidates) < score_at
-assert base.index(".filter(_spv7DetailUrlEligible)") < score_at
+assert details.index(".filter(_spv7DetailUrlEligible)") < score_at
+assert details.index("_spv37CatalogueTitleCorrelated(url, html, base, meta, mediaType, season)") < score_at
 
 print("provider search request plan v14.1 contract passed")

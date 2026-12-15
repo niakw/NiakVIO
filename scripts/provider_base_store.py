@@ -4692,6 +4692,9 @@ function _spv15ArticleDetails(html, base, meta, mediaType, season) {
     while ((link = hrefRe.exec(block)) !== null) {
       const url = _spv17CurrentResponseUrl(link[2], base);
       if (!url || !_spv4SameProviderOrigin(url, base) || !_spv7DetailUrlEligible(url)) continue;
+      // A correlated article body cannot lend its identity to unrelated links.
+      // Apply the same independent path/own-anchor identity gate as V37 rows.
+      if (!_spv37CatalogueTitleCorrelated(url, block, base, meta, mediaType, season)) continue;
       const attrs = _text(link[1]) + " " + _text(link[3]);
       const bookmark = /\brel\s*=\s*["'][^"']*\bbookmark\b/i.test(attrs);
       const urlScore = _spv4UrlScore(url, meta, mediaType, season);

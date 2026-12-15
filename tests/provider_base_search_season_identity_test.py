@@ -65,7 +65,18 @@ const otherSeason=details([
 // Existing season mismatch gate remains a separate score/matching operation;
 // the important invariant is that same-season unrelated title is rejected.
 if(otherSeason.some(url=>url.includes('or-de-lui')))throw Error('other-series still accepted');
-console.log('FIELD_PROVIDER_BASE_TITLE_BEFORE_SEASON title_anchored=true id_label_anchored=true same_season_wrong_rejected=3 category_rejected=true movie_parity=true native_playback=false publication=false');
+// V15 article bridge used to bypass the V37 filter: a matching article body
+// could lend identity to an unrelated same-season anchor.
+sandbox.__articleHtml='<article><h2>Le Jeu de la dame</h2>'+
+ '<a href="/or-de-lui-saison-1-complete/">Or de lui Saison 1</a>'+
+ '<a href="/post/87739">Le Jeu de la dame</a></article>';
+const article=vm.runInContext('_spv4HtmlDetails(__articleHtml,"https://catalogue.example/?s=x",{title:"The Queen\'s Gambit",aliases:["Le Jeu de la dame"],year:2020},"tv",1)',sandbox,{timeout:5000});
+if(article.some(url=>url.includes('or-de-lui')))throw Error('article bridge relayed unrelated show: '+JSON.stringify(article));
+if(!article.some(url=>url.includes('/post/87739')))throw Error('article bridge dropped source-correlated good detail '+JSON.stringify(article));
+sandbox.__articleHtml='<article><h2>Le Jeu de la dame</h2><a rel="bookmark" href="/genese-saison-1/">Genèse saison 1</a></article>';
+const articleWrongOnly=vm.runInContext('_spv4HtmlDetails(__articleHtml,"https://catalogue.example/?s=x",{title:"The Queen\'s Gambit",aliases:["Le Jeu de la dame"],year:2020},"tv",1)',sandbox,{timeout:5000});
+if(articleWrongOnly.length)throw Error('article bookmark borrowed title from article heading: '+JSON.stringify(articleWrongOnly));
+console.log('FIELD_PROVIDER_BASE_TITLE_BEFORE_SEASON title_anchored=true id_label_anchored=true same_season_wrong_rejected=3 category_rejected=true movie_parity=true article_wrong_rejected=true native_playback=false publication=false');
 """
 with tempfile.TemporaryDirectory() as td:
     folder=Path(td)
