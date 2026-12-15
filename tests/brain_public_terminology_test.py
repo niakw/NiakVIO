@@ -13,9 +13,20 @@ AUTHORITATIVE = [
     ROOT / "PROVIDER_FAMILY_ARCHITECTURE.md",
     ROOT / "docs" / "BRAIN_REPAIR_EXECUTION_ROADMAP.md",
 ]
-for path in AUTHORITATIVE:
+def assert_neutral_public_wording(path: Path) -> str:
+    """Fail with the exact source line, never leak content from project memory."""
     text = path.read_text(encoding="utf-8")
-    assert not re.search(r"\bLego(?:s)?\b", text, re.IGNORECASE), path
+    pattern = re.compile(r"\bLego(?:s)?\b", re.IGNORECASE)
+    for line_no, line in enumerate(text.splitlines(), 1):
+        if pattern.search(line):
+            raise AssertionError(
+                f"{path.relative_to(ROOT)}:{line_no}: use neutral Bloc terminology"
+            )
+    return text
+
+
+for path in AUTHORITATIVE:
+    text = assert_neutral_public_wording(path)
     assert "Bloc" in text or "bloc" in text, path
 
 ADDITIONAL_PUBLIC = [
@@ -23,7 +34,6 @@ ADDITIONAL_PUBLIC = [
     ROOT / "automation" / "provider-v3-architecture.json",
 ]
 for path in ADDITIONAL_PUBLIC:
-    text = path.read_text(encoding="utf-8")
-    assert not re.search(r"\bLego(?:s)?\b", text, re.IGNORECASE), path
+    assert_neutral_public_wording(path)
 
 print("FIELD_BRAIN_PUBLIC_TERMINOLOGY neutral_bloc=true brand_term=false")
