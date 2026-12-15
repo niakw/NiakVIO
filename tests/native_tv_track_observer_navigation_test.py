@@ -32,7 +32,7 @@ assert audio.count("device.pressBack()") == 1
 assert "if (titleVisible) device.pressBack()" in audio
 assert 'if (titleVisible) count else 0' in audio
 assert 'if (titleVisible) languages.joinToString(",") else ""' in audio
-assert 'if (!titleVisible) -> "overlay_unconfirmed"' in audio
+assert '!titleVisible -> "overlay_unconfirmed"' in audio
 assert audio.index('!titleVisible -> "overlay_unconfirmed"') < audio.index('count > 0 -> "rows_observed"')
 assert 'clickTvControlSameLabel(device, label, button, "audio")' in audio
 
