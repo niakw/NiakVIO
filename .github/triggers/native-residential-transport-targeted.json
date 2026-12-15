@@ -3,13 +3,13 @@
   "requestedAt": "2026-12-15",
   "device": "tv",
   "targetProviders": [
-    "mugiwarastream"
+    "purstream"
   ],
-  "targetFixture": "health-anime-95479-s1e1",
+  "targetFixture": "health-tv-1396-s1e1",
   "residentialExit": false,
-  "reason": "Source-pinned official NuvioTV Android TV: published Global Mugiwarastream on Jujutsu Kaisen S01E01. Independent candidate 6b563ff4 produced two official native streams and live 1920x1080 PixelCopy but published JS differs and identity join failed. This run must execute the PUBLISHED manifest bytes, not replay candidate. Qualify runtime, HLS terminal, exact episode identity and UI tracks while validating newly isolated genuine CORPUS_END screenshot witness; no provider mutations or relaxation of identity.",
-  "requestVersion": 96,
-  "retryCause": "New harness mechanism (scripts/watch_native_corpus_end.sh), source-pinned and fake-receipt resistant, passed Brain Native Evidence Preflight #49435231539 on code 03ece3f80d731043cf597f8f4bc0008ed9aff8d9. Independent Provider Non-Regression Gate #49435214242 succeeded. This is the first published-only Android TV baseline for Mugiwarastream after candidate 6b563ff4; not an identical Purstream rerun. No claim of repaired provider until terminal exact media, audio/subtitles and native playback are proved.",
+  "reason": "Exact source-pinned official NuvioTV published Purstream Breaking Bad S01E01 regression versus three independent previously executed official-TV runs #49411212771/#49426679600/#49430900590: same published JS SHA256 4c294ec8..., native player READY + 720p PixelCopy + HLS child playlist + Node/native final-media hash match, but audio UI overlay_unconfirmed and subtitle stale-ui-object at open-overlay. New source-owned TV instrumentation fixes unconfirmed overlay Back-navigation and same-control stale retry, retains fail-closed Media3/identity/track guards and real corpus-end capture; test this different harness on PUBLISHED current Global bytes, not candidate or fixtures, with no production reader/client changes.",
+  "requestVersion": 97,
+  "retryCause": "Different causal mechanism: new scripts/native_player_diagnostics_codegen.py conditional UI-menu close and bounded exact-label retry, BRAIN Native Evidence Preflight #49447094825 SUCCESS (mock codegen) and Provider Non-Regression Gate #49446963259 SUCCESS. Must prove on CURRENT official client native runtime and published exact Purstream bytes. Do not equate reported HLS audio tracks with UI selection, and do not infer correct episode identity from READY/720p/URL.",
   "candidateRematerialize": false,
   "candidateRequiredMarker": "",
   "provider": "",
