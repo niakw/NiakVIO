@@ -480,6 +480,49 @@ def public_row(raw:dict[str,Any])->dict[str,Any]:
     return row
 
 
+def targeted_learning_synthesis_census(
+    census:dict[str,Any],
+    providers:list[str],
+)->dict[str,Any]:
+    """Permit only explicitly requested, currently classified Learning debt.
+
+    The canonical Repair queue is a scheduling lane, not the entire Brain
+    hypothesis scope. Learning-only CHAIN/ROUTE/LOOKUP cases must be able to
+    rotate an executed rejected Qwen fingerprint into another sandbox executor.
+    Never mutate the persisted queue or grant provider/publication authority.
+    Disabled, healthy, WAF-only and harness/environment cases stay excluded.
+    """
+    rows={
+        canon(row.get("provider")):row
+        for row in census.get("providers") or []
+        if isinstance(row,dict) and canon(row.get("provider"))
+    }
+    selected={
+        canon(raw) for raw in providers if canon(raw)
+    }
+    extra=set()
+    blocked_statuses={
+        "DISABLED","FULL OK","PARTIAL OK","HARNESS MISMATCH",
+        "HARNESS/ENV BLOCKED","PROVIDER NETWORK BLOCKED",
+    }
+    for provider in selected:
+        row=rows.get(provider)
+        if not isinstance(row,dict) or row.get("brainCheckRequired") is not True:
+            continue
+        if str(row.get("status") or "").strip().upper() in blocked_statuses:
+            continue
+        if str(row.get("authorityAction") or "").strip().upper() == "KEEP_DISABLED":
+            continue
+        issue=str(row.get("dominantIssue") or "").casefold()
+        if "waf" in issue or "challenge" in issue:
+            continue
+        extra.add(provider)
+    queue={
+        canon(raw) for raw in census.get("repairQueue") or [] if canon(raw)
+    }
+    return {**census,"repairQueue":sorted(queue | extra)}
+
+
 def fill(
     payload:dict[str,Any],
     *,
@@ -510,7 +553,10 @@ def fill(
         for row in rows
     }
 
-    synthesized=synthesize_rows(census=census,memory=memory,current_sha=current_sha,max_rows=128)
+    synthesized=synthesize_rows(
+        census=targeted_learning_synthesis_census(census,wanted),
+        memory=memory,current_sha=current_sha,max_rows=128,
+    )
     by_provider={}
     for raw in synthesized:
         if not isinstance(raw,dict):
@@ -557,8 +603,12 @@ def exhaustion_report(
         provider=canon(raw)
         if provider and provider not in seen:
             seen.add(provider);wanted.append(provider)
-    repair_queue={canon(x) for x in census.get("repairQueue") or [] if canon(x)}
-    synthesized=synthesize_rows(census=census,memory=memory,current_sha=current_sha,max_rows=128)
+    learning_scope=targeted_learning_synthesis_census(census,wanted)
+    repair_queue={canon(x) for x in learning_scope.get("repairQueue") or [] if canon(x)}
+    synthesized=synthesize_rows(
+        census=targeted_learning_synthesis_census(census,wanted),
+        memory=memory,current_sha=current_sha,max_rows=128,
+    )
     synthesized_providers={
         canon(row.get("providerId"))
         for row in synthesized
