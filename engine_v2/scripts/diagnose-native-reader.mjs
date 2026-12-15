@@ -1244,7 +1244,7 @@ if (logPaths.length === 1) {
         || row.proofAuthority !== false
         || row.publicationAuthority !== false
         || row.providerJsMutationAllowed !== false) continue;
-    const prefix = [row.client, row.fixture, row.provider].join('\\0') + '\\0';
+    const prefix = [row.client, row.fixture, row.provider].join('\0') + '\0';
     const routes = [...nativeQuickJsZeroRoutes].filter(key => key.startsWith(prefix));
     if (routes.length !== 1) continue;
     nativeNodePositiveNativeZeroKeys.add(routes[0]);
