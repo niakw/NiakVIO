@@ -2,9 +2,10 @@
   "acceptanceBasis": "aggregate-operational-state-including-carried-evidence",
   "acceptanceReached": false,
   "acceptanceTarget": 74,
-  "acceptedPlayableProviderCount": 2,
+  "acceptedPlayableProviderCount": 3,
   "acceptedPlayableProviders": [
     "kurage",
+    "moviebox",
     "zone-streaming"
   ],
   "brainQueue": [
@@ -84,21 +85,21 @@
     "webflix"
   ],
   "debugStageCounts": {
-    "provider_network_exception": 16,
-    "provider_network_http_error": 21,
-    "provider_network_zero_result": 76,
-    "provider_returned_streams": 2,
-    "provider_returned_wrong_content": 1,
-    "provider_waf_challenge": 50,
-    "timeout": 16
+    "provider_network_exception": 14,
+    "provider_network_http_error": 23,
+    "provider_network_zero_result": 71,
+    "provider_returned_streams": 4,
+    "provider_returned_wrong_content": 2,
+    "provider_waf_challenge": 51,
+    "timeout": 17
   },
   "debugStageProviders": {
     "provider_network_exception": [
       "animekai",
       "cinemabz",
       "emnexmovies",
+      "french-manga",
       "kidraz",
-      "rivestream-ru",
       "videasy",
       "vidlove",
       "voiranime"
@@ -108,10 +109,11 @@
       "anime-ultime",
       "coflix",
       "documentary-area",
-      "french-manga",
       "kehflix",
       "moiflix",
       "movieshunt",
+      "persianstremio",
+      "rarefilmm",
       "skstream",
       "vidfast",
       "voiranime-rip",
@@ -126,9 +128,9 @@
       "animesama-co",
       "animesultra",
       "animevostfr",
+      "boredflix",
       "corsflix",
       "fawesome",
-      "film-a-revoir",
       "flixer",
       "frembed",
       "frenchstream",
@@ -137,7 +139,6 @@
       "kidraz",
       "latestmovies",
       "moviebite",
-      "moviebox",
       "movix-fr",
       "nakios",
       "neko-sama",
@@ -145,11 +146,9 @@
       "neonflix",
       "overlook",
       "papadustream",
-      "persianstremio",
       "playimdb",
       "primewire",
       "pstream",
-      "rarefilmm",
       "shuttletv",
       "skstream",
       "vidlink",
@@ -160,9 +159,11 @@
     ],
     "provider_returned_streams": [
       "kurage",
+      "moviebox",
       "zone-streaming"
     ],
     "provider_returned_wrong_content": [
+      "nakios",
       "wookafr"
     ],
     "provider_waf_challenge": [
@@ -172,11 +173,13 @@
       "animeonsen",
       "animesalt",
       "arrowtv",
+      "boredflix",
       "chillflix",
       "cinegram",
       "cinetimes",
       "dulourd",
       "fexini",
+      "film-a-revoir",
       "flemmix",
       "franime",
       "french-anime",
@@ -192,8 +195,7 @@
       "voirserie",
       "vostfree",
       "watch-cartoon-online",
-      "waveanime",
-      "zone-streaming"
+      "waveanime"
     ],
     "timeout": [
       "anidb",
@@ -203,8 +205,8 @@
       "flixhq",
       "hianime",
       "movix-fr",
-      "nakios",
       "reanime-to",
+      "rivestream-ru",
       "vuflix",
       "zone-streaming"
     ]
@@ -244,13 +246,13 @@
   ],
   "providerCount": 98,
   "rawMinusStateTestedCount": 12,
-  "runId": 49523398902,
+  "runId": 49524321767,
   "schemaVersion": 3,
   "scope": "merged-shards",
   "stateTestedProviderCount": 80,
   "statusCounts": {
     "CANDIDATE OK": 1,
-    "CHAIN REACHED": 22,
+    "CHAIN REACHED": 21,
     "DISABLED": 26,
     "FULL OK": 5,
     "HARNESS MISMATCH": 11,
@@ -258,18 +260,22 @@
     "NO PROOF": 21,
     "PARTIAL OK": 1,
     "PROOF REFRESH REQUIRED": 1,
+    "PROVIDER JS BROKEN": 1,
     "PROVIDER NETWORK BLOCKED": 2,
     "REGRESSION PROVIDER": 2,
     "ROUTE PROVEN": 5
   },
   "testedProviderCount": 92,
-  "triggerSha": "be3932566572d81cc9e2e7173e1703e4ad39d747",
+  "triggerSha": "8873f2ed668aceb5f2d3c1346ad6fe19d05f0cbf",
   "verifiedOutsideStateProviders": [],
-  "verifiedProviderCount": 0,
-  "verifiedProviders": [],
+  "verifiedProviderCount": 1,
+  "verifiedProviders": [
+    "moviebox"
+  ],
   "verifiedWithoutStateTestMarkerProviders": [],
-  "wrongContentProviderCount": 1,
+  "wrongContentProviderCount": 2,
   "wrongContentProviders": [
+    "nakios",
     "wookafr"
   ]
 }
