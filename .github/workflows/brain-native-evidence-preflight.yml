@@ -92,6 +92,8 @@ on:
       - 'automation/brain-pinned-source.json'
       - 'brain-llm'
       - 'tests/native_tv_instrumentation_scope_test.py'
+      - 'scripts/select_native_brain_learning_handoff.py'
+      - 'tests/native_tv_learning_handoff_gate_test.py'
       - 'tests/native_evidence_codegen_pipeline_test.py'
       - 'tests/native_residential_transport_targeted_workflow_test.py'
       - 'tests/native_provider_worker_context_differential.test.cjs'
@@ -145,6 +147,8 @@ jobs:
           python3 tests/native_node_witness_schedule_test.py
           python3 tests/native_node_witness_real_providers_test.py
           python3 tests/brain_android_tv_candidate_dispatch_workflow_test.py
+          python3 -m py_compile scripts/select_native_brain_learning_handoff.py
+          python3 tests/native_tv_learning_handoff_gate_test.py
           python3 tests/native_source_family_candidate_history_test.py
           python3 tests/native_providerbase_feedback_recovery_test.py
           python3 tests/native_providerbase_qualified_candidate_history_test.py
