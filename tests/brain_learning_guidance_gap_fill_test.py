@@ -213,7 +213,9 @@ assert report["exhaustedProviders"]==[],report
 # hypothesis. Deterministic synthesis supplies the other three only; do not
 # stack redundant hypotheses for a covered provider and waste a Learning slot.
 qwen_row=next(row for row in learning_filled["rows"] if row["providerId"]=="vidlink")
-qwen_row={**qwen_row,"profile":"external_player_script_request_bootstrap_v1",
+qwen_row={**qwen_row,
+          "strategy":"discover-api-from-current-page-and-bundles",
+          "profile":"search_contract_inference_v1",
           "experimentFingerprint":"a"*64}
 kept_qwen={**payload,"providerCount":1,"rows":[qwen_row]}
 mixed,mixed_added=mod.fill(
