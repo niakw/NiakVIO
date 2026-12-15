@@ -1,3 +1,10 @@
+## 2026-12-15 — Correction du test Bash validée ; native ciblé Purstream v95 déclenché
+
+- Premier `BRAIN - Native Evidence Preflight #49430041262` rouge **à cause du nouveau test** `native_tv_instrumentation_scope_test.py` : extraction incorrecte du sélecteur fallback à cause d'une indentation différente, entraînant l'exécution accidentelle du fragment Gradle dans le test. Aucune preuve de panne Android TV ni provider dans ce rouge.
+- Réparation du test sur `92e9d97bbff2dd730cbf6b64cea76a3d8f1c3565` : extraction robuste de la borne de commande `timeout` ; `BRAIN - Native Evidence Preflight #49430509962` **SUCCESS** avec `NATIVE_TV_INSTRUMENTATION_SCOPE_OK targeted_generated_class_only=true full_baseline_unchanged=true`, `Provider Non-Regression Gate #49430509950` **SUCCESS**. Toute l'instrumentation utilisateur NiakVIO reste présente, le runtime officiel inchangé.
+- Déclencheur natif v95 : provider **Purstream publié Global**, fixture `health-tv-1396-s1e1` (Breaking Bad S01E01), Android TV officiel, lecture et preuve Media3, sélection ciblée de `NiakvioNativeCorpusTvTest`. Nouveau SHA de ce trigger attendu dans les logs ; CI seule ne démontre ni l'usage runtime de la classe filtrée ni la lecture. Ne pas attribuer les anciennes campagnes non filtrées à la nouvelle source.
+- **État produit : 0 réparation native nouvellement certifiée**, identité et audio/sous-titres attendus. Aucune mutation provider, ProviderBase ou des quatre manifests.
+
 ## 2026-12-15 — Correctif causal du périmètre d'instrumentation native Android TV
 
 - **État réel** : les runs publiés Webflix VF #49417091465, Purstream Global #49411212771 et Purstream Global Media3 #49426679600 étaient tous encore à l'étape `Execute six works across every provider in isolated Android TV emulator` sans artefact de lecture disponible. Pas de preuve de réparation supplémentaire.
