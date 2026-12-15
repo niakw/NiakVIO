@@ -27,6 +27,10 @@ assert 'signature == b\'\\x89PNG\\r\\n\\x1a\\n\'' in exporter
 assert tv_suite.index("player-live-export.log") < tv_suite.index(":app:connectedFullDebugAndroidTest")
 assert tv_suite.index("FIELD_NATIVE_PLAYER_VISIBLE_ARTIFACT") < tv_suite.index("FIELD_NATIVE_EVIDENCE_INSTRUMENTED")
 assert "native-evidence/${{ matrix.device }}/**" in workflow
+# Native Purstream #49447486947 and Mugi #49435518896 finished their
+# official test but hung for hours in an emulator-runner stdout pipe. Keep
+# broad corpus budgets, cap only exact single-provider/fixture TV work.
+assert "timeout-minutes: ${{ matrix.device == 'tv' && matrix.provider != 'declared-type' && matrix.fixture != 'all' && 55 || 220 }}" in workflow
 
 
 required = (
