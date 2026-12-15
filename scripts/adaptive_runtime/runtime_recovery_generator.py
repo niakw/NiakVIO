@@ -269,10 +269,24 @@ async function externalPlayerScriptBootstrap(html,page){
    brainCausal("external_script_response_2xx");
    var type=r.headers&&typeof r.headers.get==="function"?s(r.headers.get("content-type")):"";
    var length=r.headers&&typeof r.headers.get==="function"?Number(r.headers.get("content-length")||0):0;
-   if(length>131072){brainCausal("external_script_length_rejected");continue}
    if(type&&!/(?:javascript|ecmascript|text\/plain)/i.test(type)){brainCausal("external_script_type_rejected");continue}
-   var code=await r.text();
-   if(typeof code!=="string"||code.length>131072){brainCausal("external_script_length_rejected");continue}
+   // Share the existing strictly verified 206-prefix reader with the next
+   // causal stage. An overlarge 200 body is NEVER mined unless the server
+   // independently honors Range with exact Content-Range and decoded bytes.
+   var code="";
+   if(length>131072){
+    code=await continuationRangedScriptPrefix(u,page,headers,a.signal);
+    if(!code){brainCausal("external_script_length_rejected");continue}
+    brainCausal("external_script_ranged_prefix_accepted");
+   }else{
+    code=await r.text();
+    if(typeof code!=="string"){brainCausal("external_script_length_rejected");continue}
+    if(code.length>131072){
+     code=await continuationRangedScriptPrefix(u,page,headers,a.signal);
+     if(!code){brainCausal("external_script_length_rejected");continue}
+     brainCausal("external_script_ranged_prefix_accepted");
+    }
+   }
    if(/^\s*<(?:!doctype|html)\b/i.test(code)){brainCausal("external_script_html_rejected");continue}
    brainCausal("external_script_code_accepted");
    var rows=bootstrapRows(code,page);

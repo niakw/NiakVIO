@@ -19,8 +19,8 @@ opts={"provider_name":"Synthetic","base_url":"https://provider.example","types":
 runner=r"""
 const vm=require('vm'),fs=require('fs');
 const source=fs.readFileSync(process.argv[2],'utf8'),calls=[],causal={},mode=process.argv[3]||'success';
-function response(url,type,body,status=200){
- const headers={get:key=>key.toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]};
+function response(url,type,body,status=200,extra={}){
+ const headers={get:key=>key.toLowerCase()==='content-type'?type:(extra[key.toLowerCase()]||null),getSetCookie:()=>[]};
  return {ok:status>=200&&status<300,status,url,headers,
  text:async()=>String(body),json:async()=>JSON.parse(String(body)),
  clone(){return response(url,type,body,status)}};
@@ -34,6 +34,15 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
    mode==='inline-module' ? `<html><script type="module">const decoy="import('/assets/decoy.js')";/* import "/assets/nope.js" */import { play } from "/assets/player.bundle.js"; import("https://evil.example/evil.js");</script></html>`
    : mode==='inline-decoy' ? `<html><script>const decoy="import('/assets/player.bundle.js')";/* import "/assets/player.bundle.js" */</script></html>`
    : '<html><script data-expr="1 > 0" src="/assets/player.bundle.js"></script><script src="https://evil.example/evil.js"></script></html>');
+  if(url==='https://player.example/assets/player.bundle.js'&&mode.startsWith('script-large-range')){
+   const script='const mediaRoute="/api/source";const e={post:function(){},get:function(){}};e.post(mediaRoute,{file:"fixture-id",episode:1});';
+   const range=init.headers&&init.headers.Range;
+   if(!range)return response(url,'application/javascript','',200,{'content-length':'200000'});
+   const chunk=script+' '.repeat(131072-script.length);
+   if(mode==='script-large-range-ignored')return response(url,'application/javascript',chunk,200);
+   if(mode==='script-large-range-invalid')return response(url,'application/javascript',chunk,206,{'content-range':'bytes 0-131070/200000','content-length':'131072'});
+   return response(url,'application/javascript',chunk,206,{'content-range':'bytes 0-131071/200000','content-length':'131072'});
+  }
   if(url==='https://player.example/assets/player.bundle.js'&&mode==='script-404')return response(url,'application/javascript','',404);
   if(url==='https://player.example/assets/player.bundle.js'&&mode==='script-type')return response(url,'application/octet-stream','var file="/api/source"');
   if(url==='https://player.example/assets/player.bundle.js'&&mode==='script-oversize')return response(url,'application/javascript','X'.repeat(131073));
@@ -79,6 +88,27 @@ with tempfile.TemporaryDirectory() as directory:
   negative[mode]=json.loads(run.stdout)
   assert negative[mode]["causal"].get(event,0)>=1,(mode,negative[mode])
   assert not any(row.get("isDirect") is True for row in negative[mode]["rows"]),(mode,negative[mode])
+ # Extractor-family capability learned from the already-tested safe
+ # continuation reader: accept only exact 206 partial UTF-8 bytes for large
+ # player bundles; ignore server refusals and malformed/ignored ranges.
+ partial={}
+ for mode in ("script-large-range-valid","script-large-range-ignored","script-large-range-invalid"):
+  run=subprocess.run(["node",str(runjs),str(root/"external_player_script_request_bootstrap_v1.cjs"),mode],
+                     cwd=ROOT,text=True,capture_output=True,timeout=25)
+  assert run.returncode==0,(mode,run.stdout,run.stderr)
+  partial[mode]=json.loads(run.stdout)
+ good=partial["script-large-range-valid"]
+ assert good["causal"].get("external_script_ranged_prefix_accepted",0)==1,good
+ assert good["causal"].get("external_script_request_executed",0)==1,good
+ assert len(good["rows"])==1 and good["rows"][0]["isDirect"] is True,good
+ assert good["rows"][0]["url"]=="https://cdn.example/token/opaque",good
+ script_calls=[x for x in good["calls"] if x["url"]=="https://player.example/assets/player.bundle.js"]
+ assert len(script_calls)==2 and script_calls[-1]["redirect"]=="manual",script_calls
+ for mode in ("script-large-range-ignored","script-large-range-invalid"):
+  bad=partial[mode]
+  assert bad["causal"].get("external_script_length_rejected",0)>=1,(mode,bad)
+  assert bad["causal"].get("external_script_ranged_prefix_accepted",0)==0,(mode,bad)
+  assert not any(row.get("isDirect") for row in bad["rows"]),(mode,bad)
  # Source-owned inline module imports must be static request hints.
  # JavaScript comments, strings and cross-origin targets must never be fetched.
  inline_results={}
