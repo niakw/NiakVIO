@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - tests/brain_exact_fast_child_live_oracle.py
+      - tests/brain_exact_fast_child_495286_live_oracle.py
       - .github/workflows/brain-exact-fast-child-source-oracle.yml
 
 permissions:
@@ -37,3 +38,4 @@ jobs:
           set -euo pipefail
           python tests/brain_exact_cross_run_player_parent_test.py
           python tests/brain_exact_fast_child_live_oracle.py
+          python tests/brain_exact_fast_child_495286_live_oracle.py
