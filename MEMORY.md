@@ -1,3 +1,9 @@
+## 2026-12-15 — P0 reprise de 3 providers non exécutés après Fast Repair
+
+- Fast Repair #49509685019, source 1010a9c, cible 10, réellement exécutés 7 (anikototv, anime-sama, corsflix, french-manga, kurage, neko-sama, papadustream), 6 candidats générés, 2 rejetés, 4 progressions exploratoires, 0 compilé/0 réparation validée. Les 3 autres Frenchstream, Moiflix, Primewire étaient non visités par le wave-cap non épuisement temps.
+- Politique un oracle non validé par famille intacte. La suite existe via dispatch_unvisited_siblings mais le run stale a pris le chemin FIELD_PROVIDER_FAST_REPAIR_REQUEUE skipped=no_executable_or_causal_evidence_drift source=1010a9c remote=7a712e; aucune continuation des 3. Ce n'est pas une preuve d'échec des 3 JS jamais exécutés.
+- Reprise source-pinnée déclenchée exclusivement pour Frenchstream, Moiflix, Primewire, 2 vagues/2 rounds, budget 1200s, FORCE=false. Aucun replay des 7 sur ce trigger. Mémoire négative, preuve compile/rematerialize, retest et identité native requises avant publication. 4 manifests 5.21.194 inchangés. Réparations réelles certifiées : 0.
+
 ## 2026-12-15 — P0 passage de l'autorité source au test réel de dix providers
 
 - **Autorité actuelle revalidée :** [source shards #49509685055](https://github.com/niakw/NiakVIO/actions/runs/49509685055), NiakVIO SHA `1010a9c756cfd4d0bf1a3d1f385f090e8a3f5eef`, 51 sources en quatre shards : **26 `site_validated` (22 curated_direct + 4 source_redirect)**, **25 `direct_unresolved`**. Zéro JS généré / média décodé ou modifié dans ce read-only run. Cette autorité site n'est pas encore une autorité terminale/épisode.
