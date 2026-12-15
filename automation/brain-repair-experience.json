@@ -1769,7 +1769,7 @@
         "/?s={query}",
         "/?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "html_scraper"
     },
     "anikototv": {
@@ -1834,7 +1834,7 @@
     "anime-sama": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=lookup_only"
+        "anime=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -2077,7 +2077,7 @@
         "/catalogue/{slug}/saison1/vostfr/episodes.js",
         "/catalogue/{slug}/saison1/vf/episodes.js"
       ],
-      "status": "ROUTE PROVEN",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "anime-ultime": {
@@ -2148,7 +2148,7 @@
       "routeTemplates": [
         "/animes?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "html_scraper"
     },
     "animekai": {
@@ -3304,7 +3304,7 @@
         "/?s={query}",
         "/recherche?q={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "DISABLED",
       "strategy": "mixed_embed_resolver"
     },
     "arrowtv": {
@@ -3342,7 +3342,7 @@
         "/movie/{tmdbId}",
         "/tv/{tmdbId}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "asiaflix": {
@@ -4538,7 +4538,7 @@
       "routeTemplates": [
         "/results.php?search={query}"
       ],
-      "status": "NO PROOF",
+      "status": "ROUTE PROVEN",
       "strategy": "html_scraper"
     },
     "dotriv": {
@@ -4635,7 +4635,7 @@
       "routeTemplates": [
         "/index.php?do=search&subaction=search&story={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "emnexmovies": {
@@ -4792,7 +4792,7 @@
     "film-a-revoir": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=chain_reached"
+        "movie=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -4817,7 +4817,7 @@
       "routeTemplates": [
         "/search?q={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "flemmix": {
@@ -5105,7 +5105,7 @@
         "/?s={query}",
         "/recherche?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "frembed": {
@@ -6168,7 +6168,7 @@
         "/?s={query}",
         "/?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "ilmiv": {
@@ -6878,7 +6878,7 @@
     "moiflix": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=lookup_only",
+        "movie=chain_reached",
         "tv=lookup_only"
       ],
       "hasApiRecipe": false,
@@ -6905,7 +6905,7 @@
       "routeTemplates": [
         "/search/{slug}"
       ],
-      "status": "ROUTE PROVEN",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "moviebite": {
@@ -6949,8 +6949,8 @@
     "moviebox": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=chain_reached",
-        "tv=chain_reached"
+        "movie=lookup_only",
+        "tv=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -7249,9 +7249,9 @@
     "movix-fr": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=chain_reached",
+        "anime=lookup_only",
         "movie=chain_reached",
-        "tv=chain_reached"
+        "tv=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -8147,7 +8147,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "movie=chain_reached",
-        "tv=chain_reached"
+        "tv=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -8292,7 +8292,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "PROVIDER JS BROKEN",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "neko-sama": {
@@ -8532,9 +8532,9 @@
     "papadustream": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=lookup_only",
+        "anime=none",
         "movie=chain_reached",
-        "tv=lookup_only"
+        "tv=none"
       ],
       "hasApiRecipe": true,
       "hasProviderValuePlan": false,
@@ -9392,7 +9392,7 @@
         "/api/search?query={query}",
         "/api/search-with-title?query={query}"
       ],
-      "status": "HARNESS/ENV BLOCKED",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "rivestream-ru": {
@@ -11100,7 +11100,7 @@
       "routeTemplates": [
         "/recherche?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "vostfree": {
@@ -11180,8 +11180,8 @@
       "domainMemory": true,
       "evidenceDepth": [
         "anime=chain_reached",
-        "movie=none",
-        "tv=none"
+        "movie=chain_reached",
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -11245,7 +11245,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "watchott": {
@@ -11316,7 +11316,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "webflix": {
@@ -11383,7 +11383,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "movie=lookup_only",
-        "tv=chain_reached"
+        "tv=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -12158,7 +12158,7 @@
         "/?s={query}",
         "/index.php?do=search&subaction=search&story={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "REGRESSION PROVIDER",
       "strategy": "mixed_embed_resolver"
     },
     "zone-telechargement": {
@@ -12217,8 +12217,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "49526363132-post-repair-candidate",
-  "sourceSha": "67ad673cd19e67354ae96f22c266050423e0da92",
+  "sourceRunId": "49673658033",
+  "sourceSha": "c4b136eeeb560455a7d0005f9b7874ed66951d82",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12242,12 +12242,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "other",
+          "role": "search",
           "supportRatio": 0.3333
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "other",
           "supportRatio": 0.3333
         }
       ]
@@ -12282,17 +12282,17 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
+          "role": "detail",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
           "role": "episode",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
           "role": "search",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "detail",
           "supportRatio": 1.0
         },
         {
@@ -12312,17 +12312,17 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
+          "role": "api",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
           "role": "episode",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
           "role": "search",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "api",
           "supportRatio": 1.0
         }
       ]
