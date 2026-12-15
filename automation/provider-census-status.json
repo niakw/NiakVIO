@@ -1,64 +1,8 @@
 {
   "schemaVersion": 3,
-  "runId": "49517953611-post-repair-candidate",
-  "triggerSha": "ab03c044a602aeb58165ff3385e4af9c15a17b71",
+  "runId": "49523398902",
+  "triggerSha": "be3932566572d81cc9e2e7173e1703e4ad39d747",
   "providers": [
-    {
-      "mediaPositiveLanes": [],
-      "identityPendingLanes": [],
-      "mediaEvidenceFresh": false,
-      "provider": "corsflix",
-      "status": "CHAIN REACHED",
-      "underlyingStatus": "",
-      "color": "🟣",
-      "declaredLanes": [
-        "anime",
-        "movie",
-        "tv"
-      ],
-      "currentVerifiedLanes": [],
-      "historicalProof": [],
-      "candidateProof": [],
-      "routeProof": [],
-      "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result",
-        "movie=no_streams/provider_network_zero_result",
-        "tv=no_streams/provider_network_zero_result"
-      ],
-      "dominantIssue": "provider_network_zero_result×3",
-      "searchProgress": [
-        "anime: 4 works tested / 3 retained misses / 8 retained chain hits",
-        "movie: 4 works tested / 4 retained misses / 8 retained chain hits",
-        "tv: 4 works tested / 3 retained misses / 8 retained chain hits"
-      ],
-      "evidenceDepth": [
-        "anime=chain_reached",
-        "movie=chain_reached",
-        "tv=chain_reached"
-      ],
-      "harnessTransportClass": "not-applicable",
-      "harnessTransportEvidence": [],
-      "authorityRepairEligible": true,
-      "authorityAction": "KEEP_ROUTE_AUTHORITY",
-      "authorityClass": "hub-or-redirect",
-      "authorityConfidence": "high",
-      "authorityReasons": [
-        "authoritative_route_source",
-        "current_bytes_lack_production_freshness_authority",
-        "production_proof:no-current-byte-production-proof",
-        "current_status:CHAIN REACHED"
-      ],
-      "authorityKnown": true,
-      "onboardingRuntimePlanState": "",
-      "action": "finish terminal extractor/validation; do not promote before verified media",
-      "brainCheckRequired": true,
-      "statusRepairEligible": true,
-      "repairEligible": true,
-      "testedThisRun": true,
-      "mediaLatestPositiveLanes": [],
-      "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED"
-    },
     {
       "mediaPositiveLanes": [],
       "identityPendingLanes": [],
@@ -118,13 +62,7 @@
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED",
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true",
-        "movie: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true",
-        "tv: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
       "mediaPositiveLanes": [],
@@ -172,7 +110,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -228,7 +166,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -283,7 +221,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -332,7 +270,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -350,9 +288,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "aniflix-uno",
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟧",
       "declaredLanes": [
         "anime"
       ],
@@ -383,25 +321,18 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED",
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
       "mediaPositiveLanes": [],
@@ -442,7 +373,7 @@
         "authoritative_route_source",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:ROUTE PROVEN"
+        "current_status:REGRESSION PROVIDER"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -491,7 +422,7 @@
       ],
       "dominantIssue": "timeout",
       "searchProgress": [
-        "anime: 8 works tested / 2 retained misses"
+        "anime: 5 works tested / 2 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -506,7 +437,7 @@
         "authoritative_route_source",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:ROUTE PROVEN"
+        "current_status:REGRESSION PROVIDER"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -575,7 +506,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -585,9 +516,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "animejlprovider",
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟧",
       "declaredLanes": [
         "anime"
       ],
@@ -618,25 +549,18 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED",
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
       "mediaPositiveLanes": [],
@@ -682,7 +606,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -736,11 +660,7 @@
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED",
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
       "mediaPositiveLanes": [],
@@ -784,7 +704,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -835,7 +755,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -882,7 +802,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -933,7 +853,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -943,9 +863,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "anisama",
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟣",
       "declaredLanes": [
         "anime"
       ],
@@ -958,10 +878,10 @@
       ],
       "dominantIssue": "timeout",
       "searchProgress": [
-        "anime: 2 works tested / 0 retained misses / 2 retained chain hits"
+        "anime: 3 works tested / 0 retained misses / 2 retained chain hits"
       ],
       "evidenceDepth": [
-        "anime=none"
+        "anime=chain_reached"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -974,7 +894,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:CHAIN REACHED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1004,9 +924,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "arrowtv",
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟧",
       "declaredLanes": [
         "anime",
         "movie",
@@ -1047,27 +967,18 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED",
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
-        "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
-        "tv: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
       "mediaPositiveLanes": [],
@@ -1087,15 +998,15 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_waf_challenge",
+        "anime=timeout",
         "movie=timeout",
-        "tv=no_streams/provider_network_zero_result"
+        "tv=timeout"
       ],
-      "dominantIssue": "provider_waf_challenge, timeout, provider_network_zero_result",
+      "dominantIssue": "timeout×3",
       "searchProgress": [
         "anime: 8 works tested / 8 retained misses / 8 retained chain hits",
         "movie: 3 works tested / 0 retained misses / 8 retained chain hits",
-        "tv: 8 works tested / 10 retained misses / 7 retained chain hits"
+        "tv: 8 works tested / 10 retained misses / 6 retained chain hits"
       ],
       "evidenceDepth": [
         "anime=chain_reached",
@@ -1121,7 +1032,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -1179,7 +1090,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -1233,11 +1144,7 @@
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED",
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "movie: status=no_streams, stage=provider_network_http_error, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
       "mediaPositiveLanes": [],
@@ -1291,7 +1198,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -1362,12 +1269,7 @@
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED",
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "movie: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true",
-        "tv: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
       "mediaPositiveLanes": [],
@@ -1425,10 +1327,66 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
+    },
+    {
+      "mediaPositiveLanes": [],
+      "identityPendingLanes": [],
+      "mediaEvidenceFresh": false,
+      "provider": "corsflix",
+      "status": "CHAIN REACHED",
+      "underlyingStatus": "",
+      "color": "🟣",
+      "declaredLanes": [
+        "anime",
+        "movie",
+        "tv"
+      ],
+      "currentVerifiedLanes": [],
+      "historicalProof": [],
+      "candidateProof": [],
+      "routeProof": [],
+      "latestLaneVerdicts": [
+        "anime=no_streams/provider_network_zero_result",
+        "movie=no_streams/provider_network_zero_result",
+        "tv=no_streams/provider_network_zero_result"
+      ],
+      "dominantIssue": "provider_network_zero_result×3",
+      "searchProgress": [
+        "anime: 8 works tested / 3 retained misses / 8 retained chain hits",
+        "movie: 8 works tested / 4 retained misses / 8 retained chain hits",
+        "tv: 8 works tested / 3 retained misses / 8 retained chain hits"
+      ],
+      "evidenceDepth": [
+        "anime=chain_reached",
+        "movie=chain_reached",
+        "tv=chain_reached"
+      ],
+      "harnessTransportClass": "not-applicable",
+      "harnessTransportEvidence": [],
+      "authorityRepairEligible": true,
+      "authorityAction": "KEEP_ROUTE_AUTHORITY",
+      "authorityClass": "hub-or-redirect",
+      "authorityConfidence": "high",
+      "authorityReasons": [
+        "authoritative_route_source",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:CHAIN REACHED"
+      ],
+      "authorityKnown": true,
+      "onboardingRuntimePlanState": "",
+      "action": "finish terminal extractor/validation; do not promote before verified media",
+      "brainCheckRequired": true,
+      "statusRepairEligible": true,
+      "repairEligible": true,
+      "testedThisRun": true,
+      "mediaLatestPositiveLanes": [],
+      "mediaLastObservedWitnesses": [],
+      "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
       "mediaPositiveLanes": [],
@@ -1466,7 +1424,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1496,9 +1454,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "dulourd",
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟧",
       "declaredLanes": [
         "anime",
         "tv"
@@ -1522,7 +1480,7 @@
       ],
       "harnessTransportClass": "native-policy-reachable",
       "harnessTransportEvidence": [
-        "anime: browser=browser_content_reached, tv-browser=browser_timeout, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
+        "anime: browser=browser_content_reached, tv-browser=browser_timeout, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_timeout, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
         "tv: browser=browser_content_reached, tv-browser=browser_timeout, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_timeout, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
       ],
       "authorityRepairEligible": false,
@@ -1534,26 +1492,18 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED",
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true",
-        "tv: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
       "mediaPositiveLanes": [],
@@ -1607,7 +1557,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -1672,7 +1622,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -1725,7 +1675,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1733,7 +1683,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -1752,9 +1702,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "film-a-revoir",
-      "status": "ROUTE PROVEN",
+      "status": "CHAIN REACHED",
       "underlyingStatus": "",
-      "color": "🟪",
+      "color": "🟣",
       "declaredLanes": [
         "movie"
       ],
@@ -1763,19 +1713,17 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "movie=no_streams/provider_waf_challenge"
+        "movie=no_streams/provider_network_zero_result"
       ],
-      "dominantIssue": "provider_waf_challenge",
+      "dominantIssue": "provider_network_zero_result",
       "searchProgress": [
-        "movie: 8 works tested / 19 retained misses"
+        "movie: 8 works tested / 18 retained misses"
       ],
       "evidenceDepth": [
-        "movie=lookup_only"
+        "movie=chain_reached"
       ],
-      "harnessTransportClass": "residential-exit-native-reachable",
-      "harnessTransportEvidence": [
-        "movie: browser=browser_content_reached, tv-browser=browser_content_reached, okhttp=okhttp_jvm_http_error, desktop-okhttp=okhttp_jvm_http_error, direct=direct_http_http_error, residential-browser=browser_content_reached, residential-tv-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
-      ],
+      "harnessTransportClass": "not-applicable",
+      "harnessTransportEvidence": [],
       "authorityRepairEligible": false,
       "authorityAction": "REDISCOVER_SEARCH",
       "authorityClass": "unproven-direct-candidate",
@@ -1785,7 +1733,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:ROUTE PROVEN"
+        "current_status:CHAIN REACHED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1793,13 +1741,10 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
@@ -1851,7 +1796,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -1908,7 +1853,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -1942,7 +1887,7 @@
       "dominantIssue": "timeout×2",
       "searchProgress": [
         "movie: 4 works tested / 22 retained misses",
-        "tv: 3 works tested / 1 retained misses / 4 retained chain hits"
+        "tv: 6 works tested / 1 retained misses / 5 retained chain hits"
       ],
       "evidenceDepth": [
         "movie=lookup_only",
@@ -1967,7 +1912,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -2010,7 +1955,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -2018,7 +1963,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -2082,7 +2027,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -2124,7 +2069,7 @@
         "authoritative_route_source",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -2132,7 +2077,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -2174,7 +2119,7 @@
       ],
       "dominantIssue": "provider_network_http_error",
       "searchProgress": [
-        "anime: 8 works tested / 2 retained misses"
+        "anime: 8 works tested / 3 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -2198,7 +2143,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [
         {
@@ -2267,7 +2212,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -2316,7 +2261,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -2359,7 +2304,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -2367,7 +2312,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -2431,7 +2376,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -2502,9 +2447,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "ihavenotv",
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟧",
       "declaredLanes": [
         "movie",
         "tv"
@@ -2528,8 +2473,8 @@
       ],
       "harnessTransportClass": "native-policy-reachable",
       "harnessTransportEvidence": [
-        "movie: browser=browser_content_reached, tv-browser=browser_content_reached, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_timeout, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
-        "tv: browser=browser_content_reached, tv-browser=browser_content_reached, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_timeout, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
+        "movie: browser=browser_content_reached, tv-browser=browser_content_reached, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
+        "tv: browser=browser_content_reached, tv-browser=browser_content_reached, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
       ],
       "authorityRepairEligible": false,
       "authorityAction": "REDISCOVER_SEARCH",
@@ -2540,21 +2485,18 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "movie: status=returned_unplayable, stage=provider_returned_streams, raw=1, playable=0, verified=0, identitySafe=true",
@@ -2615,7 +2557,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -2664,7 +2606,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -2700,11 +2642,11 @@
       "identityPendingLanes": [
         "anime"
       ],
-      "mediaEvidenceFresh": false,
+      "mediaEvidenceFresh": true,
       "provider": "kurage",
-      "status": "REGRESSION PROVIDER",
+      "status": "PROOF REFRESH REQUIRED",
       "underlyingStatus": "",
-      "color": "🔴",
+      "color": "🔹",
       "declaredLanes": [
         "anime"
       ],
@@ -2717,11 +2659,11 @@
         "12 live routes / anime"
       ],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result"
+        "anime=playable_unverified/provider_returned_streams"
       ],
-      "dominantIssue": "provider_network_zero_result",
+      "dominantIssue": "provider_returned_streams",
       "searchProgress": [
-        "anime: 8 works tested / 24 retained misses"
+        "anime: 1 works tested / 19 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -2737,22 +2679,24 @@
         "existing_positive_route_prior",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:REGRESSION PROVIDER"
+        "current_status:PROOF REFRESH REQUIRED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "re-run retained proof + verify upstream/provider state",
-      "brainCheckRequired": true,
-      "statusRepairEligible": true,
-      "repairEligible": true,
-      "testedThisRun": false,
-      "mediaLatestPositiveLanes": [],
+      "action": "refresh independent source identity and native decoded playback separately; media already observed, do not mutate provider bytes",
+      "brainCheckRequired": false,
+      "statusRepairEligible": false,
+      "repairEligible": false,
+      "testedThisRun": true,
+      "mediaLatestPositiveLanes": [
+        "anime"
+      ],
       "mediaLastObservedWitnesses": [
         {
           "lane": "anime",
           "response": "playable_unverified",
-          "snapshotRunId": "49513954585",
-          "snapshotTriggerSha": "56df97418efed3ea374b48ae5fd57170abd14437",
+          "snapshotRunId": "49523398902",
+          "snapshotTriggerSha": "be3932566572d81cc9e2e7173e1703e4ad39d747",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
@@ -2811,7 +2755,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -2855,7 +2799,7 @@
         "authoritative_route_source",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:ROUTE PROVEN"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -2934,7 +2878,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -2956,26 +2900,24 @@
         "movie",
         "tv"
       ],
-      "currentVerifiedLanes": [
-        "movie"
-      ],
+      "currentVerifiedLanes": [],
       "historicalProof": [],
       "candidateProof": [],
       "routeProof": [
         "3 live routes / movie, tv"
       ],
       "latestLaneVerdicts": [
-        "movie=OK",
-        "tv=playable_unverified/provider_returned_streams"
+        "movie=no_streams/provider_network_zero_result",
+        "tv=no_streams/provider_network_zero_result"
       ],
-      "dominantIssue": "provider_returned_streams",
+      "dominantIssue": "provider_network_zero_result×2",
       "searchProgress": [
-        "movie: 1 works tested / 45 retained misses",
-        "tv: 1 works tested / 44 retained misses"
+        "movie: 3 works tested / 46 retained misses",
+        "tv: 2 works tested / 44 retained misses"
       ],
       "evidenceDepth": [
-        "movie=chain_reached",
-        "tv=chain_reached"
+        "movie=lookup_only",
+        "tv=lookup_only"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -2992,7 +2934,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [
         {
@@ -3060,7 +3002,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -3111,7 +3053,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -3134,14 +3076,14 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result",
+        "anime=no_streams/provider_waf_challenge",
         "movie=no_streams/provider_waf_challenge",
         "tv=no_streams/provider_waf_challenge"
       ],
-      "dominantIssue": "provider_waf_challenge×2, provider_network_zero_result",
+      "dominantIssue": "provider_waf_challenge×3",
       "searchProgress": [
-        "anime: 8 works tested / 30 retained misses / 1 retained chain hit",
-        "movie: 8 works tested / 22 retained misses",
+        "anime: 8 works tested / 29 retained misses / 1 retained chain hit",
+        "movie: 8 works tested / 23 retained misses",
         "tv: 8 works tested / 13 retained misses / 7 retained chain hits"
       ],
       "evidenceDepth": [
@@ -3168,7 +3110,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -3227,7 +3169,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [
         {
@@ -3290,7 +3232,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [
         {
@@ -3332,7 +3274,7 @@
       ],
       "dominantIssue": "provider_network_zero_result",
       "searchProgress": [
-        "anime: 8 works tested / 7 retained misses"
+        "anime: 8 works tested / 4 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -3356,7 +3298,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [
         {
@@ -3426,7 +3368,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -3483,7 +3425,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -3540,7 +3482,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -3584,7 +3526,7 @@
       "dominantIssue": "provider_network_zero_result×2, provider_waf_challenge",
       "searchProgress": [
         "anime: 8 works tested / 8 retained misses",
-        "movie: 8 works tested / 1 retained misses",
+        "movie: 8 works tested / 0 retained misses",
         "tv: 8 works tested / 8 retained misses"
       ],
       "evidenceDepth": [
@@ -3610,7 +3552,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [
         {
@@ -3668,7 +3610,7 @@
       ],
       "dominantIssue": "provider_network_zero_result×2",
       "searchProgress": [
-        "movie: 8 works tested / 0 retained misses / 7 retained chain hits",
+        "movie: 8 works tested / 0 retained misses / 8 retained chain hits",
         "tv: 8 works tested / 1 retained misses / 8 retained chain hits"
       ],
       "evidenceDepth": [
@@ -3690,7 +3632,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -3744,7 +3686,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -3796,7 +3738,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -3858,7 +3800,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -3889,7 +3831,7 @@
       ],
       "dominantIssue": "provider_network_zero_result",
       "searchProgress": [
-        "movie: 8 works tested / 14 retained misses / 7 retained chain hits"
+        "movie: 8 works tested / 15 retained misses / 5 retained chain hits"
       ],
       "evidenceDepth": [
         "movie=chain_reached"
@@ -3913,7 +3855,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -3938,7 +3880,7 @@
       ],
       "dominantIssue": "timeout",
       "searchProgress": [
-        "anime: 8 works tested / 0 retained misses / 7 retained chain hits"
+        "anime: 6 works tested / 0 retained misses / 7 retained chain hits"
       ],
       "evidenceDepth": [
         "anime=chain_reached"
@@ -3962,7 +3904,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -3972,9 +3914,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "rivestream-app",
-      "status": "NO PROOF",
+      "status": "HARNESS/ENV BLOCKED",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟫",
       "declaredLanes": [
         "anime",
         "movie",
@@ -4002,8 +3944,8 @@
       ],
       "harnessTransportClass": "residential-exit-all-challenged",
       "harnessTransportEvidence": [
-        "anime: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_challenge_observed, residential-tv-browser=browser_challenge_observed, residential-okhttp=okhttp_jvm_challenge_persisted, residential-desktop-okhttp=okhttp_jvm_challenge_persisted, residential-direct=direct_http_challenge_persisted",
-        "movie: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_challenge_observed, residential-tv-browser=browser_challenge_observed, residential-okhttp=okhttp_jvm_challenge_persisted, residential-desktop-okhttp=okhttp_jvm_challenge_persisted, residential-direct=direct_http_challenge_persisted",
+        "anime: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_challenge_persisted, residential-tv-browser=browser_challenge_observed, residential-okhttp=okhttp_jvm_challenge_persisted, residential-desktop-okhttp=okhttp_jvm_challenge_persisted, residential-direct=direct_http_challenge_persisted",
+        "movie: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_challenge_persisted, residential-tv-browser=browser_challenge_observed, residential-okhttp=okhttp_jvm_challenge_persisted, residential-desktop-okhttp=okhttp_jvm_challenge_persisted, residential-direct=direct_http_challenge_persisted",
         "tv: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_challenge_persisted, residential-tv-browser=browser_challenge_observed, residential-okhttp=okhttp_jvm_challenge_persisted, residential-desktop-okhttp=okhttp_jvm_challenge_persisted, residential-direct=direct_http_challenge_persisted"
       ],
       "authorityRepairEligible": false,
@@ -4015,21 +3957,18 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS/ENV BLOCKED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true",
@@ -4055,15 +3994,15 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=timeout",
-        "movie=timeout",
-        "tv=timeout"
+        "anime=no_streams/provider_network_exception",
+        "movie=no_streams/provider_network_exception",
+        "tv=no_streams/provider_network_exception"
       ],
-      "dominantIssue": "timeout×3",
+      "dominantIssue": "provider_network_exception×3",
       "searchProgress": [
-        "anime: 4 works tested / 0 retained misses",
-        "movie: 2 works tested / 0 retained misses",
-        "tv: 2 works tested / 0 retained misses"
+        "anime: 8 works tested / 0 retained misses",
+        "movie: 8 works tested / 0 retained misses",
+        "tv: 8 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
         "anime=none",
@@ -4081,7 +4020,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -4089,7 +4028,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -4138,10 +4077,10 @@
         "movie=none",
         "tv=none"
       ],
-      "harnessTransportClass": "residential-exit-inconclusive",
+      "harnessTransportClass": "residential-exit-all-challenged",
       "harnessTransportEvidence": [
         "movie: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_challenge_persisted, residential-tv-browser=browser_challenge_observed, residential-okhttp=okhttp_jvm_challenge_persisted, residential-desktop-okhttp=okhttp_jvm_challenge_persisted, residential-direct=direct_http_challenge_persisted",
-        "tv: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_challenge_persisted, residential-tv-browser=browser_challenge_observed, residential-okhttp=okhttp_jvm_timeout, residential-desktop-okhttp=okhttp_jvm_challenge_persisted, residential-direct=direct_http_challenge_observed"
+        "tv: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_challenge_persisted, residential-tv-browser=browser_challenge_observed, residential-okhttp=okhttp_jvm_challenge_persisted, residential-desktop-okhttp=okhttp_jvm_challenge_persisted, residential-direct=direct_http_challenge_persisted"
       ],
       "authorityRepairEligible": false,
       "authorityAction": "REDISCOVER_SEARCH",
@@ -4152,7 +4091,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS/ENV BLOCKED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -4160,7 +4099,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -4224,7 +4163,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -4275,7 +4214,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:ROUTE PROVEN"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -4354,7 +4293,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -4403,7 +4342,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -4459,7 +4398,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -4520,7 +4459,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -4573,7 +4512,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -4627,7 +4566,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -4681,7 +4620,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -4730,7 +4669,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -4759,11 +4698,11 @@
         "1 live routes / anime"
       ],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_http_error"
+        "anime=no_streams/provider_network_zero_result"
       ],
-      "dominantIssue": "provider_network_http_error",
+      "dominantIssue": "provider_network_zero_result",
       "searchProgress": [
-        "anime: 8 works tested / 2 retained misses"
+        "anime: 8 works tested / 3 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -4783,7 +4722,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [
         {
@@ -4821,7 +4760,7 @@
       ],
       "dominantIssue": "provider_network_http_error",
       "searchProgress": [
-        "anime: 8 works tested / 32 retained misses"
+        "anime: 8 works tested / 31 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -4841,7 +4780,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -4889,7 +4828,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -4897,7 +4836,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -4952,7 +4891,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "DISABLED"
@@ -4981,14 +4920,14 @@
       ],
       "dominantIssue": "timeout×3",
       "searchProgress": [
-        "anime: 2 works tested / 0 retained misses",
-        "movie: 4 works tested / 0 retained misses",
-        "tv: 3 works tested / 0 retained misses"
+        "anime: 3 works tested / 0 retained misses",
+        "movie: 3 works tested / 0 retained misses",
+        "tv: 2 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
         "anime=chain_reached",
         "movie=chain_reached",
-        "tv=chain_reached"
+        "tv=none"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -5035,9 +4974,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "watch-cartoon-online",
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟧",
       "declaredLanes": [
         "anime",
         "movie",
@@ -5065,9 +5004,9 @@
       ],
       "harnessTransportClass": "native-policy-inconclusive",
       "harnessTransportEvidence": [
-        "anime: browser=browser_challenge_persisted, tv-browser=browser_inconclusive, okhttp=okhttp_jvm_inconclusive, desktop-okhttp=okhttp_jvm_inconclusive, direct=direct_http_inconclusive, residential-browser=browser_challenge_persisted, residential-tv-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive",
+        "anime: browser=browser_challenge_observed, tv-browser=browser_inconclusive, okhttp=okhttp_jvm_inconclusive, desktop-okhttp=okhttp_jvm_inconclusive, direct=direct_http_inconclusive, residential-browser=browser_challenge_persisted, residential-tv-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive",
         "movie: browser=browser_challenge_persisted, tv-browser=browser_inconclusive, okhttp=okhttp_jvm_inconclusive, desktop-okhttp=okhttp_jvm_inconclusive, direct=direct_http_inconclusive, residential-browser=browser_challenge_persisted, residential-tv-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive",
-        "tv: browser=browser_challenge_persisted, tv-browser=browser_inconclusive, okhttp=okhttp_jvm_inconclusive, desktop-okhttp=okhttp_jvm_inconclusive, direct=direct_http_inconclusive, residential-browser=browser_inconclusive, residential-tv-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive"
+        "tv: browser=browser_challenge_observed, tv-browser=browser_inconclusive, okhttp=okhttp_jvm_inconclusive, desktop-okhttp=okhttp_jvm_inconclusive, direct=direct_http_inconclusive, residential-browser=browser_challenge_persisted, residential-tv-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive"
       ],
       "authorityRepairEligible": false,
       "authorityAction": "REDISCOVER_SEARCH",
@@ -5078,21 +5017,18 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true",
@@ -5144,7 +5080,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:ROUTE PROVEN"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -5178,9 +5114,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "waveanime",
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟧",
       "declaredLanes": [
         "anime"
       ],
@@ -5211,21 +5147,18 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_network_http_error, raw=0, playable=0, verified=0, identitySafe=true"
@@ -5262,16 +5195,16 @@
       ],
       "latestLaneVerdicts": [
         "movie=no_streams/provider_network_http_error",
-        "tv=no_streams/provider_network_http_error"
+        "tv=wrong_content/provider_returned_wrong_content"
       ],
-      "dominantIssue": "provider_network_http_error×2",
+      "dominantIssue": "provider_network_http_error, provider_returned_wrong_content",
       "searchProgress": [
         "movie: 8 works tested / 1 retained misses / 1 retained chain hit",
-        "tv: 8 works tested / 0 retained misses"
+        "tv: 6 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
         "movie=lookup_only",
-        "tv=lookup_only"
+        "tv=chain_reached"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -5288,7 +5221,7 @@
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [
         {
@@ -5318,14 +5251,14 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_exception"
+        "anime=no_streams/provider_network_http_error"
       ],
-      "dominantIssue": "provider_network_exception",
+      "dominantIssue": "provider_network_http_error",
       "searchProgress": [
         "anime: 2 works tested / 44 retained misses"
       ],
       "evidenceDepth": [
-        "anime=none"
+        "anime=lookup_only"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -5338,7 +5271,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -5370,7 +5303,7 @@
       "identityPendingLanes": [
         "tv"
       ],
-      "mediaEvidenceFresh": false,
+      "mediaEvidenceFresh": true,
       "provider": "zone-streaming",
       "status": "CHAIN REACHED",
       "underlyingStatus": "",
@@ -5387,11 +5320,11 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=timeout",
+        "anime=no_streams/provider_waf_challenge",
         "movie=timeout",
         "tv=playable_unverified/provider_returned_streams"
       ],
-      "dominantIssue": "timeout×2, provider_returned_streams",
+      "dominantIssue": "provider_waf_challenge, timeout, provider_returned_streams",
       "searchProgress": [
         "anime: 8 works tested / 0 retained misses / 7 retained chain hits",
         "movie: 7 works tested / 8 retained misses / 5 retained chain hits",
@@ -5422,13 +5355,15 @@
       "statusRepairEligible": true,
       "repairEligible": false,
       "testedThisRun": true,
-      "mediaLatestPositiveLanes": [],
+      "mediaLatestPositiveLanes": [
+        "tv"
+      ],
       "mediaLastObservedWitnesses": [
         {
           "lane": "tv",
           "response": "playable_unverified",
-          "snapshotRunId": "49514180321",
-          "snapshotTriggerSha": "d4d5c9cab0b9fff59ab9a3300a0cf5822475e03b",
+          "snapshotRunId": "49523398902",
+          "snapshotTriggerSha": "be3932566572d81cc9e2e7173e1703e4ad39d747",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
@@ -5499,7 +5434,7 @@
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": false,
-      "testedThisRun": false,
+      "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -5968,15 +5903,17 @@
   ],
   "counts": {
     "CANDIDATE OK": 1,
-    "CHAIN REACHED": 20,
+    "CHAIN REACHED": 22,
     "DISABLED": 26,
     "FULL OK": 5,
-    "HARNESS MISMATCH": 4,
-    "NO PROOF": 30,
+    "HARNESS MISMATCH": 11,
+    "HARNESS/ENV BLOCKED": 1,
+    "NO PROOF": 21,
     "PARTIAL OK": 1,
+    "PROOF REFRESH REQUIRED": 1,
     "PROVIDER NETWORK BLOCKED": 2,
-    "REGRESSION PROVIDER": 3,
-    "ROUTE PROVEN": 6
+    "REGRESSION PROVIDER": 2,
+    "ROUTE PROVEN": 5
   },
   "mediaEvidence": {
     "scope": "last-observed-production-manifest-active-provider-lanes",
@@ -5996,7 +5933,10 @@
       "webflix",
       "zone-streaming"
     ],
-    "mediaPositiveFreshProviders": [],
+    "mediaPositiveFreshProviders": [
+      "kurage",
+      "zone-streaming"
+    ],
     "mediaIdentityPendingQueue": [
       "french-manga",
       "kurage",
@@ -6006,14 +5946,16 @@
       "zone-streaming"
     ],
     "mediaPositiveCount": 13,
-    "mediaPositiveFreshCount": 0,
-    "mediaLatestSourcePositiveProviders": [],
-    "mediaLatestSourcePositiveCount": 0,
+    "mediaPositiveFreshCount": 2,
+    "mediaLatestSourcePositiveProviders": [
+      "kurage",
+      "zone-streaming"
+    ],
+    "mediaLatestSourcePositiveCount": 2,
     "mediaHistoricalOnlyPositiveProviders": [
       "castle",
       "french-manga",
       "hindmoviez",
-      "kurage",
       "meowtv",
       "movix-fr",
       "mugiwarastream",
@@ -6021,10 +5963,9 @@
       "neko-sama",
       "papadustream",
       "purstream",
-      "webflix",
-      "zone-streaming"
+      "webflix"
     ],
-    "mediaHistoricalOnlyPositiveCount": 13,
+    "mediaHistoricalOnlyPositiveCount": 11,
     "mediaResponseFullOkProviders": [
       "castle",
       "hindmoviez",
@@ -6044,8 +5985,8 @@
       "zone-streaming"
     ],
     "mediaResponsePartialOkCount": 8,
-    "mediaResponseFreshCount": 0,
-    "mediaResponseCarriedCount": 13,
+    "mediaResponseFreshCount": 2,
+    "mediaResponseCarriedCount": 11,
     "mediaIdentityPendingCount": 6,
     "manifestEnabledFullOkProviders": [
       "castle",
@@ -6142,7 +6083,6 @@
     "hianime",
     "ihavenotv",
     "kidraz",
-    "kurage",
     "latestmovies",
     "moiflix",
     "moviebite",
@@ -6210,7 +6150,6 @@
     "hianime",
     "ihavenotv",
     "kidraz",
-    "kurage",
     "latestmovies",
     "moiflix",
     "moviebite",
@@ -6251,7 +6190,6 @@
     "french-anime",
     "french-manga",
     "frenchstream",
-    "kurage",
     "moiflix",
     "nakios",
     "neko-sama",
@@ -6448,24 +6386,32 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "49517953611-repair-waf-final",
-  "harnessEvidenceSha": "ab03c044a602aeb58165ff3385e4af9c15a17b71",
+  "harnessEvidenceRunId": "",
+  "harnessEvidenceSha": "",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "1jour1film0626",
+    "aniflix-uno",
     "anikototv",
     "anime-sama",
+    "animejlprovider",
     "animeonsen",
     "anisama",
+    "arrowtv",
     "cinegram",
     "cinetimes",
     "documentary-area",
+    "dulourd",
     "hianime",
+    "ihavenotv",
     "kidraz",
     "moiflix",
+    "rivestream-app",
     "skstream",
     "vuflix",
+    "watch-cartoon-online",
     "watchott",
+    "waveanime",
     "youtitou",
     "zone-streaming"
   ],
@@ -10019,73 +9965,15 @@
       "providerCount": 10,
       "refreshedProviders": [
         "1jour1film0626",
-        "67movies",
-        "allwish",
-        "anidb",
         "aniflix-uno",
-        "anikototv",
-        "anime-sama",
         "animejlprovider",
         "animeonsen",
         "animesalt",
-        "animesultra",
-        "animevost-fr",
-        "anisama",
         "arrowtv",
-        "boredflix",
         "chillflix",
         "cinegram",
-        "cinemabz",
         "cinetimes",
-        "coflix",
-        "corsflix",
-        "documentary-area",
-        "dulourd",
-        "emnexmovies",
-        "fexini",
-        "film-a-revoir",
-        "flemmix",
-        "flixer",
-        "franime",
-        "french-anime",
-        "french-manga",
-        "fullanime",
-        "hianime",
-        "ihavenotv",
-        "kehflix",
-        "kidraz",
-        "kurage",
-        "mallumv",
-        "meowtv",
-        "moiflix",
-        "moviebox",
-        "moviesmod",
-        "movish",
-        "movy",
-        "mugiwarastream",
-        "neko-sama",
-        "primewire",
-        "pstream",
-        "purstream",
-        "rivestream-app",
-        "rivestream-ru",
-        "sadisflix",
-        "sekai",
-        "showbox",
-        "shuttletv",
-        "skstream",
-        "videasy",
-        "vidfast",
-        "vidrock",
-        "voirserie",
-        "vostfree",
-        "vuflix",
-        "watch-cartoon-online",
-        "watchott",
-        "waveanime",
-        "yflix",
-        "youtitou",
-        "zone-streaming"
+        "dulourd"
       ],
       "replayedProviders": [
         "cinemabz",
