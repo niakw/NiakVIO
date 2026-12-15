@@ -629,6 +629,66 @@ try {
   assert.equal(noTransportData.nativeTransportAmbiguityObserved, 0);
   assert.equal(noTransportData.plans.find((x) => x.provider === 'moviesdrive').providerMutationEligible, true);
 
+  // Real MeowTV #49528111043 causal shape: source-pinned Node minimal=2,
+  // enriched=2, exact overlap=2, but official NuvioTV QuickJS returned zero.
+  // Distinguish client/runtime differential from provider-local mutation
+  // without claiming stream decoding or tampering with authoritative JS.
+  const nodeDiffBase = noReaderLines.filter((line) =>
+    !line.startsWith('FIELD_NATIVE_RUNTIME_LOG_DIAGNOSTIC '));
+  const nodeDiffMarker =
+    'FIELD_NATIVE_NODE_CONTEXT_DIFF client=tv provider=moviesdrive fixture=sinners-2025 ' +
+    'relation=overlap_observed exact_url_overlap=2 origin_path_overlap=2 ' +
+    'node_enriched_streams=2 node_minimal_streams=2 ' +
+    'proof_authority=false publication_authority=false ' +
+    'provider_mutation_allowed=false raw_address_retained=false';
+  function checkNativeNodeDiff(marker, excluded = []) {
+    const input = path.join(tmp, 'node-diff-' + String(Math.random()).slice(2) + '.log');
+    const output = input + '.json';
+    const rows = [...nodeDiffBase.filter(line =>
+      !excluded.some(token => line.includes(token))), marker].filter(Boolean);
+    fs.writeFileSync(input, rows.join('\\n') + '\\n');
+    const result = spawnSync(process.execPath, [script, '--output', output, input],
+      {cwd:root,encoding:'utf8'});
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    return JSON.parse(fs.readFileSync(output,'utf8'));
+  }
+  const nodeDiff = checkNativeNodeDiff(nodeDiffMarker);
+  assert.equal(nodeDiff.nodePositiveNativeQuickJsZeroObserved, 1);
+  assert.equal(nodeDiff.nativeTransportAmbiguityObserved, 1);
+  assert.equal(nodeDiff.providerExtractionFailures, 0);
+  assert.equal(nodeDiff.extractionFailures, 1);
+  const differential = nodeDiff.plans.find(x=>x.provider==='moviesdrive');
+  assert.equal(differential.exitReason, 'node_minimal_positive_native_quickjs_zero_same_fixture');
+  assert.equal(differential.failureStage, 'node_native_provider_execution_differential');
+  assert.equal(differential.providerMutationEligible, false);
+  assert.equal(differential.coreOrManifestProposalAllowed, false);
+  assert.equal(differential.nativePlaybackAuthority, false);
+  assert.ok(nodeDiff.observations.some(x=>x.provider==='moviesdrive' &&
+    x.observationLayer==='extraction' && x.returnedCount===0 &&
+    x.providerMutationEligible===false &&
+    x.failureDomain==='client_provider_execution_unresolved'));
+  for (const changed of [
+    nodeDiffMarker.replace('provider=moviesdrive','provider=other'),
+    nodeDiffMarker.replace('fixture=sinners-2025','fixture=other-2025'),
+    nodeDiffMarker.replace('node_minimal_streams=2','node_minimal_streams=0'),
+    nodeDiffMarker.replace('exact_url_overlap=2','exact_url_overlap=true'),
+    nodeDiffMarker.replace('relation=overlap_observed','relation=unknown'),
+    nodeDiffMarker.replace('provider_mutation_allowed=false','provider_mutation_allowed=true'),
+  ]) {
+    const control = checkNativeNodeDiff(changed);
+    assert.equal(control.nodePositiveNativeQuickJsZeroObserved, 0, changed);
+    assert.equal(control.nativeTransportAmbiguityObserved, 0, changed);
+    assert.equal(control.plans.find(x=>x.provider==='moviesdrive').providerMutationEligible, true, changed);
+  }
+  const missingQuickJs = checkNativeNodeDiff(nodeDiffMarker, ['phase=result']);
+  assert.equal(missingQuickJs.nodePositiveNativeQuickJsZeroObserved, 0);
+  assert.equal(missingQuickJs.plans.find(x=>x.provider==='moviesdrive').providerMutationEligible,true);
+  const missingSelection = checkNativeNodeDiff(nodeDiffMarker, ['FIELD_NATIVE_PROVIDER_APP_SELECTION ']);
+  assert.equal(missingSelection.nodePositiveNativeQuickJsZeroObserved, 0);
+  assert.equal(missingSelection.plans.find(x=>x.provider==='moviesdrive').providerMutationEligible,true);
+  assert.doesNotMatch(JSON.stringify(nodeDiff), /PRIVATE|secret.example/);
+  console.log('NATIVE_NODE_QUICKJS_DIFFERENTIAL_OWNER_OK negative_controls=8 no_media_certification=true');
+
   const noResultLog = path.join(tmp, 'tv-no-quickjs-result.log');
   const noResultOutput = path.join(tmp, 'tv-no-quickjs-result.json');
   fs.writeFileSync(noResultLog, noReaderLines.filter((line) =>
