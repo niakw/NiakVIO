@@ -19,7 +19,7 @@ sys.path.insert(0,str(ROOT/"scripts"))
 
 targets=[
     ("cinegram_runtime_v1","htmlDecode",[
-        ("&quot;", '"'), ("&#39;", "&#39;"), ("&apos;", "'"),
+        ("&quot;", '"'), ("&#39;", "'"), ("&apos;", "'"),
         ("&lt;", "<"), ("&gt;", ">"), ("Tom &amp; Jerry", "Tom & Jerry"),
         ("&amp;quot;", "&quot;"), ("&amp;lt;", "&lt;"),
         ("&amp;amp;", "&amp;"),
