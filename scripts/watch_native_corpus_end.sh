@@ -14,9 +14,16 @@ CAPTURE="${5:?real frontend capture script required}"
 [[ "$FIXTURE" =~ ^[a-z0-9][a-z0-9-]{0,95}$ ]] || exit 2
 mkdir -p "$OUT_DIR"
 
-# Never consume unfiltered plugin logcat, URLs, credentials or player data.
-# tail --follow=name survives log creation and follows the exact suite log.
-tail -n +1 --follow=name --retry -- "$LOG" | while IFS= read -r line; do
+# Read only the sanitized suite log; no extra ADB/logcat subscription.
+# A single shell-owned file descriptor also avoids an orphan tail subprocess
+# when the bounded TV suite stops this watcher after a failed Gradle task.
+while [[ ! -f "$LOG" ]]; do sleep 0.1; done
+exec 3< "$LOG"
+while :; do
+  if ! IFS= read -r line <&3; then
+    sleep 0.1
+    continue
+  fi
   case "$line" in
     *"FIELD_NATIVE_CORPUS_END client=$CLIENT fixture=$FIXTURE "*)
       # A successful capture emits the existing truthful
