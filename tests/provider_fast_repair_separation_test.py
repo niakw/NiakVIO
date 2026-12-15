@@ -504,6 +504,8 @@ assert "scripts " in workflow and "engine_v2 providers" in workflow
 # provider Repair. The old stale exit also dropped its Learning handoff.
 for dispatch_only in (
     "scripts/provider_learning_dispatch_gate.py",
+    # Learning Qwen gap completion is never imported by the Fast Brain runner.
+    "scripts/fill_brain_learning_guidance_gaps.py",
     "scripts/plan_learning_family_dispatch.py",
     "scripts/dispatch_learning_family_cohorts.sh",
 ):
