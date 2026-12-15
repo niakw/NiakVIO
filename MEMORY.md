@@ -1,3 +1,9 @@
+## 2026-12-15 — Différentiel 3 providers terminé, assert legacy rectifié
+
+- `BRAIN - Native Node Context Differential #49432446228` **SUCCESS 3/3** sur le même SHA source `8637264d17ae14faff59926de3729750c6bafc0b`. Logs réels : Mugiwarastream Global enrichi=2/minimal=2/origin+path communs=2 ; Purstream Global 1/1/1 ; Webflix VF enrichi=0, minimal non lancé. `NATIVE_NODE_ORIGIN_PATH_BRAIN_OK distinct_tools=true content_proof=false` et `NATIVE_PROOF_DEBT_TEST_OK` sur chacun des trois jobs. Aucun statut lecteur/épisode ni réparation n'est déduit.
+- `BRAIN - Native Evidence Preflight #49432446139` **FAILED** à `tests/native_adaptive_tv_evidence_test.py:147` : une assertion historique attendait `exact_url_overlap=0 node_enriched_streams...` sans le nouveau champ `origin_path_overlap=unavailable`. C'est un contrat de test périmé, pas un échec du différentiel réel. Correction de l'assertion + contrôle additionnel `origin_path_overlap=1` dans le même shell test ; preflight à relancer sur le nouveau SHA.
+- Le run Purstream ciblé avec filtre officiel de classe `#49430900590` était toujours en exécution instrumentée au dernier contrôle, sans artefact de lecture disponible. **0 réparation native nouvellement certifiée**.
+
 ## 2026-12-15 — Différentiel Node origin/path rejoint le Brain et change le choix causal de preuve
 
 - **Observation réelle précédente** : le différentiel 3 providers #49423482283 a constaté pour Mugiwarastream publié Global sur l'anime témoin `health-anime-95479-s1e1` : Node enrichi 2, minimal 2, URL exactes communes **0**, chemins `origin+pathname` communs **2**. Contrôle Purstream Global : 1/1, exact 1, chemin 1. Webflix VF : enrichi 0. Cela ne démontre ni les mêmes épisodes ni la présence de signatures d'URL : une query peut contenir un identifiant de saison/épisode.
