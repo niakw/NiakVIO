@@ -931,6 +931,62 @@ jobs:
           echo "NIAKVIO_BRAIN_CANDIDATE_SOURCE_SHA=$candidate_source_sha" >> "$GITHUB_ENV"
           echo "FIELD_BRAIN_ANDROID_TV_PERSIST status=committed mutation_authority=false candidate_source_sha=$candidate_source_sha"
 
+      - name: Dispatch source-pinned provider Learning only on verified current bytes
+        if: ${{ steps.candidate.outputs.is_candidate != 'true' && hashFiles('automation/brain-android-tv-emulator-history.json') != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          plan="$RUNNER_TEMP/brain-tv-route.json"
+          if [ ! -s "$plan" ]; then
+            echo "FIELD_BRAIN_NATIVE_TV_LEARNING_DISPATCH skipped=no_native_route"
+            exit 0
+          fi
+          dispatch_ledger="$RUNNER_TEMP/brain-tv-learning-dispatch-ledger.json"
+          # Read, never mutate, the durable successful-sandbox fingerprint ledger.
+          # Reusing a prior causal strategy on identical JS is not new learning.
+          if git fetch --quiet origin '+refs/heads/brain-learning/proposals:refs/remotes/origin/brain-learning/proposals' \
+              && git cat-file -e 'refs/remotes/origin/brain-learning/proposals:engine_v2/learning/dispatch-ledger.json' 2>/dev/null; then
+            git show 'refs/remotes/origin/brain-learning/proposals:engine_v2/learning/dispatch-ledger.json' > "$dispatch_ledger"
+          elif [ -s automation/provider-learning-dispatch-ledger.json ]; then
+            cp automation/provider-learning-dispatch-ledger.json "$dispatch_ledger"
+          else
+            # Empty ledger only on a fresh install; GitHub run-name dedupe below
+            # also protects in-flight Learning before a fingerprint is persisted.
+            printf '%s\n' '{"schemaVersion":2,"providers":{},"privateContentRetained":false}' > "$dispatch_ledger"
+          fi
+          python3 scripts/select_native_brain_learning_handoff.py \
+            --root . \
+            --route "$plan" \
+            --history automation/brain-android-tv-emulator-history.json \
+            --census automation/provider-census-status.json \
+            --dispatch-ledger "$dispatch_ledger" \
+            --output "$RUNNER_TEMP/brain-tv-learning-handoff.json"
+          eligible="$(jq -er '.eligible' "$RUNNER_TEMP/brain-tv-learning-handoff.json")"
+          if [ "$eligible" != "true" ]; then
+            echo "FIELD_BRAIN_NATIVE_TV_LEARNING_DISPATCH skipped=not_current_eligible_repair"
+            exit 0
+          fi
+          provider="$(jq -er '.provider' "$RUNNER_TEMP/brain-tv-learning-handoff.json")"
+          fingerprint="$(jq -er '.dispatchFingerprint' "$RUNNER_TEMP/brain-tv-learning-handoff.json")"
+          [[ "$provider" =~ ^[a-z0-9][a-z0-9-]{0,95}$ ]]
+          [[ "$fingerprint" =~ ^[0-9a-f]{64}$ ]]
+          expected_title="LEARN | $provider | $fingerprint"
+          prior_runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/brain-learning-lab.yml/runs?per_page=100&event=workflow_dispatch" \
+            --jq '[.workflow_runs[] | select(.display_title == "'"${expected_title}"'" and .head_branch == "main")] | length')"
+          [[ "$prior_runs" =~ ^[0-9]+$ ]]
+          if [ "$prior_runs" -gt 0 ]; then
+            echo "FIELD_BRAIN_NATIVE_TV_LEARNING_DISPATCH skipped=already_dispatched provider=$provider exact_fingerprint=true"
+            exit 0
+          fi
+          # LEARN runs Qwen in its separate sandbox; this feedback job never
+          # grants mutation, native playback or publication authority.
+          gh workflow run brain-learning-lab.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f target_provider="$provider" \
+            -f dispatch_fingerprint="$fingerprint"
+          echo "FIELD_BRAIN_NATIVE_TV_LEARNING_DISPATCH status=dispatched provider=$provider exact_fingerprint=true model_executed=false publication=false"
+
       - name: Dispatch exact-current catalogue source probe
         if: ${{ steps.candidate.outputs.is_candidate != 'true' }}
         shell: bash
