@@ -31,6 +31,7 @@ good = {
     "media3AudioSelected": 1, "media3AudioLanguages": "fr,en",
     "media3TextFormats": 2, "media3TextSupported": 2,
     "media3TextSelected": 0, "media3TextLanguages": "fr,en",
+    "uiAudioTrackCount": 0, "uiSubtitleTrackCount": 0,
     "audioUiObserverGap": True, "subtitleUiObserverGap": True,
     "diagnosis": "native_tracks_present_but_tv_ui_unverified",
     "nextEvidenceTool": "official_player_track_menu_vs_media3",
@@ -108,6 +109,8 @@ for changed in [
     {**good, "diagnosis": "native_tracks_observation_inconclusive"},
     {**good, "nextEvidenceTool": "manual_provider_patch"},
     {**good, "audioUiObserverGap": False},
+    {**good, "uiAudioTrackCount": 3},
+    {**good, "uiSubtitleTrackCount": -1},
     {**good, "media3AudioSupported": 1},
 ]:
     bad = report()

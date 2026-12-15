@@ -280,11 +280,19 @@ def sanitize_native_tv_media3_track(raw: Any) -> dict[str, Any] | None:
         return None
     audio_gap = raw.get("audioUiObserverGap")
     subtitle_gap = raw.get("subtitleUiObserverGap")
+    ui_audio = raw.get("uiAudioTrackCount")
+    ui_subtitle = raw.get("uiSubtitleTrackCount")
     if type(audio_gap) is not bool or type(subtitle_gap) is not bool:
         return None
-    if audio_gap and (not observed or audio_supported < 2 or audio_selected < 1):
+    if any(type(value) is not int or not -1 <= value <= 64
+           for value in (ui_audio, ui_subtitle)):
         return None
-    if subtitle_gap and (not observed or text_supported < 1):
+    # Correlate with the exact source-log native reader before Learning.
+    # A missing menu cannot be inferred merely from a Media3 stream count.
+    if audio_gap != (observed and audio_supported >= 2
+                     and audio_selected > 0 and ui_audio == 0):
+        return None
+    if subtitle_gap != (observed and text_supported > 0 and ui_subtitle == 0):
         return None
     inferred_gap = audio_gap or subtitle_gap
     if raw.get("diagnosis") != (
@@ -330,6 +338,8 @@ def sanitize_native_tv_media3_track(raw: Any) -> dict[str, Any] | None:
         "media3TextSupported": text_supported,
         "media3TextSelected": text_selected,
         "media3TextLanguages": text_languages,
+        "uiAudioTrackCount": ui_audio,
+        "uiSubtitleTrackCount": ui_subtitle,
         "audioUiObserverGap": audio_gap,
         "subtitleUiObserverGap": subtitle_gap,
         "diagnosis": raw["diagnosis"],
