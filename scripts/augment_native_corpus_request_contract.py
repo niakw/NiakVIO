@@ -185,8 +185,25 @@ def augment(path: Path, client: str, slug: str, manifest: Path) -> None:
         null
     }
 
-    private fun tvGuestHomeVisible(device: androidx.test.uiautomator.UiDevice): Boolean =
-        tvGuestNode(device, "Library") != null || tvGuestNode(device, "Settings") != null
+    private fun tvGuestHomeVisible(device: androidx.test.uiautomator.UiDevice): Boolean {
+        // Official NuvioTV 491acc553 MainActivity.LegacySidebarButton
+        // places contentDescription=label on a role=Tab even when the sidebar
+        // is icon-only. D-pad replay #49528111043 displayed the populated
+        // home, but text-only Library/Settings reported home_visible=false.
+        // Require TWO independent exact nav semantics, not a generic heading.
+        val homeTab = try {
+            device.findObject(androidx.test.uiautomator.By.desc("Home")) != null
+        } catch (_: Throwable) { false }
+        val searchTab = try {
+            device.findObject(androidx.test.uiautomator.By.desc("Search")) != null
+        } catch (_: Throwable) { false }
+        val settingsTab = try {
+            device.findObject(androidx.test.uiautomator.By.desc("Settings")) != null
+        } catch (_: Throwable) { false }
+        val originalLabels = tvGuestNode(device, "Library") != null ||
+            tvGuestNode(device, "Settings") != null
+        return (homeTab && (searchTab || settingsTab)) || originalLabels
+    }
 
     private fun tvGuestFocusOn(
         device: androidx.test.uiautomator.UiDevice, label: String
