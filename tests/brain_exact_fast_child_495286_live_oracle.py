@@ -79,6 +79,28 @@ with tempfile.TemporaryDirectory(prefix="brain-fast-20261215-") as directory:
             f"observed_child={str(result.get('observedChildSha256') or '')[:12] or 'not_observed'} "
             "publication=false native_playback=false", flush=True,
         )
+        if provider == "primewire" and result["status"] != "restored_sandbox_only":
+            # Diagnostic-only: final network observations may not equal the
+            # recipes present at generation time. Never waive the exact SHA.
+            import copy
+            observed_recipes = row.get("preferredSourceObservedRequestRecipes") or []
+            for count in range(len(observed_recipes)):
+                variant = copy.deepcopy(row)
+                if count == 0:
+                    variant.pop("preferredSourceObservedRequestRecipes", None)
+                else:
+                    variant["preferredSourceObservedRequestRecipes"] = observed_recipes[:count]
+                trial = restore_exact_fast_player_parent(stage, registry, provider, variant)
+                print(
+                    "FIELD_BRAIN_FAST_RECIPE_CONTEXT_PROBE "
+                    f"provider={provider} source_recipe_prefix={count} "
+                    f"restored={str(trial.get('status') == 'restored_sandbox_only').lower()} "
+                    f"reason={trial.get('reason') or 'unavailable'} "
+                    f"observed_child={str(trial.get('observedChildSha256') or '')[:12] or 'not_observed'} "
+                    "publication=false native_playback=false", flush=True,
+                )
+                if trial["status"] == "restored_sandbox_only":
+                    break
         assert result["status"] == "restored_sandbox_only", (provider, result)
         child = {
             r["canonical_id"]: r
