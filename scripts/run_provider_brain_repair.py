@@ -1776,6 +1776,55 @@ def pack_explicit_small_causal_cohort(
         "explicitCohortPacked": True,
     }
 
+def pack_explicit_single_wave_cohort(
+    frontier: dict[str, Any],
+    remaining: list[str],
+    requested: list[str],
+    *,
+    wave: int,
+    max_waves: int,
+    strict_wave_cap: bool,
+    batch_size: int,
+) -> dict[str, Any]:
+    """Independently scout an explicitly requested <=10-provider single-wave lot.
+
+    A one-wave operator cohort must not silently leave siblings unexecuted
+    merely because its family frontier picked only one representative. This
+    packs independent source-pinned probes, NOT learned-skill fanout. Large
+    portfolios and automatic family scheduling keep their representative gate.
+    Exhausted wall time still stops the batch; unvisited debt remains durable.
+    """
+    members = list(dict.fromkeys(cid(v) for v in remaining if cid(v)))
+    explicit = list(dict.fromkeys(cid(v) for v in requested if cid(v)))
+    if (
+        not strict_wave_cap
+        or wave != 1
+        or max_waves != 1
+        or not 1 < len(members) <= min(10, batch_size)
+        or set(members) != set(explicit)
+    ):
+        return frontier
+    chosen = list(dict.fromkeys(
+        [*(cid(v) for v in frontier.get("providers") or [] if cid(v) in explicit),
+         *explicit]
+    ))
+    if set(chosen) != set(members):
+        return frontier
+    print(
+        "FIELD_PROVIDER_BRAIN_EXPLICIT_SINGLE_WAVE_COVERAGE "
+        f"selected={len(chosen)} requested={len(explicit)} "
+        "independent_probes=true transfer_trust=false publication=false",
+        flush=True,
+    )
+    return {
+        **frontier,
+        "providers": chosen,
+        "deferred": [],
+        "explicitCohortPacked": True,
+        "singleWaveIndependentCoverage": True,
+    }
+
+
 def health_concurrency_for_batch(requested: int, batch_count: int) -> int:
     """Bound network concurrency to the actual packed Deep batch size."""
     # PROVIDER_BRAIN_BATCH_CONCURRENCY_V1
@@ -2824,6 +2873,13 @@ def main() -> int:
                 rows=rows,
             )
             frontier = pack_explicit_small_causal_cohort(
+                frontier, remaining, args.provider,
+                wave=wave,
+                max_waves=waves,
+                strict_wave_cap=bool(args.strict_wave_cap),
+                batch_size=batch_size,
+            )
+            frontier = pack_explicit_single_wave_cohort(
                 frontier, remaining, args.provider,
                 wave=wave,
                 max_waves=waves,
