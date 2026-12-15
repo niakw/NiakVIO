@@ -7,6 +7,7 @@ remain unchanged. This test exercises the actual bash selector branches.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -39,11 +40,12 @@ def selection(path: Path, *, provider: str, targeted: bool) -> tuple[str, list[s
     assert code.count(":app:connectedFullDebugAndroidTest") == 1, path
     # The selector must be before the ONLY Gradle invocation.
     assert first < code.index(":app:connectedFullDebugAndroidTest"), path
-    tail = code.find("\n  timeout --signal=TERM", first)
-    if tail < 0:
-        tail = code.find("\ntimeout --signal=TERM", first)
-    assert tail > first, path
-    select = code[first:tail]
+    # Fallback has one space before timeout, the main suite has two. Match
+    # the executable task boundary, not a hardcoded indentation width: a
+    # later command must never leak into the isolated Bash selector test.
+    boundary = re.search(r"(?m)^[ \\t]*timeout --signal=TERM --kill-after=2m ", code[first:])
+    assert boundary is not None, path
+    select = code[first:first + boundary.start()]
     env = dict(os.environ, TARGET_PROVIDER=provider, TARGETED=str(targeted).lower())
     run = subprocess.run(
         ["bash", "-c",
