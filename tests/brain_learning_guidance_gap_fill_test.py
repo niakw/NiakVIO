@@ -161,4 +161,75 @@ assert rotated_moviebox["experimentFingerprint"]!=first_moviebox["experimentFing
     first_moviebox,rotated_moviebox
 )
 
+# Real targeted #49512147098: Qwen covered two of four Learning-only
+# providers, then negative-memory filtering dropped one. The deterministic
+# gap filler was limited to repairQueue and emitted advanced=0 although all
+# four were current, explicitly selected, executable CHAIN/LOOKUP debt.
+learning_ids=["vidlink","frembed","reanime-to","documentary-area"]
+learning_census={
+    "repairQueue":[],
+    "providers":[
+        {
+            "provider":provider,
+            "status":"NO PROOF" if provider=="documentary-area" else "CHAIN REACHED",
+            "dominantIssue":"provider_network_http_error" if provider=="documentary-area" else "provider_network_zero_result",
+            "evidenceDepth":["movie=lookup_only"] if provider=="documentary-area" else ["movie=chain_reached"],
+            "brainCheckRequired":True,
+            "authorityAction":"REDISCOVER_SEARCH",
+        } for provider in learning_ids
+    ]+[
+        {"provider":"disabled-example","status":"DISABLED","dominantIssue":"provider_network_zero_result",
+         "evidenceDepth":["movie=chain_reached"],"brainCheckRequired":True,"authorityAction":"KEEP_DISABLED"},
+        {"provider":"healthy-example","status":"FULL OK","dominantIssue":"none",
+         "evidenceDepth":["movie=chain_reached"],"brainCheckRequired":True,"authorityAction":"KEEP_BACKEND"},
+        {"provider":"waf-example","status":"NO PROOF","dominantIssue":"provider_waf_challenge",
+         "evidenceDepth":["movie=chain_reached"],"brainCheckRequired":True,"authorityAction":"REDISCOVER_SEARCH"},
+        {"provider":"harness-example","status":"HARNESS MISMATCH","dominantIssue":"provider_network_zero_result",
+         "evidenceDepth":["movie=chain_reached"],"brainCheckRequired":True,"authorityAction":"REDISCOVER_SEARCH"},
+        {"provider":"unowned-example","status":"CHAIN REACHED","dominantIssue":"provider_network_zero_result",
+         "evidenceDepth":["movie=chain_reached"],"brainCheckRequired":False,"authorityAction":"REDISCOVER_SEARCH"},
+    ],
+}
+blocked=["disabled-example","healthy-example","waf-example","harness-example","unowned-example"]
+scope=mod.targeted_learning_synthesis_census(learning_census,learning_ids+blocked+["not-in-census"])
+assert set(scope["repairQueue"])==set(learning_ids),scope["repairQueue"]
+assert learning_census["repairQueue"]==[], "Learning may not alter durable Repair ownership"
+learning_filled,learning_added=mod.fill(
+    payload,providers=learning_ids+blocked+["not-in-census"],
+    current_sha="4"*40,census=learning_census,memory={"entries":[]},
+)
+assert set(learning_added)==set(learning_ids),(learning_added,learning_filled)
+assert set(row["providerId"] for row in learning_filled["rows"])==set(learning_ids)
+assert learning_filled["providerCount"]==4
+assert learning_filled["publicationAuthority"] is False
+assert learning_filled["directMutationAuthority"] is False
+assert learning_filled["proofAuthority"] is False
+report=mod.exhaustion_report(
+    providers=learning_ids+blocked,current_sha="4"*40,
+    census=learning_census,memory={"entries":[]},
+)
+assert report["exhaustedProviders"]==[],report
+# A failed generated-executed candidate must advance the same Learning-only
+# provider's next fingerprint, not replay the disallowed Qwen recipe.
+first_vidlink=next(row for row in learning_filled["rows"] if row["providerId"]=="vidlink")
+negative={
+    "entries":[{
+        "providerId":"vidlink","failureClass":first_vidlink["failureClass"],
+        "profile":first_vidlink["profile"],
+        "llmAdvisorExperimentFingerprint":first_vidlink["experimentFingerprint"],
+        "experimentVariant":4,"experimentGeneration":2,
+        "executionObserved":True,"failures":1,"consecutiveFailures":1,
+        "successes":0,"lastOutcome":"rejected",
+        "lastReason":"required_category_playable_proof:movie",
+    }]
+}
+advanced,advanced_ids=mod.fill(
+    payload,providers=["vidlink"],current_sha="4"*40,
+    census=learning_census,memory=negative,
+)
+assert advanced_ids==["vidlink"],advanced_ids
+assert advanced["rows"][0]["experimentFingerprint"]!=first_vidlink["experimentFingerprint"],(
+    first_vidlink,advanced,
+)
+
 print("Brain Learning post-eviction gap-fill contract passed")
