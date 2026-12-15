@@ -209,6 +209,22 @@ report=mod.exhaustion_report(
     census=learning_census,memory={"entries":[]},
 )
 assert report["exhaustedProviders"]==[],report
+# Surviving, negative-memory-filtered Qwen guidance is the selected
+# hypothesis. Deterministic synthesis supplies the other three only; do not
+# stack redundant hypotheses for a covered provider and waste a Learning slot.
+qwen_row=next(row for row in learning_filled["rows"] if row["providerId"]=="vidlink")
+qwen_row={**qwen_row,"profile":"external_player_script_request_bootstrap_v1",
+          "experimentFingerprint":"a"*64}
+kept_qwen={**payload,"providerCount":1,"rows":[qwen_row]}
+mixed,mixed_added=mod.fill(
+    kept_qwen,providers=learning_ids,current_sha="4"*40,
+    census=learning_census,memory={"entries":[]},
+)
+assert set(mixed_added)==set(learning_ids)-{"vidlink"},mixed_added
+assert mixed["providerCount"]==4,mixed
+assert len([r for r in mixed["rows"] if r["providerId"]=="vidlink"])==1,mixed
+assert mixed["rows"][0]==qwen_row,mixed
+
 # A failed generated-executed candidate must advance the same Learning-only
 # provider's next fingerprint, not replay the disallowed Qwen recipe.
 first_vidlink=next(row for row in learning_filled["rows"] if row["providerId"]=="vidlink")
