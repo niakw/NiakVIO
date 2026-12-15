@@ -51,6 +51,7 @@ const executed = new Set();
 const runtimeSentinels = new Set();
 const transportExpectations = new Map();
 const productionPlayers = [];
+const tvAuthBlockedLogs = [];
 
 function mediaKey(parsed) {
   return [
@@ -75,6 +76,7 @@ for (const file of paths) {
     executions: new Set(),
     players: 0,
     placeholder: false,
+    onboardingReady: null,
   };
 
   for (const raw of text.split(/\r?\n/)) {
@@ -83,6 +85,7 @@ for (const file of paths) {
     const line = raw.slice(nativeAt).trim();
     const parsed = fields(line);
 
+    if (line.startsWith('FIELD_NATIVE_TV_ONBOARDING ') && parsed.get('client') === 'tv' && parsed.get('official_client') === 'true' && parsed.get('test_only') === 'true') { state.onboardingReady = parsed.get('state') === 'home_observed' && parsed.get('home_visible') === 'true' && parsed.get('auth_still_visible') === 'false'; }
     if (line.startsWith('FIELD_NATIVE_SMOKE_DIAGNOSTIC_PLACEHOLDER ')) {
       state.placeholder = true;
     } else if (line.startsWith('FIELD_NATIVE_CORPUS_BEGIN ')) {
@@ -154,6 +157,7 @@ for (const file of paths) {
     });
   }
 
+  if (state.onboardingReady === false) tvAuthBlockedLogs.push(file);
   if (state.placeholder) structuralFailures.push(`${file}:diagnostic_placeholder`);
   if (!state.begin) structuralFailures.push(`${file}:missing_begin`);
   if (!state.end) structuralFailures.push(`${file}:missing_end`);
@@ -194,6 +198,7 @@ if (structuralFailures.length) {
   process.exit(5);
 }
 
+if (tvAuthBlockedLogs.length) { console.error(`FIELD_NATIVE_PLAYER_REACH_GATE status=fail reason=official_tv_onboarding_unready owner=lab_infra blocking=true affected_logs=${tvAuthBlockedLogs.length} playback_authority=false provider_failure_authority=false`); process.exit(7); }
 const executedCount = executed.size;
 const sentinelCount = runtimeSentinels.size;
 const sentinelRatio = executedCount ? sentinelCount / executedCount : 0;
