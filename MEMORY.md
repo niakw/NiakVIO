@@ -1,3 +1,9 @@
+## 2026-12-15 — P0 four-source family Learning after failed site-qualified media
+
+- [Current published source census #49510236763](https://github.com/niakw/NiakVIO/actions/runs/49510236763), exact source 7a712e0: 10 providers / 18 lane tasks, **0 playable, 0 accepted, 0 verified**, raw stages no_streams=13 and timeout=5. Sites 26 site_validated do NOT imply terminal media. Examples: VidLink TMDB-direct HTML 200 but wrong/non-media iframe/analytics discovery; Frembed zero after pages; Re:Anime chain/timeouts; Documentary Area request 403 (transport cannot establish failed provider). No activation or provider code change.
+- Dispatch targeted Brain LEARNING four independent site-authority cohort members vidlink, frembed, reanime-to, documentary-area from authorityRediscoveryQueue; 20-minute bounded slot, architecture FORCE false, no publication. Use current exact source/census, previously executed negative strategies and new causal evidence, no generic repeated profile without new proof. Output LLM proposal and compiled/tested mutations only if actually generated; native client episode identity obligatory before any production promotion.
+- Fast Repair #49511335300 independently resuming unvisited frenchstream, moiflix, primewire, should not be cancelled by Learning; 0 certified repairs before verdict. Preserve 4 manifests 5.21.194.
+
 ## 2026-12-15 — P0 reprise de 3 providers non exécutés après Fast Repair
 
 - Fast Repair #49509685019, source 1010a9c, cible 10, réellement exécutés 7 (anikototv, anime-sama, corsflix, french-manga, kurage, neko-sama, papadustream), 6 candidats générés, 2 rejetés, 4 progressions exploratoires, 0 compilé/0 réparation validée. Les 3 autres Frenchstream, Moiflix, Primewire étaient non visités par le wave-cap non épuisement temps.
