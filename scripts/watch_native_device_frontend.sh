@@ -41,6 +41,7 @@ consume_line() {
   local line="$1"
   case "$line" in
     *FIELD_NATIVE_UI_LAUNCHED*) capture_once "ui-launched" ;;
+    *FIELD_NATIVE_TV_ONBOARDING*) [[ "$CLIENT" != tv ]] || capture_once "onboarding" ;;
     *FIELD_NATIVE_REPOSITORY_LOAD_BEGIN*) capture_once "repository-load" ;;
     *FIELD_NATIVE_REPOSITORY_HTTP_REQUEST*) capture_once "repository-http-request" ;;
     *FIELD_NATIVE_REPOSITORY_HTTP_RESPONSE*|*FIELD_NATIVE_REPOSITORY_HTTP_ERROR*) capture_http_terminal "repository" ;;
