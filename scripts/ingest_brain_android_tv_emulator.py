@@ -230,6 +230,116 @@ def digest_for(source_root: Path, provider: str) -> tuple[str, str]:
     return "", ""
 
 
+MEDIA3_TRACK_STATES = {
+    "observed", "tracks_pending", "view_missing", "player_detached",
+    "command_unavailable", "bounds_exceeded", "observer_exception",
+    "activity_missing",
+}
+MEDIA3_TRACK_TOOLS = {
+    "official_player_track_menu_vs_media3",
+    "official_player_track_snapshot",
+}
+
+
+def sanitize_native_tv_media3_track(raw: Any) -> dict[str, Any] | None:
+    """Bounded same-reader witness: never a provider repair or playback proof."""
+    if not isinstance(raw, dict):
+        return None
+    if any(raw.get(name) is not False for name in (
+        "proofAuthority", "publicationAuthority", "nativePlaybackAuthority",
+        "providerJsMutationAllowed", "contentIdentityAuthority",
+        "rawAddressRetained",
+    )):
+        return None
+    index = raw.get("index")
+    source_index = raw.get("sourceLogIndex")
+    if type(index) is not int or not 0 <= index <= 3:
+        return None
+    if type(source_index) is not int or not 0 <= source_index < 512:
+        return None
+    state = raw.get("media3TrackState")
+    if state not in MEDIA3_TRACK_STATES:
+        return None
+    keys = (
+        "media3AudioFormats", "media3AudioSupported", "media3AudioSelected",
+        "media3TextFormats", "media3TextSupported", "media3TextSelected",
+    )
+    counts = [raw.get(key) for key in keys]
+    if any(type(value) is not int or not -1 <= value <= 2048 for value in counts):
+        return None
+    audio_formats, audio_supported, audio_selected, text_formats, text_supported, text_selected = counts
+    def coherent(formats: int, supported: int, selected: int) -> bool:
+        return 0 <= selected <= supported <= formats
+    observed = state == "observed"
+    if observed and not (
+        coherent(audio_formats, audio_supported, audio_selected)
+        and coherent(text_formats, text_supported, text_selected)
+    ):
+        return None
+    if not observed and counts != [-1] * 6:
+        return None
+    audio_gap = raw.get("audioUiObserverGap")
+    subtitle_gap = raw.get("subtitleUiObserverGap")
+    if type(audio_gap) is not bool or type(subtitle_gap) is not bool:
+        return None
+    if audio_gap and (not observed or audio_supported < 2 or audio_selected < 1):
+        return None
+    if subtitle_gap and (not observed or text_supported < 1):
+        return None
+    inferred_gap = audio_gap or subtitle_gap
+    if raw.get("diagnosis") != (
+        "native_tracks_present_but_tv_ui_unverified" if inferred_gap
+        else "native_tracks_observation_inconclusive"
+    ):
+        return None
+    tool = raw.get("nextEvidenceTool")
+    if tool != (
+        "official_player_track_menu_vs_media3" if inferred_gap
+        else "official_player_track_snapshot"
+    ):
+        return None
+    def langs(key: str) -> str | None:
+        value = raw.get(key)
+        if not isinstance(value, str) or len(value) > 160:
+            return None
+        codes = value.split(",") if value else []
+        if len(codes) > 32 or any(not re.fullmatch(r"[a-z]{2,3}", code)
+                                or code == "und" for code in codes):
+            return None
+        return ",".join(sorted(set(codes)))
+    audio_languages = langs("media3AudioLanguages")
+    text_languages = langs("media3TextLanguages")
+    if audio_languages is None or text_languages is None:
+        return None
+    if not observed and (audio_languages or text_languages):
+        return None
+    if observed and (
+        (audio_languages and len(audio_languages.split(",")) > audio_formats)
+        or (text_languages and len(text_languages.split(",")) > text_formats)
+    ):
+        return None
+    return {
+        "index": index,
+        "sourceLogIndex": source_index,
+        "media3TrackState": state,
+        "media3AudioFormats": audio_formats,
+        "media3AudioSupported": audio_supported,
+        "media3AudioSelected": audio_selected,
+        "media3AudioLanguages": audio_languages,
+        "media3TextFormats": text_formats,
+        "media3TextSupported": text_supported,
+        "media3TextSelected": text_selected,
+        "media3TextLanguages": text_languages,
+        "audioUiObserverGap": audio_gap,
+        "subtitleUiObserverGap": subtitle_gap,
+        "diagnosis": raw["diagnosis"],
+        "nextEvidenceTool": tool,
+        "proofAuthority": False, "publicationAuthority": False,
+        "nativePlaybackAuthority": False, "providerJsMutationAllowed": False,
+        "contentIdentityAuthority": False, "rawAddressRetained": False,
+    }
+
+
 def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
     if report.get("schemaVersion") != 5:
         return []
@@ -272,6 +382,7 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "nativePrePlayerHostOutcomes": [],
                 "nativeSourceScriptShapePatterns": [],
                 "nativeProofDebtTasks": [],
+                "nativeTvMedia3TrackEvidence": [],
                 "playerVideoFormatUnverified": False,
                 # Actual reader readiness and content identity are independent axes.
                 # READY+decoded format+HLS receipt is a diagnostic even if an
@@ -426,6 +537,60 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             )
             if exact_hash_hls or same_native_route_hls:
                 row["nativeReaderStage"] = "hls_ready_identity_unverified"
+
+    # Persist a bounded observation from the SAME official TV reader rather
+    # than losing it between workflow logs and Learning memory. Require
+    # an exact source-log/index player row and selected positive extraction.
+    # An empty Compose menu with Media3 tracks is a harness/client question,
+    # never an automatic provider mutation or media identity certificate.
+    player_sources = report.get("observations")
+    player_sources = player_sources if isinstance(player_sources, list) else []
+    media3_diagnostics = report.get("nativeTvMedia3TrackDiagnostics")
+    media3_diagnostics = media3_diagnostics if isinstance(media3_diagnostics, list) else []
+    media3_seen: dict[tuple[str, str, str, int, int], dict[str, Any] | None] = {}
+    for raw in media3_diagnostics[:256]:
+        if not isinstance(raw, dict) or raw.get("client") != "tv":
+            continue
+        provider = safe_id(raw.get("provider"), IDENT).replace("_", "-")
+        fixture = safe_id(raw.get("fixture"), FIXTURE)
+        lane = raw.get("requestType")
+        if not provider or not fixture or lane not in LANES:
+            continue
+        sample = samples.get((provider, fixture, lane))
+        if sample is None or sample["appSelected"] is not True:
+            continue
+        if sample["nativeExtractionPositiveObserved"] is not True:
+            continue
+        clean = sanitize_native_tv_media3_track(raw)
+        if clean is None:
+            continue
+        peers = [
+            entry for entry in player_sources[:400]
+            if isinstance(entry, dict)
+            and entry.get("client") == "tv"
+            and safe_id(entry.get("provider"), IDENT).replace("_", "-") == provider
+            and entry.get("fixture") == fixture
+            and entry.get("requestType") == lane
+            and entry.get("routeMode") == "declared"
+            and entry.get("index") == clean["index"]
+            and entry.get("sourceLogIndex") == clean["sourceLogIndex"]
+            and entry.get("state") == "ready"
+            and entry.get("playerVideoFormatObserved") is True
+            and entry.get("observationLayer") == "player"
+        ]
+        if len(peers) != 1:
+            continue
+        scoped = (provider, fixture, lane, clean["sourceLogIndex"], clean["index"])
+        if scoped in media3_seen and media3_seen[scoped] != clean:
+            media3_seen[scoped] = None  # Conflict is never repaired by later order.
+        elif scoped not in media3_seen:
+            media3_seen[scoped] = clean
+    for (provider, fixture, lane, _, _), clean in media3_seen.items():
+        if clean is None:
+            continue
+        sample = samples[(provider, fixture, lane)]
+        if len(sample["nativeTvMedia3TrackEvidence"]) < 4:
+            sample["nativeTvMedia3TrackEvidence"].append(clean)
 
     # PluginRuntime is a global Android logger, not an owned provider event.
     # Admit only strict, already-redacted enums for a single observed native
@@ -771,6 +936,7 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             row["nativePrePlayerHostOutcomes"] = []
             row["nativeSourceScriptShapePatterns"] = []
             row["nativeProofDebtTasks"] = []
+            row["nativeTvMedia3TrackEvidence"] = []
             row["playerVideoFormatUnverified"] = False
             row["nativeReaderStage"] = "not_observed"
             row["independentTerminalHttpStatuses"] = []
@@ -808,6 +974,12 @@ def causal_reader_history_family(row: dict[str, Any]) -> tuple[Any, ...]:
         tuple(row.get("nativeHlsTopologyPatterns") or []),
         tuple(row.get("playerFailureClasses") or []),
         tuple(row.get("playerStates") or []),
+        tuple(sorted((
+            str(item.get("media3TrackState") or ""),
+            bool(item.get("audioUiObserverGap")),
+            bool(item.get("subtitleUiObserverGap")),
+        ) for item in (row.get("nativeTvMedia3TrackEvidence") or [])
+          if isinstance(item, dict))),
         row.get("nativeReaderStage") == "hls_ready_identity_unverified",
         row.get("nativeExtractionPositiveObserved") is True,
         row.get("nativeExtractionZeroObserved") is True,
@@ -1019,6 +1191,10 @@ def merge(previous: dict[str, Any], reports: list[dict[str, Any]], *,
                 clean for entry in (record.get("nativeProofDebtTasks") or [])[:8]
                 if (clean := sanitize_native_proof_debt(entry)) is not None
             ][:MAX_NATIVE_PROOF_DEBTS_PER_ROW],
+            "nativeTvMedia3TrackEvidence": [
+                clean for entry in (record.get("nativeTvMedia3TrackEvidence") or [])[:4]
+                if (clean := sanitize_native_tv_media3_track(entry)) is not None
+            ][:4],
             "playerVideoFormatUnverified": record.get("playerVideoFormatUnverified") is True,
             "nativeReaderStage": record.get("nativeReaderStage")
                 if record.get("nativeReaderStage") == "hls_ready_identity_unverified"

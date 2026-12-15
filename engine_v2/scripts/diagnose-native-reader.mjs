@@ -1137,6 +1137,9 @@ const nativeTvMedia3TrackDiagnostics = brainReaderRows.filter(row=>
   return {
     client:'tv', provider:String(row.provider||'').toLowerCase(),
     fixture:row.fixture, requestType:row.requestType, index:row.index,
+    // Required to join exactly ONE source-log/native route. A different
+    // provider/fixture replay cannot lend track data to this reader.
+    sourceLogIndex:row.sourceLogIndex,
     media3TrackState:row.media3TrackState,
     media3AudioFormats:row.media3AudioFormats,
     media3AudioSupported:row.media3AudioSupported,
@@ -1484,6 +1487,7 @@ const playerObservations = brainReaderRows.map((row) => ({
   nativeIdentityJoinBlockingStage:identityJoinByScope.get(identityJoinKey(row.sourceLogIndex,row.client,row.fixture,row.provider))?.blockingStage||'not_observed',
   contentIdentityCertifiedFromReaderAlone:false,
   requestType: row.requestType, routeMode: row.routeMode, index: row.index,
+  sourceLogIndex: row.sourceLogIndex,
   state: row.state, failureClass: row.failureClass, failureDomain: row.failureDomain,
   providerMutationEligible: row.providerMutationEligible, failureStage: row.failureStage,
   httpStatus: row.httpStatus, errorCode: row.errorCode, host: row.host,
