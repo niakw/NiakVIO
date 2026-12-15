@@ -111,6 +111,9 @@ assert 'player.setTrackSelectionParameters(' not in tv
 assert 'ExoPlayer.Builder' not in tv
 assert "track.contentDescription" in tv
 assert "findTvControlButton" in tv
+assert "device.pressKeyCode(android.view.KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK)" in tv
+assert "device.pressKeyCode(android.view.KeyEvent.KEYCODE_CAPTIONS)" in tv
+assert "device.pressDPadCenter()" not in tv
 assert 'clickTvControlSameLabel(device, label, button, "audio")' in tv
 assert 'clickTvControlSameLabel(device, controlLabel, button, "subtitle")' in tv
 assert 'if (titleVisible) device.pressBack()' in tv

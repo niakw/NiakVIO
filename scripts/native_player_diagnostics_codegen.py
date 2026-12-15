@@ -152,10 +152,9 @@ TV_HELPERS = PROBE_MODEL + r'''
         device: UiDevice,
         label: String,
     ): androidx.test.uiautomator.UiObject2? {
-        val visible = device.wait(Until.findObject(By.desc(label)), 500L)
-        if (visible != null) return visible
-        device.pressDPadCenter()
-        return device.wait(Until.findObject(By.desc(label)), 2500L)
+        // A blind D-pad center may pause the player or activate an unrelated
+        // focused control. Fallback clicks are allowed by exact label only.
+        return device.wait(Until.findObject(By.desc(label)), 500L)
     }
 
     // The playing Compose UI may recompose between finding and clicking a
@@ -198,17 +197,30 @@ TV_HELPERS = PROBE_MODEL + r'''
         var stage = "resolve-device"
         return try {
             val device = UiDevice.getInstance(instrumentation)
-            stage = "find-control"
-            val label = context.getString(R.string.cd_audio_tracks)
-            val button = findTvControlButton(device, label)
-            if (button == null) {
-                android.util.Log.i("NiakvioCorpus",
-                    "FIELD_NATIVE_TV_TRACK_UI observer=audio state=control_missing radio_rows=0 language_rows=0 proof_authority=false")
-                return TvAudioTrackProbe()
+            // NuvioTV's official PlayerScreen handles MEDIA_AUDIO_TRACK on key UP,
+            // even while the normal controls are hidden. The shortcut is safer
+            // than blindly pressing D-pad center on an unknown focused button.
+            stage = "open-media-key"
+            val audioTitle = context.getString(R.string.audio_dialog_title)
+            val audioKeySent = device.pressKeyCode(android.view.KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK)
+            val shortcutTitleVisible = audioKeySent &&
+                device.wait(Until.hasObject(By.text(audioTitle)), 2800L)
+            android.util.Log.i("NiakvioCorpus",
+                "FIELD_NATIVE_TV_TRACK_NAV observer=audio route=media_key key_sent=${audioKeySent} title_visible=${shortcutTitleVisible} proof_authority=false")
+            if (!shortcutTitleVisible) {
+                stage = "find-control"
+                val label = context.getString(R.string.cd_audio_tracks)
+                val button = findTvControlButton(device, label)
+                if (button == null) {
+                    android.util.Log.i("NiakvioCorpus",
+                        "FIELD_NATIVE_TV_TRACK_UI observer=audio state=control_missing radio_rows=0 language_rows=0 proof_authority=false")
+                    return TvAudioTrackProbe()
+                }
+                stage = "open-overlay"
+                clickTvControlSameLabel(device, label, button, "audio")
             }
-            stage = "open-overlay"
-            clickTvControlSameLabel(device, label, button, "audio")
             stage = "await-overlay"
+            device.wait(Until.hasObject(By.text(audioTitle)), 2000L)
             device.waitForIdle()
             device.wait(Until.hasObject(By.clazz("android.widget.RadioButton")), 1200L)
             Thread.sleep(500L)
@@ -277,28 +289,37 @@ TV_HELPERS = PROBE_MODEL + r'''
         var stage = "resolve-device"
         return try {
             val device = UiDevice.getInstance(instrumentation)
-            stage = "find-control"
-            val controlLabel = context.getString(R.string.cd_subtitles)
-            val button = findTvControlButton(device, controlLabel)
-            if (button == null) {
-                android.util.Log.i("NiakvioCorpus",
-                    "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=control_missing source_rows=0 language_rows=0 proof_authority=false")
-                return TvSubtitleTrackProbe()
-            }
-            stage = "open-overlay"
-            clickTvControlSameLabel(device, controlLabel, button, "subtitle")
-            stage = "await-overlay"
-            device.waitForIdle()
-            // The official NuvioTV SubtitleSelectionOverlay renders this
-            // title. A detached player or a failed click can leave unrelated
-            // accessibility nodes onscreen. Never click any language before
-            // proving the REAL subtitle dialog has opened.
+            // NuvioTV's PlayerScreen handles KEYCODE_CAPTIONS independently
+            // of the visibility of the bottom playback controls.
+            stage = "open-media-key"
             val subtitleOverlayTitle = context.getString(R.string.subtitle_dialog_title)
+            val subtitleKeySent = device.pressKeyCode(android.view.KeyEvent.KEYCODE_CAPTIONS)
+            val shortcutTitleVisible = subtitleKeySent &&
+                device.wait(Until.hasObject(By.text(subtitleOverlayTitle)), 2800L)
+            android.util.Log.i("NiakvioCorpus",
+                "FIELD_NATIVE_TV_TRACK_NAV observer=subtitle route=media_key key_sent=${subtitleKeySent} title_visible=${shortcutTitleVisible} proof_authority=false")
+            if (!shortcutTitleVisible) {
+                stage = "find-control"
+                val controlLabel = context.getString(R.string.cd_subtitles)
+                val button = findTvControlButton(device, controlLabel)
+                if (button == null) {
+                    android.util.Log.i("NiakvioCorpus",
+                        "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=control_missing source_rows=0 language_rows=0 proof_authority=false")
+                    return TvSubtitleTrackProbe()
+                }
+                stage = "open-overlay"
+                clickTvControlSameLabel(device, controlLabel, button, "subtitle")
+            }
+            stage = "await-overlay"
+            // An unconfirmed shortcut/click must never authorize selection of
+            // a language from unrelated UI nodes or press Back blindly.
+            // The official NuvioTV SubtitleSelectionOverlay renders this title.
             if (device.wait(Until.findObject(By.text(subtitleOverlayTitle)), 1200L) == null) {
                 android.util.Log.i("NiakvioCorpus",
                     "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=overlay_unconfirmed title_visible=false source_rows=0 language_rows=0 proof_authority=false")
                 return TvSubtitleTrackProbe()
             }
+            device.waitForIdle()
             val builtIn = context.getString(R.string.subtitle_built_in)
             Thread.sleep(500L)
 

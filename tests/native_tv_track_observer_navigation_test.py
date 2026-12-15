@@ -24,6 +24,22 @@ def block(start: str, end: str) -> str:
 audio = block("private fun probeTvAudioTracks(", "private data class TvSubtitleTrackProbe(")
 subtitle = block("private fun probeTvIntegratedSubtitleTracks(", "private fun visibleTvPlayerError(")
 click = block("private fun clickTvControlSameLabel(", "private fun visibleTvLanguageNodes(")
+finder = block("private fun findTvControlButton(", "private fun clickTvControlSameLabel(")
+
+# NuvioTV official 7834d932 (the SHA in Purstream #49483091874) handles
+# KEYCODE_MEDIA_AUDIO_TRACK and KEYCODE_CAPTIONS in PlayerScreen.onPreviewKeyEvent.
+# Exercise that production path before the exact-label UI fallback.
+assert "device.pressDPadCenter()" not in finder
+assert "By.desc(label)" in finder
+assert "device.pressKeyCode(android.view.KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK)" in audio
+assert "device.pressKeyCode(android.view.KeyEvent.KEYCODE_CAPTIONS)" in subtitle
+assert audio.index("KEYCODE_MEDIA_AUDIO_TRACK") < audio.index("findTvControlButton(device, label)")
+assert subtitle.index("KEYCODE_CAPTIONS") < subtitle.index("findTvControlButton(device, controlLabel)")
+assert 'if (!shortcutTitleVisible) {' in audio
+assert 'if (!shortcutTitleVisible) {' in subtitle
+assert "device.wait(Until.hasObject(By.text(audioTitle)), 2000L)" in audio
+assert "FIELD_NATIVE_TV_TRACK_NAV observer=audio route=media_key" in audio
+assert "FIELD_NATIVE_TV_TRACK_NAV observer=subtitle route=media_key" in subtitle
 
 # Observed real-run signature on THREE published Purstream executions:
 # audio=overlay_unconfirmed, followed by subtitle=open-overlay stale-ui-object.
