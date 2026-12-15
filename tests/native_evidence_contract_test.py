@@ -302,6 +302,56 @@ for required in (
 ):
     assert required in player_reach_gate, required
 assert "FIELD_NATIVE_PLAYER_BEGIN" not in player_reach_gate
+
+# MeowTV #49523885822 official TV QR screenshot + logcat witness:
+# guest_selected=true while the actual home stayed invisible. This is a
+# client onboarding/harness attribution, never a provider JS repair verdict.
+with tempfile.TemporaryDirectory(prefix="tv-guest-owner-") as directory:
+    witness = Path(directory) / "native-tv.log"
+    corpus = [
+        "FIELD_NATIVE_CORPUS_BEGIN client=tv fixture=health-movie-19995 providers=1",
+        "FIELD_NATIVE_RESULT client=tv fixture=health-movie-19995 provider64=TUVPV1RW request_type=movie count=0",
+        "FIELD_NATIVE_CORPUS_END client=tv fixture=health-movie-19995 errors=0",
+    ]
+    def check_tv_guest(marker):
+        events = ([marker] if marker else []) + corpus
+        witness.write_text(
+            "\n".join("I/NiakvioCorpus( 8444): " + x for x in events) + "\n",
+            encoding="utf-8",
+        )
+        return subprocess.run(
+            ["node", str(ROOT / "scripts/gate_native_player_reached.cjs"), str(witness)],
+            cwd=ROOT, capture_output=True, text=True, timeout=15,
+            env={**__import__("os").environ, "NIAKVIO_NATIVE_PLAYER_GATE_BLOCKING": "1"},
+        )
+    blocked = check_tv_guest(
+        "FIELD_NATIVE_TV_ONBOARDING client=tv state=auth_blocked "
+        "guest_prompt=true guest_selected=true home_visible=false auth_still_visible=true "
+        "official_client=true test_only=true provider_mutation_allowed=false playback_authority=false"
+    )
+    assert blocked.returncode == 7, (blocked.stdout, blocked.stderr)
+    assert "reason=official_tv_onboarding_unready owner=lab_infra" in blocked.stderr
+    assert "provider_failure_authority=false" in blocked.stderr
+    for marker in (
+        None,
+        "FIELD_NATIVE_TV_ONBOARDING client=tv state=home_observed home_visible=true "
+        "auth_still_visible=false official_client=true test_only=true",
+        "FIELD_NATIVE_TV_ONBOARDING client=mobile state=auth_blocked home_visible=false "
+        "auth_still_visible=true official_client=true test_only=true",
+        "FIELD_NATIVE_TV_ONBOARDING client=tv state=auth_blocked home_visible=false "
+        "auth_still_visible=true official_client=false test_only=true",
+    ):
+        result = check_tv_guest(marker)
+        assert result.returncode == 4, (marker, result.stdout, result.stderr)
+        assert "reason=production_player_never_reached" in result.stderr
+        assert "owner=brain" in result.stderr
+    contradiction = check_tv_guest(
+        "FIELD_NATIVE_TV_ONBOARDING client=tv state=home_observed home_visible=false "
+        "auth_still_visible=true official_client=true test_only=true"
+    )
+    assert contradiction.returncode == 7 and "owner=lab_infra" in contradiction.stderr
+print("NATIVE_TV_AUTH_ATTRIBUTION_OK real_meow_shape=true controls=5 playback=false")
+
 for suite in (tv_suite, mobile_suite, desktop_suite):
     assert "soft_failures=" in suite
     assert "NIAKVIO_BRAIN_NONBLOCKING=1" in suite
