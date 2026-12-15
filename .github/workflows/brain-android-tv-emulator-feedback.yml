@@ -963,7 +963,7 @@ jobs:
             --census automation/provider-census-status.json \
             --dispatch-ledger "$dispatch_ledger" \
             --output "$RUNNER_TEMP/brain-tv-learning-handoff.json"
-          eligible="$(jq -er '.eligible' "$RUNNER_TEMP/brain-tv-learning-handoff.json")"
+          eligible="$(jq -r '.eligible' "$RUNNER_TEMP/brain-tv-learning-handoff.json")"
           if [ "$eligible" != "true" ]; then
             echo "FIELD_BRAIN_NATIVE_TV_LEARNING_DISPATCH skipped=not_current_eligible_repair"
             exit 0
