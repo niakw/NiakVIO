@@ -646,7 +646,7 @@ try {
     const output = input + '.json';
     const rows = [...nodeDiffBase.filter(line =>
       !excluded.some(token => line.includes(token))), marker].filter(Boolean);
-    fs.writeFileSync(input, rows.join('\\n') + '\\n');
+    fs.writeFileSync(input, rows.join('\n') + '\n');
     const result = spawnSync(process.execPath, [script, '--output', output, input],
       {cwd:root,encoding:'utf8'});
     assert.equal(result.status, 0, result.stderr + result.stdout);
