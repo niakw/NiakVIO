@@ -83,6 +83,7 @@ on:
       - 'tests/native_player_diagnostics_codegen_test.py'
       - 'tests/native_tv_media3_track_observer_brain_test.cjs'
       - 'tests/native_tv_media3_track_ingest_test.py'
+      - 'tests/native_tv_instrumentation_scope_test.py'
       - 'tests/native_evidence_codegen_pipeline_test.py'
       - 'tests/native_residential_transport_targeted_workflow_test.py'
       - 'tests/native_provider_worker_context_differential.test.cjs'
@@ -152,6 +153,7 @@ jobs:
           python3 tests/native_player_diagnostics_codegen_test.py
           node tests/native_tv_media3_track_observer_brain_test.cjs
           python3 tests/native_tv_media3_track_ingest_test.py
+          python3 tests/native_tv_instrumentation_scope_test.py
           python3 tests/native_evidence_codegen_pipeline_test.py
           python3 tests/native_quickjs_sanitization_test.py
           python3 -m py_compile scripts/ingest_brain_android_tv_emulator.py
