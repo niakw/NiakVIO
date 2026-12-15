@@ -54,6 +54,20 @@ def observed(events: list[str]) -> list[str]:
         return out.read_text(encoding="utf-8").splitlines() if out.exists() else []
 
 
+onboarding = (
+    "I/NiakvioCorpus: FIELD_NATIVE_TV_ONBOARDING client=tv "
+    "state=home_observed guest_prompt=true guest_selected=true "
+    "home_visible=true auth_still_visible=false test_only=true"
+)
+assert observed([onboarding]) == ["onboarding"], "TV guest UI must be captured on genuine marker"
+assert observed([onboarding, onboarding]) == ["onboarding"], "no duplicated auth screenshots"
+assert observed([
+    "I/NiakvioCorpus: FIELD_NATIVE_TV_ONBOARDING client=mobile state=home_observed"
+]) == [], "mobile marker cannot claim TV onboarding"
+assert observed([
+    "I/NiakvioCorpus: FIELD_NATIVE_TV_ONBOARDING_CLIENT client=tv state=home_observed"
+]) == [], "partial diagnostic token cannot claim TV onboarding"
+
 entry = "I/NiakvioCorpus: FIELD_NATIVE_PLAYER_ENTRY client=tv index=0 entry=nuvio-production-player"
 begin = "I/NiakvioCorpus: FIELD_NATIVE_PLAYER_BEGIN client=tv index=0"
 actual = "I/NiakvioCorpus: FIELD_NATIVE_PLAYER client=tv index=0 state=ready engine=nuvio-tv-production"
