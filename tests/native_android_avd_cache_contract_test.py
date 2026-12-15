@@ -51,7 +51,11 @@ for suite in (tv_suite, mobile_suite):
     # Android Lab evidence must be visible while the single persistent AVD is
     # still executing, not dumped only after Gradle returns.
     assert 'live_logcat=true' in suite
-    assert '> >(tee "$LOG") 2>&1 &' in suite
+    # Producer and watcher receipts share one sanitized file. All late logcat
+    # bytes must APPEND, never reopen a prior offset and overwrite a real
+    # screenshot receipt that Brain has not ingested yet.
+    assert '> >(tee -a "$LOG") 2>&1 &' in suite
+    assert '> >(tee "$LOG") 2>&1 &' not in suite
     assert '> >(tee "$FRONT_LOG") 2>&1 &' in suite
     if 'adb logcat -d' in suite:
         # Live logcat remains the canonical stream; a single bounded
