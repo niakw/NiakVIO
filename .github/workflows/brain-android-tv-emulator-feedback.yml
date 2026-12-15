@@ -1141,7 +1141,7 @@ jobs:
             -f source_sha="$NIAKVIO_BRAIN_CANDIDATE_SOURCE_SHA"
           echo "FIELD_BRAIN_NATIVE_CANDIDATE_DISPATCH status=dispatched provider=$provider fixture=$fixture evidence_sha=$NATIVE_SOURCE_SHA candidate_source_sha=$NIAKVIO_BRAIN_CANDIDATE_SOURCE_SHA persisted_experiment=true publication=false"
 
-recover-missed-native-tv:
+  recover-missed-native-tv:
     # GitHub keeps only one PENDING run per concurrency group even when
     # cancel-in-progress=false. A completed TV archive can lose its feedback
     # event. Recover precisely one source-attested artifact AFTER the
