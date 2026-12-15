@@ -27,6 +27,7 @@ safe=[
     "M\tautomation/provider-route-proof-lkg.json",
     "M\tautomation/provider-targeted-regression-recovery-latest.json",
     "M\tautomation/brain-llm-force-memory.json",
+    "M\tautomation/brain-android-tv-emulator-history.json",
     "A\tautomation/hosted-repair-evidence/42364560525.json",
     "A\tautomation/hosted-repair-evidence/42364560525-evaluation.json",
     "A\tautomation/hosted-repair-evidence/42364560525-http-observation.json",

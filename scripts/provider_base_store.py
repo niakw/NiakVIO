@@ -2889,12 +2889,27 @@ async function _resolveHtml(meta, mediaType, season, episode) {
       try {
         const response = await _fetch(searchUrl);
         const html = await response.text();
-        const urls = _extractUrls(html, response.url || searchUrl)
+        const searchBase = response.url || searchUrl;
+        /* NIAKVIO_PROVIDER_SOURCE_OWNED_HTML_SEARCH_CANDIDATES_V39
+           An HTML search page can contain popular/related content. URL rank
+           alone (shared year, /series/ path, title fragments) is NOT source
+           identity and must not confer media rights on an unrelated detail.
+           Preserve localized title slugs and opaque IDs with own anchor text. */
+        const urls = _extractUrls(html, searchBase)
           .filter(value => {
             const host = _origin(value);
             return host && _searchBases().some(base => _origin(base) === host);
           })
-          .map(value => ({ url: value, score: _candidateScore(value, meta) }))
+          .filter(value => _spv37CatalogueTitleCorrelated(
+            value, html, searchBase, meta, mediaType, season
+          ))
+          .map(value => ({
+            url: value,
+            score: Math.max(
+              100, _candidateScore(value, meta),
+              _spv14LabelScoreForUrl(html, searchBase, value, meta, mediaType, season)
+            )
+          }))
           .filter(row => row.score >= 18)
           .sort((a, b) => b.score - a.score)
           .map(row => row.url);

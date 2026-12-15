@@ -29,6 +29,10 @@ SAFE_FILES = {
     "automation/brain-repair-memory.json",
     "automation/brain-llm-force-memory.json",
     "automation/brain-repair-experience.json",
+    # The official Android TV ledger is source-pinned diagnostic memory only;
+    # it has no provider/Core/publication authority. Allow its evidence updates
+    # during long deterministic projection rebuilds, never arbitrary DATA.
+    "automation/brain-android-tv-emulator-history.json",
     "automation/provider-census-status.json",
     "automation/current-bytes-full-provider-census-latest-summary.json",
     # Lifecycle classifier outputs are evidence/queue state only. They do not

@@ -77,6 +77,47 @@ sandbox.__articleHtml='<article><h2>Le Jeu de la dame</h2><a rel="bookmark" href
 const articleWrongOnly=vm.runInContext('_spv4HtmlDetails(__articleHtml,"https://catalogue.example/?s=x",{title:"The Queen\'s Gambit",aliases:["Le Jeu de la dame"],year:2020},"tv",1)',sandbox,{timeout:5000});
 if(articleWrongOnly.length)throw Error('article bookmark borrowed title from article heading: '+JSON.stringify(articleWrongOnly));
 console.log('FIELD_PROVIDER_BASE_TITLE_BEFORE_SEASON title_anchored=true id_label_anchored=true same_season_wrong_rejected=3 category_rejected=true movie_parity=true article_wrong_rejected=true native_playback=false publication=false');
+// V39: execute actual generated _resolveHtml search -> candidate -> detail.
+// V38 covered _spv4HtmlDetails, but generic _candidateScore could still
+// select unrelated same-year /series/ links and resolve their video players.
+sandbox.__v39Meta={title:"The Queen's Gambit",aliases:["Le Jeu de la dame"],year:2020,tmdbId:"87739"};
+sandbox.__v39SearchHtml='<a href="/series/other-show-2020-saison-1/">Other Show season 1</a>'+
+  '<a href="/category/series/le-jeu-de-la-dame/">Category</a>'+
+  '<a href="/le-jeu-de-la-dame-saison-1/">Saison 1</a>'+
+  '<a href="/post/87739">Le Jeu de la dame</a>';
+sandbox.__v39Visited=[];
+sandbox.__v39Fetch=async function(url){
+  const target=String(url);
+  sandbox.__v39Visited.push(target);
+  let html="";
+  if(target.includes("/search?")) html=sandbox.__v39SearchHtml;
+  else if(target.includes("/le-jeu-de-la-dame-saison-1/") || target.includes("/post/87739"))
+    html='<html><h1>Le Jeu de la dame</h1><video src="https://media.example/right.m3u8"></video></html>';
+  else
+    html='<html><h1>Other Show (2020)</h1><video src="https://media.example/wrong.m3u8"></video></html>';
+  return {ok:true,status:200,url:target,headers:{get:()=> 'text/html'},text:async()=>html};
+};
+vm.runInContext('_searchUrls=function(){return ["https://catalogue.example/search?query=gambit"];};_crawlDirectMedia=async function(){return [];};_fetch=__v39Fetch;',sandbox,{timeout:5000});
+(async function(){
+  const wanted=await vm.runInContext('_resolveHtml(__v39Meta,"tv",1,1)',sandbox,{timeout:5000});
+  if(!wanted.length || !wanted.some(row=>String(row.url).includes('/right.m3u8')))
+    throw Error('localized search/source-label positives lost: '+JSON.stringify(wanted));
+  if(wanted.some(row=>String(row.url).includes('/wrong.m3u8')))
+    throw Error('unrelated player escaped generic HTML search identity: '+JSON.stringify(wanted));
+  const visited=sandbox.__v39Visited;
+  if(visited.some(url=>/other-show|\/category\//.test(url)))
+    throw Error('unrelated catalogue detail fetched: '+JSON.stringify(visited));
+  if(!visited.some(url=>url.includes('/post/87739')) ||
+     !visited.some(url=>url.includes('/le-jeu-de-la-dame-saison-1/')))
+    throw Error('opaque-ID and localized URL source correlation both required: '+JSON.stringify(visited));
+  sandbox.__v39SearchHtml='<a href="/series/other-show-2020-saison-1/">Other Show 2020</a>';
+  sandbox.__v39Visited.length=0;
+  const negative=await vm.runInContext('_resolveHtml(__v39Meta,"tv",1,1)',sandbox,{timeout:5000});
+  if(negative.length || sandbox.__v39Visited.length!==1)
+    throw Error('wrong-only search must fail closed without fetching unrelated detail: '+JSON.stringify({negative,visits:sandbox.__v39Visited}));
+  console.log('FIELD_PROVIDER_BASE_SOURCE_OWNED_HTML_V39 real_generated_html_pipeline=true wrong_same_year_rejected=true opaque_id_label_preserved=true localized_slug_preserved=true wrong_media_rejected=true native_playback=false publication=false');
+})().catch(err=>{console.error(err);process.exitCode=1;});
+
 """
 with tempfile.TemporaryDirectory() as td:
     folder=Path(td)
