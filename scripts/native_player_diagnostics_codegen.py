@@ -190,6 +190,21 @@ TV_HELPERS = PROBE_MODEL + r'''
             .distinctBy { it.first }
     }
 
+    // Clicking Compose Text is not proof that its parent language Card was
+    // activated. Resolve only the clickable ancestor of the SAME visible
+    // language node, never an arbitrary focused control or D-pad center.
+    private fun tvClickableLanguageCard(
+        node: androidx.test.uiautomator.UiObject2,
+    ): androidx.test.uiautomator.UiObject2? {
+        var current: androidx.test.uiautomator.UiObject2? = node
+        repeat(5) {
+            val candidate = current ?: return null
+            if (runCatching { candidate.isClickable }.getOrDefault(false)) return candidate
+            current = runCatching { candidate.parent }.getOrNull()
+        }
+        return null
+    }
+
     // The official NuvioTV SubtitleOptionCard is a clickable Compose Card
     // with Role.RadioButton. Its nested Built-in SourceChip can appear as an
     // exact Text node or as merged accessibility text on the clickable Card.
@@ -345,48 +360,76 @@ TV_HELPERS = PROBE_MODEL + r'''
             val builtIn = context.getString(R.string.subtitle_built_in)
             Thread.sleep(500L)
 
-            // The subtitle overlay first presents a language rail. If "Off" is
-            // selected, no Built-in option row exists yet. Select the first real
-            // visible language so the production UI materializes its source rows.
+            // This NuvioTV screen has TWO rails. Language labels alone do
+            // not expose a source: choosing the OFF rail initially hides all
+            // option cards. Clicking the Text child did not prove the actual
+            // Compose LanguageCard activated in Purstream #49493273856.
+            // Inspect each visibly available language (bounded to 6) through
+            // its own clickable ancestor; credit a source ONLY if that same
+            // language's production RadioButton reports selected afterwards.
             stage = "read-subtitle-rows"
             var internalNodes = visibleTvBuiltInSourceNodes(device, builtIn)
             var visibleLanguages = visibleTvLanguageNodes(device)
-            if (internalNodes.isEmpty() && visibleLanguages.isNotEmpty()) {
-                stage = "select-language"
-                val selectedLanguage = visibleLanguages.first().first
-                // The first Compose node can become stale between scanning
-                // and clicking. Re-resolve the SAME language at most once;
-                // never switch to a different source or synthesize a row.
-                val firstClick = runCatching { visibleLanguages.first().second.click() }
-                if (firstClick.isFailure) {
-                    val refreshed = visibleTvLanguageNodes(device)
-                    val selectedNode = refreshed.firstOrNull { it.first == selectedLanguage }?.second
-                    if (selectedNode == null) throw firstClick.exceptionOrNull() ?: IllegalStateException("stale-subtitle-selector")
-                    selectedNode.click()
-                    android.util.Log.i("NiakvioCorpus",
-                        "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=language-click-retried proof_authority=false")
+            val requestedLanguages = visibleLanguages.map { it.first }.distinct().take(6)
+            var confirmedSourceRows = 0
+            var selectedLanguagesWithRows = 0
+            requestedLanguages.forEachIndexed { index, language ->
+                stage = "select-language-card"
+                var clickSucceeded = false
+                var resolvedCard = false
+                repeat(2) { attempt ->
+                    if (clickSucceeded) return@repeat
+                    val target = visibleTvLanguageNodes(device)
+                        .firstOrNull { it.first == language }?.second
+                    val card = target?.let(::tvClickableLanguageCard)
+                    if (card != null) {
+                        resolvedCard = true
+                        clickSucceeded = runCatching { card.click() }.isSuccess
+                    }
+                    if (!clickSucceeded && attempt == 0) Thread.sleep(120L)
                 }
-                stage = "await-source-rows"
-                device.waitForIdle()
-                device.wait(Until.hasObject(By.text(builtIn)), 2500L)
-                Thread.sleep(350L)
-                internalNodes = visibleTvBuiltInSourceNodes(device, builtIn)
-                visibleLanguages = visibleTvLanguageNodes(device)
+                stage = "await-language-options"
+                if (clickSucceeded) {
+                    device.waitForIdle()
+                    Thread.sleep(250L)
+                }
+                val selectedCard = visibleTvLanguageNodes(device)
+                    .firstOrNull { it.first == language }?.second
+                    ?.let(::tvClickableLanguageCard)
+                val languageSelected = clickSucceeded &&
+                    (selectedCard?.let { runCatching { it.isSelected }.getOrDefault(false) } == true)
+                stage = "read-language-source-rows"
+                val sourceNodes = if (languageSelected) {
+                    visibleTvBuiltInSourceNodes(device, builtIn)
+                } else emptyList()
+                // Log only bounded booleans/counts. Neither page text nor
+                // URLs/headers are retained in the native Brain memory.
+                android.util.Log.i("NiakvioCorpus",
+                    "FIELD_NATIVE_TV_SUBTITLE_LANGUAGE_ACTIVATION index=${index} clickable=${resolvedCard} clicked=${clickSucceeded} selected=${languageSelected} source_rows=${sourceNodes.size.coerceAtMost(128)} proof_authority=false")
+                if (languageSelected && sourceNodes.isNotEmpty()) {
+                    confirmedSourceRows += sourceNodes.size.coerceAtMost(64)
+                    selectedLanguagesWithRows++
+                }
             }
+            stage = "observe-source-rows"
+            internalNodes = emptyList()
+            visibleLanguages = visibleTvLanguageNodes(device)
+            android.util.Log.i("NiakvioCorpus",
+                "FIELD_NATIVE_TV_SUBTITLE_SOURCE_AGGREGATE languages_tested=${requestedLanguages.size} languages_with_sources=${selectedLanguagesWithRows} source_rows=${confirmedSourceRows.coerceAtMost(128)} proof_authority=false")
             stage = "observe-source-rows"
             val languages = visibleLanguages.map { it.first }.distinct()
             val overlayConfirmed = device.hasObject(By.text(subtitleOverlayTitle))
             val state = when {
                 !overlayConfirmed -> "overlay_unconfirmed"
-                internalNodes.isNotEmpty() -> "source_rows_observed"
+                confirmedSourceRows > 0 -> "source_rows_observed"
                 else -> "source_rows_absent"
             }
             android.util.Log.i("NiakvioCorpus",
-                "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=${state} source_rows=${internalNodes.size.coerceAtMost(128)} language_rows=${languages.size.coerceAtMost(128)} proof_authority=false")
+                "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=${state} source_rows=${confirmedSourceRows.coerceAtMost(128)} language_rows=${languages.size.coerceAtMost(128)} proof_authority=false")
             stage = "close-overlay"
             if (overlayConfirmed) device.pressBack()
             TvSubtitleTrackProbe(
-                count = if (overlayConfirmed) internalNodes.size else -1,
+                count = if (overlayConfirmed) confirmedSourceRows else -1,
                 languages = if (overlayConfirmed) languages.joinToString(",") else "",
                 labels = if (overlayConfirmed) languages.joinToString(" | ") else "",
             )

@@ -127,15 +127,20 @@ assert "visibleTvBuiltInSourceNodes" in tv
 assert 'By.clazz("android.widget.RadioButton")' in tv
 assert "Regex.escape(builtIn)" in tv
 assert "FIELD_NATIVE_TV_SUBTITLE_A11Y exact_rows=" in tv
-assert "internalNodes = visibleTvBuiltInSourceNodes(device, builtIn)" in tv
+assert "var internalNodes = visibleTvBuiltInSourceNodes(device, builtIn)" in tv
 assert 'By.text(java.util.regex.Pattern.compile(".+"))' in tv
 assert "maxOf(radioRows.size, languages.size)" in tv
-assert "visibleLanguages.first().second.click()" in tv
+assert "visibleLanguages.first().second.click()" not in tv
+assert "private fun tvClickableLanguageCard(" in tv
+assert "FIELD_NATIVE_TV_SUBTITLE_SOURCE_AGGREGATE languages_tested=" in tv
+assert "sourceNodes = if (languageSelected)" in tv
+assert "confirmedSourceRows += sourceNodes.size.coerceAtMost(64)" in tv
+assert 'count = if (overlayConfirmed) confirmedSourceRows else -1' in tv
 assert "Compose TV exposes Role.RadioButton inconsistently" in tv
 assert "device.wait(Until.findObject(By.desc(label)), 500L)" in tv
 assert "androidx.test.uiautomator.UiObject2?" in tv
 assert 'Until.hasObject(By.clazz("android.widget.RadioButton")), 1200L' in tv
-assert "Until.hasObject(By.text(builtIn)), 2500L" in tv
+assert "Until.hasObject(By.text(builtIn)), 2500L" not in tv
 assert "normalizeTvVisibleLanguage" in tv
 assert "Locale.getAvailableLocales()" in tv
 assert "locale.getDisplayLanguage(java.util.Locale.ENGLISH)" in tv
@@ -462,7 +467,7 @@ for kind, states in (
         else:
             assert f"state={state}" in tv, (kind, state)
 assert 'radio_rows=${radioRows.size.coerceAtMost(128)}' in tv
-assert 'source_rows=${internalNodes.size.coerceAtMost(128)}' in tv
+assert 'source_rows=${confirmedSourceRows.coerceAtMost(128)}' in tv
 assert 'language_rows=${languages.size.coerceAtMost(128)}' in tv
 assert 'proof_authority=false' in tv
 assert "FIELD_NATIVE_TV_TRACK_UI" not in mobile

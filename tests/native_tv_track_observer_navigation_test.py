@@ -36,7 +36,7 @@ assert "Regex.escape(builtIn)" in source_rows
 assert "label.containsMatchIn(it)" in source_rows
 assert "return if (merged.isNotEmpty()) merged else direct" in source_rows
 assert "FIELD_NATIVE_TV_SUBTITLE_A11Y exact_rows=" in source_rows
-assert tv.count("visibleTvBuiltInSourceNodes(device, builtIn)") == 2
+assert tv.count("visibleTvBuiltInSourceNodes(device, builtIn)") >= 2
 assert "transport.subtitleTrackCount" not in source_rows
 assert "media3TextSupported" not in source_rows
 
@@ -78,9 +78,22 @@ assert 'val subtitleOverlayTitle = context.getString(R.string.subtitle_dialog_ti
 assert 'Until.findObject(By.text(subtitleOverlayTitle)), 1200L' in subtitle
 assert 'state=overlay_unconfirmed title_visible=false source_rows=0' in subtitle
 assert subtitle.index('subtitleOverlayTitle = ') < subtitle.index('var internalNodes = ')
+assert "private fun tvClickableLanguageCard(" in tv
+assert "candidate.isClickable" in tv
+assert "candidate.parent" in tv
+assert "card.click()" in subtitle
+assert "sourceNodes = if (languageSelected)" in subtitle
+assert "runCatching { it.isSelected }" in subtitle
+assert "requestedLanguages = visibleLanguages.map { it.first }.distinct().take(6)" in subtitle
+assert "FIELD_NATIVE_TV_SUBTITLE_LANGUAGE_ACTIVATION index=" in subtitle
+assert "FIELD_NATIVE_TV_SUBTITLE_SOURCE_AGGREGATE languages_tested=" in subtitle
+assert "confirmedSourceRows += sourceNodes.size.coerceAtMost(64)" in subtitle
+assert "visibleLanguages.first().second.click()" not in subtitle
+assert subtitle.index("if (languageSelected && sourceNodes.isNotEmpty())") < subtitle.index('state = when {')
+
 assert 'val overlayConfirmed = device.hasObject(By.text(subtitleOverlayTitle))' in subtitle
 assert '!overlayConfirmed -> "overlay_unconfirmed"' in subtitle
-assert 'count = if (overlayConfirmed) internalNodes.size else -1' in subtitle
+assert 'count = if (overlayConfirmed) confirmedSourceRows else -1' in subtitle
 assert 'if (overlayConfirmed) languages.joinToString(",") else ""' in subtitle
 assert "transport.audioTrackCount" not in audio
 assert "transport.subtitleTrackCount" not in subtitle
