@@ -160,3 +160,50 @@ for locations,origins in (([],["same_origin"]),(["inline_import"],["cross_origin
 print("BRAIN_CROSS_STAGE_SCRIPT_CONTINUATION_OK real_family_shapes=2 "
       "poisoned_controls=37 source_scoped=true reader_global_false_positive_rejected=true no_url_leak=true "
       "playback_certified=false provider_repairs=0")
+
+
+# Exact-parent causal retirement: the selected reader's newer negative
+# supersedes an older *aggregate* src signal only for this signature.
+# No source URL, client playback, or acceptance claim is involved.
+older=copy.deepcopy(inline_only)
+older["signature"]="fixture-signature"
+older["lastSeenAt"]="2026-12-09T00:00:00Z"
+newer=copy.deepcopy(older)
+newer.update({
+    "profile":"external_player_script_request_bootstrap_v1",
+    "lastSeenAt":"2026-12-09T01:00:00Z",
+    "lastOutcome":"executed_inconclusive",
+    "causalExerciseObserved":False,
+})
+newer["networkExecutionSummary"].update({
+    "playerObservedReaderHtmlSelectedCount":1,
+    "playerObservedReaderScriptCandidatesCount":0,
+    "externalScriptBootstrapRequestCount":0,
+    "playerExternalScriptTagsSeenCount":9,
+    "playerExternalScriptSrcMissingCount":9,
+    "playerExternalScriptSrcSeenCount":0,
+    "playerExternalScriptFetchAttemptedCount":0,
+})
+assert mod.player_response_followup([older],"inline-origin")["profile"]=="external_player_script_request_bootstrap_v1"
+retired=mod.player_response_followup([older,newer],"inline-origin")
+assert retired and retired["profile"]=="document_request_contract_mining_v2",retired
+assert retired["proofAuthority"] is False and retired["publicationAuthority"] is False
+for changed in (
+    {"parentArtifactSha256":"b"*64},
+    {"signature":"different-episode-signature"},
+    {"lastSeenAt":"2026-12-08T23:00:00Z"},
+    {"executionObserved":False},
+    {"causalExerciseObserved":True},
+    {"lastOutcome":"not_generated"},
+):
+    unrelated=copy.deepcopy(newer)
+    unrelated.update(changed)
+    choice=mod.player_response_followup([older,unrelated],"inline-origin")
+    assert choice and choice["profile"]=="external_player_script_request_bootstrap_v1",(changed,choice)
+for malicious in (True, "0", None):
+    untrusted=copy.deepcopy(newer)
+    untrusted["networkExecutionSummary"]["playerObservedReaderScriptCandidatesCount"]=malicious
+    untrusted["networkExecutionSummary"]["playerExternalScriptTagsSeenCount"]=0
+    choice=mod.player_response_followup([older,untrusted],"inline-origin")
+    assert choice and choice["profile"]=="external_player_script_request_bootstrap_v1",(malicious,choice)
+print("BRAIN_EXACT_READER_SCRIPT_RETIREMENT_OK scoped_signature=true historical_pivot_retired=true media_proof=false")

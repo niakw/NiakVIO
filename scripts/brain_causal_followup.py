@@ -462,6 +462,55 @@ def player_response_followup(
             and _bounded_int(delta.get("externalScriptBootstrapRequestDelta")) == 0
         )
 
+
+        # An older aggregate player observation cannot keep recommending the
+        # same external-script method after a *newer* exact-parent, exact-
+        # signature execution has proven that its selected reader exposes no
+        # script candidate. Other fixtures/parents remain independent.
+        # This is hypothesis scheduling only: no negative media verdict, no
+        # provider mutation or new publication authority is inferred.
+        if script_unexplored:
+            parent_sha = str(row.get("parentArtifactSha256") or "").strip().casefold()
+            signature = str(row.get("signature") or "").strip()
+            source_stamp = str(row.get("lastSeenAt") or row.get("lastObservedAt") or "")
+            if re.fullmatch(r"[a-f0-9]{64}", parent_sha) and signature and source_stamp:
+                for newer in rows:
+                    if not isinstance(newer, dict) or newer is row:
+                        continue
+                    if (_provider(newer.get("providerId")) != provider
+                            or str(newer.get("parentArtifactSha256") or "").strip().casefold() != parent_sha
+                            or str(newer.get("signature") or "").strip() != signature
+                            or _token(newer.get("profile")) != PLAYER_EXTERNAL_SCRIPT_FOLLOWUP_PROFILE
+                            or newer.get("executionObserved") is not True
+                            or newer.get("causalExerciseObserved") is not False
+                            or str(newer.get("lastOutcome") or "").strip().casefold() != "executed_inconclusive"):
+                        continue
+                    newer_stamp = str(newer.get("lastSeenAt") or newer.get("lastObservedAt") or "")
+                    if not newer_stamp or newer_stamp <= source_stamp:
+                        continue
+                    selected = newer.get("networkExecutionSummary")
+                    if not isinstance(selected, dict):
+                        continue
+                    selected_html = selected.get("playerObservedReaderHtmlSelectedCount")
+                    selected_candidates = selected.get("playerObservedReaderScriptCandidatesCount")
+                    selected_no_scripts = (
+                        type(selected_html) is int and selected_html > 0
+                        and type(selected_candidates) is int and selected_candidates == 0
+                    )
+                    tags = selected.get("playerExternalScriptTagsSeenCount")
+                    missing = selected.get("playerExternalScriptSrcMissingCount")
+                    seen_src = selected.get("playerExternalScriptSrcSeenCount")
+                    fetched = selected.get("playerExternalScriptFetchAttemptedCount")
+                    observed_no_src = (
+                        type(tags) is int and tags > 0
+                        and type(missing) is int and missing > 0
+                        and type(seen_src) is int and seen_src == 0
+                        and type(fetched) is int and fetched == 0
+                    )
+                    if selected_no_scripts or observed_no_src:
+                        script_unexplored = False
+                        break
+
         mode = ""
         followup_profile = ""
         if failure in {"search_gap", "chain_terminal_gap"}:
