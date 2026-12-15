@@ -6,6 +6,16 @@
 
 **Problème d'orchestration vérifié :** `brain-android-tv-emulator-feedback.yml` invoque `route_android_tv_emulator_feedback.py`, dont le contrat est `modelExecuted=false`, sans lancer Qwen. Certaines expériences HLS ont une voie de dispatch spéciale, mais une route TV `llm_repair` / `source_pinned_brain_causal_diagnosis` n'est pas, à elle seule, un appel LLM ni un transfert exécutable vers le Learning Lab. `brain-learning-lab.yml` possède séparément le démarrage du modèle et la génération. **Le P0 est cette jonction conditionnelle et observable**, pas le changement aléatoire de profils ni l'ajout d'un extracteur de plus.
 
+### P0 quantifié — réconciliation des archives du 15 décembre
+
+**Bilan mécanique réel** : deux jobs TV Purstream #49447486947 et Mugiwarastream #49435518896 avaient déjà terminé la classe instrumentée officielle en 12–14 minutes, puis la sortie GitHub est restée ouverte plus de **12 000 secondes** avant annulation. Les ZIP vidéo, les PixelCopy et les comptes de flux existent. **Le pipeline ne peut pas déclarer un provider non fonctionnel sur la seule conclusion CANCELLED du runner.** Les phases doivent rester distinctes.
+
+1. **Harness, critère de sortie** : tous les processus de lecture de logs ont un propriétaire ou un FD shell ; aucun enfant `tee/tail` ne garde stdout ouvert. Les quatre suites TV/Mobile et les fallback sont corrigées ; le témoin unitaire reproduit fermeture et présence des marqueurs. **Preflight #49482765945 SUCCESS, non-régression #49482765990 SUCCESS** sur les mêmes bytes. Une seule nouvelle exécution officielle **Purstream #49483091874** a été déclenchée pour mesurer l'effet natif ; tant qu'elle n'a pas terminé, ne pas annoncer un gain chronométré confirmé. Prochaines campagnes TV exact-provider/exact-fixture plafonnées à **55 min**, sans altérer les parcours généraux.
+2. **Lecteur, critère de sortie** : Purstream publié a 1 flux, READY, PixelCopy 720p, final stream Node/Android rapproché, mais 2 pistes audio Media3 supportées ne signifient pas menu/sélection UI ; sous-titres et identité du bon épisode restent à certifier. Mugi publié a 2 flux, READY, images réelles, mais join Node/Android manquant ; ne pas fusionner ces familles causales.
+3. **Brain/Repair, critère de sortie** : Neko-Sama Learning #49451848369 a **1 appel Qwen, 1 guidance admise, 0 mutation provider acceptée, 0 provider proposal**, puis des essais Quick Lab `runtime_empty` ; deux profils advisor `priorOnly` ne constituent pas une mutation générée. Le prochain essai de Repair doit montrer des *bytes effectivement nouveaux compilés, rematérialisés et rejoués*, ou s'arrêter avec `0 réparation` et un motif causal enregistré. Aucun nouveau lot de 10 sans premier représentant démontré.
+
+**Stop/go** : le flux de retour Android TV ne doit pas consommer des heures après l'écriture de la dernière preuve; la queue Brain ne doit pas s'autoqualifier « repair success » parce que le modèle a suggéré un profil. Les quatre manifests 5.21.194 et les JS publiés restent intacts.
+
 ### Tableau opérationnel unique (ordre strict des portes)
 
 | Rang | File et représentant | État observé (source exacte à conserver) | Une seule prochaine action admissible | Critère de sortie / arrêt |
