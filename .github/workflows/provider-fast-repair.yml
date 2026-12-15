@@ -605,6 +605,7 @@ jobs:
                git diff --quiet "$GITHUB_SHA" "$remote_main" -- \
                  scripts ':(exclude)scripts/run_native_corpus_tv_suite.sh' \
                  ':(exclude)scripts/provider_learning_dispatch_gate.py' \
+                 ':(exclude)scripts/fill_brain_learning_guidance_gaps.py' \
                  ':(exclude)scripts/plan_learning_family_dispatch.py' \
                  ':(exclude)scripts/dispatch_learning_family_cohorts.sh' \
                  engine_v2 providers provider-bases provider-overrides.json \
