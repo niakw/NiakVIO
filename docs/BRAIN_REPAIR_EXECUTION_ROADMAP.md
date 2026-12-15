@@ -1,5 +1,47 @@
 # NiakVIO — feuille de route Brain-first vers les réparations réellement validées
 
+## État directeur — 15 décembre 2026 (prioritaire sur le checkpoint du 19 novembre ci-dessous)
+
+**Nature : feuille de décision exécutable, pas preuve de lecture ni permission de publication.** NiakVIO `main` observé à `9418b5b7644e74ad308f6254d3161925c0bacefe`, Brain externe épinglé à `9f2285206df129803517389cce817ec55b08b47b`. Census persisté #49398902805 sur une source plus ancienne : **98** recensés, **13** en `repairQueue`, **13** media-positive (12 historiques, 1 nouveau), **5** `FULL OK` au sens du census, mais aucune autorité de décodage natif global. **0 réparation provider nouvelle certifiée**. Les compteurs de census ne sont pas ceux du HEAD actuel ni une validation lecteur.
+
+**Problème d'orchestration vérifié :** `brain-android-tv-emulator-feedback.yml` invoque `route_android_tv_emulator_feedback.py`, dont le contrat est `modelExecuted=false`, sans lancer Qwen. Certaines expériences HLS ont une voie de dispatch spéciale, mais une route TV `llm_repair` / `source_pinned_brain_causal_diagnosis` n'est pas, à elle seule, un appel LLM ni un transfert exécutable vers le Learning Lab. `brain-learning-lab.yml` possède séparément le démarrage du modèle et la génération. **Le P0 est cette jonction conditionnelle et observable**, pas le changement aléatoire de profils ni l'ajout d'un extracteur de plus.
+
+### Tableau opérationnel unique (ordre strict des portes)
+
+| Rang | File et représentant | État observé (source exacte à conserver) | Une seule prochaine action admissible | Critère de sortie / arrêt |
+| --- | --- | --- | --- | --- |
+| **P0-A** | **Harness / Purstream publié** | Trois archives NuvioTV : stream 1, READY, PixelCopy 720p, Media3 audio 2 supportés / 1 sélectionné, menu audio UI non confirmé ; HLS+Node↔Android cohérents. | Consommer le prochain test TV sur les **octets corrigés du banc**, contrôler titre/visibilité du menu audio, puis sous-titres, contenu correct et phase finale. Ne pas lancer LLM provider pour une dette UI. | `ui_audio_observed`, sélection réelle, sous-titres, identité et captures terminales ; sinon défaut `harness/client` nominativement enregistré, pas « provider cassé ». |
+| **P0-B** | **Identité / Webflix publié** | Archive #49417091465 : 1 stream, READY et pixels 1080p, mais hash final Node↔Android non corrélé ; Brain TV `llm_repair` sans exécution modèle. | Différentiel source-pinned (URL entière si non sensible en mémoire volatile, origin/path et identifiant film/épisode séparément), puis discriminer rotation de signature vs média divergent. Ne pas modifier le provider sans contradiction réellement attribuée. | Join d'identité confirmé ou preuve d'écart causal ; `llm_repair` diagnostic seul ne vaut aucune progression. |
+| **P0-C** | **Vraie réparation / représentant de `repairQueue`** | Dernier census : 13 cibles, parmi elles Neko-Sama et Anime-Sama ; les anciennes générations ne sont pas des correctifs certifiés. | Choisir **un seul** représentant sur sa panne reproduite sur source courante (priorité à celui qui fournit un frontier contrôlable) ; garantir le passage `TV proof → Learning/Qwen exécuté ou abstention motivée → stratégie/Bloc nouveau → compilation → bytes matérialisés → replay source-pinned`. Ne pas passer de `llm_repair` à `generatedByBrain=true` sans exécution observable. | 1 boucle complète démontrée avec verdict positif ou négatif persisté. Maximum **2 hypothèses nouvelles** par même signature sans nouvel indice discriminant ; ensuite différer cette famille et changer de représentant. |
+| **P1** | **Transfert de compétence familiale** | Aucune réparation Brain validée à propager aujourd'hui. | Rejouer le même mécanisme sur **un sibling de même cause attestée**, avec négatifs précédents conservés ; puis seulement ouvrir un lot de 10. | Le sibling reproduit le gain et passe ses gates d'identité/lecture sans régression ; sinon pas de fanout. |
+| **P2** | **Ressources externes réutilisables** | Bibliothèques connues mais non portées ni prouvées dans le runtime NiakVIO. | Trois oracles ciblés : yt-dlp Generic pour iframe/HTML statique ; CloudStream `ExtractorApi` pour hoster/lecteur ; Streamlink pour session/HLS/variantes. Pour chaque : fixture redacted source-pinnée, contrat transformable en Lego Brain, résultat Node puis Android officiel. | Conserver seulement une capacité apportant un gain mesuré par rapport à la baseline, sans exécuter de JS distant ni contourner les règles de provenance et d'identité. |
+| **P3** | **Scale 60 → 600–1 000+** | Objectif d'architecture, aucun chiffre de providers fonctionnels à cette échelle. | Cohortes par famille après P0/P1, écritures mémoire séquentielles, workers isolés, déduplication d'expériences. | Taux de réparation validée par famille, coût par succès, non-régression des quatre manifests et des clients ; jamais une activation pour remplir le quota. |
+
+### Porte de passage obligatoire par run
+
+**Observé → source exacte → propriétaire causal → modèle réellement exécuté (ou abstention explicite) → mutation générée → compilation → sélection → SHA des bytes appliqués → SHA des bytes rematérialisés → test sur ces bytes → identité et média terminal Android TV → non-régression → mémoire persistée → publication autorisée.**
+
+Chaque étape est une valeur indépendante : `observed`, `diagnosed`, `model_executed`, `generated`, `compiled`, `selected`, `applied`, `rematerialized`, `replayed`, `native_decoded`, `identity_verified`, `audio_ui_verified`, `subtitle_ui_verified`, `certified`. Les valeurs non prouvées restent **false/unverified**, jamais déduites d'un workflow vert. Un essai termine avec **`0 réparation`** si `certified=0`, et conserve son premier étage bloquant + son fingerprint négatif.
+
+**Budget anti-boucle :** au plus un représentant par signature à la fois, au plus deux nouvelles hypothèses causales sans gain, aucun nouveau test natif si aucune différence de candidat/harness/identité mesurable ; réutilisation des artefacts complets existants avant nouvelles dépenses d'émulateur. Ne pas laisser un candidat média déjà positif absorber toute la capacité des repairs réellement cassés.
+
+### Vérifications au checkpoint du 15 décembre
+
+- **Natif en cours et non validé :** Purstream #49447486947 (source `ca8c20237`) et Mugiwarastream #49435518896 (source `17737ee65`) avaient l'étape Android TV instrumentée en cours, **0 artefact publié à cette vérification**. Ces runs précèdent une partie des modifications ultérieures : verdict à attribuer au SHA exécuté.
+- **Brain intégré testé :** #49449845403 (preflight), #49449845271 (mémoire), #49449845249 (non-régression), tous SUCCESS sur `b332edf85`. Cela prouve le routage Media3→`harness`, pas une réparation provider.
+- **Catalogue courant au dernier census persisté :** `FULL OK=5`, `PARTIAL OK=3`, `CHAIN REACHED=20`, `DISABLED=26`, `NO PROOF=32` et autres états documentés. Ne pas associer `FULL OK` à « client officiel entièrement certifié » sans preuves terminales.
+
+**Prochain verrou précis avant d'accélérer :** prouver que le retour d'une route TV nécessitant le modèle a effectivement un consommateur Learning avec provenance source/fixture/fingerprint, budget borné et résultat d'exécution ou d'abstention écrit. Corriger la jonction au niveau orchestration **avant** de lancer de nouveaux lots de 10. Le routage `harness` de Purstream doit rester non mutant.
+
+### Références externes, usages strictement limités
+
+- yt-dlp Generic : https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/extractor/generic.py
+- CloudStream ExtractorApi : https://github.com/recloudstream/cloudstream/blob/master/library/src/commonMain/kotlin/com/lagradost/cloudstream3/utils/ExtractorApi.kt
+- Streamlink plugins : https://github.com/streamlink/streamlink/blob/master/docs/plugins.rst
+
+---
+
+
 > Baseline vérifiée le 19 novembre 2026. Ce document est une trajectoire avec portes de sortie mesurables, pas une déclaration de réparation ni une autorité de publication.
 
 ## Baseline et preuves
