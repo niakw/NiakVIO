@@ -289,6 +289,16 @@ TV_HELPERS = PROBE_MODEL + r'''
             clickTvControlSameLabel(device, controlLabel, button, "subtitle")
             stage = "await-overlay"
             device.waitForIdle()
+            // The official NuvioTV SubtitleSelectionOverlay renders this
+            // title. A detached player or a failed click can leave unrelated
+            // accessibility nodes onscreen. Never click any language before
+            // proving the REAL subtitle dialog has opened.
+            val subtitleOverlayTitle = context.getString(R.string.subtitle_dialog_title)
+            if (device.wait(Until.findObject(By.text(subtitleOverlayTitle)), 1200L) == null) {
+                android.util.Log.i("NiakvioCorpus",
+                    "FIELD_NATIVE_TV_TRACK_UI observer=subtitle state=overlay_unconfirmed title_visible=false source_rows=0 language_rows=0 proof_authority=false")
+                return TvSubtitleTrackProbe()
+            }
             val builtIn = context.getString(R.string.subtitle_built_in)
             Thread.sleep(500L)
 
@@ -322,7 +332,7 @@ TV_HELPERS = PROBE_MODEL + r'''
             }
             stage = "observe-source-rows"
             val languages = visibleLanguages.map { it.first }.distinct()
-            val overlayConfirmed = internalNodes.isNotEmpty() || languages.isNotEmpty()
+            val overlayConfirmed = device.hasObject(By.text(subtitleOverlayTitle))
             val state = when {
                 !overlayConfirmed -> "overlay_unconfirmed"
                 internalNodes.isNotEmpty() -> "source_rows_observed"

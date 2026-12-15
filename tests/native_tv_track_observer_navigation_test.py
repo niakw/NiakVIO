@@ -44,7 +44,11 @@ assert 'state=control-click-retried proof_authority=false' in click
 assert 'clickTvControlSameLabel(device, controlLabel, button, "subtitle")' in subtitle
 assert subtitle.count("device.pressBack()") == 1
 assert "if (overlayConfirmed) device.pressBack()" in subtitle
-assert 'val overlayConfirmed = internalNodes.isNotEmpty() || languages.isNotEmpty()' in subtitle
+assert 'val subtitleOverlayTitle = context.getString(R.string.subtitle_dialog_title)' in subtitle
+assert 'Until.findObject(By.text(subtitleOverlayTitle)), 1200L' in subtitle
+assert 'state=overlay_unconfirmed title_visible=false source_rows=0' in subtitle
+assert subtitle.index('subtitleOverlayTitle = ') < subtitle.index('var internalNodes = ')
+assert 'val overlayConfirmed = device.hasObject(By.text(subtitleOverlayTitle))' in subtitle
 assert '!overlayConfirmed -> "overlay_unconfirmed"' in subtitle
 assert 'count = if (overlayConfirmed) internalNodes.size else -1' in subtitle
 assert 'if (overlayConfirmed) languages.joinToString(",") else ""' in subtitle

@@ -115,6 +115,8 @@ assert 'clickTvControlSameLabel(device, label, button, "audio")' in tv
 assert 'clickTvControlSameLabel(device, controlLabel, button, "subtitle")' in tv
 assert 'if (titleVisible) device.pressBack()' in tv
 assert 'if (overlayConfirmed) device.pressBack()' in tv
+assert 'val subtitleOverlayTitle = context.getString(R.string.subtitle_dialog_title)' in tv
+assert 'if (device.wait(Until.findObject(By.text(subtitleOverlayTitle)), 1200L) == null)' in tv
 assert '!titleVisible -> "overlay_unconfirmed"' in tv
 assert '!overlayConfirmed -> "overlay_unconfirmed"' in tv
 assert "visibleTvLanguageNodes" in tv
