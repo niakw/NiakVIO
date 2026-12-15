@@ -81,6 +81,7 @@ on:
       - 'automation/native-node-source-witnesses.json'
       - 'tests/native_player_live_export_test.py'
       - 'tests/native_player_diagnostics_codegen_test.py'
+      - 'tests/native_tv_media3_track_observer_brain_test.cjs'
       - 'tests/native_evidence_codegen_pipeline_test.py'
       - 'tests/native_residential_transport_targeted_workflow_test.py'
       - 'tests/native_provider_worker_context_differential.test.cjs'
@@ -148,6 +149,7 @@ jobs:
           node tests/native_proof_debt_test.mjs
           python3 tests/native_player_live_export_test.py
           python3 tests/native_player_diagnostics_codegen_test.py
+          node tests/native_tv_media3_track_observer_brain_test.cjs
           python3 tests/native_evidence_codegen_pipeline_test.py
           python3 tests/native_quickjs_sanitization_test.py
           python3 -m py_compile scripts/ingest_brain_android_tv_emulator.py

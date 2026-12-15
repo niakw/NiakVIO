@@ -146,6 +146,20 @@ function mediaProbeKey(row) {
 
 const evidence = assessNativeEvidence(logPaths);
 const readerRows = [];
+const MEDIA3_TRACK_STATES=new Set([
+  'observed','tracks_pending','view_missing','player_detached',
+  'command_unavailable','bounds_exceeded','observer_exception','activity_missing',
+]);
+function media3BoundedCount(value) {
+  const raw=String(value??'');
+  return /^(?:0|[1-9][0-9]{0,2})$/.test(raw) && Number(raw)<=2048
+    ? Number(raw) : -1;
+}
+function media3Languages(raw) {
+  return decode(raw).split(',').filter(x=>/^[a-z]{2,3}$/.test(x) && x!=='und')
+    .slice(0,32).join(',');
+}
+
 const resultRows = [];
 const providerLoadObservations = [];
 // Comparing hosts is process-local. Never persist endpoint, URL or manifest
@@ -1063,6 +1077,16 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
       subtitleTrackCount: Number.isInteger(Number(f.subtitle_track_count))
         ? Math.min(64, Math.max(-1, Number(f.subtitle_track_count))) : -1,
       subtitleTrackLanguages: decode(f.subtitle_track_languages64),
+      media3TrackState: MEDIA3_TRACK_STATES.has(f.media3_track_state)
+        ? f.media3_track_state : 'not_observed',
+      media3AudioFormats: media3BoundedCount(f.media3_audio_formats),
+      media3AudioSupported: media3BoundedCount(f.media3_audio_supported),
+      media3AudioSelected: media3BoundedCount(f.media3_audio_selected),
+      media3AudioLanguages: media3Languages(f.media3_audio_languages64),
+      media3TextFormats: media3BoundedCount(f.media3_text_formats),
+      media3TextSupported: media3BoundedCount(f.media3_text_supported),
+      media3TextSelected: media3BoundedCount(f.media3_text_selected),
+      media3TextLanguages: media3Languages(f.media3_text_languages64),
     };
     readerRows.push(row);
   }
@@ -1087,6 +1111,45 @@ const runtimeSentinelObservations = [...runtimeSentinelByKey.values()];
 const brainReaderRows = readerRows.filter((row) => !runtimeSentinelByKey.has(runtimeExecutionKey(row)));
 const runtimeSentinelReaderRows = readerRows.filter((row) => runtimeSentinelByKey.has(runtimeExecutionKey(row)));
 const brainResultRows = resultRows.filter((row) => !runtimeSentinelByKey.has(runtimeExecutionKey(row)));
+// A read-only native Media3 witness can distinguish a missing Compose track
+// menu from absent player track selections. Neither is audible-output proof.
+// No provider mutation, work identity or certification is inferred.
+const nativeTvMedia3TrackDiagnostics = brainReaderRows.filter(row=>
+  row.client==='tv' && row.media3TrackState!=='not_observed'
+  && row.routeMode!=='capability_probe'
+).slice(0,256).map(row=>{
+  const observed=row.media3TrackState==='observed' && row.state==='ready'
+    && row.videoWidth>0 && row.videoHeight>0;
+  const audioUiGap=observed && row.media3AudioSelected>0 && row.audioTrackCount===0;
+  const subtitleUiGap=observed && row.media3TextFormats>0 && row.subtitleTrackCount===0;
+  return {
+    client:'tv', provider:String(row.provider||'').toLowerCase(),
+    fixture:row.fixture, requestType:row.requestType, index:row.index,
+    media3TrackState:row.media3TrackState,
+    media3AudioFormats:row.media3AudioFormats,
+    media3AudioSupported:row.media3AudioSupported,
+    media3AudioSelected:row.media3AudioSelected,
+    media3AudioLanguages:row.media3AudioLanguages,
+    media3TextFormats:row.media3TextFormats,
+    media3TextSupported:row.media3TextSupported,
+    media3TextSelected:row.media3TextSelected,
+    media3TextLanguages:row.media3TextLanguages,
+    uiAudioTrackCount:row.audioTrackCount,
+    uiSubtitleTrackCount:row.subtitleTrackCount,
+    audioUiObserverGap:audioUiGap,
+    subtitleUiObserverGap:subtitleUiGap,
+    diagnosis:audioUiGap||subtitleUiGap
+      ? 'native_tracks_present_but_tv_ui_unverified'
+      : 'native_tracks_observation_inconclusive',
+    nextEvidenceTool:audioUiGap||subtitleUiGap
+      ? 'official_player_track_menu_vs_media3'
+      : 'official_player_track_snapshot',
+    proofAuthority:false, publicationAuthority:false,
+    nativePlaybackAuthority:false, providerJsMutationAllowed:false,
+    contentIdentityAuthority:false, rawAddressRetained:false,
+  };
+});
+
 
 const declaredRows = brainReaderRows.filter((row) => row.routeMode !== 'capability_probe');
 const capabilityRows = brainReaderRows.filter((row) => row.routeMode === 'capability_probe');
@@ -1699,6 +1762,9 @@ const payload = {
   nativeExecutionDiagnosticObserved: nativeExecutionDiagnostics.length,
   terminalTransportDiagnosticObserved: terminalTransportDiagnostics.length,
   nativeIdentityJoinObserved: nativeIdentityJoinDiagnostics.length,
+  nativeTvMedia3TrackDiagnosticObserved: nativeTvMedia3TrackDiagnostics.length,
+  nativeTvMedia3TrackUiGapObserved: nativeTvMedia3TrackDiagnostics.filter(
+    row=>row.audioUiObserverGap||row.subtitleUiObserverGap).length,
   nativeBuildEnvironmentBlockObserved: nativeBuildEnvironmentBlockDiagnostics.length,
   nativeNodeContextDiagnosticObserved: nativeNodeContextDiagnostics.length,
   nativeNodeContextExactUrlOverlapObserved: nativeNodeContextDiagnostics
@@ -1730,6 +1796,7 @@ const payload = {
   nativeExecutionDiagnostics,
   terminalTransportDiagnostics,
   nativeIdentityJoinDiagnostics,
+  nativeTvMedia3TrackDiagnostics,
   nativeBuildEnvironmentBlockDiagnostics,
   nativeVisualReuseDiagnostics,
   nativeVisualTemporalDiagnostics,

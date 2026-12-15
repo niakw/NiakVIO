@@ -85,6 +85,30 @@ assert "UiDevice.getInstance(instrumentation)" in tv
 assert "R.string.cd_audio_tracks" in tv
 assert 'By.clazz("android.widget.RadioButton")' in tv
 assert "val audioTracks = probeTvAudioTracks" in tv
+# Media3 is inspected in the SAME attached official PlayerView, separately
+# from Compose UI visibility and independently fetched HLS playlist topology.
+for marker in (
+    'findTvAttachedPlayerView(', 'view?.player',
+    'player.isCommandAvailable(androidx.media3.common.Player.COMMAND_GET_TRACKS)',
+    'player.currentTracks.groups',
+    'androidx.media3.common.C.TRACK_TYPE_AUDIO',
+    'androidx.media3.common.C.TRACK_TYPE_TEXT',
+    'group.isTrackSelected(track)', 'group.isTrackSupported(track)',
+    'media3_track_state=${reader.media3TrackState}',
+    'media3_audio_selected=${reader.media3AudioSelected}',
+    'media3_text_selected=${reader.media3TextSelected}',
+    'media3_audio_languages64=${b64(reader.media3AudioLanguages)}',
+    'media3_text_languages64=${b64(reader.media3TextLanguages)}',
+):
+    assert marker in tv, marker
+assert tv.index('val media3Tracks = probeTvAttachedMedia3Tracks') < tv.index(
+    'val audioTracks = probeTvAudioTracks'
+)
+assert tv.index('val media3Tracks = probeTvAttachedMedia3Tracks') < tv.index(
+    'val subtitleTracks = probeTvIntegratedSubtitleTracks'
+)
+assert 'player.setTrackSelectionParameters(' not in tv
+assert 'ExoPlayer.Builder' not in tv
 assert "track.contentDescription" in tv
 assert "findTvControlButton" in tv
 assert "visibleTvLanguageNodes" in tv

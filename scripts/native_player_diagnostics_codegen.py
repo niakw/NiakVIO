@@ -69,6 +69,16 @@ PROBE_MODEL = r'''
         val subtitleTrackCount: Int = -1,
         val subtitleTrackLanguages: String = "",
         val subtitleTrackLabels: String = "",
+        // From the same attached official player, NOT a source/work/UX certificate.
+        val media3TrackState: String = "not_observed",
+        val media3AudioFormats: Int = -1,
+        val media3AudioSupported: Int = -1,
+        val media3AudioSelected: Int = -1,
+        val media3AudioLanguages: String = "",
+        val media3TextFormats: Int = -1,
+        val media3TextSupported: Int = -1,
+        val media3TextSelected: Int = -1,
+        val media3TextLanguages: String = "",
         val videoWidth: Int = 0,
         val videoHeight: Int = 0,
         // Official LastPlaybackDiagnostics may report synthetic first-frame on
@@ -328,6 +338,101 @@ TV_HELPERS = PROBE_MODEL + r'''
         return null
     }
 
+    // Read-only observation of the SAME PlayerView as the official video surface.
+    // No extra player, track switching or network request is permitted.
+    private data class TvMedia3TrackProbe(
+        val state: String,
+        val audioFormats: Int = -1,
+        val audioSupported: Int = -1,
+        val audioSelected: Int = -1,
+        val audioLanguages: String = "",
+        val textFormats: Int = -1,
+        val textSupported: Int = -1,
+        val textSelected: Int = -1,
+        val textLanguages: String = "",
+    )
+
+    private fun findTvAttachedPlayerView(root: android.view.View?): androidx.media3.ui.PlayerView? {
+        if (root is androidx.media3.ui.PlayerView) return root
+        if (root is android.view.ViewGroup) {
+            for (index in 0 until root.childCount) {
+                val found = findTvAttachedPlayerView(root.getChildAt(index))
+                if (found != null) return found
+            }
+        }
+        return null
+    }
+
+    private fun probeTvAttachedMedia3Tracks(
+        instrumentation: android.app.Instrumentation,
+        activity: MainActivity?,
+    ): TvMedia3TrackProbe {
+        if (activity == null) return TvMedia3TrackProbe("activity_missing")
+        val witness = java.util.concurrent.atomic.AtomicReference(
+            TvMedia3TrackProbe("view_missing")
+        )
+        return try {
+            instrumentation.runOnMainSync {
+                val view = findTvAttachedPlayerView(activity.window.decorView)
+                val player = view?.player
+                when {
+                    view == null -> witness.set(TvMedia3TrackProbe("view_missing"))
+                    player == null -> witness.set(TvMedia3TrackProbe("player_detached"))
+                    !player.isCommandAvailable(androidx.media3.common.Player.COMMAND_GET_TRACKS) ->
+                        witness.set(TvMedia3TrackProbe("command_unavailable"))
+                    else -> {
+                        val groups = player.currentTracks.groups
+                        when {
+                            groups.isEmpty() -> witness.set(TvMedia3TrackProbe("tracks_pending"))
+                            groups.size > 32 || groups.any { it.length > 64 } ->
+                                witness.set(TvMedia3TrackProbe("bounds_exceeded"))
+                            else -> {
+                                var audioFormats = 0
+                                var audioSupported = 0
+                                var audioSelected = 0
+                                var textFormats = 0
+                                var textSupported = 0
+                                var textSelected = 0
+                                val audioLanguages = java.util.TreeSet<String>()
+                                val textLanguages = java.util.TreeSet<String>()
+                                for (group in groups) {
+                                    val audio = group.type == androidx.media3.common.C.TRACK_TYPE_AUDIO
+                                    val text = group.type == androidx.media3.common.C.TRACK_TYPE_TEXT
+                                    if (!audio && !text) continue
+                                    for (track in 0 until group.length) {
+                                        val lang = group.getTrackFormat(track).language
+                                            ?.trim()?.lowercase(java.util.Locale.US)
+                                            ?.replace('_', '-')?.substringBefore('-')
+                                            ?.takeIf { it != "und" && Regex("^[a-z]{2,3}$").matches(it) }
+                                        if (audio) {
+                                            audioFormats++
+                                            if (group.isTrackSupported(track)) audioSupported++
+                                            if (group.isTrackSelected(track)) audioSelected++
+                                            if (lang != null) audioLanguages.add(lang)
+                                        } else {
+                                            textFormats++
+                                            if (group.isTrackSupported(track)) textSupported++
+                                            if (group.isTrackSelected(track)) textSelected++
+                                            if (lang != null) textLanguages.add(lang)
+                                        }
+                                    }
+                                }
+                                witness.set(TvMedia3TrackProbe(
+                                    "observed", audioFormats, audioSupported, audioSelected,
+                                    audioLanguages.joinToString(","), textFormats,
+                                    textSupported, textSelected, textLanguages.joinToString(",")
+                                ))
+                            }
+                        }
+                    }
+                }
+            }
+            witness.get()
+        } catch (_: Throwable) {
+            TvMedia3TrackProbe("observer_exception")
+        }
+    }
+
     // PixelCopy targets Media3's *real* SurfaceView rather than the window
     // compositor. UIAutomator screenshot may omit a SurfaceView layer entirely:
     // black screenshots alone cannot convict a provider or decoder.
@@ -578,6 +683,8 @@ TV_HELPERS = PROBE_MODEL + r'''
                         "FIELD_NATIVE_PLAYER_VISUAL_READY client=tv video_width=${videoWidth} video_height=${videoHeight} proof_authority=false")
                     runCatching { Thread.sleep(__PLAYER_VISIBLE_HOLD_MS__L) }
                 }
+                // Sample attached Media3 tracks BEFORE interacting with Compose menus.
+                val media3Tracks = probeTvAttachedMedia3Tracks(instrumentation, activity)
                 val audioTracks = probeTvAudioTracks(instrumentation, context)
                 val subtitleTracks = probeTvIntegratedSubtitleTracks(instrumentation, context)
                 result.copy(
@@ -586,6 +693,15 @@ TV_HELPERS = PROBE_MODEL + r'''
                     subtitleTrackCount = subtitleTracks.count,
                     subtitleTrackLanguages = subtitleTracks.languages,
                     subtitleTrackLabels = subtitleTracks.labels,
+                    media3TrackState = media3Tracks.state,
+                    media3AudioFormats = media3Tracks.audioFormats,
+                    media3AudioSupported = media3Tracks.audioSupported,
+                    media3AudioSelected = media3Tracks.audioSelected,
+                    media3AudioLanguages = media3Tracks.audioLanguages,
+                    media3TextFormats = media3Tracks.textFormats,
+                    media3TextSupported = media3Tracks.textSupported,
+                    media3TextSelected = media3Tracks.textSelected,
+                    media3TextLanguages = media3Tracks.textLanguages,
                     videoWidth = videoWidth,
                     videoHeight = videoHeight,
                     diagnosticFirstFrameMs = diagnostics.firstFrameMs,
@@ -853,6 +969,21 @@ def augment_android_test(
         new = new.replace(
             "probeNativePlayer(row.url, row.headers, row.type, " + str(expected) + ")",
             "probeNativePlayer(row.url, row.headers, row.type, " + str(expected) + ", fixtureSlug)",
+        )
+        # Attach observations to the already-scoped official FIELD_NATIVE_PLAYER,
+        # not to a standalone UI log that might be attributed to another source.
+        new = new.replace(
+            " subtitle_track_labels64=${b64(reader.subtitleTrackLabels)}",
+            " subtitle_track_labels64=${b64(reader.subtitleTrackLabels)}"
+            " media3_track_state=${reader.media3TrackState}"
+            " media3_audio_formats=${reader.media3AudioFormats}"
+            " media3_audio_supported=${reader.media3AudioSupported}"
+            " media3_audio_selected=${reader.media3AudioSelected}"
+            " media3_audio_languages64=${b64(reader.media3AudioLanguages)}"
+            " media3_text_formats=${reader.media3TextFormats}"
+            " media3_text_supported=${reader.media3TextSupported}"
+            " media3_text_selected=${reader.media3TextSelected}"
+            " media3_text_languages64=${b64(reader.media3TextLanguages)}",
         )
     return source.replace(old, new, 1)
 
