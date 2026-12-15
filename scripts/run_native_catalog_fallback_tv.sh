@@ -70,9 +70,12 @@ adb logcat -c || true
 # Save only structured official test events. Raw runtime/provider logcat
 # can contain API credentials and signed media URLs; transient console
 # diagnostics have a separate, enum-only sanitizer.
-adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V '*:S' > >(tee -a "$LOG") 2>&1 &
+ # Direct O_APPEND sinks preserve exact sanitized log evidence while ensuring
+ # child loggers cannot inherit emulator-runner stdout through an orphan tee.
+ # Watchers read the same live log; stop/wait their owned PIDs before analysis.
+adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V '*:S' >> "$LOG" 2>&1 &
 LOGCAT_PID=$!
-bash "$FRONTEND_WATCHER" tv "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG" > >(tee "$FRONT_LOG") 2>&1 &
+bash "$FRONTEND_WATCHER" tv "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG" > "$FRONT_LOG" 2>&1 &
 WATCH_PID=$!
 if [[ "$TARGETED" == true ]]; then
   export_wait=$((ROUTE_TIMEOUT_MINUTES * 60 + 120))
