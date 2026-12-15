@@ -497,6 +497,22 @@ early = (ROOT / "scripts/early_fast_repair_preflight.sh").read_text(encoding="ut
 neutral_native_path = ":(exclude)scripts/run_native_corpus_tv_suite.sh"
 assert neutral_native_path in early, "preflight must ignore native-only fixture sampling"
 assert neutral_native_path in workflow, "late Fast requeue must agree with preflight"
+# The Android TV guest-session fix changes only generated androidTest/ADB
+# observability, never the Repair Brain or any published provider JS.
+# An unrelated 0-accepted Fast run must not dispatch the same eight providers.
+for native_only in (
+    "scripts/augment_native_corpus_request_contract.py",
+    "scripts/native_player_diagnostics_codegen.py",
+    "scripts/drain_native_frontend_phase.sh",
+    "scripts/capture_native_device_frontend.sh",
+    "scripts/watch_native_device_frontend.sh",
+):
+    native_exclusion=f"':(exclude){native_only}'"
+    assert native_exclusion in early, ("early-native-only", native_only)
+    assert native_exclusion in workflow, ("late-native-only", native_only)
+assert "engine_v2 providers provider-bases provider-overrides.json" in workflow, (
+    "Fast must still requeue executable Brain/provider bytes"
+)
 assert "scripts" in early and "engine_v2" in early
 assert "scripts " in workflow and "engine_v2 providers" in workflow
 
