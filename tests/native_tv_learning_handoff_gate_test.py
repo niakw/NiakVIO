@@ -104,5 +104,13 @@ with tempfile.TemporaryDirectory() as temp:
 workflow = (ROOT / ".github/workflows/brain-android-tv-emulator-feedback.yml").read_text()
 assert workflow.index("Route the exact TV replay through Brain as diagnosis only") < workflow.index(
     "Persist non-authoritative Brain TV diagnostic memory on main")
+
+# Real #49451320266 exposed a shell failure: jq -e on a valid false boolean
+# returned exit 1 before the ineligible branch could exit successfully.
+assert "eligible=\"$(jq -r '.eligible' \"$RUNNER_TEMP/brain-tv-learning-handoff.json\")\"" in workflow
+assert "eligible=\"$(jq -er '.eligible' \"$RUNNER_TEMP/brain-tv-learning-handoff.json\")\"" not in workflow
+assert workflow.index("Dispatch source-pinned provider Learning only on verified current bytes") > workflow.index(
+    "Persist non-authoritative Brain TV diagnostic memory on main")
+assert "FIELD_BRAIN_NATIVE_TV_LEARNING_DISPATCH skipped=not_current_eligible_repair" in workflow
 print("NATIVE_TV_LEARNING_HANDOFF_GATE_OK positive=true stale_bytes_rejected=true "
       "harness_rejected=true prior_fingerprint_rejected=true model_executed=false")
