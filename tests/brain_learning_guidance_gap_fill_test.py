@@ -194,6 +194,15 @@ blocked=["disabled-example","healthy-example","waf-example","harness-example","u
 scope=mod.targeted_learning_synthesis_census(learning_census,learning_ids+blocked+["not-in-census"])
 assert set(scope["repairQueue"])==set(learning_ids),scope["repairQueue"]
 assert learning_census["repairQueue"]==[], "Learning may not alter durable Repair ownership"
+# Even with a 1000-provider durable portfolio, exact explicit Learning
+# selection is independent of alphabetical order and the 128-row synth cap.
+wide_census={
+    **learning_census,
+    "repairQueue":[*(f"unrelated-{i:04d}" for i in range(1000)),"vidlink"],
+}
+wide_scope=mod.targeted_learning_synthesis_census(wide_census,["documentary-area","vidlink"])
+assert wide_scope["repairQueue"]==["documentary-area","vidlink"],wide_scope["repairQueue"]
+assert len(wide_census["repairQueue"])==1001,"no persisted queue mutation"
 learning_filled,learning_added=mod.fill(
     payload,providers=learning_ids+blocked+["not-in-census"],
     current_sha="4"*40,census=learning_census,memory={"entries":[]},
