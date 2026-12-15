@@ -23,6 +23,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0,str(SCRIPT_DIR))
 
 from brain_layers.declarative_gap_strategy import synthesize_rows
+from brain_llm_guidance import STRATEGY_TO_PROFILE
 
 SOURCE_SHAPES = frozenset({"script_http_missing", "script_html_2xx"})
 SOURCE_INLINE = "catalogue_inline_token_episode"
@@ -565,12 +566,16 @@ def fill(
         if provider in seen_wanted and provider not in by_provider:
             by_provider[provider]=public_row(raw)
 
-    # A surviving post-negative-filter Qwen/cache row already supplies this
-    # provider's one active advisor hypothesis. Do not layer a generic
-    # synthesized alternative over it; only fill genuinely missing providers.
+    # A surviving, sanitized Qwen/cache row already owns this provider's
+    # current advisor hypothesis. However, an older deterministic meta-gap
+    # row must NOT veto a different newly selected executor: that is the
+    # documented executed-fingerprint rotation and is tested separately.
+    # Only the official Qwen strategy allowlist can suppress gap filling.
     covered={
         canon(row.get("providerId")) for row in rows
-        if isinstance(row,dict) and canon(row.get("providerId"))
+        if isinstance(row,dict)
+        and canon(row.get("providerId"))
+        and canon(row.get("strategy")) in STRATEGY_TO_PROFILE
     }
     added=[]
     for provider in wanted:
