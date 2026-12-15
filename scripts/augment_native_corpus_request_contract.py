@@ -163,6 +163,98 @@ def augment(path: Path, client: str, slug: str, manifest: Path) -> None:
             launch_helper = '''    private fun launchClientUi() {\n        val instrumentation = InstrumentationRegistry.getInstrumentation()\n        val context = instrumentation.targetContext\n        var packageName: String = "com.nuviodebug.com"\n        var intent: android.content.Intent? = context.packageManager.getLaunchIntentForPackage(packageName)\n        if (intent == null) {\n            intent = android.content.Intent(android.content.Intent.ACTION_MAIN).apply {\n                addCategory(android.content.Intent.CATEGORY_LAUNCHER)\n                setClassName(packageName, "com.nuvio.app.MainActivity")\n            }\n        }\n        val launchIntent: android.content.Intent = intent\n        try {\n            launchIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)\n            context.startActivity(launchIntent)\n        } catch (error: Throwable) {\n            val instrumentationPackage: String = context.packageName\n            packageName = if (instrumentationPackage.endsWith(".test")) instrumentationPackage.removeSuffix(".test") else instrumentationPackage\n            val fallbackIntent: android.content.Intent? = context.packageManager.getLaunchIntentForPackage(packageName)\n            if (fallbackIntent == null) {\n                emit("FIELD_NATIVE_UI_LAUNCH_ERROR client=mobile package64=${b64(packageName)} reason=start_failed error64=${b64(error.message ?: error.javaClass.simpleName)}")\n                return\n            }\n            try {\n                fallbackIntent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)\n                context.startActivity(fallbackIntent)\n            } catch (fallbackError: Throwable) {\n                emit("FIELD_NATIVE_UI_LAUNCH_ERROR client=mobile package64=${b64(packageName)} reason=fallback_start_failed error64=${b64(fallbackError.message ?: fallbackError.javaClass.simpleName)}")\n                return\n            }\n        }\n        Thread.sleep(1200L)\n        emit("FIELD_NATIVE_UI_LAUNCHED client=mobile package64=${b64(packageName)}")\n    }\n\n'''
         else:
             launch_helper = '''    private fun launchClientUi() {\n        val instrumentation = InstrumentationRegistry.getInstrumentation()\n        val context = instrumentation.targetContext\n        val instrumentationPackage: String = context.packageName\n        val packageName: String = if (instrumentationPackage.endsWith(".test")) instrumentationPackage.removeSuffix(".test") else instrumentationPackage\n        val intent: android.content.Intent? = context.packageManager.getLaunchIntentForPackage(packageName)\n        if (intent == null) {\n            emit("FIELD_NATIVE_UI_LAUNCH_ERROR client=tv package64=${b64(packageName)} reason=no_launch_intent")\n            return\n        }\n        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)\n        context.startActivity(intent)\n        Thread.sleep(1200L)\n        emit("FIELD_NATIVE_UI_LAUNCHED client=tv package64=${b64(packageName)}")\n    }\n\n'''
+        if client == "tv":
+            # Official NuvioTV's baselineprofile NuvioUi.prepareHome() already
+            # selects "Continue without account" before running a TV journey.
+            # The NiakVIO instrumentation used to launch MainActivity and
+            # leave the visible app on its auth/QR error screen throughout an
+            # apparently provider-owned zero-result. Restore the official
+            # test-only guest journey; never change production app code.
+            end_of_launcher = "    }\n\n"
+            if launch_helper.count(end_of_launcher) != 1:
+                raise SystemExit("TV onboarding launcher contract changed")
+            launch_helper = launch_helper.replace(
+                end_of_launcher,
+                "        prepareTvGuestSession(instrumentation)\n    }\n\n", 1,
+            )
+            launch_helper += '''    private fun tvGuestNode(
+        device: androidx.test.uiautomator.UiDevice, label: String
+    ): androidx.test.uiautomator.UiObject2? = try {
+        device.findObject(androidx.test.uiautomator.By.text(label))
+    } catch (_: Throwable) {
+        null
+    }
+
+    private fun tvGuestHomeVisible(device: androidx.test.uiautomator.UiDevice): Boolean =
+        tvGuestNode(device, "Library") != null || tvGuestNode(device, "Settings") != null
+
+    private fun prepareTvGuestSession(instrumentation: android.app.Instrumentation) {
+        val device = androidx.test.uiautomator.UiDevice.getInstance(instrumentation)
+        // The labels and order come from the official NuvioTV baselineprofile
+        // NuvioUi.prepareHome(), not from a guessed app state or a fixture.
+        val guestLabel = "Continue without account"
+        var guestPrompt = false
+        var guestSelected = false
+        var homeVisible = false
+        val startDeadline = System.currentTimeMillis() + 15_000L
+        while (System.currentTimeMillis() < startDeadline) {
+            if (tvGuestHomeVisible(device)) {
+                homeVisible = true
+                break
+            }
+            val guest = tvGuestNode(device, guestLabel)
+            if (guest != null) {
+                guestPrompt = true
+                guestSelected = try { guest.click(); true } catch (_: Throwable) { false }
+                break
+            }
+            Thread.sleep(250L)
+        }
+        if (guestSelected) {
+            // Complete optional official first-run selections. Do not select
+            // any unrelated UI label or claim a usable session just on click.
+            for (label in listOf("Essential", "Continue", "Profile 1")) {
+                val deadline = System.currentTimeMillis() + 4_000L
+                while (System.currentTimeMillis() < deadline) {
+                    if (tvGuestHomeVisible(device)) {
+                        homeVisible = true
+                        break
+                    }
+                    val control = tvGuestNode(device, label)
+                    if (control != null) {
+                        try { control.click() } catch (_: Throwable) {}
+                        Thread.sleep(500L)
+                        break
+                    }
+                    Thread.sleep(250L)
+                }
+                if (homeVisible) break
+            }
+        }
+        if (!homeVisible) {
+            val deadline = System.currentTimeMillis() + 5_000L
+            while (System.currentTimeMillis() < deadline && !tvGuestHomeVisible(device)) {
+                Thread.sleep(250L)
+            }
+            homeVisible = tvGuestHomeVisible(device)
+        }
+        val authStillVisible = tvGuestNode(device, guestLabel) != null
+        val state = when {
+            homeVisible -> "home_observed"
+            authStillVisible -> "auth_blocked"
+            else -> "unverified"
+        }
+        emit(
+            "FIELD_NATIVE_TV_ONBOARDING client=tv state=" + state +
+            " guest_prompt=" + guestPrompt +
+            " guest_selected=" + guestSelected +
+            " home_visible=" + homeVisible +
+            " auth_still_visible=" + authStillVisible +
+            " official_client=true test_only=true provider_mutation_allowed=false playback_authority=false"
+        )
+    }
+
+'''
         text = replace_once(text, test_anchor, launch_helper + test_anchor, "android test")
         begin = f'        emit("FIELD_NATIVE_CORPUS_BEGIN client={client} fixture=$fixtureSlug title64=${{b64(title)}} providers=${{providers.size}}")'
         text = replace_once(text, begin, f"        launchClientUi()\n{begin}", "ui launch")
