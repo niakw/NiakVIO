@@ -88,7 +88,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "mirrorTypes": [str(v).strip().lower() for v in cfg.get("mirror_types", ["movie"]) if str(v).strip().lower() in {"movie", "tv", "anime"}],
         "mirrorAllowEpisodic": bool(cfg.get("mirror_allow_episodic", False)),
         "authoritative": bool(cfg.get("authoritative", False)),
-        "implementationRevision": "authoritative-recovery-v13-positive-output-only",
+        "implementationRevision": "authoritative-recovery-v14-exact-source-ids",
     }
     serialized = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     marker = f"{MARKER}:{hashlib.sha256(serialized.encode()).hexdigest()[:12]}"
