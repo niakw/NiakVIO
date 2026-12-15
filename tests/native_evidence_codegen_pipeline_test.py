@@ -104,6 +104,19 @@ with tempfile.TemporaryDirectory() as tmp_raw:
     # before any published-provider execution; never invent playback success.
     assert "private fun prepareTvGuestSession(instrumentation: android.app.Instrumentation)" in tv_out
     assert "private fun tvGuestHomeVisible(" in tv_out
+    # A direct UiObject2.click was reported as selected while the official
+    # client visibly remained on the QR screen in MeowTV #49523885822.
+    # Require focus-navigation/center selection and real disappearance.
+    assert "private fun tvGuestFocusOn(" in tv_out
+    assert "private fun tvGuestFocusAndSelect(" in tv_out
+    assert "androidx.test.uiautomator.By.focused(true)" in tv_out
+    assert "device.pressDPadCenter()" in tv_out
+    assert "device.pressDPadRight()" in tv_out
+    assert "device.pressDPadDown()" in tv_out
+    assert "guestSelected = tvGuestFocusAndSelect(device, guestLabel)" in tv_out
+    assert "guestSelected = try { guest.click(); true }" not in tv_out
+    assert "return tvGuestNode(device, label) == null || tvGuestHomeVisible(device)" in tv_out
+    assert "selection_mode=dpad_focus_verified" in tv_out
     assert 'val guestLabel = "Continue without account"' in tv_out
     assert 'listOf("Essential", "Continue", "Profile 1")' in tv_out
     assert "prepareTvGuestSession(instrumentation)" in tv_out

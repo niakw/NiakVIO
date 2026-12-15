@@ -188,10 +188,67 @@ def augment(path: Path, client: str, slug: str, manifest: Path) -> None:
     private fun tvGuestHomeVisible(device: androidx.test.uiautomator.UiDevice): Boolean =
         tvGuestNode(device, "Library") != null || tvGuestNode(device, "Settings") != null
 
+    private fun tvGuestFocusOn(
+        device: androidx.test.uiautomator.UiDevice, label: String
+    ): Boolean {
+        val target = tvGuestNode(device, label) ?: return false
+        val focused = try {
+            device.findObject(androidx.test.uiautomator.By.focused(true))
+        } catch (_: Throwable) { null } ?: return false
+        if (focused.text == label || focused.contentDescription == label) return true
+        // Nuvio's Compose TV buttons focus a clickable parent, while
+        // UiAutomator exposes the button text as its child.
+        return try {
+            val controlBounds = focused.visibleBounds
+            val labelBounds = target.visibleBounds
+            !controlBounds.isEmpty && !labelBounds.isEmpty &&
+                controlBounds.contains(labelBounds.centerX(), labelBounds.centerY())
+        } catch (_: Throwable) { false }
+    }
+
+    private fun tvGuestFocusAndSelect(
+        device: androidx.test.uiautomator.UiDevice, label: String,
+        requireGone: Boolean = true
+    ): Boolean {
+        if (tvGuestNode(device, label) == null) return false
+        // Mirror official NuvioUi.focusAndSelect: real TV D-pad navigation
+        // before any direct-click fallback. Direct UiObject2.click() can
+        // return without activating an unfocused Compose TV button.
+        repeat(14) { step ->
+            if (tvGuestFocusOn(device, label)) {
+                val pressed = try { device.pressDPadCenter() } catch (_: Throwable) { false }
+                if (pressed) {
+                    device.waitForIdle()
+                    Thread.sleep(800L)
+                    if (!requireGone) return true
+                    val deadline = System.currentTimeMillis() + 2_500L
+                    while (System.currentTimeMillis() < deadline) {
+                        if (tvGuestNode(device, label) == null || tvGuestHomeVisible(device)) return true
+                        Thread.sleep(200L)
+                    }
+                }
+            }
+            try {
+                if (step % 2 == 0) device.pressDPadDown() else device.pressDPadRight()
+                device.waitForIdle()
+            } catch (_: Throwable) {}
+            Thread.sleep(200L)
+        }
+        // Official emulator fallback: attempt one direct selection only
+        // after focus navigation, but never call it successful without
+        // observing the target label disappear.
+        val target = tvGuestNode(device, label)
+        if (target != null) {
+            try { target.click() } catch (_: Throwable) {}
+            Thread.sleep(1_200L)
+        }
+        return tvGuestNode(device, label) == null || tvGuestHomeVisible(device)
+    }
+
     private fun prepareTvGuestSession(instrumentation: android.app.Instrumentation) {
         val device = androidx.test.uiautomator.UiDevice.getInstance(instrumentation)
-        // The labels and order come from the official NuvioTV baselineprofile
-        // NuvioUi.prepareHome(), not from a guessed app state or a fixture.
+        // Exact strings and D-pad selection are sourced from the official
+        // NuvioTV baselineprofile.NuvioUi.prepareHome().
         val guestLabel = "Continue without account"
         var guestPrompt = false
         var guestSelected = false
@@ -205,14 +262,17 @@ def augment(path: Path, client: str, slug: str, manifest: Path) -> None:
             val guest = tvGuestNode(device, guestLabel)
             if (guest != null) {
                 guestPrompt = true
-                guestSelected = try { guest.click(); true } catch (_: Throwable) { false }
+                // The MeowTV 49523885822 artifact proved that click()
+                // returned true while the QR screen remained visible.
+                // A selected guest state now REQUIRES an observed transition.
+                guestSelected = tvGuestFocusAndSelect(device, guestLabel)
                 break
             }
             Thread.sleep(250L)
         }
         if (guestSelected) {
             // Complete optional official first-run selections. Do not select
-            // any unrelated UI label or claim a usable session just on click.
+            // unrelated UI labels or infer a usable session from a keypress.
             for (label in listOf("Essential", "Continue", "Profile 1")) {
                 val deadline = System.currentTimeMillis() + 4_000L
                 while (System.currentTimeMillis() < deadline) {
@@ -222,8 +282,7 @@ def augment(path: Path, client: str, slug: str, manifest: Path) -> None:
                     }
                     val control = tvGuestNode(device, label)
                     if (control != null) {
-                        try { control.click() } catch (_: Throwable) {}
-                        Thread.sleep(500L)
+                        tvGuestFocusAndSelect(device, label, requireGone = label != "Essential")
                         break
                     }
                     Thread.sleep(250L)
@@ -250,6 +309,7 @@ def augment(path: Path, client: str, slug: str, manifest: Path) -> None:
             " guest_selected=" + guestSelected +
             " home_visible=" + homeVisible +
             " auth_still_visible=" + authStillVisible +
+            " selection_mode=dpad_focus_verified" +
             " official_client=true test_only=true provider_mutation_allowed=false playback_authority=false"
         )
     }
