@@ -23,6 +23,9 @@ executable_paths=(
   ':(exclude)scripts/capture_native_device_frontend.sh'
   ':(exclude)scripts/watch_native_device_frontend.sh'
   ':(exclude)scripts/provider_learning_dispatch_gate.py'
+  # Deterministic Qwen gap-fill is Learning-only; it does not change the
+  # executable Fast Repair pipeline or the provider bytes being tested.
+  ':(exclude)scripts/fill_brain_learning_guidance_gaps.py'
   ':(exclude)scripts/plan_learning_family_dispatch.py'
   ':(exclude)scripts/dispatch_learning_family_cohorts.sh'
   engine_v2
