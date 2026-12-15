@@ -33,12 +33,12 @@ BACKEND_LOG="${4:-}"
 # Use the same already-sanitized live log read by Brain. A second independent
 # logcat subscriber lost the official CORPUS_END in Purstream #49403029565.
 # Only a real captured frame can produce FIELD_NATIVE_FRONTEND_CAPTURE.
-if [[ -n "$BACKEND_LOG" ]]; then
-  SOURCE=(tail -n +1 --follow=name --retry --sleep-interval=0.1 -- "$BACKEND_LOG")
-else
-  SOURCE=(adb logcat -v brief -s NiakvioCorpus:I NiakvioEvidence:I '*:S')
-fi
-"${SOURCE[@]}" | while IFS= read -r line; do
+# A watcher killed by the suite must not leave a following tail process
+# alive (or an inherited stdout pipe open). The canonical backend log is
+# created once per fixture and appended to; a single shell-owned descriptor
+# observes new lines without spawning any child process.
+consume_line() {
+  local line="$1"
   case "$line" in
     *FIELD_NATIVE_UI_LAUNCHED*) capture_once "ui-launched" ;;
     *FIELD_NATIVE_REPOSITORY_LOAD_BEGIN*) capture_once "repository-load" ;;
@@ -63,4 +63,19 @@ fi
     *FIELD_NATIVE_CORPUS_END*) capture_once "corpus-end" ;;
     *) ;;
   esac
-done
+}
+if [[ -n "$BACKEND_LOG" ]]; then
+  while [[ ! -f "$BACKEND_LOG" ]]; do sleep 0.1; done
+  exec 3< "$BACKEND_LOG"
+  while :; do
+    if IFS= read -r line <&3; then
+      consume_line "$line"
+    else
+      sleep 0.1
+    fi
+  done
+else
+  # Standalone/manual watcher mode retains the original ADB contract.
+  adb logcat -v brief -s NiakvioCorpus:I NiakvioEvidence:I '*:S' |
+    while IFS= read -r line; do consume_line "$line"; done
+fi
