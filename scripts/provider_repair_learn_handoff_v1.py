@@ -24,6 +24,17 @@ from export_retest_brain_evidence import current_sha256
 PROVIDER_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,95}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 LANES = {"movie", "tv", "anime"}
+CENSUS_RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$")
+
+
+def safe_census_run_id(value: object) -> str:
+    """Preserve exact bounded Census identity for source-pinned Fast -> Learning replay.
+
+    Truncation creates a plausible but false historical run id and prevents
+    legitimate exact-child restoration; malformed/unbounded values fail closed.
+    """
+    value = value.strip() if isinstance(value, str) else ""
+    return value if CENSUS_RUN_ID.fullmatch(value) else ""
 
 
 def cid(value: object) -> str:
@@ -221,7 +232,7 @@ def merge_summary(
             "lastRepairRunId": str(run_id or prior.get("lastRepairRunId") or "")[:32],
             "sourceFastSha": (str(summary.get("sourceFastSha") or "").strip().casefold()
                               if fast_summary and re.fullmatch(r"[a-f0-9]{40}", str(summary.get("sourceFastSha") or "").strip().casefold()) else ""),
-            "sourceCensusRunId": str(summary.get("sourceCensusRunId") or "")[:32],
+            "sourceCensusRunId": safe_census_run_id(summary.get("sourceCensusRunId")),
             "sourceCensusSha": str(summary.get("sourceCensusSha") or "").strip().casefold()[:40],
             "lastRepairAttemptsPerTask": attempts,
             "repairObservations": observations,

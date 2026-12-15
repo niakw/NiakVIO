@@ -112,6 +112,30 @@ fast_summary = {
     },
 }
 fast = module.merge_summary({"schemaVersion":1,"providers":{}}, fast_summary, run_id="777")
+# Regression: the real #49528654370 Census id has a long suffix.
+# The old 32-byte truncation made Learning #49529774139 reject its exact
+# Fast child with historical_census_source_mismatch despite a matching SHA.
+complete_census_id = "49526363132-post-repair-candidate"
+assert len(complete_census_id) > 32
+long_run = module.merge_summary(
+    {"schemaVersion": 1, "providers": {}},
+    {**fast_summary, "sourceCensusRunId": complete_census_id},
+    run_id="49528654370",
+)
+for provider in ("exhausted", "remaining-one"):
+    assert long_run["providers"][provider]["sourceCensusRunId"] == complete_census_id
+    assert long_run["providers"][provider]["publicationAllowed"] is False
+assert module.merge_summary(long_run,
+    {**fast_summary, "sourceCensusRunId": complete_census_id},
+    run_id="49528654370") == long_run
+for unsafe in ("x" * 97, "https://unsafe.example", "../other", "with spaces", True, None):
+    malformed = module.merge_summary(
+        {"schemaVersion": 1, "providers": {}},
+        {**fast_summary, "sourceCensusRunId": unsafe},
+        run_id="49528654370",
+    )
+    assert malformed["providers"]["exhausted"]["sourceCensusRunId"] == "", unsafe
+
 assert set(fast["providers"]) == {"exhausted", "remaining-one"}, fast
 # Real Fast 48353608684 processed 10/10 but did not transfer six
 # already-executed unresolved providers at budget exhaustion. Preserve the
