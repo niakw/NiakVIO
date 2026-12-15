@@ -12,6 +12,7 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location(
@@ -77,7 +78,9 @@ const sandbox={module:{exports:{}},exports:{},URL,URLSearchParams,AbortControlle
   }
   if(url==='https://media.example/token/opaque')return response(url,'application/vnd.apple.mpegurl',
    '#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\npart.ts\n#EXT-X-ENDLIST\n');
-  if(url.startsWith('https://evil.example')||url.includes('/login'))throw Error('forbidden');
+  const parsed=new URL(url,'https://player.example');
+  if(parsed.hostname==='evil.example'||parsed.hostname.endsWith('.evil.example')
+   ||parsed.pathname==='/login'||parsed.pathname.startsWith('/login/'))throw Error('forbidden');
   return response(url,'text/plain','missing',404);
  }};
 sandbox.globalThis=sandbox;
@@ -91,6 +94,18 @@ sandbox.module.exports.getStreams({tmdbId:'101',mediaType:'movie',title:'Synthet
  .then(rows=>process.stdout.write(JSON.stringify({rows,calls,causal,trace})))
  .catch(err=>{console.error(err.stack||err);process.exit(1)});
 """
+def prohibited_callback_url(raw: str) -> bool:
+    # Match the parsed host; a prefix test could confuse evil.example
+    # with an unrelated hostname containing those same leading characters.
+    try:
+        parsed = urlsplit(raw)
+        host = (parsed.hostname or "").lower()
+        return (host == "evil.example" or host.endswith(".evil.example")
+                or parsed.path == "/login" or parsed.path.startswith("/login/"))
+    except ValueError:
+        return True
+
+
 with tempfile.TemporaryDirectory() as td:
     folder=Path(td)
     runner_path=folder/"run.cjs"
@@ -134,7 +149,7 @@ with tempfile.TemporaryDirectory() as td:
     for mode in ("no-ref","foreign-script","generic","tail-no-ref","tail-foreign"):
         negative=outputs["external_player_script_request_bootstrap_v1",mode]
         assert not any(row.get("url")==terminal for row in negative["rows"]),(mode,negative)
-    assert not any(c["url"].startswith("https://evil.example") or "/login" in c["url"]
+    assert not any(prohibited_callback_url(c["url"])
                    for value in outputs.values() for c in value["calls"]),outputs
     print(
         "FIELD_BRAIN_ATTESTED_OPAQUE_PLAYER "
