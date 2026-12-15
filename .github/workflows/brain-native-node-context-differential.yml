@@ -7,6 +7,10 @@ on:
     paths:
       - 'scripts/native_provider_identity_sidecar.cjs'
       - 'scripts/native_identity_context_relation.cjs'
+      - 'scripts/emit_native_node_context_marker.py'
+      - 'engine_v2/scripts/diagnose-native-reader.mjs'
+      - 'engine_v2/src/native-proof-debt.mjs'
+      - 'tests/native_proof_debt_test.mjs'
       - 'tests/native_node_context_differential_test.cjs'
       - 'tests/native_provider_worker_context_differential.test.cjs'
       - '.github/workflows/brain-native-node-context-differential.yml'
@@ -56,6 +60,7 @@ jobs:
           node --check scripts/native_provider_identity_sidecar.cjs
           node tests/native_provider_worker_context_differential.test.cjs
           node tests/native_node_context_differential_test.cjs
+          node tests/native_proof_debt_test.mjs
       - name: Run exact published source with enriched and minimal Node context
         shell: bash
         env:

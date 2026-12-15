@@ -313,12 +313,16 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
       const fixture = String(n.fixture || '').trim().toLowerCase();
       const relation = String(n.relation || '').trim();
       const rawOverlap = String(n.exact_url_overlap || '');
+      // Legacy log markers may not carry this new bounded counter.
+      const rawOriginPath = String(n.origin_path_overlap ?? 'unavailable');
       const countPairPresent = Object.prototype.hasOwnProperty.call(n,'node_enriched_streams')
         || Object.prototype.hasOwnProperty.call(n,'node_minimal_streams');
       const enrichedCount = boundedIdentityJoinCount(n.node_enriched_streams);
       const minimalCount = boundedIdentityJoinCount(n.node_minimal_streams);
       const overlap = rawOverlap === 'unavailable' ? null
         : boundedIdentityJoinCount(rawOverlap);
+      const originPathOverlap = rawOriginPath === 'unavailable' ? null
+        : boundedIdentityJoinCount(rawOriginPath);
       const validCountForRelation = relation === 'overlap_observed'
         ? overlap !== null && overlap > 0 && overlap <= 40
         : relation === 'no_exact_overlap' || relation === 'empty_context'
@@ -337,10 +341,20 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
           : n.node_enriched_streams==='unavailable'
             && n.node_minimal_streams==='unavailable'
       );
+      // Origin and path cannot prove work identity: query fields may
+      // encode a different season/episode even when the path is unchanged.
+      const originPathValid = rawOriginPath === 'unavailable'
+        ? originPathOverlap === null
+        : countPairPresent && originPathOverlap !== null && overlap !== null
+          && enrichedCount !== null && minimalCount !== null
+          // Different query URLs may share one origin+path, so the path
+          // overlap is not necessarily >= exact URL overlap.
+          && (overlap === 0 || originPathOverlap > 0)
+          && originPathOverlap <= Math.min(enrichedCount,minimalCount);
       if (n.client === 'tv' && /^[a-z0-9][a-z0-9_-]{0,95}$/.test(provider)
           && /^[a-z0-9][a-z0-9-]{0,95}$/.test(fixture)
           && NODE_CONTEXT_RELATIONS.has(relation) && validCountForRelation
-          && countsValid
+          && countsValid && originPathValid
           && n.proof_authority === 'false'
           && n.publication_authority === 'false'
           && n.provider_mutation_allowed === 'false'
@@ -348,6 +362,7 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
         const key = identityJoinKey(sourceLogIndex,'tv',fixture,provider);
         const row = {
           client:'tv', fixture, provider, relation, exactUrlOverlap:overlap,
+          originPathOverlap,
           enrichedCount:countPairPresent?enrichedCount:null,
           minimalCount:countPairPresent?minimalCount:null,
           diagnosticOnly:true, failureDomain:'cross_runtime_evidence',
@@ -360,7 +375,7 @@ for (const [sourceLogIndex, file] of logPaths.entries()) {
           nodeContextRelationByScope.set(key,row);
         } else if (before && JSON.stringify(before) !== JSON.stringify(row)) {
           nodeContextRelationByScope.set(key,{...row,relation:'conflicting_context_evidence',
-            exactUrlOverlap:null});
+            exactUrlOverlap:null,originPathOverlap:null});
         }
       }
     }
@@ -1787,6 +1802,10 @@ const payload = {
     .filter((row)=>row.relation==='overlap_observed').length,
   nativeNodeContextNoExactOverlapObserved: nativeNodeContextDiagnostics
     .filter((row)=>row.relation==='no_exact_overlap').length,
+  nativeNodeContextSamePathNoExactUrlObserved: nativeNodeContextDiagnostics
+    .filter((row)=>row.relation==='no_exact_overlap'&&row.originPathOverlap>0).length,
+  nativeNodeContextDifferentPathNoExactUrlObserved: nativeNodeContextDiagnostics
+    .filter((row)=>row.relation==='no_exact_overlap'&&row.originPathOverlap===0).length,
   nativeVisualReuseDiagnosticObserved: nativeVisualReuseDiagnostics.length,
   nativeVisualTemporalDiagnosticObserved: nativeVisualTemporalDiagnostics.length,
   nativeVisualCrossCaptureDiagnosticObserved: nativeVisualCrossCaptureDiagnostics.length,

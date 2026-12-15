@@ -75,10 +75,25 @@ def format_marker(source, provider, fixture, sha):
                 raise ValueError("noncomparable_counts")
             count_fields = ("node_enriched_streams=unavailable "
                             "node_minimal_streams=unavailable ")
+        # Origin+pathname coincidence is an advisory differential only:
+        # query parameters can encode distinct S/E even on the same path.
+        # Older sidecars without this counter remain intentionally unknown.
+        origin_path = comparison.get("originPathOverlap")
+        if status in ("overlap_observed", "no_exact_overlap", "empty_context"):
+            if "originPathOverlap" in comparison:
+                if (type(origin_path) is not int
+                        or not 0 <= origin_path <= min(enriched, minimal)
+                        or (overlap > 0 and origin_path == 0)):
+                    raise ValueError("invalid_origin_path_overlap")
+            elif origin_path is not None:
+                raise ValueError("invalid_origin_path_overlap")
+        elif origin_path is not None:
+            raise ValueError("noncomparable_origin_path_overlap")
         return (
             f"FIELD_NATIVE_NODE_CONTEXT_DIFF client=tv provider={provider} "
             f"fixture={fixture} relation={status} "
             f"exact_url_overlap={overlap if overlap is not None else 'unavailable'} "
+            f"origin_path_overlap={origin_path if origin_path is not None else 'unavailable'} "
             f"{count_fields}"
             "proof_authority=false publication_authority=false "
             "provider_mutation_allowed=false raw_address_retained=false"

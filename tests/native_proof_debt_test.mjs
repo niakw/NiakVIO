@@ -38,6 +38,33 @@ for(const task of typedMovie.filter(row=>row.requestType==='movie')) {
 }
 assert.equal(typedMovie.find(row=>row.requestType==='anime').nextEvidenceTool,
  'source_episode_identity_coordinate');
+// Real Mugiwarastream-shaped Node differential: both contexts return two
+// streams with no exact URL match, but they share origin+pathname. A different
+// query may still encode a different episode. It is not content proof.
+// Distinguish from a genuinely different path before choosing the next tool.
+const mugiUnmatched=[{
+ client:'tv',provider:'mugiwarastream',fixture:'health-anime-95479-s1e1',
+ requestType:'anime',complete:false,blockingStage:'node_native_stream_hash_unmatched',
+}];
+const mugiNodeContext=originPathOverlap=>[{
+ client:'tv',provider:'mugiwarastream',fixture:'health-anime-95479-s1e1',
+ relation:'no_exact_overlap',enrichedCount:2,minimalCount:2,
+ exactUrlOverlap:0,originPathOverlap,
+}];
+const pathStable=collectNativeProofDebts(mugiUnmatched,[],mugiNodeContext(2));
+const pathChanged=collectNativeProofDebts(mugiUnmatched,[],mugiNodeContext(0));
+assert.equal(pathStable[0].nextEvidenceTool,'node_url_rotation_vs_native_final_media');
+assert.equal(pathChanged[0].nextEvidenceTool,'node_native_final_media_receipt');
+for(const row of [...pathStable,...pathChanged]){
+ assert.equal(row.providerJsMutationAllowed,false);
+ assert.equal(row.publicationAuthority,false);
+ assert.equal(row.proofAuthority,false);
+}
+for(const bad of [true,-1,3,41,'2']) {
+ const task=collectNativeProofDebts(mugiUnmatched,[],mugiNodeContext(bad))[0];
+ assert.equal(task.contextRelation,'not_run');
+ assert.equal(task.providerJsMutationAllowed,false);
+}
 const missingSourceDespiteRotation=collectNativeProofDebts([
  {client:'tv',provider:'neko-sama',fixture:'high-school-of-the-dead-2010-s01e01',
   complete:false,blockingStage:'stream_identity_unverified'}

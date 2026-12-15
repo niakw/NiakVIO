@@ -90,15 +90,30 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
     const enrichedCount=row?.enrichedCount??null;
     const minimalCount=row?.minimalCount??null;
     const hasCounts=enrichedCount!==null||minimalCount!==null;
+    const originPathOverlap=row?.originPathOverlap??null;
+    const exactOverlap=row?.exactUrlOverlap??null;
     if(hasCounts&&(!Number.isSafeInteger(enrichedCount)||!Number.isSafeInteger(minimalCount)
       ||enrichedCount<0||enrichedCount>40||minimalCount<0||minimalCount>40
       ||(row.relation==='empty_context'&&enrichedCount>0&&minimalCount>0)
       ||((row.relation==='no_exact_overlap'||row.relation==='overlap_observed')
         &&(enrichedCount===0||minimalCount===0))))continue;
-    const current={relation:row.relation,enrichedCount,minimalCount};
+    if(originPathOverlap!==null && (
+      !hasCounts||!Number.isSafeInteger(originPathOverlap)
+      ||!Number.isSafeInteger(exactOverlap)
+      ||exactOverlap<0||exactOverlap>Math.min(enrichedCount,minimalCount)
+      ||originPathOverlap<0
+      ||(exactOverlap>0&&originPathOverlap===0)
+      ||originPathOverlap>Math.min(enrichedCount,minimalCount)
+      ||originPathOverlap>40
+      ||!['overlap_observed','no_exact_overlap','empty_context'].includes(row.relation)
+      ||(row.relation==='overlap_observed'&&exactOverlap===0)
+      ||(row.relation!=='overlap_observed'&&exactOverlap!==0)
+    ))continue;
+    const current={relation:row.relation,enrichedCount,minimalCount,originPathOverlap};
     const previous=contexts.get(key);
     contexts.set(key,previous&&JSON.stringify(previous)!==JSON.stringify(current)
-      ?{relation:'conflicting_context_evidence',enrichedCount:null,minimalCount:null}
+      ?{relation:'conflicting_context_evidence',enrichedCount:null,minimalCount:null,
+        originPathOverlap:null}
       :previous||current);
   }
   const tasks=new Map();
@@ -155,6 +170,12 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
       ?'official_player_timeout_trace'
       :temporalState==='static_or_low_change'
       ?'official_player_terminal_frame_probe'
+      // The URL path REALLY differs across the same Node code + contexts:
+      // do not replay a token-only rotation hypothesis without new evidence.
+      // Same path is still NOT proof of the same episode.
+      :stage==='node_native_stream_hash_unmatched'
+        &&relation==='no_exact_overlap'&&context?.originPathOverlap===0
+        ?'node_native_final_media_receipt'
       :(stage==='native_stream_not_observed'||stage==='node_native_stream_hash_unmatched')
         &&relation==='empty_context'
         &&context?.enrichedCount>0&&context?.minimalCount===0

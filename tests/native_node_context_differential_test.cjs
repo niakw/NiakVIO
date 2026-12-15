@@ -18,6 +18,16 @@ assert.equal(comparable.status,'overlap_observed');
 assert.equal(comparable.exactUrlOverlap,1);
 assert.equal(comparable.originPathOverlap,1);
 assert.deepEqual([comparable.enrichedCount,comparable.minimalCount],[1,1]);
+// Two independently varying query URLs can share ONE canonical media path.
+// Exact URL overlap is therefore not a lower bound for path overlap.
+const samePathTwoQueries=[
+ {url:'https://unit.example/media/master.m3u8?token=opaque-a'},
+ {url:'https://unit.example/media/master.m3u8?token=opaque-b'},
+];
+const samePathCount=compareNodeContexts(samePathTwoQueries,samePathTwoQueries,true);
+assert.equal(samePathCount.status,'overlap_observed');
+assert.equal(samePathCount.exactUrlOverlap,2);
+assert.equal(samePathCount.originPathOverlap,1);
 const rotatedResult=compareNodeContexts([a],[rotated],true);
 assert.equal(rotatedResult.status,'no_exact_overlap');
 assert.equal(rotatedResult.exactUrlOverlap,0);
@@ -92,6 +102,8 @@ try {
   assert.equal(byName['neko-sama'].relation,'no_exact_overlap');
   assert.equal(byName['neko-sama'].enrichedCount,null,'legacy no-count markers stay unclassified');
   assert.equal(byName['neko-sama'].minimalCount,null);
+  assert.equal(byName['neko-sama'].originPathOverlap,null,
+    'legacy Node markers must not invent an origin+path match');
   for(const entry of brain.nativeNodeContextDiagnostics) {
     assert.equal(entry.proofAuthority,false);
     assert.equal(entry.publicationAuthority,false);
@@ -157,7 +169,31 @@ try {
   }
   let m=generateMarker();
   assert.equal(m.status,0,m.stderr);
-  assert.match(m.stdout,/relation=no_exact_overlap exact_url_overlap=0 node_enriched_streams=1 node_minimal_streams=1/);
+  assert.match(m.stdout,/relation=no_exact_overlap exact_url_overlap=0 origin_path_overlap=unavailable node_enriched_streams=1 node_minimal_streams=1/);
+  validSidecar.nodeContextUrlComparison.originPathOverlap=1;
+  fs.writeFileSync(sidecarFile,JSON.stringify(validSidecar));
+  m=generateMarker();
+  assert.match(m.stdout,/relation=no_exact_overlap exact_url_overlap=0 origin_path_overlap=1 node_enriched_streams=1 node_minimal_streams=1/);
+  const oldComparison=validSidecar.nodeContextUrlComparison;
+  validSidecar.nodeContextUrlComparison={
+    ...oldComparison,status:'overlap_observed',
+    enrichedCount:2,minimalCount:2,exactUrlOverlap:2,originPathOverlap:1,
+  };
+  fs.writeFileSync(sidecarFile,JSON.stringify(validSidecar));
+  m=generateMarker();
+  assert.match(m.stdout,/relation=overlap_observed exact_url_overlap=2 origin_path_overlap=1 node_enriched_streams=2 node_minimal_streams=2/);
+  validSidecar.nodeContextUrlComparison=oldComparison;
+  assert(!m.stdout.includes('unit.example')&&!m.stdout.includes('secret='));
+  validSidecar.nodeContextUrlComparison.originPathOverlap=2; // impossible > min(1,1)
+  fs.writeFileSync(sidecarFile,JSON.stringify(validSidecar));
+  m=generateMarker();
+  assert.match(m.stdout,/state=unavailable/);
+  validSidecar.nodeContextUrlComparison.originPathOverlap=true;
+  fs.writeFileSync(sidecarFile,JSON.stringify(validSidecar));
+  m=generateMarker();
+  assert.match(m.stdout,/state=unavailable/);
+  validSidecar.nodeContextUrlComparison.originPathOverlap=1;
+  fs.writeFileSync(sidecarFile,JSON.stringify(validSidecar));
   assert(!m.stdout.includes('unit.example')&&!m.stdout.includes('secret='));
   assert(!m.stdout.includes('bbbbbbbbbbbbbbbb'));
   // Invalid scope/sidecar authority and contradictory counts never produce
@@ -181,4 +217,46 @@ try {
   assert.match(m.stdout,/state=unavailable/);
   assert(!m.stdout.includes('unit.example'));
   console.log('NATIVE_NODE_CONTEXT_MARKER_OK exact_scope=true secrets_redacted=true');
+
+  // Positive real-cohort shape: Mugiwarastream has two Node stream URLs,
+  // no exact URL overlap but the same origin+pathname twice. It is not an
+  // episode identity certificate and cannot authorize a provider patch.
+  const sourceMugi='FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=mugiwarastream fixture=health-anime-95479-s1e1 client=tv exact_provider_bytes=true exact_stream_join=false identity_matches=0 transport_verified=false complete=false native_streams=2 blocking_stage=node_native_stream_hash_unmatched raw_address_retained=false';
+  const mugiContext=(pathOverlap)=>
+    marker('mugiwarastream','health-anime-95479-s1e1','no_exact_overlap','0',
+      ' origin_path_overlap='+pathOverlap+' node_enriched_streams=2 node_minimal_streams=2');
+  const diagnose=(entries)=>{
+    fs.writeFileSync(log,entries.join('\n')+'\n');
+    const p=spawnSync(process.execPath,[
+      path.join(root,'engine_v2/scripts/diagnose-native-reader.mjs'),
+      '--output',output,log,
+    ],{cwd:root,encoding:'utf8',timeout:45000,
+      env:{...process.env,NIAKVIO_BRAIN_NONBLOCKING:'1'}});
+    assert.equal(p.status,0,p.stderr||p.stdout);
+    return JSON.parse(fs.readFileSync(output,'utf8'));
+  };
+  const pathSame=diagnose([sourceMugi,mugiContext(2)]);
+  assert.equal(pathSame.nativeNodeContextSamePathNoExactUrlObserved,1);
+  assert.equal(pathSame.nativeNodeContextDifferentPathNoExactUrlObserved,0);
+  assert.equal(pathSame.nativeNodeContextDiagnostics[0].originPathOverlap,2);
+  assert.equal(pathSame.nativeProofDebtTasks[0].nextEvidenceTool,
+    'node_url_rotation_vs_native_final_media');
+  const pathDifferent=diagnose([sourceMugi,mugiContext(0)]);
+  assert.equal(pathDifferent.nativeNodeContextSamePathNoExactUrlObserved,0);
+  assert.equal(pathDifferent.nativeNodeContextDifferentPathNoExactUrlObserved,1);
+  assert.equal(pathDifferent.nativeProofDebtTasks[0].nextEvidenceTool,
+    'node_native_final_media_receipt');
+  const malicious=diagnose([sourceMugi,mugiContext(3)]); // cannot exceed 2
+  assert.equal(malicious.nativeNodeContextDiagnosticObserved,0);
+  assert.equal(malicious.nativeNodeContextSamePathNoExactUrlObserved,0);
+  for(const payload of [pathSame,pathDifferent]) {
+    assert.equal(payload.nativeIdentityJoinComplete,0);
+    for(const task of payload.nativeProofDebtTasks) {
+      assert.equal(task.providerJsMutationAllowed,false);
+      assert.equal(task.publicationAuthority,false);
+      assert.equal(task.proofAuthority,false);
+    }
+    assert(!JSON.stringify(payload.nativeNodeContextDiagnostics).includes('unit.example'));
+  }
+  console.log('NATIVE_NODE_ORIGIN_PATH_BRAIN_OK distinct_tools=true content_proof=false');
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}
