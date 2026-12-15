@@ -22,6 +22,10 @@ suite = SUITE.read_text(encoding="utf-8")
 assert suite.count('scripts/watch_native_corpus_end.sh') == 1
 assert suite.index('scripts/watch_native_corpus_end.sh') < suite.index(':app:connectedFullDebugAndroidTest')
 assert suite.count('cat "$TERMINAL_WATCH_LOG" >> "$LOG"') == 1
+# A running logcat tee does not own O_APPEND. Ensure it is stopped before
+# the independent receipt is appended, or the real screenshot can be lost.
+assert suite.index('wait "$LOGCAT_PID"') < suite.index('cat "$TERMINAL_WATCH_LOG" >> "$LOG"')
+assert suite.index('cat "$TERMINAL_WATCH_LOG" >> "$LOG"') < suite.index('FIELD_NATIVE_EVIDENCE_INSTRUMENTED client=tv')
 assert suite.count('12 "$TERMINAL_WATCH_LOG"') == 1
 assert 'FIELD_NATIVE_CORPUS_END client=tv fixture=$fixture ' in suite
 assert 'FIELD_NATIVE_FRONTEND_CAPTURE client=tv phase=corpus-end ' in suite
