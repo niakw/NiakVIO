@@ -254,6 +254,16 @@ for fixture in "${FIXTURES[@]}"; do
   bash "$FRONTEND_WATCHER" tv "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG" > >(tee "$FRONT_LOG") 2>&1 &
   WATCH_PID=$!
 
+  # A separate exact-fixture watcher only captures the genuine CORPUS_END.
+  # Earlier ADB screenshots cannot backlog this terminal evidence; no image
+  # receipt is invented if the emulator or the official test never reaches it.
+  TERMINAL_WATCH_PID=""
+  TERMINAL_WATCH_LOG="$FRONT_DIR/corpus-end-watcher.log"
+  if [[ -n "$TARGET_PROVIDER" && "$TARGET_PROVIDER" != "all" && "$TARGET_PROVIDER" != "fixture" && "$TARGET_PROVIDER" != "declared-type" ]]; then
+    bash "$NIAKVIO/scripts/watch_native_corpus_end.sh" tv "$LOG" "$fixture" "$FRONT_DIR/corpus-end" "$FRONTEND_CAPTURE" > "$TERMINAL_WATCH_LOG" 2>&1 &
+    TERMINAL_WATCH_PID=$!
+  fi
+
   # Copy UIAutomator frames while the test APK and app cache still exist.
   # The previous after-Gradle-only export could lose them at teardown.
   LIVE_EXPORT_PID=""
@@ -286,10 +296,26 @@ for fixture in "${FIXTURES[@]}"; do
     kill "$LIVE_EXPORT_PID" 2>/dev/null || true
     wait "$LIVE_EXPORT_PID" 2>/dev/null || true
   fi
-  # Gradle's terminal log can outrun synchronous screenshot collection. Only
-# the real watcher receipt, never an inferred marker, satisfies this drain.
-bash "$NIAKVIO/scripts/drain_native_frontend_phase.sh" tv "$LOG" "$FRONT_LOG" "$WATCH_PID" 12
-kill "$WATCH_PID" 2>/dev/null || true
+  # Wait only for a real matching terminal snapshot. The dedicated watcher
+  # cannot turn a missing backend terminal into a fabricated screenshot.
+  if [[ -n "$TERMINAL_WATCH_PID" ]]; then
+    if grep -Fq "FIELD_NATIVE_CORPUS_END client=tv fixture=$fixture " "$LOG"; then
+      for ((receipt_poll=0;receipt_poll<80;receipt_poll++)); do
+        if grep -Fq "FIELD_NATIVE_FRONTEND_CAPTURE client=tv phase=corpus-end " "$TERMINAL_WATCH_LOG"; then break; fi
+        if ! kill -0 "$TERMINAL_WATCH_PID" 2>/dev/null; then break; fi
+        sleep 0.1
+      done
+    fi
+    kill "$TERMINAL_WATCH_PID" 2>/dev/null || true
+    wait "$TERMINAL_WATCH_PID" 2>/dev/null || true
+    # Preserve the exact real capture receipt in the fixture log read by Brain.
+    # This file contains only enum-only watcher output, never raw logcat.
+    [[ ! -s "$TERMINAL_WATCH_LOG" ]] || cat "$TERMINAL_WATCH_LOG" >> "$LOG"
+  fi
+  # Either watcher can supply the actual CORPUS_END image receipt. The
+  # completeness gate remains unchanged and still rejects all missing phases.
+  bash "$NIAKVIO/scripts/drain_native_frontend_phase.sh" tv "$LOG" "$FRONT_LOG" "$WATCH_PID" 12 "$TERMINAL_WATCH_LOG"
+  kill "$WATCH_PID" 2>/dev/null || true
   wait "$WATCH_PID" 2>/dev/null || true
   kill "$LOGCAT_PID" 2>/dev/null || true
   wait "$LOGCAT_PID" 2>/dev/null || true
