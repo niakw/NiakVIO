@@ -81,16 +81,15 @@ for suffix in ("tv", "mobile"):
 
 # Demonstrate the data-loss mechanism, not only a string assertion: an old
 # file-offset writer destroys a late receipt, while append-mode always keeps it.
-import os
 import tempfile
 with tempfile.TemporaryDirectory() as td:
     path = Path(td) / "sanitized.log"
     path.write_text("", encoding="utf-8")
     with path.open("ab", buffering=0) as writer:
-        writer.write(b"FIELD_NATIVE_CORPUS_BEGIN\\n")
+        writer.write(b"FIELD_NATIVE_CORPUS_BEGIN\n")
         with path.open("ab", buffering=0) as receipt:
-            receipt.write(b"FIELD_NATIVE_FRONTEND_CAPTURE client=tv phase=corpus-end screenshot=real.png\\n")
-        writer.write(b"FIELD_NATIVE_CORPUS_END\\n")
+            receipt.write(b"FIELD_NATIVE_FRONTEND_CAPTURE client=tv phase=corpus-end screenshot=real.png\n")
+        writer.write(b"FIELD_NATIVE_CORPUS_END\n")
     output = path.read_text(encoding="utf-8")
     assert output.count("FIELD_NATIVE_FRONTEND_CAPTURE client=tv phase=corpus-end ") == 1
     assert output.index("FIELD_NATIVE_CORPUS_BEGIN") < output.index("FIELD_NATIVE_FRONTEND_CAPTURE")
