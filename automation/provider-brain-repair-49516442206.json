@@ -1,0 +1,1978 @@
+{
+  "acceptedProgramCompileFailures": {},
+  "acceptedProgramCompiledProviders": [],
+  "acceptedRepairCount": 0,
+  "acceptedRepairs": [],
+  "advisorDynamicWaveCeiling": 1,
+  "advisorHypothesisWaveBudget": 1,
+  "batchSize": 48,
+  "budgetLearningHandoffProviders": [],
+  "deferredLearningProviders": [
+    "frenchstream",
+    "moiflix",
+    "primewire"
+  ],
+  "effectiveWaves": 1,
+  "elapsedSeconds": 166.548,
+  "executionModel": "family-batched-multi-wave-brain-repair",
+  "experienceMemory": {
+    "operationalProviderCount": 6,
+    "providerCount": 140,
+    "schemaVersion": 2,
+    "sourceRunId": "49516442206-pre-repair",
+    "sourceSha": "6264c10709f884ec149ade79d7f843e1154e249c",
+    "strategyCount": 4
+  },
+  "familyFrontierPendingProviders": [
+    "corsflix"
+  ],
+  "familyFrontierScheduling": {
+    "enabled": true,
+    "policy": "one-oracle-per-causal-family-until-transferable-trust-then-fanout",
+    "siblingValidationBypassAllowed": false,
+    "trustedSkillAuthority": "validated-repair-learning-only"
+  },
+  "fixedInLabProviders": [],
+  "harnessDifferentialProviderCount": 0,
+  "harnessDifferentialProviders": [],
+  "healthConcurrency": 0,
+  "healthConcurrencyMode": "auto-per-batch",
+  "initialStatuses": {
+    "corsflix": "CHAIN REACHED",
+    "frenchstream": "NO PROOF",
+    "moiflix": "ROUTE PROVEN",
+    "primewire": "CHAIN REACHED"
+  },
+  "labOnlyWithoutCompiledRepairProviders": [],
+  "learningHandoffProviders": [
+    "frenchstream",
+    "moiflix",
+    "primewire"
+  ],
+  "learningPreferredHandoffs": {
+    "frenchstream": {
+      "deepestStage": "player",
+      "externalScriptBootstrapRequestCount": 0,
+      "externalScriptBootstrapRequestDelta": 0,
+      "failureClass": "media_extraction_gap",
+      "fourXxCount": 0,
+      "fourXxDelta": 0,
+      "newPlayerResponseKinds": [
+        "html"
+      ],
+      "playerContinuationRequestCount": 0,
+      "playerObservedReaderHtmlSelectedCount": 0,
+      "playerObservedReaderScriptCandidatesCount": 0,
+      "playerObservedReaderScriptEmptyCount": 0,
+      "playerResponseKinds": [
+        "html"
+      ],
+      "playerScriptResourceCount": 80,
+      "playerScriptResourceDelta": 80,
+      "playerScriptResourceOrigins": [
+        "cross_origin",
+        "same_origin"
+      ],
+      "profile": "external_player_script_request_bootstrap_v1",
+      "proofAuthority": false,
+      "providerRequestCount": 292,
+      "providerRequestDelta": 197,
+      "publicationAuthority": false,
+      "reason": "player_html_has_unfetched_same_origin_script_resources",
+      "sourceChildRound": 1,
+      "sourceChildSha256": "abe17deb996cda4f5f2d85664f8d20d27c422f342e5000a08b3ca90e7a347c74",
+      "sourceExperimentGeneration": 1,
+      "sourceExperimentVariant": 0,
+      "sourceFailureClass": "search_gap",
+      "sourceNegativeMemoryMatches": 0,
+      "sourceObservedRequestRecipes": [
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/{query}",
+          "semanticType": "movie",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/{query}",
+          "semanticType": "movie",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/{slug}",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/{slug}",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/b-db-xt",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/b-db-xt",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/breaking-bad-a-quimica-do-mal",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/breaking-bad-a-quimica-do-mal",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/{slug}",
+          "semanticType": "anime",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/{slug}",
+          "semanticType": "anime",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/xfsearch/date-de-sortie/{year}/",
+          "semanticType": "anime",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/inanc",
+          "semanticType": "movie",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/inanc",
+          "semanticType": "movie",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/verovanje",
+          "semanticType": "movie",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/verovanje",
+          "semanticType": "movie",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/gadget",
+          "semanticType": "movie",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/gadget",
+          "semanticType": "movie",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/xfsearch/date-de-sortie/{year}/",
+          "semanticType": "movie",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/el-origen",
+          "semanticType": "movie",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/el-origen",
+          "semanticType": "movie",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/el-juego-de-tronos",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/el-juego-de-tronos",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/igra-prijestolja",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/igra-prijestolja",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/bizd-n-geriy-qalanlar",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/bizd-n-geriy-qalanlar",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/xfsearch/date-de-sortie/{year}/",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/extrano-al-reves",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/extrano-al-reves",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search/l-attaque-des-titans",
+          "semanticType": "anime",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://fs16.lol",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche/l-attaque-des-titans",
+          "semanticType": "anime",
+          "source": "current-observation",
+          "streamProof": false
+        }
+      ],
+      "sourceParentSha256": "24b10a201e63d89428fd7b4f34ba5dd0dc62184a9154d8c874c1c05c9e2b0b62",
+      "sourceProfile": "adaptive_runtime_recovery",
+      "sourceTargetCategories": [
+        "anime",
+        "movie",
+        "tv"
+      ],
+      "successfulPlayerResponseCount": 80,
+      "successfulPlayerResponseDelta": 80,
+      "successfulProviderRequestCount": 292,
+      "successfulProviderRequestDelta": 197
+    },
+    "primewire": {
+      "deepestStage": "player",
+      "externalScriptBootstrapRequestCount": 0,
+      "externalScriptBootstrapRequestDelta": 0,
+      "failureClass": "media_extraction_gap",
+      "fourXxCount": 40,
+      "fourXxDelta": 40,
+      "newPlayerResponseKinds": [
+        "html"
+      ],
+      "playerContinuationRequestCount": 0,
+      "playerObservedReaderHtmlSelectedCount": 0,
+      "playerObservedReaderScriptCandidatesCount": 0,
+      "playerObservedReaderScriptEmptyCount": 0,
+      "playerResponseKinds": [
+        "html"
+      ],
+      "playerScriptResourceCount": 16,
+      "playerScriptResourceDelta": 16,
+      "playerScriptResourceOrigins": [
+        "same_origin"
+      ],
+      "profile": "external_player_script_request_bootstrap_v1",
+      "proofAuthority": false,
+      "providerRequestCount": 224,
+      "providerRequestDelta": 216,
+      "publicationAuthority": false,
+      "reason": "player_html_has_unfetched_same_origin_script_resources",
+      "sourceChildRound": 1,
+      "sourceChildSha256": "b6c0851a1c164e95baa07195a572523c0c2d24e3459d994bbf010a40fcdf55bd",
+      "sourceExperimentGeneration": 1,
+      "sourceExperimentVariant": 0,
+      "sourceFailureClass": "chain_terminal_gap",
+      "sourceNegativeMemoryMatches": 0,
+      "sourceObservedRequestRecipes": [
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://primewire.gd",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/{mediaType}/{tmdbId}",
+          "semanticType": "movie",
+          "source": "current-observation",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://primewire.gd",
+          "requiredBindings": [],
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/movie/{tmdbId}",
+          "semanticType": "tv",
+          "source": "current-observation",
+          "streamProof": false
+        }
+      ],
+      "sourceParentSha256": "06f350599f568f9f0bc49970291e59a81a7653e3f7b78051546fc1c8955d407b",
+      "sourceProfile": "adaptive_runtime_recovery",
+      "sourceTargetCategories": [
+        "movie",
+        "tv"
+      ],
+      "successfulPlayerResponseCount": 8,
+      "successfulPlayerResponseDelta": 8,
+      "successfulProviderRequestCount": 184,
+      "successfulProviderRequestDelta": 176
+    }
+  },
+  "maxCodedPostExhaustionAttemptsPerProvider": 3,
+  "maxRoundsPerBatch": 1,
+  "maxWaves": 1,
+  "noProgressReason": "unvisited_provider_wave_cap",
+  "nonExecutableLearningProviders": [],
+  "positiveProgramRecovery": {
+    "durableProviders": [],
+    "durableRecordCount": 0,
+    "recoveredRecordCount": 0,
+    "reportCount": 196
+  },
+  "postAdvisorConvergenceWaveReserved": false,
+  "processedProviderCount": 3,
+  "processedProviders": [
+    "frenchstream",
+    "moiflix",
+    "primewire"
+  ],
+  "proofValidationOnlyProviders": [],
+  "providerSpecificRules": false,
+  "rawLabAcceptedCount": 0,
+  "rawLabAcceptedRepairs": [],
+  "remainingProviders": [
+    "corsflix"
+  ],
+  "requestedWaves": 1,
+  "resumeRecommended": true,
+  "safety": {
+    "acceptedMutationRequiresStrictImprovement": true,
+    "crossWaveExplorationCarryoverRole": "same-run-sandbox-only-retested-no-publication-authority",
+    "currentByteRetestRequired": true,
+    "directSkillApplication": false,
+    "experienceMemoryRole": "prior-only-no-acceptance-authority",
+    "harnessDifferentialExcludedFromLearningDebt": true,
+    "identityGateRequired": true,
+    "learnedSkillRole": "hypothesis-ordering-only",
+    "sameByteHarnessDifferentialBlocksProviderMutation": true,
+    "wafEnvironmentExcludedByDefault": true
+  },
+  "schemaVersion": 1,
+  "selectedProviderCount": 4,
+  "selectedProviders": [
+    "corsflix",
+    "frenchstream",
+    "moiflix",
+    "primewire"
+  ],
+  "selectionSource": "automation/provider-census-status.json:repairQueue",
+  "shardCount": 1,
+  "shardIndex": 0,
+  "skippedEnvironmentProviders": [],
+  "sourceCensusRunId": "49516442206-pre-repair",
+  "strictWaveCap": true,
+  "timeBudgetExhausted": false,
+  "timeBudgetSeconds": 600,
+  "unvisitedProviders": [
+    "corsflix"
+  ],
+  "waves": [
+    {
+      "acceptedCount": 0,
+      "acceptedProgramCompileFailures": {},
+      "acceptedProgramCompiledProviders": [],
+      "advisorRotationPending": [],
+      "batches": [
+        {
+          "accepted": [],
+          "acceptedCount": 0,
+          "advisorRemainingFingerprintCounts": {},
+          "advisorRotationPending": [],
+          "batch": 1,
+          "brain": {
+            "attemptDiagnostics": [
+              {
+                "parentSha256": "24b10a201e63d89428fd7b4f34ba5dd0dc62184a9154d8c874c1c05c9e2b0b62",
+                "phase": "attempts",
+                "profile": "adaptive_runtime_recovery",
+                "provider": "frenchstream",
+                "reasonCode": "",
+                "repairSha256": "abe17deb996cda4f5f2d85664f8d20d27c422f342e5000a08b3ca90e7a347c74",
+                "round": 1,
+                "status": "generated"
+              },
+              {
+                "parentSha256": "0ce8bb29069767dc2cd529e094401f9b0eecb10e79511813c9e5c6ba1825d44f",
+                "phase": "attempts",
+                "profile": "adaptive_runtime_recovery",
+                "provider": "moiflix",
+                "reasonCode": "",
+                "repairSha256": "b6e764cf043400c2a9fc4cf2d608034fee7e5b10e0f029c9c01cbe16beebe4ae",
+                "round": 1,
+                "status": "generated"
+              },
+              {
+                "parentSha256": "06f350599f568f9f0bc49970291e59a81a7653e3f7b78051546fc1c8955d407b",
+                "phase": "attempts",
+                "profile": "adaptive_runtime_recovery",
+                "provider": "primewire",
+                "reasonCode": "",
+                "repairSha256": "b6c0851a1c164e95baa07195a572523c0c2d24e3459d994bbf010a40fcdf55bd",
+                "round": 1,
+                "status": "generated"
+              },
+              {
+                "parentSha256": "0ce8bb29069767dc2cd529e094401f9b0eecb10e79511813c9e5c6ba1825d44f",
+                "phase": "rejected",
+                "profile": "adaptive_runtime_recovery",
+                "provider": "moiflix",
+                "reasonCode": "required_category_playable_proof",
+                "repairSha256": "b6e764cf043400c2a9fc4cf2d608034fee7e5b10e0f029c9c01cbe16beebe4ae",
+                "round": 1,
+                "status": "no_streams"
+              },
+              {
+                "parentSha256": "",
+                "phase": "exploration_progress",
+                "profile": "adaptive_runtime_recovery",
+                "provider": "frenchstream",
+                "reasonCode": "sandbox_diagnostic_progress",
+                "repairSha256": "abe17deb996cda4f5f2d85664f8d20d27c422f342e5000a08b3ca90e7a347c74",
+                "round": 1,
+                "status": ""
+              },
+              {
+                "parentSha256": "",
+                "phase": "exploration_progress",
+                "profile": "adaptive_runtime_recovery",
+                "provider": "primewire",
+                "reasonCode": "sandbox_diagnostic_progress",
+                "repairSha256": "b6c0851a1c164e95baa07195a572523c0c2d24e3459d994bbf010a40fcdf55bd",
+                "round": 1,
+                "status": ""
+              }
+            ],
+            "harnessDifferentialProviders": [],
+            "learnedEvents": 0,
+            "learningPreferredHandoffs": {
+              "frenchstream": {
+                "deepestStage": "player",
+                "externalScriptBootstrapRequestCount": 0,
+                "externalScriptBootstrapRequestDelta": 0,
+                "failureClass": "media_extraction_gap",
+                "fourXxCount": 0,
+                "fourXxDelta": 0,
+                "newPlayerResponseKinds": [
+                  "html"
+                ],
+                "playerContinuationRequestCount": 0,
+                "playerObservedReaderHtmlSelectedCount": 0,
+                "playerObservedReaderScriptCandidatesCount": 0,
+                "playerObservedReaderScriptEmptyCount": 0,
+                "playerResponseKinds": [
+                  "html"
+                ],
+                "playerScriptResourceCount": 80,
+                "playerScriptResourceDelta": 80,
+                "playerScriptResourceOrigins": [
+                  "cross_origin",
+                  "same_origin"
+                ],
+                "profile": "external_player_script_request_bootstrap_v1",
+                "proofAuthority": false,
+                "providerRequestCount": 292,
+                "providerRequestDelta": 197,
+                "publicationAuthority": false,
+                "reason": "player_html_has_unfetched_same_origin_script_resources",
+                "sourceChildRound": 1,
+                "sourceChildSha256": "abe17deb996cda4f5f2d85664f8d20d27c422f342e5000a08b3ca90e7a347c74",
+                "sourceExperimentGeneration": 1,
+                "sourceExperimentVariant": 0,
+                "sourceFailureClass": "search_gap",
+                "sourceNegativeMemoryMatches": 0,
+                "sourceObservedRequestRecipes": [
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/{query}",
+                    "semanticType": "movie",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/{query}",
+                    "semanticType": "movie",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/{slug}",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/{slug}",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/b-db-xt",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/b-db-xt",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/breaking-bad-a-quimica-do-mal",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/breaking-bad-a-quimica-do-mal",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/{slug}",
+                    "semanticType": "anime",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/{slug}",
+                    "semanticType": "anime",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/xfsearch/date-de-sortie/{year}/",
+                    "semanticType": "anime",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/inanc",
+                    "semanticType": "movie",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/inanc",
+                    "semanticType": "movie",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/verovanje",
+                    "semanticType": "movie",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/verovanje",
+                    "semanticType": "movie",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/gadget",
+                    "semanticType": "movie",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/gadget",
+                    "semanticType": "movie",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/xfsearch/date-de-sortie/{year}/",
+                    "semanticType": "movie",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/el-origen",
+                    "semanticType": "movie",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/el-origen",
+                    "semanticType": "movie",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/el-juego-de-tronos",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/el-juego-de-tronos",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/igra-prijestolja",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/igra-prijestolja",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/bizd-n-geriy-qalanlar",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/bizd-n-geriy-qalanlar",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/xfsearch/date-de-sortie/{year}/",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/extrano-al-reves",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/extrano-al-reves",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/search/l-attaque-des-titans",
+                    "semanticType": "anime",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://fs16.lol",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "search",
+                    "route": "/recherche/l-attaque-des-titans",
+                    "semanticType": "anime",
+                    "source": "current-observation",
+                    "streamProof": false
+                  }
+                ],
+                "sourceParentSha256": "24b10a201e63d89428fd7b4f34ba5dd0dc62184a9154d8c874c1c05c9e2b0b62",
+                "sourceProfile": "adaptive_runtime_recovery",
+                "sourceTargetCategories": [
+                  "anime",
+                  "movie",
+                  "tv"
+                ],
+                "successfulPlayerResponseCount": 80,
+                "successfulPlayerResponseDelta": 80,
+                "successfulProviderRequestCount": 292,
+                "successfulProviderRequestDelta": 197
+              },
+              "primewire": {
+                "deepestStage": "player",
+                "externalScriptBootstrapRequestCount": 0,
+                "externalScriptBootstrapRequestDelta": 0,
+                "failureClass": "media_extraction_gap",
+                "fourXxCount": 40,
+                "fourXxDelta": 40,
+                "newPlayerResponseKinds": [
+                  "html"
+                ],
+                "playerContinuationRequestCount": 0,
+                "playerObservedReaderHtmlSelectedCount": 0,
+                "playerObservedReaderScriptCandidatesCount": 0,
+                "playerObservedReaderScriptEmptyCount": 0,
+                "playerResponseKinds": [
+                  "html"
+                ],
+                "playerScriptResourceCount": 16,
+                "playerScriptResourceDelta": 16,
+                "playerScriptResourceOrigins": [
+                  "same_origin"
+                ],
+                "profile": "external_player_script_request_bootstrap_v1",
+                "proofAuthority": false,
+                "providerRequestCount": 224,
+                "providerRequestDelta": 216,
+                "publicationAuthority": false,
+                "reason": "player_html_has_unfetched_same_origin_script_resources",
+                "sourceChildRound": 1,
+                "sourceChildSha256": "b6c0851a1c164e95baa07195a572523c0c2d24e3459d994bbf010a40fcdf55bd",
+                "sourceExperimentGeneration": 1,
+                "sourceExperimentVariant": 0,
+                "sourceFailureClass": "chain_terminal_gap",
+                "sourceNegativeMemoryMatches": 0,
+                "sourceObservedRequestRecipes": [
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "accept-language",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://primewire.gd",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "detail",
+                    "route": "/{mediaType}/{tmdbId}",
+                    "semanticType": "movie",
+                    "source": "current-observation",
+                    "streamProof": false
+                  },
+                  {
+                    "body": {},
+                    "bodyKind": "none",
+                    "executable": true,
+                    "headerNames": [
+                      "accept",
+                      "accept-language",
+                      "user-agent"
+                    ],
+                    "method": "GET",
+                    "origin": "https://primewire.gd",
+                    "requiredBindings": [],
+                    "response": "html-or-text",
+                    "role": "detail",
+                    "route": "/movie/{tmdbId}",
+                    "semanticType": "tv",
+                    "source": "current-observation",
+                    "streamProof": false
+                  }
+                ],
+                "sourceParentSha256": "06f350599f568f9f0bc49970291e59a81a7653e3f7b78051546fc1c8955d407b",
+                "sourceProfile": "adaptive_runtime_recovery",
+                "sourceTargetCategories": [
+                  "movie",
+                  "tv"
+                ],
+                "successfulPlayerResponseCount": 8,
+                "successfulPlayerResponseDelta": 8,
+                "successfulProviderRequestCount": 184,
+                "successfulProviderRequestDelta": 176
+              }
+            },
+            "plans": {
+              "published:frenchstream": {
+                "action": "probe-targeted-repair",
+                "allowedProfiles": [
+                  "adaptive_runtime_recovery"
+                ],
+                "baseExperimentExhausted": false,
+                "crossWaveCausalProfile": "",
+                "crossWaveCausalReady": false,
+                "crossWaveCausalSelected": false,
+                "derivedFailureClass": "search_gap",
+                "exitReason": null,
+                "experimentExhausted": false,
+                "experimentGeneration": 1,
+                "experimentVariant": 0,
+                "experimentVariantCount": 5,
+                "explorationChainEnabled": true,
+                "explorationModeEnabled": true,
+                "failureClass": "search_gap",
+                "forcePlayerResponseContinuationBridge": false,
+                "forcePlayerResponseContinuationBridgeScope": "",
+                "forcePreferredCausalBridge": false,
+                "forcePreferredCausalFailureClass": "",
+                "forcePreferredRequested": "",
+                "forcePreferredSelected": false,
+                "hypotheses": [
+                  {
+                    "confidence": 0,
+                    "id": "rediscover-search-route",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  },
+                  {
+                    "confidence": 0,
+                    "id": "repair-search-parser",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  }
+                ],
+                "learningDisposition": "core_repair_only",
+                "llmAdvisorApplied": false,
+                "llmAdvisorConfidence": 0,
+                "llmAdvisorExperiment": {},
+                "llmAdvisorExperimentFingerprint": "",
+                "llmAdvisorExplorationRescue": false,
+                "llmAdvisorFailureCompatibility": "",
+                "llmAdvisorGuidanceKind": "",
+                "llmAdvisorProfile": "",
+                "llmAdvisorRescue": false,
+                "llmAdvisorSourceFailureClass": "",
+                "llmAdvisorStrategy": "",
+                "metaGapEscalated": false,
+                "negativeMemoryMatches": 0,
+                "parentArtifactSha256": "24b10a201e63d89428fd7b4f34ba5dd0dc62184a9154d8c874c1c05c9e2b0b62",
+                "parentAuthority": "published-exact-current-bytes",
+                "positiveProgramFingerprint": "",
+                "postExhaustionCandidateProfiles": [
+                  "route_transition_graph_v2",
+                  "search_contract_inference_v1",
+                  "search_response_route_binding_v1",
+                  "identity_alias_search_traversal_v1",
+                  "runtime_response_salvage_v1",
+                  "document_request_contract_mining_v1",
+                  "transport_request_differential_v1",
+                  "transport_request_differential_v2",
+                  "provider_session_bootstrap_replay_v1",
+                  "route_transition_graph_v3",
+                  "route_transition_graph_v4",
+                  "route_transition_graph_v5",
+                  "route_transition_graph_v6",
+                  "route_transition_graph_v7",
+                  "route_transition_graph_v8",
+                  "route_transition_graph_v9",
+                  "route_transition_graph_v10",
+                  "route_transition_graph_v11",
+                  "route_transition_graph_v12",
+                  "route_transition_graph_v13",
+                  "route_transition_graph_v14",
+                  "route_transition_graph_v15",
+                  "route_transition_graph_v16",
+                  "route_transition_graph_v17"
+                ],
+                "postExhaustionSourceFailureClass": "",
+                "postExhaustionStrategyMethod": "",
+                "postExhaustionStrategyProfile": "",
+                "providerId": "frenchstream",
+                "providerPositiveProgramProductionRescue": false,
+                "providerPositiveProgramReplay": false,
+                "repairScope": "capability",
+                "repairType": "catalogue_search_resolution",
+                "signature": "a5acf1ae6fc3078e15bcfc89",
+                "strategyEscalated": false,
+                "targetCategories": []
+              },
+              "published:moiflix": {
+                "action": "probe-targeted-repair",
+                "allowedProfiles": [
+                  "adaptive_runtime_recovery"
+                ],
+                "baseExperimentExhausted": false,
+                "crossWaveCausalProfile": "",
+                "crossWaveCausalReady": false,
+                "crossWaveCausalSelected": false,
+                "derivedFailureClass": "transport_blocked",
+                "exitReason": null,
+                "experimentExhausted": false,
+                "experimentGeneration": 1,
+                "experimentVariant": 0,
+                "experimentVariantCount": 5,
+                "explorationChainEnabled": true,
+                "explorationModeEnabled": true,
+                "failureClass": "transport_blocked",
+                "forcePlayerResponseContinuationBridge": false,
+                "forcePlayerResponseContinuationBridgeScope": "",
+                "forcePreferredCausalBridge": false,
+                "forcePreferredCausalFailureClass": "",
+                "forcePreferredRequested": "",
+                "forcePreferredSelected": false,
+                "hypotheses": [
+                  {
+                    "confidence": 0,
+                    "id": "bootstrap-session",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  },
+                  {
+                    "confidence": 0,
+                    "id": "alternate-official-route",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  }
+                ],
+                "learningDisposition": "core_repair_only",
+                "llmAdvisorApplied": false,
+                "llmAdvisorConfidence": 0,
+                "llmAdvisorExperiment": {},
+                "llmAdvisorExperimentFingerprint": "",
+                "llmAdvisorExplorationRescue": false,
+                "llmAdvisorFailureCompatibility": "",
+                "llmAdvisorGuidanceKind": "",
+                "llmAdvisorProfile": "",
+                "llmAdvisorRescue": false,
+                "llmAdvisorSourceFailureClass": "",
+                "llmAdvisorStrategy": "",
+                "metaGapEscalated": false,
+                "negativeMemoryMatches": 0,
+                "parentArtifactSha256": "0ce8bb29069767dc2cd529e094401f9b0eecb10e79511813c9e5c6ba1825d44f",
+                "parentAuthority": "published-exact-current-bytes",
+                "positiveProgramFingerprint": "",
+                "postExhaustionCandidateProfiles": [
+                  "transport_request_differential_v1",
+                  "provider_session_bootstrap_replay_v1",
+                  "runtime_response_salvage_v1",
+                  "transport_request_differential_v2",
+                  "route_transition_graph_v2",
+                  "route_transition_graph_v3",
+                  "route_transition_graph_v4",
+                  "route_transition_graph_v5",
+                  "route_transition_graph_v6",
+                  "route_transition_graph_v7",
+                  "route_transition_graph_v8",
+                  "route_transition_graph_v9",
+                  "route_transition_graph_v10",
+                  "route_transition_graph_v11",
+                  "route_transition_graph_v12",
+                  "route_transition_graph_v13",
+                  "route_transition_graph_v14",
+                  "route_transition_graph_v15",
+                  "route_transition_graph_v16",
+                  "route_transition_graph_v17",
+                  "route_transition_graph_v18",
+                  "route_transition_graph_v19",
+                  "route_transition_graph_v20",
+                  "route_transition_graph_v21"
+                ],
+                "postExhaustionSourceFailureClass": "",
+                "postExhaustionStrategyMethod": "",
+                "postExhaustionStrategyProfile": "",
+                "providerId": "moiflix",
+                "providerPositiveProgramProductionRescue": false,
+                "providerPositiveProgramReplay": false,
+                "repairScope": "capability",
+                "repairType": "session_transport",
+                "signature": "9408dea970ee2148302affa4",
+                "strategyEscalated": false,
+                "targetCategories": []
+              },
+              "published:primewire": {
+                "action": "probe-targeted-repair",
+                "allowedProfiles": [
+                  "adaptive_runtime_recovery"
+                ],
+                "baseExperimentExhausted": false,
+                "crossWaveCausalProfile": "",
+                "crossWaveCausalReady": false,
+                "crossWaveCausalSelected": false,
+                "derivedFailureClass": "chain_terminal_gap",
+                "exitReason": null,
+                "experimentExhausted": false,
+                "experimentGeneration": 1,
+                "experimentVariant": 0,
+                "experimentVariantCount": 5,
+                "explorationChainEnabled": true,
+                "explorationModeEnabled": true,
+                "failureClass": "chain_terminal_gap",
+                "forcePlayerResponseContinuationBridge": false,
+                "forcePlayerResponseContinuationBridgeScope": "",
+                "forcePreferredCausalBridge": false,
+                "forcePreferredCausalFailureClass": "",
+                "forcePreferredRequested": "",
+                "forcePreferredSelected": false,
+                "hypotheses": [
+                  {
+                    "confidence": 0,
+                    "id": "finish-reached-terminal-chain",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  },
+                  {
+                    "confidence": 0,
+                    "id": "resolve-terminal-wrapper",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  }
+                ],
+                "learningDisposition": "core_repair_only",
+                "llmAdvisorApplied": false,
+                "llmAdvisorConfidence": 0,
+                "llmAdvisorExperiment": {},
+                "llmAdvisorExperimentFingerprint": "",
+                "llmAdvisorExplorationRescue": false,
+                "llmAdvisorFailureCompatibility": "",
+                "llmAdvisorGuidanceKind": "",
+                "llmAdvisorProfile": "",
+                "llmAdvisorRescue": false,
+                "llmAdvisorSourceFailureClass": "",
+                "llmAdvisorStrategy": "",
+                "metaGapEscalated": false,
+                "negativeMemoryMatches": 0,
+                "parentArtifactSha256": "06f350599f568f9f0bc49970291e59a81a7653e3f7b78051546fc1c8955d407b",
+                "parentAuthority": "published-exact-current-bytes",
+                "positiveProgramFingerprint": "",
+                "postExhaustionCandidateProfiles": [
+                  "terminal_transition_graph_v1",
+                  "terminal_transition_graph_v2",
+                  "terminal_transition_graph_v3",
+                  "terminal_transition_graph_v4",
+                  "terminal_transition_graph_v5",
+                  "terminal_transition_graph_v6",
+                  "terminal_transition_graph_v7",
+                  "terminal_transition_graph_v8",
+                  "terminal_transition_graph_v9",
+                  "terminal_transition_graph_v10",
+                  "terminal_transition_graph_v11",
+                  "terminal_transition_graph_v12",
+                  "terminal_transition_graph_v13",
+                  "terminal_transition_graph_v14",
+                  "search_response_route_binding_v1",
+                  "terminal_request_program_inference_v1",
+                  "runtime_response_salvage_v1",
+                  "catalogue_inline_token_resolver_v2",
+                  "document_request_contract_mining_v1",
+                  "document_request_contract_mining_v2",
+                  "external_player_script_request_bootstrap_v1",
+                  "player_response_continuation_v1",
+                  "player_script_request_bootstrap_v1",
+                  "document_request_contract_mining_v6"
+                ],
+                "postExhaustionSourceFailureClass": "",
+                "postExhaustionStrategyMethod": "",
+                "postExhaustionStrategyProfile": "",
+                "providerId": "primewire",
+                "providerPositiveProgramProductionRescue": false,
+                "providerPositiveProgramReplay": false,
+                "repairScope": "capability",
+                "repairType": "terminal_media_resolution",
+                "signature": "4e8d92b8a8961450d87b63b2",
+                "strategyEscalated": false,
+                "targetCategories": []
+              }
+            },
+            "queuedForLearning": [],
+            "validatedRepairLearningExecuted": true
+          },
+          "capabilityStrategy": "mixed",
+          "causalProgressCount": 2,
+          "causalProgressObserved": true,
+          "crossWaveExplorationCarryoverApplied": [],
+          "crossWaveExplorationCarryoverCaptured": [
+            "frenchstream",
+            "primewire"
+          ],
+          "crossWaveExplorationCarryoverScheduled": [],
+          "deferredToLearning": [
+            "frenchstream",
+            "moiflix",
+            "primewire"
+          ],
+          "evolvedStrategyExecutedCounts": {},
+          "evolvedStrategyRotationPending": [],
+          "familyGroups": [
+            {
+              "capabilityStrategy": "mixed_embed_resolver",
+              "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
+              "providers": [
+                "frenchstream"
+              ],
+              "repairScope": "learning"
+            },
+            {
+              "capabilityStrategy": "mixed_embed_resolver",
+              "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+              "providers": [
+                "primewire"
+              ],
+              "repairScope": "terminal-extraction"
+            },
+            {
+              "capabilityStrategy": "mixed_embed_resolver",
+              "groupId": "route-to-terminal|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:lookup",
+              "providers": [
+                "moiflix"
+              ],
+              "repairScope": "route-to-terminal"
+            }
+          ],
+          "fixedInLab": [],
+          "genericLearningHandoff": [
+            "frenchstream",
+            "moiflix",
+            "primewire"
+          ],
+          "groupId": "packed",
+          "harnessDifferentialProviders": [],
+          "healthConcurrency": 3,
+          "nonExecutableLearningHandoff": [],
+          "proofValidationOnly": [],
+          "providerCount": 3,
+          "providers": [
+            "frenchstream",
+            "primewire",
+            "moiflix"
+          ],
+          "repairScope": "mixed",
+          "unexecutableLlmHandoff": []
+        }
+      ],
+      "causalProgressCount": 2,
+      "causalProgressObserved": true,
+      "compileRejectedToLearning": [],
+      "deferredToLearning": [
+        "frenchstream",
+        "moiflix",
+        "primewire"
+      ],
+      "deferredToLearningCount": 3,
+      "durableMaterializeTargets": [],
+      "evolvedStrategyExecutedCounts": {},
+      "evolvedStrategyRotationPending": [],
+      "exactParentRetestPending": [],
+      "experimentMemoryAdvanced": true,
+      "familyFrontierDeferredProviders": [
+        "corsflix"
+      ],
+      "familyFrontierGroups": [
+        "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
+        "route-to-terminal|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:lookup"
+      ],
+      "familyFrontierSelectedProviders": [
+        "primewire",
+        "frenchstream",
+        "moiflix"
+      ],
+      "fixedInLab": [],
+      "fixedInLabCount": 0,
+      "inputProviderCount": 3,
+      "labOnlyWithoutCompiledRepair": [],
+      "nonExecutableLearningHandoff": [],
+      "pinnedAdvisorFamilyGroups": [],
+      "proofValidationOnly": [],
+      "rawFixedInLab": [],
+      "rawLabAcceptedCount": 0,
+      "remainingProviderCount": 1,
+      "timeBudgetExhausted": false,
+      "trustedFamilyFanoutGroups": [],
+      "unvisitedProviderCount": 1,
+      "wave": 1
+    }
+  ]
+}
