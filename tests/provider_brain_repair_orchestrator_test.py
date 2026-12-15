@@ -444,7 +444,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 changes.get("requested",requested_ten),**kwargs,
             )
             assert rejected is representative_only,(changes,rejected)
-        assert orchestrator_source.count(
+        assert source_text.count(
             "frontier = pack_explicit_single_wave_cohort("
         )==1
 
