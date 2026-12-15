@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Source-title vs same-season identity: real Zone-Streaming failure family.
+
+Use the actual generated ProviderBase JS in an isolated JS VM. A generic
+catalogue page from Census 49584991098 returned other shows' season-one
+links, and Vimeo 105412070 is publicly a different documentary. A correctly
+formed HLS video must NEVER confer the requested show's identity.
+"""
+from __future__ import annotations
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from provider_base_store import build_clean_provider_seed  # noqa: E402
+
+model = {
+    "providerId": "catalogue-oracle",
+    "officialSite": "https://catalogue.example",
+    "knownSite": "https://catalogue.example",
+    "domainSubstitutions": {},
+    "routes": [],
+    "identityInput": {"mode": "catalog_search"},
+    "strategy": "mixed_embed_resolver",
+    "sourceRuntimeFamily": "catalogue-html-embed",
+}
+source = "var NIAKVIO_PROVIDER_MODEL = " + json.dumps(model) + ";\n"
+source += build_clean_provider_seed("catalogue-oracle").decode("utf-8")
+runner = r"""
+const fs=require('fs'),vm=require('vm');
+const source=fs.readFileSync(process.argv[2],'utf8');
+const sandbox={module:{exports:{}},URL,URLSearchParams,console};
+sandbox.globalThis=sandbox;
+vm.createContext(sandbox);
+vm.runInContext(source,sandbox,{timeout:5000});
+function details(anchors,meta,kind,season){
+ const html='<html><main>'+anchors.map(row=>'<a href="'+row[0]+'">'+row[1]+'</a>').join('')+'</main></html>';
+ sandbox.__testHtml=html;sandbox.__testMeta=meta;sandbox.__testKind=kind;sandbox.__testSeason=season;
+ return vm.runInContext('_spv4HtmlDetails(__testHtml,"https://catalogue.example/?s=x",__testMeta,__testKind,__testSeason)',sandbox,{timeout:5000});
+}
+const tv=details([
+ ['/or-de-lui-saison-1-complete/','Or de lui Saison 1'],
+ ['/genese-saison-1/','Genèse Saison 1'],
+ ['/chair-tendre-saison-1/','Chair tendre Saison 1'],
+ ['/category/series/the-queens-gambit/','Category: The Queen\'s Gambit'],
+ ['/le-jeu-de-la-dame-saison-1/','Saison 1'],
+ ['/post/87739','Le Jeu de la dame'],
+],{title:"The Queen's Gambit",aliases:['Le Jeu de la dame'],year:2020},'tv',1);
+const wrong=tv.filter(url=>/or-de-lui|genese|chair-tendre|category/.test(url));
+if(wrong.length)throw Error('wrong-show same-season routes reached detail: '+JSON.stringify(wrong));
+if(!tv.some(url=>url.includes('/le-jeu-de-la-dame-saison-1/')))throw Error('source owned title slug missing');
+if(!tv.some(url=>url.includes('/post/87739')))throw Error('id-only route with own anchor label missing');
+const movie=details([
+ ['/post/12345','Interstellar (2014)'],
+ ['/other-movie-2014','Other Movie (2014)'],
+],{title:'Interstellar',aliases:[],year:2014},'movie',null);
+if(movie.length!==1||!movie[0].includes('/post/12345'))throw Error('movie positive/negative '+JSON.stringify(movie));
+const otherSeason=details([
+ ['/or-de-lui-saison-2/','Or de lui saison 2'],
+ ['/le-jeu-de-la-dame-saison-2/','Le Jeu de la dame saison 2'],
+],{title:"The Queen's Gambit",aliases:['Le Jeu de la dame'],year:2020},'tv',1);
+// Existing season mismatch gate remains a separate score/matching operation;
+// the important invariant is that same-season unrelated title is rejected.
+if(otherSeason.some(url=>url.includes('or-de-lui')))throw Error('other-series still accepted');
+console.log('FIELD_PROVIDER_BASE_TITLE_BEFORE_SEASON title_anchored=true id_label_anchored=true same_season_wrong_rejected=3 category_rejected=true movie_parity=true native_playback=false publication=false');
+"""
+with tempfile.TemporaryDirectory() as td:
+    folder=Path(td)
+    js=folder/"base.cjs"
+    js.write_text(source,encoding="utf-8")
+    runner_path=folder/"test.cjs"
+    runner_path.write_text(runner,encoding="utf-8")
+    result=subprocess.run(["node",str(runner_path),str(js)],cwd=ROOT,text=True,
+                          capture_output=True,timeout=35)
+    assert result.returncode==0,(result.stdout,result.stderr)
+    assert "FIELD_PROVIDER_BASE_TITLE_BEFORE_SEASON" in result.stdout,result.stdout
+    print(result.stdout.strip())

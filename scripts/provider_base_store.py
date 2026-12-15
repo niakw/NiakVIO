@@ -4706,10 +4706,31 @@ function _spv15ArticleDetails(html, base, meta, mediaType, season) {
   }
   return out;
 }
+/* NIAKVIO_PROVIDER_CATALOGUE_TITLE_BEFORE_SEASON_V37
+   A same-season match is not a same-series match. Search result links must
+   first be independently correlated to the work through source-owned
+   catalogue anchor text or a complete normalized title/alias in their path.
+   Never use request-title labels, generic route role, or season-only
+   bonuses to confer source identity. */
+function _spv37CatalogueTitleCorrelated(url, html, base, meta, mediaType, season) {
+  const aliases = _spv4Titles(meta).map(_slug).filter(value => value.length >= 3);
+  if (!aliases.length) return false;
+  let path = "";
+  try {
+    path = decodeURIComponent(new URL(url).pathname || "");
+  } catch (_) { return false; }
+  if (!path || path === "/" ||
+      /^\/(?:category|categories|tag|tags|author|search|recherche)(?:\/|$)/i.test(path)) return false;
+  const slug = _slug(path);
+  // Match a whole slug token sequence, never a partial word or generic year.
+  if (aliases.some(title => ("-" + slug + "-").includes("-" + title + "-"))) return true;
+  return _spv14LabelScoreForUrl(html, base, url, meta, mediaType, season) >= 90;
+}
 function _spv4HtmlDetails(html, base, meta, mediaType, season) {
   const rows = _spv4AttrUrls(html, base)
     .filter(url => _spv4SameProviderOrigin(url, base))
     .filter(_spv7DetailUrlEligible)
+    .filter(url => _spv37CatalogueTitleCorrelated(url, html, base, meta, mediaType, season))
     .map(url => ({
       url: _spv17CurrentResponseUrl(url, base),
       score: Math.max(
