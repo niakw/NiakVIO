@@ -133,7 +133,7 @@ for fixture in "${FIXTURES[@]}"; do
   mkdir -p "$FRONT_DIR"
   rm -f "$FRONT_LOG" "$LOG"
   adb logcat -c || true
-  adb logcat -v brief -s NiakvioCorpus:I NiakvioEvidence:I '*:S' > >(tee "$LOG") 2>&1 &
+  adb logcat -v brief -s NiakvioCorpus:I NiakvioEvidence:I '*:S' > >(tee -a "$LOG") 2>&1 &
   LOGCAT_PID=$!
   bash "$FRONTEND_WATCHER" mobile "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG" > >(tee "$FRONT_LOG") 2>&1 &
   WATCH_PID=$!
