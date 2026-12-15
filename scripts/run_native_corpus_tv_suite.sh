@@ -308,9 +308,6 @@ for fixture in "${FIXTURES[@]}"; do
     fi
     kill "$TERMINAL_WATCH_PID" 2>/dev/null || true
     wait "$TERMINAL_WATCH_PID" 2>/dev/null || true
-    # Preserve the exact real capture receipt in the fixture log read by Brain.
-    # This file contains only enum-only watcher output, never raw logcat.
-    [[ ! -s "$TERMINAL_WATCH_LOG" ]] || cat "$TERMINAL_WATCH_LOG" >> "$LOG"
   fi
   # Either watcher can supply the actual CORPUS_END image receipt. The
   # completeness gate remains unchanged and still rejects all missing phases.
@@ -319,6 +316,10 @@ for fixture in "${FIXTURES[@]}"; do
   wait "$WATCH_PID" 2>/dev/null || true
   kill "$LOGCAT_PID" 2>/dev/null || true
   wait "$LOGCAT_PID" 2>/dev/null || true
+  # The single logcat tee owns the canonical log until wait completes.
+  # Append the true terminal screenshot receipt only AFTER that writer exits,
+  # otherwise buffered logcat could overwrite the Brain-facing receipt.
+  [[ ! -s "$TERMINAL_WATCH_LOG" ]] || cat "$TERMINAL_WATCH_LOG" >> "$LOG"
 
   # Live exporter executes before Gradle teardown. Retry once after the
   # test only for frames not already exported and preserve any valid PNG.
