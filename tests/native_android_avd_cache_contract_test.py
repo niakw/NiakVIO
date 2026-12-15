@@ -70,6 +70,32 @@ for suite in (tv_suite, mobile_suite):
         assert '--client tv --provider "$TARGET_PROVIDER" --fixture "$fixture" >> "$LOG"' in suite
         assert 'raw_content_logged=false' in suite
 
+# The one-fixture fallbacks use the same canonical stream. A late capture
+# receipt must survive an asynchronous tee producer for ALL Android lanes.
+for suffix in ("tv", "mobile"):
+    fallback = (ROOT / f"scripts/run_native_catalog_fallback_{suffix}.sh").read_text(
+        encoding="utf-8"
+    )
+    assert '> >(tee -a "$LOG") 2>&1 &' in fallback
+    assert '> >(tee "$LOG") 2>&1 &' not in fallback
+
+# Demonstrate the data-loss mechanism, not only a string assertion: an old
+# file-offset writer destroys a late receipt, while append-mode always keeps it.
+import os
+import tempfile
+with tempfile.TemporaryDirectory() as td:
+    path = Path(td) / "sanitized.log"
+    path.write_text("", encoding="utf-8")
+    with path.open("ab", buffering=0) as writer:
+        writer.write(b"FIELD_NATIVE_CORPUS_BEGIN\\n")
+        with path.open("ab", buffering=0) as receipt:
+            receipt.write(b"FIELD_NATIVE_FRONTEND_CAPTURE client=tv phase=corpus-end screenshot=real.png\\n")
+        writer.write(b"FIELD_NATIVE_CORPUS_END\\n")
+    output = path.read_text(encoding="utf-8")
+    assert output.count("FIELD_NATIVE_FRONTEND_CAPTURE client=tv phase=corpus-end ") == 1
+    assert output.index("FIELD_NATIVE_CORPUS_BEGIN") < output.index("FIELD_NATIVE_FRONTEND_CAPTURE")
+    assert output.index("FIELD_NATIVE_FRONTEND_CAPTURE") < output.index("FIELD_NATIVE_CORPUS_END")
+
 # TV owns its PluginManager path and therefore has only the declared-provider
 # matrix beyond the production smoke gate. Mobile additionally proves the real
 # app discovery path through getEnabledScrapersForType().
