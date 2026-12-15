@@ -70,7 +70,7 @@ adb logcat -c || true
 # Save only structured official test events. Raw runtime/provider logcat
 # can contain API credentials and signed media URLs; transient console
 # diagnostics have a separate, enum-only sanitizer.
-adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V '*:S' > >(tee "$LOG") 2>&1 &
+adb logcat -v brief NiakvioCorpus:V NiakvioEvidence:V '*:S' > >(tee -a "$LOG") 2>&1 &
 LOGCAT_PID=$!
 bash "$FRONTEND_WATCHER" tv "$FRONT_DIR" "$FRONTEND_CAPTURE" "$LOG" > >(tee "$FRONT_LOG") 2>&1 &
 WATCH_PID=$!
