@@ -1229,6 +1229,30 @@ for (const observed of runtimeLogDiagnostics) {
     if (key.startsWith(observedPrefix)) nativeTransportAmbiguityKeys.add(key);
   }
 }
+// A positive Node minimal *and* enriched output on the exact native
+// provider/fixture, followed by a selected QuickJS zero, is a demonstrated
+// cross-runtime disagreement. A single-log source scope and one matching
+// native route are required: Node provenance never grants media or provider
+// mutation authority, and multi-log aggregates cannot borrow a witness.
+const nativeNodePositiveNativeZeroKeys = new Set();
+if (logPaths.length === 1) {
+  for (const row of nodeContextRelationByScope.values()) {
+    if (row.client !== 'tv' || row.relation !== 'overlap_observed'
+        || !Number.isInteger(row.exactUrlOverlap) || row.exactUrlOverlap <= 0
+        || !Number.isInteger(row.enrichedCount) || row.enrichedCount <= 0
+        || !Number.isInteger(row.minimalCount) || row.minimalCount <= 0
+        || row.proofAuthority !== false
+        || row.publicationAuthority !== false
+        || row.providerJsMutationAllowed !== false) continue;
+    const prefix = [row.client, row.fixture, row.provider].join('\\0') + '\\0';
+    const routes = [...nativeQuickJsZeroRoutes].filter(key => key.startsWith(prefix));
+    if (routes.length !== 1) continue;
+    nativeNodePositiveNativeZeroKeys.add(routes[0]);
+    // No HTTP error attribution is claimed. This is diagnostic deferral of
+    // a provider-local JS mutation pending the official runtime differential.
+    nativeTransportAmbiguityKeys.add(routes[0]);
+  }
+}
 const nativeTransportAmbiguityFailures = providerExtractionFailures.filter(
   (row) => nativeTransportAmbiguityKeys.has(nativeZeroRouteKey(row))
 );
@@ -1289,11 +1313,15 @@ const extractionPlans = evidence.complete ? providerExtractionFailures.map((row)
       providerMutationEligible: false, coreOrManifestProposalAllowed: false,
       nativeTransportUnattributed: true, diagnosticOnly: true,
       nativePlaybackAuthority: false, proofAuthority: false, publicationAuthority: false,
-      failureStage: 'native_provider_fetch_transport_unresolved',
+      failureStage: nativeNodePositiveNativeZeroKeys.has(nativeZeroRouteKey(row))
+        ? 'node_native_provider_execution_differential'
+        : 'native_provider_fetch_transport_unresolved',
       httpStatus: 0, errorCode: '', errorClass: '', host: '', durationSeconds: null,
       loadBytes: 0, loadDurationMs: 0, mediaDataType: -1, trackType: -1, returnedCount: 0,
       signature, action: 'compare_native_okhttp_with_same_work_node_before_repair',
-      exitReason: 'unattributed_runtime_fetch_failure_with_native_zero',
+      exitReason: nativeNodePositiveNativeZeroKeys.has(nativeZeroRouteKey(row))
+        ? 'node_minimal_positive_native_quickjs_zero_same_fixture'
+        : 'unattributed_runtime_fetch_failure_with_native_zero',
       sourceScriptShapePatterns: [], sourceScriptShapeNextAction: null,
       hypotheses: [{
         id: 'native-client-transport-differential',
@@ -1533,7 +1561,11 @@ const extractionObservations = providerExtractionFailures.map((row) => {
     failureDomain: unresolved ? 'client_provider_execution_unresolved' : 'provider_extraction',
     providerMutationEligible: !unresolved, diagnosticOnly: unresolved,
     nativeTransportUnattributed: unresolved,
-    failureStage: unresolved ? 'native_provider_fetch_transport_unresolved' : 'media_extraction',
+    failureStage: unresolved
+      ? (nativeNodePositiveNativeZeroKeys.has(nativeZeroRouteKey(row))
+          ? 'node_native_provider_execution_differential'
+          : 'native_provider_fetch_transport_unresolved')
+      : 'media_extraction',
     httpStatus: 0, errorCode: '', host: '', durationSeconds: null, loadBytes: 0, loadDurationMs: 0,
     returnedCount: 0, observationLayer: 'extraction',
   };
@@ -1775,6 +1807,7 @@ const payload = {
   extractionFailures: extractionFailures.length,
   providerExtractionFailures: providerExtractionFailures.length - nativeTransportAmbiguityFailures.length,
   nativeTransportAmbiguityObserved: nativeTransportAmbiguityFailures.length,
+  nodePositiveNativeQuickJsZeroObserved: nativeNodePositiveNativeZeroKeys.size,
   clientRuntimeExtractionFailures: systemicExtractionFailures.length,
   systemicExtractionGroupCount: systemicExtraction.systemicGroups.length,
   ignoredDisabledExtractionFailures: ignoredDisabledExtractionFailures.length,
