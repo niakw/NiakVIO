@@ -1,3 +1,9 @@
+## 2026-12-15 — P0 passage de l'autorité source au test réel de dix providers
+
+- **Autorité actuelle revalidée :** [source shards #49509685055](https://github.com/niakw/NiakVIO/actions/runs/49509685055), NiakVIO SHA `1010a9c756cfd4d0bf1a3d1f385f090e8a3f5eef`, 51 sources en quatre shards : **26 `site_validated` (22 curated_direct + 4 source_redirect)**, **25 `direct_unresolved`**. Zéro JS généré / média décodé ou modifié dans ce read-only run. Cette autorité site n'est pas encore une autorité terminale/épisode.
+- **Validation produit source-current lancée sur 10 représentants à site validé** : flixhq, hianime, vidlink, anidb, frembed, fsharetv, reanime-to, documentary-area, movish, latestmovies. Workflow sharded Census source-pinned, deux shards, scope `unresolved` et targetProviders exact. Protection des preuves existantes, strict séparation média HTTP / identité / lecture native. Objectif mesurer le nombre de nouveaux média positifs frais sur les providers déjà source-qualifiés avant toute modification de domaines.
+- **Fast Repair distinct** : run #49509685019 10 providers de Repair en parallèle des recherches site, source `1010a9c...`; n'en déduire aucun succès tant que génération/compilation/matérialisation/test réel non prouvés. Les 4 manifests restent inchangés. **0 réparation certifiée au lancement**.
+
 ## 2026-12-15 — P0 PRODUCT : 10 Repair + 52 current source-authority rediscoveries
 
 - **Correctif de priorité** : 98 census, 5 FULL OK strict source-only / 8 PARTIAL OK media-response, dernier census 1 media-positive frais; 52 providers à requalifier côté source, 13 autorisés pour Repair, 26 désactivés. Le banc Purstream en cours ne doit pas retenir Repair. Aucune nouvelle lecture native certifiée sur ce changement.
