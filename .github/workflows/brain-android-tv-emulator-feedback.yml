@@ -1141,3 +1141,67 @@ jobs:
             -f source_sha="$NIAKVIO_BRAIN_CANDIDATE_SOURCE_SHA"
           echo "FIELD_BRAIN_NATIVE_CANDIDATE_DISPATCH status=dispatched provider=$provider fixture=$fixture evidence_sha=$NATIVE_SOURCE_SHA candidate_source_sha=$NIAKVIO_BRAIN_CANDIDATE_SOURCE_SHA persisted_experiment=true publication=false"
 
+recover-missed-native-tv:
+    # GitHub keeps only one PENDING run per concurrency group even when
+    # cancel-in-progress=false. A completed TV archive can lose its feedback
+    # event. Recover precisely one source-attested artifact AFTER the
+    # single main-branch ledger writer completes; no provider media replay.
+    needs: [ingest]
+    if: ${{ always() && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_run' && needs.ingest.result == 'success') || (github.event_name == 'workflow_dispatch' && inputs.native_run_id != '' && needs.ingest.result == 'success')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Checkout current persisted main Brain observations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Validate source-only native backlog selector
+        run: python3 tests/recover_uningested_native_tv_runs_test.py
+      - name: Dispatch exactly one missing official TV archive to existing Brain ingestor
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR_NATIVE_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.native_run_id || github.event_name == 'workflow_run' && github.event.workflow_run.id || '' }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$PRIOR_NATIVE_RUN" ]]; then
+            [[ "$PRIOR_NATIVE_RUN" =~ ^[0-9]{8,20}$ ]] || exit 2
+          fi
+          # After workflow_dispatch, a missing/failed ingestion must stop,
+          # not recursively redispatch the same unproven native evidence.
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            persisted="$(python3 - "$PRIOR_NATIVE_RUN" <<'PY'
+          import json,sys
+          from pathlib import Path
+          run=sys.argv[1]
+          ledger=json.loads(Path("automation/brain-android-tv-emulator-history.json").read_text(encoding="utf-8"))
+          if any(isinstance(row,dict) and str(row.get("nativeRunId") or "")==run
+                 and all(row.get(k) is False for k in (
+                   "proofAuthority","publicationAuthority",
+                   "nativePlaybackAuthority","providerMutationAuthority"
+                 )) for row in ledger.get("rows") or []): print("yes")
+          PY
+            )"
+            if [ "$persisted" != "yes" ]; then
+              echo "FIELD_BRAIN_NATIVE_TV_BACKFILL status=stop_parent_not_ingested"
+              exit 0
+            fi
+          fi
+          python3 scripts/recover_uningested_native_tv_runs.py --repository "$GITHUB_REPOSITORY" --history automation/brain-android-tv-emulator-history.json --skip "$PRIOR_NATIVE_RUN" --output "$RUNNER_TEMP/native-tv-backfill.json"
+          if [ ! -s "$RUNNER_TEMP/native-tv-backfill.json" ]; then
+            exit 0
+          fi
+          read -r run source < <(python3 - "$RUNNER_TEMP/native-tv-backfill.json" <<'PY'
+          import json,sys
+          row=json.load(open(sys.argv[1], encoding="utf-8"))
+          print(row["native_run_id"],row["native_event_head_sha"])
+          PY
+          )
+          [[ "$run" =~ ^[0-9]{8,20}$ && "$source" =~ ^[0-9a-f]{40}$ ]]
+          gh workflow run brain-android-tv-emulator-feedback.yml --repo "$GITHUB_REPOSITORY" --ref main -f native_run_id="$run" -f native_event_head_sha="$source"
+          echo "FIELD_BRAIN_NATIVE_TV_BACKFILL status=dispatched run=$run provider_mutation=false playback_replay=false"
+
