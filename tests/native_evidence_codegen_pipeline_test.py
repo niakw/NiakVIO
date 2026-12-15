@@ -104,6 +104,13 @@ with tempfile.TemporaryDirectory() as tmp_raw:
     # before any published-provider execution; never invent playback success.
     assert "private fun prepareTvGuestSession(instrumentation: android.app.Instrumentation)" in tv_out
     assert "private fun tvGuestHomeVisible(" in tv_out
+    # Actual #49528111043 on-screen home has collapsed icon-only sidebar.
+    # Upstream NuvioTV MainActivity uses Role.Tab + contentDescription
+    # even with no visible Library / Settings text.
+    assert 'androidx.test.uiautomator.By.desc("Home")' in tv_out
+    assert 'androidx.test.uiautomator.By.desc("Search")' in tv_out
+    assert 'androidx.test.uiautomator.By.desc("Settings")' in tv_out
+    assert 'homeTab && (searchTab || settingsTab)' in tv_out
     # A direct UiObject2.click was reported as selected while the official
     # client visibly remained on the QR screen in MeowTV #49523885822.
     # Require focus-navigation/center selection and real disappearance.
