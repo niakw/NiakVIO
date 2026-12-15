@@ -300,6 +300,13 @@ jobs:
                   'rule': rule.get('id') or rule.get('name'),
                   'severity': severity,
                   'path': path,
+                  # Numeric source coordinates are enough to locate the owning
+                  # generator/Python sink. Do not copy alert messages or code
+                  # snippets: they can contain credentials or signed URLs.
+                  'start_line': location.get('start_line') if type(location.get('start_line')) is int else 0,
+                  'start_column': location.get('start_column') if type(location.get('start_column')) is int else 0,
+                  'end_line': location.get('end_line') if type(location.get('end_line')) is int else 0,
+                  'end_column': location.get('end_column') if type(location.get('end_column')) is int else 0,
               }
               current_path=Path(path) if path else None
               if path.startswith('providers/') and path not in active_provider_paths:

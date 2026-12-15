@@ -134,6 +134,14 @@ if "python tests/provider_bulk_spa_route_discovery_test.py" not in security_gate
 if "path.startswith(('provider-disabled/','provider-old/'))" not in security_gate:
     errors.append('security-final-gate.yml: stale disabled/archive alerts must remain outside release-reachable blocking scope')
 
+# A live release-blocking CodeQL alert must be actionable without emitting
+# unredacted source snippets or alert message text into public Actions logs.
+for field in ('start_line', 'start_column', 'end_line', 'end_column'):
+    if f"'{field}': location.get('{field}')" not in security_gate:
+        errors.append(f'security-final-gate.yml: missing sanitized CodeQL {field} for exact source ownership')
+if "'code_snippet':" in security_gate or "'message_text':" in security_gate:
+    errors.append('security-final-gate.yml: unsafe CodeQL raw text included in gate diagnostics')
+
 codeql = (WORKFLOWS / 'codeql.yml').read_text(encoding='utf-8')
 if codeql.count('- provider-disabled/**') < 2:
     errors.append('codeql.yml: provider-disabled/** must be excluded from maintained Python and JS Core analysis')
