@@ -424,8 +424,17 @@ TV_HELPERS = PROBE_MODEL + r'''
                 val selectedCard = visibleTvLanguageNodes(device)
                     .firstOrNull { it.first == language }?.second
                     ?.let(::tvClickableLanguageCard)
-                val languageSelected = clickSucceeded &&
-                    (selectedCard?.let { runCatching { it.isSelected }.getOrDefault(false) } == true)
+                // Compose Role.RadioButton may expose accessibility
+                // "checked" rather than "selected" depending on Android TV
+                // semantic merging. Both must belong to this exact clicked
+                // card; neither alone supplies subtitle source/media proof.
+                val cardSelected = selectedCard?.let {
+                    runCatching { it.isSelected }.getOrDefault(false)
+                } == true
+                val cardChecked = selectedCard?.let {
+                    runCatching { it.isChecked }.getOrDefault(false)
+                } == true
+                val languageSelected = clickSucceeded && (cardSelected || cardChecked)
                 stage = "read-language-source-rows"
                 // Real Purstream #49875844548 clicked both Compose language
                 // Cards successfully but UiAutomator reported selected=false
@@ -442,7 +451,7 @@ TV_HELPERS = PROBE_MODEL + r'''
                 val sourceNodes = if (languageSelected) sourceCandidates else emptyList()
                 // Log only bounded booleans/counts, never media text or URLs.
                 android.util.Log.i("NiakvioCorpus",
-                    "FIELD_NATIVE_TV_SUBTITLE_LANGUAGE_ACTIVATION index=${index} clickable=${resolvedCard} clicked=${clickSucceeded} selected=${languageSelected} candidate_source_rows=${sourceCandidates.size.coerceAtMost(128)} source_rows=${sourceNodes.size.coerceAtMost(128)} proof_authority=false")
+                    "FIELD_NATIVE_TV_SUBTITLE_LANGUAGE_ACTIVATION index=${index} clickable=${resolvedCard} clicked=${clickSucceeded} selected=${languageSelected} card_selected=${cardSelected} card_checked=${cardChecked} candidate_source_rows=${sourceCandidates.size.coerceAtMost(128)} source_rows=${sourceNodes.size.coerceAtMost(128)} proof_authority=false")
                 if (languageSelected && sourceNodes.isNotEmpty()) {
                     confirmedSourceRows += sourceNodes.size.coerceAtMost(64)
                     selectedLanguagesWithRows++
