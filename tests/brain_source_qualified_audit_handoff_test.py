@@ -25,6 +25,20 @@ with tempfile.TemporaryDirectory() as td:
         path.write_text(json.dumps(data),encoding="utf-8")
         return brain.live_source_proof_providers(path,source_sha=SHA,run_id=RUN)
     assert select(receipt(base))=={"good"}
+    # A true provider-origin 2xx can expose an unrecognized page/JSON source
+    # shape even with no generalized routes. Brain must be able to discover it.
+    raw_observed={**base,"status":"no-proven-route","routes":[],
+                  "tasks":[{"workerStatus":"ok","serverSuccess":True,
+                            "providerRequestCount":2,"provenRouteCount":0}]}
+    assert select(receipt(raw_observed))=={"good"}
+    assert select(receipt({**raw_observed,"tasks":[
+        {"workerStatus":"ok","serverSuccess":True,"providerRequestCount":2,
+         "provenRouteCount":0,"error":"provider_waf_challenge"}
+    ]}))==set()
+    assert select(receipt({**raw_observed,"tasks":[
+        {"workerStatus":"ok","serverSuccess":True,"providerRequestCount":0,
+         "provenRouteCount":0}
+    ]}))==set()
     assert select(receipt({**base,"tasks":[{"serverSuccess":False,"providerRequestCount":2,"provenRouteCount":1}]}))==set()
     assert select(receipt({**base,"tasks":[{"serverSuccess":True,"providerRequestCount":0,"provenRouteCount":1}]}))==set()
     assert select(receipt({**base,"status":"transport-blocked"}))==set()
@@ -49,4 +63,4 @@ with tempfile.TemporaryDirectory() as td:
             ["good"],include_environment=False,shard_count=1,shard_index=0
         )
         assert targets==[] and not blocked,(targets,blocked)
-print("BRAIN_SOURCE_QUALIFIED_AUDIT_HANDOFF_OK no 200-only/synthetic/WAF/foreign SHA shortcut, no media certified")
+print("BRAIN_SOURCE_QUALIFIED_AUDIT_HANDOFF_OK genuine source observed without reusable route admitted to sandbox; synthetic/WAF/stale SHA excluded; no media certified")

@@ -1156,13 +1156,24 @@ def live_source_proof_providers(
         raise ValueError("Brain source proof report provider identity mismatch")
     out: set[str] = set()
     for row in rows:
-        if row.get("status") != "proven" or not row.get("routes"):
+        status = str(row.get("status") or "").strip().casefold()
+        route_proven = status == "proven" and bool(row.get("routes"))
+        # The source-discovery family often has a real, non-WAF provider
+        # response but ZERO reusable routes. Requiring a route to admit Brain
+        # prevented its discovery engine from ever running on NO PROOF cases.
+        # This is diagnostic sandbox admission only, not a stream repair.
+        source_observed = status == "no-proven-route" and not row.get("routes")
+        if not (route_proven or source_observed):
             continue
         if not any(
             isinstance(task, dict)
             and task.get("serverSuccess") is True
             and int(task.get("providerRequestCount") or 0) > 0
-            and int(task.get("provenRouteCount") or 0) > 0
+            and str(task.get("workerStatus") or "ok").casefold() in
+                {"ok", "success", "no_streams", "no-streams"}
+            and not any(token in str(task.get("error") or "").casefold()
+                for token in ("waf", "captcha", "challenge", "cloudflare", "antibot"))
+            and (not route_proven or int(task.get("provenRouteCount") or 0) > 0)
             for task in row.get("tasks") or []
         ):
             continue
