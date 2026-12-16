@@ -97,7 +97,10 @@ with tempfile.TemporaryDirectory() as temp:
     # Same spatial scene and native runtime can corroborate an introduction
     # even with color/time offset; it still has NO content-identity authority.
     assert diagnostic["nearEqualDurationCandidate"] is True
-    assert diagnostic["timeOffsetVisualStructureCandidate"] is True
+    # Duration equivalence alone must NOT turn an unrelated color/spatial
+    # pattern into a corroborated visual structure; the strict scene and
+    # time-offset candidates remain independent diagnostic axes.
+    assert diagnostic["timeOffsetVisualStructureCandidate"] is False
     shifted = artifact(root, "second", "b"*64, "right.example", 0, duration=3650.0)
     off = mod.compare(left, shifted, "first", "second", FIXTURE)
     assert off["nearEqualDurationCandidate"] is False
