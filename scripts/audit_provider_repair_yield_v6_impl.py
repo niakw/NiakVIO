@@ -95,6 +95,31 @@ def rerun_identity_diagnostics(task: dict[str, Any]) -> list[dict[str, Any]]:
     return safe_identity_diagnostics(probe)
 
 
+def classify_source_pinned_replay(
+    upstream_positive: set[tuple[str, str]],
+    pinned_results: dict[tuple[str, str], dict[str, Any]],
+) -> tuple[set[tuple[str, str]], set[tuple[str, str]], list[tuple[str, str]]]:
+    """Accept only exact representative replays, never a rotated-title sibling.
+
+    A source-owned positive on the parent fixture remains a distinct historical
+    signal. Unobserved and invalid/contradictory controls fail closed, and
+    neither this gate nor a current transport result certifies native playback.
+    """
+    retained = {
+        pair for pair in upstream_positive
+        if pair in pinned_results
+        and int(pinned_results[pair].get("raw") or 0) > 0
+        and identity_safe(pinned_results[pair])
+    }
+    contradicted = {
+        pair for pair in upstream_positive
+        if pair in pinned_results
+        and int(pinned_results[pair].get("raw") or 0) > 0
+        and not identity_safe(pinned_results[pair])
+    }
+    return retained, contradicted, sorted(upstream_positive - retained)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--recovery", type=Path, required=True)
@@ -192,17 +217,11 @@ def main() -> int:
     # Only a SAME-fixture, current-published-byte replay is admissible for
     # retaining or contradicting upstream positives. Adaptive fixture results
     # still measure broad title coverage, but cannot substitute for this pin.
-    reconstructed_positive = {
-        pair for pair, row in pinned_results.items()
-        if int(row.get("raw") or 0) > 0 and identity_safe(row)
-    }
-    contradicted_positive = {
-        pair for pair, row in pinned_results.items()
-        if int(row.get("raw") or 0) > 0 and not identity_safe(row)
-    }
-    lost = sorted(upstream_positive - reconstructed_positive)
-    recovered = sorted(upstream_positive & reconstructed_positive)
-    contradicted = sorted(upstream_positive & contradicted_positive)
+    reconstructed_positive, contradicted_positive, lost = classify_source_pinned_replay(
+        upstream_positive, pinned_results
+    )
+    recovered = sorted(reconstructed_positive)
+    contradicted = sorted(contradicted_positive)
 
     statuses = Counter(str(row.get("status") or "unknown") for row in rows)
     stages = Counter(str(row.get("debug_stage") or "unknown") for row in rows)
