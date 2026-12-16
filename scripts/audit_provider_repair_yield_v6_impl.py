@@ -118,11 +118,56 @@ def main() -> int:
         (cid(task.get("provider_id")), cid(task.get("semantic_type"))): task
         for task in tasks
     }
+    # Upstream source-positive controls are tied to the EXACT representative
+    # fixture (e.g. Papa JJK/Breaking Bad), not a newly rotated corpus title.
+    # A legitimate zero-stream outcome for a different title is coverage debt,
+    # never proof that the historical episode stopped working.
+    upstream_positive: set[tuple[str, str]] = set()
+    for provider in recovery.get("providers") or []:
+        if not isinstance(provider, dict):
+            continue
+        provider_id = cid(provider.get("providerId"))
+        if provider_id not in targeted:
+            continue
+        for task in provider.get("tasks") or []:
+            if not isinstance(task, dict):
+                continue
+            media = cid(task.get("semanticType"))
+            source_fixture = task.get("fixture")
+            source_slug = cid(
+                source_fixture.get("slug") if isinstance(source_fixture, dict)
+                else source_fixture
+            )
+            if source_slug != REPRESENTATIVE_SLUG.get(media):
+                continue
+            if int(task.get("streamCount") or 0) > 0 or int(task.get("rawStreamCount") or 0) > 0:
+                upstream_positive.add((provider_id, media))
+
     rows: list[dict[str, Any]] = []
+    pinned_results: dict[tuple[str, str], dict[str, Any]] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=base.WORKERS) as pool:
-        futures = [pool.submit(base.run, task) for task in tasks]
+        futures = {
+            pool.submit(base.run, task): ("adaptive", None)
+            for task in tasks
+        }
+        for pair in sorted(upstream_positive):
+            task = task_map.get(pair)
+            if task is None:
+                continue  # Unobserved source lane remains lost, never healthy.
+            if cid(task.get("semantic_type")) not in REPRESENTATIVE_SLUG:
+                continue
+            # Reuse the canonical representative already owned by the corpus.
+            # Do NOT borrow a positive from a different movie/season/episode.
+            pinned = {**task, "fixture": task["fixture"]}
+            futures[pool.submit(base.run_single, pinned)] = ("source-pinned", pair)
         for future in concurrent.futures.as_completed(futures):
-            rows.append(future.result())
+            kind, pair = futures[future]
+            value = future.result()
+            if kind == "source-pinned":
+                assert pair is not None
+                pinned_results[pair] = value
+            else:
+                rows.append(value)
 
     # Wrong-content is an acceptance failure, so retain the exact verifier cause.
     # Re-run only contradictory tasks and persist no stream URL/title/host/token.
@@ -144,33 +189,15 @@ def main() -> int:
     verified = sorted(pid for pid, vals in by_provider.items() if any(int(v.get("verified") or 0) > 0 and identity_safe(v) for v in vals))
     wrong_content = sorted(pid for pid, vals in by_provider.items() if any(not identity_safe(v) for v in vals))
 
-    upstream_positive: set[tuple[str, str]] = set()
-    for provider in recovery.get("providers") or []:
-        if not isinstance(provider, dict):
-            continue
-        provider_id = cid(provider.get("providerId"))
-        if provider_id not in targeted:
-            continue
-        for task in provider.get("tasks") or []:
-            if not isinstance(task, dict):
-                continue
-            media = cid(task.get("semanticType"))
-            fixture = cid((task.get("fixture") or {}).get("slug") if isinstance(task.get("fixture"), dict) else task.get("fixture"))
-            if not fixture:
-                fixture = cid(task.get("fixture"))
-            if fixture != REPRESENTATIVE_SLUG.get(media):
-                continue
-            if int(task.get("streamCount") or 0) > 0 or int(task.get("rawStreamCount") or 0) > 0:
-                upstream_positive.add((provider_id, media))
-
+    # Only a SAME-fixture, current-published-byte replay is admissible for
+    # retaining or contradicting upstream positives. Adaptive fixture results
+    # still measure broad title coverage, but cannot substitute for this pin.
     reconstructed_positive = {
-        (cid(row.get("provider_id")), cid(row.get("semantic_type")))
-        for row in rows
+        pair for pair, row in pinned_results.items()
         if int(row.get("raw") or 0) > 0 and identity_safe(row)
     }
     contradicted_positive = {
-        (cid(row.get("provider_id")), cid(row.get("semantic_type")))
-        for row in rows
+        pair for pair, row in pinned_results.items()
         if int(row.get("raw") or 0) > 0 and not identity_safe(row)
     }
     lost = sorted(upstream_positive - reconstructed_positive)
@@ -196,6 +223,24 @@ def main() -> int:
         "verifiedProviders": verified,
         "wrongContentProviders": wrong_content,
         "upstreamPositiveRepresentativePairs": [list(v) for v in sorted(upstream_positive)],
+        "upstreamRepresentativeReplay": [
+            {
+                "provider": provider,
+                "lane": media,
+                "fixture": REPRESENTATIVE_SLUG[media],
+                "executed": (provider, media) in pinned_results,
+                "status": str(pinned_results.get((provider, media), {}).get("status") or "not_executed")[:32],
+                "raw": int(pinned_results.get((provider, media), {}).get("raw") or 0),
+                "playable": int(pinned_results.get((provider, media), {}).get("playable") or 0),
+                "verified": int(pinned_results.get((provider, media), {}).get("verified") or 0),
+                "identitySafe": identity_safe(pinned_results[(provider, media)])
+                if (provider, media) in pinned_results else False,
+                "proofAuthority": False,
+                "nativePlaybackAuthority": False,
+                "publicationAuthority": False,
+            }
+            for provider, media in sorted(upstream_positive)
+        ],
         "preservedUpstreamPositivePairs": [list(v) for v in recovered],
         "contradictedUpstreamPositivePairs": [list(v) for v in contradicted],
         "lostUpstreamPositivePairs": [list(v) for v in lost],
