@@ -161,6 +161,36 @@ jobs:
           PY
           cat "$RUNNER_TEMP/projection-drift.before.json"
 
+      # A green generator/Projection test cannot authorize changed source Lego
+      # as an independently verified episode. Hold candidate bytes until the
+      # official NuvioTV source-pinned native witness is accepted via a separate
+      # promotion transaction. This applies to push AND workflow_dispatch.
+      - name: Quarantine unaccepted generator changes before rebuilding
+        if: steps.drift.outputs.count != '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          published_baseline="$(git log -1 --format=%H -- manifest.json)"
+          test -n "$published_baseline"
+          git diff --name-only "$published_baseline" "$GITHUB_SHA" -- \
+            'scripts/provider_patches/**' \
+            'scripts/catalogue_*_runtime_common.py' \
+            'scripts/provider_materialization_generation.py' \
+            'scripts/materialize_provider_v3_all.py' \
+            'scripts/materialize_provider_v3_one.py' \
+            'scripts/provider_base_store.py' \
+            'scripts/materialize_provider_base_v3_store.py' \
+            'scripts/reapply_published_overrides.py' \
+            > "$RUNNER_TEMP/provider-generator-change-paths"
+          if [ -s "$RUNNER_TEMP/provider-generator-change-paths" ]; then
+            echo "FIELD_PROVIDER_PROJECTION_NATIVE_ACCEPTANCE_MISSING baseline=$published_baseline current=$GITHUB_SHA source_changes=1 release_allowed=false" >&2
+            # Log only relative code paths. Never publish generated JS/manifests
+            # just because the reconciling job or unit tests succeeded.
+            cat "$RUNNER_TEMP/provider-generator-change-paths" >&2
+            exit 1
+          fi
+          echo "FIELD_PROVIDER_PROJECTION_GENERATOR_UNCHANGED baseline=$published_baseline release_allowed_by_this_gate=true"
+
       - name: Rebuild only drifted providers from accepted DATA and Lego
         if: steps.drift.outputs.count != '0'
         shell: bash
