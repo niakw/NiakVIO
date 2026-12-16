@@ -33,7 +33,12 @@ ledger=json.loads((ROOT/"automation/brain-android-tv-emulator-history.json").rea
 obs=_provider_android_tv_emulator_observations(
     ledger,"purstream",current_bundle_sha256=digest,active_manifest_scopes=["manifest.json"]
 )
-native_runs={"49489006950","49493273856"}
+# Durable Brain history retains one representative per causal family rather
+# than every consecutive replay of the same archived provider JS. The newer
+# #49507665467 is exact archived byte-identical to #49493273856 and has the
+# same Media3 4-text-formats/zero-Compose-source UI gap. Its source SHA stays
+# checked against the actual sanitized ledger below.
+native_runs={"49489006950","49493273856","49507665467"}
 matched=[row for row in obs if row.get("sourceRunId") in native_runs
          and row.get("nativeTvSubtitleUiObserverGap") is True]
 assert matched,"Brain dropped the source-pinned archived subtitle UI causal family"
