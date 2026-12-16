@@ -50,6 +50,40 @@ jobs:
           - provider: castle
             fixture: oppenheimer-2023
             manifest: manifest.json
+          # Actual latest 10-provider retest #49885582873 returned media for
+          # eight providers, but only two had source-identity match. Probe
+          # the exact current published Global+VF bytes on the SAME positive
+          # fixture to isolate reusable metadata ownership from transport.
+          - provider: french-manga
+            fixture: health-anime-95479-s1e1
+            manifest: manifest.json
+          - provider: kurage
+            fixture: black-clover-2017-s01e01
+            manifest: manifest.json
+          - provider: neko-sama
+            fixture: high-school-of-the-dead-2010-s01e01
+            manifest: manifest.json
+          - provider: papadustream
+            fixture: health-anime-95479-s1e1
+            manifest: manifest.json
+          - provider: papadustream
+            fixture: health-movie-157336
+            manifest: manifest.json
+          - provider: papadustream
+            fixture: health-tv-1396-s1e1
+            manifest: manifest.json
+          - provider: zone-streaming
+            fixture: the-queen-s-gambit-2020-s01e01
+            manifest: vf/manifest.json
+          - provider: meowtv
+            fixture: health-movie-19995
+            manifest: manifest.json
+          - provider: nakios
+            fixture: health-tv-1396-s1e1
+            manifest: vf/manifest.json
+          - provider: movix-fr
+            fixture: health-movie-157336
+            manifest: vf/manifest.json
     steps:
       - name: Checkout exact provider and Brain bytes
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -93,6 +127,15 @@ jobs:
           assert p["rawAddressRetained"] is False
           assert p["headersRetained"] is False and p["bodyRetained"] is False
           assert p["proofAuthority"] is False and p["nativePlaybackAuthority"] is False
+          # Source identity is separate from network health and native decoding.
+          # Accepted source metadata must originate from actual provider-owned
+          # responses/IDs; requested TMDB labels or path similarity do not count.
+          statuses=[r.get("status") for r in p.get("rows",[]) if isinstance(r,dict)]
+          assert all(x in {"match","unknown","contradiction"} for x in statuses)
+          matches=statuses.count("match")
+          unknown=statuses.count("unknown")
+          conflicts=statuses.count("contradiction")
+          assert matches+unknown+conflicts==len(statuses)<=40
           # Never echo provider HTTP errors, URLs, hosts or raw error codes.
           # The sidecar only publishes this finite transport-causal taxonomy.
           def typed_failures(row):
@@ -104,6 +147,9 @@ jobs:
           print("FIELD_BRAIN_NODE_CONTEXT_DIFFERENTIAL provider="+p["provider"]+
                 " enriched="+str(p["streamCount"])+
                 " minimal="+str((p.get("nodeMinimalDiagnostic") or {}).get("streamCount","not_run"))+
+                " node_source_identity_matches="+str(matches)+
+                " node_source_identity_unknown="+str(unknown)+
+                " node_source_identity_contradictions="+str(conflicts)+
                 " class="+p.get("nodeContextDifferentialClass","missing")+
                 " origin_path_overlap="+str((p.get("nodeContextUrlComparison") or {}).get("originPathOverlap","not_comparable"))+
                 " synthetic_tmdb="+str((p.get("nodeEnrichedDiagnostic") or {}).get("syntheticTmdbFallbackCount",0))+
@@ -119,7 +165,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: node-context-${{ matrix.provider }}-${{ github.run_id }}
+          name: node-context-${{ matrix.provider }}-${{ matrix.fixture }}-${{ github.run_id }}
           path: native-parity-output/*.json
           retention-days: 7
           if-no-files-found: warn
