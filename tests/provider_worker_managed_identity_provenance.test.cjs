@@ -69,6 +69,25 @@ assert.equal(
   'contradiction',
 );
 
+// Independent provider HTML eplister family: the native worker may trust
+// the coordinate only after the new generated source-owned V4 parser, never
+// merely because the previous Neko runtime V2 was present.
+const nekoMarkers='/* STARTFIX:PROVIDER.NEKO-SAMA.RUNTIME.V1 */\n/* NIAKVIO_NEKO_SOURCE_EPLISTER_COORDINATE_V4 */';
+const nekoGood=run(nekoMarkers,sourceCoordinate);
+assert.equal(nekoGood.streams.length,1);
+assert.equal(nekoGood.streams[0].niakvioIdentityAuthority,'provider-source-coordinate-v1');
+assert.equal(nekoGood.streams[0].niakvioIdentitySourceTitle,'Jujutsu Kaisen');
+assert.equal(nekoGood.streams[0].niakvioIdentitySeason,1);
+assert.equal(nekoGood.streams[0].niakvioIdentityEpisode,1);
+for(const only of [
+  '/* STARTFIX:PROVIDER.NEKO-SAMA.RUNTIME.V1 */',
+  '/* NIAKVIO_NEKO_SOURCE_EPLISTER_COORDINATE_V4 */',
+  '/* STARTFIX:PROVIDER.NEKO-SAMA.RUNTIME.V1 */\n/* NIAKVIO_NEKO_SAMA_RUNTIME_V2 */',
+]){
+  const rejected=run(only,sourceCoordinate);
+  assert.equal(Object.hasOwn(rejected.streams[0],'niakvioIdentityAuthority'),false,'unmanaged-neko-source');
+}
+
 const spoofed=run('',sourceCoordinate);
 for(const key of ['niakvioIdentityAuthority','niakvioIdentitySourceTitle','niakvioIdentityMediaType','niakvioIdentitySeason','niakvioIdentityEpisode','niakvioPresentationOnly']) assert.equal(Object.hasOwn(spoofed.streams[0],key),false,key);
 const halfBase=run('/* NIAKVIO_PROVIDER_BASE_OWNED_V3 */',sourceCoordinate);
