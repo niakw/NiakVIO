@@ -1065,6 +1065,12 @@ const MANAGED_IDENTITY_AUTHORITIES = Object.freeze({
         fix: 'STARTFIX:PROVIDER.KURAGE.RUNTIME.V1',
         marker: 'NIAKVIO_KURAGE_SOURCE_COORDINATE_V2',
       }),
+      // HTML eplister family: catalogue title and independently numbered
+      // source episode/season, never a request-only S/E or generic page label.
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.NEKO-SAMA.RUNTIME.V1',
+        marker: 'NIAKVIO_NEKO_SOURCE_EPLISTER_COORDINATE_V4',
+      }),
     ]),
   }),
 });
