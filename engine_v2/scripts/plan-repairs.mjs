@@ -2665,6 +2665,27 @@ function deriveEvidence(candidate, result) {
     && asRecord(row.source_shape).kind === "html"
     && asRecord(row.source_shape).hasPlayerSource === true
   ));
+  const sourceOwnedTerminalJson = providerObservations.some((row) => {
+    const shape = asRecord(row.source_shape);
+    const roles = stringArray(shape.roles);
+    return row.ok === true
+      && Number(row.status) >= 200 && Number(row.status) < 300
+      && row.source_challenge !== true
+      && ["detail", "content_lookup", "episode", "player", "embed"].includes(stringValue(row.stage).toLowerCase())
+      && shape.kind === "json"
+      && roles.includes("address_field")
+      && (roles.includes("media") || roles.includes("source"));
+  });
+  const sourceOwnedEpisodeJson = providerObservations.some((row) => {
+    const shape = asRecord(row.source_shape);
+    const roles = stringArray(shape.roles);
+    return row.ok === true
+      && Number(row.status) >= 200 && Number(row.status) < 300
+      && row.source_challenge !== true
+      && ["detail", "content_lookup", "episode", "season"].includes(stringValue(row.stage).toLowerCase())
+      && shape.kind === "json"
+      && (roles.includes("episode") || roles.includes("season"));
+  });
   const fixture = asRecord(diagnosticTests[0]?.fixture ?? tests[0]?.fixture);
   const observedPipelineStage = highestObservedPipelineStage(observations, tests, returned, playable);
   const metadata = asRecord(candidate.metadata);
@@ -2732,14 +2753,31 @@ function deriveEvidence(candidate, result) {
   // terminal extractor instead of replaying the generic search profile.
   // This is a non-authoritative Brain hypothesis: exact episode identity and
   // native media must still pass independently before promotion.
-  if (sourceOwnedPlayerMarkup && returned === 0 && !blocked && !gone) {
+  if ((sourceOwnedPlayerMarkup || sourceOwnedTerminalJson) && returned === 0 && !blocked && !gone) {
     return {
       invoked, request: { mediaType }, observedPipelineStage: "player",
-      sourceResponseArchetype: "source_html_player_unresolved",
+      sourceResponseArchetype: sourceOwnedTerminalJson ? "source_json_media_unresolved" : "source_html_player_unresolved",
       sourceResponseProofAuthority: false,
       stages: {
         player: { attempted: true, found: true },
         media: { attempted: true, found: false },
+      },
+    };
+  }
+  // A real episode/season response without a terminal proves a traversal
+  // frontier, not the requested episode identity. The Brain must discover and
+  // validate exact source-owned S/E before it can promote a media stream.
+  if (sourceOwnedEpisodeJson && !sourceOwnedTerminalJson
+      && (mediaType === "tv" || mediaType === "anime")
+      && returned === 0 && !blocked && !gone) {
+    return {
+      invoked, request: { mediaType }, observedPipelineStage: "episode",
+      sourceResponseArchetype: "source_json_episode_unresolved",
+      sourceResponseProofAuthority: false,
+      stages: {
+        search: { attempted: true, status: 200, matches: 1 },
+        detail: { attempted: true, found: true },
+        episode: { attempted: true, found: false },
       },
     };
   }
