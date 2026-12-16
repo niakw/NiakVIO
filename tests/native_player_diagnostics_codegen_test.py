@@ -116,7 +116,12 @@ assert "device.pressKeyCode(android.view.KeyEvent.KEYCODE_CAPTIONS)" in tv
 assert "device.pressDPadCenter()" not in tv
 assert 'clickTvControlSameLabel(device, label, button, "audio")' in tv
 assert 'clickTvControlSameLabel(device, controlLabel, button, "subtitle")' in tv
-assert 'if (titleVisible) device.pressBack()' in tv
+# The official player BACK event dismisses Compose audio overlay asynchronously.
+# Verify the real UI has settled before sending CAPTIONS to its player route.
+assert 'if (titleVisible) {' in tv
+assert 'val backSent = device.pressBack()' in tv
+assert 'Until.gone(By.text(audioTitle)), 2200L' in tv
+assert 'FIELD_NATIVE_TV_TRACK_TRANSITION from=audio to=subtitle' in tv
 assert 'if (overlayConfirmed) device.pressBack()' in tv
 assert 'val subtitleOverlayTitle = context.getString(R.string.subtitle_dialog_title)' in tv
 assert 'if (device.wait(Until.findObject(By.text(subtitleOverlayTitle)), 1200L) == null)' in tv
