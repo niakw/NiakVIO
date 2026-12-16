@@ -112,7 +112,20 @@ reject(lambda x: x["runs"].append({
 }))
 reject(lambda x: x["runs"][0].__setitem__("runId", True))
 reject(lambda x: x["runs"][0].__setitem__("sourceSha", "f" * 40 + "a"))
-reject(lambda x: x["runs"][0].__setitem__("sourceSha", x["eventHeadSha"]))
+# Direct-HEAD official TV replays are admissible only as an *untrusted*
+# request. attest_run() still requires immutable GitHub run/resolve/artifact
+# provenance before any Brain import. Rejecting sourceSha==eventHeadSha here
+# silently dropped the first real Neko Dr. STONE reader result.
+direct = copy.deepcopy(request)
+direct["eventHeadSha"] = direct["runs"][0]["sourceSha"]
+assert len(mod.validate_request(direct)) == len(rows)
+assert direct["runs"][0]["sourceSha"] == direct["eventHeadSha"]
+assert "selected, reason = selected_source(run, jobs, log, event_head)" in (
+    ROOT / "scripts/recover_native_source_positive_feedback.py"
+).read_text(encoding="utf-8")
+assert 'require(selected == row["sourceSha"]' in (
+    ROOT / "scripts/recover_native_source_positive_feedback.py"
+).read_text(encoding="utf-8")
 reject(lambda x: x["runs"][0].__setitem__("provider", "wrong/provider"))
 reject(lambda x: x["runs"][0].__setitem__("fixture", "http://secret.invalid"))
 reject(lambda x: x["runs"][0].__setitem__("fixture", ""))
