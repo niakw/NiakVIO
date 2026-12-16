@@ -987,6 +987,39 @@ function memoryAppliesToParent(row, candidate) {
 }
 
 
+/* NIAKVIO_EXACT_PARENT_PLAYER_FRONTIER_HYPOTHESIS_V1
+   The current published source may still yield zero streams even though an
+   independently executed Brain child reached a successful HTML player. Use
+   exact-parent diagnostic telemetry to rotate the NEXT sandbox hypothesis.
+   Child discovery is not playback, correct-work identity, or publication
+   evidence; do not infer a playable stream from a 2xx or source URL. */
+function exactParentPlayerFrontierHypothesis(providerId, candidate, memoryRows) {
+  const parent = stringValue(candidate.parentArtifactSha256).toLowerCase();
+  const authority = stringValue(candidate.parentAuthority).toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(parent)
+      || !["published-exact-current-bytes", "published-exact-current-candidate"].includes(authority)) return false;
+  return memoryRows.some((row) => {
+    if (stringValue(row.providerId).toLowerCase() !== providerId
+        || stringValue(row.parentArtifactSha256).toLowerCase() !== parent
+        || row.executionObserved !== true || row.causalExerciseObserved !== true
+        || stringValue(row.lastOutcome).toLowerCase() !== "exploration_progress_nonpublishable"
+        || canonicalFailureClass(row.failureClass) !== "unknown_failure") return false;
+    const summary = asRecord(row.networkExecutionSummary);
+    const execution = asRecord(row.lastExecutionEvidence);
+    return stringValue(summary.deepestStage).toLowerCase() === "player"
+      && finiteNumber(summary.successfulPlayerResponseCount, 0) > 0
+      && stringArray(summary.playerResponseKinds).includes("html")
+      && stringValue(execution.explorationReason).includes("provider-frontier:player")
+      && Number.isInteger(execution.identityContradictionsBefore)
+      && execution.identityContradictionsBefore === 0
+      && Number.isInteger(execution.identityContradictionsAfter)
+      && execution.identityContradictionsAfter === 0
+      && execution.streamsReturnedBefore === 0
+      && execution.streamsReturnedAfter === 0
+      && execution.streamsPlayableAfter === 0;
+  });
+}
+
 function executionOutcomeIdentityFrontier(providerId, candidate, memoryRows) {
   const provider = stringValue(providerId).toLowerCase();
   const candidates = [];
@@ -1097,6 +1130,22 @@ function buildPlan(item) {
     // changing a presentation field that classifyFailure will ignore.
     evidence.failureClass = learningCausalFailureClass;
     evidence.forcedFailureClass = learningCausalFailureClass;
+  }
+  // A real explored child crossed from episode/search to a 2xx HTML reader,
+  // while the published parent still yielded zero streams. The old unknown
+  // failure repeatedly selected traversal, never the missing terminal method.
+  // This is a one-shot, exact-provider/parent sandbox hypothesis only; no
+  // repair, media, identity, or publication authority is transferred.
+  const sourcePlayerFrontierHypothesisReady = Boolean(
+    explorationMode && !learningCausalFailureApplied
+    && ["unknown_failure", "route_proven_gap", "search_gap", "chain_terminal_gap"].includes(derivedFailureClass)
+    && stringValue(result.status).toLowerCase() === "no_streams"
+    && exactParentPlayerFrontierHypothesis(providerId, candidate, negativeMemory)
+  );
+  if (sourcePlayerFrontierHypothesisReady) {
+    evidence.failureClass = "media_extraction_gap";
+    evidence.forcedFailureClass = "media_extraction_gap";
+    evidence.observedPipelineStage = "player";
   }
   const rawResultEvidence = asRecord(result.evidence);
   const requiredTargetCategories = [...new Set(
@@ -1407,6 +1456,23 @@ function buildPlan(item) {
     exactHtmlTokenSource,
     structuredSearchResponseBinding: structuredSearchTransitionGapEligible,
   };
+  // Cross-origin script observations have no provider-owned script authority.
+  // Try ONE existing safe, provider-owned document request miner rather than
+  // repeatedly using generic traversal or blindly downloading foreign JS.
+  const sourcePlayerFrontierCandidate = sourcePlayerFrontierHypothesisReady
+    ? postExhaustionStrategyHint(
+        "media_extraction_gap", negativeMemory.filter((row) => (
+          stringValue(row.providerId).toLowerCase() === providerId
+          && memoryAppliesToParent(row, candidate)
+        )), rotateEvery, "document_request_contract_mining_v2",
+        sourceEligibility, attemptMemory.filter((row) => (
+          stringValue(row.providerId).toLowerCase() === providerId
+          && memoryAppliesToParent(row, candidate)
+        )),
+      )
+    : { profile: "", method: "", index: -1 };
+  const sourcePlayerFrontierHint = sourcePlayerFrontierCandidate.profile === "document_request_contract_mining_v2"
+    ? sourcePlayerFrontierCandidate : { profile: "", method: "", index: -1 };
   const postExhaustionCandidateProfiles = postExhaustionCandidates(evidence.failureClass)
     .map((row) => stringValue(row.profile))
     .filter((profile) => profile && (profile !== "html_class_token_exact_v1" || exactHtmlTokenSource));
@@ -1773,6 +1839,8 @@ function buildPlan(item) {
           ? crossWaveCausalHint
         : learningPreferredStrategySelectedEarly
           ? earlyLearningHint
+          : sourcePlayerFrontierHint.profile
+            ? sourcePlayerFrontierHint
           : immediateCausalMethodHint.profile
             ? immediateCausalMethodHint
             : (explorationMode && experimentExhausted && !preEscalationLlmExecutable
@@ -2081,6 +2149,11 @@ function buildPlan(item) {
     executionOutcomeStrategySelected,
     learningCausalFailureRequested: learningCausalFailureClass,
     learningCausalFailureApplied,
+    sourcePlayerFrontierHypothesisReady,
+    sourcePlayerFrontierProfileSelected: (
+      sourcePlayerFrontierHypothesisReady
+      && postExhaustionHint.profile === "document_request_contract_mining_v2"
+    ),
     repairScope: effectiveRepairTarget.scope,
     repairType: effectiveRepairTarget.repairType,
     repairEngine: effectiveRepairTarget.engine,
