@@ -14,7 +14,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = "NIAKVIO_PROVIDER_NATIVE_PLAYER_HEDGE_V27"
 ANIME_JSON_FAMILY_MARKER = "NIAKVIO_CATALOGUE_JSON_SEASONS_SOURCE_FAMILY_V1"
-# Additional causal signatures are only source-owned generic Core/ProviderBase
+# Family oracle only, not a Brain-generated production repair. These source-
+# positive fixtures are already attested by official TV runs. New source-owned
+# metadata generator bytes must be rematerialized and tested in ISOLATION,
+# without making those source positives into identity or publication proof.
+SOURCE_EPISODE_ORACLES = {
+    "NIAKVIO_NEKO_SOURCE_EPLISTER_COORDINATE_V4": (
+        "neko-sama", "dr-stone-2019-s01e01",
+    ),
+    "NIAKVIO_KURAGE_SOURCE_COORDINATE_V2": (
+        "kurage", "black-clover-2017-s01e01",
+    ),
+}
+def validate_source_episode_oracle_scope(
+    marker: str, provider: str, fixture: str, current_source: str,
+) -> None:
+    if marker not in SOURCE_EPISODE_ORACLES:
+        return
+    if (provider, fixture) != SOURCE_EPISODE_ORACLES[marker]:
+        raise ValueError("source-episode oracle must use attested exact provider/fixture")
+    if marker in current_source:
+        raise ValueError("source-episode oracle already present in published parent")
+
+# Additional causal signatures are source-owned bounded family or Core/ProviderBase
 # mechanisms. The caller cannot substitute provider-specific executable code.
 REQUIRED_MARKERS = {
     "",
@@ -24,6 +46,7 @@ REQUIRED_MARKERS = {
     "NIAKVIO_PROVIDER_NATIVE_HLS_ROOT_RECEIPT_V30",
     "NIAKVIO_PROVIDER_NATIVE_HLS_RECEIPT_DEDUPE_V31",
     ANIME_JSON_FAMILY_MARKER,
+    *SOURCE_EPISODE_ORACLES.keys(),
 }
 
 
@@ -877,6 +900,10 @@ def main() -> None:
     if os.environ.get("NUVIO_PROVIDER_V3_CONTEXT") != "workspace":
         raise ValueError("candidate requires ephemeral workspace materialization")
     baseline_sha = sha256(local_js)
+    validate_source_episode_oracle_scope(
+        required_marker, provider, args.target_fixture,
+        local_js.read_text(encoding="utf-8"),
+    )
     if required_marker == ANIME_JSON_FAMILY_MARKER and args.brain_experiment_json.strip():
         raise ValueError("source-owned JSON family may not accept a Brain experiment payload")
     if args.brain_experiment_json.strip():
