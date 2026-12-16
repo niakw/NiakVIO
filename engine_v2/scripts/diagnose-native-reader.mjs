@@ -1186,8 +1186,12 @@ const capabilityRows = brainReaderRows.filter((row) => row.routeMode === 'capabi
 const failures = declaredRows.filter(isReaderFailure);
 const providerEligibleFailures = failures.filter((row) => row.providerMutationEligible);
 const harnessObservationFailures = failures.filter((row) => row.failureDomain === 'harness_observation');
+// An incomplete media-format, subtitle or duration witness is *unresolved
+// evidence*, not proof that the official NuvioTV client crashed. Keep the
+// total native reader failure count intact and publication fail-closed.
+const unresolvedMediaFailures = failures.filter((row) => row.failureDomain === 'unresolved_media');
 const clientRuntimeFailures = [
-  ...failures.filter((row) => !row.providerMutationEligible && row.failureDomain !== 'harness_observation'),
+  ...failures.filter((row) => row.failureDomain === 'client_runtime'),
   ...runtimeSentinelObservations,
 ];
 const declaredHealthy = declaredRows.filter((row) => !isReaderFailure(row));
@@ -1648,6 +1652,7 @@ function ensureProviderOutcome(provider) {
     providerMap.set(key, {
       provider: key, observed: 0, healthy: 0, failures: 0,
       providerEligibleFailures: 0, clientRuntimeFailures: 0, harnessObservationFailures: 0,
+      unresolvedMediaFailures: 0,
       extractionExecutions: 0, extractionHealthy: 0, extractionFailures: 0,
       capabilityProbes: 0, capabilityHealthy: 0, capabilityFailures: 0,
       loadFailures: 0, loadFailureClasses: {}, nativeExecutionTimeouts: 0,
@@ -1672,7 +1677,8 @@ for (const row of playerObservations) {
     current.failures += 1;
     if (row.providerMutationEligible) current.providerEligibleFailures += 1;
     else if (row.failureDomain === 'harness_observation') current.harnessObservationFailures += 1;
-    else current.clientRuntimeFailures += 1;
+    else if (row.failureDomain === 'client_runtime') current.clientRuntimeFailures += 1;
+    else current.unresolvedMediaFailures += 1;
     current.failureClasses[row.failureClass] = Number(current.failureClasses[row.failureClass] || 0) + 1;
   }
 }
@@ -1744,6 +1750,7 @@ const providerOutcomes = [...providerMap.values()].map((row) => ({
   providerEligibleFailures: row.providerEligibleFailures,
   clientRuntimeFailures: row.clientRuntimeFailures,
   harnessObservationFailures: row.harnessObservationFailures,
+  unresolvedMediaFailures: row.unresolvedMediaFailures,
   extractionExecutions: row.extractionExecutions,
   extractionHealthy: row.extractionHealthy,
   extractionFailures: row.extractionFailures,
@@ -1802,6 +1809,7 @@ const payload = {
   providerEligibleReaderFailures: providerEligibleFailures.length,
   clientRuntimeReaderFailures: clientRuntimeFailures.length,
   harnessObservationReaderFailures: harnessObservationFailures.length,
+  unresolvedMediaReaderFailures: unresolvedMediaFailures.length,
   extractionResultObserved: enabledDeclaredResults.length,
   extractionHealthy: extractionHealthy.length,
   extractionFailures: extractionFailures.length,
@@ -1927,7 +1935,8 @@ console.log(
   `declared=${payload.readerDeclaredObserved} healthy=${payload.readerHealthy} failures=${payload.readerFailures} ` +
   `provider_eligible_failures=${payload.providerEligibleReaderFailures} extraction_failures=${payload.extractionFailures} ` +
   `provider_extraction_failures=${payload.providerExtractionFailures} native_transport_ambiguity=${payload.nativeTransportAmbiguityObserved} systemic_extraction_failures=${payload.clientRuntimeExtractionFailures} ` +
-  `client_runtime_failures=${payload.clientRuntimeReaderFailures} runtime_sentinels=${payload.runtimeErrorSentinelObserved} ` +
+  `client_runtime_failures=${payload.clientRuntimeReaderFailures} unresolved_media_failures=${payload.unresolvedMediaReaderFailures} ` +
+  `harness_observation_failures=${payload.harnessObservationReaderFailures} runtime_sentinels=${payload.runtimeErrorSentinelObserved} ` +
   `cross_client_provider_groups=${payload.crossClientProviderFailureGroups} ` +
   `provider_load_failures=${payload.providerLoadActionableFailures} app_selection_failures=${payload.appSelectionFailures} quickjs_unverified=${payload.quickJsUnverifiedObserved} quickjs_promise_controls=${quickJsPromiseControls.length} capability_probes=${payload.capabilityProbeObserved} ` +
   `capability_probe_healthy=${payload.capabilityProbeHealthy} capability_probe_failures=${payload.capabilityProbeFailures} ` +

@@ -7,6 +7,8 @@ on:
     paths:
       - 'scripts/native_cross_provider_visual_pair.py'
       - 'tests/native_cross_provider_visual_pair_test.py'
+      - 'engine_v2/scripts/diagnose-native-reader.mjs'
+      - 'engine_v2/tests/native-reader-diagnosis.test.mjs'
       - '.github/workflows/native-oppenheimer-cross-provider-replay.yml'
 
 permissions:
@@ -90,6 +92,40 @@ jobs:
                 "independent_media_hosts=true native_duration_gap_ms=42 "
                 "timing_offset_visual_shape=true movie_identity_certified=false "
                 "brain_repair_authority=false")
+          PY
+      - name: Replay original Purstream TV subtitle debt through fixed Brain attribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          node engine_v2/tests/native-reader-diagnosis.test.mjs
+          unzip -p .archive/purstream.zip tv-native-corpus-oppenheimer-2023.log > .archive/purstream-native.log
+          NIAKVIO_BRAIN_NONBLOCKING=1 node engine_v2/scripts/diagnose-native-reader.mjs \
+            --output .archive/purstream-brain.json .archive/purstream-native.log
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          row=json.loads(Path('.archive/purstream-brain.json').read_text(encoding='utf-8'))
+          observations=[item for item in row.get('observations',[])
+                        if item.get('provider')=='purstream' and item.get('fixture')=='oppenheimer-2023'
+                        and item.get('observationLayer')=='player']
+          assert len(observations)==1, observations
+          assert observations[0]['failureClass']=='playback_subtitle_tracks_unverified',observations
+          assert observations[0]['failureDomain']=='unresolved_media',observations
+          assert observations[0]['providerMutationEligible'] is False
+          assert row['clientRuntimeReaderFailures']==0,row['clientRuntimeReaderFailures']
+          assert row['unresolvedMediaReaderFailures']==1,row['unresolvedMediaReaderFailures']
+          assert row['nativeIdentityJoinComplete']==0
+          assert row['readerFailures']>=1
+          assert row['policy']['productionWritesAllowed'] is False
+          assert row['policy']['providerLoadJsMutationAllowed'] is False
+          provider=next(x for x in row['providerOutcomes'] if x['provider']=='purstream')
+          assert provider['unresolvedMediaFailures']==1,provider
+          assert provider['clientRuntimeFailures']==0,provider
+          assert provider['providerEligibleFailures']==0,provider
+          print('FIELD_NATIVE_PURSTREAM_REAL_ATTRIBUTION '
+                'media3_subtitle_ui_unobserved=true unresolved_media=1 '
+                'client_runtime_failures=0 provider_mutation=false '
+                'identity_certified=false acceptance_remains_blocked=true')
           PY
       - name: Persist sanitized diagnosis only, never pixels or signed media links
         if: always()

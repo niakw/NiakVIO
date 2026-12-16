@@ -360,7 +360,45 @@ try {
   assert.equal(topology.readerHealthy, 0);
   assert.equal(topology.providerEligibleReaderFailures, 2);
   assert.equal(topology.harnessObservationReaderFailures, 1);
+  assert.equal(topology.unresolvedMediaReaderFailures, 0);
   assert.equal(topology.policy.productionWritesAllowed, false);
+
+  // The actual Purstream/Oppenheimer failure family has Media3 subtitle
+  // tracks while the integrated TV UI observer returns -1 (not observed).
+  // This is a missing acceptance witness, NOT a client runtime crash, and
+  // it must remain a blocking reader failure with zero provider authority.
+  const subtitleLog = path.join(tmp, 'tv-subtitle-unobserved.log');
+  const subtitleOutput = path.join(tmp, 'tv-subtitle-unobserved.json');
+  const missingSubtitle = common.flatMap((line) => {
+    if (line.startsWith('FIELD_NATIVE_PLAYER client=tv')
+        && line.includes(`provider64=${b64('PURSTREAM')}`)) {
+      return [
+        line + ' subtitle_track_count=-1',
+        `FIELD_NATIVE_TRANSPORT client=tv fixture=sinners-2025 provider64=${b64('PURSTREAM')} request_type=movie route_mode=declared index=0 state=ok kind=hls status=200 extm3u=true hls_child_kind=media hls_chain_reason=media_playlist_child audio_track_count=1 subtitle_track_count=2 subtitle_track_languages64=${b64('en,fr')}`,
+      ];
+    }
+    return [line];
+  });
+  fs.writeFileSync(subtitleLog, missingSubtitle.join('\\n')+'\\n');
+  const subtitleRun = spawnSync(process.execPath, [
+    script, '--output', subtitleOutput, subtitleLog,
+  ], {cwd:root,encoding:'utf8',env:{...process.env,NIAKVIO_BRAIN_NONBLOCKING:'1'}});
+  assert.equal(subtitleRun.status, 0, subtitleRun.stderr+subtitleRun.stdout);
+  const subtitle = JSON.parse(fs.readFileSync(subtitleOutput,'utf8'));
+  const subtitleRow = subtitle.observations.find(row =>
+    row.provider==='purstream' && row.observationLayer==='player');
+  assert.equal(subtitleRow.failureClass,'playback_subtitle_tracks_unverified');
+  assert.equal(subtitleRow.failureDomain,'unresolved_media');
+  assert.equal(subtitleRow.providerMutationEligible,false);
+  assert.equal(subtitle.unresolvedMediaReaderFailures,1);
+  assert.equal(subtitle.clientRuntimeReaderFailures,0);
+  assert.equal(subtitle.readerFailures,3);
+  assert.equal(subtitle.nativeIdentityJoinComplete,0);
+  assert.equal(subtitle.providerOutcomes.find(row=>row.provider==='purstream')
+    .unresolvedMediaFailures,1);
+  assert.match(subtitleRun.stdout,/unresolved_media_failures=1/);
+  assert.equal(subtitle.policy.productionWritesAllowed,false);
+  assert.equal(subtitle.policy.providerLoadJsMutationAllowed,false);
 
   // Multiple evidence files can contain the same client/fixture/provider/index.
   // Never let one run's HLS expectations contaminate another run's player row.
