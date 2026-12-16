@@ -619,7 +619,7 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
     # stream, explicitly timed-out official player and missing source identity.
     # The *native reader* failure must precede URL/identity investigation.
     unknown_timeout = {**original_source, "rows": [{**positive_source,
-        "status": "unknown", "reason": "insufficient_identity_metadata"}]}
+        "status": "unknown", "reason": "insufficient_identity_metadata", "catalogueIdVerified": False}]}
     join_sidecar.write_text(json.dumps(unknown_timeout), encoding="utf-8")
     timeout_events = [event.replace(
         "state=ready engine=exoplayer production_surface=true diagnostic_played=true",
