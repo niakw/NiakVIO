@@ -62,6 +62,14 @@ assert audio.count("device.pressBack()") == 1
 assert "if (titleVisible) {" in audio
 assert "val backSent = device.pressBack()" in audio
 assert "device.wait(Until.gone(By.text(audioTitle)), 2200L)" in audio
+assert "if (!dismissed && device.hasObject(By.text(audioTitle)))" in audio
+assert "escapeSent = device.pressKeyCode(android.view.KeyEvent.KEYCODE_ESCAPE)" in audio
+assert "device.wait(Until.gone(By.text(audioTitle)), 1800L)" in audio
+assert audio.index("val backSent = device.pressBack()") < audio.index("var dismissed = device.wait")
+assert audio.index("var dismissed = device.wait") < audio.index("escapeSent = device.pressKeyCode")
+# A false key-injection result MUST NOT skip checking the actual UI transition.
+assert "val dismissed = backSent &&" not in audio
+assert "audio_dismissed=${dismissed}" in audio
 assert "device.waitForIdle()" in audio
 assert "FIELD_NATIVE_TV_TRACK_TRANSITION from=audio to=subtitle" in audio
 assert audio.index("val backSent = device.pressBack()") < audio.index("Until.gone(By.text(audioTitle))") < audio.index("TvAudioTrackProbe(\n                if (titleVisible)")
@@ -93,7 +101,14 @@ assert "private fun tvClickableLanguageCard(" in tv
 assert "candidate.isClickable" in tv
 assert "candidate.parent" in tv
 assert "card.click()" in subtitle
-assert "sourceNodes = if (languageSelected)" in subtitle
+assert "val sourceCandidates = if (" in subtitle
+assert "clickSucceeded && device.hasObject(By.text(subtitleOverlayTitle))" in subtitle
+assert "device.wait(Until.hasObject(By.text(builtIn)), 900L)" in subtitle
+assert "val sourceNodes = if (languageSelected) sourceCandidates else emptyList()" in subtitle
+assert "candidate_source_rows=${sourceCandidates.size.coerceAtMost(128)}" in subtitle
+assert subtitle.index("val sourceCandidates = if (") < subtitle.index("val sourceNodes = if (languageSelected)")
+# Unselected/mismatched UI candidates remain non-authoritative.
+assert "confirmedSourceRows += sourceCandidates.size" not in subtitle
 assert "runCatching { it.isSelected }" in subtitle
 assert "requestedLanguages = visibleLanguages.map { it.first }.distinct().take(6)" in subtitle
 assert "FIELD_NATIVE_TV_SUBTITLE_LANGUAGE_ACTIVATION index=" in subtitle
