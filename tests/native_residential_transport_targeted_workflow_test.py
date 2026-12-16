@@ -513,4 +513,37 @@ with tempfile.TemporaryDirectory() as td:
     for secret in ("NEVER_LOG","private.example","token=","https://"):
         assert secret not in malformed.stderr+malformed.stdout,secret
 
+# The two new source-positive episode-identity family oracles must remain
+# isolated single-provider/single-fixture TV replays. A valid marker in the
+# already published parent would be an exact-repeat, not an experiment.
+import importlib.util
+spec = importlib.util.spec_from_file_location(
+    "native_candidate_exact_scope", ROOT / "scripts/prepare_native_candidate_remat.py")
+assert spec and spec.loader
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+for marker, provider_id, source_work in (
+    ("NIAKVIO_NEKO_SOURCE_EPLISTER_COORDINATE_V4", "neko-sama", "dr-stone-2019-s01e01"),
+    ("NIAKVIO_KURAGE_SOURCE_COORDINATE_V2", "kurage", "black-clover-2017-s01e01"),
+):
+    assert marker in helper and marker in workflow
+    assert "source_episode_oracles[candidate_marker]" in workflow
+    mod.validate_source_episode_oracle_scope(marker, provider_id, source_work, "published-old-v1")
+    for other_provider, other_work, baseline in (
+        ("wrong-provider", source_work, "published-old-v1"),
+        (provider_id, "wrong-episode", "published-old-v1"),
+        (provider_id, source_work, "header " + marker),
+    ):
+        try:
+            mod.validate_source_episode_oracle_scope(
+                marker, other_provider, other_work, baseline)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unscoped or repeated native source-episode oracle accepted")
+assert "not candidate_rematerialize or brain_candidate_experiment" in workflow
+assert "source-episode oracle requires exact previous-native-positive work" in workflow
+print("FIELD_NATIVE_SOURCE_EPISODE_ORACLE_BOUNDARY "
+      "families=2 wrong_provider_fixture_or_repeated_bytes_rejected=true "
+      "isolated_tv=true published_media_certifications=0")
 print("native targeted residential transport workflow contract passed")
