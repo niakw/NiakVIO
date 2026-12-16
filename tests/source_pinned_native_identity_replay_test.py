@@ -36,41 +36,71 @@ if str(status.get("runId"))!=str(trigger.get("sourceCensusRunId")):
     sys.exit(0)
 
 plan=mod.compile_targets(status,source,trigger,overrides,raw_path)
-expected={
-    ("french-manga","anime"):"health-anime-95479-s1e1",
-    ("kurage","anime"):"health-anime-1429-s1e1",
-    ("purstream","movie"):"health-movie-157336",
-    ("purstream","tv"):"health-tv-1396-s1e1",
-    ("papadustream","anime"):"health-anime-95479-s1e1",
-    ("papadustream","movie"):"health-movie-157336",
+# Independent source/fixture oracle: this test must validate the *current*
+# explicitly pinned Census, not assume a December 9 six-task cohort forever.
+# A fresh Black Clover/Kurage positive is not permission to replay unrelated
+# historical Papadustream/Purstream lanes.
+requested = {
+    (mod.cid(row.get("provider")), mod.cid(row.get("lane")))
+    for row in trigger.get("targetTasks") or []
+    if isinstance(row, dict)
 }
-actual={(r["provider"],r["lane"]):r["fixture"] for r in plan["tasks"]}
-assert actual==expected,(actual,expected)
-assert plan["taskCount"]==6 and plan["providerCount"]==4
+assert requested and len(requested) == len(trigger["targetTasks"])
+observed = {
+    (mod.cid(row.get("provider_id")), mod.cid(row.get("semantic_type"))): row
+    for row in source.get("rows") or []
+    if isinstance(row, dict)
+    and row.get("status") == "playable_unverified"
+    and type(row.get("playable")) is int and row["playable"] > 0
+    and row.get("identity_safe") is True
+    and row.get("contradictions") == 0 and row.get("verified") == 0
+}
+expected = {}
+for pair in requested:
+    assert pair in observed, ("missing fresh, safe source-positive", pair)
+    row = observed[pair]
+    samples = [
+        sample["fixture"]
+        for sample in row.get("samples") or []
+        if isinstance(sample, dict) and isinstance(sample.get("fixture"), dict)
+        and sample.get("status") == "playable_unverified"
+        and type(sample.get("playable")) is int and sample["playable"] > 0
+        and sample.get("contradictions") == 0
+    ]
+    assert len(samples) == 1
+    assert mod.identity(row.get("fixture") or {}) == mod.identity(samples[0])
+    expected[pair] = mod.fixture_slug(samples[0], mod.all_fixtures())
+actual = {(row["provider"], row["lane"]): row["fixture"] for row in plan["tasks"]}
+assert actual == expected, (actual, expected)
+assert plan["taskCount"] == len(expected)
+assert plan["providerCount"] == len({p for p, _lane in expected})
 
-# The first (already dispatched) native cohort and this nonoverlapping cohort
-# cover ALL eleven real source media-positive identity debt lanes. They cannot
-# accidentally replay a prior provider/lane and count it as wider coverage.
-first_cohort={
-    ("nakios","movie"),("movix-fr","movie"),("zone-streaming","tv"),
-    ("neko-sama","anime"),("papadustream","tv"),
+# All task members must remain within the current provider/identity family;
+# the historical 11-lane/6-task source is no longer an executable entitlement.
+state_rows = {
+    mod.cid(row.get("provider")): row
+    for row in status.get("providers") or [] if isinstance(row, dict)
 }
-positive_rows={
-    str(row["provider"]).strip().casefold().replace("_","-"):row
-    for row in status.get("providers") or [] if isinstance(row,dict)
+fresh = {mod.cid(value) for value in (status.get("mediaEvidence") or {}).get("mediaPositiveFreshProviders") or []}
+families = mod.identity_proof_families(
+    list(state_rows.values()), overrides.get("provider_patches") or {},
+    overrides.get("provider_capabilities") or {}, set(), fresh,
+)
+eligible = {
+    (task["provider"], task["lane"])
+    for family in families for task in family["tasks"]
 }
-fresh=set((status.get("mediaEvidence") or {}).get("mediaPositiveFreshProviders") or [])
-all_pending={
-    (p,task["lane"])
-    for family in mod.identity_proof_families(
-        list(positive_rows.values()),overrides.get("provider_patches") or {},
-        overrides.get("provider_capabilities") or {},set(),fresh)
-    for task in family["tasks"]
-    for p in (task["provider"],)
-}
-assert set(actual).isdisjoint(first_cohort)
-assert set(actual)|first_cohort==all_pending,(set(actual)|first_cohort,all_pending)
-assert len(all_pending)==11 and len({p for p,_ in all_pending})==8
+assert requested <= eligible, (requested, eligible)
+assert requested <= set(observed), (requested, set(observed))
+# When every fresh safe positive has an identity-pending lane, our bounded
+# request should cover it; a smaller operator-selected cohort stays allowed.
+fresh_positive = set(observed) & eligible
+assert requested <= fresh_positive
+if str(status.get("runId")) == "49902354132":
+    assert requested == {("kurage", "anime")}, requested
+    assert fresh_positive == {("kurage", "anime")}, fresh_positive
+    assert expected[("kurage", "anime")] == "black-clover-2017-s01e01"
+
 assert plan["nativeDecodedCount"] is None
 assert plan["proofAuthority"] is False
 assert plan["publicationAuthority"] is False
@@ -87,22 +117,34 @@ for p,l in (("castle","movie"),("wookafr","tv"),("nakios","tv")):
 assert_refused(state={**status,"runId":"999999999"})
 assert_refused(state={**status,"mediaEvidence":{
     **status["mediaEvidence"],"mediaPositiveFreshProviders":["castle"]}})
-for bad_status in ("wrong_content","no_streams","playable_verified"):
-    cloned=copy.deepcopy(source)
-    raw=next(x for x in cloned["rows"] if x.get("provider_id")=="purstream"
-             and x.get("semantic_type")=="movie")
-    raw["status"]=bad_status
+witness = next(iter(requested))
+witness_provider, witness_lane = witness
+def source_witness(payload):
+    matches = [
+        row for row in payload["rows"]
+        if mod.cid(row.get("provider_id")) == witness_provider
+        and mod.cid(row.get("semantic_type")) == witness_lane
+        and row.get("status") == "playable_unverified"
+    ]
+    assert len(matches) == 1, (witness, len(matches))
+    return matches[0]
+
+for bad_status in ("wrong_content", "no_streams", "playable_verified"):
+    cloned = copy.deepcopy(source)
+    source_witness(cloned)["status"] = bad_status
     assert_refused(raw=cloned)
-for field,value in (("title","Wrong movie"),("tmdbId","0")):
-    cloned=copy.deepcopy(source)
-    raw=next(x for x in cloned["rows"] if x.get("provider_id")=="purstream"
-             and x.get("semantic_type")=="movie")
-    raw["samples"][0]["fixture"][field]=value
+for field, value in (("title", "Wrong film or episode"), ("tmdbId", "0")):
+    cloned = copy.deepcopy(source)
+    source_witness(cloned)["samples"][0]["fixture"][field] = value
     assert_refused(raw=cloned)
-cloned=copy.deepcopy(source)
-raw=next(x for x in cloned["rows"] if x.get("provider_id")=="purstream"
-         and x.get("semantic_type")=="movie")
-raw["samples"][0]["status"]="no_streams"
+cloned = copy.deepcopy(source)
+source_witness(cloned)["samples"][0]["status"] = "no_streams"
+assert_refused(raw=cloned)
+cloned = copy.deepcopy(source)
+source_witness(cloned)["identity_safe"] = False
+assert_refused(raw=cloned)
+cloned = copy.deepcopy(source)
+source_witness(cloned)["contradictions"] = 1
 assert_refused(raw=cloned)
 
 with tempfile.TemporaryDirectory() as td:
@@ -138,6 +180,6 @@ assert 'if event == "push" and not str(os.environ.get("INPUT_SOURCE_SHA") or "")
 assert "inputs.target_providers || 'all'" in native
 assert "inputs.target_fixture || 'all'" in native
 print("FIELD_SOURCE_PINNED_NATIVE_IDENTITY_TEST_OK"
-      " source_real=true providers=4 tasks=6 lanes=3"
-      " missing_slug_resolved=true forged_or_stale_rejected=true"
-      " native_certifications=0")
+      f" source_real=true providers={plan['providerCount']} tasks={plan['taskCount']}"
+      f" lanes={len({lane for _provider, lane in requested})}"
+      " forged_or_stale_rejected=true native_certifications=0")
