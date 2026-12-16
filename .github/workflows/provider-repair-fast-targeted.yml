@@ -11,6 +11,11 @@ on:
       - tests/provider_current_scope_authority_test.py
       - scripts/run_provider_repair_pipeline_v6.py
       - scripts/run_provider_repair_fast_targeted_v1.py
+      - scripts/recover_provider_route_batch_failsoft.py
+      - scripts/run_provider_brain_repair.py
+      - scripts/brain_repair_runtime.py
+      - tests/brain_source_qualified_audit_handoff_test.py
+      - .github/workflows/provider-repair-fast-targeted.yml
       - scripts/select_proven_wings_family_candidate_v1.py
       - scripts/select_proven_anime_json_family_candidate_v1.py
       - tests/provider_anime_json_family_candidate_selection_test.py
@@ -45,6 +50,13 @@ on:
 
 permissions:
   contents: read
+
+# Concurrent pushes otherwise launch overlapping stale 24/44-source matrices,
+# multiply network/WAF load and risk retaining obsolete evidence. Only the exact
+# newest source generation may own the current repair frontier.
+concurrency:
+  group: niakvio-audit-44-source-frontier
+  cancel-in-progress: true
 
 env:
   NIAKVIO_ROUTE_PROOF_MAX_ATTEMPTS: "3"
