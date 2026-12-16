@@ -4040,6 +4040,90 @@
       },
       "routeData": [
         {
+          "route": "/meta/series/tt12343534.json",
+          "origin": "https://v3-cinemeta.strem.io",
+          "role": "detail",
+          "method": "GET",
+          "semanticType": "anime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestIndex": 2,
+          "providerValueCorrelation": false,
+          "externalIdentityCorrelation": false,
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "accept": "application/json, text/plain, */*",
+              "accept-language": "en-US,en;q=0.9",
+              "origin": "https://kurage.live",
+              "referer": "https://kurage.live/",
+              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            }
+          },
+          "requestSpecReusable": true,
+          "requestSpecSubstitutions": [],
+          "requestSpecResidue": [],
+          "proofBodyKind": "none",
+          "proofBodyValues": {},
+          "status": 200,
+          "contentType": "application/json; charset=utf-8",
+          "proofModelVersion": 5,
+          "source": {
+            "kind": "upstream",
+            "sourceId": "aio",
+            "sha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+            "providerUrl": "https://raw.githubusercontent.com/NuvioPlugin/All-in-One-Nuvio/refs/heads/main/providers/kurage.js",
+            "wantedSha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+            "capturedAt": "2026-09-01T19:53:09+00:00",
+            "currentSha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+            "mode": "lkg-current-byte-exact"
+          },
+          "taskStreamCount": 2,
+          "taskRawStreamCount": 2,
+          "taskLastRequestIndex": 4
+        },
+        {
+          "route": "/api/trpc/catalog.anilistInfo,episodes.source,episodes.source?batch=1&input={%220%22:{%22json%22:{%22id%22:113415}}%2C%221%22:{%22json%22:{%22animeId%22:113415%2C%22episode%22:1%2C%22language%22:%22sub%22}}%2C%222%22:{%22json%22:{%22animeId%22:113415%2C%22episode%22:1%2C%22language%22:%22dub%22}}}",
+          "origin": "https://kurage.live",
+          "role": "api",
+          "method": "GET",
+          "semanticType": "anime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestIndex": 4,
+          "providerValueCorrelation": false,
+          "externalIdentityCorrelation": false,
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "accept": "application/json, text/plain, */*",
+              "accept-language": "en-US,en;q=0.9",
+              "origin": "https://kurage.live",
+              "referer": "https://kurage.live/",
+              "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            }
+          },
+          "requestSpecReusable": true,
+          "requestSpecSubstitutions": [],
+          "requestSpecResidue": [],
+          "proofBodyKind": "none",
+          "proofBodyValues": {},
+          "status": 200,
+          "contentType": "application/json",
+          "proofModelVersion": 5,
+          "source": {
+            "kind": "upstream",
+            "sourceId": "aio",
+            "sha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+            "providerUrl": "https://raw.githubusercontent.com/NuvioPlugin/All-in-One-Nuvio/refs/heads/main/providers/kurage.js",
+            "wantedSha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+            "capturedAt": "2026-09-01T19:53:09+00:00",
+            "currentSha256": "668797edb270c5fed931b08e0c92ca6693420041838f3b8ef49e28ddb1e7e463",
+            "mode": "lkg-current-byte-exact"
+          },
+          "taskStreamCount": 2,
+          "taskRawStreamCount": 2,
+          "taskLastRequestIndex": 4
+        },
+        {
           "route": "/meta/series/tt3909224.json",
           "origin": "https://v3-cinemeta.strem.io",
           "role": "detail",
@@ -4125,6 +4209,8 @@
         }
       ],
       "routes": [
+        "/meta/series/tt12343534.json",
+        "/api/trpc/catalog.anilistInfo,episodes.source,episodes.source?batch=1&input={%220%22:{%22json%22:{%22id%22:113415}}%2C%221%22:{%22json%22:{%22animeId%22:113415%2C%22episode%22:1%2C%22language%22:%22sub%22}}%2C%222%22:{%22json%22:{%22animeId%22:113415%2C%22episode%22:1%2C%22language%22:%22dub%22}}}",
         "/meta/series/tt3909224.json",
         "/api/trpc/catalog.anilistInfo,episodes.source,episodes.source?batch=1&input={%220%22:{%22json%22:{%22id%22:20789}}%2C%221%22:{%22json%22:{%22animeId%22:20789%2C%22episode%22:1%2C%22language%22:%22sub%22}}%2C%222%22:{%22json%22:{%22animeId%22:20789%2C%22episode%22:1%2C%22language%22:%22dub%22}}}"
       ]
