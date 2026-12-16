@@ -1,20 +1,18 @@
 {
   "schemaVersion": 1,
-  "requestVersion": 26,
+  "requestVersion": 27,
   "requestedAt": "2026-12-16",
   "targetProviders": [
-    "fexini",
-    "franime",
-    "fullanime",
-    "showbox",
-    "voirserie",
-    "rivestream-ru",
-    "videasy",
-    "anidb",
-    "cinemabz",
-    "emnexmovies"
+    "papadustream",
+    "kurage",
+    "neko-sama",
+    "french-manga",
+    "zone-streaming",
+    "movix-fr",
+    "nakios",
+    "fsharetv"
   ],
   "reuseExistingEvidence": false,
-  "reason": "Retry ONLY previously failed WAF cohort #49885632184, which exited before any provider HTTP/OkHttp probes because GitHub OIDC claims diagnostic returned HTTP 503. Current native OIDC diagnostic now bounded-retried and non-authoritative; real Tailscale OAuth/exit selection/independent public-egress checks remain fail-closed. Separate GitHub WAF failures from residential/browser/OkHttp and actual provider JS; no mutation or green on missing Tailscale attestation.",
-  "cohort": "ten-cross-family-oidc-http503-recovery-with-independent-residential-verification"
+  "reason": "Source-pinned 24-batch #49889781697 proved previously positive Papadustream anime Jujutsu Kaisen S01E01 and tv Breaking Bad S01E01 BOTH now return 0 on same exact fixture. Kurage stayed 2 HLS source-unverified, and Neko-Sama, French-Manga, Zone-Streaming, Movix-FR, Nakios, FshareTV exhibit source/transport/coverage intermittency across exact published bundles. Separate GitHub network, browser/OkHttp, verified real Tailscale residential replay with 8 bounded active providers; no false source mutation or playback certification.",
+  "cohort": "eight-current-media-regression-and-source-owner-families-residential-transport"
 }
