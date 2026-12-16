@@ -205,8 +205,25 @@ jobs:
                                      "NIAKVIO_PROVIDER_NATIVE_BLOCKING_ORIGIN_PRIORITY_EXPERIMENT_V29",
                                      "NIAKVIO_PROVIDER_NATIVE_HLS_ROOT_RECEIPT_V30",
                                      "NIAKVIO_PROVIDER_NATIVE_HLS_RECEIPT_DEDUPE_V31",
-                                     "NIAKVIO_CATALOGUE_JSON_SEASONS_SOURCE_FAMILY_V1"}:
+                                     "NIAKVIO_CATALOGUE_JSON_SEASONS_SOURCE_FAMILY_V1",
+                                     "NIAKVIO_NEKO_SOURCE_EPLISTER_COORDINATE_V4",
+                                     "NIAKVIO_KURAGE_SOURCE_COORDINATE_V2"}:
               raise SystemExit("invalid native candidate source-owned Core marker")
+          # This narrow exception stages a generator-produced source-identity
+          # oracle, NOT a generalized media repair or production publication.
+          # The attested works are one Neko Dr STONE or one Kurage Black Clover
+          # only; the candidate generator verifies source marker absent from
+          # the published baseline and new marker on the isolated changed bytes.
+          source_episode_oracles = {
+              "NIAKVIO_NEKO_SOURCE_EPLISTER_COORDINATE_V4": ("neko-sama", "dr-stone-2019-s01e01"),
+              "NIAKVIO_KURAGE_SOURCE_COORDINATE_V2": ("kurage", "black-clover-2017-s01e01"),
+          }
+          if candidate_marker in source_episode_oracles and (
+              device != "tv" or len(providers) != 1
+              or (providers[0], target_fixture) != source_episode_oracles[candidate_marker]
+              or not candidate_rematerialize or brain_candidate_experiment
+          ):
+              raise SystemExit("source-episode oracle requires exact previous-native-positive work and no injected Brain payload")
           if candidate_marker and not candidate_rematerialize:
               raise SystemExit("candidate marker without isolated candidate materialization")
           if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
