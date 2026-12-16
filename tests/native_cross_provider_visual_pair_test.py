@@ -40,7 +40,8 @@ def png(scene: bool, variant: int) -> bytes:
 
 
 def artifact(root, name: str, sha: str, host: str, variant: int, *,
-             bad_digest=False, candidate=False) -> Path:
+             bad_digest=False, candidate=False, duration=3600.0,
+             source_sha="a" * 40) -> Path:
     p = root / (name + ".zip")
     code_sha = "1" * 64 if bad_digest else sha
     b64 = base64.urlsafe_b64encode(name.encode()).decode().rstrip("=")
@@ -49,14 +50,14 @@ def artifact(root, name: str, sha: str, host: str, variant: int, *,
         f"FIELD_NATIVE_PROVIDER_LOAD_RESULT client=tv fixture={FIXTURE} provider64={b64} metadata_match=true code_sha256={code_sha}",
         f"FIELD_NATIVE_RESULT client=tv fixture={FIXTURE} provider64={b64} count=1",
         f"FIELD_NATIVE_ROW client=tv fixture={FIXTURE} provider64={b64} request_type=tv index=0 host64={host64} stream_sha256={'2'*64}",
-        f"FIELD_NATIVE_PLAYER client=tv fixture={FIXTURE} provider64={b64} request_type=tv index=0 state=ready engine=nuvio-tv-production production_surface=true diagnostic_played=true video_width=1280 video_height=720",
+        f"FIELD_NATIVE_PLAYER client=tv fixture={FIXTURE} provider64={b64} request_type=tv index=0 state=ready engine=nuvio-tv-production production_surface=true diagnostic_played=true video_width=1280 video_height=720 duration_seconds={duration}",
         f"FIELD_NATIVE_SURFACE_FRAME_CAPTURE client=tv fixture={FIXTURE} source=official_player_surface_pixelcopy status=copied during_player=true frames=2",
         f"FIELD_NATIVE_SURFACE_VISIBLE_ARTIFACT client=tv fixture={FIXTURE} state=app_private_pixelcopy_pair",
         "FIELD_NATIVE_CANDIDATE_RUNTIME_BYTE_CHECK client=tv" if candidate else "",
     ])
     sidecar = {
         "schemaVersion": 1, "authority": "current-byte-provider-identity-sidecar",
-        "provider": name, "fixture": FIXTURE, "sourceNiakvioSha": "a" * 40,
+        "provider": name, "fixture": FIXTURE, "sourceNiakvioSha": source_sha,
         "providerArtifactSha256": sha,
         "proofAuthority": False, "publicationAuthority": False,
         "nativePlaybackAuthority": False, "rawAddressRetained": False,
@@ -77,6 +78,11 @@ with tempfile.TemporaryDirectory() as temp:
     outcome = mod.compare(left, right, "first", "second", FIXTURE)
     assert outcome["sameVisibleSceneCandidate"] is True, outcome
     assert outcome["normalizedRgbRms"] == 0.0, outcome
+    assert outcome["nearEqualDurationCandidate"] is True, outcome
+    assert outcome["durationGapSeconds"] == 0, outcome
+    assert outcome["sameSourceSnapshot"] is True, outcome
+    assert outcome["timeOffsetVisualStructureCandidate"] is True, outcome
+    assert outcome["visualStructureAuthority"] == "diagnostic_only", outcome
     assert outcome["sampleCount"] == 144
     assert outcome["nextEvidenceTool"] == "same_execution_source_episode_coordinate_join"
     assert all(outcome[k] is False for k in (
@@ -88,6 +94,26 @@ with tempfile.TemporaryDirectory() as temp:
     diagnostic = mod.compare(left, different, "first", "second", FIXTURE)
     assert not diagnostic["sameVisibleSceneCandidate"] and diagnostic["normalizedRgbRms"] > 12
     assert diagnostic["nextEvidenceTool"] == "cross_work_segment_and_frame_identity"
+    # Same spatial scene and native runtime can corroborate an introduction
+    # even with color/time offset; it still has NO content-identity authority.
+    assert diagnostic["nearEqualDurationCandidate"] is True
+    assert diagnostic["timeOffsetVisualStructureCandidate"] is True
+    shifted = artifact(root, "second", "b"*64, "right.example", 0, duration=3650.0)
+    off = mod.compare(left, shifted, "first", "second", FIXTURE)
+    assert off["nearEqualDurationCandidate"] is False
+    assert off["timeOffsetVisualStructureCandidate"] is False
+    assert off["durationGapSeconds"] == 50
+    shifted_sha = artifact(root, "second", "b"*64, "right.example", 0,
+                           source_sha="c" * 40)
+    foreign = mod.compare(left, shifted_sha, "first", "second", FIXTURE)
+    assert foreign["sameSourceSnapshot"] is False
+    assert foreign["nearEqualDurationCandidate"] is False
+    assert foreign["timeOffsetVisualStructureCandidate"] is False
+    # Similar frames across provider/CDN routes never become work ID, HLS
+    # segment, or publication proof by themselves.
+    assert all(foreign[k] is False for k in (
+      "contentIdentityCertified", "decodedWorkCertified",
+      "nativePlaybackCertified", "providerRepairCertified"))
     for label, kwargs in (
         ("wrong bundle", {"bad_digest": True}),
         ("diagnostic candidate", {"candidate": True}),

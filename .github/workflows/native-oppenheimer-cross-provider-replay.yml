@@ -1,0 +1,101 @@
+name: NATIVE - Oppenheimer Cross Provider Archived PixelCopy Corroboration
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/native_cross_provider_visual_pair.py'
+      - 'tests/native_cross_provider_visual_pair_test.py'
+      - '.github/workflows/native-oppenheimer-cross-provider-replay.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: native-oppenheimer-cross-provider-archive
+  cancel-in-progress: true
+
+jobs:
+  compare-source-pinned-visuals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN: '49788318682'
+      SOURCE_SHA: '4d63e5d97e5ea73df79d96c5b051c3a94aade0c8'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the original official NuvioTV run and failure provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" |
+            jq -e --arg sha "$SOURCE_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              .head_sha == $sha
+              and .name == "NATIVE - Device Corpus Tests"
+              and .path == ".github/workflows/native-corpus-device-targeted.yml"
+              and .head_repository.full_name == $repo
+              and .head_branch == "main"
+              and .conclusion == "failure"
+            ' > /dev/null
+          python3 tests/native_cross_provider_visual_pair_test.py
+      - name: Fetch two published-exact-byte archive artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .archive
+          for pair in castle:16995529169 purstream:16996433231; do
+            provider="${pair%%:*}"
+            artifact="${pair##*:}"
+            curl --fail --location --silent --show-error --retry 2 --max-time 150 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" \
+              -o ".archive/$provider.zip"
+            unzip -tqq ".archive/$provider.zip"
+          done
+      - name: Compare original video surfaces, exact loaded bundles, media hosts and runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/native_cross_provider_visual_pair.py \
+            --left-artifact .archive/castle.zip \
+            --right-artifact .archive/purstream.zip \
+            --left-provider castle --right-provider purstream \
+            --fixture oppenheimer-2023 --output native-oppenheimer-cross-provider.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          row=json.loads(Path('native-oppenheimer-cross-provider.json').read_text(encoding='utf-8'))
+          assert row['providers']==['castle','purstream']
+          assert row['bothExactPublishedBytes'] is True
+          assert row['sameSourceSnapshot'] is True
+          assert row['differentObservedMediaHosts'] is True
+          assert row['bothOfficialPlayerVisible'] is True
+          assert row['nearEqualDurationCandidate'] is True
+          assert abs(row['durationGapSeconds']-0.042)<0.001
+          assert row['timeOffsetVisualStructureCandidate'] is True
+          assert row['visualStructureAuthority']=='diagnostic_only'
+          assert all(row[k] is False for k in (
+              'contentIdentityCertified','decodedWorkCertified',
+              'nativePlaybackCertified','providerRepairCertified',
+              'publicationAuthority','providerMutationAuthority',
+              'artifactProvenanceAuthority','rawAddressesRetained'))
+          print("FIELD_CROSS_PROVIDER_NATIVE_OPPENHEIMER "
+                "two_official_playback_surfaces=true exact_source=true "
+                "independent_media_hosts=true native_duration_gap_ms=42 "
+                "timing_offset_visual_shape=true movie_identity_certified=false "
+                "brain_repair_authority=false")
+          PY
+      - name: Persist sanitized diagnosis only, never pixels or signed media links
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-cross-provider-oppenheimer-${{ github.run_id }}
+          path: native-oppenheimer-cross-provider.json
+          if-no-files-found: warn
+          retention-days: 7
