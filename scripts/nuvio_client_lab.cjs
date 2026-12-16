@@ -432,7 +432,15 @@ function streamIdentity(stream, fixture) {
     if ((hasWantedSeason && season !== wantedSeason) || (wantedEpisode && episode !== wantedEpisode)) {
       return { status: 'contradiction', reason: 'wrong_season_episode' };
     }
-    if (titleEvidence(evidenceLabel)) return { status: 'match', reason: 'season_episode_match' };
+    // When exact provider-owned catalogue title AND source-owned S/E
+    // coordinates have independently passed the provenance gate, report
+    // the stronger source metadata reason rather than the weaker filename
+    // match. No new identity is inferred: both paths already required a
+    // valid matching season+episode and the same contradiction checks.
+    if (titleEvidence(evidenceLabel)) return {
+      status: 'match',
+      reason: sourceCoordinateExact ? 'provider_source_coordinate' : 'season_episode_match',
+    };
     return { status: 'unknown', reason: 'insufficient_identity_metadata' };
   }
   if (episodeOnly && (mediaType === 'tv' || mediaType === 'anime')) {
