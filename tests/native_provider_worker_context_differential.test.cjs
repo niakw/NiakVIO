@@ -162,11 +162,11 @@ const positiveSourceScopes=[
  ['movix-fr','health-movie-157336','vf/manifest.json'],
 ];
 for(const [provider,fixture,manifest] of positiveSourceScopes){
- const block='          - provider: '+provider+'\\n            fixture: '+fixture+
-   '\\n            manifest: '+manifest;
+ const block='          - provider: '+provider+'\n            fixture: '+fixture+
+   '\n            manifest: '+manifest;
  assert(workflow.includes(block),provider+' exact positive source scope missing');
 }
-const rows=[...workflow.matchAll(/^          - provider: ([a-z0-9-]+)\\n            fixture: ([a-z0-9-]+)\\n            manifest: (.+)$/gm)];
+const rows=[...workflow.matchAll(/^          - provider: ([a-z0-9-]+)\n            fixture: ([a-z0-9-]+)\n            manifest: (.+)$/gm)];
 assert.equal(rows.length,14,'matrix should include 4 regression rows and 10 metadata rows');
 assert.equal(new Set(rows.map(x=>x[1]+'|'+x[2]+'|'+x[3])).size,rows.length);
 for(const field of ['node_source_identity_matches=','node_source_identity_unknown=',
