@@ -622,6 +622,54 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
         sample = samples[(provider, fixture, lane)]
         if len(sample["nativeTvMedia3TrackEvidence"]) < 4:
             sample["nativeTvMedia3TrackEvidence"].append(clean)
+        # Native Kurage/Black Clover reached the exact official READY player,
+        # observed video format and a selected, supported Media3 audio track,
+        # but had neither an independent HLS receipt nor a stable Node/native
+        # stream URL. It was incorrectly persisted as "not_observed", erasing
+        # the source-owned success before Learning could diagnose missing
+        # episode identity. Preserve a LOWER, diagnostic-only player stage.
+        # This is not HLS/media transport proof or a movie/episode certificate.
+        if (sample["nativeReaderStage"] != "not_observed"
+                or sample["nativeExtractionPositiveObserved"] is not True
+                or clean["media3TrackState"] != "observed"
+                or clean["media3AudioFormats"] < 1
+                or clean["media3AudioSupported"] < 1
+                or clean["media3AudioSelected"] < 1):
+            continue
+        selected_player = [
+            entry for entry in player_sources[:400]
+            if isinstance(entry, dict)
+            and entry.get("client") == "tv"
+            and safe_id(entry.get("provider"), IDENT).replace("_", "-") == provider
+            and entry.get("fixture") == fixture
+            and entry.get("requestType") == lane
+            and entry.get("routeMode") == "declared"
+            and entry.get("observationLayer") == "player"
+            and entry.get("index") == clean["index"]
+            and entry.get("sourceLogIndex") == clean["sourceLogIndex"]
+            and entry.get("state") == "ready"
+            and entry.get("failureStage") == "none"
+            and entry.get("playerVideoFormatObserved") is True
+            and entry.get("independentTransportConflict") is False
+            and entry.get("nativeMediaTransportKind") == "not_observed"
+        ]
+        identity_debt = [
+            entry for entry in joins[:256]
+            if isinstance(entry, dict)
+            and entry.get("client") == "tv"
+            and safe_id(entry.get("provider"), IDENT).replace("_", "-") == provider
+            and entry.get("fixture") == fixture
+            and entry.get("requestType") == lane
+            and entry.get("complete") is False
+            and entry.get("blockingStage") == "stream_identity_unverified"
+            and entry.get("nodeSourceIdentityConflicts") == 0
+            and entry.get("diagnosticOnly") is True
+            and entry.get("publicationAuthority") is False
+            and entry.get("providerJsMutationAllowed") is False
+            and entry.get("rawAddressRetained") is False
+        ]
+        if len(selected_player) == 1 and len(identity_debt) == 1:
+            sample["nativeReaderStage"] = "player_ready_transport_unverified"
 
     # PluginRuntime is a global Android logger, not an owned provider event.
     # Admit only strict, already-redacted enums for a single observed native
@@ -1012,6 +1060,7 @@ def causal_reader_history_family(row: dict[str, Any]) -> tuple[Any, ...]:
         ) for item in (row.get("nativeTvMedia3TrackEvidence") or [])
           if isinstance(item, dict))),
         row.get("nativeReaderStage") == "hls_ready_identity_unverified",
+        row.get("nativeReaderStage") == "player_ready_transport_unverified",
         row.get("nativeExtractionPositiveObserved") is True,
         row.get("nativeExtractionZeroObserved") is True,
         row.get("sameMediaRootSuccessThenForbidden") is True,
@@ -1228,7 +1277,10 @@ def merge(previous: dict[str, Any], reports: list[dict[str, Any]], *,
             ][:4],
             "playerVideoFormatUnverified": record.get("playerVideoFormatUnverified") is True,
             "nativeReaderStage": record.get("nativeReaderStage")
-                if record.get("nativeReaderStage") == "hls_ready_identity_unverified"
+                if record.get("nativeReaderStage") in {
+                    "hls_ready_identity_unverified",
+                    "player_ready_transport_unverified",
+                }
                 else "not_observed",
             "independentTerminalHttpStatuses": sorted({
                 v for v in (record.get("independentTerminalHttpStatuses") or [])
