@@ -305,6 +305,7 @@ def run_targeted_route_recovery_fail_soft(
     repair_workers: int,
     request_timeout: int,
     attempts: int,
+    output_path: Path | None = None,
 ) -> dict[str, Any]:
     """Run each provider in its own process and preserve successful peer evidence."""
     started = time.monotonic()
@@ -395,8 +396,9 @@ def run_targeted_route_recovery_fail_soft(
             targets,
             duration_ms=round((time.monotonic() - started) * 1000),
         )
-        TARGET_REPORT.parent.mkdir(parents=True, exist_ok=True)
-        TARGET_REPORT.write_text(json.dumps(combined, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        result_path = output_path if output_path is not None else TARGET_REPORT
+        result_path.parent.mkdir(parents=True, exist_ok=True)
+        result_path.write_text(json.dumps(combined, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         statuses = ",".join(
             f"{cid(row.get('providerId'))}:{row.get('status')}"
             for row in combined.get("providers") or []

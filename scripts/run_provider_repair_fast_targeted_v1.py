@@ -278,6 +278,7 @@ def main() -> int:
         "tests/provider_wings_family_candidate_selection_test.py",
         "tests/provider_anime_json_family_candidate_selection_test.py",
         "tests/provider_route_transport_circuit_v1_test.py",
+        "tests/provider_fast_failsoft_batch_gate_test.py",
         "tests/brain_neko_catalogue_source_experience_test.py",
         "tests/neko_catalogue_source_identity_v4_test.py",
         "tests/catalogue_inline_token_episode_runtime_v1_test.py",
@@ -288,7 +289,7 @@ def main() -> int:
 
     cmd = [
         sys.executable,
-        "scripts/recover_provider_routes_from_upstreams.py",
+        "scripts/recover_provider_route_batch_failsoft.py",
         "--workers", str(max(1, min(int(args.workers), 12))),
         "--timeout", str(max(15, min(int(args.timeout), 120))),
         "--attempts", str(attempts),
@@ -297,6 +298,8 @@ def main() -> int:
     for provider in targets:
         cmd.extend(["--provider", provider])
     run(*cmd, timeout=max(600, len(targets) * max(15, int(args.timeout)) * attempts))
+    # Each source now has its own receipt even if one provider times out.
+    # Never substitute checkout-carried stale reports for an unfinished wave.
 
     run(
         sys.executable,

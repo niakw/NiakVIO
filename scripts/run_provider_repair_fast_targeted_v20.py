@@ -20,7 +20,7 @@ _v218_applied = False
 
 def _run_with_v218_boundary(*args: str, timeout: int | None = None) -> None:
     global _v218_applied
-    if not _v218_applied and any(str(value).endswith("recover_provider_routes_from_upstreams.py") for value in args):
+    if not _v218_applied and any(str(value).endswith(("recover_provider_routes_from_upstreams.py", "recover_provider_route_batch_failsoft.py")) for value in args):
         # Execute the cumulative V21.7/V7 player contract and the V21.8 generic
         # structured composite-request contract against this exact checkout before
         # the live census. Redacted/token/session values remain fail-closed.
