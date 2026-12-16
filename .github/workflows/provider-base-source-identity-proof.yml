@@ -12,6 +12,8 @@ on:
       - scripts/nuvio_client_lab.cjs
       - tests/nuvio_client_lab.test.cjs
       - scripts/native_provider_identity_sidecar.cjs
+      - scripts/provider_worker.cjs
+      - tests/provider_worker_managed_identity_provenance.test.cjs
       - providers/purstream--nuvio--*.js
       - manifest.json
       - automation/brain-historical-experience-seed.json
@@ -46,6 +48,7 @@ jobs:
           python tests/provider_base_search_season_identity_test.py
           python tests/provider_api_recipe_source_coordinate_v22_test.py
           node tests/nuvio_client_lab.test.cjs
+          node tests/provider_worker_managed_identity_provenance.test.cjs
           python tests/brain_api_recipe_source_experience_test.py
       - name: Probe CURRENT published Purstream source metadata from real catalogue
         timeout-minutes: 7

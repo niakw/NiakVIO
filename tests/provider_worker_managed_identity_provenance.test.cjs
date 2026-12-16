@@ -10,11 +10,11 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'niakvio-worker-identity-'));
 const fixture = JSON.stringify({tmdbId:'95479',mediaType:'anime',category:'anime',title:'Jujutsu Kaisen',season:1,episode:1});
 const context = JSON.stringify({locale:'fr-FR',platform:'android',maxSettingsProfiles:1});
 
-function run(markers, stream) {
+function run(markers, stream, selectedFixture = fixture) {
   const provider = path.join(dir, 'provider-' + Math.random().toString(16).slice(2) + '.cjs');
   const source = markers + '\nmodule.exports={getStreams:async()=>[' + JSON.stringify(stream) + ']};\n';
   fs.writeFileSync(provider, source);
-  const result = spawnSync(process.execPath,[WORKER,provider,fixture,context],{cwd:ROOT,encoding:'utf8',timeout:15000});
+  const result = spawnSync(process.execPath,[WORKER,provider,selectedFixture,context],{cwd:ROOT,encoding:'utf8',timeout:15000});
   assert.equal(result.status,0,result.stderr || result.stdout);
   const line=result.stdout.split(/\r?\n/).find((x)=>x.startsWith('NUVIO_HEALTH_RESULT='));
   assert.ok(line,result.stdout);
@@ -52,6 +52,44 @@ const directMarkers='/* STARTFIX:PROVIDER.GENERIC.TICKETED_ENCRYPTED.API.V1 */\n
 const direct=run(directMarkers,{url:'https://media.example/movie.m3u8',niakvioIdentityAuthority:'tmdb-direct-route-v1',niakvioIdentityTmdbId:'95479',niakvioIdentityMediaType:'anime',niakvioIdentitySeason:1,niakvioIdentityEpisode:1,niakvioPresentationOnly:true});
 assert.equal(direct.streams[0].niakvioIdentityAuthority,'tmdb-direct-route-v1');
 assert.equal(direct.streams[0].niakvioIdentityTmdbId,'95479');
+
+// A provider-owned movie identity must survive the *real worker* sanitizer
+// only if the generated managed ProviderBase V45 proof is present.
+const movieFixture = JSON.stringify({tmdbId:'872585',mediaType:'movie',title:'Oppenheimer',year:2023});
+const movieMarkers='/* NIAKVIO_PROVIDER_BASE_OWNED_V3 */\n/* NIAKVIO_PROVIDER_API_RECIPE_SOURCE_MOVIE_V45 */';
+const movieStream = {
+  name:'opaque provider',url:'https://media.example/opaque/master.m3u8',
+  niakvioIdentityAuthority:'provider-source-catalogue-movie-v1',
+  niakvioIdentitySourceTitle:'Oppenheimer',
+  niakvioIdentitySourceYear:'2023',
+  niakvioIdentitySourceCatalogueBound:true,
+  niakvioIdentityMediaType:'movie',
+  niakvioPresentationOnly:true,
+};
+const movie = run(movieMarkers,movieStream,movieFixture);
+assert.equal(movie.streams.length,1);
+for (const key of ['niakvioIdentityAuthority','niakvioIdentityMediaType','niakvioIdentitySourceTitle',
+                   'niakvioIdentitySourceYear','niakvioIdentitySourceCatalogueBound','niakvioPresentationOnly']) {
+  assert.deepEqual(movie.streams[0][key],movieStream[key],key);
+}
+for (const markers of ['', '/* NIAKVIO_PROVIDER_BASE_OWNED_V3 */',
+                       '/* NIAKVIO_PROVIDER_API_RECIPE_SOURCE_MOVIE_V45 */']) {
+  const unknown=run(markers,movieStream,movieFixture);
+  assert.equal(unknown.streams.length,1);
+  assert.equal(Object.hasOwn(unknown.streams[0],'niakvioIdentityAuthority'),false,'unmanaged-movie');
+}
+for (const patch of [
+  {niakvioIdentitySourceYear:''},{niakvioIdentitySourceYear:'2023-07-21'},
+  {niakvioIdentitySourceYear:'1899'},{niakvioIdentitySourceCatalogueBound:false},
+  {niakvioIdentitySourceTitle:''},{niakvioIdentitySourceTitle:'Oppenheimer\nSECRET'},
+  {niakvioIdentityMediaType:'tv'},{niakvioPresentationOnly:false},
+]) {
+  const unknown=run(movieMarkers,{...movieStream,...patch},movieFixture);
+  assert.equal(unknown.streams.length,1);
+  assert.equal(Object.hasOwn(unknown.streams[0],'niakvioIdentityAuthority'),false,JSON.stringify(patch));
+}
+const older = run(movieMarkers,sourceCoordinate,movieFixture);
+assert.equal(Object.hasOwn(older.streams[0],'niakvioIdentityAuthority'),false);
 
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('provider worker managed identity provenance contract passed');

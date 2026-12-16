@@ -1043,6 +1043,10 @@ const MANAGED_IDENTITY_AUTHORITIES = Object.freeze({
     fix: 'STARTFIX:PROVIDER.GENERIC.TICKETED_ENCRYPTED.API.V1',
     marker: 'NIAKVIO_TICKETED_ENCRYPTED_API_RUNTIME_V1',
   }),
+  'provider-source-catalogue-movie-v1': Object.freeze({
+    fix: 'NIAKVIO_PROVIDER_BASE_OWNED_V3',
+    marker: 'NIAKVIO_PROVIDER_API_RECIPE_SOURCE_MOVIE_V45',
+  }),
   'provider-source-coordinate-v1': Object.freeze({
     proofs: Object.freeze([
       Object.freeze({
@@ -1075,6 +1079,27 @@ function sanitizeIdentityProvenance(stream, allowedAuthorities) {
   const mediaTypeRaw = String(stream?.niakvioIdentityMediaType || '').trim().toLowerCase();
   const mediaType = mediaTypeRaw === 'series' ? 'tv' : mediaTypeRaw;
   if (!['movie','tv','anime'].includes(mediaType)) return {};
+  // Keep the new provider-owned movie catalogue proof after the managed
+  // source-code provenance gate, but before the S/E coordinate validator.
+  // Movies have no episode fields: applying the episodic guard here silently
+  // discarded *all* generated movie title/year evidence in the Node witness.
+  if (authority === 'provider-source-catalogue-movie-v1') {
+    const sourceTitle = String(stream?.niakvioIdentitySourceTitle || '').trim();
+    const sourceYear = String(stream?.niakvioIdentitySourceYear || '').trim();
+    if (mediaType !== 'movie' || stream?.niakvioIdentitySourceCatalogueBound !== true
+        || stream?.niakvioPresentationOnly !== true
+        || !sourceTitle || sourceTitle.length > 500
+        || /[\u0000-\u001f\u007f<>]/.test(sourceTitle)
+        || !/^(?:19|20)\d{2}$/.test(sourceYear)) return {};
+    return {
+      niakvioIdentityAuthority: authority,
+      niakvioIdentityMediaType: 'movie',
+      niakvioIdentitySourceTitle: sourceTitle,
+      niakvioIdentitySourceYear: sourceYear,
+      niakvioIdentitySourceCatalogueBound: true,
+      niakvioPresentationOnly: true,
+    };
+  }
   const season = Number(stream?.niakvioIdentitySeason);
   const episode = Number(stream?.niakvioIdentityEpisode);
   if (!Number.isInteger(season) || season < 0 || season > 10000
