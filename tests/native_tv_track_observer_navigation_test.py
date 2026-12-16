@@ -70,7 +70,7 @@ assert audio.index("val backSent = device.pressBack()") < audio.index("Until.gon
 # Make the causal observation explicit and non-authoritative.
 assert "val audioOverlayStillVisible = device.hasObject(" in subtitle
 assert "audio_overlay_visible=${audioOverlayStillVisible}" in subtitle
-assert subtitle.index("audioOverlayStillVisible =") < subtitle.index("KEYCODE_CAPTIONS")
+assert subtitle.index("audioOverlayStillVisible =") < subtitle.index("val subtitleKeySent = device.pressKeyCode(android.view.KeyEvent.KEYCODE_CAPTIONS)")
 assert 'if (titleVisible) count else 0' in audio
 assert 'if (titleVisible) languages.joinToString(",") else ""' in audio
 assert '!titleVisible -> "overlay_unconfirmed"' in audio
