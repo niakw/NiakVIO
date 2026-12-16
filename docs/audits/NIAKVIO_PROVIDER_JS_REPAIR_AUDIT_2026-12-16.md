@@ -28,14 +28,16 @@ Les bundles sont majoritairement **minifiés en une seule ligne**, incorporant u
 
 ### Vérification des quatre manifests
 
-| Projection | Version | Total | Activés | Désactivés | Incohérences |
+| Projection | Version | Total | Activés | Désactivés | Incohérences réelles (ID normalisé) |
 |---|---|---:|---:|---:|---:|
-| `manifest.json` | `5.21.199` | 86 | 44 | 42 | 45 |
-| `vf/manifest.json` | `5.21.199` | 62 | 34 | 28 | 31 |
-| `no-anime/manifest.json` | `5.21.199` | 65 | 34 | 31 | 36 |
-| `vf-no-anime/manifest.json` | `5.21.199` | 40 | 23 | 17 | 21 |
+| `manifest.json` | `5.21.199` | 86 | 44 | 42 | **0** |
+| `vf/manifest.json` | `5.21.199` | 62 | 34 | 28 | **0** |
+| `no-anime/manifest.json` | `5.21.199` | 65 | 34 | 31 | **0** |
+| `vf-no-anime/manifest.json` | `5.21.199` | 40 | 23 | 17 | **0** |
 
-Comparaison statique `id/filename/enabled` avec le catalogue. `no-anime` ne doit pas être altéré par une réparation ; contrôle `canonicalSupportedTypes` pour variantes no-anime : no-anime/manifest.json (papadustream, CORSFLIX, EMNEXMOVIES, LATESTMOVIES, ARROWTV, NEONFLIX, BOREDFLIX, SHUTTLETV, 67MOVIES, WATCH-CARTOON-ONLINE, CINEMABZ, FLIXER, MOVISH, VUFLIX, RIVESTREAM-APP, OVERLOOK, HEXA, RIVESTREAM-RU, MOVIEBITE, PSTREAM, WATCHOTT, MEOWTV); vf-no-anime/manifest.json (papadustream, MOVIX-FR, FREMBED, 1JOUR1FILM0626, KIDRAZ, NEOBAM, FEXINI, ZONE-STREAMING, DULOURD, FRENCHSTREAM, STIGSTREAM).
+Jointure **insensible à la casse** sur `id`, puis contrôle exact de `filename` et `enabled` contre `provider_catalog.json` : aucune entrée absente, incohérente ou dupliquée. Les IDs tels que `CORSFLIX` et `HINDMOVIEZ` sont volontairement en majuscules et ne représentent pas des providers inconnus.
+
+**Important sur no-anime :** `scripts/generate_language_manifests.py` décrit explicitement un filtre conservateur : exclusion des providers *anime-only* ou nommément orientés anime, **pas** de tous les providers mixtes `movie/tv/anime`. Voir sa fonction `excluded_from_no_anime`. Le maintien de types déclarés `anime` dans quelques fiches mixtes `no-anime` est donc conforme à la politique actuelle ; il ne prouve pas une anomalie de projection. Le contrat fonctionnel du client reste à valider séparément.
 
 ### Statuts du census et familles source
 
