@@ -147,7 +147,37 @@ assert.match(workflow,/provider: castle\s+fixture: oppenheimer-2023\s+manifest: 
 assert.match(workflow,/provider: purstream\s+fixture: health-tv-1396-s1e1\s+manifest: manifest\.json/);
 assert(workflow.includes('MANIFEST_PATH: ${{ matrix.manifest }}'));
 assert(workflow.includes('--root . --manifest "$MANIFEST_PATH"'));
-for(const stale of ['french-manga','neko-sama','kurage','papadustream']) {
+// These eight source families have CURRENT positive/terminal observations in
+// #49885582873 (and/or previous source-pinned witnesses). Their 10 exact
+// fixtures are source METADATA probes, not repeated provider repair attempts.
+// Protect the France-only catalogue scope and three-lane Papadustream oracles.
+const positiveSourceScopes=[
+ ['french-manga','health-anime-95479-s1e1','manifest.json'],
+ ['kurage','black-clover-2017-s01e01','manifest.json'],
+ ['neko-sama','high-school-of-the-dead-2010-s01e01','manifest.json'],
+ ['papadustream','health-anime-95479-s1e1','manifest.json'],
+ ['papadustream','health-movie-157336','manifest.json'],
+ ['papadustream','health-tv-1396-s1e1','manifest.json'],
+ ['zone-streaming','the-queen-s-gambit-2020-s01e01','vf/manifest.json'],
+ ['meowtv','health-movie-19995','manifest.json'],
+ ['nakios','health-tv-1396-s1e1','vf/manifest.json'],
+ ['movix-fr','health-movie-157336','vf/manifest.json'],
+];
+for(const [provider,fixture,manifest] of positiveSourceScopes){
+ const escaped=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\for(const stale of ['french-manga','neko-sama','kurage','papadustream']) {
  assert(!workflow.includes('provider: '+stale),'old no-progress provider reselected: '+stale);
 }
-console.log('Native Node context positive cohort: 4 exact catalogue scopes verified');
+console.log('Native Node context positive cohort: 4 exact catalogue scopes verified');');
+ const matcher=new RegExp('provider: '+escaped(provider)+'\\s+fixture: '+escaped(fixture)+
+   '\\s+manifest: '+escaped(manifest));
+ assert.match(workflow,matcher,provider+' exact positive source scope missing');
+}
+const rows=[...workflow.matchAll(/^          - provider: ([a-z0-9-]+)\\n            fixture: ([a-z0-9-]+)\\n            manifest: (.+)$/gm)];
+assert.equal(rows.length,14,'matrix should contain 4 regressions + 10 source-owned metadata probes');
+assert.equal(new Set(rows.map(x=>x[1]+'|'+x[2]+'|'+x[3])).size,rows.length);
+assert(workflow.includes('node_source_identity_matches='));
+assert(workflow.includes('node_source_identity_unknown='));
+assert(workflow.includes('node_source_identity_contradictions='));
+assert(workflow.includes('matrix.provider }}-${{ matrix.fixture }}-${{ github.run_id }}'));
+assert(workflow.includes('proof_authority=false'));
+console.log('Native Node context metadata cohort: 14 exact lane/fixture/scopes and fail-closed source status verified');
