@@ -101,6 +101,14 @@ assert "private fun tvClickableLanguageCard(" in tv
 assert "candidate.isClickable" in tv
 assert "candidate.parent" in tv
 assert "card.click()" in subtitle
+assert "val cardSelected = selectedCard?.let {" in subtitle
+assert "it.isSelected" in subtitle
+assert "val cardChecked = selectedCard?.let {" in subtitle
+assert "it.isChecked" in subtitle
+assert "val languageSelected = clickSucceeded && (cardSelected || cardChecked)" in subtitle
+assert "card_selected=${cardSelected} card_checked=${cardChecked}" in subtitle
+# Only the exact clicked language's accessibility role can establish selection.
+assert subtitle.index("val selectedCard = visibleTvLanguageNodes") < subtitle.index("val cardChecked =")
 assert "val sourceCandidates = if (" in subtitle
 assert "clickSucceeded && device.hasObject(By.text(subtitleOverlayTitle))" in subtitle
 assert "device.wait(Until.hasObject(By.text(builtIn)), 900L)" in subtitle
