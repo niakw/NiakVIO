@@ -450,9 +450,23 @@ assert "playback_video_format_unverified" in classified_row["playerFailureClasse
 assert classified_row["playerVideoFormatUnverified"] is True
 assert classified_row["providerMutationAuthority"] is False
 assert "PRIVATE" not in json.dumps(classified_row)
-for typed_failure in ("playback_http_access", "playback_decoder"):
+for typed_failure in (
+    "playback_http_access", "playback_decoder",
+    # Official Purstream/Oppenheimer is READY with 2 audio tracks and 3
+    # supported Media3 subtitle formats, but the TV subtitle UI returns -1.
+    # Preserve the typed BLOCKING defect; never convert it into healthy.
+    "playback_subtitle_tracks_unverified", "playback_subtitle_languages_unverified",
+    "playback_audio_tracks_unverified", "playback_audio_languages_unverified",
+    "playback_subtitle_ui_observer_empty", "playback_audio_ui_observer_empty",
+):
     classified["observations"][0]["failureClass"] = typed_failure
-    assert typed_failure in mod.sanitized_rows(classified)[0]["playerFailureClasses"]
+    typed_row = mod.sanitized_rows(classified)[0]
+    assert typed_failure in typed_row["playerFailureClasses"]
+    assert typed_row["readerEvidenceComplete"] is False
+    assert typed_row["nativePlaybackAuthority"] is False
+    assert typed_row["providerMutationAuthority"] is False
+classified["observations"][0]["failureClass"] = "https://private.example/secret"
+assert mod.sanitized_rows(classified)[0]["playerFailureClasses"] == []
 
 assert tv_row["independentTerminalHttpStatuses"] == [403]
 assert tv_row["nativePlaybackAuthority"] is False
