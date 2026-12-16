@@ -2176,10 +2176,10 @@ function _spv36ApiRecipeProvenEpisode(rows, providerMatch, meta, mediaType, seas
     const expectedYear = _text(meta.year).trim().slice(0, 4);
     const expectedTitles = _spv4Titles(meta).map(_slug).filter(Boolean);
     if (!recipe || recipe.strictIdentity !== true || recipe.directSourcesOnly !== true
-        || !recipe.searchRoute || !/\\{(?:id|providerId)\\}/.test(_text(recipe.movieRoute))
+        || !recipe.searchRoute || !/\{(?:id|providerId)\}/.test(_text(recipe.movieRoute))
         || !/^[a-zA-Z0-9_-]{1,100}$/.test(sourceId)
         || !sourceTitle || !expectedTitles.includes(_slug(sourceTitle))
-        || !/^(?:19|20)\\d{2}$/.test(sourceYear) || sourceYear !== expectedYear
+        || !/^(?:19|20)\d{2}$/.test(sourceYear) || sourceYear !== expectedYear
         || (providerMatch.sourceMedia && providerMatch.sourceMedia !== "movie")) {
       return rows;
     }

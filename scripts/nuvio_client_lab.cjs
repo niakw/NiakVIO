@@ -303,7 +303,7 @@ function streamIdentity(stream, fixture) {
     && stream?.niakvioIdentitySourceCatalogueBound === true
     && stream?.niakvioPresentationOnly === true
     && Number.isInteger(wantedYear) && wantedYear >= 1900 && wantedYear <= 2099
-    && /^(?:19|20)\\d{2}$/.test(sourceIdentityYear)
+    && /^(?:19|20)\d{2}$/.test(sourceIdentityYear)
     && Number(sourceIdentityYear) === wantedYear;
   const sourceCoordinateExact = sourceCoordinateAuthority
     && needsEpisode
