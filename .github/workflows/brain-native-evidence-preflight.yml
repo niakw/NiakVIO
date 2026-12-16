@@ -58,6 +58,11 @@ on:
       - 'scripts/run_brain_learning_queue.py'
       - 'automation/brain-runtime-context-evidence.json'
       - 'tests/brain_native_runtime_context_test.py'
+      # These source-pinned Brain tests run in the final preflight step;
+      # editing an oracle must re-run the gate on those exact bytes.
+      - 'tests/brain_native_media3_pinned_route_test.py'
+      - 'tests/brain_native_subtitle_ui_pinned_route_test.py'
+      - 'tests/brain_native_media_identity_pinned_route_test.py'
       - 'tests/brain_android_tv_emulator_ingest_test.py'
       - 'tests/brain_native_causal_history_retention_test.py'
       - 'tests/native_tv_reader_stage_memory_test.py'
