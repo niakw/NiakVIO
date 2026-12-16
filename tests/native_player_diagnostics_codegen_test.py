@@ -142,6 +142,11 @@ assert "maxOf(radioRows.size, languages.size)" in tv
 assert "visibleLanguages.first().second.click()" not in tv
 assert "private fun tvClickableLanguageCard(" in tv
 assert "FIELD_NATIVE_TV_SUBTITLE_SOURCE_AGGREGATE languages_tested=" in tv
+assert "val cardSelected = selectedCard?.let {" in tv
+assert "val cardChecked = selectedCard?.let {" in tv
+assert "it.isChecked" in tv
+assert "val languageSelected = clickSucceeded && (cardSelected || cardChecked)" in tv
+assert "card_selected=${cardSelected} card_checked=${cardChecked}" in tv
 assert "val sourceCandidates = if (" in tv
 assert "device.wait(Until.hasObject(By.text(builtIn)), 900L)" in tv
 assert "val sourceNodes = if (languageSelected) sourceCandidates else emptyList()" in tv
