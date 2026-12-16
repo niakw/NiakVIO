@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "authority": "read-only-brain-causal-negative-prior",
+  "providerJSAuthority": false,
+  "sourceRunId": "49702597751",
+  "sourceSha": "08ca4b3d3d35f50891cdb62519d8381d78aaf565",
+  "artifactId": "16955796790",
+  "recordedOn": "2026-12-16",
+  "observationClasses": [
+    "typed-catalogue-source-identity-miss",
+    "typed-catalogue-transport-non2xx"
+  ],
+  "sourceOwnedDetailAttestedCount": 0,
+  "mediaPlayableCertified": 0,
+  "nativeDecodedVideoCertified": 0,
+  "publicationAuthority": false,
+  "causalNextSteps": {
+    "shuttletv": "new-provider-owned-route-or-authoritative-domain; do not retry same /movie/{tmdbId} or /tv/{tmdbId} without independent source evidence",
+    "skstream": "qualify actual provider-owned search/detail route and HTTP transport; direct typed URLs are unsupported or inaccessible"
+  },
+  "rows": [
+    {
+      "provider": "shuttletv",
+      "fixture": "interstellar",
+      "lane": "movie",
+      "routeTemplate": "/movie/{tmdbId}",
+      "transportClass": "http_2xx",
+      "documentClass": "unrelated_main_heading",
+      "canonicalPathRetained": true,
+      "openGraphTitleExact": false,
+      "browserClass": "browser_content_reached",
+      "browserMainHeadingExact": false,
+      "sourceOwnedDetailAttested": false,
+      "providerMutationAllowed": false,
+      "nativePlaybackAuthority": false,
+      "rawAddressRetained": false
+    },
+    {
+      "provider": "shuttletv",
+      "fixture": "house-of-the-dragon-2022-s01e01",
+      "lane": "tv",
+      "routeTemplate": "/tv/{tmdbId}",
+      "transportClass": "http_2xx",
+      "documentClass": "unrelated_main_heading",
+      "canonicalPathRetained": true,
+      "openGraphTitleExact": false,
+      "browserClass": "browser_content_reached",
+      "browserMainHeadingExact": false,
+      "sourceOwnedDetailAttested": false,
+      "providerMutationAllowed": false,
+      "nativePlaybackAuthority": false,
+      "rawAddressRetained": false
+    },
+    {
+      "provider": "skstream",
+      "fixture": "interstellar",
+      "lane": "movie",
+      "routeTemplate": "/movie/{tmdbId}",
+      "transportClass": "http_non_2xx",
+      "documentClass": "transport_not_successful",
+      "canonicalPathRetained": false,
+      "openGraphTitleExact": false,
+      "browserClass": "not_requested",
+      "browserMainHeadingExact": false,
+      "sourceOwnedDetailAttested": false,
+      "providerMutationAllowed": false,
+      "nativePlaybackAuthority": false,
+      "rawAddressRetained": false
+    },
+    {
+      "provider": "skstream",
+      "fixture": "breaking-bad-s01e01",
+      "lane": "tv",
+      "routeTemplate": "/tv/{tmdbId}",
+      "transportClass": "http_non_2xx",
+      "documentClass": "transport_not_successful",
+      "canonicalPathRetained": false,
+      "openGraphTitleExact": false,
+      "browserClass": "not_requested",
+      "browserMainHeadingExact": false,
+      "sourceOwnedDetailAttested": false,
+      "providerMutationAllowed": false,
+      "nativePlaybackAuthority": false,
+      "rawAddressRetained": false
+    }
+  ]
+}
