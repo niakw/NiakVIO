@@ -7,6 +7,12 @@ on:
     paths:
       - scripts/provider_base_store.py
       - tests/provider_base_search_season_identity_test.py
+      - tests/provider_api_recipe_source_coordinate_v22_test.py
+      - tests/brain_api_recipe_source_experience_test.py
+      - scripts/nuvio_client_lab.cjs
+      - tests/nuvio_client_lab.test.cjs
+      - automation/brain-historical-experience-seed.json
+      - automation/brain-repair-experience.json
       - .github/workflows/provider-base-source-identity-proof.yml
 
 permissions:
@@ -25,8 +31,16 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - name: Compile ProviderBase and execute discriminating source identity fixture
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - name: Compile and execute provider-owned source metadata and negative proof
         run: |
           set -euo pipefail
-          python -m py_compile scripts/provider_base_store.py tests/provider_base_search_season_identity_test.py
+          python -m py_compile scripts/provider_base_store.py tests/provider_base_search_season_identity_test.py tests/provider_api_recipe_source_coordinate_v22_test.py tests/brain_api_recipe_source_experience_test.py
+          node --check scripts/nuvio_client_lab.cjs
           python tests/provider_base_search_season_identity_test.py
+          python tests/provider_api_recipe_source_coordinate_v22_test.py
+          node tests/nuvio_client_lab.test.cjs
+          python tests/brain_api_recipe_source_experience_test.py
