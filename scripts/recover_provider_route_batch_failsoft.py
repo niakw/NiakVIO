@@ -45,7 +45,7 @@ def main() -> int:
     result["executionSourceSha"] = source_sha
     result["executionRunId"] = run_id
     target = args.out if args.out.is_absolute() else Path(__file__).resolve().parents[1] / args.out
-    target.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    target.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
         "FIELD_PROVIDER_FAST_SOURCE_RECEIPTS "
         f"providers={len(provider_ids)} proven={result['providersWithProvenRoutes']} "
