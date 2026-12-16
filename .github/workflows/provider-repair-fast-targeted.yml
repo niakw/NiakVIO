@@ -101,6 +101,22 @@ jobs:
           python-version: "3.12"
       - run: npm ci --ignore-scripts --no-audit --no-fund
 
+      - name: Discard checkout-carried reports before running this batch
+        shell: bash
+        run: |
+          set -euo pipefail
+          # These files are versioned historical snapshots. Without removal,
+          # #49887082630 wave-03 uploaded an unrelated 3-provider PlayIMDB
+          # snapshot after a 660s timeout on reanime/hianime/neonflix/vuflix.
+          # Never treat a checked-out result as evidence from this execution.
+          rm -f automation/provider-repair-fast-targeted.json \
+                automation/provider-repair-fast-merged.json \
+                automation/provider-repair-fast-yield.json \
+                automation/provider-repair-fast-summary.json \
+                automation/provider-wings-candidate-selection.json \
+                automation/provider-anime-json-candidate-selection.json
+          echo "FIELD_PROVIDER_FAST_REPORT_RESET historical_checkout_reports_removed=true"
+
       - name: Run guarded provider batch acceptance
         id: acceptance
         continue-on-error: true
@@ -197,19 +213,82 @@ jobs:
           python tests/brain_api_recipe_source_experience_test.py
           python tests/runtime_route_plan_cap_v1_test.py
 
-      - name: Show batch proof summary
+      - name: Verify the exact live batch scope before retaining proof
+        id: scoped
         if: always()
+        shell: bash
+        env:
+          BATCH_PROVIDERS: ${{ matrix.providers }}
+        run: |
+          set -euo pipefail
+          if [ ! -s automation/provider-repair-fast-summary.json ] || \
+             [ ! -s automation/provider-repair-fast-yield.json ]; then
+            echo "fresh=false" >> "$GITHUB_OUTPUT"
+            echo "FIELD_PROVIDER_FAST_LIVE_SCOPE fresh=false reason=no-current-executed-yield proof_authority=false"
+            exit 0
+          fi
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          expected=sorted(set(os.environ["BATCH_PROVIDERS"].split()))
+          assert 1 <= len(expected) <= 4, "invalid scheduled cohort"
+          for file in ("automation/provider-repair-fast-summary.json",
+                       "automation/provider-repair-fast-yield.json"):
+              report=json.loads(Path(file).read_text(encoding="utf-8"))
+              actual=sorted(str(p or "").strip().lower() for p in report.get("targetedProviders") or [])
+              assert actual==expected, "batch report is not from requested current providers"
+              assert report.get("targetedProviderCount")==len(expected), "batch count mismatch"
+          print("FIELD_PROVIDER_FAST_LIVE_SCOPE fresh=true exact_providers="+",".join(expected)+
+                " proof_authority=false publication_authority=false")
+          PY
+          echo "fresh=true" >> "$GITHUB_OUTPUT"
+
+      - name: Show batch proof summary
+        if: ${{ always() && steps.scoped.outputs.fresh == 'true' }}
         run: |
           echo "FIELD_PROVIDER_PARALLEL_BATCH batch=${{ matrix.batch }} providers=${{ matrix.providers }}"
-          test -f automation/provider-repair-fast-summary.json && cat automation/provider-repair-fast-summary.json || true
+          cat automation/provider-repair-fast-summary.json
 
       - name: Enforce batch acceptance result
         if: always()
         run: |
           test "${{ steps.acceptance.outcome }}" = "success"
 
+      - name: Create non-authoritative failure receipt if no current proof
+        if: ${{ always() && steps.scoped.outputs.fresh != 'true' }}
+        shell: bash
+        env:
+          BATCH_PROVIDERS: ${{ matrix.providers }}
+          ACCEPTANCE_OUTCOME: ${{ steps.acceptance.outcome }}
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path("automation/provider-repair-fast-failure-receipt.json")
+          p.write_text(json.dumps({
+              "schemaVersion":1,"runId":os.environ["GITHUB_RUN_ID"],
+              "sourceSha":os.environ["GITHUB_SHA"],
+              "providers":sorted(set(os.environ["BATCH_PROVIDERS"].split())),
+              "workflowOutcome":os.environ.get("ACCEPTANCE_OUTCOME","unknown"),
+              "currentExecutedProofAvailable":False,
+              "providerRepairCertified":False,
+              "publicationAuthority":False,
+              "cause":"runner_did_not_reach_current_scoped_yield",
+          },sort_keys=True,indent=2)+"\n",encoding="utf-8")
+          print("FIELD_PROVIDER_FAST_EVIDENCE_RECEIPT fresh=false provider_repair_certified=false")
+          PY
+
+      - name: Upload missing-proof failure receipt
+        if: ${{ always() && steps.scoped.outputs.fresh != 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: provider-repair-${{ matrix.batch }}-${{ github.run_id }}-failure
+          retention-days: 14
+          if-no-files-found: error
+          path: automation/provider-repair-fast-failure-receipt.json
+
       - name: Upload batch proof
-        if: always()
+        if: ${{ always() && steps.scoped.outputs.fresh == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: provider-repair-${{ matrix.batch }}-${{ github.run_id }}
