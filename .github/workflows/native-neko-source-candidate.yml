@@ -1,0 +1,47 @@
+name: NATIVE - Neko-Sama Source Candidate Acceptance
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-neko-source-candidate.yml'
+      - 'scripts/provider_patches/anime_catalogue_runtime_common.py'
+      - 'scripts/provider_patches/neko_sama_runtime_v1.py'
+      - 'tests/neko_catalogue_source_identity_v4_test.py'
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+concurrency:
+  group: native-neko-source-candidate
+  cancel-in-progress: true
+
+jobs:
+  source-oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Prove source-owned title and S-E negative controls
+        run: |
+          set -euo pipefail
+          python3 tests/neko_catalogue_source_identity_v4_test.py
+          python3 tests/brain_neko_catalogue_source_experience_test.py
+
+  exact-native-candidate:
+    needs: source-oracle
+    uses: ./.github/workflows/native-corpus-device-targeted.yml
+    with:
+      device: tv
+      target_providers: neko-sama
+      target_fixture: dr-stone-2019-s01e01
+      candidate_rematerialize: true
+      candidate_required_marker: NIAKVIO_NEKO_SOURCE_EPLISTER_COORDINATE_V4
+      source_sha: ${{ github.sha }}
+    secrets: inherit
