@@ -19,6 +19,7 @@ plan=mod.select_targets(cfg,hubs,mod.active_ids())
 assert len(plan)==4
 assert {row[0] for row in plan}=={"shuttletv","skstream"}
 assert {row[2]["lane"] for row in plan}=={"movie","tv"}
+assert any(row[2]["slug"]=="house-of-the-dragon-2022-s01e01" and row[2]["tmdbId"]=="94997" for row in plan)
 assert all(str(row[1]).startswith("https://") for row in plan)
 bad={**cfg,"targets":[{"provider":"native-hub46","fixtureSlugs":["interstellar"]}]}
 try:

@@ -1,3 +1,8 @@
+## 2026-12-16 — Typed route oracle preflight fixture was stale; corrected before live request
+
+- Run #49701622185 V41 source-owned-detail tests failed at exact canonical rotating-corpus selection for `house-of-the-dragon-s03e01`, an older bootstrap fixture that is **not** in the current `rotating_corpus.fixture_by_slug` catalog. The generic compiled classification test passed. Live probe was skipped, so **0 real provider probes, 0 repair** from this first run.
+- Correct requested fixture to the immutable current rotating-corpus entry `house-of-the-dragon-2022-s01e01` (TMDB 94997). Targeted static oracle contract now explicitly asserts this title/ID. Do not retry with unqualified fixture or loosen rotating-corpus validation. New trigger commit reruns the same read-only Global ShuttleTV + VF SKStream probe.
+
 ## 2026-12-16 — Source-pinned LIVE typed catalogue oracle, two independent site families
 
 - Generic V41 discovery patch adds exact source-owned HTML detail proof but **not** media-stream proof. Actual sites must be queried before propagating typed routes to any production DATA. The workflow `BRAIN - Typed Catalogue Route Oracle` uses one source-pinned push trigger for ShuttleTV (Global) and SKStream (VF), movie + TV fixtures each, via canonical rotating corpus and allowlisted HTTPS hubs only. It never uses browser WAF bypass, credentials, cookies, or provider JS mutations.
