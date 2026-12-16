@@ -22,6 +22,10 @@ PATCHED = mod.apply(BASE)
 assert "NIAKVIO_KURAGE_RUNTIME_V1" in PATCHED
 assert "function advanceSeason" in PATCHED
 assert "anilistId:Number(ani.id)" in PATCHED
+assert "NIAKVIO_KURAGE_SOURCE_COORDINATE_V2" in PATCHED
+assert "sourceTitleMatch" in PATCHED
+assert "sourceCatalogueBound" in PATCHED
+assert "sourceEpisodeCoordinates" in PATCHED
 
 NODE = r'''
 const scenario=process.argv[3];
@@ -50,7 +54,9 @@ global.fetch=async(url,opt={})=>{
     const body=JSON.parse(String(opt.body||'{}'));
     if(body.variables&&body.variables.search){
       searchCalls++;
-      const rows=scenario==='direct'?[seasonOne(false),seasonTwo()]:[seasonOne(true)];
+      const rows=scenario==='direct'?[seasonOne(false),seasonTwo()]
+        : scenario==='wrongshow'?[{...seasonTwo(),id:999,title:{english:'Unrelated Season 2',romaji:'Totally Other Show Season 2',native:null}}]
+        : [seasonOne(true)];
       return {ok:true,status:200,json:async()=>({data:{Page:{media:rows}}})};
     }
     if(body.variables&&body.variables.id){
@@ -65,8 +71,10 @@ global.fetch=async(url,opt={})=>{
     trpcAnimeId=Number(input['1'].json.animeId);
     trpcEpisode=Number(input['1'].json.episode);
     return {ok:true,status:200,json:async()=>[
-      {result:{data:{json:{id:trpcAnimeId}}}},
-      {result:{data:{json:{sources:[{url:'/api/proxy/hell-mode-s2e10.m3u8',quality:'1080p',language:'sub'}]}}}},
+      {result:{data:{json:{id:scenario==='bad-catalogue'?999:trpcAnimeId}}}},
+      {result:{data:{json:{sources:[{url:scenario==='first'||scenario==='opaque'||scenario==='bad-catalogue'
+        ?(scenario==='opaque'?'/api/proxy/master.m3u8':'/api/proxy/hell-mode-s1e1.m3u8')
+        :scenario==='wrong-episode'?'/api/proxy/hell-mode-s2e11.m3u8':'/api/proxy/hell-mode-s2e10.m3u8',quality:'1080p',language:'sub'}]}}}},
       {result:{data:{json:{sources:[]}}}}
     ]};
   }
@@ -76,11 +84,37 @@ require(process.argv[2]);
 (async()=>{
   const runtime=global.__niakvioProviderRuntimeResolverV1;
   if(!runtime||runtime.provider!=='kurage')throw new Error('Kurage runtime not registered');
-  const out=await runtime.resolve([{tmdbId:'280049',canonicalMediaType:'anime',mediaType:'tv',season:2,episode:10}],{});
+  const sourceFirst=['first','opaque','bad-catalogue'].includes(scenario);
+  const targetSeason=sourceFirst?1:2,targetEpisode=sourceFirst?1:10;
+  const out=await runtime.resolve([{tmdbId:'280049',canonicalMediaType:'anime',mediaType:'tv',season:targetSeason,episode:targetEpisode}],{});
+  if(scenario==='wrongshow'){
+    if(!Array.isArray(out)||out.length!==0||trpcAnimeId!==0)throw new Error('unrelated season title accepted');
+    console.log('KURAGE_SEASON_IDENTITY_OK scenario=wrongshow unmatched_title_rejected=true');
+    return;
+  }
+  if(scenario==='wrong-episode'){
+    if(!Array.isArray(out)||out.length!==0||trpcEpisode!==10)throw new Error('source media wrong episode forwarded');
+    console.log('KURAGE_SEASON_IDENTITY_OK scenario=wrong-episode source_coord_contradiction_rejected=true');
+    return;
+  }
   if(!Array.isArray(out)||out.length<1)throw new Error('no Kurage rows');
-  if(trpcAnimeId!==202)throw new Error('wrong AniList season identity '+trpcAnimeId);
-  if(trpcEpisode!==10)throw new Error('wrong episode '+trpcEpisode);
-  if(Number(out[0].anilistId)!==202||Number(out[0].season)!==2||Number(out[0].episode)!==10)throw new Error('output identity mismatch '+JSON.stringify(out[0]));
+  const expectedAniId=sourceFirst?101:202;
+  if(trpcAnimeId!==expectedAniId)throw new Error('wrong AniList season identity '+trpcAnimeId);
+  if(trpcEpisode!==targetEpisode)throw new Error('wrong episode '+trpcEpisode);
+  if(Number(out[0].anilistId)!==expectedAniId||Number(out[0].season)!==targetSeason||Number(out[0].episode)!==targetEpisode)throw new Error('output identity mismatch '+JSON.stringify(out[0]));
+  if(scenario==='first'){
+    if(out[0].niakvioIdentityAuthority!=='provider-source-coordinate-v1'
+      ||out[0].niakvioIdentitySourceTitle!=='Hell Mode'
+      ||out[0].niakvioIdentitySeason!==1||out[0].niakvioIdentityEpisode!==1
+      ||out[0].niakvioPresentationOnly!==true)throw new Error('independent source coordinate missing');
+    const {streamIdentity}=require(process.cwd()+'/scripts/nuvio_client_lab.cjs');
+    const result=streamIdentity(out[0],{tmdbId:'280049',mediaType:'anime',title:'Hell Mode',season:1,episode:1});
+    if(result.status!=='match'||result.reason!=='provider_source_coordinate')throw new Error('source-owned identity did not join '+JSON.stringify(result));
+    if(streamIdentity(out[0],{tmdbId:'280049',mediaType:'anime',title:'Hell Mode',season:1,episode:2}).status!=='contradiction')
+      throw new Error('wrong requested episode passed identity');
+  }else if(out[0].niakvioIdentityAuthority!==undefined){
+    throw new Error('request-only or unbound source coordinates cannot be treated as independent '+scenario);
+  }
   if(searchCalls!==1)throw new Error('unexpected search count '+searchCalls);
   if(scenario==='direct'&&idCalls!==0)throw new Error('direct season match should not hydrate base');
   // An unsupported S00 or invalid E00 must never silently fetch S01/E01.
@@ -107,7 +141,7 @@ with tempfile.TemporaryDirectory() as tmp:
     runner = tmp_path / "runner.cjs"
     provider.write_text(PATCHED, encoding="utf-8")
     runner.write_text(NODE, encoding="utf-8")
-    for scenario in ("direct", "sequel"):
+    for scenario in ("direct", "sequel", "wrongshow", "wrong-episode", "first", "opaque", "bad-catalogue"):
         result = subprocess.run(
             ["node", str(runner), str(provider), scenario],
             cwd=ROOT,
