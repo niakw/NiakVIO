@@ -61,6 +61,26 @@ with patch.object(mod,"network_probe",return_value=(
     different=mod.probe_one("shuttletv","https://shuttletv.gd/",movie)
 assert different["diagnostic"]["documentClass"]=="unrelated_main_heading"
 assert not different["sourceOwnedDetailAttested"]
+with patch.object(mod, "browser_binary", return_value="/usr/bin/chromium"):
+    with patch.object(mod.subprocess, "run") as process:
+        process.return_value.stdout = "<html><h1>Interstellar</h1></html>"
+        process.return_value.returncode = 0
+        # Browser H1 may improve diagnosis but never authorizes a provider,
+        # since the final browser URL is NOT attested by --dump-dom.
+        rendered = mod.browser_probe_heading("https://shuttletv.gd/movie/157336", movie)
+assert rendered["renderedMainHeadingExact"] is True
+assert rendered["finalBrowserOriginAttested"] is False
+assert rendered["routeAuthority"] is False
+with patch.object(mod, "browser_probe_heading", return_value=rendered):
+    with patch.object(mod, "network_probe", return_value=(
+        "http_2xx", b"<html><h1>Site home</h1></html>", "text/html",
+        "https://shuttletv.gd/movie/157336",
+    )):
+        observed = mod.probe_one("shuttletv","https://shuttletv.gd/",movie,browser_diagnostic=True)
+assert observed["browserObservation"]["renderedMainHeadingExact"] is True
+assert observed["sourceOwnedDetailAttested"] is False
+assert observed["candidateRoute"] is None
+
 
 workflow=(ROOT/".github/workflows/provider-typed-catalogue-oracle.yml").read_text(encoding="utf-8")
 for marker in (

@@ -1,3 +1,9 @@
+## 2026-12-16 — Typed route: 2xx HTML with unrelated H1, not a series/movie detail (Brain v3 browser differential)
+
+- Source-pinned oracle #49702172204 source 51e74cbe SUCCESS (4/4 requests) identified **0 source-owned detail**: ShuttleTV `interstellar` movie and `house-of-the-dragon-2022-s01e01` tv both HTTP 2xx on canonical unchanged TMDB paths, **but first H1 unrelated and OpenGraph title not matching**. SKStream typed paths non-2xx, not provider WAF proof. No accepted media or player.
+- Do not promote ShuttleTV's `/movie/{tmdbId}` or `/tv/{tmdbId}` solely from homepage anchors or HTTP 200: the exact requested detail is wrong/undetermined. Last causal discriminator is client-rendered JavaScript vs server-side generic/SEO fallback: add ordinary headless Chrome DOM observation only on failed HTTP2xx cases; reuse existing WAF browser binary and challenge classifier, no stealth/challenge solving or data retention.
+- Browser `--dump-dom` cannot attest its **final browser URL**, so even an exact browser H1 is hypothesis-only (`finalBrowserOriginAttested=false`, `routeAuthority=false`). It cannot change `sourceOwnedDetailAttested`, candidate route, provider bytes, proof or publication. This controls false positives and avoids turning browser success into Android TV success. Another live experiment is only justified by this distinct rendering causal question.
+
 ## 2026-12-16 — live typed detail 0/4: separate provider HTML shape vs transport before any mutation
 
 - Exact source-pinned run #49701848423 SUCCESS and 4/4 real HTTP probes completed (source #8dcf0ec): ShuttleTV Interstellar and House of the Dragon both HTTP 2xx but **0 independently attested detail identity**; SKStream Interstellar/Breaking Bad HTTP non-2xx; zero new playable/media certification. No activation or publish changes.

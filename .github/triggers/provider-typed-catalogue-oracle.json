@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "requestedAt": "2026-12-16",
-  "reason": "First live causal discrimination of generic TMDB HTML detail vs historical search-only zero-stream site routes; source-owned title and canonical path required, no provider mutation or publication. Follow-up v2 adds source HTML shape-only diagnostics (redirect/heading/SPA) after 0/4 identity matches, no weakened identity gate.",
+  "reason": "First live causal discrimination of generic TMDB HTML detail vs historical search-only zero-stream site routes; source-owned title and canonical path required, no provider mutation or publication. Follow-up v2 adds source HTML shape-only diagnostics (redirect/heading/SPA) after 0/4 identity matches, no weakened identity gate. Browser fallback v3 is an ordinary headless Chrome DOM observation for HTTP2xx wrong-heading pages; no origin attestation or source-media certification from browser DOM.",
   "publicationAllowed": false,
   "targets": [
     {
@@ -19,5 +19,5 @@
       ]
     }
   ],
-  "diagnosticRevision": 2
+  "diagnosticRevision": 3
 }

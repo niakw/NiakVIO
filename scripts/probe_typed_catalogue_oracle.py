@@ -13,7 +13,9 @@ import json
 import os
 import re
 import socket
+import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -24,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from probe_bulk_provider_routes import _source_owned_tmdb_detail, _norm_text
 from rotating_corpus import fixture_by_slug
+from probe_waf_browser_session import browser_binary, classify_dom
 
 SAFE_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,80}\Z")
 SHA = re.compile(r"[0-9a-f]{40}\Z")
@@ -160,7 +163,55 @@ def diagnose_owned_detail(
     return record
 
 
-def probe_one(provider: str, direct: str, fixture: dict[str, Any]) -> dict[str, Any]:
+def browser_probe_heading(url: str, fixture: dict[str, Any]) -> dict[str, Any]:
+    """Ordinary isolated Chromium DOM observation, NEVER an origin/identity proof.
+
+    Headless Chrome can execute site JavaScript, unlike urllib. The browser
+    final address is not attested by --dump-dom, so even an exact rendered H1
+    has no executable route or media authority. No profiles, cookies, HTML,
+    network addresses or script bytes are persisted.
+    """
+    diagnostic = {
+        "attempted": False, "renderedClass": "browser_unavailable",
+        "renderedMainHeadingExact": False,
+        "finalBrowserOriginAttested": False, "routeAuthority": False,
+    }
+    browser = browser_binary()
+    if not browser:
+        return diagnostic
+    diagnostic["attempted"] = True
+    with tempfile.TemporaryDirectory(prefix="niakvio-typed-detail-browser-") as profile:
+        command = [
+            browser, "--headless=new", "--disable-gpu", "--no-sandbox",
+            "--disable-dev-shm-usage", "--disable-background-networking",
+            "--disable-sync", "--no-first-run", "--no-default-browser-check",
+            "--virtual-time-budget=4500", f"--user-data-dir={profile}",
+            "--dump-dom", url,
+        ]
+        try:
+            completed = subprocess.run(
+                command, capture_output=True, text=True, timeout=16, check=False,
+            )
+        except subprocess.TimeoutExpired:
+            diagnostic["renderedClass"] = "browser_timeout"
+            return diagnostic
+        except (OSError, ValueError):
+            diagnostic["renderedClass"] = "browser_error"
+            return diagnostic
+    if not completed.stdout.strip():
+        diagnostic["renderedClass"] = "browser_no_dom"
+        return diagnostic
+    dom = completed.stdout[:1_500_000]
+    diagnostic["renderedClass"] = classify_dom(dom)
+    heading = re.search(r"<h1\b[^>]{0,800}>([\s\S]{1,700}?)</h1\s*>", dom, flags=re.I)
+    if heading:
+        title = _norm_text(html.unescape(re.sub(r"<[^>]{0,300}>", " ", heading.group(1))))
+        expected = _norm_text(fixture.get("title"))
+        diagnostic["renderedMainHeadingExact"] = bool(expected and title == expected)
+    return diagnostic
+
+
+def probe_one(provider: str, direct: str, fixture: dict[str, Any], *, browser_diagnostic: bool = False) -> dict[str, Any]:
     lane = str(fixture["lane"])
     tmdb = str(fixture["tmdbId"])
     template = "/tv/{tmdbId}" if lane == "anime" else f"/{lane}/{{tmdbId}}"
@@ -170,7 +221,15 @@ def probe_one(provider: str, direct: str, fixture: dict[str, Any]) -> dict[str, 
     accepted = status == "http_2xx" and _source_owned_tmdb_detail(
         body, fixture, request_url=target, final_url=final, content_type=content_type,
     )
+    browser_observation = (
+        browser_probe_heading(target, fixture)
+        if browser_diagnostic and status == "http_2xx" and not accepted
+        else {"attempted": False, "renderedClass": "not_requested",
+              "renderedMainHeadingExact": False,
+              "finalBrowserOriginAttested": False, "routeAuthority": False}
+    )
     return {
+        "browserObservation": browser_observation,
         "diagnostic": diagnostic,
         "provider": provider,
         "fixture": fixture["slug"],
@@ -192,6 +251,7 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--request", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--browser-diagnostic", action="store_true")
     a = p.parse_args()
     sha = os.environ.get("GITHUB_SHA", "").strip().lower()
     if not SHA.fullmatch(sha):
@@ -200,7 +260,8 @@ def main() -> int:
     if request.get("schemaVersion") != 1 or request.get("publicationAllowed") is not False:
         raise SystemExit("invalid read-only request contract")
     plan = select_targets(request, load(ROOT / "provider-hubs.json").get("providers") or {}, active_ids())
-    results = [probe_one(provider, direct, fixture) for provider, direct, fixture in plan]
+    results = [probe_one(provider, direct, fixture, browser_diagnostic=a.browser_diagnostic)
+               for provider, direct, fixture in plan]
     payload = {
         "schemaVersion": 1,
         "authority": "observational-source-owned-typed-detail-only",
@@ -223,6 +284,8 @@ def main() -> int:
               " fixture=" + row["fixture"] + " transport=" + row["transportClass"] +
               " source_owned=" + str(row["sourceOwnedDetailAttested"]).lower() +
               " shape=" + row["diagnostic"]["documentClass"] +
+              " browser=" + row["browserObservation"]["renderedClass"] +
+              " browser_h1_exact=" + str(row["browserObservation"]["renderedMainHeadingExact"]).lower() +
               " playable_certified=false")
     return 0
 

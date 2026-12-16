@@ -39,7 +39,8 @@ jobs:
           set -euo pipefail
           python scripts/probe_typed_catalogue_oracle.py \
             --request .github/triggers/provider-typed-catalogue-oracle.json \
-            --output "$RUNNER_TEMP/typed-catalogue-route-oracle.json"
+            --output "$RUNNER_TEMP/typed-catalogue-route-oracle.json" \
+            --browser-diagnostic
 
       - name: Retain sanitized non-authoritative Brain observation
         if: always()
