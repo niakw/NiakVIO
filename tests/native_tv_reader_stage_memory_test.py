@@ -59,6 +59,42 @@ assert all(row[k] is False for k in (
     "providerMutationAuthority",
 ))
 
+# Current Purstream/Oppenheimer run #49855672367 now has the exact Node/native
+# stream joined to MATCH source-owned movie metadata and the real HLS child.
+# That transition must NOT erase the observed READY reader in Brain memory.
+# It still does not prove terminal decode, subtitle UI, or correct content.
+matched = copy.deepcopy(report)
+matched["observations"][0]["failureClass"] = "playback_subtitle_tracks_unverified"
+matched["nativeIdentityJoinDiagnostics"][0].update(
+    complete=True, blockingStage="none", nodeSourceIdentityMatches=1,
+    nodeSourceIdentityUnknown=0, nodeSourceIdentityConflicts=0)
+matched_row = first(matched)
+assert matched_row["nativeReaderStage"] == "hls_ready_identity_unverified"
+assert matched_row["playerFailureClasses"] == ["playback_subtitle_tracks_unverified"]
+assert matched_row["readerEvidenceComplete"] is False
+assert all(matched_row[k] is False for k in (
+    "nativePlaybackAuthority","proofAuthority","publicationAuthority",
+    "providerMutationAuthority",
+))
+for defect in ("complete", "blockingStage", "nodeSourceIdentityMatches",
+               "nodeSourceIdentityConflicts", "hlsChainHashCorrelations"):
+    tampered = copy.deepcopy(matched)
+    if defect == "complete":
+        tampered["nativeIdentityJoinDiagnostics"][0][defect] = False
+    elif defect == "blockingStage":
+        tampered["nativeIdentityJoinDiagnostics"][0][defect] = "conflicting_evidence"
+    elif defect == "nodeSourceIdentityMatches":
+        tampered["nativeIdentityJoinDiagnostics"][0][defect] = 0
+    elif defect == "nodeSourceIdentityConflicts":
+        tampered["nativeIdentityJoinDiagnostics"][0][defect] = 1
+    else:
+        tampered["nativeIdentityJoinDiagnostics"][0][defect] = 0
+    assert first(tampered)["nativeReaderStage"] == "not_observed", defect
+duplicated_matched = copy.deepcopy(matched)
+duplicated_matched["nativeIdentityJoinDiagnostics"].append(
+    copy.deepcopy(duplicated_matched["nativeIdentityJoinDiagnostics"][0]))
+assert first(duplicated_matched)["nativeReaderStage"] == "not_observed"
+
 # The real Neko-Sama family has a successfully played HLS child but signed
 # Node vs official TV media URLs differ. The exact native route still advances
 # to reader-ready; never claim that the anime episode identity is verified.
