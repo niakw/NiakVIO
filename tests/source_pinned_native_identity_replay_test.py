@@ -175,6 +175,13 @@ for expected_fragment in (
     "verify_source_pinned_native_child",
 ):
     assert expected_fragment in workflow,expected_fragment
+# The official TV witness is immutable and runner-isolated; one provider
+# cannot hold a branch-wide scheduling mutex while another has ready evidence.
+# Keep per-SHA retries serial and internal per-cohort fanout bounded.
+assert 'group: native-source-pinned-identity-${{ github.ref }}-${{ github.sha }}' in workflow
+assert "cancel-in-progress: false" in workflow
+assert "max-parallel: 2" in workflow
+assert "group: native-source-pinned-identity-${{ github.ref }}\n" not in workflow
 assert "workflow_call:" in native
 assert 'if event == "push" and not str(os.environ.get("INPUT_SOURCE_SHA") or "").strip():' in native
 assert "inputs.target_providers || 'all'" in native
