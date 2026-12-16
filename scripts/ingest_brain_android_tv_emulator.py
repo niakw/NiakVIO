@@ -58,6 +58,14 @@ PLAYER_FAILURES = {
     "playback_http_upstream", "playback_timeout", "playback_parser",
     "duration_identity", "terminal_media_gap",
     "runtime_contract_drift", "media_extraction_gap", "client_runtime_error",
+    # Preserve the typed unresolved-media / TV-UI observation failures from
+    # native_player_diagnostics.cjs. Dropping these made READY+real Media3
+    # tracks look failure-free to Learning even though certification failed.
+    "playback_audio_tracks_unverified", "playback_audio_languages_unverified",
+    "playback_subtitle_tracks_unverified", "playback_subtitle_languages_unverified",
+    "playback_audio_ui_observer_empty", "playback_subtitle_ui_observer_empty",
+    "playback_telemetry_unresolved", "playback_duration_identity_unverified",
+    "playback_independent_transport_conflict",
 }
 MAX_REPORT_BYTES = 2 * 1024 * 1024
 MAX_PER_PROVIDER = 10
@@ -519,9 +527,22 @@ def sanitized_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
             and j.get("provider") == row["provider"]
             and j.get("fixture") == row["fixture"]
             and j.get("requestType") == row["requestType"]
-            and j.get("complete") is False
-            and j.get("blockingStage") == "stream_identity_unverified"
-            and j.get("nodeSourceIdentityConflicts") == 0
+            # In previous runs the same native HLS reader reached READY
+            # while source identity was UNKNOWN. When source-owned movie
+            # metadata becomes MATCH, the join is COMPLETE; retaining only
+            # incomplete joins erroneously resets the reader stage to
+            # not_observed. These are observational stages, not certification.
+            and (
+                (j.get("complete") is False
+                 and j.get("blockingStage") == "stream_identity_unverified"
+                 and j.get("nodeSourceIdentityConflicts") == 0)
+                or
+                (j.get("complete") is True
+                 and j.get("blockingStage") == "none"
+                 and type(j.get("nodeSourceIdentityMatches")) is int
+                 and j["nodeSourceIdentityMatches"] > 0
+                 and j.get("nodeSourceIdentityConflicts") == 0)
+            )
             and j.get("diagnosticOnly") is True
             and j.get("publicationAuthority") is False
             and j.get("providerJsMutationAllowed") is False
