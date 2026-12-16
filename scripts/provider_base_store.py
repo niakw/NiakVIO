@@ -2163,6 +2163,38 @@ function _recipeSourceUrls(value, base, recipe) {
 function _spv36ApiRecipeProvenEpisode(rows, providerMatch, meta, mediaType, season, episode) {
   if (!Array.isArray(rows) || !rows.length || !providerMatch || !meta) return rows;
   const media = _mediaNamespace(mediaType);
+  /* NIAKVIO_PROVIDER_API_RECIPE_SOURCE_MOVIE_V45
+     Preserve provider-returned catalogue title and release year only after
+     strict source search selected a provider-owned ID and that SAME ID was
+     used by the typed movie stream endpoint. This is metadata identity,
+     NOT a hash of the media bytes or independent decoder proof. */
+  if (media === "movie") {
+    const recipe = NIAKVIO_PROVIDER_MODEL.apiRecipe;
+    const sourceId = _text(providerMatch.id).trim();
+    const sourceTitle = _text(providerMatch.sourceTitle).trim();
+    const sourceYear = _text(providerMatch.sourceYear).trim();
+    const expectedYear = _text(meta.year).trim().slice(0, 4);
+    const expectedTitles = _spv4Titles(meta).map(_slug).filter(Boolean);
+    if (!recipe || recipe.strictIdentity !== true || recipe.directSourcesOnly !== true
+        || !recipe.searchRoute || !/\\{(?:id|providerId)\\}/.test(_text(recipe.movieRoute))
+        || !/^[a-zA-Z0-9_-]{1,100}$/.test(sourceId)
+        || !sourceTitle || !expectedTitles.includes(_slug(sourceTitle))
+        || !/^(?:19|20)\\d{2}$/.test(sourceYear) || sourceYear !== expectedYear
+        || (providerMatch.sourceMedia && providerMatch.sourceMedia !== "movie")) {
+      return rows;
+    }
+    return rows.map(function(row) {
+      if (!row || typeof row !== "object") return row;
+      return Object.assign({}, row, {
+        niakvioIdentityAuthority: "provider-source-catalogue-movie-v1",
+        niakvioIdentitySourceTitle: sourceTitle,
+        niakvioIdentitySourceYear: sourceYear,
+        niakvioIdentitySourceCatalogueBound: true,
+        niakvioIdentityMediaType: "movie",
+        niakvioPresentationOnly: true
+      });
+    });
+  }
   if (media !== "tv" && media !== "anime") return rows;
   const sourceTitle = _text(providerMatch.sourceTitle).trim();
   const expectedTitles = _spv4Titles(meta).map(_slug).filter(Boolean);
@@ -2505,7 +2537,8 @@ async function _resolveApiRecipe(meta, mediaType, season, episode) {
           if (id) return {
             id, base,
             sourceTitle: _recipeValue(rows[0].row, recipe.titleFields || ["title","name","post_title","original_title"]),
-            sourceYear: _recipeValue(rows[0].row, recipe.yearFields || ["year","release_date","first_air_date"]).slice(0, 4)
+            sourceYear: _recipeValue(rows[0].row, recipe.yearFields || ["year","release_date","first_air_date"]).slice(0, 4),
+            sourceMedia: _recipeMediaType(rows[0].row, recipe)
           };
         } catch (error) {
           const match = _text(error && error.message).match(/provider_http_(\d+)/i);

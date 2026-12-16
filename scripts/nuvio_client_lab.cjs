@@ -218,6 +218,7 @@ function streamIdentity(stream, fixture) {
   const identityAuthority = String(stream?.niakvioIdentityAuthority || '').trim();
   const routeIdentityAuthority = identityAuthority === 'tmdb-direct-route-v1';
   const sourceCoordinateAuthority = identityAuthority === 'provider-source-coordinate-v1';
+  const sourceMovieCatalogueAuthority = identityAuthority === 'provider-source-catalogue-movie-v1';
   const routeIdentityMediaType = canonicalMediaType(stream?.niakvioIdentityMediaType);
   const routeIdentityTmdbId = String(stream?.niakvioIdentityTmdbId || '').replace(/^tmdb:/i, '');
   const fixtureTmdbId = String(fixture?.tmdbId || fixture?.tmdb_id || '').replace(/^tmdb:/i, '');
@@ -226,13 +227,14 @@ function streamIdentity(stream, fixture) {
   const identitySeasonPresent = stream?.niakvioIdentitySeason != null && String(stream.niakvioIdentitySeason).trim() !== '';
   const identityEpisodePresent = stream?.niakvioIdentityEpisode != null && String(stream.niakvioIdentityEpisode).trim() !== '';
   const sourceIdentityTitle = String(stream?.niakvioIdentitySourceTitle || '').trim();
+  const sourceIdentityYear = String(stream?.niakvioIdentitySourceYear || '').trim();
   const routeIdentityExact = routeIdentityAuthority
     && !!fixtureTmdbId
     && routeIdentityTmdbId === fixtureTmdbId
     && routeIdentityMediaType === canonicalMediaType(mediaType)
     && (!needsEpisode || !hasWantedSeason || (stream?.niakvioIdentitySeason != null && String(stream.niakvioIdentitySeason).trim() !== '' && routeIdentitySeason === wantedSeason))
     && (!wantedEpisode || routeIdentityEpisode === wantedEpisode);
-  const presentationOnlySource = (routeIdentityAuthority || sourceCoordinateAuthority)
+  const presentationOnlySource = (routeIdentityAuthority || sourceCoordinateAuthority || sourceMovieCatalogueAuthority)
     && stream?.niakvioPresentationOnly === true;
 
   // CORE.STREAM_FACTS preserves provider-owned values under source* before
@@ -292,6 +294,17 @@ function streamIdentity(stream, fixture) {
   // carried to the terminal stream. Request/UI labels are deliberately ignored.
   const sourceIdentityNormalized = normalizeIdentity(sourceIdentityTitle);
   const sourceIdentityTitleExact = !!sourceIdentityNormalized && expected.includes(sourceIdentityNormalized);
+  // This is provider-catalogue metadata identity only. Native playback
+  // still requires its own same-execution stream/segment and player evidence.
+  const sourceMovieCatalogueExact = sourceMovieCatalogueAuthority
+    && mediaType === 'movie' && !needsEpisode
+    && routeIdentityMediaType === 'movie'
+    && sourceIdentityTitleExact
+    && stream?.niakvioIdentitySourceCatalogueBound === true
+    && stream?.niakvioPresentationOnly === true
+    && Number.isInteger(wantedYear) && wantedYear >= 1900 && wantedYear <= 2099
+    && /^(?:19|20)\\d{2}$/.test(sourceIdentityYear)
+    && Number(sourceIdentityYear) === wantedYear;
   const sourceCoordinateExact = sourceCoordinateAuthority
     && needsEpisode
     && routeIdentityMediaType === canonicalMediaType(mediaType)
@@ -329,6 +342,18 @@ function streamIdentity(stream, fixture) {
 
   if (routeIdentityAuthority && !routeIdentityExact) {
     return { status: 'contradiction', reason: 'provider_tmdb_route_mismatch' };
+  }
+  if (sourceMovieCatalogueAuthority) {
+    if (!sourceIdentityTitle || !sourceIdentityYear || !stream?.niakvioIdentitySourceCatalogueBound) {
+      return { status: 'contradiction', reason: 'provider_source_identity_incomplete' };
+    }
+    if (!sourceIdentityTitleExact) {
+      return { status: 'contradiction', reason: 'provider_source_title_mismatch' };
+    }
+    if (!wantedYear) return { status: 'unknown', reason: 'requested_movie_year_missing' };
+    if (!sourceMovieCatalogueExact) {
+      return { status: 'contradiction', reason: 'provider_source_year_or_catalogue_mismatch' };
+    }
   }
   if (sourceCoordinateAuthority) {
     if (!sourceIdentityTitle) {
@@ -425,6 +450,9 @@ function streamIdentity(stream, fixture) {
     // A series title identifies the show, never a particular episode.
   }
 
+  if (sourceMovieCatalogueExact) {
+    return { status: 'match', reason: 'provider_source_catalogue_movie' };
+  }
   if (sourceCoordinateExact) {
     return { status: 'match', reason: 'provider_source_coordinate' };
   }

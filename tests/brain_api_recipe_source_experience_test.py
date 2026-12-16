@@ -32,7 +32,8 @@ assert movie_source == movie_compiled
 assert movie_source["providers"] == ["castle", "purstream"]
 assert movie_source["evidence"] == ["native-labs", "repo-history"]
 assert movie_source["solutionClass"] == "published_native_independent_host_duration_and_time_offset_visual_shape_diagnostic"
-assert "not a provider repair" in " ".join(movie_source["avoid"] + [movie_source["lesson"]]).lower() or movie_compiled["solutionClass"]
+assert "no work identity" in movie_source["lesson"].lower()
+assert "not" in movie_source["lesson"].lower() or "false" in " ".join(movie_source["transferableSignals"]).lower()
 assert experience["safety"]["directMutationAuthority"] is False
 
 source = next(row for row in loaded if row["id"] == case_id)

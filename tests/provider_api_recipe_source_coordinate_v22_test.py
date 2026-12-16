@@ -30,20 +30,24 @@ const fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(process.argv[2],'utf8');
 const mode=process.argv[3]||'positive';
 let searched=false,played=false;
-const meta={name:"Breaking Bad",title:"Breaking Bad",first_air_date:"2008-01-20",year:"2008"};
+const movie=mode.startsWith("movie");
+const meta=movie
+  ? {name:"Oppenheimer",title:"Oppenheimer",release_date:"2023-07-21",year:"2023"}
+  : {name:"Breaking Bad",title:"Breaking Bad",first_air_date:"2008-01-20",year:"2008"};
 const model={providerId:"synthetic",displayName:"Synthetic",strategy:"api_stream_resolver",
  sourceRuntimeFamily:"tmdb-direct-api",supportedTypes:["tv"],
  officialSite:"https://catalogue.test",origins:["https://catalogue.test"],routes:[],
  apiRecipe:{base:"https://api.catalogue.test/api/v1",
    searchRoute:"/search-bar/search/{query}",
    episodeRoute:"/stream/{id}/episode?season={season}&episode={episode}",
+   movieRoute:mode==="movie-unbound-route"?"/stream/{tmdbId}":"/stream/{id}",
    idFields:["id"],titleFields:["title"],yearFields:["release_date"],
    sourceFields:["stream_url","url"],strictIdentity:true,directSourcesOnly:true,
    allowGenericFallback:false}};
-if(mode==="movie")model.supportedTypes=["movie"];
+if(movie)model.supportedTypes=["movie"];
 const sandbox={
  module:{exports:{}},exports:{}, URL, URLSearchParams, Date, Promise, AbortController,
- setTimeout, clearTimeout, __nuvioMediaContext:{tmdbId:"1396",tmdbNamespace:"tv",tmdbMetadata:meta},
+ setTimeout, clearTimeout, __nuvioMediaContext:{tmdbId:movie?"872585":"1396",tmdbNamespace:movie?"movie":"tv",tmdbMetadata:meta},
  __nuvioIdentityPolicyV1:{
    catalogueScore:({title})=>title?100:-1,
    htmlIdentityOk:()=>true
@@ -52,10 +56,16 @@ const sandbox={
    const url=String(input);let body={};
    if(url.includes("/search-bar/search/")){
      searched=true;
-     body={data:{items:[{id:"2466",
-      title:mode==="wrong-title"?"Wrong Show":"Breaking Bad",
-      release_date:mode==="wrong-year"?"2015-03-01":(mode==="no-year"?"":"2008-01-20"),
-      type:"tv"}]}};
+     body={data:{items:[{id:mode==="movie-missing-id"?"":"2466",
+      title:mode==="wrong-title"?"Wrong Show":
+        (mode==="movie-wrong-title"?"Barbie":movie?"Oppenheimer":"Breaking Bad"),
+      release_date:mode==="wrong-year"?"2015-03-01":
+        (mode==="movie-wrong-year"?"2014-01-01":
+        (mode==="no-year"||mode==="movie-no-year"?"":movie?"2023-07-21":"2008-01-20")),
+      type:mode==="movie-wrong-type"?"tv":movie?"movie":"tv"}]}};
+   }else if(movie && url.includes("/stream/2466") && !url.includes("/episode")){
+     played=true;
+     body={data:{items:[{stream_url:"https://cdn.test/opaque/movie/master.m3u8"}]}};
    }else if(url.includes("/stream/2466/episode")){
      played=true;
      const path=mode==="wrong-episode"?"S01/E02":
@@ -72,7 +82,7 @@ const sandbox={
 sandbox.globalThis=sandbox;
 vm.runInNewContext(source+"\nconst NIAKVIO_PROVIDER_MODEL="+JSON.stringify(model)+";",sandbox,{timeout:5000});
 (async()=>{
- const streams=await sandbox.module.exports.getStreams("1396",mode==="movie"?"movie":"tv",1,1);
+ const streams=await sandbox.module.exports.getStreams(movie?"872585":"1396",movie?"movie":"tv",1,1);
  process.stdout.write(JSON.stringify({searched,played,streams}));
 })().catch(err=>{console.error(err.stack||err);process.exit(1)});
 """
@@ -110,4 +120,20 @@ with tempfile.TemporaryDirectory(prefix="provider-api-source-") as directory:
         denied = run(source, mode)
         assert denied["streams"], mode
         assert all(not x.get("niakvioIdentityAuthority") for x in denied["streams"]), (mode, denied)
-    print("ProviderBase source API: exact source title/year + server S/E path old=unproven new=source-coordinate; 7 negatives passed; native playback unasserted")
+    movie = run(source, "movie")
+    assert movie["searched"] and movie["played"] and movie["streams"], movie
+    item = movie["streams"][0]
+    assert item["niakvioIdentityAuthority"] == "provider-source-catalogue-movie-v1", movie
+    assert item["niakvioIdentitySourceTitle"] == "Oppenheimer", movie
+    assert item["niakvioIdentitySourceYear"] == "2023", movie
+    assert item["niakvioIdentitySourceCatalogueBound"] is True, movie
+    assert item["niakvioIdentityMediaType"] == "movie", movie
+    assert item["niakvioPresentationOnly"] is True, movie
+    for variant in ("movie-wrong-title", "movie-wrong-year", "movie-no-year",
+                    "movie-wrong-type", "movie-unbound-route"):
+        denied = run(source, variant)
+        assert denied["streams"], (variant, denied)
+        assert not denied["streams"][0].get("niakvioIdentityAuthority"), (variant, denied)
+    missing_id = run(source, "movie-missing-id")
+    assert missing_id["streams"] == [], missing_id
+    print("ProviderBase metadata identity: Oppenheimer title+year+catalogue-id route bound; 6 movie negatives and 7 TV negatives; native media not certified")

@@ -245,6 +245,36 @@ assert.equal(
   'provider_source_title_mismatch',
 );
 
+// Source-owned API catalogue movie title+year, ID-bound to the stream
+// request in ProviderBase, is metadata identity; it is NOT native video
+// decoding proof. Generic UI labels or request metadata cannot imitate it.
+const sourceMovie = {
+  title: 'Purstream | 720p', url: 'https://cdn.example/opaque/master.m3u8',
+  niakvioIdentityAuthority: 'provider-source-catalogue-movie-v1',
+  niakvioIdentitySourceTitle: 'Oppenheimer',
+  niakvioIdentitySourceYear: '2023',
+  niakvioIdentitySourceCatalogueBound: true,
+  niakvioIdentityMediaType: 'movie',
+  niakvioPresentationOnly: true,
+};
+const sourceMovieFixture = {title:'Oppenheimer',year:2023,mediaType:'movie',tmdbId:'872585'};
+assert.deepEqual(streamIdentity(sourceMovie,sourceMovieFixture),
+  {status:'match',reason:'provider_source_catalogue_movie'});
+for (const patch of [
+  {niakvioIdentitySourceTitle:'Barbie'},
+  {niakvioIdentitySourceTitle:''},
+  {niakvioIdentitySourceYear:'2013'},
+  {niakvioIdentitySourceYear:''},
+  {niakvioIdentityMediaType:'tv'},
+  {niakvioIdentitySourceCatalogueBound:false},
+  {niakvioPresentationOnly:false},
+]) {
+  assert.notEqual(streamIdentity({...sourceMovie,...patch},sourceMovieFixture).status,'match',patch);
+}
+assert.equal(streamIdentity(sourceMovie,{...sourceMovieFixture,year:0}).status,'unknown');
+assert.equal(streamIdentity(sourceMovie,{...sourceMovieFixture,mediaType:'tv',season:1,episode:1}).status,'contradiction');
+assert.equal(streamIdentity({...sourceMovie,filename:'Barbie.2023.mkv'},sourceMovieFixture).status,'contradiction');
+
 // Core presentation is not identity authority. Provider-owned source* facts and
 // terminal filenames must win over request-derived UI labels/descriptions.
 assert.deepEqual(
