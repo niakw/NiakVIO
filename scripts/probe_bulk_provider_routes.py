@@ -316,6 +316,60 @@ def _identity_response(body: bytes, fixture: dict[str, Any], *, direct_media_rou
     return False
 
 
+def _source_owned_tmdb_detail(
+    body: bytes,
+    fixture: dict[str, Any],
+    *,
+    request_url: str,
+    final_url: str,
+    content_type: str,
+) -> bool:
+    """Identify a source-owned catalogue DETAIL, never a playable media URL.
+
+    Old discovery classified /movie/{tmdbId}, /tv/{tmdbId} as direct media
+    and rejected real HTML details without an MP4/HLS marker. Here the exact
+    requested URL identity and the independent source H1 must BOTH match.
+    Redirects to other origins, search echoes and title-only recommendation
+    cards cannot become route proof.
+    """
+    if not body or len(body) > 1_500_000:
+        return False
+    if not re.match(r"^(?:text/html|application/xhtml\+xml)(?:;|$)", content_type.strip(), flags=re.I):
+        return False
+    tmdb = str(fixture.get("tmdbId") or "").strip()
+    lane = str(fixture.get("mediaType") or "").strip().casefold()
+    expected = _norm_text(fixture.get("title"))
+    if not re.fullmatch(r"[1-9][0-9]{2,11}", tmdb) or not expected or lane not in {"movie", "tv", "anime"}:
+        return False
+    try:
+        requested = urlsplit(request_url)
+        actual = urlsplit(final_url)
+    except ValueError:
+        return False
+    if (requested.scheme != "https" or actual.scheme != "https"
+            or requested.netloc.casefold() != actual.netloc.casefold()
+            or requested.username or requested.password or actual.username or actual.password
+            or requested.query or actual.query
+            or requested.path.rstrip("/") != actual.path.rstrip("/")):
+        return False
+    match = re.fullmatch(r"/(movie|tv|anime)/([0-9]{3,12})/?", actual.path, flags=re.I)
+    if not match or match[2] != tmdb:
+        return False
+    actual_lane = match[1].casefold()
+    if actual_lane != lane and not (lane == "anime" and actual_lane == "tv"):
+        return False
+    html_text = body.decode("utf-8", errors="ignore")
+    heading = re.search(r"<h1\b[^>]{0,800}>([\s\S]{1,700}?)</h1\s*>", html_text, flags=re.I)
+    if not heading:
+        return False
+    source_title = _norm_text(html.unescape(re.sub(r"<[^>]{0,300}>", " ", heading.group(1))))
+    year = str(fixture.get("year") or "").strip()
+    permitted = {expected}
+    if re.fullmatch(r"(?:19|20)[0-9]{2}", year):
+        permitted.add(expected + " " + year)
+    return source_title in permitted
+
+
 def probe_common_identity_routes(
     direct: str,
     fixture: dict[str, Any],
@@ -351,8 +405,12 @@ def probe_common_identity_routes(
         "/api/v1/search?query={query}",
         "/index.php?do=search&subaction=search&story={query}",
     ]
+    # The first route is an identity-bearing HTML DETAIL, not a playable
+    # MP4/HLS source. Keep that proof class separate from media routes.
+    detail_routes = [f"/{lane}/{{tmdbId}}"]
+    if lane == "anime":
+        detail_routes.append("/tv/{tmdbId}")
     direct_routes = [
-        f"/{lane}/{{tmdbId}}",
         f"/watch/{{tmdbId}}",
         f"/play/{{tmdbId}}",
         f"/embed/{{tmdbId}}",
@@ -375,9 +433,10 @@ def probe_common_identity_routes(
         "Accept": "text/html,application/json;q=0.9,*/*;q=0.7",
     }
     accepted: list[str] = []
-    for route, direct_media in [
-        *((value, False) for value in search_routes),
-        *((value, True) for value in direct_routes),
+    for route, proof_kind in [
+        *((value, "detail") for value in detail_routes),
+        *((value, "search") for value in search_routes),
+        *((value, "media") for value in direct_routes),
     ]:
         remaining = (deadline - time.monotonic()) if deadline is not None else None
         if remaining is not None and remaining <= 0.5:
@@ -394,12 +453,24 @@ def probe_common_identity_routes(
                 if status >= 400:
                     continue
                 body = response.read(1_500_000)
+                final_url = str(response.geturl() or url)
+                content_type = str(response.headers.get("Content-Type") or "")
         except (urllib.error.URLError, TimeoutError, OSError, ValueError, http.client.InvalidURL):
             continue
-        if _identity_response(body, fixture, direct_media_route=direct_media):
+        if proof_kind == "detail":
+            accepted_proof = _source_owned_tmdb_detail(
+                body, fixture, request_url=url, final_url=final_url,
+                content_type=content_type,
+            )
+        else:
+            accepted_proof = _identity_response(
+                body, fixture, direct_media_route=proof_kind == "media",
+            )
+        if accepted_proof:
             accepted.append(route)
-            # One real search and one direct-media contract are enough for this
-            # bounded discovery pass.
+            # A source-owned detail is discovery evidence ONLY. The next
+            # repair step must still resolve independently verified terminal
+            # media, then replay identical bytes on the official reader.
             if len(accepted) >= 2:
                 break
     return accepted

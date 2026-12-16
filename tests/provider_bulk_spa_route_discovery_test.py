@@ -63,4 +63,71 @@ assert not module._identity_bound_api_response(
     tv,
 )
 
-print("PROVIDER_BULK_SPA_ROUTE_DISCOVERY_OK")
+
+# Typed TMDB source catalogue details have their own route proof class:
+# neither the HTTP status nor a generic 200 search page is media identity.
+from unittest.mock import patch
+
+movie_detail = b'<html><title>Popular movies</title><h1>Interstellar</h1><a href="/watch/movie/157336">Watch</a></html>'
+assert module._source_owned_tmdb_detail(
+    movie_detail, movie,
+    request_url="https://catalogue.example/movie/157336",
+    final_url="https://catalogue.example/movie/157336/",
+    content_type="text/html; charset=utf-8",
+)
+tv_detail = b'<html><h1>Breaking Bad</h1><p>Season 1</p></html>'
+assert module._source_owned_tmdb_detail(
+    tv_detail, tv, request_url="https://catalogue.example/tv/1396",
+    final_url="https://catalogue.example/tv/1396", content_type="text/html",
+)
+for foreign, wrong_title, wrong_id, search_echo, wrong_lane, wrong_type in (
+    ("https://attacker.example/movie/157336", movie_detail, "157336", False, False, "text/html"),
+    ("https://catalogue.example/movie/157336", b"<h1>The Dark Knight</h1>Interstellar", "157336", False, False, "text/html"),
+    ("https://catalogue.example/movie/1396", movie_detail, "1396", False, False, "text/html"),
+    ("https://catalogue.example/movie/157336?search=Interstellar", movie_detail, "157336", True, False, "text/html"),
+    ("https://catalogue.example/tv/157336", movie_detail, "157336", False, True, "text/html"),
+    ("https://catalogue.example/movie/157336", movie_detail, "157336", False, False, "application/json"),
+):
+    assert not module._source_owned_tmdb_detail(
+        wrong_title, movie,
+        request_url="https://catalogue.example/movie/157336",
+        final_url=foreign, content_type=wrong_type,
+    ), (foreign, wrong_id, search_echo, wrong_lane, wrong_type)
+assert not module._source_owned_tmdb_detail(
+    b'<html><title>Interstellar</title><a href="/movie/157336">Interstellar</a></html>',
+    movie, request_url="https://catalogue.example/movie/157336",
+    final_url="https://catalogue.example/movie/157336",
+    content_type="text/html",
+)
+
+# End-to-end discovery on a synthetic server that returns 200+generic search
+# HTML, but a real source title only on /movie/{tmdbId}. No MP4/HLS is needed
+# for a DETAIL, nor can the generic search echo be promoted.
+calls = []
+class ObservedResponse:
+    status = 200
+    def __init__(self, url):
+        self.url = url
+        self.headers = {"Content-Type": "text/html"}
+    def __enter__(self):
+        return self
+    def __exit__(self, *_):
+        return False
+    def read(self, count):
+        return movie_detail if self.url.endswith("/movie/157336") else b"<html><h1>Search: Interstellar</h1></html>"
+    def geturl(self):
+        return self.url
+
+def observe(request, timeout):
+    calls.append(request.full_url)
+    return ObservedResponse(request.full_url)
+
+with patch.object(module.urllib.request, "urlopen", side_effect=observe):
+    accepted = module.probe_common_identity_routes(
+        "https://catalogue.example/", movie, timeout=1,
+    )
+assert "/movie/{tmdbId}" in accepted, accepted
+assert not any("query" in candidate or "recherche" in candidate for candidate in accepted), accepted
+assert "https://catalogue.example/movie/157336" in calls, calls
+
+print("PROVIDER_BULK_SPA_ROUTE_DISCOVERY_OK typed_html_detail=true media_proof=false")
