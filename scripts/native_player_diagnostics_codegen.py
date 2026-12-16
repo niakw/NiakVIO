@@ -303,11 +303,22 @@ TV_HELPERS = PROBE_MODEL + r'''
                 // true. Wait for the REAL audio title to disappear before
                 // probing subtitles; never synthesize track rows or UI state.
                 val backSent = device.pressBack()
-                val dismissed = backSent &&
-                    device.wait(Until.gone(By.text(audioTitle)), 2200L)
+                // UiDevice.pressBack() returns false on real Android TV even
+                // when the official PlayerScreen handles the asynchronous
+                // BACK release. Observe dismissal, never infer it from the
+                // key-injection boolean (#49875844548).
+                var dismissed = device.wait(Until.gone(By.text(audioTitle)), 2200L)
+                var escapeSent = false
+                if (!dismissed && device.hasObject(By.text(audioTitle))) {
+                    // Exact official PlayerScreen supports KEYCODE_ESCAPE as a
+                    // second BACK route. Only send it while the real audio
+                    // overlay is visible, not on a stale/unknown player screen.
+                    escapeSent = device.pressKeyCode(android.view.KeyEvent.KEYCODE_ESCAPE)
+                    dismissed = device.wait(Until.gone(By.text(audioTitle)), 1800L)
+                }
                 device.waitForIdle()
                 android.util.Log.i("NiakvioCorpus",
-                    "FIELD_NATIVE_TV_TRACK_TRANSITION from=audio to=subtitle back_sent=${backSent} audio_dismissed=${dismissed} proof_authority=false")
+                    "FIELD_NATIVE_TV_TRACK_TRANSITION from=audio to=subtitle back_sent=${backSent} escape_sent=${escapeSent} audio_dismissed=${dismissed} proof_authority=false")
             }
             TvAudioTrackProbe(
                 if (titleVisible) count else 0,
@@ -416,13 +427,22 @@ TV_HELPERS = PROBE_MODEL + r'''
                 val languageSelected = clickSucceeded &&
                     (selectedCard?.let { runCatching { it.isSelected }.getOrDefault(false) } == true)
                 stage = "read-language-source-rows"
-                val sourceNodes = if (languageSelected) {
+                // Real Purstream #49875844548 clicked both Compose language
+                // Cards successfully but UiAutomator reported selected=false
+                // for both. Do not equate inaccessible selection semantics
+                // with absence of the right-hand Built-in source rail.
+                // Inspect ONLY this official overlay after the click, and
+                // retain the strict selected-card gate for credited sources.
+                val sourceCandidates = if (
+                    clickSucceeded && device.hasObject(By.text(subtitleOverlayTitle))
+                ) {
+                    device.wait(Until.hasObject(By.text(builtIn)), 900L)
                     visibleTvBuiltInSourceNodes(device, builtIn)
                 } else emptyList()
-                // Log only bounded booleans/counts. Neither page text nor
-                // URLs/headers are retained in the native Brain memory.
+                val sourceNodes = if (languageSelected) sourceCandidates else emptyList()
+                // Log only bounded booleans/counts, never media text or URLs.
                 android.util.Log.i("NiakvioCorpus",
-                    "FIELD_NATIVE_TV_SUBTITLE_LANGUAGE_ACTIVATION index=${index} clickable=${resolvedCard} clicked=${clickSucceeded} selected=${languageSelected} source_rows=${sourceNodes.size.coerceAtMost(128)} proof_authority=false")
+                    "FIELD_NATIVE_TV_SUBTITLE_LANGUAGE_ACTIVATION index=${index} clickable=${resolvedCard} clicked=${clickSucceeded} selected=${languageSelected} candidate_source_rows=${sourceCandidates.size.coerceAtMost(128)} source_rows=${sourceNodes.size.coerceAtMost(128)} proof_authority=false")
                 if (languageSelected && sourceNodes.isNotEmpty()) {
                     confirmedSourceRows += sourceNodes.size.coerceAtMost(64)
                     selectedLanguagesWithRows++
