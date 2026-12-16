@@ -1,3 +1,9 @@
+## 2026-12-16 — live typed detail 0/4: separate provider HTML shape vs transport before any mutation
+
+- Exact source-pinned run #49701848423 SUCCESS and 4/4 real HTTP probes completed (source #8dcf0ec): ShuttleTV Interstellar and House of the Dragon both HTTP 2xx but **0 independently attested detail identity**; SKStream Interstellar/Breaking Bad HTTP non-2xx; zero new playable/media certification. No activation or publish changes.
+- Root next question is whether ShuttleTV 2xx is a redirect to a generic route, an HTML page with the wrong first H1, an OpenGraph-only identity page or a client-rendered SPA shell. Add sanitized `documentClass`, main-H1 presence/exact boolean, OpenGraph exact boolean and final path stability to the observation; do not emit source text, URL/query, signed media URL, cookie or raw HTML. Existing strict `_source_owned_tmdb_detail` gate remains unchanged; do not infer identity from OG alone.
+- A second live run only if diagnostics differ: Source-HTML shape classification is a different causal experiment, not a replay of the exact old profile. Do not send these zero-result source candidates to the publication pipeline without terminal proof.
+
 ## 2026-12-16 — Typed route oracle preflight fixture was stale; corrected before live request
 
 - Run #49701622185 V41 source-owned-detail tests failed at exact canonical rotating-corpus selection for `house-of-the-dragon-s03e01`, an older bootstrap fixture that is **not** in the current `rotating_corpus.fixture_by_slug` catalog. The generic compiled classification test passed. Live probe was skipped, so **0 real provider probes, 0 repair** from this first run.

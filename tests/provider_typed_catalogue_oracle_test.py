@@ -40,16 +40,27 @@ with patch.object(mod,"network_probe",return_value=(
 assert actual["sourceOwnedDetailAttested"] is True and actual["candidateRoute"]=="/movie/{tmdbId}"
 assert not actual["terminalMediaVerified"] and not actual["nativePlaybackVerified"]
 assert not actual["providerMutationAllowed"] and not actual["publicationAuthority"]
+assert actual["diagnostic"]["documentClass"]=="exact_source_heading"
+assert actual["diagnostic"]["canonicalPathRetained"] is True
 with patch.object(mod,"network_probe",return_value=(
     "http_2xx",positive,"text/html","https://attacker.example/movie/157336"
 )):
     wrong=mod.probe_one("shuttletv","https://shuttletv.gd/",movie)
 assert not wrong["sourceOwnedDetailAttested"] and wrong["candidateRoute"] is None
+assert wrong["diagnostic"]["documentClass"]=="cross_origin_redirect"
 with patch.object(mod,"network_probe",return_value=(
     "timeout",b"","",""
 )):
     unknown=mod.probe_one("shuttletv","https://shuttletv.gd/",movie)
 assert unknown["transportClass"]=="timeout" and not unknown["sourceOwnedDetailAttested"]
+assert unknown["diagnostic"]["documentClass"]=="transport_not_successful"
+with patch.object(mod,"network_probe",return_value=(
+    "http_2xx",b"<html><h1>Different work</h1></html>","text/html",
+    "https://shuttletv.gd/movie/157336"
+)):
+    different=mod.probe_one("shuttletv","https://shuttletv.gd/",movie)
+assert different["diagnostic"]["documentClass"]=="unrelated_main_heading"
+assert not different["sourceOwnedDetailAttested"]
 
 workflow=(ROOT/".github/workflows/provider-typed-catalogue-oracle.yml").read_text(encoding="utf-8")
 for marker in (

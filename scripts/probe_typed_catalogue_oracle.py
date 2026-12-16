@@ -8,6 +8,7 @@ Never print/store request URLs, headers, bodies, cookies or signed links.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
 import re
@@ -21,7 +22,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from probe_bulk_provider_routes import _source_owned_tmdb_detail
+from probe_bulk_provider_routes import _source_owned_tmdb_detail, _norm_text
 from rotating_corpus import fixture_by_slug
 
 SAFE_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,80}\Z")
@@ -104,16 +105,73 @@ def network_probe(url: str) -> tuple[str, bytes, str, str]:
         return "transport_error", b"", "", ""
 
 
+def diagnose_owned_detail(
+    status: str, body: bytes, content_type: str, target: str,
+    final: str, fixture: dict[str, Any],
+) -> dict[str, Any]:
+    """Shape-only causal discrimination: no raw page text, URL or media token."""
+    record = {"documentClass": "unknown", "mainHeadingPresent": False,
+              "mainHeadingExact": False, "openGraphTitleExact": False,
+              "canonicalPathRetained": False}
+    if status != "http_2xx":
+        record["documentClass"] = "transport_not_successful"
+        return record
+    try:
+        original, last = urllib.parse.urlsplit(target), urllib.parse.urlsplit(final)
+        if original.scheme != last.scheme or original.netloc.casefold() != last.netloc.casefold():
+            record["documentClass"] = "cross_origin_redirect"
+            return record
+        if original.path.rstrip("/") != last.path.rstrip("/") or bool(last.query):
+            record["documentClass"] = "different_path_or_query"
+            return record
+        record["canonicalPathRetained"] = True
+    except ValueError:
+        record["documentClass"] = "invalid_redirect"
+        return record
+    if not re.match(r"^(?:text/html|application/xhtml\+xml)(?:;|$)", content_type.strip(), flags=re.I):
+        record["documentClass"] = "non_html"
+        return record
+    if not body or len(body) > 1_500_000:
+        record["documentClass"] = "missing_or_oversized_html"
+        return record
+    page = body.decode("utf-8", errors="ignore")
+    expected = _norm_text(fixture.get("title"))
+    heading = re.search(r"<h1\b[^>]{0,800}>([\s\S]{1,700}?)</h1\s*>", page, flags=re.I)
+    record["mainHeadingPresent"] = bool(heading)
+    if heading:
+        label = _norm_text(html.unescape(re.sub(r"<[^>]{0,300}>", " ", heading.group(1))))
+        record["mainHeadingExact"] = label == expected
+    og = re.search(
+        r'<meta\b[^>]{0,600}(?:property|name)\s*=\s*["\']og:title["\'][^>]{0,600}'
+        r'content\s*=\s*["\']([^"\']{1,300})["\']', page, flags=re.I,
+    )
+    if og:
+        record["openGraphTitleExact"] = _norm_text(html.unescape(og.group(1))) == expected
+    if record["mainHeadingExact"]:
+        record["documentClass"] = "exact_source_heading"
+    elif heading:
+        record["documentClass"] = "unrelated_main_heading"
+    elif record["openGraphTitleExact"]:
+        record["documentClass"] = "og_title_only_needs_second_witness"
+    elif "__NEXT_DATA__" in page or "id=\"__next\"" in page:
+        record["documentClass"] = "client_rendered_shell"
+    else:
+        record["documentClass"] = "no_source_heading"
+    return record
+
+
 def probe_one(provider: str, direct: str, fixture: dict[str, Any]) -> dict[str, Any]:
     lane = str(fixture["lane"])
     tmdb = str(fixture["tmdbId"])
     template = "/tv/{tmdbId}" if lane == "anime" else f"/{lane}/{{tmdbId}}"
     target = urllib.parse.urljoin(direct.rstrip("/") + "/", template.replace("{tmdbId}", tmdb).lstrip("/"))
     status, body, content_type, final = network_probe(target)
+    diagnostic = diagnose_owned_detail(status, body, content_type, target, final, fixture)
     accepted = status == "http_2xx" and _source_owned_tmdb_detail(
         body, fixture, request_url=target, final_url=final, content_type=content_type,
     )
     return {
+        "diagnostic": diagnostic,
         "provider": provider,
         "fixture": fixture["slug"],
         "lane": lane,
@@ -164,6 +222,7 @@ def main() -> int:
         print("FIELD_BRAIN_TYPED_DETAIL_PROVIDER provider=" + row["provider"] +
               " fixture=" + row["fixture"] + " transport=" + row["transportClass"] +
               " source_owned=" + str(row["sourceOwnedDetailAttested"]).lower() +
+              " shape=" + row["diagnostic"]["documentClass"] +
               " playable_certified=false")
     return 0
 
