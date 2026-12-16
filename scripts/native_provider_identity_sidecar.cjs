@@ -73,6 +73,23 @@ function timedRunWorker(root,snapshot,fixture,mode){
   const worker=runWorker(root,snapshot,fixture,mode);
   return {worker,durationMs:boundedRuntimeMs(Number(process.hrtime.bigint()-started)/1e6)};
 }
+// Transport-class attribution from the disposable same-byte Node worker.
+// Never persist/print raw error.code, error.message, host or media URL; only
+// these fixed taxonomy keys may reach Brain. A networkError is not a
+// provider-extractor failure, and a 403/429 is an HTTP/WAF observation.
+function boundedNetworkFailureKind(raw){
+  const code=String(raw||'').trim().toUpperCase();
+  if(['ENOTFOUND','EAI_AGAIN','EAI_NODATA','EAI_FAIL'].includes(code))return 'dns';
+  if(['CERT_HAS_EXPIRED','ERR_TLS_CERT_ALTNAME_INVALID',
+      'UNABLE_TO_VERIFY_LEAF_SIGNATURE','SELF_SIGNED_CERT_IN_CHAIN',
+      'DEPTH_ZERO_SELF_SIGNED_CERT','ERR_SSL_WRONG_VERSION_NUMBER'].includes(code))return 'tls';
+  if(['ETIMEDOUT','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT',
+      'UND_ERR_BODY_TIMEOUT','ERR_TIMEOUT'].includes(code))return 'timeout';
+  if(['ECONNREFUSED','ECONNRESET','EHOSTUNREACH','ENETUNREACH',
+      'EPIPE','UND_ERR_SOCKET','UND_ERR_DESTROYED'].includes(code))return 'connection';
+  if(['NUVIO_INVALID_REQUEST_ARGUMENT','ERR_INVALID_URL'].includes(code))return 'invalid_request';
+  return 'unknown';
+}
 function diagnosticSummary(worker,durationMs){
   const rows=Array.isArray(worker?.network_observations)?worker.network_observations.slice(0,80):[];
   const context=worker?.environment_context||{};
@@ -82,6 +99,7 @@ function diagnosticSummary(worker,durationMs){
   // WAF/transport failures; never retain URL, host, path, headers or bodies.
   const sourceRequests=rows.filter(row=>row&&row.infrastructure!==true);
   const buckets={twoXx:0,threeXx:0,fourXx:0,fiveXx:0,networkError:0};
+  const failures={dns:0,tls:0,timeout:0,connection:0,invalid_request:0,unknown:0};
   let htmlTwoXx=0, jsonTwoXx=0, hlsTwoXx=0;
   for(const row of sourceRequests){
     const status=row.status;
@@ -94,7 +112,10 @@ function diagnosticSummary(worker,durationMs){
     }else if(Number.isInteger(status)&&status>=300&&status<400)buckets.threeXx++;
     else if(Number.isInteger(status)&&status>=400&&status<500)buckets.fourXx++;
     else if(Number.isInteger(status)&&status>=500&&status<600)buckets.fiveXx++;
-    else buckets.networkError++;
+    else {
+      buckets.networkError++;
+      failures[boundedNetworkFailureKind(row.error_code)]++;
+    }
   }
   return {
     workerOk:worker?.ok===true,
@@ -104,6 +125,7 @@ function diagnosticSummary(worker,durationMs){
     syntheticTmdbFallbackCount:rows.filter(x=>x&&x.synthetic_fixture_fallback===true).length,
     providerRequestCount:sourceRequests.length,
     providerHttpOutcomeCounts:buckets,
+    providerNetworkFailureKinds:failures,
     providerTwoXxContentTypes:{html:htmlTwoXx,json:jsonTwoXx,hls:hlsTwoXx},
     providerRequestOutcomeAuthority:'diagnostic_only',
     ...(durationMs===undefined?{}:{durationMs:boundedRuntimeMs(durationMs)}),
