@@ -51,7 +51,7 @@ assert worker_prior == worker_compiled
 assert worker_prior["providers"] == ["purstream"]
 assert worker_prior["evidence"] == ["native-labs","repo-history"]
 assert worker_prior["solutionClass"] == "provider_base_source_movie_title_year_catalogue_id_and_worker_v45_provenance"
-assert any("SAME published Purstream JS" in s for s in worker_prior["transferableSignals"])
+assert "SAME published Purstream JS" in worker_prior["lesson"]
 assert "not a provider functional repair" in worker_prior["lesson"].lower()
 
 assert source["providers"] == ["purstream"]
