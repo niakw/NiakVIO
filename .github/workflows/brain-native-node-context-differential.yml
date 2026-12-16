@@ -32,8 +32,12 @@ jobs:
       matrix:
         include:
           # Reuse actual native media positives before replaying stalled cohorts.
+          # Exact current VF-only Breaking Bad native #49878290334:
+          # 1080p direct MP4 READY, enriched Node=0 after one network error,
+          # minimal Node=1. Distinguish context/transport from stale fixture
+          # before blaming the published provider or relaxing identity gates.
           - provider: webflix
-            fixture: health-tv-1396-s1e1
+            fixture: breaking-bad-s01e01
             manifest: vf/manifest.json
           - provider: mugiwarastream
             fixture: health-anime-95479-s1e1
