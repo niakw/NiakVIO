@@ -1641,6 +1641,9 @@ def planner_negative_memory(_mode: str) -> list[dict[str, Any]]:
                 ).items()
                 if key in {
                     "deepestStage", "successfulPlayerResponseCount",
+                    # Content-shape enum is needed for exact-parent player
+                    # hypothesis selection. No HTML, URL, host or JS retained.
+                    "playerResponseKinds",
                     "playerScriptResourceCount", "playerScriptResourceOrigins",
                     "playerScriptResourceLocations",
                 }
