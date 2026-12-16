@@ -51,6 +51,36 @@ assert "projection_active_provider_ids" in workflow
 assert 'Path("manifest.json").read_text' not in workflow, "parallel Repair sweep must not regress to Global-only scope"
 assert "parallel sweep projection drift" in workflow
 
+# The actual six-way proof workflow must not upload versioned OLD
+# acceptance reports when this exact source/target wave times out. In
+# #49887082630 wave-03 the runner timed out on 4 target providers before
+# the yield stage, yet uploaded a checked-out PlayIMDB 3-provider snapshot.
+# This breaks source SHA/provider evidence and creates fake portfolio wins.
+batch = (ROOT / ".github/workflows/provider-repair-fast-targeted.yml").read_text(encoding="utf-8")
+reset = batch.index("Discard checkout-carried reports before running this batch")
+run = batch.index("Run guarded provider batch acceptance")
+scoped = batch.index("Verify the exact live batch scope before retaining proof")
+upload = batch.index("Upload batch proof")
+assert reset < run < scoped < upload
+for path in (
+    "automation/provider-repair-fast-targeted.json",
+    "automation/provider-repair-fast-merged.json",
+    "automation/provider-repair-fast-yield.json",
+    "automation/provider-repair-fast-summary.json",
+):
+    assert path in batch[reset:run], "stale generated report not cleaned: " + path
+assert "actual==expected" in batch[scoped:upload]
+assert 'report.get("targetedProviderCount")==len(expected)' in batch[scoped:upload]
+assert 'steps.scoped.outputs.fresh == \'true\'' in batch
+assert 'steps.scoped.outputs.fresh != \'true\'' in batch
+assert "Create non-authoritative failure receipt if no current proof" in batch
+assert "currentExecutedProofAvailable\":False" in batch
+assert "providerRepairCertified\":False" in batch
+assert "publicationAuthority\":False" in batch
+assert "python tests/provider_source_pinned_upstream_replay_test.py" in batch
+assert "Run guarded provider batch acceptance" in batch
+assert "Enforce batch acceptance result" in batch
+
 print(
     "provider parallel sweep projection scope passed "
     f"providers={len(planned_set)} global={len(global_only)} france_only={len(france_only)}"
