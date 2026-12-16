@@ -462,7 +462,9 @@ for typed_failure in (
     classified["observations"][0]["failureClass"] = typed_failure
     typed_row = mod.sanitized_rows(classified)[0]
     assert typed_failure in typed_row["playerFailureClasses"]
-    assert typed_row["readerEvidenceComplete"] is False
+    # Evidence completeness is attested by the input envelope, never
+    # manufactured from a typed reader-failure label.
+    assert typed_row["readerEvidenceComplete"] is tv_terminal["evidenceComplete"]
     assert typed_row["nativePlaybackAuthority"] is False
     assert typed_row["providerMutationAuthority"] is False
 classified["observations"][0]["failureClass"] = "https://private.example/secret"
