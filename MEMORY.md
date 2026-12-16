@@ -1,3 +1,9 @@
+## 2026-12-16 — Source-pinned LIVE typed catalogue oracle, two independent site families
+
+- Generic V41 discovery patch adds exact source-owned HTML detail proof but **not** media-stream proof. Actual sites must be queried before propagating typed routes to any production DATA. The workflow `BRAIN - Typed Catalogue Route Oracle` uses one source-pinned push trigger for ShuttleTV (Global) and SKStream (VF), movie + TV fixtures each, via canonical rotating corpus and allowlisted HTTPS hubs only. It never uses browser WAF bypass, credentials, cookies, or provider JS mutations.
+- `scripts/probe_typed_catalogue_oracle.py` records sanitized per-fixture transport class and source-owned H1/TMDB/detail correlation with exact source SHA. It retains **0 functional / 0 native media certification** and denies publication; the only outputs are source-owned route hypotheses for Brain, not accepted runtime changes. A timed-out/blocked site remains transport-inconclusive; generic 200 is not identity. Companion negative/positive tests verify origin spoof, timeout, disabled-provider refusal and non-authoritative output.
+- Live verdict and exact accepted routes must be read from the new workflow artifact before any source-family propagation or official TV playback can be claimed. ShuttleTV previous historical `/recherche` GET 200 with zero terminal media does not authorize promoting `/movie/{tmdbId}` or `/tv/{tmdbId}` until verified current provider-owned detail + terminal + player evidence.
+
 ## 2026-12-16 — Generic TMDB HTML detail misclassified as direct media (route discovery)
 
 - Source facts: current ShuttleTV homepage exposes media-type/TMDB-ID catalogue links `/movie/<id>` and `/tv/<id>`, while current NiakVIO ShuttleTV `learned_routes` has only two `/recherche?...` endpoints, historical provider requests returned HTTP 200 yet zero terminal media. Site presence is catalogue evidence only; any media or episode playback is still unproven.

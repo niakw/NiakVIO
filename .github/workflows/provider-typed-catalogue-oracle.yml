@@ -1,0 +1,50 @@
+name: BRAIN - Typed Catalogue Route Oracle
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/triggers/provider-typed-catalogue-oracle.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: typed-catalogue-oracle-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source-owned-detail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+
+      - name: Assert source-owned typed route proof stays read-only
+        run: |
+          set -euo pipefail
+          python tests/provider_bulk_spa_route_discovery_test.py
+          python tests/provider_typed_catalogue_oracle_test.py
+
+      - name: Probe canonical current provider sites
+        run: |
+          set -euo pipefail
+          python scripts/probe_typed_catalogue_oracle.py \
+            --request .github/triggers/provider-typed-catalogue-oracle.json \
+            --output "$RUNNER_TEMP/typed-catalogue-route-oracle.json"
+
+      - name: Retain sanitized non-authoritative Brain observation
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: typed-catalogue-oracle-${{ github.run_id }}
+          path: ${{ runner.temp }}/typed-catalogue-route-oracle.json
+          retention-days: 30

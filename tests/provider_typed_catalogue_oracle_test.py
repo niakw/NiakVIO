@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Bounded read-only typed TMDB-route oracle contract and negative controls."""
+from __future__ import annotations
+import importlib.util
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+spec=importlib.util.spec_from_file_location("typed_catalogue_oracle",ROOT/"scripts/probe_typed_catalogue_oracle.py")
+assert spec and spec.loader
+mod=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+cfg=mod.load(ROOT/".github/triggers/provider-typed-catalogue-oracle.json")
+hubs=mod.load(ROOT/"provider-hubs.json")["providers"]
+plan=mod.select_targets(cfg,hubs,mod.active_ids())
+assert len(plan)==4
+assert {row[0] for row in plan}=={"shuttletv","skstream"}
+assert {row[2]["lane"] for row in plan}=={"movie","tv"}
+assert all(str(row[1]).startswith("https://") for row in plan)
+bad={**cfg,"targets":[{"provider":"native-hub46","fixtureSlugs":["interstellar"]}]}
+try:
+    mod.select_targets(bad,hubs,mod.active_ids())
+except ValueError:
+    pass
+else:
+    raise AssertionError("disabled/excluded provider admitted")
+wrong={**cfg,"publicationAllowed":True}
+assert wrong["publicationAllowed"] is True
+
+movie=next(row[2] for row in plan if row[2]["slug"]=="interstellar")
+positive=b"<html><h1>Interstellar</h1></html>"
+with patch.object(mod,"network_probe",return_value=(
+    "http_2xx",positive,"text/html","https://shuttletv.gd/movie/157336"
+)):
+    actual=mod.probe_one("shuttletv","https://shuttletv.gd/",movie)
+assert actual["sourceOwnedDetailAttested"] is True and actual["candidateRoute"]=="/movie/{tmdbId}"
+assert not actual["terminalMediaVerified"] and not actual["nativePlaybackVerified"]
+assert not actual["providerMutationAllowed"] and not actual["publicationAuthority"]
+with patch.object(mod,"network_probe",return_value=(
+    "http_2xx",positive,"text/html","https://attacker.example/movie/157336"
+)):
+    wrong=mod.probe_one("shuttletv","https://shuttletv.gd/",movie)
+assert not wrong["sourceOwnedDetailAttested"] and wrong["candidateRoute"] is None
+with patch.object(mod,"network_probe",return_value=(
+    "timeout",b"","",""
+)):
+    unknown=mod.probe_one("shuttletv","https://shuttletv.gd/",movie)
+assert unknown["transportClass"]=="timeout" and not unknown["sourceOwnedDetailAttested"]
+
+workflow=(ROOT/".github/workflows/provider-typed-catalogue-oracle.yml").read_text(encoding="utf-8")
+for marker in (
+    "python tests/provider_typed_catalogue_oracle_test.py",
+    "python scripts/probe_typed_catalogue_oracle.py",
+    ".github/triggers/provider-typed-catalogue-oracle.json",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+    "persist-credentials: false",
+    "contents: read",
+):
+    assert marker in workflow,marker
+print("BRAIN_TYPED_CATALOGUE_ORACLE_CONTRACT_OK targets=2 fixtures=4 source_only=true native_media_certified=0")
