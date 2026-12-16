@@ -296,7 +296,19 @@ TV_HELPERS = PROBE_MODEL + r'''
             android.util.Log.i("NiakvioCorpus",
                 "FIELD_NATIVE_TV_TRACK_UI observer=audio state=${state} title_visible=${titleVisible} default_visible=${defaultVisible} radio_rows=${radioRows.size.coerceAtMost(128)} language_rows=${languages.size.coerceAtMost(128)} proof_authority=false")
             stage = "close-overlay"
-            if (titleVisible) device.pressBack()
+            if (titleVisible) {
+                // In the official PlayerScreen, BACK dispatches an asynchronous
+                // OnDismissTransientOverlay event. Pressing CAPTIONS immediately
+                // afterwards may be consumed while showAudioOverlay is still
+                // true. Wait for the REAL audio title to disappear before
+                // probing subtitles; never synthesize track rows or UI state.
+                val backSent = device.pressBack()
+                val dismissed = backSent &&
+                    device.wait(Until.gone(By.text(audioTitle)), 2200L)
+                device.waitForIdle()
+                android.util.Log.i("NiakvioCorpus",
+                    "FIELD_NATIVE_TV_TRACK_TRANSITION from=audio to=subtitle back_sent=${backSent} audio_dismissed=${dismissed} proof_authority=false")
+            }
             TvAudioTrackProbe(
                 if (titleVisible) count else 0,
                 if (titleVisible) languages.joinToString(",") else "",
@@ -330,11 +342,16 @@ TV_HELPERS = PROBE_MODEL + r'''
             // of the visibility of the bottom playback controls.
             stage = "open-media-key"
             val subtitleOverlayTitle = context.getString(R.string.subtitle_dialog_title)
+            // Read only the live UI: distinguish an audio-overlay dismissal
+            // race from missing subtitle controls in the official client.
+            val audioOverlayStillVisible = device.hasObject(
+                By.text(context.getString(R.string.audio_dialog_title))
+            )
             val subtitleKeySent = device.pressKeyCode(android.view.KeyEvent.KEYCODE_CAPTIONS)
             val shortcutTitleVisible = subtitleKeySent &&
                 device.wait(Until.hasObject(By.text(subtitleOverlayTitle)), 2800L)
             android.util.Log.i("NiakvioCorpus",
-                "FIELD_NATIVE_TV_TRACK_NAV observer=subtitle route=media_key key_sent=${subtitleKeySent} title_visible=${shortcutTitleVisible} proof_authority=false")
+                "FIELD_NATIVE_TV_TRACK_NAV observer=subtitle route=media_key key_sent=${subtitleKeySent} title_visible=${shortcutTitleVisible} audio_overlay_visible=${audioOverlayStillVisible} proof_authority=false")
             if (!shortcutTitleVisible) {
                 stage = "find-control"
                 val controlLabel = context.getString(R.string.cd_subtitles)
