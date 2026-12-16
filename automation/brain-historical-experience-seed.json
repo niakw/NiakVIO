@@ -1477,6 +1477,41 @@
         "repo-history"
       ],
       "lesson": "Two source-pinned probes of the exact SAME published Purstream JS and SAME media URL digest returned 1 stream in both, but changed from movie identity unknown to provider_source_catalogue_movie match solely after worker accepts carefully validated provider-owned title/year/catalogue-ID provenance. This is a demonstrated Brain witness repair, not a provider functional repair. Require official NuvioTV source SHA and same-execution terminal reader/metadata join before claiming certified movie playback."
+    },
+    {
+      "id": "hist-2026-12-16-purstream-matched-native-hls-brain-reader-stage-loss",
+      "firstObserved": "2026-12-16",
+      "providers": [
+        "purstream"
+      ],
+      "symptomFamilies": [
+        "official_nuviotv_published_hls_ready",
+        "provider_source_movie_title_year_match",
+        "exact_node_native_hash_join",
+        "media3_text_supported_but_subtitle_ui_unobserved",
+        "brain_native_ingest_discarded_player_failure_and_ready_hls_on_complete_join"
+      ],
+      "failureClass": "brain_native_evidence_ingestion_drops_subtitle_failure_and_matched_hls_reader_stage",
+      "solutionClass": "retain_fail_closed_typed_track_failure_and_positive_native_hls_stage_in_brain_ingestion",
+      "transferableSignals": [
+        "Official NuvioTV #49855672367 executed committed 2970656822850d5b7be80f91c550a9a34269d221, official client 0beceefaaf0e091240f6d3b08933cc11cb406654 and unchanged published Purstream digest e3f9887bc1cf7fa47c52b5381e706e8ead7011ef2e68d9976c35fb6c69892727 (Oppenheimer 2023).",
+        "Native run terminal: 1 stream, provider-owned movie identity match 1, exact Node/TV hash join 1, HLS child join 1, production player READY at 1280x720, 10822.186 seconds; no decoder/content certification or provider JS mutation.",
+        "Official audio UI observed 2 tracks with fr,en; HLS transport advertises 2 subtitle renditions en,fr. Attached production Media3 snapshot observed 3 text formats (3 supported, 0 selected, languages en,fr) but Compose subtitle rail yielded count=-1, so blocking verdict playback_subtitle_tracks_unverified and media certification failed.",
+        "Old Brain feedback history imported this source-pinned run with nativeReaderStage=not_observed and playerFailureClasses=[], despite same report having real READY/HLS and typed unverified subtitle. Cause: importer admitted only complete=false identity joins to preserve reader stage and discarded canonical subtitle/audio failure enum classes.",
+        "Brain importer changed on main 7f94c277 (tests a7250a02 and e2638887) to recognize strictly typed track/UI failures and retain HLS READY observations also when complete=true, blockingStage=none and matched source identity plus HLS/healthy exact hash. No FULL, provider repair, or publication authority. CI must be checked separately on exact source SHA."
+      ],
+      "avoid": [
+        "Do not claim an unknown subtitle UI observation proves subtitle rendering, user selectability, absence of tracks, or a provider JS defect.",
+        "Do not allow Media3 supported text formats to override the missing UI verification; 0 selected is not necessarily a failure.",
+        "Do not confuse provider-owned movie metadata and same-stream hash correlation with independent terminal content/frame identity.",
+        "Do not erase a positive HLS READY reader stage merely because independent source title/year evidence has moved from unknown to match.",
+        "Never grant provider mutation, playback certification or publication via a diagnosis/memory-only correction."
+      ],
+      "evidence": [
+        "native-labs",
+        "repo-history"
+      ],
+      "lesson": "Classify published positive NuvioTV movie readers separately from remaining client/harness UI evidence debt. Persist exact-source Node/TV HLS readiness plus source-owned identity even on a complete identity join, retain typed subtitle observation failure in Brain history, and direct follow-up to official TV track observer not another redundant provider route repair. This changes Brain classification only; no new provider functional repair is certified."
     }
   ]
 }
