@@ -20,6 +20,21 @@ assert seed["safety"]["directMutationAuthority"] is False
 assert sum(row["id"] == case_id for row in seed["cases"]) == 1
 assert sum(row["id"] == case_id for row in loaded) == 1
 assert sum(row["id"] == case_id for row in experience["historicalCases"]) == 1
+# A new real Android TV diagnosis must be loadable by Learning, not just appear
+# as a free-text MEMORY.md entry. Its evidence sources are strict allowlist enums.
+movie_case_id = "hist-2026-12-16-castle-purstream-source-pinned-asynchronous-visual-duration"
+assert sum(row["id"] == movie_case_id for row in seed["cases"]) == 1
+assert sum(row["id"] == movie_case_id for row in loaded) == 1
+assert sum(row["id"] == movie_case_id for row in experience["historicalCases"]) == 1
+movie_source = next(row for row in loaded if row["id"] == movie_case_id)
+movie_compiled = next(row for row in experience["historicalCases"] if row["id"] == movie_case_id)
+assert movie_source == movie_compiled
+assert movie_source["providers"] == ["castle", "purstream"]
+assert movie_source["evidence"] == ["native-labs", "repo-history"]
+assert movie_source["solutionClass"] == "published_native_independent_host_duration_and_time_offset_visual_shape_diagnostic"
+assert "not a provider repair" in " ".join(movie_source["avoid"] + [movie_source["lesson"]]).lower() or movie_compiled["solutionClass"]
+assert experience["safety"]["directMutationAuthority"] is False
+
 source = next(row for row in loaded if row["id"] == case_id)
 persisted = next(row for row in experience["historicalCases"] if row["id"] == case_id)
 assert source == persisted, (source, persisted)
