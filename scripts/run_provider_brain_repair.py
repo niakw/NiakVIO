@@ -1132,6 +1132,44 @@ def current_dynamic_completeness_queue(
     }
 
 
+def live_source_proof_providers(
+    path: Path, *, source_sha: str, run_id: str,
+) -> set[str]:
+    """Admit only same-execution provider HTTP route evidence to sandbox Brain.
+
+    Historical route counts, a GitHub-green job, and source title suggestions do
+    not authorize any repair. Each row must carry real provider-origin HTTP
+    observations, not synthetic TMDB-only fetches. Mutation stays source-only.
+    """
+    if not path.is_file() or not re.fullmatch(r"[a-f0-9]{40}", source_sha) or not re.fullmatch(r"[0-9]+", run_id):
+        raise ValueError("Brain requires an exact current source SHA, run ID and report")
+    report = load(path, {})
+    if not isinstance(report, dict):
+        raise ValueError("Brain source proof report must be an object")
+    if report.get("executionSourceSha") != source_sha or str(report.get("executionRunId") or "") != run_id:
+        raise ValueError("Brain source proof report belongs to another run or SHA")
+    rows = report.get("providers")
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 10 or int(report.get("providerCount") or 0) != len(rows):
+        raise ValueError("Brain source proof report scope mismatch")
+    ids = [cid(row.get("providerId")) for row in rows if isinstance(row, dict)]
+    if not all(ids) or len(ids) != len(rows) or len(ids) != len(set(ids)):
+        raise ValueError("Brain source proof report provider identity mismatch")
+    out: set[str] = set()
+    for row in rows:
+        if row.get("status") != "proven" or not row.get("routes"):
+            continue
+        if not any(
+            isinstance(task, dict)
+            and task.get("serverSuccess") is True
+            and int(task.get("providerRequestCount") or 0) > 0
+            and int(task.get("provenRouteCount") or 0) > 0
+            for task in row.get("tasks") or []
+        ):
+            continue
+        out.add(cid(row["providerId"]))
+    return out
+
+
 def select_targets(
     explicit: list[str],
     *,
@@ -1139,6 +1177,7 @@ def select_targets(
     shard_count: int,
     shard_index: int,
     architecture_force: bool = False,
+    source_qualified: set[str] | None = None,
 ) -> tuple[list[str], list[str], dict[str, dict[str, Any]]]:
     payload = status_payload()
     rows = status_rows(payload)
@@ -1146,6 +1185,14 @@ def select_targets(
     requested = {cid(value) for value in explicit if cid(value)}
     if requested and architecture_force:
         allowed |= current_dynamic_completeness_queue(payload)
+    if requested and source_qualified:
+        # Only current still-symptomatic source/terminal buckets may enter.
+        # Never turn a WAF, harness mismatch or historical FULL OK into provider mutation.
+        allowed |= {
+            provider for provider in source_qualified & requested
+            if str((rows.get(provider) or {}).get("status") or "").upper()
+            in {"NO PROOF", "CHAIN REACHED", "ROUTE PROVEN"}
+        }
     if requested:
         candidates = sorted(requested & allowed)
     else:
@@ -2679,6 +2726,7 @@ def materialize(provider_ids: set[str] | list[str]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--provider", action="append", default=[], help="Optional provider id; repeatable. Empty = current census repairQueue only.")
+    parser.add_argument("--source-proof-report", type=Path, help="Current-run source-proven audit cohort, sandbox-only outside repairQueue.")
     parser.add_argument(
         "--architecture-force",
         action="store_true",
@@ -2753,12 +2801,26 @@ def main() -> int:
     )
     experience = load(EXPERIENCE, {})
 
+    source_qualified = set()
+    if args.source_proof_report:
+        source_qualified = live_source_proof_providers(
+            args.source_proof_report if args.source_proof_report.is_absolute() else ROOT / args.source_proof_report,
+            source_sha=str(os.environ.get("GITHUB_SHA") or "").strip().casefold(),
+            run_id=str(os.environ.get("GITHUB_RUN_ID") or "").strip(),
+        )
+        print(
+            "FIELD_BRAIN_LIVE_SOURCE_ADMISSION "
+            f"qualified={len(source_qualified)} ids={','.join(sorted(source_qualified)) or 'none'} "
+            "exact_sha=true same_run=true publication=false",
+            flush=True,
+        )
     selected, skipped_environment, rows = select_targets(
         args.provider,
         include_environment=args.include_environment,
         shard_count=shard_count,
         shard_index=shard_index,
         architecture_force=args.architecture_force,
+        source_qualified=source_qualified,
     )
     advisor_hypotheses = advisor_wave_budget(selected)
     if args.strict_wave_cap:
@@ -3481,7 +3543,8 @@ def main() -> int:
             "executionModel": "family-batched-multi-wave-brain-repair",
             "providerSpecificRules": False,
             "sourceCensusRunId": status_payload().get("runId"),
-            "selectionSource": "automation/provider-census-status.json:repairQueue",
+            "selectionSource": "current-run-same-source-route-proof+repairQueue" if args.source_proof_report else "automation/provider-census-status.json:repairQueue",
+            "sourceQualifiedProviders": sorted(source_qualified),
             "positiveProgramRecovery": {
                 "reportCount": int(positive_recovery.get("reportCount") or 0),
                 "recoveredRecordCount": int(positive_recovery.get("recoveredRecordCount") or 0),

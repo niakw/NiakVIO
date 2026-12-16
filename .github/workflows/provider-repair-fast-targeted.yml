@@ -89,7 +89,7 @@ jobs:
       max-parallel: 2
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -243,6 +243,40 @@ jobs:
           PY
           echo "fresh=true" >> "$GITHUB_OUTPUT"
 
+      # A proved route is admission to Brain experimentation only.
+      # Do not silently drop route-positive NO PROOF/CHAIN REACHED providers
+      # merely because the historical census repairQueue contains only 12.
+      - name: Brain causal repair from this exact source-proof batch
+        if: ${{ always() && steps.scoped.outputs.fresh == 'true' }}
+        id: source_brain
+        continue-on-error: true
+        shell: bash
+        env:
+          BATCH_PROVIDERS: ${{ matrix.providers }}
+        run: |
+          set -euo pipefail
+          args=()
+          for provider in $BATCH_PROVIDERS; do
+            args+=(--provider "$provider")
+          done
+          python scripts/run_provider_brain_repair.py \
+            --source-proof-report automation/provider-repair-fast-targeted.json \
+            --waves 2 --strict-wave-cap --batch-size 5 \
+            --health-concurrency 4 --max-rounds-per-batch 1 \
+            --time-budget-seconds 660 --min-start-batch-seconds 120 \
+            --output automation/provider-brain-audit-44-wave.json \
+            "${args[@]}"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("automation/provider-brain-audit-44-wave.json")
+          report=json.loads(p.read_text(encoding="utf-8"))
+          print("FIELD_BRAIN_AUDIT_44_WAVE selected="+str(report.get("selectedProviderCount",0))+
+                " accepted="+str(report.get("acceptedRepairCount",0))+
+                " compiled="+str(len(report.get("acceptedProgramCompiledProviders") or []))+
+                " native_certified=0 publication=false")
+          PY
+
       - name: Show batch proof summary
         if: ${{ always() && steps.scoped.outputs.fresh == 'true' }}
         run: |
@@ -301,6 +335,7 @@ jobs:
             automation/provider-repair-fast-summary.json
             automation/provider-wings-candidate-selection.json
             automation/provider-anime-json-candidate-selection.json
+            automation/provider-brain-audit-44-wave.json
             automation/provider-route-proof-lkg.json
             provider-v3-quick-yield.json
 

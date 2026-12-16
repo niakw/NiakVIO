@@ -8,6 +8,9 @@ while completed siblings retain exact current-run routes and task evidence.
 from __future__ import annotations
 
 import argparse
+import json
+import os
+import re
 from pathlib import Path
 from run_provider_repair_pipeline_v6 import run_targeted_route_recovery_fail_soft
 
@@ -35,6 +38,14 @@ def main() -> int:
     )
     if int(result.get("providerCount") or 0) != len(provider_ids):
         raise SystemExit("source recovery lost a provider receipt")
+    source_sha = str(os.environ.get("GITHUB_SHA") or "").strip().lower()
+    run_id = str(os.environ.get("GITHUB_RUN_ID") or "").strip()
+    if not re.fullmatch(r"[a-f0-9]{40}", source_sha) or not re.fullmatch(r"[0-9]+", run_id):
+        raise SystemExit("source proof needs exact GitHub run SHA/id before Brain handoff")
+    result["executionSourceSha"] = source_sha
+    result["executionRunId"] = run_id
+    target = args.out if args.out.is_absolute() else Path(__file__).resolve().parents[1] / args.out
+    target.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     print(
         "FIELD_PROVIDER_FAST_SOURCE_RECEIPTS "
         f"providers={len(provider_ids)} proven={result['providersWithProvenRoutes']} "
