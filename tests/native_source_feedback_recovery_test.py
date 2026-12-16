@@ -2,7 +2,7 @@
 """Fail-closed request and integration contract for existing native TV evidence.
 
 This test never dispatches, replays a provider, claims native player certification
-or accesses GitHub. All six scoped work/run/source entries are checked.
+or accesses GitHub. Historic six-run provenance is checked independently; the live target may be a bounded single run.
 """
 from __future__ import annotations
 
@@ -49,11 +49,29 @@ if not request["runs"]:
         for run, provider, fixture, source in expected
     ]
 rows = mod.validate_request(request)
-assert len(rows) == 6
+assert 1 <= len(rows) <= 8
+assert len(rows) == len(request["runs"])
+assert {(x["runId"], x["provider"], x["fixture"], x["sourceSha"]) for x in rows} == {
+    (x["runId"], x["provider"], x["fixture"], x["sourceSha"])
+    for x in request["runs"]
+}
+# The historical six-run audit is retained as an independent negative oracle.
+# Updating the trigger to ingest a NEW completed native reader cannot require
+# unrelated superseded fixture/run IDs forever.
+historical = copy.deepcopy(request)
+historical["eventHeadSha"] = "7b55290d53c8dafbcc86ec1d0640ed4a92ec02fa"
+historical["runs"] = [
+    {"runId": rid, "provider": provider, "fixture": fixture, "sourceSha": source}
+    for rid, provider, fixture, source in expected
+]
+assert {(x["runId"], x["provider"], x["fixture"], x["sourceSha"])
+        for x in mod.validate_request(historical)} == set(expected)
+single = copy.deepcopy(request)
+single["runs"] = single["runs"][:1]
+assert len(mod.validate_request(single)) == 1
 refreshed = copy.deepcopy(request)
-refreshed["runs"][1]["expectedNativeReaderStage"] = "hls_ready_identity_unverified"
-assert len(mod.validate_request(refreshed)) == 6
-assert {(x["runId"], x["provider"], x["fixture"], x["sourceSha"]) for x in rows} == set(expected)
+refreshed["runs"][0]["expectedNativeReaderStage"] = "hls_ready_identity_unverified"
+assert len(mod.validate_request(refreshed)) == len(rows)
 
 def reject(change):
     payload = copy.deepcopy(request)
@@ -75,15 +93,15 @@ for key, value in [
     reject(lambda x, k=key, v=value: x.__setitem__(k, v))
 reject(lambda x: x.__setitem__("runs", []))
 reject(lambda x: x.__setitem__("runs", x["runs"] * 2))
-reject(lambda x: x["runs"][1].__setitem__("runId", x["runs"][0]["runId"]))
-reject(lambda x: x["runs"][1].__setitem__("runId", True))
-reject(lambda x: x["runs"][1].__setitem__("sourceSha", "f" * 40 + "a"))
-reject(lambda x: x["runs"][1].__setitem__("sourceSha", x["eventHeadSha"]))
-reject(lambda x: x["runs"][1].__setitem__("provider", "wrong/provider"))
-reject(lambda x: x["runs"][1].__setitem__("fixture", "http://secret.invalid"))
-reject(lambda x: x["runs"][1].__setitem__("fixture", ""))
-reject(lambda x: x["runs"][1].__setitem__("expectedNativeReaderStage", "FULL OK"))
-reject(lambda x: x["runs"][1].__setitem__("provider", ""))
+reject(lambda x: x["runs"][0].__setitem__("runId", x["runs"][0]["runId"]))
+reject(lambda x: x["runs"][0].__setitem__("runId", True))
+reject(lambda x: x["runs"][0].__setitem__("sourceSha", "f" * 40 + "a"))
+reject(lambda x: x["runs"][0].__setitem__("sourceSha", x["eventHeadSha"]))
+reject(lambda x: x["runs"][0].__setitem__("provider", "wrong/provider"))
+reject(lambda x: x["runs"][0].__setitem__("fixture", "http://secret.invalid"))
+reject(lambda x: x["runs"][0].__setitem__("fixture", ""))
+reject(lambda x: x["runs"][0].__setitem__("expectedNativeReaderStage", "FULL OK"))
+reject(lambda x: x["runs"][0].__setitem__("provider", ""))
 
 workflow = (ROOT / ".github/workflows/brain-native-positive-feedback-recovery.yml").read_text(encoding="utf-8")
 feedback = (ROOT / ".github/workflows/brain-android-tv-emulator-feedback.yml").read_text(encoding="utf-8")
@@ -101,5 +119,8 @@ assert "gh workflow run native-corpus-device-targeted" not in script
 assert "providerMutationAuthority" in script and "publicationAuthority" in script
 
 print("FIELD_NATIVE_SOURCE_FEEDBACK_RECOVERY_CONTRACT "
-      "real_completed_runs=6 source_revisions=2 semantic_providers=6 "
-      "strict_tamper_cases=15 native_replays=0 production_mutations=0")
+      f"requested_runs={len(rows)} historical_oracle_runs=6 "
+      f"source_revisions={len(set(x['sourceSha'] for x in rows))} "
+      f"semantic_providers={len(set(x['provider'] for x in rows))} "
+      "single_run_and_historical_batch=true strict_tamper_cases=15 "
+      "native_replays=0 production_mutations=0")
