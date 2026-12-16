@@ -11,8 +11,13 @@ permissions:
   contents: read
   actions: write
 
+# Each source-pinned native cohort uses immutable provider JS and isolated
+# Android emulator runners. A branch-wide lock used to serialize unrelated
+# single-fixture Kurage and Neko-Sama oracles for hours. Limit to max-parallel
+# two *within* a cohort and preserve same-SHA serial replays without turning
+# historical work into a publication or mutable-provider authority.
 concurrency:
-  group: native-source-pinned-identity-${{ github.ref }}
+  group: native-source-pinned-identity-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
