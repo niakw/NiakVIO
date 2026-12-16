@@ -789,6 +789,8 @@ def _run_worker_adaptive(
     best: dict[str, Any] | None = None
     best_score: tuple[int, int, int, int, int] = (-1, -1, -1, -1, -1)
     used = 0
+    # ROUTE_RECOVERY_TRANSPORT_CIRCUIT_V1: preserve exact failure signatures.
+    failure_signatures: list[str] = []
     for attempt in range(1, max(1, attempts) + 1):
         used = attempt
         try:
@@ -814,6 +816,7 @@ def _run_worker_adaptive(
             best = result
             best_score = score
         reason = _worker_retry_reason(result)
+        failure_signatures.append(reason if _worker_success_fetch_count(result) == 0 else "")
         if not reason or attempt >= max(1, attempts):
             break
         print(
@@ -825,6 +828,17 @@ def _run_worker_adaptive(
     assert best is not None
     best = dict(best)
     best["repairAttempts"] = used
+    # A single bad fixture is never enough to suppress a provider lane.
+    # Require two identical 5xx failures within one fixture, no HTTP success.
+    best["transportFailureSignature"] = (
+        failure_signatures[0]
+        if used >= 2
+        and len(failure_signatures) == used
+        and len(set(failure_signatures)) == 1
+        and failure_signatures[0] in {"http-500", "http-502", "http-503", "http-504"}
+        and _worker_success_fetch_count(best) == 0
+        else ""
+    )
     return best
 
 
@@ -868,6 +882,11 @@ def recover_one(
 
     records: list[dict[str, Any]] = []
     tasks_report: list[dict[str, Any]] = []
+    transport_failure_signature = ""
+    consecutive_failed_fixtures = 0
+    transport_circuit = ""
+    any_positive = False
+    any_successful_fetch = False
     for semantic_type in semantic_types(local_row["entry"]):
         queue = [copy.deepcopy(row) for row in FIXTURES[semantic_type]]
         seen_slugs = {str(row.get("slug") or "") for row in queue}
@@ -890,6 +909,8 @@ def recover_one(
             clean_zero = _clean_catalogue_zero(result)
             lane_positive = lane_positive or positive
             lane_technical = lane_technical or (not positive and not clean_zero)
+            any_positive = any_positive or positive
+            any_successful_fetch = any_successful_fetch or _worker_success_fetch_count(result) > 0
 
             # ROUTE_RECOVERY_CAUSAL_EXTERNAL_HINT_V11_1
             # Preserve the exact network order of infrastructure identity hints,
@@ -947,6 +968,28 @@ def recover_one(
             })
 
             index += 1
+            signature = str(result.get("transportFailureSignature") or "")
+            if signature and not any_positive and not any_successful_fetch:
+                consecutive_failed_fixtures = (
+                    consecutive_failed_fixtures + 1
+                    if signature == transport_failure_signature else 1
+                )
+                transport_failure_signature = signature
+            else:
+                consecutive_failed_fixtures = 0
+                transport_failure_signature = ""
+            # Fail only this provider after two independently failed fixtures.
+            # Keep completed task/route evidence; never infer functional media.
+            if consecutive_failed_fixtures >= 2:
+                transport_circuit = signature
+                print(
+                    "FIELD_ROUTE_RECOVERY_TRANSPORT_CIRCUIT "
+                    f"provider={provider_id} reason={signature} "
+                    f"failed_fixtures={consecutive_failed_fixtures} "
+                    "scope=provider environment_blocked=true publication_authority=false",
+                    flush=True,
+                )
+                break
             # Run the fixed regression representatives first. Only a clean zero
             # unlocks deterministic provider-scoped rotating-corpus samples.
             if index == base_count and not lane_positive and not lane_technical and len(queue) < MAX_FIXTURES_PER_LANE:
@@ -970,6 +1013,8 @@ def recover_one(
                 break
             if rotated and not clean_zero:
                 break
+        if transport_circuit:
+            break
 
     deduped: list[dict[str, Any]] = []
     seen = set()
@@ -992,7 +1037,11 @@ def recover_one(
     return {
         "providerId": provider_id,
         "sourceId": source_id,
-        "status": "proven" if routes else "no-proven-route",
+        "status": "proven" if routes else "transport-blocked" if transport_circuit else "no-proven-route",
+        "transportCircuit": (
+            {"reason": transport_circuit, "scope": "provider", "publicationAllowed": False}
+            if transport_circuit else None
+        ),
         "source": source_meta,
         "routeCount": len(routes),
         "routes": routes,

@@ -277,6 +277,7 @@ def main() -> int:
         "tests/runtime_route_plan_cap_v1_test.py",
         "tests/provider_wings_family_candidate_selection_test.py",
         "tests/provider_anime_json_family_candidate_selection_test.py",
+        "tests/provider_route_transport_circuit_v1_test.py",
         "tests/brain_neko_catalogue_source_experience_test.py",
         "tests/neko_catalogue_source_identity_v4_test.py",
         "tests/catalogue_inline_token_episode_runtime_v1_test.py",
