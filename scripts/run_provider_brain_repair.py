@@ -124,8 +124,14 @@ def capture_cross_wave_exploration_parents(
     bytes as its baseline before any further mutation.
     """
     registry = load(registry_path, {})
-    selected = {cid(value) for value in (eligible_providers or set()) if cid(value)}
+    # None means explicitly unscoped (legacy callers); an empty set is a
+    # caller-owned empty cohort, never permission to capture every provider.
+    selected = None if eligible_providers is None else {
+        cid(value) for value in eligible_providers if cid(value)
+    }
     out: dict[str, dict[str, Any]] = {}
+    if selected is not None and not selected:
+        return out
     providers_root = (stage / "providers").resolve()
     for candidate in registry.get("candidates") or []:
         if not isinstance(candidate, dict):
@@ -136,7 +142,7 @@ def capture_cross_wave_exploration_parents(
         if candidate.get("provider_base_change_authorized"):
             continue
         provider = cid(candidate.get("canonical_id") or candidate.get("upstream_id"))
-        if not provider or (selected and provider not in selected):
+        if not provider or (selected is not None and provider not in selected):
             continue
         local_path = str(candidate.get("local_path") or "").strip()
         if not local_path:
@@ -151,7 +157,10 @@ def capture_cross_wave_exploration_parents(
         payload = source.read_bytes()
         digest = hashlib.sha256(payload).hexdigest()
         expected = str(candidate.get("sha256") or "").strip().casefold()
-        if expected and expected != digest:
+        # A missing/truncated hash cannot be silently replaced by the file
+        # hash: only previously identified generated child bytes may cross
+        # into the next Brain wave. Never manufacture source provenance.
+        if not re.fullmatch(r"[a-f0-9]{64}", expected) or expected != digest:
             continue
         carried = copy.deepcopy(candidate)
         carried["sha256"] = digest
