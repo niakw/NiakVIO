@@ -93,6 +93,14 @@ jobs:
           assert p["rawAddressRetained"] is False
           assert p["headersRetained"] is False and p["bodyRetained"] is False
           assert p["proofAuthority"] is False and p["nativePlaybackAuthority"] is False
+          # Never echo provider HTTP errors, URLs, hosts or raw error codes.
+          # The sidecar only publishes this finite transport-causal taxonomy.
+          def typed_failures(row):
+              source=(row or {}).get("providerNetworkFailureKinds") or {}
+              keys=("dns","tls","timeout","connection","invalid_request","unknown")
+              return ",".join(key+":"+str(value if type(value) is int and 0 <= value <= 80 else 0)
+                              for key in keys
+                              for value in [source.get(key)])
           print("FIELD_BRAIN_NODE_CONTEXT_DIFFERENTIAL provider="+p["provider"]+
                 " enriched="+str(p["streamCount"])+
                 " minimal="+str((p.get("nodeMinimalDiagnostic") or {}).get("streamCount","not_run"))+
@@ -102,6 +110,8 @@ jobs:
                 " provider_requests="+str((p.get("nodeEnrichedDiagnostic") or {}).get("providerRequestCount",0))+
                 " provider_http_classes="+str((p.get("nodeEnrichedDiagnostic") or {}).get("providerHttpOutcomeCounts",{}))+
                 " minimal_http_classes="+str((p.get("nodeMinimalDiagnostic") or {}).get("providerHttpOutcomeCounts",{}))+
+                " enriched_network_failures="+typed_failures(p.get("nodeEnrichedDiagnostic"))+
+                " minimal_network_failures="+typed_failures(p.get("nodeMinimalDiagnostic"))+
                 " source_sha="+p["sourceNiakvioSha"]+
                 " proof_authority=false")
           PY
