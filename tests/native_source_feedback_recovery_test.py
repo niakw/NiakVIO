@@ -93,7 +93,12 @@ for key, value in [
     reject(lambda x, k=key, v=value: x.__setitem__(k, v))
 reject(lambda x: x.__setitem__("runs", []))
 reject(lambda x: x.__setitem__("runs", x["runs"] * 2))
-reject(lambda x: x["runs"][0].__setitem__("runId", x["runs"][0]["runId"]))
+# The live cohort may contain only one run. Append a *second* row with the
+# same run ID but a distinct fixture so duplicate detection is genuinely
+# exercised; assigning runs[0] its current ID was a no-op and blocked CI.
+reject(lambda x: x["runs"].append({
+    **copy.deepcopy(x["runs"][0]), "fixture": "another-canonical-episode",
+}))
 reject(lambda x: x["runs"][0].__setitem__("runId", True))
 reject(lambda x: x["runs"][0].__setitem__("sourceSha", "f" * 40 + "a"))
 reject(lambda x: x["runs"][0].__setitem__("sourceSha", x["eventHeadSha"]))
