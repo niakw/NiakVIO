@@ -379,7 +379,7 @@ try {
     }
     return [line];
   });
-  fs.writeFileSync(subtitleLog, missingSubtitle.join('\\n')+'\\n');
+  fs.writeFileSync(subtitleLog, missingSubtitle.join('\n')+'\n');
   const subtitleRun = spawnSync(process.execPath, [
     script, '--output', subtitleOutput, subtitleLog,
   ], {cwd:root,encoding:'utf8',env:{...process.env,NIAKVIO_BRAIN_NONBLOCKING:'1'}});
