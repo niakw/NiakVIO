@@ -343,6 +343,17 @@ function streamIdentity(stream, fixture) {
   if (routeIdentityAuthority && !routeIdentityExact) {
     return { status: 'contradiction', reason: 'provider_tmdb_route_mismatch' };
   }
+  // Catalogue identity must not conceal a conflicting media filename.
+  // Ignore bare generic filename/extension/year tokens, but reject a real
+  // second-work label even when the API catalogue title and year match.
+  if (sourceMovieCatalogueAuthority && filename) {
+    const fileWorkTokens = contentTokens(filename).filter((token) =>
+      !['video', 'file', 'movie', 'master', 'mkv', 'download', 'play'].includes(token)
+      && !/^(?:19|20)\d{2}$/.test(token));
+    if (fileWorkTokens.length && !titleEvidence(filename)) {
+      return { status: 'contradiction', reason: 'source_filename_title_mismatch' };
+    }
+  }
   if (sourceMovieCatalogueAuthority) {
     if (!sourceIdentityTitle || !sourceIdentityYear || !stream?.niakvioIdentitySourceCatalogueBound) {
       return { status: 'contradiction', reason: 'provider_source_identity_incomplete' };
