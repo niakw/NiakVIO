@@ -39,6 +39,21 @@ assert experience["safety"]["directMutationAuthority"] is False
 source = next(row for row in loaded if row["id"] == case_id)
 persisted = next(row for row in experience["historicalCases"] if row["id"] == case_id)
 assert source == persisted, (source, persisted)
+# Real published byte/time differential: worker-only repair of source movie
+# metadata proof must survive the historical-case schema whitelist.
+worker_case_id = "hist-2026-12-16-purstream-source-owned-movie-metadata-worker"
+assert sum(x["id"] == worker_case_id for x in seed["cases"]) == 1
+assert sum(x["id"] == worker_case_id for x in loaded) == 1
+assert sum(x["id"] == worker_case_id for x in experience["historicalCases"]) == 1
+worker_prior = next(x for x in loaded if x["id"] == worker_case_id)
+worker_compiled = next(x for x in experience["historicalCases"] if x["id"] == worker_case_id)
+assert worker_prior == worker_compiled
+assert worker_prior["providers"] == ["purstream"]
+assert worker_prior["evidence"] == ["native-labs","repo-history"]
+assert worker_prior["solutionClass"] == "provider_base_source_movie_title_year_catalogue_id_and_worker_v45_provenance"
+assert any("SAME published Purstream JS" in s for s in worker_prior["transferableSignals"])
+assert "not a provider functional repair" in worker_prior["lesson"].lower()
+
 assert source["providers"] == ["purstream"]
 assert source["solutionClass"] == "source_owned_api_recipe_coordinate_preservation_v22"
 assert "source_owned_catalogue_fields_dropped" in source["symptomFamilies"]
