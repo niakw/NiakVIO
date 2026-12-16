@@ -89,10 +89,11 @@ const workflow=fs.readFileSync(path.join(__dirname,
   '../.github/workflows/brain-native-node-context-differential.yml'),'utf8');
 assert.match(workflow,/provider: webflix\s+fixture: health-tv-1396-s1e1\s+manifest: vf\/manifest\.json/);
 assert.match(workflow,/provider: mugiwarastream\s+fixture: health-anime-95479-s1e1\s+manifest: manifest\.json/);
+assert.match(workflow,/provider: castle\s+fixture: interstellar\s+manifest: manifest\.json/);
 assert.match(workflow,/provider: purstream\s+fixture: health-tv-1396-s1e1\s+manifest: manifest\.json/);
 assert(workflow.includes('MANIFEST_PATH: ${{ matrix.manifest }}'));
 assert(workflow.includes('--root . --manifest "$MANIFEST_PATH"'));
 for(const stale of ['french-manga','neko-sama','kurage','papadustream']) {
  assert(!workflow.includes('provider: '+stale),'old no-progress provider reselected: '+stale);
 }
-console.log('Native Node context positive cohort: 3 exact catalogue scopes verified');
+console.log('Native Node context positive cohort: 4 exact catalogue scopes verified');

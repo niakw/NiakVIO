@@ -41,6 +41,11 @@ jobs:
           - provider: purstream
             fixture: health-tv-1396-s1e1
             manifest: manifest.json
+          # Actual 16 Dec native READY success with zero enriched Node rows.
+          # New minimal-context probe must classify the native/Node divergence.
+          - provider: castle
+            fixture: interstellar
+            manifest: manifest.json
     steps:
       - name: Checkout exact provider and Brain bytes
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

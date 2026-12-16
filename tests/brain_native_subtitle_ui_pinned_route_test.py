@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real published Purstream NuvioTV UI-subtitle gap must stay non-mutating."""
+"""Real archived Purstream NuvioTV UI-subtitle gap must stay non-mutating."""
 from __future__ import annotations
 
 import hashlib
@@ -21,9 +21,14 @@ manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
 providers=[p for p in manifest["scrapers"]
            if p.get("id")=="purstream" and p.get("enabled") is True]
 assert len(providers)==1
-p=ROOT/providers[0]["filename"]
-assert p.resolve().is_relative_to((ROOT/"providers").resolve())
-digest=hashlib.sha256(p.read_bytes()).hexdigest()
+published=ROOT/providers[0]["filename"]
+assert published.resolve().is_relative_to((ROOT/"providers").resolve())
+# Exact historical version, retained within the provider-version policy.
+archived=ROOT/"providers/purstream--nuvio--4c294ec8e0bc9c82.js"
+assert archived.is_file() and archived.resolve().is_relative_to((ROOT/"providers").resolve())
+digest=hashlib.sha256(archived.read_bytes()).hexdigest()
+assert digest=="4c294ec8e0bc9c8273a14481bc39b1e1921ecc38e73ed71e542e9233e02e2e5b"
+is_current=published==archived
 ledger=json.loads((ROOT/"automation/brain-android-tv-emulator-history.json").read_text(encoding="utf-8"))
 obs=_provider_android_tv_emulator_observations(
     ledger,"purstream",current_bundle_sha256=digest,active_manifest_scopes=["manifest.json"]
@@ -31,7 +36,7 @@ obs=_provider_android_tv_emulator_observations(
 native_runs={"49489006950","49493273856"}
 matched=[row for row in obs if row.get("sourceRunId") in native_runs
          and row.get("nativeTvSubtitleUiObserverGap") is True]
-assert matched,"Brain did not retain the current published subtitle UI source-row debt"
+assert matched,"Brain dropped the source-pinned archived subtitle UI causal family"
 row=matched[0]
 original=next(x for x in ledger["rows"] if x.get("nativeRunId")==row["sourceRunId"])
 assert original["sourceNiakvioSha"]==row["sourceNiakvioSha"]
@@ -66,5 +71,5 @@ for broken in (
     failed=route_request(request)
     assert failed.strategy!="verify_official_tv_subtitle_language_card_vs_attached_media3",broken
 print("BRAIN_NATIVE_SUBTITLE_UI_REAL_SOURCE_PIN_OK provider=purstream "+
-      "current_published_js=true media3_text_supported=4 ui_sources=0 "+
+      "archived_js_exact=true current_published="+str(is_current).lower()+" media3_text_supported=4 ui_sources=0 "+
       "target_layer=harness provider_mutation=false native_certified=0")

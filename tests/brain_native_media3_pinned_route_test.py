@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Use real exact published Purstream bytes + archived TV Media3 to test pinned Brain.
+"""Use retained exact historical Purstream bytes + archived TV Media3 to test pinned Brain.
 
 This test proves the routing boundary (harness over provider), NOT new native
 playback, correct episode, selectable tracks or a provider repair.
@@ -24,9 +24,15 @@ assert gitlink == "160000 commit "+pin["sha"]+"\tbrain-llm"
 manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
 entries=[e for e in manifest["scrapers"] if e.get("id")=="purstream" and e.get("enabled") is True]
 assert len(entries)==1
-file=ROOT/entries[0]["filename"]
-assert file.resolve().is_relative_to((ROOT/"providers").resolve())
-digest=hashlib.sha256(file.read_bytes()).hexdigest()
+# The native audio/UI gap belongs to an older *retained* JS release.
+# It must not be passed off as evidence for the current manifest's bytes.
+published=ROOT/entries[0]["filename"]
+assert published.resolve().is_relative_to((ROOT/"providers").resolve())
+archived=ROOT/"providers/purstream--nuvio--4c294ec8e0bc9c82.js"
+assert archived.is_file() and archived.resolve().is_relative_to((ROOT/"providers").resolve())
+digest=hashlib.sha256(archived.read_bytes()).hexdigest()
+assert digest=="4c294ec8e0bc9c8273a14481bc39b1e1921ecc38e73ed71e542e9233e02e2e5b"
+is_current=published==archived
 ledger=json.loads((ROOT/"automation/brain-android-tv-emulator-history.json").read_text(encoding="utf-8"))
 observations=_provider_android_tv_emulator_observations(
     ledger,"purstream",current_bundle_sha256=digest,active_manifest_scopes=["manifest.json"]
@@ -73,7 +79,7 @@ for broken in (
     assert failed.strategy!="verify_official_tv_audio_overlay_vs_attached_media3",broken
 print(
     "BRAIN_NATIVE_MEDIA3_REAL_SOURCE_PIN_OK provider=purstream "
-    "exact_published_sha=true archived_media3_audio_supported=2 ui_audio=0 "
+    "exact_archived_sha=true current_published="+str(is_current).lower()+" archived_media3_audio_supported=2 ui_audio=0 "
     "target_layer=harness provider_mutation=false model_executed=false "
     "native_playback_retested=false certified_repairs=0"
 )

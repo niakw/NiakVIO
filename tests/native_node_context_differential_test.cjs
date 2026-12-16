@@ -258,5 +258,18 @@ try {
     }
     assert(!JSON.stringify(payload.nativeNodeContextDiagnostics).includes('unit.example'));
   }
+  // Castle-like real native READY with zero Node enriched and a positive
+  // minimal context must be a harness/context investigation, never a JS patch.
+  const castleContext=diagnose([
+    'FIELD_NATIVE_IDENTITY_PLAYBACK_JOIN provider=castle fixture=interstellar client=tv exact_provider_bytes=true exact_stream_join=false identity_matches=0 transport_verified=false complete=false native_streams=1 blocking_stage=node_native_stream_hash_unmatched raw_address_retained=false',
+    marker('castle','interstellar','empty_context','0',
+      ' origin_path_overlap=0 node_enriched_streams=0 node_minimal_streams=1'),
+  ]);
+  assert.equal(castleContext.nativeNodeContextDiagnosticObserved,1);
+  assert.equal(castleContext.nativeProofDebtTasks.length,1);
+  assert.equal(castleContext.nativeProofDebtTasks[0].nextEvidenceTool,
+    'official_vs_node_request_context');
+  assert.equal(castleContext.nativeProofDebtTasks[0].providerJsMutationAllowed,false);
+  assert.equal(castleContext.nativeProofDebtTasks[0].proofAuthority,false);
   console.log('NATIVE_NODE_ORIGIN_PATH_BRAIN_OK distinct_tools=true content_proof=false');
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}

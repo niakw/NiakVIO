@@ -275,19 +275,30 @@ jobs:
           matches=[r for r in ledger["rows"]
              if r["provider"]=="purstream" and r["fixture"]=="interstellar-2014"
              and r["nativeRunId"]=="48172573874"]
-          assert len(matches)==1, "Purstream historical row missing or duplicated"
-          row=matches[0]
-          assert row["readerEvidenceComplete"] is False
-          assert row["nativeExtractionPositiveObserved"] is True
-          assert any(t["blockedStage"]=="stream_identity_unverified"
-             and t["nextEvidenceTool"]=="provider_owned_movie_title_and_runtime"
-             and t["publicationAuthority"] is False
-             and t["providerJsMutationAllowed"] is False
-             for t in row["nativeProofDebtTasks"]), "negative Purstream identity witness discarded"
+          # Ten historical entries per provider is a hard, deliberate memory
+          # bound. An older native run may be superseded, but its causal movie
+          # family must still have a *newer, real, exact-source* representative.
+          assert len(matches)<=1, "duplicate historical source receipt"
+          def identity_debt(row):
+              return row["requestType"]=="movie" and row["nativeExtractionPositiveObserved"] is True \
+                 and "ready" in row["playerStates"] and row["readerEvidenceComplete"] is False \
+                 and any(t["blockedStage"]=="stream_identity_unverified"
+                     and t["nextEvidenceTool"]=="provider_owned_movie_title_and_runtime"
+                     and t["publicationAuthority"] is False
+                     and t["providerJsMutationAllowed"] is False
+                     for t in row["nativeProofDebtTasks"])
+          if matches:
+              assert identity_debt(matches[0]), "negative historical movie evidence lost"
+              print("FIELD_BRAIN_NEGATIVE_MOVIE_MEMORY restored_purstream=1 superseded_family=0 certified_repairs=0")
+          else:
+              newer=[r for r in ledger["rows"]
+                 if r["provider"]=="purstream" and int(r["nativeRunId"])>48172573874
+                 and identity_debt(r)]
+              assert newer, "Purstream old row evicted without newer movie identity-debt family"
+              print("FIELD_BRAIN_NEGATIVE_MOVIE_MEMORY restored_purstream=0 superseded_family=1 certified_repairs=0")
           assert all(r["proofAuthority"] is False and r["publicationAuthority"] is False
              and r["nativePlaybackAuthority"] is False and r["providerMutationAuthority"] is False
              for r in ledger["rows"])
-          print("FIELD_BRAIN_NEGATIVE_MOVIE_MEMORY restored_purstream=1 certified_repairs=0")
           PY
       - name: Commit only the durable Brain negative-experience ledger
         shell: bash
