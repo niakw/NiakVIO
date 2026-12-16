@@ -130,10 +130,12 @@ with tempfile.TemporaryDirectory(prefix="provider-api-source-") as directory:
     assert item["niakvioIdentityMediaType"] == "movie", movie
     assert item["niakvioPresentationOnly"] is True, movie
     for variant in ("movie-wrong-title", "movie-wrong-year", "movie-no-year",
-                    "movie-wrong-type", "movie-unbound-route"):
+                    "movie-wrong-type"):
         denied = run(source, variant)
         assert denied["streams"], (variant, denied)
         assert not denied["streams"][0].get("niakvioIdentityAuthority"), (variant, denied)
     missing_id = run(source, "movie-missing-id")
     assert missing_id["streams"] == [], missing_id
+    unbound = run(source, "movie-unbound-route")
+    assert unbound["streams"] == [], unbound
     print("ProviderBase metadata identity: Oppenheimer title+year+catalogue-id route bound; 6 movie negatives and 7 TV negatives; native media not certified")
