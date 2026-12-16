@@ -2,7 +2,7 @@
 """Backfill completed official NuvioTV child evidence; NEVER replay media.
 
 GitHub's GITHUB_TOKEN workflow_dispatch children may not produce reliable
-workflow_run descendants. This source-attested controller dispatches the
+workflow_run descendants. This exact-source-attested controller dispatches the
 existing Brain feedback importer one completed child at a time, verifies
 successful ingestion, then advances. No provider/manifest mutation authority.
 """
@@ -54,8 +54,12 @@ def validate_request(data: dict[str, Any]) -> list[dict[str, Any]]:
                     "invalid provider/fixture")
         require(isinstance(row.get("sourceSha"), str)
                 and SHA.fullmatch(row["sourceSha"]), "invalid source pin")
-        require(row["sourceSha"] != event_head,
-                "this recovery only covers attested drift sources")
+        # Exact-head and dispatch-head-drift native runs are both valid:
+        # only attest_run() may authorize import, after checking the completed
+        # official job, artifact and exact selected source from the resolve log.
+        # The previous sourceSha != eventHeadSha filter silently discarded
+        # completed direct-head Neko/Dr. STONE proof before Brain ingestion.
+        # Validation of request fields is NOT an execution-source attestation.
         # Reimporting an already-seen historical run is permitted only to
         # fill a specifically validated, still-missing diagnostic stage.
         # It never authorizes film identity, provider mutation or playback.
