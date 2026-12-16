@@ -133,12 +133,29 @@ for bad_status in ("wrong_content", "no_streams", "playable_verified"):
     cloned = copy.deepcopy(source)
     source_witness(cloned)["status"] = bad_status
     assert_refused(raw=cloned)
+# On a multi-fixture Census, samples[0] may be a genuine zero-yield
+# episode while the sole source-positive fixture occurs later. Tamper exactly
+# the positive sample that compile_targets() is supposed to attest; otherwise
+# the negative oracle mutates an irrelevant miss and falsely blocks all TV
+# validation BEFORE dispatching a real source-positive candidate.
+def positive_source_sample(payload):
+    rows = [
+        item for item in source_witness(payload).get("samples") or []
+        if isinstance(item, dict) and isinstance(item.get("fixture"), dict)
+        and item.get("status") == "playable_unverified"
+        and type(item.get("playable")) is int and item["playable"] > 0
+        and item.get("contradictions") == 0
+    ]
+    assert len(rows) == 1, (witness, len(rows))
+    return rows[0]
+
+assert mod.identity(positive_source_sample(source)["fixture"]) == mod.identity(source_witness(source)["fixture"])
 for field, value in (("title", "Wrong film or episode"), ("tmdbId", "0")):
     cloned = copy.deepcopy(source)
-    source_witness(cloned)["samples"][0]["fixture"][field] = value
+    positive_source_sample(cloned)["fixture"][field] = value
     assert_refused(raw=cloned)
 cloned = copy.deepcopy(source)
-source_witness(cloned)["samples"][0]["status"] = "no_streams"
+positive_source_sample(cloned)["status"] = "no_streams"
 assert_refused(raw=cloned)
 cloned = copy.deepcopy(source)
 source_witness(cloned)["identity_safe"] = False
