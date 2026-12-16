@@ -26,10 +26,33 @@ request = json.loads((
     ROOT / ".github/triggers/brain-native-positive-feedback-recovery.json"
 ).read_text(encoding="utf-8"))
 rows = mod.validate_request(request)
-assert len(rows) == 6
-assert len({r["runId"] for r in rows}) == 6
-assert len({r["provider"] for r in rows}) == 6
-assert len({r["sourceSha"] for r in rows}) == 2
+# Production recovery now processes one exact completed source-pinned run
+# without replaying six unrelated historical TV providers. The old static
+# six-work oracle remains below as a separate strict contract.
+assert 1 <= len(rows) <= 8
+assert len(rows) == len(request["runs"])
+assert len({r["runId"] for r in rows}) == len(rows)
+assert len({r["provider"] for r in rows}) <= len(rows)
+assert len({r["sourceSha"] for r in rows}) <= len(rows)
+historical = {
+    **request,
+    "eventHeadSha": "7b55290d53c8dafbcc86ec1d0640ed4a92ec02fa",
+    "runs": [
+        {"runId": rid, "provider": provider, "fixture": fixture, "sourceSha": src}
+        for rid, provider, fixture, src in [
+            (48239899535, "zone-streaming", "the-queen-s-gambit-2020-s01e01", "2e3cc0ab27e81e14709d67730ff8df45da37aa0f"),
+            (48239911961, "neko-sama", "high-school-of-the-dead-2010-s01e01", "2e3cc0ab27e81e14709d67730ff8df45da37aa0f"),
+            (48239923147, "papadustream", "health-tv-1396-s1e1", "2e3cc0ab27e81e14709d67730ff8df45da37aa0f"),
+            (48240117284, "french-manga", "health-anime-95479-s1e1", "1549704b98deac0431f8288a8b914ea292ee66b9"),
+            (48240120168, "kurage", "health-anime-1429-s1e1", "1549704b98deac0431f8288a8b914ea292ee66b9"),
+            (48240181560, "purstream", "health-movie-157336", "1549704b98deac0431f8288a8b914ea292ee66b9"),
+        ]
+    ],
+}
+previous = mod.validate_request(historical)
+assert len(previous) == 6
+assert len({r["provider"] for r in previous}) == 6
+assert len({r["sourceSha"] for r in previous}) == 2
 
 workflow = (
     ROOT / ".github/workflows/brain-native-reader-learning-recovery.yml"
@@ -98,6 +121,7 @@ for bad in [
 mod.fetch_json = original_fetch
 
 print("FIELD_NATIVE_LEARNING_SYNC_BACKFILL_TEST "
-      "real_completed_runs=6 source_revisions=2 exact_native_provenance=true "
+      f"requested_runs={len(rows)} historic_six_run_oracle=true "
+      "historical_source_revisions=2 exact_native_provenance=true "
       "learning_branch=brain-learning/proposals no_media_replays=true "
       "provider_mutations=0 native_certifications=0")
