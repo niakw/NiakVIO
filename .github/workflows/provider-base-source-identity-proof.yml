@@ -11,6 +11,9 @@ on:
       - tests/brain_api_recipe_source_experience_test.py
       - scripts/nuvio_client_lab.cjs
       - tests/nuvio_client_lab.test.cjs
+      - scripts/native_provider_identity_sidecar.cjs
+      - providers/purstream--nuvio--*.js
+      - manifest.json
       - automation/brain-historical-experience-seed.json
       - automation/brain-repair-experience.json
       - .github/workflows/provider-base-source-identity-proof.yml
@@ -21,7 +24,7 @@ permissions:
 jobs:
   source-owned-catalogue-identity:
     runs-on: ubuntu-24.04
-    timeout-minutes: 7
+    timeout-minutes: 13
     steps:
       - name: Checkout exact tested main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -44,3 +47,54 @@ jobs:
           python tests/provider_api_recipe_source_coordinate_v22_test.py
           node tests/nuvio_client_lab.test.cjs
           python tests/brain_api_recipe_source_experience_test.py
+      - name: Probe CURRENT published Purstream source metadata from real catalogue
+        timeout-minutes: 7
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p .diagnostic
+          node scripts/native_provider_identity_sidecar.cjs \
+            --root . --manifest manifest.json \
+            --provider purstream --fixture oppenheimer-2023 \
+            --source-sha "$GITHUB_SHA" \
+            --output .diagnostic/purstream-identity.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          row=json.loads(Path('.diagnostic/purstream-identity.json').read_text(encoding='utf-8'))
+          assert row['sourceNiakvioSha'] and row['providerArtifactSha256']
+          assert row['provider']=='purstream' and row['fixture']=='oppenheimer-2023'
+          assert row['providerByteSource']=='workspace'
+          assert row['proofAuthority'] is False
+          assert row['publicationAuthority'] is False
+          assert row['nativePlaybackAuthority'] is False
+          assert row['rawAddressRetained'] is False
+          assert row['headersRetained'] is False and row['bodyRetained'] is False
+          counts={}
+          for stream in row['rows']:
+              status=stream['status']
+              reason=stream['reason']
+              counts[(status,reason)] = counts.get((status,reason),0)+1
+              assert not (reason=='provider_source_catalogue_movie' and status!='match')
+          matches=counts.get(('match','provider_source_catalogue_movie'),0)
+          # An HTTP 200, returned stream or TV READY alone never passes
+          # this work/title/year source metadata witness.
+          print('FIELD_BRAIN_LIVE_PURSTREAM_MOVIE_METADATA '
+                'stream_count='+str(row['streamCount'])+
+                ' source_title_year_matches='+str(matches)+
+                ' identity_reasons='+','.join(
+                  f'{status}:{reason}:{n}' for (status,reason),n in sorted(counts.items()))+
+                ' node_worker_ok='+str(row['workerOk']).lower()+
+                ' native_playback_certified=false provider_repair_certified=false')
+          PY
+      - name: Retain sanitized source-owned real movie probe
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: purstream-source-movie-metadata-${{ github.run_id }}
+          path: .diagnostic/purstream-identity.json
+          if-no-files-found: warn
+          retention-days: 7
