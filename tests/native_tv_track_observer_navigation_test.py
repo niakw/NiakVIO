@@ -59,7 +59,18 @@ assert "FIELD_NATIVE_TV_TRACK_NAV observer=subtitle route=media_key" in subtitle
 # audio=overlay_unconfirmed, followed by subtitle=open-overlay stale-ui-object.
 # Never back out of the player unless the overlay was visibly confirmed.
 assert audio.count("device.pressBack()") == 1
-assert "if (titleVisible) device.pressBack()" in audio
+assert "if (titleVisible) {" in audio
+assert "val backSent = device.pressBack()" in audio
+assert "device.wait(Until.gone(By.text(audioTitle)), 2200L)" in audio
+assert "device.waitForIdle()" in audio
+assert "FIELD_NATIVE_TV_TRACK_TRANSITION from=audio to=subtitle" in audio
+assert audio.index("val backSent = device.pressBack()") < audio.index("Until.gone(By.text(audioTitle))") < audio.index("TvAudioTrackProbe(\n                if (titleVisible)")
+# Real published Purstream 49855672367: audio rows=2 were confirmed,
+# CAPTIONS was sent immediately, subtitle title/control stayed missing.
+# Make the causal observation explicit and non-authoritative.
+assert "val audioOverlayStillVisible = device.hasObject(" in subtitle
+assert "audio_overlay_visible=${audioOverlayStillVisible}" in subtitle
+assert subtitle.index("audioOverlayStillVisible =") < subtitle.index("KEYCODE_CAPTIONS")
 assert 'if (titleVisible) count else 0' in audio
 assert 'if (titleVisible) languages.joinToString(",") else ""' in audio
 assert '!titleVisible -> "overlay_unconfirmed"' in audio
