@@ -135,6 +135,90 @@ kurage["nativeIdentityJoinDiagnostics"][0].update(
     healthyPlayerHashCorrelations=0,hlsChainHashCorrelations=0)
 assert first(kurage)["nativeReaderStage"] == "not_observed"
 
+# Current real Kurage #49904898416 / Black Clover S01E01, not the old
+# timeout family: one official reader READY, observed video format, one
+# selected supported Media3 audio format, source stream positive, and an exact
+# source-owned identity-debt witness. The underlying player transport kind was
+# "not_observed" (HLS receipt unavailable) and Node/TV URLs diverged. Preserve
+# that REAL progress as a lower diagnostic stage, never HLS/media identity.
+current_kurage = copy.deepcopy(report)
+current_kurage["evidenceComplete"] = True
+for group in ("appSelectionObservations", "extractionHealthyObservations",
+              "observations", "nativeIdentityJoinDiagnostics"):
+    for observation in current_kurage[group]:
+        observation.update(provider="kurage",
+                           fixture="black-clover-2017-s01e01",
+                           requestType="anime")
+current_kurage["observations"][0].update(
+    state="ready", failureStage="none", failureClass="healthy",
+    index=0, sourceLogIndex=0, playerVideoFormatObserved=True,
+    nativeMediaTransportKind="not_observed",
+    independentTransportConflict=False,
+)
+current_kurage["nativeIdentityJoinDiagnostics"][0].update(
+    complete=False, blockingStage="stream_identity_unverified",
+    hashCorrelations=0, healthyPlayerHashCorrelations=0,
+    hlsChainHashCorrelations=0, nodeSourceIdentityMatches=0,
+    nodeSourceIdentityUnknown=1, nodeSourceIdentityConflicts=0,
+)
+current_kurage["nativeTvMedia3TrackDiagnostics"] = [{
+    **{k: current_kurage["observations"][0][k]
+       for k in ("provider", "fixture", "requestType")},
+    "client": "tv", "index": 0, "sourceLogIndex": 0,
+    "media3TrackState": "observed",
+    "media3AudioFormats": 1, "media3AudioSupported": 1,
+    "media3AudioSelected": 1, "media3AudioLanguages": "",
+    "media3TextFormats": 0, "media3TextSupported": 0,
+    "media3TextSelected": 0, "media3TextLanguages": "",
+    "uiAudioTrackCount": 1, "uiSubtitleTrackCount": 0,
+    "audioUiObserverGap": False, "subtitleUiObserverGap": False,
+    "diagnosis": "native_tracks_observation_inconclusive",
+    "nextEvidenceTool": "official_player_track_snapshot",
+    "proofAuthority": False, "publicationAuthority": False,
+    "nativePlaybackAuthority": False, "providerJsMutationAllowed": False,
+    "contentIdentityAuthority": False, "rawAddressRetained": False,
+}]
+current_kurage_row = first(current_kurage)
+assert current_kurage_row["nativeReaderStage"] == "player_ready_transport_unverified", current_kurage_row
+assert current_kurage_row["nativeExtractionPositiveObserved"] is True
+assert current_kurage_row["nativeExtractionReturnedCount"] == 1
+assert current_kurage_row["nativeTvMedia3TrackEvidence"][0]["media3AudioSelected"] == 1
+assert mod.causal_reader_history_family(current_kurage_row) != mod.causal_reader_history_family(first(kurage))
+assert all(current_kurage_row[k] is False for k in (
+    "nativePlaybackAuthority", "proofAuthority", "publicationAuthority",
+    "providerMutationAuthority",
+))
+for group, key, invalid in (
+    ("appSelectionObservations", "eligible", False),
+    ("extractionHealthyObservations", "returnedCount", 0),
+    ("observations", "state", "timeout"),
+    ("observations", "playerVideoFormatObserved", False),
+    ("observations", "independentTransportConflict", True),
+    ("observations", "sourceLogIndex", 1),
+    ("nativeIdentityJoinDiagnostics", "nodeSourceIdentityConflicts", 1),
+    ("nativeIdentityJoinDiagnostics", "blockingStage", "conflicting_evidence"),
+    ("nativeIdentityJoinDiagnostics", "diagnosticOnly", False),
+    ("nativeTvMedia3TrackDiagnostics", "media3AudioSelected", 0),
+    ("nativeTvMedia3TrackDiagnostics", "media3TrackState", "unknown"),
+    ("nativeTvMedia3TrackDiagnostics", "sourceLogIndex", 2),
+    ("nativeTvMedia3TrackDiagnostics", "contentIdentityAuthority", True),
+):
+    negative = copy.deepcopy(current_kurage)
+    negative[group][0][key] = invalid
+    assert first(negative)["nativeReaderStage"] == "not_observed", (group, key)
+negative = copy.deepcopy(current_kurage)
+negative["nativeTvMedia3TrackDiagnostics"] = []
+assert first(negative)["nativeReaderStage"] == "not_observed"
+negative = copy.deepcopy(current_kurage)
+negative["nativeIdentityJoinDiagnostics"].append(
+    copy.deepcopy(negative["nativeIdentityJoinDiagnostics"][0]))
+assert first(negative)["nativeReaderStage"] == "not_observed"
+print("FIELD_NATIVE_TV_KURAGE_SOURCE_READY_V1 "
+      "official_ready_video_audio_source_owned=true "
+      "independent_hls_receipt_absent=true source_episode_identity_unproven=true "
+      "adversarial_scope_and_audio_proofs_rejected=true "
+      "publication=false native_playback_authority=false new_full_ok=0")
+
 mutations = [
     ("appSelectionObservations", "eligible", False),
     ("extractionHealthyObservations", "returnedCount", 0),
