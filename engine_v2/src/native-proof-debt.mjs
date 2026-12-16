@@ -178,7 +178,12 @@ export function collectNativeProofDebts(identityRows=[],visualRows=[],contextRow
         ?'node_native_final_media_receipt'
       :(stage==='native_stream_not_observed'||stage==='node_native_stream_hash_unmatched')
         &&relation==='empty_context'
-        &&context?.enrichedCount>0&&context?.minimalCount===0
+        &&((context?.enrichedCount>0&&context?.minimalCount===0)
+          // Official TV is positive but enriched Node yields zero.
+          // A positive minimal Node witness makes this a context divergence,
+          // not evidence that the official provider must be repaired.
+          ||(stage==='node_native_stream_hash_unmatched'
+             &&context?.enrichedCount===0&&context?.minimalCount>0))
         ?'official_vs_node_request_context'
         :pickTool(stage,relation,requestType);
     add({

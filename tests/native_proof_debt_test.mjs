@@ -112,6 +112,27 @@ const publishedWebflixContextGap=collectNativeProofDebts([{
 }]);
 assert.equal(publishedWebflixContextGap.length,1);
 assert.equal(publishedWebflixContextGap[0].nextEvidenceTool,'official_vs_node_request_context');
+// Castle-shaped native positive + enriched Node zero must not be sent back
+// to URL-rotation exploration when the minimal context has a real source row.
+const castleZeroEnriched=collectNativeProofDebts([{
+ client:'tv',provider:'castle',fixture:'interstellar',requestType:'movie',
+ complete:false,blockingStage:'node_native_stream_hash_unmatched',
+}],[],[{
+ client:'tv',provider:'castle',fixture:'interstellar',relation:'empty_context',
+ enrichedCount:0,minimalCount:1,exactUrlOverlap:0,originPathOverlap:0,
+}]);
+assert.equal(castleZeroEnriched.length,1);
+assert.equal(castleZeroEnriched[0].nextEvidenceTool,'official_vs_node_request_context');
+for(const key of ['proofAuthority','publicationAuthority','nativePlaybackAuthority',
+ 'providerJsMutationAllowed','rawAddressRetained']) assert.equal(castleZeroEnriched[0][key],false);
+const castleBothEmpty=collectNativeProofDebts([{
+ client:'tv',provider:'castle',fixture:'interstellar',requestType:'movie',
+ complete:false,blockingStage:'node_native_stream_hash_unmatched',
+}],[],[{
+ client:'tv',provider:'castle',fixture:'interstellar',relation:'empty_context',
+ enrichedCount:0,minimalCount:0,exactUrlOverlap:0,originPathOverlap:0,
+}]);
+assert.equal(castleBothEmpty[0].nextEvidenceTool,'node_native_final_media_receipt');
 for(const property of ['proofAuthority','publicationAuthority','nativePlaybackAuthority','providerJsMutationAllowed','rawAddressRetained']) {
  assert.equal(publishedWebflixContextGap[0][property],false);
 }

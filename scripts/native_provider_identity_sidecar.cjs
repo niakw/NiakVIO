@@ -159,6 +159,12 @@ function runWorker(root, providerPath, fixture, mode='enriched'){
   if(result.error)throw result.error;
   return parseWorkerOutput(result.stdout||'');
 }
+// A zero-stream enriched probe is exactly when the minimal TV-like context
+// can isolate a harness/fixture dependency. Run at most one bounded probe,
+// and never treat its output as official player or content-identity proof.
+function shouldProbeMinimal(worker){
+  return worker?.ok===true && Array.isArray(worker.streams) && worker.streams.length<=40;
+}
 function main(){
   const a=parseArgs(process.argv.slice(2));
   const root=path.resolve(a.root||process.cwd());
@@ -190,7 +196,7 @@ function main(){
     const candidateStreams=Array.isArray(enrichedWorker.streams)?enrichedWorker.streams:[];
     let minimalResult=null;
     let contextRelation=compareNodeContexts(candidateStreams,null,false);
-    if(candidateStreams.length){
+    if(shouldProbeMinimal(enrichedWorker)){
       try{
         const minimalRun=timedRunWorker(root,snapshot,fixture,'minimal');
         minimalResult=diagnosticSummary(minimalRun.worker,minimalRun.durationMs);
@@ -210,7 +216,8 @@ function main(){
   const fixtureYear=Number(fixture?.year||0);
   const fixtureMediaType=String(fixture?.mediaType||fixture?.lane||'').trim().toLowerCase();
   const enriched=diagnosticSummary(worker,enrichedDurationMs);
-  const differentialClass=!streams.length?'no_enriched_streams'
+  const differentialClass=!streams.length
+    ?(minimal?.workerOk&&minimal.streamCount>0?'minimal_node_only_positive':'no_enriched_streams')
     : !minimal?.workerOk?'minimal_node_probe_failed'
     : minimal.streamCount>0?'node_minimal_positive_native_unverified'
     :'node_fixture_context_or_settings_gap';
@@ -307,5 +314,5 @@ function main(){
 if(require.main===module){
   try{main()}catch(error){console.error('native provider identity sidecar failed: '+String(error&&error.message||error).replace(/https?:\/\/\S+/g,'[endpoint]').slice(0,500));process.exit(2)}
 }
-module.exports={findFixture,safeReason,sha256,workerContext,diagnosticSummary,
+module.exports={findFixture,safeReason,sha256,workerContext,diagnosticSummary,shouldProbeMinimal,
   readOwnedProviderBytes,readPublishedProviderBytes,withPinnedProviderSnapshot};

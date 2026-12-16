@@ -2,7 +2,7 @@
 'use strict';
 // This test uses no external network, provider media, secrets or fixture proxies.
 const assert=require('node:assert/strict');
-const {workerContext,diagnosticSummary}=require('../scripts/native_provider_identity_sidecar.cjs');
+const {workerContext,diagnosticSummary,shouldProbeMinimal}=require('../scripts/native_provider_identity_sidecar.cjs');
 const fixture={tmdbId:'95479',mediaType:'anime',title:'Synthetic anime',season:1,episode:1};
 const enriched=workerContext(fixture,'enriched');
 const minimal=workerContext(fixture,'minimal');
@@ -13,6 +13,11 @@ assert.equal(minimal.maxSettingsProfiles,1);
 assert.deepEqual(minimal.settings,{});
 assert.equal(minimal.singleProfileZeroStreamPreflight,true);
 assert.equal(minimal.platform,'android-tv');
+// No-stream Node is not an excuse to skip the second exact-byte context.
+assert.equal(shouldProbeMinimal({ok:true,streams:[]}),true);
+assert.equal(shouldProbeMinimal({ok:true,streams:[{url:'https://example.test/a'}]}),true);
+for(const value of [null,{ok:false,streams:[]},{ok:true,streams:null},
+ {ok:true,streams:Array(41).fill({})}]) assert.equal(shouldProbeMinimal(value),false);
 assert.equal(minimal.clientRuntimeLab.invocationContract,'positional-compatible');
 assert.equal(enriched.clientRuntimeLab.invocationContract,'positional-compatible');
 for(const value of ['missing','test','']) {
