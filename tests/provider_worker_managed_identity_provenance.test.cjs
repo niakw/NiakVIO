@@ -39,6 +39,36 @@ assert.equal(baseManaged.streams[0].niakvioIdentitySourceTitle,'Jujutsu Kaisen')
 assert.equal(baseManaged.streams[0].niakvioIdentitySeason,1);
 assert.equal(baseManaged.streams[0].niakvioIdentityEpisode,1);
 
+// Family-owned AniList catalogue / terminal media coordinate only becomes a
+// worker-trusted identity when BOTH managed generator fix and the *new* V2
+// source-owned episode proof implementation are present. Old published Kurage
+// uses V1 without that proof marker and must never acquire authority.
+const anilistMarkers='/* STARTFIX:PROVIDER.KURAGE.RUNTIME.V1 */\\n/* NIAKVIO_KURAGE_SOURCE_COORDINATE_V2 */'.replace('\\n','\n');
+const anilistGood=run(anilistMarkers,sourceCoordinate);
+assert.equal(anilistGood.streams.length,1);
+assert.equal(anilistGood.streams[0].niakvioIdentityAuthority,'provider-source-coordinate-v1');
+assert.equal(anilistGood.streams[0].niakvioIdentitySourceTitle,'Jujutsu Kaisen');
+assert.equal(anilistGood.streams[0].niakvioIdentitySeason,1);
+assert.equal(anilistGood.streams[0].niakvioIdentityEpisode,1);
+for(const only of [
+  '/* STARTFIX:PROVIDER.KURAGE.RUNTIME.V1 */',
+  '/* NIAKVIO_KURAGE_SOURCE_COORDINATE_V2 */',
+  '/* STARTFIX:PROVIDER.KURAGE.RUNTIME.V1 */\n/* NIAKVIO_KURAGE_RUNTIME_V1 */',
+]){
+  const rejected=run(only,sourceCoordinate);
+  assert.equal(Object.hasOwn(rejected.streams[0],'niakvioIdentityAuthority'),false,'unmanaged-anilist-source');
+}
+const {streamIdentity} = require('../scripts/nuvio_client_lab.cjs');
+assert.deepEqual(
+  streamIdentity(anilistGood.streams[0],{tmdbId:'95479',mediaType:'anime',title:'Jujutsu Kaisen',season:1,episode:1}),
+  {status:'match',reason:'provider_source_coordinate'},
+);
+assert.equal(
+  streamIdentity({...anilistGood.streams[0],niakvioIdentitySourceTitle:'Unrelated Show'},
+    {tmdbId:'95479',mediaType:'anime',title:'Jujutsu Kaisen',season:1,episode:1}).status,
+  'contradiction',
+);
+
 const spoofed=run('',sourceCoordinate);
 for(const key of ['niakvioIdentityAuthority','niakvioIdentitySourceTitle','niakvioIdentityMediaType','niakvioIdentitySeason','niakvioIdentityEpisode','niakvioPresentationOnly']) assert.equal(Object.hasOwn(spoofed.streams[0],key),false,key);
 const halfBase=run('/* NIAKVIO_PROVIDER_BASE_OWNED_V3 */',sourceCoordinate);
