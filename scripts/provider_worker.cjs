@@ -1057,6 +1057,14 @@ const MANAGED_IDENTITY_AUTHORITIES = Object.freeze({
         fix: 'NIAKVIO_PROVIDER_BASE_OWNED_V3',
         marker: 'NIAKVIO_PROVIDER_EPISODE_SOURCE_IDENTITY_V36',
       }),
+      // Brain family oracle: an upstream AniList title and catalogue ID are
+      // not sufficient alone. The generated runtime additionally checks an
+      // explicit source-media S/E path, denying mismatches and opaque paths.
+      // This marker is absent from previous published Kurage bytes.
+      Object.freeze({
+        fix: 'STARTFIX:PROVIDER.KURAGE.RUNTIME.V1',
+        marker: 'NIAKVIO_KURAGE_SOURCE_COORDINATE_V2',
+      }),
     ]),
   }),
 });
