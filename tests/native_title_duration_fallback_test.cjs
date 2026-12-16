@@ -140,6 +140,8 @@ try{
  assert.match(unproven.out,/stream_identity_unverified/);
  
  // Catalogue IDs are independent of duration; a runtime is not an identity.
+ const missingRuntime=run({expectedDurationSeconds:null});
+ assert.equal(missingRuntime.status,0,missingRuntime.out);
  for(const seconds of [4799,7201,0]){
    const checkId=run({seconds});
    assert.equal(checkId.status,0,checkId.out);
@@ -153,7 +155,6 @@ try{
    {row:{streamSha256:mediaSha,status:'unknown',reason:'insufficient_identity_metadata'}},
    {row:{streamSha256:mediaSha,status:'contradiction',reason:'strong_title_mismatch'}},
    {row:{...candidate,metadataFallbackCandidate:false}},
-   {expectedDurationSeconds:null},
  ]){
    const result=run(settings);
    assert.notEqual(result.status,0,JSON.stringify(settings)+' '+result.out);
