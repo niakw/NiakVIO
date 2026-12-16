@@ -679,15 +679,16 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
     # same stream digest. This is independent of native route isolation.
     original_sidecar = json.loads(join_sidecar.read_text(encoding="utf-8"))
     positive = original_sidecar["rows"][0]
-    negative = {**positive, "status": "contradiction"}
-    uncertain = {**positive, "status": "unknown"}
+    negative = {**positive, "status": "contradiction", "catalogueIdVerified": False}
+    uncertain = {**positive, "status": "unknown", "catalogueIdVerified": False}
     join_log.write_text("\n".join(synthetic_events) + "\n", encoding="utf-8")
     for identity_rows, expected in (
         ([negative, positive], False),
         ([positive, negative], False),
         ([negative, positive, positive], False),
         ([uncertain, positive], False),
-        ([positive, {**positive, "reason": "another-observation"}], True),
+        ([positive, positive], True),
+        ([positive, {**positive, "reason": "another-observation"}], False),
         ([{**uncertain, "streamSha256": "e" * 64}, positive], True),
         ([{**positive, "status": "invalid"}, positive], False),
         ([{**positive, "streamSha256": "invalid"}, positive], False),
