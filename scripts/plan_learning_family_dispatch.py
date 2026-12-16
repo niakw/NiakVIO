@@ -501,18 +501,12 @@ def main() -> int:
         json.dumps(output, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
-    print(
-        "FIELD_BRAIN_LEARNING_FAMILY_DISPATCH "
-        f"eligible={output['eligibleProviderCount']} "
-        f"families={output['familyCount']} cohorts={output['cohortCount']} "
-        f"selected={len(output['selectedProviders'])} deferred={len(output['deferredProviders'])} "
-        f"plan_current={str(output['batchPlanCurrent']).lower()} "
-        f"memory_used={str(output['learningMemoryUsed']).lower()} "
-        f"oracle_only={output['oracleOnlyCohortCount']} "
-        f"validation_fanout={output['validationFanoutCohortCount']} "
-        f"trusted_fanout={output['trustedFanoutCohortCount']} "
-        "policy=progressive-family-fanout authority=scheduling-only"
-    )
+    # The complete typed statistics remain in the JSON artifact above.
+    # Do not log values derived from external selection/memory, even when
+    # apparently aggregate counts: CodeQL flags data-flow into public logs.
+    print("FIELD_BRAIN_LEARNING_FAMILY_DISPATCH completed=true "
+          "metrics=plan-json policy=progressive-family-fanout "
+          "authority=scheduling-only")
     return 0
 
 

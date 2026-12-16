@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib.util
 import json
@@ -15,6 +16,18 @@ spec=importlib.util.spec_from_file_location("learning_family_dispatch",SCRIPT)
 mod=importlib.util.module_from_spec(spec)
 assert spec and spec.loader
 spec.loader.exec_module(mod)
+
+# Report remains a full structured JSON artifact; stdout is a constant,
+# non-sensitive completion marker, not a string derived from provider memory.
+source_tree=ast.parse(SCRIPT.read_text(encoding="utf-8"))
+main_def=next(n for n in source_tree.body if isinstance(n,ast.FunctionDef)
+              and n.name=="main")
+prints=[node for node in ast.walk(main_def)
+        if isinstance(node,ast.Call)
+        and isinstance(node.func,ast.Name) and node.func.id=="print"]
+assert len(prints)==1 and all(isinstance(arg,ast.Constant)
+                             for arg in prints[0].args), "public log must not echo Brain selection data"
+assert "metrics=plan-json" in SCRIPT.read_text(encoding="utf-8")
 
 providers=["a","b","c","d","e","solo"]
 status={

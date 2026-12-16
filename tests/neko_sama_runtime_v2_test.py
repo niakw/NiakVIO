@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +21,21 @@ assert 'nekoFollowHub' in wrapper
 assert 'saison|saga' in wrapper
 assert wrapper.count('async function neko(meta)') == 1
 assert wrapper.count('function fullEpisodes(html)') == 1
+
+# Regex alternatives must share their leading anchor. An injected label such
+# as 'UNTRUSTED FRENCH' must not be interpreted as a confirmed VF selection.
+secure_label=r'language=/^(?:VF|FRENCH)\b/.test(label)?"VF":"VOSTFR"'
+assert secure_label in wrapper
+assert r'/^VF\b|FRENCH/' not in wrapper
+assert r'/SUB|VOSTFR/' not in wrapper
+check_js=r"""const assert=require('node:assert/strict');
+const classify=(label)=>/^(?:VF|FRENCH)\b/.test(label)?'VF':'VOSTFR';
+for(const value of ['VF','VF HD','FRENCH','FRENCH AUDIO'])
+ assert.equal(classify(value),'VF',value);
+for(const value of ['VOSTFR','SUB','UNTRUSTED FRENCH','ENGLISH FRENCH','FAKEVF'])
+ assert.equal(classify(value),'VOSTFR',value);"""
+run=subprocess.run(["node","-e",check_js],capture_output=True,text=True,timeout=10)
+assert run.returncode==0,run.stderr
 
 assert 'NIAKVIO_ANIME_CATALOGUE_SOURCE_TITLE_GATE_V1' in wrapper
 assert 'catalogueSourceTitle(h,meta.aliases)' in wrapper
