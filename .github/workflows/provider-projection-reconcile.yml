@@ -134,6 +134,9 @@ jobs:
           python tests/publication_contract_fingerprint_test.py
           python tests/provider_publication_fingerprint_union_test.py
           python tests/provider_projection_reconcile_workflow_test.py
+          # Validate the generated Neko runtime VF label anchor at source level,
+          # even on a projection no-op where no provider bytes are rebuilt.
+          python tests/neko_sama_runtime_v2_test.py
           python scripts/detect_provider_projection_drift.py --output "$RUNNER_TEMP/projection-drift.before.json"
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os, subprocess, sys
