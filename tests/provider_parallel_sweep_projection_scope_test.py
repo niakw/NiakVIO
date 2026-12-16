@@ -81,6 +81,20 @@ assert "python tests/provider_source_pinned_upstream_replay_test.py" in batch
 assert "Run guarded provider batch acceptance" in batch
 assert "Enforce batch acceptance result" in batch
 
+# One-off explicit 24-provider trigger is NOT the automatic source audit.
+audit_plan = planner.plan(44, 5, mode="audit")
+assert audit_plan["audit44"]["auditProviderCount"] == 44, audit_plan
+assert audit_plan["audit44"]["sourceProofOnly"] is True
+assert audit_plan["audit44"]["publicationAllowed"] is False
+assert audit_plan["selectionMode"] == "audit-44-current-source-family-frontier"
+assert all(len(row["providers"].split()) <= 5 for row in audit_plan["matrix"]["include"])
+assert len(audit_plan["selectedProviders"]) == len(set(audit_plan["selectedProviders"]))
+assert set(audit_plan["selectedProviders"]).isdisjoint({
+    row["provider"] for row in audit_plan["audit44"]["blockedAuditProviders"]
+})
+assert '--mode audit --limit 44 --batch-size 5' in batch
+assert 'max-parallel: 2' in batch
+
 print(
     "provider parallel sweep projection scope passed "
     f"providers={len(planned_set)} global={len(global_only)} france_only={len(france_only)}"

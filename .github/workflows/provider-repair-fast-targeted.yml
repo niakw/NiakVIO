@@ -55,7 +55,7 @@ env:
 
 jobs:
   plan:
-    name: plan-next-24
+    name: plan-audited-source-cohorts
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -71,12 +71,12 @@ jobs:
         run: python tests/provider_parallel_sweep_projection_scope_test.py
       - name: Validate current Repair scope authority
         run: python tests/provider_current_scope_authority_test.py
-      - name: Build deterministic six-batch matrix
+      - name: Build census-refreshed audit-44 source-family matrix
         id: plan
         shell: bash
         run: |
-          matrix="$(python scripts/provider_parallel_sweep_plan_v1.py --limit 24 --batch-size 4 --matrix-only)"
-          selected="$(python scripts/provider_parallel_sweep_plan_v1.py --limit 24 --batch-size 4 | python -c 'import json,sys; print(",".join(json.load(sys.stdin)["selectedProviders"]))')"
+          matrix="$(python scripts/provider_parallel_sweep_plan_v1.py --mode audit --limit 44 --batch-size 5 --matrix-only)"
+          selected="$(python scripts/provider_parallel_sweep_plan_v1.py --mode audit --limit 44 --batch-size 5 | python -c 'import json,sys; print(",".join(json.load(sys.stdin)["selectedProviders"]))')"
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "selected=$selected" >> "$GITHUB_OUTPUT"
           echo "FIELD_PROVIDER_PARALLEL_SWEEP_SELECTED providers=$selected"
@@ -86,7 +86,7 @@ jobs:
     needs: plan
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 2
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30

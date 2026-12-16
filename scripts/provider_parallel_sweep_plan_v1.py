@@ -31,6 +31,8 @@ SKIP = ROOT / "automation" / "provider-repair-skip.json"
 RECENT = ROOT / "automation" / "provider-sweep-recent-v1.json"
 TRIGGER = ROOT / "automation" / "provider-fast-trigger.json"
 LEARN_HANDOFF = ROOT / "automation" / "provider-repair-learn-handoff-v1.json"
+CENSUS = ROOT / "automation" / "provider-census-status.json"
+AUDIT_44 = ROOT / "docs" / "audits" / "NIAKVIO_PROVIDER_JS_REPAIR_AUDIT_2026-12-16.md"
 
 
 def cid(value: object) -> str:
@@ -69,7 +71,98 @@ def catalogue() -> list[str]:
     return ids
 
 
-def plan(limit: int, batch_size: int) -> dict[str, Any]:
+
+
+def audit_44_cohort(ids: list[str], green: set[str], limit: int) -> dict[str, Any]:
+    """Current causal-family source-probe scope for the exact audited 44.
+
+    Preserve the static audit as a historical membership list, NOT fresh
+    provider status. The latest status ledger determines whether a source
+    needs probing or the client/network/harness owns the next action.
+    No source proof grants media playback or publication authority.
+    """
+    if not AUDIT_44.is_file() or not CENSUS.is_file():
+        raise ValueError("audit-44 source or current census missing")
+    audited: dict[str, tuple[str, str]] = {}
+    for line in AUDIT_44.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("| [\u0060"):
+            continue
+        historic_status = (
+            "NO PROOF" if "**NO PROOF**" in line else
+            "CHAIN REACHED" if "**CHAIN REACHED**" in line else ""
+        )
+        if not historic_status:
+            continue
+        parts = line.split("\u0060")
+        if len(parts) < 4:
+            raise ValueError("audit-44 malformed table entry")
+        provider = cid(parts[1])
+        family = parts[3].strip().casefold()
+        if not provider or provider in audited:
+            raise ValueError("audit-44 duplicate or missing provider identity")
+        audited[provider] = (historic_status, family)
+    if len(audited) != 44:
+        raise ValueError(f"audit-44 scope drift: {len(audited)} != 44")
+
+    census = load(CENSUS)
+    states = {
+        cid(row.get("provider")): row
+        for row in census.get("providers") or []
+        if isinstance(row, dict) and cid(row.get("provider"))
+    }
+    active = set(ids)
+    tasks: dict[tuple[str, str, str], list[str]] = {}
+    blocked: list[dict[str, str]] = []
+    for provider, (_historic_status, family) in sorted(audited.items()):
+        row = states.get(provider) or {}
+        current_status = str(row.get("status") or "NO CURRENT CENSUS").strip().upper()
+        issue = str(row.get("dominantIssue") or "").casefold()
+        if provider not in active or provider in green or current_status not in {"NO PROOF", "CHAIN REACHED"}:
+            blocked.append({
+                "provider": provider,
+                "currentStatus": "DISABLED OR ABSENT" if provider not in active else current_status,
+                "routeOwner": (
+                    "not-executable" if provider not in active else
+                    "validated-skip" if provider in green else
+                    "client-transport-or-harness" if
+                    any(tag in current_status for tag in
+                        ("HARNESS", "NETWORK BLOCKED", "TRANSPORT GAP", "ENV BLOCKED"))
+                    else "requalified-outside-audit-buckets"
+                ),
+            })
+            continue
+        cause = (
+            "waf" if "waf" in issue else
+            "http-error" if "http_error" in issue else
+            "timeout" if "timeout" in issue else "zero-result"
+        )
+        tasks.setdefault((current_status, family, cause), []).append(provider)
+    for members in tasks.values():
+        members.sort()
+    ordered: list[str] = []
+    while any(tasks.values()):
+        for signature in sorted(tasks, key=lambda x: (
+            0 if x[0] == "CHAIN REACHED" else 1,
+            1 if x[2] == "waf" else 0,
+            x[1], x[2],
+        )):
+            if tasks[signature]:
+                ordered.append(tasks[signature].pop(0))
+    cap = max(1, int(limit))
+    return {
+        "auditProviderCount": len(audited),
+        "currentSourceCandidateCount": len(ordered),
+        "currentClientOrRequalifiedCount": len(blocked),
+        "blockedAuditProviders": blocked,
+        "sourceCensusRunId": census.get("runId"),
+        "sourceCensusSha": census.get("triggerSha"),
+        "sourceProofOnly": True,
+        "publicationAllowed": False,
+        "ordered": ordered[:cap],
+        "deferred": ordered[cap:],
+    }
+
+def plan(limit: int, batch_size: int, *, mode: str = "trigger") -> dict[str, Any]:
     ids = catalogue()
     skip_cfg = load(SKIP)
     recent_cfg = load(RECENT)
@@ -92,7 +185,13 @@ def plan(limit: int, batch_size: int) -> dict[str, Any]:
     stale_guards = [provider for provider in requested_guards if provider not in ids]
     guards = [provider for provider in requested_guards if provider in ids]
 
-    if explicit or guards:
+    audit_info: dict[str, Any] = {}
+    if mode == "audit":
+        audit_info = audit_44_cohort(ids, green, limit)
+        selected = audit_info["ordered"]
+        eligible = list(selected) + list(audit_info["deferred"])
+        selection_mode = "audit-44-current-source-family-frontier"
+    elif explicit or guards:
         selected = unique([
             *[provider for provider in explicit if provider not in green],
             *guards,
@@ -124,6 +223,7 @@ def plan(limit: int, batch_size: int) -> dict[str, Any]:
     return {
         "schemaVersion": 3,
         "selectionMode": selection_mode,
+        "audit44": {key: value for key, value in audit_info.items() if key not in {"ordered", "deferred"}} if audit_info else None,
         "catalogueCount": len(ids),
         "greenSkippedCount": len(green),
         "recentSkippedCount": len(recent),
@@ -146,11 +246,12 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=24)
     parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument("--mode", choices=("audit", "trigger"), default="audit")
     parser.add_argument("--matrix-only", action="store_true")
     args = parser.parse_args()
     limit = max(1, int(args.limit))
     batch_size = max(1, min(int(args.batch_size), 12))
-    value = plan(limit, batch_size)
+    value = plan(limit, batch_size, mode=args.mode)
     if args.matrix_only:
         print(json.dumps(value["matrix"], ensure_ascii=False, separators=(",", ":")))
     else:
