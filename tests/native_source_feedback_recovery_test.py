@@ -72,6 +72,17 @@ assert len(mod.validate_request(single)) == 1
 refreshed = copy.deepcopy(request)
 refreshed["runs"][0]["expectedNativeReaderStage"] = "hls_ready_identity_unverified"
 assert len(mod.validate_request(refreshed)) == len(rows)
+refreshed["runs"][0]["expectedNativeReaderStage"] = "player_ready_transport_unverified"
+assert len(mod.validate_request(refreshed)) == len(rows)
+# The importer can fill the new diagnostic debt on an already observed
+# source/run, but never accept a fabricated certification stage.
+refreshed["runs"][0]["expectedNativeReaderStage"] = "FULL OK"
+try:
+    mod.validate_request(refreshed)
+except ValueError:
+    pass
+else:
+    raise AssertionError("fabricated native certification stage accepted")
 
 def reject(change):
     payload = copy.deepcopy(request)
