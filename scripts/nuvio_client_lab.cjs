@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { titleDurationFallback } = require('./native_title_duration_fallback.cjs');
+const { compareCatalogueIdentity } = require('./canonical_media_identity.cjs');
 const { explicitYears, releaseIdentityGuard } = require('./native_fixture_identity_guard.cjs');
 
 const WINDOWS_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
@@ -650,7 +650,9 @@ async function probeStreams(root, streams, fixture, config) {
     } catch (error) {
       probe = { playable: false, inconclusive: true, kind: sanitizeText(error?.name || error?.message || error, 100), status: null, host: safeHost(stream?.url) };
     }
-    let identity = streamIdentity(stream, fixture);
+    // The title/year and media runtime remain discovery and plausibility
+    // diagnostics. Only a source-owned TMDB/IMDb/etc ID can mark work identity.
+    const identity=compareCatalogueIdentity(stream,fixture);
     const expectedDurationSeconds = Number(fixture?.expectedDurationMinutes || 0) * 60 || null;
     const mediaDurationSeconds = Number(probe?.media_duration_seconds || 0) || null;
     const durationRatio = expectedDurationSeconds && mediaDurationSeconds
@@ -661,28 +663,6 @@ async function probeStreams(root, streams, fixture, config) {
     const durationComplete = probe?.kind !== 'hls' || probe?.media_duration_complete === true;
     /* NIAKVIO_HLS_DURATION_COMPLETENESS_V1 */
     const durationMismatch = durationComplete && durationRatio != null && (durationRatio < minimumDurationRatio || durationRatio > maximumDurationRatio);
-    if (durationMismatch) identity = { status: 'contradiction', reason: 'fixture_duration_mismatch' };
-    else if (identity.status === 'match' && identity.reason === 'expected_title_alias'
-      && !episodicIdentityRequired(fixture)) {
-      const expectedYear=Number(fixture?.year||0);
-      const sourceYearEvidence=explicitYears([
-        stream?.sourceTitle,stream?.sourceName,stream?.filename,stream?.title,
-      ].filter(Boolean).join(' '));
-      const wrongYear=expectedYear>0&&sourceYearEvidence.length>0
-        && !sourceYearEvidence.includes(expectedYear);
-      const independentTitle=streamIdentity({...stream,
-        sourceDescription:'',description:''},fixture);
-      const fallback=titleDurationFallback({
-        titleMatched:independentTitle.status==='match'
-          && independentTitle.reason==='expected_title_alias',
-        expectedSeconds:expectedDurationSeconds,
-        playedSeconds:mediaDurationSeconds,mediaType:fixture?.mediaType,
-        releaseAmbiguous:wrongYear||!!releaseIdentityGuard(stream,fixture),
-        durationComplete,
-      });
-      identity={status:fallback.status==='match'?'match':'unknown',
-        reason:fallback.reason};
-    }
     // Never upgrade an unknown media identity from the duration ALONE.
     // Two different works or adjacent episodes can share a runtime.
     const transportPlayable = Boolean(probe?.playable);

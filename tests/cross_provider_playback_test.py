@@ -21,7 +21,7 @@ def good(kind='mp4'):
             'playback_verified': True, 'payload_verified': True, 'direct_signature_verified': True,
             'variant_reachable': True, 'segment_reachable': True,
             'audio_manifest_reachable': None, 'audio_segment_reachable': None,
-            'content_identity_status': 'match', 'content_identity_reason': 'season_episode_match',
+            'content_identity_status': 'match', 'content_identity_reason': 'matching_catalogue_id',
             'media_duration_seconds': 1440, 'expected_duration_seconds': 1440,
             'duration_identity_authoritative': True, 'duration_identity_mismatch': False,
             'short_vod_preview': False,
@@ -49,16 +49,16 @@ class CrossProviderTests(unittest.TestCase):
             with self.subTest(changed=changed):
                 self.assertFalse(mod.public_probe({**good(), **changed})['passedMediaControl'])
         duration_only = mod.public_probe({**good(), 'content_identity_reason': 'fixture_duration_match'})
-        self.assertTrue(duration_only['passedMediaControl'])
-        self.assertEqual(duration_only['identityBasis'], 'duration_only')
+        self.assertFalse(duration_only['passedMediaControl'])
+        self.assertEqual(duration_only['identityBasis'], 'unverified')
 
         source_coordinate = mod.public_probe({
             **good(),
             'content_identity_reason': 'provider_source_coordinate',
         })
-        self.assertTrue(source_coordinate['passedMediaControl'])
+        self.assertFalse(source_coordinate['passedMediaControl'])
         self.assertEqual(source_coordinate['content_identity_reason'], 'provider_source_coordinate')
-        self.assertEqual(source_coordinate['identityBasis'], 'metadata')
+        self.assertEqual(source_coordinate['identityBasis'], 'unverified')
         for mismatch in (
             'provider_source_coordinate_mismatch',
             'provider_source_title_mismatch',

@@ -125,7 +125,7 @@ try:
             'description': 'Ben 10 Ultimate Alien',
         })
         assert bad_proc.returncode != 0, bad
-        assert bad['identity_contradiction_count'] == 1, bad
+        assert bad['identity_contradiction_count'] == 0, bad
         assert bad['content_verified_count'] == 0, bad
         assert isinstance(bad.get('streams'), list) and bad['streams'], bad
         assert isinstance(bad['streams'][0], dict), bad
@@ -138,8 +138,9 @@ try:
             'title': 'Purstream 1080p Dual Audio - Inconnue',
             'description': 'Breaking Bad S01E01',
         })
-        assert good_proc.returncode == 0, (good, good_proc.stderr)
-        assert good['content_verified_count'] == 1, good
+        assert good_proc.returncode != 0, (good, good_proc.stderr)
+        assert good['content_verified_count'] == 0, good
+        assert good['identity_unverified_count'] == 1, good
         assert good['identity_contradiction_count'] == 0, good
 
         duration_proc, duration_only = run_provider('duration_only', {
@@ -162,7 +163,8 @@ try:
         })
         assert adjacent_proc.returncode != 0, adjacent
         assert adjacent['content_verified_count'] == 0, adjacent
-        assert adjacent['identity_contradiction_count'] == 1, adjacent
+        assert adjacent['identity_contradiction_count'] == 0, adjacent
+        assert adjacent['identity_unverified_count'] == 1, adjacent
 
 
         mp4_bad_proc, mp4_bad = run_provider('wrong_mp4_duration', {
@@ -172,7 +174,7 @@ try:
         })
         assert mp4_bad_proc.returncode != 0, mp4_bad
         assert mp4_bad['content_verified_count'] == 0, mp4_bad
-        assert mp4_bad['identity_contradiction_count'] == 1, mp4_bad
+        assert mp4_bad['identity_contradiction_count'] == 0, mp4_bad
         assert mp4_bad['streams'][0]['media']['media_duration_seconds'] == 420, mp4_bad
         assert mp4_bad['streams'][0]['duration_identity']['reason'] == 'fixture_duration_mismatch', mp4_bad
 
@@ -181,8 +183,9 @@ try:
             'sourceTitle': 'Breaking Bad S01E01',
             'sourceName': 'Example Provider',
         })
-        assert mp4_good_proc.returncode == 0, (mp4_good, mp4_good_proc.stderr)
-        assert mp4_good['content_verified_count'] == 1, mp4_good
+        assert mp4_good_proc.returncode != 0, (mp4_good, mp4_good_proc.stderr)
+        assert mp4_good['content_verified_count'] == 0, mp4_good
+        assert mp4_good['identity_unverified_count'] == 1, mp4_good
         assert mp4_good['identity_contradiction_count'] == 0, mp4_good
         assert mp4_good['streams'][0]['media']['media_duration_seconds'] == 3480, mp4_good
         assert mp4_good['streams'][0]['duration_identity']['reason'] == 'fixture_duration_match', mp4_good

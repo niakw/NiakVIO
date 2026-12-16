@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as td:
                 "host_results":[{
                     "host":"movie.example","kind":"hls","playback_verified":True,
                     "payload_verified":True,"content_identity_status":"match",
-                    "content_identity_reason":"fixture_duration_match",
+                    "content_identity_reason":"matching_catalogue_id",
                     "duration_identity_mismatch":False,
                 }],
             },
@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory() as td:
                 "host_results":[{
                     "host":"tv.example","kind":"hls","playback_verified":True,
                     "payload_verified":True,"content_identity_status":"match",
-                    "content_identity_reason":"fixture_duration_match",
+                    "content_identity_reason":"matching_catalogue_id",
                     "duration_identity_mismatch":False,
                 }],
             },

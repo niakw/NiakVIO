@@ -479,7 +479,9 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
         "provider": "french-manga",
         "fixture": fixture,
         "providerArtifactSha256": provider_sha,
-        "rows": [{"streamSha256": stream_sha, "status": "match", "reason": "synthetic-identity"}],
+        "expectedMediaType":"anime",
+        "rows": [{"streamSha256": stream_sha, "status": "match", "reason": "matching_catalogue_id",
+                  "catalogueIdVerified": True, "catalogueNamespace":"tmdb"}],
         "proofAuthority": False,
         "publicationAuthority": False,
         "nativePlaybackAuthority": False,
@@ -575,7 +577,7 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
     original_source = json.loads(join_sidecar.read_text(encoding="utf-8"))
     positive_source = original_source["rows"][0]
     for observed_hash in (stream_sha, "d" * 64):
-        missing_identity = {**positive_source, "status": "unknown", "reason": "insufficient_identity_metadata"}
+        missing_identity = {**positive_source, "status": "unknown", "reason": "insufficient_identity_metadata", "catalogueIdVerified": False}
         join_sidecar.write_text(json.dumps({**original_source, "rows": [missing_identity]}), encoding="utf-8")
         events = [event.replace(stream_sha, observed_hash) if i == 1 else event
                   for i, event in enumerate(synthetic_events)]
@@ -598,7 +600,7 @@ with tempfile.TemporaryDirectory() as native_join_tmp:
     assert "node_source_identity_matches=1" in refused.stdout, refused.stdout
 
     # An explicit source contradiction must not be routed into mere URL rotation.
-    inconsistent = {**positive_source, "status": "contradiction"}
+    inconsistent = {**positive_source, "status": "contradiction", "catalogueIdVerified": False}
     join_sidecar.write_text(json.dumps({**original_source, "rows": [inconsistent]}), encoding="utf-8")
     join_log.write_text("\n".join(rotated) + "\n", encoding="utf-8")
     refused = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=15)

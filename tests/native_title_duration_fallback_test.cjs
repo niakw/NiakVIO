@@ -8,8 +8,8 @@ const {spawnSync}=require('node:child_process');
 const {titleDurationFallback:check}=require('../scripts/native_title_duration_fallback.cjs');
 const base={titleMatched:true,expectedSeconds:6000,mediaType:'movie'};
 for(const [playedSeconds,status,tier] of [
- [6000,'match','10pct'],[5400,'match','10pct'],[6600,'match','10pct'],
- [4800,'match','20pct'],[7200,'match','20pct'],
+ [6000,'candidate','10pct'],[5400,'candidate','10pct'],[6600,'candidate','10pct'],
+ [4800,'candidate','20pct'],[7200,'candidate','20pct'],
  [4799,'unknown',undefined],[7201,'unknown',undefined],
  [1,'unknown',undefined],[null,'unknown',undefined],
 ]){
@@ -23,7 +23,7 @@ assert.equal(check({...base,playedSeconds:6000,durationComplete:false}).status,'
 assert.equal(check({...base,playedSeconds:6000,mediaType:''}).status,'candidate');
 assert.equal(check({...base,playedSeconds:6000,mediaType:'tv'}).status,'candidate');
 assert.equal(check({...base,playedSeconds:6000,mediaType:'anime'}).status,'candidate');
-assert.equal(check({...base,playedSeconds:6000,mediaType:'anime',episodeCoordinatesVerified:true}).status,'match');
+assert.equal(check({...base,playedSeconds:6000,mediaType:'anime',episodeCoordinatesVerified:true}).status,'candidate');
 for(const forged of [true,false,'6000',Number.NaN,Infinity,-20,0]){
  assert.equal(check({...base,playedSeconds:forged}).status,'unknown');
  assert.equal(check({...base,expectedSeconds:forged,playedSeconds:6000}).status,'unknown');
@@ -62,6 +62,7 @@ try{
  const source='a'.repeat(40),codeSha='b'.repeat(64),mediaSha='c'.repeat(64);
  const envelope={schemaVersion:1,authority:'current-byte-provider-identity-sidecar',
     sourceNiakvioSha:source,provider,fixture,providerArtifactSha256:codeSha,
+    expectedMediaType:'movie',
     expectedDurationSeconds:6000,proofAuthority:false,
     publicationAuthority:false,nativePlaybackAuthority:false,rawAddressRetained:false,
     rows:[]};
@@ -69,7 +70,9 @@ try{
  const scope='client=tv fixture='+fixture+' provider64='+provider64;
  const candidate={streamSha256:mediaSha,status:'unknown',
    reason:'awaiting_native_title_duration',metadataFallbackCandidate:true};
- function run({row=candidate,seconds=6000,route='movie',streamSha=mediaSha,
+ const idMatch={streamSha256:mediaSha,status:'match',reason:'matching_catalogue_id',
+   catalogueIdVerified:true,catalogueNamespace:'tmdb',metadataFallbackCandidate:false};
+ function run({row=idMatch,seconds=6000,route='movie',streamSha=mediaSha,
    expectedDurationSeconds=6000,readerState='ready',playerWidth=640,
    transport='state=ok kind=hls status=200 extm3u=true'}={}){
    fs.writeFileSync(side,JSON.stringify({...envelope,expectedDurationSeconds,rows:[row]}));
@@ -93,7 +96,7 @@ try{
    assert.equal(result.status,0,seconds+' '+result.out);
    assert.match(result.out,/exact_stream_join=true/);
    assert.match(result.out,/transport_verified=true complete=true/);
-   assert.match(result.out,/title_duration_native_matches=1/);
+   assert.match(result.out,/title_duration_native_matches=0/);
    assert.match(result.out,/request_type=movie/);
  }
  // Direct MP4/WebM support must be real and strictly source-correlated.
@@ -109,7 +112,7 @@ try{
    assert.match(result.out,/exact_stream_join=true/);
    assert.match(result.out,/verified_direct_media_joins=1 verified_hls_media_joins=0/);
    assert.match(result.out,/transport_verified=true complete=true/);
-   assert.match(result.out,/title_duration_native_matches=1/);
+   assert.match(result.out,/title_duration_native_matches=0/);
  }
  for(const bad of [
    'state=ok kind=direct status=206 extm3u=false',
@@ -125,6 +128,10 @@ try{
    assert.notEqual(result.status,0,bad+' '+result.out);
    assert.match(result.out,/terminal_transport_unverified/);
  }
+ const titleOnly=run({row:candidate});
+ assert.notEqual(titleOnly.status,0,titleOnly.out);
+ assert.match(titleOnly.out,/complete=false/);
+ assert.match(titleOnly.out,/native_playback_verified=true/);
  const unproven=run({
    row:{streamSha256:mediaSha,status:'unknown',reason:'insufficient_identity_metadata'},
    transport:'state=ok kind=direct status=206 extm3u=false content_type64='+encoded('video/mp4'),
@@ -132,9 +139,13 @@ try{
  assert.notEqual(unproven.status,0,unproven.out);
  assert.match(unproven.out,/stream_identity_unverified/);
  
+ // Catalogue IDs are independent of duration; a runtime is not an identity.
+ for(const seconds of [4799,7201,0]){
+   const checkId=run({seconds});
+   assert.equal(checkId.status,0,checkId.out);
+ }
  for(const settings of [
-   {seconds:4799},{seconds:7201},{seconds:0},
-   {seconds:'NaN'},{seconds:6000,route:'tv'},
+   {seconds:6000,route:'tv'},
    {seconds:6000,streamSha:'d'.repeat(64)},
    {seconds:6000,readerState:'timeout',playerWidth:0},
    {seconds:6000,transport:'state=dead kind=hls status=503 extm3u=true'},
@@ -154,5 +165,5 @@ try{
    assert.equal(result.status,2,JSON.stringify(bad));
    assert.match(result.out,/invalid_sidecar_expected_duration|invalid_sidecar_identity_row/);
  }
- console.log('NATIVE_TITLE_DURATION_FALLBACK_OK strong=10pct acceptable=20pct direct_mime_verified=true direct_mime_unknown_rejected=true direct_html_rejected=true source_identity_required=true same_title_collision=refused episode_coordinates=required no_duration_alone=true no_certified_repairs=true');
+ console.log('NATIVE_CATALOGUE_ID_JOIN_OK id_matched=true title_duration_does_not_certify=true direct_media_verified=true unknown_id_playback_still_observed=true no_certified_repairs=true');
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}

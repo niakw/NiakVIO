@@ -26,8 +26,10 @@ SIDECAR = {
     "authority": "current-byte-provider-identity-sidecar",
     "sourceNiakvioSha": SOURCE, "provider": PROVIDER, "fixture": FIXTURE,
     "providerArtifactSha256": CANDIDATE,
+    "expectedMediaType":"anime",
     "rows": [{"streamSha256": STREAM, "status": "match",
-              "reason": "provider_source_coordinate"}],
+              "reason": "matching_catalogue_id",
+              "catalogueIdVerified": True, "catalogueNamespace": "tmdb"}],
     "proofAuthority": False, "publicationAuthority": False,
     "nativePlaybackAuthority": False, "rawAddressRetained": False,
 }

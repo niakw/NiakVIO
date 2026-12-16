@@ -333,7 +333,7 @@ for needle in (
     "current-byte-provider-identity-sidecar",
     "providerArtifactSha256",
     "streamSha256",
-    "streamIdentity(stream,fixture)",
+    "compareCatalogueIdentity(stream,fixture)",
     "rawAddressRetained:false",
     "nativePlaybackAuthority:false",
 ):
@@ -363,9 +363,11 @@ base_sidecar = {
     "provider": provider,
     "fixture": fixture,
     "providerArtifactSha256": provider_sha,
+    "expectedMediaType":"anime",
     "workerOk": True,
     "streamCount": 1,
-    "rows": [{"index": 0, "streamSha256": stream_sha, "status": "match", "reason": "provider_source_coordinate"}],
+    "rows": [{"index": 0, "streamSha256": stream_sha, "status": "match", "reason": "matching_catalogue_id",
+              "catalogueIdVerified": True, "catalogueNamespace": "tmdb"}],
     "proofAuthority": False,
     "publicationAuthority": False,
     "nativePlaybackAuthority": False,
@@ -403,6 +405,7 @@ def run_join(sidecar, log):
 good = run_join(base_sidecar, native_log())
 assert good.returncode == 0, good.stdout + good.stderr
 assert "exact_provider_bytes=true" in good.stdout and "exact_stream_join=true" in good.stdout
+assert "native_playback_verified=true" in good.stdout
 assert "transport_verified=true" in good.stdout and "complete=true" in good.stdout
 assert "hash_correlations=1" in good.stdout and "identity_unknown_hash_correlations=0" in good.stdout
 assert "healthy_player_hash_correlations=1" in good.stdout
@@ -417,7 +420,7 @@ assert bad_stream.returncode != 0 and "exact_stream_join=false" in bad_stream.st
 assert "hash_correlations=0" in bad_stream.stdout
 assert "blocking_stage=node_native_stream_hash_unmatched" in bad_stream.stdout
 
-unknown_sidecar = {**base_sidecar, "rows": [{**base_sidecar["rows"][0], "status": "unknown", "reason": "insufficient_identity_metadata"}]}
+unknown_sidecar = {**base_sidecar, "rows": [{**base_sidecar["rows"][0], "status": "unknown", "reason": "insufficient_identity_metadata", "catalogueIdVerified": False}]}
 unknown = run_join(unknown_sidecar, native_log())
 assert unknown.returncode != 0 and "exact_stream_join=false" in unknown.stdout
 assert "hash_correlations=1" in unknown.stdout
@@ -435,6 +438,9 @@ assert unknown_rotated.returncode != 0
 assert "hash_correlations=0" in unknown_rotated.stdout
 assert "node_source_identity_unknown=1" in unknown_rotated.stdout
 assert "blocking_stage=stream_identity_unverified" in unknown_rotated.stdout
+# A signed URL rotating between Node and official TV is NOT a failed reader.
+assert "native_playback_verified=true" in unknown_rotated.stdout
+assert "complete=false" in unknown_rotated.stdout
 
 transport_dead = run_join(base_sidecar, native_log(transport_status=403, extm3u=False))
 assert transport_dead.returncode != 0
@@ -444,7 +450,7 @@ assert "hash_correlations=1" in transport_dead.stdout
 assert "hls_chain_hash_correlations=0" in transport_dead.stdout
 assert "blocking_stage=terminal_transport_unverified" in transport_dead.stdout
 
-contradiction_sidecar = {**base_sidecar, "rows": [{**base_sidecar["rows"][0], "status": "contradiction"}]}
+contradiction_sidecar = {**base_sidecar, "rows": [{**base_sidecar["rows"][0], "status": "contradiction", "catalogueIdVerified": False}]}
 contradiction = run_join(contradiction_sidecar, native_log())
 assert contradiction.returncode != 0
 assert "identity_conflict_hash_correlations=1" in contradiction.stdout
@@ -472,6 +478,7 @@ assert reader_timeout.returncode != 0
 assert "hash_correlations=1" in reader_timeout.stdout
 assert "healthy_player_hash_correlations=0" in reader_timeout.stdout
 assert "official_player_timeouts=1" in reader_timeout.stdout
+assert "native_playback_verified=false" in reader_timeout.stdout
 assert "blocking_stage=official_player_timeout" in reader_timeout.stdout
 # An actual player timeout takes precedence over missing independent source
 # metadata only when no positively decoded sibling route was observed.

@@ -3,7 +3,7 @@
 
 const fs=require('node:fs');
 const {readerFailureClass}=require('./native_player_diagnostics.cjs');
-const {titleDurationFallback,positiveDuration}=require('./native_title_duration_fallback.cjs');
+const {positiveDuration}=require('./native_title_duration_fallback.cjs');
 
 function parseArgs(argv){const out={};for(let i=0;i<argv.length;i++){const k=argv[i];if(!k.startsWith('--'))throw new Error('unexpected argument: '+k);const v=argv[++i];if(v==null)throw new Error('missing '+k);out[k.slice(2).replace(/-/g,'_')]=v}return out}
 function decode(value){if(!value)return '';let s=String(value).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';try{return Buffer.from(s,'base64').toString('utf8')}catch{return ''}}
@@ -54,6 +54,8 @@ function main(){
   if(sidecar.proofAuthority!==false||sidecar.publicationAuthority!==false||sidecar.nativePlaybackAuthority!==false||sidecar.rawAddressRetained!==false)throw new Error('sidecar authority mismatch');
   if(!shaOk(sidecar.providerArtifactSha256))throw new Error('sidecar provider digest missing');
   if(!Array.isArray(sidecar.rows)||sidecar.rows.length>40)throw new Error('invalid sidecar rows');
+  const expectedMediaType=String(sidecar.expectedMediaType||'').trim().toLowerCase();
+  if(expectedMediaType&&!['movie','tv','anime'].includes(expectedMediaType))throw new Error('invalid sidecar expected media type');
   const expectedDuration=sidecar.expectedDurationSeconds;
   if(expectedDuration!==undefined&&expectedDuration!==null&&!positiveDuration(expectedDuration))
     throw new Error('invalid sidecar expected duration');
@@ -61,6 +63,12 @@ function main(){
   for(const row of sidecar.rows){
     if(!row||!shaOk(row.streamSha256)||!['match','unknown','contradiction'].includes(row.status))throw new Error('invalid sidecar identity row');
     if(row.metadataFallbackCandidate!==undefined&&typeof row.metadataFallbackCandidate!=='boolean')
+      throw new Error('invalid sidecar identity row');
+    if(row.catalogueIdVerified!==undefined&&typeof row.catalogueIdVerified!=='boolean')
+      throw new Error('invalid sidecar identity row');
+    if(row.catalogueIdVerified===true &&
+        (row.status!=='match'||row.reason!=='matching_catalogue_id'||
+         !['tmdb','imdb','tvdb','anilist','mal','multiple'].includes(row.catalogueNamespace)))
       throw new Error('invalid sidecar identity row');
     if(row.metadataFallbackCandidate===true
         && (row.status!=='unknown'||row.reason!=='awaiting_native_title_duration'
@@ -191,30 +199,19 @@ function main(){
   const nodeSourceIdentityUnknown=sourceIdentities.filter(row=>row.status==='unknown').length;
   const nodeSourceIdentityConflicts=sourceIdentities.filter(row=>row.status==='contradiction'||row.status==='conflict').length;
   const joined=[];
-  let metadataFallbackMatches=0;
-  let metadataFallbackCandidatesObserved=0;
+  const metadataFallbackMatches=0;
+  const metadataFallbackCandidatesObserved=0;
   for(const [key,streamSha] of nativeRows){
     const identity=identityByStream.get(streamSha);
     const player=players.get(key);
     if(!identity||!player||!player.productionSurface||!player.diagnosticPlayed
         ||player.videoWidth<=0||player.videoHeight<=0)continue;
     if(readerFailureClass(player)!=='healthy')continue;
-    // The request route itself is the category; the provider need not supply
-    // a TMDB ID or a media category. Never infer episode identity from a show
-    // title and runtime without independent season/episode coordinates.
-    const fallback=identity.metadataFallbackCandidate===true&&key.startsWith('movie:')
-      ?titleDurationFallback({
-        titleMatched:true,expectedSeconds:expectedDuration,
-        playedSeconds:player.durationSeconds,mediaType:'movie',
-        durationComplete:true,
-      }):null;
-    if(fallback)metadataFallbackCandidatesObserved++;
-    const fallbackMatched=fallback?.status==='match';
-    if(identity.status!=='match'&&!fallbackMatched)continue;
-    // Old sidecars carrying only a source movie title are not promoted.
-    if(identity.reason==='expected_title_alias')continue;
-    if(fallbackMatched)metadataFallbackMatches++;
-    joined.push({key,identityReason:fallbackMatched?fallback.reason:identity.reason,
+    // Only source-owned catalogue-ID evidence can attest the requested work.
+    // A translated title, runtime, filename or episode ordinal alone cannot.
+    if(identity.status!=='match'||identity.catalogueIdVerified!==true)continue;
+    if(expectedMediaType&&!key.startsWith(expectedMediaType+':'))continue;
+    joined.push({key,identityReason:identity.reason,
       transport:transports.get(key)||null});
   }
   // Keep the publication-facing identity join STRICT. Separately expose
@@ -255,8 +252,17 @@ function main(){
     return player?.state==='timeout' && player?.failureStage==='timeout'
       && player?.productionSurface===true;
   }).length;
-  // Accepted HLS and direct files share the same strict provider-bytes,
-  // source-identity, exact-stream and healthy native reader witness.
+  // Actual native playback is a separate capability: signed URL rotation
+  // must not erase a healthy decoded player. This is diagnostic eligibility,
+  // NOT proof that the media depicts the requested catalogue item.
+  const nativePlaybackVerifiedRows=[...nativeRows.keys()].filter(key=>{
+    const player=players.get(key);
+    return player?.productionSurface===true&&player?.diagnosticPlayed===true
+      &&player.videoWidth>0&&player.videoHeight>0
+      &&readerFailureClass(player)==='healthy'
+      &&verifiedTransport(transports.get(key));
+  });
+  const nativePlaybackVerified=nativePlaybackVerifiedRows.length>0;
   const verifiedTransportRows=joined.filter(row=>verifiedTransport(row.transport));
   const transportVerified=verifiedTransportRows.length>0;
   const joinedDirectMediaVerified=verifiedTransportRows.filter(row=>row.transport.kind==='direct').length;
@@ -284,6 +290,8 @@ function main(){
     ' exact_provider_bytes=true candidate_only='+Boolean(candidateSha)+
     ' publication_authority=false exact_stream_join='+exactStreamJoin+' identity_matches='+joined.length+
     ' transport_verified='+transportVerified+' complete='+complete+
+    ' native_playback_verified='+nativePlaybackVerified+
+    ' native_playback_verified_count='+nativePlaybackVerifiedRows.length+
     ' verified_direct_media_joins='+joinedDirectMediaVerified+
     ' verified_hls_media_joins='+joinedHlsMediaVerified+
     ' native_streams='+nativeRows.size+
@@ -315,6 +323,7 @@ const SAFE_FAILURE_REASONS=Object.freeze({
   'invalid sidecar rows':'invalid_sidecar_rows',
   'invalid sidecar identity row':'invalid_sidecar_identity_row',
   'invalid sidecar expected duration':'invalid_sidecar_expected_duration',
+  'invalid sidecar expected media type':'invalid_sidecar_expected_media_type',
   'conflicting loaded provider digest':'conflicting_loaded_provider_digest',
   'invalid native stream digest':'invalid_native_stream_digest',
   'official TV loaded provider digest does not match identity sidecar':'loaded_provider_digest_mismatch',

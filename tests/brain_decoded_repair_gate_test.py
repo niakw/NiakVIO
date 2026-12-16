@@ -23,7 +23,7 @@ def good_probe(**changes):
         'audio_segment_reachable': True, 'duration_identity_authoritative': True,
         'duration_identity_mismatch': False, 'short_vod_preview': False,
         'media_duration_seconds': 1435, 'expected_duration_seconds': 1440,
-        'content_identity_status': 'match', 'content_identity_reason': 'fixture_duration_match',
+        'content_identity_status': 'match', 'content_identity_reason': 'matching_catalogue_id',
         'media_decode': {'attempted': True, 'outcome': 'decoded', 'framesDecoded': 1},
     }
     value.update(changes)

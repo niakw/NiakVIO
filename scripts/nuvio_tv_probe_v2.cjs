@@ -4,6 +4,7 @@
 const path = require('node:path');
 const { webcrypto } = require('node:crypto');
 const { streamIdentity, episodicIdentityRequired, WINDOWS_UA } = require('./nuvio_client_lab.cjs');
+const {compareCatalogueIdentity}=require('./canonical_media_identity.cjs');
 
 const ASSET_EXT = /\.(?:woff2?|ttf|otf|eot|css|js|mjs|map|png|jpe?g|gif|svg|ico|webmanifest|json|xml|vtt|srt)(?:[?#]|$)/i;
 const REJECT_HOSTS = /(?:^|\.)(?:twitter\.com|x\.com|twimg\.com|google\.com|googleusercontent\.com|gitlab\.com|github\.com|facebook\.com|instagram\.com)$/i;
@@ -436,7 +437,7 @@ async function main() {
   const rows = rowsFrom(raw).filter((row) => row && typeof row === 'object' && row.url && !urlRejected(row.url)).slice(0, 16);
   const media = await Promise.all(rows.map((row) => inspectStream(row)));
   const inspected = rows.map((row, index) => {
-    const metadataIdentity = streamIdentity(row, fixture);
+    const metadataIdentity = compareCatalogueIdentity(row, fixture);
     const mediaResult = media[index];
     const expectedMinutes = Number(fixture?.expectedDurationMinutes || 0);
     const expectedSeconds = expectedMinutes > 0 ? expectedMinutes * 60 : null;
@@ -450,12 +451,7 @@ async function main() {
         ? { status: 'contradiction', reason: 'fixture_duration_mismatch', ratio }
         : { status: 'match', reason: 'fixture_duration_match', ratio };
     }
-    let identity = metadataIdentity;
-    if (metadataIdentity.status !== 'contradiction' && durationIdentity.status === 'contradiction') {
-      identity = durationIdentity;
-    } else if (metadataIdentity.status === 'unknown' && durationIdentity.status === 'match' && !episodicIdentityRequired(fixture)) {
-      identity = durationIdentity;
-    }
+    const identity = metadataIdentity; // duration is a separate plausibility diagnostic
     return { row, media: mediaResult, identity, metadata_identity: metadataIdentity, duration_identity: durationIdentity };
   });
   const playable = inspected.filter((item) => item.media.playable);

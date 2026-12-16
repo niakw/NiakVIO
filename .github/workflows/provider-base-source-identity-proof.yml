@@ -10,6 +10,8 @@ on:
       - tests/provider_api_recipe_source_coordinate_v22_test.py
       - tests/brain_api_recipe_source_experience_test.py
       - scripts/nuvio_client_lab.cjs
+      - scripts/canonical_media_identity.cjs
+      - tests/canonical_media_identity_test.cjs
       - tests/nuvio_client_lab.test.cjs
       - scripts/native_provider_identity_sidecar.cjs
       - scripts/provider_worker.cjs
@@ -47,6 +49,7 @@ jobs:
           node --check scripts/nuvio_client_lab.cjs
           python tests/provider_base_search_season_identity_test.py
           python tests/provider_api_recipe_source_coordinate_v22_test.py
+          node tests/canonical_media_identity_test.cjs
           node tests/nuvio_client_lab.test.cjs
           node tests/provider_worker_managed_identity_provenance.test.cjs
           python tests/brain_api_recipe_source_experience_test.py

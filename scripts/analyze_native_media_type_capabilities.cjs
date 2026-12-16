@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { streamIdentity, episodicIdentityRequired } = require('./nuvio_client_lab.cjs');
+const {compareCatalogueIdentity}=require('./canonical_media_identity.cjs');
 const { isReaderFailure, readerFailureClass } = require('./native_player_diagnostics.cjs');
 const { assessNativeEvidence } = require('./native_evidence_completeness.cjs');
 
@@ -160,14 +161,10 @@ function analyzeMediaTypeCapabilities(fixtureSlug, inputLogPaths) {
   }
 
   function identityFor(row, player) {
-    let identity = streamIdentity(row.stream, fixture);
+    let identity = compareCatalogueIdentity(row.stream, fixture);
     const duration = player?.durationSeconds || null;
     const ratio = expectedDurationSeconds && duration ? duration / expectedDurationSeconds : null;
-    if (ratio != null && (ratio < minimumDurationRatio || ratio > maximumDurationRatio)) {
-      identity = { status: 'contradiction', reason: 'fixture_duration_mismatch' };
-    } else if (identity.status === 'unknown' && ratio != null && !episodicIdentityRequired(fixture)) {
-      identity = { status: 'match', reason: 'fixture_duration_match' };
-    }
+    // Keep outlier duration for diagnostics, not canonical ID matching.
     return { ...identity, durationRatio: ratio };
   }
 

@@ -10,6 +10,7 @@ const {spawnSync}=require('node:child_process');
 const {canonicalFixture}=require('./native_corpus_fixture_resolution.cjs');
 const {workerContext}=require('./native_provider_identity_sidecar.cjs');
 const {parseWorkerOutput,streamIdentity}=require('./nuvio_client_lab.cjs');
+const {compareCatalogueIdentity}=require('./canonical_media_identity.cjs');
 const {compareNodeContexts}=require('./native_identity_context_relation.cjs');
 const sha64=/^[a-f0-9]{64}$/,sha40=/^[a-f0-9]{40}$/,providerRe=/^[a-z][a-z0-9-]{1,79}$/,runRe=/^[0-9]{8,20}$/;
 function sha(bytes){return crypto.createHash('sha256').update(bytes).digest('hex')}
@@ -28,7 +29,7 @@ function select(ledger,p,run,expected){
 function sample(rows,fixture,ok){
  const tally={match:0,unknown:0,contradiction:0};
  for(const item of rows) {
-  const identity=streamIdentity(item,fixture);
+  const identity=compareCatalogueIdentity(item,fixture);
   const k=['match','unknown','contradiction'].includes(identity.status)?identity.status:'unknown';
   tally[k]++;
  }

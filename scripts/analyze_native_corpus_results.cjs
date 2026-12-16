@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { streamIdentity, episodicIdentityRequired } = require('./nuvio_client_lab.cjs');
+const {compareCatalogueIdentity}=require('./canonical_media_identity.cjs');
 const { canonicalFixture } = require('./native_corpus_fixture_resolution.cjs');
 const { releaseIdentityGuard } = require('./native_fixture_identity_guard.cjs');
 const { readerFailureClass, readerSignature, isReaderFailure } = require('./native_player_diagnostics.cjs');
@@ -169,25 +170,12 @@ const contradictions = [];
 const matches = [];
 const unknown = [];
 for (const row of rows) {
-  let identity = streamIdentity(row.stream, fixture);
-  const releaseGuard = releaseIdentityGuard(row.stream, fixture);
-  if (releaseGuard) {
-    // A pre-existing hard contradiction (wrong title/episode) stays authoritative.
-    // Otherwise the release collision guard may downgrade a title match to unknown,
-    // or turn an explicit wrong release year into a contradiction.
-    if (identity.status !== 'contradiction' || releaseGuard.status === 'contradiction') {
-      identity = { status: releaseGuard.status, reason: releaseGuard.reason };
-    }
-  }
+  let identity = compareCatalogueIdentity(row.stream, fixture);
   const transport = transports.get(streamKey(row.client, row.provider, row.requestType, row.index));
   const player = players.get(streamKey(row.client, row.provider, row.requestType, row.index));
   const measuredDuration = player?.durationSeconds || transport?.durationSeconds || null;
   const durationRatio = expectedDurationSeconds && measuredDuration ? measuredDuration / expectedDurationSeconds : null;
-  if (durationRatio != null && (durationRatio < minimumDurationRatio || durationRatio > maximumDurationRatio)) {
-    identity = { status: 'contradiction', reason: 'fixture_duration_mismatch' };
-  } else if (identity.status === 'unknown' && durationRatio != null && !releaseGuard?.preventDurationPromotion && !episodicIdentityRequired(fixture)) {
-    identity = { status: 'match', reason: 'fixture_duration_match' };
-  }
+  // Duration stays diagnostic; it cannot upgrade an unknown catalogue ID.
   const record = {
     client: row.client, provider: row.provider, requestType: row.requestType, routeMode: row.routeMode,
     capability: row.capability, index: row.index, status: identity.status, reason: identity.reason,

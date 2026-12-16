@@ -23,7 +23,8 @@ BOOL_FIELDS = ('playback_verified', 'payload_verified', 'direct_signature_verifi
                'variant_reachable', 'segment_reachable', 'audio_manifest_reachable',
                'audio_segment_reachable', 'duration_identity_authoritative',
                'duration_identity_mismatch', 'short_vod_preview')
-IDENTITY_REASONS = {'forbidden_title_alias', 'media_filename_title_mismatch', 'strong_title_mismatch', 'provider_tmdb_direct_route', 'provider_tmdb_route_mismatch',
+IDENTITY_REASONS = {'matching_catalogue_id', 'catalogue_id_mismatch', 'catalogue_id_unverified',
+ 'catalogue_media_type_mismatch', 'catalogue_episode_mismatch', 'episode_coordinates_unverified', 'forbidden_title_alias', 'media_filename_title_mismatch', 'strong_title_mismatch', 'provider_tmdb_direct_route', 'provider_tmdb_route_mismatch',
 'provider_source_coordinate', 'provider_source_coordinate_mismatch', 'provider_source_title_mismatch', 'provider_source_identity_incomplete',
                                         'movie_row_is_episode', 'wrong_season_episode', 'season_episode_match',
                     'wrong_episode', 'episode_match', 'expected_title_alias',
@@ -111,8 +112,8 @@ def public_probe(value, expected_seconds=1440):
             ('decoded', 'failed', 'timeout', 'unavailable', 'unsupported') else 'unsupported',
         'framesDecoded': 1 if type(frames) is int and frames >= 1 else 0,
     }
-    result['identityBasis'] = ('duration_only' if result['content_identity_reason'] == 'fixture_duration_match'
-        else 'metadata' if result['content_identity_status'] == 'match' else 'unknown')
+    result['identityBasis'] = ('catalogue_id' if result['content_identity_status'] == 'match'
+        and result['content_identity_reason'] == 'matching_catalogue_id' else 'unverified')
     duration = result['media_duration_seconds']
     transport = (result['kind'] in ('mp4', 'matroska') and result['direct_signature_verified'] is True) or (
         result['kind'] == 'hls' and result['variant_reachable'] is True
@@ -121,6 +122,7 @@ def public_probe(value, expected_seconds=1440):
     result['passedMediaControl'] = bool(
         result['playback_verified'] is True and result['payload_verified'] is True
         and result['content_identity_status'] == 'match'
+        and result['content_identity_reason'] == 'matching_catalogue_id'
         and result['duration_identity_authoritative'] is True
         and result['duration_identity_mismatch'] is False and result['short_vod_preview'] is False
         and result['expected_duration_seconds'] == expected_seconds

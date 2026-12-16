@@ -3,7 +3,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { streamIdentity } = require('./nuvio_client_lab.cjs');
+const { compareCatalogueIdentity } = require('./canonical_media_identity.cjs');
 
 const root = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
@@ -144,7 +144,7 @@ for (const file of listFiles(inputDir)) {
 const contradictions = [];
 for (const row of rows) {
   const fixture = fixtureMap.get(row.fixture) || {};
-  let identity = streamIdentity(row.stream, fixture);
+  let identity = compareCatalogueIdentity(row.stream, fixture);
   const transport = transports.get(`${row.client}\u0000${row.fixture}\u0000${row.provider}`);
   const expected = Number(fixture.expectedDurationMinutes || 0) * 60 || null;
   const ratio = expected && transport?.durationSeconds ? transport.durationSeconds / expected : null;

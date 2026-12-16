@@ -1,6 +1,6 @@
 'use strict';
-// A secondary identity witness, never a substitute for actually decoded media.
-// Title must be proven provider-owned in the caller, not copied from the TMDB UI.
+// Diagnostic-only title/runtime plausibility, NEVER catalogue identity.
+// Canonical cross-provider comparison requires matching TMDB/IMDb/etc IDs.
 function positiveDuration(value) {
   return typeof value==='number' && Number.isFinite(value)
     && value>=60 && value<=43200;
@@ -24,6 +24,6 @@ function titleDurationFallback({
     return {status:'candidate',reason:'media_category_unverified',tier};
   if(category!=='movie'&&episodeCoordinatesVerified!==true)
     return {status:'candidate',reason:'episode_coordinates_unverified',tier};
-  return {status:'match',reason:'source_title_duration_'+tier,tier};
+  return {status:'candidate',reason:'source_title_duration_candidate_'+tier,tier};
 }
 module.exports={titleDurationFallback,positiveDuration};

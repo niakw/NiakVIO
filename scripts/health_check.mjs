@@ -20,6 +20,7 @@ const { inferSupportedTypes, isAnimeFocusedCatalogue, roundRobin } = require('./
 const { shouldRetryNoRequest } = require('./availability_fallback_policy.cjs');
 const { guardedFetch } = require('./network_guard.cjs');
 const { streamIdentity, episodicIdentityRequired, WINDOWS_UA } = require('./nuvio_client_lab.cjs');
+const {compareCatalogueIdentity}=require('./canonical_media_identity.cjs');
 const { safeMediaFacts } = require('./media_observation.cjs');
 const { safeHttpFacts } = require('./http_response_observation.cjs');
 const { safeReaderProbe } = require('./reader_user_agent_probe.cjs');
@@ -791,7 +792,7 @@ async function probeStream(stream, mode, fixture = null) {
   let durationIdentityAuthoritative = false;
   let shortVodPreview = false;
   let mediaDecode = null;
-  let contentIdentity = streamIdentity(stream, fixture || {});
+  let contentIdentity = compareCatalogueIdentity(stream, fixture || {});
 
   const reported = qualityToHeight(`${stream.quality || ''} ${stream.title || ''} ${stream.url || ''}`);
   if (reported) reportedHeights.push(reported);
@@ -1039,9 +1040,7 @@ async function probeStream(stream, mode, fixture = null) {
       }
     }
 
-    if (contentIdentity.status === 'unknown' && durationIdentityRatio != null && !durationIdentityMismatch && !episodicIdentityRequired(fixture)) {
-      contentIdentity = { status: 'match', reason: 'fixture_duration_match' };
-    }
+    // Duration is a plausibility check, never proof of a catalogue identity.
     if (contentIdentity.status === 'contradiction') {
       playbackVerified = false;
       payloadVerified = false;
