@@ -407,7 +407,7 @@ assert 'description: Brain waves; default two permits one causal successor wave'
 assert 'default: "2"' in workflow.split("      waves:", 1)[1].split("      time_budget_seconds:", 1)[0]
 assert workflow.count("DISPATCH_WAVES: ${{ inputs.waves || '2' }}") == 2
 assert 'waves="${DISPATCH_WAVES:-2}"' in workflow
-assert 'requeue_waves="${{ inputs.waves || '2' }}"' in workflow
+assert "requeue_waves=\"${{ inputs.waves || '2' }}\"" in workflow
 # Caller-supplied (or trigger-supplied) explicit waves=1 must stay valid.
 assert 'options: ["1", "2", "3", "4", "5", "6"]' in workflow
 assert 'print(str(int(d.get(\'waves\') or 3)))' in workflow
