@@ -56,6 +56,7 @@ global.fetch=async(url,opt={})=>{
       searchCalls++;
       const rows=scenario==='direct'?[seasonOne(false),seasonTwo()]
         : scenario==='wrongshow'?[{...seasonTwo(),id:999,title:{english:'Unrelated Season 2',romaji:'Totally Other Show Season 2',native:null}}]
+        : scenario==='wrong-year'?[{...seasonOne(false),startDate:{year:2024,month:1,day:1}}]
         : [seasonOne(true)];
       return {ok:true,status:200,json:async()=>({data:{Page:{media:rows}}})};
     }
@@ -84,12 +85,12 @@ require(process.argv[2]);
 (async()=>{
   const runtime=global.__niakvioProviderRuntimeResolverV1;
   if(!runtime||runtime.provider!=='kurage')throw new Error('Kurage runtime not registered');
-  const sourceFirst=['first','opaque','bad-catalogue'].includes(scenario);
+  const sourceFirst=['first','opaque','bad-catalogue','wrong-year'].includes(scenario);
   const targetSeason=sourceFirst?1:2,targetEpisode=sourceFirst?1:10;
   const out=await runtime.resolve([{tmdbId:'280049',canonicalMediaType:'anime',mediaType:'tv',season:targetSeason,episode:targetEpisode}],{});
-  if(scenario==='wrongshow'){
-    if(!Array.isArray(out)||out.length!==0||trpcAnimeId!==0)throw new Error('unrelated season title accepted');
-    console.log('KURAGE_SEASON_IDENTITY_OK scenario=wrongshow unmatched_title_rejected=true');
+  if(scenario==='wrongshow'||scenario==='wrong-year'){
+    if(!Array.isArray(out)||out.length!==0||trpcAnimeId!==0)throw new Error('unrelated title or wrong initial year accepted');
+    console.log('KURAGE_SEASON_IDENTITY_OK scenario='+scenario+' unrelated_source_identity_rejected=true');
     return;
   }
   if(scenario==='wrong-episode'){
@@ -141,7 +142,7 @@ with tempfile.TemporaryDirectory() as tmp:
     runner = tmp_path / "runner.cjs"
     provider.write_text(PATCHED, encoding="utf-8")
     runner.write_text(NODE, encoding="utf-8")
-    for scenario in ("direct", "sequel", "wrongshow", "wrong-episode", "first", "opaque", "bad-catalogue"):
+    for scenario in ("direct", "sequel", "wrongshow", "wrong-year", "wrong-episode", "first", "opaque", "bad-catalogue"):
         result = subprocess.run(
             ["node", str(runner), str(provider), scenario],
             cwd=ROOT,
