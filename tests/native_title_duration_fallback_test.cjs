@@ -161,7 +161,8 @@ try{
    assert.match(result.out,/complete=false|invalid_sidecar_identity_row/);
    assert.ok(!result.out.includes(mediaSha)&&!result.out.includes('https://'));
  }
- for(const bad of [true,'6000',-1,Number.POSITIVE_INFINITY]){
+ // Infinity is serialized by JSON.stringify as null: the receiver sees an absent runtime.
+ for(const bad of [true,'6000',-1]){
    const result=run({expectedDurationSeconds:bad});
    assert.equal(result.status,2,JSON.stringify(bad));
    assert.match(result.out,/invalid_sidecar_expected_duration|invalid_sidecar_identity_row/);
