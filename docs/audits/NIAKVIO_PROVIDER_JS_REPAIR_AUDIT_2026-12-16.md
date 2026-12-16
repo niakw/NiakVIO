@@ -292,3 +292,10 @@ Pour déclarer un Repair fonctionnel : `observed -> diagnosed -> brainGenerated 
 - Runtimes provider spécifiques repérés dans l'inspection directe : **33** ; sans runtime spécifique ni recette parmi actifs : **59**.
 - **0 mutation de JS provider, ProviderBase ou manifest réalisée par cet audit ; 0 nouveau test média ni lecture Android TV ; 0 nouvelle réparation validée.**
 
+
+## 8. Exécution de l'audit — Brain source-first (16 décembre 2026)
+
+Le relevé initial conserve sa valeur historique (24 NO PROOF, 20 CHAIN REACHED, 129 JS). Le census retenu `49905740587` requalifie **36/44** de ces IDs en NO PROOF ou CHAIN REACHED, et **8/44** vers des problèmes d'environnement, de harness ou de transport. Ces derniers ne doivent pas être marqués « réparés JS ».
+
+Correctifs publiés : `8e3884e` + `7f9fd1b` (source HTML/JSON réel → classification Brain de la première étape manquante) ; `f3183e4` + `218f89a` (circuit de panne et isolation des échecs par provider) ; `e9a4821` + `4beb90d` (cohortes des 44 plutôt que répétition des mêmes 24) ; `3751715` + `cf4b054` (route actuelle du même run et SHA → Brain sandbox hors ancien `repairQueue`, jamais vers production directement). Le workflow `#49930332572` a créé huit vagues de sources, sans résultat natif final confirmé à la rédaction. Non-régression `#49930256422` réussie, **0 nouvelle réparation native certifiée**.
+
