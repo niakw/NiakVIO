@@ -1,11 +1,20 @@
 {
   "schemaVersion": 1,
-  "requestVersion": 25,
-  "requestedAt": "2026-12-14",
+  "requestVersion": 26,
+  "requestedAt": "2026-12-16",
   "targetProviders": [
-    "meowtv"
+    "fexini",
+    "franime",
+    "fullanime",
+    "showbox",
+    "voirserie",
+    "rivestream-ru",
+    "videasy",
+    "anidb",
+    "cinemabz",
+    "emnexmovies"
   ],
   "reuseExistingEvidence": false,
-  "reason": "Exact-source native MeowTV anime Jujutsu Kaisen S01E01 #49398385179: published JS byte match but Android TV returned 0 streams after one 2xx then timeout, while Node minimal/enriched returned 2/1. Diagnose current provider origin transport with ordinary browser, direct HTTP, native-policy JVM OkHttp, desktop JVM OkHttp and residential browser+full-provider replay. Separate client/runtime URL-polyfill, timeout and WAF. Never infer Android TV success or mutate provider from HTTP 200; no secrets persisted.",
-  "cohort": "meowtv-native-node-transport-differential-20261214"
+  "reason": "Retry ONLY previously failed WAF cohort #49885632184, which exited before any provider HTTP/OkHttp probes because GitHub OIDC claims diagnostic returned HTTP 503. Current native OIDC diagnostic now bounded-retried and non-authoritative; real Tailscale OAuth/exit selection/independent public-egress checks remain fail-closed. Separate GitHub WAF failures from residential/browser/OkHttp and actual provider JS; no mutation or green on missing Tailscale attestation.",
+  "cohort": "ten-cross-family-oidc-http503-recovery-with-independent-residential-verification"
 }
