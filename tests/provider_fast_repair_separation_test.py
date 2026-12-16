@@ -399,6 +399,18 @@ for forbidden in (
 
 
 workflow = (ROOT / ".github/workflows/provider-fast-repair.yml").read_text(encoding="utf-8")
+# The previous Fast #49675453121 was limited to one wave, although four
+# generated exact-byte children progressed and two had a player-script causal
+# successor. With a one-wave default, that successor cannot execute. Keep a
+# strict explicit one-wave opt-in, but default to two *within the same budget*.
+assert 'description: Brain waves; default two permits one causal successor wave' in workflow
+assert 'default: "2"' in workflow.split("      waves:", 1)[1].split("      time_budget_seconds:", 1)[0]
+assert workflow.count("DISPATCH_WAVES: ${{ inputs.waves || '2' }}") == 2
+assert 'waves="${DISPATCH_WAVES:-2}"' in workflow
+assert 'requeue_waves="${{ inputs.waves || '2' }}"' in workflow
+# Caller-supplied (or trigger-supplied) explicit waves=1 must stay valid.
+assert 'options: ["1", "2", "3", "4", "5", "6"]' in workflow
+assert 'print(str(int(d.get(\'waves\') or 3)))' in workflow
 for required in (
     "Persist current unresolved Fast Brain debt into LEARN handoff",
     "scripts/provider_repair_learn_handoff_v1.py",
