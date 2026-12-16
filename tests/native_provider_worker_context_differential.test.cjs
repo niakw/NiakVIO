@@ -28,13 +28,24 @@ const info=diagnosticSummary({
   ok:true,stream_count:3,
   environment_context:{settings_profiles_tested:2,selected_settings_profile:'alt-vf'},
   network_observations:[
-    {stage:'metadata',synthetic_fixture_fallback:true},
-    {stage:'player',synthetic_fixture_fallback:false},
+    {stage:'metadata',synthetic_fixture_fallback:true,infrastructure:true,status:200,
+      host:'PRIVATE-tmdb.example',url:'https://PRIVATE-tmdb.example/?token=SECRET'},
+    {stage:'player',synthetic_fixture_fallback:false,infrastructure:false,
+      status:200,content_type:'text/html; charset=utf-8',
+      host:'PRIVATE.example',url:'https://PRIVATE.example/?token=SECRET'},
+    {stage:'player',synthetic_fixture_fallback:false,infrastructure:false,
+      status:403,content_type:'application/json'},
+    {stage:'media',synthetic_fixture_fallback:false,infrastructure:false,
+      status:null,error:'https://PRIVATE.example/?token=SECRET'},
   ],
 });
 assert.deepEqual(info,{
   workerOk:true,streamCount:3,selectedSettingsProfile:'alt-vf',
   settingsProfilesTested:2,syntheticTmdbFallbackCount:1,
+  providerRequestCount:3,
+  providerHttpOutcomeCounts:{twoXx:1,threeXx:0,fourXx:1,fiveXx:0,networkError:1},
+  providerTwoXxContentTypes:{html:1,json:0,hls:0},
+  providerRequestOutcomeAuthority:'diagnostic_only',
 });
 assert.equal(diagnosticSummary(null).workerOk,false);
 assert.equal(diagnosticSummary(null).streamCount,0);
@@ -47,7 +58,12 @@ for(const bad of [NaN,Infinity,-1,true,'250',null]){
   assert.equal(diagnosticSummary(null,bad).durationMs,null);
 }
 assert.equal(diagnosticSummary(null).durationMs,undefined);
-assert(!JSON.stringify(info).includes('http'));
+assert(!JSON.stringify(info).includes('PRIVATE'));
+assert(!JSON.stringify(info).includes('SECRET'));
+assert(!JSON.stringify(info).includes('https://'));
+assert.equal(diagnosticSummary(null).providerRequestCount,0);
+assert.deepEqual(diagnosticSummary(null).providerHttpOutcomeCounts,
+ {twoXx:0,threeXx:0,fourXx:0,fiveXx:0,networkError:0});
 console.log('Native enriched vs minimal Node context diagnostic contract passed');
 
 const fs=require('node:fs');
@@ -89,7 +105,7 @@ const workflow=fs.readFileSync(path.join(__dirname,
   '../.github/workflows/brain-native-node-context-differential.yml'),'utf8');
 assert.match(workflow,/provider: webflix\s+fixture: health-tv-1396-s1e1\s+manifest: vf\/manifest\.json/);
 assert.match(workflow,/provider: mugiwarastream\s+fixture: health-anime-95479-s1e1\s+manifest: manifest\.json/);
-assert.match(workflow,/provider: castle\s+fixture: interstellar\s+manifest: manifest\.json/);
+assert.match(workflow,/provider: castle\s+fixture: oppenheimer-2023\s+manifest: manifest\.json/);
 assert.match(workflow,/provider: purstream\s+fixture: health-tv-1396-s1e1\s+manifest: manifest\.json/);
 assert(workflow.includes('MANIFEST_PATH: ${{ matrix.manifest }}'));
 assert(workflow.includes('--root . --manifest "$MANIFEST_PATH"'));

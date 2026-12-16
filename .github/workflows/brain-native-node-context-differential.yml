@@ -44,7 +44,7 @@ jobs:
           # Actual 16 Dec native READY success with zero enriched Node rows.
           # New minimal-context probe must classify the native/Node divergence.
           - provider: castle
-            fixture: interstellar
+            fixture: oppenheimer-2023
             manifest: manifest.json
     steps:
       - name: Checkout exact provider and Brain bytes
@@ -95,6 +95,9 @@ jobs:
                 " class="+p.get("nodeContextDifferentialClass","missing")+
                 " origin_path_overlap="+str((p.get("nodeContextUrlComparison") or {}).get("originPathOverlap","not_comparable"))+
                 " synthetic_tmdb="+str((p.get("nodeEnrichedDiagnostic") or {}).get("syntheticTmdbFallbackCount",0))+
+                " provider_requests="+str((p.get("nodeEnrichedDiagnostic") or {}).get("providerRequestCount",0))+
+                " provider_http_classes="+str((p.get("nodeEnrichedDiagnostic") or {}).get("providerHttpOutcomeCounts",{}))+
+                " minimal_http_classes="+str((p.get("nodeMinimalDiagnostic") or {}).get("providerHttpOutcomeCounts",{}))+
                 " source_sha="+p["sourceNiakvioSha"]+
                 " proof_authority=false")
           PY

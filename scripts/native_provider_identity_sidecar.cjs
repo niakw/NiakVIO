@@ -74,14 +74,38 @@ function timedRunWorker(root,snapshot,fixture,mode){
   return {worker,durationMs:boundedRuntimeMs(Number(process.hrtime.bigint()-started)/1e6)};
 }
 function diagnosticSummary(worker,durationMs){
-  const rows=Array.isArray(worker?.network_observations)?worker.network_observations:[];
+  const rows=Array.isArray(worker?.network_observations)?worker.network_observations.slice(0,80):[];
   const context=worker?.environment_context||{};
+  // The official TV corpus sometimes extracts and displays multiple streams
+  // while both same-byte Node contexts return zero. Preserve *only* bounded
+  // HTTP outcome classes so Brain can distinguish invocation/route gaps from
+  // WAF/transport failures; never retain URL, host, path, headers or bodies.
+  const sourceRequests=rows.filter(row=>row&&row.infrastructure!==true);
+  const buckets={twoXx:0,threeXx:0,fourXx:0,fiveXx:0,networkError:0};
+  let htmlTwoXx=0, jsonTwoXx=0, hlsTwoXx=0;
+  for(const row of sourceRequests){
+    const status=row.status;
+    if(Number.isInteger(status)&&status>=200&&status<300){
+      buckets.twoXx++;
+      const mime=String(row.content_type||'').trim().toLowerCase().split(';',1)[0];
+      if(mime==='text/html'||mime==='application/xhtml+xml')htmlTwoXx++;
+      else if(mime==='application/json'||mime.endsWith('+json'))jsonTwoXx++;
+      else if(mime==='application/vnd.apple.mpegurl'||mime==='application/x-mpegurl')hlsTwoXx++;
+    }else if(Number.isInteger(status)&&status>=300&&status<400)buckets.threeXx++;
+    else if(Number.isInteger(status)&&status>=400&&status<500)buckets.fourXx++;
+    else if(Number.isInteger(status)&&status>=500&&status<600)buckets.fiveXx++;
+    else buckets.networkError++;
+  }
   return {
     workerOk:worker?.ok===true,
     streamCount:Math.max(0,Number(worker?.stream_count)||0),
     selectedSettingsProfile:safeReason(context.selected_settings_profile||'unknown'),
     settingsProfilesTested:Math.max(0,Math.min(12,Number(context.settings_profiles_tested)||0)),
     syntheticTmdbFallbackCount:rows.filter(x=>x&&x.synthetic_fixture_fallback===true).length,
+    providerRequestCount:sourceRequests.length,
+    providerHttpOutcomeCounts:buckets,
+    providerTwoXxContentTypes:{html:htmlTwoXx,json:jsonTwoXx,hls:hlsTwoXx},
+    providerRequestOutcomeAuthority:'diagnostic_only',
     ...(durationMs===undefined?{}:{durationMs:boundedRuntimeMs(durationMs)}),
   };
 }
