@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Read REAL archived NuvioTV Mugi bytes + media-join debt through pinned Brain.
+"""Read retained exact NuvioTV Mugi bytes + media-join debt through pinned Brain.
 
-Historical-only: Mugi's current published provider may have different bytes.
-This verifies causal routing, not playback, title/episode identity or repair.
+The ten-observation per-provider memory is bounded: choose the latest retained
+positive source, verify its own immutable JS, never revive an evicted run as if
+it were current, and never turn a historical observation into native proof.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 from niakvio_brain_llm.contracts import RepairRequest
@@ -23,24 +25,39 @@ gitlink=subprocess.check_output(
 assert gitlink=="160000 commit "+pin["sha"]+"\tbrain-llm",gitlink
 assert pin["brainCiConclusion"]=="success" and pin["brainSecurityConclusion"]=="success"
 ledger=json.loads((ROOT/"automation/brain-android-tv-emulator-history.json").read_text(encoding="utf-8"))
-real=[row for row in ledger["rows"] if row.get("nativeRunId")=="49435518896"]
-assert len(real)==1 and real[0]["provider"]=="mugiwarastream"
+# Use newest source-pinned positive identity debt still in bounded memory.
+# Every selected row is checked against its own retained immutable provider JS.
+real=[row for row in ledger["rows"]
+      if row.get("provider")=="mugiwarastream"
+      and row.get("requestType")=="anime"
+      and row.get("nativeExtractionPositiveObserved") is True
+      and row.get("nativeExtractionReturnedCount")==2
+      and "ready" in (row.get("playerStates") or [])
+      and any(t.get("blockedStage")=="node_native_stream_hash_unmatched"
+              and t.get("nextEvidenceTool")=="node_url_rotation_vs_native_final_media"
+              and t.get("publicationAuthority") is False
+              and t.get("providerJsMutationAllowed") is False
+              for t in (row.get("nativeProofDebtTasks") or []))]
+assert real,"Bounded Brain memory dropped all actual Mugi READY identity-gap witnesses"
+real.sort(key=lambda row:int(row["nativeRunId"]),reverse=True)
 source=real[0]
-assert source["sourceNiakvioSha"]=="17737ee6527d21baffa17e88e061c3e741173754"
-assert source["providerArtifactSha256"]=="2e98ebf6a13ebb33dd7a300e9c9550c89aaa8e3c8d3fee1fba3869a14182872d"
-archived=ROOT/"providers/mugiwarastream--nuvio--2e98ebf6a13ebb33.js"
-assert hashlib.sha256(archived.read_bytes()).hexdigest()==source["providerArtifactSha256"]
+assert re.fullmatch(r"[0-9a-f]{40}",source["sourceNiakvioSha"])
+assert re.fullmatch(r"[0-9a-f]{64}",source["providerArtifactSha256"])
+digest=source["providerArtifactSha256"]
+archived=ROOT/("providers/mugiwarastream--nuvio--"+digest[:16]+".js")
+assert archived.is_file() and archived.resolve().is_relative_to((ROOT/"providers").resolve())
+assert hashlib.sha256(archived.read_bytes()).hexdigest()==digest
 manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
 published=[row for row in manifest["scrapers"] if row.get("id")=="mugiwarastream" and row.get("enabled") is True]
 assert len(published)==1
 # Different historical/current JS files are NEVER called the same execution.
 is_current=(published[0]["filename"]=="providers/"+archived.name)
 obs=_provider_android_tv_emulator_observations(
-    ledger,"mugiwarastream",current_bundle_sha256=source["providerArtifactSha256"],
+    ledger,"mugiwarastream",current_bundle_sha256=digest,
     active_manifest_scopes=["manifest.json"]
 )
-matched=[row for row in obs if row.get("sourceRunId")=="49435518896"]
-assert len(matched)==1
+matched=[row for row in obs if row.get("sourceRunId")==source["nativeRunId"]]
+assert len(matched)==1,"Exact current-archive Mugi source not retained by Brain adapter"
 row=matched[0]
 assert row["nativeTvMediaIdentityJoinGap"] is True
 assert row["nativeExtractionReturnedCount"]==2
@@ -77,5 +94,5 @@ for forbidden in ("https://","token=","cookie=","Authorization","private.example
     assert forbidden not in json.dumps(row)
 print("BRAIN_NATIVE_MEDIA_JOIN_REAL_SOURCE_PIN_OK provider=mugiwarastream "
       "historical_js_exact=true currently_published="+str(is_current).lower()+" "
-      "native_run=49435518896 target_layer=harness mutations=false "
+      "native_run="+source["nativeRunId"]+" target_layer=harness mutations=false "
       "media_playback_retested=false certified_repairs=0")
