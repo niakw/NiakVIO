@@ -103,7 +103,10 @@ console.log('Native identity sidecar exact source FD and snapshot race contract 
 // Webflix/global probe would test a different scope than the VF TV reader.
 const workflow=fs.readFileSync(path.join(__dirname,
   '../.github/workflows/brain-native-node-context-differential.yml'),'utf8');
-assert.match(workflow,/provider: webflix\s+fixture: health-tv-1396-s1e1\s+manifest: vf\/manifest\.json/);
+// The real 2026-12-16 published VF Webflix S01E01 source had one native
+// MP4/1080p READY stream while enriched Node context returned zero after a
+// network error. Keep this exact fixture as the cheaper reproducible contrast.
+assert.match(workflow,/provider: webflix\s+fixture: breaking-bad-s01e01\s+manifest: vf\/manifest\.json/);
 assert.match(workflow,/provider: mugiwarastream\s+fixture: health-anime-95479-s1e1\s+manifest: manifest\.json/);
 assert.match(workflow,/provider: castle\s+fixture: oppenheimer-2023\s+manifest: manifest\.json/);
 assert.match(workflow,/provider: purstream\s+fixture: health-tv-1396-s1e1\s+manifest: manifest\.json/);
