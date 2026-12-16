@@ -106,7 +106,10 @@ WRAPPER = r'''
     function add(v){
       v=catalogueSourceVisibleText(v);
       v=v.replace(/\s*(?:[-|—]\s*)?(?:Neko[- ]?Sama|Anime[- ]?Sama)\s*$/i,"").trim();
-      v=v.replace(/\s*[-|—]\s*(?:saison|season)\s*\d{1,3}\s*$/i,"").trim();
+      // Only source-owned page language/season suffixes are presentation.
+      // Keep the catalogue work title, never use TMDB/request text in its place.
+      v=v.replace(/\s*(?:[-|—]\s*)?(?:saison|season)\s*\d{1,3}(?:\s+(?:vf|vostfr))?\s*$/i,"").trim();
+      v=v.replace(/\s*[-|—]\s*(?:vf|vostfr)\s*$/i,"").trim();
       if(v&&v.length<=250&&!raw.includes(v))raw.push(v);
     }
     // A detail-page H1 is preferred over a document-title fallback. Never
@@ -127,13 +130,7 @@ WRAPPER = r'''
       for(var j=0;j<arr(aliases).length;j++){
         var requested=norm(aliases[j]);
         if(requested.length>=6&&source===requested)return raw[i];
-        // Document-title endings such as "saison 1" or "VF" may follow
-        // the exact provider-owned title, not a different franchise/film.
-        if(requested.length>=6&&source.indexOf(requested+" ")===0){
-          var suffix=source.slice(requested.length).trim();
-          if(/^(?:saison|season)\s+\d{1,3}(?:\s+(?:vf|vostfr))?$/.test(suffix)
-            || /^(?:vf|vostfr)$/.test(suffix))return raw[i];
-        }
+        // Never allow a partial title (or another work in the same franchise).
       }
     }
     return "";

@@ -35,6 +35,9 @@ const anchor="/anime/one-piece-saga-1-east-blue/";
 const good="/anime/super-dragon-ball-heroes-saison-1/";
 const spoof="https://attacker.example/anime/super-dragon-ball-heroes-saison-1/?forward=https://animes-sama.su";
 function episodePage(title,series,ep=1){
+ if(mode==='match-vf')title+=' - VF';
+ if(mode==='match-season-vf')title+=' - Saison 1 VOSTFR';
+ if(mode==='wrong-title-vf')title+=' Z - VF';
  const pathEpisode=mode==='wrong-number' ? ep+1 : ep;
  return '<html><h1>'+title+'</h1><ul class="eplister"><a href="'+series.replace(/\/$/,'')+'-episode-'+pathEpisode+'/"><div class="epl-num">'+ep+'</div></a></ul>'+pad+'</html>';
 }
@@ -45,7 +48,7 @@ function epBody(kind){
 }
 const responses = {};
 responses[anchor]=episodePage("One Piece",anchor);
-responses["/anime/super-dragon-ball-heroes/"]= mode==='match'
+responses["/anime/super-dragon-ball-heroes/"]= ['match','match-vf','match-season-vf','wrong-title-vf'].includes(mode)
  ? episodePage(requested,good)
  : mode==='no-season' || mode==='wrong-number'
  ? episodePage(requested,"/anime/super-dragon-ball-heroes/")
@@ -54,7 +57,7 @@ responses["/anime/super-dragon-ball-heroes/"]= mode==='match'
  : mode==='no-title'
  ? '<html><ul class="eplister"><a href="'+good+'-episode-1/"><div class="epl-num">1</div></a></ul>'+pad+'</html>'
  : '';
-responses[good]= mode==='match' ? episodePage(requested,good) :
+responses[good]= ['match','match-vf','match-season-vf','wrong-title-vf'].includes(mode) ? episodePage(requested,good) :
  mode==='wrong-season' ? episodePage(requested,good.replace('saison-1','saison-2')) : '';
 if(mode==='wrong-season')responses['/anime/super-dragon-ball-heroes-saison-2/']=episodePage(requested,good);
 responses[good.replace(/\/$/,'')+'-episode-1/']=epBody('correct');
@@ -67,7 +70,7 @@ const fetch=async (url,opt={})=>{
  let content='';
  if(q.startsWith('/?s=')) {
    content=(mode==='origin-spoof' ? '<a href="'+spoof+'">Super Dragon Ball Heroes</a>':'<a href="'+anchor+'">One Piece</a>')+
-    (mode==='match'||mode==='wrong-season' ? '<a href="'+good+'">Super Dragon Ball Heroes</a>':'')+pad;
+    (['match','match-vf','match-season-vf','wrong-title-vf'].includes(mode)||mode==='wrong-season' ? '<a href="'+good+'">Super Dragon Ball Heroes</a>':'')+pad;
  } else {
    content=responses[u.pathname]||'';
  }
@@ -112,13 +115,17 @@ with tempfile.TemporaryDirectory(prefix="neko-catalogue-identity-") as d:
   "sourceTitle":"Super Dragon Ball Heroes",
   "season":1,"episode":1,"presentation":True,
  }],positive
+ for mode in ("match-vf","match-season-vf"):
+  suffixed=replay(after,mode)
+  assert suffixed["urls"]==positive["urls"],(mode,suffixed)
+  assert suffixed["identity"]==positive["identity"],(mode,suffixed)
  missing_source_season=replay(after,"no-season")
  assert missing_source_season["urls"]==positive["urls"],missing_source_season
  assert all(not x["authority"] for x in missing_source_season["identity"]),missing_source_season
  assert not any('/one-piece-saga-1-east-blue/' in u for u in positive["calls"]),positive
  spoofed=replay(after,"origin-spoof")
  assert not spoofed["urls"] and spoofed["foreignFetches"]==0,spoofed
- for mode in ("no-title","wrong-season","wrong-number","wrong-episode-season"):
+ for mode in ("no-title","wrong-season","wrong-number","wrong-episode-season","wrong-title-vf"):
   negative=replay(after,mode)
   assert not negative["urls"],(mode,negative)
  print("NEKO source-owned eplister identity: unrelated show/contradictory link/season rejected, independently sourced title S01E01 preserved, missing season not certified; generated Lego compiled; no native playback asserted")
