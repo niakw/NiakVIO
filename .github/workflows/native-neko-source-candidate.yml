@@ -12,7 +12,7 @@ on:
 
 permissions:
   contents: read
-  actions: read
+  actions: write
   id-token: write
 
 concurrency:
@@ -36,12 +36,20 @@ jobs:
 
   exact-native-candidate:
     needs: source-oracle
-    uses: ./.github/workflows/native-corpus-device-targeted.yml
-    with:
-      device: tv
-      target_providers: neko-sama
-      target_fixture: dr-stone-2019-s01e01
-      candidate_rematerialize: true
-      candidate_required_marker: NIAKVIO_NEKO_SOURCE_EPLISTER_COORDINATE_V4
-      source_sha: ${{ github.sha }}
-    secrets: inherit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch official Android TV source-pinned candidate replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run native-corpus-device-targeted.yml \
+            --repo "$GITHUB_REPOSITORY" --ref main \
+            -f device=tv -f target_providers=neko-sama \
+            -f target_fixture=dr-stone-2019-s01e01 \
+            -F candidate_rematerialize=true \
+            -f candidate_required_marker=NIAKVIO_NEKO_SOURCE_EPLISTER_COORDINATE_V4 \
+            -f source_sha="$GITHUB_SHA"
+          echo "FIELD_NEKO_NATIVE_CANDIDATE_DISPATCH sha=$GITHUB_SHA provider=neko-sama fixture=dr-stone-2019-s01e01 publication_authority=false"
