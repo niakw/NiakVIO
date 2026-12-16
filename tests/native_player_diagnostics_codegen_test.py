@@ -120,6 +120,10 @@ assert 'clickTvControlSameLabel(device, controlLabel, button, "subtitle")' in tv
 # Verify the real UI has settled before sending CAPTIONS to its player route.
 assert 'if (titleVisible) {' in tv
 assert 'val backSent = device.pressBack()' in tv
+assert 'var dismissed = device.wait(Until.gone(By.text(audioTitle)), 2200L)' in tv
+assert 'escapeSent = device.pressKeyCode(android.view.KeyEvent.KEYCODE_ESCAPE)' in tv
+assert 'device.wait(Until.gone(By.text(audioTitle)), 1800L)' in tv
+assert 'val dismissed = backSent &&' not in tv
 assert 'Until.gone(By.text(audioTitle)), 2200L' in tv
 assert 'FIELD_NATIVE_TV_TRACK_TRANSITION from=audio to=subtitle' in tv
 assert 'if (overlayConfirmed) device.pressBack()' in tv
@@ -138,7 +142,11 @@ assert "maxOf(radioRows.size, languages.size)" in tv
 assert "visibleLanguages.first().second.click()" not in tv
 assert "private fun tvClickableLanguageCard(" in tv
 assert "FIELD_NATIVE_TV_SUBTITLE_SOURCE_AGGREGATE languages_tested=" in tv
-assert "sourceNodes = if (languageSelected)" in tv
+assert "val sourceCandidates = if (" in tv
+assert "device.wait(Until.hasObject(By.text(builtIn)), 900L)" in tv
+assert "val sourceNodes = if (languageSelected) sourceCandidates else emptyList()" in tv
+assert "candidate_source_rows=${sourceCandidates.size.coerceAtMost(128)}" in tv
+assert "confirmedSourceRows += sourceCandidates.size" not in tv
 assert "confirmedSourceRows += sourceNodes.size.coerceAtMost(64)" in tv
 assert 'count = if (overlayConfirmed) confirmedSourceRows else -1' in tv
 assert "Compose TV exposes Role.RadioButton inconsistently" in tv
