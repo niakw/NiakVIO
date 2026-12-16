@@ -17,6 +17,8 @@ cfg={"mode":"neko_wp","base":"https://animes-sama.su","provider":"neko-sama",
 source=neko._neko_wrapper().replace("MARKER_PLACEHOLDER",neko.MARKER).replace(
  "CONFIG_PLACEHOLDER",json.dumps(cfg,separators=(",",":")))
 assert "NIAKVIO_ANIME_CATALOGUE_SOURCE_TITLE_GATE_V1" in source
+assert "NIAKVIO_NEKO_SOURCE_EPLISTER_COORDINATE_V4" in source
+assert "nekoSourceSeason" in source and "nekoEpisodeMatches" in source
 old=source.replace(
  'if(nekoCandidateScore(u,title,meta.season)<65||!nekoSeasonCompatible(u,meta.season))continue;',
  '',1).replace(
@@ -33,7 +35,8 @@ const anchor="/anime/one-piece-saga-1-east-blue/";
 const good="/anime/super-dragon-ball-heroes-saison-1/";
 const spoof="https://attacker.example/anime/super-dragon-ball-heroes-saison-1/?forward=https://animes-sama.su";
 function episodePage(title,series,ep=1){
- return '<html><h1>'+title+'</h1><ul class="eplister"><a href="'+series.replace(/\/$/,'')+'-episode-'+ep+'/"><div class="epl-num">'+ep+'</div></a></ul>'+pad+'</html>';
+ const pathEpisode=mode==='wrong-number' ? ep+1 : ep;
+ return '<html><h1>'+title+'</h1><ul class="eplister"><a href="'+series.replace(/\/$/,'')+'-episode-'+pathEpisode+'/"><div class="epl-num">'+ep+'</div></a></ul>'+pad+'</html>';
 }
 function epBody(kind){
  const embed='<iframe src="https://player.test/'+kind+'"></iframe>';
@@ -43,13 +46,20 @@ function epBody(kind){
 const responses = {};
 responses[anchor]=episodePage("One Piece",anchor);
 responses["/anime/super-dragon-ball-heroes/"]= mode==='match'
- ? episodePage(requested,good) : mode==='no-title'
+ ? episodePage(requested,good)
+ : mode==='no-season' || mode==='wrong-number'
+ ? episodePage(requested,"/anime/super-dragon-ball-heroes/")
+ : mode==='wrong-episode-season'
+ ? episodePage(requested,good.replace('saison-1','saison-2'))
+ : mode==='no-title'
  ? '<html><ul class="eplister"><a href="'+good+'-episode-1/"><div class="epl-num">1</div></a></ul>'+pad+'</html>'
  : '';
 responses[good]= mode==='match' ? episodePage(requested,good) :
  mode==='wrong-season' ? episodePage(requested,good.replace('saison-1','saison-2')) : '';
 if(mode==='wrong-season')responses['/anime/super-dragon-ball-heroes-saison-2/']=episodePage(requested,good);
 responses[good.replace(/\/$/,'')+'-episode-1/']=epBody('correct');
+responses["/anime/super-dragon-ball-heroes-episode-1/"]=epBody('correct');
+responses["/anime/super-dragon-ball-heroes-episode-2/"]=epBody('wrong');
 responses[anchor.replace(/\/$/,'')+'-episode-1/']=epBody('wrong');
 const fetch=async (url,opt={})=>{
  url=String(url);calls.push(url);
@@ -72,7 +82,11 @@ sandbox.globalThis=sandbox;
 vm.runInNewContext(source,sandbox,{timeout:5000});
 (async()=>{
  const rows=await sandbox.module.exports.getStreams('80020','anime',1,1);
- process.stdout.write(JSON.stringify({urls:rows.map(x=>x.url),calls:calls.map(x=>new URL(x).pathname),foreignFetches:calls.filter(x=>new URL(x).hostname==='attacker.example').length}));
+ process.stdout.write(JSON.stringify({urls:rows.map(x=>x.url),identity:rows.map(x=>({
+  authority:x.niakvioIdentityAuthority||'',sourceTitle:x.niakvioIdentitySourceTitle||'',
+  season:x.niakvioIdentitySeason??null,episode:x.niakvioIdentityEpisode??null,
+  presentation:x.niakvioPresentationOnly===true
+ })),calls:calls.map(x=>new URL(x).pathname),foreignFetches:calls.filter(x=>new URL(x).hostname==='attacker.example').length}));
 })().catch(err=>{console.error(err.stack||err);process.exit(1)});
 """
 with tempfile.TemporaryDirectory(prefix="neko-catalogue-identity-") as d:
@@ -93,10 +107,18 @@ with tempfile.TemporaryDirectory(prefix="neko-catalogue-identity-") as d:
  assert not any('/one-piece-saga-1-east-blue/' in u for u in rejected["calls"]),rejected
  positive=replay(after,"match")
  assert positive["urls"]==["https://cdn.test/correct/master.m3u8"],positive
+ assert positive["identity"]==[{
+  "authority":"provider-source-coordinate-v1",
+  "sourceTitle":"Super Dragon Ball Heroes",
+  "season":1,"episode":1,"presentation":True,
+ }],positive
+ missing_source_season=replay(after,"no-season")
+ assert missing_source_season["urls"]==positive["urls"],missing_source_season
+ assert all(not x["authority"] for x in missing_source_season["identity"]),missing_source_season
  assert not any('/one-piece-saga-1-east-blue/' in u for u in positive["calls"]),positive
  spoofed=replay(after,"origin-spoof")
  assert not spoofed["urls"] and spoofed["foreignFetches"]==0,spoofed
- for mode in ("no-title","wrong-season"):
+ for mode in ("no-title","wrong-season","wrong-number","wrong-episode-season"):
   negative=replay(after,mode)
   assert not negative["urls"],(mode,negative)
- print("NEKO source-owned catalogue identity: baseline=wrong One Piece, new=0 wrong and 1 correct; missing title/wrong season fail closed; actual Lego compiled; no native playback asserted")
+ print("NEKO source-owned eplister identity: unrelated show/contradictory link/season rejected, independently sourced title S01E01 preserved, missing season not certified; generated Lego compiled; no native playback asserted")
