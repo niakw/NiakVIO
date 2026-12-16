@@ -14,9 +14,9 @@ on:
         default: ""
         type: string
       waves:
-        description: Brain waves
+        description: Brain waves; default two permits one causal successor wave
         required: true
-        default: "1"
+        default: "2"
         type: choice
         options: ["1", "2", "3", "4", "5", "6"]
       time_budget_seconds:
@@ -81,7 +81,7 @@ jobs:
         env:
           DISPATCH_PROVIDER: ${{ inputs.target_provider || '' }}
           DISPATCH_PROVIDERS: ${{ inputs.target_providers || '' }}
-          DISPATCH_WAVES: ${{ inputs.waves || '1' }}
+          DISPATCH_WAVES: ${{ inputs.waves || '2' }}
           DISPATCH_BUDGET: ${{ inputs.time_budget_seconds || '1200' }}
           DISPATCH_MAX_ROUNDS: ${{ inputs.max_rounds_per_batch || '3' }}
           DISPATCH_PUBLISH: ${{ inputs.publish_validated || 'true' }}
@@ -299,7 +299,7 @@ jobs:
         env:
           DISPATCH_PROVIDER: ${{ inputs.target_provider || '' }}
           DISPATCH_PROVIDERS: ${{ inputs.target_providers || '' }}
-          DISPATCH_WAVES: ${{ inputs.waves || '3' }}
+          DISPATCH_WAVES: ${{ inputs.waves || '2' }}
           DISPATCH_BUDGET: ${{ inputs.time_budget_seconds || '1200' }}
           DISPATCH_MAX_ROUNDS: ${{ inputs.max_rounds_per_batch || '3' }}
           DISPATCH_PUBLISH: ${{ inputs.publish_validated || 'true' }}
@@ -307,7 +307,7 @@ jobs:
           set -euo pipefail
           provider="${DISPATCH_PROVIDER:-}"
           providers_csv="${DISPATCH_PROVIDERS:-}"
-          waves="${DISPATCH_WAVES:-3}"
+          waves="${DISPATCH_WAVES:-2}"
           budget="${DISPATCH_BUDGET:-1200}"
           max_rounds="${DISPATCH_MAX_ROUNDS:-3}"
           publish="${DISPATCH_PUBLISH:-true}"
@@ -671,7 +671,7 @@ jobs:
             fi
             requeue_target_provider="${{ inputs.target_provider || '' }}"
             requeue_target_providers="${{ inputs.target_providers || '' }}"
-            requeue_waves="${{ inputs.waves || '1' }}"
+            requeue_waves="${{ inputs.waves || '2' }}"
             requeue_budget="${{ inputs.time_budget_seconds || '600' }}"
             requeue_rounds="${{ inputs.max_rounds_per_batch || '1' }}"
             requeue_publish="${{ inputs.publish_validated || true }}"
