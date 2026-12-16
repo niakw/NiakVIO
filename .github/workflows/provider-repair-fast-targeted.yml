@@ -231,7 +231,7 @@ jobs:
           import json,os
           from pathlib import Path
           expected=sorted(set(os.environ["BATCH_PROVIDERS"].split()))
-          assert 1 <= len(expected) <= 4, "invalid scheduled cohort"
+          assert 1 <= len(expected) <= 5, "invalid scheduled cohort"
           for file in ("automation/provider-repair-fast-summary.json",
                        "automation/provider-repair-fast-yield.json"):
               report=json.loads(Path(file).read_text(encoding="utf-8"))
