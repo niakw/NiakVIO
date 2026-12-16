@@ -426,6 +426,89 @@ with tempfile.TemporaryDirectory() as tmp:
             other, altered_diagnostics, {PROVIDER: altered_hint},
         ) == [], "forged evidence must not authorize successor"
 
+# A second causal family witnessed in real Neko-Sama Learning: the published
+# parent yields zero streams, while an exact source-executed child reaches a 2xx
+# HTML player. Previously the Brain kept classifying this as search/unknown and
+# generated more traversal attempts. Promote only a SANDBOX hypothesis and
+# retain full native/media/identity publication gates.
+source_parent = {
+    "canonical_id": PROVIDER,
+    "parentArtifactSha256": DIGEST,
+    "parentAuthority": "published-exact-current-candidate",
+    "metadata": {
+        "baseUrl": "https://controlled-family-representative.example",
+        "supportedTypes": ["movie"],
+    },
+}
+played_html = {
+    "providerId": PROVIDER, "parentArtifactSha256": DIGEST,
+    "failureClass": "unknown_failure", "profile": "adaptive_runtime_recovery",
+    "executionObserved": True, "causalExerciseObserved": True,
+    "lastOutcome": "exploration_progress_nonpublishable",
+    "failures": 1, "consecutiveFailures": 1, "successes": 0,
+    "networkExecutionSummary": {
+        "deepestStage": "player", "successfulPlayerResponseCount": 1,
+        "playerResponseKinds": ["html"], "playerScriptResourceCount": 1,
+        "playerScriptResourceOrigins": ["cross_origin"],
+        "playerScriptResourceLocations": ["src_attribute"],
+    },
+    "lastExecutionEvidence": {
+        "streamsReturnedBefore": 0, "streamsReturnedAfter": 0,
+        "streamsPlayableBefore": 0, "streamsPlayableAfter": 0,
+        "identityContradictionsBefore": 0, "identityContradictionsAfter": 0,
+        "explorationReason": "sandbox_diagnostic_progress:provider-frontier:player,provider-requests",
+    },
+}
+without_source_witness = planner(source_parent)
+assert without_source_witness["sourcePlayerFrontierHypothesisReady"] is False
+refined = planner(source_parent, [played_html])
+assert refined["sourcePlayerFrontierHypothesisReady"] is True, refined
+assert refined["sourcePlayerFrontierProfileSelected"] is True, refined
+assert refined["postExhaustionStrategyProfile"] == "document_request_contract_mining_v2", refined
+assert "document_request_contract_mining_v2" in refined["allowedProfiles"], refined
+assert refined["postExhaustionSourceFailureClass"] == "media_extraction_gap", refined
+assert refined.get("publicationAllowed") is not True
+# Exact parent, proof owner and independent source-player observation are all
+# mandatory. Cross-origin-only JS never authorizes a script GET.
+for mutation in (
+    {"providerId": "unrelated-provider"},
+    {"parentArtifactSha256": "0" * 64},
+    {"executionObserved": False},
+    {"causalExerciseObserved": False},
+    {"lastOutcome": "not_generated"},
+    {"failureClass": "transport_blocked"},
+    {"networkExecutionSummary": {"deepestStage": "episode", "successfulPlayerResponseCount": 0}},
+    {"networkExecutionSummary": {
+        "deepestStage": "player", "successfulPlayerResponseCount": 1,
+        "playerResponseKinds": ["json"],
+    }},
+    {"lastExecutionEvidence": {
+        **played_html["lastExecutionEvidence"],
+        "identityContradictionsAfter": 1,
+    }},
+    {"lastExecutionEvidence": {
+        **played_html["lastExecutionEvidence"],
+        "streamsReturnedAfter": 1,
+    }},
+):
+    negative = copy.deepcopy(played_html)
+    negative.update(mutation)
+    assert planner(source_parent, [negative])["sourcePlayerFrontierHypothesisReady"] is False, mutation
+for untrusted_parent in (
+    {**source_parent, "parentAuthority": "historical-census-only"},
+    {**source_parent, "parentArtifactSha256": "0" * 64},
+):
+    assert planner(untrusted_parent, [played_html])["sourcePlayerFrontierHypothesisReady"] is False
+# The signed/opaque external script is never persisted as a provider-owned
+# recipe; only the role enum and exact-parent telemetry get to the Brain.
+assert "playerResponseKinds" in (
+    ROOT / "scripts/brain_repair_runtime.py"
+).read_text(encoding="utf-8")
+print("FIELD_BRAIN_SOURCE_PLAYER_MEDIA_HYPOTHESIS exact_parent=true "
+      "html_player_2xx=true cross_origin_script_authority=false "
+      "new_executable_document_method=true tampered_evidence_rejected=true "
+      "publication=false native_playback=false certified_repairs=0")
+
 print(
     "FIELD_BRAIN_CROSS_WAVE_CAUSAL_EXECUTOR "
     "exact_generated_explored_child=true script_successor_selected_before_exhaustion=true "
