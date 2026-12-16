@@ -2652,6 +2652,19 @@ function deriveEvidence(candidate, result) {
     const code = Number(row.status);
     return code >= 200 && code < 300 && !isTerminalMediaObservation(row);
   });
+  // Source-driven Brain routing: this marker comes from the actual response
+  // consumed by the provider worker. Neither a request title nor a generic
+  // search-page iframe can authorize an extractor/identity repair.
+  const sourceOwnedPlayerMarkup = providerObservations.some((row) => (
+    row.ok === true
+    && Number(row.status) >= 200 && Number(row.status) < 300
+    && row.source_challenge !== true
+    && ["detail", "content_lookup", "episode", "player", "embed"].includes(
+      stringValue(row.stage).toLowerCase()
+    )
+    && asRecord(row.source_shape).kind === "html"
+    && asRecord(row.source_shape).hasPlayerSource === true
+  ));
   const fixture = asRecord(diagnosticTests[0]?.fixture ?? tests[0]?.fixture);
   const observedPipelineStage = highestObservedPipelineStage(observations, tests, returned, playable);
   const metadata = asRecord(candidate.metadata);
@@ -2713,6 +2726,22 @@ function deriveEvidence(candidate, result) {
   }
   if (status === "blocked" || blocked) {
     return { invoked, dns: { ok: true }, request: { mediaType }, observedPipelineStage, stages: { homepage: { status: blocked || 403 } } };
+  }
+  // A real detail/episode/player HTML response contains an actual iframe,
+  // <video> or <source> reference but yielded no media. Repair the missing
+  // terminal extractor instead of replaying the generic search profile.
+  // This is a non-authoritative Brain hypothesis: exact episode identity and
+  // native media must still pass independently before promotion.
+  if (sourceOwnedPlayerMarkup && returned === 0 && !blocked && !gone) {
+    return {
+      invoked, request: { mediaType }, observedPipelineStage: "player",
+      sourceResponseArchetype: "source_html_player_unresolved",
+      sourceResponseProofAuthority: false,
+      stages: {
+        player: { attempted: true, found: true },
+        media: { attempted: true, found: false },
+      },
+    };
   }
   if (/episode/.test(failureText)) {
     return { invoked, request: { mediaType: mediaType === "movie" ? "tv" : mediaType }, observedPipelineStage, stages: { search: { attempted: true, status: 200, matches: 1 }, identity: { attempted: true, matched: true }, detail: { attempted: true, found: true }, episode: { attempted: true, found: false } } };

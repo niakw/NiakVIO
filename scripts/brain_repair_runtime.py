@@ -745,6 +745,77 @@ def _planner_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+
+def _sanitized_response_shape(raw: object) -> dict[str, Any]:
+    """Pass only structure, never upstream response values or playback addresses.
+
+    The provider worker already parses response_structure from consumed bytes.
+    Dropping it here made HTML-player, episode JSON and generic search look
+    identical to the Brain even when the real source response was observed.
+    This is a strategy prior, not proof of correct media or safe publication.
+    """
+    if not isinstance(raw, dict):
+        return {}
+    kind = str(raw.get("kind") or "").strip().casefold()
+    if kind not in {"html", "json", "text", "binary"}:
+        return {}
+    if kind != "html" and kind != "json":
+        return {"kind": kind}
+    if kind == "json":
+        roles: set[str] = set()
+        for field in (raw.get("fields") or [])[:48]:
+            if not isinstance(field, dict):
+                continue
+            path = str(field.get("path") or "").strip().casefold()
+            ftype = str(field.get("type") or "").strip().casefold()
+            if ftype not in {"array", "object", "string", "number", "boolean", "null"}:
+                continue
+            parts = re.sub(r"\[\]", "", path).split(".")
+            for part in parts:
+                role = {
+                    "results": "catalogue", "items": "catalogue", "shows": "catalogue",
+                    "episodes": "episode", "seasons": "season",
+                    "sources": "source", "servers": "source",
+                    "streams": "media", "playlist": "media", "video": "media",
+                    "file": "media", "url": "address_field",
+                }.get(part)
+                if role:
+                    roles.add(role)
+        return {"kind": "json", "roles": sorted(roles)}
+    tags = sorted({
+        str(row.get("tag") or "").casefold()
+        for row in (raw.get("tags") or [])[:24] if isinstance(row, dict)
+        and str(row.get("tag") or "").casefold() in {
+            "iframe", "video", "source", "script", "a", "button", "select", "option"
+        }
+    })
+    player_markup = raw.get("player_markup") if isinstance(raw.get("player_markup"), dict) else {}
+    player_sources = 0
+    encoded_players = 0
+    for row in (player_markup.get("rows") or [])[:8]:
+        if not isinstance(row, dict):
+            continue
+        tag = str(row.get("tag") or "").casefold()
+        if tag not in {"iframe", "video", "source"}:
+            continue
+        kinds = row.get("value_kinds") if isinstance(row.get("value_kinds"), dict) else {}
+        for attribute in ("src", "data-src", "data-url", "data-player", "data-iframe"):
+            kind_name = str(kinds.get(attribute) or "").casefold()
+            if kind_name in {"absolute_url", "relative_url", "encoded_url",
+                             "inline_markup", "escaped_markup", "encoded_markup"}:
+                player_sources += 1
+                if kind_name in {"encoded_url", "encoded_markup", "escaped_markup"}:
+                    encoded_players += 1
+                break
+    return {
+        "kind": "html",
+        "tags": tags,
+        "hasPlayerSource": player_sources > 0,
+        "hasEncodedPlayer": encoded_players > 0,
+        "hasScriptResource": bool(raw.get("script_resources")),
+    }
+
+
 def _planner_result(result: dict[str, Any]) -> dict[str, Any]:
     evidence = result.get("evidence") if isinstance(result.get("evidence"), dict) else {}
     safe_evidence = {
@@ -799,6 +870,8 @@ def _planner_result(result: dict[str, Any]) -> dict[str, Any]:
                 "method": _clip_text(raw_observation.get("method"), 16).upper(),
                 "path_pattern": _clip_text(raw_observation.get("path_pattern"), 360),
                 "content_type": _clip_text(raw_observation.get("content_type"), 120).casefold(),
+                "source_shape": _sanitized_response_shape(raw_observation.get("response_structure")),
+                "source_challenge": str((raw_observation.get("http_observation") or {}).get("page_signal") or "").casefold() in {"challenge_markup", "captcha_markup"},
                 "proof_body_kind": _clip_text(raw_observation.get("proof_body_kind"), 24).casefold(),
                 "proof_body_fields": body_fields,
                 "response_hint_keys": hint_keys,
