@@ -44,6 +44,7 @@ assert.deepEqual(info,{
   settingsProfilesTested:2,syntheticTmdbFallbackCount:1,
   providerRequestCount:3,
   providerHttpOutcomeCounts:{twoXx:1,threeXx:0,fourXx:1,fiveXx:0,networkError:1},
+  providerNetworkFailureKinds:{dns:0,tls:0,timeout:0,connection:0,invalid_request:0,unknown:1},
   providerTwoXxContentTypes:{html:1,json:0,hls:0},
   providerRequestOutcomeAuthority:'diagnostic_only',
 });
@@ -64,6 +65,40 @@ assert(!JSON.stringify(info).includes('https://'));
 assert.equal(diagnosticSummary(null).providerRequestCount,0);
 assert.deepEqual(diagnosticSummary(null).providerHttpOutcomeCounts,
  {twoXx:0,threeXx:0,fourXx:0,fiveXx:0,networkError:0});
+assert.deepEqual(diagnosticSummary(null).providerNetworkFailureKinds,
+ {dns:0,tls:0,timeout:0,connection:0,invalid_request:0,unknown:0});
+// Actual provider worker emits sanitized error_code on non-HTTP fetch failures.
+// Classify into fixed diagnostic enums only. Network, WAF/HTTP and invalid
+// request are separate causal layers; no raw code, URL, host or secret leaks.
+const kinds=diagnosticSummary({
+ ok:true,stream_count:0,
+ network_observations:[
+  {status:200,infrastructure:false,content_type:'application/json'},
+  {status:403,infrastructure:false,error_code:'ENOTFOUND'},
+  {status:429,infrastructure:false,error_code:'UND_ERR_CONNECT_TIMEOUT'},
+  {status:null,infrastructure:false,error_code:'EAI_AGAIN',
+   url:'https://PRIVATE.example/?token=SECRET'},
+  {status:null,infrastructure:false,error_code:'ENOTFOUND'},
+  {status:null,infrastructure:false,error_code:'CERT_HAS_EXPIRED'},
+  {status:null,infrastructure:false,error_code:'UND_ERR_CONNECT_TIMEOUT'},
+  {status:null,infrastructure:false,error_code:'ETIMEDOUT'},
+  {status:null,infrastructure:false,error_code:'ECONNRESET'},
+  {status:null,infrastructure:false,error_code:'NUVIO_INVALID_REQUEST_ARGUMENT'},
+  {status:null,infrastructure:false,error_code:'https://PRIVATE.example/?token=SECRET'},
+  {status:null,infrastructure:true,error_code:'EAI_AGAIN'},
+ ],
+});
+assert.deepEqual(kinds.providerHttpOutcomeCounts,
+ {twoXx:1,threeXx:0,fourXx:2,fiveXx:0,networkError:8});
+assert.deepEqual(kinds.providerNetworkFailureKinds,
+ {dns:2,tls:1,timeout:2,connection:1,invalid_request:1,unknown:1});
+assert.deepEqual(Object.keys(kinds.providerNetworkFailureKinds).sort(),
+ ['connection','dns','invalid_request','timeout','tls','unknown'].sort());
+for(const secret of ['PRIVATE','SECRET','https://','token=','ENOTFOUND',
+ 'CERT_HAS_EXPIRED','UND_ERR_CONNECT_TIMEOUT']){
+ assert(!JSON.stringify(kinds).includes(secret),'raw network error leaked: '+secret);
+}
+assert.equal(kinds.providerRequestOutcomeAuthority,'diagnostic_only');
 console.log('Native enriched vs minimal Node context diagnostic contract passed');
 
 const fs=require('node:fs');
