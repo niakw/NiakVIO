@@ -60,8 +60,14 @@ def validate_request(data: dict[str, Any]) -> list[dict[str, Any]]:
         # fill a specifically validated, still-missing diagnostic stage.
         # It never authorizes film identity, provider mutation or playback.
         expected = row.get("expectedNativeReaderStage")
-        require(expected is None or expected == "hls_ready_identity_unverified",
-                "invalid stage reclassification request")
+        # A distinct exact-source diagnostic-only reader READY stage can be
+        # recovered from an already ingested run after the ingestion contract
+        # learned to preserve READY+video+selected Media3 audio with an
+        # unverified terminal media transport. Neither stage certifies content.
+        require(expected is None or expected in {
+                    "hls_ready_identity_unverified",
+                    "player_ready_transport_unverified",
+                }, "invalid stage reclassification request")
     return rows
 
 
