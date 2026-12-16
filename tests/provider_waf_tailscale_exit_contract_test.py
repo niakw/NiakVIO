@@ -125,6 +125,29 @@ assert wf.count("verify_waf_exit_route.py baseline") == 1
 
 print("Tailscale residential WAF workflow contract passed")
 
+# The GitHub OIDC claims log is advisory. Intermittent GitHub-hosted 503s
+# must never abort 10-provider WAF cohorts before independent HTTP/OkHttp
+# probes. Authentication and actual residential egress remain mandatory:
+# do not simulate verified exit or turn claims inspection into authority.
+oidc=wf.split("- name: Inspect bounded GitHub OIDC claims",1)[1].split(
+    "- name: Record nonauthoritative OIDC claims inspection outage",1)[0]
+assert "id: github_oidc_observation" in oidc
+assert "continue-on-error: true" in oidc
+assert "timeout-minutes: 2" in oidc
+assert "--retry 3 --retry-all-errors --retry-delay 2 --max-time 10" in oidc
+assert "ACTIONS_ID_TOKEN_REQUEST_TOKEN" in oidc
+assert "FIELD_WAF_GITHUB_OIDC_DIAGNOSTIC status=unavailable" in wf
+assert "steps.github_oidc_observation.outcome == 'failure'" in wf
+assert "residential_attestation=false independent_tailscale_gate=unchanged" in wf
+assert wf.index("Record nonauthoritative OIDC claims inspection outage") < wf.index(
+    "Reprobe persisted WAF lanes on GitHub-hosted network"
+)
+assert "steps.tailscale_connect.outcome == 'success'" in wf
+assert "steps.select_residential_exit.outcome == 'success'" in wf
+assert "verify_waf_exit_route.py verify" in wf
+assert "NIAKVIO_RESIDENTIAL_EXIT_ACTIVE=1" in wf
+assert "if: ${{ steps.select_residential_exit.outcome == 'success' && env.NIAKVIO_RESIDENTIAL_EXIT_ACTIVE == '1' }}" in wf
+
 assert wf.count("--network-report provider-v3-quick-yield.json") == 2
 
 # WAF/Tailscale is now its own explicit transport lane. Full/sharded census
