@@ -4,7 +4,10 @@ const assert = require('node:assert/strict');
 const childProcess = require('node:child_process');
 const { EventEmitter } = require('node:events');
 const { PassThrough } = require('node:stream');
-const { decodeVideoSample } = require('../scripts/media_sample_decode.cjs');
+const { decodeVideoSample, planMp4Tail, buildMp4Prefix } = require('../scripts/media_sample_decode.cjs');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 
 const PRIVATE = 'PRIVATE_FRAME_COOKIE_URL_BODY';
 
@@ -19,6 +22,40 @@ function synthetic(format) {
   assert.equal(generated.status, 0, 'generate real synthetic video');
   assert.ok(generated.stdout.length > 188);
   return generated.stdout;
+}
+
+async function tailMoovControl() {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mp4-tail-control-'));
+  try {
+    const file=path.join(dir,'source.mp4');
+    const generated=childProcess.spawnSync('ffmpeg',[
+      '-hide_banner','-loglevel','error','-y','-f','lavfi','-i','testsrc2=size=640x360:rate=30',
+      '-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t','5',
+      '-c:v','libx264','-preset','ultrafast','-crf','12','-c:a','aac','-threads','1',file,
+    ],{timeout:15000,maxBuffer:65536});
+    assert.equal(generated.status,0,'generate real non-faststart MP4');
+    const full=fs.readFileSync(file),prefix=full.subarray(0,524288);
+    const response=(body,start)=>({body,status:206,contentRange:'bytes '+start+'-'+(start+body.length-1)+'/'+full.length,etag:'"owned"',finalUrl:'https://fixture.example.test/owned.mp4'});
+    const head=response(prefix,0),plan=planMp4Tail(head);assert.ok(plan);
+    const tail=response(full.subarray(plan.start),plan.start),rebuilt=buildMp4Prefix(head,tail);
+    assert.ok(rebuilt&&rebuilt.length<=1024*1024);
+    assert.equal((await decodeVideoSample(prefix)).outcome,'failed');
+    assert.equal((await decodeVideoSample(rebuilt)).outcome,'decoded');
+    assert.ok(rebuilt.subarray(plan.mdatStart+tail.body.length).equals(prefix.subarray(plan.mdatStart)));
+    for(const bad of [{...tail,etag:'"changed"'},{...tail,status:200},{...tail,finalUrl:'https://other.example.test/owned.mp4'},{...tail,contentRange:'bytes 0-5/6'},{...tail,body:tail.body.subarray(0,tail.body.length-1)},{...tail,contentEncoding:'gzip'}]){
+      assert.equal(buildMp4Prefix(head,bad),null);
+    }
+    assert.equal(planMp4Tail({...head,etag:'W/"weak"'}),null);
+    assert.equal(planMp4Tail({...head,etag:null}),null);
+    assert.equal(planMp4Tail({...head,contentRange:'bytes 10-524297/'+full.length}),null);
+    const badOffset=Buffer.from(tail.body),at=badOffset.indexOf('stco');
+    assert.ok(at>0);badOffset.writeUInt32BE(0,at+12);
+    assert.equal(buildMp4Prefix(head,{...tail,body:badOffset}),null);
+    const encrypted=Buffer.from(tail.body),entry=encrypted.indexOf('avc1');
+    assert.ok(entry>0);encrypted.write('encv',entry,'ascii');
+    assert.equal(buildMp4Prefix(head,{...tail,body:encrypted}),null);
+    console.log('MP4 tail index: real old-red/new-green decode, bounded exact ranges and 11 negative controls');
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 }
 
 async function withFake(run, test) {
@@ -48,6 +85,7 @@ async function withFake(run, test) {
       assert.equal(truncated.outcome, 'failed');
       assert.equal(truncated.framesDecoded, 0);
     }
+    await tailMoovControl();
     const garbage = await decodeVideoSample(Buffer.from(PRIVATE));
     assert.equal(garbage.outcome, 'failed');
     assert.equal(garbage.framesDecoded, 0);

@@ -26,7 +26,7 @@ const { safeHttpFacts } = require('./http_response_observation.cjs');
 const { safeReaderProbe } = require('./reader_user_agent_probe.cjs');
 const { safeAddressFields } = require('./address_reference.cjs');
 const { safeObservedMediaProbe } = require('./observed_media_probe.cjs');
-const { decodeVideoSample } = require('./media_sample_decode.cjs');
+const { decodeVideoSample, planMp4Tail, buildMp4Prefix } = require('./media_sample_decode.cjs');
 const { probeHealthHlsPath } = require('./hls_health_path.cjs');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -570,13 +570,13 @@ function cleanHeaders(input = {}, rangeBytes = 262143) {
   return headers;
 }
 
-async function fetchProbe(url, headers, timeoutMs, byteLimit) {
+async function fetchProbe(url, headers, timeoutMs, byteLimit, maxRedirects = Number(modeConfig.max_redirects || 5)) {
   const started = Date.now();
   const response = await guardedFetch(fetch, url, {
     method: 'GET',
     headers: cleanHeaders(headers, byteLimit - 1),
     signal: timeoutSignal(timeoutMs),
-  }, { maxRedirects: Number(modeConfig.max_redirects || 5) });
+  }, { maxRedirects });
   const body = await readLimited(response, byteLimit);
   return {
     ok: response.ok || response.status === 206,
@@ -584,6 +584,9 @@ async function fetchProbe(url, headers, timeoutMs, byteLimit) {
     contentType: response.headers.get('content-type') || '',
     contentLength: response.headers.get('content-length') || null,
     contentRange: response.headers.get('content-range') || null,
+    // Ephemeral representation validators; never copied to evidence.
+    etag: response.headers.get('etag') || null,
+    contentEncoding: response.headers.get('content-encoding') || null,
     finalUrl: response.url || url,
     body,
     latencyMs: Date.now() - started,
@@ -960,10 +963,37 @@ async function probeStream(stream, mode, fixture = null) {
       directSignatureVerified = true;
       payloadVerified = true;
       playbackVerified = true;
-      if (mode.verify_media_decode === true) mediaDecode = await decodeVideoSample(result.body);
+      let verifiedMp4Tail = null;
+      if (mode.verify_media_decode === true) {
+        mediaDecode = await decodeVideoSample(result.body);
+        // A non-faststart MP4 has its complete movie index after the media
+        // bytes. Only one exact, small, strong-validator range is allowed.
+        // No expanded decoder budget, no redirects and no fabricated payload.
+        const plan = kind === 'mp4' && mediaDecode.outcome === 'failed' ? planMp4Tail(result) : null;
+        if (plan) {
+          try {
+            const headers = Object.fromEntries(Object.entries(stream.headers || {}).filter(([name]) =>
+              !['range','if-range','accept-encoding'].includes(name.toLowerCase())));
+            const tail = await fetchProbe(result.finalUrl, {
+              ...headers, Range: `bytes=${plan.start}-${plan.end}`,
+              'If-Range': result.etag, 'Accept-Encoding': 'identity',
+            }, timeoutMs, plan.end - plan.start + 1, 0);
+            const reconstructed = buildMp4Prefix(result, tail);
+            if (reconstructed) {
+              verifiedMp4Tail = tail.body;
+              const retry = await decodeVideoSample(reconstructed);
+              if (retry.outcome === 'decoded') mediaDecode = retry;
+            }
+          } catch { /* Missing or inconsistent index remains unproven. */ }
+        }
+      }
       if (kind === 'mp4' && mode.inspect_direct_dimensions === true) {
         verifiedHeights.push(...parseMp4TrackHeights(result.body));
         mediaDurationSeconds = parseMp4MovieDurationSeconds(result.body);
+        if (verifiedMp4Tail) {
+          if (!verifiedHeights.length) verifiedHeights.push(...parseMp4TrackHeights(verifiedMp4Tail));
+          if (mediaDurationSeconds == null) mediaDurationSeconds = parseMp4MovieDurationSeconds(verifiedMp4Tail);
+        }
         if (!verifiedHeights.length || mediaDurationSeconds == null) {
           const total = contentRangeTotal(result.contentRange);
           if (Number.isFinite(total) && total > sampleBytes) {
