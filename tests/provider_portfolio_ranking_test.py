@@ -28,7 +28,11 @@ def b64(value: str) -> str:
     return base64.urlsafe_b64encode(value.encode()).decode().rstrip("=")
 
 
-def emit(log: list[str], client: str, fixture_slug: str, provider: str, title: str, duration_seconds: int) -> None:
+def emit(log: list[str], client: str, fixture_slug: str, provider: str, title: str, duration_seconds: int, *, source_tmdb_id: str | None = None) -> None:
+    identity_fields = (
+        f" identity_authority64={b64('provider-source-catalogue-id-v1')} identity_tmdb64={b64(source_tmdb_id)}"
+        if source_tmdb_id else ""
+    )
     log.append(
         "FIELD_NATIVE_RESULT "
         f"client={client} fixture={fixture_slug} provider64={b64(provider)} enabled=true duration_ms=2500 count=1"
@@ -37,7 +41,7 @@ def emit(log: list[str], client: str, fixture_slug: str, provider: str, title: s
         "FIELD_NATIVE_ROW "
         f"client={client} fixture={fixture_slug} provider64={b64(provider)} index=0 "
         f"host64={b64('media.example')} media_hint64={b64('master.m3u8')} "
-        f"title64={b64(title)} name64={b64(provider)} quality64={b64('1080p')} language64={b64('fr')} type64={b64('hls')}"
+        f"title64={b64(title)} name64={b64(provider)} quality64={b64('1080p')} language64={b64('fr')} type64={b64('hls')}{identity_fields}"
     )
     log.append(
         "FIELD_NATIVE_TRANSPORT "
@@ -55,9 +59,11 @@ with tempfile.TemporaryDirectory() as tmp:
         duration = int(fixture.get("expectedDurationMinutes") or 1) * 60
         for client in ("desktop", "mobile", "tv"):
             emit(lines, client, row["slug"], ACTIVE_PROVIDER, fixture["title"], duration)
-            # A high-response provider that serves unrelated content must never
-            # survive the portfolio selector just because its catalogue looks big.
-            emit(lines, client, row["slug"], "1shows", "Ben 10 Ultimate Alien", duration)
+            # Only a source-owned *catalogue ID* mismatch proves wrong content.
+            # A translated/incorrect title alone must never convict a provider.
+            wrong_tmdb = str(int(fixture["tmdbId"]) + 100000) if fixture.get("tmdbId") else None
+            emit(lines, client, row["slug"], "1shows", "Ben 10 Ultimate Alien", duration,
+                 source_tmdb_id=wrong_tmdb)
             # A provider with correct content but a native runtime defect is a
             # repair target, not an unsafe-content quarantine candidate.
             emit(lines, client, row["slug"], "runtime-flaky", fixture["title"], duration)
@@ -88,6 +94,18 @@ with tempfile.TemporaryDirectory() as tmp:
     assert providers["1shows"]["safetyEligible"] is False, providers["1shows"]
     assert providers["1shows"]["recommendation"] == "quarantine_unsafe", providers["1shows"]
     assert "1shows" not in data["selected"], data["selected"]
+
+    # A title is not a universal identifier. Even a completely different title
+    # is inconclusive unless a trusted source-owned ID contradicts the fixture.
+    title_only_probe = subprocess.run(
+        ["node", "-e", (
+            "const {compareCatalogueIdentity}=require('./scripts/canonical_media_identity.cjs');"
+            "const result=compareCatalogueIdentity({title:'Different work'},"
+            "{tmdbId:'157336',title:'Interstellar'});"
+            "if(result.status!=='unknown')process.exit(1);"
+        )], cwd=ROOT, text=True, capture_output=True, check=False,
+    )
+    assert title_only_probe.returncode == 0, title_only_probe.stderr
 
     flaky = providers["runtime-flaky"]
     assert flaky["identityContradictions"] == 0, flaky

@@ -94,7 +94,22 @@ for (const file of listFiles(inputDir)) {
     } else if (line.startsWith('FIELD_NATIVE_ROW ')) {
       streamRows.push({
         client: f.client || 'unknown', fixture: f.fixture || 'unknown', provider: decode(f.provider64), index: Number(f.index || 0),
-        stream: { title: decode(f.title64), name: decode(f.name64), quality: decode(f.quality64), language: decode(f.language64), type: decode(f.type64), url: `https://${decode(f.host64)}/${encodeURIComponent(decode(f.media_hint64))}` },
+        stream: {
+          title: decode(f.title64), name: decode(f.name64), quality: decode(f.quality64),
+          language: decode(f.language64), type: decode(f.type64),
+          url: `https://${decode(f.host64)}/${encodeURIComponent(decode(f.media_hint64))}`,
+          // Only source-authorized catalogue IDs may prove a wrong work.
+          // Unknown identity (including a translated title) is not contradiction.
+          niakvioIdentityAuthority: decode(f.identity_authority64),
+          niakvioIdentityTmdbId: decode(f.identity_tmdb64),
+          niakvioIdentityImdbId: decode(f.identity_imdb64),
+          niakvioIdentityTvdbId: decode(f.identity_tvdb64),
+          niakvioIdentityAnilistId: decode(f.identity_anilist64),
+          niakvioIdentityMalId: decode(f.identity_mal64),
+          niakvioIdentityMediaType: decode(f.identity_media_type64),
+          niakvioIdentitySeason: f.identity_season || '',
+          niakvioIdentityEpisode: f.identity_episode || '',
+        },
       });
     } else if (line.startsWith('FIELD_NATIVE_TRANSPORT ')) {
       const provider = decode(f.provider64);

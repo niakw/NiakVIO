@@ -1,3 +1,10 @@
+## 2026-12-17 — CORE Portfolio : restaurer le témoin d'identité sur IDs source
+
+- CORE Workflow Gate #50049785878 échouait car le scénario « 1shows » ne fournissait qu'un titre différent, devenu correctement insuffisant depuis le passage à l'identité canonique TMDB/IMDb. Ce test n'établissait plus une contradiction et refusait pourtant la sélection.
+- Le parseur de corpus natif accepte maintenant les champs optionnels `identity_authority64`, `identity_tmdb64`, `identity_imdb64`, etc. (ainsi que saison/épisode). Il ne fabrique aucune identité si le client ne la livre pas : absence de preuve = inconnu, pas contradiction.
+- Le test génère un ID TMDB source explicitement incompatible avec celui de la fixture ; il conserve donc la quarantaine pour le véritable mauvais média. Un contrôle négatif confirme qu'un titre divergent seul reste inconclusif. Aucune activation automatique, aucun changement de JS provider.
+- À confirmer sur les nouveaux contrôles CORE après publication ; 0 nouvelle réparation native démontrée par ce changement.
+
 ## 2026-12-17 — Transfert des négatifs réellement exécutés dans Repair parallèle
 
 - Campagne parallèle #50046709897 : les lots achevés produisent des tentatives Brain issues des JS publiés, mais aucune réparation acceptée ; les enfants qui atteignent un nouveau palier restent non publiables sans média terminal vérifié. La dernière version JS publiée reste la source, aucun digest historique ne sélectionne une version provider.
