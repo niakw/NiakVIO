@@ -520,6 +520,29 @@ function sourceOwnedNamedReaderRows(code,q){
  }
  return out.length>=2?out:[];
 }
+/* A template, player iframe, .mp4 filename and 200 HTML are not proof.
+   Every named-reader success needs a SECOND real media-response observation.
+   Probe only 16 KiB, retaining no body, signed URL or cookie in memory. */
+async function verifyNamedReaderTerminal(row){
+ var u=s(row&&row.url),ref=s(row&&row.referer)||c.baseUrl+"/";
+ if(!u||bad(u))return null;
+ var abort=new AbortController(),timer=setTimeout(function(){try{abort.abort()}catch(_e){}},c.timeoutMs);
+ try{
+  var headers=Object.assign({Accept:"application/vnd.apple.mpegurl,application/dash+xml,video/*,application/octet-stream,*/*;q=0.5",
+    Range:"bytes=0-16383"},hdr(ref,u));
+  var response=await g.fetch(u,{method:"GET",redirect:"follow",headers:headers,signal:abort.signal});
+  if(!response||!response.ok)return null;
+  var resultUrl=s(response.url||u),type=response.headers&&typeof response.headers.get==="function"?s(response.headers.get("content-type")):"";
+  var disposition=response.headers&&typeof response.headers.get==="function"?s(response.headers.get("content-disposition")):"";
+  if(bad(resultUrl)||/(?:text\/html|application\/(?:json|javascript))/i.test(type))return null;
+  if(mediaType(type))return{url:resultUrl,referer:ref,direct:true,proof:"observed-media-mime"};
+  if(mediaDisposition(disposition))return{url:resultUrl,referer:ref,direct:true,proof:"observed-media-disposition"};
+  var bytes=await prefixBytes(response,abort),signature=binaryProof(bytes);
+  if(signature)return{url:resultUrl,referer:ref,direct:true,proof:signature};
+  return null;
+ }catch(_e){return null}
+ finally{clearTimeout(timer);try{abort.abort()}catch(_e){}}
+}
 async function sourceOwnedNamedReaderRecovery(q){
  if(!c.scriptedRequestMining||q.mediaType!=="movie"||!Array.isArray(c.sourceReaderOrigins)||
     !c.sourceReaderOrigins.length)return[];
@@ -562,7 +585,9 @@ async function sourceOwnedNamedReaderRecovery(q){
      ordered[index]=[];
      for(var hi=0;hi<hits.length&&ordered[index].length<4;hi++){
       if(!hits[hi]||hits[hi].direct!==true||!hits[hi].proof)continue;
-      var row=Object.assign({},hits[hi],{readerLabel:reader.label});
+      var independentlyVerified=await verifyNamedReaderTerminal(hits[hi]);
+      if(!independentlyVerified)continue;
+      var row=Object.assign({},hits[hi],independentlyVerified,{readerLabel:reader.label});
       ordered[index].push(row);
       brainCausal("source_owned_named_reader_terminal");
      }
