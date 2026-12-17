@@ -100,6 +100,7 @@ const sandbox={
      '<div>player</div><video data-src="https://media.example/opaque-'+idx+'"></video>');
    return response(url,'text/html','<div>not ready</div>');
   }
+  if(url==='https://media.example/existing')return response(url,'video/mp4','',206);
   if(url.startsWith('https://media.example/opaque-'))return response(url,'video/mp4','',206);
   if(url==='https://media.example/false.m3u8')return response(url,'text/html',
     '<html>fake media resource</html>');
@@ -151,7 +152,34 @@ with tempfile.TemporaryDirectory() as folder:
     assert len(results["fake-extension"]["rows"]) == 1, results["fake-extension"]
     assert results["fake-extension"]["rows"][0]["name"] == "Current Reader Fixture - Russian"
     assert not any(row["url"].endswith("false.m3u8") for row in results["fake-extension"]["rows"])
+
+    # The previously successful native result used to return before the
+    # source-owned 18-reader fanout ran at all. The new Brain must retain it
+    # while independently discovering two more MIME-proven terminals.
+    existing = (
+        "module.exports={getStreams:async function(){return "
+        "[{name:'Original Native',url:'https://media.example/existing',"
+        "headers:{Referer:'https://legacy.example/'}}]}};"
+    )
+    native_path = root / "generated_with_native.cjs"
+    native_path.write_text(generator.apply(existing, cfg), encoding="utf-8")
+    native_run = subprocess.run(
+        ["node", str(runner_path), str(native_path), "native-plus-readers"],
+        cwd=ROOT, text=True, capture_output=True, timeout=60,
+    )
+    assert native_run.returncode == 0, (native_run.stdout, native_run.stderr)
+    combined = json.loads(native_run.stdout)
+    assert len(combined["rows"]) == 3, combined
+    assert {row["url"] for row in combined["rows"]} == {
+        "https://media.example/existing",
+        "https://media.example/opaque-2",
+        "https://media.example/opaque-16",
+    }, combined
+    assert combined["rows"][0]["name"] == "Original Native", combined
+    assert len([u for u in combined["calls"] if "/embed/movie/" in u and "reader" in u]) == 16, combined
+    assert len([u for u in combined["calls"] if "/embed/imdb/" in u and "reader" in u]) == 2, combined
 print("FIELD_BRAIN_NAMED_SOURCE_FANOUT declared=18 executed=18 "
       "terminal_mime_proven=2 imdb_scoped=true no_imdb_skipped=2 "
       "foreign_scripts_blocked=true challenge_blocked=true "
+       "native_plus_named=3 native_preserved=true "
       "remote_js_executed=false live_media=false native_playback=false publication=false")
