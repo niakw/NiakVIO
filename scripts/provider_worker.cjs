@@ -928,6 +928,11 @@ function installPolyfills(context = {}) {
             || observation.http_observation?.page_signal === 'captcha_markup'
               ? 'generic' : ''
           );
+          // Preserve the challenge classifier at the same consumed-byte
+          // boundary. A response with HTTP 200 may still be a verification
+          // interstitial; HTTP success alone must not qualify source/player
+          // evidence in the Brain's planner.
+          observation.response_challenge_kind = responseChallenge;
           const hints = quarantineChallengeVariantHints(
             extractResponseVariantHints(value, { baseUrl: response.url || rawRequestUrl }),
             responseChallenge,
