@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from brain_source_frontier import frontier_for, load_frontiers, consume_explicit_source_report  # noqa: E402
 from brain_repair_runtime import _plan_snapshot, _planner_result_with_source_frontier  # noqa: E402
 from adaptive_runtime.runtime_repair import _same_run_source_first_profile  # noqa: E402
+from adaptive_runtime import brain_repair_runtime as adaptive_brain  # noqa: E402
 
 SHA = "a" * 40
 RUN = "49931396802"
@@ -127,6 +128,72 @@ with tempfile.TemporaryDirectory() as td:
         )
         assert correct["sourceProofFrontier"] == front, correct
         assert altered["sourceProofFrontier"] == front, altered
+    # Production Deep executes the ADAPTIVE transport (not the canonical
+    # base call tested above). Historically this wrapper silently stripped
+    # Fast's live source prior in BOTH initial and successor plans, so all 36
+    # providers selected Deep-only profiles and Fast evidence never shaped
+    # the actual generation. Exercise the exact wrapper and then real Node.
+    with patch.dict(os.environ, {
+        "NUVIO_BRAIN_SOURCE_PROOF_REPORT": str(path),
+        "GITHUB_RUN_ID": RUN,
+    }), tempfile.TemporaryDirectory() as stage_dir:
+        registry = Path(stage_dir) / "candidates.json"
+        current = {
+            "key": "published:family-probe",
+            "canonical_id": PROVIDER, "upstream_id": PROVIDER,
+            "sha256": "c" * 64, "published_exact_bytes": True,
+            "metadata": {"supportedTypes": ["movie"]},
+        }
+        registry.write_text(json.dumps({"candidates": [current]}), encoding="utf-8")
+        evidence = {
+            "key": current["key"], "status": "no_streams",
+            "evidence": {"streams_playable": 0, "streams_returned": 0},
+            "tests": [{
+                "fixture": {"category": "movie"},
+                "status": "no_streams",
+                "failure_class": "content_lookup_completed_no_streams",
+                "network_observations": [],
+            }],
+        }
+        captured = []
+        def capture_adaptive(_payload, items):
+            captured.append(items)
+            return {
+                current["key"]: {
+                    "providerId": PROVIDER, "action": "probe-targeted-repair",
+                    "allowedProfiles": ["adaptive_runtime_recovery"],
+                }
+            }
+        adaptive_brain._BASE.PLANS.clear()
+        with patch.object(adaptive_brain, "_run_planner_batch", side_effect=capture_adaptive):
+            adapter_plans = adaptive_brain.update_plans(
+                registry, {"results": [evidence]}, "deep"
+            )
+            assert adapter_plans[current["key"]]["providerId"] == PROVIDER
+            successor = adaptive_brain.replan_observation(
+                current, evidence, plan_key=current["key"], mode="deep"
+            )
+            assert successor["providerId"] == PROVIDER
+        assert len(captured) == 2, captured
+        for items in captured:
+            scoped = items[0]["result"]["sourceProofFrontier"]
+            assert scoped == front and scoped["sameRun"] is True, items
+            assert "private" not in repr(items).lower(), items
+            assert "cookie" not in repr(items).lower(), items
+        # The real plan must choose a Fast-origin strategy, even if Deep
+        # itself observed no 2xx, and with a different current JS digest.
+        actual = subprocess.run(
+            ["node", "engine_v2/scripts/plan-repairs.mjs"],
+            cwd=ROOT, input=json.dumps({
+                "explorationChain": True, "items": captured[0],
+            }), text=True, capture_output=True, timeout=30,
+        )
+        assert actual.returncode == 0, actual.stderr
+        real = json.loads(actual.stdout)["plans"][current["key"]]
+        assert real["sameRunSourceOrigin"] == "fast-current-run", real
+        assert real["sameRunSourceProfileSelected"] is True, real
+        assert real["allowedProfiles"][0] == "proven_route_terminal_traversal_v1", real
+
     # Current JS is the only repair parent. No source SHA is used by this
     # pipeline; only the execution run and provider own the HTTP prior.
     assert load_frontiers(str(path), RUN) == {PROVIDER: front}
@@ -241,4 +308,4 @@ with tempfile.TemporaryDirectory() as td:
     load_frontiers.cache_clear()
     assert set(load_frontiers(str(path), RUN)) == {"different"}
 
-print("BRAIN_SAME_RUN_SOURCE_FRONTIER_OK role=detail/player/search current_js_only=true sha_selection=false current_run_scoped=true no_url_leak=true WAF_excluded=true no_content_identity_proof=true")
+print("BRAIN_SAME_RUN_SOURCE_FRONTIER_OK role=detail/player/search adaptive_transport_e2e=true fast_route_kept=true source_sha_selection=false current_js_only=true current_run_scoped=true no_url_leak=true WAF_excluded=true no_content_identity_proof=true")

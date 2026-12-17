@@ -180,7 +180,10 @@ def replan_observation(
     item = {
         "key": key,
         "candidate": _BASE._planner_candidate(candidate),
-        "result": _BASE._planner_result(result),
+        # The adaptive overlay is the ACTUAL Deep planner transport. Preserve
+        # the canonical Fast causal prior exactly as the base planner does;
+        # never let the wrapper silently strip sourceProofFrontier.
+        "result": _BASE._planner_result_with_source_frontier(result, candidate),
         "state": _BASE._public_state(candidate, key),
     }
     base_payload = _BASE._planner_base_payload(
@@ -224,13 +227,26 @@ def update_plans(registry_path: Path, report: dict[str, Any], mode: str, *, stag
         items.append({
             "key": plan_key,
             "candidate": planner_candidate,
-            "result": _BASE._planner_result(result),
+            "result": _BASE._planner_result_with_source_frontier(result, candidate),
             "state": _BASE._public_state(candidate, plan_key),
         })
     if not items:
         return _BASE.PLANS
 
     base_payload = _BASE._planner_base_payload(mode)
+    for item in items:
+        evidence = item.get("result") if isinstance(item.get("result"), dict) else {}
+        prior = evidence.get("sourceProofFrontier") if isinstance(evidence, dict) else {}
+        if isinstance(prior, dict) and prior.get("sameRun") is True:
+            roles = prior.get("roleCounts") if isinstance(prior.get("roleCounts"), dict) else {}
+            print(
+                "FIELD_BRAIN_ADAPTIVE_FAST_SOURCE_ATTACHED "
+                f"provider={str((item.get('candidate') or {}).get('canonical_id') or '')[:80]} "
+                f"roles={','.join(sorted(key for key in roles if key in {'search','detail','episode','player','source','api'})) or 'none'} "
+                f"scope={str(prior.get('sourceScope') or 'unknown')[:48]} "
+                "media_authority=false publication=false",
+                flush=True,
+            )
     # 24 keeps normal stdin payloads well below the failing ~500 KiB batch seen
     # in production while retaining efficient multi-provider planning.
     for start in range(0, len(items), 24):
