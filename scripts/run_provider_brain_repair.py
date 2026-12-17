@@ -1189,6 +1189,7 @@ def select_targets(
     shard_index: int,
     architecture_force: bool = False,
     source_qualified: set[str] | None = None,
+    current_audit_ids: set[str] | None = None,
 ) -> tuple[list[str], list[str], dict[str, dict[str, Any]]]:
     payload = status_payload()
     rows = status_rows(payload)
@@ -1197,10 +1198,20 @@ def select_targets(
     if requested and architecture_force:
         allowed |= current_dynamic_completeness_queue(payload)
     if requested and source_qualified:
-        # Only current still-symptomatic source/terminal buckets may enter.
-        # Never turn a WAF, harness mismatch or historical FULL OK into provider mutation.
+        # Real positive provider HTTP routes supply causal hypotheses, not
+        # media acceptance. They are never required to choose the current JS.
         allowed |= {
             provider for provider in source_qualified & requested
+            if str((rows.get(provider) or {}).get("status") or "").upper()
+            in {"NO PROOF", "CHAIN REACHED", "ROUTE PROVEN"}
+        }
+    if requested and current_audit_ids:
+        # A first-pass audit MUST run the latest current JS even when Fast
+        # found no reusable route. Otherwise NO PROOF providers are skipped
+        # precisely when the Brain's source discovery is most needed.
+        # This is scoped to the explicit, fresh batch's membership only.
+        allowed |= {
+            provider for provider in current_audit_ids & requested
             if str((rows.get(provider) or {}).get("status") or "").upper()
             in {"NO PROOF", "CHAIN REACHED", "ROUTE PROVEN"}
         }
@@ -1806,14 +1817,16 @@ def pack_explicit_small_causal_cohort(
     max_waves: int,
     strict_wave_cap: bool,
     batch_size: int,
+    focused_audit: bool = False,
 ) -> dict[str, Any]:
     """Pack a tiny *explicit* diagnostic cohort before its causal replay wave.
 
     Default family scouting remains one untrusted oracle at a time for large
     portfolio runs. In a user-selected two-wave cohort, spending wave 2 on
     another fresh sibling would strand the wave-1 generated/executed child.
-    Run up to 4 explicitly selected providers independently in wave 1; reserve
-    the existing second wave for their source-pinned, single-hop successor.
+    Run up to 4 explicitly selected providers independently in wave 1,
+    or up to 5 in explicitly requested audit-fast mode; reserve the second
+    wave only for a provider with a new causal continuation.
     Never infer transferable family trust or grant publication authority.
     """
     members = list(dict.fromkeys(cid(v) for v in remaining if cid(v)))
@@ -1822,7 +1835,7 @@ def pack_explicit_small_causal_cohort(
         not strict_wave_cap
         or wave != 1
         or max_waves < 2
-        or not 1 < len(members) <= min(4, batch_size)
+        or not 1 < len(members) <= min(5 if focused_audit else 4, batch_size)
         or set(members) != explicit
     ):
         return frontier
@@ -1842,6 +1855,33 @@ def pack_explicit_small_causal_cohort(
         "deferred": [],
         "explicitCohortPacked": True,
     }
+
+def focused_audit_followup(
+    remaining: list[str],
+    processed: set[str],
+    replay: set[str],
+    advisor: set[str],
+    evolved: set[str],
+    *,
+    enabled: bool,
+) -> tuple[list[str], set[str]]:
+    """Retest only new causal children in a bounded first-pass audit.
+
+    A source-observed but unproductive current JS still enters Learning, not
+    the same Deep generation again. Providers not yet executed MUST remain
+    pending; a proven player/terminal successor retains its bounded retest.
+    This changes scheduler cost, never promotion or playback proof.
+    """
+    if not enabled:
+        return list(remaining), set()
+    seen = {cid(p) for p in processed if cid(p)}
+    selected = {cid(p) for p in replay | advisor | evolved if cid(p)}
+    deferred = {
+        cid(p) for p in remaining
+        if cid(p) in seen and cid(p) not in selected
+    }
+    return [p for p in remaining if cid(p) not in deferred], deferred
+
 
 def pack_explicit_single_wave_cohort(
     frontier: dict[str, Any],
@@ -2777,6 +2817,10 @@ def main() -> int:
     parser.add_argument("--batch-size", type=int, default=48)
     parser.add_argument("--health-concurrency", type=int, default=0, help="0 = auto per packed batch (1..8)")
     parser.add_argument("--max-rounds-per-batch", type=int, default=3, help="Deep repair rounds per packed batch. Fast Repair sets 1; Learning/deep lanes keep the multi-round default.")
+    parser.add_argument("--focused-audit-followup", action="store_true",
+                        help="Audit Fast: execute all <=5 requested JS in wave 1; wave 2 only on new causal successor, otherwise Learning.")
+    parser.add_argument("--current-audit-cohort", action="store_true",
+                        help="Audit all explicitly requested current NO PROOF / CHAIN REACHED JS, including Fast zero-route cases. Requires exact current-run Fast report.")
     parser.add_argument("--include-environment", action="store_true", help="Include harness/environment-blocked cases in diagnostic staging; provider-code mutation still requires implementation evidence.")
     parser.add_argument("--shard-count", type=int, default=1)
     parser.add_argument("--shard-index", type=int, default=0)
@@ -2837,11 +2881,36 @@ def main() -> int:
     experience = load(EXPERIENCE, {})
 
     source_qualified = set()
+    current_audit_ids: set[str] = set()
+    if args.current_audit_cohort and not args.source_proof_report:
+        raise SystemExit("--current-audit-cohort requires a current-run Fast source report")
     if args.source_proof_report:
+        report_path = (
+            args.source_proof_report
+            if args.source_proof_report.is_absolute()
+            else ROOT / args.source_proof_report
+        )
         source_qualified = live_source_proof_providers(
-            args.source_proof_report if args.source_proof_report.is_absolute() else ROOT / args.source_proof_report,
+            report_path,
             run_id=str(os.environ.get("GITHUB_RUN_ID") or "").strip(),
         )
+        if args.current_audit_cohort:
+            receipt = load(report_path, {})
+            current_audit_ids = {
+                cid(row.get("providerId"))
+                for row in receipt.get("providers") or []
+                if isinstance(row, dict) and cid(row.get("providerId"))
+            }
+            requested_ids = {cid(value) for value in args.provider if cid(value)}
+            if not current_audit_ids or current_audit_ids != requested_ids:
+                raise SystemExit("current audit scope differs from the executed Fast batch")
+            print(
+                "FIELD_BRAIN_CURRENT_AUDIT_FULL_SCOPE "
+                f"requested={len(requested_ids)} route_positive={len(source_qualified)} "
+                f"route_unknown={len(current_audit_ids - source_qualified)} "
+                "latest_js=true repair_not_certification=true",
+                flush=True,
+            )
         print(
             "FIELD_BRAIN_LIVE_SOURCE_ADMISSION "
             f"qualified={len(source_qualified)} ids={','.join(sorted(source_qualified)) or 'none'} "
@@ -2855,6 +2924,7 @@ def main() -> int:
         shard_index=shard_index,
         architecture_force=args.architecture_force,
         source_qualified=source_qualified,
+        current_audit_ids=current_audit_ids,
     )
     advisor_hypotheses = advisor_wave_budget(selected)
     if args.strict_wave_cap:
@@ -2983,6 +3053,7 @@ def main() -> int:
                 max_waves=waves,
                 strict_wave_cap=bool(args.strict_wave_cap),
                 batch_size=batch_size,
+                focused_audit=bool(args.focused_audit_followup),
             )
             frontier = pack_explicit_single_wave_cohort(
                 frontier, remaining, args.provider,
@@ -3368,6 +3439,30 @@ def main() -> int:
                     and provider not in all_harness_differential
                 )
             ]
+            if args.focused_audit_followup and wave == 1 and args.strict_wave_cap:
+                remaining, focused_deferred = focused_audit_followup(
+                    remaining,
+                    processed_providers,
+                    sandbox_exploration_priority,
+                    advisor_rotation_this_wave,
+                    {
+                        provider for row in batch_reports
+                        for provider in row.get("evolvedStrategyRotationPending") or []
+                        if cid(provider)
+                    },
+                    enabled=True,
+                )
+                if focused_deferred:
+                    deferred_this_wave.update(focused_deferred)
+                    all_deferred.update(focused_deferred)
+                    print(
+                        "FIELD_PROVIDER_BRAIN_FOCUSED_AUDIT_FOLLOWUP "
+                        f"first_pass_executed={len(set(wave_input) & processed_providers)} "
+                        f"causal_successors={len(set(remaining) & processed_providers)} "
+                        f"direct_to_learning={len(focused_deferred)} "
+                        "unchanged_current_js_not_replayed=true publication=false",
+                        flush=True,
+                    )
             advisor_rotation_priority = set(advisor_rotation_this_wave)
             evolved_rotation_priority = {
                 provider

@@ -69,6 +69,15 @@ with tempfile.TemporaryDirectory() as td:
             ["good"],include_environment=False,shard_count=1,shard_index=0
         )
         assert targets==[] and not blocked,(targets,blocked)
+        # One fresh Fast audit can contain real zero-route NO PROOF rows.
+        # Execute each CURRENT JS independently; do not make route proof a
+        # condition for source discovery, and never pull in HARNESS cases.
+        targets,blocked,_=brain.select_targets(
+            ["good","other","waf"],include_environment=False,
+            shard_count=1,shard_index=0,source_qualified={"good"},
+            current_audit_ids={"good","other","waf"},
+        )
+        assert targets==["good","other"] and not blocked,(targets,blocked)
 # The final plan can differ from the generated child's snapshot after retest.
 # Diagnostics must keep source-first causal attribution per exact attempt.
 receipt_rows = brain.sanitized_brain_attempts({"rounds": [{

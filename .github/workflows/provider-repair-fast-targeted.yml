@@ -101,7 +101,9 @@ jobs:
     needs: plan
     strategy:
       fail-fast: false
-      max-parallel: 4
+      # Six isolated runners; each source probe uses at most three workers.
+      # This keeps aggregate provider-probe concurrency bounded at 18.
+      max-parallel: 6
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -148,8 +150,8 @@ jobs:
           # are actually re-executed live instead of being discarded a second time.
           python scripts/run_provider_repair_fast_targeted_v20.py \
             --skip-file automation/provider-repair-planner-authorized-skip.json \
-            --attempts 3 \
-            --workers 4 \
+            --attempts 2 \
+            --workers 3 \
             --timeout 55 \
             "${args[@]}"
 
@@ -319,8 +321,9 @@ jobs:
           done
           python scripts/run_provider_brain_repair.py \
             --source-proof-report automation/provider-repair-fast-targeted.json \
-            --waves 2 --strict-wave-cap --batch-size 5 \
-            --health-concurrency 4 --max-rounds-per-batch 1 \
+            --current-audit-cohort \
+            --waves 2 --strict-wave-cap --focused-audit-followup --batch-size 5 \
+            --health-concurrency 3 --max-rounds-per-batch 1 \
             --time-budget-seconds 660 --min-start-batch-seconds 120 \
             --output automation/provider-brain-audit-44-wave.json \
             "${args[@]}"

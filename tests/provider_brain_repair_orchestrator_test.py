@@ -401,6 +401,51 @@ with tempfile.TemporaryDirectory() as tmp:
             assert rejected is baseline,(changes,rejected)
 
 
+        # The 44-provider audit must cover each five-provider chunk in wave 1,
+        # then spend the second wave ONLY on the generated causal successor.
+        # A recorded HTTP route is not permission to repeat a nonprogressing
+        # whole batch, nor evidence of playable media.
+        five=["a","b","c","d","e"]
+        representative={
+            "providers":["a","d"],
+            "deferred":["b","c","e"],
+            "frontierFamilies":["search-a","terminal-d"],
+            "fanoutFamilies":[],
+            "pinnedFamilies":[],
+        }
+        baseline=mod.pack_explicit_small_causal_cohort(
+            representative,five,five,
+            wave=1,max_waves=2,strict_wave_cap=True,batch_size=5,
+        )
+        assert baseline is representative,baseline
+        fully_scanned=mod.pack_explicit_small_causal_cohort(
+            representative,five,five,
+            wave=1,max_waves=2,strict_wave_cap=True,batch_size=5,
+            focused_audit=True,
+        )
+        assert set(fully_scanned["providers"])==set(five),fully_scanned
+        assert fully_scanned["deferred"]==[],fully_scanned
+        # Only b reached an exact executable child. c has a genuinely new
+        # advisor strategy. d/e have no new causal work and go to Learning.
+        next_batch,deferred=mod.focused_audit_followup(
+            five,set(five),{"b"},{"c"},set(),enabled=True,
+        )
+        assert next_batch==["b","c"] and deferred=={"a","d","e"},(next_batch,deferred)
+        normal,deferred=mod.focused_audit_followup(
+            five,set(five),{"b"},{"c"},set(),enabled=False,
+        )
+        assert normal==five and deferred==set(),(normal,deferred)
+        # A wave interrupted before covering e must preserve that unvisited
+        # provider rather than fabricating a Learning failure.
+        interrupted,deferred=mod.focused_audit_followup(
+            five,{"a","b","c","d"},{"b"},set(),set(),enabled=True,
+        )
+        assert interrupted==["b","e"] and deferred=={"a","c","d"},(interrupted,deferred)
+        no_progress,deferred=mod.focused_audit_followup(
+            five,set(five),set(),set(),set(),enabled=True,
+        )
+        assert no_progress==[] and deferred==set(five),(no_progress,deferred)
+
         # Real #49509685019: a ten-provider, one-wave *explicit* Fast
         # cohort previously observed only seven because untrusted siblings
         # were omitted by the representative-only family frontier. Every

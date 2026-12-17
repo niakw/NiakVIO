@@ -111,7 +111,13 @@ assert set(audit_plan["selectedProviders"]).isdisjoint({
     row["provider"] for row in audit_plan["audit44"]["blockedAuditProviders"]
 })
 assert '--mode audit --limit 44 --batch-size 5' in batch
-assert 'max-parallel: 4' in batch
+assert 'max-parallel: 6' in batch
+assert '--attempts 2' in batch and '--workers 3' in batch
+assert '--focused-audit-followup' in batch
+assert '--current-audit-cohort' in batch
+assert 'FIELD_BRAIN_CURRENT_JS_RESTORED' in batch
+assert '--health-concurrency 3' in batch
+assert '--waves 2 --strict-wave-cap --focused-audit-followup' in batch
 assert 'Brain causal repair from this exact source-proof batch' in batch
 assert '--source-proof-report automation/provider-repair-fast-targeted.json' in batch
 assert 'automation/provider-brain-audit-44-wave.json' in batch
