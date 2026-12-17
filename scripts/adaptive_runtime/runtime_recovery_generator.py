@@ -648,11 +648,14 @@ async function verifyNamedReaderTerminal(row){
    brainCausal("source_owned_named_reader_manifest_segment_verified");
    return{url:resultUrl,referer:ref,direct:true,proof:terminal};
   }
-  if(mediaType(type))return{url:resultUrl,referer:ref,direct:true,proof:"observed-media-mime"};
-  if(mediaDisposition(disposition))return{url:resultUrl,referer:ref,direct:true,proof:"observed-media-disposition"};
-  var bytes=await prefixBytes(response,abort),signature=binaryProof(bytes);
-  if(signature)return{url:resultUrl,referer:ref,direct:true,proof:signature};
-  return null;
+  /* A server-declared video MIME, filename or HTTP 206 is not playable
+     authority by itself. A separate bounded byte prefix must identify an
+     actual container or transport payload, never HTML with video/mp4 headers.
+     HLS/DASH manifests were checked above, including the first segment. */
+  var bytes=await prefixBytes(response,abort);
+  if(!namedReaderSegmentBytes(bytes))return null;
+  var signature=binaryProof(bytes)||"observed-transport-prefix";
+  return{url:resultUrl,referer:ref,direct:true,proof:signature};
  }catch(_e){return null}
  finally{clearTimeout(timer);try{abort.abort()}catch(_e){}}
 }

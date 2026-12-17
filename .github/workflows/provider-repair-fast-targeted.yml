@@ -74,6 +74,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       selected: ${{ steps.plan.outputs.selected }}
+      one_off: ${{ steps.plan.outputs.one_off }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -95,7 +96,48 @@ jobs:
         id: plan
         shell: bash
         run: |
-          plan="$(python scripts/provider_parallel_sweep_plan_v1.py --mode audit --limit 44 --batch-size 5)"
+          # Only a commit that actually CHANGED the explicit trigger can start
+          # a live push cohort. A stale trigger committed long ago is inert.
+          one_off="$(python - <<'PY_SCOPE'
+          import json, os, subprocess
+          from pathlib import Path
+          changed=set(subprocess.check_output([
+              'git','diff-tree','--no-commit-id','--name-only','-r',os.environ['GITHUB_SHA']],
+              text=True).splitlines())
+          cfg=json.loads(Path('automation/provider-fast-trigger.json').read_text())
+          if (os.environ['GITHUB_EVENT_NAME'] != 'push'
+              or 'automation/provider-fast-trigger.json' not in changed
+              or cfg.get('mode') != 'terminal-family-current-census-closed-loop'):
+              print('false')
+              raise SystemExit(0)
+          plan=json.loads(Path('automation/provider-repair-batch-plan-latest.json').read_text())
+          state=json.loads(Path('automation/provider-census-status.json').read_text())
+          matches=[g for g in plan.get('groups', [])
+                   if g.get('repairScope')=='terminal-extraction'
+                   and g.get('runtimeFamilySignature')=='mixed_embed_resolver'
+                   and g.get('causalIssueSignature')=='network_zero_result'
+                   and g.get('evidenceDepthSignature')=='chain'
+                   and g.get('executionPolicy')=='batch-first']
+          if len(matches)!=1:
+              raise SystemExit('No unique current terminal-extraction family')
+          ids=matches[0].get('providers') or []
+          requested=cfg.get('explicitProviders') or []
+          if (not 1<=len(ids)<=5 or len(ids)!=len(set(ids))
+              or sorted(ids)!=sorted(requested)
+              or not set(ids)<=set(state.get('repairQueue') or [])
+              or str(plan.get('sourceRunId'))!=str(state.get('runId'))
+              or str(cfg.get('censusRunId'))!=str(state.get('runId'))):
+              raise SystemExit('Explicit live family does not match last census')
+          print('true')
+          PY_SCOPE
+          )"
+          echo "one_off=$one_off" >> "$GITHUB_OUTPUT"
+          if [ "$one_off" = 'true' ]; then
+            plan="$(python scripts/provider_parallel_sweep_plan_v1.py --mode trigger --limit 3 --batch-size 3)"
+            echo 'FIELD_BRAIN_CURRENT_TERMINAL_FAMILY source=census-current scope=3 publication=false'
+          else
+            plan="$(python scripts/provider_parallel_sweep_plan_v1.py --mode audit --limit 44 --batch-size 5)"
+          fi
           matrix="$(printf '%s' "$plan" | python -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["matrix"],separators=(",",":")))')"
           selected="$(printf '%s' "$plan" | python -c 'import json,sys; print(",".join(json.load(sys.stdin)["selectedProviders"]))')"
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
@@ -105,7 +147,7 @@ jobs:
   prove-wave:
     name: prove-${{ matrix.batch }}
     # Routine code pushes are offline checks only; do not start a live sweep.
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || needs.plan.outputs.one_off == 'true'
     needs: plan
     strategy:
       fail-fast: false
@@ -387,7 +429,7 @@ jobs:
           path: automation/provider-repair-fast-failure-receipt.json
 
       - name: Upload batch proof
-        if: ${{ always() && steps.scoped.outputs.fresh == 'true' }}
+        if: ${{ always() && steps.scoped.outputs.fresh == 'true' && github.event_name == 'workflow_dispatch' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: provider-repair-${{ matrix.batch }}-${{ github.run_id }}
@@ -402,6 +444,50 @@ jobs:
             automation/provider-anime-json-candidate-selection.json
             automation/provider-brain-audit-44-wave.json
             automation/provider-route-proof-lkg.json
+
+      # One-off family work only stores counters and IDs, never request URLs,
+      # media signatures, header/cookie bodies or raw LLM diagnostics.
+      - name: Persist sanitized current-family repair verdict
+        if: ${{ always() && needs.plan.outputs.one_off == 'true' }}
+        shell: bash
+        env:
+          BATCH_PROVIDERS: ${{ matrix.providers }}
+        run: |
+          python - <<'PY_VERDICT'
+          import json,os
+          from pathlib import Path
+          p=Path('automation/provider-brain-audit-44-wave.json')
+          result={'schemaVersion':1,'runId':os.environ.get('GITHUB_RUN_ID',''),
+                  'sourceSha':os.environ.get('GITHUB_SHA',''),
+                  'providers':sorted(set(os.environ['BATCH_PROVIDERS'].split())),
+                  'brainReportPresent':p.is_file(),
+                  'sourceReportPresent':Path('automation/provider-repair-fast-targeted.json').is_file(),
+                  'acceptedRepairCount':0,'nativePlaybackCertified':False,
+                  'proofAuthority':False,'publicationAuthority':False}
+          if p.is_file():
+              report=json.loads(p.read_text())
+              for name in ('selectedProviderCount','acceptedRepairCount',
+                           'executedProviderCount','generatedProgramCount','compiledProgramCount'):
+                  v=report.get(name)
+                  if type(v) is int and 0<=v<=10000:result[name]=v
+              for name in ('acceptedProgramCompiledProviders','sourceQualifiedProviders',
+                           'blockedProviders','remainingProviders'):
+                  v=report.get(name)
+                  if isinstance(v,list):result[name+'Count']=len(v)
+          Path('automation/brain-current-terminal-family-safe.json').write_text(
+              json.dumps(result,sort_keys=True,indent=2)+'\n')
+          print('FIELD_BRAIN_CURRENT_TERMINAL_FAMILY_VERDICT selected='+
+                str(result.get('selectedProviderCount',0))+' accepted='+
+                str(result['acceptedRepairCount'])+' publication=false native_decoded=false')
+          PY_VERDICT
+      - name: Upload safe one-off family receipt
+        if: ${{ always() && needs.plan.outputs.one_off == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: brain-current-terminal-family-${{ github.run_id }}
+          retention-days: 14
+          if-no-files-found: error
+          path: automation/brain-current-terminal-family-safe.json
 
   persist-route-proof-lkg:
     name: persist-route-proof-lkg

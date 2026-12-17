@@ -171,7 +171,16 @@ const sandbox={
    return response(url,'video/mp4',payload,206);
   }
   if(url==='https://media.example/existing')return response(url,'video/mp4','',206);
-  if(url.startsWith('https://media.example/opaque-'))return response(url,'video/mp4','',206);
+  if(url.startsWith('https://media.example/opaque-')){
+   if(mode==='bad-video-mime'||mode==='empty-video-mime'){
+    const idx=+(url.match(/opaque-(\d+)/)||[])[1];
+    if(idx===2)return response(url,'video/mp4',
+      mode==='bad-video-mime'?'<html>not an mp4</html>':'',206);
+   }
+   const payload=new Uint8Array(32);
+   payload.set([0,0,0,24,102,116,121,112],0);
+   return response(url,'video/mp4',payload,206);
+  }
   if(url==='https://media.example/false.m3u8')return response(url,'text/html',
     '<html>fake media resource</html>');
   if(url.includes('evil.example'))throw Error('foreign script must never load');
@@ -198,6 +207,7 @@ with tempfile.TemporaryDirectory() as folder:
     results = {}
     for mode in ("positive", "blocked-root", "unrelated-script", "no-imdb", "fake-extension",
                  "hls-ok", "hls-410", "dash-ok", "dash-410",
+                 "bad-video-mime", "empty-video-mime",
                  "dash-webm-ok", "dash-webm-410", "dash-webm-bad-init", "dense"):
         run = subprocess.run(
             ["node", str(runner_path), str(source_path), mode],
@@ -226,6 +236,11 @@ with tempfile.TemporaryDirectory() as folder:
     assert len(results["no-imdb"]["rows"]) == 1, results["no-imdb"]
     assert len(results["fake-extension"]["rows"]) == 1, results["fake-extension"]
     assert results["fake-extension"]["rows"][0]["name"] == "Current Reader Fixture - Russian"
+    for case in ("bad-video-mime", "empty-video-mime"):
+        fake = results[case]
+        assert len(fake["rows"]) == 1, (case, fake)
+        assert fake["rows"][0]["name"] == "Current Reader Fixture - Russian", (case, fake)
+        assert not any(row["url"].endswith("opaque-2") for row in fake["rows"]), (case, fake)
     assert not any(row["url"].endswith("false.m3u8") for row in results["fake-extension"]["rows"])
     for kind in ("hls", "dash"):
         ok, denied = results[kind + "-ok"], results[kind + "-410"]

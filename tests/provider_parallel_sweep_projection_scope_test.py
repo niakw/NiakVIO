@@ -83,6 +83,15 @@ for contract in ("provider_route_proof_lkg_test.py", "provider_repair_learn_hand
     assert batch.count(invocation) == 1, contract
     assert invocation in batch[:shared_end], contract
 assert "if: github.event_name == 'workflow_dispatch'" in batch[shared_end:reset]
+# An exact current-census trigger may run ONE family from a live push, but
+# ordinary code pushes remain offline and raw signed media stays unuploaded.
+assert "needs.plan.outputs.one_off == 'true'" in batch[shared_end:reset]
+assert "git','diff-tree','--no-commit-id','--name-only'" in batch[:shared_end]
+assert "terminal-family-current-census-closed-loop" in batch[:shared_end]
+assert "--mode trigger --limit 3 --batch-size 3" in batch[:shared_end]
+assert "FIELD_BRAIN_CURRENT_TERMINAL_FAMILY_VERDICT" in batch
+assert "github.event_name == 'workflow_dispatch' }}" in batch[upload:]
+assert "automation/brain-current-terminal-family-safe.json" in batch
 assert "needs: [plan, prove-wave]" in batch
 assert "group: niakvio-audit-44-source-frontier-${{ github.event_name }}" in batch
 assert "cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}" in batch
