@@ -204,6 +204,8 @@ assert "ensure_ascii=True" in brain_source
 assert "allow_nan=False" in brain_source
 assert 'encode("ascii")' in brain_source
 assert '"candidate": _planner_candidate(candidate)' in brain_source
-assert '"result": _planner_result(result)' in brain_source
+assert '"result": _planner_result_with_source_frontier(result, candidate)' in brain_source
+assert "def _planner_result_with_source_frontier(" in brain_source
+assert 'safe["sourceProofFrontier"] = frontier' in brain_source
 
 print("quick repair probe profile test passed")
