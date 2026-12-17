@@ -872,7 +872,11 @@ def _planner_result(result: dict[str, Any]) -> dict[str, Any]:
                 "path_pattern": _clip_text(raw_observation.get("path_pattern"), 360),
                 "content_type": _clip_text(raw_observation.get("content_type"), 120).casefold(),
                 "source_shape": _sanitized_response_shape(raw_observation.get("response_structure")),
-                "source_challenge": str((raw_observation.get("http_observation") or {}).get("page_signal") or "").casefold() in {"challenge_markup", "captcha_markup"},
+                "source_challenge": (
+                    str(raw_observation.get("response_challenge_kind") or "").casefold() in {"cloudflare", "generic"}
+                    or str((raw_observation.get("http_observation") or {}).get("page_signal") or "").casefold()
+                    in {"challenge_markup", "captcha_markup"}
+                ),
                 "proof_body_kind": _clip_text(raw_observation.get("proof_body_kind"), 24).casefold(),
                 "proof_body_fields": body_fields,
                 "response_hint_keys": hint_keys,
