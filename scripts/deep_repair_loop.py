@@ -74,6 +74,11 @@ _NETWORK_STAGE_ORDER = {
     "player": 4,
     "media": 5,
 }
+_OPTIONAL_NAMED_READER_CAUSAL_EVENTS = frozenset({
+    "source_owned_named_reader_candidates",
+    "source_owned_named_reader_attempted",
+    "source_owned_named_reader_terminal",
+})
 _BRAIN_CAUSAL_EVENT_FIELDS = {
     # Inert source evidence + attempted/proven HTTP media, no native decode.
     "source_owned_named_reader_candidates": ("sourceOwnedNamedReaderCandidatesCount", "sourceOwnedNamedReaderCandidatesDelta"),
@@ -222,7 +227,8 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
     ]
     brain_causal_counts = {
         summary_field: 0
-        for summary_field, _delta_field in _BRAIN_CAUSAL_EVENT_FIELDS.values()
+        for event, (summary_field, _delta_field) in _BRAIN_CAUSAL_EVENT_FIELDS.items()
+        if event not in _OPTIONAL_NAMED_READER_CAUSAL_EVENTS
     }
     for test in tests:
         events = test.get("brain_causal_events")
@@ -232,8 +238,14 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
             # A boolean or fractional event is not evidence that the Lego ran.
             raw_count = _strict_integer_telemetry(events.get(event))
             value = max(0, min(256, raw_count)) if raw_count is not None else 0
+            # The named-reader strategy is an opt-in causal observation.
+            # Do not silently add three new zero-valued fields to every
+            # historical provider's summary. Existing delta contracts are
+            # byte-stable when the capability was not exercised.
+            if event in _OPTIONAL_NAMED_READER_CAUSAL_EVENTS and value == 0:
+                continue
             brain_causal_counts[summary_field] = min(
-                256, brain_causal_counts[summary_field] + value
+                256, brain_causal_counts.get(summary_field, 0) + value
             )
 
     status_buckets = {"2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0, "network": 0}
@@ -518,7 +530,10 @@ def sanitized_network_execution_delta(
                 int(candidate.get(summary_field) or 0)
                 - int(parent.get(summary_field) or 0)
             )
-            for summary_field, delta_field in _BRAIN_CAUSAL_EVENT_FIELDS.values()
+            for event, (summary_field, delta_field) in _BRAIN_CAUSAL_EVENT_FIELDS.items()
+            if event not in _OPTIONAL_NAMED_READER_CAUSAL_EVENTS
+            or summary_field in candidate
+            or summary_field in parent
         },
         "parentDeepestStage": parent_deepest,
         "candidateDeepestStage": candidate_deepest,
