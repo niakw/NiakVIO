@@ -131,18 +131,35 @@ function extractResponseVariantHints(value, options = {}) {
     if (row) urls.set(row.key, row.host);
   }
 
-  const attr = /\b(?:href|src|data-src|data-url|data-link|data-player|data-embed)\s*=\s*(["'])([^"']{1,1600})\1/gi;
-  while ((match = attr.exec(text)) !== null && urls.size < 64) {
-    const around = text.slice(Math.max(0, match.index - 180), Math.min(text.length, attr.lastIndex + 180));
-    const row = candidate(match[2], base, PLAYER_CONTEXT.test(around));
-    if (row) urls.set(row.key, row.host);
+  // Only an actual player-bearing element may confer a reader candidate.
+  // The old attribute scan used nearby page words (including a global
+  // "Server 16" heading) and promoted ordinary /movies/* navigation anchors.
+  // That produced false "player" counts for catalogue pages.
+  const tags = /<(iframe|video|source|a|button|div|li|option)\b([^>]{0,8192})>/gi;
+  const attributes = /\b(href|src|data-src|data-url|data-link|data-player|data-embed)\s*=\s*(["'])([^"']{1,1600})\2/gi;
+  while ((match = tags.exec(text)) !== null && urls.size < 64) {
+    const tag = match[1].toLowerCase();
+    const element = match[2];
+    let attribute;
+    attributes.lastIndex = 0;
+    while ((attribute = attributes.exec(element)) !== null && urls.size < 64) {
+      const field = attribute[1].toLowerCase();
+      const embeddedElement = ['iframe', 'video', 'source'].includes(tag);
+      const explicitPlayerField = /^(?:data-player|data-embed|data-src|data-url)$/.test(field);
+      // A generic href cannot become a reader just because "Server"
+      // appears elsewhere in the HTML. Candidate's path/media check is
+      // authoritative unless the source element explicitly owns playback.
+      const trusted = embeddedElement || explicitPlayerField;
+      const row = candidate(attribute[3], base, trusted);
+      if (row) urls.set(row.key, row.host);
+    }
   }
 
+  // Free-floating absolute URLs must identify a player route or media asset.
+  // Context in an unrelated nearby description is not sufficient.
   const absolute = /https?:\\?\/\\?\/[^\s"'<>\\]{4,1600}/gi;
   while ((match = absolute.exec(text)) !== null && urls.size < 64) {
-    const around = text.slice(Math.max(0, match.index - 160), Math.min(text.length, absolute.lastIndex + 160));
-    if (!PLAYER_CONTEXT.test(around)) continue;
-    const row = candidate(match[0], base, true);
+    const row = candidate(match[0], base, false);
     if (row) urls.set(row.key, row.host);
   }
 
