@@ -57,8 +57,8 @@ permissions:
 # Routine pushes validate the offline plan/contracts only. A deliberate manual
 # run is required for the existing live diagnostic matrix; it is not publication.
 concurrency:
-  group: niakvio-audit-44-source-frontier
-  cancel-in-progress: true
+  group: niakvio-audit-44-source-frontier-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 env:
   NIAKVIO_ROUTE_PROOF_MAX_ATTEMPTS: "3"

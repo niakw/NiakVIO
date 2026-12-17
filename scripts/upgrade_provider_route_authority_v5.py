@@ -74,7 +74,8 @@ def patch_discover() -> bool:
 
 
 def patch_materialize() -> bool:
-    text = MATERIALIZE.read_text(encoding="utf-8")
+    original = MATERIALIZE.read_text(encoding="utf-8")
+    text = original
     if f"# {MARKER}" not in text:
         old = '''    routes: list[str] = []
     for value in [*(patch.get("learned_routes") or []), *(static_model.get("routes") or [])]:
@@ -115,6 +116,8 @@ def patch_materialize() -> bool:
         text = replace_once(text, old_return, new_return, "materialize-proof-version-model")
 
     text = text.replace('["title", "year", "mediaType"]', '["title", "mediaType"]')
+    if text == original:
+        return False
     MATERIALIZE.write_text(text, encoding="utf-8")
     return True
 
@@ -141,7 +144,8 @@ def patch_base() -> bool:
         "sourceRuntimeFamily": str(incoming_model.get("sourceRuntimeFamily") or "unknown"),'''
         text = replace_once(text, old, new, "provider-data-proof-version")
         changed = True
-    BASE.write_text(text, encoding="utf-8")
+    if changed:
+        BASE.write_text(text, encoding="utf-8")
     return changed
 
 
@@ -206,7 +210,8 @@ def patch_sequential() -> bool:
         text = replace_once(text, old_patch, new_patch, "sequential-filter-patch-recipe")
         changed = True
 
-    SEQUENTIAL.write_text(text, encoding="utf-8")
+    if changed:
+        SEQUENTIAL.write_text(text, encoding="utf-8")
     return changed
 
 

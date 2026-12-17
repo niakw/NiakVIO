@@ -64,6 +64,19 @@ def check_form_handoff_compatibility() -> None:
 before = git_surface()
 prepare_runtime()
 check_form_handoff_compatibility()
+# An already migrated checkout must neither report nor perform a rewrite.
+import upgrade_provider_route_authority_v5 as route_authority
+
+route_authority.validate()
+for patch, path in (
+    (route_authority.patch_discover, route_authority.DISCOVER),
+    (route_authority.patch_materialize, route_authority.MATERIALIZE),
+    (route_authority.patch_base, route_authority.BASE),
+    (route_authority.patch_sequential, route_authority.SEQUENTIAL),
+):
+    before_stat = path.stat()
+    assert patch() is False, f"obsolete migration still changes {path.name}"
+    assert path.stat().st_mtime_ns == before_stat.st_mtime_ns, path.name
 # The Fast runner calls this legacy migration chain, whereas normal
 # materialization does not. A green materialization gate alone cannot
 # establish that the actual Fast preparation path is executable.

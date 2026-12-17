@@ -84,6 +84,8 @@ for contract in ("provider_route_proof_lkg_test.py", "provider_repair_learn_hand
     assert invocation in batch[:shared_end], contract
 assert "if: github.event_name == 'workflow_dispatch'" in batch[shared_end:reset]
 assert "needs: [plan, prove-wave]" in batch
+assert "group: niakvio-audit-44-source-frontier-${{ github.event_name }}" in batch
+assert "cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}" in batch
 assert batch.count("python scripts/provider_parallel_sweep_plan_v1.py --mode audit --limit 44 --batch-size 5") == 1
 assert "Run guarded provider batch acceptance" in batch
 assert "Enforce batch acceptance result" in batch
