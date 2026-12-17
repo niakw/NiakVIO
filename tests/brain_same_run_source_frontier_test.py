@@ -13,7 +13,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from brain_source_frontier import frontier_for, load_frontiers, consume_explicit_source_report  # noqa: E402
-from brain_repair_runtime import _plan_snapshot  # noqa: E402
+from brain_repair_runtime import _plan_snapshot, _planner_result_with_source_frontier  # noqa: E402
 from adaptive_runtime.runtime_repair import _same_run_source_first_profile  # noqa: E402
 
 SHA = "a" * 40
@@ -35,6 +35,7 @@ BASE = {
     "executionSourceSha": SHA, "executionRunId": RUN,
     "providerCount": 1, "providers": [{
         "providerId": PROVIDER, "status": "proven", "routes": ["/detail/private"],
+        "source": {"kind": "niakvio-native-current", "sha256": "b" * 64},
         "routeData": [ROUTE], "tasks": [TASK],
     }],
 }
@@ -49,7 +50,12 @@ def plan(frontier: dict, *, status: str = "no_streams", observations=None) -> di
             "metadata": {"supportedTypes": ["movie"]},
         },
         "result": {
-            "status": status, "sourceProofFrontier": frontier,
+            "status": status, "sourceProofFrontier": {
+                **frontier,
+                "exactProviderArtifact": (
+                    frontier.get("sourceArtifactSha256") == "b" * 64
+                ),
+            },
             "evidence": {"streams_playable": 0, "streams_returned": 0},
             "tests": [{
                 "fixture": {"category": "movie"}, "status": status,
@@ -76,6 +82,7 @@ with tempfile.TemporaryDirectory() as td:
     assert list(good) == [PROVIDER], good
     front = good[PROVIDER]
     assert front["roleCounts"] == {"detail": 1}, front
+    assert front["sourceArtifactSha256"] == "b" * 64, front
     assert front["roleMediaTypes"] == {"detail": ["movie"]}, front
     assert front["identityVerified"] is False
     assert front["mediaVerified"] is False
@@ -118,8 +125,24 @@ with tempfile.TemporaryDirectory() as td:
     }):
         assert frontier_for(PROVIDER) == front
         assert frontier_for("another") == {}
+        correct = _planner_result_with_source_frontier(
+            {"status": "no_streams"}, {"canonical_id": PROVIDER, "sha256": "b" * 64}
+        )
+        assert correct["sourceProofFrontier"]["exactProviderArtifact"] is True, correct
+        altered = _planner_result_with_source_frontier(
+            {"status": "no_streams"}, {"canonical_id": PROVIDER, "sha256": "c" * 64}
+        )
+        assert altered["sourceProofFrontier"]["exactProviderArtifact"] is False, altered
     assert load_frontiers(str(path), "c" * 40, RUN) == {}
     assert load_frontiers(str(path), SHA, "49931396803") == {}
+
+    # Same GitHub execution with different provider source bytes must not
+    # claim exact-current-byte authority. Fast's pre-remat JS, historical LKG
+    # and Deep's post-remat candidate are different programs.
+    stale = dict(front, sourceArtifactSha256="c" * 64)
+    stale_plan = plan(stale)
+    assert stale_plan["sameRunSourceProfileSelected"] is False, stale_plan
+    assert stale_plan["allowedProfiles"][0] == "adaptive_runtime_recovery", stale_plan
 
     detail_plan = plan(front)
     assert detail_plan["failureClass"] == "player_gap", detail_plan
@@ -223,4 +246,4 @@ with tempfile.TemporaryDirectory() as td:
     load_frontiers.cache_clear()
     assert set(load_frontiers(str(path), SHA, RUN)) == {"different"}
 
-print("BRAIN_SAME_RUN_SOURCE_FRONTIER_OK role=detail/player/search source_sha_scoped=true no_url_leak=true WAF_excluded=true no_content_identity_proof=true")
+print("BRAIN_SAME_RUN_SOURCE_FRONTIER_OK role=detail/player/search source_sha_scoped=true provider_bytes_bound=true historical_lkg_excluded=true no_url_leak=true WAF_excluded=true no_content_identity_proof=true")

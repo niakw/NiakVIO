@@ -258,11 +258,62 @@ jobs:
           PY
           echo "fresh=true" >> "$GITHUB_OUTPUT"
 
+      # Fast deliberately materializes candidate JS, manifests and DATA in
+      # its workspace. Deep must not call these unaccepted candidate bytes
+      # "published-exact-current-bytes" or attribute Fast HTTP routes to them.
+      - name: Restore exact published parents before Brain
+        id: restored
+        if: ${{ always() && steps.scoped.outputs.fresh == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git restore --source=HEAD --worktree -- \
+            manifest.json vf/manifest.json no-anime/manifest.json vf-no-anime/manifest.json \
+            provider-overrides.json PROVENANCE.json provider-version-floors.json \
+            automation/provider-v3-static-knowledge.json \
+            providers/ scripts/ engine_v2/ tests/
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          manifest=json.loads(Path("manifest.json").read_text(encoding="utf-8"))
+          proof=json.loads(Path("automation/provider-repair-fast-targeted.json").read_text(encoding="utf-8"))
+          published={str(row.get("id") or "").casefold().replace("_","-"):row
+                     for row in manifest.get("scrapers") or [] if isinstance(row,dict)}
+          checked=0
+          mismatched=0
+          upstream=0
+          for row in proof.get("providers") or []:
+              source=row.get("source") if isinstance(row.get("source"),dict) else {}
+              if source.get("kind") != "niakvio-native-current":
+                  upstream+=1
+                  continue
+              provider=str(row.get("providerId") or "").casefold().replace("_","-")
+              entry=published.get(provider) or {}
+              filename=str(entry.get("filename") or "")
+              if not filename.startswith("providers/") or ".." in Path(filename).parts:
+                  raise SystemExit("missing published parent: "+provider)
+              path=Path(filename)
+              digest=hashlib.sha256(path.read_bytes()).hexdigest()
+              if source.get("path") != filename or source.get("sha256") != digest:
+                  # Retain this as non-executable, alternate-source prior.
+                  # The Brain checks the exact candidate SHA independently.
+                  mismatched+=1
+                  continue
+              checked+=1
+          print(
+              "FIELD_BRAIN_EXACT_PUBLISHED_PARENT_RESTORED "
+              f"native_source_sha_matched={checked} native_source_mismatched={mismatched} "
+              f"other_source_observations={upstream} "
+              "manifest_restored=true overrides_restored=true candidate_publication=false",
+              flush=True,
+          )
+          PY
+
       # A proved route is admission to Brain experimentation only.
       # Do not silently drop route-positive NO PROOF/CHAIN REACHED providers
       # merely because the historical census repairQueue contains only 12.
       - name: Brain causal repair from this exact source-proof batch
-        if: ${{ always() && steps.scoped.outputs.fresh == 'true' }}
+        if: ${{ always() && steps.scoped.outputs.fresh == 'true' && steps.restored.outcome == 'success' }}
         id: source_brain
         continue-on-error: true
         shell: bash
@@ -352,7 +403,6 @@ jobs:
             automation/provider-anime-json-candidate-selection.json
             automation/provider-brain-audit-44-wave.json
             automation/provider-route-proof-lkg.json
-            provider-v3-quick-yield.json
 
   persist-route-proof-lkg:
     name: persist-route-proof-lkg

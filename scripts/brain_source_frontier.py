@@ -94,7 +94,16 @@ def load_frontiers(report_path: str, source_sha: str, run_id: str) -> dict[str, 
             type(task.get("streamCount")) is int and task["streamCount"] > 0
             for task in good
         )
+        # Repo SHA pins the execution, not the individual provider JS bytes.
+        # Fast may run a source before materialization, or an upstream/LKG
+        # alternate, while Deep stages a different program under the same run.
+        # Preserve its digest so the Brain can refuse false same-byte authority.
+        source = row.get("source") if isinstance(row.get("source"), dict) else {}
+        source_digest = str(source.get("sha256") or "").strip().casefold()
+        if not re.fullmatch(r"[a-f0-9]{64}", source_digest):
+            source_digest = ""
         frontiers[provider_id] = {
+            "sourceArtifactSha256": source_digest,
             "sameRun": True,
             "sourceShaBound": True,
             "providerResponseObserved": True,

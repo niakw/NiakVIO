@@ -932,7 +932,19 @@ def _planner_result_with_source_frontier(result: dict[str, Any], candidate: dict
     provider = candidate.get("canonical_id") or candidate.get("upstream_id")
     frontier = _live_source_frontier_for(provider)
     if frontier:
-        safe["sourceProofFrontier"] = frontier
+        # Distinguish source SHA (Git checkout) from the exact program bytes.
+        # Fast's pre-materialization proof or an LKG source must not silently
+        # gain authority over a different published/staged parent program.
+        candidate_digest = str(candidate.get("sha256") or "").strip().casefold()
+        evidence_digest = str(frontier.get("sourceArtifactSha256") or "").strip().casefold()
+        exact = bool(
+            re.fullmatch(r"[a-f0-9]{64}", candidate_digest)
+            and candidate_digest == evidence_digest
+        )
+        safe["sourceProofFrontier"] = {
+            **frontier,
+            "exactProviderArtifact": exact,
+        }
     return safe
 
 
@@ -2027,6 +2039,7 @@ def _execute_planner(
                     "FIELD_BRAIN_SOURCE_STRATEGY_BINDING "
                     f"provider={str(row.get('providerId') or '')[:80]} "
                     f"fast_input={str(bool(roles)).lower()} "
+                    f"fast_exact={str(isinstance(prior, dict) and prior.get('exactProviderArtifact') is True).lower()} "
                     f"origin={str(row.get('sameRunSourceOrigin') or 'none')[:32]} "
                     f"profile={str(row.get('sameRunSourceProfile') or 'none')[:80]} "
                     f"selected={str(row.get('sameRunSourceProfileSelected') is True).lower()} "
