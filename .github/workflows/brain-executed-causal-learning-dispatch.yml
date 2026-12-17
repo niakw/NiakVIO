@@ -1,0 +1,88 @@
+name: BRAIN - Executed Player Causal Learning Dispatch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/brain-executed-causal-learning-dispatch.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+# One source-qualified experimental handoff, never the whole 40/98-provider
+# sweep; do not cancel a running native or Learning worker on unrelated pushes.
+concurrency:
+  group: niakvio-executed-player-causal-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch-source-owned-next-strategies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Validate memory and real current published JS before dispatch
+        id: scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tests/workflow_security_policy_test.py
+          python tests/parallel_repair_causal_handoff_test.py
+          python tests/brain_executed_causal_dispatch_test.py
+          python - <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from export_retest_brain_evidence import current_sha256
+          registry=json.loads(Path("automation/provider-repair-learn-handoff-v1.json").read_text(encoding="utf-8"))
+          census=json.loads(Path("automation/provider-census-status.json").read_text(encoding="utf-8"))
+          plan=json.loads(Path("automation/provider-repair-batch-plan-latest.json").read_text(encoding="utf-8"))
+          if str(plan.get("sourceRunId") or "")!=str(census.get("runId") or "") or str(plan.get("sourceTriggerSha") or "")!=str(census.get("triggerSha") or ""):
+              raise SystemExit("current census/plan source mismatch")
+          groups={
+              "external_player_script_request_bootstrap_v1":["hexa","fsharetv","hianime"],
+              "document_request_contract_mining_v2":["flixer","moviebite","neonflix","vidlink","shuttletv"],
+          }
+          eligible=set()
+          for key in ("repairQueue","environmentQueue","authorityRediscoveryQueue"):
+              eligible.update(str(x or "").strip().lower() for x in census.get(key) or [])
+          eligible.update(str(x or "").strip().lower() for x in plan.get("dynamicVariantProviders") or [])
+          blocked=set(str(x or "").strip().lower() for x in census.get("lifecycleDisabledQueue") or [])
+          for profile,ids in groups.items():
+              for provider in ids:
+                  row=(registry.get("providers") or {}).get(provider) or {}
+                  actual=current_sha256(Path.cwd(),provider)
+                  if (provider not in eligible or provider in blocked
+                          or row.get("owner")!="LEARN" or row.get("status")!="pending"
+                          or row.get("preferredProfile")!=profile
+                          or row.get("lastRepairRunId")!="50046709897"
+                          or not actual or row.get("sourceProviderArtifactSha256")!=actual):
+                      raise SystemExit("unqualified current-Byte causal successor: "+provider)
+              print("FIELD_BRAIN_CAUSAL_LEARNING_ADMITTED profile="+profile+
+                    " providers="+",".join(ids)+" source=executed-current-operator"
+                    " publication=false",flush=True)
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as out:
+              out.write("external="+",".join(groups["external_player_script_request_bootstrap_v1"])+"\n")
+              out.write("document="+",".join(groups["document_request_contract_mining_v2"])+"\n")
+          PY
+      - name: Dispatch two bounded source-executed causal Learning families
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXTERNAL: ${{ steps.scope.outputs.external }}
+          DOCUMENT: ${{ steps.scope.outputs.document }}
+        run: |
+          set -euo pipefail
+          for cohort in "$EXTERNAL" "$DOCUMENT"; do
+            [ -n "$cohort" ] || exit 1
+            gh workflow run brain-learning-lab.yml --repo "$GITHUB_REPOSITORY" --ref main \
+              -f target_providers="$cohort" \
+              -f slot_remaining_minutes=25 -f slot_phase=1 \
+              -f architecture_force=false -f publish_proposal=false
+            echo "FIELD_BRAIN_EXECUTED_CAUSAL_LEARNING_DISPATCH providers=$cohort publication=false native_certified=false"
+          done
