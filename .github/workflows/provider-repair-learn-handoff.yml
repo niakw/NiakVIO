@@ -34,7 +34,9 @@ jobs:
     # Cancelled/failed Fast Repair has no authoritative negative evidence to
     # ingest; do not launch a handoff job that is guaranteed to fail the source
     # verification. Remat retains partial-diagnosis eligibility as before.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.name != 'PROVIDERS - Fast Brain Repair' || github.event.workflow_run.conclusion == 'success')) }}
+    # The parallel batch workflow's routine push is now offline-only: no
+    # repair artifact is available. Explicit historical replay remains allowed.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.name != 'Provider Repair Parallel Batch Proof' || github.event.workflow_run.event == 'workflow_dispatch') && (github.event.workflow_run.name != 'PROVIDERS - Fast Brain Repair' || github.event.workflow_run.conclusion == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
