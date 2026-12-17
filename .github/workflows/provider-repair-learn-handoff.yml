@@ -79,7 +79,11 @@ jobs:
             *) echo "unexpected source workflow: $observed_name" >&2; exit 1 ;;
           esac
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            [ "$observed_name" = "PROVIDERS - Remat Test" ] || [ "$observed_name" = "PROVIDERS - Fast Brain Repair" ]
+            [ "$observed_name" = "PROVIDERS - Remat Test" ] || [ "$observed_name" = "PROVIDERS - Fast Brain Repair" ] || [ "$observed_name" = "Provider Repair Parallel Batch Proof" ]
+          fi
+          if [ "$observed_name" = "Provider Repair Parallel Batch Proof" ]; then
+            [ "$(jq -r '.head_branch // ""' <<<"$meta")" = "main" ] || { echo "Parallel Repair must originate from main" >&2; exit 1; }
+            [ "$(jq -r '.status // ""' <<<"$meta")" = "completed" ] || { echo "Parallel Repair source must be completed" >&2; exit 1; }
           fi
           if [ "$observed_name" = "PROVIDERS - Fast Brain Repair" ]; then
             [ "$(jq -r '.head_branch // ""' <<<"$meta")" = "main" ] || { echo "Fast Repair must come from main" >&2; exit 1; }
@@ -213,6 +217,7 @@ jobs:
                 no-anime/manifest.json vf-no-anime/manifest.json \
                 engine_v2 scripts \
                 ':(exclude)scripts/import_parallel_brain_negatives.py' \
+                ':(exclude)scripts/rank_provider_portfolio.cjs' \
                 ':(exclude)scripts/merge_completed_fast_repair_experiments.py' \
                 ':(exclude)scripts/merge_stale_fast_repair_memory.py' \
                 ':(exclude)scripts/provider_learning_dispatch_gate.py'; then

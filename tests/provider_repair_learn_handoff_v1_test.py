@@ -426,7 +426,12 @@ for forbidden in ("http://", "https://", "authorization", "cookie", "requestbody
 workflow = (ROOT / ".github/workflows/provider-repair-learn-handoff.yml").read_text(encoding="utf-8")
 assert '"PROVIDERS - Remat Test"' in workflow
 assert '"PROVIDERS - Fast Brain Repair"' in workflow
-assert "automation/provider-fast-repair-summary.json" in workflow
+assert "repair-proof-artifacts/**/provider-fast-repair-summary.json" in workflow
+assert "repair-proof-artifacts/**/provider-repair-fast-summary.json" in workflow
+assert "scripts/import_parallel_brain_negatives.py" in workflow
+assert "tests/parallel_repair_negative_import_test.py" in workflow
+assert "Provider Repair Parallel Batch Proof" in workflow
+assert "Parallel Repair source must be completed" in workflow
 assert "Fast Repair must finish successfully to hand off negative evidence" in workflow
 # Explicit manual dispatch is still fail-closed in the source verifier. A
 # completed-but-cancelled or failed automatic Fast run has no safe negative

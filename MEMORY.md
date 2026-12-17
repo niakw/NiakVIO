@@ -1,3 +1,10 @@
+## 2026-12-17 — Transfert des 8 lots Repair : rejeu strict sans relancer les providers
+
+- Campagne parallèle #50046709897 achevée : 8 lots de 5 sélectionnés = 40 distincts ; 35 réellement passés dans Deep, 5 non exécutés par épuisement du budget ; 43 mutations générées puis retestées, 30 rejetées et 13 progressions de diagnostic, 0 réparation acceptée. Ne jamais présenter 40 comme 40 réparés ni 5 non exécutés comme des négatifs.
+- Premier passage LEARN #50052987782 : les huit artefacts ont été téléchargés et le résumé LEARN a été traité, mais l'assertion de test sur l'ancien chemin `automation/provider-fast-repair-summary.json` a stoppé le job avant l'import des négatifs. Le nouveau zip place le résumé à la racine. Correction du test et conservation de la découverte `**/provider-fast-repair-summary.json` compatible avec les deux types de racine.
+- Le chemin de rejeu source épinglé accepte désormais explicitement un Repair parallèle terminé et provenant de main, même si sa conclusion globale est `failure` (échec du gate d'acceptation : zéro réparation). L'import reste protégé par l'identité de run, la source et l'absence de changement du code exécutable/provider ; le script de classement des providers, non exécutable, est exclu de ce seul contrôle de compatibilité.
+- Déclencheur de rejeu ciblé `provider-repair-memory-replay.json` : import des artefacts précédents, pas de relance 8x5, aucune autorité de publication. Les 5 non exécutés restent à qualifier séparément.
+
 ## 2026-12-17 — CORE Portfolio : restaurer le témoin d'identité sur IDs source
 
 - CORE Workflow Gate #50049785878 échouait car le scénario « 1shows » ne fournissait qu'un titre différent, devenu correctement insuffisant depuis le passage à l'identité canonique TMDB/IMDb. Ce test n'établissait plus une contradiction et refusait pourtant la sélection.
