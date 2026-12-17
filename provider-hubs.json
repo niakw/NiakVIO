@@ -4216,8 +4216,8 @@
         "corsflix"
       ],
       "direct_candidates": [
-        "https://corsflix.gd/",
-        "https://watch.corsflix.net"
+        "https://watch.corsflix.net",
+        "https://corsflix.gd/"
       ],
       "allowed_terminal_hosts": [
         "corsflix.gd",
@@ -4227,6 +4227,24 @@
         "\"CorsFlix\" official domain"
       ],
       "sources": [
+        {
+          "type": "hub",
+          "url": "https://github.com/fmhy/FMHY/wiki/Streaming",
+          "priority": 85,
+          "role": "supplementary",
+          "resolver": "alias_outbound",
+          "purpose": "Global streaming DIRECTORY: discover CorsFlix watch terminal and historical alternatives; never publish directory URL as a provider terminal",
+          "evidence": "NiakVIO-GLOBAL-FINAL-STRICT-TOP20-2026-09-11.xlsx Global!G16:J16 and Candidats-bruts!G1132:J1134"
+        },
+        {
+          "type": "hub",
+          "url": "https://linkmap.in/",
+          "priority": 80,
+          "role": "supplementary",
+          "resolver": "alias_outbound",
+          "purpose": "Global discovery DIRECTORY: CorsFlix terminal cited by inventory; requires independent brand, route and media validation before domain publication",
+          "evidence": "NiakVIO-GLOBAL-FINAL-STRICT-TOP20-2026-09-11.xlsx Global!I16:J16 and Maxi-hubs!A37:O37"
+        },
         {
           "type": "hub",
           "url": "https://flixnetwork.is/",
