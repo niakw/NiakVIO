@@ -2,7 +2,6 @@
 
 const NON_MEDIA_HOST = /(?:^|\.)(?:youtube\.com|youtu\.be|facebook\.com|instagram\.com|twitter\.com|x\.com|telegram\.me|t\.me|themoviedb\.org)$/i;
 const STATIC_PATH = /\.(?:css|js|jpe?g|png|gif|webp|svg|avif|ico|woff2?|ttf)(?:[?#]|$)/i;
-const PLAYER_KEY = /(?:server(?:_link)?|player|embed|stream|source|video|file|link|download|mirror)/i;
 const PLAYER_OWNED_KEY = /(?:server(?:_link)?|player|embed|stream|source|video|file|download|mirror)/i;
 const PLAYER_CONTEXT = /(?:lecteur|server|player|embed|stream|watch|download|mirror|source|video|direct|vf|vostfr|2160|1080|720|480|4k|uhd|m3u8|mp4)/i;
 const QUALITY_CONTEXT = /(?:lecteur|server|player|embed|stream|watch|download|mirror|source|video|direct|vf|vostfr|m3u8|mp4|quality|resolution|height|rendition)/i;
