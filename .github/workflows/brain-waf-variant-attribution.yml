@@ -7,6 +7,7 @@ on:
       - scripts/nuvio_tv_probe_tmdb_ci.cjs
       - scripts/provider_worker.cjs
       - tests/provider_response_variant_hints_test.py
+      - tests/brain_html_reader_variant_hints.test.cjs
       - .github/workflows/brain-waf-variant-attribution.yml
   workflow_dispatch:
 
@@ -33,4 +34,5 @@ jobs:
           node --check scripts/nuvio_tv_probe_tmdb_ci.cjs
           node --check scripts/provider_worker.cjs
           python tests/provider_response_variant_hints_test.py
+          node tests/brain_html_reader_variant_hints.test.cjs
           node tests/provider_response_challenge_test.cjs
