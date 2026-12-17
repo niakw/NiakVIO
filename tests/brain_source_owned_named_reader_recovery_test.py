@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""The generated Brain (not an override) must enumerate all source-owned named
+readers, return only MIME-proven media and preserve exact TMDB/IMDb bindings.
+
+This is a deterministic mocked-network *candidate execution* test, not a live
+provider or Android TV playback certification. No remote JS gets executed.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location(
+    "source_owned_named_reader_generator",
+    ROOT / "scripts" / "adaptive_runtime" / "runtime_recovery_generator.py",
+)
+assert spec and spec.loader
+generator = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(generator)
+
+registry = json.loads((ROOT / "provider-hubs.json").read_text())
+corsflix = registry["providers"]["corsflix"]
+assert corsflix["direct_candidates"][0].rstrip("/") == "https://watch.corsflix.net"
+assert not any("fmhy" in url or "linkmap" in url for url in corsflix["direct_candidates"])
+
+parent = "module.exports={getStreams:async function(){return []}};"
+cfg = {
+    "provider_name": "Current Reader Fixture",
+    "base_url": "https://legacy.example",
+    "source_reader_origins": [
+        "https://current.example", "https://legacy.example",
+    ],
+    "types": ["movie"],
+    "search_paths": [],
+    "direct_paths": [],
+    "request_recipes": [],
+    "scripted_request_mining": True,
+    "document_request_mining": False,
+    "max_reader_attempts": 24,
+    "max_pages": 8,
+    "max_embeds": 24,
+    "max_depth": 3,
+    "timeout_ms": 1800,
+}
+generated = generator.apply(parent, cfg)
+assert "sourceOwnedNamedReaderRecovery" in generated
+assert "sourceOwnedNamedReaderRows" in generated
+assert "https://current.example" in generated
+assert "https://watch.corsflix.net" not in generated
+assert "https://reader16.example" not in generated
+
+runner = r"""
+const vm = require('vm'), fs=require('fs');
+const program=fs.readFileSync(process.argv[2],'utf8');
+const mode=process.argv[3] || 'positive', calls=[], events={};
+const names=[
+ 'Rive','VidLink','Primewire','Videasy','SuperEmbed','FilmKu',
+ 'NontonGo','AutoEmbed','2Embed','VidSrc 1','VidSrc 2','VidSrc 3',
+ 'Vidsrc 4','MoviesAPI','French','Russian','Spanish','Warezcdn'
+];
+function response(url,type,body,status=200) {
+ const headers={get:k=>k.toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]};
+ return {ok:status>=200&&status<300,status,url,headers,
+  text:async()=>String(body),json:async()=>JSON.parse(String(body)),
+  clone(){return response(url,type,body,status)}};
+}
+const layout='const config=1;streamingProvider:"Rive";let Z=e=>{let{media_type:a,id:s,imdb_id:n}=e;return['+
+ names.map((name,i)=>{
+  const movieId=i===15||i===16?'n':'s';
+  const base='https://reader'+(i+1)+'.example/'+(movieId==='n'?'embed/imdb/':'embed/movie/');
+  return '{title:"'+name+'",source:"tv"!==a?"'+base+'".concat('+movieId+
+   '):"https://tv'+(i+1)+'.example/embed/tv/".concat(s),ads:!0}';
+ }).join(',')+']};';
+const sandbox={
+ module:{exports:{}},exports:{}, URL, URLSearchParams, AbortController,
+ setTimeout, clearTimeout, Uint8Array,
+ __nuvioBrainCausalEvent:(name)=>{events[name]=(events[name]||0)+1;return true},
+ fetch:async(input,init={})=>{
+  const url=String(input);calls.push(url);
+  if(url.startsWith('https://api.themoviedb.org/'))return response(url,'application/json',
+   JSON.stringify({title:'Synthetic Title',release_date:'2026-07-29',external_ids:
+     mode==='no-imdb'?{}:{imdb_id:'tt22084616'}}));
+  if(url==='https://current.example/')return response(url,'text/html',
+    mode==='blocked-root'?'Blocked':'<html><script src="/_next/static/chunks/app/layout-proofabc123.js"></script>'+
+    '<script src="https://evil.example/extra.js"></script></html>',
+    mode==='blocked-root'?451:200);
+  if(url==='https://current.example/_next/static/chunks/app/layout-proofabc123.js')
+    return response(url,'application/javascript',
+      mode==='unrelated-script'?layout.replace('streamingProvider:"Rive"','cardName:"Rive"'):layout);
+  if(url==='https://legacy.example/')return response(url,'text/html','<html>no readers</html>');
+  if(/^https:\/\/reader\d+\.example\/embed\/(?:movie\/969681|imdb\/tt22084616)$/.test(url)){
+   const idx=+(url.match(/reader(\d+)\.example/)||[])[1];
+   if(idx===2||idx===16) return response(url,'text/html',
+     '<div>player</div><video data-src="https://media.example/opaque-'+idx+'"></video>');
+   return response(url,'text/html','<div>not ready</div>');
+  }
+  if(url.startsWith('https://media.example/opaque-'))return response(url,'video/mp4','',206);
+  if(url.includes('evil.example'))throw Error('foreign script must never load');
+  return response(url,'text/html','no source',404);
+ }
+};
+sandbox.globalThis=sandbox;
+vm.runInNewContext(program,sandbox,{timeout:6000});
+sandbox.module.exports.getStreams({
+ tmdbId:'969681',mediaType:'movie',title:'Synthetic Title',year:2026,
+}).then(rows=>process.stdout.write(JSON.stringify({
+ rows:rows.map(x=>({name:x.name,url:x.url,isDirect:x.isDirect})),calls,events
+}))).catch(err=>{console.error(err.stack||err);process.exit(1)});
+"""
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    source_path = root / "generated.cjs"
+    runner_path = root / "runner.cjs"
+    source_path.write_text(generated, encoding="utf-8")
+    runner_path.write_text(runner, encoding="utf-8")
+    results = {}
+    for mode in ("positive", "blocked-root", "unrelated-script", "no-imdb"):
+        run = subprocess.run(
+            ["node", str(runner_path), str(source_path), mode],
+            cwd=ROOT, text=True, capture_output=True, timeout=60,
+        )
+        assert run.returncode == 0, (mode, run.stdout, run.stderr)
+        results[mode] = json.loads(run.stdout)
+    good = results["positive"]
+    assert len(good["rows"]) == 2, good
+    assert {row["name"] for row in good["rows"]} == {
+        "Current Reader Fixture - VidLink", "Current Reader Fixture - Russian"
+    }, good
+    assert all(row["isDirect"] is True for row in good["rows"]), good
+    assert {row["url"] for row in good["rows"]} == {
+        "https://media.example/opaque-2", "https://media.example/opaque-16"
+    }, good
+    assert len([url for url in good["calls"] if "/embed/movie/" in url and "reader" in url]) == 16, good
+    assert len([url for url in good["calls"] if "/embed/imdb/" in url and "reader" in url]) == 2, good
+    assert "https://current.example/" in good["calls"], good
+    assert "https://current.example/_next/static/chunks/app/layout-proofabc123.js" in good["calls"], good
+    assert not any("evil.example" in url for url in good["calls"]), good
+    assert results["blocked-root"]["rows"] == [], results["blocked-root"]
+    assert results["unrelated-script"]["rows"] == [], results["unrelated-script"]
+    assert all("reader16" not in url and "reader17" not in url
+               for url in results["no-imdb"]["calls"]), results["no-imdb"]
+    assert len(results["no-imdb"]["rows"]) == 1, results["no-imdb"]
+print("FIELD_BRAIN_NAMED_SOURCE_FANOUT declared=18 executed=18 "
+      "terminal_mime_proven=2 imdb_scoped=true no_imdb_skipped=2 "
+      "foreign_scripts_blocked=true challenge_blocked=true "
+      "remote_js_executed=false live_media=false native_playback=false publication=false")
