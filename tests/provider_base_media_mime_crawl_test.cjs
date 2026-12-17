@@ -25,6 +25,7 @@ function createMock(pages, touched) {
     URLSearchParams,
     Date,
     _spv187PrioritizedPlayerRoutes: (rows) => rows,
+    _uniq: (rows) => [...new Set(rows)],
     _spv187QueueScore: () => 1,
     _crawlEligible: (url) => /^https?:\/\//.test(url),
     _crawlFollowable: () => false,
@@ -71,7 +72,7 @@ async function caseRun(name, startUrl, pages, expected, forbidden = []) {
   const touched = [];
   const ctx = createMock(pages, touched);
   const rows = await ctx._crawlDirectMedia([startUrl], 'https://catalogue.example/watch/1', 2);
-  const urls = rows.map(row => row.url);
+  const urls = Array.from(rows, row => row.url);
   assert.deepEqual(urls, expected, name + ' emitted incorrect media URLs');
   for (const bad of forbidden) assert.ok(!urls.includes(bad), name + ' emitted a fake media URL');
   assert.ok(touched.includes(startUrl), name + ' did not fetch its source response');

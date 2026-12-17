@@ -18,7 +18,7 @@ source = _apply_native_brain_origin_priority_candidate(
 priority_start = source.index("function _spv29NativeBlockingQueueScore(url) {")
 priority_end = source.index("/* NIAKVIO_PROVIDER_PLAYER_FORM_HANDOFF_V18_8 */", priority_start)
 priority = source[priority_start:priority_end]
-start = source.index("async function _crawlDirectMedia(seedUrls, referer, maxDepth) {")
+start = source.index("function _crawlMediaFileUrl(url) {")
 end = source.index("function _candidateScore(url, meta)", start)
 crawl = priority + "\n" + source[start:end]
 assert "NIAKVIO_PROVIDER_NATIVE_PLAYER_HEDGE_V27" in crawl
