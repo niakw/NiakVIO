@@ -6,6 +6,8 @@ on:
     paths:
       - scripts/import_parallel_brain_negatives.py
       - tests/parallel_repair_negative_import_test.py
+      - tests/brain_five_audit_gaps_replay_test.py
+      - .github/workflows/brain-five-audit-gaps-retry.yml
       - .github/workflows/provider-repair-learn-handoff.yml
       - .github/workflows/brain-parallel-negative-import-proof.yml
   workflow_dispatch:
@@ -29,3 +31,4 @@ jobs:
           python -m py_compile scripts/import_parallel_brain_negatives.py
           python tests/merge_completed_fast_repair_experiments_test.py
           python tests/parallel_repair_negative_import_test.py
+          python tests/brain_five_audit_gaps_replay_test.py

@@ -1,3 +1,10 @@
+## 2026-12-17 — Rejouer les 5 providers dont Deep a dépassé son budget
+
+- Dans la campagne de 40 du 17/12 (#50046709897), le lot 67movies / rivestream-ru / overlook / fexini / reanime-to a bien qualifié sa provenance Fast (`fresh=true`, 3 routes positives et 2 inconnues) mais Deep s'est interrompu durant le premier appel ; `processed=0`, pas cinq échecs de réparation. Les sept autres lots ont traité 35 providers, 0 accepté.
+- Ajout d'une campagne dédiée à ces **cinq seuls providers**, séparés en deux workers (2 + 3), avec vrais probes Fast de ce même run, octets JS publiés restaurés avant Deep, deux rounds maximum par lot et budget 1650s au lieu des 660s ayant empêché leur première qualification. Aucune réédition des 35 précédents et aucun JS/manifeste publié par la campagne ; le verdict doit afficher les providers réellement exécutés, même si le workflow échoue.
+- La passation LEARN source vérifiée réutilise le même import strict d'expériences exécutées pour cette nouvelle campagne. Le contrôle automatique refuse les 0 Deep exécutés et les fausses preuves.
+- Les 35 négatifs de la précédente campagne sont déjà persistés en mémoire partagée par #50053419227 : 33 nouvelles entrées, 2 doublons, aucun rejet non traçable, 0 réparation native acceptée. Ne pas traiter ce gain de mémoire comme une correction de lecture.
+
 ## 2026-12-17 — Transfert des 8 lots Repair : rejeu strict sans relancer les providers
 
 - Campagne parallèle #50046709897 achevée : 8 lots de 5 sélectionnés = 40 distincts ; 35 réellement passés dans Deep, 5 non exécutés par épuisement du budget ; 43 mutations générées puis retestées, 30 rejetées et 13 progressions de diagnostic, 0 réparation acceptée. Ne jamais présenter 40 comme 40 réparés ni 5 non exécutés comme des négatifs.

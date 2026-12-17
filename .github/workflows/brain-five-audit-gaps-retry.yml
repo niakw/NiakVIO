@@ -1,0 +1,178 @@
+name: BRAIN - Five Audit Gaps Deep Replay
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/brain-five-audit-gaps-retry.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: niakvio-five-audit-gap-deep-replay
+  cancel-in-progress: false
+
+env:
+  TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+  TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
+  NIAKVIO_ROUTE_PROOF_MAX_ATTEMPTS: "3"
+  NIAKVIO_QUICK_YIELD_WORKERS: "2"
+  NIAKVIO_QUICK_YIELD_TIMEOUT: "55"
+
+jobs:
+  source-and-deep:
+    name: ${{ matrix.batch }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - batch: previously-unexecuted-a
+            providers: "67movies rivestream-ru"
+          - batch: previously-unexecuted-b
+            providers: "overlook fexini reanime-to"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Validate workflow safety and source contract
+        run: |
+          set -euo pipefail
+          python tests/workflow_security_policy_test.py
+          python tests/provider_current_scope_authority_test.py
+          python tests/parallel_repair_negative_import_test.py
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Discard historical reports before new Fast source probe
+        run: |
+          rm -f automation/provider-repair-fast-targeted.json \
+                automation/provider-repair-fast-merged.json \
+                automation/provider-repair-fast-yield.json \
+                automation/provider-repair-fast-summary.json \
+                automation/provider-brain-audit-44-wave.json
+      - name: Current Fast source probe
+        id: fast
+        continue-on-error: true
+        shell: bash
+        env:
+          BATCH_PROVIDERS: ${{ matrix.providers }}
+        run: |
+          set -euo pipefail
+          args=()
+          for p in $BATCH_PROVIDERS; do args+=(--provider "$p"); done
+          python scripts/run_provider_repair_fast_targeted_v20.py \
+            --skip-file automation/provider-repair-planner-authorized-skip.json \
+            --attempts 2 --workers 2 --timeout 55 "${args[@]}"
+      - name: Verify exact fresh source scope
+        id: scope
+        if: always()
+        shell: bash
+        env:
+          BATCH_PROVIDERS: ${{ matrix.providers }}
+        run: |
+          set -euo pipefail
+          if [ ! -s automation/provider-repair-fast-summary.json ] || \
+             [ ! -s automation/provider-repair-fast-yield.json ] || \
+             [ ! -s automation/provider-repair-fast-targeted.json ]; then
+            echo "fresh=false" >> "$GITHUB_OUTPUT"
+            echo "FIELD_FIVE_AUDIT_GAPS fresh=false reason=no-current-executed-fast"
+            exit 0
+          fi
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          expected=sorted(set(os.environ["BATCH_PROVIDERS"].split()))
+          assert 1 <= len(expected) <= 3
+          for name in ("provider-repair-fast-summary.json","provider-repair-fast-yield.json"):
+              report=json.loads((Path("automation")/name).read_text(encoding="utf-8"))
+              assert sorted(str(v or "").strip().lower() for v in report.get("targetedProviders") or [])==expected
+              assert report.get("targetedProviderCount")==len(expected)
+          print("FIELD_FIVE_AUDIT_GAPS current_fast_scope="+",".join(expected)+" publication=false")
+          PY
+          echo "fresh=true" >> "$GITHUB_OUTPUT"
+      - name: Restore only the last published JS as Deep source
+        id: restored
+        if: ${{ always() && steps.scope.outputs.fresh == 'true' }}
+        shell: bash
+        env:
+          BATCH_PROVIDERS: ${{ matrix.providers }}
+        run: |
+          set -euo pipefail
+          git restore --source=HEAD --worktree -- \
+            manifest.json vf/manifest.json no-anime/manifest.json vf-no-anime/manifest.json \
+            provider-overrides.json PROVENANCE.json provider-version-floors.json \
+            automation/provider-v3-static-knowledge.json \
+            providers/ scripts/ engine_v2/ tests/
+          python - <<'PY'
+          import os,sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from build_published_provider_stage import projection_rows
+          registry=projection_rows(Path("manifest.json"),Path("vf/manifest.json"))
+          root=Path("providers").resolve()
+          requested=set(os.environ["BATCH_PROVIDERS"].split())
+          for provider in requested:
+              file=str((registry.get(provider) or {}).get("filename") or "")
+              if not file.startswith("providers/"):
+                  raise SystemExit("missing published provider: "+provider)
+              candidate=Path(file).resolve()
+              candidate.relative_to(root)
+              if not candidate.is_file():
+                  raise SystemExit("missing current JS bytes: "+provider)
+          print("FIELD_FIVE_AUDIT_GAPS last_published_js="+str(len(requested)))
+          PY
+      - name: Deep causal repair with usable execution budget
+        id: deep
+        if: ${{ always() && steps.scope.outputs.fresh == 'true' && steps.restored.outcome == 'success' }}
+        continue-on-error: true
+        shell: bash
+        env:
+          BATCH_PROVIDERS: ${{ matrix.providers }}
+        run: |
+          set -euo pipefail
+          args=()
+          for p in $BATCH_PROVIDERS; do args+=(--provider "$p"); done
+          python scripts/run_provider_brain_repair.py \
+            --source-proof-report automation/provider-repair-fast-targeted.json \
+            --current-audit-cohort --waves 2 --strict-wave-cap \
+            --focused-audit-followup --batch-size 4 \
+            --health-concurrency 2 --max-rounds-per-batch 2 \
+            --time-budget-seconds 1650 --min-start-batch-seconds 120 \
+            --output automation/provider-brain-audit-44-wave.json "${args[@]}"
+      - name: Preserve exact-run source and Brain evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: provider-repair-${{ matrix.batch }}-${{ github.run_id }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            automation/provider-repair-fast-targeted.json
+            automation/provider-repair-fast-merged.json
+            automation/provider-repair-fast-yield.json
+            automation/provider-repair-fast-summary.json
+            automation/provider-brain-audit-44-wave.json
+      - name: Report executed providers rather than a green workflow
+        if: always()
+        run: |
+          if [ ! -s automation/provider-brain-audit-44-wave.json ]; then
+            echo "FIELD_FIVE_AUDIT_GAPS verdict=no-deep-report processed=0 accepted=0"
+            exit 1
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("automation/provider-brain-audit-44-wave.json").read_text(encoding="utf-8"))
+          processed=d.get("processedProviders") or []
+          print("FIELD_FIVE_AUDIT_GAPS processed="+str(len(processed))+
+                " accepted="+str(d.get("acceptedRepairCount") or 0)+
+                " budget_exhausted="+str(d.get("timeBudgetExhausted") is True).lower())
+          if not processed: raise SystemExit("Deep returned zero executed providers")
+          PY

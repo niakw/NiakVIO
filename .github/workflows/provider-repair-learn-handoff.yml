@@ -18,6 +18,7 @@ on:
   workflow_run:
     workflows:
       - "Provider Repair Parallel Batch Proof"
+      - "BRAIN - Five Audit Gaps Deep Replay"
       - "PROVIDERS - Remat Test"
       - "PROVIDERS - Fast Brain Repair"
     types:
@@ -75,13 +76,13 @@ jobs:
           [ "$observed_repo" = "$GITHUB_REPOSITORY" ]
           [ "$observed_sha" = "$source_sha" ]
           case "$observed_name" in
-            "PROVIDERS - Remat Test"|"Provider Repair Parallel Batch Proof"|"PROVIDERS - Fast Brain Repair") ;;
+            "PROVIDERS - Remat Test"|"Provider Repair Parallel Batch Proof"|"BRAIN - Five Audit Gaps Deep Replay"|"PROVIDERS - Fast Brain Repair") ;;
             *) echo "unexpected source workflow: $observed_name" >&2; exit 1 ;;
           esac
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            [ "$observed_name" = "PROVIDERS - Remat Test" ] || [ "$observed_name" = "PROVIDERS - Fast Brain Repair" ] || [ "$observed_name" = "Provider Repair Parallel Batch Proof" ]
+            [ "$observed_name" = "PROVIDERS - Remat Test" ] || [ "$observed_name" = "PROVIDERS - Fast Brain Repair" ] || [ "$observed_name" = "Provider Repair Parallel Batch Proof" ] || [ "$observed_name" = "BRAIN - Five Audit Gaps Deep Replay" ]
           fi
-          if [ "$observed_name" = "Provider Repair Parallel Batch Proof" ]; then
+          if [ "$observed_name" = "Provider Repair Parallel Batch Proof" ] || [ "$observed_name" = "BRAIN - Five Audit Gaps Deep Replay" ]; then
             [ "$(jq -r '.head_branch // ""' <<<"$meta")" = "main" ] || { echo "Parallel Repair must originate from main" >&2; exit 1; }
             [ "$(jq -r '.status // ""' <<<"$meta")" = "completed" ] || { echo "Parallel Repair source must be completed" >&2; exit 1; }
           fi
@@ -199,7 +200,7 @@ jobs:
             --census automation/provider-census-status.json \
             --run-id "$SOURCE_RUN_ID"
       - name: Import executed parallel Brain negatives from exact completed source
-        if: steps.source.outputs.source_workflow == 'Provider Repair Parallel Batch Proof'
+        if: steps.source.outputs.source_workflow == 'Provider Repair Parallel Batch Proof' || steps.source.outputs.source_workflow == 'BRAIN - Five Audit Gaps Deep Replay'
         shell: bash
         env:
           SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
