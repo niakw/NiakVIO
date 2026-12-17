@@ -1349,6 +1349,46 @@ def _is_causal_strategy_profile(profile_name: str) -> bool:
     return False
 
 
+def _curated_source_reader_origins(provider_id: str, *, limit: int = 3) -> list[str]:
+    """Only explicit inventory terminal candidates may seed JS-reader discovery.
+
+    Registry directories (FMHY/LinkMap), historical host redirects and generic
+    search hits are not executable source authority. This is a bounded Brain
+    candidate lane: it never changes the published provider's official_site,
+    rewrites or four manifests.
+    """
+    try:
+        registry = json.loads((ROOT / "provider-hubs.json").read_text(encoding="utf-8"))
+        row = (registry.get("providers") or {}).get(str(provider_id).casefold())
+    except (OSError, ValueError, TypeError):
+        return []
+    if not isinstance(row, dict):
+        return []
+    allowed = {
+        str(host).strip().lower().strip(".")
+        for host in (row.get("allowed_terminal_hosts") or [])
+        if isinstance(host, str)
+    }
+    out: list[str] = []
+    for value in (row.get("direct_candidates") or [])[:12]:
+        if not isinstance(value, str):
+            continue
+        parsed = urlparse(value)
+        host = (parsed.hostname or "").casefold()
+        if (parsed.scheme != "https" or parsed.username or parsed.password
+                or not host or (allowed and host not in allowed)
+                or host in INFRASTRUCTURE_HOSTS
+                or host.endswith((".local", ".localhost", ".internal", ".invalid"))
+                or parsed.port is not None):
+            continue
+        peer = f"https://{host}"
+        if peer not in out:
+            out.append(peer)
+        if len(out) >= limit:
+            break
+    return out
+
+
 def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any]) -> dict[str, Any] | None:
     provider_id = str(candidate.get("canonical_id") or candidate.get("upstream_id") or "").casefold()
     if not provider_id:
@@ -2750,6 +2790,11 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         "provider_name": str(metadata.get("name") or provider_id or "Provider"),
         "base_url": base_url,
         "endpoint_origins": endpoint_origins[:32],
+        "source_reader_origins": (
+            _curated_source_reader_origins(provider_id)
+            if scripted_request_mining and not strict_positive_replay else []
+        ),
+        "max_reader_attempts": 24,
         "types": types,
         "search_paths": search_paths,
         "direct_paths": direct_paths,
