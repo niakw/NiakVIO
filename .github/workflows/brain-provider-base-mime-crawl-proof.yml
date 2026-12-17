@@ -1,0 +1,170 @@
+name: BRAIN - ProviderBase MIME-First Causal Repair Proof
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/provider_base_store.py
+      - tests/provider_base_media_mime_crawl_test.cjs
+      - .github/workflows/brain-provider-base-mime-crawl-proof.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: niakvio-provider-base-mime-proof
+  cancel-in-progress: false
+
+jobs:
+  verify-causal-fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - name: Prove actual generated crawler refuses HTML/JSON /stream
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/provider_base_store.py
+          node tests/provider_base_media_mime_crawl_test.cjs
+          python tests/provider_base_store_test.py
+          python tests/provider_incomplete_player_url_rejection_test.py
+          python tests/provider_native_player_hedge_test.py
+          python scripts/provider_base_store.py validate
+      - name: Prove no production bytes or catalogue were changed
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- providers provider-bases manifest.json vf/manifest.json \
+            no-anime/manifest.json vf-no-anime/manifest.json provider-overrides.json
+          echo "FIELD_PROVIDER_BASE_MIME_PROOF production_bytes_unchanged=true"
+
+  real-current-source-differential:
+    needs: verify-causal-fix
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    env:
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Install pinned native-compatible Node execution harness
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Fix equal Deep probes for parent and new object-generated candidate
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          config=json.loads(Path("health-config.json").read_text(encoding="utf-8"))
+          deep=config["modes"]["deep"]
+          deep["fixture_limit"]=1
+          deep["fixture_limit_per_category"]=True
+          deep["max_streams_to_probe"]=2
+          deep["provider_timeout_ms"]=55000
+          deep["stream_probe_timeout_ms"]=14000
+          deep["fallback_fixture_limit"]=0
+          deep["fallback_only_when_all_primary_no_streams"]=False
+          deep["max_provider_fetches"]=24
+          deep["probe_best_variant"]=True
+          deep["probe_first_segment"]=True
+          deep["zero_stream_preflight"]=False
+          deep["verify_fixture_duration_identity"]=True
+          Path("mime-proof-config.json").write_text(json.dumps(config),encoding="utf-8")
+          PY
+      - name: Baseline - last published FshareTV exact JS
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/build_published_provider_stage.py --provider fsharetv \
+            --stage "$RUNNER_TEMP/mime-parent"
+          NUVIO_STAGE="$RUNNER_TEMP/mime-parent" \
+          NUVIO_HEALTH_CONFIG="$GITHUB_WORKSPACE/mime-proof-config.json" \
+          NUVIO_HEALTH_OUTPUT="$RUNNER_TEMP/mime-parent" \
+            node scripts/health_check.mjs --deep
+      - name: Generate the MIME-first child from current structured DATA only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/materialize_provider_v3_one.py fsharetv --preserve-structured-data
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows=json.loads(Path("manifest.json").read_text(encoding="utf-8"))["scrapers"]
+          row=next(x for x in rows if x.get("id")=="fsharetv")
+          filename=Path(str(row["filename"]))
+          assert filename.parts[0]=="providers"
+          source=filename.read_text(encoding="utf-8")
+          assert "function _crawlMediaFileUrl(" in source
+          assert "const documentMime =" in source
+          print("FIELD_MIME_REAL_CHILD current_structured_data=true generated=true compiled=true publication=false")
+          PY
+          git diff --exit-code -- provider-overrides.json
+      - name: Candidate - same fixtures and Deep terminal media proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/build_published_provider_stage.py --provider fsharetv \
+            --stage "$RUNNER_TEMP/mime-child"
+          NUVIO_STAGE="$RUNNER_TEMP/mime-child" \
+          NUVIO_HEALTH_CONFIG="$GITHUB_WORKSPACE/mime-proof-config.json" \
+          NUVIO_HEALTH_OUTPUT="$RUNNER_TEMP/mime-child" \
+            node scripts/health_check.mjs --deep
+      - name: Compare exact media and identity proof without inventing success
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])
+          def read(name):
+              path=root/name/"health-results.json"
+              if not path.is_file():return None
+              d=json.loads(path.read_text(encoding="utf-8"))
+              rows=d.get("results") or []
+              assert len(rows)==1 and rows[0].get("canonical_id")=="fsharetv"
+              return rows[0]
+          parent=read("mime-parent")
+          child=read("mime-child")
+          def facts(row):
+              e=(row or {}).get("evidence") or {}
+              return {
+                  "status":(row or {}).get("status") or "unexecuted",
+                  "streamsReturned":int(e.get("streams_returned") or 0),
+                  "streamsPlayable":int(e.get("streams_playable") or 0),
+                  "fixtureCount":len((row or {}).get("tests") or []),
+                  "identityContradictions":int(e.get("playable_identity_contradiction_count") or 0),
+                  "terminalSegmentOrDirect":int(e.get("segment_or_direct_verified_streams") or 0),
+              }
+          p,c=facts(parent),facts(child)
+          gained=(c["streamsPlayable"]>p["streamsPlayable"]
+                  and c["streamsPlayable"]>0
+                  and c["terminalSegmentOrDirect"]>0
+                  and c["identityContradictions"]<=p["identityContradictions"])
+          out={"schemaVersion":1,"provider":"fsharetv","parent":p,"child":c,
+               "realProbeImproved":gained,
+               "nativeTvDecoded":False,"publicationAuthority":False}
+          Path("mime-proof-result.json").write_text(json.dumps(out,indent=2)+"\n",encoding="utf-8")
+          print("FIELD_MIME_REAL_PROOF "+json.dumps(out,separators=(",",":")))
+          PY
+      - name: Preserve source-bound differential only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: mime-first-fsharetv-current-vs-candidate-${{ github.run_id }}
+          retention-days: 10
+          if-no-files-found: warn
+          path: mime-proof-result.json

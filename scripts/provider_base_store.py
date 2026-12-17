@@ -1051,7 +1051,9 @@ function _playerLike(url) {
 }
 function _crawlUrlScore(url) {
   try {
-    if (_directMedia(url)) return 5000;
+    // HTML reader /stream URLs are not proven files and should not starve
+    // the bounded queue ahead of observed manifest/MP4 paths.
+    if (_crawlMediaFileUrl(url)) return 5000;
     const parsed = new URL(url);
     const host = _text(parsed.hostname).toLowerCase();
     const path = (parsed.pathname + parsed.search).toLowerCase();
@@ -1383,6 +1385,13 @@ function _spv241ExplicitPlayerPayloadUrls(text, base) {
 }
 /* NIAKVIO_PROVIDER_ADAPTIVE_PLAYER_FANOUT_V25 */
 /* NIAKVIO_PROVIDER_MULTI_VARIANT_FANOUT_V26 */
+/* NIAKVIO_PROVIDER_MEDIA_MIME_BEFORE_URL_V33 */
+// A path named /stream, /hls or /dash is often an HTML/JSON reader.
+// Only an explicit media file suffix may be advertised without a media MIME.
+// Document responses must be parsed for their actual media children first.
+function _crawlMediaFileUrl(url) {
+  return /\.(?:m3u8|mpd|mp4|mkv|webm)(?:[?#]|$)/i.test(_text(url));
+}
 async function _crawlDirectMedia(seedUrls, referer, maxDepth) {
   const rankedSeeds = _spv187PrioritizedPlayerRoutes(seedUrls).filter(_crawlEligible).sort((a,b)=>_spv187QueueScore(b)-_spv187QueueScore(a));
   // Enumerate bounded announced readers/sources before the final stream cap.
@@ -1435,7 +1444,13 @@ async function _crawlDirectMedia(seedUrls, referer, maxDepth) {
       if (hedgeStopped) return;
       const responseUrl = response.url || row.url;
       const contentType = _text(response.headers.get("content-type")).toLowerCase();
-      if (_directMedia(responseUrl) || /(?:mpegurl|dash\+xml|video\/)/i.test(contentType)) {
+      // Never return a successful HTML/JSON player as a video merely because
+      // its URL contains /stream. Continue parsing that body and its sources.
+      const mediaMime = /(?:mpegurl|dash\+xml|^video\/|^audio\/|application\/octet-stream)/i.test(contentType);
+      const documentMime = /(?:text\/html|application\/(?:json|xhtml\+xml)|(?:text|application)\/javascript)/i.test(contentType);
+      const explicitMediaFile = _crawlMediaFileUrl(responseUrl);
+      const knownDecoy = /\/troll\/master\.m3u8(?:[?#]|$)/i.test(_text(responseUrl));
+      if (!knownDecoy && (mediaMime || (explicitMediaFile && !documentMime))) {
         streams.push(..._streams([responseUrl], row.referer || referer || ""));
         continue;
       }
@@ -1467,7 +1482,7 @@ async function _crawlDirectMedia(seedUrls, referer, maxDepth) {
       }
       // Never promote the known content-shape decoy as a direct stream.
       urls = urls.filter(url => !/\/troll\/master\.m3u8(?:[?#]|$)/i.test(_text(url)));
-      const direct = urls.filter(_directMedia);
+      const direct = urls.filter(_crawlMediaFileUrl);
       if (direct.length) {
         streams.push(..._streams(direct, responseUrl));
       }
@@ -1491,7 +1506,7 @@ async function _crawlDirectMedia(seedUrls, referer, maxDepth) {
             const postDecoded = _spv186UnpackPackedPlayer(postText);
             streams.push(..._spv26ExplicitMediaRows(postDecoded, postUrl, postUrl));
             const postUrls = _extractUrls(postDecoded, postUrl);
-            const postDirect = postUrls.filter(_directMedia);
+            const postDirect = postUrls.filter(_crawlMediaFileUrl);
             if (postDirect.length) streams.push(..._streams(postDirect, postUrl));
             if (row.depth < Math.max(0, Number(maxDepth) || 0)) {
               for (const nested of postUrls.filter(_crawlEligible).slice(0, 16)) {
