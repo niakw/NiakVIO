@@ -13,19 +13,19 @@ workspace candidate explicitly applies it. It does not make any HTTP request.
 from __future__ import annotations
 
 MARKER = "NIAKVIO_PROVIDER_NATIVE_HLS_ROOT_RECEIPT_V30"
-OLD = """      if (_directMedia(responseUrl) || /(?:mpegurl|dash\\+xml|video\\/)/i.test(contentType)) {
+OLD = """      if (!knownDecoy && (mediaMime || (explicitMediaFile && !documentMime))) {
         streams.push(..._streams([responseUrl], row.referer || referer || ""));
         continue;
       }
 """
 NEW = """      /* NIAKVIO_PROVIDER_NATIVE_HLS_ROOT_RECEIPT_V30 */
-      if (_directMedia(responseUrl) || /(?:mpegurl|dash\\+xml|video\\/)/i.test(contentType)) {
+      if (!knownDecoy && (mediaMime || (explicitMediaFile && !documentMime))) {
         const directRows = _streams([responseUrl], row.referer || referer || "");
         // A GET already succeeded: retain the bounded body locally rather
         // than force a second signed-root GET, which may return 403. Never
         // cache errors, arbitrary HTML, non-HLS media or a rewritten URL.
         const explicitNonHls = /\\.(?:mp4|mkv|webm|mpd)(?:[?#]|$)/i.test(responseUrl);
-        const hlsRoot = !explicitNonHls && (/\\.m3u8(?:[?#]|$)/i.test(responseUrl) ||
+        const hlsRoot = !documentMime && !explicitNonHls && (/\\.m3u8(?:[?#]|$)/i.test(responseUrl) ||
           /(?:mpegurl|vnd\\.apple)/i.test(contentType));
         if (hlsRoot && typeof globalThis.__native_fetch === "function" &&\n            response && typeof response.text === "function") {
           let allowed = true;

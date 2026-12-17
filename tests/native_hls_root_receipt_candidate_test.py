@@ -30,7 +30,7 @@ else:
     raise AssertionError("V30 candidate must reject duplicate application")
 
 source = candidate.decode("utf-8")
-start = source.index("async function _crawlDirectMedia(seedUrls, referer, maxDepth) {")
+start = source.index("function _crawlMediaFileUrl(url) {")
 end = source.index("function _candidateScore(url, meta)", start)
 crawl = source[start:end]
 assert crawl.count(MARKER) == 1
@@ -116,6 +116,27 @@ function createFixture({native=true, contentType='application/vnd.apple.mpegurl'
  assert.equal(invalidRows[0].__nuvioCoreMediaProofV1,undefined,
   'HTML masquerading as an HLS resource is not proof');
 
+ const html=createFixture({contentType:'text/html', body:'<html>not HLS</html>'});
+ const htmlRows=await html.crawl([html.url],'https://player.example',1);
+ assert.equal(htmlRows.length,0,'declared HTML must not be promoted');
+ assert.equal(html.bodyReads,1,'HTML follows the document parser');
+
+ const decoy=createFixture({url:'https://media.example/troll/master.m3u8'});
+ const decoyRows=await decoy.crawl([decoy.url],'https://player.example',1);
+ assert.equal(decoyRows.length,0,'known decoy must not be promoted');
+
+ const genericHtml=createFixture({url:'https://media.example/stream',contentType:'text/html',body:'<html>player</html>'});
+ const genericRows=await genericHtml.crawl([genericHtml.url],'https://player.example',1);
+ assert.equal(genericRows.length,0,'generic /stream HTML remains a document');
+
+ const plain=createFixture({contentType:'text/plain'});
+ const plainRows=await plain.crawl([plain.url],'https://player.example',1);
+ assert.equal(plainRows[0].__nuvioCoreMediaProofV1.body,master);
+
+ const extensionless=createFixture({url:'https://media.example/stream'});
+ const extensionlessRows=await extensionless.crawl([extensionless.url],'https://player.example',1);
+ assert.equal(extensionlessRows[0].__nuvioCoreMediaProofV1.body,master);
+
  const large=createFixture({size:'131073'});
  const largeRows=await large.crawl([large.url],'https://player.example',1);
  assert.equal(large.bodyReads,0);
@@ -132,7 +153,7 @@ function createFixture({native=true, contentType='application/vnd.apple.mpegurl'
  assert.equal(mp4Rows[0].__nuvioCoreMediaProofV1,undefined,
   'direct MP4 is not an HLS proof');
 
- console.log('V30 candidate: native master receipt=1; duplicate signed root GET=0; desktop, HTML, oversized, rewritten URL and MP4 guards=pass');
+ console.log('V30 candidate: native master receipt=1; duplicate signed root GET=0; desktop, HTML, MIME-first, decoy, oversized, rewritten URL and MP4 guards=pass');
 })().catch(e=>{console.error(e);process.exitCode=1});
 """
 result = subprocess.run(
