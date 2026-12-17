@@ -412,6 +412,13 @@ salvage_js = generator.apply(
 )
 
 shape_js = generator.apply(base_salvage, shape_options)
+# Force a captured player path as in independent worker replay, so the
+# generic resolver cannot silently reopen a rejected structured document.
+player_shape_js = generator.apply(
+    'module.exports={getStreams:async function(){'
+    'await fetch("https://provider.example/player/current");return []}};',
+    dict(shape_options, search_paths=[], direct_paths=[], request_recipes=[]),
+)
 assert '"runtimeResponseSalvage":true' in shape_js, shape_js
 assert "function responseIdentityScope(" in shape_js, shape_js
 assert "function responseIdentityYear(" in shape_js, shape_js
@@ -494,6 +501,12 @@ globalThis.fetch=async function(url,init){
     const good={title:"Interstellar",year:2014,tmdbId:"157336",imdbId:"tt0816692",id:999,source:"https://cdn.example/interstellar.m3u8",servers:[{tmdb_id:999,source:"https://cdn.example/wrong-nested.m3u8"}]};
     return response(JSON.stringify({results:scenario==="shape-id-conflict"?wrong.concat([good]):wrong}),"application/json");
   }
+  if(scenario.startsWith("player-coordinate-")&&url.includes("/player/current")){
+    const wrong={title:"Interstellar",year:2014,tmdbId:"999",source:"https://cdn.example/wrong.m3u8"};
+    const good={title:"Translated fixture title",year:2014,tmdbId:"157336",source:"https://cdn.example/interstellar.m3u8",servers:[{tmdbId:"999",source:"https://cdn.example/wrong-nested.m3u8"}]};
+    const idOnly={tmdb_id:157336,source:"https://cdn.example/interstellar.m3u8"};
+    return response(JSON.stringify({results:scenario==="player-coordinate-miss"?[wrong]:scenario==="player-coordinate-id-only"?[wrong,idOnly]:[wrong,good]}),"application/json");
+  }
   if(scenario==="shape-miss"&&url.includes("/api/current")){
     return response(JSON.stringify({results:[
       {title:"Interstellar",year:2023,source:"https://cdn.example/remake-wrong-year.m3u8"},
@@ -515,7 +528,7 @@ globalThis.fetch=async function(url,init){
 };
 (async()=>{
   const provider=require(process.argv[3]);
-  const identityScenario=["salvage","salvage-no-label","salvage-unrelated","shape","shape-miss","shape-auxiliary","shape-id-conflict","shape-id-conflict-only"].includes(scenario);
+  const identityScenario=scenario.startsWith("player-coordinate-")||["salvage","salvage-no-label","salvage-unrelated","shape","shape-miss","shape-auxiliary","shape-id-conflict","shape-id-conflict-only"].includes(scenario);
   const rows=await provider.getStreams({tmdbId:"157336",mediaType:"movie",imdbId:scenario.startsWith("shape-id-conflict")?"tt0816692":"",title:identityScenario?"Interstellar":"",year:identityScenario?2014:0});
   process.stdout.write(JSON.stringify(rows));
 })().catch(e=>{console.error(e&&e.stack||e);process.exit(1)});
@@ -582,6 +595,15 @@ for generated in (shape_js, salvage_js):
     assert [row["url"] for row in id_result["rows"]] == ["https://cdn.example/interstellar.m3u8"], id_result
     id_miss = run_node(generated, "shape-id-conflict-only")
     assert id_miss["rows"] == [], id_miss
+
+# The negative must stay rejected even after the captured player fallback.
+for scenario, expected in (
+    ("player-coordinate-miss", []),
+    ("player-coordinate-translated", ["https://cdn.example/interstellar.m3u8"]),
+    ("player-coordinate-id-only", ["https://cdn.example/interstellar.m3u8"]),
+):
+    observed = run_node(player_shape_js, scenario)
+    assert [row["url"] for row in observed["rows"]] == expected, observed
 
 # Real execution proof 3: a CHAIN REACHED provider stops after a valid detail
 # response. The Brain must use provider-owned route templates as recognition
