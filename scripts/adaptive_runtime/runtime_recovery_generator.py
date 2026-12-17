@@ -429,7 +429,11 @@ function typedHosterSources(html,page,q){
  return out;
 }
 function normalizedPlayers(body,page){var out=[],seen={};function add(u){u=abs(u,page);if(!u||bad(u)||seen[u])return;seen[u]=1;out.push(u)}var h="";try{h=new URL(page).hostname.toLowerCase()}catch(_){}if(/(?:^|\.)dailymotion\.com$/.test(h)){var t=s(body),res=[/(?:videoId|video_id|video)\s*["']?\s*[:=]\s*["']([a-zA-Z0-9]+)["']/g,/\/video\/([a-zA-Z0-9]+)/g],m;for(var i=0;i<res.length;i++)while((m=res[i].exec(t))!==null)add("https://www.dailymotion.com/embed/video/"+m[1])}return out}
-async function resolve(u,ref,depth,seen,q){if(depth>c.maxDepth||bad(u))return[];seen=seen||{};
+async function resolve(u,ref,depth,seen,q,seedDoc){if(depth>c.maxDepth||bad(u))return[];seen=seen||{};
+/* Named source-owned readers are probed once as a fair first pass. Their
+   already-observed GET result (even null/OFF) is passed into depth-zero
+   traversal. Do not spend a duplicate Range/HTML probe on each root embed. */
+var seededNamedReader=depth===0&&arguments.length>=6;
 /* Only the source-owned named-reader cohort passes this scoped budget.
    Stop per-reader recursive fanout, not enumeration of other reader names.
    Deep Repair may increase the budget explicitly; regular replay is bounded. */
@@ -441,7 +445,7 @@ if(namedBudget){
  }
  namedBudget.remaining--;
 }
-var requested=u,unwrapped=unwrapTerminalUrl(requested);if(unwrapped&&unwrapped!==requested){if(seen[requested])return[];seen[requested]=1;return await resolve(unwrapped,ref,depth,seen,q)}if(seen[requested])return[];seen[requested]=1;var staticProof=mediaProof(requested,"","","");if(staticProof)return[{url:requested,referer:ref||requested,direct:true,proof:staticProof}];if(opaqueProbeCandidate(requested,ref)){var probed=await probeOpaque(requested,ref);if(probed)return[{url:probed.url,referer:ref||requested,direct:true,proof:probed.proof}];if(U[requested])return[]}var doc=await req(requested,false,ref);if(!doc){var peerFallback=[],peers=peerUrls(requested);for(var pi=0;pi<peers.length&&peerFallback.length<c.maxEmbeds;pi++)peerFallback=peerFallback.concat(await resolve(peers[pi],ref,depth+1,seen,q));return unique(peerFallback).slice(0,c.maxEmbeds)}var page=doc.url||requested;if(seen[page]&&page!==requested)return[];seen[page]=1;var proof=s(doc.proof)||mediaProof(page,doc.type,doc.body,doc.disposition);if(proof)return[{url:page,referer:ref||requested,direct:true,proof:proof}];var body=s(doc.body),out=[],typedHints=typedHosterSources(body,page,q);var scopedRows=await resolvedResponseIdentityRows(doc.body,page,q);if(scopedRows!==null){var scopedOut=[];for(var si=0;si<scopedRows.length&&scopedOut.length<c.maxEmbeds;si++)scopedOut=scopedOut.concat(await resolve(scopedRows[si],page,depth+1,seen,q));return unique(scopedOut).slice(0,c.maxEmbeds)}
+var requested=u,unwrapped=unwrapTerminalUrl(requested);if(unwrapped&&unwrapped!==requested){if(seen[requested])return[];seen[requested]=1;return await resolve(unwrapped,ref,depth,seen,q)}if(seen[requested])return[];seen[requested]=1;var staticProof=mediaProof(requested,"","","");if(staticProof)return[{url:requested,referer:ref||requested,direct:true,proof:staticProof}];if(!seededNamedReader&&opaqueProbeCandidate(requested,ref)){var probed=await probeOpaque(requested,ref);if(probed)return[{url:probed.url,referer:ref||requested,direct:true,proof:probed.proof}];if(U[requested])return[]}var doc=seededNamedReader?seedDoc:await req(requested,false,ref);if(!doc){var peerFallback=[],peers=peerUrls(requested);for(var pi=0;pi<peers.length&&peerFallback.length<c.maxEmbeds;pi++)peerFallback=peerFallback.concat(await resolve(peers[pi],ref,depth+1,seen,q));return unique(peerFallback).slice(0,c.maxEmbeds)}var page=doc.url||requested;if(seen[page]&&page!==requested)return[];seen[page]=1;var proof=s(doc.proof)||mediaProof(page,doc.type,doc.body,doc.disposition);if(proof)return[{url:page,referer:ref||requested,direct:true,proof:proof}];var body=s(doc.body),out=[],typedHints=typedHosterSources(body,page,q);var scopedRows=await resolvedResponseIdentityRows(doc.body,page,q);if(scopedRows!==null){var scopedOut=[];for(var si=0;si<scopedRows.length&&scopedOut.length<c.maxEmbeds;si++)scopedOut=scopedOut.concat(await resolve(scopedRows[si],page,depth+1,seen,q));return unique(scopedOut).slice(0,c.maxEmbeds)}
 for(var thi=0;thi<typedHints.length&&thi<4&&out.length<c.maxEmbeds;thi++){
  var typedProbe=await probeOpaque(typedHints[thi],page);
  if(typedProbe){out.push({url:typedProbe.url,referer:page,direct:true,proof:typedProbe.proof});brainCausal("typed_hoster_terminal_media_probed")}
@@ -766,14 +770,46 @@ async function sourceOwnedNamedReaderRecovery(q){
    if(!candidates.length)continue;
    brainCausal("source_owned_named_reader_candidates");
    var limit=Math.min(candidates.length,c.maxReaderAttempts),ordered=new Array(limit),next=0;
+   /* First make ONE bounded source-document request for EVERY named reader,
+      before any rich iframe can exhaust the shared worker fetch budget.
+      Cache even negative responses for this invocation; OFF players are not
+      retried or repaired, but their existing authorized peer fallback remains.
+      No media is announced until the ordinary terminal-byte verification. */
+   var firstPass=new Array(limit),firstNext=0;
+   async function probeReaderHead(){
+    while(true){
+     var index=firstNext++;if(index>=limit)return;
+     brainCausal("source_owned_named_reader_attempted");
+     var reader=candidates[index];
+     firstPass[index]=reader&&!bad(reader.url)?await req(reader.url,false,landing.url):null;
+    }
+   }
+   var firstWorkers=[];
+   for(var fi=0;fi<Math.min(4,limit);fi++)firstWorkers.push(probeReaderHead());
+   await Promise.all(firstWorkers);
+   /* The cheapest reader first: a page with a concrete <video>/<source>
+      transport URL must not be starved by early iframe-heavy (possibly OFF)
+      siblings. Ranking is only scheduling evidence: no title/identity/media
+      proof is promoted until verifyNamedReaderTerminal fetches real bytes. */
+   var resolveOrder=[];
+   function headMediaPriority(index){
+    var doc=firstPass[index];if(!doc)return 0;
+    if(doc.proof&&/^(?:mime|range|body|mp4-signature|hls-prefix|dash-prefix)$/.test(s(doc.proof)))return 30;
+    var body=s(doc.body).slice(0,20000);
+    if(/<(?:video|source)\b[^>]{0,800}\b(?:src|data-src)\s*=/i.test(body))return 20;
+    if(/<iframe\b/i.test(body))return 5;
+    return 1;
+   }
+   for(var ro=0;ro<limit;ro++)resolveOrder.push(ro);
+   resolveOrder.sort(function(a,b){return headMediaPriority(b)-headMediaPriority(a)||a-b});
    async function worker(){
     while(true){
-     var index=next++;
-     if(index>=limit)return;
+     var position=next++;
+     if(position>=limit)return;
+     var index=resolveOrder[position];
      var reader=candidates[index];
-     brainCausal("source_owned_named_reader_attempted");
      var readerScope={__niakNamedReaderRouteBudget:{remaining:c.maxReaderRouteVisits,reported:false}};
-     var hits=await resolve(reader.url,landing.url,0,readerScope,q);
+     var hits=await resolve(reader.url,landing.url,0,readerScope,q,firstPass[index]);
      ordered[index]=[];
      for(var hi=0;hi<hits.length&&ordered[index].length<4;hi++){
       if(!hits[hi]||hits[hi].direct!==true||!hits[hi].proof)continue;

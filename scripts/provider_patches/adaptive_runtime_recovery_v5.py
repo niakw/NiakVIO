@@ -130,10 +130,22 @@ def apply(text: str, options: dict[str, Any] | None = None, **kwargs: Any) -> st
         "request_extension_hint",
     )
 
-    patched = _replace_once(
+    # The generic Brain may seed a root reader document after its fair
+    # first-pass fetch. Preserve that per-reader guard while enforcing the
+    # same V5 extension-only probe rule for both old and new resolver shapes.
+    # This is a compiler contract across Brain/Core, not an OFF host patch.
+    patched = _replace_variant(
         patched,
-        'var staticProof=mediaProof(requested,"","","");if(staticProof)return[{url:requested,referer:ref||requested,direct:true,proof:staticProof}];if(opaqueProbeCandidate(requested,ref)){',
-        'var staticProof=mediaProof(requested,"","","");if(staticProof&&staticProof!=="extension")return[{url:requested,referer:ref||requested,direct:true,proof:staticProof}];if(staticProof==="extension"){var staticProbe=await probeOpaque(requested,ref);if(staticProbe)return[{url:staticProbe.url,referer:ref||requested,direct:true,proof:staticProbe.proof}]}if(opaqueProbeCandidate(requested,ref)){',
+        (
+            (
+                'var staticProof=mediaProof(requested,"","","");if(staticProof)return[{url:requested,referer:ref||requested,direct:true,proof:staticProof}];if(opaqueProbeCandidate(requested,ref)){',
+                'var staticProof=mediaProof(requested,"","","");if(staticProof&&staticProof!=="extension")return[{url:requested,referer:ref||requested,direct:true,proof:staticProof}];if(staticProof==="extension"){var staticProbe=await probeOpaque(requested,ref);if(staticProbe)return[{url:staticProbe.url,referer:ref||requested,direct:true,proof:staticProbe.proof}]}if(opaqueProbeCandidate(requested,ref)){',
+            ),
+            (
+                'var staticProof=mediaProof(requested,"","","");if(staticProof)return[{url:requested,referer:ref||requested,direct:true,proof:staticProof}];if(!seededNamedReader&&opaqueProbeCandidate(requested,ref)){',
+                'var staticProof=mediaProof(requested,"","","");if(staticProof&&staticProof!=="extension")return[{url:requested,referer:ref||requested,direct:true,proof:staticProof}];if(staticProof==="extension"){var staticProbe=await probeOpaque(requested,ref);if(staticProbe)return[{url:staticProbe.url,referer:ref||requested,direct:true,proof:staticProbe.proof}]}if(!seededNamedReader&&opaqueProbeCandidate(requested,ref)){',
+            ),
+        ),
         "resolver_entry_probe",
     )
 

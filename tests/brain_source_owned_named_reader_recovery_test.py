@@ -103,8 +103,12 @@ const sandbox={
  __nuvioBrainCausalEvent:(name)=>{events[name]=(events[name]||0)+1;return true},
  fetch:async(input,init={})=>{
   const url=String(input);calls.push(url);
+  /* Simulate the real worker's shared 30-fetch cap, where dense early
+     iframes used to starve a late genuinely readable named source. */
+  if(mode==='budgeted-late-reader'&&calls.length>30)
+   return response(url,'text/html','worker network budget exhausted',503);
   if(url.startsWith('https://api.themoviedb.org/'))return response(url,'application/json',
-   JSON.stringify(mode==='no-title'?{}:{title:'Synthetic Title',release_date:'2026-07-29',external_ids:
+   JSON.stringify((mode==='no-title'||mode==='native-positional')?{}:{title:'Synthetic Title',release_date:'2026-07-29',external_ids:
      (mode==='no-imdb'||mode==='no-imdb-site')?{}:{imdb_id:'tt22084616'}}));
   /* Site-owned movie record, never player/CDN identity. */
   if(url==='https://current.example/movies/969681?streaming=true'||
@@ -138,6 +142,15 @@ const sandbox={
   if(url==='https://legacy.example/')return response(url,'text/html','<html>no readers</html>');
   if(/^https:\/\/reader\d+\.example\/embed\/(?:movie\/969681|imdb\/tt22084616)$/.test(url)){
    const idx=+(url.match(/reader(\d+)\.example/)||[])[1];
+   if(mode==='budgeted-late-reader'){
+    if(idx===18)return response(url,'text/html',
+      '<video data-src="https://media.example/opaque-18"></video>');
+    if(idx<=4)return response(url,'text/html',
+      '<div>'+Array.from({length:18},(_,k)=>
+       '<iframe src="https://nested.example/player/'+idx+'/'+(k+1)+'"></iframe>').join('')+
+      '</div>');
+    return response(url,'text/html','<div>offline reader</div>');
+   }
    if(idx===2&&mode==='fake-extension')return response(url,'text/html',
      '<a href="https://media.example/false.m3u8">not a stream</a>');
    if(idx===2&&mode.startsWith('hls-'))return response(url,'text/html',
@@ -211,9 +224,9 @@ const sandbox={
 };
 sandbox.globalThis=sandbox;
 vm.runInNewContext(program,sandbox,{timeout:6000});
-sandbox.module.exports.getStreams({
+sandbox.module.exports.getStreams.apply(null,mode==='native-positional'?['969681','movie',null,null]:[{
  tmdbId:'969681',mediaType:'movie',title:mode==='no-title'?undefined:'Synthetic Title',year:2026,
-}).then(rows=>process.stdout.write(JSON.stringify({
+}]).then(rows=>process.stdout.write(JSON.stringify({
  rows:rows.map(x=>({name:x.name,url:x.url,isDirect:x.isDirect,
   authority:x.niakvioIdentityAuthority,tmdb:x.niakvioIdentityTmdbId,
   imdb:x.niakvioIdentityImdbId,pageMatched:x.niakvioIdentitySourcePageMatched})),calls,events,
@@ -234,8 +247,9 @@ with tempfile.TemporaryDirectory() as folder:
                  "bad-video-mime", "empty-video-mime",
                  "identity-wrong-page", "identity-imdb-mismatch",
                  "identity-path-echo-only", "identity-challenge", "no-imdb-site",
-                 "no-title", "slug-required",
-                 "dash-webm-ok", "dash-webm-410", "dash-webm-bad-init", "dense"):
+                 "no-title", "native-positional", "slug-required",
+                 "dash-webm-ok", "dash-webm-410", "dash-webm-bad-init", "dense",
+                 "budgeted-late-reader"):
         run = subprocess.run(
             ["node", str(runner_path), str(source_path), mode],
             cwd=ROOT, text=True, capture_output=True, timeout=60,
@@ -263,6 +277,12 @@ with tempfile.TemporaryDirectory() as folder:
     assert not any("synthetic-title?streaming" in u for u in no_title["calls"]), no_title
     assert all(row["tmdb"] == "969681" and row["imdb"] == "tt22084616"
                for row in no_title["rows"]), no_title
+    # Official NuvioTV invokes positional getStreams without title/year.
+    native_shape = results["native-positional"]
+    assert len(native_shape["rows"]) == 2, native_shape
+    assert native_shape["events"].get("source_owned_named_reader_attempted") == 18, native_shape
+    assert all(row["tmdb"] == "969681" and row["imdb"] == "tt22084616"
+               for row in native_shape["rows"]), native_shape
     # Preserve the title-slug fallback for a different source family that
     # rejects the short route. A 404 is not a work-ID match by itself.
     slug_required = results["slug-required"]
@@ -341,6 +361,26 @@ with tempfile.TemporaryDirectory() as folder:
     assert len([u for u in dense["calls"] if "nested.example/player/" in u]) <= 18 * 12, dense
     assert all(any("reader" + str(k) + ".example/embed/" in u for u in dense["calls"])
                for k in range(1, 19)), dense
+
+    # Real worker cap=30: all 18 reader documents must have a chance before
+    # any dense early iframe consumes the remaining shared budget. A valid
+    # late direct-media reader must not be starved by unrelated siblings.
+    fair = results["budgeted-late-reader"]
+    assert len(fair["rows"]) == 1, fair
+    assert fair["rows"][0]["name"] == "Current Reader Fixture - Warezcdn", fair
+    assert fair["rows"][0]["url"] == "https://media.example/opaque-18", fair
+    head_requests = [i for i,u in enumerate(fair["calls"])
+                     if any("reader" + str(k) + ".example/embed/" in u
+                            for k in range(1,19))]
+    nested_requests = [i for i,u in enumerate(fair["calls"])
+                       if "nested.example/player/" in u]
+    assert len(head_requests) == 18, fair
+    assert not nested_requests or max(head_requests) < min(nested_requests), fair
+    # The mock records refused attempted requests after its 30-fetch cap,
+    # unlike the real worker which stops them. The accepted terminal must
+    # therefore have been contacted/verified BEFORE request 30.
+    assert fair["calls"][:30].count("https://media.example/opaque-18") == 2, fair
+    assert fair["events"].get("source_owned_named_reader_attempted") == 18, fair
 
     # Deep Repair may intentionally spend a larger budget. The default must
     # bound production reader exploration without silently forbidding the
@@ -450,10 +490,10 @@ print(identity_contract.stdout.strip())
 
 print("FIELD_BRAIN_NAMED_SOURCE_FANOUT declared=18 executed=18 "
       "terminal_mime_proven=2 imdb_scoped=true tmdb_only_movie_route=true "
-      "slug_fallback=true site_imdb_crosswalk=true unknown_imdb_skips=2 "
+      "slug_fallback=true nuvio_tv_positional_args=true site_imdb_crosswalk=true unknown_imdb_skips=2 "
       "foreign_scripts_blocked=true challenge_blocked=true "
        "native_plus_named=3 native_preserved=true "
        "segment_verified_hls_dash_mock=true manifest_410_rejected=true "
-       "dash_webm_cluster_verified=true bounded_dense_fanout=true "
+       "dash_webm_cluster_verified=true bounded_dense_fanout=true fair_30_fetch_named_readers=true "
       "source_movie_page_identity_proven=true off_readers_not_repaired=true "
       "remote_js_executed=false live_media=false native_playback=false publication=false")
