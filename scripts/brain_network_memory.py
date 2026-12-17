@@ -19,6 +19,10 @@ _ALLOWED_SCRIPT_RESOURCE_ROLES = {"app_entry", "start_entry", "chunk", "other_sc
 _ALLOWED_SCRIPT_RESOURCE_LOCATIONS = {"src_attribute", "inline_import"}
 _ALLOWED_SCRIPT_RESOURCE_ORIGINS = {"same_origin", "cross_origin", "unknown"}
 _CONTINUATION_INTERNAL_FIELDS = (
+    # Named-reader source discovery is not playback: only aggregate counts.
+    "sourceOwnedNamedReaderCandidatesCount",
+    "sourceOwnedNamedReaderAttemptCount",
+    "sourceOwnedNamedReaderTerminalCount",
     # Same-origin reader-script diagnostics are inert evidence, not proof.
     "playerExternalScriptCandidatesFoundCount",
     "playerExternalScriptCandidatesEmptyCount",
