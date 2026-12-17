@@ -47,7 +47,31 @@ const challenged = quarantineChallengeVariantHints(frame, 'cloudflare');
 assert.equal(challenged.declared_player_candidate_count,0);
 assert.deepEqual(challenged.declared_player_hosts,[]);
 
-console.log(JSON.stringify({fixture:'html-nav-vs-rendered-reader',verifiedAssertions:10,
+
+const staticFanout = 'children:["Server ",i+1],"Server selection"' +
+  Array.from({ length: 34 }, (_, index) => {
+    const field = index === 27 || index === 28 ? 'imdb_id' : 'id';
+    return '{label:"Server option",movieURL:"//reader' + (index + 1) +
+      '.example/embed/movie/".concat(null==s?void 0:s.' + field +
+      '),seriesURL:"//reader.example/embed/tv/"}';
+  }).join(',');
+const staticHints = extractResponseVariantHints(staticFanout, {
+  baseUrl: 'https://catalogue.example/_next/static/chunks/217.js',
+});
+assert.equal(staticHints.declared_player_candidate_count, 34, JSON.stringify(staticHints));
+assert.equal(staticHints.declared_indexed_player_candidate_count, 34);
+assert.equal(staticHints.declared_url_player_candidate_count, 0);
+assert.ok(staticHints.declared_player_hosts.includes('reader16.example'));
+assert.equal(staticHints.declared_player_hosts.length, 32);
+assert.deepEqual(quarantineChallengeVariantHints(staticHints, 'cloudflare').declared_player_hosts, []);
+assert.equal(extractResponseVariantHints('movieURL:"//reader.example/embed/movie/".concat(s.id)', {
+  baseUrl: 'https://catalogue.example/bundle.js',
+}).declared_player_candidate_count, 0);
+assert.equal(extractResponseVariantHints('children:["Server ",i+1]{label:"only",movieURL:"//reader.example/embed/movie/".concat(null==s?void 0:s.id),seriesURL:"foo"}', {
+  baseUrl: 'https://catalogue.example/bundle.js',
+}).declared_indexed_player_candidate_count, 0);
+
+console.log(JSON.stringify({fixture:'html-nav-vs-rendered-reader',verifiedAssertions:18,
   navigationPromoted:0,iframeCandidateCount:1,
-  protocolRelativeRecognized:true,challengeQuarantined:true,
+  protocolRelativeRecognized:true,challengeQuarantined:true,staticScriptFanoutCount:staticHints.declared_indexed_player_candidate_count,
   playbackVerified:false,productionRepair:false}));
