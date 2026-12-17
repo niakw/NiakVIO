@@ -30,6 +30,42 @@ function candidate(raw, base, trustedContext) {
   return { key: parsed.toString(), host };
 }
 
+// Static, source-owned player bundles can expose a numbered server fan-out
+// without emitting any iframe in the server HTML. Read only bounded JavaScript
+// literals; never evaluate downloaded code or synthesize media evidence.
+// "movieURL" templates use the requested TMDB id; "imdb_id" templates need
+// independent TMDB metadata and MUST NOT fall back to a TMDB number.
+function indexedScriptPlayerCandidates(value, baseUrl) {
+  const script = String(value || '').slice(0, 262144);
+  if (!script.includes('movieURL:') || !script.includes('seriesURL:')) {
+    return { count: 0, hosts: [] };
+  }
+  // An actual rendered positional label ties list order to "Server N".
+  if (!/["']Server\s+["']\s*,\s*[A-Za-z_$][\w$]*\s*\+\s*1/.test(script)) {
+    return { count: 0, hosts: [] };
+  }
+  const sources = new Set();
+  const pattern = /label:("(?:\\.|[^"\\]){1,120}"),movieURL:("(?:\\.|[^"\\]){1,240}")\.concat\(\s*null==([A-Za-z_$][\w$]*)\?void 0:\3\.(?:id|imdb_id)(?:\s*,\s*("(?:\\.|[^"\\]){0,120}"))?\s*\),seriesURL:/g;
+  let m, count = 0;
+  while ((m = pattern.exec(script)) !== null && count < 96) {
+    let literal;
+    try { literal = JSON.parse(m[2]); } catch { continue; }
+    if (!/^(?:https?:)?\/\//i.test(literal)) continue;
+    try {
+      const parsed = new URL(literal.startsWith('//') ? 'https:' + literal : literal, baseUrl || undefined);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') continue;
+      if (parsed.username || parsed.password || !parsed.hostname) continue;
+      if (/^(?:localhost|.*\.localhost|.*\.local|.*\.internal)$/i.test(parsed.hostname)) continue;
+      if (/^(?:0|10|127|169\.254|192\.168)\./.test(parsed.hostname)) continue;
+      count++;
+      sources.add(parsed.hostname.toLowerCase());
+    } catch { continue; }
+  }
+  // A single literal near a "Server" heading may be unrelated to a selector.
+  return count >= 2 ? { count, hosts: [...sources].sort().slice(0, 32) }
+    : { count: 0, hosts: [] };
+}
+
 function indexedPlayerCandidateCount(text) {
   const indices = new Set();
   const tag = /<(?:button|a|li|div)\b[^>]{0,1800}>/gi;
@@ -170,12 +206,13 @@ function extractResponseVariantHints(value, options = {}) {
   }
 
   const effectiveUrls = structured.size ? structured : urls;
-  const indexedCount = indexedPlayerCandidateCount(text);
+  const scriptFanout = indexedScriptPlayerCandidates(text, base);
+  const indexedCount = Math.max(indexedPlayerCandidateCount(text), scriptFanout.count);
   return {
     declared_player_candidate_count: Math.max(effectiveUrls.size, indexedCount),
     declared_url_player_candidate_count: effectiveUrls.size,
     declared_indexed_player_candidate_count: indexedCount,
-    declared_player_hosts: [...new Set(effectiveUrls.values())].sort().slice(0, 32),
+    declared_player_hosts: [...new Set([...effectiveUrls.values(), ...scriptFanout.hosts])].sort().slice(0, 32),
     declared_quality_heights: [...qualities].sort((a, b) => a - b).slice(0, 12),
   };
 }
