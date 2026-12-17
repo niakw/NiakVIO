@@ -24,7 +24,8 @@ def fixture(phase="rejected", *, provider="flixer"):
     result = {"phase": phase, "status": "no_streams" if phase == "rejected" else "",
               "reasonCode": "required_category_playable_proof" if phase == "rejected" else "sandbox_diagnostic_progress",
               "provider": provider, "profile": generated["profile"],
-              "round": 1, "repairSha256": CHILD, "parentSha256": HASH if phase == "rejected" else ""}
+              "round": 1, "repairSha256": CHILD, "parentSha256": HASH if phase == "rejected" else "",
+              "causalExerciseObserved": True}
     plan = {"providerId": provider, "parentAuthority": "published-exact-current-bytes",
             "parentArtifactSha256": HASH, "signature": "d" * 24,
             "allowedProfiles": [generated["profile"]],
@@ -57,6 +58,19 @@ assert not any("http" in json.dumps(r).lower() for r in rows)
 progress, progress_proof = fixture("exploration_progress")
 progress_rows, stats = audit_negatives(progress, progress_proof, run_id=RUN, source_sha=SOURCE)
 assert len(progress_rows) == 1 and progress_rows[0]["lastOutcome"] == "exploration_progress_nonpublishable"
+
+for verdict in (False, None, 1, "true", "missing"):
+    inconclusive = copy.deepcopy(audit)
+    event = inconclusive["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"][1]
+    if verdict == "missing":
+        event.pop("causalExerciseObserved")
+    else:
+        event["causalExerciseObserved"] = verdict
+    ignored, counts = audit_negatives(inconclusive, proof, run_id=RUN, source_sha=SOURCE)
+    assert ignored == [] and counts["executed"] == 1 and counts["retained"] == 0
+    assert counts["causal_unexercised" if verdict is False else "causal_unknown"] == 1
+    merged_unknown, _ = merge_parallel_run({"schemaVersion": 1, "entries": []}, [(inconclusive, proof)], run_id=RUN, source_sha=SOURCE)
+    assert merged_unknown["entries"] == []
 
 bad = copy.deepcopy(audit)
 bad["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"][0]["status"] = "not_generated"

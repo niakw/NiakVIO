@@ -100,4 +100,12 @@ assert receipt_rows[0]["sourceProfileOnAttempt"] == "search_contract_inference_v
 assert receipt_rows[0]["parentSha256"] == "b" * 64, receipt_rows
 assert receipt_rows[0]["repairSha256"] == "c" * 64, receipt_rows
 
+for verdict in (True, False, None, 1, "true"):
+    receipts = brain.sanitized_brain_attempts({"rounds": [{
+        "round": 1,
+        "rejected": [{"parent_key": "published:good", "profile": "search_contract_inference_v1",
+                      "status": "no_streams", "causal_exercise_observed": verdict}],
+    }]})
+    assert receipts[0]["causalExerciseObserved"] is (verdict if type(verdict) is bool else None)
+
 print("BRAIN_SOURCE_QUALIFIED_AUDIT_HANDOFF_OK current_run_only=true current_js_only=true sha_selection=false WAF_and_synthetic_excluded=true causal_attribution_retained=true media_certified=false")

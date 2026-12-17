@@ -22,7 +22,7 @@ def fixtures():
                "parentSha256":PARENT,"repairSha256":CHILD}
     retest={"phase":"exploration_progress","provider":"hexa",
             "profile":generated["profile"],"round":1,"parentSha256":PARENT,
-            "repairSha256":CHILD,"reasonCode":"sandbox_diagnostic_progress"}
+            "repairSha256":CHILD,"reasonCode":"sandbox_diagnostic_progress","causalExerciseObserved":True}
     plan={"providerId":"hexa","parentAuthority":"published-exact-current-bytes",
           "parentArtifactSha256":PARENT,"signature":"d"*24,
           "allowedProfiles":["search_contract_inference_v1"],
@@ -78,6 +78,10 @@ unexecuted=copy.deepcopy(audit)
 unexecuted["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"][0]["status"]="not_generated"
 assert source_followup_summary(unexecuted,proof,fast,run_id=RUN,source_sha=SHA,
                                current_digest_of=lambda _:PARENT)["selectedProviders"]==[]
+unknown_causal=copy.deepcopy(audit)
+unknown_causal["waves"][0]["batches"][0]["brain"]["attemptDiagnostics"][1].pop("causalExerciseObserved")
+assert source_followup_summary(unknown_causal,proof,fast,run_id=RUN,source_sha=SHA,
+                               current_digest_of=lambda _:PARENT)["selectedProviders"]==[]
 already=copy.deepcopy(audit)
 already_brain=already["waves"][0]["batches"][0]["brain"]
 already_brain["plans"]["published:hexa"]["allowedProfiles"].append("external_player_script_request_bootstrap_v1")
@@ -88,7 +92,7 @@ already_brain["attemptDiagnostics"].extend([
     {"phase":"rejected","status":"no_streams","provider":"hexa",
      "profile":"external_player_script_request_bootstrap_v1","round":2,
      "parentSha256":PARENT,"repairSha256":"f"*64,
-     "reasonCode":"required_category_playable_proof"}
+     "reasonCode":"required_category_playable_proof","causalExerciseObserved":True}
 ])
 # Never replay an already-executed successor.
 assert source_followup_summary(already,proof,fast,run_id=RUN,source_sha=SHA,

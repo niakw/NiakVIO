@@ -54,7 +54,8 @@ def audit_negatives(
     ):
         raise ValueError("parallel audit scope or schema mismatch")
     entries: list[dict[str, Any]] = []
-    stats = {"processed": len(processed), "attempts": 0, "executed": 0, "retained": 0, "unsafe": 0}
+    stats = {"processed": len(processed), "attempts": 0, "executed": 0, "retained": 0, "unsafe": 0,
+             "causal_unexercised": 0, "causal_unknown": 0}
     for wave in audit.get("waves") or []:
         if not isinstance(wave, dict):
             continue
@@ -97,6 +98,13 @@ def audit_negatives(
                 if str(row.get("profile") or "") != str(generated_row.get("profile") or ""):
                     continue
                 stats["executed"] += 1
+                # Execution alone is not evidence that the hypothesis was tested.
+                # Historical or malformed receipts without explicit attribution
+                # remain diagnostic observations, never imported negative proof.
+                causal = row.get("causalExerciseObserved")
+                if causal is not True:
+                    stats["causal_unexercised" if causal is False else "causal_unknown"] += 1
+                    continue
                 plan = plans.get("published:" + provider)
                 if not isinstance(plan, dict):
                     continue
@@ -164,7 +172,8 @@ def merge_parallel_run(
     all_entries: list[dict[str, Any]] = []
     eligible: set[str] = set()
     all_selected: set[str] = set()
-    totals = {"artifacts": 0, "attempts": 0, "executed": 0, "retained": 0, "unsafe": 0, "processed": 0}
+    totals = {"artifacts": 0, "attempts": 0, "executed": 0, "retained": 0, "unsafe": 0, "processed": 0,
+              "causal_unexercised": 0, "causal_unknown": 0}
     for audit, proof in artifact_pairs:
         selected = {canonical(v) for v in audit.get("selectedProviders") or []}
         if selected & all_selected:

@@ -2444,6 +2444,9 @@ def sanitized_brain_attempts(report: dict[str, Any]) -> list[dict[str, Any]]:
                     "parentSha256": bounded_sha(raw.get("parent_sha256")),
                     "repairSha256": bounded_sha(raw.get("repair_sha256") or raw.get("sha256")),
                 }
+                if phase in {"rejected", "exploration_progress"}:
+                    causal = raw.get("causal_exercise_observed")
+                    diagnostic["causalExerciseObserved"] = causal if type(causal) is bool else None
                 # Preserve the original diagnostic contract for ordinary
                 # attempts. Add source-first provenance ONLY when the exact
                 # generated child was explicitly selected by Brain.

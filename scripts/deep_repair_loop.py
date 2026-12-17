@@ -974,6 +974,15 @@ def main() -> int:
 
             for candidate_variant, result_variant in variants:
                 is_selected = candidate_variant["key"] == selected_candidate["key"]
+                diagnostic_profile = str((candidate_variant.get("runtime_repair") or {}).get("profile") or "").strip().casefold()
+                diagnostic_summary = sanitized_network_execution_summary(result_variant)
+                diagnostic_delta = sanitized_network_execution_delta(parent_result, result_variant)
+                diagnostic_causal = (
+                    strategy_causal_exercise_observed(
+                        diagnostic_profile, diagnostic_summary, diagnostic_delta,
+                        failure_class=(candidate_variant.get("brain_repair_plan") or {}).get("failureClass", ""),
+                    ) if diagnostic_profile in STRATEGY_EXECUTION_PROOF else None
+                )
                 if accepted and is_selected:
                     updated_candidate = copy.deepcopy(candidate_variant)
                     repair_event = copy.deepcopy(updated_candidate.pop("runtime_repair", {}))
@@ -1129,8 +1138,9 @@ def main() -> int:
                             "runtime_errors_after": runtime_error_count(selected_result),
                             "identity_contradictions_before": identity_contradiction_count(parent_result),
                             "identity_contradictions_after": identity_contradiction_count(selected_result),
-                            "network_execution": sanitized_network_execution_summary(selected_result),
-                            "network_execution_delta": sanitized_network_execution_delta(parent_result, selected_result),
+                            "network_execution": diagnostic_summary,
+                            "network_execution_delta": diagnostic_delta,
+                            "causal_exercise_observed": diagnostic_causal,
                         }
                     )
                 else:
@@ -1163,8 +1173,9 @@ def main() -> int:
                             "malformed_requests": malformed_request_count(result_variant),
                             "error_summary": result_error_summary(result_variant),
                             "fixture_status_counts": (result_variant.get("evidence") or {}).get("fixture_status_counts") or {},
-                            "network_execution": sanitized_network_execution_summary(result_variant),
-                            "network_execution_delta": sanitized_network_execution_delta(parent_result, result_variant),
+                            "network_execution": diagnostic_summary,
+                            "network_execution_delta": diagnostic_delta,
+                            "causal_exercise_observed": diagnostic_causal,
                         }
                     )
                     if (
