@@ -66,6 +66,42 @@ function indexedScriptPlayerCandidates(value, baseUrl) {
     : { count: 0, hosts: [] };
 }
 
+// A different source-owned player family uses named React selectors rather
+// than "Server N": \`{title:"Rive",source:"tv"!==a?"https://...".concat(id)...}\`.
+// The source must also bind its list to a streaming-provider selector. Parse
+// static declarations only: remote JS is NEVER executed and URLs are not
+// promoted to a playable-media claim. A query IMDb id must not be inferred
+// from a TMDB number; this observer records only host/count, not URLs.
+function namedScriptPlayerCandidates(value) {
+  const script = String(value || '').slice(0, 262144);
+  if (!script.includes('streamingProvider:') ||
+      !script.includes(',source:"tv"!==')) return { count: 0, hosts: [] };
+  const hostNames = new Set();
+  const names = new Set();
+  const pattern = /\{title:"([^"\\]{2,100})",source:"tv"!==[A-Za-z_$][\w$]*\?"(https?:\/\/[^"\\]{8,260})"\.concat\(\s*([A-Za-z_$][\w$]*)/g;
+  let m, count = 0, mediaIntent = 0;
+  while ((m = pattern.exec(script)) !== null && count < 48) {
+    const name = m[1], url = m[2], binding = m[3];
+    if (names.has(name) || !/^[A-Za-z_$][\w$]*$/.test(binding)) continue;
+    try {
+      const parsed = new URL(url);
+      if (!/^https?:$/.test(parsed.protocol) || parsed.username || parsed.password) continue;
+      const host = parsed.hostname.toLowerCase();
+      if (!host || /(?:^localhost$|\.localhost$|\.local$|\.internal$)/.test(host) ||
+          /^(?:0|10|127|169\.254|192\.168|172\.(?:1[6-9]|2\d|3[01]))\./.test(host)) continue;
+      // The family signature is not granted by unrelated title/source cards.
+      if (/\/(?:embed|watch|player|movie|tv|video|stream|api\/film)(?:[/?#._-]|$)/i.test(parsed.pathname) ||
+          /\/directstream(?:\.php)?/i.test(parsed.pathname)) mediaIntent++;
+      names.add(name);
+      hostNames.add(host);
+      count++;
+    } catch { continue; }
+  }
+  return count >= 2 && mediaIntent >= 2
+    ? { count, hosts: [...hostNames].sort().slice(0, 32) }
+    : { count: 0, hosts: [] };
+}
+
 function indexedPlayerCandidateCount(text) {
   const indices = new Set();
   const tag = /<(?:button|a|li|div)\b[^>]{0,1800}>/gi;
@@ -207,12 +243,13 @@ function extractResponseVariantHints(value, options = {}) {
 
   const effectiveUrls = structured.size ? structured : urls;
   const scriptFanout = indexedScriptPlayerCandidates(text, base);
-  const indexedCount = Math.max(indexedPlayerCandidateCount(text), scriptFanout.count);
+  const namedFanout = namedScriptPlayerCandidates(text);
+  const indexedCount = Math.max(indexedPlayerCandidateCount(text), scriptFanout.count, namedFanout.count);
   return {
     declared_player_candidate_count: Math.max(effectiveUrls.size, indexedCount),
     declared_url_player_candidate_count: effectiveUrls.size,
     declared_indexed_player_candidate_count: indexedCount,
-    declared_player_hosts: [...new Set([...effectiveUrls.values(), ...scriptFanout.hosts])].sort().slice(0, 32),
+    declared_player_hosts: [...new Set([...effectiveUrls.values(), ...scriptFanout.hosts, ...namedFanout.hosts])].sort().slice(0, 32),
     declared_quality_heights: [...qualities].sort((a, b) => a - b).slice(0, 12),
   };
 }
