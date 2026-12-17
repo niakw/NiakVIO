@@ -60,7 +60,7 @@ def plan(frontier: dict, *, status: str = "no_streams", observations=None) -> di
     }
     result = subprocess.run(
         ["node", "engine_v2/scripts/plan-repairs.mjs"],
-        cwd=ROOT, input=json.dumps({"items": [item]}),
+        cwd=ROOT, input=json.dumps({"explorationChain": True, "items": [item]}),
         text=True, capture_output=True, timeout=30,
     )
     assert result.returncode == 0, (result.stderr, result.stdout)
