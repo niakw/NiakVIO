@@ -131,6 +131,9 @@ export function classifyFailure(evidence = {}) {
       )) return "content_identity_gap";
   if (evidence.dns?.ok === false || evidence.stages?.dns?.ok === false) return "dns_unreachable";
   const homepage = evidence.stages?.homepage;
+  // HTTP 200 can be a verified challenge/interstitial, not a successful
+  // source document. The actual HTTP status remains unchanged in evidence.
+  if (homepage?.challenge === true) return "transport_blocked";
   if (isBlocked(homepage?.status)) return "transport_blocked";
   const search = evidence.stages?.search;
   if (isBlocked(search?.status)) return "transport_blocked";
