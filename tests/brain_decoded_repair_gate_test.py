@@ -137,7 +137,8 @@ class DecodedRepairGateTests(unittest.TestCase):
         summary = verifier.result_summary(candidate)
         coverage = summary['fixtureCoverage'][0]
         self.assertEqual(coverage['decodedMediaControls'], 1)
-        self.assertEqual(coverage['decodedMediaProbes'][0]['identityBasis'], 'duration_only')
+        # This fixture explicitly supplies a catalogue-ID match; it is not duration-only.
+        self.assertEqual(coverage['decodedMediaProbes'][0]['identityBasis'], 'catalogue_id')
         self.assertEqual(coverage['decodedMediaProbes'][0]['mediaDecode'],
                          {'attempted': True, 'outcome': 'decoded', 'framesDecoded': 1})
         self.assertNotIn('PRIVATE', json.dumps(summary))
@@ -153,6 +154,33 @@ class DecodedRepairGateTests(unittest.TestCase):
         accepted, reason = verifier.evaluate_pair(result(), candidate)
         self.assertFalse(accepted)
         self.assertEqual(reason, 'identity_gate:no_positive_content_identity_proof')
+
+    def test_identity_basis_is_independent_of_decode_and_aggregate_counters(self):
+        for changed in (
+            {'content_identity_status': 'unknown'},
+            {'content_identity_reason': 'fixture_duration_match'},
+            {'content_identity_reason': 'expected_title_alias'},
+            {'content_identity_reason': 'provider_source_coordinate'},
+            {'content_identity_status': 'contradiction'},
+        ):
+            with self.subTest(changed=changed):
+                candidate = result([good_probe(**changed)])
+                # Deliberately retain positive aggregate counters: a decoded
+                # frame and those counters must not manufacture per-probe identity.
+                coverage = verifier.result_summary(candidate)['fixtureCoverage'][0]
+                probe = coverage['decodedMediaProbes'][0]
+                self.assertEqual(probe['identityBasis'], 'unverified')
+                self.assertEqual(probe['mediaDecode']['outcome'], 'decoded')
+                self.assertFalse(probe['passedMediaControl'])
+                self.assertEqual(coverage['decodedMediaControls'], 0)
+                self.assertEqual(verifier.evaluate_pair(result(), candidate),
+                                 (False, 'decoded_repair_no_new_fixture_control'))
+        candidate = result([good_probe(media_decode=None)])
+        coverage = verifier.result_summary(candidate)['fixtureCoverage'][0]
+        self.assertEqual(coverage['decodedMediaProbes'][0]['identityBasis'], 'catalogue_id')
+        self.assertEqual(coverage['decodedMediaControls'], 0)
+        self.assertEqual(verifier.evaluate_pair(result(), candidate),
+                         (False, 'decoded_repair_no_new_fixture_control'))
 
     def test_explicit_mode_uses_symmetric_fixed_decode_config_without_mutating_defaults(self):
         original = verifier.load(ROOT / 'health-config.json')
