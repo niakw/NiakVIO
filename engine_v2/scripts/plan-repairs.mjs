@@ -2752,8 +2752,11 @@ function deriveEvidence(candidate, result) {
   const terminalMediaStatuses = terminalMediaFailures.map((row) => Number(row.status)).filter(Number.isFinite);
   const providerSuccessObserved = providerObservations.some((row) => {
     const code = Number(row.status);
-    return code >= 200 && code < 300 && !isTerminalMediaObservation(row);
+    return code >= 200 && code < 300 && row.source_challenge !== true
+      && !isTerminalMediaObservation(row);
   });
+  const challengeOnly = returned === 0 && !providerSuccessObserved
+    && providerObservations.some((row) => row.source_challenge === true);
   // Source-driven Brain routing: this marker comes from the actual response
   // consumed by the provider worker. Neither a request title nor a generic
   // search-page iframe can authorize an extractor/identity repair.
@@ -2857,8 +2860,17 @@ function deriveEvidence(candidate, result) {
       },
     };
   }
-  if (status === "blocked" || blocked) {
-    return { invoked, dns: { ok: true }, request: { mediaType }, observedPipelineStage, stages: { homepage: { status: blocked || 403 } } };
+  if (status === "blocked" || blocked || challengeOnly) {
+    // Keep the *real* HTTP status (200 for an interstitial). Separate
+    // consumed-response challenge classification from transport response code.
+    // A verification page is not evidence that the source reader was reached.
+    return { invoked, dns: { ok: true }, request: { mediaType },
+      observedPipelineStage: challengeOnly ? "source" : observedPipelineStage,
+      stages: { homepage: {
+        status: blocked || (challengeOnly ? 200 : 403),
+        challenge: challengeOnly,
+      } },
+    };
   }
   // A real detail/episode/player HTML response contains an actual iframe,
   // <video> or <source> reference but yielded no media. Repair the missing
