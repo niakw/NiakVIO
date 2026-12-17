@@ -954,3 +954,39 @@ for provider_id, expected_host in (
     assert all(resolver.host(str(row.get('url') or '')) != 'unrelated.example' for row in fallback_candidates)
 
 print("current multi-hub fallback registry contract passed")
+
+
+# CORSFLIX_GLOBAL_INVENTORY_SOURCE_AUTHORITY_V1
+# The September global workbook identifies two *directories*, not a provider-
+# executable origin. Do not silently substitute either directory for CorsFlix,
+# or confuse the historical /movies/969681 case with the official watch hub.
+corsflix_registry = raw_registry['providers']['corsflix']
+corsflix_inventory_sources = {
+    row.get('url'): row
+    for row in corsflix_registry.get('sources') or []
+    if isinstance(row, dict)
+}
+for inventory_directory in (
+    'https://github.com/fmhy/FMHY/wiki/Streaming',
+    'https://linkmap.in/',
+):
+    row = corsflix_inventory_sources[inventory_directory]
+    assert row['type'] == 'hub' and row['role'] == 'supplementary', row
+    assert resolver.source_role_is_supplementary(row), row
+    assert row['resolver'] == 'alias_outbound', row
+    assert 'DIRECTORY' in row['purpose'], row
+assert corsflix_registry['hub'] is None, corsflix_registry
+assert corsflix_registry['direct_candidates'][0].rstrip('/') == 'https://watch.corsflix.net'
+assert any(
+    (source.get('role') == 'fallback' and source.get('url') == 'https://flixnetwork.is/')
+    for source in corsflix_registry['sources']
+)
+assert not any(
+    item in (corsflix_registry.get('direct_candidates') or [])
+    for item in corsflix_inventory_sources
+    if item in (
+        'https://github.com/fmhy/FMHY/wiki/Streaming',
+        'https://linkmap.in/',
+    )
+), corsflix_registry['direct_candidates']
+print('Corsflix FMHY/LinkMap directory provenance and watch terminal separation passed')
