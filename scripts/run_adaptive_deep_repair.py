@@ -18,6 +18,7 @@ sys.path.insert(1, str(SCRIPTS))
 import runtime_repair  # noqa: E402
 import deep_repair_loop as loop  # noqa: E402
 from brain_force_preferred_context import consume as consume_force_preferred  # noqa: E402
+from brain_source_frontier import consume_explicit_source_report  # noqa: E402
 import brain_repair_runtime as brain  # noqa: E402
 from guard_nuvio_client_brain_compat import guard as guard_nuvio_client_brain_compat  # noqa: E402
 from provider_byte_stability import verify_candidate, verify_registry  # noqa: E402
@@ -188,6 +189,17 @@ def main() -> int:
     original_config = HEALTH_CONFIG.read_bytes()
     original_argv = list(sys.argv)
     try:
+        # Bind the Fast/Deep route evidence explicitly, on the same SHA/run,
+        # before provider bytes can be mutated. Otherwise a lost environment
+        # variable silently degrades 2xx source hypotheses into generic Repair.
+        sys.argv[:], source_count = consume_explicit_source_report(sys.argv, os.environ)
+        if source_count:
+            print(
+                "FIELD_BRAIN_SOURCE_REPORT_ATTACHED "
+                f"providers={source_count} sha_bound=true run_bound=true "
+                "media_authority=false publication=false",
+                flush=True,
+            )
         # Reject an ambiguous or missing explicit FORCE context BEFORE Deep
         # stages any bytes, and remove the private flag from the generic loop
         # CLI. The Brain planner sees this same scoped intent in its own process.

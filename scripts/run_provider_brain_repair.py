@@ -2403,6 +2403,29 @@ def sanitized_brain_attempts(report: dict[str, Any]) -> list[dict[str, Any]]:
                     "reasonCode": reason,
                     "parentSha256": bounded_sha(raw.get("parent_sha256")),
                     "repairSha256": bounded_sha(raw.get("repair_sha256") or raw.get("sha256")),
+                    # The final Brain plan can be superseded after a child
+                    # retest. Attribution belongs to the exact generated
+                    # candidate's snapshot, not the last plan in this wave.
+                    "sourceSelectedOnAttempt": (
+                        isinstance(raw.get("brain_plan"), dict)
+                        and raw["brain_plan"].get("sameRunSourceProfileSelected") is True
+                    ),
+                    "sourceOriginOnAttempt": (
+                        str(raw["brain_plan"].get("sameRunSourceOrigin") or "")
+                        if isinstance(raw.get("brain_plan"), dict)
+                        and str(raw["brain_plan"].get("sameRunSourceOrigin") or "")
+                            in {"fast-current-run", "deep-current-staged-bytes"}
+                        else ""
+                    ),
+                    "sourceProfileOnAttempt": (
+                        str(raw["brain_plan"].get("sameRunSourceProfile") or "")
+                        if isinstance(raw.get("brain_plan"), dict)
+                        and re.fullmatch(
+                            r"[a-z][a-z0-9_]{0,79}",
+                            str(raw["brain_plan"].get("sameRunSourceProfile") or ""),
+                        )
+                        else ""
+                    ),
                 })
                 if len(rows) >= 120:
                     return rows
@@ -3069,6 +3092,14 @@ def main() -> int:
                         "--output", str(output),
                         "--max-rounds", str(max_rounds_per_batch),
                     ]
+                    # Report provenance must travel as explicit, one-shot
+                    # command intent. Deep validates the exact source SHA/run
+                    # before allowing the planner to consume it.
+                    if args.source_proof_report and source_qualified:
+                        deep_cmd.extend([
+                            "--source-proof-report",
+                            env["NUVIO_BRAIN_SOURCE_PROOF_REPORT"],
+                        ])
                     # Inherited shell/process environment alone did not retain
                     # caller intent in real FORCE 42418798197/42419700785.
                     # Pass the scoped selection to the Deep process explicitly.

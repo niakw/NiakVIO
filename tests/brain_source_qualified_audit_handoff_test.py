@@ -63,4 +63,26 @@ with tempfile.TemporaryDirectory() as td:
             ["good"],include_environment=False,shard_count=1,shard_index=0
         )
         assert targets==[] and not blocked,(targets,blocked)
-print("BRAIN_SOURCE_QUALIFIED_AUDIT_HANDOFF_OK genuine source observed without reusable route admitted to sandbox; synthetic/WAF/stale SHA excluded; no media certified")
+# The final plan can differ from the generated child's snapshot after retest.
+# Diagnostics must keep source-first causal attribution per exact attempt.
+receipt_rows = brain.sanitized_brain_attempts({"rounds": [{
+    "round": 1,
+    "attempts": [{
+        "parent_key": "published:good", "profile": "search_contract_inference_v1",
+        "status": "generated", "parent_sha256": "b" * 64,
+        "repair_sha256": "c" * 64,
+        "brain_plan": {
+            "sameRunSourceProfileSelected": True,
+            "sameRunSourceProfile": "search_contract_inference_v1",
+            "sameRunSourceOrigin": "fast-current-run",
+        },
+    }],
+}]})
+assert len(receipt_rows) == 1, receipt_rows
+assert receipt_rows[0]["sourceSelectedOnAttempt"] is True, receipt_rows
+assert receipt_rows[0]["sourceOriginOnAttempt"] == "fast-current-run", receipt_rows
+assert receipt_rows[0]["sourceProfileOnAttempt"] == "search_contract_inference_v1", receipt_rows
+assert receipt_rows[0]["parentSha256"] == "b" * 64, receipt_rows
+assert receipt_rows[0]["repairSha256"] == "c" * 64, receipt_rows
+
+print("BRAIN_SOURCE_QUALIFIED_AUDIT_HANDOFF_OK genuine source observed without reusable route admitted to sandbox; synthetic/WAF/stale SHA excluded; exact-attempt causal attribution retained; no media certified")

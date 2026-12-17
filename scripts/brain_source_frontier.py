@@ -12,7 +12,7 @@ import json
 import os
 from pathlib import Path
 import re
-from typing import Any
+from typing import Any, MutableMapping
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
 RUN = re.compile(r"^[0-9]{8,20}$")
@@ -118,3 +118,33 @@ def frontier_for(provider: object) -> dict[str, Any]:
         path, str(os.environ.get("GITHUB_SHA") or "").strip().casefold(),
         str(os.environ.get("GITHUB_RUN_ID") or "").strip(),
     ).get(_safe_id(provider), {})
+
+
+def consume_explicit_source_report(
+    argv: list[str], env: MutableMapping[str, str],
+) -> tuple[list[str], int]:
+    """Bind the authenticated Fast source report before Deep's generic CLI.
+
+    Subprocess environment inheritance is not sufficient proof that the
+    source→Deep control-plane handoff survived. The explicit flag is one-shot;
+    malformed, stale, foreign or missing reports fail BEFORE any mutation.
+    """
+    flag = "--source-proof-report"
+    if flag not in argv:
+        return list(argv), 0
+    if argv.count(flag) != 1:
+        raise ValueError("Deep requires exactly one explicit source report")
+    index = argv.index(flag)
+    if index + 1 >= len(argv) or argv[index + 1].startswith("--"):
+        raise ValueError("Deep source report path missing")
+    path = Path(argv[index + 1]).resolve()
+    sha = str(env.get("GITHUB_SHA") or "").strip().casefold()
+    run_id = str(env.get("GITHUB_RUN_ID") or "").strip()
+    frontiers = load_frontiers(str(path), sha, run_id)
+    if not frontiers:
+        raise ValueError("Deep source report is missing, foreign, or has no provider evidence")
+    inherited = str(env.get("NUVIO_BRAIN_SOURCE_PROOF_REPORT") or "").strip()
+    if inherited and Path(inherited).resolve() != path:
+        raise ValueError("Deep source report conflicts with inherited context")
+    env["NUVIO_BRAIN_SOURCE_PROOF_REPORT"] = str(path)
+    return list(argv[:index]) + list(argv[index + 2:]), len(frontiers)

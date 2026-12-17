@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from brain_source_frontier import frontier_for, load_frontiers  # noqa: E402
+from brain_source_frontier import frontier_for, load_frontiers, consume_explicit_source_report  # noqa: E402
 from brain_repair_runtime import _plan_snapshot  # noqa: E402
 from adaptive_runtime.runtime_repair import _same_run_source_first_profile  # noqa: E402
 
@@ -82,6 +82,35 @@ with tempfile.TemporaryDirectory() as td:
     assert front["publicationAuthority"] is False
     assert "private" not in repr(front).lower(), front
     assert "cookie" not in repr(front).lower(), front
+
+    deep_argv = [
+        "run_adaptive_deep_repair.py", "--stage", "/sandbox",
+        "--source-proof-report", str(path), "--max-rounds", "1",
+    ]
+    clean_env = {"GITHUB_SHA": SHA, "GITHUB_RUN_ID": RUN}
+    clean, attached = consume_explicit_source_report(deep_argv, clean_env)
+    assert attached == 1 and "--source-proof-report" not in clean, (clean, attached)
+    assert clean_env["NUVIO_BRAIN_SOURCE_PROOF_REPORT"] == str(path.resolve())
+    assert clean == [
+        "run_adaptive_deep_repair.py", "--stage", "/sandbox", "--max-rounds", "1",
+    ], clean
+    assert consume_explicit_source_report(["deep.py"], {}) == (["deep.py"], 0)
+    for bad_argv, bad_env in (
+        (deep_argv, {"GITHUB_SHA": "c" * 40, "GITHUB_RUN_ID": RUN}),
+        (deep_argv, {"GITHUB_SHA": SHA, "GITHUB_RUN_ID": "99999999"}),
+        (deep_argv, {"GITHUB_SHA": SHA, "GITHUB_RUN_ID": RUN,
+                     "NUVIO_BRAIN_SOURCE_PROOF_REPORT": str(path) + ".other"}),
+        (deep_argv + ["--source-proof-report", str(path)],
+         {"GITHUB_SHA": SHA, "GITHUB_RUN_ID": RUN}),
+        (["deep.py", "--source-proof-report"],
+         {"GITHUB_SHA": SHA, "GITHUB_RUN_ID": RUN}),
+    ):
+        try:
+            consume_explicit_source_report(bad_argv, bad_env)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Deep accepted stale/conflicting/ambiguous source intent")
 
     with patch.dict(os.environ, {
         "NUVIO_BRAIN_SOURCE_PROOF_REPORT": str(path),
