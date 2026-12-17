@@ -60,6 +60,8 @@ assert "__nuvioBrainCausalEvent" in worker_source
 # Causal counters need source-stack attribution in the actual worker;
 # source-owned transport telemetry is never promoted from a synthetic label.
 for event, owner in (
+    ("source_owned_named_reader_page_identity_verified", "sourceOwnedNamedReaderRecovery"),
+    ("source_owned_named_reader_page_identity_unverified", "sourceOwnedNamedReaderRecovery"),
     ("source_owned_named_reader_route_budget_exhausted", "resolve"),
     ("source_owned_named_reader_manifest_segment_verified", "verifyNamedReaderTerminal"),
     ("source_owned_named_reader_manifest_segment_unverified", "verifyNamedReaderTerminal"),
@@ -2016,7 +2018,9 @@ for forged in (True, False, 1.25, float("inf"), {}, [], "1.2", "not-a-number"):
 # Only a genuinely exercised, source-owned reader strategy may add the
 # additional counters. Legacy providers must remain schema/byte-compatible.
 no_named = deep.sanitized_network_execution_summary({"tests": []})
-for field in ("sourceOwnedNamedReaderCandidatesCount",
+for field in ("sourceOwnedNamedReaderPageIdentityVerifiedCount",
+              "sourceOwnedNamedReaderPageIdentityUnverifiedCount",
+              "sourceOwnedNamedReaderCandidatesCount",
               "sourceOwnedNamedReaderAttemptCount",
               "sourceOwnedNamedReaderTerminalCount",
               "sourceOwnedNamedReaderRouteBudgetExhaustedCount",
@@ -2026,7 +2030,9 @@ for field in ("sourceOwnedNamedReaderCandidatesCount",
 no_named_delta = deep.sanitized_network_execution_delta(
     {"tests": []}, {"tests": []}
 )
-for field in ("sourceOwnedNamedReaderCandidatesDelta",
+for field in ("sourceOwnedNamedReaderPageIdentityVerifiedDelta",
+              "sourceOwnedNamedReaderPageIdentityUnverifiedDelta",
+              "sourceOwnedNamedReaderCandidatesDelta",
               "sourceOwnedNamedReaderAttemptDelta",
               "sourceOwnedNamedReaderTerminalDelta",
               "sourceOwnedNamedReaderRouteBudgetExhaustedDelta",
@@ -2036,6 +2042,8 @@ for field in ("sourceOwnedNamedReaderCandidatesDelta",
 
 named_observed = {"tests": [{
     "brain_causal_events": {
+        "source_owned_named_reader_page_identity_verified": 1,
+        "source_owned_named_reader_page_identity_unverified": 2,
         "source_owned_named_reader_candidates": 1,
         "source_owned_named_reader_attempted": 18,
         "source_owned_named_reader_terminal": 2,
@@ -2048,7 +2056,9 @@ named_observed = {"tests": [{
 }]}
 named_summary = deep.sanitized_network_execution_summary(named_observed)
 named_delta = deep.sanitized_network_execution_delta({"tests": []}, named_observed)
-for field, count in (("sourceOwnedNamedReaderCandidatesCount", 1),
+for field, count in (("sourceOwnedNamedReaderPageIdentityVerifiedCount", 1),
+                     ("sourceOwnedNamedReaderPageIdentityUnverifiedCount", 2),
+                     ("sourceOwnedNamedReaderCandidatesCount", 1),
                      ("sourceOwnedNamedReaderAttemptCount", 18),
                      ("sourceOwnedNamedReaderTerminalCount", 2),
                      ("sourceOwnedNamedReaderRouteBudgetExhaustedCount", 6),
@@ -2056,7 +2066,9 @@ for field, count in (("sourceOwnedNamedReaderCandidatesCount", 1),
                      ("sourceOwnedNamedReaderManifestSegmentUnverifiedCount", 3)):
     assert named_summary[field] == count, named_summary
     assert sanitize_network_execution_summary(named_summary)[field] == count
-for field, count in (("sourceOwnedNamedReaderCandidatesDelta", 1),
+for field, count in (("sourceOwnedNamedReaderPageIdentityVerifiedDelta", 1),
+                     ("sourceOwnedNamedReaderPageIdentityUnverifiedDelta", 2),
+                     ("sourceOwnedNamedReaderCandidatesDelta", 1),
                      ("sourceOwnedNamedReaderAttemptDelta", 18),
                      ("sourceOwnedNamedReaderTerminalDelta", 2),
                      ("sourceOwnedNamedReaderRouteBudgetExhaustedDelta", 6),
@@ -2074,4 +2086,4 @@ for value in (True, 1.5, {}, [], "invalid"):
         deep.sanitized_network_execution_summary(fake)
     ), value
 
-print("FIELD_NAMED_READER_TELEMETRY optional=true observed=18 terminal=2 budget=6 segment_verified=1 segment_rejected=3 historical_schema_stable=true")
+print("FIELD_NAMED_READER_TELEMETRY optional=true source_page_identity=1 observed=18 terminal=2 budget=6 segment_verified=1 segment_rejected=3 historical_schema_stable=true")

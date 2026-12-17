@@ -659,6 +659,59 @@ async function verifyNamedReaderTerminal(row){
  }catch(_e){return null}
  finally{clearTimeout(timer);try{abort.abort()}catch(_e){}}
 }
+/* Work identity belongs to the provider-owned page that offers readers,
+   NOT to the independent CDN/video host. The request TMDB ID and an IMDb
+   crosswalk are verified against the page's own Next.js movie record, never
+   merely a route parameter, image, title, player label or stream URL. */
+function sourceOwnedMoviePageIdentity(page,root,q){
+ if(!page||origin(s(page.url))!==root||!/text\/html/i.test(s(page.type)))return null;
+ var route;
+ try{route=new URL(s(page.url)).pathname.match(/^\/movies\/([1-9][0-9]{0,14})(?:-[a-z0-9-]+)?\/?$/i)}catch(_e){return null}
+ if(!route||route[1]!==s(q.tmdbId))return null;
+ var raw=s(page.body);
+ if(raw.length<150||raw.length>1572864)return null;
+ /* An independently serialized {id,imdb_id} movie record is required.
+    A reflected URL segment and a suggested movie link are not authority. */
+ if(!/<script\b[^>]{0,600}type=["']application\/ld\+json["'][^>]*>[\s\S]{0,10000}"@type"\s*:\s*"Movie"/i.test(raw))return null;
+ var decoded=raw.replace(/\\(["'])/g,"$1"),record=/"id"\s*:\s*([1-9][0-9]{0,14})\s*,\s*"imdb_id"\s*:\s*(?:"(tt[0-9]{7,12})"|null)/gi,found;
+ while((found=record.exec(decoded))!==null){
+  if(found[1]!==s(q.tmdbId))continue;
+  if(s(q.imdbId)&&(!found[2]||found[2].toLowerCase()!==s(q.imdbId).toLowerCase()))continue;
+  return{tmdbId:found[1],imdbId:s(found[2]).toLowerCase()};
+ }
+ return null;
+}
+async function sourceOwnedMoviePage(root,q){
+ if(!/^[1-9][0-9]{0,13}$/.test(s(q.tmdbId)))return null;
+ var m=await meta(q),labels=[m.title].concat(Array.isArray(m.aliases)?m.aliases:[]),seen={},count=0;
+ for(var i=0;i<labels.length&&count<4;i++){
+  var part=slug(labels[i]);if(!part||seen[part]||part.length>140)continue;
+  seen[part]=1;count++;
+  var url=root+"/movies/"+encodeURIComponent(q.tmdbId)+"-"+part+"?streaming=true";
+  var page=await req(url,false,root+"/");
+  var siteProof=sourceOwnedMoviePageIdentity(page,root,q);
+  if(siteProof)return{page:page,identity:siteProof};
+ }
+ return null;
+}
+/* An observed page identity proof travels with a working media row; a
+   third-party player never has to provide or assert the film catalogue ID. */
+function namedReaderStream(row,work){
+ var value={name:c.providerName+" - "+s(row.readerLabel),
+   title:c.providerName+" - "+s(work&&work.title),url:row.url,quality:"HD",
+   headers:hdr(row.referer||c.baseUrl+"/",row.url),isDirect:true};
+ var identity=row&&row.sourceOwnedPageIdentity;
+ if(identity&&/^[1-9][0-9]{0,14}$/.test(s(identity.tmdbId))){
+  value.niakvioIdentityAuthority="source-owned-reader-page-tmdb-v1";
+  value.niakvioIdentityMediaType="movie";
+  value.niakvioIdentityTmdbId=s(identity.tmdbId);
+  value.niakvioIdentitySourcePageMatched=true;
+  if(/^tt[0-9]{7,12}$/i.test(s(identity.imdbId)))
+   value.niakvioIdentityImdbId=s(identity.imdbId).toLowerCase();
+  value.niakvioPresentationOnly=true;
+ }
+ return value;
+}
 async function sourceOwnedNamedReaderRecovery(q){
  if(!c.scriptedRequestMining||q.mediaType!=="movie"||!Array.isArray(c.sourceReaderOrigins)||
     !c.sourceReaderOrigins.length)return[];
@@ -666,6 +719,9 @@ async function sourceOwnedNamedReaderRecovery(q){
  for(var ri=0;ri<roots.length;ri++){
   var root=origin(s(roots[ri]));if(!root||root==="null"||rootsSeen[root]||bad(root+"/"))continue;
   rootsSeen[root]=1;
+  var moviePage=await sourceOwnedMoviePage(root,q);
+  if(!moviePage){brainCausal("source_owned_named_reader_page_identity_unverified");continue}
+  brainCausal("source_owned_named_reader_page_identity_verified");
   var landing=await req(root+"/",false,root+"/");
   if(!landing||origin(landing.url)!==root||!/text\/html/i.test(s(landing.type)))continue;
   var html=s(landing.body).slice(0,262144),assetUrls=[],seenAssets={},match;
@@ -704,7 +760,8 @@ async function sourceOwnedNamedReaderRecovery(q){
       if(!hits[hi]||hits[hi].direct!==true||!hits[hi].proof)continue;
       var independentlyVerified=await verifyNamedReaderTerminal(hits[hi]);
       if(!independentlyVerified)continue;
-      var row=Object.assign({},hits[hi],independentlyVerified,{readerLabel:reader.label});
+      var row=Object.assign({},hits[hi],independentlyVerified,
+       {readerLabel:reader.label,sourceOwnedPageIdentity:moviePage.identity});
       ordered[index].push(row);
       brainCausal("source_owned_named_reader_terminal");
      }
@@ -722,7 +779,7 @@ async function sourceOwnedNamedReaderRecovery(q){
  }
  return [];
 }
-async function recover(q){if(c.types.indexOf(q.mediaType)<0)return[];var m=await meta(q);if(!m.title)return[];if(c.sessionBootstrap)try{await req(c.baseUrl+"/",false,c.baseUrl+"/")}catch(_e){}var cand=[],sl=slug(m.title),sharedSeen={},scriptBootstrapped=0;for(var i=0;i<c.directPaths.length;i++)cand.push(abs(expandRoute(c.directPaths[i],q,m,sl,{}),c.baseUrl+"/"));var recipes=Array.isArray(c.requestRecipes)?c.requestRecipes.slice():[];recipes.sort(function(a,b){var ap=a&&a.streamProof?1:0,bp=b&&b.streamProof?1:0;if(ap!==bp)return bp-ap;var ar=s(a&&a.role),br=s(b&&b.role),order={player:0,source:1,api:2,episode:3,detail:4,search:5};return (order[ar]==null?9:order[ar])-(order[br]==null?9:order[br])});var bound={},executed={};for(var pass=0;pass<c.maxRecipePasses&&cand.length<c.maxPages*2;pass++){var progressed=false;for(var x=0;x<recipes.length&&cand.length<c.maxPages*2;x++){if(executed[x]||!bindingsReady(recipes[x],bound))continue;executed[x]=1;progressed=true;var rd=await requestRecipe(recipes[x],q,m,sl,bound);if(rd){collectRecipeBindings(rd,bound,m,q);cand=cand.concat(recipeCandidates(rd,m,q));
+async function recover(q,sourceReaderAlreadyAttempted){if(c.types.indexOf(q.mediaType)<0)return[];var m=await meta(q);if(!m.title)return[];if(c.sessionBootstrap)try{await req(c.baseUrl+"/",false,c.baseUrl+"/")}catch(_e){}var cand=[],sl=slug(m.title),sharedSeen={},scriptBootstrapped=0;for(var i=0;i<c.directPaths.length;i++)cand.push(abs(expandRoute(c.directPaths[i],q,m,sl,{}),c.baseUrl+"/"));var recipes=Array.isArray(c.requestRecipes)?c.requestRecipes.slice():[];recipes.sort(function(a,b){var ap=a&&a.streamProof?1:0,bp=b&&b.streamProof?1:0;if(ap!==bp)return bp-ap;var ar=s(a&&a.role),br=s(b&&b.role),order={player:0,source:1,api:2,episode:3,detail:4,search:5};return (order[ar]==null?9:order[ar])-(order[br]==null?9:order[br])});var bound={},executed={};for(var pass=0;pass<c.maxRecipePasses&&cand.length<c.maxPages*2;pass++){var progressed=false;for(var x=0;x<recipes.length&&cand.length<c.maxPages*2;x++){if(executed[x]||!bindingsReady(recipes[x],bound))continue;executed[x]=1;progressed=true;var rd=await requestRecipe(recipes[x],q,m,sl,bound);if(rd){collectRecipeBindings(rd,bound,m,q);cand=cand.concat(recipeCandidates(rd,m,q));
 /* NIAKVIO_RECIPE_PLAYER_SCRIPT_BOOTSTRAP_V1
   A successful, explicitly owned player recipe can return its HTML directly.
   Its <script src> assets are otherwise treated as navigation candidates
@@ -754,7 +811,7 @@ if(scriptBootstrapped<2&&c.scriptedRequestMining&&
     }
   }
 }
-}}if(!progressed)break}var searchTitles=c.aliasSearch&&Array.isArray(m.aliases)&&m.aliases.length?m.aliases.slice(0,6):[m.title],searchAttempts=0,searchLimit=Math.min(12,Math.max(1,c.maxPages));for(var st=0;st<searchTitles.length&&searchAttempts<searchLimit;st++){var searchTitle=s(searchTitles[st]);if(!searchTitle)continue;var searchMeta={title:searchTitle,year:m.year,aliases:m.aliases};var remaining=searchLimit-searchAttempts,reserved=Math.min(searchTitles.length-st-1,remaining-1),titleBudget=Math.max(1,remaining-reserved);for(var j=0;j<c.searchPaths.length&&j<titleBudget&&searchAttempts<searchLimit;j++){searchAttempts++;var u=abs(expandRoute(c.searchPaths[j],q,searchMeta,slug(searchTitle),bound),c.baseUrl+"/"),doc=await req(u,false,c.baseUrl+"/");if(doc&&doc.body){var titleScoped=contextualSearchUrls(doc.body,doc.url||u,m,q);var searchRows=titleScoped.length?titleScoped:titleScoped.identityContradiction?[]:episodeFilter(urls(doc.body,doc.url||u),q);cand=cand.concat(searchRows.sort(function(a,b){return score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages))}}}cand=Array.from(new Set(cand)).filter(Boolean).sort(function(a,b){return score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages);var found=[];for(var k=0;k<cand.length&&found.length<c.maxEmbeds;k++){var r=await resolve(cand[k],c.baseUrl+"/",0,sharedSeen,q);found=found.concat(r)}if(!found.length&&c.scriptedRequestMining&&c.sourceReaderOrigins.length){var sourceReaders=await sourceOwnedNamedReaderRecovery(q);found=found.concat(sourceReaders)}return unique(found).slice(0,c.maxEmbeds).map(function(row,i){return{name:c.providerName+(row.readerLabel?" - "+row.readerLabel:(i?" #"+(i+1):"")),title:c.providerName+" - "+m.title,url:row.url,quality:"HD",headers:hdr(row.referer||c.baseUrl+"/",row.url),isDirect:row.direct===true||media(row.url,"","")}})}
+}}if(!progressed)break}var searchTitles=c.aliasSearch&&Array.isArray(m.aliases)&&m.aliases.length?m.aliases.slice(0,6):[m.title],searchAttempts=0,searchLimit=Math.min(12,Math.max(1,c.maxPages));for(var st=0;st<searchTitles.length&&searchAttempts<searchLimit;st++){var searchTitle=s(searchTitles[st]);if(!searchTitle)continue;var searchMeta={title:searchTitle,year:m.year,aliases:m.aliases};var remaining=searchLimit-searchAttempts,reserved=Math.min(searchTitles.length-st-1,remaining-1),titleBudget=Math.max(1,remaining-reserved);for(var j=0;j<c.searchPaths.length&&j<titleBudget&&searchAttempts<searchLimit;j++){searchAttempts++;var u=abs(expandRoute(c.searchPaths[j],q,searchMeta,slug(searchTitle),bound),c.baseUrl+"/"),doc=await req(u,false,c.baseUrl+"/");if(doc&&doc.body){var titleScoped=contextualSearchUrls(doc.body,doc.url||u,m,q);var searchRows=titleScoped.length?titleScoped:titleScoped.identityContradiction?[]:episodeFilter(urls(doc.body,doc.url||u),q);cand=cand.concat(searchRows.sort(function(a,b){return score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages))}}}cand=Array.from(new Set(cand)).filter(Boolean).sort(function(a,b){return score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages);var found=[];for(var k=0;k<cand.length&&found.length<c.maxEmbeds;k++){var r=await resolve(cand[k],c.baseUrl+"/",0,sharedSeen,q);found=found.concat(r)}if(!found.length&&!sourceReaderAlreadyAttempted&&c.scriptedRequestMining&&c.sourceReaderOrigins.length){var sourceReaders=await sourceOwnedNamedReaderRecovery(q);found=found.concat(sourceReaders)}return unique(found).slice(0,c.maxEmbeds).map(function(row,i){return row.readerLabel?namedReaderStream(row,m):{name:c.providerName+(i?" #"+(i+1):""),title:c.providerName+" - "+m.title,url:row.url,quality:"HD",headers:hdr(row.referer||c.baseUrl+"/",row.url),isDirect:row.direct===true||media(row.url,"","")}})}
 function captureCandidate(u){if(!u||bad(u))return false;return playerScore(u,c.baseUrl+"/")>=120}
 function requestHeader(init,name){var h=init&&init.headers;if(!h)return"";name=s(name).toLowerCase();try{if(typeof h.get==="function")return s(h.get(name)||h.get(name[0].toUpperCase()+name.slice(1)))}catch(_e){}if(Array.isArray(h)){for(var i=0;i<h.length;i++){var row=h[i];if(Array.isArray(row)&&s(row[0]).toLowerCase()===name)return s(row[1])}return""}if(typeof h==="object"){var keys=Object.keys(h);for(var j=0;j<keys.length;j++)if(s(keys[j]).toLowerCase()===name)return s(h[keys[j]])}return""}
 function capturedRows(rows){return unique(rows).slice(0,c.maxEmbeds).map(function(row,i){return{name:c.providerName+" Captured"+(i?" #"+(i+1):""),title:c.providerName+" Captured Player",url:row.url,quality:"HD",headers:hdr(row.referer||c.baseUrl+"/",row.url),isDirect:row.direct===true||media(row.url,"","")}})}
@@ -918,7 +975,18 @@ async function observedReaderScriptReplay(docs,q){
  }
  return unique(out).slice(0,c.maxEmbeds)
 }
-function install(o,k){if(!o||typeof o[k]!=="function")return false;var depth=o[k].__nuvioAdaptive?Number(o[k].__nuvioAdaptiveDepth||1):0;if(depth&&(!c.retainVerifiedPredecessor||depth!==1))return false;var old=o[k];var w=async function(){var native=[],captured=[],capturedSeen={},runtimeDocs=[],observedReaderHtml=[],observedReaderHtmlSeen={},observedReaderHtmlInspected=0,originalFetch=g.fetch,self=this,callArgs=arguments;if(typeof originalFetch==="function")g.fetch=async function(input,init){var requestRef=requestHeader(init,"referer"),u=inputUrl(input),ref=requestRef||c.baseUrl+"/",captureKey=u+"|"+ref;if(captureCandidate(u)&&!capturedSeen[captureKey]){capturedSeen[captureKey]=1;captured.push({url:u,referer:ref})}var response=await originalFetch.apply(this,arguments);
+function install(o,k){if(!o||typeof o[k]!=="function")return false;var depth=o[k].__nuvioAdaptive?Number(o[k].__nuvioAdaptiveDepth||1):0;if(depth&&(!c.retainVerifiedPredecessor||depth!==1))return false;var old=o[k];var w=async function(){var native=[],captured=[],capturedSeen={},runtimeDocs=[],observedReaderHtml=[],observedReaderHtmlSeen={},observedReaderHtmlInspected=0,originalFetch=g.fetch,self=this,callArgs=arguments,sourceFirstRows=null,sourceFirstQuery=null;
+ /* Source-owned reader discovery must precede legacy Core delegates that may
+    asynchronously supersede their own request token. Keep the results for
+    this call and NEVER retry an OFF host just to gain an identity label. */
+ if(c.scriptedRequestMining&&c.sourceReaderOrigins.length){
+  var firstQuery=args(callArgs);
+  if(firstQuery.mediaType==="movie"){
+   sourceFirstQuery=firstQuery;
+   try{sourceFirstRows=await sourceOwnedNamedReaderRecovery(firstQuery)}catch(_e){sourceFirstRows=[]}
+  }
+ }
+ if(typeof originalFetch==="function")g.fetch=async function(input,init){var requestRef=requestHeader(init,"referer"),u=inputUrl(input),ref=requestRef||c.baseUrl+"/",captureKey=u+"|"+ref;if(captureCandidate(u)&&!capturedSeen[captureKey]){capturedSeen[captureKey]=1;captured.push({url:u,referer:ref})}var response=await originalFetch.apply(this,arguments);
 if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="function"&&observedReaderHtmlInspected<32){
  try{
   var observedUrl=s(response.url||u),observedType=response.headers&&typeof response.headers.get==="function"?s(response.headers.get("content-type")):"";
@@ -957,7 +1025,7 @@ if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="func
   }
  }catch(_e){}
 }
-if(c.runtimeResponseSalvage&&response&&response.ok&&runtimeDocs.length<12&&typeof response.clone==="function"){try{var copy=response.clone(),type=copy.headers&&typeof copy.headers.get==="function"?s(copy.headers.get("content-type")):"";if(/(?:json|text|javascript|xml|html)/i.test(type)||!type){var body=await copy.text();if(body&&body.length<=786432)runtimeDocs.push({url:s(copy.url||u),type:type,body:body,referer:ref})}}catch(_e){}}return response};try{native=await old.apply(self,callArgs)}catch(_){}finally{if(typeof originalFetch==="function")g.fetch=originalFetch}var query=args(callArgs),normalized=await normalizeNative(native,query);
+if(c.runtimeResponseSalvage&&response&&response.ok&&runtimeDocs.length<12&&typeof response.clone==="function"){try{var copy=response.clone(),type=copy.headers&&typeof copy.headers.get==="function"?s(copy.headers.get("content-type")):"";if(/(?:json|text|javascript|xml|html)/i.test(type)||!type){var body=await copy.text();if(body&&body.length<=786432)runtimeDocs.push({url:s(copy.url||u),type:type,body:body,referer:ref})}}catch(_e){}}return response};try{native=await old.apply(self,callArgs)}catch(_){}finally{if(typeof originalFetch==="function")g.fetch=originalFetch}var query=sourceFirstQuery||args(callArgs),normalized=await normalizeNative(native,query);
  /* An already-observed native source must not prevent enumerating other
     source-owned named readers. Preserve native result order/identity and only
     append independently terminal-verified readers, within the shared cap.
@@ -967,19 +1035,19 @@ if(c.runtimeResponseSalvage&&response&&response.ok&&runtimeDocs.length<12&&typeo
      query.mediaType==="movie"&&normalized.length<c.maxEmbeds){
    // The existing-native path did not previously call meta(), so its IMDb
    // coordinate must be populated before the 18-reader source fanout.
-   var work=await meta(query),extras=await sourceOwnedNamedReaderRecovery(query);
+   var work=await meta(query),extras=sourceFirstRows!==null?sourceFirstRows:await sourceOwnedNamedReaderRecovery(query);
    if(extras.length){
-    var named=extras.map(function(row){
-     return{name:c.providerName+" - "+s(row.readerLabel),
-      title:c.providerName+" - "+s(work.title),url:row.url,
-      quality:"HD",headers:hdr(row.referer||c.baseUrl+"/",row.url),
-      isDirect:true};
-    });
+    var named=extras.map(function(row){return namedReaderStream(row,work)});
     return unique(normalized.concat(named)).slice(0,c.maxEmbeds);
    }
   }
   return normalized;
- }if(c.scriptedRequestMining&&observedReaderHtml.length){var observed=await observedReaderScriptReplay(observedReaderHtml,query);if(observed.length)return capturedRows(observed)}if(c.runtimeResponseSalvage&&runtimeDocs.length){var salvaged=await salvageRuntimeResponses(runtimeDocs,query);if(salvaged.length)return capturedRows(salvaged)}if(captured.length){var resolved=[];for(var ci=0;ci<captured.length&&resolved.length<c.maxEmbeds;ci++){var cap=captured[ci]||{};resolved=resolved.concat(await resolve(s(cap.url),s(cap.referer)||c.baseUrl+"/",0,{},query))}if(resolved.length)return capturedRows(resolved)}var r=await recover(query);var safeNative=Array.isArray(native)?native.filter(function(row){var u=row&&s(row.url);return !!u&&!U[u]&&!bad(u)}):[];return r.length?r:safeNative};w.__nuvioAdaptive=true;w.__nuvioAdaptiveDepth=depth+1;o[k]=w;return true}
+ }
+ if(sourceFirstRows&&sourceFirstRows.length){
+  var earlyWork=await meta(query),earlyNamed=sourceFirstRows.map(function(row){return namedReaderStream(row,earlyWork)});
+  return unique(earlyNamed).slice(0,c.maxEmbeds);
+ }
+ if(c.scriptedRequestMining&&observedReaderHtml.length){var observed=await observedReaderScriptReplay(observedReaderHtml,query);if(observed.length)return capturedRows(observed)}if(c.runtimeResponseSalvage&&runtimeDocs.length){var salvaged=await salvageRuntimeResponses(runtimeDocs,query);if(salvaged.length)return capturedRows(salvaged)}if(captured.length){var resolved=[];for(var ci=0;ci<captured.length&&resolved.length<c.maxEmbeds;ci++){var cap=captured[ci]||{};resolved=resolved.concat(await resolve(s(cap.url),s(cap.referer)||c.baseUrl+"/",0,{},query))}if(resolved.length)return capturedRows(resolved)}var r=await recover(query,sourceFirstRows!==null);var safeNative=Array.isArray(native)?native.filter(function(row){var u=row&&s(row.url);return !!u&&!U[u]&&!bad(u)}):[];return r.length?r:safeNative};w.__nuvioAdaptive=true;w.__nuvioAdaptiveDepth=depth+1;o[k]=w;return true}
 /* Keep the published Core global entrypoint untouched when CommonJS is
     available. Earlier Core layers may deliberately make both entrypoints the
     SAME function: replacing global with the new decorator reenters the Core

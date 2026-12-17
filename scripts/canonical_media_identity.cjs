@@ -38,9 +38,18 @@ function sourceIds(stream){
   // managed source code proves it owns the route. Do NOT trust stream.title,
   // generic stream.id or request-derived TMDB presentation metadata.
   const allowed=authority==='tmdb-direct-route-v1'
-    ||authority==='provider-source-catalogue-id-v1';
+    ||authority==='provider-source-catalogue-id-v1'
+    ||(authority==='source-owned-reader-page-tmdb-v1'
+       &&stream?.niakvioIdentitySourcePageMatched===true);
   if(!allowed)return {};
   const out={};
+  if(authority==='source-owned-reader-page-tmdb-v1'){
+    const id=normalizedId('tmdb',stream?.niakvioIdentityTmdbId);
+    const imdb=normalizedId('imdb',stream?.niakvioIdentityImdbId);
+    if(id)out.tmdb=id;
+    if(imdb)out.imdb=imdb;
+    return out;
+  }
   if(authority==='tmdb-direct-route-v1'){
     const id=normalizedId('tmdb',stream?.niakvioIdentityTmdbId);
     if(id)out.tmdb=id;

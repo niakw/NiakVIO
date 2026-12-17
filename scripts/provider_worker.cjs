@@ -31,6 +31,8 @@ let networkFetchBudget = null;
 const BRAIN_CAUSAL_EVENT_OWNERS = new Map([
   // Current source-owned named reader fanout is independent of historical
   // numbered servers and can never authorize a stream without media proof.
+  ['source_owned_named_reader_page_identity_verified', 'sourceOwnedNamedReaderRecovery'],
+  ['source_owned_named_reader_page_identity_unverified', 'sourceOwnedNamedReaderRecovery'],
   ['source_owned_named_reader_candidates', 'sourceOwnedNamedReaderRecovery'],
   ['source_owned_named_reader_attempted', 'sourceOwnedNamedReaderRecovery'],
   ['source_owned_named_reader_terminal', 'sourceOwnedNamedReaderRecovery'],
@@ -1069,6 +1071,11 @@ function isNonMediaAssetHost(host) {
 }
 
 const MANAGED_IDENTITY_AUTHORITIES = Object.freeze({
+  // Generic Brain source-owned movie page ID proof, not terminal CDN labels.
+  'source-owned-reader-page-tmdb-v1': Object.freeze({
+    fix: 'NUVIO_ADAPTIVE_RUNTIME_CORE_V7:',
+    marker: 'function sourceOwnedMoviePageIdentity',
+  }),
   'tmdb-direct-route-v1': Object.freeze({
     fix: 'STARTFIX:PROVIDER.GENERIC.TICKETED_ENCRYPTED.API.V1',
     marker: 'NIAKVIO_TICKETED_ENCRYPTED_API_RUNTIME_V1',
@@ -1141,6 +1148,23 @@ function sanitizeIdentityProvenance(stream, allowedAuthorities) {
       niakvioIdentitySourceTitle: sourceTitle,
       niakvioIdentitySourceYear: sourceYear,
       niakvioIdentitySourceCatalogueBound: true,
+      niakvioPresentationOnly: true,
+    };
+  }
+  if (authority === 'source-owned-reader-page-tmdb-v1') {
+    const tmdbId = String(stream?.niakvioIdentityTmdbId || '').trim();
+    const imdbId = String(stream?.niakvioIdentityImdbId || '').trim().toLowerCase();
+    if (mediaType !== 'movie'
+        || stream?.niakvioIdentitySourcePageMatched !== true
+        || stream?.niakvioPresentationOnly !== true
+        || !/^[1-9]\d{0,14}$/.test(tmdbId)
+        || (imdbId && !/^tt\d{7,12}$/.test(imdbId))) return {};
+    return {
+      niakvioIdentityAuthority: authority,
+      niakvioIdentityMediaType: 'movie',
+      niakvioIdentityTmdbId: tmdbId,
+      ...(imdbId ? { niakvioIdentityImdbId: imdbId } : {}),
+      niakvioIdentitySourcePageMatched: true,
       niakvioPresentationOnly: true,
     };
   }

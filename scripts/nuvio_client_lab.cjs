@@ -219,6 +219,7 @@ function streamIdentity(stream, fixture) {
   const routeIdentityAuthority = identityAuthority === 'tmdb-direct-route-v1';
   const sourceCoordinateAuthority = identityAuthority === 'provider-source-coordinate-v1';
   const sourceMovieCatalogueAuthority = identityAuthority === 'provider-source-catalogue-movie-v1';
+  const sourceMoviePageAuthority = identityAuthority === 'source-owned-reader-page-tmdb-v1';
   const routeIdentityMediaType = canonicalMediaType(stream?.niakvioIdentityMediaType);
   const routeIdentityTmdbId = String(stream?.niakvioIdentityTmdbId || '').replace(/^tmdb:/i, '');
   const fixtureTmdbId = String(fixture?.tmdbId || fixture?.tmdb_id || '').replace(/^tmdb:/i, '');
@@ -228,13 +229,20 @@ function streamIdentity(stream, fixture) {
   const identityEpisodePresent = stream?.niakvioIdentityEpisode != null && String(stream.niakvioIdentityEpisode).trim() !== '';
   const sourceIdentityTitle = String(stream?.niakvioIdentitySourceTitle || '').trim();
   const sourceIdentityYear = String(stream?.niakvioIdentitySourceYear || '').trim();
-  const routeIdentityExact = routeIdentityAuthority
+  const fixtureImdbId = String(fixture?.imdbId || fixture?.imdb_id
+    || fixture?.external_ids?.imdb_id || fixture?.externalIds?.imdbId || '').trim().toLowerCase();
+  const pageImdbId = String(stream?.niakvioIdentityImdbId || '').trim().toLowerCase();
+  const pageImdbContradiction = sourceMoviePageAuthority && !!fixtureImdbId
+    && !!pageImdbId && fixtureImdbId !== pageImdbId;
+  const routeIdentityExact = (routeIdentityAuthority || sourceMoviePageAuthority)
+    && !pageImdbContradiction
+    && (!sourceMoviePageAuthority || stream?.niakvioIdentitySourcePageMatched === true)
     && !!fixtureTmdbId
     && routeIdentityTmdbId === fixtureTmdbId
     && routeIdentityMediaType === canonicalMediaType(mediaType)
     && (!needsEpisode || !hasWantedSeason || (stream?.niakvioIdentitySeason != null && String(stream.niakvioIdentitySeason).trim() !== '' && routeIdentitySeason === wantedSeason))
     && (!wantedEpisode || routeIdentityEpisode === wantedEpisode);
-  const presentationOnlySource = (routeIdentityAuthority || sourceCoordinateAuthority || sourceMovieCatalogueAuthority)
+  const presentationOnlySource = (routeIdentityAuthority || sourceMoviePageAuthority || sourceCoordinateAuthority || sourceMovieCatalogueAuthority)
     && stream?.niakvioPresentationOnly === true;
 
   // CORE.STREAM_FACTS preserves provider-owned values under source* before
@@ -340,7 +348,7 @@ function streamIdentity(stream, fixture) {
     return { status: 'contradiction', reason: 'forbidden_title_alias' };
   }
 
-  if (routeIdentityAuthority && !routeIdentityExact) {
+  if ((routeIdentityAuthority || sourceMoviePageAuthority) && !routeIdentityExact) {
     return { status: 'contradiction', reason: 'provider_tmdb_route_mismatch' };
   }
   // Catalogue identity must not conceal a conflicting media filename.
@@ -476,7 +484,8 @@ function streamIdentity(stream, fixture) {
     return { status: 'match', reason: 'provider_source_coordinate' };
   }
   if (routeIdentityExact) {
-    return { status: 'match', reason: 'provider_tmdb_direct_route' };
+    return { status: 'match', reason: sourceMoviePageAuthority
+      ? 'source_owned_movie_page_catalogue_id' : 'provider_tmdb_direct_route' };
   }
   const primaryStrong = primaryTokens.length >= 2;
   if (primaryStrong && expectedGroups.length && !primaryMatches) {

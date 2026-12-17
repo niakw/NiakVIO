@@ -106,6 +106,24 @@ const sandbox={
   if(url.startsWith('https://api.themoviedb.org/'))return response(url,'application/json',
    JSON.stringify({title:'Synthetic Title',release_date:'2026-07-29',external_ids:
      mode==='no-imdb'?{}:{imdb_id:'tt22084616'}}));
+  /* Site-owned movie record, never player/CDN identity. */
+  if(url==='https://current.example/movies/969681-synthetic-title?streaming=true'){
+   if(mode==='identity-challenge')return response(url,'text/html',
+     '<html><title>Quick check</title>enable cookies and JavaScript</html>');
+   const siteId=mode==='identity-wrong-page'?969682:969681;
+   const siteImdb=mode==='identity-imdb-mismatch'?'tt99999999':'tt22084616';
+   const work=JSON.stringify({id:siteId,imdb_id:siteImdb,
+     original_title:'Synthetic Title'}).replace(/"/g,'\\"');
+   const ld='<script type="application/ld+json">'+
+     JSON.stringify({'@context':'https://schema.org','@type':'Movie',name:'Synthetic Title'})+
+     '</script>';
+   const record=mode==='identity-path-echo-only'?
+     '<a href="/movies/969681-synthetic-title">just echoed route</a>':
+     '<script>self.__next_f.push('+work+')</script>';
+   return response(url,'text/html',
+     '<html><head><title>Synthetic Title - Current</title>'+ld+
+     '</head><body><h1>Synthetic Title</h1>'+record+'</body></html>');
+  }
   if(url==='https://current.example/')return response(url,'text/html',
     mode==='blocked-root'?'Blocked':'<html><script src="/_next/static/chunks/app/layout-proofabc123.js"></script>'+
     '<script src="https://evil.example/extra.js"></script></html>',
@@ -192,7 +210,9 @@ vm.runInNewContext(program,sandbox,{timeout:6000});
 sandbox.module.exports.getStreams({
  tmdbId:'969681',mediaType:'movie',title:'Synthetic Title',year:2026,
 }).then(rows=>process.stdout.write(JSON.stringify({
- rows:rows.map(x=>({name:x.name,url:x.url,isDirect:x.isDirect})),calls,events,
+ rows:rows.map(x=>({name:x.name,url:x.url,isDirect:x.isDirect,
+  authority:x.niakvioIdentityAuthority,tmdb:x.niakvioIdentityTmdbId,
+  imdb:x.niakvioIdentityImdbId,pageMatched:x.niakvioIdentitySourcePageMatched})),calls,events,
  moduleAdaptive:sandbox.module.exports.getStreams.__nuvioAdaptive===true,
  globalAdaptive:sandbox.getStreams&&sandbox.getStreams.__nuvioAdaptive===true
  }),()=>process.exit(0))).catch(err=>{console.error(err.stack||err);process.exit(1)});
@@ -208,6 +228,8 @@ with tempfile.TemporaryDirectory() as folder:
     for mode in ("positive", "blocked-root", "unrelated-script", "no-imdb", "fake-extension",
                  "hls-ok", "hls-410", "dash-ok", "dash-410",
                  "bad-video-mime", "empty-video-mime",
+                 "identity-wrong-page", "identity-imdb-mismatch",
+                 "identity-path-echo-only", "identity-challenge",
                  "dash-webm-ok", "dash-webm-410", "dash-webm-bad-init", "dense"):
         run = subprocess.run(
             ["node", str(runner_path), str(source_path), mode],
@@ -221,6 +243,19 @@ with tempfile.TemporaryDirectory() as folder:
         "Current Reader Fixture - VidLink", "Current Reader Fixture - Russian"
     }, good
     assert all(row["isDirect"] is True for row in good["rows"]), good
+    assert all(row["authority"] == "source-owned-reader-page-tmdb-v1"
+               and row["tmdb"] == "969681" and row["imdb"] == "tt22084616"
+               and row["pageMatched"] is True for row in good["rows"]), good
+    assert good["events"].get("source_owned_named_reader_page_identity_verified") == 1, good
+    assert good["events"].get("source_owned_named_reader_attempted") == 18, good
+    for case in ("identity-wrong-page", "identity-imdb-mismatch",
+                 "identity-path-echo-only", "identity-challenge"):
+        bad_page = results[case]
+        assert bad_page["rows"] == [], (case, bad_page)
+        assert bad_page["events"].get("source_owned_named_reader_page_identity_unverified", 0) >= 1, (case, bad_page)
+        assert not any("reader" in u and "/embed/" in u
+                       for u in bad_page["calls"]), (case, bad_page)
+
     assert {row["url"] for row in good["rows"]} == {
         "https://media.example/opaque-2", "https://media.example/opaque-16"
     }, good
@@ -234,6 +269,8 @@ with tempfile.TemporaryDirectory() as folder:
     assert all("reader16" not in url and "reader17" not in url
                for url in results["no-imdb"]["calls"]), results["no-imdb"]
     assert len(results["no-imdb"]["rows"]) == 1, results["no-imdb"]
+    assert results["no-imdb"]["rows"][0]["tmdb"] == "969681"
+    assert results["no-imdb"]["rows"][0]["pageMatched"] is True
     assert len(results["fake-extension"]["rows"]) == 1, results["fake-extension"]
     assert results["fake-extension"]["rows"][0]["name"] == "Current Reader Fixture - Russian"
     for case in ("bad-video-mime", "empty-video-mime"):
@@ -369,10 +406,22 @@ with tempfile.TemporaryDirectory() as folder:
     assert combined["rows"][0]["name"] == "Original Native", combined
     assert len([u for u in combined["calls"] if "/embed/movie/" in u and "reader" in u]) == 16, combined
     assert len([u for u in combined["calls"] if "/embed/imdb/" in u and "reader" in u]) == 2, combined
+# The generated rows must survive managed worker sanitization and be
+# recognized by Nuvio's identity validator without trusting CDN titles.
+identity_contract = subprocess.run(
+    ["node", str(ROOT / "tests/brain_source_owned_movie_page_identity_test.cjs")],
+    cwd=ROOT, text=True, capture_output=True, timeout=40,
+)
+assert identity_contract.returncode == 0, (
+    identity_contract.stdout, identity_contract.stderr
+)
+print(identity_contract.stdout.strip())
+
 print("FIELD_BRAIN_NAMED_SOURCE_FANOUT declared=18 executed=18 "
       "terminal_mime_proven=2 imdb_scoped=true no_imdb_skipped=2 "
       "foreign_scripts_blocked=true challenge_blocked=true "
        "native_plus_named=3 native_preserved=true "
        "segment_verified_hls_dash_mock=true manifest_410_rejected=true "
        "dash_webm_cluster_verified=true bounded_dense_fanout=true "
+      "source_movie_page_identity_proven=true off_readers_not_repaired=true "
       "remote_js_executed=false live_media=false native_playback=false publication=false")

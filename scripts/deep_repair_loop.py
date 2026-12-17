@@ -75,6 +75,8 @@ _NETWORK_STAGE_ORDER = {
     "media": 5,
 }
 _OPTIONAL_NAMED_READER_CAUSAL_EVENTS = frozenset({
+    "source_owned_named_reader_page_identity_verified",
+    "source_owned_named_reader_page_identity_unverified",
     "source_owned_named_reader_candidates",
     "source_owned_named_reader_attempted",
     "source_owned_named_reader_terminal",
@@ -84,6 +86,8 @@ _OPTIONAL_NAMED_READER_CAUSAL_EVENTS = frozenset({
 })
 _BRAIN_CAUSAL_EVENT_FIELDS = {
     # Inert source evidence + attempted/proven HTTP media, no native decode.
+    "source_owned_named_reader_page_identity_verified": ("sourceOwnedNamedReaderPageIdentityVerifiedCount", "sourceOwnedNamedReaderPageIdentityVerifiedDelta"),
+    "source_owned_named_reader_page_identity_unverified": ("sourceOwnedNamedReaderPageIdentityUnverifiedCount", "sourceOwnedNamedReaderPageIdentityUnverifiedDelta"),
     "source_owned_named_reader_candidates": ("sourceOwnedNamedReaderCandidatesCount", "sourceOwnedNamedReaderCandidatesDelta"),
     "source_owned_named_reader_attempted": ("sourceOwnedNamedReaderAttemptCount", "sourceOwnedNamedReaderAttemptDelta"),
     "source_owned_named_reader_terminal": ("sourceOwnedNamedReaderTerminalCount", "sourceOwnedNamedReaderTerminalDelta"),
