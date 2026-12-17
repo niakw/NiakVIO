@@ -2002,3 +2002,53 @@ for forged in (True, False, 1.25, float("inf"), {}, [], "1.2", "not-a-number"):
     assert counted["playerTypedHosterTerminalCount"] == 0,(forged,counted)
     assert sanitize_network_execution_summary({"playerTypedHosterTerminalCount":forged})[
         "playerTypedHosterTerminalCount"] == 0, forged
+
+
+# NAMED_READER_OPTIONAL_NETWORK_DELTA_V1
+# Only a genuinely exercised, source-owned reader strategy may add the
+# additional counters. Legacy providers must remain schema/byte-compatible.
+no_named = deep.sanitized_network_execution_summary({"tests": []})
+for field in ("sourceOwnedNamedReaderCandidatesCount",
+              "sourceOwnedNamedReaderAttemptCount",
+              "sourceOwnedNamedReaderTerminalCount"):
+    assert field not in no_named, (field, no_named)
+no_named_delta = deep.sanitized_network_execution_delta(
+    {"tests": []}, {"tests": []}
+)
+for field in ("sourceOwnedNamedReaderCandidatesDelta",
+              "sourceOwnedNamedReaderAttemptDelta",
+              "sourceOwnedNamedReaderTerminalDelta"):
+    assert field not in no_named_delta, (field, no_named_delta)
+
+named_observed = {"tests": [{
+    "brain_causal_events": {
+        "source_owned_named_reader_candidates": 1,
+        "source_owned_named_reader_attempted": 18,
+        "source_owned_named_reader_terminal": 2,
+        "signed_media_url": "https://private.example/hls?token=redact",
+    },
+    "network_observations": [],
+}]}
+named_summary = deep.sanitized_network_execution_summary(named_observed)
+named_delta = deep.sanitized_network_execution_delta({"tests": []}, named_observed)
+for field, count in (("sourceOwnedNamedReaderCandidatesCount", 1),
+                     ("sourceOwnedNamedReaderAttemptCount", 18),
+                     ("sourceOwnedNamedReaderTerminalCount", 2)):
+    assert named_summary[field] == count, named_summary
+    assert sanitize_network_execution_summary(named_summary)[field] == count
+for field, count in (("sourceOwnedNamedReaderCandidatesDelta", 1),
+                     ("sourceOwnedNamedReaderAttemptDelta", 18),
+                     ("sourceOwnedNamedReaderTerminalDelta", 2)):
+    assert named_delta[field] == count, named_delta
+    assert sanitize_network_execution_delta(named_delta)[field] == count
+assert "private.example" not in repr(named_summary)
+assert "private.example" not in repr(named_delta)
+for value in (True, 1.5, {}, [], "invalid"):
+    fake = {"tests": [{"brain_causal_events": {
+        "source_owned_named_reader_terminal": value,
+    }}]}
+    assert "sourceOwnedNamedReaderTerminalCount" not in (
+        deep.sanitized_network_execution_summary(fake)
+    ), value
+
+print("FIELD_NAMED_READER_TELEMETRY optional=true observed=18 terminal=2 historical_schema_stable=true")
