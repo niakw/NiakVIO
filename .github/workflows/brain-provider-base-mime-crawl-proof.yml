@@ -100,10 +100,13 @@ jobs:
           set -euo pipefail
           python scripts/materialize_provider_v3_one.py fsharetv --preserve-structured-data
           python - <<'PY'
-          import json
+          import sys
           from pathlib import Path
-          rows=json.loads(Path("manifest.json").read_text(encoding="utf-8"))["scrapers"]
-          row=next(x for x in rows if x.get("id")=="fsharetv")
+          sys.path.insert(0,"scripts")
+          from build_published_provider_stage import projection_rows
+          rows=projection_rows(Path("manifest.json"),Path("vf/manifest.json"))
+          row=rows.get("fsharetv")
+          assert isinstance(row,dict) and row.get("enabled") is not False
           filename=Path(str(row["filename"]))
           assert filename.parts[0]=="providers"
           source=filename.read_text(encoding="utf-8")
