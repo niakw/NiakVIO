@@ -19,6 +19,7 @@ SCRIPTS = ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
+from brain_source_frontier import frontier_for as _live_source_frontier_for
 from brain_negative_memory_retention import select_bounded_negative_memory
 from brain_observation_memory import merge_observation_fields, observation_timestamp
 from brain_llm_experiment import validated_public_or_empty
@@ -923,6 +924,16 @@ def _planner_result(result: dict[str, Any]) -> dict[str, Any]:
         "evidence": safe_evidence,
         "tests": safe_tests,
     }
+
+
+def _planner_result_with_source_frontier(result: dict[str, Any], candidate: dict[str, Any]) -> dict[str, Any]:
+    """Append a redacted same-run HTTP prior, never a playback or identity verdict."""
+    safe = _planner_result(result)
+    provider = candidate.get("canonical_id") or candidate.get("upstream_id")
+    frontier = _live_source_frontier_for(provider)
+    if frontier:
+        safe["sourceProofFrontier"] = frontier
+    return safe
 
 
 def policy() -> dict[str, Any]:
@@ -2019,7 +2030,7 @@ def replan_observation(
         [{
             "key": key,
             "candidate": _planner_candidate(candidate),
-            "result": _planner_result(result),
+            "result": _planner_result_with_source_frontier(result, candidate),
             "state": _public_state(candidate, key),
         }],
         mode,
@@ -2097,7 +2108,7 @@ def update_plans(registry_path: Path, report: dict[str, Any], mode: str, *, stag
         items.append({
             "key": plan_key,
             "candidate": current_candidate,
-            "result": _planner_result(result),
+            "result": _planner_result_with_source_frontier(result, candidate),
             "state": _public_state(candidate, plan_key),
         })
     return _execute_planner(items, mode)

@@ -2686,6 +2686,17 @@ function deriveEvidence(candidate, result) {
       && shape.kind === "json"
       && (roles.includes("episode") || roles.includes("season"));
   });
+  const sourceProofFrontier = asRecord(result.sourceProofFrontier);
+  const sameRunRouteFrontier = (
+    sourceProofFrontier.sameRun === true
+    && sourceProofFrontier.sourceShaBound === true
+    && sourceProofFrontier.providerResponseObserved === true
+    && sourceProofFrontier.publicationAuthority === false
+    && sourceProofFrontier.identityVerified === false
+    && sourceProofFrontier.mediaVerified === false
+  );
+  const sourceRouteRoles = sameRunRouteFrontier
+    ? asRecord(sourceProofFrontier.roleCounts) : {};
   const fixture = asRecord(diagnosticTests[0]?.fixture ?? tests[0]?.fixture);
   const observedPipelineStage = highestObservedPipelineStage(observations, tests, returned, playable);
   const metadata = asRecord(candidate.metadata);
@@ -2780,6 +2791,40 @@ function deriveEvidence(candidate, result) {
         episode: { attempted: true, found: false },
       },
     };
+  }
+  // Fast/source-proof and Deep use different bounded fixture sets. Do not lose
+  // a SAME-RUN verified HTTP stage simply because Deep used a different title
+  // or client context. Route roles are planning priors only: no catalogue ID,
+  // returned stream, player content or video is inferred from an HTTP 200.
+  if (sameRunRouteFrontier && !blocked && !gone && !identityContradiction
+      && returned === 0 && ["no_streams", "reachable", "degraded"].includes(status)) {
+    const playerRoute = finiteNumber(sourceRouteRoles.player, 0) > 0;
+    const sourceRoute = finiteNumber(sourceRouteRoles.source, 0) > 0
+      || finiteNumber(sourceRouteRoles.embed, 0) > 0;
+    const detailRoute = finiteNumber(sourceRouteRoles.detail, 0) > 0
+      || finiteNumber(sourceRouteRoles.episode, 0) > 0;
+    if (playerRoute) {
+      return {
+        invoked, request: { mediaType },
+        forcedFailureClass: "media_extraction_gap",
+        observedPipelineStage: "player",
+        sourceResponseArchetype: "same_run_player_route_unresolved",
+        sourceResponseProofAuthority: false,
+        stages: { player: { attempted: true, found: true },
+          media: { attempted: true, found: false } },
+      };
+    }
+    if (sourceRoute || detailRoute) {
+      return {
+        invoked, request: { mediaType },
+        forcedFailureClass: "player_gap",
+        observedPipelineStage: sourceRoute ? "episode" : "detail",
+        sourceResponseArchetype: "same_run_detail_or_source_route_unresolved",
+        sourceResponseProofAuthority: false,
+        stages: { detail: { attempted: true, found: true },
+          player: { attempted: true, found: false } },
+      };
+    }
   }
   if (/episode/.test(failureText)) {
     return { invoked, request: { mediaType: mediaType === "movie" ? "tv" : mediaType }, observedPipelineStage, stages: { search: { attempted: true, status: 200, matches: 1 }, identity: { attempted: true, matched: true }, detail: { attempted: true, found: true }, episode: { attempted: true, found: false } } };

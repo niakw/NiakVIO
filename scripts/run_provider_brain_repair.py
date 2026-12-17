@@ -3018,6 +3018,16 @@ def main() -> int:
                 env["NUVIO_HEALTH_CONCURRENCY"] = str(batch_concurrency)
                 env["NUVIO_BRAIN_REPAIR_WAVE"] = str(wave)
                 env["NUVIO_BRAIN_EXPLORATION_CHAIN"] = "1"
+                # Fast source discovery and Deep often run different fixture sets.
+                # Preserve the SAME-RUN, source-SHA-bound HTTP route frontier for
+                # causal hypothesis selection; never treat it as playable media.
+                if args.source_proof_report and source_qualified:
+                    source_path = args.source_proof_report
+                    if not source_path.is_absolute():
+                        source_path = ROOT / source_path
+                    env["NUVIO_BRAIN_SOURCE_PROOF_REPORT"] = str(source_path.resolve())
+                else:
+                    env.pop("NUVIO_BRAIN_SOURCE_PROOF_REPORT", None)
                 # Never leak a FORCE-only experiment preference to regular
                 # production Fast Repair. Selection is still causal/negative
                 # memory gated by the Brain planner.

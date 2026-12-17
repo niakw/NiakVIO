@@ -93,7 +93,7 @@ assert set(audit_plan["selectedProviders"]).isdisjoint({
     row["provider"] for row in audit_plan["audit44"]["blockedAuditProviders"]
 })
 assert '--mode audit --limit 44 --batch-size 5' in batch
-assert 'max-parallel: 2' in batch
+assert 'max-parallel: 4' in batch
 assert 'Brain causal repair from this exact source-proof batch' in batch
 assert '--source-proof-report automation/provider-repair-fast-targeted.json' in batch
 assert 'automation/provider-brain-audit-44-wave.json' in batch
