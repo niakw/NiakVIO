@@ -289,7 +289,13 @@ category_plan = json.loads(planner_proc.stdout.decode("utf-8"))["plans"]["aio:de
 assert category_plan["failureClass"] == "search_gap", category_plan
 assert category_plan["action"] == "probe-targeted-repair", category_plan
 assert category_plan["targetCategories"] == ["movie"], category_plan
-assert "adaptive_runtime_recovery" in category_plan["allowedProfiles"], category_plan
+# The movie category is still unresolved, and its own Deep HTTP 200 on
+# search now selects a causal search profile before generic fallback.
+# The historical generic-only expectation was superseded by the source-first
+# Brain capability. Category isolation and media/identity gates stay strict.
+assert category_plan["sameRunSourceProfileSelected"] is True, category_plan
+assert category_plan["sameRunSourceOrigin"] == "deep-current-staged-bytes", category_plan
+assert category_plan["allowedProfiles"][0] == "search_contract_inference_v1", category_plan
 
 # Real Brain multi-profile selection previously sorted on raw stream counts
 # BEFORE applying the production/identity and exploratory-frontier gates.

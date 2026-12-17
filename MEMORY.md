@@ -1,3 +1,11 @@
+## 2026-12-17 — CI de la stratégie source-first : test de compatibilité mis à jour sans redémarrage des 36
+
+- CORE Workflow Gate #50018400654 avait échoué dans `tests/brain_exploration_chain_test.py` : un cas de couverture movie/tv attendait `adaptive_runtime_recovery` pour la catégorie movie non résolue, alors que le test fournit maintenant une réelle requête provider/search HTTP 200 et le planificateur sélectionne correctement `search_contract_inference_v1` avec `sameRunSourceOrigin=deep-current-staged-bytes`. Ce test représentait l'ancien comportement, pas le contrat produit actuel.
+- L'assertion est actualisée pour exiger la stratégie spécialisée et sa provenance, tout en conservant la catégorie non prouvée, la non-conflation de tv sain/movie absent, la validation des médias et les contrôles WAF. Aucun changement dans le Brain/JS provider.
+- Les chemins `tests/brain_exploration_chain_test.py` et `MEMORY.md` sont **hors** de la liste de déclenchement push de la campagne `provider-repair-fast-targeted.yml`. Corriger cette CI n'annule donc pas la campagne d'exécution des providers en cours ; ne pas relancer une huitième campagne identique.
+- CORE Verify & Publish `provider-policy-changed:neko-sama` demeure un défaut distinct de cohérence de génération, préexistant ; ne pas contourner en changeant manuellement le provider ou en désactivant le gate.
+- Compteur produit inchangé : 0 nouvelle réparation validée ; les 36 vérifiés ont tous été exécutés avant la correction de l'overlay Fast→Deep, le rejeu sous l'overlay corrigé est en cours de collecte.
+
 ## 2026-12-17 — Cause commune aux 36 : l'overlay adaptatif effaçait le contexte Fast avant Brain
 
 - Campagne parallèle #50018400701 terminée : 8/8 vagues exécutées, 36 providers distincts passés en Deep, 45 programmes générés, 38 tentatives ayant une sélection source-first sur le programme généré (à distinguer du plan final réécrit), 0 réparation acceptée et 0 lecture native certifiée. Vagues 04/05 échouent au gate Fast (aucun gain média), mais les artefacts de Deep sont présents. Les progressions ne sont que diagnostiques/sandbox, pas une preuve terminale.
