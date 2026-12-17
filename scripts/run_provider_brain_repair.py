@@ -2394,7 +2394,7 @@ def sanitized_brain_attempts(report: dict[str, Any]) -> list[dict[str, Any]]:
                 def bounded_sha(value: object) -> str:
                     token = str(value or "").strip().casefold()
                     return token if re.fullmatch(r"[a-f0-9]{64}", token) else ""
-                rows.append({
+                diagnostic = {
                     "provider": provider,
                     "round": round_number,
                     "phase": phase,
@@ -2403,30 +2403,24 @@ def sanitized_brain_attempts(report: dict[str, Any]) -> list[dict[str, Any]]:
                     "reasonCode": reason,
                     "parentSha256": bounded_sha(raw.get("parent_sha256")),
                     "repairSha256": bounded_sha(raw.get("repair_sha256") or raw.get("sha256")),
-                    # The final Brain plan can be superseded after a child
-                    # retest. Attribution belongs to the exact generated
-                    # candidate's snapshot, not the last plan in this wave.
-                    "sourceSelectedOnAttempt": (
-                        isinstance(raw.get("brain_plan"), dict)
-                        and raw["brain_plan"].get("sameRunSourceProfileSelected") is True
-                    ),
-                    "sourceOriginOnAttempt": (
-                        str(raw["brain_plan"].get("sameRunSourceOrigin") or "")
-                        if isinstance(raw.get("brain_plan"), dict)
-                        and str(raw["brain_plan"].get("sameRunSourceOrigin") or "")
-                            in {"fast-current-run", "deep-current-staged-bytes"}
-                        else ""
-                    ),
-                    "sourceProfileOnAttempt": (
-                        str(raw["brain_plan"].get("sameRunSourceProfile") or "")
-                        if isinstance(raw.get("brain_plan"), dict)
-                        and re.fullmatch(
-                            r"[a-z][a-z0-9_]{0,79}",
-                            str(raw["brain_plan"].get("sameRunSourceProfile") or ""),
-                        )
-                        else ""
-                    ),
-                })
+                }
+                # Preserve the original diagnostic contract for ordinary
+                # attempts. Add source-first provenance ONLY when the exact
+                # generated child was explicitly selected by Brain.
+                attempt_plan = raw.get("brain_plan") if isinstance(raw.get("brain_plan"), dict) else {}
+                if attempt_plan.get("sameRunSourceProfileSelected") is True:
+                    origin = str(attempt_plan.get("sameRunSourceOrigin") or "")
+                    source_profile = str(attempt_plan.get("sameRunSourceProfile") or "")
+                    diagnostic.update({
+                        "sourceSelectedOnAttempt": True,
+                        "sourceOriginOnAttempt": (
+                            origin if origin in {"fast-current-run", "deep-current-staged-bytes"} else ""
+                        ),
+                        "sourceProfileOnAttempt": (
+                            source_profile if re.fullmatch(r"[a-z][a-z0-9_]{0,79}", source_profile) else ""
+                        ),
+                    })
+                rows.append(diagnostic)
                 if len(rows) >= 120:
                     return rows
     return rows

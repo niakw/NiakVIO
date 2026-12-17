@@ -1,3 +1,9 @@
+## 2026-12-17 — Guarded per-attempt provenance, CI schema regression corrected
+
+- BRAIN Bounded Reader Script Selection Proof run #50008023536 on da4356b1 failed `tests/provider_brain_repair_orchestrator_test.py:1063` because source-first receipt keys had been added unconditionally to EVERY old diagnostic. This is a genuine backward-compatible schema break in the new instrumentation, not a provider functional result.
+- Fix: preserve exact legacy diagnostic dictionaries for attempts without an explicitly source-selected Brain snapshot; add `sourceSelectedOnAttempt`, `sourceOriginOnAttempt`, `sourceProfileOnAttempt` only for authenticated source-first generated children. Existing strict orchestration snapshot remains authoritative, and new positive case remains in `tests/brain_source_qualified_audit_handoff_test.py`. No provider JS, manifest, Core identity policy, or acceptance gate is modified.
+- Until reverified on this commit, exact source handoff is an unproven code hypothesis, **0 nouvelles réparations**.
+
 ## 2026-12-17 — Explicit Fast→Deep source-provenance handoff, avoid generic replay
 
 - Run #50003628646 on fb101eac, source-44 sweep: 5/8 waves completed when diagnosis decided; 22 distinct selected/executed, 18 with provider HTTP source routes, 11 sandbox causal progressions, **0 accepted/compiled/native-certified repairs**. Three waves 06/07/08 were still running at this boundary; any subsequent new-sha push supersedes rather than converts their old outcomes.
