@@ -75,6 +75,10 @@ _NETWORK_STAGE_ORDER = {
     "media": 5,
 }
 _BRAIN_CAUSAL_EVENT_FIELDS = {
+    # Inert source evidence + attempted/proven HTTP media, no native decode.
+    "source_owned_named_reader_candidates": ("sourceOwnedNamedReaderCandidatesCount", "sourceOwnedNamedReaderCandidatesDelta"),
+    "source_owned_named_reader_attempted": ("sourceOwnedNamedReaderAttemptCount", "sourceOwnedNamedReaderAttemptDelta"),
+    "source_owned_named_reader_terminal": ("sourceOwnedNamedReaderTerminalCount", "sourceOwnedNamedReaderTerminalDelta"),
     "external_script_candidates_found": ("playerExternalScriptCandidatesFoundCount", "playerExternalScriptCandidatesFoundDelta"),
     "external_script_candidates_empty": ("playerExternalScriptCandidatesEmptyCount", "playerExternalScriptCandidatesEmptyDelta"),
     "observed_reader_html_selected": ("playerObservedReaderHtmlSelectedCount", "playerObservedReaderHtmlSelectedDelta"),
