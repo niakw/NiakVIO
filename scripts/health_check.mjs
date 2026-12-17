@@ -27,6 +27,7 @@ const { safeReaderProbe } = require('./reader_user_agent_probe.cjs');
 const { safeAddressFields } = require('./address_reference.cjs');
 const { safeObservedMediaProbe } = require('./observed_media_probe.cjs');
 const { decodeVideoSample } = require('./media_sample_decode.cjs');
+const { probeHealthHlsPath } = require('./hls_health_path.cjs');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STAGE = path.resolve(process.env.NUVIO_STAGE || path.join(ROOT, 'staging'));
@@ -375,10 +376,18 @@ function parseHls(text, baseUrl) {
   const subtitleLanguages = new Set();
   const subtitleTracks = [];
   const audioTracks = [];
+  const audioRenditions = [];
   const codecs = new Set();
   const hdrFormats = new Set();
   const variants = [];
   const segments = [];
+  const parts = [];
+  let pendingSegment = false;
+  let activeInitSegment = null;
+  let activeInitInvalid = false;
+  let initInvalid = false;
+  let firstPartInit = null;
+  let firstPartInitInvalid = false;
   let maxBandwidth = null;
   let totalDurationSeconds = 0;
   let durationEntryCount = 0;
@@ -394,11 +403,14 @@ function parseHls(text, baseUrl) {
       if (Number.isFinite(duration) && duration >= 0) {
         totalDurationSeconds += duration;
         durationEntryCount += 1;
+        pendingSegment = true;
       }
     } else if (line.startsWith('#EXT-X-MAP:')) {
       const attrs = parseAttributeList(line.slice('#EXT-X-MAP:'.length));
+      activeInitSegment = null;
+      activeInitInvalid = true;
       if (attrs.URI) {
-        try { initSegment = new URL(attrs.URI, baseUrl).href; } catch {}
+        try { activeInitSegment = new URL(attrs.URI, baseUrl).href; activeInitInvalid = false; } catch {}
       }
     } else if (line.startsWith('#EXT-X-STREAM-INF:')) {
       const attrs = parseAttributeList(line.slice('#EXT-X-STREAM-INF:'.length));
@@ -417,6 +429,9 @@ function parseHls(text, baseUrl) {
             url: new URL(next.trim(), baseUrl).href,
             height: resolution ? Number(resolution[2]) : null,
             bandwidth,
+            audioGroup: attrs.AUDIO || null,
+            codecList: String(attrs.CODECS || '').split(',').map(value => value.trim()).filter(Boolean),
+            videoRange: attrs['VIDEO-RANGE'] ? attrs['VIDEO-RANGE'].toUpperCase() : null,
           });
         } catch {}
       }
@@ -426,14 +441,19 @@ function parseHls(text, baseUrl) {
       if (type === 'AUDIO') {
         const language = normalizeLanguage(attrs.LANGUAGE || attrs.NAME);
         addLanguage(audioLanguages, language);
+        let audioUrl = null;
         if (attrs.URI) {
           try {
+            audioUrl = new URL(attrs.URI, baseUrl).href;
             audioTracks.push({
               language,
               name: attrs.NAME || null,
-              url: new URL(attrs.URI, baseUrl).href,
+              url: audioUrl,
             });
           } catch {}
+        }
+        if (attrs['GROUP-ID'] && (!attrs.URI || audioUrl)) {
+          audioRenditions.push({group:attrs['GROUP-ID'], url:audioUrl, language, default:attrs.DEFAULT === 'YES'});
         }
       }
       if (type === 'SUBTITLES') {
@@ -449,15 +469,25 @@ function parseHls(text, baseUrl) {
           } catch {}
         }
       }
-    } else if (line && !line.startsWith('#')) {
-      try { segments.push(new URL(line, baseUrl).href); } catch {}
+    } else if (line.startsWith('#EXT-X-PART:')) {
+      const attrs = parseAttributeList(line.slice('#EXT-X-PART:'.length));
+      if (attrs.URI) {
+        try {
+          if (!parts.length) { firstPartInit = activeInitSegment; firstPartInitInvalid = activeInitInvalid; }
+          parts.push(new URL(attrs.URI, baseUrl).href);
+        } catch {}
+      }
+    } else if (line && !line.startsWith('#') && pendingSegment) {
+      try {
+        if (!segments.length) { initSegment = activeInitSegment; initInvalid = activeInitInvalid; }
+        segments.push(new URL(line, baseUrl).href);
+      } catch {}
+      pendingSegment = false;
     }
   }
 
   variants.sort((a, b) => (b.height || 0) - (a.height || 0) || b.bandwidth - a.bandwidth);
-  const structurallyPlayable = variants.length > 0
-    || durationEntryCount > 0
-    || lines.some((line) => /^#EXT-X-(?:PART|MAP):/i.test(line.trim()));
+  const structurallyPlayable = variants.length > 0 || segments.length > 0 || parts.length > 0;
   const valid = hasHeader && structurallyPlayable;
   return {
     valid,
@@ -466,12 +496,15 @@ function parseHls(text, baseUrl) {
     subtitleLanguages,
     subtitleTracks,
     audioTracks,
+    audioRenditions,
     codecs,
     hdrFormats,
     maxBandwidth,
+    variants,
     bestVariant: variants[0] || null,
-    firstSegment: segments[0] || null,
-    initSegment,
+    firstSegment: segments[0] || parts[0] || null,
+    initSegment: segments.length ? initSegment : firstPartInit,
+    initInvalid: segments.length ? initInvalid : firstPartInitInvalid,
     isVod,
     totalDurationSeconds: durationEntryCount ? totalDurationSeconds : null,
     durationEntryCount,
@@ -851,6 +884,9 @@ async function probeStream(stream, mode, fixture = null) {
     let payloadVerified = false;
     let playbackVerified = false;
     let directSignatureVerified = false;
+    let hlsProbeInconclusive = false;
+    let hlsVariantsAttempted = 0;
+    let hlsQualifiedMaster = false;
 
     if (classification.endpointReachable && (lowerPath.includes('.m3u8') || kind === 'hls')) {
       kind = 'hls';
@@ -859,102 +895,56 @@ async function probeStream(stream, mode, fixture = null) {
       durationIdentityAuthoritative = Boolean(master.isVod);
       shortVodPreview = Boolean(master.isVod && master.totalDurationSeconds != null && master.totalDurationSeconds < minimumVodDurationSeconds);
       payloadVerified = master.valid && !shortVodPreview;
-      verifiedHeights.push(...master.verifiedHeights);
-      master.audioLanguages.forEach((value) => audioLanguages.add(value));
       master.subtitleLanguages.forEach((value) => subtitleLanguages.add(value));
       advertisedSubtitleEntries.push(...(master.subtitleTracks || []));
-      master.codecs.forEach((value) => codecs.add(value));
-      master.hdrFormats.forEach((value) => hdrFormats.add(value));
-      maxBandwidth = master.maxBandwidth;
-
-      if (master.audioTracks.length && mode.probe_best_variant) {
-        const preferredAudio = master.audioTracks.find((track) => track.language && ACCEPTED_AUDIO.has(track.language))
-          || master.audioTracks[0];
-        try {
-          const audioManifest = await fetchProbe(preferredAudio.url, stream.headers || {}, timeoutMs, 131072);
-          const audioClass = classifyHttp(audioManifest);
-          const parsedAudio = parseHls(audioManifest.body.toString('utf8'), audioManifest.finalUrl);
-          audioManifestReachable = audioClass.endpointReachable && parsedAudio.valid;
-          if (audioManifestReachable && mode.probe_first_segment) {
-            if (parsedAudio.firstSegment) {
-              try {
-                const audioSegment = await fetchProbe(parsedAudio.firstSegment, stream.headers || {}, timeoutMs, 65536);
-                const audioSegmentClass = classifyHttp(audioSegment);
-                audioSegmentReachable = audioSegmentClass.endpointReachable
-                  && !['html', 'json', 'empty', 'subtitle'].includes(audioSegmentClass.kind);
-              } catch {
-                audioSegmentReachable = false;
-              }
-            } else {
-              audioSegmentReachable = false;
-            }
-          }
-        } catch {
-          audioManifestReachable = false;
-          if (mode.probe_first_segment) audioSegmentReachable = false;
+      if (mode.probe_best_variant || mode.probe_first_segment) {
+        hlsQualifiedMaster = master.variants.length > 0;
+        // Retain advertised qualities separately from the actually reached path.
+        reportedHeights.push(...master.verifiedHeights);
+        const qualified = await probeHealthHlsPath(master, stream.headers || {}, mode, timeoutMs, minimumVodDurationSeconds, {
+          fetchProbe, classifyHttp, parseHls, decodeVideoSample, acceptedAudio:ACCEPTED_AUDIO,
+        });
+        hlsProbeInconclusive = qualified.inconclusive;
+        hlsVariantsAttempted = qualified.variantsAttempted;
+        shortVodPreview = shortVodPreview || qualified.shortVodPreview;
+        payloadVerified = payloadVerified && !shortVodPreview;
+        variantReachable = qualified.ok;
+        segmentReachable = mode.probe_first_segment ? qualified.ok && qualified.segmentReachable === true : null;
+        audioManifestReachable = qualified.ok;
+        const selectedAudioRequired = qualified.audioRequired === true;
+        audioSegmentReachable = selectedAudioRequired && mode.probe_first_segment ? qualified.ok : null;
+        mediaDecode = qualified.mediaDecode;
+        if (qualified.ok) {
+          const parsedVariant = qualified.playlist;
+          mediaDurationSeconds = parsedVariant.totalDurationSeconds;
+          durationIdentityAuthoritative = Boolean(parsedVariant.isVod);
+          if (qualified.variant?.height) verifiedHeights.push(qualified.variant.height);
+          parsedVariant.verifiedHeights.forEach(value => verifiedHeights.push(value));
+          qualified.audioLanguages.forEach(value => audioLanguages.add(value));
+          parsedVariant.audioLanguages.forEach(value => audioLanguages.add(value));
+          parsedVariant.subtitleLanguages.forEach(value => subtitleLanguages.add(value));
+          if (parsedVariant !== master) advertisedSubtitleEntries.push(...(parsedVariant.subtitleTracks || []));
+          parsedVariant.codecs.forEach(value => codecs.add(value));
+          parsedVariant.hdrFormats.forEach(value => hdrFormats.add(value));
+          for (const codec of qualified.variant?.codecList || []) codecs.add(codec);
+          if (qualified.variant?.videoRange) hdrFormats.add(qualified.variant.videoRange);
+          maxBandwidth = qualified.variant?.bandwidth || parsedVariant.maxBandwidth || null;
         }
-      } else if (!master.audioTracks.length) {
-        audioManifestReachable = true;
+        playbackVerified = payloadVerified && qualified.ok
+          && (mode.probe_first_segment ? segmentReachable === true : true)
+          && (mode.probe_first_segment && selectedAudioRequired ? audioSegmentReachable === true : true);
+      } else {
+        // Quick is report-only, so keep announced quality/language metadata;
+        // it must not become a terminal segment or decoded-media proof.
+        verifiedHeights.push(...master.verifiedHeights);
+        master.audioLanguages.forEach(value => audioLanguages.add(value));
+        master.codecs.forEach(value => codecs.add(value));
+        master.hdrFormats.forEach(value => hdrFormats.add(value));
+        maxBandwidth = master.maxBandwidth;
+        if (!master.bestVariant) variantReachable = true;
+        if (!master.audioTracks.length) audioManifestReachable = true;
+        playbackVerified = payloadVerified;
       }
-
-      let mediaPlaylist = master;
-      if (master.bestVariant && mode.probe_best_variant) {
-        try {
-          const variant = await fetchProbe(master.bestVariant.url, stream.headers || {}, timeoutMs, 131072);
-          const variantClass = classifyHttp(variant);
-          const parsedVariant = parseHls(variant.body.toString('utf8'), variant.finalUrl);
-          variantReachable = variantClass.endpointReachable && parsedVariant.valid;
-          if (variantReachable) {
-            mediaPlaylist = parsedVariant;
-            mediaDurationSeconds = parsedVariant.totalDurationSeconds;
-            durationIdentityAuthoritative = Boolean(parsedVariant.isVod);
-            shortVodPreview = Boolean(parsedVariant.isVod && parsedVariant.totalDurationSeconds != null && parsedVariant.totalDurationSeconds < minimumVodDurationSeconds);
-            payloadVerified = payloadVerified && !shortVodPreview;
-            mediaPlaylist.verifiedHeights.forEach((value) => verifiedHeights.push(value));
-            mediaPlaylist.audioLanguages.forEach((value) => audioLanguages.add(value));
-            mediaPlaylist.subtitleLanguages.forEach((value) => subtitleLanguages.add(value));
-            advertisedSubtitleEntries.push(...(mediaPlaylist.subtitleTracks || []));
-            mediaPlaylist.codecs.forEach((value) => codecs.add(value));
-            mediaPlaylist.hdrFormats.forEach((value) => hdrFormats.add(value));
-            maxBandwidth = Math.max(maxBandwidth || 0, mediaPlaylist.maxBandwidth || 0) || null;
-          }
-        } catch {
-          variantReachable = false;
-        }
-      } else if (!master.bestVariant) {
-        variantReachable = true;
-      }
-
-      if (mode.probe_first_segment) {
-        if (mediaPlaylist.firstSegment) {
-          try {
-            const segment = await fetchProbe(mediaPlaylist.firstSegment, stream.headers || {}, timeoutMs, 65536);
-            const segmentClass = classifyHttp(segment);
-            segmentReachable = segmentClass.endpointReachable
-              && !['html', 'json', 'empty', 'subtitle'].includes(segmentClass.kind);
-            if (segmentReachable && mode.verify_media_decode === true) {
-              let sample = segment.body;
-              if (mediaPlaylist.initSegment) {
-                const initialization = await fetchProbe(mediaPlaylist.initSegment, stream.headers || {}, timeoutMs, 65536);
-                if (!initialization.ok) throw new Error('media initialization unavailable');
-                sample = Buffer.concat([initialization.body, sample]);
-              }
-              mediaDecode = await decodeVideoSample(sample);
-            }
-          } catch {
-            segmentReachable = false;
-          }
-        } else {
-          segmentReachable = false;
-        }
-      }
-
-      playbackVerified = payloadVerified
-        && !shortVodPreview
-        && variantReachable !== false
-        && audioManifestReachable !== false
-        && (mode.probe_first_segment ? segmentReachable === true : true)
-        && (mode.probe_first_segment && master.audioTracks.length ? audioSegmentReachable === true : true);
     } else if (classification.endpointReachable && (lowerPath.includes('.mpd') || kind === 'dash')) {
       kind = 'dash';
       const mpd = parseMpd(text);
@@ -1069,7 +1059,7 @@ async function probeStream(stream, mode, fixture = null) {
     const effectiveHeight = Math.max(
       0,
       ...verifiedHeights,
-      ...(playbackVerified ? reportedHeights : []),
+      ...(playbackVerified && !hlsQualifiedMaster ? reportedHeights : []),
     ) || null;
 
     return {
@@ -1088,6 +1078,8 @@ async function probeStream(stream, mode, fixture = null) {
       segment_reachable: segmentReachable,
       audio_manifest_reachable: audioManifestReachable,
       audio_segment_reachable: audioSegmentReachable,
+      hls_probe_inconclusive: hlsProbeInconclusive,
+      hls_variants_attempted: hlsVariantsAttempted,
       media_duration_seconds: mediaDurationSeconds,
       expected_duration_seconds: expectedDurationSeconds,
       duration_identity_ratio: durationIdentityRatio,
@@ -2007,6 +1999,8 @@ async function testCandidate(candidate) {
           http_status: probe.http_status || null,
           latency_ms: Number.isFinite(probe.latency_ms) ? probe.latency_ms : null,
           kind: probe.kind || null,
+          hls_probe_inconclusive: probe.hls_probe_inconclusive === true,
+          hls_variants_attempted: Number(probe.hls_variants_attempted || 0),
           payload_verified: Boolean(probe.payload_verified),
           playback_verified: Boolean(probe.playback_verified),
           content_identity_status: probe.content_identity_status || 'unknown',

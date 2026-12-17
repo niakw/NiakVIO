@@ -194,7 +194,9 @@ for marker in (
     "audioTracks.push({",
     "audio_manifest_reachable",
     "audio_segment_reachable",
-    "master.audioTracks.length ? audioSegmentReachable === true",
+    "selectedAudioRequired ? audioSegmentReachable === true",
+    "probeHealthHlsPath(master, stream.headers || {}, mode",
+    "hls_probe_inconclusive: hlsProbeInconclusive",
 ):
     assert marker in health_source, marker
 
