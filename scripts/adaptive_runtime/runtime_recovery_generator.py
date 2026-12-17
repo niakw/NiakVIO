@@ -533,7 +533,12 @@ async function sourceOwnedNamedReaderRecovery(q){
   var scripts=/<script\b[^>]{0,1024}\bsrc\s*=\s*(["'])([^"']{1,800})\1/gi,scanned=0;
   while((match=scripts.exec(html))!==null&&scanned++<72&&assetUrls.length<2){
    var asset=abs(match[2],landing.url);
-   if(!asset||seenAssets[asset]||bad(asset)||origin(asset)!==root)continue;
+   // Static JS is not a playable media URL; nevertheless a same-origin,
+   // explicitly linked script is safe to READ as inert source evidence.
+   // bad() intentionally rejects .js for MEDIA traversal, so it must not
+   // veto this distinct source-observation capability.
+   if(!asset||seenAssets[asset]||origin(asset)!==root||
+      !externalScriptOwned(asset,landing.url))continue;
    try{if(!/^\/_next\/static\/chunks\/app\/layout-[A-Za-z0-9._-]{6,120}\.js$/.test(new URL(asset).pathname))continue}
    catch(_e){continue}
    seenAssets[asset]=1;assetUrls.push(asset);
