@@ -368,3 +368,57 @@ assert missing["missing-row"]["reason"] == "provider_missing_from_current_hub_re
 assert missing["castle"]["publication_authority"] is False, missing
 
 print("provider hub heterogeneous multi-source fallback contract passed")
+
+
+# CURATED_DIRECT_FIRST_OVER_FALLBACK_DIRECTORY_V1
+# A fallback catalogue is not an authoritative hub when the operator's
+# inventory includes an explicit direct provider terminal. The old predicate
+# discarded the entire curated-direct list before any availability test.
+curated_first = {
+    "aliases": ["demo"],
+    "direct_candidates": [
+        "https://watch.demo.example/",
+        "https://old.demo.example/",
+    ],
+    "sources": [
+        {
+            "type": "hub",
+            "url": "https://directory.demo.example/",
+            "role": "supplementary",
+            "resolver": "alias_outbound",
+            "priority": 85,
+        },
+        {
+            "type": "hub",
+            "url": "https://network.demo.example/",
+            "role": "fallback",
+            "resolver": "service_catalogue",
+            "priority": 90,
+        },
+    ],
+}
+assert resolver.has_authoritative_hub_source(curated_first) is False
+assert resolver.has_authoritative_direct_source(curated_first) is True
+seeded = resolver._seed_known_candidates(curated_first, {})
+assert seeded and seeded[0]["url"] == "https://watch.demo.example", seeded
+assert seeded[0]["source_type"] == "curated_direct", seeded
+assert resolver.has_authoritative_hub_source({
+    **curated_first,
+    "direct_candidates": [],
+}) is True, "fallback may lead only if no direct authority exists"
+assert resolver.has_authoritative_hub_source({
+    **curated_first,
+    "direct_candidates": [],
+    "sources": curated_first["sources"][:1],
+}) is False, "supplementary directory never grants terminal authority"
+assert resolver.has_authoritative_hub_source({
+    **curated_first,
+    "sources": [{
+        "type": "hub", "url": "https://primary.demo.example/",
+        "role": "primary",
+    }],
+}) is True, "real primary hub must still precede curated direct"
+assert resolver.has_authoritative_hub_source({
+    **curated_first, "hub": "https://primary.demo.example/",
+}) is True
+print("curated direct terminal wins over fallback-only hub sources")
