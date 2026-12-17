@@ -683,7 +683,20 @@ function sourceOwnedMoviePageIdentity(page,root,q){
 }
 async function sourceOwnedMoviePage(root,q){
  if(!/^[1-9][0-9]{0,13}$/.test(s(q.tmdbId)))return null;
- var m=await meta(q),labels=[m.title].concat(Array.isArray(m.aliases)?m.aliases:[]),seen={},count=0;
+ /* Prefer the source site's actual TMDB-only movie route when supported.
+    Official Nuvio requests can contain only the catalogue ID; a title/slug
+    fetched from third-party metadata must NOT be required to reach readers.
+    The HTTP route itself is never identity proof; the same verified page
+    movie record gate applies to both the short route and slug fallbacks.
+    Resolve the independently known IMDb crosswalk FIRST when possible:
+    accepting a source page before a reachable TMDB/IMDb contradiction is
+    checked would incorrectly authorize the wrong film's reader templates. */
+ var m=await meta(q);
+ var shortUrl=root+"/movies/"+encodeURIComponent(q.tmdbId)+"?streaming=true";
+ var direct=await req(shortUrl,false,root+"/");
+ var shortProof=sourceOwnedMoviePageIdentity(direct,root,q);
+ if(shortProof)return{page:direct,identity:shortProof};
+ var labels=[m.title].concat(Array.isArray(m.aliases)?m.aliases:[]),seen={},count=0;
  for(var i=0;i<labels.length&&count<4;i++){
   var part=slug(labels[i]);if(!part||seen[part]||part.length>140)continue;
   seen[part]=1;count++;
@@ -722,6 +735,12 @@ async function sourceOwnedNamedReaderRecovery(q){
   var moviePage=await sourceOwnedMoviePage(root,q);
   if(!moviePage){brainCausal("source_owned_named_reader_page_identity_unverified");continue}
   brainCausal("source_owned_named_reader_page_identity_verified");
+  /* A source-owned movie record can carry its independently resolved IMDb
+     crosswalk. Use it to construct IMDb-addressed named reader URLs when the
+     optional TMDB external_ids call failed; never infer it from a player or
+     overwrite a conflicting request IMDb (the page verifier rejects that). */
+  if(!s(q.imdbId)&&/^tt[0-9]{7,12}$/i.test(s(moviePage.identity.imdbId)))
+   q.imdbId=s(moviePage.identity.imdbId).toLowerCase();
   var landing=await req(root+"/",false,root+"/");
   if(!landing||origin(landing.url)!==root||!/text\/html/i.test(s(landing.type)))continue;
   var html=s(landing.body).slice(0,262144),assetUrls=[],seenAssets={},match;
