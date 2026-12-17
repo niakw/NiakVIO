@@ -77,6 +77,39 @@ function fakeGuard(map) {
   assert.equal(uncertain.playable, false);
   assert.equal(uncertain.inconclusive, true);
 
+  // A playable branch must not be rejected because the first listed variant
+  // or an unrelated audio group is unavailable. These are transport controls,
+  // not native playback or decoded-content evidence.
+  const variant = (uri, group) => '#EXT-X-STREAM-INF:BANDWIDTH=2000000' + (group ? ',AUDIO="'+group+'"' : '') + '\n' + uri + '\n';
+  const rendition = (group, uri) => '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="'+group+'",NAME="track"'+(uri ? ',URI="'+uri+'"' : '')+'\n';
+  const checkGraph = async (body, extra = {}) => probeDirectMedia({url:masterUrl}, {
+    guardedFetch: fakeGuard({
+      [masterUrl]: {body},
+      [videoUrl]: {body:video}, [audioUrl]: {body:audio},
+      [videoSeg]: {body:Buffer.from([0x47,1,2,3]), type:'video/mp2t'},
+      [audioSeg]: {body:Buffer.from([1,2,3,4]), type:'audio/aac'},
+      ...extra,
+    }),
+    fetchImpl: async () => {},
+    timeoutMs: 1000,
+  });
+  assert.equal((await checkGraph('#EXTM3U\n'+variant('missing.m3u8')+variant('video.m3u8'))).playable,true);
+  const correlated = await checkGraph('#EXTM3U\n'+rendition('other','missing.m3u8')+rendition('aud','audio.m3u8')+variant('video.m3u8','aud'));
+  assert.equal(correlated.playable,true);
+  assert.equal(correlated.hls_audio_playable,true);
+  const alternate = await checkGraph('#EXTM3U\n'+rendition('aud','missing.m3u8')+rendition('aud','audio.m3u8')+variant('video.m3u8','aud'));
+  assert.equal(alternate.playable,true);
+  const missingGroup = await checkGraph('#EXTM3U\n'+rendition('other','audio.m3u8')+variant('video.m3u8','aud'));
+  assert.equal(missingGroup.playable,false);
+  assert.equal(missingGroup.kind,'hls_audio_group_missing');
+  const inband = await checkGraph('#EXTM3U\n'+rendition('other','missing.m3u8')+rendition('aud',null)+variant('video.m3u8','aud'));
+  assert.equal(inband.playable,true);
+  assert.equal(inband.hls_audio_playable,null);
+  assert.equal((await checkGraph('#EXTM3U\n#EXT-X-MAP:URI="video.ts"\n')).playable,false);
+  const bounded = await checkGraph('#EXTM3U\n'+variant('bad1.m3u8')+variant('bad2.m3u8')+variant('bad3.m3u8')+variant('video.m3u8'));
+  assert.equal(bounded.playable,false);
+  assert.equal(bounded.inconclusive,true);
+
   console.log('strict direct media HLS graph tests passed');
 })().catch((error) => {
   console.error(error);

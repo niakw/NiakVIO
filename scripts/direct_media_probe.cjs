@@ -50,7 +50,9 @@ function parseHls(text, baseUrl) {
   const lines = value.split(/\r?\n/).map((line) => line.trim());
   const header = lines.some((line) => line === '#EXTM3U');
   const variants = [];
+  const variantRows = [];
   const audio = [];
+  const audioRows = [];
   const segments = [];
   let mediaTags = 0;
   let durationSeconds = 0;
@@ -58,20 +60,29 @@ function parseHls(text, baseUrl) {
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
     if (/^#EXT-X-STREAM-INF\s*:/i.test(line)) {
+      const attrs = parseAttributes(line.slice(line.indexOf(':') + 1));
       for (let next = index + 1; next < lines.length; next += 1) {
         if (!lines[next]) continue;
         if (lines[next].startsWith('#')) continue;
         const url = absolute(lines[next], baseUrl);
-        if (url && !variants.includes(url)) variants.push(url);
+        if (url) {
+          if (!variants.includes(url)) variants.push(url);
+          const audioGroup = attrs.AUDIO || null;
+          if (!variantRows.some(row => row.url === url && row.audioGroup === audioGroup)) variantRows.push({url, audioGroup});
+        }
         break;
       }
       continue;
     }
     if (/^#EXT-X-MEDIA\s*:/i.test(line)) {
       const attrs = parseAttributes(line.slice(line.indexOf(':') + 1));
-      if (String(attrs.TYPE || '').toUpperCase() === 'AUDIO' && attrs.URI) {
-        const url = absolute(attrs.URI, baseUrl);
+      if (String(attrs.TYPE || '').toUpperCase() === 'AUDIO') {
+        const url = attrs.URI ? absolute(attrs.URI, baseUrl) : null;
         if (url && !audio.includes(url)) audio.push(url);
+        // Missing URI is a declared in-band rendition, not a failed fetch.
+        if (attrs['GROUP-ID'] && (!attrs.URI || url)) audioRows.push({
+          group: attrs['GROUP-ID'], url, default: attrs.DEFAULT === 'YES',
+        });
       }
       continue;
     }
@@ -82,15 +93,15 @@ function parseHls(text, baseUrl) {
         durationSeconds += duration;
         durationEntries += 1;
       }
-    } else if (/^#EXT-X-(?:PART|MAP)\s*:/i.test(line)) mediaTags += 1;
+    } else if (/^#EXT-X-PART\s*:/i.test(line)) mediaTags += 1;
     if (line && !line.startsWith('#') && index > 0 && /^#EXTINF\s*:/i.test(lines[index - 1])) {
       const url = absolute(line, baseUrl);
       if (url && !segments.includes(url)) segments.push(url);
     }
   }
-  // LL-HLS PART/MAP URIs may be attributes instead of following lines.
+  // An initialization MAP is not a media segment. LL-HLS PART is.
   for (const line of lines) {
-    if (!/^#EXT-X-(?:PART|MAP)\s*:/i.test(line)) continue;
+    if (!/^#EXT-X-PART\s*:/i.test(line)) continue;
     const attrs = parseAttributes(line.slice(line.indexOf(':') + 1));
     if (attrs.URI) {
       const url = absolute(attrs.URI, baseUrl);
@@ -101,7 +112,9 @@ function parseHls(text, baseUrl) {
     valid: header && (variants.length > 0 || mediaTags > 0),
     master: variants.length > 0,
     variants,
+    variantRows,
     audio,
+    audioRows,
     segments,
     durationSeconds: durationEntries ? durationSeconds : null,
     complete: lines.some((line) => /^#EXT-X-ENDLIST\s*$/i.test(line)),
@@ -122,8 +135,15 @@ function inconclusiveError(error) {
 }
 
 async function boundedFetch(url, headers, options, limit) {
+  const remainingMs = options.deadlineMs - Date.now();
+  if (options.remainingFetches <= 0 || remainingMs <= 0) {
+    const error = new Error('probe budget exhausted');
+    error.name = 'TimeoutError';
+    throw error;
+  }
+  options.remainingFetches -= 1;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), options.timeoutMs);
+  const timer = setTimeout(() => controller.abort(), Math.min(options.timeoutMs, remainingMs));
   try {
     const response = await options.guardedFetch(
       options.fetchImpl,
@@ -152,71 +172,88 @@ async function probeSegment(url, headers, options) {
   }
 }
 
+// A master is an existential transport graph, not the first listed URL.
+// Keep alternative exploration bounded and only join the selected audio group.
+// This does not claim video/audio decoding, native playback or content identity.
+const MAX_HLS_VARIANTS = 3;
+const MAX_HLS_AUDIO_RENDITIONS = 2;
+
+async function probeAudioGroup(parsed, group, headers, options, depth) {
+  if (!group) return { playable: true, hls_audio_playable: null };
+  const rows = parsed.audioRows.filter(row => row.group === group)
+    .sort((a, b) => Number(b.default) - Number(a.default));
+  if (!rows.length) return { playable: false, inconclusive: false, kind: 'hls_audio_group_missing', hls_audio_playable: false };
+  let failure = { playable: false, kind: 'hls_audio_no_segment', hls_audio_playable: false };
+  let uncertain = rows.length > MAX_HLS_AUDIO_RENDITIONS;
+  for (const row of rows.slice(0, MAX_HLS_AUDIO_RENDITIONS)) {
+    if (!row.url) return { playable: true, hls_audio_playable: null };
+    try {
+      const audio = await boundedFetch(row.url, headers, options, 196608);
+      if (!(audio.response.status === 200 || audio.response.status === 206)) {
+        failure = { playable: false, kind: `hls_audio_http_${audio.response.status}`, hls_audio_playable: false };
+        continue;
+      }
+      const result = await probeHlsText(audio.text, audio.response.url || row.url, headers, options, depth + 1);
+      if (result.playable) return { playable: true, hls_audio_playable: true };
+      uncertain ||= result.inconclusive === true;
+      failure = { ...result, playable: false, hls_audio_playable: false };
+    } catch (error) {
+      uncertain ||= inconclusiveError(error);
+      failure = { playable: false, kind: sanitize(error?.name || error?.code || 'hls_audio_error'), hls_audio_playable: false };
+    }
+  }
+  return { ...failure, inconclusive: uncertain };
+}
+
 async function probeHlsText(text, baseUrl, headers, options, depth = 0) {
   const parsed = parseHls(text, baseUrl);
   if (!parsed.valid) return { playable: false, inconclusive: false, kind: 'hls_invalid_structure', hls_master: parsed.master };
-  if (depth > 2) return { playable: false, inconclusive: false, kind: 'hls_nested_too_deep', hls_master: parsed.master };
-
-  let videoSegment = null;
-  let mediaDurationSeconds = parsed.durationSeconds;
-  let mediaDurationComplete = parsed.complete === true;
+  if (depth > 2) return { playable: false, inconclusive: true, kind: 'hls_nested_too_deep', hls_master: parsed.master };
   /* NIAKVIO_HLS_DURATION_COMPLETENESS_V1 */
   if (parsed.master) {
-    const variantUrl = parsed.variants[0];
-    try {
-      const child = await boundedFetch(variantUrl, headers, options, 196608);
-      if (!(child.response.status === 200 || child.response.status === 206)) {
-        return { playable: false, inconclusive: false, kind: `hls_variant_http_${child.response.status}`, hls_master: true };
+    let failure = { playable: false, kind: 'hls_no_variant', hls_variant_playable: false };
+    let uncertain = parsed.variantRows.length > MAX_HLS_VARIANTS;
+    for (const variant of parsed.variantRows.slice(0, MAX_HLS_VARIANTS)) {
+      try {
+        const child = await boundedFetch(variant.url, headers, options, 196608);
+        if (!(child.response.status === 200 || child.response.status === 206)) {
+          failure = { playable: false, kind: `hls_variant_http_${child.response.status}`, hls_variant_playable: false };
+          continue;
+        }
+        const childProbe = await probeHlsText(child.text, child.response.url || variant.url, headers, options, depth + 1);
+        if (!childProbe.playable) {
+          uncertain ||= childProbe.inconclusive === true;
+          failure = { ...childProbe, hls_variant_playable: false };
+          continue;
+        }
+        const audio = await probeAudioGroup(parsed, variant.audioGroup, headers, options, depth);
+        if (!audio.playable) {
+          uncertain ||= audio.inconclusive === true;
+          failure = { ...audio, hls_variant_playable: true };
+          continue;
+        }
+        return {
+          ...childProbe, playable: true, inconclusive: false, kind: 'hls',
+          hls_master: true, hls_variant_playable: true,
+          hls_external_audio_count: parsed.audio.length,
+          hls_audio_playable: audio.hls_audio_playable ?? childProbe.hls_audio_playable ?? null,
+        };
+      } catch (error) {
+        uncertain ||= inconclusiveError(error);
+        failure = { playable: false, kind: sanitize(error?.name || error?.code || 'hls_variant_error'), hls_variant_playable: false };
       }
-      const childProbe = await probeHlsText(child.text, child.response.url || variantUrl, headers, options, depth + 1);
-      if (!childProbe.playable) return { ...childProbe, hls_master: true, hls_variant_playable: false };
-      videoSegment = true;
-      mediaDurationSeconds = childProbe.media_duration_seconds ?? null;
-      mediaDurationComplete = childProbe.media_duration_complete === true;
-    } catch (error) {
-      return { playable: false, inconclusive: inconclusiveError(error), kind: sanitize(error?.name || error?.code || 'hls_variant_error'), hls_master: true, hls_variant_playable: false };
     }
-  } else if (parsed.segments.length) {
-    const segment = await probeSegment(parsed.segments[0], headers, options);
-    if (!segment.playable) return { playable: false, inconclusive: segment.inconclusive, kind: segment.reason || 'hls_segment_invalid', hls_master: false, hls_segment_playable: false };
-    videoSegment = true;
-  } else {
-    return { playable: false, inconclusive: false, kind: 'hls_no_media_segment', hls_master: false };
+    return { ...failure, playable: false, inconclusive: uncertain, hls_master: true, hls_external_audio_count: parsed.audio.length };
   }
-
-  if (parsed.audio.length) {
-    const audioUrl = parsed.audio[0];
-    try {
-      const audio = await boundedFetch(audioUrl, headers, options, 196608);
-      if (!(audio.response.status === 200 || audio.response.status === 206)) {
-        return { playable: false, inconclusive: false, kind: `hls_audio_http_${audio.response.status}`, hls_master: parsed.master, hls_audio_playable: false };
-      }
-      const audioParsed = parseHls(audio.text, audio.response.url || audioUrl);
-      if (!audioParsed.valid || audioParsed.master) {
-        const audioProbe = await probeHlsText(audio.text, audio.response.url || audioUrl, headers, options, depth + 1);
-        if (!audioProbe.playable) return { ...audioProbe, hls_master: parsed.master, hls_audio_playable: false };
-      } else if (audioParsed.segments.length) {
-        const segment = await probeSegment(audioParsed.segments[0], headers, options);
-        if (!segment.playable) return { playable: false, inconclusive: segment.inconclusive, kind: segment.reason || 'hls_audio_segment_invalid', hls_master: parsed.master, hls_audio_playable: false };
-      } else {
-        return { playable: false, inconclusive: false, kind: 'hls_audio_no_segment', hls_master: parsed.master, hls_audio_playable: false };
-      }
-    } catch (error) {
-      return { playable: false, inconclusive: inconclusiveError(error), kind: sanitize(error?.name || error?.code || 'hls_audio_error'), hls_master: parsed.master, hls_audio_playable: false };
-    }
-  }
-
+  if (!parsed.segments.length) return { playable: false, inconclusive: false, kind: 'hls_no_media_segment', hls_master: false };
+  const segment = await probeSegment(parsed.segments[0], headers, options);
+  if (!segment.playable) return { playable: false, inconclusive: segment.inconclusive, kind: segment.reason || 'hls_segment_invalid', hls_master: false, hls_segment_playable: false };
   return {
-    playable: true,
-    inconclusive: false,
-    kind: 'hls',
-    hls_master: parsed.master,
-    hls_variant_playable: parsed.master ? true : null,
-    hls_segment_playable: videoSegment,
-    hls_external_audio_count: parsed.audio.length,
-    hls_audio_playable: parsed.audio.length ? true : null,
-    media_duration_seconds: mediaDurationSeconds,
-    media_duration_complete: mediaDurationComplete,
+    playable: true, inconclusive: false, kind: 'hls', hls_master: false,
+    hls_variant_playable: null, hls_segment_playable: true,
+    hls_external_audio_count: parsed.audio.length, hls_audio_playable: null,
+    media_duration_seconds: parsed.durationSeconds,
+    media_duration_complete: parsed.complete === true,
   };
 }
 
@@ -231,6 +268,8 @@ async function probeDirectMedia(stream, supplied = {}) {
     timeoutMs: Math.max(3000, Math.min(Number(supplied.timeoutMs || 18000), 30000)),
     maxRedirects: Math.max(1, Math.min(Number(supplied.maxRedirects || 5), 8)),
   };
+  options.remainingFetches = 16;
+  options.deadlineMs = Date.now() + Math.min(60000, options.timeoutMs * 2);
   if (typeof options.guardedFetch !== 'function' || typeof options.fetchImpl !== 'function') throw new TypeError('guardedFetch and fetchImpl are required');
   const headers = Object.fromEntries(Object.entries(stream?.headers || {}).map(([key, value]) => [String(key), String(value)]));
   const manifestLike = /\.(?:m3u8|mpd)(?:$|[?#])/i.test(rawUrl);
