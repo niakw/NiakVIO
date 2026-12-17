@@ -1203,7 +1203,7 @@ def select_targets(
         allowed |= {
             provider for provider in source_qualified & requested
             if str((rows.get(provider) or {}).get("status") or "").upper()
-            in {"NO PROOF", "CHAIN REACHED", "ROUTE PROVEN"}
+            in {"NO PROOF", "CHAIN REACHED", "ROUTE PROVEN", "REGRESSION PROVIDER"}
         }
     if requested and current_audit_ids:
         # A first-pass audit MUST run the latest current JS even when Fast
@@ -1213,7 +1213,7 @@ def select_targets(
         allowed |= {
             provider for provider in current_audit_ids & requested
             if str((rows.get(provider) or {}).get("status") or "").upper()
-            in {"NO PROOF", "CHAIN REACHED", "ROUTE PROVEN"}
+            in {"NO PROOF", "CHAIN REACHED", "ROUTE PROVEN", "REGRESSION PROVIDER"}
         }
     if requested:
         candidates = sorted(requested & allowed)

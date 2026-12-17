@@ -79,6 +79,7 @@ def audit_44_cohort(ids: list[str], green: set[str], limit: int) -> dict[str, An
     Preserve the static audit as a historical membership list, NOT fresh
     provider status. The latest status ledger determines whether a source
     needs probing or the client/network/harness owns the next action.
+    Route-positive and regressed active providers remain in source exploration.
     No source proof grants media playback or publication authority.
     """
     if not AUDIT_44.is_file() or not CENSUS.is_file():
@@ -117,7 +118,7 @@ def audit_44_cohort(ids: list[str], green: set[str], limit: int) -> dict[str, An
         row = states.get(provider) or {}
         current_status = str(row.get("status") or "NO CURRENT CENSUS").strip().upper()
         issue = str(row.get("dominantIssue") or "").casefold()
-        if provider not in active or provider in green or current_status not in {"NO PROOF", "CHAIN REACHED"}:
+        if provider not in active or provider in green or current_status not in {"NO PROOF", "CHAIN REACHED", "ROUTE PROVEN", "REGRESSION PROVIDER"}:
             blocked.append({
                 "provider": provider,
                 "currentStatus": "DISABLED OR ABSENT" if provider not in active else current_status,
@@ -142,7 +143,7 @@ def audit_44_cohort(ids: list[str], green: set[str], limit: int) -> dict[str, An
     ordered: list[str] = []
     while any(tasks.values()):
         for signature in sorted(tasks, key=lambda x: (
-            0 if x[0] == "CHAIN REACHED" else 1,
+            {"ROUTE PROVEN": 0, "REGRESSION PROVIDER": 1, "CHAIN REACHED": 2, "NO PROOF": 3}.get(x[0], 4),
             1 if x[2] == "waf" else 0,
             x[1], x[2],
         )):

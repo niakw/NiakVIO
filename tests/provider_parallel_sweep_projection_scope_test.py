@@ -122,6 +122,56 @@ assert 'Brain causal repair from this exact source-proof batch' in batch
 assert '--source-proof-report automation/provider-repair-fast-targeted.json' in batch
 assert 'automation/provider-brain-audit-44-wave.json' in batch
 
+
+# The historical audit remains a membership list, not a narrow status allowlist.
+# Route-positive/novel regressions need current-JS Brain execution; WAF/client
+# transport disagreements must stay in their own owner lane.
+import json
+import tempfile
+
+with tempfile.TemporaryDirectory() as sandbox:
+    root = Path(sandbox)
+    original_audit, original_census = planner.AUDIT_44, planner.CENSUS
+    members = [f"cohort-{i:02}" for i in range(44)]
+    audit_rows = [
+        f"| [`{provider}`](https://example.invalid/{provider}) | `catalogue-html` | **NO PROOF** |"
+        for provider in members
+    ]
+    (root / "audit.md").write_text("\n".join(audit_rows) + "\n", encoding="utf-8")
+    statuses = {
+        members[0]: "ROUTE PROVEN",
+        members[1]: "REGRESSION PROVIDER",
+        members[2]: "CHAIN REACHED",
+        members[3]: "NO PROOF",
+        members[4]: "HARNESS MISMATCH",
+        members[5]: "CLIENT TRANSPORT GAP",
+    }
+    (root / "status.json").write_text(json.dumps({
+        "runId": "fixture",
+        "providers": [
+            {"provider": p, "status": statuses.get(p, "NO PROOF"),
+             "dominantIssue": "provider_network_zero_result"}
+            for p in members
+        ],
+    }), encoding="utf-8")
+    planner.AUDIT_44, planner.CENSUS = root / "audit.md", root / "status.json"
+    try:
+        by_status = planner.audit_44_cohort(members, set(), 44)
+    finally:
+        planner.AUDIT_44, planner.CENSUS = original_audit, original_census
+    chosen = by_status["ordered"]
+    assert by_status["auditProviderCount"] == 44, by_status
+    assert len(chosen) == 42 and len(by_status["blockedAuditProviders"]) == 2, by_status
+    assert set(chosen).isdisjoint({members[4], members[5]}), by_status
+    assert chosen.index(members[0]) < chosen.index(members[1]) < chosen.index(members[2]) < chosen.index(members[3]), chosen
+    # A formerly green provider never re-enters Repair by virtue of its label.
+    planner.AUDIT_44, planner.CENSUS = root / "audit.md", root / "status.json"
+    try:
+        guarded = planner.audit_44_cohort(members, {members[0]}, 44)
+    finally:
+        planner.AUDIT_44, planner.CENSUS = original_audit, original_census
+    assert members[0] not in guarded["ordered"]
+
 print(
     "provider parallel sweep projection scope passed "
     f"providers={len(planned_set)} global={len(global_only)} france_only={len(france_only)}"

@@ -1418,3 +1418,28 @@ assert '"scripts/materialize_provider_v3_one.py"' in materialize_source
 assert '"scripts/materialize_provider_v3_all.py"' not in materialize_source
 assert '"scripts/materialize_provider_base_v3_store.py"' not in materialize_source
 assert materialize_source.count('"scripts/validate_published_provider_config.py"') == 1
+
+# Current audit status must not silently remove route-positive or regressed JS.
+_old_status_payload = mod.status_payload
+_audit_ids = {"route-proven", "regressed", "chain", "unproved", "harness", "transport"}
+mod.status_payload = lambda: {
+    "repairQueue": [],
+    "providers": [
+        {"provider": "route-proven", "status": "ROUTE PROVEN"},
+        {"provider": "regressed", "status": "REGRESSION PROVIDER"},
+        {"provider": "chain", "status": "CHAIN REACHED"},
+        {"provider": "unproved", "status": "NO PROOF"},
+        {"provider": "harness", "status": "HARNESS MISMATCH"},
+        {"provider": "transport", "status": "CLIENT TRANSPORT GAP"},
+    ],
+}
+try:
+    _admitted, _blocked, _ = mod.select_targets(
+        sorted(_audit_ids), include_environment=False, shard_count=1,
+        shard_index=0, source_qualified={"route-proven", "regressed"},
+        current_audit_ids=_audit_ids,
+    )
+finally:
+    mod.status_payload = _old_status_payload
+assert set(_admitted) == {"route-proven", "regressed", "chain", "unproved"}, _admitted
+assert not (set(_admitted) & {"harness", "transport"}), _admitted
