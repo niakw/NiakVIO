@@ -145,6 +145,9 @@ _CONTINUATION_INTERNAL_FIELDS = (
     "playerContinuationExternalUrlIdentifierRhsOtherCount",
 )
 _CONTINUATION_INTERNAL_DELTA_FIELDS = (
+    "sourceOwnedNamedReaderCandidatesDelta",
+    "sourceOwnedNamedReaderAttemptDelta",
+    "sourceOwnedNamedReaderTerminalDelta",
     "playerExternalScriptCandidatesFoundDelta",
     "playerExternalScriptCandidatesEmptyDelta",
     "playerObservedReaderHtmlSelectedDelta",
