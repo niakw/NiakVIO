@@ -94,6 +94,8 @@ with tempfile.TemporaryDirectory() as td:
     assert detail_plan["failureClass"] == "player_gap", detail_plan
     assert detail_plan["observedPipelineStage"] == "detail", detail_plan
     assert detail_plan["action"] == "probe-targeted-repair", detail_plan
+    assert detail_plan["sameRunSourceProfileSelected"] is True, detail_plan
+    assert detail_plan["allowedProfiles"][0] == "proven_route_terminal_traversal_v1", detail_plan
 
     source = json.loads(json.dumps(BASE))
     source["providers"][0]["routeData"][0]["role"] = "player"
@@ -104,6 +106,8 @@ with tempfile.TemporaryDirectory() as td:
     assert player_plan["failureClass"] == "media_extraction_gap", player_plan
     assert player_plan["observedPipelineStage"] == "player", player_plan
     assert player_plan["action"] == "probe-targeted-repair", player_plan
+    assert player_plan["sameRunSourceProfileSelected"] is True, player_plan
+    assert player_plan["allowedProfiles"][0] == "player_media_extractor_v1", player_plan
 
     source["providers"][0]["routeData"][0]["role"] = "search"
     path.write_text(json.dumps(source), encoding="utf-8")

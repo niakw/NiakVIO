@@ -309,3 +309,7 @@ Correctifs publiés : `8e3884e` + `7f9fd1b` (source HTML/JSON réel → classifi
 
 **Accélération sûre :** quatre lots de cinq en parallèle (au lieu de deux), travailleurs isolés (4 par lot), verdict fail-soft par provider, aucun affaiblissement du test Papadustream ou du contrôle d'identité canonique. Les campagnes reprennent des providers déjà audités seulement lorsqu'un mécanisme réellement modifié le justifie. Les quatre manifests et JS publiés restent intacts.
 
+### Première sélection de stratégie exécutable pour le même run
+
+Une classification `player_gap` / `media_extraction_gap` ne suffit pas : dans les rapports exécutés, `allowedProfiles` conservait `adaptive_runtime_recovery`. Le Brain priorise désormais un **profil réellement installé** au premier passage, strictement guidé par les rôles HTTP same-run/SHA: `proven_route_terminal_traversal_v1` après 2xx detail/source; `player_media_extractor_v1` après 2xx player. Un essai négatif déjà attribué à ce même parent exclut le replay. Le contrat CI exige `allowedProfiles[0]` approprié; ceci ne vaut ni validation d'un média ni réparation acceptée. Aucun provider nommé n'est spécial-casé.
+

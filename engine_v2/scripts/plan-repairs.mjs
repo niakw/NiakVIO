@@ -2035,6 +2035,44 @@ function buildPlan(item) {
           learningDisposition: "execute_learning_advisor_strategy",
         }
       : repairTarget;
+  // A fresh, same-execution provider HTTP route changes the FIRST bounded
+  // executable hypothesis, not merely a display-only failure label. Historic
+  // audit-44 batches selected adaptive_runtime_recovery for every profile,
+  // even when Fast had already fetched player/detail sources successfully.
+  // This route is NOT content/media proof and never bypasses deep/native gates.
+  const sourceObserved = asRecord(result.sourceProofFrontier);
+  const sourceRouteCounts = asRecord(sourceObserved.roleCounts);
+  const directSourceProfile = (
+    sourceObserved.sameRun === true
+    && sourceObserved.sourceShaBound === true
+    && sourceObserved.providerResponseObserved === true
+    && sourceObserved.publicationAuthority === false
+    && sourceObserved.identityVerified === false
+    && sourceObserved.mediaVerified === false
+    && explorationMode && !learningMode
+    && !experimentExhausted
+    && !forcePreferredProfile
+    && !learningPreferredProfile
+    && stringValue(plan.action) === "probe-targeted-repair"
+    && baseRepairTarget.scope === "capability"
+  )
+    ? canonicalFailureClass(evidence.failureClass) === "media_extraction_gap"
+      && finiteNumber(sourceRouteCounts.player, 0) > 0
+      ? "player_media_extractor_v1"
+      : canonicalFailureClass(evidence.failureClass) === "player_gap"
+        && (finiteNumber(sourceRouteCounts.detail, 0) > 0
+          || finiteNumber(sourceRouteCounts.source, 0) > 0
+          || finiteNumber(sourceRouteCounts.embed, 0) > 0)
+        ? "proven_route_terminal_traversal_v1"
+        : ""
+    : "";
+  const firstSourceProfile = directSourceProfile && !negativeMemory.some((row) => (
+    stringValue(row.providerId).toLowerCase() === providerId
+    && stringValue(row.profile).toLowerCase() === directSourceProfile
+    && memoryAppliesToParent(row, candidate)
+    && row.executionObserved === true
+    && row.causalExerciseObserved !== false
+  )) ? directSourceProfile : "";
   const causalProfile = strategyEscalated
     ? postExhaustionHint.profile
     : (
@@ -2043,7 +2081,8 @@ function buildPlan(item) {
           experimentExhausted
             ? ""
             : (
-                historicalHint.profile
+                firstSourceProfile
+                || historicalHint.profile
                 || causalStrategyProfile(
                   evidence.failureClass,
                   experimentVariant,
@@ -2150,6 +2189,8 @@ function buildPlan(item) {
     learningCausalFailureRequested: learningCausalFailureClass,
     learningCausalFailureApplied,
     sourcePlayerFrontierHypothesisReady,
+    sameRunSourceProfileSelected: firstSourceProfile && causalProfile === firstSourceProfile,
+    sameRunSourceProfile: firstSourceProfile,
     sourcePlayerFrontierProfileSelected: (
       sourcePlayerFrontierHypothesisReady
       && postExhaustionHint.profile === "document_request_contract_mining_v2"
