@@ -1562,6 +1562,17 @@ function runWorker(candidate, fixture) {
   });
 }
 
+// Only counters, never provider strings, addresses, headers or response data.
+function safeWorkerNetworkDiagnostics(value) {
+  if (!value || typeof value !== 'object') return null;
+  const keys = ['fetch_attempted', 'fetch_denied_budget', 'observations_total', 'observations_retained', 'observations_omitted'];
+  if (!keys.every(key => Number.isSafeInteger(value[key]) && value[key] >= 0)) return null;
+  if (value.fetch_limit !== null && (!Number.isSafeInteger(value.fetch_limit) || value.fetch_limit < 1)) return null;
+  if (value.fetch_denied_budget > value.fetch_attempted ||
+      value.observations_total !== value.observations_retained + value.observations_omitted) return null;
+  return { fetch_limit: value.fetch_limit, ...Object.fromEntries(keys.map(key => [key, value[key]])) };
+}
+
 function providerRows(worker) {
   return (Array.isArray(worker.network_observations) ? worker.network_observations : [])
     .filter((item) => item && !item.infrastructure);
@@ -1915,6 +1926,7 @@ async function testCandidate(candidate) {
       provider_server_hosts: Array.isArray(worker.provider_server_hosts) ? worker.provider_server_hosts : [],
       provider_server_http_statuses: Array.isArray(worker.provider_server_http_statuses) ? worker.provider_server_http_statuses : [],
       brain_causal_events: safeBrainCausalEvents(worker.brain_causal_events),
+      network_diagnostics: safeWorkerNetworkDiagnostics(worker.network_diagnostics),
       network_observations: Array.isArray(worker.network_observations) ? worker.network_observations.map((item) => ({
         ...safeAddressFields(item),
         response_structure: item.response_structure || null,

@@ -27,6 +27,7 @@ let activeProviderPath = '';
 const Module = require('node:module');
 
 const networkObservations = [];
+let networkFetchBudget = null;
 const BRAIN_CAUSAL_EVENT_OWNERS = new Map([
   ['external_script_candidates_found', 'externalPlayerScriptBootstrap'],
   ['external_script_candidates_empty', 'externalPlayerScriptBootstrap'],
@@ -578,6 +579,17 @@ function isInfrastructureHost(host) {
 }
 
 function emit(payload) {
+  // Diagnostic only: a caught budget exception is not a network response.
+  // Never synthesize a request observation or increase the execution budget.
+  const retained = Array.isArray(payload.network_observations) ? payload.network_observations.length : 0;
+  payload.network_diagnostics = {
+    fetch_limit: networkFetchBudget?.limit ?? null,
+    fetch_attempted: networkFetchBudget?.attempted ?? 0,
+    fetch_denied_budget: networkFetchBudget?.denied ?? 0,
+    observations_total: networkObservations.length,
+    observations_retained: retained,
+    observations_omitted: Math.max(0, networkObservations.length - retained),
+  };
   if (activeAddressReferences) {
     for (const row of payload.network_observations || []) {
       if (row.address_scope !== activeAddressReferences.scope) continue;
@@ -798,6 +810,7 @@ function installPolyfills(context = {}) {
     const maxFetches = Math.max(1, Number(context.networkLimits?.maxFetches || 30));
     const maxResponseBytes = Math.max(65536, Number(context.networkLimits?.maxResponseBytes || 5 * 1024 * 1024));
     let fetchCount = 0;
+    networkFetchBudget = { limit: Number.isSafeInteger(maxFetches) ? maxFetches : null, attempted: 0, denied: 0 };
     let totalResponseBytes = 0;
     const maxTotalResponseBytes = Math.max(maxResponseBytes, Number(context.networkLimits?.maxTotalResponseBytes || 20 * 1024 * 1024));
     const contactedHosts = new Set();
@@ -805,7 +818,11 @@ function installPolyfills(context = {}) {
     defineGlobal('fetch', async (input, init = {}) => {
       const providerFunctions = providerCallNames(new DiagnosticError().stack, activeProviderPath);
       fetchCount += 1;
-      if (fetchCount > maxFetches) throw new Error(`provider fetch limit exceeded (${maxFetches})`);
+      networkFetchBudget.attempted += 1;
+      if (fetchCount > maxFetches) {
+        networkFetchBudget.denied += 1;
+        throw new Error(`provider fetch limit exceeded (${maxFetches})`);
+      }
       const inherited = (typeof Request !== 'undefined' && input instanceof Request) ? input.headers : undefined;
       const headers = new Headers(init.headers || inherited || {});
       if (context.injectAcceptLanguage !== false && !headers.has('Accept-Language')) headers.set('Accept-Language', languages.join(','));

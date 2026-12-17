@@ -127,4 +127,26 @@ with tempfile.TemporaryDirectory(prefix="niakvio-clean-worker-") as tmp:
     )
     assert int(core.get("stream_count") or 0) == 0, core
 
+    # No external traffic: loopback is rejected by the unchanged network guard
+    # before DNS/socket access. A provider swallowing the errors still reports
+    # that the worker's independent request budget was exceeded.
+    provider.write_text(
+        "module.exports={getStreams:async function(id,type){"
+        "for(let i=0;i<6;i++){try{await fetch('https://127.0.0.1/player/1')}catch(e){}}"
+        "return []}};",
+        encoding="utf-8",
+    )
+    limited = run_worker(provider)
+    assert limited.get("ok") is True and limited.get("stream_count") == 0, limited
+    assert limited["network_diagnostics"] == {
+        "fetch_limit": 4,
+        "fetch_attempted": 6,
+        "fetch_denied_budget": 2,
+        "observations_total": 4,
+        "observations_retained": 4,
+        "observations_omitted": 0,
+    }, limited
+    assert len(limited["network_observations"]) == 4, limited
+    assert not any(row.get("ok") for row in limited["network_observations"]), limited
+
 print("clean ProviderBase real-worker smoke test passed (bare + global Core)")
