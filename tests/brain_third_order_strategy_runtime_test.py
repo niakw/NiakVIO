@@ -485,6 +485,15 @@ globalThis.fetch=async function(url,init){
       {title:"Interstellar",year:2014,source:"https://cdn.example/interstellar.m3u8"}
     ]}),"application/json");
   }
+  if((scenario==="shape-id-conflict"||scenario==="shape-id-conflict-only")&&url.includes("/api/current")){
+    const wrong=[
+      {title:"Interstellar",year:2014,tmdb_id:999,source:"https://cdn.example/wrong-tmdb.m3u8"},
+      {title:"Interstellar",year:2014,tmdbId:"157336",imdb_id:"tt9999999",source:"https://cdn.example/wrong-imdb.m3u8"},
+      {tmdbId:999,results:[{title:"Interstellar",year:2014,source:"https://cdn.example/wrong-wrapper.m3u8"}]}
+    ];
+    const good={title:"Interstellar",year:2014,tmdbId:"157336",imdbId:"tt0816692",id:999,source:"https://cdn.example/interstellar.m3u8",servers:[{tmdb_id:999,source:"https://cdn.example/wrong-nested.m3u8"}]};
+    return response(JSON.stringify({results:scenario==="shape-id-conflict"?wrong.concat([good]):wrong}),"application/json");
+  }
   if(scenario==="shape-miss"&&url.includes("/api/current")){
     return response(JSON.stringify({results:[
       {title:"Interstellar",year:2023,source:"https://cdn.example/remake-wrong-year.m3u8"},
@@ -506,8 +515,8 @@ globalThis.fetch=async function(url,init){
 };
 (async()=>{
   const provider=require(process.argv[3]);
-  const identityScenario=["salvage","salvage-no-label","salvage-unrelated","shape","shape-miss","shape-auxiliary"].includes(scenario);
-  const rows=await provider.getStreams({tmdbId:"157336",mediaType:"movie",title:identityScenario?"Interstellar":"",year:identityScenario?2014:0});
+  const identityScenario=["salvage","salvage-no-label","salvage-unrelated","shape","shape-miss","shape-auxiliary","shape-id-conflict","shape-id-conflict-only"].includes(scenario);
+  const rows=await provider.getStreams({tmdbId:"157336",mediaType:"movie",imdbId:scenario.startsWith("shape-id-conflict")?"tt0816692":"",title:identityScenario?"Interstellar":"",year:identityScenario?2014:0});
   process.stdout.write(JSON.stringify(rows));
 })().catch(e=>{console.error(e&&e.stack||e);process.exit(1)});
 ''',
@@ -566,6 +575,13 @@ assert any(str(row.get("url") or "").endswith("/interstellar.m3u8") for row in s
 assert not any("wrong-trailer.m3u8" in str(row.get("url") or "") for row in shape_auxiliary["rows"]), shape_auxiliary
 assert not any("interstellar-poster" in str(row.get("url") or "") for row in shape_auxiliary["rows"]), shape_auxiliary
 assert not any(str(row.get("url") or "").endswith("/movie/interstellar") for row in shape_auxiliary["rows"]), shape_auxiliary
+
+# Same-title explicit catalogue contradictions must never survive either recovery path.
+for generated in (shape_js, salvage_js):
+    id_result = run_node(generated, "shape-id-conflict")
+    assert [row["url"] for row in id_result["rows"]] == ["https://cdn.example/interstellar.m3u8"], id_result
+    id_miss = run_node(generated, "shape-id-conflict-only")
+    assert id_miss["rows"] == [], id_miss
 
 # Real execution proof 3: a CHAIN REACHED provider stops after a valid detail
 # response. The Brain must use provider-owned route templates as recognition
