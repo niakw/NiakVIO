@@ -64,6 +64,11 @@ function structuredPlayerCandidates(value, base) {
     if (row) out.set(row.key, row.host);
   }
 
+  function addUntrusted(raw) {
+    const row = candidate(raw, base, false);
+    if (row) out.set(row.key, row.host);
+  }
+
   function trustedValue(raw, depth) {
     if (depth > 7 || raw == null) return;
     if (typeof raw === 'string') { add(raw); return; }
@@ -88,7 +93,8 @@ function structuredPlayerCandidates(value, base) {
     if (seen.has(node)) return;
     seen.add(node);
     for (const [key, value] of Object.entries(node).slice(0, 128)) {
-      if (PLAYER_KEY.test(String(key))) trustedValue(value, depth + 1);
+      if (PLAYER_OWNED_KEY.test(String(key))) trustedValue(value, depth + 1);
+      else if (String(key).toLowerCase() === 'link' && typeof value === 'string') addUntrusted(value);
       walk(value, depth + 1);
     }
   }
