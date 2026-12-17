@@ -60,6 +60,13 @@ def summarize(report: dict[str, Any], *, provider: str, sha: str) -> dict[str, A
         verified = number(case.get("verified_max_height"))
         if verified not in HEIGHTS:
             verified = 0
+        matched_height = number(case.get("identity_matched_verified_max_height"))
+        if matched_height not in HEIGHTS or matched_height > verified:
+            matched_height = 0
+        decoded_height = number(case.get("identity_matched_decoded_verified_max_height"))
+        decode_requested = case.get("media_decode_requested") is True
+        if not decode_requested or decoded_height not in HEIGHTS or decoded_height > matched_height:
+            decoded_height = 0
         playable = number(case.get("streams_playable"))
         identity = number(case.get("identity_verified_streams"))
         returned_count = number(case.get("streams_returned"))
@@ -74,6 +81,9 @@ def summarize(report: dict[str, Any], *, provider: str, sha: str) -> dict[str, A
             "announcedMaxHeight": announced,
             "returnedMaxHeight": returned,
             "verifiedMaxHeight": verified,
+            "identityMatchedVerifiedMaxHeight": matched_height if identity > 0 and playable > 0 else 0,
+            "identityMatchedDecodedVerifiedMaxHeight": decoded_height if identity > 0 and playable > 0 else 0,
+            "mediaDecodeRequested": decode_requested,
             "announcedVariants": candidates,
             "exploredPlayers": explored,
             "streamsReturned": returned_count,
@@ -84,11 +94,13 @@ def summarize(report: dict[str, Any], *, provider: str, sha: str) -> dict[str, A
             "advertisedQualityAboveReturned": bool(announced > returned),
             "declared4kButUnverified": bool(max(announced, returned) >= 2160
                                              and not (verified >= 2160 and playable > 0)),
-            "identityVerified1080Plus": bool(verified >= 1080 and identity > 0 and playable > 0),
-            "identityVerified4k": bool(verified >= 2160 and identity > 0 and playable > 0),
+            "identityVerified1080Plus": bool(matched_height >= 1080 and identity > 0 and playable > 0),
+            "identityVerified4k": bool(matched_height >= 2160 and identity > 0 and playable > 0),
+            "identityDecoded1080Plus": bool(decoded_height >= 1080 and identity > 0 and playable > 0),
+            "identityDecoded4k": bool(decoded_height >= 2160 and identity > 0 and playable > 0),
         })
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "sourceSha": sha,
         "provider": provider,
         "providerSha256": row["sha256"],
@@ -99,6 +111,9 @@ def summarize(report: dict[str, Any], *, provider: str, sha: str) -> dict[str, A
         "observedQualityGap": any(x["advertisedQualityAboveReturned"] for x in cleaned),
         "identityVerified1080Plus": any(x["identityVerified1080Plus"] for x in cleaned),
         "identityVerified4k": any(x["identityVerified4k"] for x in cleaned),
+        "identityDecoded1080Plus": any(x["identityDecoded1080Plus"] for x in cleaned),
+        "identityDecoded4k": any(x["identityDecoded4k"] for x in cleaned),
+        "heightEvidence": "same-stream media/playlist metadata; decoded sample is not a pixel-dimension measurement",
         "evidenceAuthority": "current-run-only",
         "sourceAndEpisodeIdentityRequired": True,
         "publicationAuthority": False,
@@ -123,6 +138,9 @@ def main() -> None:
           " declared_4k_unverified=" + str(sum(x["declared4kButUnverified"] for x in totals)) +
           " identity_1080=" + str(sum(x["identityVerified1080Plus"] for x in totals)) +
           " identity_4k=" + str(sum(x["identityVerified4k"] for x in totals)) +
+          " decoded_identity_1080=" + str(sum(x["identityDecoded1080Plus"] for x in totals)) +
+          " decoded_identity_4k=" + str(sum(x["identityDecoded4k"] for x in totals)) +
+          " decode_requested=" + str(sum(x["mediaDecodeRequested"] for x in totals)) +
           " publication=false", flush=True)
 
 

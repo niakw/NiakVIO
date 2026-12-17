@@ -1578,6 +1578,18 @@ function acceptedPlayableProbe(probe) {
   return !Number.isFinite(Number(probe.latency_ms)) || Number(probe.latency_ms) <= limit;
 }
 
+function summarizeIdentityMatchedQuality(playable) {
+  // Quality and identity must be witnessed by the SAME accepted probe.
+  // Heights describe verified media/playlist metadata, not decoded pixel dimensions.
+  const matched = playable.filter(probe => probe.content_identity_status === 'match' && probe.payload_verified === true);
+  const height = rows => Math.max(0, ...rows.flatMap(probe => (probe.verifiedHeights || []).filter(h => Number.isInteger(h) && h > 0))) || null;
+  const decoded = matched.filter(probe => probe.media_decode?.outcome === 'decoded' && probe.media_decode.framesDecoded > 0);
+  return {
+    identity_matched_verified_max_height: height(matched),
+    identity_matched_decoded_verified_max_height: height(decoded),
+  };
+}
+
 function statusFrom(worker, probes) {
   // The worker already removes disallowed/invalid raw rows before exposing
   // worker.streams. Keep their count as stream-level diagnostics only.
@@ -2005,6 +2017,8 @@ async function testCandidate(candidate) {
       distinct_reachable_hosts: reachableHosts.length,
       reachable_hosts: reachableHosts,
       verified_max_height: verifiedMax,
+      ...summarizeIdentityMatchedQuality(playable),
+      media_decode_requested: modeConfig.verify_media_decode === true,
       reported_max_height: reportedMax,
       effective_max_height: effectiveMax,
       max_bandwidth: maxBandwidth,

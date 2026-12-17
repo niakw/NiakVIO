@@ -3,6 +3,7 @@
 from __future__ import annotations
 import json
 import tempfile
+import subprocess
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path("scripts").resolve()))
@@ -32,10 +33,44 @@ assert value["identityVerified4k"] is False
 assert value["fixtures"][0]["fanoutCandidateLoss"] is True
 assert "PRIVATE" not in json.dumps(value)
 assert "https://" not in json.dumps(value)
-good = {**original, "verified_max_height": 2160, "streams_playable": 2,
-        "identity_verified_streams": 1}
+# Aggregate-only reports cannot prove a same-stream identity/quality intersection.
+legacy = {**original, "verified_max_height": 2160, "streams_playable": 2,
+          "identity_verified_streams": 1}
+assert summarize(report([legacy]), provider=provider, sha=sha)["identityVerified4k"] is False
+mixed = {**legacy, "identity_matched_verified_max_height": 720}
+assert summarize(report([mixed]), provider=provider, sha=sha)["identityVerified1080Plus"] is False
+good = {**legacy, "identity_matched_verified_max_height": 2160}
 out = summarize(report([good]), provider=provider, sha=sha)
 assert out["identityVerified4k"] is True
+assert out["identityDecoded4k"] is False
+for patch, expected in (
+    ({"media_decode_requested": True, "identity_matched_decoded_verified_max_height": 2160}, True),
+    ({"media_decode_requested": False, "identity_matched_decoded_verified_max_height": 2160}, False),
+    ({"media_decode_requested": True, "identity_matched_decoded_verified_max_height": 720}, False),
+    ({"media_decode_requested": True, "identity_matched_decoded_verified_max_height": 4320}, False),
+    ({"identity_matched_verified_max_height": 4320}, False),
+    ({"identity_verified_streams": 0}, False),
+):
+    candidate = summarize(report([{**good, **patch}]), provider=provider, sha=sha)
+    assert candidate["identityDecoded4k"] is expected, patch
+
+# Execute the actual production aggregation on isolated data (no network).
+source = Path("scripts/health_check.mjs").read_text(encoding="utf-8")
+helper = "function summarizeIdentityMatchedQuality(" + source.split("function summarizeIdentityMatchedQuality(", 1)[1].split("\nfunction statusFrom(", 1)[0]
+subprocess.run(["node", "-e", helper + """
+const assert = require('node:assert/strict');
+const hd = {content_identity_status:'match',payload_verified:true,verifiedHeights:[720]};
+const uhd = {content_identity_status:'unknown',payload_verified:true,verifiedHeights:[2160],media_decode:{outcome:'decoded',framesDecoded:1}};
+const d = {outcome:'decoded',framesDecoded:1};
+assert.deepEqual(summarizeIdentityMatchedQuality([hd,uhd]), {identity_matched_verified_max_height:720,identity_matched_decoded_verified_max_height:null});
+assert.deepEqual(summarizeIdentityMatchedQuality([{...hd,verifiedHeights:[2160],media_decode:d}]), {identity_matched_verified_max_height:2160,identity_matched_decoded_verified_max_height:2160});
+assert.equal(summarizeIdentityMatchedQuality([{...hd,payload_verified:false,media_decode:d}]).identity_matched_verified_max_height,null);
+assert.equal(summarizeIdentityMatchedQuality([{...hd,media_decode:{outcome:'decoded',framesDecoded:0}}]).identity_matched_decoded_verified_max_height,null);
+assert.equal(summarizeIdentityMatchedQuality([{...uhd,content_identity_status:'contradiction'}]).identity_matched_verified_max_height,null);
+assert.equal(summarizeIdentityMatchedQuality([{...hd,verifiedHeights:[],reportedHeights:[2160],media_decode:d}]).identity_matched_verified_max_height,null);
+console.log('IDENTITY_QUALITY_JOIN_OK');
+"""], check=True)
+
 assert out["publicationAuthority"] is False and out["mutationsAllowed"] is False
 no_return = {**original, "streams_returned": 0, "returned_quality_heights": [],
              "verified_max_height": 0, "streams_playable": 0}
