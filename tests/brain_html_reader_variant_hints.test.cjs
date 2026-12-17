@@ -71,7 +71,50 @@ assert.equal(extractResponseVariantHints('children:["Server ",i+1]{label:"only",
   baseUrl: 'https://catalogue.example/bundle.js',
 }).declared_indexed_player_candidate_count, 0);
 
-console.log(JSON.stringify({fixture:'html-nav-vs-rendered-reader',verifiedAssertions:18,
+
+const currentNamedReaderLabels = [
+  'Rive', 'VidLink', 'Primewire', 'Videasy', 'SuperEmbed',
+  'FilmKu', 'NontonGo', 'AutoEmbed', '2Embed', 'VidSrc 1',
+  'VidSrc 2', 'VidSrc 3', 'Vidsrc 4', 'MoviesAPI',
+  'French', 'Russian', 'Spanish', 'Warezcdn',
+];
+// The CURRENT provider's React selector has 18 named entries. Its source
+// differs from the older site with "Server 1...34". These are source-owned
+// constructors, not resolved HTTP media URLs.
+const currentNamedJs = 'streamingProvider:"Rive",setStreamingProvider:t=>e(t);' +
+  currentNamedReaderLabels.map((label, index) => {
+    const field = index === 15 || index === 16 ? 'n' : 's';
+    return '{title:"' + label + '",source:"tv"!==a?"https://reader' +
+      (index + 1) + '.example/embed/movie/".concat(' + field +
+      '):"https://reader' + (index + 1) +
+      '.example/embed/tv/".concat(' + field + ', "/", o, "/", r),ads:!0}';
+  }).join(',');
+const currentNamed = extractResponseVariantHints(currentNamedJs, {
+  baseUrl: 'https://catalogue.example/_next/static/chunks/app/layout-1.js',
+});
+assert.equal(currentNamed.declared_player_candidate_count, 18, JSON.stringify(currentNamed));
+assert.equal(currentNamed.declared_indexed_player_candidate_count, 18);
+assert.equal(currentNamed.declared_url_player_candidate_count, 0,
+  'a partially concatenated JS URL MUST NOT be a runnable reader');
+assert.equal(currentNamed.declared_player_hosts.length, 18);
+assert.ok(currentNamed.declared_player_hosts.includes('reader16.example'));
+assert.ok(currentNamed.declared_player_hosts.includes('reader18.example'));
+assert.deepEqual(quarantineChallengeVariantHints(currentNamed, 'cloudflare').declared_player_hosts, []);
+const unrelatedCardBundle = currentNamedJs.replace('streamingProvider:"Rive"', 'selectedCard:"Rive"');
+assert.equal(extractResponseVariantHints(unrelatedCardBundle, {
+  baseUrl: 'https://catalogue.example/card.js',
+}).declared_indexed_player_candidate_count, 0);
+const isolatedReader = 'streamingProvider:"Rive",{title:"Rive",source:"tv"!==a?' +
+  '"https://reader.example/embed/movie/".concat(s):"https://reader.example/embed/tv/".concat(s)}';
+assert.equal(extractResponseVariantHints(isolatedReader, {
+  baseUrl: 'https://catalogue.example/layout.js',
+}).declared_indexed_player_candidate_count, 0);
+assert.equal(extractResponseVariantHints('<div>Selected provider Rive</div>', {
+  baseUrl: 'https://catalogue.example/movie/969681',
+}).declared_player_candidate_count, 0);
+
+console.log(JSON.stringify({fixture:'html-nav-vs-rendered-reader',verifiedAssertions:28,
   navigationPromoted:0,iframeCandidateCount:1,
   protocolRelativeRecognized:true,challengeQuarantined:true,staticScriptFanoutCount:staticHints.declared_indexed_player_candidate_count,
+  namedScriptFanoutCount:currentNamed.declared_indexed_player_candidate_count,
   playbackVerified:false,productionRepair:false}));
