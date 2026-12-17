@@ -57,6 +57,14 @@ assert sanitize_network_execution_delta({"stageRankDelta": None})["stageRankDelt
 worker_source = (ROOT / "scripts/provider_worker.cjs").read_text(encoding="utf-8")
 health_source = (ROOT / "scripts/health_check.mjs").read_text(encoding="utf-8")
 assert "__nuvioBrainCausalEvent" in worker_source
+# Causal counters need source-stack attribution in the actual worker;
+# source-owned transport telemetry is never promoted from a synthetic label.
+for event, owner in (
+    ("source_owned_named_reader_route_budget_exhausted", "resolve"),
+    ("source_owned_named_reader_manifest_segment_verified", "verifyNamedReaderTerminal"),
+    ("source_owned_named_reader_manifest_segment_unverified", "verifyNamedReaderTerminal"),
+):
+    assert f"['{event}', '{owner}']" in worker_source, (event, owner)
 assert "brain_causal_events: safeBrainCausalEvents(worker.brain_causal_events)" in health_source
 
 raw_result = {
@@ -2010,14 +2018,20 @@ for forged in (True, False, 1.25, float("inf"), {}, [], "1.2", "not-a-number"):
 no_named = deep.sanitized_network_execution_summary({"tests": []})
 for field in ("sourceOwnedNamedReaderCandidatesCount",
               "sourceOwnedNamedReaderAttemptCount",
-              "sourceOwnedNamedReaderTerminalCount"):
+              "sourceOwnedNamedReaderTerminalCount",
+              "sourceOwnedNamedReaderRouteBudgetExhaustedCount",
+              "sourceOwnedNamedReaderManifestSegmentVerifiedCount",
+              "sourceOwnedNamedReaderManifestSegmentUnverifiedCount"):
     assert field not in no_named, (field, no_named)
 no_named_delta = deep.sanitized_network_execution_delta(
     {"tests": []}, {"tests": []}
 )
 for field in ("sourceOwnedNamedReaderCandidatesDelta",
               "sourceOwnedNamedReaderAttemptDelta",
-              "sourceOwnedNamedReaderTerminalDelta"):
+              "sourceOwnedNamedReaderTerminalDelta",
+              "sourceOwnedNamedReaderRouteBudgetExhaustedDelta",
+              "sourceOwnedNamedReaderManifestSegmentVerifiedDelta",
+              "sourceOwnedNamedReaderManifestSegmentUnverifiedDelta"):
     assert field not in no_named_delta, (field, no_named_delta)
 
 named_observed = {"tests": [{
@@ -2025,6 +2039,9 @@ named_observed = {"tests": [{
         "source_owned_named_reader_candidates": 1,
         "source_owned_named_reader_attempted": 18,
         "source_owned_named_reader_terminal": 2,
+        "source_owned_named_reader_route_budget_exhausted": 6,
+        "source_owned_named_reader_manifest_segment_verified": 1,
+        "source_owned_named_reader_manifest_segment_unverified": 3,
         "signed_media_url": "https://private.example/hls?token=redact",
     },
     "network_observations": [],
@@ -2033,12 +2050,18 @@ named_summary = deep.sanitized_network_execution_summary(named_observed)
 named_delta = deep.sanitized_network_execution_delta({"tests": []}, named_observed)
 for field, count in (("sourceOwnedNamedReaderCandidatesCount", 1),
                      ("sourceOwnedNamedReaderAttemptCount", 18),
-                     ("sourceOwnedNamedReaderTerminalCount", 2)):
+                     ("sourceOwnedNamedReaderTerminalCount", 2),
+                     ("sourceOwnedNamedReaderRouteBudgetExhaustedCount", 6),
+                     ("sourceOwnedNamedReaderManifestSegmentVerifiedCount", 1),
+                     ("sourceOwnedNamedReaderManifestSegmentUnverifiedCount", 3)):
     assert named_summary[field] == count, named_summary
     assert sanitize_network_execution_summary(named_summary)[field] == count
 for field, count in (("sourceOwnedNamedReaderCandidatesDelta", 1),
                      ("sourceOwnedNamedReaderAttemptDelta", 18),
-                     ("sourceOwnedNamedReaderTerminalDelta", 2)):
+                     ("sourceOwnedNamedReaderTerminalDelta", 2),
+                     ("sourceOwnedNamedReaderRouteBudgetExhaustedDelta", 6),
+                     ("sourceOwnedNamedReaderManifestSegmentVerifiedDelta", 1),
+                     ("sourceOwnedNamedReaderManifestSegmentUnverifiedDelta", 3)):
     assert named_delta[field] == count, named_delta
     assert sanitize_network_execution_delta(named_delta)[field] == count
 assert "private.example" not in repr(named_summary)
@@ -2051,4 +2074,4 @@ for value in (True, 1.5, {}, [], "invalid"):
         deep.sanitized_network_execution_summary(fake)
     ), value
 
-print("FIELD_NAMED_READER_TELEMETRY optional=true observed=18 terminal=2 historical_schema_stable=true")
+print("FIELD_NAMED_READER_TELEMETRY optional=true observed=18 terminal=2 budget=6 segment_verified=1 segment_rejected=3 historical_schema_stable=true")

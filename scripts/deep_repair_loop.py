@@ -78,12 +78,18 @@ _OPTIONAL_NAMED_READER_CAUSAL_EVENTS = frozenset({
     "source_owned_named_reader_candidates",
     "source_owned_named_reader_attempted",
     "source_owned_named_reader_terminal",
+    "source_owned_named_reader_route_budget_exhausted",
+    "source_owned_named_reader_manifest_segment_verified",
+    "source_owned_named_reader_manifest_segment_unverified",
 })
 _BRAIN_CAUSAL_EVENT_FIELDS = {
     # Inert source evidence + attempted/proven HTTP media, no native decode.
     "source_owned_named_reader_candidates": ("sourceOwnedNamedReaderCandidatesCount", "sourceOwnedNamedReaderCandidatesDelta"),
     "source_owned_named_reader_attempted": ("sourceOwnedNamedReaderAttemptCount", "sourceOwnedNamedReaderAttemptDelta"),
     "source_owned_named_reader_terminal": ("sourceOwnedNamedReaderTerminalCount", "sourceOwnedNamedReaderTerminalDelta"),
+    "source_owned_named_reader_route_budget_exhausted": ("sourceOwnedNamedReaderRouteBudgetExhaustedCount", "sourceOwnedNamedReaderRouteBudgetExhaustedDelta"),
+    "source_owned_named_reader_manifest_segment_verified": ("sourceOwnedNamedReaderManifestSegmentVerifiedCount", "sourceOwnedNamedReaderManifestSegmentVerifiedDelta"),
+    "source_owned_named_reader_manifest_segment_unverified": ("sourceOwnedNamedReaderManifestSegmentUnverifiedCount", "sourceOwnedNamedReaderManifestSegmentUnverifiedDelta"),
     "external_script_candidates_found": ("playerExternalScriptCandidatesFoundCount", "playerExternalScriptCandidatesFoundDelta"),
     "external_script_candidates_empty": ("playerExternalScriptCandidatesEmptyCount", "playerExternalScriptCandidatesEmptyDelta"),
     "observed_reader_html_selected": ("playerObservedReaderHtmlSelectedCount", "playerObservedReaderHtmlSelectedDelta"),
@@ -239,7 +245,7 @@ def sanitized_network_execution_summary(result: dict[str, Any]) -> dict[str, Any
             raw_count = _strict_integer_telemetry(events.get(event))
             value = max(0, min(256, raw_count)) if raw_count is not None else 0
             # The named-reader strategy is an opt-in causal observation.
-            # Do not silently add three new zero-valued fields to every
+            # Do not silently add optional zero-valued fields to every
             # historical provider's summary. Existing delta contracts are
             # byte-stable when the capability was not exercised.
             if event in _OPTIONAL_NAMED_READER_CAUSAL_EVENTS and value == 0:

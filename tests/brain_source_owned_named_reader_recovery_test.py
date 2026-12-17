@@ -120,8 +120,14 @@ const sandbox={
      '<a href="https://media.example/false.m3u8">not a stream</a>');
    if(idx===2&&mode.startsWith('hls-'))return response(url,'text/html',
      '<div>player</div><video data-src="https://media.example/master.m3u8"></video>');
+   if(idx===2&&mode.startsWith('dash-webm'))return response(url,'text/html',
+     '<div>player</div><video data-src="https://media.example/master-webm.mpd"></video>');
    if(idx===2&&mode.startsWith('dash-'))return response(url,'text/html',
      '<div>player</div><video data-src="https://media.example/master.mpd"></video>');
+   if(mode==='dense')return response(url,'text/html',
+     '<div class="player">'+Array.from({length:18},(_,k)=>
+      '<iframe src="https://nested.example/player/'+idx+'/'+(k+1)+'"></iframe>').join('')+
+     '</div>');
    if(idx===2||idx===16) return response(url,'text/html',
      '<div>player</div><video data-src="https://media.example/opaque-'+idx+'"></video>');
    return response(url,'text/html','<div>not ready</div>');
@@ -134,6 +140,22 @@ const sandbox={
    if(mode==='hls-410')return response(url,'text/plain','gone',410);
    const payload=new Uint8Array(377);payload[0]=71;payload[188]=71;payload[376]=71;
    return response(url,'video/mp2t',payload,206);
+  }
+  if(url.startsWith('https://nested.example/player/'))return response(url,
+    'text/html','<div>no source</div>');
+  if(url==='https://media.example/master-webm.mpd')return response(url,
+   'application/dash+xml','<MPD><Period><Representation id="v1"/>'+
+   '<SegmentTemplate initialization="init-$RepresentationID$.webm" ' +
+   'media="seg-$Number$.webm" startNumber="1" /></Period></MPD>');
+  if(url==='https://media.example/init-v1.webm'){
+   const payload=new Uint8Array(32);
+   payload.set(mode==='dash-webm-bad-init'?[31,67,182,117]:[26,69,223,163],0);
+   return response(url,'video/webm',payload,206);
+  }
+  if(url==='https://media.example/seg-1.webm'){
+   if(mode==='dash-webm-410')return response(url,'text/plain','gone',410);
+   const payload=new Uint8Array(32);payload.set([31,67,182,117],0);
+   return response(url,'video/webm',payload,206);
   }
   if(url==='https://media.example/master.mpd')return response(url,
    'application/dash+xml','<MPD><Period><Representation id="v1"/>'+
@@ -161,8 +183,11 @@ vm.runInNewContext(program,sandbox,{timeout:6000});
 sandbox.module.exports.getStreams({
  tmdbId:'969681',mediaType:'movie',title:'Synthetic Title',year:2026,
 }).then(rows=>process.stdout.write(JSON.stringify({
- rows:rows.map(x=>({name:x.name,url:x.url,isDirect:x.isDirect})),calls,events
-}))).catch(err=>{console.error(err.stack||err);process.exit(1)});
+ rows:rows.map(x=>({name:x.name,url:x.url,isDirect:x.isDirect})),calls,events,
+ moduleAdaptive:sandbox.module.exports.getStreams.__nuvioAdaptive===true,
+ globalAdaptive:sandbox.getStreams&&sandbox.getStreams.__nuvioAdaptive===true
+ }),()=>process.exit(0))).catch(err=>{console.error(err.stack||err);process.exit(1)});
+setTimeout(()=>{console.error('source-owned-reader-test-deadline');process.exit(2)},10000);
 """
 with tempfile.TemporaryDirectory() as folder:
     root = Path(folder)
@@ -172,7 +197,8 @@ with tempfile.TemporaryDirectory() as folder:
     runner_path.write_text(runner, encoding="utf-8")
     results = {}
     for mode in ("positive", "blocked-root", "unrelated-script", "no-imdb", "fake-extension",
-                 "hls-ok", "hls-410", "dash-ok", "dash-410"):
+                 "hls-ok", "hls-410", "dash-ok", "dash-410",
+                 "dash-webm-ok", "dash-webm-410", "dash-webm-bad-init", "dense"):
         run = subprocess.run(
             ["node", str(runner_path), str(source_path), mode],
             cwd=ROOT, text=True, capture_output=True, timeout=60,
@@ -211,6 +237,98 @@ with tempfile.TemporaryDirectory() as folder:
         assert denied["rows"][0]["name"] == "Current Reader Fixture - Russian", (kind, denied)
         assert denied["events"].get("source_owned_named_reader_manifest_segment_unverified") == 1, (kind, denied)
 
+    # A DASH WebM SegmentTemplate has EBML initialization and Cluster
+    # media chunks. The Cluster is not a standalone initialization.
+    webm = results["dash-webm-ok"]
+    assert len(webm["rows"]) == 2, webm
+    assert any(row["url"].endswith("master-webm.mpd") for row in webm["rows"]), webm
+    for denied_kind in ("dash-webm-410", "dash-webm-bad-init"):
+        denied = results[denied_kind]
+        assert len(denied["rows"]) == 1, (denied_kind, denied)
+        assert denied["rows"][0]["name"] == "Current Reader Fixture - Russian", denied
+        assert denied["events"].get("source_owned_named_reader_manifest_segment_unverified") == 1, denied
+
+    # Every reader receives its own bounded recursive traversal; a dense
+    # reader must not consume the entire cohort's budget or hide IMDb readers.
+    dense = results["dense"]
+    assert dense["rows"] == [], dense
+    assert dense["events"].get("source_owned_named_reader_attempted") == 18, dense
+    assert dense["events"].get("source_owned_named_reader_route_budget_exhausted") == 18, dense
+    assert len(dense["calls"]) <= 230, len(dense["calls"])
+    assert len([u for u in dense["calls"] if "nested.example/player/" in u]) <= 18 * 12, dense
+    assert all(any("reader" + str(k) + ".example/embed/" in u for u in dense["calls"])
+               for k in range(1, 19)), dense
+
+    # Deep Repair may intentionally spend a larger budget. The default must
+    # bound production reader exploration without silently forbidding the
+    # previously exhaustive candidate investigation when explicitly enabled.
+    exhaustive_cfg = dict(cfg, max_reader_route_visits=24)
+    exhaustive_path = root / "generated_dense_exhaustive.cjs"
+    exhaustive_path.write_text(generator.apply(parent, exhaustive_cfg), encoding="utf-8")
+    exhaustive_run = subprocess.run(
+        ["node", str(runner_path), str(exhaustive_path), "dense"],
+        cwd=ROOT, text=True, capture_output=True, timeout=60,
+    )
+    assert exhaustive_run.returncode == 0, (
+        exhaustive_run.stdout, exhaustive_run.stderr
+    )
+    exhaustive = json.loads(exhaustive_run.stdout)
+    assert exhaustive["events"].get("source_owned_named_reader_attempted") == 18, exhaustive
+    assert exhaustive["events"].get("source_owned_named_reader_route_budget_exhausted", 0) == 0, exhaustive
+    assert len(exhaustive["calls"]) > len(dense["calls"]) + 100, (
+        len(exhaustive["calls"]), len(dense["calls"])
+    )
+
+    # Exercise the CURRENT manifest-selected published provider bytes, not a
+    # synthetic parent alone. Generated Core has a request-token owner and a
+    # global getStreams alias. Overwriting that global with a newly decorated
+    # CommonJS export causes reentrant supersession before Next.js layout read.
+    current_manifest = json.loads((ROOT / "manifest.json").read_text())
+    published_row = next(row for row in current_manifest["scrapers"]
+                         if str(row.get("id", "")).casefold() == "corsflix")
+    published_relative_path = str(published_row["filename"])
+    assert published_relative_path.startswith("providers/corsflix--nuvio--")
+    published_source = (ROOT / published_relative_path).read_text()
+    assert "nuvio_provider_superseded" in published_source
+    published_cfg = dict(cfg, base_url="https://corsflix.gd",
+                         source_reader_origins=["https://current.example"])
+    published_program = generator.apply(published_source, published_cfg)
+    # Inspect only the appended generic code, not Core's preceding wrappers.
+    assert "g.getStreams=module.exports.getStreams" not in published_program[len(published_source):]
+    published_path = root / "generated_from_current_published.cjs"
+    published_path.write_text(published_program, encoding="utf-8")
+    # Compile the exact generated bytes from the manifest-selected published
+    # provider. This smoke is intentionally static: a full managed runtime
+    # requires the real worker and cannot be simulated by this tiny VM.
+    checked = subprocess.run(
+        ["node", "--check", str(published_path)], cwd=ROOT, text=True,
+        capture_output=True, timeout=12,
+    )
+    assert checked.returncode == 0, (checked.stdout, checked.stderr)
+
+    # A generic Core-like parent deliberately publishes one function through
+    # both the CommonJS and global entrypoints. Brain must wrap the CommonJS
+    # one without replacing the global request-token owner. This test catches
+    # exactly the previous alias-induced reentry.
+    dual_parent = (
+        "async function coreGetStreams(){return [];}"
+        "coreGetStreams.__coreRequestOwner=true;"
+        "module.exports.getStreams=coreGetStreams;"
+        "globalThis.getStreams=coreGetStreams;"
+    )
+    dual_path = root / "generated_dual_core.cjs"
+    dual_path.write_text(generator.apply(dual_parent, cfg), encoding="utf-8")
+    dual_run = subprocess.run(
+        ["node", str(runner_path), str(dual_path), "positive"],
+        cwd=ROOT, text=True, capture_output=True, timeout=12,
+    )
+    assert dual_run.returncode == 0, (dual_run.stdout, dual_run.stderr)
+    dual = json.loads(dual_run.stdout)
+    assert dual["moduleAdaptive"] is True, dual
+    assert dual["globalAdaptive"] is False, dual
+    assert dual["events"].get("source_owned_named_reader_attempted") == 18, dual
+    assert len(dual["rows"]) == 2, dual
+
     # The previously successful native result used to return before the
     # source-owned 18-reader fanout ran at all. The new Brain must retain it
     # while independently discovering two more MIME-proven terminals.
@@ -241,4 +359,5 @@ print("FIELD_BRAIN_NAMED_SOURCE_FANOUT declared=18 executed=18 "
       "foreign_scripts_blocked=true challenge_blocked=true "
        "native_plus_named=3 native_preserved=true "
        "segment_verified_hls_dash_mock=true manifest_410_rejected=true "
+       "dash_webm_cluster_verified=true bounded_dense_fanout=true "
       "remote_js_executed=false live_media=false native_playback=false publication=false")

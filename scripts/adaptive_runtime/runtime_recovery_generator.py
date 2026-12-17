@@ -33,6 +33,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "sourceReaderOrigins": [str(value).rstrip("/") for value in cfg.get("source_reader_origins", [])
                                 if str(value).startswith(("http://", "https://"))][:3],
         "maxReaderAttempts": max(1, min(int(cfg.get("max_reader_attempts", 18)), 24)),
+        "maxReaderRouteVisits": max(4, min(int(cfg.get("max_reader_route_visits", 12)), 24)),
         "types": [
             value
             for value in cfg.get("types", ["movie", "tv", "anime"])
@@ -428,7 +429,19 @@ function typedHosterSources(html,page,q){
  return out;
 }
 function normalizedPlayers(body,page){var out=[],seen={};function add(u){u=abs(u,page);if(!u||bad(u)||seen[u])return;seen[u]=1;out.push(u)}var h="";try{h=new URL(page).hostname.toLowerCase()}catch(_){}if(/(?:^|\.)dailymotion\.com$/.test(h)){var t=s(body),res=[/(?:videoId|video_id|video)\s*["']?\s*[:=]\s*["']([a-zA-Z0-9]+)["']/g,/\/video\/([a-zA-Z0-9]+)/g],m;for(var i=0;i<res.length;i++)while((m=res[i].exec(t))!==null)add("https://www.dailymotion.com/embed/video/"+m[1])}return out}
-async function resolve(u,ref,depth,seen,q){if(depth>c.maxDepth||bad(u))return[];seen=seen||{};var requested=u,unwrapped=unwrapTerminalUrl(requested);if(unwrapped&&unwrapped!==requested){if(seen[requested])return[];seen[requested]=1;return await resolve(unwrapped,ref,depth,seen,q)}if(seen[requested])return[];seen[requested]=1;var staticProof=mediaProof(requested,"","","");if(staticProof)return[{url:requested,referer:ref||requested,direct:true,proof:staticProof}];if(opaqueProbeCandidate(requested,ref)){var probed=await probeOpaque(requested,ref);if(probed)return[{url:probed.url,referer:ref||requested,direct:true,proof:probed.proof}];if(U[requested])return[]}var doc=await req(requested,false,ref);if(!doc){var peerFallback=[],peers=peerUrls(requested);for(var pi=0;pi<peers.length&&peerFallback.length<c.maxEmbeds;pi++)peerFallback=peerFallback.concat(await resolve(peers[pi],ref,depth+1,seen,q));return unique(peerFallback).slice(0,c.maxEmbeds)}var page=doc.url||requested;if(seen[page]&&page!==requested)return[];seen[page]=1;var proof=s(doc.proof)||mediaProof(page,doc.type,doc.body,doc.disposition);if(proof)return[{url:page,referer:ref||requested,direct:true,proof:proof}];var body=s(doc.body),out=[],typedHints=typedHosterSources(body,page,q);var scopedRows=await resolvedResponseIdentityRows(doc.body,page,q);if(scopedRows!==null){var scopedOut=[];for(var si=0;si<scopedRows.length&&scopedOut.length<c.maxEmbeds;si++)scopedOut=scopedOut.concat(await resolve(scopedRows[si],page,depth+1,seen,q));return unique(scopedOut).slice(0,c.maxEmbeds)}
+async function resolve(u,ref,depth,seen,q){if(depth>c.maxDepth||bad(u))return[];seen=seen||{};
+/* Only the source-owned named-reader cohort passes this scoped budget.
+   Stop per-reader recursive fanout, not enumeration of other reader names.
+   Deep Repair may increase the budget explicitly; regular replay is bounded. */
+var namedBudget=seen.__niakNamedReaderRouteBudget;
+if(namedBudget){
+ if(namedBudget.remaining<=0){
+  if(!namedBudget.reported){namedBudget.reported=true;brainCausal("source_owned_named_reader_route_budget_exhausted")}
+  return[];
+ }
+ namedBudget.remaining--;
+}
+var requested=u,unwrapped=unwrapTerminalUrl(requested);if(unwrapped&&unwrapped!==requested){if(seen[requested])return[];seen[requested]=1;return await resolve(unwrapped,ref,depth,seen,q)}if(seen[requested])return[];seen[requested]=1;var staticProof=mediaProof(requested,"","","");if(staticProof)return[{url:requested,referer:ref||requested,direct:true,proof:staticProof}];if(opaqueProbeCandidate(requested,ref)){var probed=await probeOpaque(requested,ref);if(probed)return[{url:probed.url,referer:ref||requested,direct:true,proof:probed.proof}];if(U[requested])return[]}var doc=await req(requested,false,ref);if(!doc){var peerFallback=[],peers=peerUrls(requested);for(var pi=0;pi<peers.length&&peerFallback.length<c.maxEmbeds;pi++)peerFallback=peerFallback.concat(await resolve(peers[pi],ref,depth+1,seen,q));return unique(peerFallback).slice(0,c.maxEmbeds)}var page=doc.url||requested;if(seen[page]&&page!==requested)return[];seen[page]=1;var proof=s(doc.proof)||mediaProof(page,doc.type,doc.body,doc.disposition);if(proof)return[{url:page,referer:ref||requested,direct:true,proof:proof}];var body=s(doc.body),out=[],typedHints=typedHosterSources(body,page,q);var scopedRows=await resolvedResponseIdentityRows(doc.body,page,q);if(scopedRows!==null){var scopedOut=[];for(var si=0;si<scopedRows.length&&scopedOut.length<c.maxEmbeds;si++)scopedOut=scopedOut.concat(await resolve(scopedRows[si],page,depth+1,seen,q));return unique(scopedOut).slice(0,c.maxEmbeds)}
 for(var thi=0;thi<typedHints.length&&thi<4&&out.length<c.maxEmbeds;thi++){
  var typedProbe=await probeOpaque(typedHints[thi],page);
  if(typedProbe){out.push({url:typedProbe.url,referer:page,direct:true,proof:typedProbe.proof});brainCausal("typed_hoster_terminal_media_probed")}
@@ -538,9 +551,14 @@ async function namedReaderBytes(target,referer){
  }catch(_e){return null}
  finally{clearTimeout(timer);try{abort.abort()}catch(_e){}}
 }
-function namedReaderSegmentBytes(bytes){
+function namedReaderSegmentBytes(bytes,kind){
  if(!bytes||bytes.length<12)return false;
  var tag=String.fromCharCode(bytes[4],bytes[5],bytes[6],bytes[7]);
+ /* DASH WebM SegmentTemplate media chunks start with an EBML Cluster ID,
+    unlike the separate initialization that starts with an EBML header.
+    A Cluster is not a valid standalone initialization and is only accepted
+    when a separately proved init segment has already been fetched. */
+ if(kind==="dash-media"&&bytes[0]===0x1f&&bytes[1]===0x43&&bytes[2]===0xb6&&bytes[3]===0x75)return true;
  if(/^(?:ftyp|moof|moov|styp|mdat)$/.test(tag))return true;
  if(bytes.length>=377&&bytes[0]===71&&bytes[188]===71&&bytes[376]===71)return true;
  return /^(?:mp4-signature|ebml-signature|ogg-signature)$/.test(binaryProof(bytes));
@@ -604,7 +622,7 @@ async function namedReaderManifestProof(mediaUrl,referer,type,firstBytes){
   var initUrl=expand(init),mediaSegment=expand(media);
   if(!initUrl||!mediaSegment)return"";
   var initResponse=await namedReaderBytes(initUrl,referer),mediaResponse=await namedReaderBytes(mediaSegment,referer);
-  return initResponse&&mediaResponse&&namedReaderSegmentBytes(initResponse.bytes)&&namedReaderSegmentBytes(mediaResponse.bytes)?"dash-segment-prefix":"";
+  return initResponse&&mediaResponse&&namedReaderSegmentBytes(initResponse.bytes)&&namedReaderSegmentBytes(mediaResponse.bytes,"dash-media")?"dash-segment-prefix":"";
  }
  return"";
 }
@@ -676,7 +694,8 @@ async function sourceOwnedNamedReaderRecovery(q){
      if(index>=limit)return;
      var reader=candidates[index];
      brainCausal("source_owned_named_reader_attempted");
-     var hits=await resolve(reader.url,landing.url,0,{},q);
+     var readerScope={__niakNamedReaderRouteBudget:{remaining:c.maxReaderRouteVisits,reported:false}};
+     var hits=await resolve(reader.url,landing.url,0,readerScope,q);
      ordered[index]=[];
      for(var hi=0;hi<hits.length&&ordered[index].length<4;hi++){
       if(!hits[hi]||hits[hi].direct!==true||!hits[hi].proof)continue;
@@ -958,7 +977,13 @@ if(c.runtimeResponseSalvage&&response&&response.ok&&runtimeDocs.length<12&&typeo
   }
   return normalized;
  }if(c.scriptedRequestMining&&observedReaderHtml.length){var observed=await observedReaderScriptReplay(observedReaderHtml,query);if(observed.length)return capturedRows(observed)}if(c.runtimeResponseSalvage&&runtimeDocs.length){var salvaged=await salvageRuntimeResponses(runtimeDocs,query);if(salvaged.length)return capturedRows(salvaged)}if(captured.length){var resolved=[];for(var ci=0;ci<captured.length&&resolved.length<c.maxEmbeds;ci++){var cap=captured[ci]||{};resolved=resolved.concat(await resolve(s(cap.url),s(cap.referer)||c.baseUrl+"/",0,{},query))}if(resolved.length)return capturedRows(resolved)}var r=await recover(query);var safeNative=Array.isArray(native)?native.filter(function(row){var u=row&&s(row.url);return !!u&&!U[u]&&!bad(u)}):[];return r.length?r:safeNative};w.__nuvioAdaptive=true;w.__nuvioAdaptiveDepth=depth+1;o[k]=w;return true}
-var ok=false;try{if(typeof module!=="undefined"&&module.exports)ok=install(module.exports,"getStreams")}catch(_){}try{if(g&&typeof g.getStreams==="function"){if(ok&&typeof module!=="undefined"&&module.exports)g.getStreams=module.exports.getStreams;else install(g,"getStreams")}}catch(_){}
+/* Keep the published Core global entrypoint untouched when CommonJS is
+    available. Earlier Core layers may deliberately make both entrypoints the
+    SAME function: replacing global with the new decorator reenters the Core
+    request-token owner and aborts its in-flight source discovery. */
+ var ok=false;
+ try{if(typeof module!=="undefined"&&module.exports)ok=install(module.exports,"getStreams")}catch(_){}
+ try{if(!ok&&g&&typeof g.getStreams==="function")install(g,"getStreams")}catch(_){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
 '''.replace("MARKER_PLACEHOLDER", marker).replace("CONFIG_PLACEHOLDER", serialized)
     return text.rstrip() + "\n" + javascript.lstrip()
