@@ -44,7 +44,7 @@ def extract(data: bytes) -> dict[str, str]:
             source.index("function _recipeValue(row, fields)", source.index("function _streamPlaybackKey(stream) {"))
         ],
         "crawler": source[
-            source.index("async function _crawlDirectMedia(seedUrls, referer, maxDepth) {"):
+            source.index("function _crawlMediaFileUrl(url) {"):
             source.index("function _candidateScore(url, meta)", source.index("async function _crawlDirectMedia(seedUrls, referer, maxDepth) {"))
         ],
     }
