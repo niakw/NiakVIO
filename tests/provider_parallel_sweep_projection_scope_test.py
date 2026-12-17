@@ -87,6 +87,7 @@ assert "if: github.event_name == 'workflow_dispatch'" in batch[shared_end:reset]
 # ordinary code pushes remain offline and raw signed media stays unuploaded.
 assert "needs.plan.outputs.one_off == 'true'" in batch[shared_end:reset]
 assert "git','diff-tree','--no-commit-id','--name-only'" in batch[:shared_end]
+assert "fetch-depth: 2" in batch[:shared_end], "shallow checkout would hide changed trigger"
 assert "terminal-family-current-census-closed-loop" in batch[:shared_end]
 assert "--mode trigger --limit 3 --batch-size 3" in batch[:shared_end]
 assert "FIELD_BRAIN_CURRENT_TERMINAL_FAMILY_VERDICT" in batch
