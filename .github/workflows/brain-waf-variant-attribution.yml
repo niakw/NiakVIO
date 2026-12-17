@@ -6,6 +6,10 @@ on:
       - scripts/response_variant_hints.cjs
       - scripts/nuvio_tv_probe_tmdb_ci.cjs
       - scripts/provider_worker.cjs
+      - tests/brain_http200_challenge_lifecycle_test.py
+      - engine_v2/src/repair-brain.mjs
+      - engine_v2/scripts/plan-repairs.mjs
+      - scripts/brain_repair_runtime.py
       - tests/provider_response_variant_hints_test.py
       - tests/brain_html_reader_variant_hints.test.cjs
       - .github/workflows/brain-waf-variant-attribution.yml
@@ -35,4 +39,5 @@ jobs:
           node --check scripts/provider_worker.cjs
           python tests/provider_response_variant_hints_test.py
           node tests/brain_html_reader_variant_hints.test.cjs
+          python tests/brain_http200_challenge_lifecycle_test.py
           node tests/provider_response_challenge_test.cjs
