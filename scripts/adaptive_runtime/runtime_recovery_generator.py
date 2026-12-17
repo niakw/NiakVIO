@@ -28,6 +28,11 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "scriptedRequestMining": bool(cfg.get("scripted_request_mining", False)),
         "sessionBootstrap": bool(cfg.get("session_bootstrap", False)),
         "endpointOrigins": [str(value).rstrip("/") for value in cfg.get("endpoint_origins", []) if str(value).startswith(("http://", "https://"))][:32],
+        # Curated provider terminal *candidates*: only source-owned script
+        # discovery, never direct playback authority or terminal override.
+        "sourceReaderOrigins": [str(value).rstrip("/") for value in cfg.get("source_reader_origins", [])
+                                if str(value).startswith(("http://", "https://"))][:3],
+        "maxReaderAttempts": max(1, min(int(cfg.get("max_reader_attempts", 18)), 24)),
         "types": [
             value
             for value in cfg.get("types", ["movie", "tv", "anime"])
@@ -484,6 +489,92 @@ async function resolvedResponseIdentityRows(body,base,q){if(!q||!/^(?:movie|anim
 function jsonUrls(value,base,depth,out,seen){depth=depth||0;out=out||[];seen=seen||{};if(depth>4||out.length>=c.maxPages*3)return out;if(typeof value==="string"){var v=s(value);if(!v||v.length>1200)return out;if(/^(?:https?:\/\/|\/)/i.test(v)||/(?:embed|player|watch|stream|source|server|episode|movie|film|anime|\.m3u8|\.mpd|\.mp4)/i.test(v)){var u=abs(v,base);if(u&&!bad(u)&&!seen[u]){seen[u]=1;out.push(u)}}return out}if(Array.isArray(value)){for(var i=0;i<value.length&&out.length<c.maxPages*3;i++)jsonUrls(value[i],base,depth+1,out,seen);return out}if(value&&typeof value==="object"){var keys=Object.keys(value);for(var j=0;j<keys.length&&out.length<c.maxPages*3;j++)jsonUrls(value[keys[j]],base,depth+1,out,seen)}return out}
 /* NIAKVIO_RECIPE_RESPONSE_IDENTITY_GATE: reuse captured JSON work/episode scope; preserve unlabelled/HTML fallback. */
 function recipeCandidates(doc,m,q){if(!doc)return[];var base=doc.url||c.baseUrl+"/",rows=[],scopedRows=identityScopedSalvageRows(doc.body,base,m,q);if(scopedRows!==null){rows=scopedRows}else{var body=episodeScopedValue(doc.body,q,0);if(body&&typeof body==="object")rows=jsonUrls(body,base,0,[],{});else if(body)rows=urls(body,base)}rows=episodeFilter(Array.from(new Set(rows)),q);return rows.sort(function(a,b){return score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages)}
+
+/* NIAKVIO_SOURCE_OWNED_NAMED_READER_FANOUT_V1
+   A React/Next.js provider's source selectors may exist only in the public
+   shared app-layout chunk, not its server-rendered detail HTML. The curated
+   current terminal is read from the Brain's address registry, never guessed
+   from a media-host domain or a similarly named directory.
+   Parse bounded URL constructors only; no remote code is evaluated and no
+   iframe/HTTP 200 is a terminal-media success. All source-owned candidates
+   are probed, up to 24, with max four concurrent network traversals. */
+function sourceOwnedNamedReaderRows(code,q){
+ var source=s(code).slice(0,262144),out=[],seen={},m;
+ if(source.indexOf("streamingProvider:")<0||
+    source.indexOf(',source:"tv"!==')<0)return [];
+ var vars=source.match(/\bmedia_type:([A-Za-z_$][\w$]*),id:([A-Za-z_$][\w$]*),imdb_id:([A-Za-z_$][\w$]*)/);
+ if(!vars)return[];
+ var typeVar=vars[1],idVar=vars[2],imdbVar=vars[3];
+ var expr=/\{title:"([^"\\]{1,100})",source:"tv"!==([A-Za-z_$][\w$]*)\?"(https?:\/\/[^"\\]{8,260})"\.concat\(\s*([A-Za-z_$][\w$]*)(?:,\s*"([^"\\]{0,100})")?/g;
+ while((m=expr.exec(source))!==null&&out.length<48){
+  if(m[2]!==typeVar||seen[m[1]])continue;
+  var id=m[4]===idVar?s(q.tmdbId):m[4]===imdbVar?s(q.imdbId):"";
+  if(m[4]===idVar&&!/^[1-9][0-9]{0,13}$/.test(id))continue;
+  if(m[4]===imdbVar&&!/^tt[0-9]{7,12}$/i.test(id))continue;
+  if(!id)continue;
+  var url=m[3]+id+s(m[5]||"");
+  if(bad(url))continue;
+  try{var parsed=new URL(url);if(!parsed.hostname||parsed.username||parsed.password)continue}catch(_e){continue}
+  seen[m[1]]=1;
+  out.push({label:m[1],url:url});
+ }
+ return out.length>=2?out:[];
+}
+async function sourceOwnedNamedReaderRecovery(q){
+ if(!c.scriptedRequestMining||q.mediaType!=="movie"||!Array.isArray(c.sourceReaderOrigins)||
+    !c.sourceReaderOrigins.length)return[];
+ var rootsSeen={},roots=c.sourceReaderOrigins.slice(0,3),results=[];
+ for(var ri=0;ri<roots.length;ri++){
+  var root=origin(s(roots[ri]));if(!root||root==="null"||rootsSeen[root]||bad(root+"/"))continue;
+  rootsSeen[root]=1;
+  var landing=await req(root+"/",false,root+"/");
+  if(!landing||origin(landing.url)!==root||!/text\/html/i.test(s(landing.type)))continue;
+  var html=s(landing.body).slice(0,262144),assetUrls=[],seenAssets={},match;
+  var scripts=/<script\b[^>]{0,1024}\bsrc\s*=\s*(["'])([^"']{1,800})\1/gi,scanned=0;
+  while((match=scripts.exec(html))!==null&&scanned++<72&&assetUrls.length<2){
+   var asset=abs(match[2],landing.url);
+   if(!asset||seenAssets[asset]||bad(asset)||origin(asset)!==root)continue;
+   try{if(!/^\/_next\/static\/chunks\/app\/layout-[A-Za-z0-9._-]{6,120}\.js$/.test(new URL(asset).pathname))continue}
+   catch(_e){continue}
+   seenAssets[asset]=1;assetUrls.push(asset);
+  }
+  for(var ai=0;ai<assetUrls.length;ai++){
+   var scriptDoc=await req(assetUrls[ai],false,landing.url);
+   if(!scriptDoc||origin(scriptDoc.url)!==root||!/javascript|text\/plain/i.test(s(scriptDoc.type)))continue;
+   var code=s(scriptDoc.body);
+   if(code.length<100||code.length>262144)continue;
+   var candidates=sourceOwnedNamedReaderRows(code,q);
+   if(!candidates.length)continue;
+   brainCausal("source_owned_named_reader_candidates");
+   var limit=Math.min(candidates.length,c.maxReaderAttempts),ordered=new Array(limit),next=0;
+   async function worker(){
+    while(true){
+     var index=next++;
+     if(index>=limit)return;
+     var reader=candidates[index];
+     brainCausal("source_owned_named_reader_attempted");
+     var hits=await resolve(reader.url,landing.url,0,{},q);
+     ordered[index]=[];
+     for(var hi=0;hi<hits.length&&ordered[index].length<4;hi++){
+      if(!hits[hi]||hits[hi].direct!==true||!hits[hi].proof)continue;
+      var row=Object.assign({},hits[hi],{readerLabel:reader.label});
+      ordered[index].push(row);
+      brainCausal("source_owned_named_reader_terminal");
+     }
+    }
+   }
+   var workers=[];
+   for(var wi=0;wi<Math.min(4,limit);wi++)workers.push(worker());
+   await Promise.all(workers);
+   for(var oi=0;oi<ordered.length;oi++){
+    var accepted=ordered[oi]||[];
+    for(var pi=0;pi<accepted.length&&results.length<c.maxEmbeds;pi++)results.push(accepted[pi]);
+   }
+   if(results.length)return unique(results).slice(0,c.maxEmbeds);
+  }
+ }
+ return [];
+}
 async function recover(q){if(c.types.indexOf(q.mediaType)<0)return[];var m=await meta(q);if(!m.title)return[];if(c.sessionBootstrap)try{await req(c.baseUrl+"/",false,c.baseUrl+"/")}catch(_e){}var cand=[],sl=slug(m.title),sharedSeen={},scriptBootstrapped=0;for(var i=0;i<c.directPaths.length;i++)cand.push(abs(expandRoute(c.directPaths[i],q,m,sl,{}),c.baseUrl+"/"));var recipes=Array.isArray(c.requestRecipes)?c.requestRecipes.slice():[];recipes.sort(function(a,b){var ap=a&&a.streamProof?1:0,bp=b&&b.streamProof?1:0;if(ap!==bp)return bp-ap;var ar=s(a&&a.role),br=s(b&&b.role),order={player:0,source:1,api:2,episode:3,detail:4,search:5};return (order[ar]==null?9:order[ar])-(order[br]==null?9:order[br])});var bound={},executed={};for(var pass=0;pass<c.maxRecipePasses&&cand.length<c.maxPages*2;pass++){var progressed=false;for(var x=0;x<recipes.length&&cand.length<c.maxPages*2;x++){if(executed[x]||!bindingsReady(recipes[x],bound))continue;executed[x]=1;progressed=true;var rd=await requestRecipe(recipes[x],q,m,sl,bound);if(rd){collectRecipeBindings(rd,bound,m,q);cand=cand.concat(recipeCandidates(rd,m,q));
 /* NIAKVIO_RECIPE_PLAYER_SCRIPT_BOOTSTRAP_V1
   A successful, explicitly owned player recipe can return its HTML directly.
@@ -516,7 +607,7 @@ if(scriptBootstrapped<2&&c.scriptedRequestMining&&
     }
   }
 }
-}}if(!progressed)break}var searchTitles=c.aliasSearch&&Array.isArray(m.aliases)&&m.aliases.length?m.aliases.slice(0,6):[m.title],searchAttempts=0,searchLimit=Math.min(12,Math.max(1,c.maxPages));for(var st=0;st<searchTitles.length&&searchAttempts<searchLimit;st++){var searchTitle=s(searchTitles[st]);if(!searchTitle)continue;var searchMeta={title:searchTitle,year:m.year,aliases:m.aliases};var remaining=searchLimit-searchAttempts,reserved=Math.min(searchTitles.length-st-1,remaining-1),titleBudget=Math.max(1,remaining-reserved);for(var j=0;j<c.searchPaths.length&&j<titleBudget&&searchAttempts<searchLimit;j++){searchAttempts++;var u=abs(expandRoute(c.searchPaths[j],q,searchMeta,slug(searchTitle),bound),c.baseUrl+"/"),doc=await req(u,false,c.baseUrl+"/");if(doc&&doc.body){var titleScoped=contextualSearchUrls(doc.body,doc.url||u,m,q);var searchRows=titleScoped.length?titleScoped:titleScoped.identityContradiction?[]:episodeFilter(urls(doc.body,doc.url||u),q);cand=cand.concat(searchRows.sort(function(a,b){return score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages))}}}cand=Array.from(new Set(cand)).filter(Boolean).sort(function(a,b){return score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages);var found=[];for(var k=0;k<cand.length&&found.length<c.maxEmbeds;k++){var r=await resolve(cand[k],c.baseUrl+"/",0,sharedSeen,q);found=found.concat(r)}return unique(found).slice(0,c.maxEmbeds).map(function(row,i){return{name:c.providerName+(i?" #"+(i+1):""),title:c.providerName+" - "+m.title,url:row.url,quality:"HD",headers:hdr(row.referer||c.baseUrl+"/",row.url),isDirect:row.direct===true||media(row.url,"","")}})}
+}}if(!progressed)break}var searchTitles=c.aliasSearch&&Array.isArray(m.aliases)&&m.aliases.length?m.aliases.slice(0,6):[m.title],searchAttempts=0,searchLimit=Math.min(12,Math.max(1,c.maxPages));for(var st=0;st<searchTitles.length&&searchAttempts<searchLimit;st++){var searchTitle=s(searchTitles[st]);if(!searchTitle)continue;var searchMeta={title:searchTitle,year:m.year,aliases:m.aliases};var remaining=searchLimit-searchAttempts,reserved=Math.min(searchTitles.length-st-1,remaining-1),titleBudget=Math.max(1,remaining-reserved);for(var j=0;j<c.searchPaths.length&&j<titleBudget&&searchAttempts<searchLimit;j++){searchAttempts++;var u=abs(expandRoute(c.searchPaths[j],q,searchMeta,slug(searchTitle),bound),c.baseUrl+"/"),doc=await req(u,false,c.baseUrl+"/");if(doc&&doc.body){var titleScoped=contextualSearchUrls(doc.body,doc.url||u,m,q);var searchRows=titleScoped.length?titleScoped:titleScoped.identityContradiction?[]:episodeFilter(urls(doc.body,doc.url||u),q);cand=cand.concat(searchRows.sort(function(a,b){return score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages))}}}cand=Array.from(new Set(cand)).filter(Boolean).sort(function(a,b){return score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages);var found=[];for(var k=0;k<cand.length&&found.length<c.maxEmbeds;k++){var r=await resolve(cand[k],c.baseUrl+"/",0,sharedSeen,q);found=found.concat(r)}if(!found.length&&c.scriptedRequestMining&&c.sourceReaderOrigins.length){var sourceReaders=await sourceOwnedNamedReaderRecovery(q);found=found.concat(sourceReaders)}return unique(found).slice(0,c.maxEmbeds).map(function(row,i){return{name:c.providerName+(row.readerLabel?" - "+row.readerLabel:(i?" #"+(i+1):"")),title:c.providerName+" - "+m.title,url:row.url,quality:"HD",headers:hdr(row.referer||c.baseUrl+"/",row.url),isDirect:row.direct===true||media(row.url,"","")}})}
 function captureCandidate(u){if(!u||bad(u))return false;return playerScore(u,c.baseUrl+"/")>=120}
 function requestHeader(init,name){var h=init&&init.headers;if(!h)return"";name=s(name).toLowerCase();try{if(typeof h.get==="function")return s(h.get(name)||h.get(name[0].toUpperCase()+name.slice(1)))}catch(_e){}if(Array.isArray(h)){for(var i=0;i<h.length;i++){var row=h[i];if(Array.isArray(row)&&s(row[0]).toLowerCase()===name)return s(row[1])}return""}if(typeof h==="object"){var keys=Object.keys(h);for(var j=0;j<keys.length;j++)if(s(keys[j]).toLowerCase()===name)return s(h[keys[j]])}return""}
 function capturedRows(rows){return unique(rows).slice(0,c.maxEmbeds).map(function(row,i){return{name:c.providerName+" Captured"+(i?" #"+(i+1):""),title:c.providerName+" Captured Player",url:row.url,quality:"HD",headers:hdr(row.referer||c.baseUrl+"/",row.url),isDirect:row.direct===true||media(row.url,"","")}})}
