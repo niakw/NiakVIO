@@ -230,6 +230,38 @@ jobs:
             --current automation/brain-repair-memory.json \
             --run-id "$SOURCE_RUN_ID" --source-sha "$SOURCE_SHA"
 
+      - name: Preserve exact-run player causal successors for LEARN
+        if: steps.source.outputs.source_workflow == 'Provider Repair Parallel Batch Proof' || steps.source.outputs.source_workflow == 'BRAIN - Five Audit Gaps Deep Replay'
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+          SOURCE_RUN_ID: ${{ steps.source.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          python tests/parallel_repair_causal_handoff_test.py
+          # Never make a learning successor authoritative after provider
+          # program or runtime drift. The last published JS is the only parent.
+          if ! git merge-base --is-ancestor "$SOURCE_SHA" HEAD || \
+             ! git diff --quiet "$SOURCE_SHA" HEAD -- \
+                providers provider-bases provider-overrides.json \
+                provider-v3-materialization.json provider-v3-quick-yield.json \
+                manifest.json vf/manifest.json \
+                no-anime/manifest.json vf-no-anime/manifest.json \
+                engine_v2 scripts \
+                ':(exclude)scripts/import_parallel_brain_followups.py' \
+                ':(exclude)scripts/import_parallel_brain_negatives.py' \
+                ':(exclude)scripts/rank_provider_portfolio.cjs' \
+                ':(exclude)scripts/merge_completed_fast_repair_experiments.py' \
+                ':(exclude)scripts/merge_stale_fast_repair_memory.py' \
+                ':(exclude)scripts/provider_learning_dispatch_gate.py'; then
+            echo "FIELD_BRAIN_PARALLEL_CAUSAL_HANDOFF skipped=executable-or-provider-drift publication_authority=false"
+            exit 0
+          fi
+          python scripts/import_parallel_brain_followups.py \
+            --artifact-directory repair-proof-artifacts \
+            --registry automation/provider-repair-learn-handoff-v1.json \
+            --run-id "$SOURCE_RUN_ID" --source-sha "$SOURCE_SHA"
+
       - name: Commit sanitized LEARN handoff and safe negative memory
         shell: bash
         run: |

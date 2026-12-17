@@ -429,6 +429,8 @@ assert '"PROVIDERS - Fast Brain Repair"' in workflow
 assert "repair-proof-artifacts/**/provider-fast-repair-summary.json" in workflow
 assert "repair-proof-artifacts/**/provider-repair-fast-summary.json" in workflow
 assert "scripts/import_parallel_brain_negatives.py" in workflow
+assert "scripts/import_parallel_brain_followups.py" in workflow
+assert "tests/parallel_repair_causal_handoff_test.py" in workflow
 assert "tests/parallel_repair_negative_import_test.py" in workflow
 assert "Provider Repair Parallel Batch Proof" in workflow
 assert "Parallel Repair source must be completed" in workflow
