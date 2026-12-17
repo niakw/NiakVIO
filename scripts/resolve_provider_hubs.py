@@ -1097,16 +1097,28 @@ def source_role_is_fallback(source: dict[str, Any]) -> bool:
 
 
 def has_authoritative_hub_source(cfg: dict[str, Any]) -> bool:
-    """A live declared hub/channel/redirect supersedes direct/history/search authority."""
+    """Only a primary address hub outranks a curated direct terminal.
+
+    Fallback directories still participate in bounded discovery, but cannot
+    silently suppress an explicit reachable direct candidate. A fallback hub
+    can remain authoritative when no curated direct address exists. Directory
+    sources marked supplementary/reference/discovery are never authoritative,
+    even when the direct candidate set is empty.
+    """
     removed_states = {"removed", "dead", "retired", "graveyard", "compromised"}
     hub_value = cfg.get("hub")
     hub_state = str(cfg.get("hub_status") or "").strip().casefold()
     if is_http_url(hub_value) and hub_state not in removed_states:
         return True
+    explicit_direct = (
+        is_http_url(cfg.get("direct_fallback"))
+        or any(is_http_url(value) for value in (cfg.get("direct_candidates") or []))
+    )
     return any(
         isinstance(source, dict)
         and str(source.get("type") or "").strip().casefold() in {"hub", "telegram_public", "redirect"}
         and not source_role_is_supplementary(source)
+        and (not source_role_is_fallback(source) or not explicit_direct)
         and str(source.get("source_status") or source.get("status") or "").strip().casefold() not in removed_states
         and is_http_url(source.get("url"))
         for source in (cfg.get("sources") or [])
