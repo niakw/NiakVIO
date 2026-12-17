@@ -109,8 +109,8 @@ jobs:
           set -euo pipefail
           shopt -s nullglob globstar
           reports=(
-            repair-proof-artifacts/**/automation/provider-repair-fast-summary.json
-            repair-proof-artifacts/**/automation/provider-fast-repair-summary.json
+            repair-proof-artifacts/**/provider-repair-fast-summary.json
+            repair-proof-artifacts/**/provider-fast-repair-summary.json
             repair-proof-artifacts/**/automation/provider-remat-test-latest.json
           )
           if [ ${#reports[@]} -eq 0 ]; then
@@ -158,8 +158,8 @@ jobs:
           set -euo pipefail
           python tests/merge_completed_fast_repair_experiments_test.py
           shopt -s nullglob globstar
-          memory=(repair-proof-artifacts/**/automation/brain-repair-memory.json)
-          summaries=(repair-proof-artifacts/**/automation/provider-fast-repair-summary.json)
+          memory=(repair-proof-artifacts/**/brain-repair-memory.json)
+          summaries=(repair-proof-artifacts/**/provider-fast-repair-summary.json)
           [ "${#memory[@]}" -eq 1 ] && [ "${#summaries[@]}" -eq 1 ] || {
             echo "Missing or ambiguous source-pinned Fast repair memory and summary" >&2
             exit 1
@@ -194,6 +194,36 @@ jobs:
             --summary "${summaries[0]}" \
             --census automation/provider-census-status.json \
             --run-id "$SOURCE_RUN_ID"
+      - name: Import executed parallel Brain negatives from exact completed source
+        if: steps.source.outputs.source_workflow == 'Provider Repair Parallel Batch Proof'
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+          SOURCE_RUN_ID: ${{ steps.source.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          python tests/parallel_repair_negative_import_test.py
+          # Only equivalent executable/provider bytes inherit negative priors.
+          # This importer is a memory handoff only, not a runtime mutation.
+          if ! git merge-base --is-ancestor "$SOURCE_SHA" HEAD || \
+             ! git diff --quiet "$SOURCE_SHA" HEAD -- \
+                providers provider-bases provider-overrides.json \
+                provider-v3-materialization.json provider-v3-quick-yield.json \
+                manifest.json vf/manifest.json \
+                no-anime/manifest.json vf-no-anime/manifest.json \
+                engine_v2 scripts \
+                ':(exclude)scripts/import_parallel_brain_negatives.py' \
+                ':(exclude)scripts/merge_completed_fast_repair_experiments.py' \
+                ':(exclude)scripts/merge_stale_fast_repair_memory.py' \
+                ':(exclude)scripts/provider_learning_dispatch_gate.py'; then
+            echo "FIELD_BRAIN_PARALLEL_NEGATIVE_IMPORT skipped=executable-or-provider-drift publication_authority=false"
+            exit 0
+          fi
+          python scripts/import_parallel_brain_negatives.py \
+            --artifact-directory repair-proof-artifacts \
+            --current automation/brain-repair-memory.json \
+            --run-id "$SOURCE_RUN_ID" --source-sha "$SOURCE_SHA"
+
       - name: Commit sanitized LEARN handoff and safe negative memory
         shell: bash
         run: |
