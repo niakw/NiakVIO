@@ -1,3 +1,11 @@
+## 2026-12-17 — audit-44, deuxième campagne et sélection source-first
+
+- Run GitHub #49946182255 sur 36 providers : 8/8 vagues achevées, verdict global en échec, zéro réparation acceptée et zéro validation native. Les plans persistés ont encore majoritairement choisi `adaptive_runtime_recovery` malgré des routes provider HTTP 2xx observées par Fast. Ne pas confondre avancement d'exploration et flux jouable.
+- Rapport Fast exact de la campagne : profils search/detail/player présents pour plusieurs représentants (Fawesome, Corsflix, Movix-FR). L'admission de cohorte marche ; la perte entre le rapport Fast et la stratégie exécutée n'était pas instrumentée. Ne pas attribuer arbitrairement la cause à Node ou à un outil tant que la télémétrie de liaison ne la prouve pas.
+- Correctif générique Brain : ajouter la preuve provider 2xx obtenue directement par Deep sur les JS exacts, comme hypothèse source-first même si le rapport Fast n'est pas consommé par le planificateur. Exclure explicitement WAF, requêtes d'infrastructure, 4xx/5xx et réponse sans `ok`. Étendre la sélection initiale aux familles de variantes et contexte de lecture, sans autoriser la publication avant lecture native.
+- Audit enrichi : `sameRunSourceProfileSelected`, `sameRunSourceProfile`, `sameRunSourceOrigin` et rôles redigés dans les artefacts ; log `FIELD_BRAIN_SOURCE_STRATEGY_BINDING` pour identifier la frontière Python→Node. Aucun provider JS, manifest ou catalogue n'est modifié dans ce commit.
+- Statut tant que le nouveau SHA n'a pas été testé : **0 réparation**, sélection et génération réelles à démontrer ; conserver les résultats négatifs et réviser la stratégie sans replay identique.
+
 ## 2026-12-17 — Audit-44 / 36 source-repair wave result and Brain source-first handoff
 
 - **Source run** [#49939472387](https://github.com/niakw/NiakVIO/actions/runs/49939472387), tested SHA `0ad9e52d787a13052d64226b7dc29ba9b1a0549d`: 36/36 audited targets across 8 isolated waves, 26 with positive provider HTTP routes, 7 without proven routes, 3 recovery timeouts; Brain selected 32. **0 accepted repairs, 0 compiled accepted repair programs, 0 newly native-certified functional providers**. Workflow overall failed due to wave04 acceptance gate and final aggregator; several green waves are only completed diagnostic runs.

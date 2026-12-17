@@ -139,6 +139,43 @@ with tempfile.TemporaryDirectory() as td:
                  allowedProfiles=["chain_terminal_extractor_v1"])
     assert _same_run_source_first_profile({"sha256": "b" * 64}, chain) == "chain_terminal_extractor_v1"
 
+    # Deep observes provider HTTP 2xx on exactly the bytes being retested;
+    # selection is a hypothesis, never a playable media verdict.
+    live_search = plan({}, observations=[{
+        "stage": "search", "status": 200, "ok": True,
+        "infrastructure": False, "source_challenge": False,
+    }])
+    assert live_search["failureClass"] == "search_gap", live_search
+    assert live_search["sameRunSourceOrigin"] == "deep-current-staged-bytes"
+    assert live_search["allowedProfiles"][0] == "search_contract_inference_v1"
+
+    live_player = plan({}, observations=[{
+        "stage": "player", "status": 200, "ok": True,
+        "infrastructure": False, "source_challenge": False,
+    }])
+    assert live_player["failureClass"] == "media_extraction_gap", live_player
+    assert live_player["allowedProfiles"][0] == "player_media_extractor_v1"
+
+    for failure, profile in (
+        ("variant_coverage_gap", "player_protocol_family_replay_v1"),
+        ("playback_context_gap", "player_response_continuation_v1"),
+    ):
+        scoped = dict(source_snap, failureClass=failure,
+                      sameRunSourceProfile=profile, allowedProfiles=[profile])
+        assert _same_run_source_first_profile({"sha256": "b" * 64}, scoped) == profile
+
+    # Bad transport, WAF and infrastructure 2xx cannot authorize a
+    # specialized provider-source hypothesis in the Deep-only lane.
+    for untrusted in (
+        {"stage": "player", "status": 403, "ok": False, "infrastructure": False},
+        {"stage": "player", "status": 200, "ok": True, "infrastructure": True},
+        {"stage": "player", "status": 200, "ok": True,
+         "infrastructure": False, "source_challenge": True},
+    ):
+        rejected = plan({}, observations=[untrusted])
+        assert rejected["sameRunSourceProfileSelected"] is False, rejected
+        assert rejected["allowedProfiles"][0] == "adaptive_runtime_recovery", rejected
+
     blocked = plan(player_front, observations=[{
         "stage": "search", "status": 403, "ok": False,
         "infrastructure": False, "source_challenge": True,

@@ -2041,14 +2041,48 @@ function buildPlan(item) {
   // even when Fast had already fetched player/detail sources successfully.
   // This route is NOT content/media proof and never bypasses deep/native gates.
   const sourceObserved = asRecord(result.sourceProofFrontier);
-  const sourceRouteCounts = asRecord(sourceObserved.roleCounts);
-  const directSourceProfile = (
+  const fastSourceBound = (
     sourceObserved.sameRun === true
     && sourceObserved.sourceShaBound === true
     && sourceObserved.providerResponseObserved === true
     && sourceObserved.publicationAuthority === false
     && sourceObserved.identityVerified === false
     && sourceObserved.mediaVerified === false
+  );
+  // Deep's own provider-origin 2xx observations belong to the currently
+  // staged source bytes. They are strategy priors, never proof of playback,
+  // identity, season/episode, or publication.
+  const deepSourceCounts = {};
+  const deepRoleAliases = {
+    catalogue: "search", content_lookup: "detail", season: "episode",
+    embed: "player",
+  };
+  const supportedDeepRoles = new Set([
+    "search", "detail", "episode", "player", "source", "api",
+  ]);
+  for (const test of asArray(result.tests).filter(isRecord).slice(0, 12)) {
+    for (const observation of asArray(test.network_observations).filter(isRecord).slice(0, 96)) {
+      const httpCode = observation.status;
+      if (
+        observation.infrastructure === true
+        || observation.ok !== true
+        || observation.source_challenge === true
+        || typeof httpCode !== "number" || !Number.isInteger(httpCode)
+        || httpCode < 200 || httpCode >= 300
+      ) continue;
+      const rawRole = stringValue(observation.stage).trim().toLowerCase();
+      const role = deepRoleAliases[rawRole] || rawRole;
+      if (!supportedDeepRoles.has(role)) continue;
+      deepSourceCounts[role] = Math.min(512, (deepSourceCounts[role] || 0) + 1);
+    }
+  }
+  const fastRouteCounts = fastSourceBound ? asRecord(sourceObserved.roleCounts) : {};
+  const sourceRouteCounts = { ...deepSourceCounts, ...fastRouteCounts };
+  const deepSourceBound = Object.keys(deepSourceCounts).length > 0;
+  const sourceFrontierOrigin = fastSourceBound ? "fast-current-run" : deepSourceBound
+    ? "deep-current-staged-bytes" : "";
+  const directSourceProfile = (
+    (fastSourceBound || deepSourceBound)
     && explorationMode && !learningMode
     && !experimentExhausted
     && !forcePreferredProfile
@@ -2076,7 +2110,14 @@ function buildPlan(item) {
               || finiteNumber(sourceRouteCounts.episode, 0) > 0
               || finiteNumber(sourceRouteCounts.api, 0) > 0)
             ? "chain_terminal_extractor_v1"
-            : ""
+            : canonicalFailureClass(evidence.failureClass) === "variant_coverage_gap"
+              && finiteNumber(sourceRouteCounts.player, 0) > 0
+              ? "player_protocol_family_replay_v1"
+              : canonicalFailureClass(evidence.failureClass) === "playback_context_gap"
+                && (finiteNumber(sourceRouteCounts.player, 0) > 0
+                  || finiteNumber(sourceRouteCounts.source, 0) > 0)
+                ? "player_response_continuation_v1"
+                : ""
     : "";
   const firstSourceProfile = directSourceProfile && !negativeMemory.some((row) => (
     stringValue(row.providerId).toLowerCase() === providerId
@@ -2208,8 +2249,10 @@ function buildPlan(item) {
     learningCausalFailureRequested: learningCausalFailureClass,
     learningCausalFailureApplied,
     sourcePlayerFrontierHypothesisReady,
-    sameRunSourceProfileSelected: firstSourceProfile && causalProfile === firstSourceProfile,
+    sameRunSourceProfileSelected: Boolean(firstSourceProfile && causalProfile === firstSourceProfile),
     sameRunSourceProfile: firstSourceProfile,
+    sameRunSourceOrigin: firstSourceProfile ? sourceFrontierOrigin : "",
+    sameRunSourceRoles: firstSourceProfile ? Object.keys(sourceRouteCounts).sort() : [],
     sourcePlayerFrontierProfileSelected: (
       sourcePlayerFrontierHypothesisReady
       && postExhaustionHint.profile === "document_request_contract_mining_v2"

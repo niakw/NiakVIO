@@ -2536,6 +2536,13 @@ def sanitized_brain(report: dict[str, Any]) -> dict[str, Any]:
                 "repairType": row.get("repairType"),
                 "learningDisposition": row.get("learningDisposition"),
                 "allowedProfiles": row.get("allowedProfiles") or [],
+                "sameRunSourceProfileSelected": row.get("sameRunSourceProfileSelected") is True,
+                "sameRunSourceProfile": str(row.get("sameRunSourceProfile") or ""),
+                "sameRunSourceOrigin": str(row.get("sameRunSourceOrigin") or ""),
+                "sameRunSourceRoles": [
+                    str(value) for value in (row.get("sameRunSourceRoles") or [])
+                    if str(value) in {"search", "detail", "episode", "player", "source", "api"}
+                ][:6],
                 "experimentVariant": row.get("experimentVariant"),
                 "experimentGeneration": row.get("experimentGeneration"),
                 "experimentVariantCount": row.get("experimentVariantCount"),

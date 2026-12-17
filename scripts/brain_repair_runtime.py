@@ -2011,6 +2011,29 @@ def _execute_planner(
                     f"profile={final_profile or 'none'}",
                     flush=True,
                 )
+            if os.environ.get("NUVIO_BRAIN_SOURCE_PROOF_REPORT"):
+                source_item = next(
+                    (item for item in items if str(item.get("key")) == str(key)),
+                    None,
+                )
+                safe_result = source_item.get("result") if isinstance(source_item, dict) else {}
+                prior = safe_result.get("sourceProofFrontier") if isinstance(safe_result, dict) else {}
+                counts = prior.get("roleCounts") if isinstance(prior, dict) else {}
+                roles = sorted(
+                    role for role in counts
+                    if role in {"search", "detail", "episode", "player", "source", "api"}
+                ) if isinstance(counts, dict) else []
+                print(
+                    "FIELD_BRAIN_SOURCE_STRATEGY_BINDING "
+                    f"provider={str(row.get('providerId') or '')[:80]} "
+                    f"fast_input={str(bool(roles)).lower()} "
+                    f"origin={str(row.get('sameRunSourceOrigin') or 'none')[:32]} "
+                    f"profile={str(row.get('sameRunSourceProfile') or 'none')[:80]} "
+                    f"selected={str(row.get('sameRunSourceProfileSelected') is True).lower()} "
+                    f"failure={str(row.get('failureClass') or '')[:80]} "
+                    f"roles={','.join(roles) or 'none'}",
+                    flush=True,
+                )
             PLANS[str(key)] = row
     return PLANS
 
@@ -2244,6 +2267,10 @@ def _plan_snapshot(plan: dict[str, Any]) -> dict[str, Any]:
         # Bridge the source-first HTTP hypothesis selected by Node into the
         # exact-byte generator; this alone grants no proof or publication.
         "sameRunSourceProfileSelected": plan.get("sameRunSourceProfileSelected") is True,
+        "sameRunSourceOrigin": (
+            str(plan.get("sameRunSourceOrigin") or "")
+            if plan.get("sameRunSourceProfileSelected") is True else ""
+        ),
         "sameRunSourceProfile": (
             str(plan.get("sameRunSourceProfile") or "").strip().casefold()
             if plan.get("sameRunSourceProfileSelected") is True else ""

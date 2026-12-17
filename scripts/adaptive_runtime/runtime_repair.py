@@ -1287,6 +1287,8 @@ def _same_run_source_first_profile(candidate: dict[str, Any], brain_plan: dict[s
         "player_gap": "proven_route_terminal_traversal_v1",
         "chain_terminal_gap": "chain_terminal_extractor_v1",
         "media_extraction_gap": "player_media_extractor_v1",
+        "variant_coverage_gap": "player_protocol_family_replay_v1",
+        "playback_context_gap": "player_response_continuation_v1",
     }.get(failure, "")
     if (
         brain_plan.get("sameRunSourceProfileSelected") is True
