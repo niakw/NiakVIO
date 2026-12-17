@@ -8,6 +8,8 @@ provider or Android TV playback certification. No remote JS gets executed.
 from __future__ import annotations
 
 import importlib.util
+import ast
+from urllib.parse import urlparse
 import json
 import subprocess
 import tempfile
@@ -26,6 +28,21 @@ registry = json.loads((ROOT / "provider-hubs.json").read_text())
 corsflix = registry["providers"]["corsflix"]
 assert corsflix["direct_candidates"][0].rstrip("/") == "https://watch.corsflix.net"
 assert not any("fmhy" in url or "linkmap" in url for url in corsflix["direct_candidates"])
+
+# Execute the actual Brain-to-generator registry bridge, not a hardcoded
+# Corsflix origin in test configuration or an obsolete Server 16 override.
+bridge_ast = ast.parse((ROOT / "scripts" / "adaptive_runtime" / "runtime_repair.py").read_text())
+bridge = next(node for node in bridge_ast.body
+              if isinstance(node, ast.FunctionDef)
+              and node.name == "_curated_source_reader_origins")
+bridge_ns = {"json": json, "ROOT": ROOT, "urlparse": urlparse,
+             "INFRASTRUCTURE_HOSTS": set()}
+exec(compile(ast.Module(body=[bridge], type_ignores=[]), "<real-brain-source-bridge>", "exec"),
+     bridge_ns)
+origins = bridge_ns["_curated_source_reader_origins"]("corsflix")
+assert origins[0] == "https://watch.corsflix.net", origins
+assert not any("fmhy" in value or "linkmap" in value for value in origins), origins
+assert bridge_ns["_curated_source_reader_origins"]("not-a-provider") == []
 
 parent = "module.exports={getStreams:async function(){return []}};"
 cfg = {
@@ -64,8 +81,13 @@ const names=[
 ];
 function response(url,type,body,status=200) {
  const headers={get:k=>k.toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]};
+ const bytes=body instanceof Uint8Array?body:new Uint8Array(Buffer.from(String(body)));
  return {ok:status>=200&&status<300,status,url,headers,
   text:async()=>String(body),json:async()=>JSON.parse(String(body)),
+  body:{getReader:()=>{let used=false;return{
+   read:async()=>{if(used)return{done:true};used=true;return{done:false,value:bytes}},
+   cancel:async()=>{},
+  }}},
   clone(){return response(url,type,body,status)}};
 }
 const layout='const config=1;streamingProvider:"Rive";let Z=e=>{let{media_type:a,id:s,imdb_id:n}=e;return['+
@@ -96,9 +118,35 @@ const sandbox={
    const idx=+(url.match(/reader(\d+)\.example/)||[])[1];
    if(idx===2&&mode==='fake-extension')return response(url,'text/html',
      '<a href="https://media.example/false.m3u8">not a stream</a>');
+   if(idx===2&&mode.startsWith('hls-'))return response(url,'text/html',
+     '<div>player</div><video data-src="https://media.example/master.m3u8"></video>');
+   if(idx===2&&mode.startsWith('dash-'))return response(url,'text/html',
+     '<div>player</div><video data-src="https://media.example/master.mpd"></video>');
    if(idx===2||idx===16) return response(url,'text/html',
      '<div>player</div><video data-src="https://media.example/opaque-'+idx+'"></video>');
    return response(url,'text/html','<div>not ready</div>');
+  }
+  if(url==='https://media.example/master.m3u8')return response(url,
+   'application/vnd.apple.mpegurl','#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2000000\nchild.m3u8\n');
+  if(url==='https://media.example/child.m3u8')return response(url,
+   'application/vnd.apple.mpegurl','#EXTM3U\n#EXT-X-TARGETDURATION:5\n#EXTINF:5,\nsegment.ts\n');
+  if(url==='https://media.example/segment.ts'){
+   if(mode==='hls-410')return response(url,'text/plain','gone',410);
+   const payload=new Uint8Array(377);payload[0]=71;payload[188]=71;payload[376]=71;
+   return response(url,'video/mp2t',payload,206);
+  }
+  if(url==='https://media.example/master.mpd')return response(url,
+   'application/dash+xml','<MPD><Period><Representation id="v1"/>'+
+   '<SegmentTemplate initialization="init-$RepresentationID$.mp4" '+
+   'media="seg-$Number$.m4s" startNumber="1" /></Period></MPD>');
+  if(url==='https://media.example/init-v1.mp4'){
+   const payload=new Uint8Array(32);payload.set([102,116,121,112],4);
+   return response(url,'video/mp4',payload,206);
+  }
+  if(url==='https://media.example/seg-1.m4s'){
+   if(mode==='dash-410')return response(url,'text/plain','gone',410);
+   const payload=new Uint8Array(32);payload.set([109,111,111,102],4);
+   return response(url,'video/mp4',payload,206);
   }
   if(url==='https://media.example/existing')return response(url,'video/mp4','',206);
   if(url.startsWith('https://media.example/opaque-'))return response(url,'video/mp4','',206);
@@ -123,7 +171,8 @@ with tempfile.TemporaryDirectory() as folder:
     source_path.write_text(generated, encoding="utf-8")
     runner_path.write_text(runner, encoding="utf-8")
     results = {}
-    for mode in ("positive", "blocked-root", "unrelated-script", "no-imdb", "fake-extension"):
+    for mode in ("positive", "blocked-root", "unrelated-script", "no-imdb", "fake-extension",
+                 "hls-ok", "hls-410", "dash-ok", "dash-410"):
         run = subprocess.run(
             ["node", str(runner_path), str(source_path), mode],
             cwd=ROOT, text=True, capture_output=True, timeout=60,
@@ -152,6 +201,15 @@ with tempfile.TemporaryDirectory() as folder:
     assert len(results["fake-extension"]["rows"]) == 1, results["fake-extension"]
     assert results["fake-extension"]["rows"][0]["name"] == "Current Reader Fixture - Russian"
     assert not any(row["url"].endswith("false.m3u8") for row in results["fake-extension"]["rows"])
+    for kind in ("hls", "dash"):
+        ok, denied = results[kind + "-ok"], results[kind + "-410"]
+        assert len(ok["rows"]) == 2, (kind, ok)
+        assert any(row["url"].endswith("master.m3u8" if kind == "hls" else "master.mpd")
+                   for row in ok["rows"]), (kind, ok)
+        assert ok["events"].get("source_owned_named_reader_manifest_segment_verified") == 1, (kind, ok)
+        assert len(denied["rows"]) == 1, (kind, denied)
+        assert denied["rows"][0]["name"] == "Current Reader Fixture - Russian", (kind, denied)
+        assert denied["events"].get("source_owned_named_reader_manifest_segment_unverified") == 1, (kind, denied)
 
     # The previously successful native result used to return before the
     # source-owned 18-reader fanout ran at all. The new Brain must retain it
@@ -182,4 +240,5 @@ print("FIELD_BRAIN_NAMED_SOURCE_FANOUT declared=18 executed=18 "
       "terminal_mime_proven=2 imdb_scoped=true no_imdb_skipped=2 "
       "foreign_scripts_blocked=true challenge_blocked=true "
        "native_plus_named=3 native_preserved=true "
+       "segment_verified_hls_dash_mock=true manifest_410_rejected=true "
       "remote_js_executed=false live_media=false native_playback=false publication=false")

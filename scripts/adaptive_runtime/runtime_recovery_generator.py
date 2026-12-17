@@ -523,6 +523,91 @@ function sourceOwnedNamedReaderRows(code,q){
 /* A template, player iframe, .mp4 filename and 200 HTML are not proof.
    Every named-reader success needs a SECOND real media-response observation.
    Probe only 16 KiB, retaining no body, signed URL or cookie in memory. */
+/* A source-owned MIME playlist is not a playable media terminal until
+   an actual bounded child segment prefix has been fetched. */
+async function namedReaderBytes(target,referer){
+ if(!target||bad(target))return null;
+ var abort=new AbortController(),timer=setTimeout(function(){try{abort.abort()}catch(_){}},c.timeoutMs);
+ try{
+  var headers=Object.assign({Range:"bytes=0-16383",Accept:"application/vnd.apple.mpegurl,application/dash+xml,video/*,application/octet-stream,*/*"},
+   hdr(referer,target)),r=await g.fetch(target,{method:"GET",redirect:"follow",headers:headers,signal:abort.signal});
+  if(!r||!r.ok||bad(s(r.url||target)))return null;
+  var type=r.headers&&typeof r.headers.get==="function"?s(r.headers.get("content-type")):"";
+  if(/text\/html|application\/(?:json|javascript)/i.test(type))return null;
+  return{url:s(r.url||target),type:type,bytes:await prefixBytes(r,abort)};
+ }catch(_e){return null}
+ finally{clearTimeout(timer);try{abort.abort()}catch(_e){}}
+}
+function namedReaderSegmentBytes(bytes){
+ if(!bytes||bytes.length<12)return false;
+ var tag=String.fromCharCode(bytes[4],bytes[5],bytes[6],bytes[7]);
+ if(/^(?:ftyp|moof|moov|styp|mdat)$/.test(tag))return true;
+ if(bytes.length>=377&&bytes[0]===71&&bytes[188]===71&&bytes[376]===71)return true;
+ return /^(?:mp4-signature|ebml-signature|ogg-signature)$/.test(binaryProof(bytes));
+}
+function namedReaderSourceText(bytes){
+ var out="";if(!bytes)return out;
+ for(var i=0;i<bytes.length&&i<16384;i++)out+=String.fromCharCode(bytes[i]);
+ return out;
+}
+function namedReaderManifestAttr(tag,name){
+ var escaped=name.replace(/[^A-Za-z0-9_-]/g,""),m=s(tag).match(new RegExp("\\b"+escaped+"\\s*=\\s*([\"'])([^\"']{1,1000})\\1","i"));
+ return m?s(m[2]):"";
+}
+function namedReaderManifestUrl(raw,base){
+ raw=s(raw).replace(/&amp;/gi,"&");if(!raw||raw.length>1000||raw.indexOf("$")>=0)return"";
+ var target=abs(raw,base);return target&&!bad(target)?target:"";
+}
+async function namedReaderManifestProof(mediaUrl,referer,type,firstBytes){
+ var initial=namedReaderSourceText(firstBytes);
+ if(/(?:mpegurl|\.m3u8?(?:[?#]|$))/i.test(type+" "+mediaUrl)){
+  var text=initial,url=mediaUrl;
+  for(var hop=0;hop<3;hop++){
+   if(!/^\s*#EXTM3U/i.test(text))return"";
+   var lines=text.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean),next="";
+   for(var i=0;i<lines.length;i++)if(/^#EXT-X-STREAM-INF:/i.test(lines[i])){
+    for(var j=i+1;j<lines.length;j++)if(lines[j][0]!=="#"){next=lines[j];break}
+    if(next)break;
+   }
+   if(next){
+    var childUrl=namedReaderManifestUrl(next,url);
+    if(!childUrl)return"";
+    var child=await namedReaderBytes(childUrl,referer);if(!child)return"";
+    url=child.url;text=namedReaderSourceText(child.bytes);continue;
+   }
+   var media="";
+   for(var k=0;k<lines.length;k++)if(/^#EXTINF:/i.test(lines[k])){
+    for(var m=k+1;m<lines.length;m++)if(lines[m][0]!=="#"){media=lines[m];break}
+    if(media)break;
+   }
+   if(!media)return"";
+   var segmentUrl=namedReaderManifestUrl(media,url);if(!segmentUrl)return"";
+   var segment=await namedReaderBytes(segmentUrl,referer);
+   return segment&&namedReaderSegmentBytes(segment.bytes)?"hls-segment-prefix":"";
+  }
+  return"";
+ }
+ if(/(?:dash\+xml|\.mpd(?:[?#]|$))/i.test(type+" "+mediaUrl)){
+  if(!/(?:<MPD[\s>]|<\?xml[\s\S]{0,500}<MPD[\s>])/i.test(initial))return"";
+  var template=(initial.match(/<SegmentTemplate\b[^>]{0,2000}>/i)||[])[0]||"",
+      representation=(initial.match(/<Representation\b[^>]{0,2000}>/i)||[])[0]||"";
+  if(!template)return"";
+  var init=namedReaderManifestAttr(template,"initialization"),media=namedReaderManifestAttr(template,"media"),
+      repId=namedReaderManifestAttr(representation,"id");
+  if(!init||!media)return"";
+  var num=Number(namedReaderManifestAttr(template,"startNumber")||1),time=(initial.match(/<S\b[^>]*\bt="(\d{1,15})"/)||[])[1]||"0";
+  if(!Number.isSafeInteger(num)||num<0)return"";
+  function expand(value){
+   var v=value.replace(/\$RepresentationID\$/g,repId).replace(/\$Number(?:%0(\d+)d)?\$/g,function(_match,width){return width?String(num).padStart(Math.min(10,Number(width)),"0"):String(num)}).replace(/\$Time\$/g,time);
+   return namedReaderManifestUrl(v,mediaUrl);
+  }
+  var initUrl=expand(init),mediaSegment=expand(media);
+  if(!initUrl||!mediaSegment)return"";
+  var initResponse=await namedReaderBytes(initUrl,referer),mediaResponse=await namedReaderBytes(mediaSegment,referer);
+  return initResponse&&mediaResponse&&namedReaderSegmentBytes(initResponse.bytes)&&namedReaderSegmentBytes(mediaResponse.bytes)?"dash-segment-prefix":"";
+ }
+ return"";
+}
 async function verifyNamedReaderTerminal(row){
  var u=s(row&&row.url),ref=s(row&&row.referer)||c.baseUrl+"/";
  if(!u||bad(u))return null;
@@ -535,6 +620,16 @@ async function verifyNamedReaderTerminal(row){
   var resultUrl=s(response.url||u),type=response.headers&&typeof response.headers.get==="function"?s(response.headers.get("content-type")):"";
   var disposition=response.headers&&typeof response.headers.get==="function"?s(response.headers.get("content-disposition")):"";
   if(bad(resultUrl)||/(?:text\/html|application\/(?:json|javascript))/i.test(type))return null;
+  /* HLS/DASH MIME alone cannot prove a reachable segment. Require a real
+     segment prefix only on Brain-generated candidate readers; native rows
+     remain untouched. */
+  if(/(?:mpegurl|dash\+xml|\.m3u8?(?:[?#]|$)|\.mpd(?:[?#]|$))/i.test(type+" "+resultUrl)){
+   var manifestBytes=await prefixBytes(response,abort);
+   var terminal=await namedReaderManifestProof(resultUrl,ref,type,manifestBytes);
+   if(!terminal){brainCausal("source_owned_named_reader_manifest_segment_unverified");return null}
+   brainCausal("source_owned_named_reader_manifest_segment_verified");
+   return{url:resultUrl,referer:ref,direct:true,proof:terminal};
+  }
   if(mediaType(type))return{url:resultUrl,referer:ref,direct:true,proof:"observed-media-mime"};
   if(mediaDisposition(disposition))return{url:resultUrl,referer:ref,direct:true,proof:"observed-media-disposition"};
   var bytes=await prefixBytes(response,abort),signature=binaryProof(bytes);
