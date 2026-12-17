@@ -60,7 +60,8 @@ assert "const crawled = await _crawlDirectMedia(" in text
 assert text.index("const runtime = await _resolveRuntimeApi(") < text.index("const crawled = await _crawlDirectMedia(")
 assert '(!meta.title && !meta.tmdbId)' in text
 assert 'tmdbId: String(tmdbId || "")' in text
-assert "requests < 10" in text
+assert "requests < requestBudget" in text
+assert "Math.min(32, Math.max(12, queue.length + 8))" in text
 assert "requests < 7" not in text
 # Query-parameter mining is intentionally bounded; only deprecated observedUrls fan-out is forbidden.
 assert "function _detailGuesses" not in text
