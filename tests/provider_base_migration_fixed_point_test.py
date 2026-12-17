@@ -31,8 +31,46 @@ def git_surface() -> tuple[str, str]:
     return diff, untracked
 
 
+def check_form_handoff_compatibility() -> None:
+    from upgrade_provider_player_form_handoff_v18_8 import validate
+
+    current = (ROOT / "scripts" / "provider_base_store.py").read_text(encoding="utf-8")
+    marker = "NIAKVIO_PROVIDER_MEDIA_MIME_BEFORE_URL_V33"
+    narrow = "const postDirect = postUrls.filter(_crawlMediaFileUrl);"
+    broad = "const postDirect = postUrls.filter(_directMedia);"
+    structured = "streams.push(..._spv26ExplicitMediaRows(postDecoded, postUrl, postUrl));"
+    output = "streams.push(..._streams(postDirect, postUrl));"
+    for token in (marker, narrow, structured, output):
+        assert current.count(token) == 1, token
+    validate(current)
+    validate(current.replace(marker, "HISTORICAL_FORM_HANDOFF_FIXTURE").replace(narrow, broad))
+    for label, bad in (
+        ("V33 broad filter", current.replace(narrow, broad)),
+        ("V33 missing filter", current.replace(narrow, "")),
+        ("V33 missing structured evidence", current.replace(structured, "")),
+        ("V33 missing output", current.replace(output, "")),
+        ("V33 missing helper", current.replace("function _crawlMediaFileUrl(url)", "function _missingPredicate(url)")),
+        ("V33 duplicate marker", current.replace(marker, marker + " " + marker)),
+    ):
+        try:
+            validate(bad)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError(f"V18.8 migration accepted {label}")
+    print("FAST_V18_8_V33_COMPATIBILITY_OK positive=2 negative=6")
+
+
 before = git_surface()
 prepare_runtime()
+check_form_handoff_compatibility()
+# The Fast runner calls this legacy migration chain, whereas normal
+# materialization does not. A green materialization gate alone cannot
+# establish that the actual Fast preparation path is executable.
+subprocess.run(
+    [sys.executable, str(ROOT / "scripts" / "upgrade_provider_search_detail_bridge_v17.py")],
+    cwd=ROOT, check=True,
+)
 after = git_surface()
 
 assert after == before, (

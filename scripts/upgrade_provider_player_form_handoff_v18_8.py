@@ -174,11 +174,31 @@ def validate(text: str | None = None) -> None:
         'method: "POST"',
         '"Content-Type": "application/x-www-form-urlencoded"',
         "const postDecoded = _spv186UnpackPackedPlayer(postText);",
-        "const postDirect = postUrls.filter(_directMedia);",
         "_spv188DecodeAttr(quoted[2])",
     ):
         if needle not in value:
             raise AssertionError(f"V18.8 missing {needle}")
+    # V33 deliberately narrowed URL-only media recognition. Keep historical
+    # compatibility, but never accept the older broad filter on a V33 base.
+    v33 = "NIAKVIO_PROVIDER_MEDIA_MIME_BEFORE_URL_V33"
+    start = "if (postResponse && postResponse.ok) {"
+    end = "for (const variant of _spv187PlayerRouteVariants(responseUrl))"
+    if value.count(start) != 1 or value.count(end) != 1:
+        raise AssertionError("V18.8 missing unique POST handoff boundary")
+    post = value.split(start, 1)[1].split(end, 1)[0]
+    legacy = "const postDirect = postUrls.filter(_directMedia);"
+    current = "const postDirect = postUrls.filter(_crawlMediaFileUrl);"
+    if v33 in value:
+        if value.count(v33) != 1 or legacy in post or current not in post:
+            raise AssertionError("V18.8 V33 narrowed POST media filter missing")
+        if "streams.push(..._spv26ExplicitMediaRows(postDecoded, postUrl, postUrl));" not in post:
+            raise AssertionError("V18.8 V33 structured POST media evidence missing")
+        if "function _crawlMediaFileUrl(url)" not in value:
+            raise AssertionError("V18.8 V33 media file predicate missing")
+    elif legacy not in post:
+        raise AssertionError("V18.8 legacy POST media filter missing")
+    if "streams.push(..._streams(postDirect, postUrl));" not in post:
+        raise AssertionError("V18.8 POST media output missing")
     section = value.split("/* NIAKVIO_PROVIDER_PLAYER_FORM_HANDOFF_V18_8 */", 1)[1].split(
         "async function _crawlDirectMedia", 1
     )[0].casefold()
