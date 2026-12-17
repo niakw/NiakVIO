@@ -237,6 +237,10 @@ function extractResponseVariantHints(value, options = {}) {
   // Context in an unrelated nearby description is not sufficient.
   const absolute = /https?:\\?\/\\?\/[^\s"'<>\\]{4,1600}/gi;
   while ((match = absolute.exec(text)) !== null && urls.size < 64) {
+    // A JS template ending at `"https://reader/embed/movie/".concat(tmdb)`
+    // is not a runnable URL. Only source-owned template enumeration may
+    // account for it; the ordinary URL count must stay at zero.
+    if (/^["']\.concat\s*\(/.test(text.slice(absolute.lastIndex, absolute.lastIndex + 24))) continue;
     const row = candidate(match[0], base, false);
     if (row) urls.set(row.key, row.host);
   }
