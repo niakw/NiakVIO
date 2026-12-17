@@ -94,11 +94,15 @@ const sandbox={
   if(url==='https://legacy.example/')return response(url,'text/html','<html>no readers</html>');
   if(/^https:\/\/reader\d+\.example\/embed\/(?:movie\/969681|imdb\/tt22084616)$/.test(url)){
    const idx=+(url.match(/reader(\d+)\.example/)||[])[1];
+   if(idx===2&&mode==='fake-extension')return response(url,'text/html',
+     '<a href="https://media.example/false.m3u8">not a stream</a>');
    if(idx===2||idx===16) return response(url,'text/html',
      '<div>player</div><video data-src="https://media.example/opaque-'+idx+'"></video>');
    return response(url,'text/html','<div>not ready</div>');
   }
   if(url.startsWith('https://media.example/opaque-'))return response(url,'video/mp4','',206);
+  if(url==='https://media.example/false.m3u8')return response(url,'text/html',
+    '<html>fake media resource</html>');
   if(url.includes('evil.example'))throw Error('foreign script must never load');
   return response(url,'text/html','no source',404);
  }
@@ -118,7 +122,7 @@ with tempfile.TemporaryDirectory() as folder:
     source_path.write_text(generated, encoding="utf-8")
     runner_path.write_text(runner, encoding="utf-8")
     results = {}
-    for mode in ("positive", "blocked-root", "unrelated-script", "no-imdb"):
+    for mode in ("positive", "blocked-root", "unrelated-script", "no-imdb", "fake-extension"):
         run = subprocess.run(
             ["node", str(runner_path), str(source_path), mode],
             cwd=ROOT, text=True, capture_output=True, timeout=60,
@@ -144,6 +148,9 @@ with tempfile.TemporaryDirectory() as folder:
     assert all("reader16" not in url and "reader17" not in url
                for url in results["no-imdb"]["calls"]), results["no-imdb"]
     assert len(results["no-imdb"]["rows"]) == 1, results["no-imdb"]
+    assert len(results["fake-extension"]["rows"]) == 1, results["fake-extension"]
+    assert results["fake-extension"]["rows"][0]["name"] == "Current Reader Fixture - Russian"
+    assert not any(row["url"].endswith("false.m3u8") for row in results["fake-extension"]["rows"])
 print("FIELD_BRAIN_NAMED_SOURCE_FANOUT declared=18 executed=18 "
       "terminal_mime_proven=2 imdb_scoped=true no_imdb_skipped=2 "
       "foreign_scripts_blocked=true challenge_blocked=true "
