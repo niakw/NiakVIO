@@ -1277,6 +1277,27 @@ function installSettingsAccessors(settings) {
   }
 }
 
+// TestBench fixture metadata must enter Core's own authoritative TMDB cache.
+ // The Core intentionally clears the provisional global media context before
+ // every getStreams invocation. Seeding only __nuvioMediaContext therefore
+ // silently loses the title and produces an empty detail slug. This is a
+ // test-only replay seed; never count it as network or native media evidence.
+function seedTmdbReplayFixture(fixture, metadata, namespace) {
+  const id = String(fixture?.tmdbId ?? '').trim();
+  const declared = String(metadata?.__nuvioTmdbId ?? metadata?.id ?? '').trim();
+  const declaredNamespace = String(metadata?.__nuvioTmdbNamespace ?? '').trim();
+  const name = String(metadata?.title || metadata?.name
+    || metadata?.original_title || metadata?.original_name || '').trim();
+  if (!/^[1-9][0-9]*$/.test(id) || id !== declared
+      || declaredNamespace !== namespace || !name) return false;
+  const cache = globalThis.__nuvioTmdbMetadataCacheV1;
+  if (!cache || typeof cache !== 'object') return false;
+  const key = namespace + ':' + id;
+  if (Object.prototype.hasOwnProperty.call(cache, key)) return false;
+  cache[key] = { state: 'ok', metadata: { ...metadata } };
+  return true;
+}
+
 function providerObservationCount() {
   return networkObservations.filter((item) => !item.infrastructure).length;
 }
@@ -1462,6 +1483,8 @@ async function main() {
     // capture TMDB authority, but getStreams never sees the raw credential.
     clearVisibleTmdbCredentials();
   }
+  const fixtureTmdbReplaySeeded = Object.keys(fixtureMetadata).length > 0
+    && seedTmdbReplayFixture(fixture, fixtureMetadata, tmdbNamespace);
   const getStreams = findGetStreams(loaded);
   if (!getStreams) throw new Error('module does not export getStreams');
 
@@ -1532,6 +1555,7 @@ async function main() {
       locale: context.locale || 'en-US',
       platform: context.platform || 'android',
       browser_shims: true,
+      tmdb_fixture_cache_seeded: fixtureTmdbReplaySeeded,
       settings_profiles_tested: profileResults.length,
       selected_settings_profile: selectedProfile.name,
       selected_setting_keys: Object.keys(selectedProfile.settings),
