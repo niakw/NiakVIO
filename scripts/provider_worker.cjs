@@ -29,6 +29,11 @@ const Module = require('node:module');
 const networkObservations = [];
 let networkFetchBudget = null;
 const BRAIN_CAUSAL_EVENT_OWNERS = new Map([
+  // Current source-owned named reader fanout is independent of historical
+  // numbered servers and can never authorize a stream without media proof.
+  ['source_owned_named_reader_candidates', 'sourceOwnedNamedReaderRecovery'],
+  ['source_owned_named_reader_attempted', 'sourceOwnedNamedReaderRecovery'],
+  ['source_owned_named_reader_terminal', 'sourceOwnedNamedReaderRecovery'],
   ['external_script_candidates_found', 'externalPlayerScriptBootstrap'],
   ['external_script_candidates_empty', 'externalPlayerScriptBootstrap'],
   ['observed_reader_html_selected', 'observedReaderScriptReplay'],
