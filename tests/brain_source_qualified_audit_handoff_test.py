@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as td:
     path=Path(td)/"fresh.json"
     def select(data):
         path.write_text(json.dumps(data),encoding="utf-8")
-        return brain.live_source_proof_providers(path,source_sha=SHA,run_id=RUN)
+        return brain.live_source_proof_providers(path,run_id=RUN)
     assert select(receipt(base))=={"good"}
     # A true provider-origin 2xx can expose an unrecognized page/JSON source
     # shape even with no generalized routes. Brain must be able to discover it.
@@ -43,11 +43,17 @@ with tempfile.TemporaryDirectory() as td:
     assert select(receipt({**base,"tasks":[{"serverSuccess":True,"providerRequestCount":0,"provenRouteCount":1}]}))==set()
     assert select(receipt({**base,"status":"transport-blocked"}))==set()
     path.write_text(json.dumps(receipt(base)),encoding="utf-8")
-    for changed in ({"executionSourceSha":"b"*40},{"executionRunId":"other"}):
-        data=receipt(base);data.update(changed);path.write_text(json.dumps(data),encoding="utf-8")
-        try: brain.live_source_proof_providers(path,source_sha=SHA,run_id=RUN)
-        except ValueError: pass
-        else: raise AssertionError("foreign source proof admitted")
+    # A provider JS or repository revision digest may change: it does not
+    # select an old JS or block the current provider from the Brain.
+    changed=receipt(base)
+    changed["executionSourceSha"]="b"*40
+    path.write_text(json.dumps(changed),encoding="utf-8")
+    assert brain.live_source_proof_providers(path,run_id=RUN)=={"good"}
+    changed["executionRunId"]="other"
+    path.write_text(json.dumps(changed),encoding="utf-8")
+    try: brain.live_source_proof_providers(path,run_id=RUN)
+    except ValueError: pass
+    else: raise AssertionError("foreign RUN source proof admitted")
     state={"repairQueue":[],"providers":[
         {"provider":"good","status":"CHAIN REACHED"},
         {"provider":"other","status":"NO PROOF"},
@@ -85,4 +91,4 @@ assert receipt_rows[0]["sourceProfileOnAttempt"] == "search_contract_inference_v
 assert receipt_rows[0]["parentSha256"] == "b" * 64, receipt_rows
 assert receipt_rows[0]["repairSha256"] == "c" * 64, receipt_rows
 
-print("BRAIN_SOURCE_QUALIFIED_AUDIT_HANDOFF_OK genuine source observed without reusable route admitted to sandbox; synthetic/WAF/stale SHA excluded; exact-attempt causal attribution retained; no media certified")
+print("BRAIN_SOURCE_QUALIFIED_AUDIT_HANDOFF_OK current_run_only=true current_js_only=true sha_selection=false WAF_and_synthetic_excluded=true causal_attribution_retained=true media_certified=false")

@@ -1133,7 +1133,7 @@ def current_dynamic_completeness_queue(
 
 
 def live_source_proof_providers(
-    path: Path, *, source_sha: str, run_id: str,
+    path: Path, *, run_id: str,
 ) -> set[str]:
     """Admit only same-execution provider HTTP route evidence to sandbox Brain.
 
@@ -1141,13 +1141,13 @@ def live_source_proof_providers(
     not authorize any repair. Each row must carry real provider-origin HTTP
     observations, not synthetic TMDB-only fetches. Mutation stays source-only.
     """
-    if not path.is_file() or not re.fullmatch(r"[a-f0-9]{40}", source_sha) or not re.fullmatch(r"[0-9]+", run_id):
-        raise ValueError("Brain requires an exact current source SHA, run ID and report")
+    if not path.is_file() or not re.fullmatch(r"[0-9]+", run_id):
+        raise ValueError("Brain requires a current-run source report")
     report = load(path, {})
     if not isinstance(report, dict):
         raise ValueError("Brain source proof report must be an object")
-    if report.get("executionSourceSha") != source_sha or str(report.get("executionRunId") or "") != run_id:
-        raise ValueError("Brain source proof report belongs to another run or SHA")
+    if str(report.get("executionRunId") or "") != run_id:
+        raise ValueError("Brain source proof report belongs to another run")
     rows = report.get("providers")
     if not isinstance(rows, list) or not 1 <= len(rows) <= 10 or int(report.get("providerCount") or 0) != len(rows):
         raise ValueError("Brain source proof report scope mismatch")
@@ -2840,13 +2840,12 @@ def main() -> int:
     if args.source_proof_report:
         source_qualified = live_source_proof_providers(
             args.source_proof_report if args.source_proof_report.is_absolute() else ROOT / args.source_proof_report,
-            source_sha=str(os.environ.get("GITHUB_SHA") or "").strip().casefold(),
             run_id=str(os.environ.get("GITHUB_RUN_ID") or "").strip(),
         )
         print(
             "FIELD_BRAIN_LIVE_SOURCE_ADMISSION "
             f"qualified={len(source_qualified)} ids={','.join(sorted(source_qualified)) or 'none'} "
-            "exact_sha=true same_run=true publication=false",
+            "current_provider_js=true same_run=true publication=false",
             flush=True,
         )
     selected, skipped_environment, rows = select_targets(
@@ -3043,8 +3042,9 @@ def main() -> int:
                 env["NUVIO_BRAIN_REPAIR_WAVE"] = str(wave)
                 env["NUVIO_BRAIN_EXPLORATION_CHAIN"] = "1"
                 # Fast source discovery and Deep often run different fixture sets.
-                # Preserve the SAME-RUN, source-SHA-bound HTTP route frontier for
-                # causal hypothesis selection; never treat it as playable media.
+                # Preserve current-run HTTP route evidence only as a strategy
+                # prior. Deep always repairs the current published JS, not the
+                # source version that produced a historical digest.
                 if args.source_proof_report and source_qualified:
                     source_path = args.source_proof_report
                     if not source_path.is_absolute():
@@ -3086,9 +3086,8 @@ def main() -> int:
                         "--output", str(output),
                         "--max-rounds", str(max_rounds_per_batch),
                     ]
-                    # Report provenance must travel as explicit, one-shot
-                    # command intent. Deep validates the exact source SHA/run
-                    # before allowing the planner to consume it.
+                    # Report provenance is explicit. Deep validates run scope,
+                    # not a SHA match against a previous provider version.
                     if args.source_proof_report and source_qualified:
                         deep_cmd.extend([
                             "--source-proof-report",

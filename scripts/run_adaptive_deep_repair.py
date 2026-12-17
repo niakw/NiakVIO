@@ -189,14 +189,14 @@ def main() -> int:
     original_config = HEALTH_CONFIG.read_bytes()
     original_argv = list(sys.argv)
     try:
-        # Bind the Fast/Deep route evidence explicitly, on the same SHA/run,
-        # before provider bytes can be mutated. Otherwise a lost environment
-        # variable silently degrades 2xx source hypotheses into generic Repair.
+        # Bind the Fast/Deep route evidence for the current run, without
+        # selecting a provider version by digest. Deep stages the latest
+        # published JS; the Fast report is a non-authoritative strategy prior.
         sys.argv[:], source_count = consume_explicit_source_report(sys.argv, os.environ)
         if source_count:
             print(
                 "FIELD_BRAIN_SOURCE_REPORT_ATTACHED "
-                f"providers={source_count} sha_bound=true run_bound=true "
+                f"providers={source_count} current_provider_js=true run_bound=true "
                 "media_authority=false publication=false",
                 flush=True,
             )

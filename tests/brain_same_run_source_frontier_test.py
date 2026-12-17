@@ -35,7 +35,7 @@ BASE = {
     "executionSourceSha": SHA, "executionRunId": RUN,
     "providerCount": 1, "providers": [{
         "providerId": PROVIDER, "status": "proven", "routes": ["/detail/private"],
-        "source": {"kind": "niakvio-native-current", "sha256": "b" * 64},
+        "source": {"kind": "niakvio-native-current"},
         "routeData": [ROUTE], "tasks": [TASK],
     }],
 }
@@ -50,12 +50,7 @@ def plan(frontier: dict, *, status: str = "no_streams", observations=None) -> di
             "metadata": {"supportedTypes": ["movie"]},
         },
         "result": {
-            "status": status, "sourceProofFrontier": {
-                **frontier,
-                "exactProviderArtifact": (
-                    frontier.get("sourceArtifactSha256") == "b" * 64
-                ),
-            },
+            "status": status, "sourceProofFrontier": frontier,
             "evidence": {"streams_playable": 0, "streams_returned": 0},
             "tests": [{
                 "fixture": {"category": "movie"}, "status": status,
@@ -78,11 +73,11 @@ def plan(frontier: dict, *, status: str = "no_streams", observations=None) -> di
 with tempfile.TemporaryDirectory() as td:
     path = Path(td) / "actual.json"
     path.write_text(json.dumps(BASE), encoding="utf-8")
-    good = load_frontiers(str(path), SHA, RUN)
+    good = load_frontiers(str(path), RUN)
     assert list(good) == [PROVIDER], good
     front = good[PROVIDER]
     assert front["roleCounts"] == {"detail": 1}, front
-    assert front["sourceArtifactSha256"] == "b" * 64, front
+    assert front["sourceScope"] == "current-provider-js", front
     assert front["roleMediaTypes"] == {"detail": ["movie"]}, front
     assert front["identityVerified"] is False
     assert front["mediaVerified"] is False
@@ -103,7 +98,6 @@ with tempfile.TemporaryDirectory() as td:
     ], clean
     assert consume_explicit_source_report(["deep.py"], {}) == (["deep.py"], 0)
     for bad_argv, bad_env in (
-        (deep_argv, {"GITHUB_SHA": "c" * 40, "GITHUB_RUN_ID": RUN}),
         (deep_argv, {"GITHUB_SHA": SHA, "GITHUB_RUN_ID": "99999999"}),
         (deep_argv, {"GITHUB_SHA": SHA, "GITHUB_RUN_ID": RUN,
                      "NUVIO_BRAIN_SOURCE_PROOF_REPORT": str(path) + ".other"}),
@@ -128,21 +122,22 @@ with tempfile.TemporaryDirectory() as td:
         correct = _planner_result_with_source_frontier(
             {"status": "no_streams"}, {"canonical_id": PROVIDER, "sha256": "b" * 64}
         )
-        assert correct["sourceProofFrontier"]["exactProviderArtifact"] is True, correct
         altered = _planner_result_with_source_frontier(
             {"status": "no_streams"}, {"canonical_id": PROVIDER, "sha256": "c" * 64}
         )
-        assert altered["sourceProofFrontier"]["exactProviderArtifact"] is False, altered
-    assert load_frontiers(str(path), "c" * 40, RUN) == {}
-    assert load_frontiers(str(path), SHA, "49931396803") == {}
+        assert correct["sourceProofFrontier"] == front, correct
+        assert altered["sourceProofFrontier"] == front, altered
+    # Current JS is the only repair parent. No source SHA is used by this
+    # pipeline; only the execution run and provider own the HTTP prior.
+    assert load_frontiers(str(path), RUN) == {PROVIDER: front}
+    assert load_frontiers(str(path), "49931396803") == {}
 
-    # Same GitHub execution with different provider source bytes must not
-    # claim exact-current-byte authority. Fast's pre-remat JS, historical LKG
-    # and Deep's post-remat candidate are different programs.
-    stale = dict(front, sourceArtifactSha256="c" * 64)
-    stale_plan = plan(stale)
-    assert stale_plan["sameRunSourceProfileSelected"] is False, stale_plan
-    assert stale_plan["allowedProfiles"][0] == "adaptive_runtime_recovery", stale_plan
+    # Fresh HTTP observations may guide a repair of the latest current JS
+    # without requiring its historical source digest to agree.
+    unpinned = dict(front, sourceScope="alternate-source-prior")
+    prior_plan = plan(unpinned)
+    assert prior_plan["sameRunSourceProfileSelected"] is True, prior_plan
+    assert prior_plan["allowedProfiles"][0] == "proven_route_terminal_traversal_v1", prior_plan
 
     detail_plan = plan(front)
     assert detail_plan["failureClass"] == "player_gap", detail_plan
@@ -155,7 +150,7 @@ with tempfile.TemporaryDirectory() as td:
     source["providers"][0]["routeData"][0]["role"] = "player"
     path.write_text(json.dumps(source), encoding="utf-8")
     load_frontiers.cache_clear()
-    player_front = load_frontiers(str(path), SHA, RUN)[PROVIDER]
+    player_front = load_frontiers(str(path), RUN)[PROVIDER]
     player_plan = plan(player_front)
     assert player_plan["failureClass"] == "media_extraction_gap", player_plan
     assert player_plan["observedPipelineStage"] == "player", player_plan
@@ -166,7 +161,7 @@ with tempfile.TemporaryDirectory() as td:
     source["providers"][0]["routeData"][0]["role"] = "search"
     path.write_text(json.dumps(source), encoding="utf-8")
     load_frontiers.cache_clear()
-    search_front = load_frontiers(str(path), SHA, RUN)[PROVIDER]
+    search_front = load_frontiers(str(path), RUN)[PROVIDER]
     search_plan = plan(search_front)
     assert search_plan["failureClass"] == "search_gap", search_plan
     assert search_plan["sameRunSourceProfileSelected"] is True, search_plan
@@ -175,7 +170,7 @@ with tempfile.TemporaryDirectory() as td:
     assert source_snap["sameRunSourceProfileSelected"] is True
     assert _same_run_source_first_profile({"sha256": "b" * 64}, source_snap) == "search_contract_inference_v1"
     bad = dict(source_snap, parentArtifactSha256="c" * 64)
-    assert _same_run_source_first_profile({"sha256": "b" * 64}, bad) == ""
+    assert _same_run_source_first_profile({"sha256": "b" * 64}, bad) == "search_contract_inference_v1"
     bad = dict(source_snap, sameRunSourceProfileSelected=False)
     assert _same_run_source_first_profile({"sha256": "b" * 64}, bad) == ""
     bad = dict(source_snap, allowedProfiles=["adaptive_runtime_recovery"])
@@ -238,12 +233,12 @@ with tempfile.TemporaryDirectory() as td:
     source["providers"][0]["tasks"][0]["error"] = "Cloudflare challenge"
     path.write_text(json.dumps(source), encoding="utf-8")
     load_frontiers.cache_clear()
-    assert load_frontiers(str(path), SHA, RUN) == {}
+    assert load_frontiers(str(path), RUN) == {}
 
     source["providers"][0]["tasks"][0]["error"] = None
     source["providers"][0]["providerId"] = "different"
     path.write_text(json.dumps(source), encoding="utf-8")
     load_frontiers.cache_clear()
-    assert set(load_frontiers(str(path), SHA, RUN)) == {"different"}
+    assert set(load_frontiers(str(path), RUN)) == {"different"}
 
-print("BRAIN_SAME_RUN_SOURCE_FRONTIER_OK role=detail/player/search source_sha_scoped=true provider_bytes_bound=true historical_lkg_excluded=true no_url_leak=true WAF_excluded=true no_content_identity_proof=true")
+print("BRAIN_SAME_RUN_SOURCE_FRONTIER_OK role=detail/player/search current_js_only=true sha_selection=false current_run_scoped=true no_url_leak=true WAF_excluded=true no_content_identity_proof=true")

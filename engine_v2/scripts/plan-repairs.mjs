@@ -2043,8 +2043,6 @@ function buildPlan(item) {
   const sourceObserved = asRecord(result.sourceProofFrontier);
   const fastSourceBound = (
     sourceObserved.sameRun === true
-    && sourceObserved.sourceShaBound === true
-    && sourceObserved.exactProviderArtifact === true
     && sourceObserved.providerResponseObserved === true
     && sourceObserved.publicationAuthority === false
     && sourceObserved.identityVerified === false
@@ -2793,8 +2791,6 @@ function deriveEvidence(candidate, result) {
   const sourceProofFrontier = asRecord(result.sourceProofFrontier);
   const sameRunRouteFrontier = (
     sourceProofFrontier.sameRun === true
-    && sourceProofFrontier.sourceShaBound === true
-    && sourceProofFrontier.exactProviderArtifact === true
     && sourceProofFrontier.providerResponseObserved === true
     && sourceProofFrontier.publicationAuthority === false
     && sourceProofFrontier.identityVerified === false

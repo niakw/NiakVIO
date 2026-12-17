@@ -14,7 +14,6 @@ from pathlib import Path
 import re
 from typing import Any, MutableMapping
 
-SHA = re.compile(r"^[0-9a-f]{40}$")
 RUN = re.compile(r"^[0-9]{8,20}$")
 IDENT = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 ROLES = {"search", "detail", "episode", "season", "player", "embed", "source", "api"}
@@ -28,9 +27,14 @@ def _safe_id(value: object) -> str:
 
 
 @lru_cache(maxsize=3)
-def load_frontiers(report_path: str, source_sha: str, run_id: str) -> dict[str, dict[str, Any]]:
-    """Fail closed on stale/different-scoped source observations."""
-    if not SHA.fullmatch(source_sha) or not RUN.fullmatch(run_id):
+def load_frontiers(report_path: str, run_id: str) -> dict[str, dict[str, Any]]:
+    """Use only the current run's source observations, not artifact digests.
+
+    The JS actually staged from the current catalogue is the repair target.
+    A historical source hash is never a reason to block a useful hypothesis.
+    Only the current execution's run identifier scopes this diagnostic prior.
+    """
+    if not RUN.fullmatch(run_id):
         return {}
     path = Path(report_path)
     try:
@@ -39,8 +43,7 @@ def load_frontiers(report_path: str, source_sha: str, run_id: str) -> dict[str, 
         report = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError):
         return {}
-    if not isinstance(report, dict) or report.get("executionSourceSha") != source_sha \
-            or str(report.get("executionRunId") or "") != run_id:
+    if not isinstance(report, dict) or str(report.get("executionRunId") or "") != run_id:
         return {}
     rows = report.get("providers")
     if not isinstance(rows, list) or not 1 <= len(rows) <= 10 \
@@ -94,18 +97,17 @@ def load_frontiers(report_path: str, source_sha: str, run_id: str) -> dict[str, 
             type(task.get("streamCount")) is int and task["streamCount"] > 0
             for task in good
         )
-        # Repo SHA pins the execution, not the individual provider JS bytes.
-        # Fast may run a source before materialization, or an upstream/LKG
-        # alternate, while Deep stages a different program under the same run.
-        # Preserve its digest so the Brain can refuse false same-byte authority.
+        # A current-run Fast response informs the Brain; it does not select
+        # an old source revision or assert anything about media identity.
         source = row.get("source") if isinstance(row.get("source"), dict) else {}
-        source_digest = str(source.get("sha256") or "").strip().casefold()
-        if not re.fullmatch(r"[a-f0-9]{64}", source_digest):
-            source_digest = ""
+        source_kind = str(source.get("kind") or "").strip().casefold()
+        source_scope = (
+            "current-provider-js" if source_kind == "niakvio-native-current"
+            else "alternate-source-prior" if source_kind else "unspecified-source-prior"
+        )
         frontiers[provider_id] = {
-            "sourceArtifactSha256": source_digest,
             "sameRun": True,
-            "sourceShaBound": True,
+            "sourceScope": source_scope,
             "providerResponseObserved": True,
             "roleCounts": roles,
             "roleMediaTypes": {key: sorted(value) for key, value in sorted(role_media_types.items())},
@@ -124,19 +126,18 @@ def frontier_for(provider: object) -> dict[str, Any]:
     if not path:
         return {}
     return load_frontiers(
-        path, str(os.environ.get("GITHUB_SHA") or "").strip().casefold(),
-        str(os.environ.get("GITHUB_RUN_ID") or "").strip(),
+        path, str(os.environ.get("GITHUB_RUN_ID") or "").strip(),
     ).get(_safe_id(provider), {})
 
 
 def consume_explicit_source_report(
     argv: list[str], env: MutableMapping[str, str],
 ) -> tuple[list[str], int]:
-    """Bind the authenticated Fast source report before Deep's generic CLI.
+    """Bind the current-run Fast report without pinning a prior JS version.
 
-    Subprocess environment inheritance is not sufficient proof that the
-    source→Deep control-plane handoff survived. The explicit flag is one-shot;
-    malformed, stale, foreign or missing reports fail BEFORE any mutation.
+    The explicit flag prevents a lost Fast→Deep handoff. A different run or
+    missing/ambiguous report still fails; a changed repository hash does not
+    exclude the latest current provider JS from experimentation.
     """
     flag = "--source-proof-report"
     if flag not in argv:
@@ -147,9 +148,8 @@ def consume_explicit_source_report(
     if index + 1 >= len(argv) or argv[index + 1].startswith("--"):
         raise ValueError("Deep source report path missing")
     path = Path(argv[index + 1]).resolve()
-    sha = str(env.get("GITHUB_SHA") or "").strip().casefold()
     run_id = str(env.get("GITHUB_RUN_ID") or "").strip()
-    frontiers = load_frontiers(str(path), sha, run_id)
+    frontiers = load_frontiers(str(path), run_id)
     if not frontiers:
         raise ValueError("Deep source report is missing, foreign, or has no provider evidence")
     inherited = str(env.get("NUVIO_BRAIN_SOURCE_PROOF_REPORT") or "").strip()

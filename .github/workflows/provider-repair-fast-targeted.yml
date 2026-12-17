@@ -258,13 +258,15 @@ jobs:
           PY
           echo "fresh=true" >> "$GITHUB_OUTPUT"
 
-      # Fast deliberately materializes candidate JS, manifests and DATA in
-      # its workspace. Deep must not call these unaccepted candidate bytes
-      # "published-exact-current-bytes" or attribute Fast HTTP routes to them.
-      - name: Restore exact published parents before Brain
+      # Fast changes its sandbox JS. Deep must start from the LAST CURRENT
+      # published provider JS, not an intermediate Fast-generated candidate.
+      # SHA equality is deliberately NOT a prerequisite for repair selection.
+      - name: Restore current published JS before Brain
         id: restored
         if: ${{ always() && steps.scoped.outputs.fresh == 'true' }}
         shell: bash
+        env:
+          BATCH_PROVIDERS: ${{ matrix.providers }}
         run: |
           set -euo pipefail
           git restore --source=HEAD --worktree -- \
@@ -273,40 +275,30 @@ jobs:
             automation/provider-v3-static-knowledge.json \
             providers/ scripts/ engine_v2/ tests/
           python - <<'PY'
-          import hashlib,json
+          import os,sys
           from pathlib import Path
-          manifest=json.loads(Path("manifest.json").read_text(encoding="utf-8"))
-          proof=json.loads(Path("automation/provider-repair-fast-targeted.json").read_text(encoding="utf-8"))
-          published={str(row.get("id") or "").casefold().replace("_","-"):row
-                     for row in manifest.get("scrapers") or [] if isinstance(row,dict)}
-          checked=0
-          mismatched=0
-          upstream=0
-          for row in proof.get("providers") or []:
-              source=row.get("source") if isinstance(row.get("source"),dict) else {}
-              if source.get("kind") != "niakvio-native-current":
-                  upstream+=1
-                  continue
-              provider=str(row.get("providerId") or "").casefold().replace("_","-")
-              entry=published.get(provider) or {}
+          sys.path.insert(0,"scripts")
+          from build_published_provider_stage import projection_rows
+          # Global and France are separate catalogues. The current provider
+          # can be France-only; normalize both manifests like stage_published.
+          current=projection_rows(Path("manifest.json"),Path("vf/manifest.json"))
+          root=Path("providers").resolve()
+          requested=set(os.environ["BATCH_PROVIDERS"].split())
+          for provider in requested:
+              entry=current.get(provider) or {}
               filename=str(entry.get("filename") or "")
-              if not filename.startswith("providers/") or ".." in Path(filename).parts:
-                  raise SystemExit("missing published parent: "+provider)
-              path=Path(filename)
-              digest=hashlib.sha256(path.read_bytes()).hexdigest()
-              if source.get("path") != filename or source.get("sha256") != digest:
-                  # Retain this as non-executable, alternate-source prior.
-                  # The Brain checks the exact candidate SHA independently.
-                  mismatched+=1
-                  continue
-              checked+=1
-          print(
-              "FIELD_BRAIN_EXACT_PUBLISHED_PARENT_RESTORED "
-              f"native_source_sha_matched={checked} native_source_mismatched={mismatched} "
-              f"other_source_observations={upstream} "
-              "manifest_restored=true overrides_restored=true candidate_publication=false",
-              flush=True,
-          )
+              if not filename.startswith("providers/"):
+                  raise SystemExit("missing current provider JS: "+provider)
+              path=Path(filename).resolve()
+              try:
+                  path.relative_to(root)
+              except ValueError:
+                  raise SystemExit("invalid provider JS path: "+provider)
+              if not path.is_file():
+                  raise SystemExit("current provider JS unavailable: "+provider)
+          print("FIELD_BRAIN_CURRENT_JS_RESTORED "
+                f"providers={len(requested)} latest_catalogue=true "
+                "sha_selection=false publication=false",flush=True)
           PY
 
       # A proved route is admission to Brain experimentation only.

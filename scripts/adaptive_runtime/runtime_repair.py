@@ -1273,14 +1273,13 @@ def _peer_recipe_min_variant(failure_class: str) -> int:
 
 
 def _same_run_source_first_profile(candidate: dict[str, Any], brain_plan: dict[str, Any]) -> str:
-    """Honor only the Brain's source-first selection on exact published bytes.
+    """Honor Brain's causal strategy on the current published JS.
 
-    A provider 2xx is a strategy prior, never identity or playable media proof.
+    File digests are retained for integrity/diagnostics, not to choose which
+    provider version to repair. HTTP 2xx never proves playable media.
     """
     profile = str(brain_plan.get("sameRunSourceProfile") or "").strip().casefold()
     allowed = brain_plan.get("allowedProfiles")
-    parent_sha = str(brain_plan.get("parentArtifactSha256") or "").strip().casefold()
-    current_sha = str(candidate.get("sha256") or "").strip().casefold()
     failure = str(brain_plan.get("failureClass") or "").strip().casefold()
     expected = {
         "search_gap": "search_contract_inference_v1",
@@ -1301,8 +1300,6 @@ def _same_run_source_first_profile(candidate: dict[str, Any], brain_plan: dict[s
         and isinstance(allowed, list)
         and bool(allowed) and allowed[0] == profile
         and profile and profile == expected and _is_causal_strategy_profile(profile)
-        and re.fullmatch(r"[a-f0-9]{64}", current_sha)
-        and parent_sha == current_sha
     ):
         return profile
     return ""

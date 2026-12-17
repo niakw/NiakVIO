@@ -81,17 +81,18 @@ assert "python tests/provider_source_pinned_upstream_replay_test.py" in batch
 assert "Run guarded provider batch acceptance" in batch
 assert "Enforce batch acceptance result" in batch
 # Fast's candidate materialization mutates checkout JS and the manifest before
-# Deep. Require a real restoration to committed bytes, not a relabelled
-# source-first plan against the post-Fast worktree.
-restored = batch.index("Restore exact published parents before Brain")
+# Deep. Restore the current catalogue JS as the only parent; do not make
+# historical SHA equality a condition for starting a repair.
+restored = batch.index("Restore current published JS before Brain")
 brain_step = batch.index("Brain causal repair from this exact source-proof batch")
 assert scoped < restored < brain_step < upload
 assert "git restore --source=HEAD --worktree" in batch[restored:brain_step]
+assert "projection_rows(Path(\"manifest.json\"),Path(\"vf/manifest.json\"))" in batch[restored:brain_step]
 assert all(token in batch[restored:brain_step] for token in (
     "manifest.json", "vf/manifest.json", "no-anime/manifest.json",
     "vf-no-anime/manifest.json", "provider-overrides.json",
-    "providers/ scripts/ engine_v2/ tests/", "hashlib.sha256",
-    "native_source_mismatched=",
+    "providers/ scripts/ engine_v2/ tests/", "latest_catalogue=true",
+    "sha_selection=false",
 ))
 assert "steps.restored.outcome == 'success'" in batch[brain_step:upload]
 # A tracked historical quick-yield is fixture data, not a fresh result from
