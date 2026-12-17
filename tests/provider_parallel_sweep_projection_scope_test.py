@@ -77,7 +77,14 @@ assert "Create non-authoritative failure receipt if no current proof" in batch
 assert "currentExecutedProofAvailable\":False" in batch
 assert "providerRepairCertified\":False" in batch
 assert "publicationAuthority\":False" in batch
-assert "python tests/provider_source_pinned_upstream_replay_test.py" in batch
+shared_end = batch.index("  prove-wave:")
+for contract in ("provider_route_proof_lkg_test.py", "provider_repair_learn_handoff_v1_test.py", "provider_source_pinned_upstream_replay_test.py", "provider_yield_identity_diagnostics_v21_test.py",):
+    invocation = "python tests/" + contract
+    assert batch.count(invocation) == 1, contract
+    assert invocation in batch[:shared_end], contract
+assert "if: github.event_name == 'workflow_dispatch'" in batch[shared_end:reset]
+assert "needs: [plan, prove-wave]" in batch
+assert batch.count("python scripts/provider_parallel_sweep_plan_v1.py --mode audit --limit 44 --batch-size 5") == 1
 assert "Run guarded provider batch acceptance" in batch
 assert "Enforce batch acceptance result" in batch
 # Fast's candidate materialization mutates checkout JS and the manifest before
