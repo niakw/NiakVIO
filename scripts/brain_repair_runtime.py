@@ -2241,6 +2241,13 @@ def _plan_snapshot(plan: dict[str, Any]) -> dict[str, Any]:
         "capabilityStrategy": str(plan.get("capabilityStrategy") or ""),
         "action": str(plan.get("action") or ""),
         "allowedProfiles": [str(value) for value in plan.get("allowedProfiles") or [] if str(value)],
+        # Bridge the source-first HTTP hypothesis selected by Node into the
+        # exact-byte generator; this alone grants no proof or publication.
+        "sameRunSourceProfileSelected": plan.get("sameRunSourceProfileSelected") is True,
+        "sameRunSourceProfile": (
+            str(plan.get("sameRunSourceProfile") or "").strip().casefold()
+            if plan.get("sameRunSourceProfileSelected") is True else ""
+        ),
         "historicalStrategyProfile": str(plan.get("historicalStrategyProfile") or ""),
         "historicalStrategyCase": str(plan.get("historicalStrategyCase") or ""),
         # These fields are executable planner intent, not presentation metadata.

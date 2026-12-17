@@ -2062,9 +2062,21 @@ function buildPlan(item) {
       : canonicalFailureClass(evidence.failureClass) === "player_gap"
         && (finiteNumber(sourceRouteCounts.detail, 0) > 0
           || finiteNumber(sourceRouteCounts.source, 0) > 0
-          || finiteNumber(sourceRouteCounts.embed, 0) > 0)
+          || finiteNumber(sourceRouteCounts.embed, 0) > 0
+          || finiteNumber(sourceRouteCounts.api, 0) > 0
+          || finiteNumber(sourceRouteCounts.episode, 0) > 0)
         ? "proven_route_terminal_traversal_v1"
-        : ""
+        : canonicalFailureClass(evidence.failureClass) === "search_gap"
+          && finiteNumber(sourceRouteCounts.search, 0) > 0
+          ? "search_contract_inference_v1"
+          : canonicalFailureClass(evidence.failureClass) === "chain_terminal_gap"
+            && (finiteNumber(sourceRouteCounts.detail, 0) > 0
+              || finiteNumber(sourceRouteCounts.player, 0) > 0
+              || finiteNumber(sourceRouteCounts.source, 0) > 0
+              || finiteNumber(sourceRouteCounts.episode, 0) > 0
+              || finiteNumber(sourceRouteCounts.api, 0) > 0)
+            ? "chain_terminal_extractor_v1"
+            : ""
     : "";
   const firstSourceProfile = directSourceProfile && !negativeMemory.some((row) => (
     stringValue(row.providerId).toLowerCase() === providerId
@@ -2132,6 +2144,13 @@ function buildPlan(item) {
     { ...plan, action: effectiveAction, hypotheses: effectiveHypotheses },
     executionRepairTarget,
   );
+  // A fresh source-first causal choice must reach the FIRST executable
+  // profile, not be displaced by a historical transferred hypothesis.
+  if (firstSourceProfile && allowedProfiles.includes(firstSourceProfile)) {
+    allowedProfiles = [firstSourceProfile, ...allowedProfiles.filter(
+      (profile) => profile !== firstSourceProfile,
+    )];
+  }
   const staticProfile = "html_class_token_exact_v1";
   const staticFingerprint = strategyImplementationFingerprint(staticProfile);
   // A real source-byte signature may prioritize a known generic parser Lego.

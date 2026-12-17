@@ -1272,6 +1272,40 @@ def _peer_recipe_min_variant(failure_class: str) -> int:
     return 2
 
 
+def _same_run_source_first_profile(candidate: dict[str, Any], brain_plan: dict[str, Any]) -> str:
+    """Honor only the Brain's source-first selection on exact published bytes.
+
+    A provider 2xx is a strategy prior, never identity or playable media proof.
+    """
+    profile = str(brain_plan.get("sameRunSourceProfile") or "").strip().casefold()
+    allowed = brain_plan.get("allowedProfiles")
+    parent_sha = str(brain_plan.get("parentArtifactSha256") or "").strip().casefold()
+    current_sha = str(candidate.get("sha256") or "").strip().casefold()
+    failure = str(brain_plan.get("failureClass") or "").strip().casefold()
+    expected = {
+        "search_gap": "search_contract_inference_v1",
+        "player_gap": "proven_route_terminal_traversal_v1",
+        "chain_terminal_gap": "chain_terminal_extractor_v1",
+        "media_extraction_gap": "player_media_extractor_v1",
+    }.get(failure, "")
+    if (
+        brain_plan.get("sameRunSourceProfileSelected") is True
+        and brain_plan.get("action") == "probe-targeted-repair"
+        and brain_plan.get("parentAuthority") == "published-exact-current-bytes"
+        and brain_plan.get("strategyEscalated") is not True
+        and brain_plan.get("llmAdvisorApplied") is not True
+        and brain_plan.get("forcePreferredSelected") is not True
+        and brain_plan.get("learningPreferredSelected") is not True
+        and isinstance(allowed, list)
+        and bool(allowed) and allowed[0] == profile
+        and profile and profile == expected and _is_causal_strategy_profile(profile)
+        and re.fullmatch(r"[a-f0-9]{64}", current_sha)
+        and parent_sha == current_sha
+    ):
+        return profile
+    return ""
+
+
 def _new_strategy_id(failure_class: str, variant: int, generation: int = 1) -> str:
     if int(variant) != 4:
         return ""
@@ -1560,6 +1594,7 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         limit=32,
     )
     historical_strategy_profile = str(brain_plan.get("historicalStrategyProfile") or "").strip()
+    source_first_strategy_profile = _same_run_source_first_profile(candidate, brain_plan)
     post_exhaustion_strategy_profile = str(
         brain_plan.get("postExhaustionStrategyProfile") or ""
     ).strip()
@@ -1590,8 +1625,11 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
     # hypothesis provenance only and must not shadow the planner's allowed
     # profile, otherwise matching sees one profile while generation builds
     # another and records a false profile_unavailable.
+    # Node's selected source-first experiment must be the same program Deep
+    # generates and executes. Non-selected historical hints cannot shadow it.
     new_strategy_id = (
-        post_exhaustion_strategy_profile
+        source_first_strategy_profile
+        or post_exhaustion_strategy_profile
         or llm_advisor_profile
         or historical_strategy_profile
         or _new_strategy_id(

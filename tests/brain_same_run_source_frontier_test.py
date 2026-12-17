@@ -13,6 +13,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from brain_source_frontier import frontier_for, load_frontiers  # noqa: E402
+from brain_repair_runtime import _plan_snapshot  # noqa: E402
+from adaptive_runtime.runtime_repair import _same_run_source_first_profile  # noqa: E402
 
 SHA = "a" * 40
 RUN = "49931396802"
@@ -114,7 +116,28 @@ with tempfile.TemporaryDirectory() as td:
     load_frontiers.cache_clear()
     search_front = load_frontiers(str(path), SHA, RUN)[PROVIDER]
     search_plan = plan(search_front)
-    assert search_plan["failureClass"] not in {"player_gap", "media_extraction_gap"}, search_plan
+    assert search_plan["failureClass"] == "search_gap", search_plan
+    assert search_plan["sameRunSourceProfileSelected"] is True, search_plan
+    assert search_plan["allowedProfiles"][0] == "search_contract_inference_v1", search_plan
+    source_snap = _plan_snapshot(search_plan)
+    assert source_snap["sameRunSourceProfileSelected"] is True
+    assert _same_run_source_first_profile({"sha256": "b" * 64}, source_snap) == "search_contract_inference_v1"
+    bad = dict(source_snap, parentArtifactSha256="c" * 64)
+    assert _same_run_source_first_profile({"sha256": "b" * 64}, bad) == ""
+    bad = dict(source_snap, sameRunSourceProfileSelected=False)
+    assert _same_run_source_first_profile({"sha256": "b" * 64}, bad) == ""
+    bad = dict(source_snap, allowedProfiles=["adaptive_runtime_recovery"])
+    assert _same_run_source_first_profile({"sha256": "b" * 64}, bad) == ""
+    bad = dict(source_snap, parentAuthority="sandbox-cross-wave-nonpublishable")
+    assert _same_run_source_first_profile({"sha256": "b" * 64}, bad) == ""
+    bad = dict(source_snap, failureClass="transport_blocked")
+    assert _same_run_source_first_profile({"sha256": "b" * 64}, bad) == ""
+    bad = dict(source_snap, strategyEscalated=True)
+    assert _same_run_source_first_profile({"sha256": "b" * 64}, bad) == ""
+    chain = dict(source_snap, failureClass="chain_terminal_gap",
+                 sameRunSourceProfile="chain_terminal_extractor_v1",
+                 allowedProfiles=["chain_terminal_extractor_v1"])
+    assert _same_run_source_first_profile({"sha256": "b" * 64}, chain) == "chain_terminal_extractor_v1"
 
     blocked = plan(player_front, observations=[{
         "stage": "search", "status": 403, "ok": False,
