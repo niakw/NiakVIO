@@ -140,5 +140,37 @@ for (const patch of [
 const older = run(movieMarkers,sourceCoordinate,movieFixture);
 assert.equal(Object.hasOwn(older.streams[0],'niakvioIdentityAuthority'),false);
 
+// The audited V5 hardener renames the V7 marker but keeps the source-owned
+// page verifier. Its identity provenance must survive the real worker for
+// movie and episodic lanes, and still require both markers.
+const readerStream = {
+  name:'source reader',title:'CorsFlix - Jujutsu Kaisen',
+  url:'https://media.example/opaque/master.m3u8',
+  niakvioIdentityAuthority:'source-owned-reader-page-tmdb-v1',
+  niakvioIdentityMediaType:'anime',niakvioIdentityTmdbId:'95479',
+  niakvioIdentitySeason:1,niakvioIdentityEpisode:1,
+  niakvioIdentitySourcePageMatched:true,niakvioPresentationOnly:true,
+};
+const readerV7='/* NUVIO_ADAPTIVE_RUNTIME_CORE_V7:0123456789ab */\nfunction sourceOwnedMoviePageIdentity(page,root,q,m){return null}';
+const readerV5='/* NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5:0123456789ab */\nfunction sourceOwnedMoviePageIdentity(page,root,q,m){return null}';
+for (const markers of [readerV7, readerV5]) {
+  const kept=run(markers,readerStream);
+  assert.equal(kept.streams.length,1);
+  for (const key of ['niakvioIdentityAuthority','niakvioIdentityMediaType','niakvioIdentityTmdbId',
+                     'niakvioIdentitySeason','niakvioIdentityEpisode','niakvioIdentitySourcePageMatched',
+                     'niakvioPresentationOnly']) {
+    assert.deepEqual(kept.streams[0][key],readerStream[key],key);
+  }
+}
+for (const markers of [
+  '',
+  '/* NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5:0123456789ab */',
+  'function sourceOwnedMoviePageIdentity(page,root,q,m){return null}',
+  '/* NUVIO_ADAPTIVE_RUNTIME_CORE_V7:0123456789ab */',
+]) {
+  const stripped=run(markers,readerStream);
+  assert.equal(Object.hasOwn(stripped.streams[0],'niakvioIdentityAuthority'),false,markers);
+}
+
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('provider worker managed identity provenance contract passed');

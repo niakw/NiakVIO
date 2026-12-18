@@ -1072,10 +1072,20 @@ function isNonMediaAssetHost(host) {
 }
 
 const MANAGED_IDENTITY_AUTHORITIES = Object.freeze({
-  // Generic Brain source-owned movie page ID proof, not terminal CDN labels.
+  // Generic Brain source-owned page ID proof, not terminal CDN labels.
+  // Published candidates pass through the audited V5 hardener, which renames
+  // the V7 marker while preserving the source-page verifier itself.
   'source-owned-reader-page-tmdb-v1': Object.freeze({
-    fix: 'NUVIO_ADAPTIVE_RUNTIME_CORE_V7:',
-    marker: 'function sourceOwnedMoviePageIdentity',
+    proofs: Object.freeze([
+      Object.freeze({
+        fix: 'NUVIO_ADAPTIVE_RUNTIME_CORE_V7:',
+        marker: 'function sourceOwnedMoviePageIdentity',
+      }),
+      Object.freeze({
+        fix: 'NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5:',
+        marker: 'function sourceOwnedMoviePageIdentity',
+      }),
+    ]),
   }),
   'tmdb-direct-route-v1': Object.freeze({
     fix: 'STARTFIX:PROVIDER.GENERIC.TICKETED_ENCRYPTED.API.V1',
