@@ -2486,6 +2486,32 @@ def sanitized_brain_attempts(report: dict[str, Any]) -> list[dict[str, Any]]:
                 if phase in {"rejected", "exploration_progress"}:
                     causal = raw.get("causal_exercise_observed")
                     diagnostic["causalExerciseObserved"] = causal if type(causal) is bool else None
+                if phase == "rejected":
+                    counts = raw.get("fixture_status_counts")
+                    if isinstance(counts, dict):
+                        diagnostic["fixtureStatusCounts"] = {
+                            str(key)[:40]: int(value) for key, value in counts.items()
+                            if isinstance(value, int) and 0 <= value <= 100000
+                        }
+                    errors = raw.get("error_summary")
+                    if isinstance(errors, list):
+                        safe_errors = []
+                        for item in errors[:8]:
+                            if not isinstance(item, dict):
+                                continue
+                            message = str(item.get("message") or "")
+                            message = re.sub(r"(?:https?|magnet|acestream|torrent):[^\s\"']+", "[endpoint]", message, flags=re.I)
+                            message = " ".join(message.split())[:300]
+                            safe_errors.append({
+                                "fixture": str(item.get("fixture") or "")[:120],
+                                "failureClass": str(item.get("failure_class") or "")[:80],
+                                "name": str(item.get("name") or "")[:120],
+                                "code": str(item.get("code") or "")[:120],
+                                "phase": str(item.get("phase") or "")[:120],
+                                "message": message,
+                            })
+                        if safe_errors:
+                            diagnostic["errorSummary"] = safe_errors
                 # Preserve the original diagnostic contract for ordinary
                 # attempts. Add source-first provenance ONLY when the exact
                 # generated child was explicitly selected by Brain.
