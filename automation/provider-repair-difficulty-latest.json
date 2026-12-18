@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "policy": "difficulty-estimate-only; never validation or mutation authority",
-  "sourceCensusRunId": "50385740381",
-  "sourceCensusSha": "6e09abd1c1febdbc1312ea3777f2dc4fc3a286a2",
-  "sourceBatchPlanRunId": "50385740381",
-  "sourceRankInputsSha256": "03a5cfb8feccbfc529cd9829d745ae0f300c77965597907ecb9713c93c9fc8a9",
+  "sourceCensusRunId": "50389026679",
+  "sourceCensusSha": "2061be2e984f0b649138ca863f3d48662f165b5e",
+  "sourceBatchPlanRunId": "50389026679",
+  "sourceRankInputsSha256": "4ed432b705c2e90d8dc64e98a98580b004a6293d04c6bfe0d8155b77d3b81bb8",
   "providerCount": 98,
   "testedThisRunCount": 82,
   "historicalFullOkCount": 1,
   "certifiedNewRepairCount": 0,
   "bandCounts": {
-    "facile": 7,
+    "facile": 8,
     "moyen": 12,
-    "difficile": 24,
+    "difficile": 23,
     "complexe/bloqué": 55
   },
   "quickQualificationCohort": [
@@ -20,6 +20,7 @@
     "hindmoviez",
     "kurage",
     "mugiwarastream",
+    "neko-sama",
     "purstream",
     "webflix",
     "french-manga",
@@ -34,7 +35,6 @@
     "primewire",
     "anime-sama",
     "corsflix",
-    "neko-sama",
     "anikototv",
     "papadustream",
     "shuttletv",
@@ -160,6 +160,29 @@
       "testedThisRun": true,
       "confidence": "moyenne",
       "historicalRepairObservations": 0,
+      "repairQueue": false,
+      "brainQueue": false,
+      "causalGroups": [],
+      "nextAction": "strict-playback-replay",
+      "solution": "Pin parent and candidate, rematerialize and test two different works, all lanes, episode identity, HLS/audio/language/quality, and actual Android TV decoding",
+      "additionalEvidence": {},
+      "certifiedNewRepair": false
+    },
+    {
+      "provider": "neko-sama",
+      "difficulty": 3,
+      "band": "facile",
+      "status": "PROOF REFRESH REQUIRED",
+      "dominantIssue": "provider_returned_streams",
+      "declaredLanes": [
+        "anime"
+      ],
+      "evidenceDepth": [
+        "anime=chain_reached"
+      ],
+      "testedThisRun": true,
+      "confidence": "moyenne",
+      "historicalRepairObservations": 3,
       "repairQueue": false,
       "brainQueue": false,
       "causalGroups": [],
@@ -715,31 +738,6 @@
       "certifiedNewRepair": false
     },
     {
-      "provider": "neko-sama",
-      "difficulty": 7,
-      "band": "difficile",
-      "status": "REGRESSION PROVIDER",
-      "dominantIssue": "provider_network_zero_result",
-      "declaredLanes": [
-        "anime"
-      ],
-      "evidenceDepth": [
-        "anime=lookup_only"
-      ],
-      "testedThisRun": true,
-      "confidence": "moyenne",
-      "historicalRepairObservations": 3,
-      "repairQueue": true,
-      "brainQueue": true,
-      "causalGroups": [
-        "harness-compatibility|mixed_embed_resolver|harness:source-pinned-ffmpeg-vs-census"
-      ],
-      "nextAction": "lookup-to-player",
-      "solution": "Trace search, detail, source and player by role-attributed deltas; mutate only when next stage is reached and replay exact bytes",
-      "additionalEvidence": {},
-      "certifiedNewRepair": false
-    },
-    {
       "provider": "neonflix",
       "difficulty": 7,
       "band": "difficile",
@@ -835,7 +833,7 @@
       ],
       "evidenceDepth": [
         "anime=chain_reached",
-        "movie=none",
+        "movie=chain_reached",
         "tv=chain_reached"
       ],
       "testedThisRun": true,
@@ -989,7 +987,7 @@
       "difficulty": 8,
       "band": "difficile",
       "status": "CHAIN REACHED",
-      "dominantIssue": "provider_waf_challenge×2, timeout",
+      "dominantIssue": "timeout×2, provider_waf_challenge",
       "declaredLanes": [
         "anime",
         "movie",
@@ -1006,7 +1004,7 @@
       "repairQueue": false,
       "brainQueue": true,
       "causalGroups": [
-        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain"
+        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain"
       ],
       "nextAction": "transport-differential",
       "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
@@ -1018,7 +1016,7 @@
       "difficulty": 8,
       "band": "difficile",
       "status": "CHAIN REACHED",
-      "dominantIssue": "provider_network_zero_result×2, timeout",
+      "dominantIssue": "timeout×2, provider_network_zero_result",
       "declaredLanes": [
         "anime",
         "movie",
@@ -1035,7 +1033,7 @@
       "repairQueue": false,
       "brainQueue": true,
       "causalGroups": [
-        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain"
+        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain"
       ],
       "nextAction": "player-continuation",
       "solution": "Use positive player response and sanitized HTTP shape as the causal anchor; generate a new Brain continuation Bloc only on evidence gain; reject repeated failed fingerprints",
@@ -2467,7 +2465,7 @@
       "difficulty": 10,
       "band": "complexe/bloqué",
       "status": "DISABLED",
-      "dominantIssue": "provider_network_http_error",
+      "dominantIssue": "provider_network_zero_result",
       "declaredLanes": [
         "anime"
       ],
@@ -2617,14 +2615,14 @@
       "difficulty": 10,
       "band": "complexe/bloqué",
       "status": "DISABLED",
-      "dominantIssue": "provider_network_http_error×2",
+      "dominantIssue": "provider_network_http_error, timeout",
       "declaredLanes": [
         "movie",
         "tv"
       ],
       "evidenceDepth": [
         "movie=lookup_only",
-        "tv=lookup_only"
+        "tv=none"
       ],
       "testedThisRun": true,
       "confidence": "moyenne",
