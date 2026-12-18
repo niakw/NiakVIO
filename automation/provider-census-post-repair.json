@@ -54,10 +54,10 @@
     "no_streams": 3
   },
   "debug_stage_counts": {
-    "provider_zero_before_provider_network": 3
+    "provider_network_zero_result": 3
   },
   "debug_stage_providers": {
-    "provider_zero_before_provider_network": [
+    "provider_network_zero_result": [
       "corsflix"
     ]
   },
@@ -66,14 +66,14 @@
       "provider_id": "corsflix",
       "provider_name": "🎬 CorsFlix",
       "semantic_type": "anime",
-      "fixture_title": "High School DxD",
+      "fixture_title": "Record of Ragnarok",
       "fixture": {
-        "slug": "high-school-dxd-2012-s01e01",
-        "tmdbId": "45950",
+        "slug": "record-of-ragnarok-2021-s01e01",
+        "tmdbId": "114868",
         "mediaType": "anime",
         "category": "anime",
-        "title": "High School DxD",
-        "year": 2012,
+        "title": "Record of Ragnarok",
+        "year": 2021,
         "season": 1,
         "episode": 1
       },
@@ -86,7 +86,7 @@
       "explored_player_hosts": [],
       "variant_fanout_state": "not-observed",
       "status": "no_streams",
-      "debug_stage": "provider_zero_before_provider_network",
+      "debug_stage": "provider_network_zero_result",
       "debug_model": {
         "strategy": "mixed_embed_resolver",
         "source_runtime_family": "catalogue-html-embed",
@@ -107,12 +107,12 @@
         "official_hub": null,
         "official_api": null
       },
-      "debug_fetch_count": 8,
-      "debug_provider_fetch_count": 0,
-      "debug_progress_stage": "none",
+      "debug_fetch_count": 14,
+      "debug_provider_fetch_count": 11,
+      "debug_progress_stage": "chain_reached",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/tv/45950?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/tv/114868?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -123,81 +123,978 @@
           "error": "TimeoutError"
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/45950?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/movie/114868?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
           "status": 0,
-          "duration_ms": 1800,
+          "duration_ms": 1799,
           "error": "TimeoutError"
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/45950?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://api.themoviedb.org/3/tv/114868?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/tv/114868?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "created_by",
+              "episode_run_time",
+              "first_air_date",
+              "genres",
+              "homepage",
+              "id",
+              "in_production",
+              "languages",
+              "last_air_date",
+              "last_episode_to_air",
+              "name",
+              "next_episode_to_air",
+              "networks",
+              "number_of_episodes"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 1015
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/45950?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv?s=Valkyrie+Apocalypse",
+          "response_url": "https://corsflix.gd/tv?s=Valkyrie+Apocalypse",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 534
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/45950?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/search?q=Valkyrie+Apocalypse",
+          "response_url": "https://corsflix.gd/search?q=Valkyrie+Apocalypse",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 177
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/45950?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv/search?q=Valkyrie+Apocalypse",
+          "response_url": "https://corsflix.gd/tv/search?q=Valkyrie+Apocalypse",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 179
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/45950?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv?s=%E7%B5%82%E6%9C%AB%E3%81%AE%E3%83%AF%E3%83%AB%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%AC",
+          "response_url": "https://corsflix.gd/tv?s=%E7%B5%82%E6%9C%AB%E3%81%AE%E3%83%AF%E3%83%AB%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%AC",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 180
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/45950?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/search?q=%E7%B5%82%E6%9C%AB%E3%81%AE%E3%83%AF%E3%83%AB%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%AC",
+          "response_url": "https://corsflix.gd/search?q=%E7%B5%82%E6%9C%AB%E3%81%AE%E3%83%AF%E3%83%AB%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%AC",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 180
+        },
+        {
+          "url": "https://corsflix.gd/tv/search?q=%E7%B5%82%E6%9C%AB%E3%81%AE%E3%83%AF%E3%83%AB%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%AC",
+          "response_url": "https://corsflix.gd/tv/search?q=%E7%B5%82%E6%9C%AB%E3%81%AE%E3%83%AF%E3%83%AB%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%AC",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 180
+        },
+        {
+          "url": "https://corsflix.gd/tv?s=Sh%C5%ABmatsu+no+Valkyrie",
+          "response_url": "https://corsflix.gd/tv?s=Sh%C5%ABmatsu+no+Valkyrie",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 297
+        },
+        {
+          "url": "https://corsflix.gd/search?q=Sh%C5%ABmatsu+no+Valkyrie",
+          "response_url": "https://corsflix.gd/search?q=Sh%C5%ABmatsu+no+Valkyrie",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 309
+        },
+        {
+          "url": "https://corsflix.gd/tv/search?q=Sh%C5%ABmatsu+no+Valkyrie",
+          "response_url": "https://corsflix.gd/tv/search?q=Sh%C5%ABmatsu+no+Valkyrie",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 176
+        },
+        {
+          "url": "https://corsflix.gd/tv?s=Valkyrie+Apocalypse",
+          "response_url": "https://corsflix.gd/tv?s=Valkyrie+Apocalypse",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 306
+        },
+        {
+          "url": "https://corsflix.gd/search?q=Valkyrie+Apocalypse",
+          "response_url": "https://corsflix.gd/search?q=Valkyrie+Apocalypse",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 175
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -210,66 +1107,37 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 64620,
+      "duration_ms": 21216,
       "sample_count": 4,
-      "fanout_fixture_title": "Record of Ragnarok",
+      "fanout_fixture_title": "High School DxD",
       "sample_titles": [
-        "Record of Ragnarok",
-        "KONOSUBA - God's blessing on this wonderful world!",
+        "High School DxD",
         "One-Punch Man",
-        "High School DxD"
+        "KONOSUBA - God's blessing on this wonderful world!",
+        "Record of Ragnarok"
       ],
       "adaptive_rotated": true,
       "samples": [
         {
-          "fixture_title": "Record of Ragnarok",
+          "fixture_title": "High School DxD",
           "fixture": {
-            "slug": "record-of-ragnarok-2021-s01e01",
-            "tmdbId": "114868",
+            "slug": "high-school-dxd-2012-s01e01",
+            "tmdbId": "45950",
             "mediaType": "anime",
             "category": "anime",
-            "title": "Record of Ragnarok",
-            "year": 2021,
+            "title": "High School DxD",
+            "year": 2012,
             "season": 1,
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14416,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "KONOSUBA - God's blessing on this wonderful world!",
-          "fixture": {
-            "slug": "konosuba-god-s-blessing-on-this-wonderful-world-2016-s01e01",
-            "tmdbId": "65844",
-            "mediaType": "anime",
-            "category": "anime",
-            "title": "KONOSUBA - God's blessing on this wonderful world!",
-            "year": 2016,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14417,
+          "duration_ms": 3713,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -292,13 +1160,13 @@
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14417,
+          "duration_ms": 4054,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -309,25 +1177,54 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "High School DxD",
+          "fixture_title": "KONOSUBA - God's blessing on this wonderful world!",
           "fixture": {
-            "slug": "high-school-dxd-2012-s01e01",
-            "tmdbId": "45950",
+            "slug": "konosuba-god-s-blessing-on-this-wonderful-world-2016-s01e01",
+            "tmdbId": "65844",
             "mediaType": "anime",
             "category": "anime",
-            "title": "High School DxD",
-            "year": 2012,
+            "title": "KONOSUBA - God's blessing on this wonderful world!",
+            "year": 2016,
             "season": 1,
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14420,
+          "duration_ms": 5914,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Record of Ragnarok",
+          "fixture": {
+            "slug": "record-of-ragnarok-2021-s01e01",
+            "tmdbId": "114868",
+            "mediaType": "anime",
+            "category": "anime",
+            "title": "Record of Ragnarok",
+            "year": 2021,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 7320,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -345,14 +1242,13 @@
       "provider_id": "corsflix",
       "provider_name": "🎬 CorsFlix",
       "semantic_type": "movie",
-      "fixture_title": "Guardians of the Galaxy Vol. 2",
+      "fixture_title": "Interstellar",
       "fixture": {
-        "slug": "guardians-of-the-galaxy-vol-2-2017",
-        "tmdbId": "283995",
+        "tmdbId": "157336",
         "mediaType": "movie",
         "category": "movie",
-        "title": "Guardians of the Galaxy Vol. 2",
-        "year": 2017
+        "title": "Interstellar",
+        "year": 2014
       },
       "streams_returned": 0,
       "announced_player_candidates": 0,
@@ -363,7 +1259,7 @@
       "explored_player_hosts": [],
       "variant_fanout_state": "not-observed",
       "status": "no_streams",
-      "debug_stage": "provider_zero_before_provider_network",
+      "debug_stage": "provider_network_zero_result",
       "debug_model": {
         "strategy": "mixed_embed_resolver",
         "source_runtime_family": "catalogue-html-embed",
@@ -384,45 +1280,12 @@
         "official_hub": null,
         "official_api": null
       },
-      "debug_fetch_count": 8,
-      "debug_provider_fetch_count": 0,
-      "debug_progress_stage": "none",
+      "debug_fetch_count": 10,
+      "debug_provider_fetch_count": 8,
+      "debug_progress_stage": "chain_reached",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/movie/283995?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/283995?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/283995?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/283995?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/movie/157336?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -433,48 +1296,715 @@
           "error": "TimeoutError"
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/283995?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://api.themoviedb.org/3/tv/157336?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/tv/157336?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "created_by",
+              "episode_run_time",
+              "first_air_date",
+              "genres",
+              "homepage",
+              "id",
+              "in_production",
+              "languages",
+              "last_air_date",
+              "last_episode_to_air",
+              "name",
+              "next_episode_to_air",
+              "networks",
+              "number_of_episodes"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 1518
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/283995?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv?s=Meurtre+en+direct+-+Myst%C3%A8res+locaux",
+          "response_url": "https://corsflix.gd/tv?s=Meurtre+en+direct+-+Myst%C3%A8res+locaux",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1799,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 540
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/283995?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/search?q=Meurtre+en+direct+-+Myst%C3%A8res+locaux",
+          "response_url": "https://corsflix.gd/search?q=Meurtre+en+direct+-+Myst%C3%A8res+locaux",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 177
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/283995?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv/search?q=Meurtre+en+direct+-+Myst%C3%A8res+locaux",
+          "response_url": "https://corsflix.gd/tv/search?q=Meurtre+en+direct+-+Myst%C3%A8res+locaux",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 170
+        },
+        {
+          "url": "https://corsflix.gd/tv?s=Hometown+Homicide%3A+Local+Mysteries",
+          "response_url": "https://corsflix.gd/tv?s=Hometown+Homicide%3A+Local+Mysteries",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 307
+        },
+        {
+          "url": "https://corsflix.gd/search?q=Hometown+Homicide%3A+Local+Mysteries",
+          "response_url": "https://corsflix.gd/search?q=Hometown+Homicide%3A+Local+Mysteries",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 302
+        },
+        {
+          "url": "https://corsflix.gd/tv/search?q=Hometown+Homicide%3A+Local+Mysteries",
+          "response_url": "https://corsflix.gd/tv/search?q=Hometown+Homicide%3A+Local+Mysteries",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 308
+        },
+        {
+          "url": "https://corsflix.gd/tv?s=Meurtre+en+direct+-+Myst%C3%A8res+locaux",
+          "response_url": "https://corsflix.gd/tv?s=Meurtre+en+direct+-+Myst%C3%A8res+locaux",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 300
+        },
+        {
+          "url": "https://corsflix.gd/search?q=Meurtre+en+direct+-+Myst%C3%A8res+locaux",
+          "response_url": "https://corsflix.gd/search?q=Meurtre+en+direct+-+Myst%C3%A8res+locaux",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 303
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -487,35 +2017,35 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 64659,
+      "duration_ms": 27632,
       "sample_count": 4,
-      "fanout_fixture_title": "Mad Max: Fury Road",
+      "fanout_fixture_title": "Shutter Island",
       "sample_titles": [
-        "Mad Max: Fury Road",
-        "Barbie",
         "Shutter Island",
-        "Guardians of the Galaxy Vol. 2"
+        "Barbie",
+        "Mad Max: Fury Road",
+        "Interstellar"
       ],
       "adaptive_rotated": true,
       "samples": [
         {
-          "fixture_title": "Mad Max: Fury Road",
+          "fixture_title": "Shutter Island",
           "fixture": {
-            "slug": "mad-max-fury-road-2015",
-            "tmdbId": "76341",
+            "slug": "shutter-island-2010",
+            "tmdbId": "11324",
             "mediaType": "movie",
             "category": "movie",
-            "title": "Mad Max: Fury Road",
-            "year": 2015
+            "title": "Shutter Island",
+            "year": 2010
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14418,
+          "duration_ms": 7955,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -536,13 +2066,13 @@
             "year": 2023
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14419,
+          "duration_ms": 9292,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -553,23 +2083,23 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Shutter Island",
+          "fixture_title": "Mad Max: Fury Road",
           "fixture": {
-            "slug": "shutter-island-2010",
-            "tmdbId": "11324",
+            "slug": "mad-max-fury-road-2015",
+            "tmdbId": "76341",
             "mediaType": "movie",
             "category": "movie",
-            "title": "Shutter Island",
-            "year": 2010
+            "title": "Mad Max: Fury Road",
+            "year": 2015
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14419,
+          "duration_ms": 4447,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -580,23 +2110,22 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Guardians of the Galaxy Vol. 2",
+          "fixture_title": "Interstellar",
           "fixture": {
-            "slug": "guardians-of-the-galaxy-vol-2-2017",
-            "tmdbId": "283995",
+            "tmdbId": "157336",
             "mediaType": "movie",
             "category": "movie",
-            "title": "Guardians of the Galaxy Vol. 2",
-            "year": 2017
+            "title": "Interstellar",
+            "year": 2014
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14418,
+          "duration_ms": 5741,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -614,14 +2143,14 @@
       "provider_id": "corsflix",
       "provider_name": "🎬 CorsFlix",
       "semantic_type": "tv",
-      "fixture_title": "Shōgun",
+      "fixture_title": "House of the Dragon",
       "fixture": {
-        "slug": "shgun-2024-s01e01",
-        "tmdbId": "126308",
+        "slug": "house-of-the-dragon-s01e01-flemmix-catalogue",
+        "tmdbId": "94997",
         "mediaType": "tv",
         "category": "tv",
-        "title": "Shōgun",
-        "year": 2024,
+        "title": "House of the Dragon",
+        "year": 2022,
         "season": 1,
         "episode": 1
       },
@@ -634,7 +2163,7 @@
       "explored_player_hosts": [],
       "variant_fanout_state": "not-observed",
       "status": "no_streams",
-      "debug_stage": "provider_zero_before_provider_network",
+      "debug_stage": "provider_network_zero_result",
       "debug_model": {
         "strategy": "mixed_embed_resolver",
         "source_runtime_family": "catalogue-html-embed",
@@ -655,97 +2184,972 @@
         "official_hub": null,
         "official_api": null
       },
-      "debug_fetch_count": 8,
-      "debug_provider_fetch_count": 0,
-      "debug_progress_stage": "none",
+      "debug_fetch_count": 12,
+      "debug_provider_fetch_count": 11,
+      "debug_progress_stage": "chain_reached",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/tv/126308?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://api.themoviedb.org/3/tv/94997?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/tv/94997?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "created_by",
+              "episode_run_time",
+              "first_air_date",
+              "genres",
+              "homepage",
+              "id",
+              "in_production",
+              "languages",
+              "last_air_date",
+              "last_episode_to_air",
+              "name",
+              "next_episode_to_air",
+              "networks",
+              "number_of_episodes"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 1539
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/126308?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv?s=House+of+the+Dragon",
+          "response_url": "https://corsflix.gd/tv?s=House+of+the+Dragon",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 671
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/126308?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/search?q=House+of+the+Dragon",
+          "response_url": "https://corsflix.gd/search?q=House+of+the+Dragon",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 175
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/126308?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv/search?q=House+of+the+Dragon",
+          "response_url": "https://corsflix.gd/tv/search?q=House+of+the+Dragon",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 308
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/126308?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv?s=%D0%94%D0%BE%D0%BC+%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D0%B0",
+          "response_url": "https://corsflix.gd/tv?s=%D0%94%D0%BE%D0%BC+%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D0%B0",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 310
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/126308?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/search?q=%D0%94%D0%BE%D0%BC+%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D0%B0",
+          "response_url": "https://corsflix.gd/search?q=%D0%94%D0%BE%D0%BC+%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D0%B0",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 315
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/126308?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv/search?q=%D0%94%D0%BE%D0%BC+%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D0%B0",
+          "response_url": "https://corsflix.gd/tv/search?q=%D0%94%D0%BE%D0%BC+%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D0%B0",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 440
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/126308?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv?s=La+Maison+du+Dragon+%2F+House+of+the+Dragon",
+          "response_url": "https://corsflix.gd/tv?s=La+Maison+du+Dragon+%2F+House+of+the+Dragon",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 309
+        },
+        {
+          "url": "https://corsflix.gd/search?q=La+Maison+du+Dragon+%2F+House+of+the+Dragon",
+          "response_url": "https://corsflix.gd/search?q=La+Maison+du+Dragon+%2F+House+of+the+Dragon",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 306
+        },
+        {
+          "url": "https://corsflix.gd/tv/search?q=La+Maison+du+Dragon+%2F+House+of+the+Dragon",
+          "response_url": "https://corsflix.gd/tv/search?q=La+Maison+du+Dragon+%2F+House+of+the+Dragon",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 309
+        },
+        {
+          "url": "https://corsflix.gd/tv?s=House+of+the+Dragon",
+          "response_url": "https://corsflix.gd/tv?s=House+of+the+Dragon",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 305
+        },
+        {
+          "url": "https://corsflix.gd/search?q=House+of+the+Dragon",
+          "response_url": "https://corsflix.gd/search?q=House+of+the+Dragon",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 176
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -758,66 +3162,37 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 64635,
+      "duration_ms": 16926,
       "sample_count": 4,
-      "fanout_fixture_title": "House of the Dragon",
+      "fanout_fixture_title": "Shōgun",
       "sample_titles": [
-        "House of the Dragon",
-        "Black Mirror",
+        "Shōgun",
         "The Last of Us",
-        "Shōgun"
+        "Black Mirror",
+        "House of the Dragon"
       ],
       "adaptive_rotated": true,
       "samples": [
         {
-          "fixture_title": "House of the Dragon",
+          "fixture_title": "Shōgun",
           "fixture": {
-            "slug": "house-of-the-dragon-s01e01-flemmix-catalogue",
-            "tmdbId": "94997",
+            "slug": "shgun-2024-s01e01",
+            "tmdbId": "126308",
             "mediaType": "tv",
             "category": "tv",
-            "title": "House of the Dragon",
-            "year": 2022,
+            "title": "Shōgun",
+            "year": 2024,
             "season": 1,
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14419,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Black Mirror",
-          "fixture": {
-            "slug": "black-mirror-2011-s01e01",
-            "tmdbId": "42009",
-            "mediaType": "tv",
-            "category": "tv",
-            "title": "Black Mirror",
-            "year": 2011,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14415,
+          "duration_ms": 4131,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -840,13 +3215,13 @@
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14420,
+          "duration_ms": 3612,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -857,25 +3232,54 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Shōgun",
+          "fixture_title": "Black Mirror",
           "fixture": {
-            "slug": "shgun-2024-s01e01",
-            "tmdbId": "126308",
+            "slug": "black-mirror-2011-s01e01",
+            "tmdbId": "42009",
             "mediaType": "tv",
             "category": "tv",
-            "title": "Shōgun",
-            "year": 2024,
+            "title": "Black Mirror",
+            "year": 2011,
             "season": 1,
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14418,
+          "duration_ms": 3801,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "House of the Dragon",
+          "fixture": {
+            "slug": "house-of-the-dragon-s01e01-flemmix-catalogue",
+            "tmdbId": "94997",
+            "mediaType": "tv",
+            "category": "tv",
+            "title": "House of the Dragon",
+            "year": 2022,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 5174,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
