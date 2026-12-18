@@ -1129,7 +1129,7 @@ def _runtime_network_hints(patch: dict[str, Any]) -> dict[str, Any]:
     blocked_paths.extend(str(value).casefold() for value in sanitizer.get("blocked_path_patterns") or [] if str(value).strip())
     return {
         "bases": bases[:16],
-        "user_agent": user_agent,
+        "user_agent": user_agent or DEFAULT_WORKER_USER_AGENT,
         "blocked_hosts": blocked_hosts,
         "blocked_paths": blocked_paths,
     }
@@ -2885,11 +2885,7 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         "max_embeds": max_embeds,
         "max_depth": max_depth,
         "timeout_ms": max(2000, min(int(recovery_options.get("timeout_ms") or 9000), 20000)),
-        "user_agent": (
-            validated_positive_user_agent
-            or network_hints["user_agent"]
-            or DEFAULT_WORKER_USER_AGENT
-        ),
+        "user_agent": validated_positive_user_agent or network_hints["user_agent"],
         "blocked_hosts": sorted(blocked_hosts),
         "blocked_path_patterns": sorted(blocked_paths),
     }
