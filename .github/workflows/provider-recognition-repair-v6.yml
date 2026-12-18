@@ -522,7 +522,7 @@ jobs:
           python scripts/probe_waf_browser_session.py             /tmp/provider-repair-waf-network.json             --output /tmp/provider-repair-waf-github.json             --attempts 2             --client-profile-matrix             --okhttp-classpath 'tools/waf-okhttp-probe/target/classes:tools/waf-okhttp-probe/target/dependency/*'             --status automation/provider-census-status.json             --overrides provider-overrides.json             --network-report /tmp/provider-repair-waf-network.json             --workers 3             --max-targets 32             --timeout 25             --virtual-time-ms 8000
 
       - name: Normalize optional Repair Tailscale tag
-        if: ${{ steps.repair_waf_reuse.outputs.reuse != 'true' && env.TS_OAUTH_CLIENT_ID != '' && env.TS_AUDIENCE != '' && env.TS_EXIT_NODE != '' }}
+        if: ${{ env.TS_OAUTH_CLIENT_ID != '' && env.TS_AUDIENCE != '' && env.TS_EXIT_NODE != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -537,7 +537,7 @@ jobs:
         id: repair_tailscale_connect
         continue-on-error: true
         timeout-minutes: 4
-        if: ${{ steps.repair_waf_reuse.outputs.reuse != 'true' && env.TS_OAUTH_CLIENT_ID != '' && env.TS_AUDIENCE != '' && env.TS_EXIT_NODE != '' }}
+        if: ${{ env.TS_OAUTH_CLIENT_ID != '' && env.TS_AUDIENCE != '' && env.TS_EXIT_NODE != '' }}
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
         with:
           oauth-client-id: ${{ env.TS_OAUTH_CLIENT_ID }}
@@ -1664,7 +1664,7 @@ jobs:
           "${args[@]}"
 
       - name: Clear optional Repair residential routing after canonical Repair
-        if: ${{ always() && steps.repair_waf_reuse.outputs.reuse != 'true' && env.NIAKVIO_REPAIR_RESIDENTIAL_EXIT_ACTIVE == '1' }}
+        if: ${{ always() && env.NIAKVIO_REPAIR_RESIDENTIAL_EXIT_ACTIVE == '1' }}
         shell: bash
         run: sudo tailscale set --exit-node= || true
 
