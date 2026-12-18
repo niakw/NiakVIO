@@ -54,9 +54,13 @@
     "no_streams": 3
   },
   "debug_stage_counts": {
-    "provider_zero_before_provider_network": 3
+    "provider_network_zero_result": 1,
+    "provider_zero_before_provider_network": 2
   },
   "debug_stage_providers": {
+    "provider_network_zero_result": [
+      "corsflix"
+    ],
     "provider_zero_before_provider_network": [
       "corsflix"
     ]
@@ -66,14 +70,14 @@
       "provider_id": "corsflix",
       "provider_name": "🎬 CorsFlix",
       "semantic_type": "anime",
-      "fixture_title": "Maid Sama!",
+      "fixture_title": "Mushoku Tensei: Jobless Reincarnation",
       "fixture": {
-        "slug": "maid-sama-2010-s01e01",
-        "tmdbId": "65648",
+        "slug": "mushoku-tensei-jobless-reincarnation-2021-s01e01",
+        "tmdbId": "94664",
         "mediaType": "anime",
         "category": "anime",
-        "title": "Maid Sama!",
-        "year": 2010,
+        "title": "Mushoku Tensei: Jobless Reincarnation",
+        "year": 2021,
         "season": 1,
         "episode": 1
       },
@@ -109,10 +113,10 @@
       },
       "debug_fetch_count": 8,
       "debug_provider_fetch_count": 0,
-      "debug_progress_stage": "none",
+      "debug_progress_stage": "chain_reached",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/tv/65648?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/tv/94664?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -123,18 +127,7 @@
           "error": "TimeoutError"
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/65648?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/65648?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/movie/94664?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -145,7 +138,62 @@
           "error": "TimeoutError"
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/65648?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/tv/94664?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
+        },
+        {
+          "url": "https://api.themoviedb.org/3/tv/94664?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
+        },
+        {
+          "url": "https://api.themoviedb.org/3/movie/94664?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
+        },
+        {
+          "url": "https://api.themoviedb.org/3/tv/94664?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
+        },
+        {
+          "url": "https://api.themoviedb.org/3/movie/94664?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 0,
+          "duration_ms": 1801,
+          "error": "TimeoutError"
+        },
+        {
+          "url": "https://api.themoviedb.org/3/tv/94664?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -153,50 +201,6 @@
           },
           "status": 0,
           "duration_ms": 1799,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/65648?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/65648?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/movie/65648?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/65648?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1800,
           "error": "TimeoutError"
         }
       ],
@@ -210,14 +214,14 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 64661,
+      "duration_ms": 62225,
       "sample_count": 4,
       "fanout_fixture_title": "Jujutsu Kaisen",
       "sample_titles": [
         "Jujutsu Kaisen",
-        "Boruto: Naruto Next Generations",
+        "Dan Da Dan",
         "One Piece",
-        "Maid Sama!"
+        "Mushoku Tensei: Jobless Reincarnation"
       ],
       "adaptive_rotated": true,
       "samples": [
@@ -233,13 +237,13 @@
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14412,
+          "duration_ms": 14410,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -250,14 +254,14 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Boruto: Naruto Next Generations",
+          "fixture_title": "Dan Da Dan",
           "fixture": {
-            "slug": "boruto-naruto-next-generations-2017-s01e01",
-            "tmdbId": "70881",
+            "slug": "dan-da-dan-2024-s01e01",
+            "tmdbId": "240411",
             "mediaType": "anime",
             "category": "anime",
-            "title": "Boruto: Naruto Next Generations",
-            "year": 2017,
+            "title": "Dan Da Dan",
+            "year": 2024,
             "season": 1,
             "episode": 1
           },
@@ -268,7 +272,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14409,
+          "duration_ms": 14408,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -281,10 +285,9 @@
         {
           "fixture_title": "One Piece",
           "fixture": {
-            "slug": "one-piece-s01e01-catalogue-positive",
+            "slug": "health-anime-37854-s1e1",
             "tmdbId": "37854",
             "mediaType": "anime",
-            "category": "anime",
             "title": "One Piece",
             "year": 1999,
             "season": 1,
@@ -297,7 +300,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14412,
+          "duration_ms": 14411,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -308,14 +311,14 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Maid Sama!",
+          "fixture_title": "Mushoku Tensei: Jobless Reincarnation",
           "fixture": {
-            "slug": "maid-sama-2010-s01e01",
-            "tmdbId": "65648",
+            "slug": "mushoku-tensei-jobless-reincarnation-2021-s01e01",
+            "tmdbId": "94664",
             "mediaType": "anime",
             "category": "anime",
-            "title": "Maid Sama!",
-            "year": 2010,
+            "title": "Mushoku Tensei: Jobless Reincarnation",
+            "year": 2021,
             "season": 1,
             "episode": 1
           },
@@ -344,14 +347,14 @@
       "provider_id": "corsflix",
       "provider_name": "🎬 CorsFlix",
       "semantic_type": "movie",
-      "fixture_title": "Deadpool & Wolverine",
+      "fixture_title": "Captain America: Civil War",
       "fixture": {
-        "slug": "deadpool-wolverine-2024",
-        "tmdbId": "533535",
+        "slug": "captain-america-civil-war-2016",
+        "tmdbId": "271110",
         "mediaType": "movie",
         "category": "movie",
-        "title": "Deadpool & Wolverine",
-        "year": 2024
+        "title": "Captain America: Civil War",
+        "year": 2016
       },
       "streams_returned": 0,
       "announced_player_candidates": 0,
@@ -385,21 +388,10 @@
       },
       "debug_fetch_count": 8,
       "debug_provider_fetch_count": 0,
-      "debug_progress_stage": "none",
+      "debug_progress_stage": "chain_reached",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/movie/533535?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
-          "method": "GET",
-          "request_headers": {
-            "accept": "application/json"
-          },
-          "status": 0,
-          "duration_ms": 1802,
-          "error": "TimeoutError"
-        },
-        {
-          "url": "https://api.themoviedb.org/3/tv/533535?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/movie/271110?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -410,7 +402,7 @@
           "error": "TimeoutError"
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/533535?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/tv/271110?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -421,7 +413,7 @@
           "error": "TimeoutError"
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/533535?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/movie/271110?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -432,7 +424,7 @@
           "error": "TimeoutError"
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/533535?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/movie/271110?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -443,7 +435,18 @@
           "error": "TimeoutError"
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/533535?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/tv/271110?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 0,
+          "duration_ms": 1800,
+          "error": "TimeoutError"
+        },
+        {
+          "url": "https://api.themoviedb.org/3/movie/271110?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -454,7 +457,7 @@
           "error": "TimeoutError"
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/533535?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/tv/271110?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -465,7 +468,7 @@
           "error": "TimeoutError"
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/533535?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/movie/271110?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -486,14 +489,14 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 64546,
+      "duration_ms": 43589,
       "sample_count": 4,
       "fanout_fixture_title": "Interstellar",
       "sample_titles": [
         "Interstellar",
-        "Plan 9 from Outer Space",
-        "The Wolf of Wall Street",
-        "Deadpool & Wolverine"
+        "The Avengers",
+        "Oppenheimer",
+        "Captain America: Civil War"
       ],
       "adaptive_rotated": true,
       "samples": [
@@ -507,13 +510,13 @@
             "year": 2014
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14412,
+          "duration_ms": 9693,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -524,14 +527,68 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Plan 9 from Outer Space",
+          "fixture_title": "The Avengers",
           "fixture": {
-            "slug": "plan-9-from-outer-space-public-domain",
-            "tmdbId": "10513",
+            "slug": "the-avengers-2012",
+            "tmdbId": "24428",
             "mediaType": "movie",
             "category": "movie",
-            "title": "Plan 9 from Outer Space",
-            "year": 1957
+            "title": "The Avengers",
+            "year": 2012
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 4901,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Oppenheimer",
+          "fixture": {
+            "slug": "oppenheimer-2023",
+            "tmdbId": "872585",
+            "mediaType": "movie",
+            "category": "movie",
+            "title": "Oppenheimer",
+            "year": 2023
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 12949,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "Captain America: Civil War",
+          "fixture": {
+            "slug": "captain-america-civil-war-2016",
+            "tmdbId": "271110",
+            "mediaType": "movie",
+            "category": "movie",
+            "title": "Captain America: Civil War",
+            "year": 2016
           },
           "status": "no_streams",
           "debug_stage": "provider_zero_before_provider_network",
@@ -549,60 +606,6 @@
           "explored_player_requests": 0,
           "explored_player_hosts": [],
           "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "The Wolf of Wall Street",
-          "fixture": {
-            "slug": "the-wolf-of-wall-street-2013",
-            "tmdbId": "106646",
-            "mediaType": "movie",
-            "category": "movie",
-            "title": "The Wolf of Wall Street",
-            "year": 2013
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14411,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "Deadpool & Wolverine",
-          "fixture": {
-            "slug": "deadpool-wolverine-2024",
-            "tmdbId": "533535",
-            "mediaType": "movie",
-            "category": "movie",
-            "title": "Deadpool & Wolverine",
-            "year": 2024
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14412,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
         }
       ],
       "provider_budget_seconds": 90,
@@ -612,14 +615,14 @@
       "provider_id": "corsflix",
       "provider_name": "🎬 CorsFlix",
       "semantic_type": "tv",
-      "fixture_title": "Sherlock",
+      "fixture_title": "WandaVision",
       "fixture": {
-        "slug": "sherlock-2010-s01e01",
-        "tmdbId": "19885",
+        "slug": "wandavision-2021-s01e01",
+        "tmdbId": "85271",
         "mediaType": "tv",
         "category": "tv",
-        "title": "Sherlock",
-        "year": 2010,
+        "title": "WandaVision",
+        "year": 2021,
         "season": 1,
         "episode": 1
       },
@@ -632,7 +635,7 @@
       "explored_player_hosts": [],
       "variant_fanout_state": "not-observed",
       "status": "no_streams",
-      "debug_stage": "provider_zero_before_provider_network",
+      "debug_stage": "provider_network_zero_result",
       "debug_model": {
         "strategy": "mixed_embed_resolver",
         "source_runtime_family": "catalogue-html-embed",
@@ -653,12 +656,12 @@
         "official_hub": null,
         "official_api": null
       },
-      "debug_fetch_count": 8,
-      "debug_provider_fetch_count": 0,
-      "debug_progress_stage": "none",
+      "debug_fetch_count": 13,
+      "debug_provider_fetch_count": 11,
+      "debug_progress_stage": "chain_reached",
       "debug_fetches": [
         {
-          "url": "https://api.themoviedb.org/3/tv/19885?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
+          "url": "https://api.themoviedb.org/3/tv/85271?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
           "response_url": "",
           "method": "GET",
           "request_headers": {
@@ -669,81 +672,967 @@
           "error": "TimeoutError"
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/19885?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://api.themoviedb.org/3/movie/85271?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/movie/85271?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
           "method": "GET",
           "request_headers": {
             "accept": "application/json"
           },
-          "status": 0,
-          "duration_ms": 1802,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "belongs_to_collection",
+              "budget",
+              "genres",
+              "homepage",
+              "id",
+              "imdb_id",
+              "origin_country",
+              "original_language",
+              "original_title",
+              "overview",
+              "popularity",
+              "poster_path",
+              "production_companies",
+              "production_countries"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 1565
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/19885?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv?s=Popolv%C3%A1r+najv%C3%A4%C4%8D%C5%A1%C3%AD+na+svete",
+          "response_url": "https://corsflix.gd/tv?s=Popolv%C3%A1r+najv%C3%A4%C4%8D%C5%A1%C3%AD+na+svete",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 554
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/19885?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/search?q=Popolv%C3%A1r+najv%C3%A4%C4%8D%C5%A1%C3%AD+na+svete",
+          "response_url": "https://corsflix.gd/search?q=Popolv%C3%A1r+najv%C3%A4%C4%8D%C5%A1%C3%AD+na+svete",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1799,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 182
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/19885?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv/search?q=Popolv%C3%A1r+najv%C3%A4%C4%8D%C5%A1%C3%AD+na+svete",
+          "response_url": "https://corsflix.gd/tv/search?q=Popolv%C3%A1r+najv%C3%A4%C4%8D%C5%A1%C3%AD+na+svete",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1801,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 179
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/19885?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv?s=Taugenichts%2C+der+tapfere+Ritter",
+          "response_url": "https://corsflix.gd/tv?s=Taugenichts%2C+der+tapfere+Ritter",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 181
         },
         {
-          "url": "https://api.themoviedb.org/3/movie/19885?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/search?q=Taugenichts%2C+der+tapfere+Ritter",
+          "response_url": "https://corsflix.gd/search?q=Taugenichts%2C+der+tapfere+Ritter",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 183
         },
         {
-          "url": "https://api.themoviedb.org/3/tv/19885?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Ccontent_ratings&language=fr-FR&api_key=%3Credacted%3E",
-          "response_url": "",
+          "url": "https://corsflix.gd/tv/search?q=Taugenichts%2C+der+tapfere+Ritter",
+          "response_url": "https://corsflix.gd/tv/search?q=Taugenichts%2C+der+tapfere+Ritter",
           "method": "GET",
           "request_headers": {
-            "accept": "application/json"
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
           },
-          "status": 0,
-          "duration_ms": 1800,
-          "error": "TimeoutError"
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 307
+        },
+        {
+          "url": "https://corsflix.gd/tv?s=Nejv%C4%9Bt%C5%A1%C3%AD+peciv%C3%A1l+na+sv%C4%9Bt%C4%9B",
+          "response_url": "https://corsflix.gd/tv?s=Nejv%C4%9Bt%C5%A1%C3%AD+peciv%C3%A1l+na+sv%C4%9Bt%C4%9B",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 311
+        },
+        {
+          "url": "https://corsflix.gd/search?q=Nejv%C4%9Bt%C5%A1%C3%AD+peciv%C3%A1l+na+sv%C4%9Bt%C4%9B",
+          "response_url": "https://corsflix.gd/search?q=Nejv%C4%9Bt%C5%A1%C3%AD+peciv%C3%A1l+na+sv%C4%9Bt%C4%9B",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 175
+        },
+        {
+          "url": "https://corsflix.gd/tv/search?q=Nejv%C4%9Bt%C5%A1%C3%AD+peciv%C3%A1l+na+sv%C4%9Bt%C4%9B",
+          "response_url": "https://corsflix.gd/tv/search?q=Nejv%C4%9Bt%C5%A1%C3%AD+peciv%C3%A1l+na+sv%C4%9Bt%C4%9B",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 444
+        },
+        {
+          "url": "https://corsflix.gd/tv?s=Popolv%C3%A1r+najv%C3%A4%C4%8D%C5%A1%C3%AD+na+svete",
+          "response_url": "https://corsflix.gd/tv?s=Popolv%C3%A1r+najv%C3%A4%C4%8D%C5%A1%C3%AD+na+svete",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 307
+        },
+        {
+          "url": "https://corsflix.gd/search?q=Popolv%C3%A1r+najv%C3%A4%C4%8D%C5%A1%C3%AD+na+svete",
+          "response_url": "https://corsflix.gd/search?q=Popolv%C3%A1r+najv%C3%A4%C4%8D%C5%A1%C3%AD+na+svete",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 26180,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 1,
+            "anchors": 0,
+            "classTokens": [
+              "brand",
+              "chips",
+              "ft",
+              "ic"
+            ],
+            "idTokens": [
+              "bar",
+              "bi",
+              "fill",
+              "lg",
+              "rl"
+            ],
+            "classFacts": [
+              {
+                "token": "brand",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "chips",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ft",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "ic",
+                "count": 1,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": []
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 175
         }
       ],
       "debug_provider_value_trace_v18": null,
@@ -756,14 +1645,14 @@
       "verified": 0,
       "contradictions": 0,
       "identity_safe": true,
-      "duration_ms": 64484,
+      "duration_ms": 51586,
       "sample_count": 4,
       "fanout_fixture_title": "Breaking Bad",
       "sample_titles": [
         "Breaking Bad",
-        "The Walking Dead",
-        "The Boys",
-        "Sherlock"
+        "Lucifer",
+        "Game of Thrones",
+        "WandaVision"
       ],
       "adaptive_rotated": true,
       "samples": [
@@ -785,7 +1674,7 @@
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14411,
+          "duration_ms": 14409,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,
@@ -796,42 +1685,14 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "The Walking Dead",
+          "fixture_title": "Lucifer",
           "fixture": {
-            "slug": "health-tv-1402-s1e1",
-            "tmdbId": "1402",
-            "mediaType": "tv",
-            "title": "The Walking Dead",
-            "year": 2010,
-            "season": 1,
-            "episode": 1
-          },
-          "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
-          "raw": 0,
-          "playable": 0,
-          "verified": 0,
-          "contradictions": 0,
-          "duration_ms": 14410,
-          "streams_returned": 0,
-          "announced_player_candidates": 0,
-          "announced_variant_candidates": 0,
-          "announced_player_hosts": [],
-          "announced_quality_heights": [],
-          "explored_player_requests": 0,
-          "explored_player_hosts": [],
-          "variant_fanout_state": "not-observed"
-        },
-        {
-          "fixture_title": "The Boys",
-          "fixture": {
-            "slug": "the-boys-2019-s01e01",
-            "tmdbId": "76479",
+            "slug": "lucifer-2016-s01e01",
+            "tmdbId": "63174",
             "mediaType": "tv",
             "category": "tv",
-            "title": "The Boys",
-            "year": 2019,
+            "title": "Lucifer",
+            "year": 2016,
             "season": 1,
             "episode": 1
           },
@@ -853,25 +1714,54 @@
           "variant_fanout_state": "not-observed"
         },
         {
-          "fixture_title": "Sherlock",
+          "fixture_title": "Game of Thrones",
           "fixture": {
-            "slug": "sherlock-2010-s01e01",
-            "tmdbId": "19885",
+            "slug": "game-of-thrones-2011-s01e01",
+            "tmdbId": "1399",
             "mediaType": "tv",
             "category": "tv",
-            "title": "Sherlock",
-            "year": 2010,
+            "title": "Game of Thrones",
+            "year": 2011,
             "season": 1,
             "episode": 1
           },
           "status": "no_streams",
-          "debug_stage": "provider_zero_before_provider_network",
-          "debug_progress_stage": "none",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
           "raw": 0,
           "playable": 0,
           "verified": 0,
           "contradictions": 0,
-          "duration_ms": 14411,
+          "duration_ms": 13249,
+          "streams_returned": 0,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        },
+        {
+          "fixture_title": "WandaVision",
+          "fixture": {
+            "slug": "wandavision-2021-s01e01",
+            "tmdbId": "85271",
+            "mediaType": "tv",
+            "category": "tv",
+            "title": "WandaVision",
+            "year": 2021,
+            "season": 1,
+            "episode": 1
+          },
+          "status": "no_streams",
+          "debug_stage": "provider_network_zero_result",
+          "debug_progress_stage": "chain_reached",
+          "raw": 0,
+          "playable": 0,
+          "verified": 0,
+          "contradictions": 0,
+          "duration_ms": 6377,
           "streams_returned": 0,
           "announced_player_candidates": 0,
           "announced_variant_candidates": 0,

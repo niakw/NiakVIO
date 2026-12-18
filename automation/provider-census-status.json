@@ -1,16 +1,16 @@
 {
   "schemaVersion": 3,
-  "runId": "50385414474-post-repair-candidate",
-  "triggerSha": "6e09abd1c1febdbc1312ea3777f2dc4fc3a286a2",
+  "runId": "50388869082-post-repair-candidate",
+  "triggerSha": "2061be2e984f0b649138ca863f3d48662f165b5e",
   "providers": [
     {
       "mediaPositiveLanes": [],
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "corsflix",
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟣",
       "declaredLanes": [
         "anime",
         "movie",
@@ -27,13 +27,13 @@
       ],
       "dominantIssue": "provider_network_zero_result×3",
       "searchProgress": [
-        "anime: 4 works tested / 14 retained misses",
-        "movie: 4 works tested / 15 retained misses",
-        "tv: 4 works tested / 14 retained misses"
+        "anime: 4 works tested / 17 retained misses",
+        "movie: 4 works tested / 17 retained misses / 1 retained chain hit",
+        "tv: 4 works tested / 17 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only",
-        "movie=lookup_only",
+        "movie=chain_reached",
         "tv=lookup_only"
       ],
       "harnessTransportClass": "not-applicable",
@@ -46,11 +46,11 @@
         "authoritative_route_source",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:CHAIN REACHED"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "continue corpus proof search; BRAIN checks",
+      "action": "finish terminal extractor/validation; do not promote before verified media",
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
@@ -5942,12 +5942,12 @@
   ],
   "counts": {
     "CANDIDATE OK": 1,
-    "CHAIN REACHED": 21,
+    "CHAIN REACHED": 22,
     "DISABLED": 27,
     "FULL OK": 1,
     "HARNESS MISMATCH": 13,
     "HARNESS/ENV BLOCKED": 2,
-    "NO PROOF": 17,
+    "NO PROOF": 16,
     "PROOF REFRESH REQUIRED": 6,
     "PROVIDER NETWORK BLOCKED": 3,
     "REGRESSION PROVIDER": 1,
@@ -6404,26 +6404,30 @@
   "environmentBlockedQueue": [],
   "harnessQueue": [],
   "lastRepairAttempt": {
-    "runId": "50387954127",
-    "sourceCensusRunId": "",
-    "recordedAgainstCensusRunId": "50385414474-post-repair-candidate",
+    "runId": "50388869082",
+    "sourceCensusRunId": "50388869082-pre-repair",
+    "recordedAgainstCensusRunId": "50388869082-post-repair-candidate",
     "mode": "force",
-    "selectedProviders": [],
+    "selectedProviders": [
+      "corsflix"
+    ],
     "candidateProviders": [],
     "validatedProviders": [],
-    "validationBasis": "gate-not-passed",
+    "validationBasis": "aggregate-gates-only",
     "acceptedRepairCount": 0,
-    "deferredToLearningSlotProviders": [],
-    "noProgressReason": "canonical-skipped",
+    "deferredToLearningSlotProviders": [
+      "corsflix"
+    ],
+    "noProgressReason": "experiment_variants_exhausted",
     "timeBudgetExhausted": false,
-    "canonicalOutcome": "skipped",
-    "candidateGateOutcome": "skipped",
-    "publicationAllowed": false
+    "canonicalOutcome": "success",
+    "candidateGateOutcome": "success",
+    "publicationAllowed": true
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "50385414474-repair-waf-final",
-  "harnessEvidenceSha": "6e09abd1c1febdbc1312ea3777f2dc4fc3a286a2",
+  "harnessEvidenceRunId": "50388869082-repair-waf-final",
+  "harnessEvidenceSha": "2061be2e984f0b649138ca863f3d48662f165b5e",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "1jour1film0626",

@@ -1,0 +1,1450 @@
+{
+  "acceptedProgramCompileFailures": {
+    "corsflix": "no provider-owned stream-proof recipe"
+  },
+  "acceptedProgramCompiledProviders": [],
+  "acceptedRepairCount": 0,
+  "acceptedRepairs": [],
+  "advisorDynamicWaveCeiling": 1,
+  "advisorHypothesisWaveBudget": 1,
+  "batchSize": 48,
+  "budgetLearningHandoffProviders": [],
+  "deferredLearningProviders": [
+    "corsflix"
+  ],
+  "effectiveWaves": 1,
+  "elapsedSeconds": 167.619,
+  "executionModel": "family-batched-multi-wave-brain-repair",
+  "experienceMemory": {
+    "operationalProviderCount": 1,
+    "providerCount": 140,
+    "schemaVersion": 2,
+    "sourceRunId": "50388869082-pre-repair",
+    "sourceSha": "2061be2e984f0b649138ca863f3d48662f165b5e",
+    "strategyCount": 1
+  },
+  "familyFrontierPendingProviders": [],
+  "familyFrontierScheduling": {
+    "enabled": true,
+    "policy": "one-oracle-per-causal-family-until-transferable-trust-then-fanout",
+    "siblingValidationBypassAllowed": false,
+    "trustedSkillAuthority": "validated-repair-learning-only"
+  },
+  "fixedInLabProviders": [],
+  "harnessDifferentialProviderCount": 0,
+  "harnessDifferentialProviders": [],
+  "healthConcurrency": 0,
+  "healthConcurrencyMode": "auto-per-batch",
+  "initialStatuses": {
+    "corsflix": "CHAIN REACHED"
+  },
+  "labOnlyWithoutCompiledRepairProviders": [
+    "corsflix"
+  ],
+  "learningHandoffProviders": [
+    "corsflix"
+  ],
+  "learningPreferredHandoffs": {},
+  "maxCodedPostExhaustionAttemptsPerProvider": 3,
+  "maxRoundsPerBatch": 1,
+  "maxWaves": 1,
+  "noProgressReason": "experiment_variants_exhausted",
+  "nonExecutableLearningProviders": [],
+  "positiveProgramRecovery": {
+    "durableProviders": [],
+    "durableRecordCount": 0,
+    "recoveredRecordCount": 0,
+    "reportCount": 208
+  },
+  "postAdvisorConvergenceWaveReserved": false,
+  "processedProviderCount": 1,
+  "processedProviders": [
+    "corsflix"
+  ],
+  "proofValidationOnlyProviders": [],
+  "providerSpecificRules": false,
+  "rawLabAcceptedCount": 1,
+  "rawLabAcceptedRepairs": [
+    {
+      "acceptedProgram": {
+        "executedProfile": "document_request_contract_mining_v1",
+        "options": {
+          "alias_search": false,
+          "base_url": "https://corsflix.gd",
+          "blocked_hosts": [
+            "api.themoviedb.org",
+            "arm.haglund.dev",
+            "bing.com",
+            "cloudflareinsights.com",
+            "connect.facebook.net",
+            "doubleclick.net",
+            "duckduckgo.com",
+            "fstream.top",
+            "github.com",
+            "google-analytics.com",
+            "google.co.in",
+            "google.com",
+            "googlesyndication.com",
+            "googletagmanager.com",
+            "graphql.anilist.co",
+            "gstatic.com",
+            "html.duckduckgo.com",
+            "kitsu.io",
+            "lodash.com",
+            "npms.io",
+            "openjsf.org",
+            "raw.githubusercontent.com",
+            "static.cloudflareinsights.com",
+            "support.google.com",
+            "underscorejs.org",
+            "v3-cinemeta.strem.io",
+            "www.bing.com",
+            "www.google.co.in",
+            "www.google.com",
+            "www.gstatic.com",
+            "www.yandex.com",
+            "yandex.com"
+          ],
+          "blocked_path_patterns": [
+            "/beacon.min.js",
+            "/cdn-cgi/rum",
+            "/gtag/js",
+            "/troll/"
+          ],
+          "census_status": "CHAIN REACHED",
+          "contract_probes": [],
+          "direct_paths": [
+            "/movies/{tmdbId}-{slug}",
+            "/tv?s={query}",
+            "/{mediaType}?s={query}"
+          ],
+          "document_request_mining": true,
+          "endpoint_origins": [
+            "https://corsflix.gd",
+            "https://watch.corsflix.net",
+            "https://invalid.local",
+            "https://video.sibnet.ru",
+            "https://old.invalid",
+            "https://www.eittyweb.fr"
+          ],
+          "experiment_failure_class": "chain_terminal_gap",
+          "experiment_generation": 1,
+          "experiment_strategy": "expanded-discovery",
+          "experiment_variant": 3,
+          "llm_experiment_applied": false,
+          "llm_experiment_fingerprint": "",
+          "max_depth": 4,
+          "max_embeds": 24,
+          "max_pages": 20,
+          "max_recipe_passes": 3,
+          "negative_memory_matches": 3,
+          "new_strategy_id": "document_request_contract_mining_v1",
+          "peer_recipe_min_variant": 1,
+          "peer_route_min_variant": 1,
+          "repair_focus": "lane:anime,movie,tv",
+          "request_recipes": [
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "detail",
+              "route": "/tv?s={query}",
+              "semanticType": "movie",
+              "source": "current-observation",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/search?q={query}",
+              "semanticType": "movie",
+              "source": "current-observation",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/tv/search?q={query}",
+              "semanticType": "movie",
+              "source": "current-observation",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "detail",
+              "route": "/{mediaType}?s={query}",
+              "semanticType": "tv",
+              "source": "current-observation",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/search?q={query}",
+              "semanticType": "tv",
+              "source": "current-observation",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/{mediaType}/search?q={query}",
+              "semanticType": "tv",
+              "source": "current-observation",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "detail",
+              "route": "/tv?s={query}",
+              "semanticType": "anime",
+              "source": "current-observation",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/search?q={query}",
+              "semanticType": "anime",
+              "source": "current-observation",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/tv/search?q={query}",
+              "semanticType": "anime",
+              "source": "current-observation",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "accept-language",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/tv?s={query}",
+              "semanticType": "movie",
+              "source": "provider-experience",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "accept-language",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/search?q={query}",
+              "semanticType": "movie",
+              "source": "provider-experience",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "accept-language",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/tv/search?q={query}",
+              "semanticType": "movie",
+              "source": "provider-experience",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "accept-language",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/tv?s={query}",
+              "semanticType": "tv",
+              "source": "provider-experience",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "accept-language",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/search?q={query}",
+              "semanticType": "tv",
+              "source": "provider-experience",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "accept-language",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/tv/search?q={query}",
+              "semanticType": "tv",
+              "source": "provider-experience",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "accept-language",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/tv?s={query}",
+              "semanticType": "anime",
+              "source": "provider-experience",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "accept-language",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/search?q={query}",
+              "semanticType": "anime",
+              "source": "provider-experience",
+              "streamProof": false
+            },
+            {
+              "body": {},
+              "bodyKind": "none",
+              "executable": true,
+              "headerNames": [
+                "accept",
+                "accept-language",
+                "user-agent"
+              ],
+              "method": "GET",
+              "origin": "https://corsflix.gd",
+              "requiredBindings": [],
+              "response": "html-or-text",
+              "role": "search",
+              "route": "/tv/search?q={query}",
+              "semanticType": "anime",
+              "source": "provider-experience",
+              "streamProof": false
+            }
+          ],
+          "route_prior_counts": {
+            "currentContractProbes": 0,
+            "currentObservationRequestRecipes": 9,
+            "currentStructureRoutes": 0,
+            "currentStructureVariantCount": 0,
+            "direct": 1,
+            "historicalCases": 1,
+            "nearestArchetypePeers": 0,
+            "peer": 0,
+            "peerRequestRecipes": 0,
+            "positiveProgramRequestRecipes": 0,
+            "positiveProgramRoutes": 0,
+            "positiveProgramUserAgent": false,
+            "provider": 4,
+            "providerRequestRecipes": 9,
+            "requestRecipes": 18,
+            "search": 3
+          },
+          "runtime_response_salvage": false,
+          "search_paths": [
+            "/tv?s={query}",
+            "/search?q={query}",
+            "/tv/search?q={query}",
+            "/{mediaType}/search?q={query}"
+          ],
+          "session_bootstrap": false,
+          "timeout_ms": 9000,
+          "types": [
+            "anime",
+            "movie",
+            "tv"
+          ],
+          "user_agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+        },
+        "profile": "adaptive_runtime_recovery",
+        "revision": 5,
+        "schemaVersion": 1
+      },
+      "brainPlan": {
+        "action": "probe-targeted-repair",
+        "allowedProfiles": [
+          "document_request_contract_mining_v1"
+        ],
+        "baseExperimentExhausted": false,
+        "capabilityStrategy": "mixed_embed_resolver",
+        "censusStatus": "CHAIN REACHED",
+        "crossWaveCausalProfile": "",
+        "crossWaveCausalReady": false,
+        "crossWaveCausalSelected": false,
+        "derivedFailureClass": "chain_terminal_gap",
+        "experimentGeneration": 1,
+        "experimentGenerationLimit": 2,
+        "experimentVariant": 3,
+        "failureClass": "chain_terminal_gap",
+        "forcePreferredRequested": "document_request_contract_mining_v1",
+        "forcePreferredSelected": true,
+        "historicalStrategyCase": "",
+        "historicalStrategyProfile": "",
+        "hypotheses": [
+          {
+            "actions": [
+              "start from the deepest reached provider page/player",
+              "inspect player XHR and nested embeds",
+              "follow same-provider terminal candidates",
+              "require playable media proof"
+            ],
+            "capabilities": [
+              "player",
+              "embed",
+              "media",
+              "xhr"
+            ],
+            "clientVersions": {},
+            "confidence": 0,
+            "id": "finish-reached-terminal-chain",
+            "learned": false,
+            "maturity": null,
+            "profile": null,
+            "transferScore": 0
+          },
+          {
+            "actions": [
+              "treat deceptive media-looking HTML as a wrapper",
+              "continue bounded traversal",
+              "preserve referer/origin/session context"
+            ],
+            "capabilities": [
+              "media",
+              "html",
+              "parser"
+            ],
+            "clientVersions": {},
+            "confidence": 0,
+            "id": "resolve-terminal-wrapper",
+            "learned": false,
+            "maturity": null,
+            "profile": null,
+            "transferScore": 0
+          }
+        ],
+        "learningCausalFailureApplied": false,
+        "learningCausalFailureRequested": "",
+        "learningDisposition": "execute_bounded_evolved_strategy",
+        "learningPreferredFailureClass": "",
+        "learningPreferredFallbackProfile": "",
+        "learningPreferredFallbackSelected": false,
+        "learningPreferredRequested": "",
+        "learningPreferredSelected": false,
+        "llmAdvisorApplied": false,
+        "llmAdvisorExperiment": {},
+        "llmAdvisorExperimentFingerprint": "",
+        "llmAdvisorFailureCompatibility": "",
+        "llmAdvisorGuidanceKind": "",
+        "llmAdvisorProfile": "",
+        "llmAdvisorSourceFailureClass": "",
+        "llmAdvisorStrategy": "",
+        "metaGapEscalated": false,
+        "negativeMemoryMatches": 3,
+        "observedPipelineStage": "player",
+        "parentArtifactSha256": "5113bef24d6b83783c376aefec986240e3957bd7e39142a8705f5e7be2029dfc",
+        "parentAuthority": "published-exact-current-bytes",
+        "positiveProgramFingerprint": "",
+        "postExhaustionSourceFailureClass": "chain_terminal_gap",
+        "postExhaustionStrategyMethod": "provider-document-request-contract-mining",
+        "postExhaustionStrategyProfile": "document_request_contract_mining_v1",
+        "providerId": "corsflix",
+        "repairType": "evolved_strategy",
+        "sameRunSourceOrigin": "",
+        "sameRunSourceProfile": "",
+        "sameRunSourceProfileSelected": false,
+        "signature": "4e8d92b8a8961450d87b63b2",
+        "strategyEscalated": true,
+        "strategyImplementationFingerprint": "0cfdda47d21b542f74c283170fbdeacccd3c0de02e7a37a59422bd6a2ef4cf34",
+        "structuredExperiencePreferredProfile": "",
+        "structuredExperiencePreferredSelected": false,
+        "structuredExperiencePriorPresent": true,
+        "structuredSearchTransitionGapEligible": false,
+        "targetCategories": [
+          "anime",
+          "movie",
+          "tv"
+        ]
+      },
+      "playableAfter": 5,
+      "playableBefore": 0,
+      "profile": "document_request_contract_mining_v1",
+      "provider": "corsflix",
+      "reason": "strict_playable_stream_improvement",
+      "statusAfter": "healthy",
+      "statusBefore": "no_streams",
+      "v3ProgramPersistence": {
+        "reason": "no provider-owned stream-proof recipe",
+        "status": "rejected"
+      }
+    }
+  ],
+  "remainingProviders": [],
+  "requestedWaves": 1,
+  "resumeRecommended": false,
+  "safety": {
+    "acceptedMutationRequiresStrictImprovement": true,
+    "crossWaveExplorationCarryoverRole": "same-run-sandbox-only-retested-no-publication-authority",
+    "currentByteRetestRequired": true,
+    "directSkillApplication": false,
+    "experienceMemoryRole": "prior-only-no-acceptance-authority",
+    "harnessDifferentialExcludedFromLearningDebt": true,
+    "identityGateRequired": true,
+    "learnedSkillRole": "hypothesis-ordering-only",
+    "sameByteHarnessDifferentialBlocksProviderMutation": true,
+    "wafEnvironmentExcludedByDefault": true
+  },
+  "schemaVersion": 1,
+  "selectedProviderCount": 1,
+  "selectedProviders": [
+    "corsflix"
+  ],
+  "selectionSource": "automation/provider-census-status.json:repairQueue",
+  "shardCount": 1,
+  "shardIndex": 0,
+  "skippedEnvironmentProviders": [],
+  "sourceCensusRunId": "50388869082-pre-repair",
+  "sourceQualifiedProviders": [],
+  "strictWaveCap": true,
+  "timeBudgetExhausted": false,
+  "timeBudgetSeconds": 600,
+  "unvisitedProviders": [],
+  "waves": [
+    {
+      "acceptedCount": 0,
+      "acceptedProgramCompileFailures": {
+        "corsflix": "no provider-owned stream-proof recipe"
+      },
+      "acceptedProgramCompiledProviders": [],
+      "advisorRotationPending": [],
+      "batches": [
+        {
+          "accepted": [
+            {
+              "acceptedProgram": {
+                "executedProfile": "document_request_contract_mining_v1",
+                "options": {
+                  "alias_search": false,
+                  "base_url": "https://corsflix.gd",
+                  "blocked_hosts": [
+                    "api.themoviedb.org",
+                    "arm.haglund.dev",
+                    "bing.com",
+                    "cloudflareinsights.com",
+                    "connect.facebook.net",
+                    "doubleclick.net",
+                    "duckduckgo.com",
+                    "fstream.top",
+                    "github.com",
+                    "google-analytics.com",
+                    "google.co.in",
+                    "google.com",
+                    "googlesyndication.com",
+                    "googletagmanager.com",
+                    "graphql.anilist.co",
+                    "gstatic.com",
+                    "html.duckduckgo.com",
+                    "kitsu.io",
+                    "lodash.com",
+                    "npms.io",
+                    "openjsf.org",
+                    "raw.githubusercontent.com",
+                    "static.cloudflareinsights.com",
+                    "support.google.com",
+                    "underscorejs.org",
+                    "v3-cinemeta.strem.io",
+                    "www.bing.com",
+                    "www.google.co.in",
+                    "www.google.com",
+                    "www.gstatic.com",
+                    "www.yandex.com",
+                    "yandex.com"
+                  ],
+                  "blocked_path_patterns": [
+                    "/beacon.min.js",
+                    "/cdn-cgi/rum",
+                    "/gtag/js",
+                    "/troll/"
+                  ],
+                  "census_status": "CHAIN REACHED",
+                  "contract_probes": [],
+                  "direct_paths": [
+                    "/movies/{tmdbId}-{slug}",
+                    "/tv?s={query}",
+                    "/{mediaType}?s={query}"
+                  ],
+                  "document_request_mining": true,
+                  "endpoint_origins": [
+                    "https://corsflix.gd",
+                    "https://watch.corsflix.net",
+                    "https://invalid.local",
+                    "https://video.sibnet.ru",
+                    "https://old.invalid",
+                    "https://www.eittyweb.fr"
+                  ],
+                  "experiment_failure_class": "chain_terminal_gap",
+                  "experiment_generation": 1,
+                  "experiment_strategy": "expanded-discovery",
+                  "experiment_variant": 3,
+                  "llm_experiment_applied": false,
+                  "llm_experiment_fingerprint": "",
+                  "max_depth": 4,
+                  "max_embeds": 24,
+                  "max_pages": 20,
+                  "max_recipe_passes": 3,
+                  "negative_memory_matches": 3,
+                  "new_strategy_id": "document_request_contract_mining_v1",
+                  "peer_recipe_min_variant": 1,
+                  "peer_route_min_variant": 1,
+                  "repair_focus": "lane:anime,movie,tv",
+                  "request_recipes": [
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "detail",
+                      "route": "/tv?s={query}",
+                      "semanticType": "movie",
+                      "source": "current-observation",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/search?q={query}",
+                      "semanticType": "movie",
+                      "source": "current-observation",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/tv/search?q={query}",
+                      "semanticType": "movie",
+                      "source": "current-observation",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "detail",
+                      "route": "/{mediaType}?s={query}",
+                      "semanticType": "tv",
+                      "source": "current-observation",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/search?q={query}",
+                      "semanticType": "tv",
+                      "source": "current-observation",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/{mediaType}/search?q={query}",
+                      "semanticType": "tv",
+                      "source": "current-observation",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "detail",
+                      "route": "/tv?s={query}",
+                      "semanticType": "anime",
+                      "source": "current-observation",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/search?q={query}",
+                      "semanticType": "anime",
+                      "source": "current-observation",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/tv/search?q={query}",
+                      "semanticType": "anime",
+                      "source": "current-observation",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "accept-language",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/tv?s={query}",
+                      "semanticType": "movie",
+                      "source": "provider-experience",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "accept-language",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/search?q={query}",
+                      "semanticType": "movie",
+                      "source": "provider-experience",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "accept-language",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/tv/search?q={query}",
+                      "semanticType": "movie",
+                      "source": "provider-experience",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "accept-language",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/tv?s={query}",
+                      "semanticType": "tv",
+                      "source": "provider-experience",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "accept-language",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/search?q={query}",
+                      "semanticType": "tv",
+                      "source": "provider-experience",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "accept-language",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/tv/search?q={query}",
+                      "semanticType": "tv",
+                      "source": "provider-experience",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "accept-language",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/tv?s={query}",
+                      "semanticType": "anime",
+                      "source": "provider-experience",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "accept-language",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/search?q={query}",
+                      "semanticType": "anime",
+                      "source": "provider-experience",
+                      "streamProof": false
+                    },
+                    {
+                      "body": {},
+                      "bodyKind": "none",
+                      "executable": true,
+                      "headerNames": [
+                        "accept",
+                        "accept-language",
+                        "user-agent"
+                      ],
+                      "method": "GET",
+                      "origin": "https://corsflix.gd",
+                      "requiredBindings": [],
+                      "response": "html-or-text",
+                      "role": "search",
+                      "route": "/tv/search?q={query}",
+                      "semanticType": "anime",
+                      "source": "provider-experience",
+                      "streamProof": false
+                    }
+                  ],
+                  "route_prior_counts": {
+                    "currentContractProbes": 0,
+                    "currentObservationRequestRecipes": 9,
+                    "currentStructureRoutes": 0,
+                    "currentStructureVariantCount": 0,
+                    "direct": 1,
+                    "historicalCases": 1,
+                    "nearestArchetypePeers": 0,
+                    "peer": 0,
+                    "peerRequestRecipes": 0,
+                    "positiveProgramRequestRecipes": 0,
+                    "positiveProgramRoutes": 0,
+                    "positiveProgramUserAgent": false,
+                    "provider": 4,
+                    "providerRequestRecipes": 9,
+                    "requestRecipes": 18,
+                    "search": 3
+                  },
+                  "runtime_response_salvage": false,
+                  "search_paths": [
+                    "/tv?s={query}",
+                    "/search?q={query}",
+                    "/tv/search?q={query}",
+                    "/{mediaType}/search?q={query}"
+                  ],
+                  "session_bootstrap": false,
+                  "timeout_ms": 9000,
+                  "types": [
+                    "anime",
+                    "movie",
+                    "tv"
+                  ],
+                  "user_agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                },
+                "profile": "adaptive_runtime_recovery",
+                "revision": 5,
+                "schemaVersion": 1
+              },
+              "brainPlan": {
+                "action": "probe-targeted-repair",
+                "allowedProfiles": [
+                  "document_request_contract_mining_v1"
+                ],
+                "baseExperimentExhausted": false,
+                "capabilityStrategy": "mixed_embed_resolver",
+                "censusStatus": "CHAIN REACHED",
+                "crossWaveCausalProfile": "",
+                "crossWaveCausalReady": false,
+                "crossWaveCausalSelected": false,
+                "derivedFailureClass": "chain_terminal_gap",
+                "experimentGeneration": 1,
+                "experimentGenerationLimit": 2,
+                "experimentVariant": 3,
+                "failureClass": "chain_terminal_gap",
+                "forcePreferredRequested": "document_request_contract_mining_v1",
+                "forcePreferredSelected": true,
+                "historicalStrategyCase": "",
+                "historicalStrategyProfile": "",
+                "hypotheses": [
+                  {
+                    "actions": [
+                      "start from the deepest reached provider page/player",
+                      "inspect player XHR and nested embeds",
+                      "follow same-provider terminal candidates",
+                      "require playable media proof"
+                    ],
+                    "capabilities": [
+                      "player",
+                      "embed",
+                      "media",
+                      "xhr"
+                    ],
+                    "clientVersions": {},
+                    "confidence": 0,
+                    "id": "finish-reached-terminal-chain",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  },
+                  {
+                    "actions": [
+                      "treat deceptive media-looking HTML as a wrapper",
+                      "continue bounded traversal",
+                      "preserve referer/origin/session context"
+                    ],
+                    "capabilities": [
+                      "media",
+                      "html",
+                      "parser"
+                    ],
+                    "clientVersions": {},
+                    "confidence": 0,
+                    "id": "resolve-terminal-wrapper",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  }
+                ],
+                "learningCausalFailureApplied": false,
+                "learningCausalFailureRequested": "",
+                "learningDisposition": "execute_bounded_evolved_strategy",
+                "learningPreferredFailureClass": "",
+                "learningPreferredFallbackProfile": "",
+                "learningPreferredFallbackSelected": false,
+                "learningPreferredRequested": "",
+                "learningPreferredSelected": false,
+                "llmAdvisorApplied": false,
+                "llmAdvisorExperiment": {},
+                "llmAdvisorExperimentFingerprint": "",
+                "llmAdvisorFailureCompatibility": "",
+                "llmAdvisorGuidanceKind": "",
+                "llmAdvisorProfile": "",
+                "llmAdvisorSourceFailureClass": "",
+                "llmAdvisorStrategy": "",
+                "metaGapEscalated": false,
+                "negativeMemoryMatches": 3,
+                "observedPipelineStage": "player",
+                "parentArtifactSha256": "5113bef24d6b83783c376aefec986240e3957bd7e39142a8705f5e7be2029dfc",
+                "parentAuthority": "published-exact-current-bytes",
+                "positiveProgramFingerprint": "",
+                "postExhaustionSourceFailureClass": "chain_terminal_gap",
+                "postExhaustionStrategyMethod": "provider-document-request-contract-mining",
+                "postExhaustionStrategyProfile": "document_request_contract_mining_v1",
+                "providerId": "corsflix",
+                "repairType": "evolved_strategy",
+                "sameRunSourceOrigin": "",
+                "sameRunSourceProfile": "",
+                "sameRunSourceProfileSelected": false,
+                "signature": "4e8d92b8a8961450d87b63b2",
+                "strategyEscalated": true,
+                "strategyImplementationFingerprint": "0cfdda47d21b542f74c283170fbdeacccd3c0de02e7a37a59422bd6a2ef4cf34",
+                "structuredExperiencePreferredProfile": "",
+                "structuredExperiencePreferredSelected": false,
+                "structuredExperiencePriorPresent": true,
+                "structuredSearchTransitionGapEligible": false,
+                "targetCategories": [
+                  "anime",
+                  "movie",
+                  "tv"
+                ]
+              },
+              "playableAfter": 5,
+              "playableBefore": 0,
+              "profile": "document_request_contract_mining_v1",
+              "provider": "corsflix",
+              "reason": "strict_playable_stream_improvement",
+              "statusAfter": "healthy",
+              "statusBefore": "no_streams",
+              "v3ProgramPersistence": {
+                "reason": "no provider-owned stream-proof recipe",
+                "status": "rejected"
+              }
+            }
+          ],
+          "acceptedCount": 1,
+          "advisorRemainingFingerprintCounts": {},
+          "advisorRotationPending": [],
+          "batch": 1,
+          "brain": {
+            "attemptDiagnostics": [
+              {
+                "parentSha256": "5113bef24d6b83783c376aefec986240e3957bd7e39142a8705f5e7be2029dfc",
+                "phase": "attempts",
+                "profile": "document_request_contract_mining_v1",
+                "provider": "corsflix",
+                "reasonCode": "",
+                "repairSha256": "91b849f57e48714f4b9a5cb615a5262e178068ca380ccd91bfb90ae1c0e596d4",
+                "round": 1,
+                "status": "generated"
+              }
+            ],
+            "harnessDifferentialProviders": [],
+            "learnedEvents": 1,
+            "learningPreferredHandoffs": {},
+            "plans": {
+              "published:corsflix": {
+                "action": "probe-targeted-repair",
+                "allowedProfiles": [
+                  "document_request_contract_mining_v1"
+                ],
+                "baseExperimentExhausted": false,
+                "crossWaveCausalProfile": "",
+                "crossWaveCausalReady": false,
+                "crossWaveCausalSelected": false,
+                "derivedFailureClass": "chain_terminal_gap",
+                "exitReason": null,
+                "experimentExhausted": false,
+                "experimentGeneration": 1,
+                "experimentVariant": 3,
+                "experimentVariantCount": 5,
+                "explorationChainEnabled": true,
+                "explorationModeEnabled": true,
+                "failureClass": "chain_terminal_gap",
+                "forcePlayerResponseContinuationBridge": false,
+                "forcePlayerResponseContinuationBridgeScope": "",
+                "forcePreferredCausalBridge": false,
+                "forcePreferredCausalFailureClass": "",
+                "forcePreferredRequested": "document_request_contract_mining_v1",
+                "forcePreferredSelected": true,
+                "hypotheses": [
+                  {
+                    "confidence": 0,
+                    "id": "finish-reached-terminal-chain",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  },
+                  {
+                    "confidence": 0,
+                    "id": "resolve-terminal-wrapper",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  }
+                ],
+                "learningDisposition": "execute_bounded_evolved_strategy",
+                "llmAdvisorApplied": false,
+                "llmAdvisorConfidence": 0,
+                "llmAdvisorExperiment": {},
+                "llmAdvisorExperimentFingerprint": "",
+                "llmAdvisorExplorationRescue": false,
+                "llmAdvisorFailureCompatibility": "",
+                "llmAdvisorGuidanceKind": "",
+                "llmAdvisorProfile": "",
+                "llmAdvisorRescue": false,
+                "llmAdvisorSourceFailureClass": "",
+                "llmAdvisorStrategy": "",
+                "metaGapEscalated": false,
+                "negativeMemoryMatches": 3,
+                "parentArtifactSha256": "5113bef24d6b83783c376aefec986240e3957bd7e39142a8705f5e7be2029dfc",
+                "parentAuthority": "published-exact-current-bytes",
+                "positiveProgramFingerprint": "",
+                "postExhaustionCandidateProfiles": [
+                  "terminal_transition_graph_v1",
+                  "terminal_transition_graph_v2",
+                  "terminal_transition_graph_v3",
+                  "terminal_transition_graph_v4",
+                  "terminal_transition_graph_v5",
+                  "terminal_transition_graph_v6",
+                  "terminal_transition_graph_v7",
+                  "terminal_transition_graph_v8",
+                  "terminal_transition_graph_v9",
+                  "terminal_transition_graph_v10",
+                  "terminal_transition_graph_v11",
+                  "terminal_transition_graph_v12",
+                  "terminal_transition_graph_v13",
+                  "terminal_transition_graph_v14",
+                  "search_response_route_binding_v1",
+                  "terminal_request_program_inference_v1",
+                  "runtime_response_salvage_v1",
+                  "catalogue_inline_token_resolver_v2",
+                  "document_request_contract_mining_v1",
+                  "document_request_contract_mining_v2",
+                  "external_player_script_request_bootstrap_v1",
+                  "player_response_continuation_v1",
+                  "player_script_request_bootstrap_v1",
+                  "document_request_contract_mining_v6"
+                ],
+                "postExhaustionSourceFailureClass": "chain_terminal_gap",
+                "postExhaustionStrategyMethod": "provider-document-request-contract-mining",
+                "postExhaustionStrategyProfile": "document_request_contract_mining_v1",
+                "providerId": "corsflix",
+                "providerPositiveProgramProductionRescue": false,
+                "providerPositiveProgramReplay": false,
+                "repairScope": "learning",
+                "repairType": "evolved_strategy",
+                "sameRunSourceOrigin": "",
+                "sameRunSourceProfile": "",
+                "sameRunSourceProfileSelected": false,
+                "sameRunSourceRoles": [],
+                "signature": "4e8d92b8a8961450d87b63b2",
+                "strategyEscalated": true,
+                "targetCategories": []
+              }
+            },
+            "queuedForLearning": [
+              "corsflix"
+            ],
+            "validatedRepairLearningExecuted": true
+          },
+          "capabilityStrategy": "mixed_embed_resolver",
+          "causalProgressCount": 0,
+          "causalProgressObserved": true,
+          "crossWaveExplorationCarryoverApplied": [],
+          "crossWaveExplorationCarryoverCaptured": [],
+          "crossWaveExplorationCarryoverScheduled": [],
+          "deferredToLearning": [],
+          "evolvedStrategyExecutedCounts": {},
+          "evolvedStrategyRotationPending": [],
+          "familyGroups": [
+            {
+              "capabilityStrategy": "mixed_embed_resolver",
+              "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+              "providers": [
+                "corsflix"
+              ],
+              "repairScope": "terminal-extraction"
+            }
+          ],
+          "fixedInLab": [
+            "corsflix"
+          ],
+          "genericLearningHandoff": [],
+          "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+          "harnessDifferentialProviders": [],
+          "healthConcurrency": 1,
+          "nonExecutableLearningHandoff": [],
+          "proofValidationOnly": [],
+          "providerCount": 1,
+          "providers": [
+            "corsflix"
+          ],
+          "repairScope": "terminal-extraction",
+          "unexecutableLlmHandoff": []
+        }
+      ],
+      "causalProgressCount": 0,
+      "causalProgressObserved": true,
+      "compileRejectedToLearning": [
+        "corsflix"
+      ],
+      "deferredToLearning": [
+        "corsflix"
+      ],
+      "deferredToLearningCount": 1,
+      "durableMaterializeTargets": [],
+      "evolvedStrategyExecutedCounts": {},
+      "evolvedStrategyRotationPending": [],
+      "exactParentRetestPending": [],
+      "experimentMemoryAdvanced": true,
+      "familyFrontierDeferredProviders": [],
+      "familyFrontierGroups": [
+        "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain"
+      ],
+      "familyFrontierSelectedProviders": [
+        "corsflix"
+      ],
+      "fixedInLab": [],
+      "fixedInLabCount": 0,
+      "inputProviderCount": 1,
+      "labOnlyWithoutCompiledRepair": [
+        "corsflix"
+      ],
+      "nonExecutableLearningHandoff": [],
+      "pinnedAdvisorFamilyGroups": [],
+      "proofValidationOnly": [],
+      "rawFixedInLab": [
+        "corsflix"
+      ],
+      "rawLabAcceptedCount": 1,
+      "remainingProviderCount": 0,
+      "timeBudgetExhausted": false,
+      "trustedFamilyFanoutGroups": [],
+      "unvisitedProviderCount": 0,
+      "wave": 1
+    }
+  ]
+}
