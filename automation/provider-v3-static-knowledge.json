@@ -255648,11 +255648,9 @@
     },
     "nakios": {
       "model": {
-        "apiRecipe": null,
         "authoring": "niakvio-owned-v3",
         "displayName": "Nakios",
         "domainSubstitutions": {},
-        "externalIdentityPlan": [],
         "fixedApi": null,
         "identityInput": {
           "mode": "tmdb_direct",
@@ -255675,19 +255673,14 @@
         ],
         "outputLanguageRules": [],
         "outputUrlHostRewrites": [],
-        "proofDetailBases": [],
-        "proofProtectedHosts": [],
-        "proofSearchBases": [],
-        "providerValuePlan": [],
         "reconstructionState": "learning-clean-seed",
         "routePlanVersion": 3,
-        "routeProofVersion": 0,
+        "routeProofVersion": 5,
         "routes": [
           "/?s={query}"
         ],
         "runtimeDiscovery": false,
         "runtimeRole": "reader",
-        "searchRequestPlan": [],
         "sourceRuntimeFamily": "catalogue-html-embed",
         "strategy": "mixed_embed_resolver",
         "strictHtmlIdentity": false,
@@ -255697,7 +255690,35 @@
           "tv"
         ],
         "upstreamCodeEmbedded": false,
-        "upstreamCodeExecuted": false
+        "upstreamCodeExecuted": false,
+        "candidateRoutes": [
+          "/?s={query}"
+        ],
+        "routeData": [],
+        "routeProof": {
+          "version": 5,
+          "authority": "observed-provider-http-request",
+          "staticCandidatesExecutable": false,
+          "providerSource": {
+            "kind": "upstream",
+            "sourceId": "gowaru",
+            "sha256": "fa94943925f7b1cc852eeaaa29f0daaf6e3a7484749a224944f0aa2811c2a6e8",
+            "providerUrl": "https://raw.githubusercontent.com/Gowaru/gowaru-nuvio-providers/refs/heads/main/providers/nakios.js",
+            "wantedSha256": "fa94943925f7b1cc852eeaaa29f0daaf6e3a7484749a224944f0aa2811c2a6e8",
+            "capturedAt": "2026-08-27T15:28:43+00:00",
+            "currentSha256": "7a45ae6dadcb8534a55d457af4b294f504e2f4d66d38335a5c36ccd54f8448f4",
+            "mode": "lkg-history-byte-exact",
+            "commit": "118930584d06dd94defd9e3ebe060273043d6d80"
+          },
+          "provenRouteCount": 0,
+          "genericExecutionRouteCount": 0,
+          "runtimePlanPreserved": true,
+          "runtimePlanRouteCount": 1,
+          "lastRepairProbe": {
+            "status": "no-proven-route",
+            "positiveExecutionEvidence": false
+          }
+        }
       },
       "knowledge": {
         "hosts": [
@@ -257018,7 +257039,7 @@
   "routeRecovery": {
     "schemaVersion": 5,
     "providerCount": 1,
-    "provenRouteCount": 3,
+    "provenRouteCount": 0,
     "apiRecipeCount": 0,
     "authority": "upstream-or-native-provider-runtime-http-proof",
     "staticCandidatesExecutable": false
