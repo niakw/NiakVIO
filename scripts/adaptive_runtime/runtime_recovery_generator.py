@@ -567,7 +567,7 @@ async function namedReaderPlayApiRows(body,page){
  if(rows.length)brainCausal("source_owned_named_reader_play_api");
  return rows;
 }
-async function resolve(u,ref,depth,seen,q,seedDoc){if(depth>c.maxDepth||bad(u))return[];seen=seen||{};
+async function resolve(u,ref,depth,seen,q,seedDoc){if(depth>c.maxDepth||bad(u))return[];seen=seen||{};if(seen.__niakDeadline&&Date.now()>seen.__niakDeadline)return[];
 /* Named source-owned readers are probed once as a fair first pass. Their
    already-observed GET result (even null/OFF) is passed into depth-zero
    traversal. Do not spend a duplicate Range/HTML probe on each root embed. */
@@ -925,6 +925,7 @@ async function sourceOwnedMoviePage(root,q){
     incorrectly authorize the wrong film's reader templates. */
  var lane=s(q.mediaType).toLowerCase(),episodic=lane==="tv"||lane==="anime";
  var routeName=episodic?"tv":"movies";
+ var pageStarted=Date.now(),pageBudget=Math.max(4000,Math.min(12000,Number(c.timeoutMs||9000)+1000));
  var m=await meta(q);
  var shortUrl=root+"/"+routeName+"/"+encodeURIComponent(q.tmdbId)+"?streaming=true";
  var direct=await req(shortUrl,false,root+"/");
@@ -932,6 +933,7 @@ async function sourceOwnedMoviePage(root,q){
  if(shortProof)return{page:direct,identity:shortProof};
  var labels=[m.title].concat(Array.isArray(m.aliases)?m.aliases:[]),seen={},count=0;
  for(var i=0;i<labels.length&&count<4;i++){
+  if(Date.now()-pageStarted>pageBudget)break;
   var part=slug(labels[i]);if(!part||seen[part]||part.length>140)continue;
   seen[part]=1;count++;
   var url=root+"/"+routeName+"/"+encodeURIComponent(q.tmdbId)+"-"+part+"?streaming=true";
@@ -973,6 +975,8 @@ async function sourceOwnedNamedReaderRecovery(q){
   var season=Number(q.season),episode=Number(q.episode);
   if(!Number.isInteger(season)||season<1||!Number.isInteger(episode)||episode<1)return[];
  }
+ var started=Date.now(),budget=Math.max(6000,Math.min(16000,Number(c.timeoutMs||9000)+6000));
+ function outOfTime(extra){return Date.now()-started>budget+Number(extra||0)}
  var rootsSeen={},roots=c.sourceReaderOrigins.slice(0,3),results=[];
  for(var ri=0;ri<roots.length;ri++){
   var root=origin(s(roots[ri]));if(!root||root==="null"||rootsSeen[root]||bad(root+"/"))continue;
@@ -980,6 +984,7 @@ async function sourceOwnedNamedReaderRecovery(q){
   var sourcePage=await sourceOwnedMoviePage(root,q);
   if(!sourcePage){brainCausal("source_owned_named_reader_page_identity_unverified");continue}
   brainCausal("source_owned_named_reader_page_identity_verified");
+  if(outOfTime(0))break;
   /* A source-owned movie record can carry its independently resolved IMDb
      crosswalk. Use it to construct IMDb-addressed named reader URLs when the
      optional TMDB external_ids call failed; never infer it from a player or
@@ -1003,6 +1008,7 @@ async function sourceOwnedNamedReaderRecovery(q){
    seenAssets[asset]=1;assetUrls.push(asset);
   }
   for(var ai=0;ai<assetUrls.length;ai++){
+   if(outOfTime(0))break;
    var scriptDoc=await req(assetUrls[ai],false,landing.url);
    if(!scriptDoc||origin(scriptDoc.url)!==root||!/javascript|text\/plain/i.test(s(scriptDoc.type)))continue;
    var code=s(scriptDoc.body);
@@ -1019,7 +1025,7 @@ async function sourceOwnedNamedReaderRecovery(q){
    var firstPass=new Array(limit),firstNext=0;
    async function probeReaderHead(){
     while(true){
-     var index=firstNext++;if(index>=limit)return;
+     var index=firstNext++;if(index>=limit||outOfTime(0))return;
      brainCausal("source_owned_named_reader_attempted");
      var reader=candidates[index];
      firstPass[index]=reader&&!bad(reader.url)?await req(reader.url,false,landing.url):null;
@@ -1046,10 +1052,11 @@ async function sourceOwnedNamedReaderRecovery(q){
    async function worker(){
     while(true){
      var position=next++;
-     if(position>=limit)return;
+     if(position>=limit||outOfTime(6000))return;
      var index=resolveOrder[position];
      var reader=candidates[index];
-     var readerScope={__niakNamedReaderRouteBudget:{remaining:c.maxReaderRouteVisits,reported:false}};
+     if(firstPass[index]===undefined&&outOfTime(0))continue;
+     var readerScope={__niakNamedReaderRouteBudget:{remaining:c.maxReaderRouteVisits,reported:false},__niakDeadline:started+budget+8000};
      var hits=await resolve(reader.url,landing.url,0,readerScope,q,firstPass[index]);
      ordered[index]=[];
      for(var hi=0;hi<hits.length&&ordered[index].length<4;hi++){
