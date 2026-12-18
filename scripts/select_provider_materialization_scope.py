@@ -190,6 +190,21 @@ def transitively_imported_shared_patch_owners(
     return owners
 
 
+def generic_opt_in_patch(path: str) -> bool:
+    """An unreferenced GENERIC_REUSABLE Lego applies to no provider yet."""
+    if not path.startswith("scripts/provider_patches/") or not path.endswith(".py"):
+        return False
+    source = (ROOT / path).resolve()
+    root = (ROOT / "scripts/provider_patches").resolve()
+    if not source.is_relative_to(root) or not source.is_file():
+        return False
+    try:
+        text = source.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return False
+    return "GENERIC_REUSABLE = True" in text or "GENERIC_REUSABLE=True" in text
+
+
 def patch_script_owners(
     path: str,
     before_overrides: dict[str, Any],
@@ -265,6 +280,9 @@ def classify(
             owners = patch_script_owners(path, before_overrides, after_overrides)
             if not owners:
                 owners = transitively_imported_shared_patch_owners(path, before_overrides, after_overrides)
+            if not owners and generic_opt_in_patch(path):
+                reasons.append(f"unused-generic-patch:{path}")
+                continue
             if not owners:
                 return "all", [], [*reasons, f"unowned-patch:{path}"]
             providers.update(owners)

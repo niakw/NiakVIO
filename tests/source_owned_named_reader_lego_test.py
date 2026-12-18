@@ -56,4 +56,17 @@ except ValueError as exc:
 else:
     raise AssertionError("provider mismatch accepted")
 
+# The reusable Lego is neutral until a provider override references it.
+scope_spec=importlib.util.spec_from_file_location("materialization_scope",ROOT/"scripts/select_provider_materialization_scope.py")
+assert scope_spec and scope_spec.loader
+scope_mod=importlib.util.module_from_spec(scope_spec)
+scope_spec.loader.exec_module(scope_mod)
+lego_path="scripts/provider_patches/source_owned_named_reader_runtime_v1.py"
+mode,providers,reasons=scope_mod.classify([lego_path],{},{})
+assert mode=="none" and providers==[],(mode,providers,reasons)
+assert any(reason.startswith("unused-generic-patch:") for reason in reasons),reasons
+overrides={"provider-overrides.json":{"provider_patches":{"corsflix":{"provider_lego_scripts":[lego_path]}}}}
+mode,providers,reasons=scope_mod.classify([lego_path],{},overrides)
+assert mode=="providers" and providers==["corsflix"],(mode,providers,reasons)
+
 print("Source-owned named reader Provider v3 Lego contract passed")
