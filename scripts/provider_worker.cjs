@@ -36,6 +36,7 @@ const BRAIN_CAUSAL_EVENT_OWNERS = new Map([
   ['source_owned_named_reader_candidates', 'sourceOwnedNamedReaderRecovery'],
   ['source_owned_named_reader_attempted', 'sourceOwnedNamedReaderRecovery'],
   ['source_owned_named_reader_terminal', 'sourceOwnedNamedReaderRecovery'],
+  ['source_owned_named_reader_unowned_links_ignored', 'namedReaderEvidenceUrls'],
   ['source_owned_named_reader_route_budget_exhausted', 'resolve'],
   ['source_owned_named_reader_manifest_segment_verified', 'verifyNamedReaderTerminal'],
   ['source_owned_named_reader_manifest_segment_unverified', 'verifyNamedReaderTerminal'],

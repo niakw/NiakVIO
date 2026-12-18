@@ -152,6 +152,13 @@ const sandbox={
       '</div>');
     return response(url,'text/html','<div>offline reader</div>');
    }
+   if(idx===2&&mode==='explicit-player-link')return response(url,'text/html',
+     '<a class="player-selector" href="https://nested.example/player/2/trusted">Watch</a>');
+   if(idx===2&&mode==='offtopic-links')return response(url,'text/html',
+     '<div class="reader"><p>Available choices</p>'+
+     Array.from({length:28},(_,k)=>
+      '<a href="https://documents'+k+'.example/video/reference-guide">Guide</a>').join('')+
+     '<iframe src="https://nested.example/player/2/trusted"></iframe></div>');
    if(idx===2&&mode==='fake-extension')return response(url,'text/html',
      '<a href="https://media.example/false.m3u8">not a stream</a>');
    if(idx===2&&mode.startsWith('hls-'))return response(url,'text/html',
@@ -177,6 +184,10 @@ const sandbox={
    const payload=new Uint8Array(377);payload[0]=71;payload[188]=71;payload[376]=71;
    return response(url,'video/mp2t',payload,206);
   }
+  if(url==='https://nested.example/player/2/trusted')return response(url,
+    'text/html','<video data-src="https://media.example/opaque-2"></video>');
+  if(/^https:\/\/documents\d+\.example\//.test(url))return response(url,
+    'text/html','<h1>Unrelated docs</h1>');
   if(url.startsWith('https://nested.example/player/'))return response(url,
     'text/html','<div>no source</div>');
   if(url==='https://media.example/master-webm.mpd')return response(url,
@@ -250,13 +261,26 @@ with tempfile.TemporaryDirectory() as folder:
                  "identity-path-echo-only", "identity-challenge", "no-imdb-site",
                  "no-title", "native-positional", "slug-required",
                  "dash-webm-ok", "dash-webm-410", "dash-webm-bad-init", "dense",
-                 "budgeted-late-reader"):
+                 "budgeted-late-reader", "offtopic-links", "explicit-player-link"):
         run = subprocess.run(
             ["node", str(runner_path), str(source_path), mode],
             cwd=ROOT, text=True, capture_output=True, timeout=60,
         )
         assert run.returncode == 0, (mode, run.stdout, run.stderr)
         results[mode] = json.loads(run.stdout)
+    # A true nested iframe may be preceded by dozens of unrelated /video
+    # article URLs. Those labels are not site-declared player transitions.
+    off_topic = results["offtopic-links"]
+    assert len(off_topic["rows"]) == 2, off_topic
+    assert any("/player/2/trusted" in u for u in off_topic["calls"]), off_topic
+    assert not any("documents" in u for u in off_topic["calls"]), off_topic
+    assert off_topic["events"].get("source_owned_named_reader_route_budget_exhausted", 0) == 0, off_topic
+    assert off_topic["events"].get("source_owned_named_reader_unowned_links_ignored", 0) >= 1, off_topic
+    # Conversely a player UI link is legitimate even if not an iframe.
+    explicit = results["explicit-player-link"]
+    assert len(explicit["rows"]) == 2, explicit
+    assert any("/player/2/trusted" in u for u in explicit["calls"]), explicit
+    assert not any("documents" in u for u in explicit["calls"]), explicit
     good = results["positive"]
     assert len(good["rows"]) == 2, good
     assert {row["name"] for row in good["rows"]} == {
@@ -503,6 +527,9 @@ print("FIELD_BRAIN_NAMED_SOURCE_FANOUT declared=18 executed=18 "
       "foreign_scripts_blocked=true challenge_blocked=true "
        "native_plus_named=3 native_preserved=true "
        "segment_verified_hls_dash_mock=true manifest_410_rejected=true "
-       "dash_webm_cluster_verified=true bounded_dense_fanout=true fair_30_fetch_named_readers=true "
+       "dash_webm_cluster_verified=true bounded_dense_fanout=true "
+      "named_reader_link_evidence=true unrelated_document_traversal_skipped=true "
+      "unowned_link_learning_event=true "
+      "explicit_player_link_preserved=true fair_30_fetch_named_readers=true "
       "source_movie_page_identity_proven=true off_readers_not_repaired=true "
       "remote_js_executed=false live_media=false native_playback=false publication=false")
