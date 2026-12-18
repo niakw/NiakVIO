@@ -24,6 +24,17 @@ function isSourceOwnedNamedMovieReaderCandidate(candidate){
     });
   });
 }
+/* 18 distinct named readers and their bounded children commonly need >30
+ * requests even when each host is independently healthy. Keep all existing
+ * per-request, total-byte, timeout, DNS and host-security checks in place;
+ * this is ONLY a finite worker harness quota for Brain-managed, attested
+ * source-owned movie reader programs. Regular providers retain 20/30 limits. */
+function boundedFetchesForCandidate(candidate,{configuredFetches=30}={}){
+  const parsed=Number(configuredFetches);
+  const regular=Number.isSafeInteger(parsed)&&parsed>=1 ? parsed : 30;
+  if(!isSourceOwnedNamedMovieReaderCandidate(candidate))return regular;
+  return Math.max(regular,128);
+}
 function boundedDistinctHostsForCandidate(candidate, { maxFetches = 30, configuredDistinctHosts = 20 } = {}){
   const base = Number(configuredDistinctHosts);
   const regular = Number.isFinite(base) && base >= 1 ? Math.floor(base) : 20;
@@ -34,4 +45,4 @@ function boundedDistinctHostsForCandidate(candidate, { maxFetches = 30, configur
   // Keep the host diversity bound no higher than its immutable fetch budget.
   return Math.min(36, Math.floor(budget), Math.max(regular, Math.floor(budget)));
 }
-module.exports={boundedDistinctHostsForCandidate,isSourceOwnedNamedMovieReaderCandidate};
+module.exports={boundedDistinctHostsForCandidate,boundedFetchesForCandidate,isSourceOwnedNamedMovieReaderCandidate};

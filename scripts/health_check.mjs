@@ -19,7 +19,7 @@ const require = createRequire(import.meta.url);
 const { inferSupportedTypes, isAnimeFocusedCatalogue, roundRobin } = require('./provider_semantics.cjs');
 const { shouldRetryNoRequest } = require('./availability_fallback_policy.cjs');
 const { guardedFetch } = require('./network_guard.cjs');
-const { boundedDistinctHostsForCandidate } = require('./source_owned_reader_budget.cjs');
+const { boundedDistinctHostsForCandidate, boundedFetchesForCandidate } = require('./source_owned_reader_budget.cjs');
 const { streamIdentity, episodicIdentityRequired, WINDOWS_UA } = require('./nuvio_client_lab.cjs');
 const {compareCatalogueIdentity}=require('./canonical_media_identity.cjs');
 const { safeMediaFacts } = require('./media_observation.cjs');
@@ -1410,12 +1410,16 @@ function executionContextForCandidate(candidate) {
     readerUserAgentProbe: modeConfig.reader_user_agent_probe === true,
     observedMediaProbe: modeConfig.observed_media_probe === true,
     networkLimits: {
-      maxFetches: Number(modeConfig.max_provider_fetches || 30),
+      maxFetches: boundedFetchesForCandidate(candidate, {
+        configuredFetches: Number(modeConfig.max_provider_fetches || 30),
+      }),
       maxRedirects: Number(modeConfig.max_redirects || 5),
       maxResponseBytes: Number(modeConfig.max_provider_response_bytes || 5 * 1024 * 1024),
       maxTotalResponseBytes: Number(modeConfig.max_provider_total_response_bytes || 20 * 1024 * 1024),
       maxDistinctHosts: boundedDistinctHostsForCandidate(candidate, {
-        maxFetches: Number(modeConfig.max_provider_fetches || 30),
+        maxFetches: boundedFetchesForCandidate(candidate, {
+          configuredFetches: Number(modeConfig.max_provider_fetches || 30),
+        }),
         configuredDistinctHosts: Number(modeConfig.max_provider_distinct_hosts || 20),
       }),
     },
