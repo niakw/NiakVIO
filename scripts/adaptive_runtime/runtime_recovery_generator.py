@@ -473,6 +473,89 @@ function typedHosterSources(html,page,q){
  return out;
 }
 function normalizedPlayers(body,page){var out=[],seen={};function add(u){u=abs(u,page);if(!u||bad(u)||seen[u])return;seen[u]=1;out.push(u)}var h="";try{h=new URL(page).hostname.toLowerCase()}catch(_){}if(/(?:^|\.)dailymotion\.com$/.test(h)){var t=s(body),res=[/(?:videoId|video_id|video)\s*["']?\s*[:=]\s*["']([a-zA-Z0-9]+)["']/g,/\/video\/([a-zA-Z0-9]+)/g],m;for(var i=0;i<res.length;i++)while((m=res[i].exec(t))!==null)add("https://www.dailymotion.com/embed/video/"+m[1])}return out}
+/* NIAKVIO_SOURCE_OWNED_READER_PLAY_API_V1
+   Some named readers keep only a short-lived token and a server list in the
+   document, then mint a media URL from their own same-origin play endpoint.
+   Read that declared contract statically, call the same-origin endpoint for a
+   bounded set of named servers, and keep every result provisional until the
+   ordinary manifest/segment byte proof accepts it. No remote JS runs. */
+function readerPlaySpace(ch){var code=ch.charCodeAt(0);return code===32||code===9||code===10||code===13}
+function readerPlayConfig(source){
+ if(source.indexOf("api.php?a=play&ref=")<0||source.indexOf("encodeURIComponent(Q.t)")<0)return null;
+ var at=-1,search=0;
+ while(search<source.length){
+  var p=source.indexOf("Q",search);if(p<0)break;search=p+1;
+  if(p>0&&/[A-Za-z0-9_$]/.test(source.charAt(p-1)))continue;
+  var k=p+1;while(k<source.length&&readerPlaySpace(source.charAt(k)))k++;
+  if(source.charAt(k)!=="=")continue;
+  k++;while(k<source.length&&readerPlaySpace(source.charAt(k)))k++;
+  if(source.charAt(k)==="{"){at=k;break}
+ }
+ if(at<0)return null;
+ var depth=0,inString=false,escaped=false,end=-1;
+ for(var i=at;i<source.length&&i<at+300000;i++){
+  var code=source.charCodeAt(i);
+  if(inString){
+   if(escaped)escaped=false;
+   else if(code===92)escaped=true;
+   else if(code===34)inString=false;
+   continue;
+  }
+  if(code===34)inString=true;
+  else if(code===123)depth++;
+  else if(code===125){depth--;if(depth===0){end=i;break}}
+ }
+ if(end<0)return null;
+ var parsed=null;try{parsed=JSON.parse(source.slice(at,end+1))}catch(_e){return null}
+ if(!parsed||typeof parsed!=="object"||typeof parsed.t!=="string"||!parsed.t||parsed.t.length>4096)return null;
+ var servers=parsed.ssr&&Array.isArray(parsed.ssr.servers)?parsed.ssr.servers:(Array.isArray(parsed.servers)?parsed.servers:[]);
+ return{token:parsed.t,servers:servers};
+}
+async function namedReaderPlayApiRows(body,page){
+ var source=s(body).slice(0,262144),config=readerPlayConfig(source);
+ if(!config)return[];
+ var lower=source.toLowerCase(),baseAt=lower.indexOf("<base"),baseTag="";
+ if(baseAt>=0){var baseEnd=source.indexOf(">",baseAt);if(baseEnd>baseAt&&baseEnd-baseAt<600)baseTag=source.slice(baseAt,baseEnd+1)}
+ var baseHref=baseTag?htmlAttr(baseTag,"href"):"";
+ var base=baseHref?abs(baseHref,page):page;
+ var api=base?abs("api.php",base):"";
+ if(!api||bad(api)||origin(api)!==origin(page))return[];
+ var rows=[],seen={};
+ for(var i=0;i<config.servers.length&&i<4&&rows.length<6;i++){
+  var server=config.servers[i]||{},token=s(server.ref);
+  if(!token||token.length>4096||seen[token])continue;
+  seen[token]=1;
+  var target=api+"?a=play&ref="+encodeURIComponent(token)+"&t="+encodeURIComponent(config.token);
+  var abort=new AbortController(),timer=setTimeout(function(){try{abort.abort()}catch(_e){}},c.timeoutMs);
+  try{
+   var headers=Object.assign({Accept:"application/json,text/plain,*/*","X-Requested-With":"XMLHttpRequest","Sec-Fetch-Dest":"empty","Sec-Fetch-Mode":"cors","Sec-Fetch-Site":"same-origin"},hdr(page,target));
+   var response=await g.fetch(target,{method:"GET",redirect:"follow",headers:headers,signal:abort.signal});
+   if(!response||!response.ok)continue;
+   saveCookies(response.url||target,response.headers);
+   var type=response.headers&&typeof response.headers.get==="function"?s(response.headers.get("content-type")):"";
+   var lowerType=type.toLowerCase();
+   if(lowerType&&lowerType.indexOf("json")<0&&lowerType.indexOf("text/plain")<0)continue;
+   var raw=await response.text();
+   if(!raw||raw.length>200000)continue;
+   var payload=null;try{payload=JSON.parse(raw)}catch(_e){continue}
+   if(!payload||typeof payload!=="object")continue;
+   var values=[payload.url,payload.file,payload.src,payload.stream,payload.source].filter(function(v){return typeof v==="string"&&v.length>=2&&v.length<=1600});
+   if(Array.isArray(payload.sources))for(var si=0;si<payload.sources.length&&si<8;si++){
+    var item=payload.sources[si];
+    if(typeof item==="string")values.push(item);
+    else if(item&&typeof item.url==="string")values.push(item.url);
+    else if(item&&typeof item.file==="string")values.push(item.file);
+   }
+   for(var vi=0;vi<values.length&&rows.length<6;vi++){
+    var candidate=abs(values[vi],page);
+    if(!candidate||bad(candidate)||seen[candidate])continue;
+    seen[candidate]=1;rows.push(candidate);
+   }
+  }catch(_e){}finally{clearTimeout(timer);try{abort.abort()}catch(_e){}}
+ }
+ if(rows.length)brainCausal("source_owned_named_reader_play_api");
+ return rows;
+}
 async function resolve(u,ref,depth,seen,q,seedDoc){if(depth>c.maxDepth||bad(u))return[];seen=seen||{};
 /* Named source-owned readers are probed once as a fair first pass. Their
    already-observed GET result (even null/OFF) is passed into depth-zero
@@ -495,7 +578,7 @@ for(var thi=0;thi<typedHints.length&&thi<4&&out.length<c.maxEmbeds;thi++){
  if(typedProbe){out.push({url:typedProbe.url,referer:page,direct:true,proof:typedProbe.proof});brainCausal("typed_hoster_terminal_media_probed")}
 }
 if(out.length)return unique(out).slice(0,c.maxEmbeds);
-var contractDocs=await probeCurrentContracts(body,page,q);for(var cp=0;cp<contractDocs.length&&out.length<c.maxEmbeds;cp++){var contractDoc=contractDocs[cp]||{},contractPage=contractDoc.url||page,contractProof=s(contractDoc.proof)||mediaProof(contractPage,contractDoc.type,contractDoc.body,contractDoc.disposition);if(contractProof){out.push({url:contractPage,referer:page,direct:true,proof:contractProof});continue}var contractRows=[];if(contractDoc.body&&typeof contractDoc.body==="object")contractRows=jsonUrls(contractDoc.body,contractPage,0,[],{});else{var contractRaw=s(contractDoc.body);try{contractRows=jsonUrls(JSON.parse(contractRaw),contractPage,0,[],{})}catch(_e){contractRows=urls(contractRaw,contractPage)}}contractRows=episodeFilter(Array.from(new Set(contractRows)),q);for(var cpi=0;cpi<contractRows.length&&out.length<c.maxEmbeds;cpi++){var cpr=await resolve(contractRows[cpi],contractPage,depth+1,seen,q);out=out.concat(cpr)}}if(out.length)return unique(out).slice(0,c.maxEmbeds);var form=playerForm(body,page);if(form){var handed=await postPlayerForm(form,page);if(handed){var handPage=handed.url||form.url,handProof=s(handed.proof)||mediaProof(handPage,handed.type,handed.body,handed.disposition);if(handProof)return[{url:handPage,referer:page,direct:true,proof:handProof}];var handXs=urls(s(handed.body),handPage).concat(normalizedPlayers(s(handed.body),handPage));handXs=episodeFilter(Array.from(new Set(handXs)),q).sort(function(a,b){return playerScore(b,handPage)-playerScore(a,handPage)});for(var hd=0;hd<handXs.length;hd++){var hp=mediaProof(handXs[hd],"","","");if(hp)out.push({url:handXs[hd],referer:handPage,direct:true,proof:hp})}for(var hi=0;hi<handXs.length&&hi<c.maxEmbeds&&out.length<c.maxEmbeds;hi++){if(media(handXs[hi],"",""))continue;var handEpisode=episodeMarker(handXs[hi],q);if(!(handEpisode.marked&&handEpisode.matches)&&!followable(handXs[hi],handPage))continue;var hr=await resolve(handXs[hi],handPage,depth+1,seen,q);out=out.concat(hr)}if(out.length)return unique(out).slice(0,c.maxEmbeds)}}if(c.scriptedRequestMining&&!out.length){var bootDocs=await documentRequestBootstrap(body,page,q,ref||c.baseUrl+"/",true);for(var bd=0;bd<bootDocs.length&&out.length<c.maxEmbeds;bd++){var boot=bootDocs[bd]||{},bootPage=boot.url||page,bootProof=s(boot.proof)||mediaProof(bootPage,boot.type,boot.body,boot.disposition);if(bootProof){out.push({url:bootPage,referer:page,direct:true,proof:bootProof});continue}var bootRows=[];if(boot.body&&typeof boot.body==="object")bootRows=jsonUrls(boot.body,bootPage,0,[],{});else{var bootRaw=s(boot.body);try{bootRows=jsonUrls(JSON.parse(bootRaw),bootPage,0,[],{})}catch(_e){bootRows=urls(bootRaw,bootPage)}}bootRows=episodeFilter(Array.from(new Set(bootRows)),q);for(var bi=0;bi<bootRows.length&&out.length<c.maxEmbeds;bi++){var candidateUrl=bootRows[bi];if(c.newStrategyId==="player_response_continuation_v1"&&/(?:text\/html|application\/xhtml\+xml)/i.test(s(boot.type))){var alreadyExecuted=bootDocs.some(function(row){return s(row&&row.url)===s(candidateUrl)});if(alreadyExecuted)continue;var candidatePath="";try{candidatePath=new URL(candidateUrl).pathname.toLowerCase()}catch(_e){continue}if(/\/(?:login|signin|sign-in|signup|register|logout|account|auth)(?:\/|$)/i.test(candidatePath))continue;if(!externalScriptOwned(candidateUrl,bootPage)&&!mediaProof(candidateUrl,"","",""))continue}out=out.concat(await resolve(candidateUrl,bootPage,depth+1,seen,q))}}if(out.length)return unique(out).slice(0,c.maxEmbeds)}if(c.documentRequestMining&&!out.length){var mined=documentForms(body,page);for(var mf=0;mf<mined.length&&out.length<c.maxEmbeds;mf++){var minedDoc=await postPlayerForm(mined[mf],page);if(!minedDoc)continue;var minedPage=minedDoc.url||mined[mf].url,minedProof=s(minedDoc.proof)||mediaProof(minedPage,minedDoc.type,minedDoc.body,minedDoc.disposition);if(minedProof){out.push({url:minedPage,referer:page,direct:true,proof:minedProof});continue}var minedXs=episodeFilter(urls(s(minedDoc.body),minedPage),q).sort(function(a,b){return playerScore(b,minedPage)-playerScore(a,minedPage)});for(var mx=0;mx<minedXs.length&&out.length<c.maxEmbeds;mx++){var mr=await resolve(minedXs[mx],minedPage,depth+1,seen,q);out=out.concat(mr)}}if(out.length)return unique(out).slice(0,c.maxEmbeds)}var xs=namedBudget?namedReaderEvidenceUrls(body,page):urls(body,page).concat(normalizedPlayers(body,page));xs=episodeFilter(Array.from(new Set(xs)),q).sort(function(a,b){return playerScore(b,page)-playerScore(a,page)});for(var d=0;d<xs.length;d++){var directProof=mediaProof(xs[d],"","","");if(directProof)out.push({url:xs[d],referer:page,direct:true,proof:directProof})}for(var i=0;i<xs.length&&i<c.maxEmbeds&&out.length<c.maxEmbeds;i++){if(media(xs[i],"",""))continue;var nestedEpisode=episodeMarker(xs[i],q),ps=playerScore(xs[i],page);if(!(nestedEpisode.marked&&nestedEpisode.matches)){if(!followable(xs[i],page)||ps<80)continue}var r=await resolve(xs[i],page,depth+1,seen,q);out=out.concat(r)}if(!out.length){var variants=playerRouteVariants(page);for(var vi=0;vi<variants.length&&out.length<c.maxEmbeds;vi++)if(!seen[variants[vi]])out=out.concat(await resolve(variants[vi],page,depth,seen,q))}if(!out.length){var peers=peerUrls(requested);for(var pi=0;pi<peers.length&&out.length<c.maxEmbeds;pi++)out=out.concat(await resolve(peers[pi],ref,depth+1,seen,q))}return unique(out).slice(0,c.maxEmbeds)}
+var contractDocs=await probeCurrentContracts(body,page,q);for(var cp=0;cp<contractDocs.length&&out.length<c.maxEmbeds;cp++){var contractDoc=contractDocs[cp]||{},contractPage=contractDoc.url||page,contractProof=s(contractDoc.proof)||mediaProof(contractPage,contractDoc.type,contractDoc.body,contractDoc.disposition);if(contractProof){out.push({url:contractPage,referer:page,direct:true,proof:contractProof});continue}var contractRows=[];if(contractDoc.body&&typeof contractDoc.body==="object")contractRows=jsonUrls(contractDoc.body,contractPage,0,[],{});else{var contractRaw=s(contractDoc.body);try{contractRows=jsonUrls(JSON.parse(contractRaw),contractPage,0,[],{})}catch(_e){contractRows=urls(contractRaw,contractPage)}}contractRows=episodeFilter(Array.from(new Set(contractRows)),q);for(var cpi=0;cpi<contractRows.length&&out.length<c.maxEmbeds;cpi++){var cpr=await resolve(contractRows[cpi],contractPage,depth+1,seen,q);out=out.concat(cpr)}}if(out.length)return unique(out).slice(0,c.maxEmbeds);var form=playerForm(body,page);if(form){var handed=await postPlayerForm(form,page);if(handed){var handPage=handed.url||form.url,handProof=s(handed.proof)||mediaProof(handPage,handed.type,handed.body,handed.disposition);if(handProof)return[{url:handPage,referer:page,direct:true,proof:handProof}];var handXs=urls(s(handed.body),handPage).concat(normalizedPlayers(s(handed.body),handPage));handXs=episodeFilter(Array.from(new Set(handXs)),q).sort(function(a,b){return playerScore(b,handPage)-playerScore(a,handPage)});for(var hd=0;hd<handXs.length;hd++){var hp=mediaProof(handXs[hd],"","","");if(hp)out.push({url:handXs[hd],referer:handPage,direct:true,proof:hp})}for(var hi=0;hi<handXs.length&&hi<c.maxEmbeds&&out.length<c.maxEmbeds;hi++){if(media(handXs[hi],"",""))continue;var handEpisode=episodeMarker(handXs[hi],q);if(!(handEpisode.marked&&handEpisode.matches)&&!followable(handXs[hi],handPage))continue;var hr=await resolve(handXs[hi],handPage,depth+1,seen,q);out=out.concat(hr)}if(out.length)return unique(out).slice(0,c.maxEmbeds)}}if(c.scriptedRequestMining&&!out.length){var bootDocs=await documentRequestBootstrap(body,page,q,ref||c.baseUrl+"/",true);for(var bd=0;bd<bootDocs.length&&out.length<c.maxEmbeds;bd++){var boot=bootDocs[bd]||{},bootPage=boot.url||page,bootProof=s(boot.proof)||mediaProof(bootPage,boot.type,boot.body,boot.disposition);if(bootProof){out.push({url:bootPage,referer:page,direct:true,proof:bootProof});continue}var bootRows=[];if(boot.body&&typeof boot.body==="object")bootRows=jsonUrls(boot.body,bootPage,0,[],{});else{var bootRaw=s(boot.body);try{bootRows=jsonUrls(JSON.parse(bootRaw),bootPage,0,[],{})}catch(_e){bootRows=urls(bootRaw,bootPage)}}bootRows=episodeFilter(Array.from(new Set(bootRows)),q);for(var bi=0;bi<bootRows.length&&out.length<c.maxEmbeds;bi++){var candidateUrl=bootRows[bi];if(c.newStrategyId==="player_response_continuation_v1"&&/(?:text\/html|application\/xhtml\+xml)/i.test(s(boot.type))){var alreadyExecuted=bootDocs.some(function(row){return s(row&&row.url)===s(candidateUrl)});if(alreadyExecuted)continue;var candidatePath="";try{candidatePath=new URL(candidateUrl).pathname.toLowerCase()}catch(_e){continue}if(/\/(?:login|signin|sign-in|signup|register|logout|account|auth)(?:\/|$)/i.test(candidatePath))continue;if(!externalScriptOwned(candidateUrl,bootPage)&&!mediaProof(candidateUrl,"","",""))continue}out=out.concat(await resolve(candidateUrl,bootPage,depth+1,seen,q))}}if(out.length)return unique(out).slice(0,c.maxEmbeds)}if(c.documentRequestMining&&!out.length){var mined=documentForms(body,page);for(var mf=0;mf<mined.length&&out.length<c.maxEmbeds;mf++){var minedDoc=await postPlayerForm(mined[mf],page);if(!minedDoc)continue;var minedPage=minedDoc.url||mined[mf].url,minedProof=s(minedDoc.proof)||mediaProof(minedPage,minedDoc.type,minedDoc.body,minedDoc.disposition);if(minedProof){out.push({url:minedPage,referer:page,direct:true,proof:minedProof});continue}var minedXs=episodeFilter(urls(s(minedDoc.body),minedPage),q).sort(function(a,b){return playerScore(b,minedPage)-playerScore(a,minedPage)});for(var mx=0;mx<minedXs.length&&out.length<c.maxEmbeds;mx++){var mr=await resolve(minedXs[mx],minedPage,depth+1,seen,q);out=out.concat(mr)}}if(out.length)return unique(out).slice(0,c.maxEmbeds)}if(namedBudget&&c.scriptedRequestMining&&!out.length){var playXs=await namedReaderPlayApiRows(body,page);for(var px=0;px<playXs.length&&out.length<c.maxEmbeds;px++){out=out.concat(await resolve(playXs[px],page,depth+1,seen,q))}if(out.length)return unique(out).slice(0,c.maxEmbeds)}var xs=namedBudget?namedReaderEvidenceUrls(body,page):urls(body,page).concat(normalizedPlayers(body,page));xs=episodeFilter(Array.from(new Set(xs)),q).sort(function(a,b){return playerScore(b,page)-playerScore(a,page)});for(var d=0;d<xs.length;d++){var directProof=mediaProof(xs[d],"","","");if(directProof)out.push({url:xs[d],referer:page,direct:true,proof:directProof})}for(var i=0;i<xs.length&&i<c.maxEmbeds&&out.length<c.maxEmbeds;i++){if(media(xs[i],"",""))continue;var nestedEpisode=episodeMarker(xs[i],q),ps=playerScore(xs[i],page);if(!(nestedEpisode.marked&&nestedEpisode.matches)){if(!followable(xs[i],page)||ps<80)continue}var r=await resolve(xs[i],page,depth+1,seen,q);out=out.concat(r)}if(!out.length){var variants=playerRouteVariants(page);for(var vi=0;vi<variants.length&&out.length<c.maxEmbeds;vi++)if(!seen[variants[vi]])out=out.concat(await resolve(variants[vi],page,depth,seen,q))}if(!out.length){var peers=peerUrls(requested);for(var pi=0;pi<peers.length&&out.length<c.maxEmbeds;pi++)out=out.concat(await resolve(peers[pi],ref,depth+1,seen,q))}return unique(out).slice(0,c.maxEmbeds)}
 async function normalizeNative(rows,q){if(!Array.isArray(rows)||!rows.length)return[];var resolved=[];for(var i=0;i<rows.length&&i<c.maxEmbeds;i++){var row=rows[i];if(!row||!s(row.url))continue;var url=s(row.url),ref=s(row.headers&&(row.headers.Referer||row.headers.referer))||c.baseUrl+"/";var directProof=mediaProof(url,s(row.mimeType||row.contentType||row.type||row.format),"","");if(directProof){var directRow=Object.assign({},row,{isDirect:true});resolved.push(directRow);continue}var mediaRows=await resolve(url,ref,0,{},q);for(var j=0;j<mediaRows.length&&resolved.length<c.maxEmbeds;j++){var target=mediaRows[j],copy=Object.assign({},row,{url:target.url,isDirect:true});copy.headers=Object.assign({},row.headers||{},hdr(target.referer||ref,target.url));resolved.push(copy)}}return unique(resolved).slice(0,c.maxEmbeds)}
 function bindingValue(bound,key){return s(bound&&bound[s(key).toLowerCase()])}
 function expandRoute(p,q,m,sl,bound){var out=s(p),query=encodeURIComponent(m.title||"");out=out.replace(/\{binding:([A-Za-z0-9_.-]+)\}/gi,function(_m,key){return encodeURIComponent(bindingValue(bound,key))});return out.replace(/\{query\}/gi,query).replace(/\{slug\}/gi,sl).replace(/\{(?:id|tmdbId)\}/gi,s(q.tmdbId||q.id)).replace(/\{imdbId\}/gi,s(q.imdbId||q.imdb_id)).replace(/\{year\}/gi,String(m.year||"")).replace(/\{season\}/gi,String(Number(q.season)||1)).replace(/\{episode\}/gi,String(Number(q.episode)||1)).replace(/\{(?:mediaType|type)\}/gi,s(q.mediaType||"movie"))}
