@@ -175,10 +175,72 @@ def verify(report: dict[str, Any], *, provider: str, profile: str, run_id: str =
     return matched
 
 
+def verify_batch(report: dict[str, Any], *, providers: list[str], profile: str, run_id: str = "", source_sha: str = "") -> int:
+    clean = [value.strip().casefold().replace("_", "-") for value in providers]
+    if not clean or len(clean) != len(set(clean)):
+        raise ValueError("invalid batch providers")
+    for provider in clean:
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", provider):
+            raise ValueError("invalid representative provider")
+    profile = profile.strip().casefold()
+    if not re.fullmatch(r"[a-z][a-z0-9_]*_v[0-9]+", profile):
+        raise ValueError("invalid preferred FORCE strategy")
+    if report.get("schemaVersion") != 1:
+        raise ValueError("invalid Brain report schema")
+    if run_id:
+        if not re.fullmatch(r"[0-9]{8,20}", run_id):
+            raise ValueError("invalid GitHub FORCE run identifier")
+        expected = run_id + "-pre-repair"
+        if report.get("sourceCensusRunId") != expected or (
+            (report.get("experienceMemory") or {}).get("sourceRunId") != expected
+        ):
+            raise ValueError("stale Brain report: source run does not match requested FORCE")
+    if source_sha:
+        if not re.fullmatch(r"[a-f0-9]{40}", source_sha):
+            raise ValueError("invalid FORCE source SHA")
+        if (report.get("experienceMemory") or {}).get("sourceSha") != source_sha:
+            raise ValueError("stale Brain report: tested source SHA differs")
+    processed = [
+        str(value).strip().casefold().replace("_", "-")
+        for value in report.get("processedProviders") or []
+    ]
+    if len(processed) != len(clean) or set(processed) != set(clean):
+        raise ValueError("report is not the exact requested provider batch")
+    total = 0
+    for provider in clean:
+        matched = 0
+        for wave in report.get("waves") or []:
+            if not isinstance(wave, dict):
+                continue
+            for batch in wave.get("batches") or []:
+                if not isinstance(batch, dict):
+                    continue
+                plans = (batch.get("brain") or {}).get("plans") or {}
+                if not isinstance(plans, dict):
+                    continue
+                for plan in plans.values():
+                    if not isinstance(plan, dict):
+                        continue
+                    if str(plan.get("providerId") or "").casefold().replace("_", "-") != provider:
+                        continue
+                    if (
+                        plan.get("forcePreferredSelected") is True
+                        and plan.get("postExhaustionStrategyProfile") == profile
+                        and plan.get("allowedProfiles") == [profile]
+                        and plan.get("action") == "probe-targeted-repair"
+                    ):
+                        matched += 1
+        if not matched:
+            raise ValueError(f"requested FORCE strategy not selected for {provider}: profile={profile}")
+        total += matched
+    return total
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", type=Path, required=True)
-    parser.add_argument("--provider", required=True)
+    parser.add_argument("--provider", default="")
+    parser.add_argument("--providers", default="")
     parser.add_argument("--profile", required=True)
     parser.add_argument("--run-id", default="")
     parser.add_argument("--source-sha", default="")
@@ -187,6 +249,25 @@ def main() -> int:
     args = parser.parse_args()
     try:
         report = json.loads(args.report.read_text(encoding="utf-8"))
+        batch_providers = [value.strip() for value in args.providers.split(",") if value.strip()]
+        if batch_providers:
+            matched = verify_batch(
+                report, providers=batch_providers, profile=args.profile,
+                run_id=args.run_id, source_sha=args.source_sha,
+            )
+            parents = []
+            if args.require_current_parent:
+                for provider in batch_providers:
+                    parents.append(verify_current_parent(
+                        report, provider=provider, profile=args.profile,
+                        root=args.root.resolve(),
+                    ))
+            suffix = f" current_parent_sha256={','.join(parents)}" if parents else ""
+            print(f"FIELD_BRAIN_FORCE_REPRESENTATIVE_SELECTION verified=true matched_plans={matched}"
+                  f" batch_providers={len(batch_providers)}{suffix} terminal_media_proof=false publication_authority=false")
+            return 0
+        if not args.provider:
+            raise ValueError("provider or providers required")
         matched = verify(report, provider=args.provider, profile=args.profile, run_id=args.run_id, source_sha=args.source_sha)
         parent = ""
         if args.require_current_parent:

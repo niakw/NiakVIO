@@ -719,7 +719,7 @@ def main() -> int:
     parser.add_argument("--mode", choices=("repair", "learn", "force"), default="repair")
     parser.add_argument("--skip-file", type=Path, default=DEFAULT_SKIP.relative_to(ROOT))
     parser.add_argument("--provider", action="append", default=[])
-    parser.add_argument("--preferred-profile", default="", help="Explicit one-provider Brain FORCE strategy only")
+    parser.add_argument("--preferred-profile", default="", help="Explicit bounded Brain FORCE strategy profile for provider target(s)")
     parser.add_argument("--workers", type=int, default=0, help="0=auto-scale from unresolved provider count")
     parser.add_argument("--timeout", type=int, default=55)
     parser.add_argument("--attempts", type=int, default=3)
@@ -727,13 +727,13 @@ def main() -> int:
     args = parser.parse_args()
     preferred = str(args.preferred_profile or "").strip().casefold()
     if preferred and (
-        args.mode != "force" or len(args.provider) != 1
+        args.mode != "force" or not args.provider or len(args.provider) > 12
         or not re.fullmatch(r"[a-z][a-z0-9_]*_v[0-9]+", preferred)
     ):
-        raise SystemExit("Brain preferred profile requires exactly one provider in FORCE mode")
+        raise SystemExit("Brain preferred profile requires 1-12 explicit providers in FORCE mode")
     if preferred:
         os.environ["NUVIO_BRAIN_FORCE_PREFERRED_PROFILE"] = preferred
-        print("FIELD_PROVIDER_FORCE_PREFERRED requested="+preferred+" mode=force providers=1", flush=True)
+        print("FIELD_PROVIDER_FORCE_PREFERRED requested="+preferred+" mode=force providers="+str(len(args.provider)), flush=True)
 
     skip_path = args.skip_file if args.skip_file.is_absolute() else ROOT / args.skip_file
     skip_cfg = load(skip_path)
@@ -1121,7 +1121,8 @@ def main() -> int:
             # catalogue used by the Brain, not silently downgrade to Repair.
             brain_cmd.append("--architecture-force")
             if preferred:
-                if len(targets) != 1 or targets[0] != cid(args.provider[0]):
+                requested = [cid(value) for value in args.provider]
+                if not targets or any(target not in requested for target in targets):
                     raise RuntimeError("FORCE preferred target drifted from caller")
                 brain_cmd.extend(["--force-preferred-profile", preferred])
         for provider in targets:

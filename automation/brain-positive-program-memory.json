@@ -164,6 +164,256 @@
       "statusBefore": "no_streams",
       "validated": true,
       "validationAuthority": "strict-deep-playable-improvement"
+    },
+    {
+      "compiledProgram": {
+        "acceptedProgramRevision": 5,
+        "experimentFailureClass": "chain_terminal_gap",
+        "experimentGeneration": 1,
+        "experimentVariant": 3,
+        "learnedRoutes": [
+          "/tv?s={query}",
+          "/search?q={query}",
+          "/tv/search?q={query}",
+          "/{mediaType}/search?q={query}",
+          "/movies/{tmdbId}-{slug}",
+          "/{mediaType}?s={query}"
+        ],
+        "origins": [
+          "https://corsflix.gd",
+          "https://watch.corsflix.net"
+        ],
+        "provider": "corsflix",
+        "providerValuePlan": [],
+        "schemaVersion": 1,
+        "searchRequestPlan": [
+          {
+            "base": "https://corsflix.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/search?q={query}",
+            "semanticTypes": [
+              "movie"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://corsflix.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/tv/search?q={query}",
+            "semanticTypes": [
+              "movie"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://corsflix.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/search?q={query}",
+            "semanticTypes": [
+              "tv"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://corsflix.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/{mediaType}/search?q={query}",
+            "semanticTypes": [
+              "tv"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://corsflix.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/search?q={query}",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://corsflix.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/tv/search?q={query}",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          }
+        ],
+        "source": "strict-brain-accepted-runtime-program",
+        "sourceOwnedNamedReader": {
+          "runtimeOptions": {
+            "alias_search": false,
+            "base_url": "https://corsflix.gd",
+            "blocked_hosts": [
+              "api.themoviedb.org",
+              "arm.haglund.dev",
+              "bing.com",
+              "cloudflareinsights.com",
+              "connect.facebook.net",
+              "doubleclick.net",
+              "duckduckgo.com",
+              "fstream.top",
+              "github.com",
+              "google-analytics.com",
+              "google.co.in",
+              "google.com",
+              "googlesyndication.com",
+              "googletagmanager.com",
+              "graphql.anilist.co",
+              "gstatic.com",
+              "html.duckduckgo.com",
+              "kitsu.io",
+              "lodash.com",
+              "npms.io",
+              "openjsf.org",
+              "raw.githubusercontent.com",
+              "static.cloudflareinsights.com",
+              "support.google.com",
+              "underscorejs.org",
+              "v3-cinemeta.strem.io",
+              "www.bing.com",
+              "www.google.co.in",
+              "www.google.com",
+              "www.gstatic.com",
+              "www.yandex.com",
+              "yandex.com"
+            ],
+            "blocked_path_patterns": [
+              "/beacon.min.js",
+              "/cdn-cgi/rum",
+              "/gtag/js",
+              "/troll/"
+            ],
+            "census_status": "CHAIN REACHED",
+            "direct_paths": [],
+            "document_request_mining": true,
+            "endpoint_origins": [
+              "https://corsflix.gd",
+              "https://watch.corsflix.net"
+            ],
+            "experiment_failure_class": "chain_terminal_gap",
+            "experiment_generation": 1,
+            "experiment_variant": 3,
+            "max_depth": 4,
+            "max_embeds": 24,
+            "max_pages": 20,
+            "max_reader_attempts": 24,
+            "max_reader_route_visits": 12,
+            "max_recipe_passes": 3,
+            "negative_memory_matches": 3,
+            "new_strategy_id": "document_request_contract_mining_v1",
+            "provider_name": "🎬 CorsFlix",
+            "repair_focus": "lane:anime,movie,tv",
+            "runtime_response_salvage": false,
+            "scripted_request_mining": true,
+            "search_paths": [
+              "/tv?s={query}",
+              "/search?q={query}",
+              "/tv/search?q={query}",
+              "/{mediaType}/search?q={query}",
+              "/movies/{tmdbId}-{slug}",
+              "/{mediaType}?s={query}"
+            ],
+            "session_bootstrap": false,
+            "source_reader_origins": [
+              "https://watch.corsflix.net",
+              "https://corsflix.gd"
+            ],
+            "timeout_ms": 9000,
+            "types": [
+              "anime",
+              "movie",
+              "tv"
+            ],
+            "user_agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+          },
+          "runtimeProfile": "adaptive_runtime_recovery",
+          "schemaVersion": 1,
+          "scriptedRequestMining": true,
+          "sourceReaderOrigins": [
+            "https://watch.corsflix.net",
+            "https://corsflix.gd"
+          ],
+          "strategyId": "document_request_contract_mining_v1"
+        },
+        "terminalRequestPlan": [],
+        "types": [
+          "anime",
+          "movie",
+          "tv"
+        ]
+      },
+      "experimentGeneration": 1,
+      "experimentVariant": 3,
+      "failureClass": "chain_terminal_gap",
+      "fingerprint": "087cd2932e878d322ccf6f63d9d96179c5d1659d4c395daefaafd7740af647f1",
+      "playableAfter": 4,
+      "playableBefore": 0,
+      "profile": "document_request_contract_mining_v1",
+      "providerId": "corsflix",
+      "reason": "strict_playable_stream_improvement",
+      "signature": "4e8d92b8a8961450d87b63b2",
+      "statusAfter": "healthy",
+      "statusBefore": "no_streams",
+      "validated": true,
+      "validationAuthority": "strict-deep-playable-improvement"
     }
   ],
   "role": "validated-positive-program-prior-only",

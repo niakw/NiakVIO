@@ -2875,7 +2875,7 @@ def main() -> int:
         action="store_true",
         help="Allow explicit current dynamic completeness targets outside repairQueue; implicit portfolio selection remains repairQueue-only.",
     )
-    parser.add_argument("--force-preferred-profile", default="", help="Approved one-provider Brain architecture FORCE profile")
+    parser.add_argument("--force-preferred-profile", default="", help="Approved bounded Brain architecture FORCE profile")
     parser.add_argument("--waves", type=int, default=5)
     parser.add_argument(
         "--strict-wave-cap",
@@ -2900,10 +2900,10 @@ def main() -> int:
     args = parser.parse_args()
     preferred = str(args.force_preferred_profile or "").strip().casefold()
     if preferred and (
-        not args.architecture_force or len(args.provider) != 1
+        not args.architecture_force or not args.provider or len(args.provider) > 12
         or not re.fullmatch(r"[a-z][a-z0-9_]*_v[0-9]+", preferred)
     ):
-        raise SystemExit("Brain preferred profile requires --architecture-force and one provider")
+        raise SystemExit("Brain preferred profile requires --architecture-force and 1-12 providers")
     if preferred:
         os.environ["NUVIO_BRAIN_FORCE_PREFERRED_PROFILE"] = preferred
 
