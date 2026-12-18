@@ -115,17 +115,17 @@ jobs:
               "request_recipes": [], "contract_probes": [],
               "historical_prior_ids": [], "historical_solution_classes": [],
               "nearest_archetype_peers": [], "route_prior_counts": {},
-              "experimentVariant": 0, "experimentGeneration": 1,
-              "newStrategyId": "external_player_script_request_bootstrap_v1",
-              "experimentFailureClass": "", "negativeMemoryMatches": 0,
-              "aliasSearch": False, "runtimeResponseSalvage": False,
-              "documentRequestMining": False, "scriptedRequestMining": True,
-              "sessionBootstrap": False,
-              "maxReaderAttempts": 24, "maxReaderRouteVisits": 12,
-              "maxPages": 8, "maxEmbeds": 24, "maxDepth": 3, "maxRecipePasses": 3,
-              "timeoutMs": 9000,
-              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-              "blockedHosts": [], "blockedPaths": []
+              "experiment_variant": 0, "experiment_generation": 1,
+              "new_strategy_id": "external_player_script_request_bootstrap_v1",
+              "experiment_failure_class": "", "negative_memory_matches": 0,
+              "alias_search": False, "runtime_response_salvage": False,
+              "document_request_mining": False, "scripted_request_mining": True,
+              "session_bootstrap": False,
+              "max_reader_attempts": 24, "max_reader_route_visits": 12,
+              "max_pages": 8, "max_embeds": 24, "max_depth": 3, "max_recipe_passes": 3,
+              "timeout_ms": 9000,
+              "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              "blocked_hosts": [], "blocked_path_patterns": []
           }
           out = gen.apply(parent, cfg)
           path = Path(os.environ["RUNNER_TEMP"]) / "corsflix-playapi-candidate.cjs"

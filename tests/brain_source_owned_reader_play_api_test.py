@@ -85,8 +85,10 @@ const sandbox = {
       return response(url, 'application/javascript', layout);
     if (url === 'https://legacy.example/') return response(url, 'text/html', '<html>no readers</html>');
     if (url === 'https://reader1.example/embed/movie/969681') return response(url, 'text/html', '<div>offline</div>');
-    if (url === 'https://reader2.example/embed/movie/969681') return response(url, 'text/html', buzz);
-    if (url.startsWith('https://reader2.example/pl/api.php')) {
+    if (url === 'https://reader2.example/embed/movie/969681') return response(url, 'text/html',
+      '<div class="dropdown-content"><a href="javascript:void(0);" onclick="go(\'https://vidsrc.example/embed/movie/969681\')">Vsrc</a></div>');
+    if (url === 'https://vidsrc.example/embed/movie/969681') return response(url, 'text/html', buzz);
+    if (url.startsWith('https://vidsrc.example/pl/api.php')) {
       const parsed = new URL(url);
       if (mode === 'bad-token' || parsed.searchParams.get('t') !== 'tok-123')
         return response(url, 'application/json', '{"error":"bad token"}', 403);
@@ -95,15 +97,15 @@ const sandbox = {
       if (ref === 'ref-good') return response(url, 'application/json', JSON.stringify({ url: '/_stream?id=good', type: 'hls' }));
       return response(url, 'application/json', '{}', 404);
     }
-    if (url === 'https://reader2.example/_stream?id=bad')
+    if (url === 'https://vidsrc.example/_stream?id=bad')
       return response(url, 'application/vnd.apple.mpegurl', '#EXTM3U\n#EXTINF:5,\nframe.jpg\n');
-    if (url === 'https://reader2.example/frame.jpg')
+    if (url === 'https://vidsrc.example/frame.jpg')
       return response(url, 'image/jpeg', new Uint8Array([255, 216, 255, 224, 0, 16, 74, 70, 73, 70, 0, 1]), 206);
-    if (url === 'https://reader2.example/_stream?id=good')
+    if (url === 'https://vidsrc.example/_stream?id=good')
       return response(url, 'application/vnd.apple.mpegurl', '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000\nchild.m3u8\n');
-    if (url === 'https://reader2.example/child.m3u8')
+    if (url === 'https://vidsrc.example/child.m3u8')
       return response(url, 'application/vnd.apple.mpegurl', '#EXTM3U\n#EXTINF:5,\nseg.ts\n');
-    if (url === 'https://reader2.example/seg.ts') {
+    if (url === 'https://vidsrc.example/seg.ts') {
       const payload = new Uint8Array(377); payload[0] = 71; payload[188] = 71; payload[376] = 71;
       return response(url, 'video/mp2t', payload, 206);
     }
@@ -138,17 +140,18 @@ with tempfile.TemporaryDirectory() as folder:
 good = results["positive"]
 assert len(good["rows"]) == 1, good
 assert good["rows"][0]["name"] == "Play API Fixture - VidLink", good
-assert good["rows"][0]["url"] == "https://reader2.example/_stream?id=good", good
+assert good["rows"][0]["url"] == "https://vidsrc.example/_stream?id=good", good
 assert good["rows"][0]["authority"] == "source-owned-reader-page-tmdb-v1", good
 assert good["rows"][0]["tmdb"] == "969681" and good["rows"][0]["imdb"] == "tt22084616", good
 assert good["events"].get("source_owned_named_reader_play_api") == 1, good
 assert good["events"].get("source_owned_named_reader_manifest_segment_unverified") == 1, good
 assert good["events"].get("source_owned_named_reader_manifest_segment_verified") == 1, good
 assert good["events"].get("source_owned_named_reader_terminal") == 1, good
+assert any(c["url"] == "https://vidsrc.example/embed/movie/969681" for c in good["calls"]), good
 api_calls = [c for c in good["calls"] if "/pl/api.php?a=play" in c["url"]]
 assert len(api_calls) == 2, good
 assert all("tok-123" in c["url"] and "a=play" in c["url"] and "ref=" in c["url"] for c in api_calls), good
-assert any(c["url"] == "https://reader2.example/seg.ts" for c in good["calls"]), good
+assert any(c["url"] == "https://vidsrc.example/seg.ts" for c in good["calls"]), good
 assert not any("evil" in c["url"] for c in good["calls"]), good
 
 bad = results["bad-token"]

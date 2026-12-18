@@ -409,6 +409,17 @@ function namedReaderEvidenceUrls(body,page){
     htmlAttr(anchor,"data-server")].join(" ");
   if(/(?:player|stream|server|source|embed|lecteur|play-button)/i.test(role))
    add(htmlAttr(anchor,"href")||htmlAttr(anchor,"data-href"));
+  /* Inline server-menu handlers such as onclick="go('https://host/embed/...')"
+     expose deliberate player alternatives. Only player/embed/stream/watch
+     routes qualify; arbitrary inline URLs stay ignored. */
+  var handler=htmlAttr(anchor,"onclick");
+  if(handler&&out.length<64){
+   var handlerUrl=/\bhttps?:\/\/[^"'()<>\s]{6,1200}/gi,hu,handlerCount=0;
+   while((hu=handlerUrl.exec(handler))!==null&&handlerCount++<4){
+    var candidate=s(hu[0]).replace(/[),;]+$/g,"");
+    if(/(?:\/(?:embed|player|stream|watch|playlist|e|v)\/|\/(?:embed|player|stream|watch)(?:[?#/]|$))/i.test(candidate))add(candidate);
+   }
+  }
  }
  /* Literal player-API URLs and direct media remain provisional candidates.
     HTTP and segment bytes are still checked by terminal verification. */
