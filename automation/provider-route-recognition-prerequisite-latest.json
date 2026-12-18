@@ -2,17 +2,17 @@
   "schemaVersion": 5,
   "method": "upstream-provider-runtime-exact-http-proof",
   "providerCount": 1,
-  "catalogueProviderCount": 74,
+  "catalogueProviderCount": 71,
   "scope": "active",
   "historicalUpstreamMappedCount": 0,
   "niakvioNativeCount": 1,
   "providersWithProvenRoutes": 1,
-  "provenRouteCount": 50,
+  "provenRouteCount": 3,
   "simpleApiRecipeCount": 0,
   "statusCounts": {
     "proven": 1
   },
-  "durationMs": 20370,
+  "durationMs": 18582,
   "maxAttemptsPerTask": 3,
   "maxFixturesPerLane": 4,
   "staticCandidatesExecutable": false,
@@ -25,78 +25,70 @@
   ],
   "providers": [
     {
-      "providerId": "shuttletv",
+      "providerId": "corsflix",
       "sourceId": null,
       "status": "proven",
+      "transportCircuit": null,
       "source": {
         "kind": "niakvio-native-current",
         "sourceId": null,
-        "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-        "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+        "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+        "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
         "upstreamFallbackReason": "no-upstream-mapping"
       },
-      "routeCount": 50,
+      "routeCount": 3,
       "routes": [
-        "/recherche?q={query}",
-        "/recherche?query={query}",
-        "/recherche?q=%E6%98%9F%E9%99%85%E7%A9%BF%E8%B6%8A",
-        "/recherche?query=%E6%98%9F%E9%99%85%E7%A9%BF%E8%B6%8A",
-        "/recherche?q=%E6%98%9F%E9%9A%9B%E5%95%9F%E7%A4%BA%E9%8C%84",
-        "/recherche?query=%E6%98%9F%E9%9A%9B%E5%95%9F%E7%A4%BA%E9%8C%84",
-        "/recherche?q=%EC%9D%B8%EC%85%89%EC%85%98",
-        "/recherche?query=%EC%9D%B8%EC%85%89%EC%85%98",
-        "/recherche?q=El+Origen",
-        "/recherche?query=El+Origen",
-        "/recherche?q=Zencirsiz+Canqo",
-        "/recherche?query=Zencirsiz+Canqo",
-        "/recherche?q=%C4%90angova+osveta",
-        "/recherche?query=%C4%90angova+osveta",
-        "/recherche?q=%E6%AD%BB%E4%BE%8D%EF%BC%9A%E4%B8%8D%E6%AD%BB%E7%8E%B0%E8%BA%AB",
-        "/recherche?query=%E6%AD%BB%E4%BE%8D%EF%BC%9A%E4%B8%8D%E6%AD%BB%E7%8E%B0%E8%BA%AB",
-        "/recherche?q=B%C9%99db%C9%99xt",
-        "/recherche?query=B%C9%99db%C9%99xt",
-        "/recherche?q=%D0%94%D0%BE%D0%BC+%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D0%B0",
-        "/recherche?query=%D0%94%D0%BE%D0%BC+%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D0%B0",
-        "/recherche?q=%E8%B7%AF%E8%A5%BF%E6%B3%95",
-        "/recherche?query=%E8%B7%AF%E8%A5%BF%E6%B3%95",
-        "/recherche?q=%E1%83%9A%E1%83%A3%E1%83%AA%E1%83%98%E1%83%A4%E1%83%94%E1%83%A0%E1%83%98",
-        "/recherche?query=%E1%83%9A%E1%83%A3%E1%83%AA%E1%83%98%E1%83%A4%E1%83%94%E1%83%A0%E1%83%98",
-        "/recherche?q=Sombre+d%C3%A9sir",
-        "/recherche?query=Sombre+d%C3%A9sir",
-        "/recherche?q=Oscuro+deseo",
-        "/recherche?query=Oscuro+deseo",
-        "/recherche?q=%E9%BB%91%E6%9A%97%E7%9A%84%E6%AC%B2%E6%9C%9B",
-        "/recherche?query=%E9%BB%91%E6%9A%97%E7%9A%84%E6%AC%B2%E6%9C%9B",
-        "/recherche?q=%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6",
-        "/recherche?query=%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6",
-        "/recherche?q=%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98",
-        "/recherche?query=%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98",
-        "/recherche?q=L%27Attaque+des+Titans",
-        "/recherche?query=L%27Attaque+des+Titans",
-        "/recherche?q=%E9%80%B2%E6%92%83%E3%81%AE%E5%B7%A8%E4%BA%BA",
-        "/recherche?query=%E9%80%B2%E6%92%83%E3%81%AE%E5%B7%A8%E4%BA%BA",
-        "/recherche?q=%E0%A6%A6%E0%A6%BE%E0%A6%A8%E0%A6%AC%E0%A7%87%E0%A6%B0+%E0%A6%89%E0%A6%AA%E0%A6%B0+%E0%A6%86%E0%A6%95%E0%A7%8D%E0%A6%B0%E0%A6%AE%E0%A6%A3",
-        "/recherche?query=%E0%A6%A6%E0%A6%BE%E0%A6%A8%E0%A6%AC%E0%A7%87%E0%A6%B0+%E0%A6%89%E0%A6%AA%E0%A6%B0+%E0%A6%86%E0%A6%95%E0%A7%8D%E0%A6%B0%E0%A6%AE%E0%A6%A3",
-        "/recherche?q=TONIKAWA+:+Over+the+Moon+for+You",
-        "/recherche?query=TONIKAWA+:+Over+the+Moon+for+You",
-        "/recherche?q=%E3%83%88%E3%83%8B%E3%82%AB%E3%82%AF%E3%82%AB%E3%83%AF%E3%82%A4%E3%82%A4",
-        "/recherche?query=%E3%83%88%E3%83%8B%E3%82%AB%E3%82%AF%E3%82%AB%E3%83%AF%E3%82%A4%E3%82%A4",
-        "/recherche?q=Tonikaku+Kawaii",
-        "/recherche?query=Tonikaku+Kawaii",
-        "/recherche?q=%E3%83%96%E3%83%A9%E3%83%83%E3%82%AF%E3%82%AF%E3%83%AD%E3%83%BC%E3%83%90%E3%83%BC",
-        "/recherche?query=%E3%83%96%E3%83%A9%E3%83%83%E3%82%AF%E3%82%AF%E3%83%AD%E3%83%BC%E3%83%90%E3%83%BC",
-        "/recherche?q=%E9%BB%91%E8%89%B2%E5%9B%9B%E5%8F%B6%E8%8D%89",
-        "/recherche?query=%E9%BB%91%E8%89%B2%E5%9B%9B%E5%8F%B6%E8%8D%89"
+        "/tv?s={query}",
+        "/search?q={query}",
+        "/tv/search?q={query}"
       ],
-      "executionRouteCount": 2,
+      "executionRouteCount": 3,
       "executionRoutes": [
-        "/recherche?q={query}",
-        "/recherche?query={query}"
+        "/tv?s={query}",
+        "/search?q={query}",
+        "/tv/search?q={query}"
       ],
       "routeData": [
         {
-          "route": "/recherche?q={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv?s={query}",
+          "origin": "https://corsflix.gd",
+          "role": "search",
+          "method": "GET",
+          "semanticType": "movie",
+          "fixture": "interstellar",
+          "requestIndex": 0,
+          "providerValueCorrelation": false,
+          "externalIdentityCorrelation": false,
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+              "accept-language": "fr-FR,fr,en-US,en",
+              "user-agent": "Mozilla/5.0 NiakVIO/3"
+            }
+          },
+          "requestSpecReusable": true,
+          "requestSpecSubstitutions": [],
+          "requestSpecResidue": [],
+          "proofBodyKind": "none",
+          "proofBodyValues": {},
+          "status": 200,
+          "contentType": "text/html",
+          "proofModelVersion": 5,
+          "source": {
+            "kind": "niakvio-native-current",
+            "sourceId": null,
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
+            "upstreamFallbackReason": "no-upstream-mapping"
+          },
+          "taskStreamCount": 0,
+          "taskRawStreamCount": 0,
+          "taskLastRequestIndex": 5
+        },
+        {
+          "route": "/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "movie",
@@ -123,17 +115,17 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "movie",
@@ -160,22 +152,22 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?q=%E6%98%9F%E9%99%85%E7%A9%BF%E8%B6%8A",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv?s={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "movie",
-          "fixture": "interstellar",
-          "requestIndex": 3,
+          "fixture": "barbie-2023",
+          "requestIndex": 0,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -197,132 +189,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query=%E6%98%9F%E9%99%85%E7%A9%BF%E8%B6%8A",
-          "origin": "https://shuttletv.gd",
+          "route": "/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "movie",
-          "fixture": "interstellar",
-          "requestIndex": 4,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=%E6%98%9F%E9%9A%9B%E5%95%9F%E7%A4%BA%E9%8C%84",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "movie",
-          "fixture": "interstellar",
-          "requestIndex": 5,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?query=%E6%98%9F%E9%9A%9B%E5%95%9F%E7%A4%BA%E9%8C%84",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "movie",
-          "fixture": "interstellar",
-          "requestIndex": 6,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q={query}",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "movie",
-          "fixture": "inception-2010",
+          "fixture": "barbie-2023",
           "requestIndex": 1,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -345,21 +226,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "movie",
-          "fixture": "inception-2010",
+          "fixture": "barbie-2023",
           "requestIndex": 2,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -382,22 +263,22 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?q=%EC%9D%B8%EC%85%89%EC%85%98",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv?s={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "movie",
-          "fixture": "inception-2010",
-          "requestIndex": 3,
+          "fixture": "django-unchained-2012",
+          "requestIndex": 0,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -419,128 +300,17 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query=%EC%9D%B8%EC%85%89%EC%85%98",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "movie",
-          "fixture": "inception-2010",
-          "requestIndex": 4,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=El+Origen",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "movie",
-          "fixture": "inception-2010",
-          "requestIndex": 5,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?query=El+Origen",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "movie",
-          "fixture": "inception-2010",
-          "requestIndex": 6,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "movie",
@@ -567,17 +337,17 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "movie",
@@ -604,22 +374,22 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?q=Zencirsiz+Canqo",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv?s={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "movie",
-          "fixture": "django-unchained-2012",
-          "requestIndex": 3,
+          "fixture": "avatar-the-way-of-water-2022",
+          "requestIndex": 0,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -641,132 +411,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query=Zencirsiz+Canqo",
-          "origin": "https://shuttletv.gd",
+          "route": "/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "movie",
-          "fixture": "django-unchained-2012",
-          "requestIndex": 4,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=%C4%90angova+osveta",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "movie",
-          "fixture": "django-unchained-2012",
-          "requestIndex": 5,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?query=%C4%90angova+osveta",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "movie",
-          "fixture": "django-unchained-2012",
-          "requestIndex": 6,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q={query}",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "movie",
-          "fixture": "deadpool-2016",
+          "fixture": "avatar-the-way-of-water-2022",
           "requestIndex": 1,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -789,21 +448,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "movie",
-          "fixture": "deadpool-2016",
+          "fixture": "avatar-the-way-of-water-2022",
           "requestIndex": 2,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -826,22 +485,22 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?q=%E6%AD%BB%E4%BE%8D%EF%BC%9A%E4%B8%8D%E6%AD%BB%E7%8E%B0%E8%BA%AB",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv?s={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
-          "semanticType": "movie",
-          "fixture": "deadpool-2016",
-          "requestIndex": 5,
+          "semanticType": "tv",
+          "fixture": "breaking-bad-s01e01",
+          "requestIndex": 0,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -863,54 +522,17 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query=%E6%AD%BB%E4%BE%8D%EF%BC%9A%E4%B8%8D%E6%AD%BB%E7%8E%B0%E8%BA%AB",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "movie",
-          "fixture": "deadpool-2016",
-          "requestIndex": 6,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "tv",
@@ -937,17 +559,17 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "tv",
@@ -974,22 +596,22 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?q=B%C9%99db%C9%99xt",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv?s={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "tv",
-          "fixture": "breaking-bad-s01e01",
-          "requestIndex": 3,
+          "fixture": "house-of-the-dragon-s03e01",
+          "requestIndex": 0,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -1011,54 +633,17 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query=B%C9%99db%C9%99xt",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "tv",
-          "fixture": "breaking-bad-s01e01",
-          "requestIndex": 4,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "tv",
@@ -1085,17 +670,17 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "tv",
@@ -1122,22 +707,22 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?q=%D0%94%D0%BE%D0%BC+%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D0%B0",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv?s={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "tv",
-          "fixture": "house-of-the-dragon-s03e01",
-          "requestIndex": 3,
+          "fixture": "the-flash-2014-s01e01",
+          "requestIndex": 0,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -1159,58 +744,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query=%D0%94%D0%BE%D0%BC+%D0%B4%D1%80%D0%B0%D0%BA%D0%BE%D0%BD%D0%B0",
-          "origin": "https://shuttletv.gd",
+          "route": "/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "tv",
-          "fixture": "house-of-the-dragon-s03e01",
-          "requestIndex": 4,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q={query}",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "tv",
-          "fixture": "lucifer-2016-s01e01",
+          "fixture": "the-flash-2014-s01e01",
           "requestIndex": 1,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -1233,21 +781,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "tv",
-          "fixture": "lucifer-2016-s01e01",
+          "fixture": "the-flash-2014-s01e01",
           "requestIndex": 2,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -1270,22 +818,22 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?q=%E8%B7%AF%E8%A5%BF%E6%B3%95",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv?s={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "tv",
-          "fixture": "lucifer-2016-s01e01",
-          "requestIndex": 3,
+          "fixture": "pablo-escobar-the-drug-lord-2012-s01e01",
+          "requestIndex": 0,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -1307,132 +855,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query=%E8%B7%AF%E8%A5%BF%E6%B3%95",
-          "origin": "https://shuttletv.gd",
+          "route": "/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "tv",
-          "fixture": "lucifer-2016-s01e01",
-          "requestIndex": 4,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=%E1%83%9A%E1%83%A3%E1%83%AA%E1%83%98%E1%83%A4%E1%83%94%E1%83%A0%E1%83%98",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "tv",
-          "fixture": "lucifer-2016-s01e01",
-          "requestIndex": 5,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?query=%E1%83%9A%E1%83%A3%E1%83%AA%E1%83%98%E1%83%A4%E1%83%94%E1%83%A0%E1%83%98",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "tv",
-          "fixture": "lucifer-2016-s01e01",
-          "requestIndex": 6,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=Sombre+d%C3%A9sir",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "tv",
-          "fixture": "dark-desire-2020-s01e01",
+          "fixture": "pablo-escobar-the-drug-lord-2012-s01e01",
           "requestIndex": 1,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -1455,21 +892,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?query=Sombre+d%C3%A9sir",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "tv",
-          "fixture": "dark-desire-2020-s01e01",
+          "fixture": "pablo-escobar-the-drug-lord-2012-s01e01",
           "requestIndex": 2,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -1492,22 +929,22 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 5
         },
         {
-          "route": "/recherche?q=Oscuro+deseo",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv?s={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
-          "semanticType": "tv",
-          "fixture": "dark-desire-2020-s01e01",
-          "requestIndex": 3,
+          "semanticType": "anime",
+          "fixture": "jujutsu-kaisen-s01e01",
+          "requestIndex": 0,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -1529,128 +966,17 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 4
         },
         {
-          "route": "/recherche?query=Oscuro+deseo",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "tv",
-          "fixture": "dark-desire-2020-s01e01",
-          "requestIndex": 4,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=%E9%BB%91%E6%9A%97%E7%9A%84%E6%AC%B2%E6%9C%9B",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "tv",
-          "fixture": "dark-desire-2020-s01e01",
-          "requestIndex": 5,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?query=%E9%BB%91%E6%9A%97%E7%9A%84%E6%AC%B2%E6%9C%9B",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "tv",
-          "fixture": "dark-desire-2020-s01e01",
-          "requestIndex": 6,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "anime",
@@ -1677,17 +1003,17 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 4
         },
         {
-          "route": "/recherche?query={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "anime",
@@ -1714,22 +1040,22 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 4
         },
         {
-          "route": "/recherche?q=%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv?s={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "anime",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestIndex": 3,
+          "fixture": "solo-leveling-2024-s01e01",
+          "requestIndex": 0,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -1751,132 +1077,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 4
         },
         {
-          "route": "/recherche?query=%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6",
-          "origin": "https://shuttletv.gd",
+          "route": "/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "anime",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestIndex": 4,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestIndex": 5,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?query=%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "jujutsu-kaisen-s01e01",
-          "requestIndex": 6,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=L%27Attaque+des+Titans",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "attack-on-titan-2013-s01e01",
+          "fixture": "solo-leveling-2024-s01e01",
           "requestIndex": 1,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -1899,21 +1114,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 4
         },
         {
-          "route": "/recherche?query=L%27Attaque+des+Titans",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "anime",
-          "fixture": "attack-on-titan-2013-s01e01",
+          "fixture": "solo-leveling-2024-s01e01",
           "requestIndex": 2,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -1936,22 +1151,22 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 4
         },
         {
-          "route": "/recherche?q=%E9%80%B2%E6%92%83%E3%81%AE%E5%B7%A8%E4%BA%BA",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv?s={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "anime",
-          "fixture": "attack-on-titan-2013-s01e01",
-          "requestIndex": 3,
+          "fixture": "demon-slayer-kimetsu-no-yaiba-2019-s01e01",
+          "requestIndex": 0,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -1973,132 +1188,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 4
         },
         {
-          "route": "/recherche?query=%E9%80%B2%E6%92%83%E3%81%AE%E5%B7%A8%E4%BA%BA",
-          "origin": "https://shuttletv.gd",
+          "route": "/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "anime",
-          "fixture": "attack-on-titan-2013-s01e01",
-          "requestIndex": 4,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=%E0%A6%A6%E0%A6%BE%E0%A6%A8%E0%A6%AC%E0%A7%87%E0%A6%B0+%E0%A6%89%E0%A6%AA%E0%A6%B0+%E0%A6%86%E0%A6%95%E0%A7%8D%E0%A6%B0%E0%A6%AE%E0%A6%A3",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "attack-on-titan-2013-s01e01",
-          "requestIndex": 5,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?query=%E0%A6%A6%E0%A6%BE%E0%A6%A8%E0%A6%AC%E0%A7%87%E0%A6%B0+%E0%A6%89%E0%A6%AA%E0%A6%B0+%E0%A6%86%E0%A6%95%E0%A7%8D%E0%A6%B0%E0%A6%AE%E0%A6%A3",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "attack-on-titan-2013-s01e01",
-          "requestIndex": 6,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=TONIKAWA+:+Over+the+Moon+for+You",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "tonikawa-over-the-moon-for-you-2020-s01e01",
+          "fixture": "demon-slayer-kimetsu-no-yaiba-2019-s01e01",
           "requestIndex": 1,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -2121,21 +1225,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 4
         },
         {
-          "route": "/recherche?query=TONIKAWA+:+Over+the+Moon+for+You",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "anime",
-          "fixture": "tonikawa-over-the-moon-for-you-2020-s01e01",
+          "fixture": "demon-slayer-kimetsu-no-yaiba-2019-s01e01",
           "requestIndex": 2,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -2158,22 +1262,22 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 4
         },
         {
-          "route": "/recherche?q=%E3%83%88%E3%83%8B%E3%82%AB%E3%82%AF%E3%82%AB%E3%83%AF%E3%82%A4%E3%82%A4",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv?s={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "anime",
-          "fixture": "tonikawa-over-the-moon-for-you-2020-s01e01",
-          "requestIndex": 3,
+          "fixture": "mashle-magic-and-muscles-2023-s01e01",
+          "requestIndex": 0,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
           "requestSpec": {
@@ -2195,132 +1299,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 4
         },
         {
-          "route": "/recherche?query=%E3%83%88%E3%83%8B%E3%82%AB%E3%82%AF%E3%82%AB%E3%83%AF%E3%82%A4%E3%82%A4",
-          "origin": "https://shuttletv.gd",
+          "route": "/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "anime",
-          "fixture": "tonikawa-over-the-moon-for-you-2020-s01e01",
-          "requestIndex": 4,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=Tonikaku+Kawaii",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "tonikawa-over-the-moon-for-you-2020-s01e01",
-          "requestIndex": 5,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?query=Tonikaku+Kawaii",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "tonikawa-over-the-moon-for-you-2020-s01e01",
-          "requestIndex": 6,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q={query}",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "black-clover-2017-s01e01",
+          "fixture": "mashle-magic-and-muscles-2023-s01e01",
           "requestIndex": 1,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -2343,21 +1336,21 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 4
         },
         {
-          "route": "/recherche?query={query}",
-          "origin": "https://shuttletv.gd",
+          "route": "/tv/search?q={query}",
+          "origin": "https://corsflix.gd",
           "role": "search",
           "method": "GET",
           "semanticType": "anime",
-          "fixture": "black-clover-2017-s01e01",
+          "fixture": "mashle-magic-and-muscles-2023-s01e01",
           "requestIndex": 2,
           "providerValueCorrelation": false,
           "externalIdentityCorrelation": false,
@@ -2380,161 +1373,13 @@
           "source": {
             "kind": "niakvio-native-current",
             "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
+            "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+            "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
             "upstreamFallbackReason": "no-upstream-mapping"
           },
           "taskStreamCount": 0,
           "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=%E3%83%96%E3%83%A9%E3%83%83%E3%82%AF%E3%82%AF%E3%83%AD%E3%83%BC%E3%83%90%E3%83%BC",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "black-clover-2017-s01e01",
-          "requestIndex": 3,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?query=%E3%83%96%E3%83%A9%E3%83%83%E3%82%AF%E3%82%AF%E3%83%AD%E3%83%BC%E3%83%90%E3%83%BC",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "black-clover-2017-s01e01",
-          "requestIndex": 4,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?q=%E9%BB%91%E8%89%B2%E5%9B%9B%E5%8F%B6%E8%8D%89",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "black-clover-2017-s01e01",
-          "requestIndex": 5,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
-        },
-        {
-          "route": "/recherche?query=%E9%BB%91%E8%89%B2%E5%9B%9B%E5%8F%B6%E8%8D%89",
-          "origin": "https://shuttletv.gd",
-          "role": "search",
-          "method": "GET",
-          "semanticType": "anime",
-          "fixture": "black-clover-2017-s01e01",
-          "requestIndex": 6,
-          "providerValueCorrelation": false,
-          "externalIdentityCorrelation": false,
-          "requestSpec": {
-            "method": "GET",
-            "headers": {
-              "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
-              "accept-language": "fr-FR,fr,en-US,en",
-              "user-agent": "Mozilla/5.0 NiakVIO/3"
-            }
-          },
-          "requestSpecReusable": true,
-          "requestSpecSubstitutions": [],
-          "requestSpecResidue": [],
-          "proofBodyKind": "none",
-          "proofBodyValues": {},
-          "status": 200,
-          "contentType": "text/html",
-          "proofModelVersion": 5,
-          "source": {
-            "kind": "niakvio-native-current",
-            "sourceId": null,
-            "path": "providers/shuttletv--nuvio--f36855c1a6122d9f.js",
-            "sha256": "f36855c1a6122d9fe32511f3f6b6d5f18dae7f27c00c82e5ca53eafbd6335bac",
-            "upstreamFallbackReason": "no-upstream-mapping"
-          },
-          "taskStreamCount": 0,
-          "taskRawStreamCount": 0,
-          "taskLastRequestIndex": 8
+          "taskLastRequestIndex": 4
         }
       ],
       "apiRecipe": null,
@@ -2548,13 +1393,13 @@
           "rawStreamCount": 0,
           "serverAccessible": true,
           "serverSuccess": true,
-          "providerRequestCount": 8,
-          "provenRouteCount": 8,
+          "providerRequestCount": 6,
+          "provenRouteCount": 4,
           "repairAttempts": 1,
           "error": null
         },
         {
-          "fixture": "inception-2010",
+          "fixture": "barbie-2023",
           "semanticType": "movie",
           "rotatedFixture": true,
           "workerStatus": "ok",
@@ -2562,8 +1407,8 @@
           "rawStreamCount": 0,
           "serverAccessible": true,
           "serverSuccess": true,
-          "providerRequestCount": 8,
-          "provenRouteCount": 8,
+          "providerRequestCount": 6,
+          "provenRouteCount": 4,
           "repairAttempts": 1,
           "error": null
         },
@@ -2576,13 +1421,13 @@
           "rawStreamCount": 0,
           "serverAccessible": true,
           "serverSuccess": true,
-          "providerRequestCount": 8,
-          "provenRouteCount": 8,
+          "providerRequestCount": 6,
+          "provenRouteCount": 4,
           "repairAttempts": 1,
           "error": null
         },
         {
-          "fixture": "deadpool-2016",
+          "fixture": "avatar-the-way-of-water-2022",
           "semanticType": "movie",
           "rotatedFixture": true,
           "workerStatus": "ok",
@@ -2590,8 +1435,8 @@
           "rawStreamCount": 0,
           "serverAccessible": true,
           "serverSuccess": true,
-          "providerRequestCount": 8,
-          "provenRouteCount": 6,
+          "providerRequestCount": 6,
+          "provenRouteCount": 4,
           "repairAttempts": 1,
           "error": null
         },
@@ -2604,8 +1449,8 @@
           "rawStreamCount": 0,
           "serverAccessible": true,
           "serverSuccess": true,
-          "providerRequestCount": 8,
-          "provenRouteCount": 6,
+          "providerRequestCount": 6,
+          "provenRouteCount": 5,
           "repairAttempts": 1,
           "error": null
         },
@@ -2618,13 +1463,13 @@
           "rawStreamCount": 0,
           "serverAccessible": true,
           "serverSuccess": true,
-          "providerRequestCount": 8,
-          "provenRouteCount": 6,
+          "providerRequestCount": 6,
+          "provenRouteCount": 5,
           "repairAttempts": 1,
           "error": null
         },
         {
-          "fixture": "lucifer-2016-s01e01",
+          "fixture": "the-flash-2014-s01e01",
           "semanticType": "tv",
           "rotatedFixture": true,
           "workerStatus": "ok",
@@ -2632,13 +1477,13 @@
           "rawStreamCount": 0,
           "serverAccessible": true,
           "serverSuccess": true,
-          "providerRequestCount": 8,
-          "provenRouteCount": 8,
+          "providerRequestCount": 6,
+          "provenRouteCount": 5,
           "repairAttempts": 1,
           "error": null
         },
         {
-          "fixture": "dark-desire-2020-s01e01",
+          "fixture": "pablo-escobar-the-drug-lord-2012-s01e01",
           "semanticType": "tv",
           "rotatedFixture": true,
           "workerStatus": "ok",
@@ -2646,8 +1491,8 @@
           "rawStreamCount": 0,
           "serverAccessible": true,
           "serverSuccess": true,
-          "providerRequestCount": 8,
-          "provenRouteCount": 8,
+          "providerRequestCount": 6,
+          "provenRouteCount": 5,
           "repairAttempts": 1,
           "error": null
         },
@@ -2660,13 +1505,13 @@
           "rawStreamCount": 0,
           "serverAccessible": true,
           "serverSuccess": true,
-          "providerRequestCount": 8,
-          "provenRouteCount": 8,
+          "providerRequestCount": 5,
+          "provenRouteCount": 4,
           "repairAttempts": 1,
           "error": null
         },
         {
-          "fixture": "attack-on-titan-2013-s01e01",
+          "fixture": "solo-leveling-2024-s01e01",
           "semanticType": "anime",
           "rotatedFixture": true,
           "workerStatus": "ok",
@@ -2674,13 +1519,13 @@
           "rawStreamCount": 0,
           "serverAccessible": true,
           "serverSuccess": true,
-          "providerRequestCount": 8,
-          "provenRouteCount": 8,
+          "providerRequestCount": 5,
+          "provenRouteCount": 4,
           "repairAttempts": 1,
           "error": null
         },
         {
-          "fixture": "tonikawa-over-the-moon-for-you-2020-s01e01",
+          "fixture": "demon-slayer-kimetsu-no-yaiba-2019-s01e01",
           "semanticType": "anime",
           "rotatedFixture": true,
           "workerStatus": "ok",
@@ -2688,13 +1533,13 @@
           "rawStreamCount": 0,
           "serverAccessible": true,
           "serverSuccess": true,
-          "providerRequestCount": 8,
-          "provenRouteCount": 8,
+          "providerRequestCount": 5,
+          "provenRouteCount": 4,
           "repairAttempts": 1,
           "error": null
         },
         {
-          "fixture": "black-clover-2017-s01e01",
+          "fixture": "mashle-magic-and-muscles-2023-s01e01",
           "semanticType": "anime",
           "rotatedFixture": true,
           "workerStatus": "ok",
@@ -2702,8 +1547,8 @@
           "rawStreamCount": 0,
           "serverAccessible": true,
           "serverSuccess": true,
-          "providerRequestCount": 8,
-          "provenRouteCount": 8,
+          "providerRequestCount": 5,
+          "provenRouteCount": 4,
           "repairAttempts": 1,
           "error": null
         }
@@ -2712,7 +1557,7 @@
   ],
   "applied": {
     "patchedProviders": 1,
-    "provenRoutes": 50,
+    "provenRoutes": 3,
     "apiRecipes": 0
   }
 }

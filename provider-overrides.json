@@ -11655,13 +11655,39 @@
         "disabledPlatforms": []
       },
       "learned_routes": [
-        "/movies/{tmdbId}-{slug}",
         "/tv?s={query}",
         "/search?q={query}",
         "/tv/search?q={query}"
       ],
       "domain_substitutions": {
         "watch.corsflix.net": "corsflix.gd"
+      },
+      "candidate_learned_routes": [
+        "/movies/{tmdbId}-{slug}",
+        "/tv?s={query}",
+        "/search?q={query}",
+        "/tv/search?q={query}"
+      ],
+      "route_proof_version": 5,
+      "route_proof": {
+        "version": 5,
+        "authority": "observed-provider-http-request",
+        "staticCandidatesExecutable": false,
+        "providerSource": {
+          "kind": "niakvio-native-current",
+          "sourceId": null,
+          "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
+          "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
+          "upstreamFallbackReason": "no-upstream-mapping"
+        },
+        "provenRouteCount": 3,
+        "genericExecutionRouteCount": 3,
+        "runtimePlanPreserved": false,
+        "runtimePlanRouteCount": 3,
+        "lastRepairProbe": {
+          "status": "proven",
+          "positiveExecutionEvidence": true
+        }
       }
     },
     "emnexmovies": {
