@@ -11,14 +11,14 @@
     "corsflix"
   ],
   "effectiveWaves": 1,
-  "elapsedSeconds": 263.408,
+  "elapsedSeconds": 394.496,
   "executionModel": "family-batched-multi-wave-brain-repair",
   "experienceMemory": {
     "operationalProviderCount": 1,
     "providerCount": 140,
     "schemaVersion": 2,
-    "sourceRunId": "50372482261-pre-repair",
-    "sourceSha": "294b6ceb50f03716704649a7587a4d7540937035",
+    "sourceRunId": "50374740890-pre-repair",
+    "sourceSha": "57639aaee743baaec6430d315290f7f39a18076d",
     "strategyCount": 1
   },
   "familyFrontierPendingProviders": [],
@@ -34,7 +34,7 @@
   "healthConcurrency": 0,
   "healthConcurrencyMode": "auto-per-batch",
   "initialStatuses": {
-    "corsflix": "CHAIN REACHED"
+    "corsflix": "NO PROOF"
   },
   "labOnlyWithoutCompiledRepairProviders": [],
   "learningHandoffProviders": [
@@ -50,7 +50,7 @@
     "durableProviders": [],
     "durableRecordCount": 0,
     "recoveredRecordCount": 0,
-    "reportCount": 204
+    "reportCount": 205
   },
   "postAdvisorConvergenceWaveReserved": false,
   "processedProviderCount": 1,
@@ -87,7 +87,7 @@
   "shardCount": 1,
   "shardIndex": 0,
   "skippedEnvironmentProviders": [],
-  "sourceCensusRunId": "50372482261-pre-repair",
+  "sourceCensusRunId": "50374740890-pre-repair",
   "sourceQualifiedProviders": [],
   "strictWaveCap": true,
   "timeBudgetExhausted": false,
@@ -114,29 +114,19 @@
                 "profile": "document_request_contract_mining_v1",
                 "provider": "corsflix",
                 "reasonCode": "",
-                "repairSha256": "fbd6e0cfc3e2a8b61fc379d1fc0dc5f84c17361e8e546e66d33591ad2aae4c4e",
+                "repairSha256": "db01fdbece4b9f3da53c959746ee78dc98bf1b627d55fa4e0050f78846e87ea7",
                 "round": 1,
                 "status": "generated"
               },
               {
                 "causalExerciseObserved": true,
-                "errorSummary": [
-                  {
-                    "code": "NUVIO_PROVIDER_TIMEOUT",
-                    "failureClass": "network_unreachable",
-                    "fixture": "Interstellar",
-                    "message": "provider exceeded 45000 ms",
-                    "name": "ProviderTimeoutError",
-                    "phase": "worker_process"
-                  }
-                ],
                 "fixtureStatusCounts": {
                   "blocked": 0,
                   "degraded": 0,
                   "excluded": 0,
-                  "healthy": 3,
-                  "no_streams": 0,
-                  "provider_unreachable": 1,
+                  "healthy": 0,
+                  "no_streams": 12,
+                  "provider_unreachable": 0,
                   "reachable": 0,
                   "runtime_error": 0,
                   "unavailable": 0
@@ -145,10 +135,10 @@
                 "phase": "rejected",
                 "profile": "document_request_contract_mining_v1",
                 "provider": "corsflix",
-                "reasonCode": "introduced_runtime_error",
-                "repairSha256": "fbd6e0cfc3e2a8b61fc379d1fc0dc5f84c17361e8e546e66d33591ad2aae4c4e",
+                "reasonCode": "required_category_playable_proof",
+                "repairSha256": "db01fdbece4b9f3da53c959746ee78dc98bf1b627d55fa4e0050f78846e87ea7",
                 "round": 1,
-                "status": "healthy"
+                "status": "no_streams"
               }
             ],
             "harnessDifferentialProviders": [],
@@ -164,15 +154,15 @@
                 "crossWaveCausalProfile": "",
                 "crossWaveCausalReady": false,
                 "crossWaveCausalSelected": false,
-                "derivedFailureClass": "chain_terminal_gap",
+                "derivedFailureClass": "search_gap",
                 "exitReason": null,
                 "experimentExhausted": false,
                 "experimentGeneration": 1,
-                "experimentVariant": 1,
+                "experimentVariant": 0,
                 "experimentVariantCount": 5,
                 "explorationChainEnabled": true,
                 "explorationModeEnabled": true,
-                "failureClass": "chain_terminal_gap",
+                "failureClass": "search_gap",
                 "forcePlayerResponseContinuationBridge": false,
                 "forcePlayerResponseContinuationBridgeScope": "",
                 "forcePreferredCausalBridge": false,
@@ -182,7 +172,7 @@
                 "hypotheses": [
                   {
                     "confidence": 0,
-                    "id": "finish-reached-terminal-chain",
+                    "id": "rediscover-search-route",
                     "learned": false,
                     "maturity": null,
                     "profile": null,
@@ -190,7 +180,7 @@
                   },
                   {
                     "confidence": 0,
-                    "id": "resolve-terminal-wrapper",
+                    "id": "repair-search-parser",
                     "learned": false,
                     "maturity": null,
                     "profile": null,
@@ -210,37 +200,37 @@
                 "llmAdvisorSourceFailureClass": "",
                 "llmAdvisorStrategy": "",
                 "metaGapEscalated": false,
-                "negativeMemoryMatches": 1,
+                "negativeMemoryMatches": 0,
                 "parentArtifactSha256": "5113bef24d6b83783c376aefec986240e3957bd7e39142a8705f5e7be2029dfc",
                 "parentAuthority": "published-exact-current-bytes",
                 "positiveProgramFingerprint": "",
                 "postExhaustionCandidateProfiles": [
-                  "terminal_transition_graph_v1",
-                  "terminal_transition_graph_v2",
-                  "terminal_transition_graph_v3",
-                  "terminal_transition_graph_v4",
-                  "terminal_transition_graph_v5",
-                  "terminal_transition_graph_v6",
-                  "terminal_transition_graph_v7",
-                  "terminal_transition_graph_v8",
-                  "terminal_transition_graph_v9",
-                  "terminal_transition_graph_v10",
-                  "terminal_transition_graph_v11",
-                  "terminal_transition_graph_v12",
-                  "terminal_transition_graph_v13",
-                  "terminal_transition_graph_v14",
+                  "route_transition_graph_v2",
+                  "search_contract_inference_v1",
                   "search_response_route_binding_v1",
-                  "terminal_request_program_inference_v1",
+                  "identity_alias_search_traversal_v1",
                   "runtime_response_salvage_v1",
-                  "catalogue_inline_token_resolver_v2",
                   "document_request_contract_mining_v1",
-                  "document_request_contract_mining_v2",
-                  "external_player_script_request_bootstrap_v1",
-                  "player_response_continuation_v1",
-                  "player_script_request_bootstrap_v1",
-                  "document_request_contract_mining_v6"
+                  "transport_request_differential_v1",
+                  "transport_request_differential_v2",
+                  "provider_session_bootstrap_replay_v1",
+                  "route_transition_graph_v3",
+                  "route_transition_graph_v4",
+                  "route_transition_graph_v5",
+                  "route_transition_graph_v6",
+                  "route_transition_graph_v7",
+                  "route_transition_graph_v8",
+                  "route_transition_graph_v9",
+                  "route_transition_graph_v10",
+                  "route_transition_graph_v11",
+                  "route_transition_graph_v12",
+                  "route_transition_graph_v13",
+                  "route_transition_graph_v14",
+                  "route_transition_graph_v15",
+                  "route_transition_graph_v16",
+                  "route_transition_graph_v17"
                 ],
-                "postExhaustionSourceFailureClass": "chain_terminal_gap",
+                "postExhaustionSourceFailureClass": "search_gap",
                 "postExhaustionStrategyMethod": "provider-document-request-contract-mining",
                 "postExhaustionStrategyProfile": "document_request_contract_mining_v1",
                 "providerId": "corsflix",
@@ -252,7 +242,7 @@
                 "sameRunSourceProfile": "",
                 "sameRunSourceProfileSelected": false,
                 "sameRunSourceRoles": [],
-                "signature": "4e8d92b8a8961450d87b63b2",
+                "signature": "a5acf1ae6fc3078e15bcfc89",
                 "strategyEscalated": true,
                 "targetCategories": []
               }
@@ -278,16 +268,16 @@
           "familyGroups": [
             {
               "capabilityStrategy": "mixed_embed_resolver",
-              "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+              "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
               "providers": [
                 "corsflix"
               ],
-              "repairScope": "terminal-extraction"
+              "repairScope": "learning"
             }
           ],
           "fixedInLab": [],
           "genericLearningHandoff": [],
-          "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+          "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
           "harnessDifferentialProviders": [],
           "healthConcurrency": 1,
           "nonExecutableLearningHandoff": [],
@@ -296,7 +286,7 @@
           "providers": [
             "corsflix"
           ],
-          "repairScope": "terminal-extraction",
+          "repairScope": "learning",
           "unexecutableLlmHandoff": []
         }
       ],
@@ -316,7 +306,7 @@
       "experimentMemoryAdvanced": true,
       "familyFrontierDeferredProviders": [],
       "familyFrontierGroups": [
-        "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain"
+        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup"
       ],
       "familyFrontierSelectedProviders": [
         "corsflix"

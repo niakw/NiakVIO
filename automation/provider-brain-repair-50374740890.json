@@ -1,0 +1,330 @@
+{
+  "acceptedProgramCompileFailures": {},
+  "acceptedProgramCompiledProviders": [],
+  "acceptedRepairCount": 0,
+  "acceptedRepairs": [],
+  "advisorDynamicWaveCeiling": 1,
+  "advisorHypothesisWaveBudget": 1,
+  "batchSize": 48,
+  "budgetLearningHandoffProviders": [],
+  "deferredLearningProviders": [
+    "corsflix"
+  ],
+  "effectiveWaves": 1,
+  "elapsedSeconds": 394.496,
+  "executionModel": "family-batched-multi-wave-brain-repair",
+  "experienceMemory": {
+    "operationalProviderCount": 1,
+    "providerCount": 140,
+    "schemaVersion": 2,
+    "sourceRunId": "50374740890-pre-repair",
+    "sourceSha": "57639aaee743baaec6430d315290f7f39a18076d",
+    "strategyCount": 1
+  },
+  "familyFrontierPendingProviders": [],
+  "familyFrontierScheduling": {
+    "enabled": true,
+    "policy": "one-oracle-per-causal-family-until-transferable-trust-then-fanout",
+    "siblingValidationBypassAllowed": false,
+    "trustedSkillAuthority": "validated-repair-learning-only"
+  },
+  "fixedInLabProviders": [],
+  "harnessDifferentialProviderCount": 0,
+  "harnessDifferentialProviders": [],
+  "healthConcurrency": 0,
+  "healthConcurrencyMode": "auto-per-batch",
+  "initialStatuses": {
+    "corsflix": "NO PROOF"
+  },
+  "labOnlyWithoutCompiledRepairProviders": [],
+  "learningHandoffProviders": [
+    "corsflix"
+  ],
+  "learningPreferredHandoffs": {},
+  "maxCodedPostExhaustionAttemptsPerProvider": 3,
+  "maxRoundsPerBatch": 1,
+  "maxWaves": 1,
+  "noProgressReason": "experiment_variants_exhausted",
+  "nonExecutableLearningProviders": [],
+  "positiveProgramRecovery": {
+    "durableProviders": [],
+    "durableRecordCount": 0,
+    "recoveredRecordCount": 0,
+    "reportCount": 205
+  },
+  "postAdvisorConvergenceWaveReserved": false,
+  "processedProviderCount": 1,
+  "processedProviders": [
+    "corsflix"
+  ],
+  "proofValidationOnlyProviders": [],
+  "providerSpecificRules": false,
+  "rawLabAcceptedCount": 0,
+  "rawLabAcceptedRepairs": [],
+  "remainingProviders": [
+    "corsflix"
+  ],
+  "requestedWaves": 1,
+  "resumeRecommended": false,
+  "safety": {
+    "acceptedMutationRequiresStrictImprovement": true,
+    "crossWaveExplorationCarryoverRole": "same-run-sandbox-only-retested-no-publication-authority",
+    "currentByteRetestRequired": true,
+    "directSkillApplication": false,
+    "experienceMemoryRole": "prior-only-no-acceptance-authority",
+    "harnessDifferentialExcludedFromLearningDebt": true,
+    "identityGateRequired": true,
+    "learnedSkillRole": "hypothesis-ordering-only",
+    "sameByteHarnessDifferentialBlocksProviderMutation": true,
+    "wafEnvironmentExcludedByDefault": true
+  },
+  "schemaVersion": 1,
+  "selectedProviderCount": 1,
+  "selectedProviders": [
+    "corsflix"
+  ],
+  "selectionSource": "automation/provider-census-status.json:repairQueue",
+  "shardCount": 1,
+  "shardIndex": 0,
+  "skippedEnvironmentProviders": [],
+  "sourceCensusRunId": "50374740890-pre-repair",
+  "sourceQualifiedProviders": [],
+  "strictWaveCap": true,
+  "timeBudgetExhausted": false,
+  "timeBudgetSeconds": 600,
+  "unvisitedProviders": [],
+  "waves": [
+    {
+      "acceptedCount": 0,
+      "acceptedProgramCompileFailures": {},
+      "acceptedProgramCompiledProviders": [],
+      "advisorRotationPending": [],
+      "batches": [
+        {
+          "accepted": [],
+          "acceptedCount": 0,
+          "advisorRemainingFingerprintCounts": {},
+          "advisorRotationPending": [],
+          "batch": 1,
+          "brain": {
+            "attemptDiagnostics": [
+              {
+                "parentSha256": "5113bef24d6b83783c376aefec986240e3957bd7e39142a8705f5e7be2029dfc",
+                "phase": "attempts",
+                "profile": "document_request_contract_mining_v1",
+                "provider": "corsflix",
+                "reasonCode": "",
+                "repairSha256": "db01fdbece4b9f3da53c959746ee78dc98bf1b627d55fa4e0050f78846e87ea7",
+                "round": 1,
+                "status": "generated"
+              },
+              {
+                "causalExerciseObserved": true,
+                "fixtureStatusCounts": {
+                  "blocked": 0,
+                  "degraded": 0,
+                  "excluded": 0,
+                  "healthy": 0,
+                  "no_streams": 12,
+                  "provider_unreachable": 0,
+                  "reachable": 0,
+                  "runtime_error": 0,
+                  "unavailable": 0
+                },
+                "parentSha256": "5113bef24d6b83783c376aefec986240e3957bd7e39142a8705f5e7be2029dfc",
+                "phase": "rejected",
+                "profile": "document_request_contract_mining_v1",
+                "provider": "corsflix",
+                "reasonCode": "required_category_playable_proof",
+                "repairSha256": "db01fdbece4b9f3da53c959746ee78dc98bf1b627d55fa4e0050f78846e87ea7",
+                "round": 1,
+                "status": "no_streams"
+              }
+            ],
+            "harnessDifferentialProviders": [],
+            "learnedEvents": 0,
+            "learningPreferredHandoffs": {},
+            "plans": {
+              "published:corsflix": {
+                "action": "probe-targeted-repair",
+                "allowedProfiles": [
+                  "document_request_contract_mining_v1"
+                ],
+                "baseExperimentExhausted": false,
+                "crossWaveCausalProfile": "",
+                "crossWaveCausalReady": false,
+                "crossWaveCausalSelected": false,
+                "derivedFailureClass": "search_gap",
+                "exitReason": null,
+                "experimentExhausted": false,
+                "experimentGeneration": 1,
+                "experimentVariant": 0,
+                "experimentVariantCount": 5,
+                "explorationChainEnabled": true,
+                "explorationModeEnabled": true,
+                "failureClass": "search_gap",
+                "forcePlayerResponseContinuationBridge": false,
+                "forcePlayerResponseContinuationBridgeScope": "",
+                "forcePreferredCausalBridge": false,
+                "forcePreferredCausalFailureClass": "",
+                "forcePreferredRequested": "document_request_contract_mining_v1",
+                "forcePreferredSelected": true,
+                "hypotheses": [
+                  {
+                    "confidence": 0,
+                    "id": "rediscover-search-route",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  },
+                  {
+                    "confidence": 0,
+                    "id": "repair-search-parser",
+                    "learned": false,
+                    "maturity": null,
+                    "profile": null,
+                    "transferScore": 0
+                  }
+                ],
+                "learningDisposition": "execute_bounded_evolved_strategy",
+                "llmAdvisorApplied": false,
+                "llmAdvisorConfidence": 0,
+                "llmAdvisorExperiment": {},
+                "llmAdvisorExperimentFingerprint": "",
+                "llmAdvisorExplorationRescue": false,
+                "llmAdvisorFailureCompatibility": "",
+                "llmAdvisorGuidanceKind": "",
+                "llmAdvisorProfile": "",
+                "llmAdvisorRescue": false,
+                "llmAdvisorSourceFailureClass": "",
+                "llmAdvisorStrategy": "",
+                "metaGapEscalated": false,
+                "negativeMemoryMatches": 0,
+                "parentArtifactSha256": "5113bef24d6b83783c376aefec986240e3957bd7e39142a8705f5e7be2029dfc",
+                "parentAuthority": "published-exact-current-bytes",
+                "positiveProgramFingerprint": "",
+                "postExhaustionCandidateProfiles": [
+                  "route_transition_graph_v2",
+                  "search_contract_inference_v1",
+                  "search_response_route_binding_v1",
+                  "identity_alias_search_traversal_v1",
+                  "runtime_response_salvage_v1",
+                  "document_request_contract_mining_v1",
+                  "transport_request_differential_v1",
+                  "transport_request_differential_v2",
+                  "provider_session_bootstrap_replay_v1",
+                  "route_transition_graph_v3",
+                  "route_transition_graph_v4",
+                  "route_transition_graph_v5",
+                  "route_transition_graph_v6",
+                  "route_transition_graph_v7",
+                  "route_transition_graph_v8",
+                  "route_transition_graph_v9",
+                  "route_transition_graph_v10",
+                  "route_transition_graph_v11",
+                  "route_transition_graph_v12",
+                  "route_transition_graph_v13",
+                  "route_transition_graph_v14",
+                  "route_transition_graph_v15",
+                  "route_transition_graph_v16",
+                  "route_transition_graph_v17"
+                ],
+                "postExhaustionSourceFailureClass": "search_gap",
+                "postExhaustionStrategyMethod": "provider-document-request-contract-mining",
+                "postExhaustionStrategyProfile": "document_request_contract_mining_v1",
+                "providerId": "corsflix",
+                "providerPositiveProgramProductionRescue": false,
+                "providerPositiveProgramReplay": false,
+                "repairScope": "learning",
+                "repairType": "evolved_strategy",
+                "sameRunSourceOrigin": "",
+                "sameRunSourceProfile": "",
+                "sameRunSourceProfileSelected": false,
+                "sameRunSourceRoles": [],
+                "signature": "a5acf1ae6fc3078e15bcfc89",
+                "strategyEscalated": true,
+                "targetCategories": []
+              }
+            },
+            "queuedForLearning": [
+              "corsflix"
+            ],
+            "validatedRepairLearningExecuted": true
+          },
+          "capabilityStrategy": "mixed_embed_resolver",
+          "causalProgressCount": 0,
+          "causalProgressObserved": true,
+          "crossWaveExplorationCarryoverApplied": [],
+          "crossWaveExplorationCarryoverCaptured": [],
+          "crossWaveExplorationCarryoverScheduled": [],
+          "deferredToLearning": [],
+          "evolvedStrategyExecutedCounts": {
+            "corsflix": 1
+          },
+          "evolvedStrategyRotationPending": [
+            "corsflix"
+          ],
+          "familyGroups": [
+            {
+              "capabilityStrategy": "mixed_embed_resolver",
+              "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
+              "providers": [
+                "corsflix"
+              ],
+              "repairScope": "learning"
+            }
+          ],
+          "fixedInLab": [],
+          "genericLearningHandoff": [],
+          "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
+          "harnessDifferentialProviders": [],
+          "healthConcurrency": 1,
+          "nonExecutableLearningHandoff": [],
+          "proofValidationOnly": [],
+          "providerCount": 1,
+          "providers": [
+            "corsflix"
+          ],
+          "repairScope": "learning",
+          "unexecutableLlmHandoff": []
+        }
+      ],
+      "causalProgressCount": 0,
+      "causalProgressObserved": true,
+      "compileRejectedToLearning": [],
+      "deferredToLearning": [],
+      "deferredToLearningCount": 0,
+      "durableMaterializeTargets": [],
+      "evolvedStrategyExecutedCounts": {
+        "corsflix": 1
+      },
+      "evolvedStrategyRotationPending": [
+        "corsflix"
+      ],
+      "exactParentRetestPending": [],
+      "experimentMemoryAdvanced": true,
+      "familyFrontierDeferredProviders": [],
+      "familyFrontierGroups": [
+        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup"
+      ],
+      "familyFrontierSelectedProviders": [
+        "corsflix"
+      ],
+      "fixedInLab": [],
+      "fixedInLabCount": 0,
+      "inputProviderCount": 1,
+      "labOnlyWithoutCompiledRepair": [],
+      "nonExecutableLearningHandoff": [],
+      "pinnedAdvisorFamilyGroups": [],
+      "proofValidationOnly": [],
+      "rawFixedInLab": [],
+      "rawLabAcceptedCount": 0,
+      "remainingProviderCount": 1,
+      "timeBudgetExhausted": false,
+      "trustedFamilyFanoutGroups": [],
+      "unvisitedProviderCount": 0,
+      "wave": 1
+    }
+  ]
+}

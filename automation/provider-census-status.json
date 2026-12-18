@@ -1,16 +1,16 @@
 {
   "schemaVersion": 3,
-  "runId": "50372482261-post-repair-candidate",
-  "triggerSha": "294b6ceb50f03716704649a7587a4d7540937035",
+  "runId": "50374740890-post-repair-candidate",
+  "triggerSha": "57639aaee743baaec6430d315290f7f39a18076d",
   "providers": [
     {
       "mediaPositiveLanes": [],
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "corsflix",
-      "status": "CHAIN REACHED",
+      "status": "NO PROOF",
       "underlyingStatus": "",
-      "color": "🟣",
+      "color": "🔵",
       "declaredLanes": [
         "anime",
         "movie",
@@ -27,14 +27,14 @@
       ],
       "dominantIssue": "provider_network_zero_result×3",
       "searchProgress": [
-        "anime: 4 works tested / 7 retained misses / 4 retained chain hits",
-        "movie: 4 works tested / 9 retained misses / 3 retained chain hits",
-        "tv: 4 works tested / 7 retained misses / 4 retained chain hits"
+        "anime: 4 works tested / 11 retained misses",
+        "movie: 4 works tested / 12 retained misses",
+        "tv: 4 works tested / 11 retained misses"
       ],
       "evidenceDepth": [
-        "anime=chain_reached",
-        "movie=chain_reached",
-        "tv=chain_reached"
+        "anime=lookup_only",
+        "movie=lookup_only",
+        "tv=lookup_only"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -50,7 +50,7 @@
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "finish terminal extractor/validation; do not promote before verified media",
+      "action": "continue corpus proof search; BRAIN checks",
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
@@ -5926,12 +5926,12 @@
   ],
   "counts": {
     "CANDIDATE OK": 1,
-    "CHAIN REACHED": 22,
+    "CHAIN REACHED": 21,
     "DISABLED": 27,
     "FULL OK": 1,
     "HARNESS MISMATCH": 13,
     "HARNESS/ENV BLOCKED": 2,
-    "NO PROOF": 16,
+    "NO PROOF": 17,
     "PROOF REFRESH REQUIRED": 7,
     "PROVIDER NETWORK BLOCKED": 3,
     "REGRESSION PROVIDER": 1,
@@ -6385,9 +6385,9 @@
   "environmentBlockedQueue": [],
   "harnessQueue": [],
   "lastRepairAttempt": {
-    "runId": "50372482261",
-    "sourceCensusRunId": "50372482261-pre-repair",
-    "recordedAgainstCensusRunId": "50372482261-post-repair-candidate",
+    "runId": "50374740890",
+    "sourceCensusRunId": "50374740890-pre-repair",
+    "recordedAgainstCensusRunId": "50374740890-post-repair-candidate",
     "mode": "force",
     "selectedProviders": [
       "corsflix"
@@ -6407,8 +6407,8 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "50372482261-repair-waf-final",
-  "harnessEvidenceSha": "294b6ceb50f03716704649a7587a4d7540937035",
+  "harnessEvidenceRunId": "50374740890-repair-waf-final",
+  "harnessEvidenceSha": "57639aaee743baaec6430d315290f7f39a18076d",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "1jour1film0626",
