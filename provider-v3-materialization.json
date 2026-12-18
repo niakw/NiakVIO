@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "sourceSha": "ddc5aa6315b1e9b10b5edb520b606a15290fef6b",
+  "sourceSha": "40c01b04e7494c402cb2699ebd1a540d2a5bda62",
   "context": "workspace",
-  "generation": "b2ea14e03d7f908f443f6755af408e2fd0d5fe9ba40367d3dc0e6d74d9cf3c1c",
+  "generation": "2581b2230c55f936e0c01d0a6052b6ffdb7f8f67226d053c8f6fef9ed2b54761",
   "providerCount": 71,
   "activeProviderIdentityCount": 71,
   "expectedProviderCount": 71,
@@ -2136,9 +2136,9 @@
     {
       "provider": "corsflix",
       "entryAuthority": "global-manifest",
-      "file": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
-      "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
-      "providerDataSha256": "3b75f5b47fa673cef16e62b58b33f7ebddf45c6600fa8d2fa6e0a5a3a02a9be2",
+      "file": "providers/corsflix--nuvio--e70b99d2e352d359.js",
+      "sha256": "e70b99d2e352d359f72fb479564b0fcda5e4fb7244e340b12e8bd71cdc37314b",
+      "providerDataSha256": "cd98950732b8e385e2d0c63c58fe7d814912c85150e938f8991af95d11c65f0a",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -2155,10 +2155,17 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
-        "PROVIDER.CORSFLIX.CONFIG.V1"
+        "PROVIDER.CORSFLIX.CONFIG.V1",
+        "PROVIDER.GENERIC.SOURCE_OWNED_NAMED_READER.RUNTIME.V1"
       ],
       "coreCount": 14,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/source_owned_named_reader_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.SOURCE_OWNED_NAMED_READER.RUNTIME.V1"
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -2269,16 +2276,18 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "df68f0ada179f0a882f404465aab80cb61d5c533aaca1554d78d149ee3293680",
+        "sourceSha256": "232fd712ff2e66a5f1b6c3b4d8a795dbd774a6c956cca289f1ff919bab4bee44",
         "fixedPointVerified": true
       },
-      "staticAuthorityReconciledProviders": [],
+      "staticAuthorityReconciledProviders": [
+        "corsflix"
+      ],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 41766,
-        "transformedLines": 7053,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -10672,50 +10681,7 @@
   "staticKnowledgeFile": "automation/provider-v3-static-knowledge.json",
   "staticKnowledgeProviderCount": 98,
   "targetedPublicationFixedPointProviders": [
-    "67movies",
-    "anidb",
-    "aniflix-uno",
-    "anikototv",
-    "anime-sama",
-    "animejlprovider",
-    "arrowtv",
-    "boredflix",
-    "castle",
-    "cinegram",
-    "cinemabz",
-    "corsflix",
-    "documentary-area",
-    "emnexmovies",
-    "flixer",
-    "flixhq",
-    "french-manga",
-    "fsharetv",
-    "hexa",
-    "hindmoviez",
-    "ihavenotv",
-    "kurage",
-    "latestmovies",
-    "meowtv",
-    "moviebite",
-    "movish",
-    "mugiwarastream",
-    "neko-sama",
-    "neonflix",
-    "overlook",
-    "papadustream",
-    "primewire",
-    "pstream",
-    "purstream",
-    "rarefilmm",
-    "reanime-to",
-    "rivestream-app",
-    "rivestream-ru",
-    "shuttletv",
-    "videasy",
-    "vidlink",
-    "vuflix",
-    "watch-cartoon-online",
-    "watchott"
+    "corsflix"
   ],
   "targetedPublicationComplete": true,
   "targetedPublicationReconciledProviders": [

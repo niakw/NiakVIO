@@ -11630,37 +11630,12 @@
       ]
     },
     "corsflix": {
-      "notes": [
-        "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
-        "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
-      ],
-      "replacements": {
-        "watch.corsflix.net": "corsflix.gd"
-      },
-      "runtime_domain_replacements": {
-        "watch.corsflix.net": "corsflix.gd"
-      },
-      "route_replacements": {},
-      "profiles": [],
-      "capability": "mixed_embed_resolver",
-      "official_hub": null,
-      "official_site": "https://corsflix.gd",
-      "published_types": [
-        "movie",
-        "tv",
-        "anime"
-      ],
-      "manifest_overrides": {
-        "disabledPlatforms": []
-      },
-      "learned_routes": [
-        "/tv?s={query}",
-        "/search?q={query}",
-        "/tv/search?q={query}"
-      ],
-      "domain_substitutions": {
-        "watch.corsflix.net": "corsflix.gd"
+      "brain_accepted_program": {
+        "experiment_generation": 1,
+        "experiment_variant": 3,
+        "profile_revision": 5,
+        "schema_version": 1,
+        "source": "strict-brain-accepted-runtime-program"
       },
       "candidate_learned_routes": [
         "/movies/{tmdbId}-{slug}",
@@ -11668,26 +11643,391 @@
         "/search?q={query}",
         "/tv/search?q={query}"
       ],
-      "route_proof_version": 5,
+      "capability": "mixed_embed_resolver",
+      "domain_substitutions": {},
+      "learned_routes": [
+        "/tv?s={query}",
+        "/search?q={query}",
+        "/tv/search?q={query}",
+        "/{mediaType}/search?q={query}",
+        "/movies/{tmdbId}-{slug}",
+        "/{mediaType}?s={query}"
+      ],
+      "manifest_overrides": {
+        "disabledPlatforms": []
+      },
+      "notes": [
+        "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
+        "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+      ],
+      "official_hub": null,
+      "official_site": "https://watch.corsflix.net",
+      "profiles": [
+        "document_request_contract_mining_v1"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/source_owned_named_reader_runtime_v1.py": {
+          "alias_search": false,
+          "base_url": "https://corsflix.gd",
+          "blocked_hosts": [
+            "api.themoviedb.org",
+            "arm.haglund.dev",
+            "bing.com",
+            "cloudflareinsights.com",
+            "connect.facebook.net",
+            "doubleclick.net",
+            "duckduckgo.com",
+            "fstream.top",
+            "github.com",
+            "google-analytics.com",
+            "google.co.in",
+            "google.com",
+            "googlesyndication.com",
+            "googletagmanager.com",
+            "graphql.anilist.co",
+            "gstatic.com",
+            "html.duckduckgo.com",
+            "kitsu.io",
+            "lodash.com",
+            "npms.io",
+            "openjsf.org",
+            "raw.githubusercontent.com",
+            "static.cloudflareinsights.com",
+            "support.google.com",
+            "underscorejs.org",
+            "v3-cinemeta.strem.io",
+            "www.bing.com",
+            "www.google.co.in",
+            "www.google.com",
+            "www.gstatic.com",
+            "www.yandex.com",
+            "yandex.com"
+          ],
+          "blocked_path_patterns": [
+            "/beacon.min.js",
+            "/cdn-cgi/rum",
+            "/gtag/js",
+            "/troll/"
+          ],
+          "census_status": "CHAIN REACHED",
+          "direct_paths": [],
+          "document_request_mining": true,
+          "endpoint_origins": [
+            "https://corsflix.gd",
+            "https://watch.corsflix.net"
+          ],
+          "experiment_failure_class": "chain_terminal_gap",
+          "experiment_generation": 1,
+          "experiment_variant": 3,
+          "max_depth": 4,
+          "max_embeds": 24,
+          "max_pages": 20,
+          "max_reader_attempts": 24,
+          "max_reader_route_visits": 12,
+          "max_recipe_passes": 3,
+          "negative_memory_matches": 3,
+          "new_strategy_id": "document_request_contract_mining_v1",
+          "provider": "corsflix",
+          "provider_name": "🎬 CorsFlix",
+          "repair_focus": "lane:anime,movie,tv",
+          "runtime_response_salvage": false,
+          "scripted_request_mining": true,
+          "search_paths": [
+            "/tv?s={query}",
+            "/search?q={query}",
+            "/tv/search?q={query}",
+            "/{mediaType}/search?q={query}",
+            "/movies/{tmdbId}-{slug}",
+            "/{mediaType}?s={query}"
+          ],
+          "session_bootstrap": false,
+          "source_reader_origins": [
+            "https://watch.corsflix.net",
+            "https://corsflix.gd"
+          ],
+          "timeout_ms": 9000,
+          "types": [
+            "anime",
+            "movie",
+            "tv"
+          ],
+          "user_agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+        }
+      },
+      "provider_lego_scripts": [
+        "scripts/provider_patches/source_owned_named_reader_runtime_v1.py"
+      ],
+      "published_types": [
+        "movie",
+        "tv",
+        "anime"
+      ],
+      "replacements": {},
       "route_proof": {
-        "version": 5,
         "authority": "observed-provider-http-request",
-        "staticCandidatesExecutable": false,
+        "canonicalExecutionAuthority": {
+          "allEvidenceBackedAuthoritiesPreserved": true,
+          "candidateCount": 3,
+          "coveredLanes": [
+            "anime",
+            "movie",
+            "tv"
+          ],
+          "destructiveFiltering": false,
+          "missingLanes": [],
+          "owners": [
+            "route"
+          ],
+          "preferredCount": 1,
+          "preferredOwners": [
+            "route"
+          ],
+          "selectedCount": 1,
+          "supportedLanes": [
+            "anime",
+            "movie",
+            "tv"
+          ]
+        },
+        "canonicalExecutionAuthorityPolicy": "preferred-order-only-preserve-all-proven-authorities",
+        "canonicalExecutionPreference": [
+          {
+            "index": 0,
+            "lanes": [
+              "anime",
+              "movie",
+              "tv"
+            ],
+            "owner": "route",
+            "route": "/tv?s={query}"
+          }
+        ],
+        "evidenceRouteCount": 36,
+        "evidenceRoutesAreNotPlanCount": true,
+        "genericExecutionRouteCount": 3,
+        "lastRepairProbe": {
+          "positiveExecutionEvidence": true,
+          "status": "proven"
+        },
+        "normalRuntimeEntryPlanTarget": 3,
+        "normalStructuredRuntimePlanTarget": 3,
+        "provenRouteCount": 3,
         "providerSource": {
           "kind": "niakvio-native-current",
-          "sourceId": null,
           "path": "providers/corsflix--nuvio--ba8c9ece74a61f70.js",
           "sha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f",
+          "sourceId": null,
           "upstreamFallbackReason": "no-upstream-mapping"
         },
-        "provenRouteCount": 3,
-        "genericExecutionRouteCount": 3,
+        "runtimeEntryPlanOptimization": "compact-simple-alternatives-preserve-complex-graphs",
+        "runtimeFanoutPreserved": false,
+        "runtimePlanExceptionReason": "",
         "runtimePlanPreserved": false,
         "runtimePlanRouteCount": 3,
-        "lastRepairProbe": {
-          "status": "proven",
-          "positiveExecutionEvidence": true
+        "runtimePlanRouteCountBeforeOptimization": 3,
+        "runtimePlanSemanticLanes": [
+          "anime",
+          "movie",
+          "tv"
+        ],
+        "runtimePlanTargetExceeded": false,
+        "staticCandidatesExecutable": false,
+        "structuredRuntimePlanAudit": {
+          "externalIdentityPlan": {
+            "after": 0,
+            "afterMerge": 0,
+            "before": 0,
+            "capped": false,
+            "coveredLanes": [],
+            "exceptionReason": "",
+            "merged": false,
+            "normalTarget": 3,
+            "targetExceeded": false
+          },
+          "providerValuePlan": {
+            "after": 0,
+            "afterMerge": 0,
+            "before": 0,
+            "capped": false,
+            "coveredLanes": [],
+            "exceptionReason": "",
+            "merged": false,
+            "normalTarget": 3,
+            "targetExceeded": false
+          },
+          "searchRequestPlan": {
+            "after": 0,
+            "afterMerge": 0,
+            "before": 0,
+            "capped": false,
+            "coveredLanes": [],
+            "exceptionReason": "",
+            "merged": false,
+            "normalTarget": 3,
+            "targetExceeded": false
+          }
+        },
+        "structuredRuntimePlanPolicy": "merge-equivalent-preserve-distinct-evidence-backed-plans",
+        "version": 5
+      },
+      "route_proof_version": 5,
+      "route_replacements": {},
+      "runtime_domain_replacements": {},
+      "search_request_plan": [
+        {
+          "base": "https://corsflix.gd",
+          "proofModelVersion": 6,
+          "requestSpec": {
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+            },
+            "method": "GET"
+          },
+          "responseKind": "html-or-text",
+          "route": "/search?q={query}",
+          "semanticTypes": [
+            "movie"
+          ],
+          "sourceRole": "brain-accepted-runtime",
+          "streamProof": false
+        },
+        {
+          "base": "https://corsflix.gd",
+          "proofModelVersion": 6,
+          "requestSpec": {
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+            },
+            "method": "GET"
+          },
+          "responseKind": "html-or-text",
+          "route": "/tv/search?q={query}",
+          "semanticTypes": [
+            "movie"
+          ],
+          "sourceRole": "brain-accepted-runtime",
+          "streamProof": false
+        },
+        {
+          "base": "https://corsflix.gd",
+          "proofModelVersion": 6,
+          "requestSpec": {
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+            },
+            "method": "GET"
+          },
+          "responseKind": "html-or-text",
+          "route": "/search?q={query}",
+          "semanticTypes": [
+            "tv"
+          ],
+          "sourceRole": "brain-accepted-runtime",
+          "streamProof": false
+        },
+        {
+          "base": "https://corsflix.gd",
+          "proofModelVersion": 6,
+          "requestSpec": {
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+            },
+            "method": "GET"
+          },
+          "responseKind": "html-or-text",
+          "route": "/{mediaType}/search?q={query}",
+          "semanticTypes": [
+            "tv"
+          ],
+          "sourceRole": "brain-accepted-runtime",
+          "streamProof": false
+        },
+        {
+          "base": "https://corsflix.gd",
+          "proofModelVersion": 6,
+          "requestSpec": {
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+            },
+            "method": "GET"
+          },
+          "responseKind": "html-or-text",
+          "route": "/search?q={query}",
+          "semanticTypes": [
+            "anime"
+          ],
+          "sourceRole": "brain-accepted-runtime",
+          "streamProof": false
+        },
+        {
+          "base": "https://corsflix.gd",
+          "proofModelVersion": 6,
+          "requestSpec": {
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+            },
+            "method": "GET"
+          },
+          "responseKind": "html-or-text",
+          "route": "/tv/search?q={query}",
+          "semanticTypes": [
+            "anime"
+          ],
+          "sourceRole": "brain-accepted-runtime",
+          "streamProof": false
         }
+      ],
+      "route_data_state": "repair",
+      "repair_disposition": {
+        "schemaVersion": 1,
+        "authority": "provider-repair-disposition-v1",
+        "activationState": "enabled",
+        "activationAuthority": "provider-folder-lifecycle",
+        "declaredHub": null,
+        "forcedEnabled": true,
+        "routeDataState": "repair",
+        "requiredLanes": [
+          "anime",
+          "movie",
+          "tv"
+        ],
+        "currentVerifiedLanes": [],
+        "exactLockedLanes": [],
+        "provenLanes": [],
+        "missingLanes": [
+          "anime",
+          "movie",
+          "tv"
+        ],
+        "completeCapabilityProof": false,
+        "recoveryStatus": "proven",
+        "provenRouteCount": 3,
+        "terminalState": null,
+        "quarantined": false,
+        "reasonCodes": [
+          "declared_lane_unproven",
+          "quick_timeout",
+          "recovery_proven"
+        ],
+        "laneStatuses": {
+          "anime": [
+            "timeout"
+          ],
+          "movie": [
+            "timeout"
+          ],
+          "tv": [
+            "timeout"
+          ]
+        },
+        "evidenceDestructive": false
       }
     },
     "emnexmovies": {
