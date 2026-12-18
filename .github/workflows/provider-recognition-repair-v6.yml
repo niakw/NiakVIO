@@ -1837,6 +1837,37 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+      - name: Capture pre-persist Repair provider projection
+        if: ${{ always() && github.ref == 'refs/heads/main' && steps.route-prerequisite.outputs.restart_required != 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pre_root="${RUNNER_TEMP}/force-pre-persist-root"
+          rm -rf "$pre_root"
+          mkdir -p "$pre_root"
+          python3 - "$pre_root" <<'PY'
+          import json, shutil, sys
+          from pathlib import Path
+          root=Path('.').resolve(); out=Path(sys.argv[1])
+          for rel in ('manifest.json','vf/manifest.json','no-anime/manifest.json','vf-no-anime/manifest.json'):
+              src=root/rel
+              if not src.is_file(): continue
+              dst=out/rel; dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(src,dst)
+              try: doc=json.loads(src.read_text(encoding='utf-8'))
+              except Exception: continue
+              for row in doc.get('scrapers') or []:
+                  if not isinstance(row,dict): continue
+                  fn=str(row.get('filename') or '').strip()
+                  if not fn: continue
+                  target=(src.parent/fn).resolve()
+                  try: rp=target.relative_to(root)
+                  except ValueError: continue
+                  if target.is_file():
+                      d=out/rp; d.parent.mkdir(parents=True, exist_ok=True)
+                      shutil.copy2(target,d)
+          PY
+
       - name: Persist Repair census state
         if: ${{ always() && github.ref == 'refs/heads/main' && steps.route-prerequisite.outputs.restart_required != 'true' }}
         env:
@@ -1986,37 +2017,6 @@ jobs:
           else
             echo "FIELD_FORCE_REPAIR_DIRECT_APPLY enabled=false requested=$force_requested source=$force_acceptance mode=${DISPATCH_MODE:-automatic}"
           fi
-
-          # Preserve the exact pre-persist manifest/provider projection.
-          # Brain FORCE exercises the materialized parent before the reset
-          # below restores published bytes (or applies an accepted child).
-          # The final representative guard must check that tested parent,
-          # not the post-publish manifest.
-          pre_root="${RUNNER_TEMP}/force-pre-persist-root"
-          rm -rf "$pre_root"
-          mkdir -p "$pre_root"
-          python3 - "$pre_root" <<'PY'
-          import json, shutil, sys
-          from pathlib import Path
-          root=Path('.').resolve(); out=Path(sys.argv[1])
-          for rel in ('manifest.json','vf/manifest.json','no-anime/manifest.json','vf-no-anime/manifest.json'):
-              src=root/rel
-              if not src.is_file(): continue
-              dst=out/rel; dst.parent.mkdir(parents=True, exist_ok=True)
-              shutil.copy2(src,dst)
-              try: doc=json.loads(src.read_text(encoding='utf-8'))
-              except Exception: continue
-              for row in doc.get('scrapers') or []:
-                  if not isinstance(row,dict): continue
-                  fn=str(row.get('filename') or '').strip()
-                  if not fn: continue
-                  target=(src.parent/fn).resolve()
-                  try: rp=target.relative_to(root)
-                  except ValueError: continue
-                  if target.is_file():
-                      d=out/rp; d.parent.mkdir(parents=True, exist_ok=True)
-                      shutil.copy2(target,d)
-          PY
 
           git reset --hard "$GITHUB_SHA"
           git clean -fd
