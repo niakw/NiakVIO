@@ -321,15 +321,17 @@ assert 'python - >"$force_list" <<\'PY\'' not in persist_block
 from force_repair_candidate_paths import classify_candidate_paths
 
 candidate, evidence = classify_candidate_paths(
-    ['provider-overrides.json', 'automation/provider-census-status.json'],
+    ['provider-overrides.json', 'automation/provider-census-status.json',
+     'health-report.json'],
     ['.brain-llm-static/', 'health-report.json',
      'tools/waf-okhttp-probe/target/waf-okhttp-probe.jar',
      'providers/test-family.js'],
 )
 assert candidate == ['provider-overrides.json', 'providers/test-family.js'], candidate
-assert evidence == ['automation/provider-census-status.json'], evidence
+assert 'automation/provider-census-status.json' in evidence, evidence
+assert 'health-report.json' in evidence, evidence
 for tracked, untracked in (
-    (['health-report.json'], []),
+    (['scripts/rogue-provider-change.py'], []),
     ([], ['rogue-build-output.bin']),
 ):
     try:

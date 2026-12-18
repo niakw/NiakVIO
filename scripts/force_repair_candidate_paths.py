@@ -29,6 +29,9 @@ ALLOWED_PREFIXES = (
 EVIDENCE_EXACT = {
     "PROVIDER_CENSUS_STATUS.md", "provider-v3-quick-yield.json",
     "availability-history.json", "availability-report.json",
+    # Route-proof manifest policy writes this tracked diagnostic report.
+    # It is evidence, not a provider publication input.
+    "health-report.json",
 }
 EVIDENCE_PREFIXES = ("automation/",)
 IGNORED_UNTRACKED_EXACT = {".brain-llm-static/", "health-report.json"}
