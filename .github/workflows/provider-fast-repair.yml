@@ -54,6 +54,7 @@ on:
 permissions:
   contents: write
   actions: write
+  id-token: write
 
 concurrency:
   group: provider-fast-repair-main
@@ -71,6 +72,10 @@ jobs:
       TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
       NUVIO_PROVIDER_V3_CONTEXT: workspace
       GH_TOKEN: ${{ github.token }}
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
+      TS_EXIT_NODE: ${{ secrets.TS_EXIT_NODE }}
+      TS_TAG_NAME: ${{ secrets.TS_TAG_NAME }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -293,6 +298,64 @@ jobs:
           python scripts/merge_stale_fast_repair_memory.py             --current automation/brain-repair-memory.json             --prior "$prior_memory"             --census automation/provider-census-status.json
           echo "FIELD_BRAIN_FAST_STALE_PRIOR restored=true prior_run=$prior source_sha=$prior_sha"
 
+      - name: Capture ordinary baseline for authorized residential egress
+        id: residential_baseline
+        if: ${{ env.TS_OAUTH_CLIENT_ID != '' && env.TS_AUDIENCE != '' && env.TS_EXIT_NODE != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/fast-repair-egress-state"
+          python scripts/verify_waf_exit_route.py baseline --state "$state"
+          echo "FAST_REPAIR_EGRESS_STATE=$state" >> "$GITHUB_ENV"
+
+      - name: Normalize optional Fast Repair Tailscale tag
+        if: ${{ steps.residential_baseline.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="${TS_TAG_NAME:-niakvio-ci}"
+          case "$raw" in
+            tag:*) normalized="$raw" ;;
+            *) normalized="tag:$raw" ;;
+          esac
+          printf 'TS_ACTION_TAG=%s\n' "$normalized" >> "$GITHUB_ENV"
+
+      - name: Connect optional Fast Repair Tailscale exit
+        id: residential_tailscale_connect
+        if: ${{ steps.residential_baseline.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 4
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
+        with:
+          oauth-client-id: ${{ env.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ env.TS_AUDIENCE }}
+          tags: ${{ env.TS_ACTION_TAG }}
+          version: '1.94.2'
+          args: --accept-dns=false
+
+      - name: Attest authorized residential exit before repair
+        id: residential_exit_route
+        if: ${{ steps.residential_tailscale_connect.outcome == 'success' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/verify_waf_exit_route.py select \
+            --exit-node "$TS_EXIT_NODE" --attempts 3
+          python scripts/verify_waf_exit_route.py verify \
+            --state "$FAST_REPAIR_EGRESS_STATE"
+          echo "NIAKVIO_FAST_REPAIR_RESIDENTIAL_EXIT_ACTIVE=1" >> "$GITHUB_ENV"
+          echo "FIELD_FAST_REPAIR_RESIDENTIAL_EXIT active=true attested=true"
+
+      - name: State whether Fast Repair uses ordinary or residential egress
+        shell: bash
+        run: |
+          if [ "${NIAKVIO_FAST_REPAIR_RESIDENTIAL_EXIT_ACTIVE:-0}" = "1" ]; then
+            echo "FIELD_FAST_REPAIR_EGRESS mode=residential attested=true"
+          else
+            echo "FIELD_FAST_REPAIR_EGRESS mode=ordinary attested=false"
+          fi
+
       - name: Run provider-local Brain Repair
         id: repair
         shell: bash
@@ -357,6 +420,15 @@ jobs:
           printf 'PROVIDER_FAST_REPAIR_ARGS %q ' "${args[@]}"; echo
           "${args[@]}"
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+      - name: Clear private exit routing without copying private state
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          if [ "${NIAKVIO_FAST_REPAIR_RESIDENTIAL_EXIT_ACTIVE:-0}" = "1" ]; then
+            python scripts/verify_waf_exit_route.py clear || true
+          fi
+          rm -f "${FAST_REPAIR_EGRESS_STATE:-}"
 
       - name: Persist current unresolved Fast Brain debt into LEARN handoff
         shell: bash
