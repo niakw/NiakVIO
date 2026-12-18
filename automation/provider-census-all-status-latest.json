@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
-  "runId": "49511474114",
-  "triggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+  "runId": "50321315652",
+  "triggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
   "providers": [
     {
       "mediaPositiveLanes": [],
@@ -38,7 +38,7 @@
       ],
       "harnessTransportClass": "native-policy-reachable",
       "harnessTransportEvidence": [
-        "anime: browser=browser_content_reached, tv-browser=browser_content_reached, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_timeout, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
+        "anime: browser=browser_content_reached, tv-browser=browser_content_reached, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
         "movie: browser=browser_content_reached, tv-browser=browser_content_reached, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_timeout, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
         "tv: browser=browser_content_reached, tv-browser=browser_content_reached, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_timeout, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
       ],
@@ -63,7 +63,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "ed52d08ae5d3880123bd45fb8f5f06de1d6aedc65fff310600979fa73e1c6552"
+      "providerArtifactSha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a"
     },
     {
       "mediaPositiveLanes": [],
@@ -177,7 +177,7 @@
         "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "providerArtifactSha256": "ddcc3a8a81464fc15e4e1e578761ca60444e6a7628398a90ab81ac2efca6dfa0"
+      "providerArtifactSha256": "06bda3d51a58f95fe7e13f560339188563f3ca652276d6d7c34bbd61f9eea43e"
     },
     {
       "mediaPositiveLanes": [],
@@ -248,7 +248,7 @@
       ],
       "dominantIssue": "timeout",
       "searchProgress": [
-        "anime: 5 works tested / 0 retained misses / 5 retained chain hits"
+        "anime: 3 works tested / 33 retained misses / 3 retained chain hits"
       ],
       "evidenceDepth": [
         "anime=chain_reached"
@@ -278,13 +278,17 @@
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
-        "anime: status=timeout, stage=timeout, raw=0, playable=0, verified=0, identitySafe=false"
+        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
       ],
       "networkDifferentialClass": "github-native-route-reachable",
       "networkDifferentialEvidence": [
         "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
       ],
-      "providerArtifactSha256": "ce123e6566ab8cf8b112e06fae79922fccb56fc6e53536fb672203cef1eb8df1"
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
+      "residentialProviderReplayReclassified": true,
+      "providerArtifactSha256": "b8ac628fb7cef0db813acdd9cef2dbe0d7e9e2723c8dae00c1fd6553fb0d1a99"
     },
     {
       "mediaPositiveLanes": [],
@@ -336,7 +340,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "7797bc7da1e56b796ff4a68955b6893486b3e0b0badfc9b394a601bb31825b54"
+      "providerArtifactSha256": "3d276851308f2ea7f58a51cc4f7d5c511cd491519e8d845ad99ff780e8ac2454"
     },
     {
       "mediaPositiveLanes": [],
@@ -401,7 +405,7 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "6fe4f1cdb177a272654dae32f2cb89d4c4d2820da464ef62fdba9c3d75f4c9df"
+      "providerArtifactSha256": "dd9044d829c17774c086438eda629f030cfcf8dc91fef5bf8541a60ffe8b2987"
     },
     {
       "mediaPositiveLanes": [],
@@ -466,7 +470,7 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "2b90a5984ad73d38e73e05d26d63fc60b75c3a4be3adc5672c3ff05ec4f11b8f"
+      "providerArtifactSha256": "6d49f549c905e9cfb5913e49f3b752f12f58ada53bc777d1f23c9563c2acd1e0"
     },
     {
       "mediaPositiveLanes": [],
@@ -567,7 +571,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "c6e25f09a999b355e6389cae994d8bc81c9aac3750fdb8a47d7b87b53ab86aaf"
+      "providerArtifactSha256": "9de1719c8d988ca68b1d4dfe95f525d6c8c2d607bb4a7e1eaf9d3ab85ab85b70"
     },
     {
       "mediaPositiveLanes": [],
@@ -668,7 +672,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "63a558d54e6b8c391b91101948a10599950b0a8c56e8646e16769686624f2408"
+      "providerArtifactSha256": "f62d5f0b8bed771f1e4461e0a2d3eb5cee10e162930ae83c1f3ad5fb84bc7d2a"
     },
     {
       "mediaPositiveLanes": [],
@@ -790,7 +794,7 @@
       ],
       "dominantIssue": "provider_network_zero_result",
       "searchProgress": [
-        "anime: 8 works tested / 8 retained misses"
+        "anime: 8 works tested / 36 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -867,13 +871,17 @@
       "mediaResponseTier": "DISABLED"
     },
     {
-      "mediaPositiveLanes": [],
-      "identityPendingLanes": [],
-      "mediaEvidenceFresh": false,
+      "mediaPositiveLanes": [
+        "anime"
+      ],
+      "identityPendingLanes": [
+        "anime"
+      ],
+      "mediaEvidenceFresh": true,
       "provider": "anisama",
-      "status": "CHAIN REACHED",
-      "underlyingStatus": "",
-      "color": "🟣",
+      "status": "DISABLED",
+      "underlyingStatus": "DISABLED",
+      "color": "⚫",
       "declaredLanes": [
         "anime"
       ],
@@ -882,11 +890,11 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=timeout"
+        "anime=playable_unverified/provider_returned_streams"
       ],
-      "dominantIssue": "timeout",
+      "dominantIssue": "provider_returned_streams",
       "searchProgress": [
-        "anime: 3 works tested / 0 retained misses / 2 retained chain hits"
+        "anime: 2 works tested / 2 retained misses / 2 retained chain hits"
       ],
       "evidenceDepth": [
         "anime=chain_reached"
@@ -894,39 +902,33 @@
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
       "authorityRepairEligible": false,
-      "authorityAction": "REDISCOVER_SEARCH",
-      "authorityClass": "unproven-direct-candidate",
-      "authorityConfidence": "low",
+      "authorityAction": "KEEP_DISABLED",
+      "authorityClass": "disabled",
+      "authorityConfidence": "terminal",
       "authorityReasons": [
-        "direct_candidate_unproven",
-        "search_supplement_only",
-        "current_bytes_lack_production_freshness_authority",
-        "production_proof:no-current-byte-production-proof",
-        "current_status:CHAIN REACHED"
+        "already_disabled"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
-      "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "action": "provider lifecycle/authority blocks Repair; keep disabled until a new authoritative provider address/backend is qualified",
+      "brainCheckRequired": false,
+      "statusRepairEligible": false,
       "repairEligible": false,
       "testedThisRun": true,
-      "mediaLatestPositiveLanes": [],
-      "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED",
-      "residentialProviderReplayClass": "no-verified-media",
-      "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+      "mediaLatestPositiveLanes": [
+        "anime"
       ],
-      "networkDifferentialClass": "github-native-route-reachable",
-      "networkDifferentialEvidence": [
-        "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
+      "mediaLastObservedWitnesses": [
+        {
+          "lane": "anime",
+          "response": "playable_unverified",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
+          "snapshotCommit": "",
+          "sourceTestedInSnapshot": true
+        }
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "bb609eb38bf36293ce9276a484050ad748c807393e6ea65f073ea447bd7efe85"
+      "mediaResponseTier": "DISABLED"
     },
     {
       "mediaPositiveLanes": [],
@@ -988,7 +990,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "6e41ec567f0a253770cd586668127dba4a93e1c7ef63d7515c18bfaee82fdb32"
+      "providerArtifactSha256": "11d565f65f6e0ce02d0ea209e4a7496afd4c6ac46cdf7b507451021175e0e313"
     },
     {
       "mediaPositiveLanes": [],
@@ -1008,18 +1010,18 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_waf_challenge",
+        "anime=timeout",
         "movie=timeout",
         "tv=no_streams/provider_waf_challenge"
       ],
-      "dominantIssue": "provider_waf_challenge×2, timeout",
+      "dominantIssue": "timeout×2, provider_waf_challenge",
       "searchProgress": [
-        "anime: 8 works tested / 8 retained misses / 8 retained chain hits",
+        "anime: 2 works tested / 9 retained misses / 7 retained chain hits",
         "movie: 3 works tested / 0 retained misses / 8 retained chain hits",
-        "tv: 8 works tested / 10 retained misses / 6 retained chain hits"
+        "tv: 8 works tested / 11 retained misses / 6 retained chain hits"
       ],
       "evidenceDepth": [
-        "anime=chain_reached",
+        "anime=none",
         "movie=chain_reached",
         "tv=chain_reached"
       ],
@@ -1046,27 +1048,27 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "41cd2649edbb7c26cd828bf0aa7bd9dcb23140f06663c8f61f3e5a51de7b7dc3"
+      "providerArtifactSha256": "665550eb6ab4ddbb31b4868e004c42bcc25efe9b5698e4b703b0f186d3da8d40"
     },
     {
       "mediaPositiveLanes": [
         "movie",
         "tv"
       ],
-      "identityPendingLanes": [],
+      "identityPendingLanes": [
+        "movie",
+        "tv"
+      ],
       "mediaEvidenceFresh": true,
       "provider": "castle",
-      "status": "FULL OK",
+      "status": "PROOF REFRESH REQUIRED",
       "underlyingStatus": "",
-      "color": "🟢",
+      "color": "🔹",
       "declaredLanes": [
         "movie",
         "tv"
       ],
-      "currentVerifiedLanes": [
-        "movie",
-        "tv"
-      ],
+      "currentVerifiedLanes": [],
       "historicalProof": [
         "movie: Interstellar",
         "tv: Breaking Bad"
@@ -1076,10 +1078,10 @@
         "4 live routes / movie, tv"
       ],
       "latestLaneVerdicts": [
-        "movie=OK",
-        "tv=OK"
+        "movie=playable_unverified/provider_returned_streams",
+        "tv=playable_unverified/provider_returned_streams"
       ],
-      "dominantIssue": "none",
+      "dominantIssue": "provider_returned_streams×2",
       "searchProgress": [
         "movie: 1 works tested / 0 retained misses",
         "tv: 1 works tested / 0 retained misses"
@@ -1095,11 +1097,14 @@
       "authorityClass": "api-or-backend",
       "authorityConfidence": "high",
       "authorityReasons": [
-        "structured_backend_authority"
+        "structured_backend_authority",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:PROOF REFRESH REQUIRED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "protect + replay retained proof",
+      "action": "refresh independent source identity and native decoded playback separately; media already observed, do not mutate provider bytes",
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
@@ -1111,23 +1116,23 @@
       "mediaLastObservedWitnesses": [
         {
           "lane": "movie",
-          "response": "OK",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "response": "playable_unverified",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         },
         {
           "lane": "tv",
-          "response": "OK",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "response": "playable_unverified",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
       ],
-      "mediaResponseTier": "FULL OK",
-      "providerArtifactSha256": "8d2bf6bb1865818d31ca87780aa83ce1307d8ca92c3c8ae435b7d092b48c0e03"
+      "mediaResponseTier": "PARTIAL OK",
+      "providerArtifactSha256": "ebbb6f2535f6fc2b8b0dfb0dd88679d21864abfc7c6a556b939ca0cbf013c2ca"
     },
     {
       "mediaPositiveLanes": [],
@@ -1231,16 +1236,16 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "3bc961d5875ab0fe5db05a41d209c1eae6a1fa2ddcaa857e35c6d4e86698c51a"
+      "providerArtifactSha256": "fc65971e4beeb95e98f44eee4223c17cde357c9df6bb56ede126abd36c938ccb"
     },
     {
       "mediaPositiveLanes": [],
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "cinemabz",
-      "status": "NO PROOF",
+      "status": "PROVIDER NETWORK BLOCKED",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟤",
       "declaredLanes": [
         "anime",
         "movie",
@@ -1291,21 +1296,17 @@
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
-        "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
-        "tv: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
+        "anime: status=no_streams, stage=provider_network_exception, raw=0, playable=0, verified=0, identitySafe=true",
+        "movie: status=no_streams, stage=provider_network_exception, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_network_exception, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
       "networkDifferentialClass": "network-route-inconclusive",
       "networkDifferentialEvidence": [
-        "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_inconclusive, github-desktop-okhttp=okhttp_jvm_inconclusive, github-direct=direct_http_inconclusive, residential-browser=browser_timeout, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive",
-        "movie: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_inconclusive, github-desktop-okhttp=okhttp_jvm_inconclusive, github-direct=direct_http_inconclusive, residential-browser=browser_timeout, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive",
-        "tv: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_inconclusive, github-desktop-okhttp=okhttp_jvm_inconclusive, github-direct=direct_http_inconclusive, residential-browser=browser_timeout, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive"
+        "anime: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error",
+        "movie: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error",
+        "tv: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error"
       ],
-      "providerArtifactSha256": "a5f420c9690a1ecbb00e1dd2fc28d5891f904226735ee5c036afa49c410a4aa8"
+      "providerArtifactSha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4"
     },
     {
       "mediaPositiveLanes": [],
@@ -1362,7 +1363,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "794374e3c8cd85006b12c9edf070b7460242da683f6e9fd25db173c7ffa8b7ac"
+      "providerArtifactSha256": "3354a240b7b47ba8a0cae34d08810f0ec4c8c819fb2db4f153c06eb341217f6d"
     },
     {
       "mediaPositiveLanes": [],
@@ -1480,7 +1481,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "a1f851c80239ac3afe6c2b2460cf417dbd6ba99f83a15b29449e09e5d5bd2e01"
+      "providerArtifactSha256": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f"
     },
     {
       "mediaPositiveLanes": [],
@@ -1542,16 +1543,16 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "611f2a5a9164b1d24156aab9e226dd61454393ad3b8fab757954ef45ebdb34dd"
+      "providerArtifactSha256": "226d533cb47b2876a89fb2fed82ed296b676939334311ba48148d8fee3912162"
     },
     {
       "mediaPositiveLanes": [],
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "dulourd",
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟧",
       "declaredLanes": [
         "anime",
         "tv"
@@ -1575,8 +1576,8 @@
       ],
       "harnessTransportClass": "native-policy-reachable",
       "harnessTransportEvidence": [
-        "anime: browser=browser_content_reached, tv-browser=browser_timeout, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_timeout, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
-        "tv: browser=browser_content_reached, tv-browser=browser_timeout, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_timeout, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
+        "anime: browser=browser_content_reached, tv-browser=browser_timeout, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
+        "tv: browser=browser_content_reached, tv-browser=browser_content_reached, okhttp=okhttp_jvm_content_reached, desktop-okhttp=okhttp_jvm_content_reached, direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-tv-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
       ],
       "authorityRepairEligible": false,
       "authorityAction": "REDISCOVER_SEARCH",
@@ -1593,22 +1594,18 @@
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": true,
+      "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
-        "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+        "anime: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "87c601c12bed78f5d1e326b76498192f8e6a96de5df1a47cb867461207de659e"
+      "providerArtifactSha256": "77f0437b2a70ff66b4a509c433b49d1da940016ce8b40a540cc11c1c5375d234"
     },
     {
       "mediaPositiveLanes": [],
@@ -1678,7 +1675,7 @@
         "movie: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error",
         "tv: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error"
       ],
-      "providerArtifactSha256": "c5d75bb5227802423b7083808317c3ce453141629aed68d0f742a741c8dca2a5"
+      "providerArtifactSha256": "75383a6dcf11b14ca385a89c6d76878de39edf18002464ad829ccd2e7390becf"
     },
     {
       "mediaPositiveLanes": [],
@@ -1732,7 +1729,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "6e0ff781028f8b59714e4feee10f2d0a39cd3d8042178459bf057d7942c48b28"
+      "providerArtifactSha256": "02e88072b2e1c46e32ec89c4d6df8c13ac4fb5fa97bd75067d438628120c07e6"
     },
     {
       "mediaPositiveLanes": [],
@@ -1796,24 +1793,24 @@
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_network_exception, raw=0, playable=0, verified=0, identitySafe=true",
-        "movie: status=no_streams, stage=provider_network_exception, raw=0, playable=0, verified=0, identitySafe=true",
-        "tv: status=no_streams, stage=provider_network_exception, raw=0, playable=0, verified=0, identitySafe=true"
+        "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
+        "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
       ],
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "36cbabf378ca18b21a05280f0fa6407325b6f3676947b6d3b0f15b0b3b75edc0"
+      "providerArtifactSha256": "8f9b165188bb15cbc69a583c2f3870605f8e7b07aa5997a42344e9f2b905b73a"
     },
     {
       "mediaPositiveLanes": [],
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "film-a-revoir",
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟣",
       "declaredLanes": [
         "movie"
       ],
@@ -1822,14 +1819,14 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "movie=no_streams/provider_network_zero_result"
+        "movie=no_streams/provider_waf_challenge"
       ],
-      "dominantIssue": "provider_network_zero_result",
+      "dominantIssue": "provider_waf_challenge",
       "searchProgress": [
-        "movie: 8 works tested / 24 retained misses"
+        "movie: 2 works tested / 42 retained misses"
       ],
       "evidenceDepth": [
-        "movie=lookup_only"
+        "movie=chain_reached"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -1842,7 +1839,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:CHAIN REACHED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1858,7 +1855,7 @@
       "residentialProviderReplayEvidence": [
         "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "providerArtifactSha256": "c94df1d916c0897aa7c4090d366b6d73e1e60155db9b219791691114d9a185ab"
+      "providerArtifactSha256": "d2e259106a314e4cbec96495bf271364c4dd52ec7a00965748fd08def201b23b"
     },
     {
       "mediaPositiveLanes": [],
@@ -1973,7 +1970,7 @@
         "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "providerArtifactSha256": "788afe43bdfb40315fca8e12f7e0c8bf301c4f6a5476deb0926aead0d10aa0f2"
+      "providerArtifactSha256": "da254e33926b3c063754cda532c854e20188804e8f9adabfad0b47ac04f5ad9c"
     },
     {
       "mediaPositiveLanes": [],
@@ -1992,13 +1989,13 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "movie=no_streams/provider_network_zero_result",
+        "movie=timeout",
         "tv=timeout"
       ],
-      "dominantIssue": "provider_network_zero_result, timeout",
+      "dominantIssue": "timeout×2",
       "searchProgress": [
-        "movie: 3 works tested / 22 retained misses",
-        "tv: 5 works tested / 1 retained misses / 4 retained chain hits"
+        "movie: 3 works tested / 37 retained misses",
+        "tv: 4 works tested / 2 retained misses / 4 retained chain hits"
       ],
       "evidenceDepth": [
         "movie=lookup_only",
@@ -2027,16 +2024,16 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "ee7ba50072845bd563e4b1fd4abef6898ebd7c573596121e307483b1fbb02f1f"
+      "providerArtifactSha256": "e494640da3bfe8d0199caef409c31b670b2ee2bf3e09d3e275c59641e6ff2078"
     },
     {
       "mediaPositiveLanes": [],
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "franime",
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟧",
       "declaredLanes": [
         "anime"
       ],
@@ -2073,21 +2070,17 @@
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": true,
+      "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+        "anime: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "ceec82c4436fd1982b5c9d1249bf6219df1a1f5075a9a2f31d42894509b26576"
+      "providerArtifactSha256": "259b08995091988a2b6ae87e4ec1eb551c164fca0e0694b9e3215190e631bced"
     },
     {
       "mediaPositiveLanes": [],
@@ -2145,7 +2138,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "e060642496837781f23cc3ecabb1d9ff631a0f8cae6e60455aa2d3b155e642da"
+      "providerArtifactSha256": "bf26205cbf9ca9fac8285964801fc6dc829c620ed5c85a86b7a50cae106481c9"
     },
     {
       "mediaPositiveLanes": [],
@@ -2204,7 +2197,7 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "ee59a6fe2395e47d006ea069074ece1415c073fd91d2f6a13553131c2ef29ac7"
+      "providerArtifactSha256": "9982adcd81ab843647d90a794b5e0f392526a81bcd0f11e49b53da4a86c6d0ab"
     },
     {
       "mediaPositiveLanes": [
@@ -2232,11 +2225,11 @@
         "1 live routes / anime"
       ],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_http_error"
+        "anime=no_streams/provider_network_exception"
       ],
-      "dominantIssue": "provider_network_http_error",
+      "dominantIssue": "provider_network_exception",
       "searchProgress": [
-        "anime: 8 works tested / 3 retained misses"
+        "anime: 8 works tested / 14 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -2273,11 +2266,15 @@
         }
       ],
       "mediaResponseTier": "PARTIAL OK",
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "anime: status=no_streams, stage=gate_runtime_plan_missing, raw=0, playable=0, verified=0, identitySafe=true"
+      ],
       "networkDifferentialClass": "github-native-route-reachable",
       "networkDifferentialEvidence": [
-        "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=unavailable, residential-okhttp=unavailable, residential-desktop-okhttp=unavailable, residential-direct=unavailable"
+        "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
       ],
-      "providerArtifactSha256": "d711acccf954b1f87e32e1d95d19e7e08355a39da2484c36cf901289a77bb288"
+      "providerArtifactSha256": "89ce95b09e7dd5a7a08fb8989acb7d02818459d5fbb7d6b5e636ca8024eedb73"
     },
     {
       "mediaPositiveLanes": [],
@@ -2334,7 +2331,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "eff386f48bc8e8057d25e9b12d1385be5776aef639a498a3a80088939f5e71f5"
+      "providerArtifactSha256": "bbc38fd26c37c526ac74975256f8ae1ce01913a73c370ed630a74bdefc08f730"
     },
     {
       "mediaPositiveLanes": [],
@@ -2384,16 +2381,20 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "60c7c796e7f35f86cca50c768a1b65bfdf4e42e7d51ce681aaa6eb717f1fde90"
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
+      ],
+      "providerArtifactSha256": "6c04f32bf714c593d865dfc081ca40982c6b1e59a0d732b700c7982e245f9b7b"
     },
     {
       "mediaPositiveLanes": [],
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "fullanime",
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟧",
       "declaredLanes": [
         "anime"
       ],
@@ -2430,9 +2431,9 @@
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": true,
+      "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -2440,11 +2441,7 @@
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "f244aae1c7f87cf0b38fc17b8417df941b1b87d1af11d2b8537b5c64a97d7cac"
+      "providerArtifactSha256": "84831ecc2960c838791cba5d1ed773a6d5a4894e7fb29fae7c160fb43e1c3683"
     },
     {
       "mediaPositiveLanes": [],
@@ -2502,7 +2499,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "ed7e1bc090ade80d055fa3e8f34d72c6a218b9a30796a0d57eb3306650bb3022"
+      "providerArtifactSha256": "9012cf4ffff6b7cb7e95ad38b967b813f40fd223e5bc494a4bf3cab5f87cbbe8"
     },
     {
       "mediaPositiveLanes": [],
@@ -2524,7 +2521,7 @@
       ],
       "dominantIssue": "timeout",
       "searchProgress": [
-        "anime: 4 works tested / 0 retained misses / 3 retained chain hits"
+        "anime: 5 works tested / 8 retained misses / 6 retained chain hits"
       ],
       "evidenceDepth": [
         "anime=chain_reached"
@@ -2564,27 +2561,27 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "717225781c58aa80542e1bc6fb232a13674ce9cdc0e940d85aeafe8f7a73e773"
+      "providerArtifactSha256": "54d30ceed9e877bda4f05e6adb318b219d568ca013141004c8cddda35153fe01"
     },
     {
       "mediaPositiveLanes": [
         "movie",
         "tv"
       ],
-      "identityPendingLanes": [],
+      "identityPendingLanes": [
+        "movie",
+        "tv"
+      ],
       "mediaEvidenceFresh": true,
       "provider": "hindmoviez",
-      "status": "FULL OK",
+      "status": "PROOF REFRESH REQUIRED",
       "underlyingStatus": "",
-      "color": "🟢",
+      "color": "🔹",
       "declaredLanes": [
         "movie",
         "tv"
       ],
-      "currentVerifiedLanes": [
-        "movie",
-        "tv"
-      ],
+      "currentVerifiedLanes": [],
       "historicalProof": [
         "movie: Interstellar / The Colony",
         "tv: Breaking Bad"
@@ -2594,10 +2591,10 @@
         "9 live routes / movie, tv"
       ],
       "latestLaneVerdicts": [
-        "movie=OK",
-        "tv=OK"
+        "movie=playable_unverified/provider_returned_streams",
+        "tv=playable_unverified/provider_returned_streams"
       ],
-      "dominantIssue": "none",
+      "dominantIssue": "provider_returned_streams×2",
       "searchProgress": [
         "movie: 1 works tested / 2 retained misses",
         "tv: 1 works tested / 5 retained misses"
@@ -2613,11 +2610,14 @@
       "authorityClass": "api-or-backend",
       "authorityConfidence": "high",
       "authorityReasons": [
-        "structured_backend_authority"
+        "structured_backend_authority",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:PROOF REFRESH REQUIRED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "protect + replay retained proof",
+      "action": "refresh independent source identity and native decoded playback separately; media already observed, do not mutate provider bytes",
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
@@ -2629,23 +2629,23 @@
       "mediaLastObservedWitnesses": [
         {
           "lane": "movie",
-          "response": "OK",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "response": "playable_unverified",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         },
         {
           "lane": "tv",
-          "response": "OK",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "response": "playable_unverified",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
       ],
-      "mediaResponseTier": "FULL OK",
-      "providerArtifactSha256": "34740ef93162fd0af5891b76a818739a0ad160e9280a609402628f659bf22c71"
+      "mediaResponseTier": "PARTIAL OK",
+      "providerArtifactSha256": "9a56a2d97e912b5e7467b2808349a8206e9cc08ce10f90b9b4d9c52c614ebc83"
     },
     {
       "mediaPositiveLanes": [],
@@ -2711,7 +2711,7 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "7930600d4f556ac1795179f70ec26da5bceb26b07115c073621339bd920a7ab5"
+      "providerArtifactSha256": "11416b40872d477049d593d1d03e639ab778c0637b5208492bd53bb643581fb1"
     },
     {
       "mediaPositiveLanes": [],
@@ -2777,9 +2777,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "kidraz",
-      "status": "PROVIDER NETWORK BLOCKED",
+      "status": "NO PROOF",
       "underlyingStatus": "",
-      "color": "🟤",
+      "color": "🔵",
       "declaredLanes": [
         "anime",
         "movie",
@@ -2790,11 +2790,11 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_exception",
+        "anime=no_streams/provider_network_zero_result",
         "movie=no_streams/provider_network_zero_result",
         "tv=no_streams/provider_network_zero_result"
       ],
-      "dominantIssue": "provider_network_zero_result×2, provider_network_exception",
+      "dominantIssue": "provider_network_zero_result×3",
       "searchProgress": [
         "anime: 1 works tested / 45 retained misses",
         "movie: 1 works tested / 43 retained misses",
@@ -2816,7 +2816,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PROVIDER NETWORK BLOCKED"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -2828,7 +2828,13 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "906bb6ac0851e1858a1095afefa97b04050c973c6ce5774f199ce7e621abe157"
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
+        "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+      ],
+      "providerArtifactSha256": "115343fd8982bddbb46b6e02468772a952be54705e9dc709e0898e140dfaea34"
     },
     {
       "mediaPositiveLanes": [
@@ -2858,7 +2864,7 @@
       ],
       "dominantIssue": "provider_returned_streams",
       "searchProgress": [
-        "anime: 1 works tested / 19 retained misses"
+        "anime: 1 works tested / 27 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -2890,14 +2896,18 @@
         {
           "lane": "anime",
           "response": "playable_unverified",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
       ],
       "mediaResponseTier": "PARTIAL OK",
-      "providerArtifactSha256": "6a129994995bf5cebf68f2c5c478813679eb0aa437832a7684399deb986472dc"
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+      ],
+      "providerArtifactSha256": "7fc72ffdafde56d5b87cded265defde8dff228d757e150f2e3cef8c56ddb86f0"
     },
     {
       "mediaPositiveLanes": [],
@@ -2955,7 +2965,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "5cc37677c63ea54097852f29b26a55515b4e72bf905243539c7ae3b9c4fcb007"
+      "providerArtifactSha256": "f196399b0c72a9917dd2d3bbd6c3485559cb42aa272391d0b758416d2edbd103"
     },
     {
       "mediaPositiveLanes": [
@@ -3034,24 +3044,24 @@
         {
           "lane": "anime",
           "response": "OK",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         },
         {
           "lane": "movie",
           "response": "OK",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         },
         {
           "lane": "tv",
           "response": "OK",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
@@ -3067,16 +3077,16 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayPromoted": true,
-      "providerArtifactSha256": "e9fdd8b2046754fcef1d7373a184f451490494d8d5cc657216aeefbb5d1f096f"
+      "providerArtifactSha256": "20c201226bf54f6c8f1b6262df9430ecb28c35d7b7330b02d48d2968b45c9547"
     },
     {
       "mediaPositiveLanes": [],
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "moiflix",
-      "status": "ROUTE PROVEN",
+      "status": "CHAIN REACHED",
       "underlyingStatus": "",
-      "color": "🟪",
+      "color": "🟣",
       "declaredLanes": [
         "movie",
         "tv"
@@ -3095,7 +3105,7 @@
         "tv: 8 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
-        "movie=lookup_only",
+        "movie=chain_reached",
         "tv=lookup_only"
       ],
       "harnessTransportClass": "not-applicable",
@@ -3108,11 +3118,11 @@
         "authoritative_route_source",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PROVIDER NETWORK BLOCKED"
+        "current_status:CHAIN REACHED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "replay qualified route fixtures and finish terminal extraction/validation",
+      "action": "finish terminal extractor/validation; do not promote before verified media",
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
@@ -3134,7 +3144,7 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "c2fa714dd55002bcbd83a89fffeaf349e00a6f0ed10ec1364798ab112106ebe9"
+      "providerArtifactSha256": "b25d876b0f3903c98bdc6c6e921207480802afa662d863e859c6c40762818c92"
     },
     {
       "mediaPositiveLanes": [],
@@ -3192,16 +3202,18 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "dc7ca7b2748a79a777641662f8f0dc858bfd7cfea17db0830354595446f1385f"
+      "providerArtifactSha256": "be7bb945a44dbe8b79bba07c3450a670d5bf92f61b1381f8faf122bb8c7d1d80"
     },
     {
       "mediaPositiveLanes": [
+        "movie",
         "tv"
       ],
       "identityPendingLanes": [
+        "movie",
         "tv"
       ],
-      "mediaEvidenceFresh": false,
+      "mediaEvidenceFresh": true,
       "provider": "moviebox",
       "status": "DISABLED",
       "underlyingStatus": "DISABLED",
@@ -3217,17 +3229,17 @@
         "3 live routes / movie, tv"
       ],
       "latestLaneVerdicts": [
-        "movie=no_streams/provider_network_zero_result",
-        "tv=no_streams/provider_network_zero_result"
+        "movie=playable_unverified/provider_returned_streams",
+        "tv=playable_unverified/provider_returned_streams"
       ],
-      "dominantIssue": "provider_network_zero_result×2",
+      "dominantIssue": "provider_returned_streams×2",
       "searchProgress": [
-        "movie: 3 works tested / 46 retained misses",
-        "tv: 2 works tested / 44 retained misses"
+        "movie: 2 works tested / 45 retained misses / 1 retained chain hit",
+        "tv: 1 works tested / 44 retained misses"
       ],
       "evidenceDepth": [
-        "movie=lookup_only",
-        "tv=lookup_only"
+        "movie=chain_reached",
+        "tv=chain_reached"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -3245,13 +3257,24 @@
       "statusRepairEligible": false,
       "repairEligible": false,
       "testedThisRun": true,
-      "mediaLatestPositiveLanes": [],
+      "mediaLatestPositiveLanes": [
+        "movie",
+        "tv"
+      ],
       "mediaLastObservedWitnesses": [
+        {
+          "lane": "movie",
+          "response": "playable_unverified",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
+          "snapshotCommit": "",
+          "sourceTestedInSnapshot": true
+        },
         {
           "lane": "tv",
           "response": "playable_unverified",
-          "snapshotRunId": "49182380938",
-          "snapshotTriggerSha": "334f5a2f2bdb4f8d8af1d6b1328dae1986f98801",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
@@ -3378,15 +3401,15 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_waf_challenge",
-        "movie=no_streams/provider_waf_challenge",
-        "tv=no_streams/provider_waf_challenge"
+        "anime=no_streams/provider_network_http_error",
+        "movie=no_streams/provider_network_http_error",
+        "tv=no_streams/provider_network_http_error"
       ],
-      "dominantIssue": "provider_waf_challenge×3",
+      "dominantIssue": "provider_network_http_error×3",
       "searchProgress": [
-        "anime: 8 works tested / 29 retained misses / 1 retained chain hit",
-        "movie: 8 works tested / 22 retained misses",
-        "tv: 8 works tested / 13 retained misses / 7 retained chain hits"
+        "anime: 8 works tested / 29 retained misses / 3 retained chain hits",
+        "movie: 8 works tested / 24 retained misses",
+        "tv: 8 works tested / 14 retained misses / 6 retained chain hits"
       ],
       "evidenceDepth": [
         "anime=chain_reached",
@@ -3416,7 +3439,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "c94804acd7b57e2e350bbb6e7d22704eb7adcf3a7b3f73d9dc7f0d9840ea3872"
+      "providerArtifactSha256": "0636c1b2ffb6838feacf319040690b214bf2395a2bedd6194be2f5589461691e"
     },
     {
       "mediaPositiveLanes": [
@@ -3438,20 +3461,20 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result",
-        "movie=no_streams/provider_waf_challenge",
+        "anime=no_streams/provider_network_http_error",
+        "movie=no_streams/provider_network_zero_result",
         "tv=no_streams/provider_network_zero_result"
       ],
-      "dominantIssue": "provider_network_zero_result×2, provider_waf_challenge",
+      "dominantIssue": "provider_network_zero_result×2, provider_network_http_error",
       "searchProgress": [
-        "anime: 8 works tested / 14 retained misses / 6 retained chain hits",
-        "movie: 3 works tested / 0 retained misses / 3 retained chain hits",
-        "tv: 8 works tested / 24 retained misses / 6 retained chain hits"
+        "anime: 2 works tested / 44 retained misses",
+        "movie: 8 works tested / 36 retained misses",
+        "tv: 1 works tested / 42 retained misses"
       ],
       "evidenceDepth": [
         "anime=chain_reached",
         "movie=chain_reached",
-        "tv=chain_reached"
+        "tv=lookup_only"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -3485,24 +3508,40 @@
         }
       ],
       "mediaResponseTier": "PARTIAL OK",
-      "providerArtifactSha256": "037d046161f1b2853f6e72c99f7575a37c6e4522a67c36b1884fb615f334eab7"
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
+        "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+      ],
+      "networkDifferentialClass": "github-native-route-reachable",
+      "networkDifferentialEvidence": [
+        "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
+        "movie: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
+        "tv: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
+      ],
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
+      "residentialProviderReplayReclassified": true,
+      "providerArtifactSha256": "f876a6865b6856d1ba17a22dcea48f9b698d50cde985ea386b92465c689878b4"
     },
     {
       "mediaPositiveLanes": [
         "anime"
       ],
-      "identityPendingLanes": [],
+      "identityPendingLanes": [
+        "anime"
+      ],
       "mediaEvidenceFresh": true,
       "provider": "mugiwarastream",
-      "status": "FULL OK",
+      "status": "PROOF REFRESH REQUIRED",
       "underlyingStatus": "",
-      "color": "🟢",
+      "color": "🔹",
       "declaredLanes": [
         "anime"
       ],
-      "currentVerifiedLanes": [
-        "anime"
-      ],
+      "currentVerifiedLanes": [],
       "historicalProof": [
         "anime: Jujutsu Kaisen"
       ],
@@ -3511,9 +3550,9 @@
         "13 live routes / anime"
       ],
       "latestLaneVerdicts": [
-        "anime=OK"
+        "anime=playable_unverified/provider_returned_streams"
       ],
-      "dominantIssue": "none",
+      "dominantIssue": "provider_returned_streams",
       "searchProgress": [
         "anime: 1 works tested / 0 retained misses"
       ],
@@ -3527,11 +3566,14 @@
       "authorityClass": "hub-or-redirect",
       "authorityConfidence": "high",
       "authorityReasons": [
-        "authoritative_route_source"
+        "authoritative_route_source",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:PROOF REFRESH REQUIRED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "protect + replay retained proof",
+      "action": "refresh independent source identity and native decoded playback separately; media already observed, do not mutate provider bytes",
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
@@ -3542,15 +3584,15 @@
       "mediaLastObservedWitnesses": [
         {
           "lane": "anime",
-          "response": "OK",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "response": "playable_unverified",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
       ],
-      "mediaResponseTier": "FULL OK",
-      "providerArtifactSha256": "9809d37ed8306c30daeeed56d1145636a48ad4ce90d6e0e9e631f4224887c00a"
+      "mediaResponseTier": "PARTIAL OK",
+      "providerArtifactSha256": "630d79b62205d908f6a2ac0ac6d84cf08c34a594199e074815120792fb3a941e"
     },
     {
       "mediaPositiveLanes": [
@@ -3571,17 +3613,17 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "movie=timeout",
+        "movie=no_streams/provider_network_zero_result",
         "tv=no_streams/provider_network_zero_result"
       ],
-      "dominantIssue": "timeout, provider_network_zero_result",
+      "dominantIssue": "provider_network_zero_result×2",
       "searchProgress": [
-        "movie: 6 works tested / 0 retained misses / 5 retained chain hits",
-        "tv: 8 works tested / 15 retained misses / 6 retained chain hits"
+        "movie: 8 works tested / 28 retained misses / 1 retained chain hit",
+        "tv: 2 works tested / 42 retained misses"
       ],
       "evidenceDepth": [
         "movie=chain_reached",
-        "tv=chain_reached"
+        "tv=lookup_only"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -3614,7 +3656,12 @@
         }
       ],
       "mediaResponseTier": "PARTIAL OK",
-      "providerArtifactSha256": "63e0a194e28e243811350747d9698db224f8cd4d02741fab53f3c59a8ea5e302"
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+      ],
+      "providerArtifactSha256": "6a2e584664e1d81d1b9b7aadac66db2195987d8e4f2ae8f1477745ff45e82dc3"
     },
     {
       "mediaPositiveLanes": [
@@ -3625,9 +3672,9 @@
       ],
       "mediaEvidenceFresh": false,
       "provider": "neko-sama",
-      "status": "REGRESSION PROVIDER",
+      "status": "ROUTE PROVEN",
       "underlyingStatus": "",
-      "color": "🔴",
+      "color": "🟪",
       "declaredLanes": [
         "anime"
       ],
@@ -3640,11 +3687,11 @@
         "4 live routes / anime"
       ],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result"
+        "anime=no_streams/provider_network_http_error"
       ],
-      "dominantIssue": "provider_network_zero_result",
+      "dominantIssue": "provider_network_http_error",
       "searchProgress": [
-        "anime: 8 works tested / 6 retained misses"
+        "anime: 8 works tested / 29 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -3664,7 +3711,7 @@
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "re-run retained proof + verify upstream/provider state",
+      "action": "replay qualified route fixtures and finish terminal extraction/validation",
       "brainCheckRequired": true,
       "statusRepairEligible": true,
       "repairEligible": true,
@@ -3674,8 +3721,8 @@
         {
           "lane": "anime",
           "response": "playable_unverified",
-          "snapshotRunId": "49453300208",
-          "snapshotTriggerSha": "f1949e4a04f16dc6a813816f6b4d793fa06dd015",
+          "snapshotRunId": "50318957816",
+          "snapshotTriggerSha": "7dbd21e7fac31ae0f943c138ae6c13a4f97b875e",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
@@ -3683,9 +3730,17 @@
       "mediaResponseTier": "PARTIAL OK",
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_network_http_error, raw=0, playable=0, verified=0, identitySafe=true"
+        "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "providerArtifactSha256": "a34d11b30a92e55c49dc0e487f0a67302c2a64599aec246290142159d8df6081"
+      "networkDifferentialClass": "github-native-route-reachable",
+      "networkDifferentialEvidence": [
+        "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
+      ],
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
+      "residentialProviderReplayReclassified": true,
+      "providerArtifactSha256": "5b89eb3acdf6aeb324b1184982a3b14ba5e1059e50624e974deb44c1bf15c8f5"
     },
     {
       "mediaPositiveLanes": [],
@@ -3743,7 +3798,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "7a9fb00caecc86c87f93f9809e18571bc4aa7242b87b66bfc1b2c20f9989b237"
+      "providerArtifactSha256": "da95624002c8c62cd72a3c4d2e7657218063e835192deb12efddd3da3c9b36b6"
     },
     {
       "mediaPositiveLanes": [],
@@ -3763,15 +3818,15 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result",
-        "movie=no_streams/provider_network_zero_result",
+        "anime=timeout",
+        "movie=timeout",
         "tv=no_streams/provider_network_zero_result"
       ],
-      "dominantIssue": "provider_network_zero_result×3",
+      "dominantIssue": "timeout×2, provider_network_zero_result",
       "searchProgress": [
-        "anime: 8 works tested / 1 retained misses / 8 retained chain hits",
-        "movie: 8 works tested / 0 retained misses / 8 retained chain hits",
-        "tv: 8 works tested / 0 retained misses / 8 retained chain hits"
+        "anime: 7 works tested / 2 retained misses / 8 retained chain hits",
+        "movie: 8 works tested / 3 retained misses / 5 retained chain hits",
+        "tv: 8 works tested / 3 retained misses / 5 retained chain hits"
       ],
       "evidenceDepth": [
         "anime=chain_reached",
@@ -3801,7 +3856,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "ee4bb8541e0af308976cd722dbd1dd7012242a571a8c33c537479891e749e507"
+      "providerArtifactSha256": "3db406c3cedc62df96f03e2197a4d80bc601b34b8070c0913e16c081adfde1fb"
     },
     {
       "mediaPositiveLanes": [],
@@ -3859,7 +3914,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "52e8d995a2e55c321af933561d6f4670bb402db485940c41796136f79ec83140"
+      "providerArtifactSha256": "400fb8304380421d4b18eae38134a5af971df6301bf70f81c2c91587ccfc0f77"
     },
     {
       "mediaPositiveLanes": [
@@ -3899,9 +3954,9 @@
       ],
       "dominantIssue": "provider_network_zero_result×2, provider_waf_challenge",
       "searchProgress": [
-        "anime: 8 works tested / 8 retained misses",
-        "movie: 8 works tested / 0 retained misses",
-        "tv: 8 works tested / 8 retained misses"
+        "anime: 8 works tested / 32 retained misses",
+        "movie: 8 works tested / 1 retained misses",
+        "tv: 6 works tested / 42 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only",
@@ -3955,7 +4010,13 @@
         }
       ],
       "mediaResponseTier": "PARTIAL OK",
-      "providerArtifactSha256": "540d653eaba0a45fcce183aed9a311f6969736cf65737c5dba581aeed7687eb4"
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "anime: status=no_streams, stage=gate_runtime_plan_missing, raw=0, playable=0, verified=0, identitySafe=true",
+        "movie: status=no_streams, stage=gate_runtime_plan_missing, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=gate_runtime_plan_missing, raw=0, playable=0, verified=0, identitySafe=true"
+      ],
+      "providerArtifactSha256": "d96c052e36ffcbe1c656c891710426b2e1ba042c664eb5145c57ad896c0eba80"
     },
     {
       "mediaPositiveLanes": [],
@@ -3980,17 +4041,17 @@
         "2 live routes / movie, tv"
       ],
       "latestLaneVerdicts": [
-        "movie=no_streams/provider_network_zero_result",
-        "tv=no_streams/provider_network_zero_result"
+        "movie=no_streams/provider_network_http_error",
+        "tv=no_streams/provider_network_http_error"
       ],
-      "dominantIssue": "provider_network_zero_result×2",
+      "dominantIssue": "provider_network_http_error×2",
       "searchProgress": [
-        "movie: 8 works tested / 0 retained misses / 8 retained chain hits",
+        "movie: 8 works tested / 0 retained misses / 7 retained chain hits",
         "tv: 8 works tested / 1 retained misses / 8 retained chain hits"
       ],
       "evidenceDepth": [
-        "movie=chain_reached",
-        "tv=chain_reached"
+        "movie=none",
+        "tv=none"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -4122,7 +4183,7 @@
         "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "providerArtifactSha256": "8e7dd5d5689d6b0f91afd98d4f9c4ba63e421b273fe127b25e61a45e5a06a44e"
+      "providerArtifactSha256": "f1f394a8c832bae9160a8ad1ae94c9b23f2904513f9fb060b446cc4df5fdd445"
     },
     {
       "mediaPositiveLanes": [],
@@ -4186,7 +4247,7 @@
         "movie: status=no_streams, stage=provider_network_exception, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_network_exception, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "providerArtifactSha256": "617753abb112763cf8d66cfb1559adcffa3f3850c9c694c22d558f6e669d3cb0"
+      "providerArtifactSha256": "c296d71204d109ac75beac1699a8ee4c1ff47268e324a68a872b98a4b5f977c3"
     },
     {
       "mediaPositiveLanes": [
@@ -4194,20 +4255,19 @@
         "tv"
       ],
       "identityPendingLanes": [
-        "movie"
+        "movie",
+        "tv"
       ],
       "mediaEvidenceFresh": true,
       "provider": "purstream",
-      "status": "PARTIAL OK",
+      "status": "PROOF REFRESH REQUIRED",
       "underlyingStatus": "",
-      "color": "🟡",
+      "color": "🔹",
       "declaredLanes": [
         "movie",
         "tv"
       ],
-      "currentVerifiedLanes": [
-        "tv"
-      ],
+      "currentVerifiedLanes": [],
       "historicalProof": [
         "movie: Interstellar",
         "tv: Breaking Bad"
@@ -4218,9 +4278,9 @@
       ],
       "latestLaneVerdicts": [
         "movie=playable_unverified/provider_returned_streams",
-        "tv=OK"
+        "tv=playable_unverified/provider_returned_streams"
       ],
-      "dominantIssue": "provider_returned_streams",
+      "dominantIssue": "provider_returned_streams×2",
       "searchProgress": [
         "movie: 1 works tested / 0 retained misses",
         "tv: 1 works tested / 0 retained misses"
@@ -4239,11 +4299,11 @@
         "structured_backend_authority",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PARTIAL OK"
+        "current_status:PROOF REFRESH REQUIRED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "protect green lanes; BRAIN checks missing lanes",
+      "action": "refresh independent source identity and native decoded playback separately; media already observed, do not mutate provider bytes",
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
@@ -4256,16 +4316,16 @@
         {
           "lane": "movie",
           "response": "playable_unverified",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         },
         {
           "lane": "tv",
-          "response": "OK",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "response": "playable_unverified",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
@@ -4276,7 +4336,7 @@
         "movie: status=playable_unverified, stage=provider_returned_streams, raw=1, playable=1, verified=0, identitySafe=true",
         "tv: status=playable_unverified, stage=provider_returned_streams, raw=1, playable=1, verified=0, identitySafe=true"
       ],
-      "providerArtifactSha256": "4c294ec8e0bc9c8273a14481bc39b1e1921ecc38e73ed71e542e9233e02e2e5b"
+      "providerArtifactSha256": "018089e837bb2310f54d5e7a375cedc7b9e22817f91b673268c8c798a7ea163e"
     },
     {
       "mediaPositiveLanes": [],
@@ -4298,7 +4358,7 @@
       ],
       "dominantIssue": "provider_network_zero_result",
       "searchProgress": [
-        "movie: 8 works tested / 16 retained misses / 5 retained chain hits"
+        "movie: 3 works tested / 41 retained misses / 2 retained chain hits"
       ],
       "evidenceDepth": [
         "movie=chain_reached"
@@ -4326,7 +4386,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "45d274fb30ab991b9c43c66730545f8b13a220fafd5846a0e81c6f384f49fb38"
+      "providerArtifactSha256": "0f58e25af28f627f2a0d71969a7baf923ed806397fecae7dc70dc7bd6b62a869"
     },
     {
       "mediaPositiveLanes": [],
@@ -4344,11 +4404,11 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result"
+        "anime=timeout"
       ],
-      "dominantIssue": "provider_network_zero_result",
+      "dominantIssue": "timeout",
       "searchProgress": [
-        "anime: 8 works tested / 0 retained misses / 8 retained chain hits"
+        "anime: 7 works tested / 1 retained misses / 8 retained chain hits"
       ],
       "evidenceDepth": [
         "anime=chain_reached"
@@ -4376,7 +4436,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "1c16ad08ddb2093584601b9dff29dcd5b86369e637475db9fed2d120a83bf480"
+      "providerArtifactSha256": "8d62c0ca1e1ca1ee7a526694ccc992fd0933691e88b33ac7b2e43fff7fcdb2b6"
     },
     {
       "mediaPositiveLanes": [],
@@ -4448,7 +4508,7 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "93cf118b7b186ff2afb61fb5f8720a9e4001e2d2b919667cfd9ae7809c1abd01"
+      "providerArtifactSha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512"
     },
     {
       "mediaPositiveLanes": [],
@@ -4474,7 +4534,7 @@
       ],
       "dominantIssue": "timeout×3",
       "searchProgress": [
-        "anime: 3 works tested / 0 retained misses",
+        "anime: 2 works tested / 0 retained misses",
         "movie: 2 works tested / 0 retained misses",
         "tv: 2 works tested / 0 retained misses"
       ],
@@ -4522,16 +4582,16 @@
         "movie: github-browser=browser_timeout, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_timeout, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error",
         "tv: github-browser=browser_timeout, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_timeout, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error"
       ],
-      "providerArtifactSha256": "8c28f2830bdf584365dfc0989036be7beed0a976f3098824461aa26a53609fbe"
+      "providerArtifactSha256": "702fa6f6a415fec280a0c3ab0839a26c65fe69fc9babfa52aab25bffb6dd2fbe"
     },
     {
       "mediaPositiveLanes": [],
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "showbox",
-      "status": "NO PROOF",
+      "status": "HARNESS/ENV BLOCKED",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟫",
       "declaredLanes": [
         "movie",
         "tv"
@@ -4573,22 +4633,18 @@
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": true,
+      "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
-        "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
+        "tv: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "10049f552fdc6d9ec6cc1bdf80ede40916f1ebed168239e82bd932b52904b367"
+      "providerArtifactSha256": "dbbc16421943502d7b79023a15cb9697586654686dce50c34deebbb3f54a8109"
     },
     {
       "mediaPositiveLanes": [],
@@ -4651,7 +4707,7 @@
         "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "providerArtifactSha256": "426c36bf37d6ee0d233cf5887d6271d7ebe1d7915b9a7185c5462a3288607ed2"
+      "providerArtifactSha256": "ab1f73b08403648f5f3dfd00cc96cc1ab3d7b3c5917a797cd7011a329dd4ceb0"
     },
     {
       "mediaPositiveLanes": [],
@@ -4676,7 +4732,7 @@
       "dominantIssue": "provider_network_http_error, provider_network_zero_result",
       "searchProgress": [
         "movie: 3 works tested / 41 retained misses",
-        "tv: 6 works tested / 41 retained misses"
+        "tv: 1 works tested / 42 retained misses"
       ],
       "evidenceDepth": [
         "movie=lookup_only",
@@ -4719,7 +4775,7 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "2003fb4eeb6bcaa1468b57b9b5a7abbe565aecf65d5d75e9b4bd48d0acb7fec8"
+      "providerArtifactSha256": "f77dda2997d73a455abf44956f013e425f41f855d5e25239f4c5c6f8b8eadb83"
     },
     {
       "mediaPositiveLanes": [],
@@ -4777,7 +4833,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "ec9d5b439d96bf3476ddf710f74d963c99dbd8dea01e748518fad6dce0e50c7e"
+      "providerArtifactSha256": "954a36ce91fe584ee60a63a70b9a430a99d029db06342154faadc99f7aae2552"
     },
     {
       "mediaPositiveLanes": [],
@@ -4893,7 +4949,7 @@
         "movie: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error",
         "tv: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error"
       ],
-      "providerArtifactSha256": "65c7b539b160fa9f35873b8b5a69a5d5896c5202786027232ebe18954fe9ba40"
+      "providerArtifactSha256": "bcfe5fd1600490d2c82fda993a2a2998ab6d2c65072b5010ad85153c6bfed163"
     },
     {
       "mediaPositiveLanes": [],
@@ -4998,7 +5054,7 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "1ea663a70a5b9073150e72f0feaf384d6f01ef0dcda07d1e0e65c71a9c14beef"
+      "providerArtifactSha256": "5922ca8773be2592309c9c6baff31b1f80f78c8b85428d766bfebacce3af7cbb"
     },
     {
       "mediaPositiveLanes": [],
@@ -5185,7 +5241,7 @@
       ],
       "dominantIssue": "provider_network_http_error",
       "searchProgress": [
-        "anime: 8 works tested / 3 retained misses"
+        "anime: 8 works tested / 14 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -5239,11 +5295,11 @@
         "1 live routes / anime"
       ],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_zero_result"
+        "anime=no_streams/provider_network_http_error"
       ],
-      "dominantIssue": "provider_network_zero_result",
+      "dominantIssue": "provider_network_http_error",
       "searchProgress": [
-        "anime: 8 works tested / 32 retained misses"
+        "anime: 8 works tested / 31 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -5273,9 +5329,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "voirserie",
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟧",
       "declaredLanes": [
         "movie",
         "tv"
@@ -5299,7 +5355,7 @@
       ],
       "harnessTransportClass": "residential-exit-native-reachable",
       "harnessTransportEvidence": [
-        "movie: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_content_reached, residential-tv-browser=browser_timeout, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
+        "movie: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_content_reached, residential-tv-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
         "tv: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_content_reached, residential-tv-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
       ],
       "authorityRepairEligible": false,
@@ -5317,9 +5373,9 @@
       "onboardingRuntimePlanState": "",
       "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
       "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": true,
+      "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
@@ -5328,11 +5384,7 @@
         "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "73217c88df19b5d984d8f3e20663cab3b68b44bcaf9cd4bb18637e176f02ea25"
+      "providerArtifactSha256": "e576b244ded66e91fef98fe3844506a08dc24203d83c0f91caa9e38b9e0f8f4c"
     },
     {
       "mediaPositiveLanes": [],
@@ -5405,13 +5457,13 @@
       ],
       "dominantIssue": "timeout×3",
       "searchProgress": [
-        "anime: 3 works tested / 0 retained misses",
-        "movie: 3 works tested / 0 retained misses",
+        "anime: 2 works tested / 0 retained misses",
+        "movie: 2 works tested / 0 retained misses",
         "tv: 3 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
-        "anime=chain_reached",
-        "movie=chain_reached",
+        "anime=none",
+        "movie=none",
         "tv=chain_reached"
       ],
       "harnessTransportClass": "not-applicable",
@@ -5453,7 +5505,7 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "3e86c21b578aaeea96fc67923faa7973183e80c702cac2d191919059b319b110"
+      "providerArtifactSha256": "cc0e5a7379dccda97c58255a01e522232a3bbe062f05ed1f84169b938c1f22ec"
     },
     {
       "mediaPositiveLanes": [],
@@ -5490,8 +5542,8 @@
       ],
       "harnessTransportClass": "native-policy-inconclusive",
       "harnessTransportEvidence": [
-        "anime: browser=browser_challenge_persisted, tv-browser=browser_inconclusive, okhttp=okhttp_jvm_inconclusive, desktop-okhttp=okhttp_jvm_inconclusive, direct=direct_http_inconclusive, residential-browser=browser_inconclusive, residential-tv-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive",
-        "movie: browser=browser_challenge_persisted, tv-browser=browser_inconclusive, okhttp=okhttp_jvm_inconclusive, desktop-okhttp=okhttp_jvm_inconclusive, direct=direct_http_inconclusive, residential-browser=browser_challenge_observed, residential-tv-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive",
+        "anime: browser=browser_challenge_persisted, tv-browser=browser_inconclusive, okhttp=okhttp_jvm_inconclusive, desktop-okhttp=okhttp_jvm_inconclusive, direct=direct_http_inconclusive, residential-browser=browser_challenge_observed, residential-tv-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive",
+        "movie: browser=browser_challenge_persisted, tv-browser=browser_inconclusive, okhttp=okhttp_jvm_inconclusive, desktop-okhttp=okhttp_jvm_inconclusive, direct=direct_http_inconclusive, residential-browser=browser_inconclusive, residential-tv-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive",
         "tv: browser=browser_challenge_persisted, tv-browser=browser_inconclusive, okhttp=okhttp_jvm_inconclusive, desktop-okhttp=okhttp_jvm_inconclusive, direct=direct_http_inconclusive, residential-browser=browser_inconclusive, residential-tv-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive"
       ],
       "authorityRepairEligible": false,
@@ -5525,7 +5577,7 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "7631f7fd1a55a134421d6da69c7ea2d53bad553cffc6b34cb56e331a03fd3f6b"
+      "providerArtifactSha256": "9b9a932982738d670fe56d457fb868fd4628b50bc687aef593e95f2192643f11"
     },
     {
       "mediaPositiveLanes": [],
@@ -5599,7 +5651,7 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "1e11312eafde178f096ea499a3f7f2ca9904fa7300219a1c4ca6938aa6fa0b05"
+      "providerArtifactSha256": "349491304b0ec8c1cbc17efd398dfbf6ab5a56d27f405923fcb31cd0a6947527"
     },
     {
       "mediaPositiveLanes": [],
@@ -5659,33 +5711,31 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "8b57def6cf1c993a23ef39abbc5a3c693fc1b1991c158db0dbb2417bdcdb97d0"
+      "providerArtifactSha256": "3710aa3edc19f0ce4f7290388d74db228d604ca8ef87d0df486f675c8442c58e"
     },
     {
       "mediaPositiveLanes": [
         "tv"
       ],
-      "identityPendingLanes": [],
+      "identityPendingLanes": [
+        "tv"
+      ],
       "mediaEvidenceFresh": true,
       "provider": "webflix",
-      "status": "FULL OK",
+      "status": "PROOF REFRESH REQUIRED",
       "underlyingStatus": "",
-      "color": "🟢",
+      "color": "🔹",
       "declaredLanes": [
         "tv"
       ],
-      "currentVerifiedLanes": [
-        "tv"
-      ],
-      "historicalProof": [
-        "tv: Breaking Bad"
-      ],
+      "currentVerifiedLanes": [],
+      "historicalProof": [],
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "tv=OK"
+        "tv=playable_unverified/provider_returned_streams"
       ],
-      "dominantIssue": "none",
+      "dominantIssue": "provider_returned_streams",
       "searchProgress": [
         "tv: 1 works tested / 0 retained misses"
       ],
@@ -5699,11 +5749,14 @@
       "authorityClass": "hub-or-redirect",
       "authorityConfidence": "high",
       "authorityReasons": [
-        "authoritative_route_source"
+        "authoritative_route_source",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:PROOF REFRESH REQUIRED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "protect + replay retained proof",
+      "action": "refresh independent source identity and native decoded playback separately; media already observed, do not mutate provider bytes",
       "brainCheckRequired": false,
       "statusRepairEligible": false,
       "repairEligible": false,
@@ -5714,15 +5767,15 @@
       "mediaLastObservedWitnesses": [
         {
           "lane": "tv",
-          "response": "OK",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "response": "playable_unverified",
+          "snapshotRunId": "50321315652",
+          "snapshotTriggerSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
       ],
-      "mediaResponseTier": "FULL OK",
-      "providerArtifactSha256": "73ea4bfd2967baeb1b57aeb0003532e48987facb559e9a73c78959a16b405c1e"
+      "mediaResponseTier": "PARTIAL OK",
+      "providerArtifactSha256": "55e666cbcd0261e717853aa2f0638a00458b19436d142743e54950bd1fc3e0fe"
     },
     {
       "mediaPositiveLanes": [
@@ -5755,16 +5808,16 @@
       ],
       "latestLaneVerdicts": [
         "movie=no_streams/provider_network_http_error",
-        "tv=wrong_content/provider_returned_wrong_content"
+        "tv=no_streams/provider_network_http_error"
       ],
-      "dominantIssue": "provider_network_http_error, provider_returned_wrong_content",
+      "dominantIssue": "provider_network_http_error×2",
       "searchProgress": [
         "movie: 8 works tested / 1 retained misses / 1 retained chain hit",
-        "tv: 4 works tested / 0 retained misses"
+        "tv: 8 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
         "movie=lookup_only",
-        "tv=chain_reached"
+        "tv=lookup_only"
       ],
       "harnessTransportClass": "not-applicable",
       "harnessTransportEvidence": [],
@@ -5800,9 +5853,9 @@
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "youtitou",
-      "status": "ROUTE PROVEN",
+      "status": "NO PROOF",
       "underlyingStatus": "",
-      "color": "🟪",
+      "color": "🔵",
       "declaredLanes": [
         "anime"
       ],
@@ -5811,11 +5864,11 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=no_streams/provider_network_http_error"
+        "anime=no_streams/provider_network_zero_result"
       ],
-      "dominantIssue": "provider_network_http_error",
+      "dominantIssue": "provider_network_zero_result",
       "searchProgress": [
-        "anime: 2 works tested / 44 retained misses"
+        "anime: 1 works tested / 45 retained misses"
       ],
       "evidenceDepth": [
         "anime=lookup_only"
@@ -5831,7 +5884,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:PROVIDER NETWORK BLOCKED"
+        "current_status:NO PROOF"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -5845,17 +5898,9 @@
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
-        "anime: status=no_streams, stage=provider_network_exception, raw=0, playable=0, verified=0, identitySafe=true"
+        "anime: status=no_streams, stage=provider_network_http_error, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "networkDifferentialClass": "github-native-route-reachable",
-      "networkDifferentialEvidence": [
-        "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
-      ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "a60b278ee9c112100565fbb123e3398cc2f9ac02bfec7222996485ad6f27d773"
+      "providerArtifactSha256": "f9b715af0db3abdfb9492bd18a1df4201d4f925799a6a508a8f5a79aebf847d9"
     },
     {
       "mediaPositiveLanes": [
@@ -5864,7 +5909,7 @@
       "identityPendingLanes": [
         "tv"
       ],
-      "mediaEvidenceFresh": true,
+      "mediaEvidenceFresh": false,
       "provider": "zone-streaming",
       "status": "CHAIN REACHED",
       "underlyingStatus": "",
@@ -5881,15 +5926,15 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=timeout",
+        "anime=no_streams/provider_network_zero_result",
         "movie=timeout",
-        "tv=playable_unverified/provider_returned_streams"
+        "tv=no_streams/provider_network_zero_result"
       ],
-      "dominantIssue": "timeout×2, provider_returned_streams",
+      "dominantIssue": "provider_network_zero_result×2, timeout",
       "searchProgress": [
-        "anime: 6 works tested / 0 retained misses / 7 retained chain hits",
-        "movie: 6 works tested / 8 retained misses / 5 retained chain hits",
-        "tv: 1 works tested / 0 retained misses / 4 retained chain hits"
+        "anime: 8 works tested / 34 retained misses / 3 retained chain hits",
+        "movie: 7 works tested / 35 retained misses / 3 retained chain hits",
+        "tv: 8 works tested / 39 retained misses / 2 retained chain hits"
       ],
       "evidenceDepth": [
         "anime=chain_reached",
@@ -5916,15 +5961,13 @@
       "statusRepairEligible": true,
       "repairEligible": false,
       "testedThisRun": true,
-      "mediaLatestPositiveLanes": [
-        "tv"
-      ],
+      "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [
         {
           "lane": "tv",
           "response": "playable_unverified",
-          "snapshotRunId": "49511474114",
-          "snapshotTriggerSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+          "snapshotRunId": "49584991098",
+          "snapshotTriggerSha": "2c46c31d0e2869c2b54e6afa2dcc0913f7e5101e",
           "snapshotCommit": "",
           "sourceTestedInSnapshot": true
         }
@@ -5946,7 +5989,7 @@
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true,
-      "providerArtifactSha256": "94d5841e2a98cbf803f303d72c8b4f6c35d0afdc3fc28dba312c56e6712cb95b"
+      "providerArtifactSha256": "1268c7bbc3c3ae9734d052319c88d505dd379a3aaed255fdf114a5e179e5cd7e"
     },
     {
       "mediaPositiveLanes": [],
@@ -6000,21 +6043,26 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
-      "providerArtifactSha256": "1763adef4079470539684544229b175dbaa409cb08bdd05852b4e536ec9dcbdf"
+      "residentialProviderReplayClass": "no-verified-media",
+      "residentialProviderReplayEvidence": [
+        "movie: status=no_streams, stage=provider_network_http_error, raw=0, playable=0, verified=0, identitySafe=true",
+        "tv: status=no_streams, stage=provider_network_http_error, raw=0, playable=0, verified=0, identitySafe=true"
+      ],
+      "providerArtifactSha256": "0e2f93c30b6c01c5fa6380db2864c078afb7adc57fec7227ea03c9b8ae014d0d"
     }
   ],
   "counts": {
     "CANDIDATE OK": 1,
-    "CHAIN REACHED": 21,
-    "DISABLED": 26,
-    "FULL OK": 5,
-    "HARNESS MISMATCH": 7,
-    "NO PROOF": 25,
-    "PARTIAL OK": 1,
-    "PROOF REFRESH REQUIRED": 1,
+    "CHAIN REACHED": 22,
+    "DISABLED": 27,
+    "FULL OK": 1,
+    "HARNESS MISMATCH": 11,
+    "HARNESS/ENV BLOCKED": 1,
+    "NO PROOF": 20,
+    "PROOF REFRESH REQUIRED": 6,
     "PROVIDER NETWORK BLOCKED": 2,
-    "REGRESSION PROVIDER": 2,
-    "ROUTE PROVEN": 7
+    "REGRESSION PROVIDER": 1,
+    "ROUTE PROVEN": 6
   },
   "mediaEvidence": {
     "scope": "last-observed-production-manifest-active-provider-lanes",
@@ -6041,19 +6089,22 @@
       "meowtv",
       "mugiwarastream",
       "purstream",
-      "webflix",
-      "zone-streaming"
+      "webflix"
     ],
     "mediaIdentityPendingQueue": [
+      "castle",
       "french-manga",
+      "hindmoviez",
       "kurage",
+      "mugiwarastream",
       "neko-sama",
       "papadustream",
       "purstream",
+      "webflix",
       "zone-streaming"
     ],
     "mediaPositiveCount": 13,
-    "mediaPositiveFreshCount": 8,
+    "mediaPositiveFreshCount": 7,
     "mediaLatestSourcePositiveProviders": [
       "castle",
       "hindmoviez",
@@ -6061,48 +6112,44 @@
       "meowtv",
       "mugiwarastream",
       "purstream",
-      "webflix",
-      "zone-streaming"
+      "webflix"
     ],
-    "mediaLatestSourcePositiveCount": 8,
+    "mediaLatestSourcePositiveCount": 7,
     "mediaHistoricalOnlyPositiveProviders": [
       "french-manga",
       "movix-fr",
       "nakios",
       "neko-sama",
-      "papadustream"
+      "papadustream",
+      "zone-streaming"
     ],
-    "mediaHistoricalOnlyPositiveCount": 5,
+    "mediaHistoricalOnlyPositiveCount": 6,
     "mediaResponseFullOkProviders": [
-      "castle",
-      "hindmoviez",
-      "meowtv",
-      "mugiwarastream",
-      "webflix"
+      "meowtv"
     ],
-    "mediaResponseFullOkCount": 5,
+    "mediaResponseFullOkCount": 1,
     "mediaResponsePartialOkProviders": [
+      "castle",
       "french-manga",
+      "hindmoviez",
       "kurage",
       "movix-fr",
+      "mugiwarastream",
       "nakios",
       "neko-sama",
       "papadustream",
       "purstream",
+      "webflix",
       "zone-streaming"
     ],
-    "mediaResponsePartialOkCount": 8,
-    "mediaResponseFreshCount": 8,
-    "mediaResponseCarriedCount": 5,
-    "mediaIdentityPendingCount": 6,
+    "mediaResponsePartialOkCount": 12,
+    "mediaResponseFreshCount": 7,
+    "mediaResponseCarriedCount": 6,
+    "mediaIdentityPendingCount": 10,
     "manifestEnabledFullOkProviders": [
-      "castle",
-      "hindmoviez",
-      "meowtv",
-      "mugiwarastream",
-      "webflix"
+      "meowtv"
     ],
-    "manifestEnabledFullOkCount": 5,
+    "manifestEnabledFullOkCount": 1,
     "censusNonDisabledMediaPositiveProviders": [
       "castle",
       "french-manga",
@@ -6119,15 +6166,19 @@
       "zone-streaming"
     ],
     "censusNonDisabledIdentityPendingProviders": [
+      "castle",
       "french-manga",
+      "hindmoviez",
       "kurage",
+      "mugiwarastream",
       "neko-sama",
       "papadustream",
       "purstream",
+      "webflix",
       "zone-streaming"
     ],
     "censusNonDisabledMediaPositiveCount": 13,
-    "censusNonDisabledIdentityPendingCount": 6,
+    "censusNonDisabledIdentityPendingCount": 10,
     "nativeDecodedCount": null,
     "nativeDecodedAuthority": false,
     "repairAuthority": false
@@ -6148,11 +6199,15 @@
     "zone-streaming"
   ],
   "mediaIdentityPendingQueue": [
+    "castle",
     "french-manga",
+    "hindmoviez",
     "kurage",
+    "mugiwarastream",
     "neko-sama",
     "papadustream",
     "purstream",
+    "webflix",
     "zone-streaming"
   ],
   "symptomaticProviders": [
@@ -6164,7 +6219,6 @@
     "anime-sama",
     "animejlprovider",
     "animeonsen",
-    "anisama",
     "arrowtv",
     "boredflix",
     "cinegram",
@@ -6231,7 +6285,6 @@
     "anime-sama",
     "animejlprovider",
     "animeonsen",
-    "anisama",
     "arrowtv",
     "boredflix",
     "cinegram",
@@ -6393,6 +6446,7 @@
     "animesama-co",
     "animesultra",
     "animevostfr",
+    "anisama",
     "chillflix",
     "coflix",
     "flemmix",
@@ -6418,7 +6472,6 @@
     "aniflix-uno",
     "animejlprovider",
     "animeonsen",
-    "anisama",
     "arrowtv",
     "boredflix",
     "cinegram",
@@ -6471,38 +6524,95 @@
   "environmentBlockedQueue": [],
   "harnessQueue": [],
   "lastRepairAttempt": {
-    "runId": "49453276806",
-    "sourceCensusRunId": "",
-    "recordedAgainstCensusRunId": "49453300208",
-    "mode": "repair",
-    "selectedProviders": [],
+    "runId": "49675453121",
+    "sourceCensusRunId": "49673658033",
+    "selectedProviders": [
+      "anikototv",
+      "anime-sama",
+      "corsflix",
+      "moiflix",
+      "nakios",
+      "papadustream",
+      "primewire"
+    ],
     "candidateProviders": [],
     "validatedProviders": [],
-    "validationBasis": "gate-not-passed",
     "acceptedRepairCount": 0,
-    "deferredToLearningSlotProviders": [],
-    "noProgressReason": "canonical-cancelled",
+    "deferredToLearningSlotProviders": [
+      "anikototv",
+      "anime-sama",
+      "corsflix",
+      "moiflix",
+      "nakios",
+      "papadustream",
+      "primewire"
+    ],
+    "noProgressReason": "experiment_variants_exhausted",
+    "brainAttemptFunnel": {
+      "generatedAttemptCount": 11,
+      "generatedProviders": [
+        "anikototv",
+        "anime-sama",
+        "corsflix",
+        "moiflix",
+        "nakios",
+        "papadustream",
+        "primewire"
+      ],
+      "rejectedAttemptCount": 7,
+      "unattributedRejectedAttemptCount": 0,
+      "rejectedProviders": [
+        "anikototv",
+        "anime-sama",
+        "corsflix",
+        "moiflix",
+        "nakios",
+        "papadustream",
+        "primewire"
+      ],
+      "rejectedReasonCounts": {
+        "required_category_playable_proof": 7
+      },
+      "generatedAndRejectedProviders": [
+        "anikototv",
+        "anime-sama",
+        "corsflix",
+        "moiflix",
+        "nakios",
+        "papadustream",
+        "primewire"
+      ],
+      "explorationOnlyAttemptCount": 4,
+      "explorationOnlyProviders": [
+        "anikototv",
+        "corsflix",
+        "nakios",
+        "primewire"
+      ],
+      "withoutDispositionAttemptCount": 0,
+      "withoutDispositionProviders": [],
+      "compiledProgramCount": 0,
+      "validatedRepairCount": 0,
+      "publicationAuthority": false
+    },
     "timeBudgetExhausted": false,
-    "canonicalOutcome": "cancelled",
-    "candidateGateOutcome": "skipped",
     "publicationAllowed": false
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "49511474114-sharded-waf",
-  "harnessEvidenceSha": "9ba647d29a6dd5f257d7aae95ecd0431e0d9cdc6",
+  "harnessEvidenceRunId": "50321315652-sharded-waf",
+  "harnessEvidenceSha": "64a1817cb64de286d3011d1768969b8bf8ebde16",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "1jour1film0626",
+    "anidb",
     "aniflix-uno",
     "anikototv",
     "anime-sama",
     "animejlprovider",
     "animeonsen",
-    "anisama",
     "arrowtv",
     "cinegram",
-    "cinemabz",
     "cinetimes",
     "documentary-area",
     "dulourd",
@@ -6513,6 +6623,8 @@
     "hianime",
     "ihavenotv",
     "moiflix",
+    "movix-fr",
+    "neko-sama",
     "rivestream-app",
     "rivestream-ru",
     "showbox",
@@ -6522,68 +6634,63 @@
     "watch-cartoon-online",
     "watchott",
     "waveanime",
-    "youtitou",
     "zone-streaming"
   ],
   "networkDifferentialUpdatedProviders": [
     "anidb",
     "anikototv",
     "anime-sama",
-    "anisama",
     "cinemabz",
     "documentary-area",
     "emnexmovies",
     "french-manga",
     "hianime",
     "moiflix",
+    "movix-fr",
+    "neko-sama",
     "rivestream-ru",
     "skstream",
     "videasy",
     "vuflix",
     "watchott",
-    "youtitou",
     "zone-streaming"
   ],
   "residentialProviderReplayPromotedProviders": [
     "meowtv"
   ],
   "residentialProviderReplayReclassifiedProviders": [
+    "anidb",
     "anikototv",
     "anime-sama",
-    "anisama",
-    "cinemabz",
     "documentary-area",
-    "dulourd",
     "fexini",
-    "franime",
     "french-anime",
-    "fullanime",
     "hianime",
     "ihavenotv",
     "moiflix",
+    "movix-fr",
+    "neko-sama",
     "rivestream-app",
     "rivestream-ru",
-    "showbox",
     "skstream",
-    "voirserie",
     "vuflix",
     "watch-cartoon-online",
     "watchott",
     "waveanime",
-    "youtitou",
     "zone-streaming"
   ],
   "residentialProviderReplayRepairableProviders": [
     "anikototv",
     "anime-sama",
     "french-anime",
-    "moiflix"
+    "moiflix",
+    "neko-sama"
   ],
   "residentialExitNodeEvidence": {
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 3,
+    "matchedProviderLanes": 17,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -6596,7 +6703,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 3,
+    "matchedProviderLanes": 17,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -6608,7 +6715,7 @@
   "residentialProviderReplay": {
     "available": true,
     "profile": "tailscale-residential-exit",
-    "providerCount": 64,
+    "providerCount": 72,
     "providers": [
       "1jour1film0626",
       "67movies",
@@ -6641,9 +6748,13 @@
       "flixer",
       "franime",
       "french-anime",
+      "french-manga",
+      "fsharetv",
       "fullanime",
       "hianime",
       "ihavenotv",
+      "kidraz",
+      "kurage",
       "latestmovies",
       "mallumv",
       "meowtv",
@@ -6651,9 +6762,12 @@
       "moviebox",
       "moviesmod",
       "movish",
+      "movix-fr",
       "movy",
+      "nakios",
       "neko-sama",
       "neonflix",
+      "papadustream",
       "primewire",
       "pstream",
       "purstream",
@@ -6673,7 +6787,8 @@
       "waveanime",
       "yflix",
       "youtitou",
-      "zone-streaming"
+      "zone-streaming",
+      "zone-telechargement"
     ],
     "rawProviders": [
       "meowtv",
@@ -6693,7 +6808,7 @@
     "rows": [
       {
         "provider": "1jour1film0626",
-        "providerArtifactSha256": "c62588aba2ae9e50cbaf9bc8db895d9d69b68d9120539ae6a3c24c8d1b5f4752",
+        "providerArtifactSha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a",
         "lane": "anime",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -6713,16 +6828,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "c62588aba2ae9e50cbaf9bc8db895d9d69b68d9120539ae6a3c24c8d1b5f4752",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "1jour1film0626",
-        "providerArtifactSha256": "c62588aba2ae9e50cbaf9bc8db895d9d69b68d9120539ae6a3c24c8d1b5f4752",
+        "providerArtifactSha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -6742,16 +6857,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "c62588aba2ae9e50cbaf9bc8db895d9d69b68d9120539ae6a3c24c8d1b5f4752",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "1jour1film0626",
-        "providerArtifactSha256": "c62588aba2ae9e50cbaf9bc8db895d9d69b68d9120539ae6a3c24c8d1b5f4752",
+        "providerArtifactSha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -6771,9 +6886,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "c62588aba2ae9e50cbaf9bc8db895d9d69b68d9120539ae6a3c24c8d1b5f4752",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -6909,34 +7024,7 @@
       },
       {
         "provider": "anidb",
-        "providerArtifactSha256": "54f5ed5e2adb31d43a60712e2e5b4bb3231a17dc2d6bd6ec174dc88c85c1cef4",
-        "lane": "anime",
-        "status": "timeout",
-        "debugStage": "timeout",
-        "sampleCount": 2,
-        "sampleDebugStages": [
-          "timeout"
-        ],
-        "sampleStatuses": [
-          "timeout"
-        ],
-        "sampleProgressStages": [],
-        "raw": 0,
-        "playable": 0,
-        "verified": 0,
-        "contradictions": 0,
-        "identitySafe": false,
-        "residentialReplayReceipt": {
-          "sourceNiakvioSha": "18fab8c0071236d7d18fd72f03d5916f545baa99",
-          "providerBundleSha256": "54f5ed5e2adb31d43a60712e2e5b4bb3231a17dc2d6bd6ec174dc88c85c1cef4",
-          "runId": "46454762602",
-          "proofAuthority": false,
-          "publicationAuthority": false
-        }
-      },
-      {
-        "provider": "aniflix-uno",
-        "providerArtifactSha256": "aa6f3a4f3901cecf8bcad2ea7d7e95664a25e3c3ca1528544608bf5e55c29456",
+        "providerArtifactSha256": "b8ac628fb7cef0db813acdd9cef2dbe0d7e9e2723c8dae00c1fd6553fb0d1a99",
         "lane": "anime",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -6956,9 +7044,38 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "aa6f3a4f3901cecf8bcad2ea7d7e95664a25e3c3ca1528544608bf5e55c29456",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "b8ac628fb7cef0db813acdd9cef2dbe0d7e9e2723c8dae00c1fd6553fb0d1a99",
+          "runId": "50279806361",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "aniflix-uno",
+        "providerArtifactSha256": "3d276851308f2ea7f58a51cc4f7d5c511cd491519e8d845ad99ff780e8ac2454",
+        "lane": "anime",
+        "status": "no_streams",
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 4,
+        "sampleDebugStages": [
+          "provider_zero_before_provider_network"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "3d276851308f2ea7f58a51cc4f7d5c511cd491519e8d845ad99ff780e8ac2454",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -7034,7 +7151,7 @@
       },
       {
         "provider": "animejlprovider",
-        "providerArtifactSha256": "2f22d2a63d1fe81b400093fbd5e1ced425e85c6d2f5737e81fcc4a5ff6d00bd8",
+        "providerArtifactSha256": "9de1719c8d988ca68b1d4dfe95f525d6c8c2d607bb4a7e1eaf9d3ab85ab85b70",
         "lane": "anime",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -7054,16 +7171,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "2f22d2a63d1fe81b400093fbd5e1ced425e85c6d2f5737e81fcc4a5ff6d00bd8",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "9de1719c8d988ca68b1d4dfe95f525d6c8c2d607bb4a7e1eaf9d3ab85ab85b70",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "animeonsen",
-        "providerArtifactSha256": "73de2d91d657946ef1451201637f0357a4ad046ee0432f4c9e2ace121a8d1c2f",
+        "providerArtifactSha256": "f62d5f0b8bed771f1e4461e0a2d3eb5cee10e162930ae83c1f3ad5fb84bc7d2a",
         "lane": "anime",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -7083,9 +7200,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "73de2d91d657946ef1451201637f0357a4ad046ee0432f4c9e2ace121a8d1c2f",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "f62d5f0b8bed771f1e4461e0a2d3eb5cee10e162930ae83c1f3ad5fb84bc7d2a",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -7164,7 +7281,7 @@
       },
       {
         "provider": "arrowtv",
-        "providerArtifactSha256": "5e889c8592074198f7cb275900b8c2d1cd18cbc0724377c61747f351da614b43",
+        "providerArtifactSha256": "11d565f65f6e0ce02d0ea209e4a7496afd4c6ac46cdf7b507451021175e0e313",
         "lane": "anime",
         "status": "no_streams",
         "debugStage": "provider_network_zero_result",
@@ -7184,16 +7301,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "5e889c8592074198f7cb275900b8c2d1cd18cbc0724377c61747f351da614b43",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "11d565f65f6e0ce02d0ea209e4a7496afd4c6ac46cdf7b507451021175e0e313",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "arrowtv",
-        "providerArtifactSha256": "5e889c8592074198f7cb275900b8c2d1cd18cbc0724377c61747f351da614b43",
+        "providerArtifactSha256": "11d565f65f6e0ce02d0ea209e4a7496afd4c6ac46cdf7b507451021175e0e313",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_network_zero_result",
@@ -7213,16 +7330,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "5e889c8592074198f7cb275900b8c2d1cd18cbc0724377c61747f351da614b43",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "11d565f65f6e0ce02d0ea209e4a7496afd4c6ac46cdf7b507451021175e0e313",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "arrowtv",
-        "providerArtifactSha256": "5e889c8592074198f7cb275900b8c2d1cd18cbc0724377c61747f351da614b43",
+        "providerArtifactSha256": "11d565f65f6e0ce02d0ea209e4a7496afd4c6ac46cdf7b507451021175e0e313",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_network_zero_result",
@@ -7242,76 +7359,99 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "5e889c8592074198f7cb275900b8c2d1cd18cbc0724377c61747f351da614b43",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "11d565f65f6e0ce02d0ea209e4a7496afd4c6ac46cdf7b507451021175e0e313",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "boredflix",
+        "providerArtifactSha256": "5b0957c0a8796eee8012dced6404912ca47226b85050800b06ebf93754763a07",
         "lane": "anime",
         "status": "no_streams",
-        "debugStage": "provider_network_zero_result",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_zero_result"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
         "verified": 0,
         "contradictions": 0,
-        "identitySafe": true
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "e37dac04db91a7ba14fbd10d4c084cfee6319371",
+          "providerBundleSha256": "5b0957c0a8796eee8012dced6404912ca47226b85050800b06ebf93754763a07",
+          "runId": "49882231845",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
       },
       {
         "provider": "boredflix",
+        "providerArtifactSha256": "5b0957c0a8796eee8012dced6404912ca47226b85050800b06ebf93754763a07",
         "lane": "movie",
         "status": "no_streams",
-        "debugStage": "provider_network_zero_result",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_zero_result"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
         "verified": 0,
         "contradictions": 0,
-        "identitySafe": true
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "e37dac04db91a7ba14fbd10d4c084cfee6319371",
+          "providerBundleSha256": "5b0957c0a8796eee8012dced6404912ca47226b85050800b06ebf93754763a07",
+          "runId": "49882231845",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
       },
       {
         "provider": "boredflix",
+        "providerArtifactSha256": "5b0957c0a8796eee8012dced6404912ca47226b85050800b06ebf93754763a07",
         "lane": "tv",
         "status": "no_streams",
-        "debugStage": "provider_network_zero_result",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_zero_result"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "chain_reached",
-          "lookup_only"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
         "verified": 0,
         "contradictions": 0,
-        "identitySafe": true
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "e37dac04db91a7ba14fbd10d4c084cfee6319371",
+          "providerBundleSha256": "5b0957c0a8796eee8012dced6404912ca47226b85050800b06ebf93754763a07",
+          "runId": "49882231845",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
       },
       {
         "provider": "chillflix",
@@ -7381,7 +7521,7 @@
       },
       {
         "provider": "cinegram",
-        "providerArtifactSha256": "f1c8be78ea1be30e3bdf00ab9eb6f22c901dde3618cbd8fb4f6384befde7006c",
+        "providerArtifactSha256": "fc65971e4beeb95e98f44eee4223c17cde357c9df6bb56ede126abd36c938ccb",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -7401,28 +7541,28 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "f1c8be78ea1be30e3bdf00ab9eb6f22c901dde3618cbd8fb4f6384befde7006c",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "fc65971e4beeb95e98f44eee4223c17cde357c9df6bb56ede126abd36c938ccb",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "cinemabz",
-        "providerArtifactSha256": "45add6d64858c3fccfd7beb4562709d7f2ab683ea18fb5250018b90f1614a970",
+        "providerArtifactSha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4",
         "lane": "anime",
         "status": "no_streams",
-        "debugStage": "provider_network_zero_result",
+        "debugStage": "provider_network_exception",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_zero_result"
+          "provider_network_exception"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "chain_reached"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
@@ -7430,28 +7570,28 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "45add6d64858c3fccfd7beb4562709d7f2ab683ea18fb5250018b90f1614a970",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "cinemabz",
-        "providerArtifactSha256": "45add6d64858c3fccfd7beb4562709d7f2ab683ea18fb5250018b90f1614a970",
+        "providerArtifactSha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4",
         "lane": "movie",
         "status": "no_streams",
-        "debugStage": "provider_network_zero_result",
+        "debugStage": "provider_network_exception",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_zero_result"
+          "provider_network_exception"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "chain_reached"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
@@ -7459,28 +7599,28 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "45add6d64858c3fccfd7beb4562709d7f2ab683ea18fb5250018b90f1614a970",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "cinemabz",
-        "providerArtifactSha256": "45add6d64858c3fccfd7beb4562709d7f2ab683ea18fb5250018b90f1614a970",
+        "providerArtifactSha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4",
         "lane": "tv",
         "status": "no_streams",
-        "debugStage": "provider_network_zero_result",
+        "debugStage": "provider_network_exception",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_zero_result"
+          "provider_network_exception"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "chain_reached"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
@@ -7488,16 +7628,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "45add6d64858c3fccfd7beb4562709d7f2ab683ea18fb5250018b90f1614a970",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "cinetimes",
-        "providerArtifactSha256": "cb4299178b36633439d0141da21a93f924cb9a078790dc0b84d6742183577188",
+        "providerArtifactSha256": "3354a240b7b47ba8a0cae34d08810f0ec4c8c819fb2db4f153c06eb341217f6d",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -7517,16 +7657,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "cb4299178b36633439d0141da21a93f924cb9a078790dc0b84d6742183577188",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "3354a240b7b47ba8a0cae34d08810f0ec4c8c819fb2db4f153c06eb341217f6d",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "cinetimes",
-        "providerArtifactSha256": "cb4299178b36633439d0141da21a93f924cb9a078790dc0b84d6742183577188",
+        "providerArtifactSha256": "3354a240b7b47ba8a0cae34d08810f0ec4c8c819fb2db4f153c06eb341217f6d",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -7546,9 +7686,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "cb4299178b36633439d0141da21a93f924cb9a078790dc0b84d6742183577188",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "3354a240b7b47ba8a0cae34d08810f0ec4c8c819fb2db4f153c06eb341217f6d",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -7685,7 +7825,7 @@
       },
       {
         "provider": "documentary-area",
-        "providerArtifactSha256": "e0d1a2cb7e7a451968b83b8184e51520c830ebcc4f50539356eab42feac1f381",
+        "providerArtifactSha256": "611f2a5a9164b1d24156aab9e226dd61454393ad3b8fab757954ef45ebdb34dd",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_network_http_error",
@@ -7707,28 +7847,28 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "c1af754597697da07dd78a0e8acc638d66bdd22e",
-          "providerBundleSha256": "e0d1a2cb7e7a451968b83b8184e51520c830ebcc4f50539356eab42feac1f381",
-          "runId": "46166280628",
+          "sourceNiakvioSha": "f59f48f86bcb811e863d4ac5c7fcb53d5d975436",
+          "providerBundleSha256": "611f2a5a9164b1d24156aab9e226dd61454393ad3b8fab757954ef45ebdb34dd",
+          "runId": "49583270921",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "dulourd",
-        "providerArtifactSha256": "d97dcb7258feab8ad5da088c787faadb2792bab3854b009f812dae001cff8817",
+        "providerArtifactSha256": "77f0437b2a70ff66b4a509c433b49d1da940016ce8b40a540cc11c1c5375d234",
         "lane": "anime",
         "status": "no_streams",
-        "debugStage": "provider_zero_before_provider_network",
+        "debugStage": "provider_waf_challenge",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_zero_before_provider_network"
+          "provider_waf_challenge"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "none"
+          "lookup_only"
         ],
         "raw": 0,
         "playable": 0,
@@ -7736,28 +7876,28 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "d97dcb7258feab8ad5da088c787faadb2792bab3854b009f812dae001cff8817",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "77f0437b2a70ff66b4a509c433b49d1da940016ce8b40a540cc11c1c5375d234",
+          "runId": "50279809895",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "dulourd",
-        "providerArtifactSha256": "d97dcb7258feab8ad5da088c787faadb2792bab3854b009f812dae001cff8817",
+        "providerArtifactSha256": "77f0437b2a70ff66b4a509c433b49d1da940016ce8b40a540cc11c1c5375d234",
         "lane": "tv",
         "status": "no_streams",
-        "debugStage": "provider_zero_before_provider_network",
+        "debugStage": "provider_waf_challenge",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_zero_before_provider_network"
+          "provider_waf_challenge"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "none"
+          "lookup_only"
         ],
         "raw": 0,
         "playable": 0,
@@ -7765,16 +7905,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "d97dcb7258feab8ad5da088c787faadb2792bab3854b009f812dae001cff8817",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "77f0437b2a70ff66b4a509c433b49d1da940016ce8b40a540cc11c1c5375d234",
+          "runId": "50279809895",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "emnexmovies",
-        "providerArtifactSha256": "8a779e0adf22f4b062d7bcc36364b893d47fe9d69e0bdc0a46b7963380d569e5",
+        "providerArtifactSha256": "75383a6dcf11b14ca385a89c6d76878de39edf18002464ad829ccd2e7390becf",
         "lane": "anime",
         "status": "no_streams",
         "debugStage": "provider_network_exception",
@@ -7794,16 +7934,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "8a779e0adf22f4b062d7bcc36364b893d47fe9d69e0bdc0a46b7963380d569e5",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "75383a6dcf11b14ca385a89c6d76878de39edf18002464ad829ccd2e7390becf",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "emnexmovies",
-        "providerArtifactSha256": "8a779e0adf22f4b062d7bcc36364b893d47fe9d69e0bdc0a46b7963380d569e5",
+        "providerArtifactSha256": "75383a6dcf11b14ca385a89c6d76878de39edf18002464ad829ccd2e7390becf",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_network_exception",
@@ -7823,16 +7963,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "8a779e0adf22f4b062d7bcc36364b893d47fe9d69e0bdc0a46b7963380d569e5",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "75383a6dcf11b14ca385a89c6d76878de39edf18002464ad829ccd2e7390becf",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "emnexmovies",
-        "providerArtifactSha256": "8a779e0adf22f4b062d7bcc36364b893d47fe9d69e0bdc0a46b7963380d569e5",
+        "providerArtifactSha256": "75383a6dcf11b14ca385a89c6d76878de39edf18002464ad829ccd2e7390becf",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_network_exception",
@@ -7852,30 +7992,28 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "8a779e0adf22f4b062d7bcc36364b893d47fe9d69e0bdc0a46b7963380d569e5",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "75383a6dcf11b14ca385a89c6d76878de39edf18002464ad829ccd2e7390becf",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "fexini",
-        "providerArtifactSha256": "7ce4c2cb74ccc0b8ed7bd8beec38a82a4a0df675432425e639fa48cb59d08384",
+        "providerArtifactSha256": "8f9b165188bb15cbc69a583c2f3870605f8e7b07aa5997a42344e9f2b905b73a",
         "lane": "anime",
         "status": "no_streams",
-        "debugStage": "provider_network_exception",
+        "debugStage": "provider_network_zero_result",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_exception",
           "provider_network_zero_result"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only",
-          "none"
+          "lookup_only"
         ],
         "raw": 0,
         "playable": 0,
@@ -7883,30 +8021,28 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "7ce4c2cb74ccc0b8ed7bd8beec38a82a4a0df675432425e639fa48cb59d08384",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "8f9b165188bb15cbc69a583c2f3870605f8e7b07aa5997a42344e9f2b905b73a",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "fexini",
-        "providerArtifactSha256": "7ce4c2cb74ccc0b8ed7bd8beec38a82a4a0df675432425e639fa48cb59d08384",
+        "providerArtifactSha256": "8f9b165188bb15cbc69a583c2f3870605f8e7b07aa5997a42344e9f2b905b73a",
         "lane": "movie",
         "status": "no_streams",
-        "debugStage": "provider_network_exception",
+        "debugStage": "provider_network_zero_result",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_exception",
           "provider_network_zero_result"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only",
-          "none"
+          "lookup_only"
         ],
         "raw": 0,
         "playable": 0,
@@ -7914,30 +8050,28 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "7ce4c2cb74ccc0b8ed7bd8beec38a82a4a0df675432425e639fa48cb59d08384",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "8f9b165188bb15cbc69a583c2f3870605f8e7b07aa5997a42344e9f2b905b73a",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "fexini",
-        "providerArtifactSha256": "7ce4c2cb74ccc0b8ed7bd8beec38a82a4a0df675432425e639fa48cb59d08384",
+        "providerArtifactSha256": "8f9b165188bb15cbc69a583c2f3870605f8e7b07aa5997a42344e9f2b905b73a",
         "lane": "tv",
         "status": "no_streams",
-        "debugStage": "provider_network_exception",
+        "debugStage": "provider_network_zero_result",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_exception",
           "provider_network_zero_result"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only",
-          "none"
+          "lookup_only"
         ],
         "raw": 0,
         "playable": 0,
@@ -7945,9 +8079,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "7ce4c2cb74ccc0b8ed7bd8beec38a82a4a0df675432425e639fa48cb59d08384",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "8f9b165188bb15cbc69a583c2f3870605f8e7b07aa5997a42344e9f2b905b73a",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8112,18 +8246,20 @@
       },
       {
         "provider": "franime",
-        "providerArtifactSha256": "82f5a60b59532b89562093bf46385f001a2fa864bd1673ad182d46a4dd69e387",
+        "providerArtifactSha256": "259b08995091988a2b6ae87e4ec1eb551c164fca0e0694b9e3215190e631bced",
         "lane": "anime",
         "status": "no_streams",
-        "debugStage": "provider_zero_before_provider_network",
+        "debugStage": "provider_waf_challenge",
         "sampleCount": 4,
         "sampleDebugStages": [
+          "provider_waf_challenge",
           "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
+          "lookup_only",
           "none"
         ],
         "raw": 0,
@@ -8132,9 +8268,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "82f5a60b59532b89562093bf46385f001a2fa864bd1673ad182d46a4dd69e387",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "259b08995091988a2b6ae87e4ec1eb551c164fca0e0694b9e3215190e631bced",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8169,14 +8305,14 @@
         }
       },
       {
-        "provider": "fullanime",
-        "providerArtifactSha256": "1ad48461f14c19c38d7caef1becce715e647ae00aeafd74c1872cad50e174d5f",
+        "provider": "french-manga",
+        "providerArtifactSha256": "93606a9f3deb0cb8418bf07cfc1022d4719af9a0662aa5f12ca0e44d1192de4a",
         "lane": "anime",
         "status": "no_streams",
-        "debugStage": "provider_zero_before_provider_network",
+        "debugStage": "gate_runtime_plan_missing",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_zero_before_provider_network"
+          "gate_runtime_plan_missing"
         ],
         "sampleStatuses": [
           "no_streams"
@@ -8190,9 +8326,70 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "1ad48461f14c19c38d7caef1becce715e647ae00aeafd74c1872cad50e174d5f",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "93606a9f3deb0cb8418bf07cfc1022d4719af9a0662aa5f12ca0e44d1192de4a",
+          "runId": "49891361114",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "fsharetv",
+        "providerArtifactSha256": "46aeced455b69cd023b50fab30b912223303a66986336d0a79f5fbb5c9cc4dd0",
+        "lane": "movie",
+        "status": "no_streams",
+        "debugStage": "provider_network_zero_result",
+        "sampleCount": 4,
+        "sampleDebugStages": [
+          "provider_network_zero_result"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "chain_reached"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "46aeced455b69cd023b50fab30b912223303a66986336d0a79f5fbb5c9cc4dd0",
+          "runId": "49891361114",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "fullanime",
+        "providerArtifactSha256": "84831ecc2960c838791cba5d1ed773a6d5a4894e7fb29fae7c160fb43e1c3683",
+        "lane": "anime",
+        "status": "no_streams",
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 4,
+        "sampleDebugStages": [
+          "provider_network_http_error",
+          "provider_waf_challenge",
+          "provider_zero_before_provider_network"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "lookup_only",
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "84831ecc2960c838791cba5d1ed773a6d5a4894e7fb29fae7c160fb43e1c3683",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8228,7 +8425,7 @@
       },
       {
         "provider": "ihavenotv",
-        "providerArtifactSha256": "8c264a265f748ccab5f97b4f1e7a2b57bcba005c37fbc71c618e3867d467b365",
+        "providerArtifactSha256": "11416b40872d477049d593d1d03e639ab778c0637b5208492bd53bb643581fb1",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -8248,16 +8445,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "8c264a265f748ccab5f97b4f1e7a2b57bcba005c37fbc71c618e3867d467b365",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "11416b40872d477049d593d1d03e639ab778c0637b5208492bd53bb643581fb1",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "ihavenotv",
-        "providerArtifactSha256": "8c264a265f748ccab5f97b4f1e7a2b57bcba005c37fbc71c618e3867d467b365",
+        "providerArtifactSha256": "11416b40872d477049d593d1d03e639ab778c0637b5208492bd53bb643581fb1",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -8277,9 +8474,125 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "8c264a265f748ccab5f97b4f1e7a2b57bcba005c37fbc71c618e3867d467b365",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "11416b40872d477049d593d1d03e639ab778c0637b5208492bd53bb643581fb1",
+          "runId": "50279806361",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "kidraz",
+        "providerArtifactSha256": "10929465d3246620de366b1dfd2f4d804a5f8a2dccf351d15ec4270b78b12589",
+        "lane": "anime",
+        "status": "no_streams",
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 1,
+        "sampleDebugStages": [
+          "provider_zero_before_provider_network"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "e37dac04db91a7ba14fbd10d4c084cfee6319371",
+          "providerBundleSha256": "10929465d3246620de366b1dfd2f4d804a5f8a2dccf351d15ec4270b78b12589",
+          "runId": "49882231845",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "kidraz",
+        "providerArtifactSha256": "10929465d3246620de366b1dfd2f4d804a5f8a2dccf351d15ec4270b78b12589",
+        "lane": "movie",
+        "status": "no_streams",
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 1,
+        "sampleDebugStages": [
+          "provider_zero_before_provider_network"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "e37dac04db91a7ba14fbd10d4c084cfee6319371",
+          "providerBundleSha256": "10929465d3246620de366b1dfd2f4d804a5f8a2dccf351d15ec4270b78b12589",
+          "runId": "49882231845",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "kidraz",
+        "providerArtifactSha256": "10929465d3246620de366b1dfd2f4d804a5f8a2dccf351d15ec4270b78b12589",
+        "lane": "tv",
+        "status": "no_streams",
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 1,
+        "sampleDebugStages": [
+          "provider_zero_before_provider_network"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "e37dac04db91a7ba14fbd10d4c084cfee6319371",
+          "providerBundleSha256": "10929465d3246620de366b1dfd2f4d804a5f8a2dccf351d15ec4270b78b12589",
+          "runId": "49882231845",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "kurage",
+        "providerArtifactSha256": "38a83857fa20c51046ccc5459a9c857a07f8eb7885260581468319a46682a980",
+        "lane": "anime",
+        "status": "no_streams",
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 4,
+        "sampleDebugStages": [
+          "provider_zero_before_provider_network"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "38a83857fa20c51046ccc5459a9c857a07f8eb7885260581468319a46682a980",
+          "runId": "49891361114",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8645,6 +8958,93 @@
         "identitySafe": true
       },
       {
+        "provider": "movix-fr",
+        "providerArtifactSha256": "1207b21a0de0912696e6f3dfe2b517efe8d415b2123270775852325cdbaf4ed0",
+        "lane": "anime",
+        "status": "no_streams",
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 4,
+        "sampleDebugStages": [
+          "provider_zero_before_provider_network"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "1207b21a0de0912696e6f3dfe2b517efe8d415b2123270775852325cdbaf4ed0",
+          "runId": "49891361114",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "movix-fr",
+        "providerArtifactSha256": "1207b21a0de0912696e6f3dfe2b517efe8d415b2123270775852325cdbaf4ed0",
+        "lane": "movie",
+        "status": "no_streams",
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 4,
+        "sampleDebugStages": [
+          "provider_zero_before_provider_network"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "1207b21a0de0912696e6f3dfe2b517efe8d415b2123270775852325cdbaf4ed0",
+          "runId": "49891361114",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "movix-fr",
+        "providerArtifactSha256": "1207b21a0de0912696e6f3dfe2b517efe8d415b2123270775852325cdbaf4ed0",
+        "lane": "tv",
+        "status": "no_streams",
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 4,
+        "sampleDebugStages": [
+          "provider_zero_before_provider_network"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "1207b21a0de0912696e6f3dfe2b517efe8d415b2123270775852325cdbaf4ed0",
+          "runId": "49891361114",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
         "provider": "movy",
         "lane": "anime",
         "status": "no_streams",
@@ -8706,23 +9106,80 @@
         "verified": 0,
         "contradictions": 0,
         "identitySafe": true
+      },
+      {
+        "provider": "nakios",
+        "providerArtifactSha256": "62bc8c5f0855fadde6a7dcd9e9620783ff84ae6ba99e3face706f0ab50f26d15",
+        "lane": "movie",
+        "status": "no_streams",
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 4,
+        "sampleDebugStages": [
+          "provider_zero_before_provider_network"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "62bc8c5f0855fadde6a7dcd9e9620783ff84ae6ba99e3face706f0ab50f26d15",
+          "runId": "49891361114",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "nakios",
+        "providerArtifactSha256": "62bc8c5f0855fadde6a7dcd9e9620783ff84ae6ba99e3face706f0ab50f26d15",
+        "lane": "tv",
+        "status": "no_streams",
+        "debugStage": "provider_zero_before_provider_network",
+        "sampleCount": 4,
+        "sampleDebugStages": [
+          "provider_zero_before_provider_network"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "62bc8c5f0855fadde6a7dcd9e9620783ff84ae6ba99e3face706f0ab50f26d15",
+          "runId": "49891361114",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
       },
       {
         "provider": "neko-sama",
-        "providerArtifactSha256": "b431ea67955b6479663835fd1f983ead3ba7481c75f23ef45f9c211bd2fedbda",
+        "providerArtifactSha256": "5b89eb3acdf6aeb324b1184982a3b14ba5e1059e50624e974deb44c1bf15c8f5",
         "lane": "anime",
         "status": "no_streams",
-        "debugStage": "provider_network_http_error",
+        "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
-          "provider_network_http_error",
-          "provider_network_zero_result"
+          "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
-          "lookup_only"
+          "none"
         ],
         "raw": 0,
         "playable": 0,
@@ -8730,9 +9187,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "e729e709280954cb2dbbcbfeb57c2cff4b023135",
-          "providerBundleSha256": "b431ea67955b6479663835fd1f983ead3ba7481c75f23ef45f9c211bd2fedbda",
-          "runId": "49379364319",
+          "sourceNiakvioSha": "eaf12f17ec16cd41cfddde023418959539272855",
+          "providerBundleSha256": "5b89eb3acdf6aeb324b1184982a3b14ba5e1059e50624e974deb44c1bf15c8f5",
+          "runId": "50265546630",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -8799,6 +9256,93 @@
         "verified": 0,
         "contradictions": 0,
         "identitySafe": true
+      },
+      {
+        "provider": "papadustream",
+        "providerArtifactSha256": "471e86815514d4fad51b8c3c378a0ac76f602029e1960eb95899e170cd548952",
+        "lane": "anime",
+        "status": "no_streams",
+        "debugStage": "gate_runtime_plan_missing",
+        "sampleCount": 4,
+        "sampleDebugStages": [
+          "gate_runtime_plan_missing"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "471e86815514d4fad51b8c3c378a0ac76f602029e1960eb95899e170cd548952",
+          "runId": "49891361114",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "papadustream",
+        "providerArtifactSha256": "471e86815514d4fad51b8c3c378a0ac76f602029e1960eb95899e170cd548952",
+        "lane": "movie",
+        "status": "no_streams",
+        "debugStage": "gate_runtime_plan_missing",
+        "sampleCount": 4,
+        "sampleDebugStages": [
+          "gate_runtime_plan_missing"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "471e86815514d4fad51b8c3c378a0ac76f602029e1960eb95899e170cd548952",
+          "runId": "49891361114",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "papadustream",
+        "providerArtifactSha256": "471e86815514d4fad51b8c3c378a0ac76f602029e1960eb95899e170cd548952",
+        "lane": "tv",
+        "status": "no_streams",
+        "debugStage": "gate_runtime_plan_missing",
+        "sampleCount": 4,
+        "sampleDebugStages": [
+          "gate_runtime_plan_missing"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "471e86815514d4fad51b8c3c378a0ac76f602029e1960eb95899e170cd548952",
+          "runId": "49891361114",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
       },
       {
         "provider": "primewire",
@@ -9005,7 +9549,7 @@
       },
       {
         "provider": "rivestream-app",
-        "providerArtifactSha256": "b8f9dcfbeb46a869d59d2d1054394e4fae83015b0d52f2df5bb999c0560c05c6",
+        "providerArtifactSha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512",
         "lane": "anime",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9025,16 +9569,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "b8f9dcfbeb46a869d59d2d1054394e4fae83015b0d52f2df5bb999c0560c05c6",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "rivestream-app",
-        "providerArtifactSha256": "b8f9dcfbeb46a869d59d2d1054394e4fae83015b0d52f2df5bb999c0560c05c6",
+        "providerArtifactSha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9054,16 +9598,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "b8f9dcfbeb46a869d59d2d1054394e4fae83015b0d52f2df5bb999c0560c05c6",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "rivestream-app",
-        "providerArtifactSha256": "b8f9dcfbeb46a869d59d2d1054394e4fae83015b0d52f2df5bb999c0560c05c6",
+        "providerArtifactSha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9083,16 +9627,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "b8f9dcfbeb46a869d59d2d1054394e4fae83015b0d52f2df5bb999c0560c05c6",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "rivestream-ru",
-        "providerArtifactSha256": "c14470f81cf51db605514838177cbd92c459a1ac907b403bb4484bf0aad32838",
+        "providerArtifactSha256": "fcaa527be9dab2d20bd4c82685aa1925c1da6e2809a9b0e3192a64e7a681f113",
         "lane": "anime",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9112,16 +9656,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "c14470f81cf51db605514838177cbd92c459a1ac907b403bb4484bf0aad32838",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "64a03ab0244c1a95e28e219fe7cb98d695e21bf3",
+          "providerBundleSha256": "fcaa527be9dab2d20bd4c82685aa1925c1da6e2809a9b0e3192a64e7a681f113",
+          "runId": "50040389914",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "rivestream-ru",
-        "providerArtifactSha256": "c14470f81cf51db605514838177cbd92c459a1ac907b403bb4484bf0aad32838",
+        "providerArtifactSha256": "fcaa527be9dab2d20bd4c82685aa1925c1da6e2809a9b0e3192a64e7a681f113",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9141,16 +9685,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "c14470f81cf51db605514838177cbd92c459a1ac907b403bb4484bf0aad32838",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "64a03ab0244c1a95e28e219fe7cb98d695e21bf3",
+          "providerBundleSha256": "fcaa527be9dab2d20bd4c82685aa1925c1da6e2809a9b0e3192a64e7a681f113",
+          "runId": "50040389914",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "rivestream-ru",
-        "providerArtifactSha256": "c14470f81cf51db605514838177cbd92c459a1ac907b403bb4484bf0aad32838",
+        "providerArtifactSha256": "fcaa527be9dab2d20bd4c82685aa1925c1da6e2809a9b0e3192a64e7a681f113",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9170,9 +9714,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "c14470f81cf51db605514838177cbd92c459a1ac907b403bb4484bf0aad32838",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "64a03ab0244c1a95e28e219fe7cb98d695e21bf3",
+          "providerBundleSha256": "fcaa527be9dab2d20bd4c82685aa1925c1da6e2809a9b0e3192a64e7a681f113",
+          "runId": "50040389914",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -9210,7 +9754,7 @@
       },
       {
         "provider": "showbox",
-        "providerArtifactSha256": "8e3162cb6ae93f1317630dd468a1f5823f6cdf7e1867b6b15db9440349b648f1",
+        "providerArtifactSha256": "dbbc16421943502d7b79023a15cb9697586654686dce50c34deebbb3f54a8109",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9230,21 +9774,22 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "8e3162cb6ae93f1317630dd468a1f5823f6cdf7e1867b6b15db9440349b648f1",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "dbbc16421943502d7b79023a15cb9697586654686dce50c34deebbb3f54a8109",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "showbox",
-        "providerArtifactSha256": "8e3162cb6ae93f1317630dd468a1f5823f6cdf7e1867b6b15db9440349b648f1",
+        "providerArtifactSha256": "dbbc16421943502d7b79023a15cb9697586654686dce50c34deebbb3f54a8109",
         "lane": "tv",
         "status": "no_streams",
-        "debugStage": "provider_zero_before_provider_network",
+        "debugStage": "provider_waf_challenge",
         "sampleCount": 2,
         "sampleDebugStages": [
+          "provider_waf_challenge",
           "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
@@ -9259,9 +9804,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "8e3162cb6ae93f1317630dd468a1f5823f6cdf7e1867b6b15db9440349b648f1",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "dbbc16421943502d7b79023a15cb9697586654686dce50c34deebbb3f54a8109",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -9414,7 +9959,7 @@
       },
       {
         "provider": "videasy",
-        "providerArtifactSha256": "b8d40cf4b6068ee10490493bb1d09e7ab3b48ebac0e6f56341d8ecc98c1a1546",
+        "providerArtifactSha256": "bcfe5fd1600490d2c82fda993a2a2998ab6d2c65072b5010ad85153c6bfed163",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_network_exception",
@@ -9434,16 +9979,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "b8d40cf4b6068ee10490493bb1d09e7ab3b48ebac0e6f56341d8ecc98c1a1546",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "bcfe5fd1600490d2c82fda993a2a2998ab6d2c65072b5010ad85153c6bfed163",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "videasy",
-        "providerArtifactSha256": "b8d40cf4b6068ee10490493bb1d09e7ab3b48ebac0e6f56341d8ecc98c1a1546",
+        "providerArtifactSha256": "bcfe5fd1600490d2c82fda993a2a2998ab6d2c65072b5010ad85153c6bfed163",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_network_exception",
@@ -9463,9 +10008,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "b8d40cf4b6068ee10490493bb1d09e7ab3b48ebac0e6f56341d8ecc98c1a1546",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "bcfe5fd1600490d2c82fda993a2a2998ab6d2c65072b5010ad85153c6bfed163",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -9494,18 +10039,20 @@
       },
       {
         "provider": "voirserie",
-        "providerArtifactSha256": "173473f589947d03f682776eae8b0e123b926cf5457ace73a5e4c2a3437baeb9",
+        "providerArtifactSha256": "e576b244ded66e91fef98fe3844506a08dc24203d83c0f91caa9e38b9e0f8f4c",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
+          "provider_waf_challenge",
           "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
+          "lookup_only",
           "none"
         ],
         "raw": 0,
@@ -9514,27 +10061,29 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "173473f589947d03f682776eae8b0e123b926cf5457ace73a5e4c2a3437baeb9",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "e576b244ded66e91fef98fe3844506a08dc24203d83c0f91caa9e38b9e0f8f4c",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "voirserie",
-        "providerArtifactSha256": "173473f589947d03f682776eae8b0e123b926cf5457ace73a5e4c2a3437baeb9",
+        "providerArtifactSha256": "e576b244ded66e91fef98fe3844506a08dc24203d83c0f91caa9e38b9e0f8f4c",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
         "sampleCount": 4,
         "sampleDebugStages": [
+          "provider_waf_challenge",
           "provider_zero_before_provider_network"
         ],
         "sampleStatuses": [
           "no_streams"
         ],
         "sampleProgressStages": [
+          "lookup_only",
           "none"
         ],
         "raw": 0,
@@ -9543,9 +10092,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "173473f589947d03f682776eae8b0e123b926cf5457ace73a5e4c2a3437baeb9",
-          "runId": "49396797995",
+          "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+          "providerBundleSha256": "e576b244ded66e91fef98fe3844506a08dc24203d83c0f91caa9e38b9e0f8f4c",
+          "runId": "50320307645",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -9650,7 +10199,7 @@
       },
       {
         "provider": "watch-cartoon-online",
-        "providerArtifactSha256": "f91926e62e0c4b73f87e3a664fec6242c3897afa62cf38ca98219ee4727d8569",
+        "providerArtifactSha256": "9b9a932982738d670fe56d457fb868fd4628b50bc687aef593e95f2192643f11",
         "lane": "anime",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9670,16 +10219,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "f91926e62e0c4b73f87e3a664fec6242c3897afa62cf38ca98219ee4727d8569",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "9b9a932982738d670fe56d457fb868fd4628b50bc687aef593e95f2192643f11",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "watch-cartoon-online",
-        "providerArtifactSha256": "f91926e62e0c4b73f87e3a664fec6242c3897afa62cf38ca98219ee4727d8569",
+        "providerArtifactSha256": "9b9a932982738d670fe56d457fb868fd4628b50bc687aef593e95f2192643f11",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9699,16 +10248,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "f91926e62e0c4b73f87e3a664fec6242c3897afa62cf38ca98219ee4727d8569",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "9b9a932982738d670fe56d457fb868fd4628b50bc687aef593e95f2192643f11",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "watch-cartoon-online",
-        "providerArtifactSha256": "f91926e62e0c4b73f87e3a664fec6242c3897afa62cf38ca98219ee4727d8569",
+        "providerArtifactSha256": "9b9a932982738d670fe56d457fb868fd4628b50bc687aef593e95f2192643f11",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9728,9 +10277,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "f91926e62e0c4b73f87e3a664fec6242c3897afa62cf38ca98219ee4727d8569",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "9b9a932982738d670fe56d457fb868fd4628b50bc687aef593e95f2192643f11",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -9824,7 +10373,7 @@
       },
       {
         "provider": "waveanime",
-        "providerArtifactSha256": "0d51768ed5e1ca1c3ac8721dfbc6f1a0452f27bfb6ff1b310d9d296bd47d9f63",
+        "providerArtifactSha256": "3710aa3edc19f0ce4f7290388d74db228d604ca8ef87d0df486f675c8442c58e",
         "lane": "anime",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9844,9 +10393,9 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "158896d31f949deb698a5b6761ecd23bb5f08303",
-          "providerBundleSha256": "0d51768ed5e1ca1c3ac8721dfbc6f1a0452f27bfb6ff1b310d9d296bd47d9f63",
-          "runId": "49396793218",
+          "sourceNiakvioSha": "e339129a0d0bc4ffb15f2cff665939bedbfed80d",
+          "providerBundleSha256": "3710aa3edc19f0ce4f7290388d74db228d604ca8ef87d0df486f675c8442c58e",
+          "runId": "50279806361",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -9875,13 +10424,13 @@
       },
       {
         "provider": "youtitou",
-        "providerArtifactSha256": "c8bdc7a6f9ffd18de04066a22abfb77d13cccada4ccede8d596540a47d229d36",
+        "providerArtifactSha256": "a60b278ee9c112100565fbb123e3398cc2f9ac02bfec7222996485ad6f27d773",
         "lane": "anime",
         "status": "no_streams",
-        "debugStage": "provider_network_exception",
+        "debugStage": "provider_network_http_error",
         "sampleCount": 2,
         "sampleDebugStages": [
-          "provider_network_exception",
+          "provider_network_http_error",
           "provider_network_zero_result"
         ],
         "sampleStatuses": [
@@ -9896,16 +10445,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "0344488454f92f6f69e0ac6033bad4e66ea1b42d",
-          "providerBundleSha256": "c8bdc7a6f9ffd18de04066a22abfb77d13cccada4ccede8d596540a47d229d36",
-          "runId": "46784618525",
+          "sourceNiakvioSha": "f59f48f86bcb811e863d4ac5c7fcb53d5d975436",
+          "providerBundleSha256": "a60b278ee9c112100565fbb123e3398cc2f9ac02bfec7222996485ad6f27d773",
+          "runId": "49583270921",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "zone-streaming",
-        "providerArtifactSha256": "5cd6b770b73e4f4421cb2394bef1a2527fc0e566522c7397acf835f2efb6b04e",
+        "providerArtifactSha256": "1b57750e4be874a2318da766150969b2b766ff29b3ca40d339b764e2f9718878",
         "lane": "anime",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9925,16 +10474,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "129888621a08bfd6795dfa1ea3dea8400db5fd3c",
-          "providerBundleSha256": "5cd6b770b73e4f4421cb2394bef1a2527fc0e566522c7397acf835f2efb6b04e",
-          "runId": "46300496802",
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "1b57750e4be874a2318da766150969b2b766ff29b3ca40d339b764e2f9718878",
+          "runId": "49891361114",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "zone-streaming",
-        "providerArtifactSha256": "5cd6b770b73e4f4421cb2394bef1a2527fc0e566522c7397acf835f2efb6b04e",
+        "providerArtifactSha256": "1b57750e4be874a2318da766150969b2b766ff29b3ca40d339b764e2f9718878",
         "lane": "movie",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9954,16 +10503,16 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "129888621a08bfd6795dfa1ea3dea8400db5fd3c",
-          "providerBundleSha256": "5cd6b770b73e4f4421cb2394bef1a2527fc0e566522c7397acf835f2efb6b04e",
-          "runId": "46300496802",
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "1b57750e4be874a2318da766150969b2b766ff29b3ca40d339b764e2f9718878",
+          "runId": "49891361114",
           "proofAuthority": false,
           "publicationAuthority": false
         }
       },
       {
         "provider": "zone-streaming",
-        "providerArtifactSha256": "5cd6b770b73e4f4421cb2394bef1a2527fc0e566522c7397acf835f2efb6b04e",
+        "providerArtifactSha256": "1b57750e4be874a2318da766150969b2b766ff29b3ca40d339b764e2f9718878",
         "lane": "tv",
         "status": "no_streams",
         "debugStage": "provider_zero_before_provider_network",
@@ -9983,9 +10532,67 @@
         "contradictions": 0,
         "identitySafe": true,
         "residentialReplayReceipt": {
-          "sourceNiakvioSha": "129888621a08bfd6795dfa1ea3dea8400db5fd3c",
-          "providerBundleSha256": "5cd6b770b73e4f4421cb2394bef1a2527fc0e566522c7397acf835f2efb6b04e",
-          "runId": "46300496802",
+          "sourceNiakvioSha": "2f28201fdcdac89ba59581e342b6cb87152cf9f0",
+          "providerBundleSha256": "1b57750e4be874a2318da766150969b2b766ff29b3ca40d339b764e2f9718878",
+          "runId": "49891361114",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "zone-telechargement",
+        "providerArtifactSha256": "71c0f076e6850567dbdaad1ad64dc6592e570742464c70279bd7af1f66d4c79f",
+        "lane": "movie",
+        "status": "no_streams",
+        "debugStage": "provider_network_http_error",
+        "sampleCount": 1,
+        "sampleDebugStages": [
+          "provider_network_http_error"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "64a03ab0244c1a95e28e219fe7cb98d695e21bf3",
+          "providerBundleSha256": "71c0f076e6850567dbdaad1ad64dc6592e570742464c70279bd7af1f66d4c79f",
+          "runId": "50040386735",
+          "proofAuthority": false,
+          "publicationAuthority": false
+        }
+      },
+      {
+        "provider": "zone-telechargement",
+        "providerArtifactSha256": "71c0f076e6850567dbdaad1ad64dc6592e570742464c70279bd7af1f66d4c79f",
+        "lane": "tv",
+        "status": "no_streams",
+        "debugStage": "provider_network_http_error",
+        "sampleCount": 1,
+        "sampleDebugStages": [
+          "provider_network_http_error"
+        ],
+        "sampleStatuses": [
+          "no_streams"
+        ],
+        "sampleProgressStages": [
+          "none"
+        ],
+        "raw": 0,
+        "playable": 0,
+        "verified": 0,
+        "contradictions": 0,
+        "identitySafe": true,
+        "residentialReplayReceipt": {
+          "sourceNiakvioSha": "64a03ab0244c1a95e28e219fe7cb98d695e21bf3",
+          "providerBundleSha256": "71c0f076e6850567dbdaad1ad64dc6592e570742464c70279bd7af1f66d4c79f",
+          "runId": "50040386735",
           "proofAuthority": false,
           "publicationAuthority": false
         }
@@ -9999,8 +10606,8 @@
       "cookiesPersisted": false
     },
     "lastAttempt": {
-      "available": false,
-      "providerCount": 0,
+      "available": true,
+      "providerCount": 8,
       "refreshedProviders": [
         "1jour1film0626",
         "aniflix-uno",
@@ -10013,17 +10620,26 @@
         "cinegram",
         "cinetimes"
       ],
-      "replayedProviders": [],
+      "replayedProviders": [
+        "cinemabz",
+        "emnexmovies",
+        "fexini",
+        "franime",
+        "fullanime",
+        "showbox",
+        "videasy",
+        "voirserie"
+      ],
       "rawProviders": [],
       "playableProviders": [],
       "verifiedProviders": [],
-      "sourceNiakvioSha": "1fc2735336e591342533f8db79bc03d554065b4f",
-      "runId": "49454274103",
+      "sourceNiakvioSha": "ffe62a7f71e76b4cb0d74fc8e0e322e5da40e026",
+      "runId": "50320307645",
       "proofAuthority": false,
       "publicationAuthority": false
     },
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
   },
   "artifactHashSchemaVersion": 2,
-  "activeArtifactHashCount": 72
+  "activeArtifactHashCount": 71
 }
