@@ -38,6 +38,16 @@ def validation_rejection_reason(row: dict[str, Any]) -> str:
     failure = str(compiled.get("experimentFailureClass") or row.get("failureClass") or "").casefold()
     if failure not in _MEDIA_FAILURES:
         return ""
+    source_reader = compiled.get("sourceOwnedNamedReader")
+    if isinstance(source_reader, dict) and source_reader.get("scriptedRequestMining") is True:
+        origins = []
+        for raw_origin in source_reader.get("sourceReaderOrigins") or []:
+            origin = safe_origin(raw_origin)
+            if origin and origin not in origins:
+                origins.append(origin)
+        base = safe_origin((source_reader.get("runtimeOptions") or {}).get("base_url"))
+        if origins and base in origins:
+            return ""
     recipes = [
         recipe
         for key in ("searchRequestPlan", "terminalRequestPlan")

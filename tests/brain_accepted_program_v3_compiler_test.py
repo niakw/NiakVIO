@@ -183,4 +183,62 @@ except ValueError as exc:
 else:
     raise AssertionError("non-provider marketing media was persisted as positive stream proof")
 
+# Source-owned named reader programs have no terminal stream proof recipe at
+# the source page. They may compile only with curated provider-owned reader
+# origins and scripted/document request mining, and they persist a generic
+# Provider v3 Lego that keeps the audited V5 proof and identity gates.
+source_reader=json.loads(json.dumps(program))
+source_reader["executedProfile"]="document_request_contract_mining_v1"
+source_reader["options"]["experiment_failure_class"]="chain_terminal_gap"
+source_reader["options"]["provider_name"]="DemoSource"
+source_reader["options"]["new_strategy_id"]="document_request_contract_mining_v1"
+source_reader["options"]["document_request_mining"]=True
+source_reader["options"]["scripted_request_mining"]=True
+source_reader["options"]["source_reader_origins"]=["https://provider.example"]
+source_reader["options"]["request_recipes"][2]["streamProof"]=False
+source_compiled=mod.compile_program(source_reader,"demo")
+assert source_compiled["sourceOwnedNamedReader"]["scriptedRequestMining"] is True
+assert source_compiled["sourceOwnedNamedReader"]["sourceReaderOrigins"]==["https://provider.example"]
+source_proposed=mod.apply_compiled(overrides,source_compiled)
+source_patch=source_proposed["provider_patches"]["demo"]
+lego_script="scripts/provider_patches/source_owned_named_reader_runtime_v1.py"
+assert lego_script in source_patch["provider_lego_scripts"]
+assert source_patch["provider_lego_options"][lego_script]["provider"]=="demo"
+assert source_patch["provider_lego_options"][lego_script]["source_reader_origins"]==["https://provider.example"]
+
+bad_source=json.loads(json.dumps(source_reader))
+bad_source["options"].pop("source_reader_origins")
+try:
+    mod.compile_program(bad_source,"demo")
+except ValueError as exc:
+    assert "stream-proof" in str(exc),exc
+else:
+    raise AssertionError("source reader strategy without curated provider origins bypassed proof gate")
+
+bad_source=json.loads(json.dumps(source_reader))
+bad_source["options"]["source_reader_origins"]=["https://www.google.com"]
+try:
+    mod.compile_program(bad_source,"demo")
+except ValueError as exc:
+    assert "stream-proof" in str(exc),exc
+else:
+    raise AssertionError("non-provider source reader origin bypassed proof gate")
+
+positive_spec=importlib.util.spec_from_file_location("brain_positive_memory",ROOT/"scripts/brain_positive_program_memory.py")
+assert positive_spec and positive_spec.loader
+positive_mod=importlib.util.module_from_spec(positive_spec)
+positive_spec.loader.exec_module(positive_mod)
+record=positive_mod.positive_record({
+    "provider":"demo",
+    "profile":"document_request_contract_mining_v1",
+    "reason":"strict_playable_stream_improvement",
+    "statusBefore":"no_streams",
+    "statusAfter":"healthy",
+    "playableBefore":0,
+    "playableAfter":1,
+    "brainPlan":{"failureClass":"chain_terminal_gap","signature":"source-reader","experimentVariant":0,"experimentGeneration":1},
+},source_compiled)
+assert record["providerId"]=="demo"
+assert positive_mod.validation_rejection_reason(record)==""
+
 print("Brain accepted runtime program -> Provider v3 DATA compiler contract passed")

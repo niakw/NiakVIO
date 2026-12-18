@@ -113,7 +113,17 @@ def compile_program(program:dict[str,Any],provider:str)->dict[str,Any]:
     if not norm:raise ValueError('no provider-owned executable recipes')
     failure_class=str(o.get('experiment_failure_class') or '').strip().casefold()
     media_failures={'media_extraction_gap','playback_context_gap','chain_terminal_gap'}
-    if failure_class in media_failures and not any(x.get('streamProof') is True for x in norm):
+    source_reader_origins=[]
+    for raw_origin in (o.get('source_reader_origins') if isinstance(o.get('source_reader_origins'),list) else [])[:3]:
+        origin=safe_origin(raw_origin)
+        if origin and origin not in source_reader_origins:source_reader_origins.append(origin)
+    source_owned_reader=(
+        o.get('scripted_request_mining') is True
+        and o.get('document_request_mining') is True
+        and bool(source_reader_origins)
+        and base_origin in source_reader_origins
+    )
+    if failure_class in media_failures and not any(x.get('streamProof') is True for x in norm) and not source_owned_reader:
         raise ValueError('no provider-owned stream-proof recipe')
     indep=[x for x in norm if not x['bindings']];dep=[x for x in norm if x['bindings']];search=[]
     for x in indep:
@@ -163,7 +173,7 @@ def compile_program(program:dict[str,Any],provider:str)->dict[str,Any]:
         'proofModelVersion':6,
         'sourceRole':'brain-accepted-runtime',
     } for x in norm if x['streamProof'] is True]
-    return {
+    compiled={
         'schemaVersion':1,
         'provider':cid(provider),
         'source':'strict-brain-accepted-runtime-program',
@@ -178,6 +188,48 @@ def compile_program(program:dict[str,Any],provider:str)->dict[str,Any]:
         'experimentGeneration':max(1,int(o.get('experiment_generation') or 1)),
         'experimentFailureClass':str(o.get('experiment_failure_class') or ''),
     }
+    if source_owned_reader:
+        runtime_options={
+            'provider_name':str(o.get('provider_name') or provider).strip() or cid(provider),
+            'base_url':base_origin,
+            'types':types,
+            'source_reader_origins':source_reader_origins,
+            'scripted_request_mining':True,
+            'document_request_mining':True,
+            'new_strategy_id':str(o.get('new_strategy_id') or ''),
+            'experiment_failure_class':str(o.get('experiment_failure_class') or ''),
+            'experiment_variant':max(0,int(o.get('experiment_variant') or 0)),
+            'experiment_generation':max(1,int(o.get('experiment_generation') or 1)),
+            'negative_memory_matches':max(0,int(o.get('negative_memory_matches') or 0)),
+            'alias_search':bool(o.get('alias_search')),
+            'runtime_response_salvage':bool(o.get('runtime_response_salvage')),
+            'session_bootstrap':bool(o.get('session_bootstrap')),
+            'repair_focus':str(o.get('repair_focus') or 'media-extraction'),
+            'census_status':str(o.get('census_status') or ''),
+            'endpoint_origins':list(dict.fromkeys([base_origin,*source_reader_origins]))[:32],
+            'search_paths':learned_routes[:32],
+            'direct_paths':[],
+            'max_pages':max(2,min(int(o.get('max_pages') or 10),40)),
+            'max_embeds':max(2,min(int(o.get('max_embeds') or 10),40)),
+            'max_depth':max(1,min(int(o.get('max_depth') or 3),6)),
+            'max_recipe_passes':max(1,min(int(o.get('max_recipe_passes') or 3),6)),
+            'timeout_ms':max(2000,min(int(o.get('timeout_ms') or 12000),20000)),
+            'user_agent':ua,
+            'blocked_hosts':[str(v) for v in (o.get('blocked_hosts') or [])][:64],
+            'blocked_path_patterns':[str(v) for v in (o.get('blocked_path_patterns') or [])][:64],
+            'max_reader_attempts':max(1,min(int(o.get('max_reader_attempts') or 18),24)),
+            'max_reader_route_visits':max(4,min(int(o.get('max_reader_route_visits') or 12),24)),
+        }
+        compiled['sourceOwnedNamedReader']={
+            'schemaVersion':1,
+            'scriptedRequestMining':True,
+            'sourceReaderOrigins':source_reader_origins,
+            'strategyId':str(o.get('new_strategy_id') or ''),
+            'runtimeProfile':str(program.get('profile') or ''),
+            'runtimeOptions':runtime_options,
+        }
+        compiled['origins']=list(dict.fromkeys([*compiled['origins'],*source_reader_origins]))[:24]
+    return compiled
 
 def find_accepted_program(report:dict[str,Any],provider:str)->dict[str,Any]:
     wanted=cid(provider);hits={}
@@ -224,6 +276,21 @@ def apply_compiled(overrides:dict[str,Any],compiled:dict[str,Any])->dict[str,Any
         patch['provider_value_plan']=_merge_rows(compiled_values,existing_values,12)
     else:
         patch.pop('provider_value_plan',None)
+    source_reader=compiled.get('sourceOwnedNamedReader')
+    if isinstance(source_reader,dict) and source_reader.get('scriptedRequestMining') is True:
+        lego_script='scripts/provider_patches/source_owned_named_reader_runtime_v1.py'
+        scripts=[str(x) for x in patch.get('provider_lego_scripts') or [] if str(x).strip()]
+        if lego_script not in scripts:
+            scripts.append(lego_script)
+        patch['provider_lego_scripts']=scripts
+        options=patch.get('provider_lego_options')
+        if not isinstance(options,dict):
+            options={}
+        runtime_options=source_reader.get('runtimeOptions') if isinstance(source_reader.get('runtimeOptions'),dict) else {}
+        lego_options=copy.deepcopy(runtime_options)
+        lego_options['provider']=provider
+        options[lego_script]=lego_options
+        patch['provider_lego_options']=options
     patch['brain_accepted_program']={
         'schema_version':1,
         'profile_revision':int(compiled.get('acceptedProgramRevision') or 0),
