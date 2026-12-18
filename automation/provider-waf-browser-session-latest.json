@@ -6,12 +6,46 @@
   "targetCount": 142,
   "providerFilter": [],
   "attemptsPerTarget": 2,
-  "clientProfileMatrixEnabled": false,
+  "clientProfileMatrixEnabled": true,
   "clientProfiles": [
     {
       "id": "github-default-browser",
       "transportApproximation": "GitHub-hosted Chromium",
       "userAgent": "browser-default"
+    },
+    {
+      "id": "nuvio-tv-ua-browser",
+      "transportApproximation": "GitHub-hosted Chromium with audited NuvioTV default UA only",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      "nativeContract": {
+        "httpStack": "OkHttp",
+        "proxyPolicy": "Proxy.NO_PROXY",
+        "dnsPolicy": "IPv4FirstDns",
+        "redirects": "HTTP+SSL enabled"
+      }
+    },
+    {
+      "id": "nuvio-tv-okhttp-jvm",
+      "transportApproximation": "GitHub JVM OkHttp 4.12.0 with audited NuvioTV PluginRuntime policy",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      "nativeContractApproximation": {
+        "httpStack": "OkHttp 4.12.0",
+        "proxyPolicy": "Proxy.NO_PROXY",
+        "dnsPolicy": "IPv4FirstDns",
+        "redirects": "HTTP+SSL enabled",
+        "tlsRuntime": "GitHub JVM, not Android device"
+      }
+    },
+    {
+      "id": "nuvio-tv-direct-http-approx",
+      "transportApproximation": "GitHub libcurl with IPv4, NO_PROXY, redirects and audited NuvioTV UA",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      "nativeContractApproximation": {
+        "httpStack": "libcurl-not-OkHttp",
+        "proxyPolicy": "NO_PROXY",
+        "dnsPolicy": "IPv4 only",
+        "redirects": "enabled"
+      }
     }
   ],
   "limitations": [
@@ -24544,7 +24578,7 @@
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 20,
+    "matchedProviderLanes": 16,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -28459,12 +28493,17 @@
         "aniflix-uno",
         "animejlprovider",
         "animeonsen",
-        "animesalt",
         "arrowtv",
-        "boredflix",
-        "chillflix",
         "cinegram",
-        "cinetimes"
+        "cinetimes",
+        "dulourd",
+        "franime",
+        "fullanime",
+        "rivestream-app",
+        "showbox",
+        "voirserie",
+        "watch-cartoon-online",
+        "waveanime"
       ],
       "replayedProviders": [
         "cinemabz",
@@ -28492,18 +28531,23 @@
     "aniflix-uno",
     "animejlprovider",
     "animeonsen",
-    "animesalt",
     "arrowtv",
-    "boredflix",
-    "chillflix",
     "cinegram",
-    "cinetimes"
+    "cinetimes",
+    "dulourd",
+    "franime",
+    "fullanime",
+    "rivestream-app",
+    "showbox",
+    "voirserie",
+    "watch-cartoon-online",
+    "waveanime"
   ],
   "residentialExitNodeLastAttempt": {
     "enabled": true,
     "available": true,
     "profile": "tailscale-residential-exit",
-    "matchedProviderLanes": 20,
+    "matchedProviderLanes": 16,
     "privacy": {
       "exitNodeNamePersisted": false,
       "tailscaleAddressPersisted": false,
@@ -28519,17 +28563,17 @@
     "proofAuthority": false,
     "publicationAuthority": false
   },
-  "currentRefreshProviderCount": 10,
-  "currentRefreshRowCount": 18,
+  "currentRefreshProviderCount": 15,
+  "currentRefreshRowCount": 27,
   "currentRefreshCounts": {
-    "browser_challenge_persisted": 3,
-    "browser_content_reached": 15
+    "browser_challenge_persisted": 10,
+    "browser_content_reached": 17
   },
-  "historicalRetainedRowCount": 124,
+  "historicalRetainedRowCount": 115,
   "historicalRetainedCounts": {
     "browser_challenge_observed": 1,
-    "browser_challenge_persisted": 23,
-    "browser_content_reached": 79,
+    "browser_challenge_persisted": 16,
+    "browser_content_reached": 77,
     "browser_inconclusive": 12,
     "browser_timeout": 9
   },
@@ -28539,8 +28583,15 @@
     "animejlprovider",
     "animeonsen",
     "arrowtv",
-    "boredflix",
     "cinegram",
-    "cinetimes"
+    "cinetimes",
+    "dulourd",
+    "franime",
+    "fullanime",
+    "rivestream-app",
+    "showbox",
+    "voirserie",
+    "watch-cartoon-online",
+    "waveanime"
   ]
 }
