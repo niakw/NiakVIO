@@ -925,7 +925,7 @@ async function sourceOwnedMoviePage(root,q){
     incorrectly authorize the wrong film's reader templates. */
  var lane=s(q.mediaType).toLowerCase(),episodic=lane==="tv"||lane==="anime";
  var routeName=episodic?"tv":"movies";
- var pageStarted=Date.now(),pageBudget=Math.max(4000,Math.min(12000,Number(c.timeoutMs||9000)+1000));
+ var pageStarted=Date.now(),pageBudget=Math.max(8000,Math.min(16000,Number(c.timeoutMs||9000)*2));
  var m=await meta(q);
  var shortUrl=root+"/"+routeName+"/"+encodeURIComponent(q.tmdbId)+"?streaming=true";
  var direct=await req(shortUrl,false,root+"/");
@@ -975,7 +975,7 @@ async function sourceOwnedNamedReaderRecovery(q){
   var season=Number(q.season),episode=Number(q.episode);
   if(!Number.isInteger(season)||season<1||!Number.isInteger(episode)||episode<1)return[];
  }
- var started=Date.now(),budget=Math.max(6000,Math.min(16000,Number(c.timeoutMs||9000)+6000));
+ var started=Date.now(),budget=Math.max(12000,Math.min(26000,Number(c.timeoutMs||9000)*3));
  function outOfTime(extra){return Date.now()-started>budget+Number(extra||0)}
  var rootsSeen={},roots=c.sourceReaderOrigins.slice(0,3),results=[];
  for(var ri=0;ri<roots.length;ri++){
@@ -1052,11 +1052,11 @@ async function sourceOwnedNamedReaderRecovery(q){
    async function worker(){
     while(true){
      var position=next++;
-     if(position>=limit||outOfTime(6000))return;
+     if(position>=limit||outOfTime(4000))return;
      var index=resolveOrder[position];
      var reader=candidates[index];
      if(firstPass[index]===undefined&&outOfTime(0))continue;
-     var readerScope={__niakNamedReaderRouteBudget:{remaining:c.maxReaderRouteVisits,reported:false},__niakDeadline:started+budget+8000};
+     var readerScope={__niakNamedReaderRouteBudget:{remaining:c.maxReaderRouteVisits,reported:false},__niakDeadline:started+budget+5000};
      var hits=await resolve(reader.url,landing.url,0,readerScope,q,firstPass[index]);
      ordered[index]=[];
      for(var hi=0;hi<hits.length&&ordered[index].length<4;hi++){
@@ -1328,7 +1328,7 @@ if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="func
   }
  }catch(_e){}
 }
-if(c.runtimeResponseSalvage&&response&&response.ok&&runtimeDocs.length<12&&typeof response.clone==="function"){try{var copy=response.clone(),type=copy.headers&&typeof copy.headers.get==="function"?s(copy.headers.get("content-type")):"";if(/(?:json|text|javascript|xml|html)/i.test(type)||!type){var body=await copy.text();if(body&&body.length<=786432)runtimeDocs.push({url:s(copy.url||u),type:type,body:body,referer:ref})}}catch(_e){}}return response};try{native=await old.apply(self,callArgs)}catch(_){}finally{if(typeof originalFetch==="function")g.fetch=originalFetch}var query=sourceFirstQuery||args(callArgs),normalized=await normalizeNative(native,query);
+if(c.runtimeResponseSalvage&&response&&response.ok&&runtimeDocs.length<12&&typeof response.clone==="function"){try{var copy=response.clone(),type=copy.headers&&typeof copy.headers.get==="function"?s(copy.headers.get("content-type")):"";if(/(?:json|text|javascript|xml|html)/i.test(type)||!type){var body=await copy.text();if(body&&body.length<=786432)runtimeDocs.push({url:s(copy.url||u),type:type,body:body,referer:ref})}}catch(_e){}}return response};var nativeTimedOut=false;try{native=await Promise.race([Promise.resolve().then(function(){return old.apply(self,callArgs)}).catch(function(){return []}),new Promise(function(res){var t=setTimeout(function(){nativeTimedOut=true;res([])},Math.max(6000,Math.min(15000,Number(c.timeoutMs||9000)+3000)));if(t&&typeof t.unref==="function")t.unref()})])}catch(_){}finally{if(typeof originalFetch==="function")g.fetch=originalFetch}var query=sourceFirstQuery||args(callArgs),normalized=await normalizeNative(native,query);
  /* An already-observed native source must not prevent enumerating other
     source-owned named readers. Preserve native result order/identity and only
     append independently terminal-verified readers, within the shared cap.
@@ -1350,7 +1350,7 @@ if(c.runtimeResponseSalvage&&response&&response.ok&&runtimeDocs.length<12&&typeo
   var earlyWork=await meta(query),earlyNamed=sourceFirstRows.map(function(row){return namedReaderStream(row,earlyWork)});
   return unique(earlyNamed).slice(0,c.maxEmbeds);
  }
- if(c.scriptedRequestMining&&observedReaderHtml.length){var observed=await observedReaderScriptReplay(observedReaderHtml,query);if(observed.length)return capturedRows(observed)}if(c.runtimeResponseSalvage&&runtimeDocs.length){var salvaged=await salvageRuntimeResponses(runtimeDocs,query);if(salvaged.length)return capturedRows(salvaged)}if(captured.length){var resolved=[];for(var ci=0;ci<captured.length&&resolved.length<c.maxEmbeds;ci++){var cap=captured[ci]||{};resolved=resolved.concat(await resolve(s(cap.url),s(cap.referer)||c.baseUrl+"/",0,{},query))}if(resolved.length)return capturedRows(resolved)}var r=await recover(query,sourceFirstRows!==null);var safeNative=Array.isArray(native)?native.filter(function(row){var u=row&&s(row.url);return !!u&&!U[u]&&!bad(u)}):[];return r.length?r:safeNative};w.__nuvioAdaptive=true;w.__nuvioAdaptiveDepth=depth+1;o[k]=w;return true}
+ if(c.scriptedRequestMining&&observedReaderHtml.length){var observed=await observedReaderScriptReplay(observedReaderHtml,query);if(observed.length)return capturedRows(observed)}if(c.runtimeResponseSalvage&&runtimeDocs.length){var salvaged=await salvageRuntimeResponses(runtimeDocs,query);if(salvaged.length)return capturedRows(salvaged)}if(captured.length){var resolved=[];for(var ci=0;ci<captured.length&&resolved.length<c.maxEmbeds;ci++){var cap=captured[ci]||{};resolved=resolved.concat(await resolve(s(cap.url),s(cap.referer)||c.baseUrl+"/",0,{},query))}if(resolved.length)return capturedRows(resolved)}var r=nativeTimedOut?[]:await recover(query,sourceFirstRows!==null);var safeNative=Array.isArray(native)?native.filter(function(row){var u=row&&s(row.url);return !!u&&!U[u]&&!bad(u)}):[];return r.length?r:safeNative};w.__nuvioAdaptive=true;w.__nuvioAdaptiveDepth=depth+1;o[k]=w;return true}
 /* Keep the published Core global entrypoint untouched when CommonJS is
     available. Earlier Core layers may deliberately make both entrypoints the
     SAME function: replacing global with the new decorator reenters the Core

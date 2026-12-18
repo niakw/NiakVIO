@@ -1,14 +1,14 @@
 {
   "schemaVersion": 6,
   "requestedAt": "2026-12-18",
-  "retry": 291,
+  "retry": 292,
   "mode": "force",
   "directApplyValidated": true,
   "scope": "corsflix-source-owned-named-reader-tv-anime-search-gap-v1",
   "targetProviders": [
     "corsflix"
   ],
-  "goal": "Run the installed document_request_contract_mining_v1 profile on current published CorsFlix bytes through the attested residential exit. For route-gap evidence, v1 enables scripted request mining and source-owned named reader recovery for movie, TV and anime routes with exact TMDB/season/episode identity. Source reader discovery now has a bounded time budget so one slow fixture cannot exceed the 45000 ms worker limit. Accept and publish only if the canonical category-matched deep proof, decoder, identity and non-regression gates pass.",
+  "goal": "Run the installed document_request_contract_mining_v1 profile on current published CorsFlix bytes through the attested residential exit. For route-gap evidence, v1 enables scripted request mining and source-owned named reader recovery for movie, TV and anime routes with exact TMDB/season/episode identity. Source reader discovery now has a 26s budget and the legacy provider call is capped so no fixture exceeds the 45000 ms worker limit. Accept and publish only if the canonical category-matched deep proof, decoder, identity and non-regression gates pass.",
   "branch": "main",
   "publication": true,
   "sourceRef": "535853cbf21d59b4b9bd63218802628504a4252e",
@@ -20,5 +20,5 @@
   "preferredProfile": "document_request_contract_mining_v1",
   "allowUpstreamPositiveLoss": false,
   "attemptPolicy": "One bounded representative FORCE on the exact current materialized corsflix provider using document_request_contract_mining_v1 with search-gap scripted request mining and source-owned named reader recovery. No manual provider patch; publish only after canonical category-matched playable/decoded/identity proof for movie, tv and anime and the four-manifest non-regression gate.",
-  "priorFailedRunId": "50372482261"
+  "priorFailedRunId": "50374740890"
 }
