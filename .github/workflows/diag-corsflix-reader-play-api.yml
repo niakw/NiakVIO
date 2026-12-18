@@ -1,0 +1,270 @@
+name: DIAG - Corsflix named reader play API over residential exit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/triggers/corsflix-named-reader-play-api.json'
+      - '.github/workflows/diag-corsflix-reader-play-api.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: diag-corsflix-reader-play-api
+  cancel-in-progress: false
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
+      TS_EXIT_NODE: ${{ secrets.TS_EXIT_NODE }}
+      TS_TAG_NAME: ${{ secrets.TS_TAG_NAME }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+
+      - name: Install locked worker dependencies and require FFmpeg
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ! command -v ffprobe >/dev/null 2>&1 || ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          ffprobe -version | head -1
+
+      - name: Require authorized residential exit secrets
+        run: |
+          set -euo pipefail
+          test -n "${TS_OAUTH_CLIENT_ID:-}"
+          test -n "${TS_AUDIENCE:-}"
+          test -n "${TS_EXIT_NODE:-}"
+
+      - name: Establish ordinary baseline for authorized residential egress
+        id: baseline
+        run: |
+          set -euo pipefail
+          python scripts/verify_waf_exit_route.py baseline \
+            --state "$RUNNER_TEMP/corsflix-reader-egress-state"
+
+      - name: Normalize existing private Tailscale tag
+        run: |
+          set -euo pipefail
+          raw="${TS_TAG_NAME:-niakvio-ci}"
+          case "$raw" in
+            tag:*) normalized="$raw" ;;
+            *) normalized="tag:$raw" ;;
+          esac
+          printf 'TS_ACTION_TAG=%s\n' "$normalized" >> "$GITHUB_ENV"
+
+      - name: Connect existing Tailscale diagnostic exit
+        id: tailscale_connect
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
+        with:
+          oauth-client-id: ${{ env.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ env.TS_AUDIENCE }}
+          tags: ${{ env.TS_ACTION_TAG }}
+          version: '1.94.2'
+          args: --accept-dns=false
+
+      - name: Attest the real residential exit route before any request
+        id: exit_route
+        run: |
+          set -euo pipefail
+          python scripts/verify_waf_exit_route.py select \
+            --exit-node "$TS_EXIT_NODE" --attempts 3
+          python scripts/verify_waf_exit_route.py verify \
+            --state "$RUNNER_TEMP/corsflix-reader-egress-state"
+
+      - name: Generate Brain candidate with play API contract follower
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import importlib.util, os
+          from pathlib import Path
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location(
+              "gen", root / "scripts/adaptive_runtime/runtime_recovery_generator.py"
+          )
+          gen = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(gen)
+          parent = (root / "providers/corsflix--nuvio--ba8c9ece74a61f70.js").read_text(encoding="utf-8")
+          cfg = {
+              "provider_name": "CorsFlix",
+              "base_url": "https://corsflix.gd",
+              "endpoint_origins": [],
+              "source_reader_origins": ["https://watch.corsflix.net", "https://corsflix.gd"],
+              "types": ["movie", "tv", "anime"],
+              "search_paths": [], "direct_paths": [], "transition_prefixes": [],
+              "request_recipes": [], "contract_probes": [],
+              "historical_prior_ids": [], "historical_solution_classes": [],
+              "nearest_archetype_peers": [], "route_prior_counts": {},
+              "experimentVariant": 0, "experimentGeneration": 1,
+              "newStrategyId": "external_player_script_request_bootstrap_v1",
+              "experimentFailureClass": "", "negativeMemoryMatches": 0,
+              "aliasSearch": False, "runtimeResponseSalvage": False,
+              "documentRequestMining": False, "scriptedRequestMining": True,
+              "sessionBootstrap": False,
+              "maxReaderAttempts": 24, "maxReaderRouteVisits": 12,
+              "maxPages": 8, "maxEmbeds": 24, "maxDepth": 3, "maxRecipePasses": 3,
+              "timeoutMs": 9000,
+              "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              "blockedHosts": [], "blockedPaths": []
+          }
+          out = gen.apply(parent, cfg)
+          path = Path(os.environ["RUNNER_TEMP"]) / "corsflix-playapi-candidate.cjs"
+          path.write_text(out, encoding="utf-8")
+          print("FIELD_CORSFLIX_CANDIDATE bytes=" + str(len(out)) +
+                " play_api=" + str("namedReaderPlayApiRows" in out).lower() +
+                " source_owned=" + str("sourceOwnedNamedReaderRecovery" in out).lower())
+          PY
+          node --check "$RUNNER_TEMP/corsflix-playapi-candidate.cjs"
+
+      - name: Run real worker over residential route and decode returned streams
+        run: |
+          set -euo pipefail
+          node - "$RUNNER_TEMP/corsflix-playapi-candidate.cjs" <<'NODE'
+          const { spawnSync } = require('node:child_process');
+          const crypto = require('node:crypto');
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const candidate = process.argv[2];
+          const movie = { tmdbId: '969681', id: '969681', mediaType: 'movie', type: 'movie', category: 'movie',
+            title: 'Spider-Man: Brand New Day', year: 2026 };
+          const context = {
+            locale: 'en-US', platform: 'android', maxSettingsProfiles: 1,
+            providerDeadlineAtMs: Date.now() + 170000,
+            fixtureMetadata: { title: movie.title, original_title: movie.title, year: movie.year, id: Number(movie.tmdbId) },
+            networkLimits: { maxFetches: 128, maxResponseBytes: 2097152, maxTotalResponseBytes: 8388608,
+              maxDistinctHosts: 36, maxRedirects: 5 }
+          };
+          const ex = spawnSync(process.execPath,
+            [path.join(process.cwd(), 'scripts/provider_worker.cjs'), candidate, JSON.stringify(movie), JSON.stringify(context)],
+            { cwd: process.cwd(), encoding: 'utf8', timeout: 210000, maxBuffer: 64 * 1024 * 1024 });
+          const lines = (ex.stdout || '').split(/\r?\n/);
+          const line = lines.find(x => x.startsWith('NUVIO_HEALTH_RESULT='));
+          const result = { workerExit: ex.status, workerSignal: ex.signal || null, resultFound: false,
+            streams: [], observations: {}, hostSummaries: [], media: null };
+          if (!line) {
+            result.workerExit = ex.status;
+            const outPath = path.join(process.env.RUNNER_TEMP, 'corsflix-playapi-result.json');
+            fs.writeFileSync(outPath, JSON.stringify(result, null, 1));
+            console.log('FIELD_CORSFLIX_PLAY_API_RESIDENTIAL result_found=false worker_exit=' + ex.status);
+            process.exit(0);
+          }
+          const r = JSON.parse(line.slice('NUVIO_HEALTH_RESULT='.length));
+          result.resultFound = true;
+          result.ok = r.ok === true;
+          result.rawStreamCount = Number(r.raw_stream_count || 0);
+          result.streamCount = Number(r.stream_count || (r.streams || []).length);
+          const obs = (r.network_observations || []).filter(x => x && x.infrastructure !== true);
+          result.observationCount = obs.length;
+          const hosts = {};
+          for (const o of obs) {
+            const h = String(o.host || 'unknown');
+            hosts[h] = (hosts[h] || 0) + 1;
+          }
+          result.observations = hosts;
+          result.hostSummaries = Object.entries(hosts).map(([h, n]) => ({
+            hostHash: crypto.createHash('sha256').update(h).digest('hex').slice(0, 12), count: n
+          }));
+          const streams = Array.isArray(r.streams) ? r.streams : (Array.isArray(r.media) ? r.media : []);
+          const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+          function headerArgs(headers) {
+            const out = ['-user_agent', UA];
+            if (headers && typeof headers === 'object') {
+              const keys = Object.keys(headers).filter(k => !['host', 'content-length'].includes(k.toLowerCase()));
+              if (keys.length) {
+                const raw = keys.map(k => k + ': ' + String(headers[k])).join('\r\n') + '\r\n';
+                out.push('-headers', raw);
+              }
+            }
+            return out;
+          }
+          let mediaVerified = false;
+          for (const s of streams.slice(0, 4)) {
+            const url = String(s.url || '');
+            const row = { name: String(s.name || '').slice(0, 80), isDirect: s.isDirect === true,
+              hasHeaders: !!(s.headers && Object.keys(s.headers).length),
+              protocol: url.startsWith('https://') ? 'https' : (url.startsWith('http://') ? 'http' : 'other') };
+            let host = '';
+            try { host = new URL(url).hostname; } catch (_) {}
+            row.hostHash = host ? crypto.createHash('sha256').update(host).digest('hex').slice(0, 12) : '';
+            if (!/^https?:\/\//.test(url)) { row.probe = 'not-http'; result.streams.push(row); continue; }
+            const hargs = headerArgs(s.headers);
+            const probe = spawnSync('ffprobe', ['-v', 'error', ...hargs, '-show_entries',
+              'format=format_name,duration:stream=codec_type,codec_name,width,height', '-of', 'json', url],
+              { encoding: 'utf8', timeout: 50000, maxBuffer: 4 * 1024 * 1024 });
+            row.ffprobeExit = probe.status;
+            if (probe.status === 0) {
+              try {
+                const info = JSON.parse(probe.stdout || '{}');
+                row.format = String(info.format && info.format.format_name || '').slice(0, 80);
+                row.duration = Number(info.format && info.format.duration || 0);
+                row.codecs = (info.streams || []).map(x => ({
+                  type: x.codec_type, codec: x.codec_name, width: x.width || null, height: x.height || null
+                })).slice(0, 6);
+              } catch (_) { row.ffprobeParse = false; }
+            }
+            const v = spawnSync('ffmpeg', ['-v', 'error', ...hargs, '-i', url, '-map', '0:v:0', '-t', '2.1',
+              '-vf', 'scale=64:36', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'],
+              { timeout: 50000, maxBuffer: 32 * 1024 * 1024 });
+            row.videoFfmpegExit = v.status;
+            row.videoBytes = v.stdout ? v.stdout.length : 0;
+            row.videoDecodedFrames = Math.floor(row.videoBytes / (64 * 36));
+            const a = spawnSync('ffmpeg', ['-v', 'error', ...hargs, '-i', url, '-map', '0:a:0', '-t', '2.1',
+              '-f', 's16le', '-ac', '1', '-ar', '8000', '-'],
+              { timeout: 50000, maxBuffer: 8 * 1024 * 1024 });
+            row.audioFfmpegExit = a.status;
+            row.audioDecodedBytes = a.stdout ? a.stdout.length : 0;
+            row.decoded = row.videoFfmpegExit === 0 && row.videoDecodedFrames > 0;
+            if (row.decoded) mediaVerified = true;
+            result.streams.push(row);
+          }
+          result.mediaDecoded = mediaVerified;
+          const outPath = path.join(process.env.RUNNER_TEMP, 'corsflix-playapi-result.json');
+          fs.writeFileSync(outPath, JSON.stringify(result, null, 1));
+          console.log('FIELD_CORSFLIX_PLAY_API_RESIDENTIAL result_found=true ok=' + result.ok +
+            ' observations=' + result.observationCount + ' raw_streams=' + result.rawStreamCount +
+            ' streams=' + result.streamCount + ' media_decoded=' + String(mediaVerified));
+          for (const row of result.streams) {
+            console.log('FIELD_CORSFLIX_STREAM_PROOF name=' + JSON.stringify(row.name) +
+              ' host_sha=' + row.hostHash + ' ffprobe_exit=' + row.ffprobeExit +
+              ' codecs=' + JSON.stringify(row.codecs || []) +
+              ' duration=' + (row.duration || 0) +
+              ' video_frames=' + (row.videoDecodedFrames || 0) +
+              ' audio_bytes=' + (row.audioDecodedBytes || 0) +
+              ' decoded=' + String(row.decoded === true));
+          }
+          NODE
+
+      - name: Clear private exit routing without copying private state
+        if: ${{ always() }}
+        run: |
+          python scripts/verify_waf_exit_route.py clear || true
+          rm -f "$RUNNER_TEMP/corsflix-reader-egress-state"
+
+      - name: Upload sanitized diagnostic result only
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: corsflix-reader-play-api-residential-${{ github.run_id }}
+          path: ${{ runner.temp }}/corsflix-playapi-result.json
+          retention-days: 7
+          if-no-files-found: warn
