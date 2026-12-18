@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+from datetime import datetime, timedelta, timezone
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -14,6 +16,75 @@ SHARDED=ROOT/"automation/provider-census-sharded-latest.json"
 OVERRIDES=ROOT/"provider-overrides.json"
 OUTPUT=ROOT/"automation/provider-repair-batch-plan.json"
 DYNAMIC_VARIANT_GAP_STATES={"announced-not-explored","explored-not-resolved","returned-subset","quality-gap"}
+
+def read_current_byte_decoder_witnesses(root:Path=ROOT,now:datetime|None=None)->dict[str,dict[str,Any]]:
+    """Independent FFmpeg positive media, bounded and source-byte-verified.
+
+    This is NEVER a same-work catalogue ID, an Android TV native frame, nor a
+    durable Repair success. A changed provider JS or aged receipt loses effect.
+    Only controls with decoded frames AND audio, source episode coordinates,
+    distinct media hosts/paths and a negative missing episode can be used to
+    classify current-census transport conflicts as read-only diagnostics.
+    """
+    now=now or datetime.now(timezone.utc)
+    if now.tzinfo is None: now=now.replace(tzinfo=timezone.utc)
+    try:
+        manifest=json.loads((root/"manifest.json").read_text(encoding="utf-8"))
+    except (OSError,ValueError):
+        return {}
+    entries={cid(row.get("id")):row for row in manifest.get("scrapers") or []
+             if isinstance(row,dict) and cid(row.get("id"))}
+    found={}
+    for path in sorted((root/"automation").glob("brain-source-pinned-ffmpeg-decoder-witness-*.json"))[:64]:
+        try: report=json.loads(path.read_text(encoding="utf-8"))
+        except (OSError,ValueError): continue
+        if not isinstance(report,dict) or report.get("schemaVersion")!=1:continue
+        pid=cid(report.get("providerId"));lane=cid(report.get("mediaType"))
+        if lane not in {"anime","tv","movie"} or not pid:continue
+        row=entries.get(pid)
+        if not row or row.get("enabled") is not True:continue
+        if lane not in {cid(x) for x in row.get("canonicalSupportedTypes") or row.get("supportedTypes") or []}:continue
+        if any(report.get(k) is not False for k in (
+                "officialNuvioTvDecoded","catalogueContentIdentityVerified",
+                "providerRepairAccepted","productionPublicationAuthority")):continue
+        if report.get("scope")!="read_only_published_js_real_ffmpeg":continue
+        if report.get("distinctMediaHostPaths") is not True:continue
+        if not isinstance(report.get("providerJsSha256"),str):continue
+        try:
+            observed=datetime.fromisoformat(str(report.get("observedAtUtc") or ""))
+        except (TypeError,ValueError):continue
+        if observed.tzinfo is None:continue
+        age=now-observed.astimezone(timezone.utc)
+        if not timedelta(0)<=age<=timedelta(days=14):continue
+        relative=str(row.get("filename") or "")
+        provider_root=(root/"providers").resolve()
+        js=(root/relative).resolve()
+        if not js.is_relative_to(provider_root) or not js.is_file() or js.suffix!=".js":continue
+        if hashlib.sha256(js.read_bytes()).hexdigest()!=report["providerJsSha256"]:continue
+        fixtures=report.get("fixtures") or []
+        negatives=report.get("negativeFixtures") or []
+        if not isinstance(fixtures,list) or len(fixtures)<2 or not isinstance(negatives,list) or not negatives:continue
+        if report.get("realDecodedEpisodes")!=len(fixtures) or report.get("negativeControlsPassed")!=len(negatives):continue
+        if not all(isinstance(item,dict) and item.get("verdict")=="decoded" and
+                   item.get("sourceCoordinateMatched") is True and
+                   type(item.get("workerStreamCount")) is int and item["workerStreamCount"]>0 and
+                   item.get("workerBudgetDenied")==0 and
+                   isinstance(item.get("decode"),dict) and
+                   item["decode"].get("verdict")=="real_video_and_audio_decoded" and
+                   type(item["decode"].get("decodedFrames")) is int and
+                   item["decode"]["decodedFrames"]>0 and
+                   bool(item["decode"].get("videoCodec")) and
+                   bool(item["decode"].get("audioCodec"))
+                   for item in fixtures):continue
+        if not all(isinstance(item,dict) and item.get("verdict")=="expected_zero" and
+                   item.get("workerStreamCount")==0 for item in negatives):continue
+        found[pid]={"provider":pid,"lane":lane,"decodedEpisodes":len(fixtures),
+                    "negativeEpisodes":len(negatives),"latestJsBytesMatched":True,
+                    "readOnlySource":path.relative_to(root).as_posix(),
+                    "officialNativeDecoderVerified":False,"catalogueIdentityVerified":False,
+                    "automaticPublicationAllowed":False}
+    return found
+
 
 def load(path:Path)->dict[str,Any]:
     value=json.loads(path.read_text(encoding="utf-8"))
@@ -342,6 +413,9 @@ def main()->int:
         else None
     )
     proof_families=identity_proof_families(rows,patches,caps,disabled_ids,allowed_fresh)
+    status_ids={cid(row.get("provider")) for row in rows if isinstance(row,dict)}
+    decoder_witnesses={pid:record for pid,record in read_current_byte_decoder_witnesses().items()
+                       if pid not in disabled_ids and pid in status_ids}
     for row in rows:
         if not isinstance(row,dict):
             continue
@@ -365,12 +439,27 @@ def main()->int:
             authority_rediscovery=authority_rediscovery,
             environment_owned=environment_owned,
         )
+        # Current JS successfully decoded real video+audio on independent GitHub
+        # egress but the census returned no streams on the SAME JS bytes. That
+        # is a cross-environment discrepancy, NOT evidence for another player
+        # mutation. Do not mix it into a route/terminal-extraction family.
+        decoded=decoder_witnesses.get(pid)
+        decoded_conflict=bool(decoded and decoded["lane"] in {cid(x) for x in row.get("declaredLanes") or []}
+                              and decoded["lane"] not in fresh_source_media_lanes(row)[0]
+                              and brain_required)
+        if decoded_conflict:
+            scope="harness-compatibility"
+            action=("independent source-byte-pinned real FFmpeg video+audio decoded this lane "
+                    "but current census yielded no media: diagnose client/egress/headers, then "
+                    "official NuvioTV work identity; do not mutate a known-decodable provider "
+                    "to satisfy an environmental false negative")
         # Normal provider failures batch broadly by repair scope + capability.
         # Harness failures are different: transport causality is already known
         # here, so browser-only/TLS divergence must never share an experiment
         # family with "challenged even through residential exit". Mixing those
         # signatures teaches contradictory client strategies.
-        harness_class=scalar(row.get("harnessTransportClass"), "not-applicable")
+        harness_class=("source-pinned-ffmpeg-vs-census" if decoded_conflict
+                       else scalar(row.get("harnessTransportClass"), "not-applicable"))
         runtime_family_key = family if family not in {"unknown", "none", "not-applicable"} else "unknown"
         # Provider-owned repair families must preserve runtime topology. The same
         # capability strategy over HTML, JSON/API or other provider families is
@@ -393,7 +482,8 @@ def main()->int:
             "runtimeFamily":family,
             "evidenceDepth":depth,
             "issueClass":issue,
-            "harnessTransportClass":scalar(row.get("harnessTransportClass"), "not-applicable"),
+            "harnessTransportClass":harness_class,
+            "sourcePinnedDecoderWitness":decoded if decoded_conflict else None,
             "declaredLanes":row.get("declaredLanes") or [],
             "currentVerifiedLanes":row.get("currentVerifiedLanes") or [],
             "freshMediaProtectedLanes":fresh_source_media_lanes(row)[0],
@@ -468,7 +558,13 @@ def main()->int:
             "action":action,
             "selectionAuthorities":authorities,
             "dynamicVariantProviders":dynamic_members,
-            "executionPolicy":"batch-first",
+            "sourcePinnedDecoderWitnesses":{
+                member["provider"]:member["sourcePinnedDecoderWitness"]
+                for member in members if member.get("sourcePinnedDecoderWitness")
+            },
+            "executionPolicy":("diagnostic-only-no-provider-mutation" if any(
+                member.get("sourcePinnedDecoderWitness") for member in members
+            ) else "batch-first"),
             "providerLocalFallback":"only-after-shared-profile-failure",
         })
     out_groups.sort(key=lambda x:(-x["providerCount"],x["repairScope"],x["capabilityStrategy"],x.get("transportSignature",""),x["groupId"]))
@@ -480,6 +576,8 @@ def main()->int:
         "identityProofProviderCount":len({pid for family in proof_families for pid in family["providers"]}),
         "identityProofLaneCount":sum(len(family["tasks"]) for family in proof_families),
         "identityProofFamilyCount":len(proof_families),
+        "sourcePinnedDecodedMediaProviderCount":len(decoder_witnesses),
+        "sourcePinnedDecodedMediaWitnesses":sorted(decoder_witnesses.values(),key=lambda x:x["provider"]),
         "identityProofFamilies":proof_families,
         "dynamicVariantProviderCount":len(completeness_debt),
         "dynamicVariantProviders":sorted(completeness_debt),

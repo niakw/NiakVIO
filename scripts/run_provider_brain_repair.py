@@ -1237,7 +1237,17 @@ def chunks(values: list[str], size: int) -> list[list[str]]:
     return [values[index:index + size] for index in range(0, len(values), size)]
 
 
-def repair_batches(values: list[str], size: int) -> list[dict[str, Any]]:
+def current_readonly_ffmpeg_witnesses() -> dict[str, dict[str, Any]]:
+    """Reverify current JS bytes + live decoded frames before any Repair skip.
+
+    This is only transport/source-episode evidence: never an automatic
+    content-ID certification, native NuvioTV proof, or publication authority.
+    """
+    from build_provider_repair_batch_plan import read_current_byte_decoder_witnesses
+    return read_current_byte_decoder_witnesses()
+
+
+def repair_batches(values: list[str], size: int, *, architecture_force: bool = False) -> list[dict[str, Any]]:
     """Schedule by family/signature, but pack families into bounded executions.
 
     Family groups remain scheduling/diagnostic priors; the adaptive Brain plans
@@ -1267,6 +1277,35 @@ def repair_batches(values: list[str], size: int) -> list[dict[str, Any]]:
             }
             for batch in chunks(sorted(selected, key=rank), size)
         ]
+
+    # Do not silently run another provider-JS mutation against a provider that
+    # the independent TestBench decoded on the exact CURRENT published JS,
+    # while the source census failed due to transport/egress. Only a fresh,
+    # all-negative-checked receipt with matching bytes can defer it to native
+    # client/network diagnosis. Explicit architecture FORCE stays available.
+    if not architecture_force:
+        readonly_groups=[group for group in plan.get("groups") or []
+                         if isinstance(group,dict)
+                         and group.get("repairScope")=="harness-compatibility"
+                         and group.get("executionPolicy")=="diagnostic-only-no-provider-mutation"
+                         and group.get("transportSignature")=="source-pinned-ffmpeg-vs-census"]
+        if readonly_groups:
+            attested=current_readonly_ffmpeg_witnesses()
+            protected=set()
+            for group in readonly_groups:
+                rows=group.get("sourcePinnedDecoderWitnesses") or {}
+                if not isinstance(rows,dict):continue
+                for provider in group.get("providers") or []:
+                    pid=cid(provider)
+                    if pid in selected and pid in attested and isinstance(rows.get(pid),dict):
+                        protected.add(pid)
+            if protected:
+                print("FIELD_BRAIN_SOURCE_PINNED_REAL_DECODER_DEFER "
+                      f"providers={','.join(sorted(protected))} "
+                      "next=read-only-client-network-and-catalogue-identity "
+                      "publication=false native_tv=false",flush=True)
+                selected.difference_update(protected)
+                if not selected:return []
 
     atomic: list[dict[str, Any]] = []
     assigned: set[str] = set()
@@ -3082,7 +3121,9 @@ def main() -> int:
                 flush=True,
             )
 
-            for batch_index, batch_plan in enumerate(repair_batches(wave_input, batch_size), start=1):
+            for batch_index, batch_plan in enumerate(repair_batches(
+                wave_input, batch_size, architecture_force=args.architecture_force
+            ), start=1):
                 budget_remaining = deadline_monotonic - time.monotonic()
                 if budget_remaining < min_start_batch_seconds:
                     time_budget_exhausted = True

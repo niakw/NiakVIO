@@ -1443,3 +1443,47 @@ finally:
     mod.status_payload = _old_status_payload
 assert set(_admitted) == {"route-proven", "regressed", "chain", "unproved"}, _admitted
 assert not (set(_admitted) & {"harness", "transport"}), _admitted
+
+
+# source_pinned_decoded_real_media_defer: generic Brain Repair must obey the
+# read-only diagnostic policy for a CURRENT-byte FFmpeg-positive source, not
+# treat a failing GitHub census as authority to mutate the functional JS.
+with tempfile.TemporaryDirectory() as working:
+    old_status = mod.STATUS
+    old_plan = mod.BATCH_PLAN
+    old_attestation = mod.current_readonly_ffmpeg_witnesses
+    old_pressure = mod.provider_attempt_pressure_map
+    try:
+        mod.STATUS = Path(working) / "status.json"
+        mod.BATCH_PLAN = Path(working) / "plan.json"
+        mod.provider_attempt_pressure_map = lambda: {}
+        current = {"runId": "real-decode-r1", "providers": []}
+        allowed = {"sourceRunId": "real-decode-r1", "groups": [
+            {"groupId": "source-real-ffmpeg-vs-census", "repairScope": "harness-compatibility",
+             "executionPolicy": "diagnostic-only-no-provider-mutation",
+             "transportSignature": "source-pinned-ffmpeg-vs-census",
+             "sourcePinnedDecoderWitnesses": {"decoded": {"decodedEpisodes": 2}},
+             "capabilityStrategy": "mixed_embed_resolver", "providers": ["decoded"]},
+            {"groupId": "still-broken", "repairScope": "route-to-terminal",
+             "executionPolicy": "batch-first", "capabilityStrategy": "html_scraper",
+             "providers": ["broken"]},
+        ]}
+        mod.STATUS.write_text(json.dumps(current))
+        mod.BATCH_PLAN.write_text(json.dumps(allowed))
+        mod.current_readonly_ffmpeg_witnesses = lambda: {"decoded": {"provider": "decoded", "lane": "anime"}}
+        deferred = mod.repair_batches(["decoded", "broken"], 4)
+        assert [x["providers"] for x in deferred] == [["broken"]], deferred
+        forced = mod.repair_batches(["decoded", "broken"], 4, architecture_force=True)
+        assert set(forced[0]["providers"]) == {"decoded", "broken"}, forced
+        mod.current_readonly_ffmpeg_witnesses = lambda: {}
+        without_proof = mod.repair_batches(["decoded", "broken"], 4)
+        assert set(without_proof[0]["providers"]) == {"decoded", "broken"}, without_proof
+        mod.current_readonly_ffmpeg_witnesses = lambda: {"decoded": {"provider": "decoded"}}
+        mod.STATUS.write_text(json.dumps({"runId": "newer-run", "providers": []}))
+        stale_plan = mod.repair_batches(["decoded", "broken"], 4)
+        assert set(stale_plan[0]["providers"]) == {"decoded", "broken"}, stale_plan
+    finally:
+        mod.STATUS, mod.BATCH_PLAN = old_status, old_plan
+        mod.current_readonly_ffmpeg_witnesses = old_attestation
+        mod.provider_attempt_pressure_map = old_pressure
+print("FIELD_BRAIN_SOURCE_DECODER_READONLY_EXECUTION deferred=1 genuine_repair=1 force_allowed=true missing_attestation_never_skips=true stale_plan_never_skips=true")

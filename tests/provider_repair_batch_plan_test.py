@@ -171,3 +171,64 @@ with tempfile.TemporaryDirectory() as td:
     assert all("runtime:mixed-embed-family" in row["groupId"] for row in causal_plan["groups"])
     assert len({row["groupId"] for row in causal_plan["groups"]})==3
 print("Provider causal family signature split passed")
+
+
+# source_pinned_decoder_unit_attestation: recent, exact current published JS,
+# two decoded video+audio endpoints and a missing-episode negative only.
+import hashlib
+import importlib.util
+from datetime import datetime, timezone, timedelta
+spec = importlib.util.spec_from_file_location("brain_decoder_witness_plan", script)
+assert spec and spec.loader
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+with tempfile.TemporaryDirectory() as working:
+    witness_root = Path(working)
+    (witness_root / "providers").mkdir()
+    (witness_root / "automation").mkdir()
+    code = b"module.exports={getStreams:async()=>[]};\n"
+    (witness_root / "providers" / "sample.js").write_bytes(code)
+    manifest = {"scrapers": [{"id": "sample", "enabled": True,
+               "filename": "providers/sample.js", "canonicalSupportedTypes": ["anime"]}]}
+    (witness_root / "manifest.json").write_text(json.dumps(manifest))
+    observed = datetime(2026, 12, 18, 5, 0, tzinfo=timezone.utc)
+    safe = {"schemaVersion": 1, "scope": "read_only_published_js_real_ffmpeg",
+            "providerId": "sample", "mediaType": "anime",
+            "observedAtUtc": observed.isoformat(),
+            "providerJsSha256": hashlib.sha256(code).hexdigest(),
+            "officialNuvioTvDecoded": False, "catalogueContentIdentityVerified": False,
+            "providerRepairAccepted": False, "productionPublicationAuthority": False,
+            "distinctMediaHostPaths": True, "realDecodedEpisodes": 2,
+            "negativeControlsPassed": 1,
+            "fixtures": [{"verdict": "decoded", "sourceCoordinateMatched": True,
+                          "workerStreamCount": 1, "workerBudgetDenied": 0,
+                          "decode": {"verdict": "real_video_and_audio_decoded",
+                                     "decodedFrames": 49, "videoCodec": "h264", "audioCodec": "aac"}}
+                         for _ in range(2)],
+            "negativeFixtures": [{"verdict": "expected_zero", "workerStreamCount": 0}]}
+    receipt = witness_root / "automation" / "brain-source-pinned-ffmpeg-decoder-witness-fixture.json"
+    def attest(payload, at=observed):
+        receipt.write_text(json.dumps(payload))
+        return mod.read_current_byte_decoder_witnesses(witness_root, now=at)
+    proven = attest(safe)
+    assert list(proven) == ["sample"] and proven["sample"]["decodedEpisodes"] == 2, proven
+    assert proven["sample"]["officialNativeDecoderVerified"] is False
+    assert proven["sample"]["automaticPublicationAllowed"] is False
+    assert attest({**safe, "providerJsSha256": "0" * 64}) == {}, "mismatching JS bytes must expire"
+    assert attest({**safe, "realDecodedEpisodes": 1}) == {}, "do not certify one episode as two"
+    assert attest({**safe, "distinctMediaHostPaths": False}) == {}, "two routes may duplicate one media"
+    assert attest({**safe, "negativeControlsPassed": 0}) == {}, "missing-episode control required"
+    assert attest({**safe, "officialNuvioTvDecoded": True}) == {}, "external FFmpeg must not claim native"
+    assert attest({**safe, "catalogueContentIdentityVerified": True}) == {}, "FFmpeg has no work ID"
+    assert attest({**safe, "providerRepairAccepted": True}) == {}, "FFmpeg cannot accept Repair"
+    assert attest({**safe, "productionPublicationAuthority": True}) == {}, "FFmpeg cannot publish"
+    assert attest({**safe, "fixtures": [{**safe["fixtures"][0], "decode": {
+        **safe["fixtures"][0]["decode"], "decodedFrames": 0}}, safe["fixtures"][1]]}) == {}, "HTTP only isn't decoded"
+    assert attest(safe, observed + timedelta(days=15)) == {}, "stale source witness must expire"
+    (witness_root / "providers" / "sample.js").write_bytes(code + b"//changed")
+    assert attest(safe) == {}, "changed published JS invalidates historical media proof"
+    (witness_root / "providers" / "sample.js").write_bytes(code)
+    manifest["scrapers"][0]["enabled"] = False
+    (witness_root / "manifest.json").write_text(json.dumps(manifest))
+    assert attest(safe) == {}, "disabled providers stay off even with historical media"
+print("FIELD_SOURCE_PINNED_DECODER_PLANNER source_hash=true decoded_frames=true negative_episode=true stale_false=true disabled_false=true native_not_claimed=true")
