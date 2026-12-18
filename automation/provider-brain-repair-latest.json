@@ -11,14 +11,14 @@
     "corsflix"
   ],
   "effectiveWaves": 1,
-  "elapsedSeconds": 261.544,
+  "elapsedSeconds": 22.069,
   "executionModel": "family-batched-multi-wave-brain-repair",
   "experienceMemory": {
     "operationalProviderCount": 1,
     "providerCount": 140,
     "schemaVersion": 2,
-    "sourceRunId": "50358307479-pre-repair",
-    "sourceSha": "ebb81f2096402d58c2ac6a8f4d872b0d66cb93be",
+    "sourceRunId": "50365432809-pre-repair",
+    "sourceSha": "d25b516d2ad8c8280362ae823ade94256b8e7d84",
     "strategyCount": 1
   },
   "familyFrontierPendingProviders": [],
@@ -50,7 +50,7 @@
     "durableProviders": [],
     "durableRecordCount": 0,
     "recoveredRecordCount": 0,
-    "reportCount": 201
+    "reportCount": 202
   },
   "postAdvisorConvergenceWaveReserved": false,
   "processedProviderCount": 1,
@@ -61,9 +61,7 @@
   "providerSpecificRules": false,
   "rawLabAcceptedCount": 0,
   "rawLabAcceptedRepairs": [],
-  "remainingProviders": [
-    "corsflix"
-  ],
+  "remainingProviders": [],
   "requestedWaves": 1,
   "resumeRecommended": false,
   "safety": {
@@ -87,7 +85,7 @@
   "shardCount": 1,
   "shardIndex": 0,
   "skippedEnvironmentProviders": [],
-  "sourceCensusRunId": "50358307479-pre-repair",
+  "sourceCensusRunId": "50365432809-pre-repair",
   "sourceQualifiedProviders": [],
   "strictWaveCap": true,
   "timeBudgetExhausted": false,
@@ -107,29 +105,7 @@
           "advisorRotationPending": [],
           "batch": 1,
           "brain": {
-            "attemptDiagnostics": [
-              {
-                "parentSha256": "5113bef24d6b83783c376aefec986240e3957bd7e39142a8705f5e7be2029dfc",
-                "phase": "attempts",
-                "profile": "external_player_script_request_bootstrap_v1",
-                "provider": "corsflix",
-                "reasonCode": "",
-                "repairSha256": "b484a5a020841c8b55469e2fad6607aa4a13724e710d8a0683d2a3c654ccec57",
-                "round": 1,
-                "status": "generated"
-              },
-              {
-                "causalExerciseObserved": true,
-                "parentSha256": "5113bef24d6b83783c376aefec986240e3957bd7e39142a8705f5e7be2029dfc",
-                "phase": "rejected",
-                "profile": "external_player_script_request_bootstrap_v1",
-                "provider": "corsflix",
-                "reasonCode": "introduced_runtime_error",
-                "repairSha256": "b484a5a020841c8b55469e2fad6607aa4a13724e710d8a0683d2a3c654ccec57",
-                "round": 1,
-                "status": "healthy"
-              }
-            ],
+            "attemptDiagnostics": [],
             "harnessDifferentialProviders": [],
             "learnedEvents": 0,
             "learningPreferredHandoffs": {},
@@ -137,7 +113,7 @@
               "published:corsflix": {
                 "action": "probe-targeted-repair",
                 "allowedProfiles": [
-                  "external_player_script_request_bootstrap_v1"
+                  "adaptive_runtime_recovery"
                 ],
                 "baseExperimentExhausted": false,
                 "crossWaveCausalProfile": "",
@@ -147,7 +123,7 @@
                 "exitReason": null,
                 "experimentExhausted": false,
                 "experimentGeneration": 1,
-                "experimentVariant": 0,
+                "experimentVariant": 1,
                 "experimentVariantCount": 5,
                 "explorationChainEnabled": true,
                 "explorationModeEnabled": true,
@@ -157,7 +133,7 @@
                 "forcePreferredCausalBridge": false,
                 "forcePreferredCausalFailureClass": "",
                 "forcePreferredRequested": "external_player_script_request_bootstrap_v1",
-                "forcePreferredSelected": true,
+                "forcePreferredSelected": false,
                 "hypotheses": [
                   {
                     "confidence": 0,
@@ -176,7 +152,7 @@
                     "transferScore": 0
                   }
                 ],
-                "learningDisposition": "execute_bounded_evolved_strategy",
+                "learningDisposition": "core_repair_only",
                 "llmAdvisorApplied": false,
                 "llmAdvisorConfidence": 0,
                 "llmAdvisorExperiment": {},
@@ -189,7 +165,7 @@
                 "llmAdvisorSourceFailureClass": "",
                 "llmAdvisorStrategy": "",
                 "metaGapEscalated": false,
-                "negativeMemoryMatches": 0,
+                "negativeMemoryMatches": 1,
                 "parentArtifactSha256": "5113bef24d6b83783c376aefec986240e3957bd7e39142a8705f5e7be2029dfc",
                 "parentAuthority": "published-exact-current-bytes",
                 "positiveProgramFingerprint": "",
@@ -219,26 +195,24 @@
                   "player_script_request_bootstrap_v1",
                   "document_request_contract_mining_v6"
                 ],
-                "postExhaustionSourceFailureClass": "media_extraction_gap",
-                "postExhaustionStrategyMethod": "brain-evolved-executable-transition",
-                "postExhaustionStrategyProfile": "external_player_script_request_bootstrap_v1",
+                "postExhaustionSourceFailureClass": "",
+                "postExhaustionStrategyMethod": "",
+                "postExhaustionStrategyProfile": "",
                 "providerId": "corsflix",
                 "providerPositiveProgramProductionRescue": false,
                 "providerPositiveProgramReplay": false,
-                "repairScope": "learning",
-                "repairType": "evolved_strategy",
+                "repairScope": "capability",
+                "repairType": "terminal_media_resolution",
                 "sameRunSourceOrigin": "",
                 "sameRunSourceProfile": "",
                 "sameRunSourceProfileSelected": false,
                 "sameRunSourceRoles": [],
                 "signature": "4e8d92b8a8961450d87b63b2",
-                "strategyEscalated": true,
+                "strategyEscalated": false,
                 "targetCategories": []
               }
             },
-            "queuedForLearning": [
-              "corsflix"
-            ],
+            "queuedForLearning": [],
             "validatedRepairLearningExecuted": true
           },
           "capabilityStrategy": "mixed_embed_resolver",
@@ -247,13 +221,11 @@
           "crossWaveExplorationCarryoverApplied": [],
           "crossWaveExplorationCarryoverCaptured": [],
           "crossWaveExplorationCarryoverScheduled": [],
-          "deferredToLearning": [],
-          "evolvedStrategyExecutedCounts": {
-            "corsflix": 1
-          },
-          "evolvedStrategyRotationPending": [
+          "deferredToLearning": [
             "corsflix"
           ],
+          "evolvedStrategyExecutedCounts": {},
+          "evolvedStrategyRotationPending": [],
           "familyGroups": [
             {
               "capabilityStrategy": "mixed_embed_resolver",
@@ -265,7 +237,9 @@
             }
           ],
           "fixedInLab": [],
-          "genericLearningHandoff": [],
+          "genericLearningHandoff": [
+            "corsflix"
+          ],
           "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
           "harnessDifferentialProviders": [],
           "healthConcurrency": 1,
@@ -282,15 +256,13 @@
       "causalProgressCount": 0,
       "causalProgressObserved": true,
       "compileRejectedToLearning": [],
-      "deferredToLearning": [],
-      "deferredToLearningCount": 0,
-      "durableMaterializeTargets": [],
-      "evolvedStrategyExecutedCounts": {
-        "corsflix": 1
-      },
-      "evolvedStrategyRotationPending": [
+      "deferredToLearning": [
         "corsflix"
       ],
+      "deferredToLearningCount": 1,
+      "durableMaterializeTargets": [],
+      "evolvedStrategyExecutedCounts": {},
+      "evolvedStrategyRotationPending": [],
       "exactParentRetestPending": [],
       "experimentMemoryAdvanced": true,
       "familyFrontierDeferredProviders": [],
@@ -309,7 +281,7 @@
       "proofValidationOnly": [],
       "rawFixedInLab": [],
       "rawLabAcceptedCount": 0,
-      "remainingProviderCount": 1,
+      "remainingProviderCount": 0,
       "timeBudgetExhausted": false,
       "trustedFamilyFanoutGroups": [],
       "unvisitedProviderCount": 0,
