@@ -3575,7 +3575,7 @@
     "boredflix": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none",
+        "anime=chain_reached",
         "movie=chain_reached",
         "tv=chain_reached"
       ],
@@ -5282,7 +5282,7 @@
         "/?s={query}",
         "/recherche?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "frembed": {
@@ -5997,7 +5997,7 @@
         "/voir-anime/{slug}",
         "/voir-anime/{slug}/episode/{episode}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "hexa": {
@@ -7426,7 +7426,7 @@
     "movix-fr": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=chain_reached",
+        "anime=lookup_only",
         "movie=chain_reached",
         "tv=lookup_only"
       ],
@@ -8323,7 +8323,7 @@
     "nakios": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=chain_reached",
+        "movie=lookup_only",
         "tv=lookup_only"
       ],
       "hasApiRecipe": false,
@@ -8469,7 +8469,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "neko-sama": {
@@ -9616,7 +9616,7 @@
         "/api/search?query={query}",
         "/api/search-with-title?query={query}"
       ],
-      "status": "NO PROOF",
+      "status": "PROVIDER NETWORK BLOCKED",
       "strategy": "html_scraper"
     },
     "sadisflix": {
@@ -9811,7 +9811,7 @@
       "routeTemplates": [
         "/search?keyword={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS/ENV BLOCKED",
       "strategy": "mixed_embed_resolver"
     },
     "shuttletv": {
@@ -11277,7 +11277,7 @@
       "routeTemplates": [
         "/recherche?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "vostfree": {
@@ -11358,7 +11358,7 @@
       "evidenceDepth": [
         "anime=chain_reached",
         "movie=chain_reached",
-        "tv=chain_reached"
+        "tv=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -12394,8 +12394,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "50340908464",
-  "sourceSha": "0cf7ddf8db5a919f301193a88a082462b574103b",
+  "sourceRunId": "50349541560",
+  "sourceSha": "44b02587d6acc9fb6a2192fd41cd76b1348f5be2",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12407,12 +12407,12 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "episode",
+          "role": "detail",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "detail",
+          "role": "episode",
           "supportRatio": 1.0
         }
       ]
