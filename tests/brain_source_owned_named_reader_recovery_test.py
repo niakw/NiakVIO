@@ -66,7 +66,8 @@ cfg = {
 generated = generator.apply(parent, cfg)
 assert "sourceOwnedNamedReaderRecovery" in generated
 assert "sourceOwnedNamedReaderRows" in generated
-assert "https://current.example" in generated
+# The exact source origin is proven by parsed live-call assertions below,
+# not by a substring match (which would accept current.example.evil).
 assert "https://watch.corsflix.net" not in generated
 assert "https://reader16.example" not in generated
 
@@ -303,8 +304,16 @@ with tempfile.TemporaryDirectory() as folder:
     }, good
     assert len([url for url in good["calls"] if "/embed/movie/" in url and "reader" in url]) == 16, good
     assert len([url for url in good["calls"] if "/embed/imdb/" in url and "reader" in url]) == 2, good
-    assert "https://current.example/" in good["calls"], good
-    assert "https://current.example/_next/static/chunks/app/layout-proofabc123.js" in good["calls"], good
+    assert any(urlparse(url).scheme == "https"
+               and urlparse(url).hostname == "current.example"
+               and urlparse(url).path == "/"
+               and not urlparse(url).query
+               for url in good["calls"]), good
+    assert any(urlparse(url).scheme == "https"
+               and urlparse(url).hostname == "current.example"
+               and urlparse(url).path == "/_next/static/chunks/app/layout-proofabc123.js"
+               and not urlparse(url).query
+               for url in good["calls"]), good
     assert not any("evil.example" in url for url in good["calls"]), good
     assert results["blocked-root"]["rows"] == [], results["blocked-root"]
     assert results["unrelated-script"]["rows"] == [], results["unrelated-script"]

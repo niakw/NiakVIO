@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "scope": "read_only_published_js_real_ffmpeg",
+  "providerId": "neko-sama",
+  "tmdbId": "86031",
+  "sourceCommitSha": "7aa66bc2755f089e5946ae4f2e8f25db9ba16c45",
+  "providerJsSha256": "5b89eb3acdf6aeb324b1184982a3b14ba5e1059e50624e974deb44c1bf15c8f5",
+  "officialNuvioTvDecoded": false,
+  "catalogueContentIdentityVerified": false,
+  "providerRepairAccepted": false,
+  "productionPublicationAuthority": false,
+  "fixtures": [
+    {
+      "season": 1,
+      "episode": 1,
+      "workerVerdict": "observed",
+      "workerStreamCount": 1,
+      "workerBudgetDenied": 0,
+      "sourceCoordinateMatched": true,
+      "decode": {
+        "verdict": "real_video_and_audio_decoded",
+        "decodedFrames": 49,
+        "sampleSeconds": 2.1,
+        "videoCodec": "h264",
+        "width": 1280,
+        "height": 720,
+        "audioCodec": "aac",
+        "audioChannels": 2,
+        "mediaDurationSeconds": "1446.171000",
+        "decoderExit": 0
+      },
+      "verdict": "decoded"
+    },
+    {
+      "season": 1,
+      "episode": 2,
+      "workerVerdict": "observed",
+      "workerStreamCount": 1,
+      "workerBudgetDenied": 0,
+      "sourceCoordinateMatched": true,
+      "decode": {
+        "verdict": "real_video_and_audio_decoded",
+        "decodedFrames": 49,
+        "sampleSeconds": 2.1,
+        "videoCodec": "h264",
+        "width": 1280,
+        "height": 720,
+        "audioCodec": "aac",
+        "audioChannels": 2,
+        "mediaDurationSeconds": "1446.171000",
+        "decoderExit": 0
+      },
+      "verdict": "decoded"
+    }
+  ],
+  "negativeFixtures": [
+    {
+      "season": 1,
+      "episode": 999,
+      "workerVerdict": "observed",
+      "workerStreamCount": 0,
+      "workerBudgetDenied": 0,
+      "sourceCoordinateMatched": false,
+      "verdict": "expected_zero"
+    }
+  ],
+  "realDecodedEpisodes": 2,
+  "distinctMediaHostPaths": true,
+  "negativeControlsPassed": 1,
+  "independentGithubWitnessRun": 50228627459,
+  "sourceWitness": "niakw/NiakVIO-TestBench/tests/provider_real_hls_decoder_witness.py",
+  "sourceReport": "niakw/NiakVIO-TestBench/reports/neko-sama-real-hls-decoder-2026-12-18.json",
+  "proofAuthority": "real-source-FFmpeg-video-audio-decode-only"
+}
