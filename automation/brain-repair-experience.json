@@ -3,12 +3,7 @@
     "matching": "strategy+media-types+route-roles+request-shape",
     "maxNearestPeers": 3,
     "providerIds": [
-      "castle",
-      "hindmoviez",
-      "meowtv",
-      "mugiwarastream",
-      "purstream",
-      "webflix"
+      "meowtv"
     ],
     "version": 1
   },
@@ -1481,27 +1476,6 @@
       ]
     },
     {
-      "id": "hist-2026-12-16-purstream-matched-native-hls-brain-reader-stage-loss",
-      "firstObserved": "2026-12-16",
-      "providers": [
-        "purstream"
-      ],
-      "symptomFamilies": [
-        "official_nuviotv_published_hls_ready",
-        "provider_source_movie_title_year_match",
-        "exact_node_native_hash_join",
-        "media3_text_supported_but_subtitle_ui_unobserved",
-        "brain_native_ingest_discarded_player_failure_and_ready_hls_on_complete_join"
-      ],
-      "failureClass": "brain_native_evidence_ingestion_drops_subtitle_failure_and_matched_hls_reader_stage",
-      "solutionClass": "retain_fail_closed_typed_track_failure_and_positive_native_hls_stage_in_brain_ingestion",
-      "transferableSignals": [
-        "Official NuvioTV #49855672367 executed committed 2970656822850d5b7be80f91c550a9a34269d221, official client 0beceefaaf0e091240f6d3b08933cc11cb406654 and unchanged published Purstream digest e3f9887bc1cf7fa47c52b5381e706e8ead7011ef2e68d9976c35fb6c69892727 (Oppenheimer 2023).",
-        "Native run terminal: 1 stream, provider-owned movie identity match 1, exact Node/TV hash join 1, HLS child join 1, production player READY at 1280x720, 10822.186 seconds; no decoder/content certification or provider JS mutation.",
-        "Official audio UI observed 2 tracks with fr,en; HLS transport advertises 2 subtitle renditions en,fr. Attached production Media3 snapshot observed 3 text formats (3 supported, 0 selected, languages en,fr) but Compose subtitle rail yielded count=-1, so blocking verdict playback_subtitle_tracks_unverified and media certification failed.",
-        "Old Brain feedback history imported this source-pinned run with nativeReaderStage=not_observed and playerFailureClasses=[], despite same report having real READY/HLS and typed unverified subtitle. Cause: importer admitted only complete=false identity joins to preserve reader stage and discarded canonical subtitle/audio failure enum classes.",
-        "Brain importer changed on main 7f94c277 (tests a7250a02 and e2638887) to recognize strictly typed track/UI failures and retain HLS READY observations also when complete=true, blockingStage=none and matched source identity plus HLS/healthy exact hash. No FULL, provider repair, or publication authority. CI must be checked separately on exact source SHA."
-      ],
       "avoid": [
         "Do not claim an unknown subtitle UI observation proves subtitle rendering, user selectability, absence of tracks, or a provider JS defect.",
         "Do not allow Media3 supported text formats to override the missing UI verification; 0 selected is not necessarily a failure.",
@@ -1513,31 +1487,30 @@
         "native-labs",
         "repo-history"
       ],
-      "lesson": "Classify published positive NuvioTV movie readers separately from remaining client/harness UI evidence debt. Persist exact-source Node/TV HLS readiness plus source-owned identity even on a complete identity join, retain typed subtitle observation failure in Brain history, and direct follow-up to official TV track observer not another redundant provider route repair. This changes Brain classification only; no new provider functional repair is certified."
+      "failureClass": "brain_native_evidence_ingestion_drops_subtitle_failure_and_matched_hls_reader_stage",
+      "firstObserved": "2026-12-16",
+      "id": "hist-2026-12-16-purstream-matched-native-hls-brain-reader-stage-loss",
+      "lesson": "Classify published positive NuvioTV movie readers separately from remaining client/harness UI evidence debt. Persist exact-source Node/TV HLS readiness plus source-owned identity even on a complete identity join, retain typed subtitle observation failure in Brain history, and direct follow-up to official TV track observer not another redundant provider route repair. This changes Brain classification only; no new provider functional repair is certified.",
+      "providers": [
+        "purstream"
+      ],
+      "solutionClass": "retain_fail_closed_typed_track_failure_and_positive_native_hls_stage_in_brain_ingestion",
+      "symptomFamilies": [
+        "official_nuviotv_published_hls_ready",
+        "provider_source_movie_title_year_match",
+        "exact_node_native_hash_join",
+        "media3_text_supported_but_subtitle_ui_unobserved",
+        "brain_native_ingest_discarded_player_failure_and_ready_hls_on_complete_join"
+      ],
+      "transferableSignals": [
+        "Official NuvioTV #49855672367 executed committed 2970656822850d5b7be80f91c550a9a34269d221, official client 0beceefaaf0e091240f6d3b08933cc11cb406654 and unchanged published Purstream digest e3f9887bc1cf7fa47c52b5381e706e8ead7011ef2e68d9976c3",
+        "Native run terminal: 1 stream, provider-owned movie identity match 1, exact Node/TV hash join 1, HLS child join 1, production player READY at 1280x720, 10822.186 seconds; no decoder/content certification or provider JS mutation.",
+        "Official audio UI observed 2 tracks with fr,en; HLS transport advertises 2 subtitle renditions en,fr. Attached production Media3 snapshot observed 3 text formats (3 supported, 0 selected, languages en,fr) but Compose subtitle rail yielded c",
+        "Old Brain feedback history imported this source-pinned run with nativeReaderStage=not_observed and playerFailureClasses=[], despite same report having real READY/HLS and typed unverified subtitle. Cause: importer admitted only complete=fals",
+        "Brain importer changed on main 7f94c277 (tests a7250a02 and e2638887) to recognize strictly typed track/UI failures and retain HLS READY observations also when complete=true, blockingStage=none and matched source identity plus HLS/healthy e"
+      ]
     },
     {
-      "id": "hist-2026-12-16-frenchstream-external-player-script-fetch-without-static-requests",
-      "firstObserved": "2026-12-16",
-      "providers": [
-        "frenchstream",
-        "primewire"
-      ],
-      "symptomFamilies": [
-        "player_html_has_unfetched_same_origin_script_resources",
-        "external_script_bootstrap_executes_without_static_request_candidate",
-        "brain_exploration_request_amplification_without_new_terminal_frontier",
-        "learning_memory_publication_stale_main"
-      ],
-      "failureClass": "external_player_scripts_fetched_no_static_request_or_media_progress",
-      "solutionClass": "brain_causal_script_fetch_to_static_request_inference_or_distinct_runtime_trace_with_strict_fail_closed_negative_memory",
-      "transferableSignals": [
-        "Exact Fast Repair #49879077032 SHA 6935b1a49f5c548219ae90ea78c9f6addafddc50 explored Frenchstream and Primewire; Frenchstream 47 successful player HTML responses and 42 external script resource references with 0 fetch, Primewire 8 player HTML/16 script resources, 0 fetch; 0 repair compiled, 0 functional.",
-        "Source-pinned Frenchstream Learning #49881655331 SHA 4304cd59af7ca469c6be6e5c3d7278ff076a2321 executed external_player_script_request_bootstrap_v1 on the exact Fast child b4c1d5db232962fc7a9874872f5b58fa220119e3755e72f5688665b51175a4fc, with causalExerciseObserved=true and executionObserved=true.",
-        "Sanitized Learning runtime experiment: 11 external script bootstrap HTTP 2xx, 11 accepted script-code candidates, 11 static-request-empty results, 0 external-script static request candidates, 0 executed external requests, 0 player continuation, 0 streams or player/media frontier gain; 25 fetch/parse failures. Reject explorer amplification as media proof.",
-        "Brain Learning generated 2 target attempts, both rejected with exploration_request_amplification_without_frontier; no provider strict replay candidate and 0 accepted repair. Workflow success is not product success.",
-        "Learning workflow memory publish skipped stale-source because main advanced after pinned source SHA. Archive retained as artifact 17039211725, main operational experiment memory must not be assumed updated.",
-        "Separate Node Webflix source-pinned diagnostic #49882963921 returned 0/0 enriched/minimal with one unclassified network error each; replay #49884021843 on same published JS and fixture returned 1/1 with 3 HTTP2xx each and zero network errors, proving a transient transport dimension rather than a deterministic context-only repair."
-      ],
       "avoid": [
         "Do not replay external_player_script_request_bootstrap_v1 with the same parent and strategy when 11 fetched scripts already yielded zero statically executable requests and no independent frontier advance.",
         "Do not count script fetch HTTP 2xx, sampled code, detected resource tags, or increased request volume as playable media or a validated provider mutation.",
@@ -1548,34 +1521,31 @@
       "evidence": [
         "repo-history"
       ],
-      "lesson": "The Brain has demonstrably crossed from detecting 42 page script references to fetching 11 usable script responses, but the static JS request miner extracted and executed zero requests. The next reusable capability must discriminate empty static extraction from parse/network failure and select a distinct bounded inference or real-client observation tool, then compile/apply/test actual bytes. Keep 0 repairs and exact source provenance; never inflate production or certify reader identity from script fetch."
+      "failureClass": "external_player_scripts_fetched_no_static_request_or_media_progress",
+      "firstObserved": "2026-12-16",
+      "id": "hist-2026-12-16-frenchstream-external-player-script-fetch-without-static-requests",
+      "lesson": "The Brain has demonstrably crossed from detecting 42 page script references to fetching 11 usable script responses, but the static JS request miner extracted and executed zero requests. The next reusable capability must discriminate empty static extraction from parse/network failure and select a distinct bounded inference or real-client observation tool, then compile/apply/test actual bytes. Keep 0 repairs and exact source provenance; never inflate production or certify reader identity from script fetch.",
+      "providers": [
+        "frenchstream",
+        "primewire"
+      ],
+      "solutionClass": "brain_causal_script_fetch_to_static_request_inference_or_distinct_runtime_trace_with_strict_fail_closed_negative_memory",
+      "symptomFamilies": [
+        "player_html_has_unfetched_same_origin_script_resources",
+        "external_script_bootstrap_executes_without_static_request_candidate",
+        "brain_exploration_request_amplification_without_new_terminal_frontier",
+        "learning_memory_publication_stale_main"
+      ],
+      "transferableSignals": [
+        "Exact Fast Repair #49879077032 SHA 6935b1a49f5c548219ae90ea78c9f6addafddc50 explored Frenchstream and Primewire; Frenchstream 47 successful player HTML responses and 42 external script resource references with 0 fetch, Primewire 8 player HT",
+        "Source-pinned Frenchstream Learning #49881655331 SHA 4304cd59af7ca469c6be6e5c3d7278ff076a2321 executed external_player_script_request_bootstrap_v1 on the exact Fast child b4c1d5db232962fc7a9874872f5b58fa220119e3755e72f5688665b51175a4fc, wit",
+        "Sanitized Learning runtime experiment: 11 external script bootstrap HTTP 2xx, 11 accepted script-code candidates, 11 static-request-empty results, 0 external-script static request candidates, 0 executed external requests, 0 player continuat",
+        "Brain Learning generated 2 target attempts, both rejected with exploration_request_amplification_without_frontier; no provider strict replay candidate and 0 accepted repair. Workflow success is not product success.",
+        "Learning workflow memory publish skipped stale-source because main advanced after pinned source SHA. Archive retained as artifact 17039211725, main operational experiment memory must not be assumed updated.",
+        "Separate Node Webflix source-pinned diagnostic #49882963921 returned 0/0 enriched/minimal with one unclassified network error each; replay #49884021843 on same published JS and fixture returned 1/1 with 3 HTTP2xx each and zero network error"
+      ]
     },
     {
-      "id": "hist-2026-12-16-portfolio-cross-fixture-and-stale-checkout-false-proof",
-      "firstObserved": "2026-12-16",
-      "providers": [
-        "papadustream",
-        "reanime-to",
-        "hianime",
-        "neonflix",
-        "vuflix"
-      ],
-      "symptomFamilies": [
-        "rotated_title_zero_stream_mislabeled_prior_episode_regression",
-        "upstream_positive_lane_checked_against_unrelated_corpus_fixture",
-        "checked_out_historical_yield_uploaded_after_660s_timeout",
-        "unrelated_verified_provider_artifact_misattributed_to_scheduled_cohort"
-      ],
-      "failureClass": "harness_cross_fixture_negative_and_stale_generated_artifact_false_positive",
-      "solutionClass": "same_fixture_retest_and_exact_provider_cohort_fresh_artifact_receipt",
-      "transferableSignals": [
-        "Portfolio 98-provider census #49884873927: 5 FULL OK, 1 PARTIAL, 27 disabled; 66 unresolved across 35 causal families. Node-positive alone does not grant NuvioTV decoder/identity/track certification.",
-        "Source-pinned 24-target parallel six-wave job #49887082630 SHA e0966edcc171cd19c01a25f93ba55c191ebc8eb1; wave01 tested 4 targets and Kurage JJK 2 streams (playable_unverified), while Papadustream's earlier positive anime JJK and series Breaking Bad were called 'lost' after the new rotating corpus chose Hell Teacher and House of the Dragon. Different titles are evidence of content coverage, not an exact same-work regression.",
-        "Wave03 event matrix BATCH_PROVIDERS=reanime-to,hianime,neonflix,vuflix; source runner died on TimeoutExpired after 660 seconds running recover_provider_routes_from_upstreams.py with repeated HTTP 502 before any fresh yield JSON. GitHub upload nevertheless carried a versioned historical report named animevost-fr/playimdb/uhdmovies; old PlayIMDB 2 positive identities were not evidence from this wave.",
-        "Shared Brain/Repair classifier changed in 200c901b and 5986d86f to execute a separate bounded canonical representative fixture on current published bytes for every prior positive provider/lane; only that replay determines preserved, contradicted or lost; no identity mismatch bypass and no raw signed media URL retention. Regression test added in 96c3e997.",
-        "Six-wave GitHub workflow changed in 9f5e1446 to delete checkout-carried generated reports, enforce exact batch provider IDs and counts before artifact proof, and emit fail-closed sanitized per-run failure receipt if no scope-verified yield; static controls added in 8f2083b2. 4 manifest variants and provider JS untouched.",
-        "14-case current provider source-metadata cohort #49888314648 got 4 cases source MATCH, 2 stream-positive UNKNOWN (Kurage, Castle), 8 zero, while Castle's census FULL OK still lacks independent exact movie title metadata. This is diagnostic debt, not repaired content."
-      ],
       "avoid": [
         "Never compare a zero-stream result for a different film/episode to an earlier positive and declare regression or recovery of the original media.",
         "Never upload/read a checkout-carried historical JSON as current-run provider proof after a timeout, cancelled runner, stale source SHA or mismatched scheduled provider IDs.",
@@ -1587,10 +1557,35 @@
         "repo-history",
         "native-labs"
       ],
-      "lesson": "For 98-provider scaling, the Brain must know which exact source/fixture/client SHA generated a result; different rotating titles measure coverage, not regression of a pinned past positive. Failed runs must publish only an exact current cohort failure receipt, never historical checkout artifacts. Keep 0 new functional repairs until code is generated, applied, materialized and replayed on the official TV client with independent work metadata."
+      "failureClass": "harness_cross_fixture_negative_and_stale_generated_artifact_false_positive",
+      "firstObserved": "2026-12-16",
+      "id": "hist-2026-12-16-portfolio-cross-fixture-and-stale-checkout-false-proof",
+      "lesson": "For 98-provider scaling, the Brain must know which exact source/fixture/client SHA generated a result; different rotating titles measure coverage, not regression of a pinned past positive. Failed runs must publish only an exact current cohort failure receipt, never historical checkout artifacts. Keep 0 new functional repairs until code is generated, applied, materialized and replayed on the official TV client with independent work metadata.",
+      "providers": [
+        "papadustream",
+        "reanime-to",
+        "hianime",
+        "neonflix",
+        "vuflix"
+      ],
+      "solutionClass": "same_fixture_retest_and_exact_provider_cohort_fresh_artifact_receipt",
+      "symptomFamilies": [
+        "rotated_title_zero_stream_mislabeled_prior_episode_regression",
+        "upstream_positive_lane_checked_against_unrelated_corpus_fixture",
+        "checked_out_historical_yield_uploaded_after_660s_timeout",
+        "unrelated_verified_provider_artifact_misattributed_to_scheduled_cohort"
+      ],
+      "transferableSignals": [
+        "Portfolio 98-provider census #49884873927: 5 FULL OK, 1 PARTIAL, 27 disabled; 66 unresolved across 35 causal families. Node-positive alone does not grant NuvioTV decoder/identity/track certification.",
+        "Source-pinned 24-target parallel six-wave job #49887082630 SHA e0966edcc171cd19c01a25f93ba55c191ebc8eb1; wave01 tested 4 targets and Kurage JJK 2 streams (playable_unverified), while Papadustream's earlier positive anime JJK and series Brea",
+        "Wave03 event matrix BATCH_PROVIDERS=reanime-to,hianime,neonflix,vuflix; source runner died on TimeoutExpired after 660 seconds running recover_provider_routes_from_upstreams.py with repeated HTTP 502 before any fresh yield JSON. GitHub uplo",
+        "Shared Brain/Repair classifier changed in 200c901b and 5986d86f to execute a separate bounded canonical representative fixture on current published bytes for every prior positive provider/lane; only that replay determines preserved, contrad",
+        "Six-wave GitHub workflow changed in 9f5e1446 to delete checkout-carried generated reports, enforce exact batch provider IDs and counts before artifact proof, and emit fail-closed sanitized per-run failure receipt if no scope-verified yield;",
+        "14-case current provider source-metadata cohort #49888314648 got 4 cases source MATCH, 2 stream-positive UNKNOWN (Kurage, Castle), 8 zero, while Castle's census FULL OK still lacks independent exact movie title metadata. This is diagnostic "
+      ]
     }
   ],
-  "operationalProviderCount": 6,
+  "operationalProviderCount": 1,
   "providerCount": 140,
   "providers": {
     "1jour1film0626": {
@@ -1890,7 +1885,7 @@
     "anidb": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=chain_reached"
+        "anime=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -1918,7 +1913,7 @@
         "/watch/${slug}",
         "/?search={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "aniflix-uno": {
@@ -2016,7 +2011,7 @@
     "anime-sama": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -2024,7 +2019,7 @@
       "mediaTypes": [
         "anime"
       ],
-      "officialHost": "animes-sama.fr",
+      "officialHost": "referia.lol",
       "operational": false,
       "peerRequestRecipes": [
         {
@@ -2259,7 +2254,7 @@
         "/catalogue/{slug}/saison1/vostfr/episodes.js",
         "/catalogue/{slug}/saison1/vf/episodes.js"
       ],
-      "status": "NO PROOF",
+      "status": "ROUTE PROVEN",
       "strategy": "mixed_embed_resolver"
     },
     "anime-ultime": {
@@ -3625,7 +3620,7 @@
       "hasSearchRequestPlan": false,
       "mediaTypes": [],
       "officialHost": null,
-      "operational": true,
+      "operational": false,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/film-api/v1.1.0/movie/searchByKeyword?channel=IndiaA&clientType=1&keyword={query}&lang=en-US&mode=1&packageName=com.external.castle&page=1&size=30",
@@ -3693,7 +3688,7 @@
         "/film-api/v2.0.1/movie/getVideo2?clientType=1&packageName=com.external.castle&channel=IndiaA&lang=en-US",
         "/api.hlowb.com"
       ],
-      "status": "FULL OK",
+      "status": "PROOF REFRESH REQUIRED",
       "strategy": "api_stream_resolver"
     },
     "chillflix": {
@@ -4974,7 +4969,7 @@
     "film-a-revoir": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=lookup_only"
+        "movie=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -4999,7 +4994,7 @@
       "routeTemplates": [
         "/search?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "flemmix": {
@@ -5336,7 +5331,7 @@
       "mediaTypes": [
         "anime"
       ],
-      "officialHost": "french-anime.com",
+      "officialHost": "ww1.french-anime.com",
       "operational": false,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
@@ -6002,7 +5997,7 @@
         "/voir-anime/{slug}",
         "/voir-anime/{slug}/episode/{episode}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "hexa": {
@@ -6087,7 +6082,7 @@
       "hasSearchRequestPlan": false,
       "mediaTypes": [],
       "officialHost": "hindmovie.vin",
-      "operational": true,
+      "operational": false,
       "peerRequestRecipes": [
         {
           "body": {},
@@ -6315,7 +6310,7 @@
         "/wp-json/wp/v2/posts?search={query}",
         "/wp-json/wp/v2/posts?search={imdbId}&per_page=100"
       ],
-      "status": "FULL OK",
+      "status": "PROOF REFRESH REQUIRED",
       "strategy": "direct_media"
     },
     "ihavenotv": {
@@ -7131,8 +7126,8 @@
     "moviebox": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=lookup_only",
-        "tv=lookup_only"
+        "movie=chain_reached",
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -7431,7 +7426,7 @@
     "movix-fr": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=lookup_only",
+        "anime=chain_reached",
         "movie=chain_reached",
         "tv=lookup_only"
       ],
@@ -7512,7 +7507,7 @@
         "anime"
       ],
       "officialHost": "mugiwara-no-streaming.com",
-      "operational": true,
+      "operational": false,
       "peerRequestRecipes": [
         {
           "body": {},
@@ -8272,7 +8267,7 @@
         "/api/search?q=Ulduzlararas%C4%B1",
         "/catalogue/{id}/episodes/saison1"
       ],
-      "status": "FULL OK",
+      "status": "PROOF REFRESH REQUIRED",
       "strategy": "mixed_embed_resolver"
     },
     "myfluneo": {
@@ -8541,7 +8536,7 @@
         "/anime/{slug}-saison-1/",
         "/?s={query}"
       ],
-      "status": "REGRESSION PROVIDER",
+      "status": "ROUTE PROVEN",
       "strategy": "mixed_embed_resolver"
     },
     "neobam": {
@@ -8714,9 +8709,9 @@
     "papadustream": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none",
+        "anime=lookup_only",
         "movie=chain_reached",
-        "tv=none"
+        "tv=lookup_only"
       ],
       "hasApiRecipe": true,
       "hasProviderValuePlan": false,
@@ -8951,8 +8946,8 @@
     "persianstremio": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=chain_reached",
-        "tv=chain_reached"
+        "movie=none",
+        "tv=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -9304,7 +9299,7 @@
         "tv"
       ],
       "officialHost": "purstream.tech",
-      "operational": true,
+      "operational": false,
       "peerRequestRecipes": [
         {
           "body": {},
@@ -9440,7 +9435,7 @@
         "/stream/{id}",
         "/stream/{id}/episode?season={season}&episode={episode}"
       ],
-      "status": "PARTIAL OK",
+      "status": "PROOF REFRESH REQUIRED",
       "strategy": "official_domain_hub"
     },
     "rarefilmm": {
@@ -9816,7 +9811,7 @@
       "routeTemplates": [
         "/search?keyword={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS/ENV BLOCKED",
       "strategy": "mixed_embed_resolver"
     },
     "shuttletv": {
@@ -11361,9 +11356,9 @@
     "vuflix": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=chain_reached",
-        "movie=chain_reached",
-        "tv=chain_reached"
+        "anime=none",
+        "movie=none",
+        "tv=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -11392,7 +11387,7 @@
         "/search?q={query}",
         "/search?keyword={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "watch-cartoon-online": {
@@ -11513,7 +11508,7 @@
         "tv"
       ],
       "officialHost": "webflix.art",
-      "operational": true,
+      "operational": false,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/api/series-season-discovery?tmdb_id={tmdbId}",
@@ -11533,7 +11528,7 @@
         "/api/series-season-discovery?tmdb_id={tmdbId}",
         "/api/fastflux?type=episode&tmdb_id={tmdbId}&season={season}&episode={episode}"
       ],
-      "status": "FULL OK",
+      "status": "PROOF REFRESH REQUIRED",
       "strategy": "api_stream_resolver"
     },
     "willow": {
@@ -12340,7 +12335,7 @@
         "/?s={query}",
         "/index.php?do=search&subaction=search&story={query}"
       ],
-      "status": "REGRESSION PROVIDER",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "zone-telechargement": {
@@ -12399,74 +12394,17 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "49673658033",
-  "sourceSha": "c4b136eeeb560455a7d0005f9b7874ed66951d82",
+  "sourceRunId": "50323045609",
+  "sourceSha": "8a036a9a4e2a25cdd6c4b548e2cdbf1734a00247",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
       "commonRouteTemplates": [],
-      "greenProviderCount": 3,
-      "greenProviders": [
-        "castle",
-        "meowtv",
-        "webflix"
-      ],
-      "routeFamilies": [
-        {
-          "providerSupport": 2,
-          "role": "detail",
-          "supportRatio": 0.6667
-        },
-        {
-          "providerSupport": 2,
-          "role": "episode",
-          "supportRatio": 0.6667
-        },
-        {
-          "providerSupport": 1,
-          "role": "search",
-          "supportRatio": 0.3333
-        },
-        {
-          "providerSupport": 1,
-          "role": "other",
-          "supportRatio": 0.3333
-        }
-      ]
-    },
-    "direct_media": {
-      "commonRequestRecipes": [],
-      "commonRouteTemplates": [],
       "greenProviderCount": 1,
       "greenProviders": [
-        "hindmoviez"
+        "meowtv"
       ],
       "routeFamilies": [
-        {
-          "providerSupport": 1,
-          "role": "detail",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "search",
-          "supportRatio": 1.0
-        }
-      ]
-    },
-    "mixed_embed_resolver": {
-      "commonRequestRecipes": [],
-      "commonRouteTemplates": [],
-      "greenProviderCount": 1,
-      "greenProviders": [
-        "mugiwarastream"
-      ],
-      "routeFamilies": [
-        {
-          "providerSupport": 1,
-          "role": "detail",
-          "supportRatio": 1.0
-        },
         {
           "providerSupport": 1,
           "role": "episode",
@@ -12474,37 +12412,7 @@
         },
         {
           "providerSupport": 1,
-          "role": "search",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "player",
-          "supportRatio": 1.0
-        }
-      ]
-    },
-    "official_domain_hub": {
-      "commonRequestRecipes": [],
-      "commonRouteTemplates": [],
-      "greenProviderCount": 1,
-      "greenProviders": [
-        "purstream"
-      ],
-      "routeFamilies": [
-        {
-          "providerSupport": 1,
-          "role": "api",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "episode",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "search",
+          "role": "detail",
           "supportRatio": 1.0
         }
       ]
