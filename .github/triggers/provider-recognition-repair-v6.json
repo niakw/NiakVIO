@@ -1,14 +1,14 @@
 {
   "schemaVersion": 6,
   "requestedAt": "2026-12-18",
-  "retry": 288,
+  "retry": 289,
   "mode": "force",
   "directApplyValidated": true,
-  "scope": "corsflix-source-owned-named-reader-tv-anime",
+  "scope": "corsflix-source-owned-named-reader-tv-anime-doc-v2",
   "targetProviders": [
     "corsflix"
   ],
-  "goal": "Run the installed external_player_script_request_bootstrap_v1 profile on current published CorsFlix bytes through the attested residential exit. Source-owned named reader recovery now covers movie, TV and anime routes with exact TMDB/season/episode identity. Accept and publish only if the canonical category-matched deep proof, decoder, identity and non-regression gates pass.",
+  "goal": "Run the installed document_request_contract_mining_v2 profile on current published CorsFlix bytes through the attested residential exit. It enables scripted request mining and source-owned named reader recovery for movie, TV and anime routes with exact TMDB/season/episode identity, without the external player script bootstrap path that previously introduced a runtime error. Accept and publish only if the canonical category-matched deep proof, decoder, identity and non-regression gates pass.",
   "branch": "main",
   "publication": true,
   "sourceRef": "535853cbf21d59b4b9bd63218802628504a4252e",
@@ -17,8 +17,8 @@
   "requireExternalForceMutations": false,
   "requireExternalBrainGuidance": false,
   "promoteLocalForceCandidates": false,
-  "preferredProfile": "external_player_script_request_bootstrap_v1",
+  "preferredProfile": "document_request_contract_mining_v2",
   "allowUpstreamPositiveLoss": false,
-  "attemptPolicy": "One bounded representative FORCE on the exact current published corsflix provider. No manual provider patch; publish only after canonical category-matched playable/decoded/identity proof for movie, tv and anime and the four-manifest non-regression gate.",
-  "priorFailedRunId": "50364813481"
+  "attemptPolicy": "One bounded representative FORCE on the exact current materialized corsflix provider using document_request_contract_mining_v2 (scripted request mining plus source-owned named reader recovery). No manual provider patch; publish only after canonical category-matched playable/decoded/identity proof for movie, tv and anime and the four-manifest non-regression gate.",
+  "priorFailedRunId": "50365432809"
 }
