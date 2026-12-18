@@ -34,6 +34,10 @@ for _name in dir(_base):
     if not _name.startswith("__"):
         globals()[_name] = getattr(_base, _name)
 
+DEFAULT_WORKER_USER_AGENT = (
+    "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+)
 INFRASTRUCTURE_HOSTS = {
     "api.themoviedb.org", "graphql.anilist.co", "kitsu.io",
     "arm.haglund.dev", "v3-cinemeta.strem.io", "raw.githubusercontent.com",
@@ -2881,7 +2885,11 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         "max_embeds": max_embeds,
         "max_depth": max_depth,
         "timeout_ms": max(2000, min(int(recovery_options.get("timeout_ms") or 9000), 20000)),
-        "user_agent": validated_positive_user_agent or network_hints["user_agent"],
+        "user_agent": (
+            validated_positive_user_agent
+            or network_hints["user_agent"]
+            or DEFAULT_WORKER_USER_AGENT
+        ),
         "blocked_hosts": sorted(blocked_hosts),
         "blocked_path_patterns": sorted(blocked_paths),
     }

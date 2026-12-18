@@ -71,5 +71,6 @@ for failure, status in (
     assert options is not None, failure
     assert options["new_strategy_id"] == "document_request_contract_mining_v1", (failure, options)
     assert options["document_request_mining"] is True, (failure, options)
+    assert options["user_agent"] == runtime.DEFAULT_WORKER_USER_AGENT, (failure, options)
 
 print("Brain document-contract fallback test passed")
