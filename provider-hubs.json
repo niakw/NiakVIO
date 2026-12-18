@@ -425,7 +425,7 @@
       "manifest_status": "Active",
       "category": "Francophone / Anime",
       "hub": "https://anime-sama.wiki/",
-      "direct": "https://animes-sama.fr/",
+      "direct": "https://referia.lol/animesama/",
       "source": "curated_user_registry",
       "aliases": [
         "anime-sama",
@@ -433,10 +433,12 @@
       ],
       "schema_notes": "Address sources are evaluated in trust order and every terminal route is runtime-validated before persistence.",
       "direct_candidates": [
+        "https://referia.lol/animesama/",
         "https://animes-sama.fr/",
         "https://anime-sama.store/"
       ],
       "allowed_terminal_hosts": [
+        "referia.lol",
         "animes-sama.fr",
         "anime-sama.store"
       ],
@@ -4259,6 +4261,26 @@
           "query": "\"CorsFlix\" official domain",
           "priority": 35,
           "purpose": "Fallback route discovery"
+        },
+        {
+          "type": "telegram_public",
+          "url": "https://t.me/Moonflix_official_Channel",
+          "priority": 90,
+          "role": "fallback",
+          "resolver": "latest_telegram_domain",
+          "purpose": "Official address fallback discovered from authoritative hub link",
+          "discovery": "authoritative_hub_link",
+          "discovered_from": "https://github.com/fmhy/FMHY/wiki/Streaming"
+        },
+        {
+          "type": "telegram_public",
+          "url": "https://t.me/AnimeKhorOfficial",
+          "priority": 90,
+          "role": "fallback",
+          "resolver": "latest_telegram_domain",
+          "purpose": "Official address fallback discovered from authoritative hub link",
+          "discovery": "authoritative_hub_link",
+          "discovered_from": "https://github.com/fmhy/FMHY/wiki/Streaming"
         }
       ],
       "search_confirmation_runs": 2
@@ -5716,7 +5738,7 @@
       "manifest_status": "Active",
       "category": "VF",
       "hub": null,
-      "direct": "http://french-anime.com/",
+      "direct": "https://ww1.french-anime.com/",
       "telegram": null,
       "api": null,
       "source": "provider_onboarding_workflow",
@@ -5725,10 +5747,12 @@
         "french-anime"
       ],
       "direct_candidates": [
+        "https://ww1.french-anime.com/",
         "http://french-anime.com/",
         "https://french-anime.com"
       ],
       "allowed_terminal_hosts": [
+        "ww1.french-anime.com",
         "french-anime.com"
       ],
       "search_queries": [

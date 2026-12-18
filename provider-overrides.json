@@ -14,9 +14,10 @@
     "anime-sama": {
       "capability": "mixed_embed_resolver",
       "official_hub": "https://anime-sama.wiki/",
-      "official_site": "https://animes-sama.fr",
+      "official_site": "https://referia.lol/animesama",
       "domain_substitutions": {
-        "anime-sama.to": "animes-sama.fr"
+        "anime-sama.to": "referia.lol",
+        "animes-sama.fr": "referia.lol"
       },
       "published_types": [
         "anime"
@@ -39,7 +40,7 @@
       ],
       "provider_lego_options": {
         "scripts/provider_patches/anime_sama_runtime_v1.py": {
-          "base": "https://animes-sama.fr",
+          "base": "https://referia.lol",
           "fallbackBases": [
             "https://anime-sama.store"
           ],
@@ -232,7 +233,8 @@
         "evidenceDestructive": false
       },
       "runtime_domain_replacements": {
-        "anime-sama.to": "animes-sama.fr"
+        "anime-sama.to": "referia.lol",
+        "animes-sama.fr": "referia.lol"
       },
       "live_route_gate": {
         "completion_state": "declared-types-qualified",
@@ -13211,13 +13213,17 @@
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
-      "replacements": {},
-      "runtime_domain_replacements": {},
+      "replacements": {
+        "french-anime.com": "ww1.french-anime.com"
+      },
+      "runtime_domain_replacements": {
+        "french-anime.com": "ww1.french-anime.com"
+      },
       "route_replacements": {},
       "profiles": [],
       "capability": "mixed_embed_resolver",
       "official_hub": null,
-      "official_site": "http://french-anime.com",
+      "official_site": "https://ww1.french-anime.com",
       "published_types": [
         "anime"
       ],
@@ -13227,7 +13233,10 @@
       "learned_routes": [
         "/?s={query}",
         "/?q={query}"
-      ]
+      ],
+      "domain_substitutions": {
+        "french-anime.com": "ww1.french-anime.com"
+      }
     },
     "moiflix": {
       "notes": [
