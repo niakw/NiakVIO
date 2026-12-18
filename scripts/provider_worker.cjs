@@ -1155,16 +1155,31 @@ function sanitizeIdentityProvenance(stream, allowedAuthorities) {
   if (authority === 'source-owned-reader-page-tmdb-v1') {
     const tmdbId = String(stream?.niakvioIdentityTmdbId || '').trim();
     const imdbId = String(stream?.niakvioIdentityImdbId || '').trim().toLowerCase();
-    if (mediaType !== 'movie'
-        || stream?.niakvioIdentitySourcePageMatched !== true
+    if (stream?.niakvioIdentitySourcePageMatched !== true
         || stream?.niakvioPresentationOnly !== true
         || !/^[1-9]\d{0,14}$/.test(tmdbId)
         || (imdbId && !/^tt\d{7,12}$/.test(imdbId))) return {};
+    if (mediaType === 'movie') {
+      return {
+        niakvioIdentityAuthority: authority,
+        niakvioIdentityMediaType: 'movie',
+        niakvioIdentityTmdbId: tmdbId,
+        ...(imdbId ? { niakvioIdentityImdbId: imdbId } : {}),
+        niakvioIdentitySourcePageMatched: true,
+        niakvioPresentationOnly: true,
+      };
+    }
+    const season = Number(stream?.niakvioIdentitySeason);
+    const episode = Number(stream?.niakvioIdentityEpisode);
+    if (!Number.isInteger(season) || season < 0 || season > 10000
+        || !Number.isInteger(episode) || episode < 1 || episode > 100000) return {};
     return {
       niakvioIdentityAuthority: authority,
-      niakvioIdentityMediaType: 'movie',
+      niakvioIdentityMediaType: mediaType,
       niakvioIdentityTmdbId: tmdbId,
       ...(imdbId ? { niakvioIdentityImdbId: imdbId } : {}),
+      niakvioIdentitySeason: season,
+      niakvioIdentityEpisode: episode,
       niakvioIdentitySourcePageMatched: true,
       niakvioPresentationOnly: true,
     };

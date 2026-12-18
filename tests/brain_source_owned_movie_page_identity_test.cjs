@@ -53,6 +53,17 @@ assert.equal(lab.streamIdentity({...row,...clean},{...fixture,tmdbId:'634649'}).
 assert.equal(lab.streamIdentity({...row,...clean},{...fixture,imdbId:'tt10872600'}).status,'contradiction');
 assert.equal(Object.keys(auth.sanitizeIdentityProvenance({...row,niakvioIdentitySourcePageMatched:false},allowed)).length,0);
 assert.equal(Object.keys(auth.sanitizeIdentityProvenance({...row,niakvioIdentityMediaType:'tv'},allowed)).length,0);
+const tvRow={...row,niakvioIdentityMediaType:'tv',niakvioIdentityTmdbId:'1396',niakvioIdentitySeason:1,niakvioIdentityEpisode:1};
+const tvClean=auth.sanitizeIdentityProvenance(tvRow,allowed);
+assert.equal(tvClean.niakvioIdentityMediaType,'tv');
+assert.equal(tvClean.niakvioIdentitySeason,1);
+assert.equal(tvClean.niakvioIdentityEpisode,1);
+assert.equal(compareCatalogueIdentity(tvClean,{tmdbId:'1396',mediaType:'tv',season:1,episode:1}).status,'match');
+assert.equal(compareCatalogueIdentity(tvClean,{tmdbId:'1396',mediaType:'tv',season:1,episode:2}).status,'contradiction');
+const animeRow={...row,niakvioIdentityMediaType:'anime',niakvioIdentityTmdbId:'280049',niakvioIdentitySeason:1,niakvioIdentityEpisode:1};
+const animeClean=auth.sanitizeIdentityProvenance(animeRow,allowed);
+assert.equal(animeClean.niakvioIdentityMediaType,'anime');
+assert.equal(compareCatalogueIdentity(animeClean,{tmdbId:'280049',mediaType:'anime',season:1,episode:1}).status,'match');
 assert.equal(Object.keys(auth.sanitizeIdentityProvenance(row,new Set())).length,0);
 assert.equal(Object.keys(auth.sanitizeIdentityProvenance({...row,niakvioIdentityTmdbId:'0'},allowed)).length,0);
 assert.equal(Object.keys(auth.sanitizeIdentityProvenance({...row,niakvioIdentityImdbId:'bad'},allowed)).length,0);

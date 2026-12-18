@@ -132,7 +132,7 @@ function opaqueProbeCandidate(u,ref){if(mediaExt(u))return false;try{var x=new U
 async function probeOpaque(u,ref){var a=typeof AbortController!=="undefined"?new AbortController():{signal:void 0,abort:function(){}},timer=setTimeout(function(){try{a.abort()}catch(_e){}},c.timeoutMs);try{var headers=Object.assign({Accept:"application/vnd.apple.mpegurl,application/dash+xml,video/*,application/octet-stream,*/*;q=0.5",Range:"bytes=0-16383"},ref?hdr(ref,u):{}),r=await g.fetch(u,{method:"GET",redirect:"follow",headers:headers,signal:a.signal});if(!r||!r.ok)return null;saveCookies(r.url||u,r.headers);var finalUrl=s(r.url||u),type=r.headers&&typeof r.headers.get==="function"?s(r.headers.get("content-type")):"",disposition=r.headers&&typeof r.headers.get==="function"?s(r.headers.get("content-disposition")):"",proof=mediaProof(finalUrl,type,"",disposition);if(proof)return{url:finalUrl,proof:proof};if(/(?:text\/html|application\/(?:json|javascript|xml)|text\/(?:plain|xml|javascript))/i.test(type))return null;var bytes=await prefixBytes(r,a),binary=binaryProof(bytes);if(binary)return{url:finalUrl,proof:binary};if(/application\/(?:octet-stream|binary)/i.test(type)){U[u]=true;U[finalUrl]=true}return null}catch(_){return null}finally{clearTimeout(timer);try{a.abort()}catch(_e){}}}
 async function req(u,json,ref,attempt){attempt=attempt||0;var key=(json?"j":"t")+"|"+u+"|"+s(ref);/* A cached anonymous response is not authoritative after a session cookie appears. */if(C[key]&&!cookieHeader(u,ref))return C[key];var a=new AbortController(),t=setTimeout(function(){a.abort()},c.timeoutMs),headers=Object.assign({Accept:json?"application/json,text/plain,*/*":"text/html,application/xhtml+xml,application/json,application/vnd.apple.mpegurl,application/dash+xml,video/*,application/octet-stream,*/*"},ref?hdr(ref,u):{}),r=null;try{try{r=await g.fetch(u,{redirect:"follow",headers:headers,signal:a.signal})}catch(e){if(headers.Cookie){delete headers.Cookie;r=await g.fetch(u,{redirect:"follow",headers:headers,signal:a.signal})}else throw e}if(!r)return null;saveCookies(r.url||u,r.headers);if(r.status===429&&attempt<1){clearTimeout(t);await wait(900);return req(u,json,ref,attempt+1)}if(!r.ok)return null;var finalUrl=s(r.url||u),type=r.headers&&typeof r.headers.get==="function"?s(r.headers.get("content-type")):"",disposition=r.headers&&typeof r.headers.get==="function"?s(r.headers.get("content-disposition")):"",contentRange=r.headers&&typeof r.headers.get==="function"?s(r.headers.get("content-range")):"",body=null,proof=mediaProof(finalUrl,type,"",disposition);if(json){body=await r.json()}else if(proof){body=""}else if((Number(r.status)===206||contentRange)&&!/(?:text\/|application\/(?:json|javascript|xml))/i.test(type)){proof="range";body=""}else if(/application\/(?:octet-stream|binary)/i.test(type)){var bytes=await prefixBytes(r,a),binary=binaryProof(bytes);if(binary){proof=binary;body=""}else{U[u]=true;U[finalUrl]=true;body=""}}else{body=await r.text()}var result={body:body,url:finalUrl,type:type,disposition:disposition,contentRange:contentRange,status:r.status,proof:proof};/* Do not cache session-scoped bodies under the anonymous request key. */if(!cookieHeader(u,ref))C[key]=result;return result}catch(_){return null}finally{clearTimeout(t)}}
 function args(a){var q=a[0]&&typeof a[0]==="object"?Object.assign({},a[0]):{tmdbId:a[0],mediaType:a[1],season:a[2],episode:a[3],settings:a[4]||{}};q.tmdbId=s(q.tmdbId||q.id);q.mediaType=s(q.mediaType||q.type||"movie").toLowerCase();return q}
-async function meta(q){var title=s(q.title||q.name||q.label),year=Number(q.year)||0,aliases=[];function add(v){v=s(v).replace(/\s*\(\d{4}\)\s*$/,"");if(!v)return;var key=n(v);for(var ai=0;ai<aliases.length;ai++)if(n(aliases[ai])===key)return;aliases.push(v)}add(title);if(q.tmdbId){var k=q.mediaType==="tv"?"tv":"movie",d=await req("https://api.themoviedb.org/3/"+k+"/"+encodeURIComponent(q.tmdbId)+"?api_key="+K+"&language=fr-FR&append_to_response=alternative_titles,external_ids",true);if(d&&d.body){var b=d.body;title=title||s(b.title||b.name);year=Number(s(b.release_date||b.first_air_date).slice(0,4))||year;add(title);add(b.title);add(b.name);add(b.original_title);add(b.original_name);var alt=b.alternative_titles&&(b.alternative_titles.titles||b.alternative_titles.results)||[];for(var i=0;i<alt.length&&aliases.length<12;i++)add(alt[i]&&(alt[i].title||alt[i].name));var imdb=s(b.external_ids&&b.external_ids.imdb_id);if(imdb&&!q.imdbId)q.imdbId=imdb}}title=s(title).replace(/\s*\(\d{4}\)\s*$/,"");add(title);return{title:title,year:year,aliases:aliases.slice(0,12)}}
+async function meta(q){var title=s(q.title||q.name||q.label),year=Number(q.year)||0,aliases=[];function add(v){v=s(v).replace(/\s*\(\d{4}\)\s*$/,"");if(!v)return;var key=n(v);for(var ai=0;ai<aliases.length;ai++)if(n(aliases[ai])===key)return;aliases.push(v)}add(title);if(q.tmdbId){var k=(q.mediaType==="tv"||q.mediaType==="anime")?"tv":"movie",d=await req("https://api.themoviedb.org/3/"+k+"/"+encodeURIComponent(q.tmdbId)+"?api_key="+K+"&language=fr-FR&append_to_response=alternative_titles,external_ids",true);if(d&&d.body){var b=d.body;title=title||s(b.title||b.name);year=Number(s(b.release_date||b.first_air_date).slice(0,4))||year;add(title);add(b.title);add(b.name);add(b.original_title);add(b.original_name);var alt=b.alternative_titles&&(b.alternative_titles.titles||b.alternative_titles.results)||[];for(var i=0;i<alt.length&&aliases.length<12;i++)add(alt[i]&&(alt[i].title||alt[i].name));var imdb=s(b.external_ids&&b.external_ids.imdb_id);if(imdb&&!q.imdbId)q.imdbId=imdb}}title=s(title).replace(/\s*\(\d{4}\)\s*$/,"");add(title);return{title:title,year:year,aliases:aliases.slice(0,12)}}
 function jsLiteral(raw){raw=s(raw);if(raw.length<2)return"";var q=raw[0];if((q!=='"'&&q!=="'")||raw[raw.length-1]!==q)return"";var body=raw.slice(1,-1);return body.replace(/\\u([0-9a-f]{4})/gi,function(_m,h){return String.fromCharCode(parseInt(h,16))}).replace(/\\x([0-9a-f]{2})/gi,function(_m,h){return String.fromCharCode(parseInt(h,16))}).replace(/\\(["'\\\/bfnrt])/g,function(_m,ch){return ch==="b"?"\b":ch==="f"?"\f":ch==="n"?"\n":ch==="r"?"\r":ch==="t"?"\t":ch})}
 function jsStaticUnwrap(expr){var value=s(expr).trim();for(var pass=0;pass<3;pass++){if(value[0]!=="("||value[value.length-1]!==")")break;var depth=0,quote="",escaped=false,whole=true;for(var i=0;i<value.length;i++){var ch=value[i];if(escaped){escaped=false;continue}if(quote){if(ch==="\\"){escaped=true;continue}if(ch===quote)quote="";continue}if(ch==="\""||ch==="'"||ch==="\`"){quote=ch;continue}if(ch==="(")depth++;else if(ch===")"){depth--;if(depth===0&&i<value.length-1){whole=false;break}if(depth<0){whole=false;break}}}if(!whole||depth!==0)break;value=value.slice(1,-1).trim()}return value}
 function staticExpr(expr,vars){expr=jsStaticUnwrap(expr);if(!expr||expr.length>800)return"";if(c.newStrategyId==="player_response_continuation_v1"){var joined=jsLiteralArrayJoin(expr,vars);if(joined)return joined}var token=/\s*(?:(["'])(?:\\.|(?!\1)[^\\])*\1|[A-Za-z_$][A-Za-z0-9_$]*)\s*/gy,out="",pos=0,count=0;while(pos<expr.length&&count<16){token.lastIndex=pos;var m=token.exec(expr);if(!m||m.index!==pos)return"";var raw=m[0].trim(),value="";if(raw[0]==='"'||raw[0]==="'")value=jsLiteral(raw);else if(Object.prototype.hasOwnProperty.call(vars,raw))value=s(vars[raw]);else return"";out+=value;if(out.length>1600)return"";pos=token.lastIndex;while(pos<expr.length&&/\s/.test(expr[pos]))pos++;if(pos>=expr.length)break;if(expr[pos]!=="+")return"";pos++;count++}return pos>=expr.length?out:""}
@@ -654,24 +654,92 @@ function recipeCandidates(doc,m,q){if(!doc)return[];var base=doc.url||c.baseUrl+
    iframe/HTTP 200 is a terminal-media success. All source-owned candidates
    are probed, up to 24, with max four concurrent network traversals. */
 function sourceOwnedNamedReaderRows(code,q){
- var source=s(code).slice(0,262144),out=[],seen={},m;
+ var source=s(code).slice(0,262144),out=[],seen={};
  if(source.indexOf("streamingProvider:")<0||
     source.indexOf(',source:"tv"!==')<0)return [];
- var vars=source.match(/\bmedia_type:([A-Za-z_$][\w$]*),id:([A-Za-z_$][\w$]*),imdb_id:([A-Za-z_$][\w$]*)/);
+ var vars=source.match(/\bmedia_type:([A-Za-z_$][\w$]*),id:([A-Za-z_$][\w$]*),imdb_id:([A-Za-z_$][\w$]*)(?:,season:([A-Za-z_$][\w$]*),episode:([A-Za-z_$][\w$]*))?/);
  if(!vars)return[];
- var typeVar=vars[1],idVar=vars[2],imdbVar=vars[3];
- var expr=/\{title:"([^"\\]{1,100})",source:"tv"!==([A-Za-z_$][\w$]*)\?"(https?:\/\/[^"\\]{8,260})"\.concat\(\s*([A-Za-z_$][\w$]*)(?:,\s*"([^"\\]{0,100})")?/g;
- while((m=expr.exec(source))!==null&&out.length<48){
-  if(m[2]!==typeVar||seen[m[1]])continue;
-  var id=m[4]===idVar?s(q.tmdbId):m[4]===imdbVar?s(q.imdbId):"";
-  if(m[4]===idVar&&!/^[1-9][0-9]{0,13}$/.test(id))continue;
-  if(m[4]===imdbVar&&!/^tt[0-9]{7,12}$/i.test(id))continue;
-  if(!id)continue;
-  var url=m[3]+id+s(m[5]||"");
-  if(bad(url))continue;
+ var typeVar=vars[1],idVar=vars[2],imdbVar=vars[3],seasonVar=vars[4],episodeVar=vars[5];
+ var lane=s(q.mediaType).toLowerCase(),episodic=lane==="tv"||lane==="anime";
+ if(episodic&&(!seasonVar||!episodeVar))return[];
+ var season=Number(q.season),episode=Number(q.episode);
+ if(episodic&&(!Number.isInteger(season)||season<1||!Number.isInteger(episode)||episode<1))return[];
+ function readString(text,pos){
+  if(text.charAt(pos)!=='"')return null;
+  var i=pos+1,value="";
+  while(i<text.length){
+   var ch=text.charAt(i);
+   if(ch==="\\"){i+=2;continue}
+   if(ch==='"')return{value:value,next:i+1};
+   value+=ch;i++;
+  }
+  return null;
+ }
+ function readExpr(text,pos,stops){
+  var i=pos,parts=[],first=readString(text,i);
+  if(!first)return null;
+  parts.push({literal:first.value});i=first.next;
+  while(text.slice(i,i+8)===".concat("){
+   i+=8;
+   while(true){
+    while(/\s/.test(text.charAt(i)))i++;
+    var arg=readString(text,i);
+    if(arg){parts.push({literal:arg.value});i=arg.next}
+    else{
+     var id=/^[A-Za-z_$][\w$]*/.exec(text.slice(i,i+80));
+     if(!id)return null;
+     parts.push({variable:id[0]});i+=id[0].length;
+    }
+    while(/\s/.test(text.charAt(i)))i++;
+    var sep=text.charAt(i);
+    if(sep===","){i++;continue}
+    if(sep===")"){i++;break}
+    return null;
+   }
+  }
+  while(/\s/.test(text.charAt(i)))i++;
+  if(stops.indexOf(text.charAt(i))<0)return null;
+  return{parts:parts,next:i};
+ }
+ function render(parts){
+  var value="";
+  for(var i=0;i<parts.length;i++){
+   var part=parts[i];
+   if(part.literal!=null){value+=part.literal;continue}
+   var name=part.variable,sub="";
+   if(name===idVar){sub=s(q.tmdbId);if(!/^[1-9][0-9]{0,13}$/.test(sub))return ""}
+   else if(name===imdbVar){sub=s(q.imdbId);if(!/^tt[0-9]{7,12}$/i.test(sub))return ""}
+   else if(episodic&&name===seasonVar)sub=String(season);
+   else if(episodic&&name===episodeVar)sub=String(episode);
+   else return "";
+   value+=sub;
+  }
+  return value;
+ }
+ var marker='source:"tv"!==',at=0;
+ while((at=source.indexOf(marker,at))>=0&&out.length<48){
+  var start=at;at+=marker.length;
+  var typeMatch=/^([A-Za-z_$][\w$]*)\?/.exec(source.slice(at,at+80));
+  if(!typeMatch)continue;
+  var typeName=typeMatch[1];
+  var titleStart=source.lastIndexOf('{title:"',start);
+  if(titleStart<0||start-titleStart>140)continue;
+  var titleRead=readString(source,titleStart+7);
+  if(!titleRead||source.slice(titleRead.next,start)!==",")continue;
+  var label=titleRead.value;
+  if(!label||label.length>100||typeName!==typeVar||seen[label])continue;
+  var movieExpr=readExpr(source,at+typeMatch[0].length,[":","}"]);
+  if(!movieExpr)continue;
+  var tvStart=movieExpr.next;
+  if(source.charAt(tvStart)!==":")continue;
+  var tvExpr=readExpr(source,tvStart+1,[",","}"]);
+  if(!tvExpr)continue;
+  var chosen=episodic?tvExpr:movieExpr;
+  var url=render(chosen.parts);
+  if(!url||bad(url))continue;
   try{var parsed=new URL(url);if(!parsed.hostname||parsed.username||parsed.password)continue}catch(_e){continue}
-  seen[m[1]]=1;
-  out.push({label:m[1],url:url});
+  seen[label]=1;
+  out.push({label:label,url:url});
  }
  return out.length>=2?out:[];
 }
@@ -805,46 +873,70 @@ async function verifyNamedReaderTerminal(row){
    NOT to the independent CDN/video host. The request TMDB ID and an IMDb
    crosswalk are verified against the page's own Next.js movie record, never
    merely a route parameter, image, title, player label or stream URL. */
-function sourceOwnedMoviePageIdentity(page,root,q){
+function sourceOwnedMoviePageIdentity(page,root,q,m){
  if(!page||origin(s(page.url))!==root||!/text\/html/i.test(s(page.type)))return null;
+ var lane=s(q.mediaType).toLowerCase(),episodic=lane==="tv"||lane==="anime";
  var route;
- try{route=new URL(s(page.url)).pathname.match(/^\/movies\/([1-9][0-9]{0,14})(?:-[a-z0-9-]+)?\/?$/i)}catch(_e){return null}
+ try{route=new URL(s(page.url)).pathname.match(episodic?/^\/tv\/([1-9][0-9]{0,14})(?:-[a-z0-9-]+)?\/?$/i:/^\/movies\/([1-9][0-9]{0,14})(?:-[a-z0-9-]+)?\/?$/i)}catch(_e){return null}
  if(!route||route[1]!==s(q.tmdbId))return null;
  var raw=s(page.body);
  if(raw.length<150||raw.length>1572864)return null;
- /* An independently serialized {id,imdb_id} movie record is required.
-    A reflected URL segment and a suggested movie link are not authority. */
+ /* An independently serialized source record is required. A reflected URL
+    segment and a suggested link are not authority. */
  if(!/<script\b[^>]{0,600}type=["']application\/ld\+json["'][^>]*>[\s\S]{0,10000}"@type"\s*:\s*"Movie"/i.test(raw))return null;
- var decoded=raw.replace(/\\(["'])/g,"$1"),record=/"id"\s*:\s*([1-9][0-9]{0,14})\s*,\s*"imdb_id"\s*:\s*(?:"(tt[0-9]{7,12})"|null)/gi,found;
- while((found=record.exec(decoded))!==null){
-  if(found[1]!==s(q.tmdbId))continue;
-  if(s(q.imdbId)&&(!found[2]||found[2].toLowerCase()!==s(q.imdbId).toLowerCase()))continue;
-  return{tmdbId:found[1],imdbId:s(found[2]).toLowerCase()};
+ var decoded=raw.replace(/\\(["'])/g,"$1");
+ if(!episodic){
+  var record=/"id"\s*:\s*([1-9][0-9]{0,14})\s*,\s*"imdb_id"\s*:\s*(?:"(tt[0-9]{7,12})"|null)/gi,found;
+  while((found=record.exec(decoded))!==null){
+   if(found[1]!==s(q.tmdbId))continue;
+   if(s(q.imdbId)&&(!found[2]||found[2].toLowerCase()!==s(q.imdbId).toLowerCase()))continue;
+   return{tmdbId:found[1],imdbId:s(found[2]).toLowerCase(),mediaType:"movie"};
+  }
+  return null;
+ }
+ var season=Number(q.season),episode=Number(q.episode);
+ if(!Number.isInteger(season)||season<1||!Number.isInteger(episode)||episode<1)return null;
+ var labels=[],seen={};
+ function addLabel(v){v=s(v).replace(/\s*\(\d{4}\)\s*$/,"");if(!v)return;var key=n(v);if(!key||seen[key])return;seen[key]=1;labels.push(key)}
+ addLabel(q.title);addLabel(q.name);addLabel(q.label);
+ if(m){addLabel(m.title);for(var ai=0;ai<(m.aliases||[]).length;ai++)addLabel(m.aliases[ai])}
+ if(!labels.length)return null;
+ var idRe=new RegExp('"id"\\s*:\\s*'+s(q.tmdbId)+'(?![0-9])','g'),hit;
+ while((hit=idRe.exec(decoded))!==null){
+  var window=decoded.slice(hit.index,hit.index+1400);
+  if(!/"first_air_date"\s*:/.test(window)&&!/"number_of_seasons"\s*:/.test(window))continue;
+  var nameMatch=/"name"\s*:\s*"([^"]{1,300})"/.exec(window);
+  if(!nameMatch)continue;
+  var sourceName=s(nameMatch[1]);
+  if(!sourceName||labels.indexOf(n(sourceName))<0)continue;
+  return{tmdbId:s(q.tmdbId),imdbId:"",mediaType:lane,season:season,episode:episode};
  }
  return null;
 }
 async function sourceOwnedMoviePage(root,q){
  if(!/^[1-9][0-9]{0,13}$/.test(s(q.tmdbId)))return null;
- /* Prefer the source site's actual TMDB-only movie route when supported.
-    Official Nuvio requests can contain only the catalogue ID; a title/slug
-    fetched from third-party metadata must NOT be required to reach readers.
-    The HTTP route itself is never identity proof; the same verified page
-    movie record gate applies to both the short route and slug fallbacks.
-    Resolve the independently known IMDb crosswalk FIRST when possible:
-    accepting a source page before a reachable TMDB/IMDb contradiction is
-    checked would incorrectly authorize the wrong film's reader templates. */
+ /* Prefer the source site's actual TMDB-only route when supported. Official
+    Nuvio requests can contain only the catalogue ID; a title/slug fetched
+    from third-party metadata must NOT be required to reach readers. The HTTP
+    route itself is never identity proof; the same verified page record gate
+    applies to both the short route and slug fallbacks. Resolve the
+    independently known IMDb crosswalk FIRST when possible: accepting a source
+    page before a reachable TMDB/IMDb contradiction is checked would
+    incorrectly authorize the wrong film's reader templates. */
+ var lane=s(q.mediaType).toLowerCase(),episodic=lane==="tv"||lane==="anime";
+ var routeName=episodic?"tv":"movies";
  var m=await meta(q);
- var shortUrl=root+"/movies/"+encodeURIComponent(q.tmdbId)+"?streaming=true";
+ var shortUrl=root+"/"+routeName+"/"+encodeURIComponent(q.tmdbId)+"?streaming=true";
  var direct=await req(shortUrl,false,root+"/");
- var shortProof=sourceOwnedMoviePageIdentity(direct,root,q);
+ var shortProof=sourceOwnedMoviePageIdentity(direct,root,q,m);
  if(shortProof)return{page:direct,identity:shortProof};
  var labels=[m.title].concat(Array.isArray(m.aliases)?m.aliases:[]),seen={},count=0;
  for(var i=0;i<labels.length&&count<4;i++){
   var part=slug(labels[i]);if(!part||seen[part]||part.length>140)continue;
   seen[part]=1;count++;
-  var url=root+"/movies/"+encodeURIComponent(q.tmdbId)+"-"+part+"?streaming=true";
+  var url=root+"/"+routeName+"/"+encodeURIComponent(q.tmdbId)+"-"+part+"?streaming=true";
   var page=await req(url,false,root+"/");
-  var siteProof=sourceOwnedMoviePageIdentity(page,root,q);
+  var siteProof=sourceOwnedMoviePageIdentity(page,root,q,m);
   if(siteProof)return{page:page,identity:siteProof};
  }
  return null;
@@ -857,32 +949,43 @@ function namedReaderStream(row,work){
    headers:hdr(row.referer||c.baseUrl+"/",row.url),isDirect:true};
  var identity=row&&row.sourceOwnedPageIdentity;
  if(identity&&/^[1-9][0-9]{0,14}$/.test(s(identity.tmdbId))){
+  var mediaType=s(identity.mediaType||"movie").toLowerCase();
+  if(mediaType!=="movie"&&mediaType!=="tv"&&mediaType!=="anime")mediaType="movie";
   value.niakvioIdentityAuthority="source-owned-reader-page-tmdb-v1";
-  value.niakvioIdentityMediaType="movie";
+  value.niakvioIdentityMediaType=mediaType;
   value.niakvioIdentityTmdbId=s(identity.tmdbId);
   value.niakvioIdentitySourcePageMatched=true;
   if(/^tt[0-9]{7,12}$/i.test(s(identity.imdbId)))
    value.niakvioIdentityImdbId=s(identity.imdbId).toLowerCase();
+  if(mediaType!=="movie"){
+   value.niakvioIdentitySeason=Number(identity.season);
+   value.niakvioIdentityEpisode=Number(identity.episode);
+  }
   value.niakvioPresentationOnly=true;
  }
  return value;
 }
 async function sourceOwnedNamedReaderRecovery(q){
- if(!c.scriptedRequestMining||q.mediaType!=="movie"||!Array.isArray(c.sourceReaderOrigins)||
+ var lane=s(q.mediaType).toLowerCase();
+ if(!c.scriptedRequestMining||(lane!=="movie"&&lane!=="tv"&&lane!=="anime")||!Array.isArray(c.sourceReaderOrigins)||
     !c.sourceReaderOrigins.length)return[];
+ if(lane!=="movie"){
+  var season=Number(q.season),episode=Number(q.episode);
+  if(!Number.isInteger(season)||season<1||!Number.isInteger(episode)||episode<1)return[];
+ }
  var rootsSeen={},roots=c.sourceReaderOrigins.slice(0,3),results=[];
  for(var ri=0;ri<roots.length;ri++){
   var root=origin(s(roots[ri]));if(!root||root==="null"||rootsSeen[root]||bad(root+"/"))continue;
   rootsSeen[root]=1;
-  var moviePage=await sourceOwnedMoviePage(root,q);
-  if(!moviePage){brainCausal("source_owned_named_reader_page_identity_unverified");continue}
+  var sourcePage=await sourceOwnedMoviePage(root,q);
+  if(!sourcePage){brainCausal("source_owned_named_reader_page_identity_unverified");continue}
   brainCausal("source_owned_named_reader_page_identity_verified");
   /* A source-owned movie record can carry its independently resolved IMDb
      crosswalk. Use it to construct IMDb-addressed named reader URLs when the
      optional TMDB external_ids call failed; never infer it from a player or
      overwrite a conflicting request IMDb (the page verifier rejects that). */
-  if(!s(q.imdbId)&&/^tt[0-9]{7,12}$/i.test(s(moviePage.identity.imdbId)))
-   q.imdbId=s(moviePage.identity.imdbId).toLowerCase();
+  if(!s(q.imdbId)&&/^tt[0-9]{7,12}$/i.test(s(sourcePage.identity.imdbId)))
+   q.imdbId=s(sourcePage.identity.imdbId).toLowerCase();
   var landing=await req(root+"/",false,root+"/");
   if(!landing||origin(landing.url)!==root||!/text\/html/i.test(s(landing.type)))continue;
   var html=s(landing.body).slice(0,262144),assetUrls=[],seenAssets={},match;
@@ -954,7 +1057,7 @@ async function sourceOwnedNamedReaderRecovery(q){
       var independentlyVerified=await verifyNamedReaderTerminal(hits[hi]);
       if(!independentlyVerified)continue;
       var row=Object.assign({},hits[hi],independentlyVerified,
-       {readerLabel:reader.label,sourceOwnedPageIdentity:moviePage.identity});
+       {readerLabel:reader.label,sourceOwnedPageIdentity:sourcePage.identity});
       ordered[index].push(row);
       brainCausal("source_owned_named_reader_terminal");
      }
@@ -1174,7 +1277,7 @@ function install(o,k){if(!o||typeof o[k]!=="function")return false;var depth=o[k
     this call and NEVER retry an OFF host just to gain an identity label. */
  if(c.scriptedRequestMining&&c.sourceReaderOrigins.length){
   var firstQuery=args(callArgs);
-  if(firstQuery.mediaType==="movie"){
+  if(/^(?:movie|tv|anime)$/.test(firstQuery.mediaType)){
    sourceFirstQuery=firstQuery;
    try{sourceFirstRows=await sourceOwnedNamedReaderRecovery(firstQuery)}catch(_e){sourceFirstRows=[]}
   }
@@ -1225,7 +1328,7 @@ if(c.runtimeResponseSalvage&&response&&response.ok&&runtimeDocs.length<12&&typeo
     Restrict this added fanout to explicitly curated movie origins. */
  if(normalized.length){
   if(c.scriptedRequestMining&&c.sourceReaderOrigins.length&&
-     query.mediaType==="movie"&&normalized.length<c.maxEmbeds){
+     /^(?:movie|tv|anime)$/.test(query.mediaType)&&normalized.length<c.maxEmbeds){
    // The existing-native path did not previously call meta(), so its IMDb
    // coordinate must be populated before the 18-reader source fanout.
    var work=await meta(query),extras=sourceFirstRows!==null?sourceFirstRows:await sourceOwnedNamedReaderRecovery(query);
