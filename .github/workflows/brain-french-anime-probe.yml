@@ -68,10 +68,15 @@ jobs:
                                           if box.count() > 0:
                                               rect = box.first.bounding_box()
                                               if rect and rect.get('width', 0) > 0:
-                                                  box.first.click(timeout=5000)
+                                                  box.first.click(position={'x': 12, 'y': 12}, timeout=5000)
                                                   out['clickedFrameUrl'] = frame.url[:160]
                                                   out['clickRect'] = rect
                                                   clicked = True
+                                                  try:
+                                                      out['checkedAfterClick'] = bool(box.first.is_checked(timeout=2000))
+                                                  except Exception as exc:
+                                                      out['checkedError'] = str(exc)[:120]
+                                                  page.wait_for_timeout(1500)
                                                   break
                                       except Exception:
                                           pass
