@@ -172,19 +172,59 @@ async function evaluate(cdp, sessionId, expression, awaitPromise = false) {
   return result && result.result ? result.result.value : undefined;
 }
 
+function findTurnstileNode(node, depth = 0) {
+  if (!node || typeof node !== "object" || depth > 80) return null;
+  const name = String(node.nodeName || "").toUpperCase();
+  if (name === "IFRAME" && Array.isArray(node.attributes)) {
+    let src = "";
+    for (let i = 0; i + 1 < node.attributes.length; i += 2) {
+      if (String(node.attributes[i]).toLowerCase() === "src") src = String(node.attributes[i + 1] || "");
+    }
+    if (/challenges\.cloudflare\.com|turnstile/i.test(src)) return node;
+  }
+  for (const key of ["children", "shadowRoots", "contentDocument", "templateContent"]) {
+    const list = key === "contentDocument" ? (node.contentDocument ? [node.contentDocument] : []) : (Array.isArray(node[key]) ? node[key] : []);
+    for (const child of list) {
+      const found = findTurnstileNode(child, depth + 1);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
 async function clickTurnstile(cdp, sessionId) {
   let rect = null;
   try {
-    rect = await evaluate(cdp, sessionId, `(()=>{
-      const frames = Array.from(document.querySelectorAll('iframe, div[role="dialog"] iframe'));
-      const frame = frames.find((node) => /challenges\.cloudflare\.com|turnstile/i.test(node.src || node.getAttribute('src') || ''))
-        || frames.find((node) => /cloudflare|turnstile/i.test((node.getAttribute('title') || '') + ' ' + (node.getAttribute('src') || '')));
-      if (!frame) return null;
-      const box = frame.getBoundingClientRect();
-      if (!box || box.width < 2 || box.height < 2) return null;
-      return { x: box.left + Math.min(34, box.width / 2), y: box.top + Math.min(box.height / 2, 38), width: box.width, height: box.height };
-    })()`);
+    const doc = await cdp.send("DOM.getDocument", { depth: -1, pierce: true }, sessionId, 12000);
+    const node = findTurnstileNode(doc && doc.root);
+    if (node) {
+      const target = node.backendNodeId ? { backendNodeId: node.backendNodeId } : { nodeId: node.nodeId };
+      const model = await cdp.send("DOM.getBoxModel", target, sessionId, 8000);
+      const quad = model && model.model && model.model.border;
+      if (Array.isArray(quad) && quad.length >= 8) {
+        const xs = [quad[0], quad[2], quad[4], quad[6]];
+        const ys = [quad[1], quad[3], quad[5], quad[7]];
+        const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
+        const width = right - left, height = bottom - top;
+        if (width >= 2 && height >= 2) {
+          rect = { x: left + Math.min(34, width / 2), y: top + height / 2, width, height };
+        }
+      }
+    }
   } catch {}
+  if (!rect) {
+    try {
+      rect = await evaluate(cdp, sessionId, `(()=>{
+        const frames = Array.from(document.querySelectorAll('iframe'));
+        const frame = frames.find((node) => /challenges\.cloudflare\.com|turnstile/i.test(node.src || node.getAttribute('src') || ''))
+          || frames.find((node) => /cloudflare|turnstile/i.test((node.getAttribute('title') || '') + ' ' + (node.getAttribute('src') || '')));
+        if (!frame) return null;
+        const box = frame.getBoundingClientRect();
+        if (!box || box.width < 2 || box.height < 2) return null;
+        return { x: box.left + Math.min(34, box.width / 2), y: box.top + Math.min(box.height / 2, 38), width: box.width, height: box.height };
+      })()`);
+    } catch {}
+  }
   if (!rect || typeof rect.x !== "number" || typeof rect.y !== "number") return false;
   try {
     await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: rect.x, y: rect.y }, sessionId, 5000);
