@@ -1040,6 +1040,7 @@ def main() -> int:
     scoped_sanitizer_guard = (
         args.mode == "repair"
         or (args.mode == "force" and 0 < len(targets) <= 2)
+        or (args.mode == "force" and bool(preferred) and 0 < len(targets) <= 12)
     )
     if scoped_sanitizer_guard:
         candidate_guard_env["NUVIO_PROVIDER_FILTER"] = ",".join(targets)
