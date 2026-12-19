@@ -139,7 +139,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     var out="";for(var i=0;i<bytes.length;i++)out+=bytes[i].toString(16).padStart(2,"0");
     return out;
   }
-  function decrypt(cipher,secKey){
+  async function decrypt(cipher,secKey){
     var key=keyBytes(secKey),encrypted=base64Bytes(cipher);
     try{
       if(g&&typeof g.__crypto_aes_decrypt_raw==="function"){
@@ -151,6 +151,15 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         );
         var nativeText=s(bytesToText(plain));
         if(nativeText)return nativeText;
+      }
+    }catch(_e){}
+    try{
+      var cryptoObj=g&&g.crypto?g.crypto:null;
+      if(cryptoObj&&cryptoObj.subtle){
+        var cryptoKey=await cryptoObj.subtle.importKey("raw",key,{name:"AES-CBC"},false,["decrypt"]);
+        var plainBuf=await cryptoObj.subtle.decrypt({name:"AES-CBC",iv:key},cryptoKey,encrypted);
+        var webText=s(bytesToText(new Uint8Array(plainBuf)));
+        if(webText)return webText;
       }
     }catch(_e){}
     if(typeof require!=="function")throw new Error("castle_crypto_unavailable");
@@ -184,7 +193,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
   }
   async function encryptedJson(url,secKey,init){
     var response=await request(url,init);
-    return safeJson(decrypt(await cipherText(response),secKey));
+    return safeJson(await decrypt(await cipherText(response),secKey));
   }
   async function search(secKey,keyword){
     var q=new URLSearchParams({
