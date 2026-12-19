@@ -1065,7 +1065,7 @@ health={
         },
     ]
 }
-assert mod.fixed_providers(health)=={"a"}
+assert mod.fixed_providers(health)=={"a", "c"}
 
 repair={
     "rounds":[

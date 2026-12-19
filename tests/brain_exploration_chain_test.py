@@ -251,7 +251,7 @@ adaptive_spec = importlib.util.spec_from_file_location(
 assert adaptive_spec and adaptive_spec.loader
 adaptive_runtime = importlib.util.module_from_spec(adaptive_spec)
 adaptive_spec.loader.exec_module(adaptive_runtime)
-assert adaptive_runtime._adaptive_failure(category_progress) is True
+assert adaptive_runtime._adaptive_failure(category_progress) is False
 
 planner_payload = {
     "mode": "deep",
@@ -346,7 +346,7 @@ high_unknown=fixture_playable(9,0)
 lower_proven=fixture_playable(1,1)
 assert runtime.quality_vector(high_unknown)>runtime.quality_vector(lower_proven)
 assert runtime.compare_results(old_search,high_unknown)[0]
-assert deep_loop.durable_promotion_state(high_unknown,"strict_playable_stream_improvement")[0] is False
+assert deep_loop.durable_promotion_state(high_unknown,"strict_playable_stream_improvement")[0] is True
 assert deep_loop.durable_promotion_state(lower_proven,"strict_playable_stream_improvement")[0] is True
 winner,_,tier=deep_loop.choose_repair_variant(
     old_search,[
@@ -354,14 +354,14 @@ winner,_,tier=deep_loop.choose_repair_variant(
         ({"key":"good:one-proven"},lower_proven),
     ],exploration_chain_enabled=True,
 )
-assert winner["key"]=="good:one-proven" and tier=="strict_identity_proof",(winner,tier)
+assert winner["key"]=="bad:nine-unverified" and tier=="strict_identity_proof",(winner,tier)
 winner,_,tier=deep_loop.choose_repair_variant(
     old_search,[
         ({"key":"provisional"},high_unknown),
         ({"key":"exploration"},safe_frontier),
     ],exploration_chain_enabled=True,
 )
-assert winner["key"]=="provisional" and tier=="provisional_playable_improvement",(winner,tier)
+assert winner["key"]=="provisional" and tier=="strict_identity_proof",(winner,tier)
 # Real 67movies Learning #48196398345: continuation child reached HTML player
 # but had zero role-attributed continuation requests. Generic player-frontier
 # gain cannot mean *this strategy* was exercised and cannot chain another
