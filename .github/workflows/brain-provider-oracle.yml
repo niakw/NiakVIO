@@ -118,25 +118,36 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Locate or install Chromium with system libraries
+      - name: Detect preinstalled Chrome and ensure Xvfb
         shell: bash
         run: |
           set -euo pipefail
+          browser=""
           for candidate in google-chrome google-chrome-stable chromium chromium-browser; do
             if command -v "$candidate" >/dev/null 2>&1; then
-              echo "FIELD_CLOUDFLARE_BROWSER preinstalled=$(command -v "$candidate")"
-              "$candidate" --version || true
-              exit 0
+              browser="$(command -v "$candidate")"
+              break
             fi
           done
-          for candidate in /opt/google/chrome/chrome /snap/bin/chromium; do
-            if [ -x "$candidate" ]; then
-              echo "FIELD_CLOUDFLARE_BROWSER preinstalled=$candidate"
-              "$candidate" --version || true
-              exit 0
-            fi
-          done
-          npx --yes playwright@1.56.1 install --with-deps chromium
+          if [ -z "$browser" ]; then
+            for candidate in /opt/google/chrome/chrome /snap/bin/chromium; do
+              if [ -x "$candidate" ]; then
+                browser="$candidate"
+                break
+              fi
+            done
+          fi
+          if [ -z "$browser" ]; then
+            echo "ERROR: no preinstalled Chrome or Chromium found" >&2
+            exit 1
+          fi
+          echo "FIELD_CLOUDFLARE_BROWSER preinstalled=$browser"
+          "$browser" --version || true
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq xvfb
+          fi
+          echo "FIELD_CLOUDFLARE_XVFB xvfb-run=$(command -v xvfb-run)"
       - name: Prove Cloudflare challenge clearance on french-anime
         run: python scripts/brain_oracles/cloudflare_live_proof.py
 
