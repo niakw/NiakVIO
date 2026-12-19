@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Neonflix runtime Lego (Cinezo player -> Punkflix / Flikhub HLS).
+
+Neonflix watch pages embed ``player.cinezo.live/embed/{movie|tv}/...``.  The
+Cinezo player fetches a plain JSON record from Punkflix keyed by TMDB id:
+
+* ``https://punkflix.net/movie/{tmdb}.json``
+* ``https://punkflix.net/tv/{tmdb}/{season}/{episode}.json``
+
+The JSON contains a signed HLS manifest (``stream.hls`` / ``stream.original``).
+A Flikhub JSON endpoint is kept as fallback.  Only a 2xx manifest whose body
+starts with ``#EXTM3U`` is returned.
+"""
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from provider_patch_blocks import replace_managed_fix
+
+MANAGED_FIX_ID = "PROVIDER.NEONFLIX.RUNTIME.V1"
+MARKER = "NIAKVIO_NEONFLIX_RUNTIME_V1"
+
+WRAPPER = r'''/* NIAKVIO_NEONFLIX_RUNTIME_V1 */
+/* NIAKVIO_PROVIDER_RUNTIME_RESOLVER_V1 */
+;(function(g,c){"use strict";
+function s(v){return String(v==null?"":v).trim()}
+function uniq(v){var out=[],seen={};for(var i=0;i<v.length;i++){var x=s(v[i]);if(!x||seen[x])continue;seen[x]=1;out.push(x)}return out}
+function coord(v,d){var n=Number(v);return Number.isInteger(n)&&n>=0?n:d}
+function request(args){var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g.__nuvioMediaContext||{}}catch(_e){}
+var md=(obj&&(obj.tmdbMetadata||obj.tmdb_metadata||obj.metadata))||(args[4]&&typeof args[4]==="object"?args[4]:null)||ctx.tmdbMetadata||{};
+var id=s((obj&&(obj.tmdbId||obj.tmdb_id||obj.id))||(typeof first==="string"||typeof first==="number"?first:"")||ctx.tmdbId).replace(/^tmdb:/i,"").split(":")[0];
+var media=s((obj&&(obj.nuvioInputMediaType||obj.semanticType||obj.canonicalMediaType||obj.mediaType||obj.media_type||obj.type))||(typeof args[1]==="string"?args[1]:"")||ctx.nuvioInputMediaType||ctx.semanticType||ctx.canonicalMediaType||ctx.mediaType||ctx.type||"").toLowerCase();
+if(media==="series")media="tv";
+var season=coord(obj&&obj.season!=null?obj.season:(args[2]!=null?args[2]:ctx.season),1);
+var episode=coord(obj&&obj.episode!=null?obj.episode:(args[3]!=null?args[3]:ctx.episode),1);
+var isTv=/tv|serie|series|anime|show/.test(media)||(obj&&obj.season!=null)||(typeof args[2]==="number"&&args[2]>=0&&media!=="movie");
+var aliases=uniq([md.title,md.name,md.original_title,md.original_name,md.english_title,obj&&obj.title,obj&&obj.name,ctx.title]);
+return{tmdbId:id,isTv:isTv,season:season,episode:episode,aliases:aliases,title:s(md.title||md.name||md.original_title||md.original_name||"")}}
+async function fillTitle(q){if(q.title)return;
+try{var cache=g.__nuvioTmdbMetadataCacheV1;if(cache&&typeof cache==="object"){var key=(q.isTv?"tv:":"movie:")+q.tmdbId,row=cache[key];if(row&&typeof row.then==="function")row=await row;var md=row&&(row.metadata||row);if(md&&typeof md==="object"){q.title=s(md.title||md.name||md.original_title||md.original_name);if(q.title)return}}}catch(_e){}
+try{var getter=g.__nuvioCoreGetTmdbDataV1;if(typeof getter==="function"){var res=await getter({tmdbId:q.tmdbId,mediaType:q.isTv?"tv":"movie",tmdbNamespace:q.isTv?"tv":"movie",season:q.season,episode:q.episode});var md2=res&&(res.metadata||res);if(md2&&typeof md2==="object")q.title=s(md2.title||md2.name||md2.original_title||md2.original_name)}}catch(_e){}}
+function headers(ref){return{"User-Agent":c.userAgent,"Accept":"application/json,text/plain,*/*","Accept-Language":"en-US,en;q=0.9","Referer":ref||c.referer,"Origin":c.origin}}
+async function fetchText(url,ref,timeout){var ctrl=null,tid=null;try{if(typeof AbortController!=="undefined"){ctrl=new AbortController();tid=setTimeout(function(){try{ctrl.abort()}catch(_e){}},timeout||c.timeout)}
+var r=await g.fetch(url,{method:"GET",redirect:"follow",headers:headers(ref),signal:ctrl?ctrl.signal:undefined});var text=await r.text();return{ok:!!r.ok,status:r.status,text:text,url:r.url||url}}catch(_e){return null}finally{if(tid)clearTimeout(tid)}}
+function quality(text){var best=0,re=/RESOLUTION=\d+x(\d+)/gi,m;while((m=re.exec(text||""))!==null){var n=parseInt(m[1],10)||0;if(n>best)best=n}return best?best+"p":"HD"}
+function collectM3u8(value,out,depth){if(depth>6||value==null)return;if(typeof value==="string"){if(/^https?:\/\//i.test(value)){var parts=value.split(/\s+/);for(var i=0;i<parts.length;i++){if(parts[i].indexOf(".m3u8")>=0)out.push(parts[i])}}return}
+if(Array.isArray(value)){for(var j=0;j<value.length;j++)collectM3u8(value[j],out,depth+1);return}
+if(typeof value==="object"){for(var k in value)if(Object.prototype.hasOwnProperty.call(value,k))collectM3u8(value[k],out,depth+1)}}
+async function addCandidate(url,candidates,seen){try{var u=new URL(url,c.playerOrigin).toString();if(!/^https?:\/\//i.test(u)||seen[u])return;seen[u]=1;candidates.push(u)}catch(_e){}}
+async function resolve(args){var q=request(args),out=[];if(!/^\d+$/.test(q.tmdbId||""))return out;if(q.isTv&&(!q.season||!q.episode))return out;await fillTitle(q);
+var candidates=[],seen={};
+/* Primary: Punkflix JSON used by Cinezo "Jennifer" source. */
+var punk=q.isTv?(c.punkBase+"/tv/"+encodeURIComponent(q.tmdbId)+"/"+q.season+"/"+q.episode+".json"):(c.punkBase+"/movie/"+encodeURIComponent(q.tmdbId)+".json");
+var pres=await fetchText(punk,c.playerOrigin+"/",c.timeout);
+if(pres&&pres.ok){var pdata=null;try{pdata=JSON.parse(pres.text||"")}catch(_e){pdata=null}
+if(pdata&&pdata.stream){await addCandidate(s(pdata.stream.hls),candidates,seen);await addCandidate(s(pdata.stream.original),candidates,seen)}}
+/* Fallback: Flikhub Zendaya JSON (HLS or DASH entries). */
+var fbase=q.isTv?(c.flikBase+"/tv?id="+encodeURIComponent(q.tmdbId)+"&season="+q.season+"&episode="+q.episode+"&mode=json&sources=zendaya&hevc=1"):(c.flikBase+"/movie?id="+encodeURIComponent(q.tmdbId)+"&mode=json&sources=zendaya&hevc=1");
+var fres=await fetchText(fbase,c.playerOrigin+"/",c.timeout);
+if(fres&&fres.ok){var fdata=null;try{fdata=JSON.parse(fres.text||"")}catch(_e){fdata=null}if(fdata){var urls=[];collectM3u8(fdata,urls,0);for(var i=0;i<urls.length&&i<12;i++)await addCandidate(urls[i],candidates,seen)}}
+var seenEq={};
+for(var j=0;j<candidates.length&&out.length<c.maxStreams;j++){var manifestUrl=candidates[j],probe=await fetchText(manifestUrl,c.playerOrigin+"/",c.timeout);if(!probe||!probe.ok||!/^\s*#EXTM3U/i.test(probe.text||""))continue;
+  var finalUrl=probe.url||manifestUrl,baseKey=finalUrl.split("?")[0];if(seenEq[baseKey])continue;seenEq[baseKey]=1;
+  var title=s(q.title),label=s(c.brand||"Neonflix")+(title?" | "+title:"")+" [HLS]";
+  var streamHeaders={"User-Agent":c.userAgent,"Referer":c.playerOrigin+"/","Origin":c.playerOrigin};
+  out.push({name:label,title:label,url:finalUrl,quality:quality(probe.text),language:"Original",headers:streamHeaders,provider:"neonflix",isDirect:true})}
+return out}
+try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"neonflix",resolve:resolve}}catch(_e){}
+})(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
+'''
+
+
+def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> str:
+    cfg = dict(options or {})
+    payload = {
+        "brand": str(cfg.get("brand") or "Neonflix"),
+        "punkBase": str(cfg.get("punk_base") or "https://punkflix.net").rstrip("/"),
+        "flikBase": str(cfg.get("flik_base") or "https://proxy1.flikhub.net").rstrip("/"),
+        "playerOrigin": str(cfg.get("player_origin") or "https://player.cinezo.live").rstrip("/"),
+        "origin": str(cfg.get("origin") or "https://player.cinezo.live"),
+        "referer": str(cfg.get("referer") or "https://player.cinezo.live/"),
+        "userAgent": str(
+            cfg.get("user_agent")
+            or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+        ),
+        "maxStreams": max(1, min(8, int(cfg.get("max_streams") or 3))),
+        "timeout": int(cfg.get("timeout_ms") or 9000),
+    }
+    wrapper = WRAPPER.replace(
+        "CONFIG_PLACEHOLDER",
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+    )
+    return replace_managed_fix(
+        text,
+        MANAGED_FIX_ID,
+        wrapper,
+        data={
+            "runtime": payload,
+            "punkflixMovies": "/movie/{tmdb}.json",
+            "punkflixEpisodes": "/tv/{tmdb}/{season}/{episode}.json",
+            "flikhubFallback": "/movie?id={tmdb}&mode=json&sources=zendaya&hevc=1",
+            "terminal": "2xx + EXTM3U",
+            "fixtureHardcodes": False,
+            "runtimeResolverRegistration": True,
+        },
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit("patch module only")

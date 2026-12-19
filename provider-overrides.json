@@ -12317,7 +12317,22 @@
       },
       "learned_routes": [
         "/tv/{tmdbId}"
-      ]
+      ],
+      "provider_lego_scripts": [
+        "scripts/provider_patches/neonflix_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/neonflix_runtime_v1.py": {
+          "punk_base": "https://punkflix.net",
+          "flik_base": "https://proxy1.flikhub.net",
+          "player_origin": "https://player.cinezo.live",
+          "origin": "https://player.cinezo.live",
+          "referer": "https://player.cinezo.live/",
+          "brand": "Neonflix",
+          "max_streams": 3,
+          "timeout_ms": 9000
+        }
+      }
     },
     "boredflix": {
       "notes": [
