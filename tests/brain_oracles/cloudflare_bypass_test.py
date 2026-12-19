@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "brain_oracles"))
 
-from cloudflare_bypass import CloudflareBypassFetcher, is_cloudflare_challenge  # noqa: E402
+from cloudflare_bypass import CloudflareBypassFetcher, browser_launch_plan, is_cloudflare_challenge  # noqa: E402
 
 
 def challenge_response(url: str) -> dict:
@@ -22,6 +22,19 @@ def challenge_response(url: str) -> dict:
 
 
 def main() -> int:
+    helper = Path("scripts/brain_oracles/cloudflare_browser_fetch.mjs")
+    command, env, mode = browser_launch_plan(helper, env={"PATH": "/usr/bin"}, which=lambda name: "/usr/bin/xvfb-run" if name == "xvfb-run" else None)
+    assert mode == "xvfb" and env["NIAKVIO_CF_HEADLESS"] == "0", (command, env, mode)
+    assert command[:2] == ["xvfb-run", "-a"] and command[-3:] == ["node", str(helper), "--serve"], command
+    command, env, mode = browser_launch_plan(helper, env={"DISPLAY": ":99"}, which=lambda name: None)
+    assert mode == "display" and env["NIAKVIO_CF_HEADLESS"] == "0", (command, env, mode)
+    assert command == ["node", str(helper), "--serve"], command
+    command, env, mode = browser_launch_plan(helper, env={"NIAKVIO_CF_HEADLESS": "1"}, which=lambda name: "/usr/bin/xvfb-run")
+    assert mode == "headless" and env["NIAKVIO_CF_HEADLESS"] == "1"
+    assert not command[:2] == ["xvfb-run", "-a"], command
+    command, env, mode = browser_launch_plan(helper, env={"PATH": "/usr/bin"}, which=lambda name: None)
+    assert mode == "headless" and env["NIAKVIO_CF_HEADLESS"] == "1", (command, env, mode)
+
     assert is_cloudflare_challenge(challenge_response("https://example.test"))
     assert is_cloudflare_challenge({"status": 503, "body": "", "server": "cloudflare"})
     assert is_cloudflare_challenge({"status": 200, "body": "", "cfMitigated": True})

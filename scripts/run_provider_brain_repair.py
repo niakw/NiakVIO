@@ -3220,6 +3220,7 @@ def main() -> int:
                             max_sources=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_SOURCES", 6, 1, 24),
                             max_probes=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_PROBES", 8, 1, 32),
                             timeout=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_TIMEOUT", 5, 2, 30),
+                            wait_ms=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_WAIT_MS", 25000, 3000, 25000),
                             max_browser_fetches=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_BROWSER_FETCHES", 4, 0, 24),
                             health_timeout=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_HEALTH_TIMEOUT", 180, 30, 600),
                             materialize_fn=materialize,

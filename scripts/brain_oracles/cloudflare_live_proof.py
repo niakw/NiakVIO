@@ -26,13 +26,15 @@ def main() -> int:
             },
         )
         stats = dict(fetcher.stats)
+        browser_mode = str(getattr(fetcher, "browser_mode", "not-started"))
     body = str(response.get("body") or "")
     title_match = re.search(r"<title[^>]*>(.*?)</title>", body, re.IGNORECASE | re.DOTALL)
     title = re.sub(r"\s+", " ", title_match.group(1)).strip()[:120] if title_match else ""
     summary = {
         "provider": "french-anime",
         "targetUrl": TARGET_URL,
-        "headless": os.environ.get("NIAKVIO_CF_HEADLESS", "1") != "0",
+        "browserMode": browser_mode,
+        "headless": browser_mode == "headless",
         "status": int(response.get("status") or 0),
         "ok": bool(response.get("ok")),
         "via": str(response.get("via") or ""),

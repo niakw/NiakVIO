@@ -356,11 +356,23 @@ jobs:
                 "sha_selection=false publication=false",flush=True)
           PY
 
-      - name: Install Chromium for Cloudflare challenge clearance
+      - name: Prepare visible Chrome under Xvfb for Cloudflare clearance
         if: ${{ always() && steps.scoped.outputs.fresh == 'true' && steps.restored.outcome == 'success' }}
         continue-on-error: true
         shell: bash
-        run: npx --yes playwright@1.56.1 install --with-deps chromium
+        run: |
+          set -euo pipefail
+          for candidate in google-chrome google-chrome-stable chromium chromium-browser /opt/google/chrome/chrome /snap/bin/chromium; do
+            if command -v "$candidate" >/dev/null 2>&1 || [ -x "$candidate" ]; then
+              echo "FIELD_CLOUDFLARE_BROWSER preinstalled=$(command -v "$candidate" || printf '%s' "$candidate")"
+              break
+            fi
+          done
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq xvfb
+          fi
+          command -v xvfb-run
 
       # A proved route is admission to Brain experimentation only.
       # Do not silently drop route-positive NO PROOF/CHAIN REACHED providers

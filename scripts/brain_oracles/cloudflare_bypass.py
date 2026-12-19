@@ -13,6 +13,7 @@ import json
 import os
 import re
 import select
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -57,6 +58,38 @@ def _is_media_binary(url: str) -> bool:
     return path.endswith((".mp4", ".webm", ".mkv"))
 
 
+def browser_launch_plan(
+    helper: Path | str,
+    *,
+    env: dict[str, str] | None = None,
+    which=shutil.which,
+) -> tuple[list[str], dict[str, str], str]:
+    """Prefer a visible Chrome under Xvfb for Cloudflare clearance.
+
+    Headless Chrome still receives Cloudflare 403 responses on protected pages.
+    When xvfb-run is available (or DISPLAY already exists), launch the CDP helper
+    with NIAKVIO_CF_HEADLESS=0 so the browser is a normal visible Chrome inside a
+    virtual display. Fall back to headless only when no display server is possible.
+    """
+    environment = dict(os.environ if env is None else env)
+    helper_command = ["node", str(helper), "--serve"]
+    explicit = str(environment.get("NIAKVIO_CF_HEADLESS") or "").strip().casefold()
+    if explicit in {"1", "true", "yes", "headless"}:
+        environment["NIAKVIO_CF_HEADLESS"] = "1"
+        return helper_command, environment, "headless"
+    has_display = bool(str(environment.get("DISPLAY") or "").strip())
+    if has_display:
+        environment["NIAKVIO_CF_HEADLESS"] = "0"
+        return helper_command, environment, "display"
+    if which("xvfb-run"):
+        environment["NIAKVIO_CF_HEADLESS"] = "0"
+        return [
+            "xvfb-run", "-a", "-s", "-screen 0 1366x900x24", *helper_command,
+        ], environment, "xvfb"
+    environment["NIAKVIO_CF_HEADLESS"] = "1"
+    return helper_command, environment, "headless"
+
+
 class CloudflareBypassFetcher:
     """Bounded fetcher with browser clearance fallback for protected pages."""
 
@@ -80,6 +113,7 @@ class CloudflareBypassFetcher:
         self.browser_fetch_fn = browser_fetch_fn
         self._process: subprocess.Popen[str] | None = None
         self._browser_calls = 0
+        self.browser_mode = "not-started"
         self._disabled_reason = ""
         self.stats = {
             "requests": 0,
@@ -120,15 +154,18 @@ class CloudflareBypassFetcher:
             self._disabled_reason = "browser_transport_unavailable"
             return False
         try:
+            command, environment, mode = browser_launch_plan(self.helper)
             self._process = subprocess.Popen(
-                ["node", str(self.helper), "--serve"],
+                command,
                 cwd=str(ROOT),
+                env=environment,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
                 text=True,
                 bufsize=1,
             )
+            self.browser_mode = mode
             return True
         except OSError:
             self._disabled_reason = "browser_process_unavailable"

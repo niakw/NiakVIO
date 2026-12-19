@@ -244,7 +244,7 @@ def discover_provider_proposal(
     max_sources: int = 6,
     max_probes: int = 8,
     timeout: int = 5,
-    wait_ms: int = 12000,
+    wait_ms: int = 25000,
     max_browser_fetches: int = 4,
 ) -> dict[str, Any]:
     provider = cid(provider)
@@ -545,7 +545,7 @@ def run_batch_source_discovery(
     max_sources: int = 6,
     max_probes: int = 8,
     timeout: int = 5,
-    wait_ms: int = 12000,
+    wait_ms: int = 25000,
     max_browser_fetches: int = 4,
     health_timeout: int = 180,
     materialize_fn: Callable[[list[str]], None] | None = None,
