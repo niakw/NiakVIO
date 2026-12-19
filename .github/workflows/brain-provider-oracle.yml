@@ -7,6 +7,9 @@ on:
     paths:
       - '.github/workflows/brain-provider-oracle.yml'
       - 'tests/brain_oracles/**'
+      - 'scripts/brain_oracles/**'
+      - 'scripts/provider_patches/embed_source_discovery_runtime_v1.py'
+      - 'tests/provider_embed_source_discovery_runtime_test.py'
       - 'scripts/provider_patches/anime_catalogue_runtime_common.py'
       - 'scripts/brain_oracles/catalogue_inline_episode_source.py'
       - 'scripts/fill_brain_learning_guidance_gaps.py'
@@ -74,6 +77,10 @@ jobs:
           python tests/brain_learning_guidance_executor_advance_test.py
       - name: Differentiate old episode scripts and inline-token source without media or secrets
         run: python tests/brain_oracles/catalogue_inline_episode_source_test.py
+      - name: Discover and live-test provider player sources with a generic reusable Lego
+        run: |
+          python tests/brain_oracles/provider_source_discovery_test.py
+          python tests/provider_embed_source_discovery_runtime_test.py
       - name: Prove real parser source signature reaches Brain strategy selection and respects negative memory
         run: |
           python tests/brain_html_class_source_to_strategy_replay_test.py
