@@ -107,13 +107,15 @@ async function ensureBrowser() {
   if (!chromium) throw new Error("chromium_not_found");
   const port = await freePort();
   const userDataDir = mkdtempSync(path.join(os.tmpdir(), "niakvio-cf-"));
+  const headless = process.env.NIAKVIO_CF_HEADLESS !== "0";
   const args = [
-    "--headless=new", "--no-sandbox", "--disable-setuid-sandbox", "--disable-gpu",
+    ...(headless ? ["--headless=new"] : []), "--no-sandbox", "--disable-setuid-sandbox", "--disable-gpu",
     "--disable-dev-shm-usage", "--no-first-run", "--no-default-browser-check",
     "--disable-blink-features=AutomationControlled", "--disable-background-networking",
     "--disable-component-update", "--disable-sync", "--metrics-recording-only",
-    "--mute-audio", "--hide-scrollbars", "--window-size=1280,900",
-    "--lang=fr-FR,fr,en-US,en", `--user-agent=${DEFAULT_UA}`,
+    "--mute-audio", "--hide-scrollbars", "--window-size=1366,900",
+    "--lang=fr-FR,fr,en-US,en",
+    ...(process.env.NIAKVIO_CF_USER_AGENT ? [`--user-agent=${process.env.NIAKVIO_CF_USER_AGENT}`] : []),
     `--remote-debugging-port=${port}`, `--user-data-dir=${userDataDir}`,
     "about:blank",
   ];
@@ -149,15 +151,21 @@ async function ensureBrowser() {
   await cdp.send("Page.enable", {}, sessionId);
   await cdp.send("Runtime.enable", {}, sessionId);
   await cdp.send("Network.enable", {}, sessionId);
+  let actualUserAgent = DEFAULT_UA;
+  try {
+    const version = await cdp.send("Browser.getVersion");
+    actualUserAgent = String(version.userAgent || DEFAULT_UA);
+  } catch {}
+  actualUserAgent = actualUserAgent.replace(/HeadlessChrome/gi, "Chrome").replace(/\bHeadless\b/gi, "");
   await cdp.send("Emulation.setUserAgentOverride", {
-    userAgent: DEFAULT_UA,
+    userAgent: process.env.NIAKVIO_CF_USER_AGENT || actualUserAgent,
     acceptLanguage: "fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-    platform: "Win32",
   }, sessionId);
   await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
     source: "Object.defineProperty(navigator,'webdriver',{get:()=>undefined});" +
       "Object.defineProperty(navigator,'languages',{get:()=>['fr-FR','fr','en-US','en']});" +
-      "Object.defineProperty(navigator,'plugins',{get:()=>[1,2,3,4,5]});",
+      "Object.defineProperty(navigator,'plugins',{get:()=>[1,2,3,4,5]});" +
+      "window.chrome=window.chrome||{runtime:{}};",
   }, sessionId);
   state = { proc, userDataDir, ws, cdp, sessionId };
   return state;
@@ -175,7 +183,7 @@ async function evaluate(cdp, sessionId, expression, awaitPromise = false) {
 
 function isChallengeText(value) {
   const low = String(value || "").toLowerCase();
-  return /just a moment|attention required|checking your browser|verify you are human|enable javascript and cookies|cf-chl|challenge-platform|ddos-guard|please wait/.test(low);
+  return /just a moment|attention required|checking your browser|verify you are human|enable javascript and cookies|cf-chl|challenge-platform|ddos-guard/.test(low);
 }
 
 async function browserFetch(request) {
@@ -234,6 +242,22 @@ async function browserFetch(request) {
     }
     await sleep(450);
   }
+  try {
+    const finalDoc = await evaluate(cdp, sessionId,
+      "({href:location.href||'',title:document.title||'',html:document.documentElement?document.documentElement.outerHTML:''})");
+    if (finalDoc && typeof finalDoc === "object" && finalDoc.html) {
+      const html = String(finalDoc.html);
+      const head = html.slice(0, 4000);
+      const stillChallenge = isChallengeText(finalDoc.title)
+        || /just a moment|verify you are human|enable javascript and cookies|checking your browser|cf-chl-|attention required/i.test(head);
+      if (!stillChallenge && html.length > 500) {
+        return {
+          ok: true, status: 200, url: String(finalDoc.href || url),
+          contentType: "text/html; charset=utf-8", body: html, via: "browser-bypass",
+        };
+      }
+    }
+  } catch {}
   if (lastResponse) return lastResponse;
   return { ok: false, status: 0, url, contentType: "", body: "", error: "cloudflare_bypass_timeout", via: "browser-bypass" };
 }

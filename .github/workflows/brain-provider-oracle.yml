@@ -138,7 +138,16 @@ jobs:
           done
           npx --yes playwright@1.56.1 install --with-deps chromium
       - name: Prove Cloudflare challenge clearance on french-anime
-        run: python scripts/brain_oracles/cloudflare_live_proof.py
+        shell: bash
+        run: |
+          set -euo pipefail
+          if command -v xvfb-run >/dev/null 2>&1; then
+            echo "FIELD_CLOUDFLARE_DISPLAY xvfb=true headless=false"
+            NIAKVIO_CF_HEADLESS=0 xvfb-run -a -s "-screen 0 1366x900x24" python scripts/brain_oracles/cloudflare_live_proof.py
+          else
+            echo "FIELD_CLOUDFLARE_DISPLAY xvfb=false headless=true"
+            python scripts/brain_oracles/cloudflare_live_proof.py
+          fi
 
   provider-live-schema:
     runs-on: ubuntu-latest

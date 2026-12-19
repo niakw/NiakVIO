@@ -32,6 +32,7 @@ def main() -> int:
     summary = {
         "provider": "french-anime",
         "targetUrl": TARGET_URL,
+        "headless": os.environ.get("NIAKVIO_CF_HEADLESS", "1") != "0",
         "status": int(response.get("status") or 0),
         "ok": bool(response.get("ok")),
         "via": str(response.get("via") or ""),
