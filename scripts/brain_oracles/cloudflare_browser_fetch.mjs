@@ -207,7 +207,7 @@ async function clickTurnstile(cdp, sessionId) {
         const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
         const width = right - left, height = bottom - top;
         if (width >= 2 && height >= 2) {
-          rect = { x: left + Math.min(18, width / 2), y: top + height / 2, width, height };
+          rect = { x: left + Math.min(22, width / 2), y: top + height / 2, width, height };
         }
       }
     }
@@ -221,7 +221,7 @@ async function clickTurnstile(cdp, sessionId) {
         if (!frame) return null;
         const box = frame.getBoundingClientRect();
         if (!box || box.width < 2 || box.height < 2) return null;
-        return { x: box.left + Math.min(18, box.width / 2), y: box.top + Math.min(box.height / 2, 38), width: box.width, height: box.height };
+        return { x: box.left + Math.min(22, box.width / 2), y: box.top + Math.min(box.height / 2, 38), width: box.width, height: box.height };
       })()`);
     } catch {}
   }
@@ -277,7 +277,7 @@ async function browserFetch(request) {
     const bodyText = String(info && info.text || "");
     const pageReady = !info || info.ready === "complete";
     const pageChallenge = isChallengeText(title) || isChallengeText(bodyText);
-    if (pageChallenge && pageReady && clickCount < 3 && Date.now() - lastClickAt >= 1800) {
+    if (pageChallenge && pageReady && clickCount < 4 && Date.now() - started >= 2500 && Date.now() - lastClickAt >= 4500) {
       lastClickAt = Date.now();
       const clicked = await clickTurnstile(cdp, sessionId);
       if (clicked) { clickCount += 1; lastClickRect = clicked; }
