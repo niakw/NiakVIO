@@ -13503,7 +13503,21 @@
       },
       "learned_routes": [
         "/movie/{slug}-episode-1-tt0816692"
-      ]
+      ],
+      "provider_lego_scripts": [
+        "scripts/provider_patches/fsharetv_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/fsharetv_runtime_v1.py": {
+          "base": "https://fsharetv.co",
+          "origin": "https://fsharetv.co",
+          "referer": "https://fsharetv.co/",
+          "brand": "Fsharetv",
+          "max_players": 4,
+          "max_streams": 1,
+          "timeout_ms": 9000
+        }
+      }
     },
     "aniflix-uno": {
       "notes": [
