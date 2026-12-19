@@ -151,6 +151,8 @@ async function ensureBrowser() {
   await cdp.send("Page.enable", {}, sessionId);
   await cdp.send("Runtime.enable", {}, sessionId);
   await cdp.send("Network.enable", {}, sessionId);
+  try { await cdp.send("Page.bringToFront", {}, sessionId); } catch {}
+  try { await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true }, sessionId); } catch {}
   let actualUserAgent = DEFAULT_UA;
   try {
     const version = await cdp.send("Browser.getVersion");
@@ -179,6 +181,28 @@ async function evaluate(cdp, sessionId, expression, awaitPromise = false) {
     throw new Error(String(result.exceptionDetails.text || "js_exception"));
   }
   return result && result.result ? result.result.value : undefined;
+}
+
+async function clickTurnstile(cdp, sessionId) {
+  let rect = null;
+  try {
+    rect = await evaluate(cdp, sessionId, `(()=>{
+      const frames = Array.from(document.querySelectorAll('iframe, div[role="dialog"] iframe'));
+      const frame = frames.find((node) => /challenges\.cloudflare\.com|turnstile/i.test(node.src || node.getAttribute('src') || ''))
+        || frames.find((node) => /cloudflare|turnstile/i.test((node.getAttribute('title') || '') + ' ' + (node.getAttribute('src') || '')));
+      if (!frame) return null;
+      const box = frame.getBoundingClientRect();
+      if (!box || box.width < 2 || box.height < 2) return null;
+      return { x: box.left + Math.min(34, box.width / 2), y: box.top + Math.min(box.height / 2, 38), width: box.width, height: box.height };
+    })()`);
+  } catch {}
+  if (!rect || typeof rect.x !== "number" || typeof rect.y !== "number") return false;
+  try {
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: rect.x, y: rect.y }, sessionId, 5000);
+    await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: rect.x, y: rect.y, button: "left", buttons: 1, clickCount: 1 }, sessionId, 5000);
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: rect.x, y: rect.y, button: "left", buttons: 0, clickCount: 1 }, sessionId, 5000);
+    return true;
+  } catch { return false; }
 }
 
 function isChallengeText(value) {
@@ -211,6 +235,8 @@ async function browserFetch(request) {
     } catch (e) { return { error: String(e && e.message || e) }; }
   })()`;
   let lastResponse = null;
+  let lastClickAt = 0;
+  let clickCount = 0;
   while (Date.now() - started < waitMs) {
     let info = null;
     try {
@@ -221,6 +247,10 @@ async function browserFetch(request) {
     const bodyText = String(info && info.text || "");
     const pageReady = !info || info.ready === "complete";
     const pageChallenge = isChallengeText(title) || isChallengeText(bodyText);
+    if (pageChallenge && pageReady && clickCount < 3 && Date.now() - lastClickAt >= 1800) {
+      lastClickAt = Date.now();
+      if (await clickTurnstile(cdp, sessionId)) clickCount += 1;
+    }
     if (pageReady && !pageChallenge) {
       try {
         const result = await evaluate(cdp, sessionId, fetchExpression, true);
@@ -258,10 +288,16 @@ async function browserFetch(request) {
         };
       }
       if (process.env.NIAKVIO_CF_DEBUG_CHALLENGE === "1") {
+        let debug = null;
+        try {
+          debug = await evaluate(cdp, sessionId, "({text:document.body?String(document.body.innerText||'').slice(0,800):'',frames:Array.from(document.querySelectorAll('iframe')).map(f=>{const r=f.getBoundingClientRect();return{src:String(f.src||'').slice(0,180),title:String(f.title||''),x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)}})})");
+        } catch {}
         return {
           ok: false, status: 200, url: String(finalDoc.href || url),
           contentType: "text/html; charset=utf-8", body: html, via: "browser-bypass",
           error: "cloudflare_challenge_timeout", challengeTitle: String(finalDoc.title || ""),
+          challengeText: debug && typeof debug === "object" ? String(debug.text || "") : "",
+          challengeFrames: debug && typeof debug === "object" ? debug.frames || [] : [],
         };
       }
     }
