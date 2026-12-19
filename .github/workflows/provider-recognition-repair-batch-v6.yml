@@ -537,7 +537,7 @@ jobs:
         id: repair_tailscale_connect
         continue-on-error: true
         timeout-minutes: 4
-        if: ${{ env.TS_OAUTH_CLIENT_ID != '' && env.TS_AUDIENCE != '' && env.TS_EXIT_NODE != '' }}
+        if: false
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
         with:
           oauth-client-id: ${{ env.TS_OAUTH_CLIENT_ID }}
