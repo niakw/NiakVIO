@@ -1,0 +1,142 @@
+name: BRAIN - French Anime Structure Probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Probe french-anime search and reader page structure
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, re, sys, unicodedata, urllib.parse
+          from pathlib import Path
+          sys.path.insert(0, 'scripts/brain_oracles')
+          from cloudflare_bypass import CloudflareBypassFetcher
+
+          def norm(value):
+              raw = unicodedata.normalize('NFKD', str(value or ''))
+              raw = raw.encode('ascii', 'ignore').decode('ascii').lower()
+              return re.sub(r'[^a-z0-9]+', ' ', raw).strip()
+
+          def anchors(html, base):
+              out = []
+              for m in re.finditer(r'<a\b([^>]*)>([\s\S]*?)</a>', html, re.I):
+                  attrs, inner = m.group(1), m.group(2)
+                  hm = re.search(r'\bhref\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+                  if not hm:
+                      continue
+                  href = urllib.parse.urljoin(base, hm.group(1))
+                  text = re.sub(r'<[^>]+>', ' ', inner)
+                  text = re.sub(r'\s+', ' ', text).strip()[:160]
+                  out.append({'href': href, 'text': text})
+              return out
+
+          base = 'https://ww1.french-anime.com'
+          fetcher = CloudflareBypassFetcher(timeout=10, wait_ms=25000, max_browser_fetches=8)
+          result = {'searches': [], 'pages': [], 'bypass': {}}
+          queries = ['Hell Mode', "L'Attaque des Titans", 'Attack on Titan']
+          page_candidates = []
+          try:
+              for query in queries:
+                  url = base + '/?s=' + urllib.parse.quote_plus(query)
+                  res = fetcher.fetch(url, {'Referer': base + '/'})
+                  body = res.get('body') or ''
+                  title_m = re.search(r'<title[^>]*>([\s\S]*?)</title>', body, re.I)
+                  links = anchors(body, res.get('url') or url)
+                  matches = []
+                  tokens = [t for t in norm(query).split() if len(t) >= 3]
+                  for row in links:
+                      href = row['href']
+                      if 'french-anime.com' not in href:
+                          continue
+                      if not any(part in href for part in ('/animes-vf/', '/animes-vostfr/', '/exclue/', '/anime/')):
+                          continue
+                      hay = norm(row['text'] + ' ' + urllib.parse.unquote(href))
+                      if tokens and any(t in hay for t in tokens):
+                          matches.append(row)
+                  result['searches'].append({
+                      'query': query,
+                      'requestUrl': url,
+                      'status': res.get('status'),
+                      'finalUrl': res.get('url'),
+                      'bodyLength': len(body),
+                      'title': title_m.group(1).strip()[:160] if title_m else '',
+                      'anchorCount': len(links),
+                      'matches': matches[:12],
+                      'sampleLinks': [row for row in links if any(part in row['href'] for part in ('/animes-vf/', '/animes-vostfr/', '/exclue/', '/anime/'))][:15],
+                  })
+                  for row in matches[:2]:
+                      if row['href'] not in page_candidates:
+                          page_candidates.append(row['href'])
+              for page_url in page_candidates[:3]:
+                  res = fetcher.fetch(page_url, {'Referer': base + '/'})
+                  body = res.get('body') or ''
+                  title_m = re.search(r'<title[^>]*>([\s\S]*?)</title>', body, re.I)
+                  links = anchors(body, res.get('url') or page_url)
+                  external = []
+                  for row in links:
+                      host = urllib.parse.urlsplit(row['href']).hostname or ''
+                      if 'french-anime.com' in host:
+                          continue
+                      if any(token in row['href'].lower() for token in ('/e/', '/embed', '/player', '/watch', 'uqload', 'vvide', 'upstream', 'vudeo', 'getvid', 'sibnet', '.m3u8', '.mp4')):
+                          external.append(row)
+                  iframes = []
+                  for m in re.finditer(r'<iframe\b[^>]*>', body, re.I):
+                      tag = m.group(0)
+                      src = re.search(r'\b(?:src|data-src)\s*=\s*["\']([^"\']+)["\']', tag, re.I)
+                      iframes.append(src.group(1) if src else tag[:300])
+                  snippets = []
+                  for token in ('Episode', 'Saison', 'vvide', 'uqload', 'upstream', 'vudeo', 'getvid', 'sibnet', 'iframe', 'lecteur', 'player'):
+                      idx = body.lower().find(token.lower())
+                      if idx >= 0:
+                          snippets.append({'token': token, 'snippet': body[max(0, idx - 250):idx + 900]})
+                  internal = [
+                      row for row in links
+                      if 'french-anime.com' in row['href']
+                      and any(token in row['href'].lower() for token in ('/animes-vf/', '/animes-vostfr/', '/exclue/', '/episode', '/saison', '/anime/'))
+                  ]
+                  result['pages'].append({
+                      'requestUrl': page_url,
+                      'status': res.get('status'),
+                      'finalUrl': res.get('url'),
+                      'bodyLength': len(body),
+                      'title': title_m.group(1).strip()[:200] if title_m else '',
+                      'anchorCount': len(links),
+                      'externalPlayerLinks': external[:25],
+                      'iframes': iframes[:15],
+                      'internalLinks': internal[:20],
+                      'snippets': snippets,
+                  })
+          finally:
+              result['bypass'] = dict(fetcher.stats)
+              fetcher.close()
+          Path('automation/french-anime-probe.json').write_text(
+              json.dumps(result, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+          print('FIELD_PROBE_DONE searches=' + str(len(result['searches'])) + ' pages=' + str(len(result['pages'])))
+          PY
+      - name: Upload probe report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: french-anime-probe-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: automation/french-anime-probe.json
