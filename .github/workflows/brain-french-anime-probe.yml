@@ -30,6 +30,24 @@ jobs:
             sudo apt-get install -y -qq xvfb xdotool
           fi
           echo "xvfb-run=$(command -v xvfb-run) xdotool=$(command -v xdotool)"
+      - name: Start usque WARP proxy
+        shell: bash
+        run: |
+          set +e
+          mkdir -p /tmp/usque
+          curl -fsSL -m 60 -o /tmp/usque.zip https://github.com/Diniboy1123/usque/releases/download/v5.0.0/usque_5.0.0_linux_amd64.zip
+          unzip -o -q /tmp/usque.zip -d /tmp/usque
+          chmod +x /tmp/usque/usque
+          cd /tmp/usque
+          ./usque -c /tmp/usque/config.json register > /home/runner/work/NiakVIO/NiakVIO/automation/usque.log 2>&1
+          echo "WF_USQUE_REGISTER rc=$?" >> /home/runner/work/NiakVIO/NiakVIO/automation/usque.log
+          nohup ./usque -c /tmp/usque/config.json l4-http-proxy -b 127.0.0.1 -p 8080 >> /home/runner/work/NiakVIO/NiakVIO/automation/usque.log 2>&1 &
+          echo $! > /tmp/usque.pid
+          sleep 4
+          curl -sS -m 25 -x http://127.0.0.1:8080 -D /tmp/warp-h -o /home/runner/work/NiakVIO/NiakVIO/automation/warp-trace.txt -w 'WARP_TRACE_HTTP http=%{http_code} size=%{size_download}\n' https://www.cloudflare.com/cdn-cgi/trace
+          head -c 500 automation/warp-trace.txt
+          echo
+          tail -n 30 automation/usque.log
       - name: Probe with Patchright stealth browser
         shell: bash
         run: |
@@ -43,13 +61,17 @@ jobs:
           try:
               from patchright.sync_api import sync_playwright
               with sync_playwright() as p:
-                  for channel in (None, 'chrome'):
+                  warp_on = 'warp=on' in Path('automation/warp-trace.txt').read_text(encoding='utf-8', errors='ignore') if Path('automation/warp-trace.txt').exists() else False
+                  results['warp_on'] = warp_on
+                  for channel in (None,):
                       label = channel or 'bundled'
                       out = {'ok': False, 'channel': label}
                       try:
                           opts = {'headless': False}
                           if channel:
                               opts['channel'] = channel
+                          if warp_on:
+                              opts['proxy'] = {'server': 'http://127.0.0.1:8080'}
                           browser = p.chromium.launch(**opts)
                           context = browser.new_context(viewport={'width': 1365, 'height': 812})
                           page = context.new_page()
@@ -259,4 +281,6 @@ jobs:
             automation/french-anime-patchright-bundled.png
             automation/french-anime-patchright-chrome.html
             automation/french-anime-patchright-chrome.png
+            automation/usque.log
+            automation/warp-trace.txt
             automation/french-anime-service.json
