@@ -15,6 +15,7 @@ on:
       - 'scripts/brain_source_discovery_repair.py'
       - 'scripts/brain_oracles/cloudflare_bypass.py'
       - 'scripts/brain_oracles/cloudflare_browser_fetch.mjs'
+      - 'scripts/brain_oracles/cloudflare_live_proof.py'
       - 'scripts/provider_patches/anime_catalogue_runtime_common.py'
       - 'scripts/brain_oracles/catalogue_inline_episode_source.py'
       - 'scripts/fill_brain_learning_guidance_gaps.py'
@@ -97,6 +98,25 @@ jobs:
         run: |
           python tests/brain_oracles/animevost_fr/test_compiler_episode_bindings.py
           python tests/brain_accepted_program_v3_compiler_test.py
+
+  cloudflare-live-bypass-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Chromium with system libraries
+        run: npx --yes playwright@1.56.1 install --with-deps chromium
+      - name: Prove Cloudflare challenge clearance on french-anime
+        run: python scripts/brain_oracles/cloudflare_live_proof.py
 
   provider-live-schema:
     runs-on: ubuntu-latest
