@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Corsflix runtime Lego (TMDB page identity + listed French source HLS).
+
+Corsflix exposes a TMDB-keyed movie/TV page with a list of external player
+sources.  Its default Rive player is unavailable from the runtime, so this Lego
+validates the Corsflix page identity and follows the listed "French" source
+(Frembed) on its current ``frembed.cv`` domain.  Only a 2xx manifest whose body
+starts with ``#EXTM3U`` is returned.
+"""
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from provider_patch_blocks import replace_managed_fix
+
+MANAGED_FIX_ID = "PROVIDER.CORSFLIX.RUNTIME.V1"
+MARKER = "NIAKVIO_CORSFLIX_RUNTIME_V1"
+
+WRAPPER = r'''/* NIAKVIO_CORSFLIX_RUNTIME_V1 */
+/* NIAKVIO_PROVIDER_RUNTIME_RESOLVER_V1 */
+;(function(g,c){"use strict";
+function s(v){return String(v==null?"":v).trim()}
+function uniq(v){var out=[],seen={};for(var i=0;i<v.length;i++){var x=s(v[i]);if(!x||seen[x])continue;seen[x]=1;out.push(x)}return out}
+function norm(v){return s(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&[^;]+;/g," ").replace(/[^a-z0-9]+/g," ").trim()}
+function dec(v){return s(v).replace(/&#(\d+);/g,function(_,n){var x=parseInt(n,10);return x>0&&x<65536?String.fromCharCode(x):" "}).replace(/&#x([0-9a-f]+);/gi,function(_,n){var x=parseInt(n,16);return x>0&&x<65536?String.fromCharCode(x):" "}).replace(/&quot;/g,'"').replace(/&#0?39;|&#x27;|&apos;/g,"'").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">")}
+function coord(v,d){var n=Number(v);return Number.isInteger(n)&&n>=0?n:d}
+function request(args){var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g.__nuvioMediaContext||{}}catch(_e){}
+var md=(obj&&(obj.tmdbMetadata||obj.tmdb_metadata||obj.metadata))||(args[4]&&typeof args[4]==="object"?args[4]:null)||ctx.tmdbMetadata||{};
+var id=s((obj&&(obj.tmdbId||obj.tmdb_id||obj.id))||(typeof first==="string"||typeof first==="number"?first:"")||ctx.tmdbId).replace(/^tmdb:/i,"").split(":")[0];
+var media=s((obj&&(obj.mediaType||obj.media_type||obj.type))||(typeof args[1]==="string"?args[1]:"")||ctx.mediaType||ctx.type||"").toLowerCase();
+var season=coord(obj&&obj.season!=null?obj.season:(args[2]!=null?args[2]:ctx.season),1);
+var episode=coord(obj&&obj.episode!=null?obj.episode:(args[3]!=null?args[3]:ctx.episode),1);
+var isTv=/tv|serie|series|anime|show/.test(media)||(obj&&obj.season!=null)||(typeof args[2]==="number"&&args[2]>=0&&media!=="movie");
+var aliases=uniq([md.title,md.name,md.original_title,md.original_name,md.english_title,obj&&obj.title,obj&&obj.name,ctx.title]);
+return{tmdbId:id,isTv:isTv,season:season,episode:episode,aliases:aliases,title:s(md.title||md.name||md.original_title||md.original_name||"")}}
+async function fillTitle(q){if(q.title)return;
+try{var cache=g.__nuvioTmdbMetadataCacheV1;if(cache&&typeof cache==="object"){var row=cache["tv:"+q.tmdbId]||cache["movie:"+q.tmdbId];if(row&&row.metadata){q.title=s(row.metadata.title||row.metadata.name||row.metadata.original_title||row.metadata.original_name);return}}}catch(_e){}
+try{var getter=g.__nuvioCoreGetTmdbDataV1;if(typeof getter==="function"){var res=await getter({tmdbId:q.tmdbId,mediaType:q.isTv?"tv":"movie",tmdbNamespace:q.isTv?"tv":"movie",season:q.season,episode:q.episode});if(res&&res.metadata)q.title=s(res.metadata.title||res.metadata.name||res.metadata.original_title||res.metadata.original_name)}}catch(_e){}}
+function H(ref,json){var h={"User-Agent":c.ua,"Accept":json?"application/json,text/plain,*/*":"text/html,application/xhtml+xml,application/json,*/*","Accept-Language":"fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7","Referer":ref||c.base+"/"};if(json)h["Origin"]=c.base;return h}
+async function get(url,ref,opt){opt=opt||{};var tries=Math.max(1,Number(opt.attempts)||1),last=null;
+for(var k=0;k<tries;k++){var ctrl=null,tid=null;try{if(typeof AbortController!=="undefined"){ctrl=new AbortController();tid=setTimeout(function(){try{ctrl.abort()}catch(_e){}},opt.timeout||c.timeout)}
+var r=await g.fetch(url,{method:"GET",redirect:opt.manual?"manual":(opt.redirect||"follow"),headers:H(ref,opt.json),signal:ctrl?ctrl.signal:undefined});var text=await r.text();var loc="";try{loc=(r.headers&&typeof r.headers.get==="function"&&(r.headers.get("location")||""))||""}catch(_e){}last={ok:!!r.ok,status:r.status,text:text,url:r.url||url,loc:loc};if(last.ok||(last.status&&last.status<500))return last}catch(_e){last=null}finally{if(tid)clearTimeout(tid)}
+if(k+1<tries){try{await new Promise(function(res){setTimeout(res,350)})}catch(_e){}}}
+return last}
+function quality(text){var best=0,re=/RESOLUTION=\d+x(\d+)/gi,m;while((m=re.exec(text||""))!==null){var n=parseInt(m[1],10)||0;if(n>best)best=n}return best?best+"p":"HD"}
+async function terminal(url,ref){try{var r=await get(url,ref,{timeout:c.timeout,attempts:2});if(!r||!r.ok)return null;if(!/^\s*#EXTM3U/i.test(r.text||""))return null;return{url:r.url||url,text:r.text}}catch(_e){return null}}
+function toBase(n,b){var d="0123456789abcdefghijklmnopqrstuvwxyz",out="";while(n>0){out=d.charAt(n%b)+out;n=Math.floor(n/b)}return out||"0"}
+function unpack(text){try{var m=/eval\(function\(p,a,c,k,e,d\)\{[\s\S]*?\}\('([\s\S]*?)',(\d+),(\d+),'([\s\S]*?)'\.split\('\|'\)/.exec(text||"");if(!m)return"";
+var p=m[1],a=parseInt(m[2],10),c=parseInt(m[3],10),k=m[4].split("|");if(!a||!c||!k.length)return"";
+for(var i=c-1;i>=0;i--){var rep=k[i];if(!rep)continue;var tok=toBase(i,a);p=p.replace(new RegExp("\\b"+tok.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","g"),function(){return rep})}
+return p}catch(_e){return""}}
+function mediaUrl(page){var txt=dec(page.text||""),un=unpack(txt),full=un||txt,patterns=[/["']?file["']?\s*:\s*["'](https?:\/\/[^"']+)["']/i,/https?:\/\/[^"'<>\\\s]+\.m3u8[^"'<>\\\s]*/i];
+for(var i=0;i<patterns.length;i++){var m=patterns[i].exec(full);if(m){var u=m[1]||m[0];if(u.indexOf("//")===0)u="https:"+u;try{u=new URL(u,page.url||c.base).toString()}catch(_e){continue}if(/^https?:/i.test(u))return u}}return""}
+function langOf(l,data){var x=s(l&&l.lang||l&&l.version||data&&data.version).toLowerCase();if(x.indexOf("vostfr")>=0)return"VOSTFR";if(x==="vo"||x.indexOf("vo")>=0&&x.indexOf("vf")<0)return"VO";return"VF"}
+function serverRows(data){var out=[],seen={},lists=[];if(Array.isArray(data.links))lists=lists.concat(data.links);
+var keys=["link7","link4","link3","link1","link2","link5","link6","link","link7vo","link4vo","link3vo","link1vo","link2vo","link5vo","link6vo","link_vo","link_vostfr","link7vostfr","link4vostfr","link3vostfr","link1vostfr","link2vostfr","link5vostfr","link6vostfr"];
+for(var i=0;i<keys.length;i++){var u=s(data[keys[i]]);if(u)lists.push({url:u,lang:/vostfr/.test(keys[i])?"VOSTFR":(/vo$/.test(keys[i])?"VO":"VF"),host:{slug:/vostfr|vo/.test(keys[i])?keys[i].replace(/^link\d*/,""):"link"}})}
+for(var j=0;j<lists.length;j++){var row=lists[j]||{},url=s(row.url||row.link),host=s(row.host&&(row.host.slug||row.host.name)||row.label||row.host||"").toLowerCase();if(!url||seen[url])continue;seen[url]=1;
+var rank=/uqload/.test(host)?0:(/voe/.test(host)?1:(/dood/.test(host)||/mogo/.test(host)?2:5));out.push({url:url,host:host,lang:langOf(row,data),rank:rank})}
+out.sort(function(a,b){return a.rank-b.rank});return out}
+async function siteIdentity(q){var pageUrl=q.isTv?(c.site+"/tv/"+encodeURIComponent(q.tmdbId)+"?streaming=true"):(c.site+"/movies/"+encodeURIComponent(q.tmdbId)+"?streaming=true");
+var page=await get(pageUrl,c.site+"/",{timeout:c.timeout,attempts:2});if(!page||!page.ok)return false;
+var html=dec(page.text||"");if(!/rivestream|vidlink|autoembed|frembed/i.test(html))return false;
+var wants=q.aliases.length?q.aliases:[q.title];
+if(wants.length&&wants[0]){var low=norm(html),ok=false;for(var i=0;i<wants.length;i++){var w=norm(wants[i]);if(w&&low.indexOf(w)>=0){ok=true;break}}if(!ok)return false}
+return true}
+async function resolve(args){var q=request(args),out=[],seen={};if(!/^\d+$/.test(q.tmdbId||""))return out;await fillTitle(q);
+if(!(await siteIdentity(q)))return out;
+var pageRef=q.isTv?(c.base+"/series?id="+q.tmdbId+"&sa="+q.season+"&epi="+q.episode):(c.base+"/films?id="+q.tmdbId);
+var api=q.isTv?(c.base+"/api/series?id="+encodeURIComponent(q.tmdbId)+"&idType=tmdb&sa="+q.season+"&epi="+q.episode):(c.base+"/api/films?id="+encodeURIComponent(q.tmdbId)+"&idType=tmdb");
+var res=await get(api,pageRef,{json:true,timeout:c.timeout,attempts:3});if(!res||!res.ok)return out;var data=null;try{data=JSON.parse(res.text||"")}catch(_e){data=null}if(!data||data.error)return out;
+var title=s(q.title||data.title||data.title_fr||data.original_title||"");if(!title)return out;
+var rows=serverRows(data);
+for(var i=0;i<rows.length&&out.length<c.maxStreams&&i<c.maxPlayers;i++){var row=rows[i],streamUrl=new URL(row.url,c.base).toString();
+  var embed=await get(streamUrl,pageRef,{timeout:c.timeout,attempts:2});if(!embed||!embed.ok)continue;
+  var file=mediaUrl(embed);if(!file)continue;
+  var fileKey=file.split("?")[0];if(seen[fileKey])continue;
+  var origin="";try{origin=new URL(embed.url||streamUrl).origin}catch(_e){origin=c.base}
+  var term=await terminal(file,origin+"/");if(!term)continue;
+  var termKey=(term.url||file).split("?")[0];if(seen[termKey])continue;seen[fileKey]=1;seen[termKey]=1;
+  var lang=row.lang||"VF",label=c.brand+" ["+lang+"]";
+  var headers={"User-Agent":c.ua,"Referer":origin+"/"};
+  out.push({name:label+" "+title,title:label+" "+title,url:term.url,quality:quality(term.text),language:lang,headers:headers,provider:"corsflix",isDirect:true})}
+return out}
+try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"corsflix",resolve:resolve}}catch(_e){}
+})(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
+'''
+
+
+def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> str:
+    cfg = dict(options or {})
+    payload = {
+        "site": str(cfg.get("site") or "https://watch.corsflix.net").rstrip("/"),
+        "base": str(cfg.get("base") or "https://frembed.cv").rstrip("/"),
+        "ua": str(
+            cfg.get("user_agent")
+            or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+        ),
+        "brand": str(cfg.get("brand") or "Corsflix"),
+        "maxPlayers": int(cfg.get("max_players") or 8),
+        "maxStreams": int(cfg.get("max_streams") or 3),
+        "timeout": int(cfg.get("timeout_ms") or 9000),
+    }
+    wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+    return replace_managed_fix(
+        text,
+        MANAGED_FIX_ID,
+        wrapper,
+        data={
+            "runtime": payload,
+            "sitePage": "/movies/{tmdb}?streaming=true | /tv/{tmdb}?streaming=true",
+            "source": "Corsflix listed French source -> Frembed current domain",
+            "filmsApi": "/api/films?id={tmdb}&idType=tmdb",
+            "seriesApi": "/api/series?id={tmdb}&idType=tmdb&sa={season}&epi={episode}",
+            "player": "Uqload packed JWPlayer -> signed HLS",
+            "terminal": "2xx + EXTM3U",
+            "fixtureHardcodes": False,
+            "runtimeResolverRegistration": True,
+        },
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit("patch module only")

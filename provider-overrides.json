@@ -11663,7 +11663,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_CORSFLIX_RUNTIME_V1: TMDB page title/source-list identity on watch.corsflix.net, then listed French source (Frembed) current frembed.cv API and verified #EXTM3U HLS."
       ],
       "official_hub": null,
       "official_site": "https://watch.corsflix.net",
@@ -11671,96 +11672,17 @@
         "document_request_contract_mining_v1"
       ],
       "provider_lego_options": {
-        "scripts/provider_patches/source_owned_named_reader_runtime_v1.py": {
-          "alias_search": false,
-          "base_url": "https://corsflix.gd",
-          "blocked_hosts": [
-            "api.themoviedb.org",
-            "arm.haglund.dev",
-            "bing.com",
-            "cloudflareinsights.com",
-            "connect.facebook.net",
-            "doubleclick.net",
-            "duckduckgo.com",
-            "fstream.top",
-            "github.com",
-            "google-analytics.com",
-            "google.co.in",
-            "google.com",
-            "googlesyndication.com",
-            "googletagmanager.com",
-            "graphql.anilist.co",
-            "gstatic.com",
-            "html.duckduckgo.com",
-            "kitsu.io",
-            "lodash.com",
-            "npms.io",
-            "openjsf.org",
-            "raw.githubusercontent.com",
-            "static.cloudflareinsights.com",
-            "support.google.com",
-            "underscorejs.org",
-            "v3-cinemeta.strem.io",
-            "www.bing.com",
-            "www.google.co.in",
-            "www.google.com",
-            "www.gstatic.com",
-            "www.yandex.com",
-            "yandex.com"
-          ],
-          "blocked_path_patterns": [
-            "/beacon.min.js",
-            "/cdn-cgi/rum",
-            "/gtag/js",
-            "/troll/"
-          ],
-          "census_status": "CHAIN REACHED",
-          "direct_paths": [],
-          "document_request_mining": true,
-          "endpoint_origins": [
-            "https://corsflix.gd",
-            "https://watch.corsflix.net"
-          ],
-          "experiment_failure_class": "chain_terminal_gap",
-          "experiment_generation": 1,
-          "experiment_variant": 3,
-          "max_depth": 4,
-          "max_embeds": 24,
-          "max_pages": 20,
-          "max_reader_attempts": 24,
-          "max_reader_route_visits": 12,
-          "max_recipe_passes": 3,
-          "negative_memory_matches": 3,
-          "new_strategy_id": "document_request_contract_mining_v1",
-          "provider": "corsflix",
-          "provider_name": "🎬 CorsFlix",
-          "repair_focus": "lane:anime,movie,tv",
-          "runtime_response_salvage": false,
-          "scripted_request_mining": true,
-          "search_paths": [
-            "/tv?s={query}",
-            "/search?q={query}",
-            "/tv/search?q={query}",
-            "/{mediaType}/search?q={query}",
-            "/movies/{tmdbId}-{slug}",
-            "/{mediaType}?s={query}"
-          ],
-          "session_bootstrap": false,
-          "source_reader_origins": [
-            "https://watch.corsflix.net",
-            "https://corsflix.gd"
-          ],
-          "timeout_ms": 9000,
-          "types": [
-            "anime",
-            "movie",
-            "tv"
-          ],
-          "user_agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+        "scripts/provider_patches/corsflix_runtime_v1.py": {
+          "site": "https://watch.corsflix.net",
+          "base": "https://frembed.cv",
+          "brand": "Corsflix",
+          "max_players": 8,
+          "max_streams": 3,
+          "timeout_ms": 9000
         }
       },
       "provider_lego_scripts": [
-        "scripts/provider_patches/source_owned_named_reader_runtime_v1.py"
+        "scripts/provider_patches/corsflix_runtime_v1.py"
       ],
       "published_types": [
         "movie",
