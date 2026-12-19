@@ -183,7 +183,7 @@ async function evaluate(cdp, sessionId, expression, awaitPromise = false) {
 
 function isChallengeText(value) {
   const low = String(value || "").toLowerCase();
-  return /just a moment|attention required|checking your browser|verify you are human|enable javascript and cookies|cf-chl|challenge-platform|ddos-guard/.test(low);
+  return /just a moment|un instant(?:…|\.{3})|one moment|attention required|checking your browser|verify you are human|v[eé]rifiez que vous [eê]tes humain|v[eé]rification de s[eé]curit[eé]|enable javascript and cookies|cf-chl|cf_chl_opt|cf-challenge|cf-turnstile|cf-browser-verification|challenge-platform|ddos-guard/.test(low);
 }
 
 async function browserFetch(request) {
@@ -249,7 +249,8 @@ async function browserFetch(request) {
       const html = String(finalDoc.html);
       const head = html.slice(0, 4000);
       const stillChallenge = isChallengeText(finalDoc.title)
-        || /just a moment|verify you are human|enable javascript and cookies|checking your browser|cf-chl-|attention required/i.test(head);
+        || isChallengeText(head)
+        || /just a moment|un instant(?:…|\.{3})|verify you are human|enable javascript and cookies|checking your browser|cf-chl-|attention required/i.test(head);
       if (!stillChallenge && html.length > 500) {
         return {
           ok: true, status: 200, url: String(finalDoc.href || url),

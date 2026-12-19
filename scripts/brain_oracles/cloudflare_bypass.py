@@ -25,14 +25,38 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_HELPER = ROOT / "scripts/brain_oracles/cloudflare_browser_fetch.mjs"
 CHALLENGE_MARKERS = (
     "just a moment",
+    "un instant",
+    "one moment",
     "cf-chl",
+    "cf_chl_opt",
+    "cf-browser-verification",
+    "cf-turnstile",
     "challenge-platform",
     "__cf_chl",
     "attention required",
     "enable javascript and cookies",
     "checking your browser",
     "verify you are human",
+    "vérifiez que vous êtes humain",
+    "vérification de sécurité",
+    "vérification de votre navigateur",
+    "patientez",
     "ddos-guard",
+)
+STRONG_CHALLENGE_MARKERS = (
+    "just a moment",
+    "un instant…",
+    "un instant...",
+    "cf-chl",
+    "cf_chl_opt",
+    "cf-browser-verification",
+    "cf-turnstile",
+    "challenge-platform",
+    "__cf_chl",
+    "verify you are human",
+    "vérifiez que vous êtes humain",
+    "vérification de sécurité",
+    "vérification de votre navigateur",
 )
 
 
@@ -44,7 +68,7 @@ def is_cloudflare_challenge(response: dict[str, Any] | None) -> bool:
     status = int(response.get("status") or 0)
     body = str(response.get("body") or "").lower()[:16000]
     if any(marker in body for marker in CHALLENGE_MARKERS):
-        if status in {0, 403, 429, 503} or "just a moment" in body or "cf-chl" in body:
+        if status in {0, 403, 429, 503} or any(marker in body for marker in STRONG_CHALLENGE_MARKERS):
             return True
     if status in {403, 429, 503}:
         server = str(response.get("server") or "").lower()

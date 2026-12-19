@@ -36,6 +36,8 @@ def main() -> int:
     assert mode == "headless" and env["NIAKVIO_CF_HEADLESS"] == "1", (command, env, mode)
 
     assert is_cloudflare_challenge(challenge_response("https://example.test"))
+    assert is_cloudflare_challenge({"ok": True, "status": 200, "body": "<title>Un instant…</title><p>Vérification de votre navigateur</p>", "cfMitigated": False})
+    assert not is_cloudflare_challenge({"ok": True, "status": 200, "body": "<title>French Anime</title><p>Un instant de lecture</p>", "cfMitigated": False})
     assert is_cloudflare_challenge({"status": 503, "body": "", "server": "cloudflare"})
     assert is_cloudflare_challenge({"status": 200, "body": "", "cfMitigated": True})
     assert not is_cloudflare_challenge({"status": 200, "body": "ok", "server": "nginx"})
