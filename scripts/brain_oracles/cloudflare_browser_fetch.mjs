@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Minimal persistent Chromium/CDP fetch transport for Cloudflare challenge pages.
 // Reads one JSON request per stdin line and writes one JSON response per line.
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createInterface } from "node:readline";
 import { mkdtempSync, readdirSync, statSync, existsSync, rmSync } from "node:fs";
 import net from "node:net";
@@ -314,6 +314,17 @@ async function clickTurnstile(cdp, sessionId, attempt = 0) {
   }
   if (!rect || typeof rect.x !== "number" || typeof rect.y !== "number") return false;
   if (rect.inner && rect.jsChecked === true) return rect;
+  if (rect.inner && String(rect.nodeName || "").toUpperCase() === "INPUT" && process.env.NIAKVIO_CF_XDOTOOL !== "0") {
+    try {
+      const geom = await evaluate(cdp, sessionId, "({sx:window.screenX||0,sy:window.screenY||0,ow:window.outerWidth||0,iw:window.innerWidth||0,oh:window.outerHeight||0,ih:window.innerHeight||0})");
+      if (geom && typeof geom === "object") {
+        const offsetX = Number(geom.sx || 0) + Math.max(0, (Number(geom.ow || 0) - Number(geom.iw || 0)) / 2);
+        const offsetY = Number(geom.sy || 0) + Math.max(0, Number(geom.oh || 0) - Number(geom.ih || 0));
+        const click = spawnSync("xdotool", ["mousemove", "--sync", String(Math.round(offsetX + rect.x)), String(Math.round(offsetY + rect.y)), "click", "1"], { timeout: 8000 });
+        if (click && click.status === 0) return { ...rect, method: "xdotool", screenX: Math.round(offsetX + rect.x), screenY: Math.round(offsetY + rect.y) };
+      }
+    } catch {}
+  }
   try {
     await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: rect.x, y: rect.y }, sessionId, 5000);
     await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: rect.x, y: rect.y, button: "left", buttons: 1, clickCount: 1 }, sessionId, 5000);

@@ -25,11 +25,11 @@ jobs:
       - name: Ensure Xvfb for visible Chrome
         shell: bash
         run: |
-          if ! command -v xvfb-run >/dev/null 2>&1; then
+          if ! command -v xvfb-run >/dev/null 2>&1 || ! command -v xdotool >/dev/null 2>&1; then
             sudo apt-get update -qq
-            sudo apt-get install -y -qq xvfb
+            sudo apt-get install -y -qq xvfb xdotool
           fi
-          echo "xvfb-run=$(command -v xvfb-run)"
+          echo "xvfb-run=$(command -v xvfb-run) xdotool=$(command -v xdotool)"
       - name: Probe french-anime search and reader page structure
         shell: bash
         env:
