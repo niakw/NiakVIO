@@ -262,7 +262,7 @@ class CloudflareBypassFetcher:
         }
         for key in (
             "error", "challengeTitle", "challengeText", "challengeFrames", "challengeClicks",
-            "challengeClickRect", "challengeScreenshot",
+            "challengeClickRect", "challengeClickStates", "challengeScreenshot",
             "challengeNavigator", "challengeTurnstile", "challengeResources",
             "challengeShadowFrames", "challengeStage",
         ):

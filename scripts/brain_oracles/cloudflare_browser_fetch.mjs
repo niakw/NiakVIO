@@ -255,6 +255,13 @@ async function clickTurnstile(cdp, sessionId, attempt = 0) {
       const node = inner || frameNode;
       let jsChecked = null;
       let objectId = "";
+      let nodeHtml = "";
+      if (inner && inner.nodeId) {
+        try {
+          const outer = await cdp.send("DOM.getOuterHTML", { nodeId: inner.nodeId }, sessionId, 5000);
+          nodeHtml = String(outer && outer.outerHTML || "").slice(0, 400);
+        } catch {}
+      }
       if (inner && inner.backendNodeId) {
         try {
           const resolved = await cdp.send("DOM.resolveNode", { backendNodeId: inner.backendNodeId }, sessionId, 8000);
@@ -280,7 +287,7 @@ async function clickTurnstile(cdp, sessionId, attempt = 0) {
         const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
         const width = right - left, height = bottom - top;
         if (width >= 2 && height >= 2) {
-          rect = { x: inner ? left + Math.min(14, width / 2) : left + Math.min(22, width / 2), y: inner ? top + height / 2 : top + height / 2, width, height, inner: !!inner, nodeName: String(node.nodeName || ""), jsChecked, attempt };
+          rect = { x: inner ? left + Math.min(14, width / 2) : left + Math.min(22, width / 2), y: inner ? top + height / 2 : top + height / 2, width, height, inner: !!inner, nodeName: String(node.nodeName || ""), jsChecked, attempt, nodeHtml };
         }
       }
     }
@@ -340,6 +347,7 @@ async function browserFetch(request) {
   let lastClickAt = 0;
   let clickCount = 0;
   let lastClickRect = null;
+  let clickStates = [];
   while (Date.now() - started < waitMs) {
     let info = null;
     try {
@@ -353,7 +361,7 @@ async function browserFetch(request) {
     if (pageChallenge && pageReady && clickCount < 4 && Date.now() - started >= 2500 && Date.now() - lastClickAt >= 4500) {
       lastClickAt = Date.now();
       const clicked = await clickTurnstile(cdp, sessionId, clickCount);
-      if (clicked) { clickCount += 1; lastClickRect = clicked; }
+      if (clicked) { clickCount += 1; lastClickRect = clicked; clickStates.push(clicked); }
     }
     if (pageReady && !pageChallenge) {
       try {
@@ -422,6 +430,7 @@ async function browserFetch(request) {
           challengeFrames: debug && typeof debug === "object" ? debug.frames || [] : [],
           challengeClicks: clickCount,
           challengeClickRect: lastClickRect,
+          challengeClickStates: clickStates.slice(0, 4),
           challengeScreenshot: screenshot,
           challengeNavigator: debug && typeof debug === "object" ? debug.navigator || null : null,
           challengeTurnstile: debug && typeof debug === "object" ? debug.turnstile || "" : "",
