@@ -36,7 +36,7 @@ return{tmdbId:id,isTv:isTv,season:season,episode:episode,title:title}}
 async function fillTitle(q){if(q.title)return;
 try{var cache=g.__nuvioTmdbMetadataCacheV1;if(cache&&typeof cache==="object"){var row=cache["tv:"+q.tmdbId]||cache["movie:"+q.tmdbId];if(row&&row.metadata){q.title=s(row.metadata.title||row.metadata.name||row.metadata.original_title||row.metadata.original_name);return}}}catch(_e){}
 try{var getter=g.__nuvioCoreGetTmdbDataV1;if(typeof getter==="function"){var res=await getter({tmdbId:q.tmdbId,mediaType:q.isTv?"tv":"movie",tmdbNamespace:q.isTv?"tv":"movie",season:q.season,episode:q.episode});if(res&&res.metadata)q.title=s(res.metadata.title||res.metadata.name||res.metadata.original_title||res.metadata.original_name)}}catch(_e){}}
-function fill(tpl,q){return s(tpl).replace(/\{tmdbId\}|\{id\}/g,encodeURIComponent(q.tmdbId)).replace(/\{mediaType\}|\{type\}/g,q.isTv?"tv":"movie").replace(/\{season\}/g,String(q.season)).replace(/\{episode\}/g,String(q.episode)).replace(/\{imdbId\}/g,"")}
+function fill(tpl,q,query){var out=s(tpl).replace(/\{tmdbId\}|\{id\}/g,encodeURIComponent(q.tmdbId)).replace(/\{mediaType\}|\{type\}/g,q.isTv?"tv":"movie").replace(/\{season\}/g,String(q.season)).replace(/\{episode\}/g,String(q.episode)).replace(/\{imdbId\}/g,"");if(query!=null)out=out.replace(/\{(?:query|search|q)\}/g,encodeURIComponent(s(query)));return out}
 function H(ref,extra){var h={"User-Agent":c.ua,"Accept":"text/html,application/xhtml+xml,application/json,*/*","Accept-Language":"fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7","Referer":ref||c.siteBase+"/"};if(extra&&typeof extra==="object")for(var k in extra)if(extra[k]!=null)h[k]=String(extra[k]);return h}
 async function get(url,ref,opt){opt=opt||{};var ctrl=null,tid=null;try{if(typeof AbortController!=="undefined"){ctrl=new AbortController();tid=setTimeout(function(){try{ctrl.abort()}catch(_e){}},opt.timeout||c.timeout)}
 var r=await g.fetch(url,{method:opt.method||"GET",redirect:"follow",headers:H(ref,opt.headers),signal:ctrl?ctrl.signal:undefined});var text=await r.text();var ct="";try{ct=(r.headers&&typeof r.headers.get==="function"&&(r.headers.get("content-type")||""))||""}catch(_e){}return{ok:!!r.ok,status:Number(r.status)||0,url:s(r.url)||url,text:text||"",ct:s(ct).toLowerCase()}}catch(_e){return null}finally{if(tid)clearTimeout(tid)}}
@@ -60,6 +60,9 @@ function seeds(text,base){var out=[],full=s(text)+"\n"+unpack(s(text)),m,re=/<(?
 while((m=re.exec(full))!==null){var tag=m[0],a=/(?:src|data-src)\s*=\s*["']([^"']+)["']/i.exec(tag);if(a){var u=clean(a[1],base);if(u)out.push(u)}var api=/\bdata-api\s*=\s*["']([^"']+)["']/i.exec(tag);if(api){var au=clean(api[1],base);if(au)out.push(au)}}
 var loc=/(?:window\.)?location(?:\.href)?\s*=\s*["']([^"']+)["']|location\.replace\(\s*["']([^"']+)["']/gi;while((m=loc.exec(full))!==null){var lu=clean(m[1]||m[2],base);if(lu)out.push(lu)}
 var jm=jsonMedia(text,base);out=out.concat(jm.media,jm.urls);out=out.concat(scanMedia(text,base));return uniq(out).filter(function(u){return /^https?:\/\//i.test(u)}).slice(0,16)}
+function queryVariants(t){var out=[],raw=s(t),base=raw.split(":")[0].trim();if(base&&base!==raw)out.push(base);if(raw&&out.indexOf(raw)<0)out.push(raw);return out}
+function searchLinks(text,base){var out=[],origin="";try{origin=new URL(base).hostname}catch(_e){}var re=/<a\b([^>]*)>([\s\S]{0,240}?)<\/a>/gi,m;while((m=re.exec(s(text)))!==null){var hm=/href\s*=\s*["']([^"']+)["']/i.exec(m[1]);if(!hm)continue;var u=clean(hm[1],base);if(!u)continue;var z;try{z=new URL(u)}catch(_e){continue}if(z.hostname!==origin)continue;var path=z.pathname.toLowerCase();if(path==="/"||/\/(?:category|tag|genre|search|wp-|feed|contact|dmca|privacy|about|author|page)\//.test(path))continue;if(/[?&](?:s|q)=/i.test(z.search))continue;var t=s(m[2]).replace(/<[^>]*>/g," ").replace(/&[^;]+;/g," ");out.push({url:u,text:t})}return out.slice(0,80)}
+function playerLinks(text,base){var out=[],origin="";try{origin=new URL(base).hostname}catch(_e){}var re=/<a\b([^>]*)>([\s\S]{0,240}?)<\/a>/gi,m;while((m=re.exec(s(text)))!==null){var hm=/href\s*=\s*["']([^"']+)["']/i.exec(m[1]);if(!hm)continue;var u=clean(hm[1],base);if(!u)continue;var z;try{z=new URL(u)}catch(_e){continue}if(z.hostname===origin)continue;if(/(?:\/e\/|\/embed|embed-|\/player|\/watch|\/stream|\/video|\/shell\.php|getvid|sibnet|uqload|upstream|vudeo|vvide|filemoon|streamtape|vidmoly|sendvid|mixdrop|mp4upload|dood|okru|vidsrc|multiembed|[?&](?:data|file|url|v)=)/i.test(u))out.push(u)}return uniq(out).slice(0,48)}
 async function terminal(url,ref){var isHls=/\.m3u8(?:[?#]|$)/i.test(url),opt={timeout:c.timeout};if(!isHls)opt.headers={Range:"bytes=0-2047"};
 var r=await get(url,ref,opt);if(!r||!r.ok)return null;var head=s(r.text).slice(0,64);if(/^#EXTM3U/i.test(head))return{url:r.url||url,kind:"hls",text:r.text,referer:ref};
 if(/^video\//i.test(r.ct)||/mpegurl/i.test(r.ct)||/ftyp/i.test(r.text.slice(0,64))||(mediaCandidate(url)&&/\.(?:mp4|webm)(?:[?#]|$)/i.test(url)))return{url:r.url||url,kind:"mp4",text:r.text||"",referer:ref};return null}
@@ -81,16 +84,36 @@ while(queue.length&&hops<12&&queue[0].depth<=maxDepth){var item=queue.shift(),ke
 }
 return null}
 async function resolve(args){var q=request(args),out=[],seen={};if(!/^\d+$/.test(q.tmdbId||""))return out;await fillTitle(q);if(c.requireTitle&&!q.title)return out;
-var tpl=q.isTv?(c.tvPageTemplate||c.pageTemplate):c.pageTemplate,pageUrl=clean(fill(tpl,q),c.siteBase);if(!pageUrl)return out;
-var page=await get(pageUrl,c.siteBase+"/",{timeout:c.timeout});if(!page||!page.ok)return out;
-if(q.title&&norm(page.text||"").indexOf(norm(q.title))<0)return out;
-var templates=Array.isArray(c.sourceTemplates)?c.sourceTemplates:[],cands=[],i;
-for(i=0;i<templates.length;i++){var row=templates[i],tplText=typeof row==="string"?row:(row&&(row.template||row.url))||"";if(!tplText)continue;var built=fill(tplText,q);if(!/^https?:\/\//i.test(built))built=c.siteBase+"/"+s(built).replace(/^\//,"");cands.push(built)}
-cands=uniq(cands).slice(0,Math.max(1,Number(c.maxSources)||12));
-for(i=0;i<cands.length&&out.length<c.maxStreams;i++){var candidate=cands[i];if(seen[candidate])continue;seen[candidate]=1;
+var page=null,pageUrl="",i,vi,variants;
+async function identityOk(text){var n=norm(text||""),tn=norm(q.title);if(!tn)return true;if(n.indexOf(tn)>=0)return true;var list=queryVariants(q.title);for(var x=0;x<list.length;x++){var vn=norm(list[x]);if(vn.length>=6&&vn.split(" ").length>=2&&n.indexOf(vn)>=0)return true}return false}
+var searchTpl=s(c.searchTemplate||"");
+if(searchTpl&&q.title){variants=queryVariants(q.title);
+for(vi=0;vi<variants.length&&!page;vi++){var query=variants[vi],su=clean(fill(searchTpl,q,query),c.siteBase+"/");if(!su)continue;
+ var sp=await get(su,c.siteBase+"/",{timeout:c.timeout});if(!sp||!sp.ok)continue;
+ var links=searchLinks(sp.text||"",sp.url||su),best=null,bestScore=0;
+ for(i=0;i<links.length;i++){var link=links[i],an=norm(link.text),sl=norm(link.url.replace(/^https?:\/\/[^/]+/,"").replace(/[-_\/]+/g," ")),cand=norm(query),score=0;
+  if(cand&&(an.indexOf(cand)>=0||sl.indexOf(cand)>=0))score=100+cand.length;
+  else{var tks=cand.split(" ").filter(function(t){return t.length>=3});if(tks.length>=2){var hay=an+" "+sl,hit=0;for(var ti=0;ti<tks.length;ti++)if(hay.indexOf(tks[ti])>=0)hit++;var ratio=hit/tks.length;if(ratio>=0.8)score=Math.floor(50+ratio*10+hit)}}
+  if(score>bestScore){bestScore=score;best=link}}
+ if(!best||bestScore<50)continue;
+ var cp=await get(best.url,sp.url||su,{timeout:c.timeout});if(!cp||!cp.ok)continue;
+ if(!(await identityOk(cp.text||"")))continue;
+ page={ok:true,status:cp.status,url:cp.url||best.url,text:cp.text||"",ct:cp.ct};pageUrl=best.url}
+}
+if(!page){var tpl=q.isTv?(c.tvPageTemplate||c.pageTemplate):c.pageTemplate,url=clean(fill(tpl,q),c.siteBase);if(!url)return out;
+ var direct=await get(url,c.siteBase+"/",{timeout:c.timeout});if(!direct||!direct.ok)return out;
+ if(q.title&&norm(direct.text||"").indexOf(norm(q.title))<0)return out;
+ page=direct;pageUrl=url}
+var entries=[],i2;
+if(c.dynamicSources!==false){var dyn=playerLinks(page.text||"",pageUrl);for(i2=0;i2<dyn.length;i2++){var host="";try{host=new URL(dyn[i2]).hostname.replace(/^www\./,"")}catch(_e){}entries.push({url:dyn[i2],label:host||"Auto",language:"Auto"})}}
+var templates=Array.isArray(c.sourceTemplates)?c.sourceTemplates:[];
+for(i2=0;i2<templates.length;i2++){var row=templates[i2],tplText=typeof row==="string"?row:(row&&(row.template||row.url))||"";if(!tplText)continue;var built=fill(tplText,q);if(!/^https?:\/\//i.test(built))built=c.siteBase+"/"+s(built).replace(/^\//,"");entries.push({url:built,label:s(row&&typeof row==="object"&&(row.label||row.name)||"Auto"),language:s(row&&typeof row==="object"&&row.language)||"Auto"})}
+var cands=[];for(i2=0;i2<entries.length;i2++){var en=entries[i2];if(!en.url||seen["cand:"+en.url])continue;seen["cand:"+en.url]=1;cands.push(en)}
+cands=cands.slice(0,Math.max(1,Number(c.maxSources)||12));
+for(i=0;i<cands.length&&out.length<c.maxStreams;i++){var entry=cands[i],candidate=entry.url;
  var media=await probe(candidate,pageUrl);if(!media)continue;var key=(media.url||"").split("?")[0];if(seen["media:"+key])continue;seen["media:"+key]=1;
- var row=templates[i],label=s(row&&typeof row==="object"&&(row.label||row.name)||"Auto"),lang=s(row&&typeof row==="object"&&row.language)||"Auto",title=c.name+" ["+label+"] "+q.title;
- out.push({name:title,title:title,url:media.url,quality:quality(media.text),language:lang,headers:{"User-Agent":c.ua,"Referer":media.referer||pageUrl},provider:c.provider,isDirect:true})}
+ var title=c.name+" ["+(entry.label||"Auto")+"] "+q.title;
+ out.push({name:title,title:title,url:media.url,quality:quality(media.text),language:entry.language||"Auto",headers:{"User-Agent":c.ua,"Referer":media.referer||pageUrl},provider:c.provider,isDirect:true})}
 return out}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:c.provider,resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
@@ -135,6 +158,8 @@ def apply(text: str, options: dict[str, Any] | None = None, context: dict[str, A
         "provider": provider,
         "name": str(raw.get("name") or raw.get("brand") or provider).strip() or provider,
         "siteBase": site_base,
+        "searchTemplate": str(raw.get("searchTemplate") or raw.get("search_template") or "").strip(),
+        "dynamicSources": bool(raw.get("dynamicSources", raw.get("dynamic_sources", True))),
         "pageTemplate": str(raw.get("pageTemplate") or raw.get("page_template") or "/movies/{tmdbId}?streaming=true").strip(),
         "tvPageTemplate": str(raw.get("tvPageTemplate") or raw.get("tv_page_template") or "/tv/{tmdbId}?streaming=true").strip(),
         "sourceTemplates": templates,

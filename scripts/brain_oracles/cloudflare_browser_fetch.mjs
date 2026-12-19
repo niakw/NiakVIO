@@ -252,6 +252,18 @@ async function clickTurnstile(cdp, sessionId) {
     if (frameNode) {
       const inner = findClickableNode(frameNode);
       const node = inner || frameNode;
+      if (inner && inner.backendNodeId) {
+        try {
+          const resolved = await cdp.send("DOM.resolveNode", { backendNodeId: inner.backendNodeId }, sessionId, 8000);
+          const objectId = resolved && resolved.object && resolved.object.objectId;
+          if (objectId) {
+            await cdp.send("Runtime.callFunctionOn", {
+              objectId, functionDeclaration: "function(){this.click();return true}",
+              returnByValue: true, userGesture: true,
+            }, sessionId, 8000);
+          }
+        } catch {}
+      }
       const target = node.backendNodeId ? { backendNodeId: node.backendNodeId } : { nodeId: node.nodeId };
       const model = await cdp.send("DOM.getBoxModel", target, sessionId, 8000);
       const quad = model && model.model && model.model.border;

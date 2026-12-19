@@ -128,6 +128,24 @@ def _route_supported(route: str) -> bool:
     return bool(placeholders & {"tmdbId", "id"}) and placeholders <= ALLOWED_PLACEHOLDERS
 
 
+def search_template_for(patch: dict[str, Any]) -> str:
+    if not isinstance(patch, dict):
+        return ""
+    routes: list[str] = []
+    for key in ("learned_routes", "candidate_learned_routes"):
+        values = patch.get(key)
+        if isinstance(values, list):
+            routes.extend(str(item).strip() for item in values if str(item or "").strip())
+    for route in routes:
+        if not route.startswith("/") and not route.startswith(("http://", "https://")):
+            continue
+        if ".." in route or "//" in route.replace("://", "", 1):
+            continue
+        if any(token in route for token in ("{query}", "{search}", "{q}", "{title}")):
+            return route
+    return ""
+
+
 def page_templates_for(patch: dict[str, Any], published_types: list[Any]) -> tuple[str, str]:
     movie_default = "/movies/{tmdbId}?streaming=true"
     tv_default = "/tv/{tmdbId}?streaming=true"
@@ -173,6 +191,8 @@ def _discovery_summary(report: dict[str, Any]) -> dict[str, Any]:
             "mediaType": str((row.get("fixture") or {}).get("mediaType") or ""),
             "pageStatus": int(row.get("pageStatus") or 0),
             "pageIdentityVerified": bool(row.get("pageIdentityVerified")),
+            "searchTried": bool(row.get("searchTried")),
+            "searchUsed": bool(row.get("searchUsed")),
             "discoveredSources": int(row.get("discoveredSources") or 0),
             "testedSources": int(row.get("testedSources") or 0),
             "workingSources": int(row.get("workingSources") or 0),
@@ -203,6 +223,7 @@ def build_discovery_options(
     page_template: str,
     tv_page_template: str,
     timeout: int = 5,
+    search_template: str = "",
 ) -> dict[str, Any] | None:
     suggested = report.get("suggestedLego") if isinstance(report.get("suggestedLego"), dict) else {}
     raw_options = suggested.get("options") if isinstance(suggested.get("options"), dict) else {}
@@ -227,7 +248,11 @@ def build_discovery_options(
         "maxDepth": 2,
         "timeoutMs": max(3000, min(15000, int(timeout) * 1000)),
         "requireTitle": True,
+        "dynamicSources": True,
     }
+    search = str(raw_options.get("searchTemplate") or raw_options.get("search_template") or search_template or "").strip()
+    if search:
+        options["searchTemplate"] = search
     # Reuse the Lego's own validation before touching override DATA.
     apply_discovery_lego("", options, {"provider_id": cid(provider)})
     return options
@@ -262,6 +287,7 @@ def discover_provider_proposal(
     if not fixtures:
         return {**base, "status": "no_fixtures"}
     page_template, tv_page_template = page_templates_for(patch, list(patch.get("published_types") or []))
+    search_template = search_template_for(patch)
     bypass: CloudflareBypassFetcher | None = None
     if fetcher_factory is not None:
         created = fetcher_factory()
@@ -277,17 +303,17 @@ def discover_provider_proposal(
         close = bypass.close
     report: dict[str, Any] = {}
     try:
-        report = discovery_fn(
-            provider,
-            site_base,
-            fixtures,
-            page_template=page_template,
-            tv_page_template=tv_page_template,
-            max_sources=max_sources,
-            max_probes=max_probes,
-            timeout=timeout,
-            fetcher=fetcher,
-        )
+        discovery_kwargs: dict[str, Any] = {
+            "page_template": page_template,
+            "tv_page_template": tv_page_template,
+            "max_sources": max_sources,
+            "max_probes": max_probes,
+            "timeout": timeout,
+            "fetcher": fetcher,
+        }
+        if search_template:
+            discovery_kwargs["search_template"] = search_template
+        report = discovery_fn(provider, site_base, fixtures, **discovery_kwargs)
     except Exception as error:  # discovery failure must not abort Brain
         return {**base, "status": "error", "error": f"{type(error).__name__}:{str(error)[:160]}", "siteBase": site_base}
     finally:
@@ -306,6 +332,7 @@ def discover_provider_proposal(
             "siteBase": site_base,
             "pageTemplate": page_template,
             "tvPageTemplate": tv_page_template,
+            "searchTemplate": search_template,
             "discovery": summary,
         }
     try:
@@ -317,6 +344,7 @@ def discover_provider_proposal(
             page_template=page_template,
             tv_page_template=tv_page_template,
             timeout=timeout,
+            search_template=search_template,
         )
     except Exception as error:
         return {
@@ -334,6 +362,7 @@ def discover_provider_proposal(
         "siteBase": site_base,
         "pageTemplate": page_template,
         "tvPageTemplate": tv_page_template,
+        "searchTemplate": search_template,
         "options": options,
         "discovery": summary,
     }

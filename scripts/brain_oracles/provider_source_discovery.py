@@ -85,6 +85,16 @@ SOURCE_HINT = re.compile(
     r"directstream|multiembed|vidsrc|iframe|/e/|api/",
     re.I,
 )
+PLAYER_LINK_HINT = re.compile(
+    r"/e/|/embed|embed-|/player|/watch|/stream|/video|/shell\.php|getvid|sibnet|uqload|"
+    r"upstream|vudeo|vvide|filemoon|streamtape|vidmoly|sendvid|mixdrop|mp4upload|"
+    r"dood|okru|vidsrc|multiembed|[?&](?:data|file|url|v)=",
+    re.I,
+)
+SEARCH_NAV_SKIP = re.compile(
+    r"^/(?:$|category/|tag/|genre/|search/|wp-|feed|contact|dmca|privacy|about|author/|page/)",
+    re.I,
+)
 SKIP_SUFFIXES = (
     ".js", ".css", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico",
     ".woff", ".woff2", ".ttf", ".eot", ".map", ".mp4?", ".zip",
@@ -416,6 +426,99 @@ def _unpack_dean_edwards(text: str, limit: int = 8) -> str:
     return "\n".join(out)
 
 
+def _title_candidates(fixture: dict[str, Any]) -> list[str]:
+    out: list[str] = []
+    values = [fixture.get("title")]
+    aliases = fixture.get("aliases")
+    if isinstance(aliases, list):
+        values.extend(aliases)
+    elif isinstance(aliases, str):
+        values.append(aliases)
+    for value in values:
+        normalized = normalize(value)
+        if len(normalized) >= 3 and normalized not in out:
+            out.append(normalized)
+    return out
+
+
+def _identity_matches(page_html: str, fixture: dict[str, Any]) -> bool:
+    haystack = normalize(page_html)
+    if not haystack:
+        return False
+    return any(candidate in haystack for candidate in _title_candidates(fixture))
+
+
+def _search_query_variants(fixture: dict[str, Any]) -> list[str]:
+    out: list[str] = []
+    values: list[str] = []
+    aliases = fixture.get("aliases")
+    if isinstance(aliases, list):
+        values.extend(str(item) for item in aliases)
+    elif isinstance(aliases, str):
+        values.append(aliases)
+    title = str(fixture.get("title") or "").strip()
+    if title:
+        values.append(title.split(":", 1)[0].strip())
+        values.append(title)
+    for value in sorted(values, key=len):
+        cleaned = value.strip()
+        if len(cleaned) >= 2 and cleaned not in out:
+            out.append(cleaned)
+    return out
+
+
+def _fill_search_template(template: str, query: str, fixture: dict[str, Any]) -> str:
+    value = str(template or "").strip()
+    for token in ("{query}", "{search}", "{q}", "{title}"):
+        value = value.replace(token, urllib.parse.quote_plus(query))
+    return _fill_template(value, fixture)
+
+
+def _search_result_links(search_html: str, search_url: str) -> list[dict[str, Any]]:
+    origin = urllib.parse.urlsplit(search_url).netloc.lower()
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for match in re.finditer(r"<a\b([^>]*)>([\s\S]{0,300}?)</a>", search_html, re.I):
+        attrs, inner = match.group(1), match.group(2)
+        href = re.search(r"\bhref\s*=\s*[\"']([^\"']+)[\"']", attrs, re.I)
+        if not href:
+            continue
+        url = _clean_url(href.group(1), search_url)
+        if not url:
+            continue
+        parsed = urllib.parse.urlsplit(url)
+        if parsed.netloc.lower() != origin or SEARCH_NAV_SKIP.search(parsed.path.lower()):
+            continue
+        if "?" in url and re.search(r"[?&](?:s|q)=", url, re.I):
+            continue
+        if url in seen:
+            continue
+        seen.add(url)
+        text = html.unescape(re.sub(r"<[^>]*>", " ", inner))
+        slug = urllib.parse.unquote(parsed.path).replace("-", " ")
+        out.append({"url": url, "text": text, "slug": slug})
+    return out
+
+
+def _score_search_link(link: dict[str, Any], candidates: list[str]) -> int:
+    anchor = normalize(link.get("text"))
+    slug = normalize(link.get("slug"))
+    best = 0
+    for candidate in candidates:
+        if candidate in anchor or candidate in slug:
+            best = max(best, 100 + len(candidate))
+            continue
+        tokens = [token for token in candidate.split() if len(token) >= 3]
+        if len(tokens) < 2:
+            continue
+        haystack = anchor + " " + slug
+        matched = sum(1 for token in tokens if token in haystack)
+        ratio = matched / len(tokens)
+        if ratio >= 0.8:
+            best = max(best, int(50 + ratio * 10 + matched))
+    return best
+
+
 def extract_html_sources(page_html: str, page_url: str) -> tuple[list[str], list[str], str]:
     """Return (source URLs, same-origin script URLs, inline script text)."""
     sources: list[str] = []
@@ -430,6 +533,21 @@ def extract_html_sources(page_html: str, page_url: str) -> tuple[list[str], list
                 url = _clean_url(value.group(1), page_url)
                 if url and _looks_like_embed_candidate(url):
                     sources.append(url)
+    for match in re.finditer(r"<a\b([^>]*)>([\s\S]{0,300}?)</a>", page_html, re.I):
+        attrs = match.group(1)
+        for attr in ("href", "data-url", "data-src", "data-video", "data-embed", "data-player"):
+            value = re.search(r"\b" + attr + r"\s*=\s*[\"']([^\"']+)[\"']", attrs, re.I)
+            if not value:
+                continue
+            url = _clean_url(value.group(1), page_url)
+            if not url or url in sources:
+                continue
+            parsed = urllib.parse.urlsplit(url)
+            if parsed.netloc.lower() == origin:
+                continue
+            target = parsed.path + "?" + parsed.query
+            if PLAYER_LINK_HINT.search(target) or PLAYER_LINK_HINT.search(parsed.hostname or ""):
+                sources.append(url)
     for match in re.finditer(r"<script\b([^>]*)>([\s\S]*?)</script>", page_html, re.I):
         attrs, body = match.group(1), match.group(2)
         src = re.search(r"\bsrc\s*=\s*[\"']([^\"']+)[\"']", attrs, re.I)
@@ -706,6 +824,7 @@ def discover_provider_sources(
     *,
     page_template: str = "/movies/{tmdbId}?streaming=true",
     tv_page_template: str = "/tv/{tmdbId}?streaming=true",
+    search_template: str = "",
     max_sources: int = MAX_SOURCES,
     max_probes: int = MAX_PROBES,
     timeout: int = TIMEOUT,
@@ -742,7 +861,41 @@ def discover_provider_sources(
         page_response = fetcher(page_url, {"Referer": site_base + "/"})
         page_ok = bool(page_response.get("ok"))
         page_html = str(page_response.get("body") or "")
-        identity_ok = page_ok and (not title or normalize(title) in normalize(page_html))
+        identity_ok = page_ok and (not title or _identity_matches(page_html, fixture))
+        search_used = False
+        search_tried = False
+        if not identity_ok and search_template and title:
+            candidates = _title_candidates(fixture)
+            queries = _search_query_variants(fixture)[:2]
+            result_urls: list[str] = []
+            for query in queries:
+                search_url = site_base + _fill_search_template(search_template, query, fixture)
+                search_tried = True
+                search_response = fetcher(search_url, {"Referer": site_base + "/"})
+                if not search_response.get("ok"):
+                    continue
+                scored: list[tuple[int, str]] = []
+                for link in _search_result_links(str(search_response.get("body") or ""), str(search_response.get("url") or search_url)):
+                    score = _score_search_link(link, candidates)
+                    if score > 0:
+                        scored.append((score, link["url"]))
+                scored.sort(key=lambda row: (-row[0], row[1]))
+                for _score, url in scored[:3]:
+                    if url not in result_urls:
+                        result_urls.append(url)
+                if result_urls:
+                    break
+            for candidate_url in result_urls[:2]:
+                candidate_response = fetcher(candidate_url, {"Referer": site_base + "/"})
+                candidate_html = str(candidate_response.get("body") or "")
+                if candidate_response.get("ok") and _identity_matches(candidate_html, fixture):
+                    page_url = candidate_url
+                    page_response = candidate_response
+                    page_ok = True
+                    page_html = candidate_html
+                    identity_ok = True
+                    search_used = True
+                    break
         report: dict[str, Any] = {
             "fixture": {
                 "tmdbId": str(fixture["tmdbId"]),
@@ -753,6 +906,8 @@ def discover_provider_sources(
             },
             "pageStatus": int(page_response.get("status") or 0),
             "pageIdentityVerified": bool(identity_ok),
+            "searchTried": bool(search_tried),
+            "searchUsed": bool(search_used),
             "discoveredSources": 0,
             "testedSources": 0,
             "workingSources": 0,
@@ -866,19 +1021,23 @@ def discover_provider_sources(
     ]
     failed_sources.sort(key=lambda row: (row["host"], row["template"]))
     recommended = [row["template"] for row in working_sources[:8]]
+    suggested_options: dict[str, Any] = {
+        "provider": str(provider_id),
+        "name": str(provider_id).replace("-", " ").title(),
+        "siteBase": site_base,
+        "pageTemplate": page_template,
+        "tvPageTemplate": tv_page_template,
+        "sourceTemplates": recommended[:4],
+        "maxSources": max(4, min(12, len(recommended) or 4)),
+        "maxStreams": 3,
+        "dynamicSources": True,
+        "timeoutMs": max(3000, min(15000, timeout * 1000)),
+    }
+    if search_template:
+        suggested_options["searchTemplate"] = search_template
     suggested_lego = {
         "script": "scripts/provider_patches/embed_source_discovery_runtime_v1.py",
-        "options": {
-            "provider": str(provider_id),
-            "name": str(provider_id).replace("-", " ").title(),
-            "siteBase": site_base,
-            "pageTemplate": page_template,
-            "tvPageTemplate": tv_page_template,
-            "sourceTemplates": recommended[:4],
-            "maxSources": max(4, min(12, len(recommended) or 4)),
-            "maxStreams": 3,
-            "timeoutMs": max(3000, min(15000, timeout * 1000)),
-        },
+        "options": suggested_options,
     }
     return {
         "schemaVersion": 1,
@@ -888,6 +1047,7 @@ def discover_provider_sources(
         "siteBase": site_base,
         "pageTemplate": page_template,
         "tvPageTemplate": tv_page_template,
+        "searchTemplate": search_template,
         "fixtures": fixture_reports,
         "discoveredSourceCount": total_discovered,
         "testedSourceCount": total_tested,
@@ -911,6 +1071,7 @@ def main() -> int:
                         help="JSON array of {tmdbId, mediaType, title, season?, episode?, imdbId?}")
     parser.add_argument("--page-template", default="/movies/{tmdbId}?streaming=true")
     parser.add_argument("--tv-page-template", default="/tv/{tmdbId}?streaming=true")
+    parser.add_argument("--search-template", default="")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-sources", type=int, default=MAX_SOURCES)
     parser.add_argument("--max-probes", type=int, default=MAX_PROBES)
@@ -923,6 +1084,7 @@ def main() -> int:
         fixtures,
         page_template=args.page_template,
         tv_page_template=args.tv_page_template,
+        search_template=args.search_template,
         max_sources=args.max_sources,
         max_probes=args.max_probes,
         timeout=args.timeout,
