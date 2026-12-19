@@ -108,7 +108,12 @@ with tempfile.TemporaryDirectory() as directory:
     urls = [row["url"] for row in calls]
     assert len(rows) == 1 and rows[0]["url"] == "https://cdn.example/stream.m3u8", rows
     assert payload["state"]["seedCalls"] == 1 and payload["state"]["tokenCalls"] == 1, payload["state"]
-    assert payload["state"]["apiGo"] >= 1, payload["state"]
+    # The dead default player must not consume the whole fetch budget: the
+    # SRV_MAP alternative is tried immediately after the first /api/go, before
+    # any duplicate form submission.
+    assert payload["state"]["apiGo"] == 1, payload["state"]
+    good_index = next(i for i, row in enumerate(calls) if row["url"] == "https://embed.example/e/movie/1")
+    assert sum(1 for row in calls[:good_index] if "/api/go" in row["url"]) == 1, calls
     assert any("home-v1?to=%2Fwatch%2Fmovie%2F1" in u for u in urls), urls
     assert any(u.startswith("https://flix.example/__handoff?hv=abc&to=") for u in urls), urls
     assert any("api/go?t=movie&id=1&x=dead&bd=%2Fx.jpg" in u for u in urls), urls
