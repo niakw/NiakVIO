@@ -65,6 +65,48 @@ jobs:
           print('SERVICE_SUMMARY ' + json.dumps(summary, ensure_ascii=False)[:800])
           PY
           docker logs cfbypass 2>&1 | tail -n 60 || true
+      - name: Test cfsolve-python clearance
+        shell: bash
+        run: |
+          set +e
+          python -m pip install --quiet cfsolve-python
+          python - <<'PY'
+          import asyncio, json, re
+          from pathlib import Path
+          out = {'stage': 'import'}
+          try:
+              from cfsolve import Browser, Profile
+              url = 'https://ww1.french-anime.com/?s=Hell+Mode'
+              async def attempt(name):
+                  browser = Browser.impersonate(name)
+                  clearance = await asyncio.wait_for(browser.clear(url), 120)
+                  html = clearance.page.html or ''
+                  title = re.search(r'<title[^>]*>([\s\S]*?)</title>', html, re.I)
+                  return {
+                      'profile': name,
+                      'pageUrl': clearance.page.url,
+                      'status': clearance.page.status,
+                      'bytes': len(html),
+                      'title': title.group(1).strip()[:160] if title else '',
+                      'challenge': ('just a moment' in html.lower()) or ('un instant' in html.lower()),
+                      'animeLinkCount': html.count('/animes-vf/') + html.count('/animes-vostfr/') + html.count('/exclue/'),
+                      'cookies': sorted(clearance.cookie_dict().keys()),
+                      'head': html[:300],
+                  }
+              async def main():
+                  last = None
+                  for profile in (Profile.CHROME_149_LINUX, Profile.SAFARI_26_IOS):
+                      try:
+                          return await attempt(profile)
+                      except Exception as exc:
+                          last = {'profile': str(profile), 'error': type(exc).__name__ + ':' + str(exc)[:300]}
+                  return {'error': 'all_profiles_failed', 'last': last}
+              out = asyncio.run(main())
+          except Exception as exc:
+              out = {'error': type(exc).__name__ + ':' + str(exc)[:500]}
+          Path('automation/french-anime-cfsolve.json').write_text(json.dumps(out, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+          print('CFSOLVE_RESULT ' + json.dumps(out, ensure_ascii=False)[:1200])
+          PY
       - name: Ensure Xvfb for visible Chrome
         shell: bash
         run: |
@@ -219,3 +261,4 @@ jobs:
             automation/french-anime-probe.json
             automation/french-anime-probe.png
             automation/french-anime-service.json
+            automation/french-anime-cfsolve.json
