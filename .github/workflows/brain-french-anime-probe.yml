@@ -29,6 +29,9 @@ jobs:
           sudo apt-get install -y -qq cmake clang libclang-dev
           git clone --depth 1 https://github.com/chris124567/cfsolve.git /tmp/cfsolve-src
           git -C /tmp/cfsolve-src log -1 --format='CFSOLVE_SRC %h %cI %s'
+          git clone --depth 1 https://github.com/iqbalmh18/cfsolve-python.git /tmp/cfsolve-python
+          cp -r /tmp/cfsolve-python/profiles/chrome-149-linux* /tmp/cfsolve-src/profiles/
+          ls -la /tmp/cfsolve-src/profiles/ /tmp/cfsolve-src/profiles/chrome-149-linux | head -40
           cat > /tmp/cfsolve-src/examples/probe.rs <<'RS'
           use cfsolve::{Browser, Options};
 
@@ -55,37 +58,48 @@ jobs:
         shell: bash
         run: |
           set +e
-          start=$(date +%s)
-          timeout 180 /tmp/cfsolve-src/target/release/examples/probe \
-            /tmp/cfsolve-src/profiles/safari-26-ios.json \
-            'https://ww1.french-anime.com/?s=Hell+Mode' \
-            > automation/cfsolve-run.out 2> automation/cfsolve-run.log
-          rc=$?
-          end=$(date +%s)
-          echo "CFSOLVE_RUN rc=$rc elapsed=$((end-start))"
-          cat automation/cfsolve-run.out
-          tail -n 40 automation/cfsolve-run.log
+          for profile in chrome-149-linux safari-26-ios; do
+            echo "=== PROFILE $profile"
+            start=$(date +%s)
+            timeout 150 /tmp/cfsolve-src/target/release/examples/probe \
+              "/tmp/cfsolve-src/profiles/${profile}.json" \
+              'https://ww1.french-anime.com/?s=Hell+Mode' \
+              > "automation/cfsolve-${profile}.out" 2> "automation/cfsolve-${profile}.log"
+            rc=$?
+            end=$(date +%s)
+            echo "CFSOLVE_RUN profile=$profile rc=$rc elapsed=$((end-start))"
+            cat "automation/cfsolve-${profile}.out"
+            tail -n 20 "automation/cfsolve-${profile}.log"
+            if [ -f /tmp/cleared.html ]; then
+              cp /tmp/cleared.html "automation/french-anime-cfsolve-${profile}.html"
+              rm -f /tmp/cleared.html
+            fi
+          done
           python3 - <<'PYEOF'
           import json, re
           from pathlib import Path
-          html_path = Path('/tmp/cleared.html')
-          html = html_path.read_text(encoding='utf-8', errors='replace') if html_path.exists() else ''
-          title = re.search(r'<title[^>]*>([\s\S]*?)</title>', html, re.I)
-          out = Path('automation/cfsolve-run.out').read_text(encoding='utf-8', errors='replace') if Path('automation/cfsolve-run.out').exists() else ''
-          summary = {
-              'stdout': out[:500],
-              'pageBytes': len(html),
-              'title': title.group(1).strip()[:160] if title else '',
-              'challenge': ('just a moment' in html.lower()) or ('un instant' in html.lower()),
-              'animeLinkCount': html.count('/animes-vf/') + html.count('/animes-vostfr/') + html.count('/exclue/'),
-              'readerLinks': sorted(set(re.findall(r'https?://(?:www\.)?(?:vvide0|uqload|upstream|vudeo|getvid|sibnet)[^\s"\'<>]+', html)))[:10],
-              'animeLinks': sorted(set(re.findall(r'https?://ww1\.french-anime\.com/(?:animes-vf|animes-vostfr|exclue)/[^\s"\'<>]+', html)))[:10],
-              'head': html[:400],
-          }
-          if html:
-              Path('automation/french-anime-cfsolve.html').write_text(html, encoding='utf-8')
-          Path('automation/french-anime-cfsolve.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-          print('CFSOLVE_SUMMARY ' + json.dumps(summary, ensure_ascii=False)[:1800])
+          profiles = {}
+          for profile in ('chrome-149-linux', 'safari-26-ios'):
+              html_path = Path(f'automation/french-anime-cfsolve-{profile}.html')
+              html = html_path.read_text(encoding='utf-8', errors='replace') if html_path.exists() else ''
+              title = re.search(r'<title[^>]*>([\s\S]*?)</title>', html, re.I)
+              out_path = Path(f'automation/cfsolve-{profile}.out')
+              log_path = Path(f'automation/cfsolve-{profile}.log')
+              out = out_path.read_text(encoding='utf-8', errors='replace') if out_path.exists() else ''
+              log = log_path.read_text(encoding='utf-8', errors='replace') if log_path.exists() else ''
+              profiles[profile] = {
+                  'stdout': out[:500],
+                  'logTail': log[-800:],
+                  'pageBytes': len(html),
+                  'title': title.group(1).strip()[:160] if title else '',
+                  'challenge': ('just a moment' in html.lower()) or ('un instant' in html.lower()),
+                  'animeLinkCount': html.count('/animes-vf/') + html.count('/animes-vostfr/') + html.count('/exclue/'),
+                  'readerLinks': sorted(set(re.findall(r'https?://(?:www\.)?(?:vvide0|uqload|upstream|vudeo|getvid|sibnet)[^\s"\'<>]+', html)))[:10],
+                  'animeLinks': sorted(set(re.findall(r'https?://ww1\.french-anime\.com/(?:animes-vf|animes-vostfr|exclue)/[^\s"\'<>]+', html)))[:10],
+                  'head': html[:400],
+              }
+          Path('automation/french-anime-cfsolve.json').write_text(json.dumps(profiles, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+          print('CFSOLVE_SUMMARY ' + json.dumps(profiles, ensure_ascii=False)[:2500])
           PYEOF
       - name: Ensure Xvfb for visible Chrome
         shell: bash
@@ -241,6 +255,9 @@ jobs:
             automation/french-anime-probe.png
             automation/french-anime-service.json
             automation/french-anime-cfsolve.json
-            automation/french-anime-cfsolve.html
-            automation/cfsolve-run.out
-            automation/cfsolve-run.log
+            automation/french-anime-cfsolve-chrome-149-linux.html
+            automation/french-anime-cfsolve-safari-26-ios.html
+            automation/cfsolve-chrome-149-linux.out
+            automation/cfsolve-chrome-149-linux.log
+            automation/cfsolve-safari-26-ios.out
+            automation/cfsolve-safari-26-ios.log
