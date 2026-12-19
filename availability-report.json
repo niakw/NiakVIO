@@ -1,17 +1,17 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-19T15:44:00.128962+00:00",
+  "generated_at": "2026-12-19T15:49:39.547162+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 71,
   "status_counts": {
-    "healthy": 8,
+    "healthy": 9,
     "reachable": 0,
     "blocked": 21,
     "degraded": 2,
     "no_streams": 34,
-    "provider_unreachable": 1,
+    "provider_unreachable": 2,
     "runtime_error": 0,
-    "unavailable": 5,
+    "unavailable": 3,
     "excluded": 0
   },
   "policy": {
@@ -1504,7 +1504,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "strm1.uqload.vc"
       ],
@@ -1513,14 +1513,14 @@
       ],
       "host_health": {
         "strm1.uqload.vc": {
-          "last_checked_at": "2026-12-19T15:44:00.128962+00:00",
+          "last_checked_at": "2026-12-19T15:49:39.547162+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 551,
+          "latency_ms": 625,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 1,
+          "consecutive_successes": 2,
           "consecutive_blocked": 0
         }
       },
@@ -3900,7 +3900,7 @@
     },
     {
       "id": "rivestream-ru",
-      "status": "unavailable",
+      "status": "provider_unreachable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -4695,17 +4695,21 @@
     },
     {
       "id": "webflix",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "pro1.goliath.website"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "cdn80.zen-blk.store": {
-          "last_checked_at": "2026-12-19T15:33:43.084633+00:00",
+          "last_checked_at": "2026-12-19T15:49:39.547162+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -4716,7 +4720,7 @@
           "consecutive_blocked": 0
         },
         "cdn81.zen-cdn.store": {
-          "last_checked_at": "2026-12-19T15:33:43.084633+00:00",
+          "last_checked_at": "2026-12-19T15:49:39.547162+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -4727,7 +4731,7 @@
           "consecutive_blocked": 0
         },
         "cdn99.zen-200.store": {
-          "last_checked_at": "2026-12-19T15:33:43.084633+00:00",
+          "last_checked_at": "2026-12-19T15:49:39.547162+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -4738,14 +4742,14 @@
           "consecutive_blocked": 0
         },
         "pro1.goliath.website": {
-          "last_checked_at": "2026-12-19T15:33:43.084633+00:00",
+          "last_checked_at": "2026-12-19T15:49:39.547162+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 206,
           "latency_ms": 218,
           "kind": "mp4",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 8,
+          "consecutive_successes": 9,
           "consecutive_blocked": 0
         }
       },
@@ -4895,7 +4899,7 @@
     },
     {
       "id": "youtitou",
-      "status": "unavailable",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
