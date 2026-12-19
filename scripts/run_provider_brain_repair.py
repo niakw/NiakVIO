@@ -40,6 +40,7 @@ from recover_brain_positive_program_memory import recover as recover_positive_pr
 from import_external_brain_llm_guidance import is_executed_negative_experiment
 from brain_causal_followup import player_response_followup, sanitize_followup_metadata
 from brain_network_memory import _strict_integer_telemetry
+from brain_source_discovery_repair import run_batch_source_discovery, synthetic_accepted_row
 STATUS = ROOT / "automation" / "provider-census-status.json"
 DEFAULT_OUTPUT = ROOT / "automation" / "provider-brain-repair-latest.json"
 DEFAULT_WORK = ROOT / "automation" / ".provider-brain-repair-work"
@@ -69,6 +70,14 @@ def write(path: Path, value: Any) -> None:
 
 def cid(value: object) -> str:
     return str(value or "").strip().casefold().replace("_", "-")
+
+
+def _env_int(name: str, default: int, low: int, high: int) -> int:
+    try:
+        value = int(str(os.environ.get(name) or default).strip())
+    except (TypeError, ValueError):
+        value = int(default)
+    return max(low, min(high, value))
 
 
 # Exact-child replay: permit one new source-executed causal player child,
@@ -3163,6 +3172,102 @@ def main() -> int:
                 output = batch_root / "output"
                 targets_file = batch_root / "targets.json"
                 batch_root.mkdir(parents=True, exist_ok=True)
+                original_batch = list(batch)
+                source_discovery_report: dict[str, Any] = {
+                    "acceptedProviders": [], "rolledBackProviders": [], "proposals": [],
+                }
+                discovery_accepted: set[str] = set()
+                discovery_rows: list[dict[str, Any]] = []
+                if str(os.environ.get("NIAKVIO_BRAIN_SOURCE_DISCOVERY", "1")).strip().casefold() not in {"0", "false", "off", "no"}:
+                    try:
+                        source_discovery_report = run_batch_source_discovery(
+                            original_batch,
+                            batch_root / "discovery",
+                            max_providers=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_PROVIDERS", 8, 1, 96),
+                            budget_seconds=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_BUDGET", 100, 10, 1200),
+                            max_sources=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_SOURCES", 6, 1, 24),
+                            max_probes=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_PROBES", 8, 1, 32),
+                            timeout=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_TIMEOUT", 5, 2, 30),
+                            max_browser_fetches=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_BROWSER_FETCHES", 4, 0, 24),
+                            health_timeout=_env_int("NIAKVIO_BRAIN_SOURCE_DISCOVERY_HEALTH_TIMEOUT", 180, 30, 600),
+                            materialize_fn=materialize,
+                        )
+                    except Exception as error:
+                        source_discovery_report = {
+                            "acceptedProviders": [], "rolledBackProviders": [], "proposals": [],
+                            "error": f"{type(error).__name__}:{str(error)[:160]}",
+                        }
+                    discovery_accepted = {
+                        cid(provider)
+                        for provider in source_discovery_report.get("acceptedProviders") or []
+                        if cid(provider)
+                    }
+                    discovery_rolled_back = [
+                        cid(provider)
+                        for provider in source_discovery_report.get("rolledBackProviders") or []
+                        if cid(provider)
+                    ]
+                    print(
+                        "FIELD_PROVIDER_BRAIN_SOURCE_DISCOVERY_BATCH "
+                        f"wave={wave} batch={batch_index} "
+                        f"accepted={','.join(sorted(discovery_accepted)) or 'none'} "
+                        f"rolled_back={','.join(sorted(discovery_rolled_back)) or 'none'} "
+                        f"error={str(source_discovery_report.get('error') or 'none')} "
+                        "authority=false",
+                        flush=True,
+                    )
+                    proposal_map = {
+                        cid(row.get("provider")): row
+                        for row in source_discovery_report.get("proposals") or []
+                        if isinstance(row, dict) and cid(row.get("provider"))
+                    }
+                    for provider in sorted(discovery_accepted):
+                        discovery_rows.append(synthetic_accepted_row(provider, proposal_map.get(provider) or {}))
+                    if discovery_accepted:
+                        processed_providers.update(discovery_accepted)
+                        fixed_this_wave.update(discovery_accepted)
+                        batch = [provider for provider in original_batch if provider not in discovery_accepted]
+                        if not batch:
+                            accepted_this_wave.extend(discovery_rows)
+                            batch_reports.append({
+                                "batch": batch_index,
+                                "groupId": batch_plan.get("groupId"),
+                                "repairScope": batch_plan.get("repairScope"),
+                                "capabilityStrategy": batch_plan.get("capabilityStrategy"),
+                                "familyGroups": batch_plan.get("familyGroups") or [],
+                                "providerCount": len(original_batch),
+                                "providers": original_batch,
+                                "healthConcurrency": health_concurrency_for_batch(requested_health_concurrency, len(original_batch)),
+                                "acceptedCount": len(discovery_rows),
+                                "causalProgressObserved": True,
+                                "causalProgressCount": len(discovery_rows),
+                                "accepted": discovery_rows,
+                                "fixedInLab": sorted(discovery_accepted),
+                                "sourceDiscoveryAccepted": sorted(discovery_accepted),
+                                "sourceDiscoveryReport": {
+                                    "attemptedProviders": source_discovery_report.get("attemptedProviders") or [],
+                                    "preparedProviders": source_discovery_report.get("preparedProviders") or [],
+                                    "acceptedProviders": sorted(discovery_accepted),
+                                    "rolledBackProviders": discovery_rolled_back,
+                                    "healthOk": source_discovery_report.get("healthOk"),
+                                    "error": source_discovery_report.get("error"),
+                                },
+                                "harnessDifferentialProviders": [],
+                                "deferredToLearning": [],
+                                "proofValidationOnly": [],
+                                "nonExecutableLearningHandoff": [],
+                                "genericLearningHandoff": [],
+                                "unexecutableLlmHandoff": [],
+                                "advisorRotationPending": [],
+                                "evolvedStrategyRotationPending": [],
+                                "evolvedStrategyExecutedCounts": {},
+                                "crossWaveExplorationCarryoverApplied": [],
+                                "crossWaveExplorationCarryoverCaptured": [],
+                                "crossWaveExplorationCarryoverScheduled": [],
+                                "advisorRemainingFingerprintCounts": {},
+                                "brain": {},
+                            })
+                            continue
                 write(targets_file, {"targets": [{"id": provider} for provider in batch]})
 
                 run(sys.executable, "scripts/stage_published.py", "--stage", str(stage), "--include-file", str(targets_file))
@@ -3259,7 +3364,7 @@ def main() -> int:
                 ) if causal_progress_observed else 0
                 health = load(output / "health-results.json", {})
                 accepted = accepted_rows(repair_report)
-                fixed = fixed_providers(health)
+                fixed = fixed_providers(health) | discovery_accepted
                 brain_summary = sanitized_brain(repair_report)
                 failed_script_followups.update(
                     executed_nonprogress_script_followups(brain_summary)
@@ -3413,6 +3518,7 @@ def main() -> int:
                     )
 
                 accepted_this_wave.extend(accepted)
+                accepted_this_wave.extend(discovery_rows)
                 fixed_this_wave.update(fixed)
                 deferred_this_wave.update(deferred)
                 advisor_rotation_this_wave.update(advisor_rotation_pending)
@@ -3422,13 +3528,24 @@ def main() -> int:
                     "repairScope": batch_plan.get("repairScope"),
                     "capabilityStrategy": batch_plan.get("capabilityStrategy"),
                     "familyGroups": batch_plan.get("familyGroups") or [],
-                    "providerCount": len(batch),
-                    "providers": batch,
+                    "providerCount": len(original_batch),
+                    "providers": original_batch,
                     "healthConcurrency": batch_concurrency,
-                    "acceptedCount": len(accepted),
+                    "acceptedCount": len(accepted) + len(discovery_rows),
                     "causalProgressObserved": causal_progress_observed,
-                    "causalProgressCount": causal_progress_count,
-                    "accepted": accepted,
+                    "causalProgressCount": causal_progress_count + len(discovery_rows),
+                    "accepted": accepted + discovery_rows,
+                    "sourceDiscoveryAccepted": sorted(discovery_accepted),
+                    "sourceDiscoveryReport": {
+                        "attemptedProviders": source_discovery_report.get("attemptedProviders") or [],
+                        "preparedProviders": source_discovery_report.get("preparedProviders") or [],
+                        "acceptedProviders": sorted(discovery_accepted),
+                        "rolledBackProviders": [
+                            cid(provider) for provider in source_discovery_report.get("rolledBackProviders") or [] if cid(provider)
+                        ],
+                        "healthOk": source_discovery_report.get("healthOk"),
+                        "error": source_discovery_report.get("error"),
+                    },
                     "fixedInLab": sorted(fixed),
                     "harnessDifferentialProviders": sorted(harness_differential),
                     "deferredToLearning": sorted(deferred),
@@ -3453,6 +3570,12 @@ def main() -> int:
                 })
 
             compiled_this_wave, compile_failures_this_wave = persist_accepted_programs(accepted_this_wave)
+            compiled_this_wave = set(compiled_this_wave) | {
+                cid(row.get("provider")) for row in accepted_this_wave
+                if isinstance(row, dict)
+                and row.get("source") == "brain-source-discovery"
+                and cid(row.get("provider"))
+            }
             all_compiled_programs.update(compiled_this_wave)
             all_program_compile_failures.update(compile_failures_this_wave)
             accepted_program_providers = {

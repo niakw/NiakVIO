@@ -1,0 +1,269 @@
+#!/usr/bin/env node
+// Minimal persistent Chromium/CDP fetch transport for Cloudflare challenge pages.
+// Reads one JSON request per stdin line and writes one JSON response per line.
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import { mkdtempSync, readdirSync, statSync, existsSync, rmSync } from "node:fs";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+
+const DEFAULT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function findChromium() {
+  for (const value of [process.env.CHROMIUM_PATH, process.env.CHROME_PATH]) {
+    if (value && existsSync(value)) return value;
+  }
+  const roots = [
+    path.join(os.homedir(), ".cache", "ms-playwright"),
+    path.join(process.env.LOCALAPPDATA || "", "ms-playwright"),
+  ].filter(Boolean);
+  for (const root of roots) {
+    if (!existsSync(root)) continue;
+    const names = readdirSync(root).sort().reverse();
+    for (const name of names) {
+      if (!name.startsWith("chromium")) continue;
+      for (const rel of [
+        ["chrome-linux64", "chrome"],
+        ["chrome-linux", "chrome"],
+        ["chrome-linux", "headless_shell"],
+        ["chrome-win", "chrome.exe"],
+        ["chrome-win64", "chrome.exe"],
+      ]) {
+        const candidate = path.join(root, name, ...rel);
+        if (existsSync(candidate)) {
+          try { if (statSync(candidate).isFile()) return candidate; } catch {}
+        }
+      }
+    }
+  }
+  for (const candidate of ["/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable"]) {
+    if (existsSync(candidate)) return candidate;
+  }
+  return "";
+}
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const port = server.address().port;
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+class CDP {
+  constructor(ws) {
+    this.ws = ws;
+    this.nextId = 0;
+    this.pending = new Map();
+    ws.addEventListener("message", (event) => {
+      let msg;
+      try { msg = JSON.parse(String(event.data)); } catch { return; }
+      if (!msg || msg.id == null) return;
+      const entry = this.pending.get(msg.id);
+      if (!entry) return;
+      this.pending.delete(msg.id);
+      clearTimeout(entry.timer);
+      if (msg.error) entry.reject(new Error(String(msg.error.message || JSON.stringify(msg.error))));
+      else entry.resolve(msg.result || {});
+    });
+    ws.addEventListener("close", () => {
+      for (const entry of this.pending.values()) {
+        clearTimeout(entry.timer);
+        entry.reject(new Error("cdp_closed"));
+      }
+      this.pending.clear();
+    });
+  }
+  send(method, params = {}, sessionId = undefined, timeoutMs = 15000) {
+    return new Promise((resolve, reject) => {
+      const id = ++this.nextId;
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error("cdp_timeout:" + method));
+      }, timeoutMs);
+      this.pending.set(id, { resolve, reject, timer });
+      const payload = { id, method, params };
+      if (sessionId) payload.sessionId = sessionId;
+      try { this.ws.send(JSON.stringify(payload)); }
+      catch (error) { clearTimeout(timer); this.pending.delete(id); reject(error); }
+    });
+  }
+}
+
+let state = null;
+let chain = Promise.resolve();
+
+async function ensureBrowser() {
+  if (state) return state;
+  const chromium = findChromium();
+  if (!chromium) throw new Error("chromium_not_found");
+  const port = await freePort();
+  const userDataDir = mkdtempSync(path.join(os.tmpdir(), "niakvio-cf-"));
+  const args = [
+    "--headless=new", "--no-sandbox", "--disable-setuid-sandbox", "--disable-gpu",
+    "--disable-dev-shm-usage", "--no-first-run", "--no-default-browser-check",
+    "--disable-blink-features=AutomationControlled", "--disable-background-networking",
+    "--disable-component-update", "--disable-sync", "--metrics-recording-only",
+    "--mute-audio", "--hide-scrollbars", "--window-size=1280,900",
+    "--lang=fr-FR,fr,en-US,en", `--user-agent=${DEFAULT_UA}`,
+    `--remote-debugging-port=${port}`, `--user-data-dir=${userDataDir}`,
+    "about:blank",
+  ];
+  const proc = spawn(chromium, args, { stdio: "ignore", detached: false });
+  let wsUrl = "";
+  const started = Date.now();
+  while (Date.now() - started < 12000) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(1000) });
+      if (response.ok) {
+        const payload = await response.json();
+        wsUrl = String(payload.webSocketDebuggerUrl || "");
+        if (wsUrl) break;
+      }
+    } catch {}
+    await sleep(250);
+  }
+  if (!wsUrl) {
+    try { proc.kill("SIGKILL"); } catch {}
+    try { rmSync(userDataDir, { recursive: true, force: true }); } catch {}
+    throw new Error("chromium_cdp_unavailable");
+  }
+  const ws = new WebSocket(wsUrl);
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("cdp_connect_timeout")), 8000);
+    ws.addEventListener("open", () => { clearTimeout(timer); resolve(); }, { once: true });
+    ws.addEventListener("error", () => { clearTimeout(timer); reject(new Error("cdp_connect_error")); }, { once: true });
+  });
+  const cdp = new CDP(ws);
+  const target = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const attached = await cdp.send("Target.attachToTarget", { targetId: target.targetId, flatten: true });
+  const sessionId = attached.sessionId;
+  await cdp.send("Page.enable", {}, sessionId);
+  await cdp.send("Runtime.enable", {}, sessionId);
+  await cdp.send("Network.enable", {}, sessionId);
+  await cdp.send("Emulation.setUserAgentOverride", {
+    userAgent: DEFAULT_UA,
+    acceptLanguage: "fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+    platform: "Win32",
+  }, sessionId);
+  await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: "Object.defineProperty(navigator,'webdriver',{get:()=>undefined});" +
+      "Object.defineProperty(navigator,'languages',{get:()=>['fr-FR','fr','en-US','en']});" +
+      "Object.defineProperty(navigator,'plugins',{get:()=>[1,2,3,4,5]});",
+  }, sessionId);
+  state = { proc, userDataDir, ws, cdp, sessionId };
+  return state;
+}
+
+async function evaluate(cdp, sessionId, expression, awaitPromise = false) {
+  const result = await cdp.send("Runtime.evaluate", {
+    expression, returnByValue: true, awaitPromise, userGesture: true,
+  }, sessionId, 20000);
+  if (result && result.exceptionDetails) {
+    throw new Error(String(result.exceptionDetails.text || "js_exception"));
+  }
+  return result && result.result ? result.result.value : undefined;
+}
+
+function isChallengeText(value) {
+  const low = String(value || "").toLowerCase();
+  return /just a moment|attention required|checking your browser|verify you are human|enable javascript and cookies|cf-chl|challenge-platform|ddos-guard|please wait/.test(low);
+}
+
+async function browserFetch(request) {
+  const url = String(request.url || "");
+  const headers = request.headers && typeof request.headers === "object" ? request.headers : {};
+  const waitMs = Math.max(2000, Math.min(Number(request.waitMs) || 12000, 25000));
+  const context = await ensureBrowser();
+  const { cdp, sessionId } = context;
+  const extra = {};
+  for (const [key, value] of Object.entries(headers)) {
+    const name = String(key);
+    if (!value || ["user-agent", "host", "content-length"].includes(name.toLowerCase())) continue;
+    extra[name] = String(value);
+  }
+  try { await cdp.send("Network.setExtraHTTPHeaders", { headers: extra }, sessionId); } catch {}
+  const started = Date.now();
+  try { await cdp.send("Page.navigate", { url }, sessionId, 15000); } catch {}
+  const fetchExpression = `(async function(){
+    try {
+      const r = await fetch(${JSON.stringify(url)}, { method: "GET", credentials: "include", cache: "no-store", headers: ${JSON.stringify(extra)} });
+      const ct = r.headers.get("content-type") || "";
+      let text = "";
+      try { text = await r.text(); } catch (e) {}
+      return { ok: r.ok, status: r.status, url: r.url || ${JSON.stringify(url)}, contentType: ct, text: text };
+    } catch (e) { return { error: String(e && e.message || e) }; }
+  })()`;
+  let lastResponse = null;
+  while (Date.now() - started < waitMs) {
+    let info = null;
+    try {
+      info = await evaluate(cdp, sessionId,
+        "({title:document.title||'',href:location.href||'',ready:document.readyState||'',text:document.body?String(document.body.innerText||'').slice(0,1500):''})");
+    } catch {}
+    const title = String(info && info.title || "");
+    const bodyText = String(info && info.text || "");
+    const pageReady = !info || info.ready === "complete";
+    const pageChallenge = isChallengeText(title) || isChallengeText(bodyText);
+    if (pageReady && !pageChallenge) {
+      try {
+        const result = await evaluate(cdp, sessionId, fetchExpression, true);
+        if (result && typeof result === "object" && !result.error) {
+          const body = String(result.text || "");
+          const challengeResponse = [403, 429, 503].includes(Number(result.status))
+            || isChallengeText(body.slice(0, 4000));
+          lastResponse = {
+            ok: !!result.ok && !challengeResponse,
+            status: Number(result.status) || 0,
+            url: String(result.url || url),
+            contentType: String(result.contentType || ""),
+            body,
+            via: "browser-bypass",
+          };
+          if (!challengeResponse) return lastResponse;
+        }
+      } catch {}
+    }
+    await sleep(450);
+  }
+  if (lastResponse) return lastResponse;
+  return { ok: false, status: 0, url, contentType: "", body: "", error: "cloudflare_bypass_timeout", via: "browser-bypass" };
+}
+
+async function cleanup() {
+  if (!state) return;
+  try { state.ws.close(); } catch {}
+  try { state.proc.kill("SIGTERM"); } catch {}
+  await sleep(150);
+  try { state.proc.kill("SIGKILL"); } catch {}
+  try { rmSync(state.userDataDir, { recursive: true, force: true }); } catch {}
+  state = null;
+}
+
+const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+rl.on("line", (line) => {
+  const text = String(line || "").trim();
+  if (!text) return;
+  chain = chain.then(async () => {
+    let request;
+    try { request = JSON.parse(text); }
+    catch { process.stdout.write(JSON.stringify({ ok: false, status: 0, url: "", contentType: "", body: "", error: "invalid_request_json" }) + "\n"); return; }
+    try {
+      const result = await browserFetch(request);
+      process.stdout.write(JSON.stringify(result) + "\n");
+    } catch (error) {
+      process.stdout.write(JSON.stringify({
+        ok: false, status: 0, url: String(request.url || ""), contentType: "", body: "",
+        error: String(error && error.message || error),
+      }) + "\n");
+    }
+  });
+});
+rl.on("close", () => { chain.finally(() => cleanup().finally(() => process.exit(0))); });
+process.on("SIGTERM", () => { cleanup().finally(() => process.exit(0)); });
+process.on("SIGINT", () => { cleanup().finally(() => process.exit(0)); });

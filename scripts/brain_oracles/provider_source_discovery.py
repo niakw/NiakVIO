@@ -119,6 +119,9 @@ def fetch(url: str, headers: dict[str, str] | None = None, *, timeout: int = TIM
                 "url": str(response.geturl() or url),
                 "body": body,
                 "contentType": str(response.headers.get("Content-Type") or "").lower(),
+                "server": str(response.headers.get("Server") or "").lower(),
+                "cfRay": str(response.headers.get("cf-ray") or ""),
+                "cfMitigated": bool(response.headers.get("cf-mitigated")),
                 "truncated": len(raw) > MAX_BODY,
             }
     except urllib.error.HTTPError as error:
@@ -132,6 +135,9 @@ def fetch(url: str, headers: dict[str, str] | None = None, *, timeout: int = TIM
             "url": str(error.geturl() or url),
             "body": body,
             "contentType": str(error.headers.get("Content-Type") or "").lower() if error.headers else "",
+            "server": str(error.headers.get("Server") or "").lower() if error.headers else "",
+            "cfRay": str(error.headers.get("cf-ray") or "") if error.headers else "",
+            "cfMitigated": bool(error.headers.get("cf-mitigated")) if error.headers else False,
             "truncated": False,
         }
     except Exception as error:  # noqa: BLE001 - bounded transport diagnostics

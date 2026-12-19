@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Cloudflare challenge bypass transport for Brain discovery probes.
+
+Normal requests use urllib.  When a response looks like a Cloudflare challenge
+(403/429/503 with challenge markup or cf-mitigated), the fetcher switches to a
+persistent Chromium CDP session (Botasaurus-style browser clearance) and asks
+the browser page to fetch the target with cleared cookies.  The browser helper
+is optional: if Chromium is absent, the original bounded response is returned.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import select
+import subprocess
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+from provider_source_discovery import fetch as base_fetch
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_HELPER = ROOT / "scripts/brain_oracles/cloudflare_browser_fetch.mjs"
+CHALLENGE_MARKERS = (
+    "just a moment",
+    "cf-chl",
+    "challenge-platform",
+    "__cf_chl",
+    "attention required",
+    "enable javascript and cookies",
+    "checking your browser",
+    "verify you are human",
+    "ddos-guard",
+)
+
+
+def is_cloudflare_challenge(response: dict[str, Any] | None) -> bool:
+    if not isinstance(response, dict):
+        return False
+    if response.get("cfMitigated") is True:
+        return True
+    status = int(response.get("status") or 0)
+    body = str(response.get("body") or "").lower()[:16000]
+    if any(marker in body for marker in CHALLENGE_MARKERS):
+        if status in {0, 403, 429, 503} or "just a moment" in body or "cf-chl" in body:
+            return True
+    if status in {403, 429, 503}:
+        server = str(response.get("server") or "").lower()
+        if "cloudflare" in server or "cf-ray" in str(response.get("cfRay") or "").lower():
+            return True
+    return False
+
+
+def _is_media_binary(url: str) -> bool:
+    path = url.lower().split("?", 1)[0]
+    return path.endswith((".mp4", ".webm", ".mkv"))
+
+
+class CloudflareBypassFetcher:
+    """Bounded fetcher with browser clearance fallback for protected pages."""
+
+    def __init__(
+        self,
+        *,
+        timeout: int = 8,
+        helper: Path | str = DEFAULT_HELPER,
+        browser_enabled: bool = True,
+        max_browser_fetches: int = 12,
+        wait_ms: int = 12000,
+        base_fetcher: Callable[..., dict[str, Any]] = base_fetch,
+        browser_fetch_fn: Callable[[str, dict[str, str], int], dict[str, Any] | None] | None = None,
+    ) -> None:
+        self.timeout = max(1, int(timeout))
+        self.helper = Path(helper)
+        self.browser_enabled = bool(browser_enabled)
+        self.max_browser_fetches = max(0, int(max_browser_fetches))
+        self.wait_ms = max(2000, min(int(wait_ms), 25000))
+        self.base_fetcher = base_fetcher
+        self.browser_fetch_fn = browser_fetch_fn
+        self._process: subprocess.Popen[str] | None = None
+        self._browser_calls = 0
+        self._disabled_reason = ""
+        self.stats = {
+            "requests": 0,
+            "cloudflareDetected": 0,
+            "browserAttempts": 0,
+            "browserSuccesses": 0,
+            "browserFailures": 0,
+        }
+
+    def _browser_binary_available(self) -> bool:
+        if os.environ.get("CHROMIUM_PATH") or os.environ.get("CHROME_PATH"):
+            return True
+        roots = [
+            Path.home() / ".cache" / "ms-playwright",
+            Path(os.environ.get("LOCALAPPDATA") or "") / "ms-playwright",
+        ]
+        for root in roots:
+            try:
+                if root.is_dir() and any(root.glob("chromium*/chrome-*/chrome*")):
+                    return True
+            except OSError:
+                continue
+        return any(Path(p).is_file() for p in ("/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome"))
+
+    def _start_browser(self) -> bool:
+        if self._process is not None and self._process.poll() is None:
+            return True
+        if self._browser_fetch_fn is not None:
+            return True
+        if not self.browser_enabled or self._browser_calls >= self.max_browser_fetches:
+            return False
+        if self._disabled_reason:
+            return False
+        if not self.helper.is_file() or not self._browser_binary_available():
+            self._disabled_reason = "browser_transport_unavailable"
+            return False
+        try:
+            self._process = subprocess.Popen(
+                ["node", str(self.helper), "--serve"],
+                cwd=str(ROOT),
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+                bufsize=1,
+            )
+            return True
+        except OSError:
+            self._disabled_reason = "browser_process_unavailable"
+            self._process = None
+            return False
+
+    def _browser_fetch(self, url: str, headers: dict[str, str] | None) -> dict[str, Any] | None:
+        if self._browser_calls >= self.max_browser_fetches:
+            return None
+        if self.browser_fetch_fn is not None:
+            self._browser_calls += 1
+            try:
+                return self.browser_fetch_fn(url, dict(headers or {}), self.wait_ms)
+            except Exception:
+                return None
+        if not self._start_browser() or self._process is None or self._process.stdin is None or self._process.stdout is None:
+            return None
+        self._browser_calls += 1
+        request = {"url": url, "headers": dict(headers or {}), "waitMs": self.wait_ms}
+        try:
+            self._process.stdin.write(json.dumps(request, ensure_ascii=False) + "\n")
+            self._process.stdin.flush()
+            ready, _, _ = select.select([self._process.stdout], [], [], max(15.0, self.wait_ms / 1000.0 + 15.0))
+            if not ready:
+                self._disabled_reason = "browser_response_timeout"
+                return None
+            line = self._process.stdout.readline()
+            if not line:
+                self._disabled_reason = "browser_process_closed"
+                return None
+            result = json.loads(line)
+            return result if isinstance(result, dict) else None
+        except (OSError, ValueError, json.JSONDecodeError):
+            self._disabled_reason = "browser_transport_error"
+            return None
+
+    def fetch(self, url: str, headers: dict[str, str] | None = None) -> dict[str, Any]:
+        self.stats["requests"] += 1
+        try:
+            response = self.base_fetcher(url, headers, timeout=self.timeout)
+        except TypeError:
+            response = self.base_fetcher(url, headers)
+        except Exception:
+            response = {"ok": False, "status": 0, "url": url, "body": "", "contentType": "", "error": "fetch_error"}
+        if not self.browser_enabled or _is_media_binary(url):
+            return response
+        if not is_cloudflare_challenge(response):
+            return response
+        self.stats["cloudflareDetected"] += 1
+        self.stats["browserAttempts"] += 1
+        browser = self._browser_fetch(url, headers)
+        if not browser or not isinstance(browser, dict):
+            self.stats["browserFailures"] += 1
+            return response
+        status = int(browser.get("status") or 0)
+        body = str(browser.get("body") or "")
+        if status <= 0:
+            # Browser unavailable or clearance timed out: preserve the original
+            # bounded response so callers do not treat transport loss as a probe.
+            self.stats["browserFailures"] += 1
+            return response
+        result = {
+            "ok": bool(browser.get("ok")) and status >= 200 and status < 300,
+            "status": status,
+            "url": str(browser.get("url") or url),
+            "body": body,
+            "contentType": str(browser.get("contentType") or "").lower(),
+            "truncated": False,
+            "via": "browser-bypass",
+        }
+        if is_cloudflare_challenge(result):
+            self.stats["browserFailures"] += 1
+            return result
+        if result["ok"]:
+            self.stats["browserSuccesses"] += 1
+        return result
+
+    def __call__(self, url: str, headers: dict[str, str] | None = None) -> dict[str, Any]:
+        return self.fetch(url, headers)
+
+    def close(self) -> None:
+        process = self._process
+        self._process = None
+        if process is None:
+            return
+        try:
+            if process.stdin:
+                process.stdin.close()
+        except OSError:
+            pass
+        try:
+            process.wait(timeout=4)
+        except Exception:
+            try:
+                process.terminate()
+                process.wait(timeout=2)
+            except Exception:
+                try:
+                    process.kill()
+                except Exception:
+                    pass
+
+    def __enter__(self) -> "CloudflareBypassFetcher":
+        return self
+
+    def __exit__(self, *_exc: Any) -> None:
+        self.close()

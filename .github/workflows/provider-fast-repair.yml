@@ -375,6 +375,11 @@ jobs:
             echo "FIELD_FAST_REPAIR_EGRESS mode=ordinary attested=false"
           fi
 
+      - name: Install Chromium for Cloudflare challenge clearance
+        continue-on-error: true
+        shell: bash
+        run: npx --yes playwright@1.56.1 install --with-deps chromium
+
       - name: Run provider-local Brain Repair
         id: repair
         shell: bash

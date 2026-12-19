@@ -13,6 +13,9 @@ on:
       - scripts/run_provider_repair_fast_targeted_v1.py
       - scripts/recover_provider_route_batch_failsoft.py
       - scripts/run_provider_brain_repair.py
+      - scripts/brain_source_discovery_repair.py
+      - scripts/brain_oracles/cloudflare_bypass.py
+      - scripts/brain_oracles/cloudflare_browser_fetch.mjs
       - scripts/brain_repair_runtime.py
       - scripts/brain_source_frontier.py
       - engine_v2/scripts/plan-repairs.mjs
@@ -352,6 +355,12 @@ jobs:
                 f"providers={len(requested)} latest_catalogue=true "
                 "sha_selection=false publication=false",flush=True)
           PY
+
+      - name: Install Chromium for Cloudflare challenge clearance
+        if: ${{ always() && steps.scoped.outputs.fresh == 'true' && steps.restored.outcome == 'success' }}
+        continue-on-error: true
+        shell: bash
+        run: npx --yes playwright@1.56.1 install --with-deps chromium
 
       # A proved route is admission to Brain experimentation only.
       # Do not silently drop route-positive NO PROOF/CHAIN REACHED providers
