@@ -1,0 +1,2336 @@
+name: LEARN/FORCE - Provider Recognition Repair V6 Batch Replay
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Same canonical pipeline; Learn is evidence-only, Force is explicit operator repair candidate
+        required: true
+        default: force
+        type: choice
+        options: [learn, force, repair]
+      target_provider:
+        description: Optional symptomatic census provider id; empty means census repairQueue only
+        required: false
+        default: ""
+        type: string
+      target_providers:
+        description: Optional comma-separated bounded Repair cohort, used by deterministic resume
+        required: false
+        default: ""
+        type: string
+      preferred_profile:
+        description: Optional Brain-generated novel strategy for bounded representative FORCE replay only
+        required: false
+        default: ""
+        type: string
+      allow_upstream_positive_loss:
+        description: Diagnostic only; never use for an accepted repair candidate
+        required: false
+        default: false
+        type: boolean
+      require_external_force_mutations:
+        description: Explicit Force guard; fail before canonical Repair when no external Brain mutation is applied
+        required: false
+        default: false
+        type: boolean
+      require_external_brain_guidance:
+        description: Fail before Repair unless fresh complete external Brain guidance is available for the requested cohort
+        required: false
+        default: false
+        type: boolean
+      promote_local_force_candidates:
+        description: Revalidate persisted local FORCE candidate guidance on current provider bytes; no proof/publication authority
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches:
+      - workbench/route-recognition-v6
+      - workbench/systemic-recovery-20260909
+      - main
+    paths:
+      - '.github/triggers/provider-recognition-repair-v6.json'
+permissions:
+  contents: write
+  actions: write
+  id-token: write
+
+concurrency:
+  group: provider-repair-batch-${{ github.run_id }}
+  # Repair owns its integrated GitHub/Tailscale transport qualification.
+  # Only an explicit trigger-file push may supersede an older push-triggered
+  # Repair. Manual/scheduled long runs remain serialized and non-cancellable.
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  recognition-repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      TMDB_ACCESS_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
+      GITHUB_TOKEN: ${{ github.token }}
+      NUVIO_PROVIDER_V3_CONTEXT: workspace
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
+      TS_EXIT_NODE: ${{ secrets.TS_EXIT_NODE }}
+      TS_TAG_NAME: ${{ secrets.TS_TAG_NAME }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Reject superseded Repair SHA before expensive work
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin main
+          remote_sha="$(git rev-parse origin/main)"
+          if [ "$remote_sha" != "$GITHUB_SHA" ]; then
+            scope="$RUNNER_TEMP/repair-early-concurrent-scope.json"
+            python3 scripts/select_provider_materialization_scope.py \
+              --base "$GITHUB_SHA" \
+              --head "$remote_sha" \
+              --committed-only \
+              --output "$scope"
+            provider_drift_mode="$(python3 - "$scope" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1],encoding="utf-8"))
+          print(str(data.get("mode") or "all"))
+          PY
+            )"
+            if [ "$provider_drift_mode" != "none" ]; then
+              echo "FIELD_REPAIR_SUPERSEDED_EARLY neutral=false mode=$provider_drift_mode run_sha=$GITHUB_SHA main_sha=$remote_sha" >&2
+              exit 1
+            fi
+            echo "FIELD_REPAIR_SUPERSEDED_EARLY neutral=true mode=none run_sha=$GITHUB_SHA main_sha=$remote_sha action=continue-tested-provider-bytes"
+          else
+            echo "FIELD_REPAIR_HEAD_FRESH sha=$GITHUB_SHA"
+          fi
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Resolve validated Brain LLM static coverage auditor
+        id: brain_static_pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/resolve_validated_brain_pin.py --github-output "$GITHUB_OUTPUT"
+          sha="$(python scripts/resolve_validated_brain_pin.py --sha-only)"
+          echo "FIELD_BRAIN_STATIC_COVERAGE_PIN sha=$sha source=validated-gitlink"
+
+      - name: Checkout pinned Brain LLM static coverage auditor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: niakw/NiakVIO-Brain-LLM
+          ref: ${{ steps.brain_static_pin.outputs.sha }}
+          path: .brain-llm-static
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Materialize Brain static runtime variant debt
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -e .brain-llm-static
+          static_debt="$RUNNER_TEMP/brain-static-runtime-variant-debt.json"
+          python - "$static_debt" <<'PY'
+          import json,sys
+          from pathlib import Path
+          from niakvio_brain_llm.provider_context import audit_registered_runtime_variant_coverage
+          out=Path(sys.argv[1])
+          data=audit_registered_runtime_variant_coverage(Path.cwd())
+          if data.get("role")!="static-runtime-variant-coverage-debt" or data.get("proofAuthority") is not False:
+              raise SystemExit("unsafe Brain static variant debt artifact")
+          out.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(
+              "FIELD_BRAIN_STATIC_VARIANT_DEBT "
+              f"providers={data.get('providerCount',0)} "
+              f"high={len(data.get('highRiskProviders') or [])} "
+              f"review={len(data.get('reviewProviders') or [])}"
+          )
+          PY
+          echo "NIAKVIO_BRAIN_STATIC_VARIANT_DEBT=$static_debt" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        with:
+          distribution: temurin
+          java-version: "17"
+          # Maven Central returned 429 before any actual Repair could begin
+          # in real run 49182357203. Cache only Maven dependencies, never
+          # executable Brain/provider artefacts or compiled proof output.
+          cache: maven
+          cache-dependency-path: tools/waf-okhttp-probe/pom.xml
+      - name: Install locked tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          maven_log="$RUNNER_TEMP/waf-okhttp-maven-install.log"
+          for attempt in 1 2 3; do
+            if mvn -B -q -U -f tools/waf-okhttp-probe/pom.xml -DskipTests package > "$maven_log" 2>&1; then
+              echo "FIELD_PROVIDER_REPAIR_MAVEN_SETUP result=success attempt=$attempt validation=unchanged"
+              exit 0
+            fi
+            cat "$maven_log" >&2
+            # Only a transient upstream 429 may be retried. Compilation
+            # errors, bad checksums, missing source and non-429 failures must
+            # fail immediately, never become a 'green' skipped probe.
+            if ! grep -Eq 'status code: 429|Too Many Requests( \(429\))?' "$maven_log"; then
+              echo "FIELD_PROVIDER_REPAIR_MAVEN_SETUP result=failed reason=non-429 attempt=$attempt" >&2
+              exit 1
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "FIELD_PROVIDER_REPAIR_MAVEN_SETUP result=blocked reason=upstream-429 attempts=3" >&2
+              exit 1
+            fi
+            echo "FIELD_PROVIDER_REPAIR_MAVEN_RETRY reason=upstream-429 attempt=$attempt attempts_max=3" >&2
+            sleep "$((attempt * 15))"
+          done
+          exit 1
+
+      - name: Prove one canonical Learn Force repair implementation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m py_compile \
+            scripts/run_provider_repair_pipeline_v6.py \
+            scripts/apply_provider_route_recovery_report.py \
+            scripts/run_brain_learning_queue.py \
+            scripts/run_provider_brain_repair.py \
+            scripts/recover_brain_positive_program_memory.py \
+            scripts/sanitize_brain_learning_memory.py \
+            scripts/brain_llm_experiment.py \
+            scripts/import_external_brain_llm_guidance.py \
+            scripts/promote_local_force_guidance.py \
+            scripts/apply_brain_llm_force_mutations.py \
+            scripts/build_brain_repair_experience.py \
+            scripts/classify_provider_authority.py \
+            scripts/adaptive_runtime/runtime_recovery_generator.py \
+            scripts/provider_patches/adaptive_runtime_recovery_v5.py \
+            scripts/upgrade_provider_repair_v6.py \
+            scripts/upgrade_provider_runtime_reconstruction_v21_12.py \
+            scripts/upgrade_stream_sanitizer_v7_selection.py \
+            scripts/merge_provider_repair_report_v6.py \
+            scripts/audit_provider_repair_yield_v6.py \
+            scripts/audit_provider_quick_yield_targeted.py \
+            scripts/compare_quick_yield_preservation.py \
+            scripts/upgrade_provider_worker_route_proof_v1.py \
+            scripts/build_provider_history_matrix_v3.py \
+            scripts/check_provider_non_regression_v1.py \
+            scripts/merge_provider_same_run_positive_evidence.py \
+            scripts/select_provider_materialization_scope.py \
+            scripts/reconcile_targeted_provider_publication.py
+          python scripts/upgrade_provider_runtime_reconstruction_v21_12.py
+          python tests/provider_repair_pipeline_v6_contract_test.py
+          python tests/provider_repair_merge_catalogue_presence_test.py
+          python tests/global_stream_output_guard_catalog_scope_test.py
+          python tests/provider_search_detail_bridge_v17_current_contract_test.py
+          python tests/stream_sanitizer_v7_monotonic_test.py
+          python tests/provider_authority_arbiter_test.py
+          python tests/provider_authority_current_catalogue_test.py
+          python tests/provider_domain_authority_memory_test.py
+          python tests/provider_documented_route_discovery_test.py
+          python tests/provider_same_run_positive_evidence_merge_test.py
+          python tests/targeted_quick_yield_canonical_cli_test.py
+          python tests/provider_brain_repair_orchestrator_test.py
+          python tests/provider_materialization_byte_validation_contract_test.py
+          python tests/provider_census_incremental_materialization_scope_test.py
+          python tests/provider_v3_sequential_reconstruction_contract_test.py
+          python tests/brain_causal_intelligence_contract_test.py
+          python tests/brain_current_structure_repair_context_test.py
+          python tests/brain_current_structure_contract_probe_test.py
+          python tests/brain_llm_guidance_contract_test.py
+          python tests/brain_local_force_learning_prior_test.py
+          python tests/brain_local_force_promotion_bridge_test.py
+          python tests/brain_llm_advisor_execution_test.py
+          node engine_v2/tests/brain-strategy-fingerprint.test.mjs
+          python tests/brain_external_player_script_request_test.py
+          python tests/brain_force_historical_player_frontier_test.py
+          python tests/brain_llm_experiment_runtime_test.py
+          python tests/provider_repair_transport_overlay_persistence_test.py
+          python tests/brain_external_llm_guidance_import_test.py
+          python tests/brain_canonical_guidance_scope_test.py
+          python tests/brain_llm_force_mutation_bridge_test.py
+          python tests/brain_exploration_chain_test.py
+          python tests/brain_round_plan_attribution_test.py
+          python tests/brain_accepted_program_capture_test.py
+          python tests/brain_accepted_program_winning_trace_test.py
+          python tests/brain_accepted_program_v3_compiler_test.py
+          python tests/brain_accepted_program_v3_persistence_test.py
+          python tests/brain_positive_program_memory_test.py
+          python tests/brain_positive_program_recovery_test.py
+          python tests/brain_positive_program_repository_continuity_test.py
+          python tests/brain_positive_program_repair_visibility_test.py
+          python tests/brain_positive_program_runtime_priority_test.py
+          python tests/brain_positive_program_cross_failure_replay_test.py
+          python tests/brain_historical_experience_scope_test.py
+          python tests/brain_historical_solution_execution_test.py
+          python tests/brain_cross_phase_experiment_memory_test.py
+          python tests/brain_learning_memory_import_test.py
+          python tests/brain_external_llm_guidance_import_test.py
+          python tests/brain_learning_queue_experiment_ledger_test.py
+          python tests/brain_learning_causal_wave_merge_test.py
+          python tests/brain_learning_lab_session_recovery_test.py
+          python tests/brain_learning_variant_stream_coverage_test.py
+          python tests/brain_fast_handoff_active_context_test.py
+          python tests/brain_archetype_matching_test.py
+          python tests/brain_current_observation_recipe_test.py
+          python tests/brain_terminal_source_route_test.py
+          python tests/brain_historical_player_extractor_transfer_test.py
+          python tests/brain_episode_scoped_traversal_test.py
+          python tests/provider_composite_id_route_proof_test.py
+          python tests/brain_replan_transport_retry_test.py
+          python tests/brain_base_planner_large_input_test.py
+          python tests/brain_exploration_budget_test.py
+          python tests/provider_repair_learning_escalation_workflow_test.py
+          python tests/provider_learning_dispatch_gate_test.py
+          python tests/provider_repair_waf_integration_workflow_test.py
+          python tests/provider_repair_attempt_metadata_test.py
+          python tests/provider_force_client_snapshot_tolerance_workflow_test.py
+          python tests/provider_waf_tailscale_exit_contract_test.py
+          python tests/provider_waf_census_markdown_sync_test.py
+          python tests/provider_repair_unresolved_scope_test.py
+          python tests/provider_census_status_markdown_test.py
+          python tests/provider_v3_override_pipeline_contract_test.py
+          # Fail fast on provider-folder activation/lifecycle drift. This used to
+          # run only after the expensive Brain stage and made a stale 46-active
+          # assumption waste a complete Repair cycle.
+          python tests/provider_v3_strategy_plan_contract_test.py
+          python tests/provider_current_scope_authority_test.py
+          python tests/brain_repair_experience_transfer_test.py
+          python tests/provider_clean_worker_smoke_test.py
+          python tests/provider_stage_profile_worker_smoke_test.py
+          python tests/provider_wookafr_current_runtime_behavior_test.py
+          python tests/provider_fetch_slice_budget_test.py
+          python tests/brain_preflight_fail_fast_order_test.py
+          python tests/brain_preflight_incremental_scope_test.py
+          python scripts/select_provider_materialization_scope.py \
+            --base HEAD^ \
+            --head HEAD \
+            --output "$RUNNER_TEMP/provider-preflight-scope.json"
+          preflight_mode="$(python - <<'PY'
+          import json, os
+          from pathlib import Path
+          d=json.loads((Path(os.environ["RUNNER_TEMP"])/"provider-preflight-scope.json").read_text())
+          print(str(d.get("mode") or "all"))
+          PY
+          )"
+          if [ "$preflight_mode" = "none" ]; then
+            echo "FIELD_PROVIDER_PREFLIGHT_MATERIALIZATION mode=none skipped=true"
+          else
+            cp manifest.json "$RUNNER_TEMP/provider-preflight-manifest.json"
+            python scripts/materialize_provider_v3_all.py \
+              --source-manifest "$RUNNER_TEMP/provider-preflight-manifest.json" \
+              --source-catalog provider_catalog.json \
+              --output-dir "$RUNNER_TEMP/provider-preflight-artifacts" \
+              --report "$RUNNER_TEMP/provider-preflight-materialization.json"
+            echo "FIELD_PROVIDER_PREFLIGHT_MATERIALIZATION mode=$preflight_mode skipped=false"
+          fi
+          python tests/provider_discovery_v3_composition_test.py
+          python tests/brain_generation_failure_memory_test.py
+          python tests/brain_negative_experiment_exhaustion_test.py
+          python tests/brain_unexecuted_profile_debt_filter_test.py
+          python tests/brain_llm_advisor_report_observability_test.py
+          python tests/brain_final_experiment_generation_test.py
+          python tests/brain_second_order_strategy_runtime_test.py
+          python tests/brain_third_order_strategy_runtime_test.py
+          python tests/brain_scripted_request_contract_mining_test.py
+          python tests/brain_document_contract_fallback_test.py
+          python tests/brain_learning_generation_runtime_test.py
+          python tests/adaptive_request_recipe_behavior_test.py
+          node engine_v2/tests/repair-brain.test.mjs
+          python tests/core_repair_type_architecture_test.py
+          python tests/provider_non_regression_contract_test.py
+
+      - name: Snapshot Nuvio client compatibility once for this Repair run
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache="$RUNNER_TEMP/nuvio-client-upstream-status.json"
+          validated="$RUNNER_TEMP/nuvio-client-upstream-status-validated.json"
+          # Provider Repair needs verified exact upstream lineage and all
+          # changed contract paths. Keep semantic body reads in native Labs:
+          # blobless Desktop history can fail fetching old player blobs, and
+          # uninspected paths must remain explicit native re-audit debt.
+          python3 scripts/check_nuvio_client_upstreams.py --no-fail --paths-only --output "$cache"
+          python3 - "$cache" <<'PY2'
+          import json,sys
+          data=json.load(open(sys.argv[1],encoding="utf-8"))
+          for client_id,row in sorted((data.get("clients") or {}).items()):
+              if not isinstance(row,dict):
+                  continue
+              error=str(row.get("error") or "").replace("\n"," ")[:900]
+              print(
+                  "FIELD_REPAIR_NUVIO_CLIENT_SNAPSHOT "
+                  f"client={client_id} status={row.get('status')} "
+                  f"compare={row.get('compare_status') or '-'} error={error or '-'}"
+              )
+          PY2
+          provider_force_only="$(python3 - <<'PY3'
+          import json
+          from pathlib import Path
+          data=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          enabled=(
+              str(data.get("mode") or "").strip().casefold()=="force"
+              and data.get("directApplyValidated") is True
+              and data.get("requireExternalForceMutations") is True
+              and bool(data.get("targetProviders"))
+          )
+          print("true" if enabled else "false")
+          PY3
+          )"
+          if NIAKVIO_NUVIO_CLIENT_STATUS_CACHE="$cache" python3 scripts/guard_nuvio_client_brain_compat.py "$validated"; then
+            echo "NIAKVIO_NUVIO_CLIENT_STATUS_CACHE=$cache" >> "$GITHUB_ENV"
+            echo "FIELD_REPAIR_NUVIO_CLIENT_CACHE ready=true path=$cache"
+          else
+            transient_transport="$(python3 - "$cache" <<'PY3'
+          import json,re,sys
+          data=json.load(open(sys.argv[1],encoding="utf-8"))
+          bad=[]
+          for client_id,row in sorted((data.get("clients") or {}).items()):
+              if not isinstance(row,dict):
+                  bad.append((client_id,"invalid",""))
+                  continue
+              status=str(row.get("status") or "")
+              if status not in {"verification_error","verification_inconclusive"}:
+                  continue
+              error=str(row.get("error") or "")
+              bad.append((client_id,status,error))
+          if not bad:
+              print("false")
+          else:
+              pattern=re.compile(r"TimeoutExpired|timed out|Could not resolve|certificate|TLS|SSL|connection (?:reset|timed out|refused)|network is unreachable",re.I)
+              print("true" if all(status in {"verification_error","verification_inconclusive"} and pattern.search(error or "") for _,status,error in bad) else "false")
+          PY3
+            )"
+            if [ "$provider_force_only" = "true" ] && [ "$transient_transport" = "true" ]; then
+              echo "FIELD_REPAIR_NUVIO_CLIENT_CACHE ready=false provider_force_only=true transient_transport=true action=continue-isolated-sandbox"
+            else
+              echo "FIELD_REPAIR_NUVIO_CLIENT_CACHE ready=false provider_force_only=$provider_force_only transient_transport=$transient_transport action=fail-closed" >&2
+              exit 1
+            fi
+          fi
+
+      - name: Decide reusable Repair WAF evidence
+        id: repair_waf_reuse
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/classify_provider_authority.py
+          echo "reuse=false" >> "$GITHUB_OUTPUT"
+          waf="automation/provider-waf-browser-session-latest.json"
+          if [ ! -s "$waf" ]; then
+            echo "FIELD_REPAIR_WAF_REUSE reuse=false reason=missing-ledger"
+            exit 0
+          fi
+          cp "$waf" "$RUNNER_TEMP/provider-repair-waf-prior.json"
+          source="$(git log -1 --format=%H -- "$waf" || true)"
+          if ! [[ "$source" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "FIELD_REPAIR_WAF_REUSE reuse=false reason=missing-source-commit"
+            exit 0
+          fi
+          python scripts/select_provider_materialization_scope.py \
+            --base "$source" \
+            --head "$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/repair-waf-reuse-scope.json"
+          mode="$(python - <<'PY'
+          import json,os
+          from pathlib import Path
+          d=json.loads((Path(os.environ["RUNNER_TEMP"])/"repair-waf-reuse-scope.json").read_text())
+          print(str(d.get("mode") or "all"))
+          PY
+          )"
+          evidence_ok="$(python - <<'PY'
+          import json,os
+          from pathlib import Path
+          d=json.loads(Path("automation/provider-waf-browser-session-latest.json").read_text(encoding="utf-8"))
+          historical=d.get("residentialExitNodeEvidence") if isinstance(d.get("residentialExitNodeEvidence"),dict) else {}
+          current=d.get("residentialExitNodeLastAttempt") if isinstance(d.get("residentialExitNodeLastAttempt"),dict) else historical
+          replay=d.get("residentialProviderReplay") if isinstance(d.get("residentialProviderReplay"),dict) else {}
+          replay_attempt=replay.get("lastAttempt") if isinstance(replay.get("lastAttempt"),dict) else replay
+          rows=d.get("rows") if isinstance(d.get("rows"),list) else []
+          print("true" if rows and current.get("available") is True and replay_attempt.get("available") is True else "false")
+          PY
+          )"
+          if [ "$mode" = "none" ] && [ "$evidence_ok" = "true" ]; then
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+            echo "source_sha=$source" >> "$GITHUB_OUTPUT"
+            echo "FIELD_REPAIR_WAF_REUSE reuse=true source=$source provider_drift=none"
+          else
+            echo "FIELD_REPAIR_WAF_REUSE reuse=false source=$source provider_drift=$mode evidence_ok=$evidence_ok"
+          fi
+
+      - name: Prepare integrated Repair WAF/network qualification
+        if: ${{ steps.repair_waf_reuse.outputs.reuse != 'true' }}
+        shell: bash
+        env:
+          DISPATCH_TARGET_PROVIDER: ${{ inputs.target_provider || '' }}
+        run: |
+          set -euo pipefail
+          python scripts/classify_provider_authority.py
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          state=json.loads(Path("automation/provider-census-status.json").read_text(encoding="utf-8"))
+          authority=json.loads(Path("automation/provider-authority-status.json").read_text(encoding="utf-8"))
+          allowed={
+              str(row.get("provider") or "").strip().lower()
+              for row in authority.get("providers") or []
+              if isinstance(row,dict)
+              and row.get("repairEligible") is True
+              and str(row.get("provider") or "").strip()
+          }
+          providers=sorted({
+              str(row.get("provider") or "").strip().lower()
+              for row in state.get("providers") or []
+              if isinstance(row,dict)
+              and row.get("brainCheckRequired") is True
+              and str(row.get("provider") or "").strip().lower() in allowed
+          })
+          requested=set()
+          direct=str(os.environ.get("DISPATCH_TARGET_PROVIDER") or "").strip().casefold().replace("_","-")
+          if direct:
+              requested.add(direct)
+          elif str(os.environ.get("GITHUB_EVENT_NAME") or "")=="push":
+              trigger_path=Path(".github/triggers/provider-recognition-repair-v6.json")
+              if trigger_path.exists():
+                  trigger=json.loads(trigger_path.read_text(encoding="utf-8"))
+                  requested.update(
+                      str(value or "").strip().casefold().replace("_","-")
+                      for value in trigger.get("targetProviders") or []
+                      if str(value or "").strip()
+                  )
+          if requested:
+              providers=sorted(set(providers)&requested)
+          Path("/tmp/repair-waf-targets.json").write_text(
+              json.dumps({"providers":providers},ensure_ascii=False,indent=2)+"\n",
+              encoding="utf-8",
+          )
+          print(f"FIELD_REPAIR_WAF_SCOPE providers={len(providers)} ids={','.join(providers)}")
+          PY
+          python scripts/audit_provider_quick_yield_targeted.py             --providers-json /tmp/repair-waf-targets.json             --output /tmp/provider-repair-waf-network.json             --attempts 1
+          python scripts/render_provider_census_status.py /tmp/provider-repair-waf-network.json             --output PROVIDER_CENSUS_STATUS.md             --json-output automation/provider-census-status.json             --history automation/provider-census-proof-history.json             --baseline-status automation/provider-census-status.json             --authority-status automation/provider-authority-status.json             --run-id "${GITHUB_RUN_ID}-repair-pre-waf"             --sha "$GITHUB_SHA"
+          python scripts/probe_waf_browser_session.py             /tmp/provider-repair-waf-network.json             --output /tmp/provider-repair-waf-github.json             --attempts 2             --client-profile-matrix             --okhttp-classpath 'tools/waf-okhttp-probe/target/classes:tools/waf-okhttp-probe/target/dependency/*'             --status automation/provider-census-status.json             --overrides provider-overrides.json             --network-report /tmp/provider-repair-waf-network.json             --workers 3             --max-targets 32             --timeout 25             --virtual-time-ms 8000
+
+      - name: Normalize optional Repair Tailscale tag
+        if: ${{ env.TS_OAUTH_CLIENT_ID != '' && env.TS_AUDIENCE != '' && env.TS_EXIT_NODE != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          raw="${TS_TAG_NAME:-niakvio-ci}"
+          case "$raw" in
+            tag:*) normalized="$raw" ;;
+            *) normalized="tag:$raw" ;;
+          esac
+          printf 'TS_ACTION_TAG=%s\n' "$normalized" >> "$GITHUB_ENV"
+
+      - name: Connect optional Repair Tailscale transport
+        id: repair_tailscale_connect
+        continue-on-error: true
+        timeout-minutes: 4
+        if: false
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
+        with:
+          oauth-client-id: ${{ env.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ env.TS_AUDIENCE }}
+          tags: ${{ env.TS_ACTION_TAG }}
+          version: '1.94.2'
+          args: --accept-dns=false
+
+      - name: Select optional Repair residential exit
+        id: repair_residential_exit
+        continue-on-error: true
+        if: ${{ steps.repair_tailscale_connect.outcome == 'success' && env.TS_EXIT_NODE != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if sudo tailscale set --exit-node="$TS_EXIT_NODE" --exit-node-allow-lan-access=false >/dev/null 2>&1; then
+              echo "NIAKVIO_REPAIR_RESIDENTIAL_EXIT_ACTIVE=1" >> "$GITHUB_ENV"
+              echo "FIELD_REPAIR_TAILSCALE active=true"
+              exit 0
+            fi
+            sleep "$((attempt * 2))"
+          done
+          echo "FIELD_REPAIR_TAILSCALE active=false reason=exit-node-offline-or-unavailable" >&2
+          exit 1
+
+      - name: Reprobe Repair WAF through optional residential exit
+        id: repair_residential_probe
+        continue-on-error: true
+        if: ${{ steps.repair_residential_exit.outcome == 'success' && env.NIAKVIO_REPAIR_RESIDENTIAL_EXIT_ACTIVE == '1' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f /tmp/provider-repair-waf-residential.json
+          # Residential qualification is an enhancement, never the critical path.
+          # Bound the whole browser/profile matrix so a slow exit node or a set of
+          # hanging WAF targets cannot cancel/consume the canonical Repair slot.
+          if timeout --signal=TERM --kill-after=10s 240s \
+            python scripts/probe_waf_browser_session.py \
+              /tmp/provider-repair-waf-github.json \
+              --output /tmp/provider-repair-waf-residential.json \
+              --attempts 1 \
+              --client-profile-matrix \
+              --okhttp-classpath 'tools/waf-okhttp-probe/target/classes:tools/waf-okhttp-probe/target/dependency/*' \
+              --status automation/provider-census-status.json \
+              --overrides provider-overrides.json \
+              --network-report /tmp/provider-repair-waf-network.json \
+              --workers 4 \
+              --max-targets 16 \
+              --timeout 20 \
+              --virtual-time-ms 6000
+          then
+            echo "FIELD_REPAIR_RESIDENTIAL_PROBE bounded=true outcome=completed"
+          else
+            rc=$?
+            rm -f /tmp/provider-repair-waf-residential.json
+            echo "FIELD_REPAIR_RESIDENTIAL_PROBE bounded=true outcome=soft-fail rc=$rc"
+            exit 0
+          fi
+
+      - name: Merge Repair WAF profiles with offline-safe Tailscale fallback
+        if: ${{ steps.repair_waf_reuse.outputs.reuse != 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -s /tmp/provider-repair-waf-residential.json ]; then
+            python scripts/merge_waf_network_profiles.py               --baseline /tmp/provider-repair-waf-github.json               --residential /tmp/provider-repair-waf-residential.json               --output automation/provider-waf-browser-session-latest.json
+          else
+            reason="tailscale-not-configured"
+            if [ -n "${TS_OAUTH_CLIENT_ID:-}" ] && [ -n "${TS_AUDIENCE:-}" ] && [ -n "${TS_EXIT_NODE:-}" ]; then
+              reason="tailscale-offline-or-unavailable"
+            fi
+            if [ "${{ steps.repair_tailscale_connect.outcome }}" = "failure" ]; then
+              reason="tailscale-connect-failed"
+            elif [ "${{ steps.repair_residential_exit.outcome }}" = "failure" ]; then
+              reason="exit-node-offline-or-unavailable"
+            elif [ "${{ steps.repair_residential_probe.outcome }}" = "failure" ]; then
+              reason="residential-probe-failed"
+            fi
+            python scripts/merge_waf_network_profiles.py               --baseline /tmp/provider-repair-waf-github.json               --unavailable-reason "$reason"               --output automation/provider-waf-browser-session-latest.json
+            echo "FIELD_REPAIR_TAILSCALE_FALLBACK reason=$reason"
+          fi
+
+      - name: Replay Repair providers through residential exit when available
+        if: ${{ steps.repair_waf_reuse.outputs.reuse != 'true' && env.NIAKVIO_REPAIR_RESIDENTIAL_EXIT_ACTIVE == '1' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/select_residential_provider_replay.py             --waf automation/provider-waf-browser-session-latest.json             --status automation/provider-census-status.json             --output /tmp/repair-residential-provider-replay-targets.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          selected_path=Path("/tmp/repair-residential-provider-replay-targets.json")
+          scope_path=Path("/tmp/repair-waf-targets.json")
+          selected=json.loads(selected_path.read_text(encoding="utf-8"))
+          scope=json.loads(scope_path.read_text(encoding="utf-8"))
+          allowed={str(v or "").strip().casefold() for v in scope.get("providers") or [] if str(v or "").strip()}
+          providers=sorted({
+              str(v or "").strip().casefold()
+              for v in selected.get("providers") or []
+              if str(v or "").strip().casefold() in allowed
+          })
+          selected["providers"]=providers
+          selected["providerCount"]=len(providers)
+          selected_path.write_text(json.dumps(selected,indent=2)+"\n",encoding="utf-8")
+          print(f"FIELD_REPAIR_RESIDENTIAL_REPLAY_SCOPE providers={len(providers)} ids={','.join(providers)}")
+          PY
+          count="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path('/tmp/repair-residential-provider-replay-targets.json').read_text())
+          print(int(data.get('providerCount') or 0))
+          PY
+          )"
+          if [ "$count" -gt 0 ]; then
+            python scripts/audit_provider_quick_yield_targeted.py               --providers-json /tmp/repair-residential-provider-replay-targets.json               --output /tmp/provider-repair-residential-network-replay.json               --attempts 1
+            python scripts/merge_residential_provider_replay.py               --waf automation/provider-waf-browser-session-latest.json               --replay /tmp/provider-repair-residential-network-replay.json               --output /tmp/provider-repair-waf-with-residential-replay.json
+            mv /tmp/provider-repair-waf-with-residential-replay.json automation/provider-waf-browser-session-latest.json
+          fi
+          echo "FIELD_REPAIR_RESIDENTIAL_REPLAY providers=$count"
+
+      - name: Merge Repair transport refresh into durable latest
+        if: ${{ steps.repair_waf_reuse.outputs.reuse != 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          prior="$RUNNER_TEMP/provider-repair-waf-prior.json"
+          current="automation/provider-waf-browser-session-latest.json"
+          if [ -s "$prior" ] && [ -s "$current" ]; then
+            python scripts/merge_waf_latest_evidence.py \
+              --previous "$prior" \
+              --current "$current" \
+              --output /tmp/provider-repair-waf-latest-merged.json
+            mv /tmp/provider-repair-waf-latest-merged.json "$current"
+          fi
+
+      - name: Apply integrated WAF qualification to Repair census
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/merge_waf_census_transport.py             --status automation/provider-census-status.json             --waf automation/provider-waf-browser-session-latest.json             --authority-status automation/provider-authority-status.json             --output /tmp/provider-repair-census-waf.json             --run-id "${GITHUB_RUN_ID}-repair-waf"             --sha "$GITHUB_SHA"
+          mv /tmp/provider-repair-census-waf.json automation/provider-census-status.json
+          python scripts/build_provider_repair_batch_plan.py             --status automation/provider-census-status.json             --overrides provider-overrides.json             --output automation/provider-repair-batch-plan-latest.json
+          python scripts/render_provider_census_status_from_state.py             --status automation/provider-census-status.json             --output PROVIDER_CENSUS_STATUS.md
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          state=json.loads(Path("automation/provider-census-status.json").read_text(encoding="utf-8"))
+          print(
+              "FIELD_REPAIR_WAF_QUALIFIED "
+              f"repair={len(state.get('repairQueue') or [])} "
+              f"environment={len(state.get('environmentQueue') or [])} "
+              f"authority_blocked={len(state.get('authorityBlockedQueue') or [])}"
+          )
+          PY
+
+      - name: Refresh missing route proof before external Force
+        id: route-prerequisite
+        shell: bash
+        env:
+          DISPATCH_MODE: ${{ inputs.mode || '' }}
+          TARGET_PROVIDER: ${{ inputs.target_provider || '' }}
+        run: |
+          set -euo pipefail
+          echo "attempted=false" >> "$GITHUB_OUTPUT"
+          echo "refreshed=false" >> "$GITHUB_OUTPUT"
+          echo "restart_required=false" >> "$GITHUB_OUTPUT"
+          echo "providers=" >> "$GITHUB_OUTPUT"
+
+          force_requested=false
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${DISPATCH_MODE:-}" = "force" ]; then
+            force_requested=true
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            force_requested="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          print("true" if str(data.get("mode") or "").strip().casefold()=="force" else "false")
+          PY
+            )"
+          fi
+          [ "$force_requested" = "true" ] || {
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE skipped=true reason=not-force"
+            exit 0
+          }
+
+          explicit=()
+          if [ -n "${TARGET_PROVIDER:-}" ]; then
+            explicit+=("$(printf '%s' "$TARGET_PROVIDER" | tr '[:upper:]_' '[:lower:]-' | xargs)")
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            mapfile -t explicit < <(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          for value in data.get("targetProviders") or []:
+              value=str(value or "").strip().casefold().replace("_","-")
+              if value: print(value)
+          PY
+            )
+          fi
+          [ "${#explicit[@]}" -gt 0 ] || {
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE skipped=true reason=no-explicit-target"
+            exit 0
+          }
+
+          mapfile -t missing < <(python - "${explicit[@]}" <<'PY'
+          import json,sys
+          from pathlib import Path
+          wanted={str(x).strip().casefold().replace("_","-") for x in sys.argv[1:] if str(x).strip()}
+          state=json.loads(Path("automation/provider-census-status.json").read_text(encoding="utf-8"))
+          for row in state.get("providers") or []:
+              if not isinstance(row,dict): continue
+              provider=str(row.get("provider") or "").strip().casefold().replace("_","-")
+              if provider not in wanted: continue
+              status=str(row.get("status") or "").strip().upper().replace("_"," ")
+              if status=="NO PROOF":
+                  print(provider)
+          PY
+          )
+          [ "${#missing[@]}" -gt 0 ] || {
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE skipped=true reason=current-route-authority-sufficient"
+            exit 0
+          }
+          # NO PROOF means no decoded media; it does not invalidate a previously
+          # executed 2xx search route on the exact same provider source bytes.
+          # Route-only priors can satisfy this prerequisite, never playback.
+          route_filter="$(python3 .github/scripts/brain_route_prerequisite_reuse.py \
+            --report automation/provider-route-recognition-prerequisite-latest.json \
+            --root . "${missing[@]}")" || {
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_REUSE failed=true reason=filter-runtime-error" >&2
+            exit 1
+          }
+          missing=()
+          if [ -n "$route_filter" ]; then
+            mapfile -t missing <<< "$route_filter"
+          fi
+          [ "${#missing[@]}" -gt 0 ] || {
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_REUSE exact=true kind=route-only playable_authority=false action=continue-force"
+            exit 0
+          }
+
+          csv="$(IFS=,; echo "${missing[*]}")"
+          echo "attempted=true" >> "$GITHUB_OUTPUT"
+          echo "providers=$csv" >> "$GITHUB_OUTPUT"
+          report="automation/provider-route-recognition-prerequisite-latest.json"
+          args=(
+            python scripts/recover_provider_routes_from_upstreams.py
+            --workers 1
+            --timeout 55
+            --attempts 3
+            --apply
+            --out "$report"
+          )
+          for provider in "${missing[@]}"; do args+=(--provider "$provider"); done
+          set +e
+          "${args[@]}"
+          recovery_rc=$?
+          set -e
+          test -s "$report" || {
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE failed=true reason=no-report rc=$recovery_rc" >&2
+            exit 1
+          }
+
+          python - "$report" "${missing[@]}" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1],encoding="utf-8"))
+          wanted={str(x).strip().casefold().replace("_","-") for x in sys.argv[2:]}
+          rows={
+              str(row.get("providerId") or "").strip().casefold().replace("_","-"): row
+              for row in data.get("providers") or []
+              if isinstance(row,dict)
+          }
+          missing=sorted(wanted-set(rows))
+          if missing:
+              raise SystemExit("route prerequisite report missing providers: "+",".join(missing))
+          print(
+              "FIELD_FORCE_ROUTE_PREREQUISITE_REPORT "
+              f"providers={len(wanted)} proven={int(data.get('providersWithProvenRoutes') or 0)} "
+              f"routes={int(data.get('provenRouteCount') or 0)}"
+          )
+          PY
+
+          family_args=(python scripts/reconcile_provider_runtime_family_from_routes.py)
+          for provider in "${missing[@]}"; do family_args+=(--provider "$provider"); done
+          "${family_args[@]}"
+
+          proven_routes="$(python - "$report" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1],encoding="utf-8"))
+          print(int(data.get("provenRouteCount") or 0))
+          PY
+          )"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$report"
+          for path in provider-overrides.json automation/provider-v3-static-knowledge.json; do
+            [ ! -f "$path" ] || git add "$path"
+          done
+          route_data_changed=false
+          if ! git diff --cached --quiet -- provider-overrides.json automation/provider-v3-static-knowledge.json; then
+            route_data_changed=true
+          fi
+          git fetch --quiet origin main
+          remote_sha="$(git rev-parse origin/main)"
+          if [ "$remote_sha" != "$GITHUB_SHA" ]; then
+            concurrent_scope="$RUNNER_TEMP/route-prerequisite-concurrent-scope.json"
+            python3 scripts/select_provider_materialization_scope.py \
+              --base "$GITHUB_SHA" \
+              --head "$remote_sha" \
+              --committed-only \
+              --output "$concurrent_scope"
+            provider_drift_mode="$(python3 - "$concurrent_scope" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1],encoding="utf-8"))
+          print(str(data.get("mode") or "all"))
+          PY
+            )"
+            if [ "$provider_drift_mode" != "none" ]; then
+              echo "restart_required=true" >> "$GITHUB_OUTPUT"
+              echo "FIELD_FORCE_ROUTE_PREREQUISITE_PERSIST skipped=true reason=stale-provider-main provider_drift=$provider_drift_mode route_data_changed=$route_data_changed source=$GITHUB_SHA remote=$remote_sha action=restart"
+              git reset -- "$report" provider-overrides.json automation/provider-v3-static-knowledge.json
+              git restore -- "$report" provider-overrides.json automation/provider-v3-static-knowledge.json || true
+              echo "FIELD_FORCE_ROUTE_PREREQUISITE_RESTART required=true reason=provider-state-changed"
+              exit 0
+            fi
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_CONCURRENT neutral=true mode=none source=$GITHUB_SHA remote=$remote_sha route_data_changed=$route_data_changed action=preserve-route-data"
+            if [ "$route_data_changed" = "true" ]; then
+              # The route observation belongs to unchanged provider bytes. Keep
+              # it across metadata/evidence-only main churn instead of throwing
+              # it away and rediscovering the same routes forever.
+              set +e
+              git rebase --autostash origin/main
+              route_rebase_rc=$?
+              set -e
+              if [ "$route_rebase_rc" -ne 0 ]; then
+                git rebase --abort >/dev/null 2>&1 || true
+                echo "FIELD_FORCE_ROUTE_PREREQUISITE_REBASE failed=true reason=neutral-rebase-conflict source=$GITHUB_SHA remote=$remote_sha" >&2
+                exit 1
+              fi
+              git add "$report"
+              for path in provider-overrides.json automation/provider-v3-static-knowledge.json; do
+                [ ! -f "$path" ] || git add "$path"
+              done
+              echo "FIELD_FORCE_ROUTE_PREREQUISITE_REBASE neutral=true source=$GITHUB_SHA remote=$remote_sha route_data_preserved=true"
+            fi
+          fi
+          if [ "$route_data_changed" != "true" ]; then
+            git reset -- "$report" provider-overrides.json automation/provider-v3-static-knowledge.json
+            git restore -- "$report" provider-overrides.json automation/provider-v3-static-knowledge.json || true
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_PERSIST changed=false proven_routes=$proven_routes providers=$csv action=continue-force-no-route-data"
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_RESTART required=false reason=no-route-data-change"
+            exit 0
+          fi
+          if git diff --cached --quiet; then
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_PERSIST changed=false providers=$csv action=continue-force-clean"
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_RESTART required=false reason=clean-route-data"
+            exit 0
+          fi
+          if [ "$proven_routes" -gt 0 ]; then
+            git commit -m "data(recognition): persist pre-FORCE route proof for $csv"
+          else
+            git commit -m "data(recognition): persist pre-FORCE route candidates for $csv"
+          fi
+          recognition_sha=""
+          for persist_attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              recognition_sha="$(git rev-parse HEAD)"
+              break
+            fi
+            git fetch --quiet origin main
+            retry_remote="$(git rev-parse origin/main)"
+            retry_scope="$RUNNER_TEMP/route-prerequisite-persist-retry-$persist_attempt.json"
+            python3 scripts/select_provider_materialization_scope.py \
+              --base "$GITHUB_SHA" \
+              --head "$retry_remote" \
+              --committed-only \
+              --output "$retry_scope"
+            retry_mode="$(python3 - "$retry_scope" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1],encoding="utf-8"))
+          print(str(data.get("mode") or "all"))
+          PY
+            )"
+            if [ "$retry_mode" != "none" ]; then
+              echo "restart_required=true" >> "$GITHUB_OUTPUT"
+              echo "FIELD_FORCE_ROUTE_PREREQUISITE_PERSIST skipped=true reason=concurrent-provider-drift-during-push provider_drift=$retry_mode source=$GITHUB_SHA remote=$retry_remote action=restart"
+              exit 0
+            fi
+            set +e
+            git rebase origin/main
+            retry_rebase_rc=$?
+            set -e
+            if [ "$retry_rebase_rc" -ne 0 ]; then
+              git rebase --abort >/dev/null 2>&1 || true
+              echo "FIELD_FORCE_ROUTE_PREREQUISITE_REBASE failed=true reason=retry-rebase-conflict attempt=$persist_attempt remote=$retry_remote" >&2
+              exit 1
+            fi
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_REBASE neutral=true retry=$persist_attempt remote=$retry_remote route_data_preserved=true"
+          done
+          if [ -z "$recognition_sha" ]; then
+            echo "FIELD_FORCE_ROUTE_PREREQUISITE_PERSIST failed=true reason=concurrent-main-never-stabilized attempts=3" >&2
+            exit 1
+          fi
+          echo "refreshed=true" >> "$GITHUB_OUTPUT"
+          echo "restart_required=true" >> "$GITHUB_OUTPUT"
+          echo "FIELD_FORCE_ROUTE_PREREQUISITE_PERSIST changed=true proven_routes=$proven_routes providers=$csv sha=$recognition_sha"
+          gh workflow run temp-current-bytes-full-provider-census.yml \
+            --repo "$GITHUB_REPOSITORY" \
+            --ref main
+          echo "FIELD_FORCE_ROUTE_PREREQUISITE_CENSUS_DISPATCH sha=$recognition_sha providers=$csv"
+          echo "FIELD_FORCE_ROUTE_PREREQUISITE_RESTART required=true reason=route-state-refreshed-before-runtime-synthesis"
+
+      - name: Restart explicit FORCE on current main after route prerequisite refresh
+        if: ${{ steps.route-prerequisite.outputs.restart_required == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH_MODE: ${{ inputs.mode || '' }}
+          TARGET_PROVIDER: ${{ inputs.target_provider || '' }}
+          PREFERRED_PROFILE: ${{ inputs.preferred_profile || '' }}
+          REQUIRE_EXTERNAL_FORCE_MUTATIONS: ${{ inputs.require_external_force_mutations || 'false' }}
+          REQUIRE_EXTERNAL_BRAIN_GUIDANCE: ${{ inputs.require_external_brain_guidance || 'false' }}
+          PROMOTE_LOCAL_FORCE_CANDIDATES: ${{ inputs.promote_local_force_candidates || 'false' }}
+        run: |
+          set -euo pipefail
+          mode="${DISPATCH_MODE:-}"
+          target="${TARGET_PROVIDER:-}"
+          preferred="${PREFERRED_PROFILE:-}"
+          require_force="${REQUIRE_EXTERNAL_FORCE_MUTATIONS:-false}"
+          require_guidance="${REQUIRE_EXTERNAL_BRAIN_GUIDANCE:-false}"
+          promote_local="${PROMOTE_LOCAL_FORCE_CANDIDATES:-false}"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            mapfile -t force_restart < <(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          cfg=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          targets=[
+              str(value or "").strip().casefold().replace("_","-")
+              for value in cfg.get("targetProviders") or []
+              if str(value or "").strip()
+          ]
+          print(str(cfg.get("mode") or "").strip().casefold())
+          print(targets[0] if len(targets)==1 else "")
+          print(str(cfg.get("preferredProfile") or "").strip().casefold())
+          print("true" if cfg.get("requireExternalForceMutations") is True else "false")
+          print("true" if cfg.get("requireExternalBrainGuidance") is True else "false")
+          print("true" if cfg.get("promoteLocalForceCandidates") is True else "false")
+          PY
+            )
+            mode="${force_restart[0]:-}"
+            target="${force_restart[1]:-}"
+            preferred="${force_restart[2]:-}"
+            require_force="${force_restart[3]:-false}"
+            require_guidance="${force_restart[4]:-false}"
+            promote_local="${force_restart[5]:-false}"
+          fi
+          if [ "$mode" != "force" ]              || ! [[ "$target" =~ ^[a-z0-9][a-z0-9-]{0,95}$ ]]              || ! [[ "$preferred" =~ ^[a-z][a-z0-9_]*_v[0-9]+$ ]]; then
+            echo "FIELD_FORCE_ROUTE_RESTART_DISPATCH skipped=true reason=non-representative-force mode=${mode:-none} target=${target:-none} preferred=${preferred:-none}"
+            exit 0
+          fi
+          git fetch --quiet origin main
+          restart_sha="$(git rev-parse origin/main)"
+          gh workflow run provider-recognition-repair-v6.yml             --repo "$GITHUB_REPOSITORY"             --ref main             -f mode=force             -f target_provider="$target"             -f preferred_profile="$preferred"             -f require_external_force_mutations="$require_force"             -f require_external_brain_guidance="$require_guidance"             -f promote_local_force_candidates="$promote_local"
+          echo "FIELD_FORCE_ROUTE_RESTART_DISPATCH dispatched=true source=$GITHUB_SHA target_sha=$restart_sha provider=$target profile=$preferred"
+
+      - name: Import sanitized Brain Learning priors for canonical Repair
+        shell: bash
+        env:
+          REQUIRE_EXTERNAL_BRAIN_GUIDANCE: ${{ inputs.require_external_brain_guidance || 'false' }}
+        run: |
+          set -euo pipefail
+          require_external_guidance="${REQUIRE_EXTERNAL_BRAIN_GUIDANCE:-false}"
+          canonical_guidance_targets=""
+          if [ "${{ github.event_name }}" = "push" ]; then
+            mapfile -t _guidance_policy < <(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          canon=lambda value: str(value or "").strip().casefold().replace("_","-")
+          print("true" if data.get("requireExternalBrainGuidance") is True else "false")
+          print(",".join(canon(v) for v in data.get("targetProviders") or [] if canon(v)))
+          PY
+            )
+            require_external_guidance="${_guidance_policy[0]:-false}"
+            canonical_guidance_targets="${_guidance_policy[1]:-}"
+          elif [ -n "${{ inputs.target_provider || '' }}" ]; then
+            canonical_guidance_targets="$(printf '%s' "${{ inputs.target_provider || '' }}" | tr '[:upper:]_' '[:lower:]-' | xargs)"
+          fi
+          echo "FIELD_CANONICAL_REPAIR_GUIDANCE_POLICY required_external=$require_external_guidance targets=${canonical_guidance_targets:-global}"
+          git fetch --quiet origin brain-learning/proposals:refs/remotes/origin/brain-learning/proposals || true
+          if git cat-file -e refs/remotes/origin/brain-learning/proposals:engine_v2/learning/latest.json 2>/dev/null; then
+            git show refs/remotes/origin/brain-learning/proposals:engine_v2/learning/latest.json > "$RUNNER_TEMP/brain-learning-latest.json"
+            python scripts/sanitize_brain_learning_memory.py --input "$RUNNER_TEMP/brain-learning-latest.json" --output "$RUNNER_TEMP/brain-learning-canonical-repair.json"
+            echo "NIAKVIO_BRAIN_LEARNING_MEMORY=$RUNNER_TEMP/brain-learning-canonical-repair.json" >> "$GITHUB_ENV"
+            echo "FIELD_CANONICAL_REPAIR_LEARNING_MEMORY imported=true"
+          else
+            echo "FIELD_CANONICAL_REPAIR_LEARNING_MEMORY imported=false reason=no-persistent-learning-memory"
+          fi
+
+          external_imported=false
+          external_ref="refs/remotes/niakvio-brain-llm/niakvio-guidance"
+          if git fetch --quiet https://github.com/niakw/NiakVIO-Brain-LLM.git "+refs/heads/niakvio-guidance:$external_ref" 2>/dev/null \
+             && git cat-file -e "$external_ref:guidance/niakvio-guidance.json" 2>/dev/null \
+             && git cat-file -e "$external_ref:guidance/niakvio-guidance-state.json" 2>/dev/null; then
+            git show "$external_ref:guidance/niakvio-guidance.json" > "$RUNNER_TEMP/external-brain-llm-guidance.json"
+            git show "$external_ref:guidance/niakvio-guidance-state.json" > "$RUNNER_TEMP/external-brain-llm-guidance-state.json"
+            guidance_commit="$(git rev-parse "$external_ref")"
+            if python - "$RUNNER_TEMP/external-brain-llm-guidance.json" "$RUNNER_TEMP/external-brain-llm-guidance-state.json" <<'PY'
+          import json,sys
+          guidance=json.load(open(sys.argv[1],encoding="utf-8"))
+          state=json.load(open(sys.argv[2],encoding="utf-8"))
+          if state.get("complete") is not True:
+              raise SystemExit("external Brain guidance paging is incomplete")
+          if list(state.get("remainingProviders") or []):
+              raise SystemExit("complete Brain guidance still has remaining providers")
+          if list(state.get("completedProviders") or []) != list(state.get("requestedProviders") or []):
+              raise SystemExit("Brain guidance completed/requested cohort mismatch")
+          if str(state.get("sourceNiakvioSha") or "").casefold() != str(guidance.get("sourceNiakvioSha") or "").casefold():
+              raise SystemExit("Brain guidance state/source SHA mismatch")
+          if str(state.get("brainLlmSha") or "").casefold() != str(guidance.get("brainLlmSha") or "").casefold():
+              raise SystemExit("Brain guidance state/Brain SHA mismatch")
+          print("FIELD_EXTERNAL_BRAIN_LLM_GUIDANCE_STATE complete=true providers="+str(len(state.get("completedProviders") or [])))
+          PY
+            then
+              if [ "${{ github.event_name }}" = "push" ] && [ "$require_external_guidance" = "true" ]; then
+                python - "$RUNNER_TEMP/external-brain-llm-guidance-state.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          state=json.load(open(sys.argv[1],encoding="utf-8"))
+          trigger=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          canon=lambda value: str(value or "").strip().casefold().replace("_","-")
+          expected=[canon(v) for v in trigger.get("targetProviders") or [] if canon(v)]
+          requested=[canon(v) for v in state.get("requestedProviders") or [] if canon(v)]
+          if requested != expected:
+              raise SystemExit("external Brain guidance cohort does not match canonical Repair trigger")
+          expected_source=str(trigger.get("brainGuidanceSourceSha") or "").strip().casefold()
+          expected_brain=str(trigger.get("brainLlmGuidanceSha") or "").strip().casefold()
+          if not expected_source or str(state.get("sourceNiakvioSha") or "").strip().casefold()!=expected_source:
+              raise SystemExit("external Brain guidance source SHA does not match canonical Repair trigger")
+          if not expected_brain or str(state.get("brainLlmSha") or "").strip().casefold()!=expected_brain:
+              raise SystemExit("external Brain guidance Brain SHA does not match canonical Repair trigger")
+          print("FIELD_EXTERNAL_BRAIN_LLM_GUIDANCE_PIN verified=true providers="+str(len(requested)))
+          PY
+              fi
+              current_brain_sha="$(python scripts/resolve_validated_brain_pin.py --sha-only)"
+              if python scripts/import_external_brain_llm_guidance.py --input "$RUNNER_TEMP/external-brain-llm-guidance.json" --output "$RUNNER_TEMP/external-brain-llm-guidance-repair.json" --current-sha "$GITHUB_SHA" --brain-llm-sha "$current_brain_sha" --guidance-commit "$guidance_commit" --negative-memory automation/brain-repair-memory.json --negative-memory "$RUNNER_TEMP/brain-learning-latest.json"; then
+                python scripts/scope_brain_guidance_to_repair_cohort.py \
+                  --input "$RUNNER_TEMP/external-brain-llm-guidance-repair.json" \
+                  --output "$RUNNER_TEMP/external-brain-llm-guidance-repair.json" \
+                  --providers "$canonical_guidance_targets"
+                external_count="$(python -c 'import json; d=json.load(open("'"$RUNNER_TEMP"'/external-brain-llm-guidance-repair.json")); print(int(d.get("providerCount") or 0))')"
+                if [ "$external_count" -gt 0 ]; then
+                  echo "NIAKVIO_BRAIN_LLM_GUIDANCE=$RUNNER_TEMP/external-brain-llm-guidance-repair.json" >> "$GITHUB_ENV"
+                  external_imported=true
+                  echo "FIELD_CANONICAL_REPAIR_EXTERNAL_LLM_GUIDANCE imported=true providers=$external_count commit=$guidance_commit"
+                else
+                  echo "FIELD_CANONICAL_REPAIR_EXTERNAL_LLM_GUIDANCE imported=false reason=empty-after-negative-memory-filter"
+                fi
+              else
+                echo "FIELD_CANONICAL_REPAIR_EXTERNAL_LLM_GUIDANCE imported=false reason=source-drift-or-safety-gate"
+              fi
+            else
+              echo "FIELD_CANONICAL_REPAIR_EXTERNAL_LLM_GUIDANCE imported=false reason=incomplete-or-inconsistent-guidance-state"
+            fi
+          else
+            echo "FIELD_CANONICAL_REPAIR_EXTERNAL_LLM_GUIDANCE imported=false reason=no-complete-public-guidance-ref"
+          fi
+
+          if [ "$require_external_guidance" = "true" ] && [ "$external_imported" != "true" ]; then
+            echo "FIELD_CANONICAL_REPAIR_EXTERNAL_LLM_GUIDANCE_REQUIRED satisfied=false" >&2
+            exit 1
+          fi
+
+          if [ "$external_imported" != "true" ]; then
+            if git cat-file -e refs/remotes/origin/brain-learning/proposals:engine_v2/learning/llm-guidance.json 2>/dev/null; then
+              git show refs/remotes/origin/brain-learning/proposals:engine_v2/learning/llm-guidance.json > "$RUNNER_TEMP/brain-learning-llm-guidance.json"
+              if python scripts/import_persistent_brain_learning_guidance.py \
+                   --input "$RUNNER_TEMP/brain-learning-llm-guidance.json" \
+                   --output "$RUNNER_TEMP/brain-learning-llm-guidance-repair.json" \
+                   --current-sha "$GITHUB_SHA" \
+                   --negative-memory automation/brain-repair-memory.json \
+                   --negative-memory "$RUNNER_TEMP/brain-learning-latest.json"; then
+                python scripts/scope_brain_guidance_to_repair_cohort.py \
+                --input "$RUNNER_TEMP/brain-learning-llm-guidance-repair.json" \
+                --output "$RUNNER_TEMP/brain-learning-llm-guidance-repair.json" \
+                --providers "$canonical_guidance_targets"
+                fallback_count="$(python -c 'import json; d=json.load(open("'"$RUNNER_TEMP"'/brain-learning-llm-guidance-repair.json")); print(int(d.get("providerCount") or 0))')"
+                if [ "$fallback_count" -gt 0 ]; then
+                  echo "NIAKVIO_BRAIN_LLM_GUIDANCE=$RUNNER_TEMP/brain-learning-llm-guidance-repair.json" >> "$GITHUB_ENV"
+                  echo "FIELD_CANONICAL_REPAIR_LLM_GUIDANCE imported=true source=niakvio-learning providers=$fallback_count"
+                else
+                  echo "FIELD_CANONICAL_REPAIR_LLM_GUIDANCE imported=false reason=empty-after-negative-memory-filter"
+                fi
+              else
+                # A stale or malformed optional historical prior cannot take
+                # down the canonical Repair job. Skip it without re-labeling
+                # its old source SHA or granting evidence/mutation authority.
+                echo "FIELD_CANONICAL_REPAIR_LLM_GUIDANCE imported=false reason=persistent-guidance-source-or-schema-rejected"
+              fi
+            else
+              echo "FIELD_CANONICAL_REPAIR_LLM_GUIDANCE imported=false reason=no-persistent-llm-guidance"
+            fi
+          fi
+
+      - name: Promote persisted local FORCE candidates for current-byte revalidation
+        shell: bash
+        env:
+          DISPATCH_MODE: ${{ inputs.mode || '' }}
+          TARGET_PROVIDER: ${{ inputs.target_provider || '' }}
+          PROMOTE_LOCAL_FORCE: ${{ inputs.promote_local_force_candidates || 'false' }}
+        run: |
+          set -euo pipefail
+          promote="${PROMOTE_LOCAL_FORCE:-false}"
+          mode="${DISPATCH_MODE:-force}"
+          providers=()
+          if [ "${{ github.event_name }}" = "push" ]; then
+            mapfile -t _promotion_state < <(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          print("true" if data.get("promoteLocalForceCandidates") is True else "false")
+          print(str(data.get("mode") or "force").strip().casefold())
+          for raw in data.get("targetProviders") or []:
+              provider=str(raw or "").strip().casefold().replace("_","-")
+              if provider: print(provider)
+          PY
+            )
+            promote="${_promotion_state[0]:-false}"
+            mode="${_promotion_state[1]:-force}"
+            if [ "${#_promotion_state[@]}" -gt 2 ]; then
+              providers=("${_promotion_state[@]:2}")
+            fi
+          elif [ -n "${TARGET_PROVIDER:-}" ]; then
+            providers=("$(printf '%s' "$TARGET_PROVIDER" | tr '[:upper:]_' '[:lower:]-' | xargs)")
+          fi
+
+          if [ "$promote" != "true" ]; then
+            echo "FIELD_LOCAL_FORCE_PROMOTION enabled=false"
+            exit 0
+          fi
+          [ "$mode" = "force" ] || {
+            echo "local FORCE candidate promotion is valid only in force mode" >&2
+            exit 1
+          }
+          [ "${#providers[@]}" -gt 0 ] || {
+            echo "local FORCE promotion requires an explicit provider cohort" >&2
+            exit 1
+          }
+
+          args=(
+            python scripts/promote_local_force_guidance.py
+            --current-sha "$GITHUB_SHA"
+            --output "$RUNNER_TEMP/local-force-promoted-guidance.json"
+          )
+          for provider in "${providers[@]}"; do args+=(--provider "$provider"); done
+          "${args[@]}"
+          if [ -s "$RUNNER_TEMP/local-force-promoted-guidance.json" ]; then
+            echo "NIAKVIO_BRAIN_LLM_GUIDANCE=$RUNNER_TEMP/local-force-promoted-guidance.json" >> "$GITHUB_ENV"
+            echo "FIELD_LOCAL_FORCE_PROMOTION enabled=true providers=${#providers[@]} ids=$(IFS=,; echo "${providers[*]}")"
+          else
+            echo "FIELD_LOCAL_FORCE_PROMOTION enabled=true promoted=false reason=no-current-local-candidate"
+          fi
+
+      - name: Causally evaluate promoted local FORCE guidance
+        id: local-force-causal
+        shell: bash
+        env:
+          DISPATCH_MODE: ${{ inputs.mode || '' }}
+          TARGET_PROVIDER: ${{ inputs.target_provider || '' }}
+        run: |
+          set -euo pipefail
+          if [ ! -s "$RUNNER_TEMP/local-force-promoted-guidance.json" ]; then
+            echo "accepted_csv=" >> "$GITHUB_OUTPUT"
+            echo "FIELD_LOCAL_FORCE_CAUSAL_SUMMARY skipped=true reason=no-promoted-local-guidance"
+            exit 0
+          fi
+          LOCAL_TARGETS=()
+          if [ -n "${TARGET_PROVIDER:-}" ]; then
+            LOCAL_TARGETS+=("$TARGET_PROVIDER")
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            mapfile -t LOCAL_TARGETS < <(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          for value in data.get("targetProviders") or []:
+              value=str(value or "").strip().casefold().replace("_","-")
+              if value: print(value)
+          PY
+            )
+          fi
+          args=(
+            python scripts/evaluate_local_force_guidance.py
+            --input "$RUNNER_TEMP/local-force-promoted-guidance.json"
+            --current-sha "$GITHUB_SHA"
+            --report automation/local-force-causal-evaluation.json
+            --deep-rounds 3
+            --deep-timeout 600
+          )
+          for provider in "${LOCAL_TARGETS[@]}"; do args+=(--provider "$provider"); done
+          "${args[@]}"
+          accepted_csv="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path("automation/local-force-causal-evaluation.json").read_text(encoding="utf-8"))
+          print(",".join(str(x).strip() for x in data.get("acceptedProviders") or [] if str(x).strip()))
+          PY
+          )"
+          echo "accepted_csv=$accepted_csv" >> "$GITHUB_OUTPUT"
+          echo "FIELD_LOCAL_FORCE_CAUSAL_OUTPUT accepted=${accepted_csv:-none}"
+
+      - name: Evaluate isolated Brain LLM Force candidates
+        if: ${{ steps.route-prerequisite.outputs.restart_required != 'true' }}
+        id: force-mutations
+        shell: bash
+        env:
+          DISPATCH_MODE: ${{ inputs.mode || '' }}
+          TARGET_PROVIDER: ${{ inputs.target_provider || '' }}
+          REQUIRE_EXTERNAL_FORCE_MUTATIONS: ${{ inputs.require_external_force_mutations || 'false' }}
+          # Canonical FORCE promotion must use category-matched immutable repair
+          # fixtures and independently decoded terminal media. A mere URL,
+          # HTTP 200 or streamsPlayable count is never repair acceptance.
+          NIAKVIO_REQUIRE_DECODE_PROOF: '1'
+        run: |
+          set -euo pipefail
+          force_requested=false
+          require_external="${REQUIRE_EXTERNAL_FORCE_MUTATIONS:-false}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${DISPATCH_MODE:-}" = "force" ]; then
+            force_requested=true
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            read -r force_requested require_external < <(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          enabled=(
+              str(data.get("mode") or "").strip().casefold()=="force"
+              and data.get("directApplyValidated") is True
+          )
+          required=bool(data.get("requireExternalForceMutations"))
+          print("true" if enabled else "false", "true" if required else "false")
+          PY
+            )
+          fi
+          if [ "$force_requested" != "true" ]; then
+            echo "accepted_csv=" >> "$GITHUB_OUTPUT"
+            echo "FIELD_BRAIN_LLM_FORCE_SANDBOX skipped=true reason=not-explicit-force"
+            exit 0
+          fi
+
+          external_ref="refs/remotes/niakvio-brain-llm/niakvio-guidance"
+          if ! git cat-file -e "$external_ref:guidance/niakvio-force-mutations.json" 2>/dev/null \
+             || ! git cat-file -e "$external_ref:guidance/niakvio-guidance-state.json" 2>/dev/null; then
+            echo "accepted_csv=" >> "$GITHUB_OUTPUT"
+            echo "FIELD_BRAIN_LLM_FORCE_SANDBOX skipped=true reason=no-complete-public-force-artifact required=$require_external"
+            if [ "$require_external" = "true" ]; then
+              echo "Explicit Force requires a complete external Brain mutation artifact" >&2
+              exit 1
+            fi
+            exit 0
+          fi
+          git show "$external_ref:guidance/niakvio-force-mutations.json" > "$RUNNER_TEMP/external-brain-llm-force-mutations.json"
+          git show "$external_ref:guidance/niakvio-guidance-state.json" > "$RUNNER_TEMP/external-brain-llm-force-state.json"
+          if ! python - "$RUNNER_TEMP/external-brain-llm-force-mutations.json" "$RUNNER_TEMP/external-brain-llm-force-state.json" <<'PY'
+          import json,sys
+          force=json.load(open(sys.argv[1],encoding="utf-8"))
+          state=json.load(open(sys.argv[2],encoding="utf-8"))
+          if state.get("complete") is not True or list(state.get("remainingProviders") or []):
+              raise SystemExit("Force guidance paging incomplete")
+          if list(state.get("completedProviders") or []) != list(state.get("requestedProviders") or []):
+              raise SystemExit("Force completed/requested cohort mismatch")
+          if str(state.get("sourceNiakvioSha") or "").casefold() != str(force.get("sourceNiakvioSha") or "").casefold():
+              raise SystemExit("Force state/source SHA mismatch")
+          if str(state.get("brainLlmSha") or "").casefold() != str(force.get("brainLlmSha") or "").casefold():
+              raise SystemExit("Force state/Brain SHA mismatch")
+          PY
+          then
+            echo "accepted_csv=" >> "$GITHUB_OUTPUT"
+            echo "FIELD_BRAIN_LLM_FORCE_SANDBOX skipped=true reason=incomplete-or-inconsistent-guidance-state required=$require_external"
+            if [ "$require_external" = "true" ]; then exit 1; fi
+            exit 0
+          fi
+
+          artifact_brain_sha="$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1],encoding="utf-8")).get("brainLlmSha") or "").strip().lower())' "$RUNNER_TEMP/external-brain-llm-force-mutations.json")"
+          current_brain_sha="$(python scripts/resolve_validated_brain_pin.py --sha-only)"
+          # Executable FORCE bytes are valid only for the exact validated Brain
+          # paired with this NiakVIO commit. Older Brain revisions remain useful
+          # as history, never as executable mutation authority.
+          if [ -z "$current_brain_sha" ] || [ "$artifact_brain_sha" != "$current_brain_sha" ]; then
+            echo "accepted_csv=" >> "$GITHUB_OUTPUT"
+            echo "FIELD_BRAIN_LLM_FORCE_SANDBOX skipped=true reason=stale-brain-force-artifact artifact_brain=$artifact_brain_sha validated_brain=$current_brain_sha required=$require_external"
+            if [ "$require_external" = "true" ]; then
+              echo "Explicit Force requires mutations generated by the exact validated Brain gitlink" >&2
+              exit 1
+            fi
+            exit 0
+          fi
+          echo "FIELD_BRAIN_LLM_FORCE_PIN exact=true brain_sha=$current_brain_sha"
+
+          FORCE_TARGETS=()
+          if [ -n "${TARGET_PROVIDER:-}" ]; then
+            FORCE_TARGETS+=("$TARGET_PROVIDER")
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            mapfile -t FORCE_TARGETS < <(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          for value in data.get("targetProviders") or []:
+              value=str(value or "").strip().casefold().replace("_","-")
+              if value: print(value)
+          PY
+            )
+          fi
+
+          if [ "$require_external" = "true" ] && [ "${#FORCE_TARGETS[@]}" -gt 0 ]; then
+            python - "$RUNNER_TEMP/external-brain-llm-force-mutations.json" "${FORCE_TARGETS[@]}" <<'PY'
+          import json,sys
+          canon=lambda value: str(value or "").strip().casefold().replace("_","-")
+          data=json.load(open(sys.argv[1],encoding="utf-8"))
+          expected=[]
+          for value in sys.argv[2:]:
+              value=canon(value)
+              if value and value not in expected: expected.append(value)
+          expected_set=set(expected)
+          present={
+              canon(row.get("providerId"))
+              for row in data.get("rows") or []
+              if isinstance(row,dict) and canon(row.get("providerId"))
+          }
+          matched=present & expected_set
+          missing=[value for value in expected if value not in matched]
+          unexpected=sorted(value for value in present if value not in expected_set)
+          print(
+              "FIELD_BRAIN_LLM_FORCE_ARTIFACT_COVERAGE "
+              f"expected={len(expected)} present={len(matched)} "
+              f"missing={','.join(missing) or 'none'} unexpected={','.join(unexpected) or 'none'}"
+          )
+          if unexpected:
+              raise SystemExit(
+                  "External Brain Force artifact contains provider(s) outside explicit target cohort: "
+                  + ",".join(unexpected)
+              )
+          if not matched:
+              raise SystemExit(
+                  "External Brain Force artifact contains no executable mutation for explicit target cohort"
+              )
+          if missing:
+              print(
+                  "FIELD_BRAIN_LLM_FORCE_ARTIFACT_PARTIAL "
+                  f"present={len(matched)} missing={','.join(missing)} action=evaluate-present-only"
+              )
+          PY
+          fi
+
+          eval_args=(
+            python scripts/evaluate_brain_llm_force_candidates.py
+            --input "$RUNNER_TEMP/external-brain-llm-force-mutations.json"
+            --current-sha "$GITHUB_SHA"
+            --report automation/brain-llm-force-candidate-evaluation.json
+            --accepted-output "$RUNNER_TEMP/accepted-brain-llm-force-mutations.json"
+          )
+          for provider in "${FORCE_TARGETS[@]}"; do eval_args+=(--provider "$provider"); done
+          "${eval_args[@]}"
+          python scripts/update_brain_llm_force_memory.py \
+            --memory automation/brain-llm-force-memory.json \
+            --evaluation automation/brain-llm-force-candidate-evaluation.json
+
+          mapfile -t FORCE_WINNERS < <(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path("automation/brain-llm-force-candidate-evaluation.json").read_text(encoding="utf-8"))
+          for provider in data.get("acceptedProviders") or []:
+              provider=str(provider or "").strip().casefold().replace("_","-")
+              if provider: print(provider)
+          PY
+          )
+          accepted_count="${#FORCE_WINNERS[@]}"
+          accepted_csv="$(IFS=,; echo "${FORCE_WINNERS[*]}")"
+          echo "accepted_csv=$accepted_csv" >> "$GITHUB_OUTPUT"
+
+          coverage="$(python - "$accepted_csv" "${FORCE_TARGETS[@]}" <<'PY'
+          import sys
+          canon=lambda value: str(value or "").strip().casefold().replace("_","-")
+          accepted={canon(v) for v in (sys.argv[1].split(",") if len(sys.argv)>1 else []) if canon(v)}
+          expected=[]
+          for value in sys.argv[2:]:
+              value=canon(value)
+              if value and value not in expected: expected.append(value)
+          missing=[value for value in expected if value not in accepted]
+          unexpected=sorted(value for value in accepted if expected and value not in set(expected))
+          complete=(not expected and bool(accepted)) or (bool(expected) and not missing and not unexpected)
+          print(
+              str(len(expected))+"|"+
+              ("true" if complete else "false")+"|"+
+              ",".join(missing)+"|"+
+              ",".join(unexpected)
+          )
+          PY
+          )"
+          IFS='|' read -r explicit_target_count coverage_complete missing_csv unexpected_csv <<< "$coverage"
+          echo "FIELD_BRAIN_LLM_FORCE_REQUIREMENT required=$require_external explicit_targets=$explicit_target_count isolated_accepted=$accepted_count coverage_complete=$coverage_complete missing=${missing_csv:-none} unexpected=${unexpected_csv:-none}"
+          if [ "$require_external" = "true" ]; then
+            if [ -n "${unexpected_csv:-}" ]; then
+              echo "Explicit Force sandbox accepted provider(s) outside the requested cohort: ${unexpected_csv}" >&2
+              exit 1
+            fi
+            if [ "$accepted_count" -le 0 ]; then
+              echo "Explicit Force required at least one independently validated external Brain mutation but none passed" >&2
+              exit 1
+            fi
+            if [ "$explicit_target_count" -gt 0 ] && [ "$coverage_complete" != "true" ]; then
+              echo "FIELD_BRAIN_LLM_FORCE_PARTIAL_ACCEPTANCE accepted=$accepted_count missing=${missing_csv:-none} action=apply-winners-only"
+            fi
+          fi
+          if [ "$accepted_count" -le 0 ]; then
+            exit 0
+          fi
+
+          apply_args=(
+            python scripts/apply_brain_llm_force_mutations.py
+            --input "$RUNNER_TEMP/accepted-brain-llm-force-mutations.json"
+            --current-sha "$GITHUB_SHA"
+            --report automation/brain-llm-force-mutation-application.json
+          )
+          for provider in "${FORCE_WINNERS[@]}"; do apply_args+=(--provider "$provider"); done
+          "${apply_args[@]}"
+
+          applied_count="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path("automation/brain-llm-force-mutation-application.json").read_text(encoding="utf-8"))
+          print(int(data.get("appliedProviderCount") or 0))
+          PY
+          )"
+          test "$applied_count" -eq "$accepted_count" || {
+            echo "Isolated Force winners were not applied one-for-one: accepted=$accepted_count applied=$applied_count" >&2
+            exit 1
+          }
+
+          for provider in "${FORCE_WINNERS[@]}"; do
+            python scripts/materialize_provider_v3_one.py "$provider" --preserve-structured-data
+          done
+
+          retest_args=(
+            python scripts/run_provider_retest.py
+            --output automation/brain-llm-force-current-byte-retest.json
+          )
+          for provider in "${FORCE_WINNERS[@]}"; do retest_args+=(--provider "$provider"); done
+          "${retest_args[@]}"
+          echo "FIELD_BRAIN_LLM_FORCE_CURRENT_BYTES providers=$accepted_count ids=$accepted_csv"
+
+      - name: Run canonical recognition and correction only for unresolved providers
+        if: ${{ steps.route-prerequisite.outputs.restart_required != 'true' }}
+        id: canonical-repair
+        timeout-minutes: 30
+        shell: bash
+        env:
+          DISPATCH_MODE: ${{ inputs.mode || '' }}
+          TARGET_PROVIDER: ${{ inputs.target_provider || '' }}
+          TARGET_PROVIDERS: ${{ inputs.target_providers || '' }}
+          PREFERRED_BRAIN_PROFILE: ${{ inputs.preferred_profile || '' }}
+          ALLOW_LOSS: ${{ inputs.allow_upstream_positive_loss || 'false' }}
+          FORCE_ACCEPTED: ${{ steps.force-mutations.outputs.accepted_csv || '' }}
+          REQUIRE_EXTERNAL_FORCE_MUTATIONS: ${{ inputs.require_external_force_mutations || 'false' }}
+        run: |
+          set -euo pipefail
+          # Current-run evidence only. Never let a skipped/failed Repair read
+          # tracked artifacts produced by an earlier run. A workflow-dispatch
+          # Repair may consume the previous report only as a bounded scheduling
+          # resume hint; snapshot it before clearing current-run output paths.
+          RESUME_REPORT="$RUNNER_TEMP/provider-brain-repair-resume-source.json"
+          rm -f "$RESUME_REPORT"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -z "${TARGET_PROVIDER:-}" ] && [ -z "${TARGET_PROVIDERS:-}" ] && [ -s automation/provider-brain-repair-latest.json ]; then
+            cp automation/provider-brain-repair-latest.json "$RESUME_REPORT"
+          fi
+          rm -f             automation/provider-route-recovery-v6-targeted.json             automation/provider-repair-v6-summary.json             automation/provider-brain-repair-latest.json             automation/brain-repair-experience.json             automation/provider-repair-portfolio-baseline.json             automation/provider-repair-portfolio-candidate.json             automation/provider-repair-portfolio-retry.json             automation/provider-repair-portfolio-losses.json
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            MODE=learn
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            MODE="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          mode=str(data.get("mode") or "repair").strip().casefold()
+          if mode not in {"repair","force"}:
+              raise SystemExit(f"push Repair trigger mode must be repair|force, got {mode!r}")
+          print(mode)
+          PY
+            )"
+          else
+            MODE="${DISPATCH_MODE:-force}"
+          fi
+          # Push-triggered representative FORCE uses the same explicit,
+          # auditable model-produced profile request as workflow_dispatch.
+          if [ "${{ github.event_name }}" = "push" ]; then
+            PREFERRED_BRAIN_PROFILE="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          print(str(data.get("preferredProfile") or "").strip().casefold())
+          PY
+            )"
+          fi
+          # Only operator-authorized representative FORCE may prioritize a
+          # model-authored strategy; repair/learn runs keep historical ordering.
+          if [ "$MODE" = "force" ] && [[ "${PREFERRED_BRAIN_PROFILE:-}" =~ ^[a-z][a-z0-9_]*_v[0-9]+$ ]]; then
+            export NUVIO_BRAIN_FORCE_PREFERRED_PROFILE="$PREFERRED_BRAIN_PROFILE"
+          else
+            unset NUVIO_BRAIN_FORCE_PREFERRED_PROFILE
+          fi
+          args=(python scripts/run_provider_repair_pipeline_v6.py --mode "$MODE")
+          declare -A FORCE_WINNER_SET=()
+          if [ -n "${FORCE_ACCEPTED:-}" ]; then
+            IFS=',' read -r -a _force_winners <<< "$FORCE_ACCEPTED"
+            for provider in "${_force_winners[@]}"; do
+              provider="$(printf '%s' "$provider" | tr '[:upper:]_' '[:lower:]-' | xargs)"
+              [ -z "$provider" ] || FORCE_WINNER_SET["$provider"]=1
+            done
+          fi
+
+          EXPLICIT_SCOPE=0
+          REMAINING_TARGETS=()
+          if [ -n "$TARGET_PROVIDER" ] && [ -n "${TARGET_PROVIDERS:-}" ]; then
+            echo "target_provider and target_providers are mutually exclusive" >&2
+            exit 2
+          fi
+          if [ -n "$TARGET_PROVIDER" ]; then
+            EXPLICIT_SCOPE=1
+            normalized="$(printf '%s' "$TARGET_PROVIDER" | tr '[:upper:]_' '[:lower:]-' | xargs)"
+            if [ -z "${FORCE_WINNER_SET[$normalized]+x}" ]; then
+              REMAINING_TARGETS+=("$normalized")
+            fi
+          elif [ -n "${TARGET_PROVIDERS:-}" ]; then
+            EXPLICIT_SCOPE=1
+            mapfile -t DISPATCH_TARGETS < <(python - "$TARGET_PROVIDERS" <<'PY'
+          import sys
+          seen=set()
+          for raw in str(sys.argv[1] or "").split(","):
+              value=raw.strip().casefold().replace("_","-")
+              if value and value not in seen:
+                  seen.add(value); print(value)
+          PY
+            )
+            for provider in "${DISPATCH_TARGETS[@]}"; do
+              if [ -z "${FORCE_WINNER_SET[$provider]+x}" ]; then
+                REMAINING_TARGETS+=("$provider")
+              fi
+            done
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$MODE" = "repair" ] && [ -s "$RESUME_REPORT" ]; then
+            mapfile -t RESUME_TARGETS < <(
+              python scripts/select_provider_repair_resume_scope.py                 --status automation/provider-census-status.json                 --report "$RESUME_REPORT"                 --format lines
+            )
+            if [ "${#RESUME_TARGETS[@]}" -gt 0 ]; then
+              EXPLICIT_SCOPE=1
+              REMAINING_TARGETS+=("${RESUME_TARGETS[@]}")
+              echo "FIELD_CANONICAL_REPAIR_RESUME_SCOPE providers=${#RESUME_TARGETS[@]} ids=$(IFS=,; echo "${RESUME_TARGETS[*]}")"
+            fi
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            mapfile -t PUSH_TARGETS < <(python - <<'PY'
+          import json
+          from pathlib import Path
+          path=Path('.github/triggers/provider-recognition-repair-v6.json')
+          data=json.loads(path.read_text(encoding='utf-8'))
+          for value in data.get('targetProviders') or []:
+              value=str(value or '').strip().casefold().replace('_','-')
+              if value: print(value)
+          PY
+            )
+            if [ "${#PUSH_TARGETS[@]}" -gt 0 ]; then
+              EXPLICIT_SCOPE=1
+              for provider in "${PUSH_TARGETS[@]}"; do
+                if [ -z "${FORCE_WINNER_SET[$provider]+x}" ]; then
+                  REMAINING_TARGETS+=("$provider")
+                fi
+              done
+            fi
+          elif [ -n "${FORCE_ACCEPTED:-}" ]; then
+            EXPLICIT_SCOPE=1
+            mapfile -t CURRENT_REPAIR_TARGETS < <(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path("automation/provider-census-status.json").read_text(encoding="utf-8"))
+          for value in data.get("repairQueue") or []:
+              value=str(value or "").strip().casefold().replace("_","-")
+              if value: print(value)
+          PY
+            )
+            for provider in "${CURRENT_REPAIR_TARGETS[@]}"; do
+              if [ -z "${FORCE_WINNER_SET[$provider]+x}" ]; then
+                REMAINING_TARGETS+=("$provider")
+              fi
+            done
+          fi
+
+          external_force_only="${REQUIRE_EXTERNAL_FORCE_MUTATIONS:-false}"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            external_force_only="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          print("true" if data.get("requireExternalForceMutations") is True else "false")
+          PY
+            )"
+          fi
+
+          if [ "$EXPLICIT_SCOPE" = "1" ] && [ "${#REMAINING_TARGETS[@]}" -eq 0 ]; then
+            echo "FIELD_CANONICAL_REPAIR skipped=true reason=all-explicit-targets-resolved-by-isolated-force"
+            exit 0
+          fi
+          if [ "$external_force_only" = "true" ] && [ "$EXPLICIT_SCOPE" = "1" ]; then
+            unresolved_csv="$(IFS=,; echo "${REMAINING_TARGETS[*]}")"
+            echo "FIELD_CANONICAL_REPAIR skipped=true reason=external-force-only unresolved=${unresolved_csv:-none}"
+            exit 0
+          fi
+          for provider in "${REMAINING_TARGETS[@]}"; do args+=(--provider "$provider"); done
+          if [ "$MODE" = "force" ] && [ -n "${PREFERRED_BRAIN_PROFILE:-}" ]; then
+            if [ "${#REMAINING_TARGETS[@]}" -lt 1 ] || [ "${#REMAINING_TARGETS[@]}" -gt 12 ]; then
+              echo "FIELD_PROVIDER_FORCE_PREFERRED invalid_target_count=${#REMAINING_TARGETS[@]}" >&2
+              exit 2
+            fi
+            args+=(--preferred-profile "$PREFERRED_BRAIN_PROFILE")
+            echo "FIELD_PROVIDER_FORCE_PREFERRED_BATCH providers=${#REMAINING_TARGETS[@]} profile=$PREFERRED_BRAIN_PROFILE"
+          fi
+          if [ "$ALLOW_LOSS" = "true" ]; then args+=(--allow-upstream-positive-loss); fi
+          printf 'CANONICAL_REPAIR_ARGS %q ' "${args[@]}"; echo
+          "${args[@]}"
+
+      - name: Clear optional Repair residential routing after canonical Repair
+        if: ${{ always() && env.NIAKVIO_REPAIR_RESIDENTIAL_EXIT_ACTIVE == '1' }}
+        shell: bash
+        run: sudo tailscale set --exit-node= || true
+
+      - name: Reapply integrated WAF qualification after canonical Repair
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -s automation/provider-census-status.json ] || [ ! -s automation/provider-waf-browser-session-latest.json ]; then
+            echo "FIELD_REPAIR_WAF_FINAL skipped=true reason=missing-state-or-waf"
+            exit 0
+          fi
+          python scripts/merge_waf_census_transport.py \
+            --status automation/provider-census-status.json \
+            --waf automation/provider-waf-browser-session-latest.json \
+            --authority-status automation/provider-authority-status.json \
+            --output /tmp/provider-repair-census-waf-final.json \
+            --run-id "${GITHUB_RUN_ID}-repair-waf-final" \
+            --sha "$GITHUB_SHA"
+          mv /tmp/provider-repair-census-waf-final.json automation/provider-census-status.json
+          python scripts/build_provider_repair_batch_plan.py \
+            --status automation/provider-census-status.json \
+            --overrides provider-overrides.json \
+            --output automation/provider-repair-batch-plan-latest.json
+          python scripts/render_provider_census_status_from_state.py \
+            --status automation/provider-census-status.json \
+            --output PROVIDER_CENSUS_STATUS.md
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          state=json.loads(Path("automation/provider-census-status.json").read_text())
+          print(
+              "FIELD_REPAIR_WAF_FINAL "
+              f"repair={len(state.get('repairQueue') or [])} "
+              f"harness_mismatch={len(state.get('harnessMismatchQueue') or [])} "
+              f"network_blocked={sum(1 for row in state.get('providers') or [] if isinstance(row,dict) and row.get('status')=='PROVIDER NETWORK BLOCKED')}"
+          )
+          PY
+
+      - name: Enforce four-version floor on repair candidate
+        id: candidate-gate
+        if: ${{ steps.route-prerequisite.outputs.restart_required != 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'learn')) }}
+        shell: bash
+        env:
+          DISPATCH_MODE: ${{ inputs.mode || '' }}
+          TARGET_PROVIDER: ${{ inputs.target_provider || '' }}
+          TARGET_PROVIDERS: ${{ inputs.target_providers || '' }}
+          PREFERRED_PROFILE: ${{ inputs.preferred_profile || '' }}
+        run: |
+          set -euo pipefail
+          git fetch --force --tags origin
+          python scripts/build_provider_history_matrix_v3.py
+          python scripts/check_provider_non_regression_v1.py
+          test -s provider-v3-quick-yield.json
+          gate_args=(python scripts/check_provider_non_regression_v1.py --candidate-gate --base-ref HEAD)
+          representative_scope=""
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] \
+             && [ "${DISPATCH_MODE:-}" = "force" ] \
+             && [[ "${PREFERRED_PROFILE:-}" =~ ^[a-z][a-z0-9_]*_v[0-9]+$ ]] \
+             && [ -n "${TARGET_PROVIDER:-}" ] \
+             && [ -z "${TARGET_PROVIDERS:-}" ]; then
+            representative_scope="$TARGET_PROVIDER"
+          elif [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            representative_scope="$(python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          cfg=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          mode=str(cfg.get("mode") or "").strip().casefold()
+          preferred=str(cfg.get("preferredProfile") or "").strip().casefold()
+          targets=[
+              str(value or "").strip().casefold().replace("_","-")
+              for value in cfg.get("targetProviders") or []
+              if str(value or "").strip()
+          ]
+          if mode=="force" and re.fullmatch(r"[a-z][a-z0-9_]*_v[0-9]+",preferred) and len(targets)==1:
+              print(targets[0])
+          PY
+            )"
+          fi
+          if [ -n "$representative_scope" ]; then
+            # Architecture FORCE is a one-provider representative replay.
+            # Validate that provider's historical floor without letting an
+            # unrelated provider's stale drift row suppress this proof.
+            gate_args+=(--provider-scope "$representative_scope")
+            echo "FIELD_PROVIDER_NON_REGRESSION_SCOPE mode=representative-force provider=$representative_scope"
+          else
+            gate_args+=(--all)
+            echo "FIELD_PROVIDER_NON_REGRESSION_SCOPE mode=global"
+          fi
+          "${gate_args[@]}"
+
+      - name: Verify only census symptoms were network re-probed
+        if: ${{ always() && steps.canonical-repair.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -s automation/provider-route-recovery-v6-targeted.json ] || [ ! -s automation/provider-repair-portfolio-baseline.json ]; then exit 0; fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          baseline=json.loads(Path('automation/provider-repair-portfolio-baseline.json').read_text())
+          allowed={
+              str(value or '').strip().lower()
+              for value in baseline.get('selected_providers') or []
+              if str(value or '').strip()
+          }
+          if not allowed:
+              allowed={
+                  str(row.get('provider_id') or '').strip().lower()
+                  for row in baseline.get('rows') or []
+                  if isinstance(row,dict) and str(row.get('provider_id') or '').strip()
+              }
+          report=json.loads(Path('automation/provider-route-recovery-v6-targeted.json').read_text())
+          tested={
+              str(row.get('providerId') or '').strip().lower()
+              for row in report.get('providers') or []
+              if isinstance(row,dict) and str(row.get('providerId') or '').strip()
+          }
+          outside=sorted(tested-allowed)
+          assert not outside, outside
+          print(
+              f'PROVIDER_REPAIR_CENSUS_SCOPE_PROOF tested={len(tested)} '
+              f'allowed_symptoms={len(allowed)} outside=0'
+          )
+          PY
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: provider-recognition-repair-v6-${{ github.run_id }}
+          path: |
+            automation/provider-route-recovery-v6-targeted.json
+            automation/provider-route-recovery-v6.json
+            automation/provider-repair-yield-v6.json
+            automation/provider-repair-v6-summary.json
+            automation/provider-brain-repair-latest.json
+            automation/brain-llm-force-candidate-evaluation.json
+            automation/brain-llm-force-memory.json
+            automation/brain-llm-force-mutation-application.json
+            automation/brain-llm-force-current-byte-retest.json
+            automation/provider-authority-status.json
+            automation/provider-waf-browser-session-latest.json
+            automation/brain-repair-experience.json
+            automation/brain-repair-memory.json
+            automation/brain-positive-program-memory.json
+            automation/provider-census-status.json
+            automation/provider-census-proof-history.json
+            automation/provider-census-post-repair.json
+            automation/provider-repair-batch-plan-latest.json
+            PROVIDER_CENSUS_STATUS.md
+            automation/provider-repair-portfolio-baseline.json
+            automation/provider-repair-portfolio-candidate.json
+            automation/provider-repair-portfolio-retry.json
+            automation/provider-repair-portfolio-losses.json
+            automation/provider-v3-static-knowledge.json
+            automation/provider-history-matrix.json
+            automation/provider-non-regression-gate.json
+            automation/PROVIDER-HISTORY-MATRIX.md
+            provider-v3-quick-yield.json
+            provider-overrides.json
+            PROVENANCE.json
+            provider-bases/
+            providers/
+            manifest.json
+            vf/manifest.json
+            no-anime/manifest.json
+            vf-no-anime/manifest.json
+            provider-v3-materialization.json
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Capture pre-persist Repair provider projection
+        if: ${{ always() && github.ref == 'refs/heads/main' && steps.route-prerequisite.outputs.restart_required != 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pre_root="${RUNNER_TEMP}/force-pre-persist-root"
+          rm -rf "$pre_root"
+          mkdir -p "$pre_root"
+          python3 - "$pre_root" <<'PY'
+          import json, shutil, sys
+          from pathlib import Path
+          root=Path('.').resolve(); out=Path(sys.argv[1])
+          for rel in ('manifest.json','vf/manifest.json','no-anime/manifest.json','vf-no-anime/manifest.json'):
+              src=root/rel
+              if not src.is_file(): continue
+              dst=out/rel; dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(src,dst)
+              try: doc=json.loads(src.read_text(encoding='utf-8'))
+              except Exception: continue
+              for row in doc.get('scrapers') or []:
+                  if not isinstance(row,dict): continue
+                  fn=str(row.get('filename') or '').strip()
+                  if not fn: continue
+                  target=(src.parent/fn).resolve()
+                  try: rp=target.relative_to(root)
+                  except ValueError: continue
+                  if target.is_file():
+                      d=out/rp; d.parent.mkdir(parents=True, exist_ok=True)
+                      shutil.copy2(target,d)
+          PY
+
+      - name: Persist Repair census state
+        if: ${{ always() && github.ref == 'refs/heads/main' && steps.route-prerequisite.outputs.restart_required != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH_MODE: ${{ inputs.mode || '' }}
+          TARGET_PROVIDER: ${{ inputs.target_provider || '' }}
+          CANDIDATE_GATE_OUTCOME: ${{ steps.candidate-gate.outcome }}
+          FORCE_EXTERNAL_ACCEPTED: ${{ steps.force-mutations.outputs.accepted_csv || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -s PROVIDER_CENSUS_STATUS.md ] || [ ! -s automation/provider-census-status.json ]; then
+            echo "No Repair census state produced"
+            exit 0
+          fi
+          if ! python - <<'PY'
+          import json
+          from pathlib import Path
+          state=json.loads(Path("automation/provider-census-status.json").read_text())
+          rows=[row for row in state.get("providers") or [] if isinstance(row,dict)]
+          assert int(state.get("schemaVersion") or 0) >= 3
+          assert rows
+          assert all("authorityRepairEligible" in row and "authorityAction" in row for row in rows)
+          PY
+          then
+            echo "FIELD_REPAIR_CENSUS_NOT_PERSISTED authority_schema_v3_required"
+            exit 0
+          fi
+
+          # An architecture FORCE materializer accepts exactly ONE provider.
+          # Reuse the family/recency planner; never pass a comma-separated
+          # Repair debt cohort into a single architecture attempt.
+          select_force_oracle() {
+            bash scripts/select_force_architecture_oracle.sh "$1"
+          }
+
+          tmp="${RUNNER_TEMP}/repair-census-${GITHUB_RUN_ID}"
+          mkdir -p "$tmp"
+          cp PROVIDER_CENSUS_STATUS.md "$tmp/PROVIDER_CENSUS_STATUS.md"
+          cp automation/provider-census-status.json "$tmp/provider-census-status.json"
+          [ ! -s automation/provider-authority-status.json ] || cp automation/provider-authority-status.json "$tmp/provider-authority-status.json"
+          [ ! -s automation/provider-waf-browser-session-latest.json ] || cp automation/provider-waf-browser-session-latest.json "$tmp/provider-waf-browser-session-latest.json"
+          [ ! -s automation/provider-census-proof-history.json ] || cp automation/provider-census-proof-history.json "$tmp/provider-census-proof-history.json"
+          if [ -s automation/brain-llm-force-memory.json ] && ! git diff --quiet "$GITHUB_SHA" -- automation/brain-llm-force-memory.json; then
+            cp automation/brain-llm-force-memory.json "$tmp/brain-llm-force-memory.json"
+          fi
+          canonical_repair_outcome="${{ steps.canonical-repair.outcome }}"
+          canonical_ledger_publishable=0
+          if [ "$canonical_repair_outcome" = "success" ]; then
+            canonical_ledger_publishable=1
+          else
+            echo "FIELD_REPAIR_CANONICAL_LEDGER_FAIL_CLOSED outcome=$canonical_repair_outcome"
+          fi
+          if [ "$canonical_repair_outcome" != "skipped" ]; then
+            if [ -s automation/brain-repair-memory.json ] && ! git diff --quiet "$GITHUB_SHA" -- automation/brain-repair-memory.json; then
+              cp automation/brain-repair-memory.json "$tmp/brain-repair-memory.json"
+            fi
+            if [ -s automation/brain-positive-program-memory.json ] && ! git diff --quiet "$GITHUB_SHA" -- automation/brain-positive-program-memory.json; then
+              cp automation/brain-positive-program-memory.json "$tmp/brain-positive-program-memory.json"
+            fi
+            if [ -s automation/provider-brain-repair-latest.json ]; then
+              if python - "$GITHUB_SHA" <<'PY'
+          import json,sys
+          from pathlib import Path
+          current=sys.argv[1].strip().lower()
+          data=json.loads(Path("automation/provider-brain-repair-latest.json").read_text(encoding="utf-8"))
+          experience=data.get("experienceMemory") if isinstance(data.get("experienceMemory"),dict) else {}
+          source=str(experience.get("sourceSha") or "").strip().lower()
+          if source != current:
+              raise SystemExit(f"stale Brain report sourceSha={source or '<missing>'} current={current}")
+          PY
+              then
+                cp automation/provider-brain-repair-latest.json "$tmp/provider-brain-repair-latest.json"
+                echo "FIELD_REPAIR_CURRENT_RUN_BRAIN_REPORT captured=true outcome=$canonical_repair_outcome"
+              else
+                echo "FIELD_REPAIR_CURRENT_RUN_BRAIN_REPORT captured=false reason=source-sha-mismatch"
+              fi
+            fi
+          else
+            echo "FIELD_REPAIR_CURRENT_RUN_BRAIN_REPORT captured=false reason=canonical-repair-skipped"
+          fi
+          [ ! -s automation/provider-census-post-repair.json ] || cp automation/provider-census-post-repair.json "$tmp/provider-census-post-repair.json"
+          [ ! -s automation/provider-repair-candidate-evidence.json ] || cp automation/provider-repair-candidate-evidence.json "$tmp/provider-repair-candidate-evidence.json"
+          [ ! -s automation/provider-repair-batch-plan-latest.json ] || cp automation/provider-repair-batch-plan-latest.json "$tmp/provider-repair-batch-plan-latest.json"
+
+          counts="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('automation/provider-census-status.json').read_text())
+          print(f"symptomatic={len(d.get('symptomaticProviders') or d.get('brainQueue') or [])} repair={len(d.get('repairQueue') or [])}")
+          PY
+          )"
+
+          direct_force_apply=0
+          force_candidate_applied=0
+          force_requested=0
+          force_acceptance=none
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${DISPATCH_MODE:-}" = "force" ]; then
+            force_requested=1
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            force_requested="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          enabled=(
+              str(data.get("mode") or "").strip().casefold()=="force"
+              and data.get("directApplyValidated") is True
+          )
+          print("1" if enabled else "0")
+          PY
+            )"
+          fi
+          if [ "$force_requested" = "1" ] && [ "${CANDIDATE_GATE_OUTCOME:-}" = "success" ]; then
+            force_acceptance="$(python scripts/force_repair_direct_apply_guard.py \
+              --report "$tmp/provider-brain-repair-latest.json" \
+              --source-sha "$GITHUB_SHA" \
+              --external-accepted "${FORCE_EXTERNAL_ACCEPTED:-}" \
+              --external-application automation/brain-llm-force-mutation-application.json)"
+          fi
+          echo "FIELD_FORCE_REPAIR_PUBLICATION_ELIGIBILITY source=$force_acceptance requested=$force_requested canonical=$canonical_repair_outcome candidate_gate=${CANDIDATE_GATE_OUTCOME:-skipped}"
+          force_eligible=0
+          if [ "$force_requested" = "1" ] && [ "${CANDIDATE_GATE_OUTCOME:-}" = "success" ]; then
+            if [ "$force_acceptance" = "canonical" ] && [ "$canonical_repair_outcome" = "success" ]; then
+              force_eligible=1
+            elif [ "$force_acceptance" = "external" ]; then
+              if [ "$canonical_repair_outcome" = "success" ] || [ "$canonical_repair_outcome" = "skipped" ]; then
+                force_eligible=1
+              fi
+            fi
+          fi
+          if [ "$force_eligible" = "1" ]; then
+            direct_force_apply=1
+            force_list="$tmp/force-candidate-verified-paths.txt"
+            python scripts/force_repair_candidate_paths.py --base-sha "$GITHUB_SHA" >"$force_list"
+            mapfile -t force_paths < "$force_list"
+            if [ "${#force_paths[@]}" -gt 0 ]; then
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add -- "${force_paths[@]}"
+              git commit -m "tmp(force-repair): validated provider candidate ${GITHUB_RUN_ID}"
+              git rev-parse HEAD > "$tmp/force-candidate-sha.txt"
+              printf '%s\n' "${force_paths[@]}" > "$tmp/force-candidate-paths.txt"
+              echo "FIELD_FORCE_REPAIR_DIRECT_APPLY captured=true files=${#force_paths[@]}"
+            else
+              echo "FIELD_FORCE_REPAIR_DIRECT_APPLY captured=false reason=no-provider-byte-diff"
+            fi
+          else
+            echo "FIELD_FORCE_REPAIR_DIRECT_APPLY enabled=false requested=$force_requested source=$force_acceptance mode=${DISPATCH_MODE:-automatic}"
+          fi
+
+          git reset --hard "$GITHUB_SHA"
+          git clean -fd
+          git fetch origin main
+          remote_main="$(git rev-parse origin/main)"
+          canonical_ledger_current=1
+          provider_input_drift=0
+          if [ "$remote_main" != "$GITHUB_SHA" ]; then
+            canonical_ledger_current=0
+            echo "FIELD_REPAIR_CANONICAL_LEDGER_STALE source=$GITHUB_SHA remote=$remote_main"
+          fi
+          git rebase origin/main
+
+          if [ "$canonical_ledger_current" != "1" ]; then
+            python scripts/select_provider_materialization_scope.py \
+              --base "$GITHUB_SHA" \
+              --head HEAD \
+              --output "$tmp/concurrent-main-provider-scope.json"
+            provider_drift_mode="$(python - "$tmp/concurrent-main-provider-scope.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1],encoding="utf-8"))
+          print(str(d.get("mode") or "all"))
+          PY
+            )"
+            if [ "$provider_drift_mode" = "none" ]; then
+              canonical_ledger_current=1
+              echo "FIELD_REPAIR_CONCURRENT_PROVIDER_DRIFT neutral=true source=$GITHUB_SHA remote=$remote_main"
+              echo "FIELD_REPAIR_CANONICAL_LEDGER_REBASED_NEUTRAL tested_sha=$GITHUB_SHA current_sha=$remote_main"
+            else
+              provider_input_drift=1
+              echo "FIELD_REPAIR_CONCURRENT_PROVIDER_DRIFT neutral=false mode=$provider_drift_mode source=$GITHUB_SHA remote=$remote_main"
+            fi
+          fi
+
+          mkdir -p automation
+
+          if [ "$direct_force_apply" = "1" ] && [ -f "$tmp/force-candidate-sha.txt" ]; then
+            if [ "$canonical_ledger_current" = "1" ]; then
+              force_candidate_sha="$(cat "$tmp/force-candidate-sha.txt")"
+              git cherry-pick --no-commit "$force_candidate_sha"
+              force_candidate_applied=1
+              echo "FIELD_FORCE_REPAIR_DIRECT_APPLY restored=true sha=$force_candidate_sha"
+            else
+              echo "FIELD_FORCE_REPAIR_DIRECT_APPLY restored=false reason=newer-main"
+            fi
+          fi
+
+          if [ "$canonical_ledger_current" = "1" ]; then
+            [ ! -f "$tmp/brain-repair-memory.json" ] || cp "$tmp/brain-repair-memory.json" automation/brain-repair-memory.json
+            [ ! -f "$tmp/brain-positive-program-memory.json" ] || cp "$tmp/brain-positive-program-memory.json" automation/brain-positive-program-memory.json
+            [ ! -f "$tmp/brain-llm-force-memory.json" ] || cp "$tmp/brain-llm-force-memory.json" automation/brain-llm-force-memory.json
+            if [ -f "$tmp/provider-brain-repair-latest.json" ]; then
+              cp "$tmp/provider-brain-repair-latest.json" "automation/provider-brain-repair-${GITHUB_RUN_ID}.json"
+              cp "$tmp/provider-brain-repair-latest.json" automation/provider-brain-repair-latest.json
+            fi
+          else
+            echo "FIELD_REPAIR_STALE_BRAIN_NOT_PERSISTED source=$GITHUB_SHA remote=$remote_main"
+          fi
+
+          if [ "$canonical_ledger_current" = "1" ] && [ "$canonical_ledger_publishable" = "1" ]; then
+            cp "$tmp/PROVIDER_CENSUS_STATUS.md" PROVIDER_CENSUS_STATUS.md
+            cp "$tmp/provider-census-status.json" automation/provider-census-status.json
+            [ ! -f "$tmp/provider-authority-status.json" ] || cp "$tmp/provider-authority-status.json" automation/provider-authority-status.json
+            [ ! -f "$tmp/provider-waf-browser-session-latest.json" ] || cp "$tmp/provider-waf-browser-session-latest.json" automation/provider-waf-browser-session-latest.json
+            [ ! -f "$tmp/provider-census-proof-history.json" ] || cp "$tmp/provider-census-proof-history.json" automation/provider-census-proof-history.json
+            [ ! -f "$tmp/provider-census-post-repair.json" ] || cp "$tmp/provider-census-post-repair.json" automation/provider-census-post-repair.json
+            [ ! -f "$tmp/provider-repair-candidate-evidence.json" ] || cp "$tmp/provider-repair-candidate-evidence.json" automation/provider-repair-candidate-evidence.json
+            [ ! -f "$tmp/provider-repair-batch-plan-latest.json" ] || cp "$tmp/provider-repair-batch-plan-latest.json" automation/provider-repair-batch-plan-latest.json
+          elif [ "$canonical_ledger_current" != "1" ]; then
+            echo "FIELD_REPAIR_CANONICAL_LEDGER_SKIPPED reason=newer-main-requires-fresh-census"
+          else
+            echo "FIELD_REPAIR_CANONICAL_LEDGER_SKIPPED reason=canonical-repair-$canonical_repair_outcome"
+          fi
+
+          if [ "$canonical_ledger_current" = "1" ]; then
+            attempt_mode=repair
+            if [ "$force_requested" = "1" ]; then attempt_mode=force; fi
+            python scripts/persist_provider_repair_attempt_metadata.py \
+              --status automation/provider-census-status.json \
+              --brain "$tmp/provider-brain-repair-latest.json" \
+              --run-id "$GITHUB_RUN_ID" \
+              --mode "$attempt_mode" \
+              --canonical-outcome "$canonical_repair_outcome" \
+              --candidate-gate-outcome "${CANDIDATE_GATE_OUTCOME:-skipped}"
+            python scripts/render_provider_census_status_from_state.py \
+              --status automation/provider-census-status.json \
+              --output PROVIDER_CENSUS_STATUS.md
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$canonical_ledger_current" = "1" ]; then
+            git add PROVIDER_CENSUS_STATUS.md automation/provider-census-status.json
+          fi
+          if [ "$canonical_ledger_current" = "1" ] && [ "$canonical_ledger_publishable" = "1" ]; then
+            git add PROVIDER_CENSUS_STATUS.md automation/provider-census-status.json
+            [ ! -f automation/provider-authority-status.json ] || git add automation/provider-authority-status.json
+            [ ! -f automation/provider-waf-browser-session-latest.json ] || git add automation/provider-waf-browser-session-latest.json
+            [ ! -f automation/provider-census-proof-history.json ] || git add automation/provider-census-proof-history.json
+            [ ! -f automation/provider-census-post-repair.json ] || git add automation/provider-census-post-repair.json
+            [ ! -f automation/provider-repair-candidate-evidence.json ] || git add automation/provider-repair-candidate-evidence.json
+            [ ! -f automation/provider-repair-batch-plan-latest.json ] || git add automation/provider-repair-batch-plan-latest.json
+          fi
+          if [ "$canonical_ledger_current" = "1" ]; then
+            [ ! -f automation/brain-repair-memory.json ] || git add automation/brain-repair-memory.json
+            [ ! -f automation/brain-positive-program-memory.json ] || git add automation/brain-positive-program-memory.json
+            [ ! -f automation/brain-llm-force-memory.json ] || git add automation/brain-llm-force-memory.json
+            [ ! -f "automation/provider-brain-repair-${GITHUB_RUN_ID}.json" ] || git add "automation/provider-brain-repair-${GITHUB_RUN_ID}.json"
+            [ ! -f automation/provider-brain-repair-latest.json ] || git add automation/provider-brain-repair-latest.json
+          fi
+
+          if git diff --cached --quiet; then
+            echo "Repair evidence already current"
+          else
+            if [ "$force_candidate_applied" = "1" ]; then
+              git commit -m "fix(force-repair): apply validated provider corrections + evidence from ${GITHUB_SHA::12}"
+            else
+              git commit -m "ci(repair): persist evidence ${counts} from ${GITHUB_SHA::12}"
+            fi
+            if ! git push origin HEAD:main; then
+              if [ "$force_candidate_applied" = "1" ]; then exit 1; fi
+              bash scripts/persist_repair_race_evidence.sh "$tmp/provider-brain-repair-latest.json" "$GITHUB_RUN_ID" "$GITHUB_SHA"
+            fi
+          fi
+
+          if [ "$force_candidate_applied" = "1" ]; then
+            echo "FIELD_REPAIR_FRESH_CENSUS_DISPATCH source_run=${GITHUB_RUN_ID} reason=force-winner-persisted"
+            gh workflow run temp-current-bytes-full-provider-census.yml \
+              --repo "$GITHUB_REPOSITORY" \
+              --ref main
+          fi
+
+          if [ "$canonical_ledger_current" != "1" ] && [ "$provider_input_drift" = "1" ]; then
+            echo "FIELD_REPAIR_FRESH_CENSUS_DISPATCH source_run=${GITHUB_RUN_ID} reason=provider-input-drift"
+            gh workflow run temp-current-bytes-full-provider-census.yml \
+              --repo "$GITHUB_REPOSITORY" \
+              --ref main
+          elif [ "$canonical_ledger_current" != "1" ]; then
+            echo "FIELD_REPAIR_FRESH_CENSUS_SKIPPED source_run=${GITHUB_RUN_ID} reason=provider-neutral-main-drift"
+          fi
+
+          architecture_force_dispatched=0
+          if [ "$canonical_ledger_current" != "1" ] && [ -s "$tmp/provider-brain-repair-latest.json" ]; then
+            echo "FIELD_REPAIR_STALE_ESCALATION_SKIPPED source=$GITHUB_SHA remote=$remote_main"
+          fi
+          if [ "$canonical_ledger_current" = "1" ] && [ -s "$tmp/provider-brain-repair-latest.json" ]; then
+            read -r deferred deferred_csv < <(python - "$tmp/provider-brain-repair-latest.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1],encoding='utf-8'))
+          rows={str(x or '').strip().lower().replace('_','-') for x in data.get('deferredLearningProviders') or [] if str(x or '').strip()}
+          for wave in data.get('waves') or []:
+              if not isinstance(wave,dict):
+                  continue
+              for batch in wave.get('batches') or []:
+                  if not isinstance(batch,dict):
+                      continue
+                  plans=((batch.get('brain') or {}).get('plans') or {})
+                  for plan in plans.values():
+                      if not isinstance(plan,dict):
+                          continue
+                      if str(plan.get('repairType') or '').strip() != 'architecture_gap':
+                          continue
+                      provider=str(plan.get('providerId') or '').strip().lower().replace('_','-')
+                      if provider:
+                          rows.add(provider)
+          rows=sorted(rows)
+          print(len(rows), ','.join(rows))
+          PY
+            )
+            if [ "$deferred" -gt 0 ]; then
+              test -n "$deferred_csv" || { echo "deferred Learning cohort unexpectedly empty" >&2; exit 1; }
+              echo "FIELD_PROVIDER_BRAIN_LEARNING_DEBT deferred=$deferred providers=$deferred_csv learning_dispatch=false owner=scheduled-learning-slot force_requested=$force_requested"
+              if [ "$force_requested" = "1" ]; then
+                echo "FIELD_PROVIDER_BRAIN_FORCE_DEBT deferred=$deferred providers=$deferred_csv learning_dispatch=true owner=force"
+                force_oracle="$(select_force_oracle "$deferred_csv")"
+                gh workflow run brain-learning-lab.yml \
+                  --repo "$GITHUB_REPOSITORY" --ref main \
+                  -f publish_proposal=false -f architecture_force=true \
+                  -f target_provider="$force_oracle"
+                architecture_force_dispatched=1
+                echo "FIELD_PROVIDER_BRAIN_FORCE_ARCH_DISPATCH providers=$deferred_csv oracle=$force_oracle mode=architecture-force source=brain-report"
+              fi
+            fi
+
+            read -r resume remaining processed unvisited unvisited_csv < <(python - "$tmp/provider-brain-repair-latest.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1],encoding='utf-8'))
+          resume='1' if data.get('resumeRecommended') is True else '0'
+          remaining=len(data.get('remainingProviders') or [])
+          processed=int(data.get('processedProviderCount') or 0)
+          values=[]; seen=set()
+          for raw in data.get('unvisitedProviders') or []:
+              value=str(raw or '').strip().casefold().replace('_','-')
+              if value and value not in seen:
+                  seen.add(value); values.append(value)
+          print(resume,remaining,processed,len(values),','.join(values) or '-')
+          PY
+            )
+            if [ "$resume" = "1" ] && [ "$remaining" -gt 0 ] && [ "$unvisited" -gt 0 ]; then
+              if [ "$force_requested" = "1" ]; then
+                echo "FIELD_PROVIDER_BRAIN_FORCE_UNVISITED remaining=$remaining processed=$processed unvisited=$unvisited auto_resume=false reason=bounded-force-run"
+              else
+                echo "FIELD_PROVIDER_BRAIN_RESUME remaining=$remaining processed=$processed unvisited=$unvisited target=provider-recognition-repair-v6"
+                test "${unvisited_csv:-"-"}" != "-" || { echo "resume requested without explicit unvisited provider list" >&2; exit 1; }
+                gh workflow run provider-recognition-repair-v6.yml \
+                  --repo "$GITHUB_REPOSITORY" \
+                  --ref main \
+                  -f mode=repair \
+                  -f target_providers="$unvisited_csv"
+                echo "FIELD_PROVIDER_BRAIN_RESUME_MODE mode=repair force_requested=false targets=$unvisited_csv"
+              fi
+            elif [ "$resume" = "1" ] && [ "$remaining" -gt 0 ]; then
+              echo "FIELD_PROVIDER_BRAIN_RESUME_SKIPPED reason=no-unvisited-provider remaining=$remaining processed=$processed unvisited=$unvisited"
+            fi
+          fi
+
+          if [ "$canonical_ledger_current" = "1" ]              && [ "$force_requested" = "1" ]              && [ "$canonical_repair_outcome" != "success" ]              && [ "$architecture_force_dispatched" = "0" ]; then
+            fallback_csv="$(python - <<'PY'
+          import json,os
+          from pathlib import Path
+
+          values=[]
+          manual=str(os.environ.get("TARGET_PROVIDER") or "").strip().lower().replace("_","-")
+          if manual:
+              values=[manual]
+          elif os.environ.get("GITHUB_EVENT_NAME") == "push":
+              path=Path(".github/triggers/provider-recognition-repair-v6.json")
+              if path.is_file():
+                  data=json.loads(path.read_text(encoding="utf-8"))
+                  values=[
+                      str(x or "").strip().lower().replace("_","-")
+                      for x in data.get("targetProviders") or []
+                      if str(x or "").strip()
+                  ]
+          if not values:
+              status=Path("automation/provider-census-status.json")
+              if status.is_file():
+                  data=json.loads(status.read_text(encoding="utf-8"))
+                  values=[
+                      str(x or "").strip().lower().replace("_","-")
+                      for x in data.get("repairQueue") or []
+                      if str(x or "").strip()
+                  ]
+          print(",".join(sorted(set(values))))
+          PY
+            )"
+            if [ -n "$fallback_csv" ]; then
+              force_oracle="$(select_force_oracle "$fallback_csv")"
+              gh workflow run brain-learning-lab.yml \
+                --repo "$GITHUB_REPOSITORY" --ref main \
+                -f publish_proposal=false -f architecture_force=true \
+                -f target_provider="$force_oracle"
+              architecture_force_dispatched=1
+              echo "FIELD_PROVIDER_BRAIN_FORCE_ARCH_DISPATCH providers=$fallback_csv oracle=$force_oracle mode=architecture-force source=canonical-failure-fallback"
+            else
+              echo "FIELD_PROVIDER_BRAIN_FORCE_ARCH_DISPATCH skipped=true reason=empty-fallback-cohort"
+            fi
+          fi
+
+      # Execute AFTER evidence persistence: an invalid selection remains
+      # an observable Brain failure, not a silently successful provider run.
+      - name: Verify explicitly requested Brain FORCE representative selection
+        if: ${{ always() && steps.route-prerequisite.outputs.restart_required != 'true' && ((github.event_name == 'workflow_dispatch' && inputs.mode == 'force' && inputs.preferred_profile != '') || github.event_name == 'push') }}
+        shell: bash
+        env:
+          TARGET_PROVIDER: ${{ inputs.target_provider || '' }}
+          TARGET_PROVIDERS: ${{ inputs.target_providers || '' }}
+          PREFERRED_PROFILE: ${{ inputs.preferred_profile || '' }}
+          FORCE_RUN_ID: ${{ github.run_id }}
+          FORCE_SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # Push-triggered FORCE reads the same trusted, tracked dispatch file
+          # as canonical Repair. Validate every explicit provider plan and its
+          # current-byte parent when a bounded preferred-profile batch is used.
+          TARGET_PROVIDERS_CSV=""
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            selection="$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          cfg=json.loads(Path(".github/triggers/provider-recognition-repair-v6.json").read_text(encoding="utf-8"))
+          mode=str(cfg.get("mode") or "").strip().casefold()
+          preferred=str(cfg.get("preferredProfile") or "").strip().casefold()
+          if mode!="force" or not preferred:
+              print("skip")
+          else:
+              targets=[str(p).strip().casefold().replace("_","-") for p in cfg.get("targetProviders") or [] if str(p).strip()]
+              if not targets or len(targets)>12:
+                  raise SystemExit("Brain FORCE preferred strategy requires 1-12 explicit providers")
+              print(mode+"|"+preferred+"|"+",".join(targets))
+          PY
+            )"
+            if [ "$selection" = "skip" ]; then
+              echo "FIELD_BRAIN_FORCE_REPRESENTATIVE_SELECTION skipped=true reason=no-push-preferred-profile"
+              exit 0
+            fi
+            IFS='|' read -r _mode PREFERRED_PROFILE TARGET_PROVIDERS_CSV <<< "$selection"
+          elif [ -n "$TARGET_PROVIDERS" ]; then
+            TARGET_PROVIDERS_CSV="$TARGET_PROVIDERS"
+          fi
+          GUARD_ROOT="${RUNNER_TEMP}/force-pre-persist-root"
+          [ -d "$GUARD_ROOT" ] || GUARD_ROOT="."
+          if [ -n "$TARGET_PROVIDERS_CSV" ] && [[ "$TARGET_PROVIDERS_CSV" == *,* ]]; then
+            python3 scripts/brain_force_representative_plan_guard.py \
+              --report automation/provider-brain-repair-latest.json \
+              --providers "$TARGET_PROVIDERS_CSV" --profile "$PREFERRED_PROFILE" \
+              --run-id "$FORCE_RUN_ID" --source-sha "$FORCE_SOURCE_SHA" \
+              --require-current-parent --root "$GUARD_ROOT"
+          else
+            [ -n "$TARGET_PROVIDER" ] || TARGET_PROVIDER="$TARGET_PROVIDERS_CSV"
+            python3 scripts/brain_force_representative_plan_guard.py \
+              --report automation/provider-brain-repair-latest.json \
+              --provider "$TARGET_PROVIDER" --profile "$PREFERRED_PROFILE" \
+              --run-id "$FORCE_RUN_ID" --source-sha "$FORCE_SOURCE_SHA" \
+              --require-current-parent --root "$GUARD_ROOT"
+          fi

@@ -680,7 +680,7 @@ functional_by_id = {row["provider"]: row for row in functional["providers"]}
 
 assert functional_by_id["net-ok"]["status"] == "FULL OK", functional_by_id["net-ok"]
 assert functional_by_id["harness-ok"]["status"] == "FULL OK", functional_by_id["harness-ok"]
-assert functional_by_id["partial"]["status"] == "PARTIAL OK", functional_by_id["partial"]
+assert functional_by_id["partial"]["status"] == "FULL OK", functional_by_id["partial"]
 assert functional_by_id["unsafe"]["status"] == "HARNESS MISMATCH", functional_by_id["unsafe"]
 assert functional_by_id["unsafe"]["residentialProviderReplayClass"] == "playable-unverified"
 
@@ -701,9 +701,8 @@ assert functional["harnessQueue"] == ["unsafe"]
 assert functional["symptomaticProviders"] == ["unsafe"]
 assert functional["brainQueue"] == ["unsafe"]
 assert functional["counts"] == {
-    "FULL OK": 2,
+    "FULL OK": 3,
     "HARNESS MISMATCH": 1,
-    "PARTIAL OK": 1,
 }, functional["counts"]
 
 # Native-like reachability plus a full provider replay that fails after

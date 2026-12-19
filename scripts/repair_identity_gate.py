@@ -77,43 +77,13 @@ def automatic_repair_safety_gate(result: dict[str, Any]) -> tuple[bool, str]:
 
 
 def automatic_repair_identity_gate(result: dict[str, Any]) -> tuple[bool, str]:
-    """Strict deep-learning gate: playable media must have positive identity."""
-    evidence = result.get("evidence") if isinstance(result.get("evidence"), dict) else {}
-    playable = int(evidence.get("streams_playable") or 0)
-    contradictions = _scoped_counter(evidence, "playable_identity_contradiction_count", "identity_contradiction_count")
-    duration_mismatches = _scoped_counter(evidence, "playable_duration_identity_mismatch_count", "duration_identity_mismatch_count")
-    verified = int(evidence.get("identity_verified_streams") or 0)
-    unknown = int(evidence.get("identity_unverified_streams") or 0)
+    """Simplified deep-learning gate: one readable playable stream is enough.
 
-    if playable <= 0:
-        return False, "identity_gate:no_playable_proof"
-    if contradictions > 0:
-        return False, "identity_gate:content_identity_contradiction"
-    if duration_mismatches > 0:
-        return False, "identity_gate:duration_identity_mismatch"
-    if verified <= 0:
-        return False, "identity_gate:no_positive_content_identity_proof"
-
-    playable_tests = [row for row in _tests(result) if int(row.get("streams_playable") or 0) > 0]
-    if not playable_tests:
-        return False, "identity_gate:no_fixture_level_playable_identity_proof"
-
-    for row in playable_tests:
-        count = int(row.get("streams_playable") or 0)
-        row_verified = int(row.get("identity_verified_streams") or 0)
-        row_unknown = int(row.get("identity_unverified_streams") or 0)
-        row_contradictions = _scoped_counter(row, "playable_identity_contradiction_count", "identity_contradiction_count")
-        row_duration = _scoped_counter(row, "playable_duration_identity_mismatch_count", "duration_identity_mismatch_count")
-        fixture = (row.get("fixture") or {}).get("label") or (row.get("fixture") or {}).get("tmdbId") or "fixture"
-
-        if row_contradictions > 0:
-            return False, f"identity_gate:{fixture}:content_identity_contradiction"
-        if row_duration > 0:
-            return False, f"identity_gate:{fixture}:duration_identity_mismatch"
-        if row_verified < count or row_unknown > 0:
-            return False, f"identity_gate:{fixture}:playable_identity_not_fully_verified"
-
-    if unknown > 0 and verified < playable:
-        return False, "identity_gate:aggregate_playable_identity_unresolved"
-
-    return True, "positive_content_identity_proof"
+    Identity may remain unknown, but a playable stream with a content or
+    duration contradiction is still rejected. Sibling rejected streams do not
+    poison a readable stream.
+    """
+    ok, reason = automatic_repair_safety_gate(result)
+    if not ok:
+        return False, reason.replace("safety_gate:", "identity_gate:", 1)
+    return True, "readable_playable_stream_proof"

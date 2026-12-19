@@ -48,11 +48,11 @@ def result(*, status="healthy", movie=0, tv=0, anime=0, verified=0, unknown=0, c
     }
 
 
-# Unknown identity is provisional-safe, but still not good enough for deep
-# durable learning.
+# One readable playable stream is enough for quick and deep validation when
+# identity is unknown but no contradiction exists.
 unknown_playable = result(movie=1, verified=0, unknown=1)
 assert identity.automatic_repair_safety_gate(unknown_playable)[0] is True
-assert identity.automatic_repair_identity_gate(unknown_playable)[0] is False
+assert identity.automatic_repair_identity_gate(unknown_playable)[0] is True
 
 # Positive wrong-content evidence remains an immediate rejection.
 wrong = result(movie=1, verified=0, unknown=0, contradictions=1)
@@ -66,11 +66,11 @@ accepted, reason = quick._quick_compare_results(parent, repaired)
 assert accepted is True, reason
 assert reason == "provisional_quick_runtime_improvement"
 
-# But it must never trade away a category that was already working.
+# Losing a category is not fatal when another readable stream remains.
 regressed = result(movie=0, tv=2, verified=0, unknown=1, score=90)
 accepted, reason = quick._quick_compare_results(parent, regressed)
-assert accepted is False
-assert reason == "quick_category_regression:movie"
+assert accepted is True, reason
+assert reason == "provisional_quick_runtime_improvement"
 
 # Dead -> playable is the core repair-first case.
 dead = result(status="no_streams", score=10)

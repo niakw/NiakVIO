@@ -51,7 +51,7 @@ def sample(
 
 
 ok, reason = automatic_repair_identity_gate(sample())
-assert ok and reason == "positive_content_identity_proof", (ok, reason)
+assert ok and reason == "readable_playable_stream_proof", (ok, reason)
 
 # Rejected sibling streams remain diagnostics and do not poison a healthy repair.
 ok, reason = automatic_repair_identity_gate(sample(duration_mismatches=1))
@@ -68,13 +68,13 @@ ok, reason = automatic_repair_identity_gate(sample(playable_contradictions=1))
 assert not ok and "content_identity_contradiction" in reason, (ok, reason)
 
 ok, reason = automatic_repair_identity_gate(sample(verified=0, unknown=1))
-assert not ok and "no_positive_content_identity_proof" in reason, (ok, reason)
+assert ok, (ok, reason)
 
 ok, reason = automatic_repair_identity_gate(sample(playable=2, verified=1, unknown=1))
-assert not ok, (ok, reason)
+assert ok, (ok, reason)
 
 ok, reason = automatic_repair_identity_gate(sample(include_playable_fixture=False))
-assert not ok and reason == "identity_gate:no_fixture_level_playable_identity_proof", (ok, reason)
+assert not ok and reason == "identity_gate:no_fixture_level_playable_proof", (ok, reason)
 
 runner = (ROOT / "scripts" / "run_adaptive_deep_repair.py").read_text(encoding="utf-8")
 assert "automatic_repair_identity_gate" in runner

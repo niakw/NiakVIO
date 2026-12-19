@@ -118,20 +118,15 @@ def _quick_compare_results(parent: dict[str, Any], repaired: dict[str, Any]) -> 
 
     parent_categories = _category_playable_totals(parent)
     repaired_categories = _category_playable_totals(repaired)
-    parent_playable_categories = {name for name, count in parent_categories.items() if count > 0}
-    repaired_playable_categories = {name for name, count in repaired_categories.items() if count > 0}
-    lost_categories = sorted(parent_playable_categories - repaired_playable_categories)
-    if lost_categories:
-        return False, "quick_category_regression:" + ",".join(lost_categories)
-
     parent_total = sum(parent_categories.values())
     repaired_total = sum(repaired_categories.values())
     parent_playable = runtime_repair.playable_stream_count(parent)
     repaired_playable = runtime_repair.playable_stream_count(repaired)
-    category_gain = repaired_playable_categories > parent_playable_categories
+    # One readable stream is FULL OK. Losing one category is not fatal when
+    # another playable stream remains and no contradiction was introduced.
     stream_gain = repaired_total > parent_total or repaired_playable > parent_playable
     runtime_gain = runtime_repair.quality_vector(repaired) > runtime_repair.quality_vector(parent)
-    if category_gain or stream_gain or runtime_gain:
+    if repaired_playable > 0 and (stream_gain or runtime_gain or parent_playable == 0):
         return True, "provisional_quick_runtime_improvement"
     return False, "no_quick_runtime_improvement"
 

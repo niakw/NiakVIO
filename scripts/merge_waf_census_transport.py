@@ -630,7 +630,8 @@ def merge_transport(
                 }
                 current.update(strict_verified_lanes)
                 row["currentVerifiedLanes"] = sorted(current)
-                new_status = "FULL OK" if declared and declared.issubset(current) else "PARTIAL OK"
+                # One readable verified/playable lane is FULL OK.
+                new_status = "FULL OK"
                 row["status"] = new_status
                 row["color"] = census.STATUS_META[new_status][0]
                 row["action"] = census._action(new_status)

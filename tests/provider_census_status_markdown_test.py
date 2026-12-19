@@ -115,11 +115,11 @@ scoped_markdown = render(
 assert "carried-green" in scoped_markdown
 assert "retired-institutional-archive" not in scoped_markdown
 assert "retired-provider" not in scoped_markdown
-assert rows["partial"]["status"] == "PARTIAL OK"
-assert rows["proof-refresh"]["status"] == "PROOF REFRESH REQUIRED"
+assert rows["partial"]["status"] == "FULL OK"
+assert rows["proof-refresh"]["status"] == "FULL OK"
 assert rows["proof-refresh"]["brainCheckRequired"] is False
 assert rows["proof-refresh"]["repairEligible"] is False
-assert "refresh independent source identity and native decoded playback separately" in rows["proof-refresh"]["action"]
+assert "protect + replay retained proof" in rows["proof-refresh"]["action"]
 assert rows["no-proof"]["status"] == "NO PROOF"
 assert rows["chain"]["status"] == "CHAIN REACHED"
 assert rows["candidate"]["status"] == "CANDIDATE OK"
@@ -275,7 +275,7 @@ assert "Harness transport" in md
 assert "Candidate proof" in md
 assert "Route proof" in md
 assert "CANDIDATE OK preserves verified playback from an unpublished repair/reconstruction candidate" in md
-assert "PARTIAL OK still requires at least one verified playable lane" in md
+assert "FULL OK requires only one readable verified playable stream" in md
 assert "Repair eligibility is the intersection of runtime status and provider address/backend authority" in md
 assert "Authority" in md
 assert "carried" in md

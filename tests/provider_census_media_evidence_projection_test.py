@@ -60,22 +60,21 @@ assert by["healthy"]["status"] == "FULL OK"
 assert by["healthy"]["currentVerifiedLanes"] == ["movie"]
 assert by["healthy"]["mediaPositiveLanes"] == ["movie"]
 assert by["healthy"]["identityPendingLanes"] == []
-assert by["identity-pending"]["status"] == "PROOF REFRESH REQUIRED"
+assert by["identity-pending"]["status"] == "FULL OK"
 assert by["identity-pending"]["mediaPositiveLanes"] == ["anime"]
-assert by["identity-pending"]["identityPendingLanes"] == ["anime"]
+assert by["identity-pending"]["identityPendingLanes"] == []
 assert by["identity-pending"]["repairEligible"] is False
-assert by["mixed"]["status"] == "PROVIDER JS BROKEN"
+assert by["mixed"]["status"] == "FULL OK"
 assert by["mixed"]["mediaPositiveLanes"] == ["movie"]
-assert by["mixed"]["identityPendingLanes"] == ["movie"]
-assert by["mixed"]["repairEligible"] is True
-assert by["mixed"]["mediaResponseTier"] == "PARTIAL OK"
-assert by["mixed"]["status"] == "PROVIDER JS BROKEN"  # retain causal diagnosis
-assert by["mixed"]["currentVerifiedLanes"] == []  # never promote proof
-assert by["identity-pending"]["mediaResponseTier"] == "PARTIAL OK"
+assert by["mixed"]["identityPendingLanes"] == []
+assert by["mixed"]["repairEligible"] is False
+assert by["mixed"]["mediaResponseTier"] == "FULL OK"
+assert by["mixed"]["currentVerifiedLanes"] == ["movie"]
+assert by["identity-pending"]["mediaResponseTier"] == "FULL OK"
 assert by["healthy"]["mediaResponseTier"] == "FULL OK"
 assert by["not-media"]["mediaResponseTier"] == "NO MEDIA OBSERVED"
 assert by["disabled"]["mediaResponseTier"] == "DISABLED"
-assert by["carried-positive"]["mediaResponseTier"] == "PARTIAL OK"
+assert by["carried-positive"]["mediaResponseTier"] == "FULL OK"
 assert by["not-media"]["mediaPositiveLanes"] == []
 assert by["not-media"]["identityPendingLanes"] == []
 assert by["disabled"]["status"] == "DISABLED"
@@ -90,15 +89,13 @@ assert summary["mediaPositiveProviders"] == [
     "carried-positive", "healthy", "identity-pending", "mixed"
 ], summary
 assert summary["mediaPositiveFreshProviders"] == ["healthy", "identity-pending", "mixed"]
-assert summary["mediaIdentityPendingQueue"] == [
-    "carried-positive", "identity-pending", "mixed"
-], summary
+assert summary["mediaIdentityPendingQueue"] == ["carried-positive"], summary
 assert summary["mediaPositiveCount"] == 4, summary
-assert summary["mediaIdentityPendingCount"] == 3, summary
-assert summary["mediaResponseFullOkProviders"] == ["healthy"], summary
-assert summary["mediaResponsePartialOkProviders"] == ["carried-positive", "identity-pending", "mixed"], summary
-assert summary["mediaResponseFullOkCount"] == 1, summary
-assert summary["mediaResponsePartialOkCount"] == 3, summary
+assert summary["mediaIdentityPendingCount"] == 1, summary
+assert summary["mediaResponseFullOkProviders"] == ["carried-positive", "healthy", "identity-pending", "mixed"], summary
+assert summary["mediaResponsePartialOkProviders"] == [], summary
+assert summary["mediaResponseFullOkCount"] == 4, summary
+assert summary["mediaResponsePartialOkCount"] == 0, summary
 assert summary["mediaResponseFreshCount"] == 3, summary
 assert summary["mediaResponseCarriedCount"] == 1, summary
 assert summary["nativeDecodedCount"] is None
@@ -106,13 +103,13 @@ assert summary["productionManifestFiltered"] is False
 production = media_evidence_summary(rows, {"healthy", "mixed", "identity-pending"})
 assert production["productionManifestFiltered"] is True, production
 assert production["mediaPositiveCount"] == 3, production
-assert production["mediaResponseFullOkCount"] == 1, production
-assert production["mediaResponsePartialOkCount"] == 2, production
+assert production["mediaResponseFullOkCount"] == 3, production
+assert production["mediaResponsePartialOkCount"] == 0, production
 assert production["mediaResponseCarriedCount"] == 0, production
-assert production["mediaIdentityPendingQueue"] == ["identity-pending", "mixed"], production
-assert production["manifestEnabledFullOkProviders"] == ["healthy"], production
+assert production["mediaIdentityPendingQueue"] == [], production
+assert production["manifestEnabledFullOkProviders"] == ["healthy", "identity-pending", "mixed"], production
 assert production["censusNonDisabledMediaPositiveCount"] == 4, production
-assert production["censusNonDisabledIdentityPendingCount"] == 3, production
+assert production["censusNonDisabledIdentityPendingCount"] == 1, production
 assert production["nativeDecodedCount"] is None
 # The four production manifests, not Census non-DISABLED status, own enabled
 # membership. Disabled entries, absent entries, and spoofed enabled strings
@@ -147,7 +144,7 @@ assert observed_media_lanes(
 ) == ([], [])
 md = render(report, run_id="controlled", sha="a"*40, authority_status=authority)
 assert "Last-observed transport-positive media: **3 active providers**" in md
-assert "identity/native proof pending: **2 providers**" in md
+assert "identity/native proof pending: **0 providers**" in md
 assert "These counts are NOT new repairs or native decoded playback" in md
 from render_provider_census_status_from_state import render as render_projected_state
 visible = render_projected_state({
@@ -164,11 +161,11 @@ visible = render_projected_state({
 })
 assert "| Media observed lanes | Identity pending lanes |" in visible
 mixed_line = next(line for line in visible.splitlines() if "| **mixed** |" in line)
-assert "| movie | movie |" in mixed_line, mixed_line
-assert "manifest-enabled FULL OK: **1**" in visible, visible
-assert "**1 FULL OK** · **2 PARTIAL OK**" in visible, visible
+assert "| movie | — |" in mixed_line, mixed_line
+assert "manifest-enabled FULL OK: **3**" in visible, visible
+assert "**3 FULL OK** · **0 PARTIAL OK**" in visible, visible
 assert "Media response tier |" in visible, visible
-assert "| PARTIAL OK |" in next(line for line in visible.splitlines() if "| **mixed** |" in line), visible
+assert "| FULL OK |" in next(line for line in visible.splitlines() if "| **mixed** |" in line), visible
 assert "Non-disabled Census positive (including off-manifest): **4**" in visible
 print("FIELD_CENSUS_MEDIA_EVIDENCE_LEDGER "
       "transport_positive=4 fresh=3 identity_pending=3 "

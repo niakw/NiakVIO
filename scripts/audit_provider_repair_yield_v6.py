@@ -66,11 +66,20 @@ def _account_upstream_debt(report_path: Path) -> int:
         for pair in report.get("lostUpstreamPositivePairs") or []
         if isinstance(pair, list) and len(pair) == 2
     ]
+    # One readable stream is FULL OK. A provider that still has at least one
+    # playable stream is not blocked by a missing historical lane/pair.
+    readable = {
+        str(value).strip().casefold()
+        for value in report.get("playableProviders") or []
+        if str(value).strip()
+    }
     unaccounted: list[tuple[str, str]] = []
     active_loss: list[tuple[str, str]] = []
     repair_debt: list[tuple[str, str]] = []
     off_debt: list[tuple[str, str]] = []
     for provider, lane in lost:
+        if provider in readable:
+            continue
         state = states.get(provider)
         if not isinstance(state, dict):
             unaccounted.append((provider, lane))

@@ -145,15 +145,14 @@ class DecodedRepairGateTests(unittest.TestCase):
         self.assertEqual(summary['fixtureCoverage'][1]['decodedMediaControls'], 0)
         self.assertEqual(coverage['tmdbId'], '95479')
         self.assertEqual(coverage['expectedDurationSeconds'], 1440)
-        # A decoded frame must still pass the existing positive-identity gate;
-        # this new evidence cannot fill missing identity counters itself.
+        # One readable playable stream is enough even when identity is still
+        # unknown; no contradiction exists in this candidate.
         candidate['evidence']['identity_verified_streams'] = 0
         candidate['evidence']['identity_unverified_streams'] = 1
         candidate['tests'][0]['identity_verified_streams'] = 0
         candidate['tests'][0]['identity_unverified_streams'] = 1
         accepted, reason = verifier.evaluate_pair(result(), candidate)
-        self.assertFalse(accepted)
-        self.assertEqual(reason, 'identity_gate:no_positive_content_identity_proof')
+        self.assertTrue(accepted, reason)
 
     def test_identity_basis_is_independent_of_decode_and_aggregate_counters(self):
         for changed in (

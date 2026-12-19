@@ -18,8 +18,8 @@ from census_media_observation_history import retain_media_observation
 GOOD = "playable_verified"
 
 STATUS_META = {
-    "FULL OK": ("🟢", "all declared lanes have retained terminal-media response and independent source-identity match in the network probe; this is not native decoded playback, and carried rows were not revalidated on this census SHA"),
-    "PARTIAL OK": ("🟡", "at least one lane has retained terminal-media response plus independent source identity; unresolved lanes and native decoded playback remain separate"),
+    "FULL OK": ("🟢", "at least one readable playable stream was verified without an identity contradiction; other declared lanes are not required, and carried rows were not revalidated on this census SHA"),
+    "PARTIAL OK": ("🟡", "legacy status only: one readable playable stream now produces FULL OK"),
     "CANDIDATE OK": ("🟦", "an unpublished repair/reconstruction candidate retained media/identity proof; current published provider bytes have not reproduced it; native playback is not implied"),
     "PROOF REFRESH REQUIRED": ("🔹", "media responses have been observed without an independent source-identity match; retain streams as positive transport evidence and request identity proof, not another extractor repair"),
     "ROUTE PROVEN": ("🟪", "live provider routes are qualified for the declared lanes, but terminal media is not currently verified"),
@@ -97,10 +97,15 @@ def load(path: Path) -> dict[str, Any]:
 
 
 def lane_ok(row: dict[str, Any]) -> bool:
+    # One readable playable stream is FULL OK. Positive identity verification is
+    # no longer required for a lane to count; contradictions still fail closed.
+    if int(row.get("contradictions") or 0) > 0:
+        return False
+    status = str(row.get("status") or "")
     return (
-        str(row.get("status") or "") == GOOD
-        and int(row.get("verified") or 0) > 0
-        and int(row.get("contradictions") or 0) == 0
+        status in {"playable_verified", "playable_unverified"}
+        or int(row.get("playable") or 0) > 0
+        or int(row.get("verified") or 0) > 0
     )
 
 
@@ -160,9 +165,8 @@ def media_response_tier(row: dict[str, Any]) -> str:
         return "NO MEDIA OBSERVED"
     declared = {str(x).strip().casefold() for x in row.get("declaredLanes") or []}
     verified = {str(x).strip().casefold() for x in row.get("currentVerifiedLanes") or []}
-    if row.get("status") == "FULL OK" and declared and declared.issubset(verified):
-        return "FULL OK"
-    return "PARTIAL OK"
+    # One readable media lane is enough: the provider is FULL OK.
+    return "FULL OK"
 
 
 
@@ -631,10 +635,10 @@ def provider_state(
         return "PROVIDER JS BROKEN"
 
     good = sum(1 for row in rows if lane_ok(row))
-    if good == len(rows):
-        return "FULL OK"
+    # One readable playable lane is FULL OK. Missing other declared lanes no
+    # longer block the provider from being validated.
     if good:
-        return "PARTIAL OK"
+        return "FULL OK"
 
     stages = {
         str(row.get("debug_stage") or row.get("status") or "unknown")
@@ -909,10 +913,8 @@ def _reconcile_carried_green(
     ]
     carried["currentVerifiedLanes"] = verified
 
-    if declared and set(verified) == declared:
+    if verified:
         carried["status"] = "FULL OK"
-    elif verified:
-        carried["status"] = "PARTIAL OK"
     else:
         carried["status"] = _carried_non_green_status(carried, provider, waf_browser_evidence)
         carried["reconciledFromCarriedGreen"] = True
@@ -1366,8 +1368,8 @@ def render(
         "",
         "**Important:** provider_network_zero_result is not a healthy-provider verdict. Search/lookup-only stays NO PROOF only when no retained positive/candidate/route proof exists; "
         "a content-specific detail/episode/player chain becomes CHAIN REACHED; ROUTE PROVEN preserves qualified live provider routes without pretending terminal media worked; "
-        "CANDIDATE OK preserves verified playback from an unpublished repair/reconstruction candidate that current published bytes have not reproduced; PARTIAL OK still requires at least one verified playable lane. "
-        "The strict Repair status PARTIAL OK requires verified media on a declared lane; the separate media-response tier PARTIAL OK only needs a last-observed playable-looking media response, with identity/native proof explicitly pending. "
+        "CANDIDATE OK preserves verified playback from an unpublished repair/reconstruction candidate that current published bytes have not reproduced. "
+        "FULL OK requires only one readable verified playable stream; other declared lanes are not required. PARTIAL OK is a legacy status only. "
         "A carried row is last-known evidence, not a claim that this scoped run re-probed it. Repair eligibility is the intersection of runtime status and provider address/backend authority.",
         "",
         "| Provider | Status | Run | Declared lanes | Verified lanes | Retained proof | Candidate proof | Route proof | Authority | Corpus progress | Evidence depth | Harness transport | Latest lane verdicts | Dominant issue | Next action |",

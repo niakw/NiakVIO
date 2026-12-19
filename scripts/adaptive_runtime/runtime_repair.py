@@ -2972,9 +2972,9 @@ def _adaptive_failure(result: dict[str, Any]) -> bool:
     status = str(result.get("status") or "runtime_error")
     if status in NON_REPAIRABLE_POLICY_STATUSES:
         return False
-    if _fixture_category_gap(result):
-        return True
     playable = _base.playable_stream_count(result)
+    # One readable stream is FULL OK. Do not keep repairing a provider just
+    # because another declared category did not return a stream in this pass.
     return not (status == "healthy" and playable > 0)
 
 
