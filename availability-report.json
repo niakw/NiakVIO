@@ -1,17 +1,17 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-19T18:09:40.448079+00:00",
+  "generated_at": "2026-12-19T19:57:21.183349+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 71,
   "status_counts": {
-    "healthy": 13,
+    "healthy": 15,
     "reachable": 0,
-    "blocked": 20,
+    "blocked": 18,
     "degraded": 0,
     "no_streams": 32,
-    "provider_unreachable": 2,
+    "provider_unreachable": 1,
     "runtime_error": 0,
-    "unavailable": 4,
+    "unavailable": 5,
     "excluded": 0
   },
   "policy": {
@@ -445,7 +445,7 @@
     },
     {
       "id": "anime-sama",
-      "status": "unavailable",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -1420,7 +1420,7 @@
     },
     {
       "id": "film-a-revoir",
-      "status": "blocked",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -1489,20 +1489,31 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
-        "prx-1356-ant-w.vmptp.online"
+        "prx-1560-ant-t.vmpx.online"
       ],
       "response_categories": [
         "playable"
       ],
       "host_health": {
         "prx-1356-ant-w.vmptp.online": {
-          "last_checked_at": "2026-12-19T18:09:40.448079+00:00",
+          "last_checked_at": "2026-12-19T19:57:21.183349+00:00",
+          "last_category": "not_returned",
+          "reachable": false,
+          "http_status": null,
+          "latency_ms": null,
+          "kind": "hls",
+          "consecutive_hard_failures": 0,
+          "consecutive_successes": 0,
+          "consecutive_blocked": 0
+        },
+        "prx-1560-ant-t.vmpx.online": {
+          "last_checked_at": "2026-12-19T19:57:21.183349+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 632,
+          "latency_ms": 522,
           "kind": "hls",
           "consecutive_hard_failures": 0,
           "consecutive_successes": 1,
@@ -1667,18 +1678,14 @@
     },
     {
       "id": "fsharetv",
-      "status": "healthy",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 2,
-      "hosts": [
-        "vqcdn.sbs"
-      ],
-      "response_categories": [
-        "playable"
-      ],
+      "consecutive_successes": 0,
+      "hosts": [],
+      "response_categories": [],
       "host_health": {
         "vycdn.sbs": {
           "last_checked_at": "2026-12-19T16:32:39.866716+00:00",
@@ -1766,7 +1773,7 @@
     },
     {
       "id": "hindmoviez",
-      "status": "blocked",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -2507,24 +2514,28 @@
     },
     {
       "id": "kurage",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "kurage.live"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "kurage.live": {
-          "last_checked_at": "2026-12-19T15:00:49.352471+00:00",
+          "last_checked_at": "2026-12-19T19:57:21.183349+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 206,
-          "latency_ms": 412,
+          "latency_ms": 676,
           "kind": "mp4",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 23,
+          "consecutive_successes": 24,
           "consecutive_blocked": 0
         }
       },
@@ -2547,17 +2558,21 @@
     },
     {
       "id": "meowtv",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "cdn2.ngcloud.app"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "cdn2.slowcloud.live": {
-          "last_checked_at": "2026-12-19T17:01:12.811429+00:00",
+          "last_checked_at": "2026-12-19T19:57:21.183349+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -2568,7 +2583,7 @@
           "consecutive_blocked": 0
         },
         "cdn2.ngcloud.tech": {
-          "last_checked_at": "2026-12-19T17:01:12.811429+00:00",
+          "last_checked_at": "2026-12-19T19:57:21.183349+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -2579,7 +2594,7 @@
           "consecutive_blocked": 0
         },
         "cdn.ngcloud.app": {
-          "last_checked_at": "2026-12-19T17:01:12.811429+00:00",
+          "last_checked_at": "2026-12-19T19:57:21.183349+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -2590,14 +2605,14 @@
           "consecutive_blocked": 0
         },
         "cdn2.ngcloud.app": {
-          "last_checked_at": "2026-12-19T17:01:12.811429+00:00",
+          "last_checked_at": "2026-12-19T19:57:21.183349+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 280,
+          "latency_ms": 208,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 10,
+          "consecutive_successes": 11,
           "consecutive_blocked": 0
         }
       },
@@ -4008,7 +4023,7 @@
     },
     {
       "id": "rivestream-ru",
-      "status": "provider_unreachable",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -5019,7 +5034,7 @@
     },
     {
       "id": "youtitou",
-      "status": "no_streams",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
