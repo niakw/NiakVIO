@@ -24,6 +24,8 @@ jobs:
           python-version: '3.12'
       - name: Probe french-anime search and reader page structure
         shell: bash
+        env:
+          NIAKVIO_CF_DEBUG_CHALLENGE: '1'
         run: |
           python - <<'PY'
           import json, re, sys, unicodedata, urllib.parse
@@ -50,7 +52,7 @@ jobs:
               return out
 
           base = 'https://ww1.french-anime.com'
-          fetcher = CloudflareBypassFetcher(timeout=10, wait_ms=25000, max_browser_fetches=8)
+          fetcher = CloudflareBypassFetcher(timeout=10, wait_ms=9000, max_browser_fetches=8)
           result = {'searches': [], 'pages': [], 'bypass': {}}
           queries = ['Hell Mode', "L'Attaque des Titans", 'Attack on Titan']
           page_candidates = []
@@ -81,6 +83,9 @@ jobs:
                       'title': title_m.group(1).strip()[:160] if title_m else '',
                       'anchorCount': len(links),
                       'matches': matches[:12],
+                      'bodySample': body[:6000] if len(body) < 120000 else '',
+                      'challengeTitle': res.get('challengeTitle', ''),
+                      'scripts': re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', body, re.I)[:20],
                       'sampleLinks': [row for row in links if any(part in row['href'] for part in ('/animes-vf/', '/animes-vostfr/', '/exclue/', '/anime/'))][:15],
                   })
                   for row in matches[:2]:

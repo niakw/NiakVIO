@@ -257,6 +257,13 @@ async function browserFetch(request) {
           contentType: "text/html; charset=utf-8", body: html, via: "browser-bypass",
         };
       }
+      if (process.env.NIAKVIO_CF_DEBUG_CHALLENGE === "1") {
+        return {
+          ok: false, status: 200, url: String(finalDoc.href || url),
+          contentType: "text/html; charset=utf-8", body: html, via: "browser-bypass",
+          error: "cloudflare_challenge_timeout", challengeTitle: String(finalDoc.title || ""),
+        };
+      }
     }
   } catch {}
   if (lastResponse) return lastResponse;
