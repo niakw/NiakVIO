@@ -252,7 +252,8 @@ async function clickTurnstile(cdp, sessionId, attempt = 0) {
     const frameNode = findTurnstileNode(doc && doc.root);
     if (frameNode) {
       const inner = findClickableNode(frameNode);
-      const node = inner || frameNode;
+      if (!inner) return false;
+      const node = inner;
       let jsChecked = null;
       let objectId = "";
       let nodeHtml = "";
