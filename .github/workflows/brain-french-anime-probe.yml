@@ -52,7 +52,7 @@ jobs:
               return out
 
           base = 'https://ww1.french-anime.com'
-          fetcher = CloudflareBypassFetcher(timeout=10, wait_ms=45000, max_browser_fetches=8)
+          fetcher = CloudflareBypassFetcher(timeout=10, wait_ms=40000, max_browser_fetches=8)
           result = {'searches': [], 'pages': [], 'bypass': {}}
           queries = ['Hell Mode']
           page_candidates = []

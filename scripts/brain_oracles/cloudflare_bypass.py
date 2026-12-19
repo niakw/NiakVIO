@@ -212,7 +212,7 @@ class CloudflareBypassFetcher:
         try:
             self._process.stdin.write(json.dumps(request, ensure_ascii=False) + "\n")
             self._process.stdin.flush()
-            ready, _, _ = select.select([self._process.stdout], [], [], max(15.0, self.wait_ms / 1000.0 + 15.0))
+            ready, _, _ = select.select([self._process.stdout], [], [], max(20.0, self.wait_ms / 1000.0 + 40.0))
             if not ready:
                 self._disabled_reason = "browser_response_timeout"
                 return None
