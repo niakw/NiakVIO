@@ -22,6 +22,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
+      - name: Ensure Xvfb for visible Chrome
+        shell: bash
+        run: |
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq xvfb
+          fi
+          echo "xvfb-run=$(command -v xvfb-run)"
       - name: Probe french-anime search and reader page structure
         shell: bash
         env:
@@ -145,6 +153,7 @@ jobs:
                   })
           finally:
               result['bypass'] = dict(fetcher.stats)
+              result['bypass']['browserMode'] = fetcher.browser_mode
               fetcher.close()
           Path('automation/french-anime-probe.json').write_text(
               json.dumps(result, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
