@@ -52,7 +52,7 @@ jobs:
               return out
 
           base = 'https://ww1.french-anime.com'
-          fetcher = CloudflareBypassFetcher(timeout=10, wait_ms=25000, max_browser_fetches=8)
+          fetcher = CloudflareBypassFetcher(timeout=10, wait_ms=45000, max_browser_fetches=8)
           result = {'searches': [], 'pages': [], 'bypass': {}}
           queries = ['Hell Mode']
           page_candidates = []
@@ -88,6 +88,11 @@ jobs:
                       'challengeText': res.get('challengeText', ''),
                       'challengeFrames': res.get('challengeFrames', []),
                       'challengeClicks': res.get('challengeClicks', 0),
+                      'challengeNavigator': res.get('challengeNavigator'),
+                      'challengeTurnstile': res.get('challengeTurnstile'),
+                      'challengeResources': res.get('challengeResources'),
+                      'challengeShadowFrames': res.get('challengeShadowFrames'),
+                      'challengeStage': res.get('challengeStage'),
                       'scripts': re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', body, re.I)[:20],
                       'sampleLinks': [row for row in links if any(part in row['href'] for part in ('/animes-vf/', '/animes-vostfr/', '/exclue/', '/anime/'))][:15],
                   })

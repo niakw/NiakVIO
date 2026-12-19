@@ -132,7 +132,7 @@ class CloudflareBypassFetcher:
         self.helper = Path(helper)
         self.browser_enabled = bool(browser_enabled)
         self.max_browser_fetches = max(0, int(max_browser_fetches))
-        self.wait_ms = max(2000, min(int(wait_ms), 25000))
+        self.wait_ms = max(2000, min(int(wait_ms), 60000))
         self.base_fetcher = base_fetcher
         self.browser_fetch_fn = browser_fetch_fn
         self._process: subprocess.Popen[str] | None = None
@@ -260,7 +260,11 @@ class CloudflareBypassFetcher:
             "truncated": False,
             "via": "browser-bypass",
         }
-        for key in ("error", "challengeTitle", "challengeText", "challengeFrames", "challengeClicks"):
+        for key in (
+            "error", "challengeTitle", "challengeText", "challengeFrames", "challengeClicks",
+            "challengeNavigator", "challengeTurnstile", "challengeResources",
+            "challengeShadowFrames", "challengeStage",
+        ):
             if key in browser:
                 result[key] = browser[key]
         if is_cloudflare_challenge(result):

@@ -202,7 +202,7 @@ function isChallengeText(value) {
 async function browserFetch(request) {
   const url = String(request.url || "");
   const headers = request.headers && typeof request.headers === "object" ? request.headers : {};
-  const waitMs = Math.max(2000, Math.min(Number(request.waitMs) || 12000, 25000));
+  const waitMs = Math.max(2000, Math.min(Number(request.waitMs) || 12000, 60000));
   const context = await ensureBrowser();
   const { cdp, sessionId } = context;
   const extra = {};
@@ -279,7 +279,15 @@ async function browserFetch(request) {
       if (process.env.NIAKVIO_CF_DEBUG_CHALLENGE === "1") {
         let debug = null;
         try {
-          debug = await evaluate(cdp, sessionId, "({text:document.body?String(document.body.innerText||'').slice(0,800):'',frames:Array.from(document.querySelectorAll('iframe')).map(f=>{const r=f.getBoundingClientRect();return{src:String(f.src||'').slice(0,180),title:String(f.title||''),x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)}})})");
+          debug = await evaluate(cdp, sessionId, `({
+            text: document.body ? String(document.body.innerText || '').slice(0, 800) : '',
+            frames: Array.from(document.querySelectorAll('iframe')).map(f => { const r = f.getBoundingClientRect(); return { src: String(f.src || '').slice(0, 180), title: String(f.title || ''), x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; }),
+            navigator: { ua: navigator.userAgent, webdriver: String(navigator.webdriver), w: innerWidth, h: innerHeight, vis: document.visibilityState },
+            turnstile: typeof window.turnstile,
+            resources: performance.getEntriesByType('resource').filter(r => /challenge|turnstile|cdn-cgi/i.test(r.name)).map(r => ({ name: String(r.name).slice(0, 150), duration: Math.round(r.duration), size: r.transferSize || 0, initiator: r.initiatorType })).slice(0, 12),
+            shadowFrames: (() => { const out = []; for (const el of document.querySelectorAll('*')) { if (!el.shadowRoot) continue; for (const f of el.shadowRoot.querySelectorAll('iframe')) out.push({ src: String(f.src || '').slice(0, 160), title: String(f.title || '') }); } return out; })(),
+            stage: (() => { const el = document.querySelector('#challenge-stage'); return el ? String(el.innerHTML || '').slice(0, 1200) : ''; })(),
+          })`);
         } catch {}
         return {
           ok: false, status: 200, url: String(finalDoc.href || url),
@@ -288,6 +296,11 @@ async function browserFetch(request) {
           challengeText: debug && typeof debug === "object" ? String(debug.text || "") : "",
           challengeFrames: debug && typeof debug === "object" ? debug.frames || [] : [],
           challengeClicks: clickCount,
+          challengeNavigator: debug && typeof debug === "object" ? debug.navigator || null : null,
+          challengeTurnstile: debug && typeof debug === "object" ? debug.turnstile || "" : "",
+          challengeResources: debug && typeof debug === "object" ? debug.resources || [] : [],
+          challengeShadowFrames: debug && typeof debug === "object" ? debug.shadowFrames || [] : [],
+          challengeStage: debug && typeof debug === "object" ? debug.stage || "" : "",
         };
       }
     }
