@@ -1,6 +1,6 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-19T15:49:39.547162+00:00",
+  "generated_at": "2026-12-19T15:53:41.760778+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 71,
   "status_counts": {
@@ -8,10 +8,10 @@
     "reachable": 0,
     "blocked": 21,
     "degraded": 2,
-    "no_streams": 34,
-    "provider_unreachable": 2,
+    "no_streams": 33,
+    "provider_unreachable": 1,
     "runtime_error": 0,
-    "unavailable": 3,
+    "unavailable": 5,
     "excluded": 0
   },
   "policy": {
@@ -1624,7 +1624,7 @@
     },
     {
       "id": "frenchstream",
-      "status": "no_streams",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -3454,15 +3454,31 @@
     },
     {
       "id": "overlook",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
-      "host_health": {},
+      "consecutive_successes": 1,
+      "hosts": [
+        "cdn2.ngcloud.app"
+      ],
+      "response_categories": [
+        "playable"
+      ],
+      "host_health": {
+        "cdn2.ngcloud.app": {
+          "last_checked_at": "2026-12-19T15:53:41.760778+00:00",
+          "last_category": "playable",
+          "reachable": true,
+          "http_status": 200,
+          "latency_ms": 334,
+          "kind": "hls",
+          "consecutive_hard_failures": 0,
+          "consecutive_successes": 1,
+          "consecutive_blocked": 0
+        }
+      },
       "activation_eligible": true,
       "activation_mode": "bulk_offline_contract_live_unverified"
     },
@@ -3900,7 +3916,7 @@
     },
     {
       "id": "rivestream-ru",
-      "status": "provider_unreachable",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -4695,18 +4711,14 @@
     },
     {
       "id": "webflix",
-      "status": "healthy",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
-      "hosts": [
-        "pro1.goliath.website"
-      ],
-      "response_categories": [
-        "playable"
-      ],
+      "consecutive_successes": 0,
+      "hosts": [],
+      "response_categories": [],
       "host_health": {
         "cdn80.zen-blk.store": {
           "last_checked_at": "2026-12-19T15:49:39.547162+00:00",
