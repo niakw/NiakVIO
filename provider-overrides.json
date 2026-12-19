@@ -13391,17 +13391,13 @@
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
-      "replacements": {
-        "flixhq.vc": "flixhqz.net"
-      },
-      "runtime_domain_replacements": {
-        "flixhq.vc": "flixhqz.net"
-      },
+      "replacements": {},
+      "runtime_domain_replacements": {},
       "route_replacements": {},
       "profiles": [],
       "capability": "html_scraper",
       "official_hub": null,
-      "official_site": "https://flixhqz.net",
+      "official_site": "https://flixhq.vc/",
       "published_types": [
         "movie",
         "tv"
@@ -13412,8 +13408,19 @@
       "learned_routes": [
         "/search?keyword={query}"
       ],
-      "domain_substitutions": {
-        "flixhq.vc": "flixhqz.net"
+      "domain_substitutions": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/flixhq_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/flixhq_runtime_v1.py": {
+          "brand": "FlixHQ",
+          "base": "https://flixhqz.net",
+          "max_players": 4,
+          "max_streams": 3,
+          "timeout_ms": 9000,
+          "embed_timeout_ms": 20000
+        }
       }
     },
     "topcartoons": {
