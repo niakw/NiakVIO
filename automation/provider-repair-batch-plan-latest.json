@@ -21,14 +21,15 @@
     }
   ],
   "identityProofFamilies": [],
-  "dynamicVariantProviderCount": 4,
+  "dynamicVariantProviderCount": 3,
   "dynamicVariantProviders": [
-    "corsflix",
     "meowtv",
     "movix-fr",
     "nakios"
   ],
-  "lifecycleSuppressedDynamicProviders": [],
+  "lifecycleSuppressedDynamicProviders": [
+    "moviebox"
+  ],
   "dynamicVariantCurrentObservedProviders": [
     "1jour1film0626",
     "4khdhub",
@@ -80,6 +81,7 @@
     "kidraz",
     "kurage",
     "latestmovies",
+    "meowtv",
     "moiflix",
     "moviebite",
     "moviebox",
@@ -128,7 +130,7 @@
     "zone-streaming",
     "zone-telechargement"
   ],
-  "dynamicVariantFallbackUsed": true,
+  "dynamicVariantFallbackUsed": false,
   "groupCount": 31,
   "executionModel": {
     "default": "family/signature batch",
@@ -1115,9 +1117,7 @@
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
-      "dynamicVariantProviders": [
-        "corsflix"
-      ],
+      "dynamicVariantProviders": [],
       "sourcePinnedDecoderWitnesses": {},
       "executionPolicy": "batch-first",
       "providerLocalFallback": "only-after-shared-profile-failure"
