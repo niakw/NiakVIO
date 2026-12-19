@@ -1,6 +1,6 @@
 # Provider history & live classification — 129 current / historical archive
 
-- Current manifest: **5.21.208**, providers: **129**.
+- Current manifest: **5.21.209**, providers: **129**.
 - Historical snapshots are compared without cross-version fallback: **5.21.0 → 5.21.16 → 5.21.36 → current**.
 - State legend: **🟢 positive**, **🟡 partial/degraded**, **🟠 LEARN debt**, **🔴 explicit failure**, **⚪ unknown/inconclusive**.
 - A version/hash is not treated as green unless that exact snapshot has matching evidence.
@@ -54,7 +54,7 @@
 | asiaflix | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | ⚪ current-unverified · 1.0.0 / `20710bcb86621f65` | 0 | — | — | **UNVERIFIED** | Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts. |
 | bcine | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | ⚪ current-unverified · 1.0.0 / `601aac600d644a2e` | 0 | — | — | **UNVERIFIED** | Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts. |
 | boredflix | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.55 / `5bc0cd322d6f5ff5` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
-| castle | movie, tv | catalogue-json-html-detail | 🟢 healthy · 2.0.35 / `defbe2701a5eb904` | 🔴 unavailable · 2.0.65 / `e588cade899cccbf` | 🟢 verified · 2.0.79 / `f9f1396b0939f955` | 🟢 field-verified · 2.0.178 / `35c4a300f2ae7a37` | 10 | movie:✓ tv:✓ | field movie:✓ Interstellar; tv:✓ House of the Dragon S1E1 | **PROTECT** | Immutable live baseline; A/B required before replacement. |
+| castle | movie, tv | catalogue-json-html-detail | 🟢 healthy · 2.0.35 / `defbe2701a5eb904` | 🔴 unavailable · 2.0.65 / `e588cade899cccbf` | 🟢 verified · 2.0.79 / `f9f1396b0939f955` | 🟢 field-verified · 2.0.179 / `94cf0150c8d15c96` | 10 | movie:✓ tv:✓ | field movie:✓ Interstellar; tv:✓ House of the Dragon S1E1 | **PROTECT** | Immutable live baseline; A/B required before replacement. |
 | chillflix | movie, tv | — | ⚪ — | ⚪ — | ⚪ — | ⚪ current-unverified · 1.0.0 / `32ceb4b6c511b1cb` | 0 | — | — | **UNVERIFIED** | Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts. |
 | cineflux | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | ⚪ current-unverified · 1.0.0 / `2b9f299edc775700` | 0 | — | — | **UNVERIFIED** | Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts. |
 | cinegram | movie | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.54 / `fc65971e4beeb95e` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
@@ -63,7 +63,7 @@
 | cinestream | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | ⚪ current-unverified · 1.0.0 / `2e7ed6b61ce3ee24` | 0 | — | — | **UNVERIFIED** | Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts. |
 | cinetimes | movie, tv | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.0 / `3354a240b7b47ba8` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | coflix | movie, tv, anime | catalogue-html | 🔴 no-streams · 1.0.48 / `d6d16a8e29693c08` | ⚪ provider-unreachable/inconclusive · 1.0.60 / `9b13b0c422060699` | 🔴 no-streams · 1.0.74 / `2a490577b4b8277f` | 🟠 learn-debt · 1.0.129 / `b91ea1216034d130` | 0 | movie:0 tv:0 anime:0 | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
-| corsflix | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.56 / `df0013d0a39f5692` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
+| corsflix | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.56 / `29d0e4cc846a196c` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | cpasmal | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | ⚪ current-unverified · 1.0.0 / `12e43325b2ec4db6` | 0 | — | — | **UNVERIFIED** | Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts. |
 | dessinanime | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | ⚪ current-unverified · 1.0.0 / `562d8165346ccbb6` | 0 | — | — | **UNVERIFIED** | Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts. |
 | diostream | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | ⚪ current-unverified · 1.0.0 / `fa27bdcae92258a1` | 0 | — | — | **UNVERIFIED** | Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts. |
