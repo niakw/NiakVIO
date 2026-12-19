@@ -192,7 +192,44 @@ function findTurnstileNode(node, depth = 0) {
   return null;
 }
 
+async function clickTurnstileFrame(cdp) {
+  try {
+    const targets = await cdp.send("Target.getTargets", {}, undefined, 8000);
+    const infos = targets.targetInfos || [];
+    for (const info of infos) {
+      const targetUrl = String(info.url || "");
+      if (!/challenges\.cloudflare\.com|challenge-platform/i.test(targetUrl)) continue;
+      let sid = "";
+      try {
+        const attached = await cdp.send("Target.attachToTarget", { targetId: info.targetId, flatten: true }, undefined, 8000);
+        sid = String(attached.sessionId || "");
+      } catch { continue; }
+      if (!sid) continue;
+      try {
+        const res = await evaluate(cdp, sid, `(()=>{
+          const el = document.querySelector('input[type="checkbox"]') || document.querySelector('label') || document.querySelector('button');
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          if (!r || r.width < 2 || r.height < 2) return null;
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2, width: r.width, height: r.height };
+        })()`);
+        if (res && typeof res.x === "number" && typeof res.y === "number") {
+          await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: res.x, y: res.y }, sid, 5000);
+          await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: res.x, y: res.y, button: "left", buttons: 1, clickCount: 1 }, sid, 5000);
+          await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: res.x, y: res.y, button: "left", buttons: 0, clickCount: 1 }, sid, 5000);
+          return { x: res.x, y: res.y, width: res.width, height: res.height, frame: true, targetUrl: targetUrl.slice(0, 120) };
+        }
+      } catch {} finally {
+        try { await cdp.send("Target.detachFromTarget", { sessionId: sid }, undefined, 4000); } catch {}
+      }
+    }
+  } catch {}
+  return false;
+}
+
 async function clickTurnstile(cdp, sessionId) {
+  const frameClick = await clickTurnstileFrame(cdp);
+  if (frameClick) return frameClick;
   let rect = null;
   try {
     const doc = await cdp.send("DOM.getDocument", { depth: -1, pierce: true }, sessionId, 12000);
@@ -336,6 +373,11 @@ async function browserFetch(request) {
           const shot = await cdp.send("Page.captureScreenshot", { format: "png" }, sessionId, 15000);
           screenshot = String(shot.data || "");
         } catch {}
+        let targets = [];
+        try {
+          const listed = await cdp.send("Target.getTargets", {}, undefined, 5000);
+          targets = (listed.targetInfos || []).map((info) => ({ type: String(info.type || ""), url: String(info.url || "").slice(0, 140) }));
+        } catch {}
         return {
           ok: false, status: 200, url: String(finalDoc.href || url),
           contentType: "text/html; charset=utf-8", body: html, via: "browser-bypass",
@@ -347,6 +389,7 @@ async function browserFetch(request) {
           challengeScreenshot: screenshot,
           challengeNavigator: debug && typeof debug === "object" ? debug.navigator || null : null,
           challengeTurnstile: debug && typeof debug === "object" ? debug.turnstile || "" : "",
+          challengeTargets: targets,
           challengeResources: debug && typeof debug === "object" ? debug.resources || [] : [],
           challengeShadowFrames: debug && typeof debug === "object" ? debug.shadowFrames || [] : [],
           challengeStage: debug && typeof debug === "object" ? debug.stage || "" : "",
