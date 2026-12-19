@@ -1,0 +1,97 @@
+{
+  "brainLlmSha": "381abb0c41cb8573718e1f73764532c2a8a86ede",
+  "directMutationAuthority": false,
+  "minConfidence": 0.8,
+  "proofAuthority": false,
+  "providerCount": 3,
+  "publicationAuthority": false,
+  "rawMutationContentRetained": false,
+  "rows": [
+    {
+      "confidence": 0.86,
+      "experiment": {
+        "aliasSearch": false,
+        "documentRequestMining": true,
+        "maxDepth": 6,
+        "maxEmbeds": 34,
+        "maxPages": 24,
+        "maxRecipePasses": 6,
+        "recipePolicy": "current_plus_provider_peer",
+        "responseSalvage": true,
+        "roleOrder": [
+          "player",
+          "source",
+          "api",
+          "episode",
+          "detail",
+          "search",
+          "other"
+        ],
+        "routePolicy": "owned_plus_peer_generic",
+        "sessionBootstrap": true,
+        "terminalOnly": true
+      },
+      "experimentFingerprint": "137c3913b057ddd7a677807b5ca2787ba2b1c1b1be40eec04e7d4d7b969dad08",
+      "failureClass": "chain_terminal_gap",
+      "priorOnly": true,
+      "profile": "chain_terminal_extractor_v1",
+      "providerId": "moiflix",
+      "strategy": "meta-gap-terminal-media-composition",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": true,
+        "documentRequestMining": true,
+        "maxDepth": 3,
+        "maxEmbeds": 10,
+        "maxPages": 10,
+        "maxRecipePasses": 3,
+        "recipePolicy": "current_only",
+        "responseSalvage": true,
+        "roleOrder": [
+          "player"
+        ],
+        "routePolicy": "owned_only",
+        "sessionBootstrap": true,
+        "terminalOnly": true
+      },
+      "experimentFingerprint": "5fe747c0268e3421424105b088c7fa3ae22ffb2e6d827300efd26832bcb5accd",
+      "failureClass": "route-proven-gap",
+      "priorOnly": true,
+      "profile": "identity_alias_search_traversal_v1",
+      "providerId": "anime-sama",
+      "strategy": "bind-catalogue-result-to-requested-identity",
+      "targetLayer": "provider"
+    },
+    {
+      "confidence": 0.96,
+      "experiment": {
+        "aliasSearch": true,
+        "documentRequestMining": true,
+        "maxDepth": 2,
+        "maxEmbeds": 10,
+        "maxPages": 10,
+        "maxRecipePasses": 1,
+        "recipePolicy": "current_only",
+        "responseSalvage": true,
+        "roleOrder": [
+          "player"
+        ],
+        "routePolicy": "owned_only",
+        "sessionBootstrap": true,
+        "terminalOnly": true
+      },
+      "experimentFingerprint": "1536ca49cd909889de6f03f439bd8858db762199bd74446841032aae2fbe7d7a",
+      "failureClass": "chain-terminal-gap",
+      "priorOnly": true,
+      "profile": "provider_origin_failover_v1",
+      "providerId": "papadustream",
+      "strategy": "provider-owned-origin-header-and-domain-replay",
+      "targetLayer": "provider"
+    }
+  ],
+  "schemaVersion": 2,
+  "sourceSha": "4af8e6f7a3acbde061087a0e23296d446b1f31a0"
+}
