@@ -266,11 +266,17 @@ async function clickTurnstile(cdp, sessionId, attempt = 0) {
         try {
           const resolved = await cdp.send("DOM.resolveNode", { backendNodeId: inner.backendNodeId }, sessionId, 8000);
           objectId = String(resolved && resolved.object && resolved.object.objectId || "");
-          if (objectId && attempt % 2 === 0) {
-            await cdp.send("Runtime.callFunctionOn", {
-              objectId, functionDeclaration: "function(){this.click();return true}",
-              returnByValue: true, userGesture: true,
-            }, sessionId, 8000);
+          if (objectId) {
+            const before = await cdp.send("Runtime.callFunctionOn", {
+              objectId, functionDeclaration: "function(){return !!this.checked}", returnByValue: true,
+            }, sessionId, 5000);
+            const wasChecked = !!(before && before.result && before.result.value);
+            if (!wasChecked) {
+              await cdp.send("Runtime.callFunctionOn", {
+                objectId, functionDeclaration: "function(){this.click();return true}",
+                returnByValue: true, userGesture: true,
+              }, sessionId, 8000);
+            }
             const checked = await cdp.send("Runtime.callFunctionOn", {
               objectId, functionDeclaration: "function(){return !!this.checked}", returnByValue: true,
             }, sessionId, 5000);
@@ -306,6 +312,7 @@ async function clickTurnstile(cdp, sessionId, attempt = 0) {
     } catch {}
   }
   if (!rect || typeof rect.x !== "number" || typeof rect.y !== "number") return false;
+  if (rect.inner && rect.jsChecked === true) return rect;
   try {
     await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: rect.x, y: rect.y }, sessionId, 5000);
     await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: rect.x, y: rect.y, button: "left", buttons: 1, clickCount: 1 }, sessionId, 5000);
