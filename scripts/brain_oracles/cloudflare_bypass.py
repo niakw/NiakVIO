@@ -16,6 +16,8 @@ import select
 import shutil
 import subprocess
 import time
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
@@ -125,6 +127,7 @@ class CloudflareBypassFetcher:
         browser_enabled: bool = True,
         max_browser_fetches: int = 12,
         wait_ms: int = 12000,
+        service_url: str = "",
         base_fetcher: Callable[..., dict[str, Any]] = base_fetch,
         browser_fetch_fn: Callable[[str, dict[str, str], int], dict[str, Any] | None] | None = None,
     ) -> None:
@@ -133,6 +136,7 @@ class CloudflareBypassFetcher:
         self.browser_enabled = bool(browser_enabled)
         self.max_browser_fetches = max(0, int(max_browser_fetches))
         self.wait_ms = max(2000, min(int(wait_ms), 60000))
+        self.service_url = str(service_url or os.environ.get("NIAKVIO_CF_BYPASS_SERVICE_URL") or "").strip().rstrip("/")
         self.base_fetcher = base_fetcher
         self.browser_fetch_fn = browser_fetch_fn
         self._process: subprocess.Popen[str] | None = None
@@ -196,6 +200,29 @@ class CloudflareBypassFetcher:
             self._process = None
             return False
 
+    def _service_fetch(self, url: str) -> dict[str, Any] | None:
+        if not self.service_url:
+            return None
+        query = urllib.parse.urlencode({"url": url})
+        endpoint = f"{self.service_url}/html?{query}"
+        try:
+            request = urllib.request.Request(endpoint, method="GET", headers={"Accept": "text/html,*/*"})
+            with urllib.request.urlopen(request, timeout=max(60, self.timeout + 150)) as response:
+                body = response.read(4 * 1024 * 1024).decode("utf-8", errors="replace")
+                final_url = str(response.headers.get("x-cf-bypasser-final-url") or url)
+                user_agent = str(response.headers.get("x-cf-bypasser-user-agent") or "")
+                return {
+                    "ok": 200 <= int(response.status) < 300,
+                    "status": int(response.status),
+                    "url": final_url,
+                    "contentType": str(response.headers.get("Content-Type") or "text/html; charset=utf-8").lower(),
+                    "body": body,
+                    "via": "bypass-service",
+                    "userAgent": user_agent,
+                }
+        except Exception as error:  # noqa: BLE001 - service unavailable or timeout
+            return {"ok": False, "status": 0, "url": url, "body": "", "contentType": "", "via": "bypass-service", "error": type(error).__name__}
+
     def _browser_fetch(self, url: str, headers: dict[str, str] | None) -> dict[str, Any] | None:
         if self._browser_calls >= self.max_browser_fetches:
             return None
@@ -239,6 +266,32 @@ class CloudflareBypassFetcher:
         if not is_cloudflare_challenge(response):
             return response
         self.stats["cloudflareDetected"] += 1
+        if self.service_url:
+            self.stats["browserAttempts"] += 1
+            service = self._service_fetch(url)
+            if isinstance(service, dict):
+                service_status = int(service.get("status") or 0)
+                service_body = str(service.get("body") or "")
+                if service_status > 0:
+                    result = {
+                        "ok": bool(service.get("ok")) and 200 <= service_status < 300,
+                        "status": service_status,
+                        "url": str(service.get("url") or url),
+                        "body": service_body,
+                        "contentType": str(service.get("contentType") or "").lower(),
+                        "truncated": False,
+                        "via": "bypass-service",
+                    }
+                    if service.get("userAgent"):
+                        result["serviceUserAgent"] = str(service.get("userAgent"))
+                    if is_cloudflare_challenge(result):
+                        self.stats["browserFailures"] += 1
+                        return result
+                    if result["ok"]:
+                        self.stats["browserSuccesses"] += 1
+                    return result
+            self.stats["browserFailures"] += 1
+            return response
         self.stats["browserAttempts"] += 1
         browser = self._browser_fetch(url, headers)
         if not browser or not isinstance(browser, dict):
