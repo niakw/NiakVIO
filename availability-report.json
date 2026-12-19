@@ -1,17 +1,17 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-19T14:47:13.279830+00:00",
+  "generated_at": "2026-12-19T15:00:49.352471+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 71,
   "status_counts": {
-    "healthy": 6,
+    "healthy": 8,
     "reachable": 0,
     "blocked": 20,
     "degraded": 0,
-    "no_streams": 40,
+    "no_streams": 37,
     "provider_unreachable": 2,
     "runtime_error": 0,
-    "unavailable": 3,
+    "unavailable": 4,
     "excluded": 0
   },
   "policy": {
@@ -1639,15 +1639,31 @@
     },
     {
       "id": "hianime",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
-      "host_health": {},
+      "consecutive_successes": 1,
+      "hosts": [
+        "fetch1.nexabloom.top"
+      ],
+      "response_categories": [
+        "playable"
+      ],
+      "host_health": {
+        "fetch1.nexabloom.top": {
+          "last_checked_at": "2026-12-19T15:00:49.352471+00:00",
+          "last_category": "playable",
+          "reachable": true,
+          "http_status": 200,
+          "latency_ms": 181,
+          "kind": "hls",
+          "consecutive_hard_failures": 0,
+          "consecutive_successes": 1,
+          "consecutive_blocked": 0
+        }
+      },
       "activation_eligible": true,
       "activation_mode": "bulk_offline_contract_live_unverified"
     },
@@ -2399,7 +2415,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "kurage.live"
       ],
@@ -2408,14 +2424,14 @@
       ],
       "host_health": {
         "kurage.live": {
-          "last_checked_at": "2026-12-19T14:47:13.279830+00:00",
+          "last_checked_at": "2026-12-19T15:00:49.352471+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 206,
-          "latency_ms": 617,
+          "latency_ms": 412,
           "kind": "mp4",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 22,
+          "consecutive_successes": 23,
           "consecutive_blocked": 0
         }
       },
@@ -4625,17 +4641,21 @@
     },
     {
       "id": "webflix",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "pro1.goliath.website"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "cdn80.zen-blk.store": {
-          "last_checked_at": "2026-12-19T05:33:03.358497+00:00",
+          "last_checked_at": "2026-12-19T15:00:49.352471+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -4646,7 +4666,7 @@
           "consecutive_blocked": 0
         },
         "cdn81.zen-cdn.store": {
-          "last_checked_at": "2026-12-19T05:33:03.358497+00:00",
+          "last_checked_at": "2026-12-19T15:00:49.352471+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -4657,7 +4677,7 @@
           "consecutive_blocked": 0
         },
         "cdn99.zen-200.store": {
-          "last_checked_at": "2026-12-19T05:33:03.358497+00:00",
+          "last_checked_at": "2026-12-19T15:00:49.352471+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -4668,14 +4688,14 @@
           "consecutive_blocked": 0
         },
         "pro1.goliath.website": {
-          "last_checked_at": "2026-12-19T05:33:03.358497+00:00",
+          "last_checked_at": "2026-12-19T15:00:49.352471+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 206,
-          "latency_ms": 46,
+          "latency_ms": 239,
           "kind": "mp4",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 6,
+          "consecutive_successes": 7,
           "consecutive_blocked": 0
         }
       },
@@ -4825,7 +4845,7 @@
     },
     {
       "id": "youtitou",
-      "status": "no_streams",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
