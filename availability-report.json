@@ -1,17 +1,17 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-19T16:43:25.708174+00:00",
+  "generated_at": "2026-12-19T17:01:12.811429+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 71,
   "status_counts": {
-    "healthy": 14,
+    "healthy": 15,
     "reachable": 0,
     "blocked": 19,
     "degraded": 1,
-    "no_streams": 31,
+    "no_streams": 28,
     "provider_unreachable": 1,
     "runtime_error": 0,
-    "unavailable": 5,
+    "unavailable": 7,
     "excluded": 0
   },
   "policy": {
@@ -2545,17 +2545,21 @@
     },
     {
       "id": "meowtv",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "cdn2.ngcloud.app"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "cdn2.slowcloud.live": {
-          "last_checked_at": "2026-12-19T15:44:00.128962+00:00",
+          "last_checked_at": "2026-12-19T17:01:12.811429+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -2566,7 +2570,7 @@
           "consecutive_blocked": 0
         },
         "cdn2.ngcloud.tech": {
-          "last_checked_at": "2026-12-19T15:44:00.128962+00:00",
+          "last_checked_at": "2026-12-19T17:01:12.811429+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -2577,7 +2581,7 @@
           "consecutive_blocked": 0
         },
         "cdn.ngcloud.app": {
-          "last_checked_at": "2026-12-19T15:44:00.128962+00:00",
+          "last_checked_at": "2026-12-19T17:01:12.811429+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -2588,14 +2592,14 @@
           "consecutive_blocked": 0
         },
         "cdn2.ngcloud.app": {
-          "last_checked_at": "2026-12-19T15:44:00.128962+00:00",
+          "last_checked_at": "2026-12-19T17:01:12.811429+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 478,
+          "latency_ms": 280,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 9,
+          "consecutive_successes": 10,
           "consecutive_blocked": 0
         }
       },
@@ -3480,7 +3484,7 @@
     },
     {
       "id": "neobam",
-      "status": "no_streams",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -5035,7 +5039,7 @@
     },
     {
       "id": "zone-streaming",
-      "status": "no_streams",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
