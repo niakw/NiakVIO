@@ -9,7 +9,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -22,105 +22,71 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - name: Start Cloudflare bypass service
+      - name: Build upstream cfsolve
         shell: bash
         run: |
-          docker run -d --name cfbypass -p 8000:8000 \
-            -e CF_CHALLENGE_TIMEOUT=60 -e CF_TURNSTILE_TIMEOUT=60 -e CF_JOB_TIMEOUT=180 \
-            -e CF_CACHE_ENABLED=true \
-            ghcr.io/sarperavci/cloudflarebypassforscraping:latest
-          ready=0
-          for i in $(seq 1 45); do
-            if curl -fsS -m 5 http://127.0.0.1:8000/browsers; then ready=1; break; fi
-            sleep 2
-          done
-          echo "cfbypass_ready=$ready"
-          docker logs cfbypass 2>&1 | tail -n 30 || true
-      - name: Smoke test Cloudflare bypass service
-        shell: bash
-        run: |
-          set +e
-          curl -sS -m 10 http://127.0.0.1:8000/browsers; echo
-          start=$(date +%s)
-          curl -sS -m 220 -D /tmp/service_headers -o /tmp/service.html -w 'SERVICE_HTTP http=%{http_code} size=%{size_download} time=%{time_total}\n' \
-            'http://127.0.0.1:8000/html?url=https%3A%2F%2Fww1.french-anime.com%2F%3Fs%3DHell%2BMode'
-          rc=$?
-          end=$(date +%s)
-          echo "SERVICE_CURL rc=$rc elapsed=$((end-start))"
-          grep -i '^HTTP/\|^x-cf-bypasser\|^x-processing' /tmp/service_headers || true
-          python3 - <<'PY'
-          import json, re
-          from pathlib import Path
-          raw = Path('/tmp/service.html').read_bytes() if Path('/tmp/service.html').exists() else b''
-          text = raw.decode('utf-8', errors='replace')
-          title = re.search(r'<title[^>]*>([\s\S]*?)</title>', text, re.I)
-          summary = {
-              'bytes': len(raw),
-              'title': title.group(1).strip()[:160] if title else '',
-              'challenge': ('just a moment' in text.lower()) or ('un instant' in text.lower()),
-              'hasAnimeLinks': ('/animes-vf/' in text) or ('/animes-vostfr/' in text),
-              'head': text[:300],
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake clang libclang-dev
+          git clone --depth 1 https://github.com/chris124567/cfsolve.git /tmp/cfsolve-src
+          git -C /tmp/cfsolve-src log -1 --format='CFSOLVE_SRC %h %cI %s'
+          cat > /tmp/cfsolve-src/examples/probe.rs <<'RS'
+          use cfsolve::{Browser, Options};
+
+          #[tokio::main]
+          async fn main() -> Result<(), Box<dyn std::error::Error>> {
+              let args: Vec<String> = std::env::args().collect();
+              let browser = Browser::read(&args[1])?;
+              let options = Options::default();
+              let url = args[2].parse()?;
+              let cleared = browser.clear(&url, &options).await?;
+              std::fs::write("/tmp/cleared.html", &cleared.page.html)?;
+              println!(
+                  "CLEARED status={} url={} html_bytes={}",
+                  cleared.page.status.as_u16(),
+                  cleared.page.url,
+                  cleared.page.html.len()
+              );
+              Ok(())
           }
-          Path('automation/french-anime-service.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-          print('SERVICE_SUMMARY ' + json.dumps(summary, ensure_ascii=False)[:800])
-          PY
-          docker logs cfbypass 2>&1 | tail -n 60 || true
-      - name: Test cfsolve-server clearance
+          RS
+          cd /tmp/cfsolve-src
+          cargo build --release --example probe
+      - name: Run cfsolve probe
         shell: bash
         run: |
           set +e
-          docker run -d --name cfsolve -p 8080:8080 ghcr.io/2017fighting/cfsolve-server:latest
-          ready=0
-          for i in $(seq 1 30); do
-            if curl -fsS -m 5 http://127.0.0.1:8080/ready >/dev/null 2>&1; then ready=1; break; fi
-            sleep 2
-          done
-          echo "cfsolve_ready=$ready"
-          curl -sS -m 10 http://127.0.0.1:8080/ > automation/cfsolve-info.json
-          curl -sS -m 10 http://127.0.0.1:8080/ready || true
-          echo
           start=$(date +%s)
-          curl -sS -m 150 -D /tmp/cfsolve_headers -o /tmp/cfsolve.json -w 'CFSOLVE_HTTP http=%{http_code} size=%{size_download} time=%{time_total}\n' \
-            -H 'Content-Type: application/json' \
-            -d '{"url":"https://ww1.french-anime.com/?s=Hell+Mode","proxy":"direct","profile":"safari-26-ios","include_response":true,"max_timeout":120000}' \
-            http://127.0.0.1:8080/clearance
+          timeout 180 /tmp/cfsolve-src/target/release/examples/probe \
+            /tmp/cfsolve-src/profiles/safari-26-ios.json \
+            'https://ww1.french-anime.com/?s=Hell+Mode' \
+            > automation/cfsolve-run.out 2> automation/cfsolve-run.log
           rc=$?
           end=$(date +%s)
-          echo "CFSOLVE_CURL rc=$rc elapsed=$((end-start))"
+          echo "CFSOLVE_RUN rc=$rc elapsed=$((end-start))"
+          cat automation/cfsolve-run.out
+          tail -n 40 automation/cfsolve-run.log
           python3 - <<'PYEOF'
           import json, re
           from pathlib import Path
-          p = Path('/tmp/cfsolve.json')
-          raw = p.read_text(encoding='utf-8', errors='replace') if p.exists() else ''
-          try:
-              data = json.loads(raw)
-          except Exception as exc:
-              data = {'raw': raw[:800], 'parse_error': str(exc)}
-          page = data.get('page') if isinstance(data, dict) else None
-          html = (page or {}).get('html', '') if isinstance(page, dict) else ''
+          html_path = Path('/tmp/cleared.html')
+          html = html_path.read_text(encoding='utf-8', errors='replace') if html_path.exists() else ''
           title = re.search(r'<title[^>]*>([\s\S]*?)</title>', html, re.I)
+          out = Path('automation/cfsolve-run.out').read_text(encoding='utf-8', errors='replace') if Path('automation/cfsolve-run.out').exists() else ''
           summary = {
-              'http_error': data.get('error') if isinstance(data, dict) else None,
-              'keys': sorted(data.keys()) if isinstance(data, dict) else [],
-              'profile': data.get('profile') if isinstance(data, dict) else None,
-              'user_agent': data.get('user_agent') if isinstance(data, dict) else None,
-              'duration_ms': data.get('duration_ms') if isinstance(data, dict) else None,
-              'pageUrl': (page or {}).get('url') if isinstance(page, dict) else None,
-              'pageStatus': (page or {}).get('status') if isinstance(page, dict) else None,
+              'stdout': out[:500],
               'pageBytes': len(html),
               'title': title.group(1).strip()[:160] if title else '',
               'challenge': ('just a moment' in html.lower()) or ('un instant' in html.lower()),
               'animeLinkCount': html.count('/animes-vf/') + html.count('/animes-vostfr/') + html.count('/exclue/'),
               'readerLinks': sorted(set(re.findall(r'https?://(?:www\.)?(?:vvide0|uqload|upstream|vudeo|getvid|sibnet)[^\s"\'<>]+', html)))[:10],
+              'animeLinks': sorted(set(re.findall(r'https?://ww1\.french-anime\.com/(?:animes-vf|animes-vostfr|exclue)/[^\s"\'<>]+', html)))[:10],
               'head': html[:400],
-              'raw': raw[:500] if not html else '',
           }
           if html:
               Path('automation/french-anime-cfsolve.html').write_text(html, encoding='utf-8')
           Path('automation/french-anime-cfsolve.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
           print('CFSOLVE_SUMMARY ' + json.dumps(summary, ensure_ascii=False)[:1800])
           PYEOF
-          docker logs cfsolve 2>&1 | tail -n 60 || true
       - name: Ensure Xvfb for visible Chrome
         shell: bash
         run: |
@@ -133,7 +99,6 @@ jobs:
         shell: bash
         env:
           NIAKVIO_CF_DEBUG_CHALLENGE: '1'
-          NIAKVIO_CF_BYPASS_SERVICE_URL: 'http://127.0.0.1:8000'
         run: |
           python - <<'PY'
           import base64, json, re, sys, unicodedata, urllib.parse
@@ -277,4 +242,5 @@ jobs:
             automation/french-anime-service.json
             automation/french-anime-cfsolve.json
             automation/french-anime-cfsolve.html
-            automation/cfsolve-info.json
+            automation/cfsolve-run.out
+            automation/cfsolve-run.log
