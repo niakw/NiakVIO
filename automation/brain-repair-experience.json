@@ -8713,7 +8713,7 @@
         "movie=chain_reached",
         "tv=lookup_only"
       ],
-      "hasApiRecipe": true,
+      "hasApiRecipe": false,
       "hasProviderValuePlan": false,
       "hasSearchRequestPlan": false,
       "mediaTypes": [
@@ -8723,106 +8723,14 @@
       ],
       "officialHost": "papadustream-v2.watch",
       "operational": false,
-      "peerRequestRecipes": [
-        {
-          "body": {},
-          "bodyKind": "none",
-          "executable": true,
-          "headerNames": [
-            "accept",
-            "accept-language",
-            "origin",
-            "referer",
-            "user-agent"
-          ],
-          "method": "GET",
-          "response": "html-or-text",
-          "role": "detail",
-          "route": "/series/{imdbId}",
-          "semanticType": "tv",
-          "streamProof": true
-        },
-        {
-          "body": {},
-          "bodyKind": "none",
-          "executable": true,
-          "headerNames": [
-            "accept-language",
-            "origin",
-            "referer",
-            "user-agent"
-          ],
-          "method": "GET",
-          "response": "html-or-text",
-          "role": "detail",
-          "route": "/hls/s2/serial/{imdbId}/1/1/playlist.m3u8",
-          "semanticType": "tv",
-          "streamProof": true
-        },
-        {
-          "body": {},
-          "bodyKind": "none",
-          "executable": true,
-          "headerNames": [
-            "accept",
-            "accept-language",
-            "origin",
-            "referer",
-            "user-agent"
-          ],
-          "method": "GET",
-          "response": "html-or-text",
-          "role": "detail",
-          "route": "/series/{imdbId}",
-          "semanticType": "tv",
-          "streamProof": false
-        },
-        {
-          "body": {},
-          "bodyKind": "none",
-          "executable": true,
-          "headerNames": [
-            "accept",
-            "accept-language",
-            "origin",
-            "referer",
-            "user-agent"
-          ],
-          "method": "GET",
-          "response": "html-or-text",
-          "role": "detail",
-          "route": "/series/{imdbId}",
-          "semanticType": "anime",
-          "streamProof": true
-        },
-        {
-          "body": {},
-          "bodyKind": "none",
-          "executable": true,
-          "headerNames": [
-            "accept-language",
-            "origin",
-            "referer",
-            "user-agent"
-          ],
-          "method": "GET",
-          "response": "html-or-text",
-          "role": "detail",
-          "route": "/hls/s1/serial/{imdbId}/1/1/playlist.m3u8",
-          "semanticType": "anime",
-          "streamProof": true
-        }
-      ],
+      "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/search?q={query}",
-        "/series/{imdbId}",
-        "/api/v2/themoviedb?id={tmdbId}",
-        "/search/{slug}/",
-        "/movie/{slug}"
+        "/watch/movie/{tmdbId}",
+        "/watch/tv/{tmdbId}/s/{season}/e/{episode}",
+        "/watch/anime/{id}/season/{season}/episode/{episode}"
       ],
-      "providerLegoScripts": [
-        "papadustream_site_runtime_v1.py"
-      ],
+      "providerLegoScripts": [],
       "recipeMethods": [
         "GET"
       ],
@@ -8832,101 +8740,7 @@
       "recipeRoles": [
         "detail"
       ],
-      "requestRecipes": [
-        {
-          "body": {},
-          "bodyKind": "none",
-          "executable": true,
-          "headerNames": [
-            "accept",
-            "accept-language",
-            "origin",
-            "referer",
-            "user-agent"
-          ],
-          "method": "GET",
-          "origin": "https://papadustream.club",
-          "response": "html-or-text",
-          "role": "detail",
-          "route": "/series/{imdbId}",
-          "semanticType": "tv",
-          "streamProof": true
-        },
-        {
-          "body": {},
-          "bodyKind": "none",
-          "executable": true,
-          "headerNames": [
-            "accept-language",
-            "origin",
-            "referer",
-            "user-agent"
-          ],
-          "method": "GET",
-          "origin": "https://papadustream.club",
-          "response": "html-or-text",
-          "role": "detail",
-          "route": "/hls/s2/serial/{imdbId}/1/1/playlist.m3u8",
-          "semanticType": "tv",
-          "streamProof": true
-        },
-        {
-          "body": {},
-          "bodyKind": "none",
-          "executable": true,
-          "headerNames": [
-            "accept",
-            "accept-language",
-            "origin",
-            "referer",
-            "user-agent"
-          ],
-          "method": "GET",
-          "origin": "https://papadustream.club",
-          "response": "html-or-text",
-          "role": "detail",
-          "route": "/series/{imdbId}",
-          "semanticType": "tv",
-          "streamProof": false
-        },
-        {
-          "body": {},
-          "bodyKind": "none",
-          "executable": true,
-          "headerNames": [
-            "accept",
-            "accept-language",
-            "origin",
-            "referer",
-            "user-agent"
-          ],
-          "method": "GET",
-          "origin": "https://papadustream.club",
-          "response": "html-or-text",
-          "role": "detail",
-          "route": "/series/{imdbId}",
-          "semanticType": "anime",
-          "streamProof": true
-        },
-        {
-          "body": {},
-          "bodyKind": "none",
-          "executable": true,
-          "headerNames": [
-            "accept-language",
-            "origin",
-            "referer",
-            "user-agent"
-          ],
-          "method": "GET",
-          "origin": "https://papadustream.club",
-          "response": "html-or-text",
-          "role": "detail",
-          "route": "/hls/s1/serial/{imdbId}/1/1/playlist.m3u8",
-          "semanticType": "anime",
-          "streamProof": true
-        }
-      ],
+      "requestRecipes": [],
       "routeFamilies": [
         "api",
         "detail",
@@ -8934,11 +8748,9 @@
       ],
       "routeTemplates": [
         "/search?q={query}",
-        "/series/{imdbId}",
-        "/api/v2/themoviedb?id={tmdbId}",
-        "/meta/series/tt12343534.json",
-        "/search/{slug}/",
-        "/movie/{slug}"
+        "/watch/movie/{tmdbId}",
+        "/watch/tv/{tmdbId}/s/{season}/e/{episode}",
+        "/watch/anime/{id}/season/{season}/episode/{episode}"
       ],
       "status": "CHAIN REACHED",
       "strategy": "html_scraper"

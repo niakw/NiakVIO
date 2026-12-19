@@ -871,6 +871,43 @@ def provider_owned_observation_origin(origin: Any, owned_hosts: set[str]) -> boo
     )
 
 
+def _declared_transport_origin_hosts(config: dict[str, Any], provider_id: str) -> set[str]:
+    """Current explicitly declared transport origins for one provider."""
+    patch = _mapping_entry((config or {}).get("provider_patches"), provider_id)
+    endpoint = patch.get("fixed_endpoint") if isinstance(patch.get("fixed_endpoint"), dict) else {}
+    owned: set[str] = set()
+    for raw in (
+        patch.get("official_site"), patch.get("official_hub"),
+        patch.get("official_api"), endpoint.get("api"),
+    ):
+        if not isinstance(raw, str) or not raw.strip():
+            continue
+        normalized = _origin(raw)
+        if not normalized:
+            continue
+        parsed = urlparse(normalized)
+        host = (parsed.hostname or "").casefold()
+        if (
+            not host or parsed.username or parsed.password
+            or host in INFRASTRUCTURE_HOSTS
+            or any(host.endswith("." + item) for item in INFRASTRUCTURE_HOSTS)
+        ):
+            continue
+        owned.add(host)
+    return owned
+
+
+def _recipe_origin_allowed(
+    recipe: dict[str, Any], owned_hosts: set[str],
+) -> bool:
+    if not owned_hosts:
+        return True
+    origin = recipe.get("origin")
+    if not origin:
+        return True
+    return provider_owned_observation_origin(origin, owned_hosts)
+
+
 def observed_request_recipes(candidate: dict[str, Any], result: dict[str, Any]) -> list[dict[str, Any]]:
     """Synthesize current provider request programs from current-run evidence.
 
@@ -1479,8 +1516,19 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         if isinstance(recipe, dict) and recipe.get("source") == "current-observation"
         and provider_owned_observation_origin(recipe.get("origin"), owned_current_hosts)
     ]
-    positive_request_recipes = positive_program_request_recipes(provider_id)
-    historical_provider_request_recipes = _provider_request_recipes(provider_id)
+    # Historical/provider-local experience must not resurrect an obsolete host
+    # after the provider declares its current official site/hub. When explicit
+    # transport origins exist, use them as the filter; otherwise fall back to
+    # the full provider-owned origin set (e.g. API-only providers).
+    declared_transport_hosts = _declared_transport_origin_hosts(config, provider_id) or owned_current_hosts
+    positive_request_recipes = [
+        recipe for recipe in positive_program_request_recipes(provider_id)
+        if isinstance(recipe, dict) and _recipe_origin_allowed(recipe, declared_transport_hosts)
+    ]
+    historical_provider_request_recipes = [
+        recipe for recipe in _provider_request_recipes(provider_id)
+        if isinstance(recipe, dict) and _recipe_origin_allowed(recipe, declared_transport_hosts)
+    ]
     provider_recipe_origins = [
         str(recipe.get("origin") or "").strip()
         for recipe in [
@@ -3397,6 +3445,7 @@ def _apply_adaptive(
         raise ValueError("adaptive_successor_layer_budget_exhausted")
     retain_parent = bool(
         attested_parent and layer_count == 1
+        and str(options.get("new_strategy_id") or "").strip()
         and "/* NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5:" in source_text
     )
     if retain_parent:

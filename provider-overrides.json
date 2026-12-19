@@ -6393,7 +6393,7 @@
     },
     "papadustream": {
       "capability": "html_scraper",
-      "official_hub": "https://papadustream.info/acces/",
+      "official_hub": "https://papadustream.info/",
       "official_site": "https://papadustream-v2.watch",
       "published_types": [
         "movie",
@@ -6429,14 +6429,15 @@
       },
       "candidate_learned_routes": [
         "/search?q={query}",
-        "/series/{imdbId}",
-        "/api/v2/themoviedb?id={tmdbId}",
-        "/meta/series/tt12343534.json",
-        "/search/{slug}/",
-        "/movie/{slug}"
+        "/watch/movie/{tmdbId}",
+        "/watch/tv/{tmdbId}/s/{season}/e/{episode}",
+        "/watch/anime/{id}/season/{season}/episode/{episode}"
       ],
       "learned_routes": [
-        "/api/v2/themoviedb?id={tmdbId}"
+        "/search?q={query}",
+        "/watch/movie/{tmdbId}",
+        "/watch/tv/{tmdbId}/s/{season}/e/{episode}",
+        "/watch/anime/{id}/season/{season}/episode/{episode}"
       ],
       "route_proof_version": 5,
       "route_proof": {
@@ -6547,19 +6548,6 @@
           }
         ]
       },
-      "candidate_api_recipe": {
-        "proofModelVersion": 5,
-        "allowGenericFallback": false,
-        "base": "https://arm.haglund.dev",
-        "directRoute": "/api/v2/themoviedb?id={tmdbId}",
-        "directRequest": {
-          "method": "GET",
-          "headers": {
-            "accept-language": "fr-FR,fr,en-US,en",
-            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
-          }
-        }
-      },
       "identity_input": {
         "mode": "external_id",
         "requires_tmdb_before_run": true,
@@ -6574,7 +6562,7 @@
         "authority": "provider-repair-disposition-v1",
         "activationState": "enabled",
         "activationAuthority": "provider-folder-lifecycle",
-        "declaredHub": "https://papadustream.info/acces/",
+        "declaredHub": "https://papadustream.info/",
         "forcedEnabled": true,
         "routeDataState": "repair",
         "requiredLanes": [
@@ -6630,43 +6618,30 @@
         "activationAuthority": false
       },
       "proof_detail_bases": [
-        "https://papadustream.club"
+        "https://papadustream-v2.watch"
       ],
       "external_identity_plan": [
         {
-          "base": "https://papadustream.club",
+          "base": "https://papadustream-v2.watch",
           "proofModelVersion": 5,
           "requestSpec": {
             "headers": {
               "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
               "accept-language": "fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-              "origin": "https://papadustream.club",
-              "referer": "https://papadustream.club/",
+              "origin": "https://papadustream-v2.watch",
+              "referer": "https://papadustream-v2.watch/",
               "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
             },
             "method": "GET"
           },
-          "route": "/series/{imdbId}",
+          "route": "/watch/movie/{tmdbId}",
           "sourceRole": "external-identity-detail",
-          "semanticTypes": []
+          "semanticTypes": [
+            "movie"
+          ]
         }
       ],
-      "provider_lego_scripts": [
-        "scripts/provider_patches/papadustream_site_runtime_v1.py"
-      ],
-      "api_recipe": {
-        "proofModelVersion": 5,
-        "allowGenericFallback": false,
-        "base": "https://arm.haglund.dev",
-        "directRoute": "/api/v2/themoviedb?id={tmdbId}",
-        "directRequest": {
-          "method": "GET",
-          "headers": {
-            "accept-language": "fr-FR,fr,en-US,en",
-            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
-          }
-        }
-      },
+      "provider_lego_scripts": [],
       "live_route_gate": {
         "completion_state": "declared-types-qualified",
         "effective_coverage_ratio": 1,
@@ -15054,15 +15029,8 @@
       "allow_html_url": true,
       "requires_direct_media": false,
       "observed_origins": [
-        "https://papadustream.club",
-        "https://npms.io",
-        "https://arm.haglund.dev",
-        "https://v3-cinemeta.strem.io",
-        "https://lodash.com",
-        "https://openjsf.org",
-        "http://underscorejs.org",
-        "https://papadustream-v2.watch",
-        "https://old.invalid"
+        "https://papadustream.info",
+        "https://papadustream-v2.watch"
       ],
       "generated_from_manifest": true,
       "generated_from_manifest_or_stage": true,
