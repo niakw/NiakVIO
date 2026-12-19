@@ -12329,7 +12329,19 @@
       "learned_routes": [
         "/?s={query}",
         "/search?q={query}"
-      ]
+      ],
+      "provider_lego_scripts": [
+        "scripts/provider_patches/boredflix_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/boredflix_runtime_v1.py": {
+          "base": "https://vidrock.to",
+          "origin": "https://vidrock.to",
+          "referer": "https://vidrock.to/",
+          "brand": "Boredflix",
+          "max_streams": 4
+        }
+      }
     },
     "fexini": {
       "notes": [
