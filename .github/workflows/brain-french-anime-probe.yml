@@ -65,48 +65,57 @@ jobs:
           print('SERVICE_SUMMARY ' + json.dumps(summary, ensure_ascii=False)[:800])
           PY
           docker logs cfbypass 2>&1 | tail -n 60 || true
-      - name: Test cfsolve-python clearance
+      - name: Test Cloudflare WARP proxy for bypass service
         shell: bash
         run: |
           set +e
-          python -m pip install --quiet cfsolve-python
-          python - <<'PY'
-          import asyncio, json, re
+          curl -fsSL -m 60 -o /tmp/warp-plus.zip https://github.com/bepass-org/warp-plus/releases/download/v1.2.6/warp-plus_linux-amd64.zip
+          unzip -o -q /tmp/warp-plus.zip -d /tmp/warp-plus
+          WARP_BIN=$(find /tmp/warp-plus -type f -name 'warp-plus*' | head -n 1)
+          echo "WARP_BIN=$WARP_BIN"
+          chmod +x "$WARP_BIN"
+          nohup "$WARP_BIN" -b 127.0.0.1:1086 > automation/warp.log 2>&1 &
+          echo $! > /tmp/warp.pid
+          trace=''
+          for i in $(seq 1 15); do
+            trace=$(curl -sS -m 8 --socks5-hostname 127.0.0.1:1086 https://www.cloudflare.com/cdn-cgi/trace 2>/dev/null || true)
+            if echo "$trace" | grep -q '^warp=on'; then break; fi
+            sleep 2
+          done
+          echo "WARP_TRACE $(echo "$trace" | tr '\n' ' ' | cut -c1-400)"
+          echo "$trace" > automation/warp-trace.txt
+          curl -sS -m 25 --socks5-hostname 127.0.0.1:1086 -D /tmp/warp-direct-headers -o /tmp/warp-direct.html -w 'WARP_DIRECT http=%{http_code} size=%{size_download}\n' 'https://ww1.french-anime.com/?s=Hell+Mode'
+          start=$(date +%s)
+          curl -sS -m 220 -D /tmp/warp-service-headers -o /tmp/warp-service.html -w 'WARP_SERVICE http=%{http_code} size=%{size_download} time=%{time_total}\n' \
+            'http://127.0.0.1:8000/html?url=https%3A%2F%2Fww1.french-anime.com%2F%3Fs%3DHell%2BMode&proxy=socks5h%3A%2F%2F127.0.0.1%3A1086'
+          rc=$?
+          end=$(date +%s)
+          echo "WARP_SERVICE_CURL rc=$rc elapsed=$((end-start))"
+          grep -i '^HTTP/\|^x-cf-bypasser\|^x-processing' /tmp/warp-service-headers || true
+          python3 - <<'PY'
+          import json, re
           from pathlib import Path
-          out = {'stage': 'import'}
-          try:
-              from cfsolve import Browser, Profile
-              url = 'https://ww1.french-anime.com/?s=Hell+Mode'
-              async def attempt(name):
-                  browser = Browser.impersonate(name)
-                  clearance = await asyncio.wait_for(browser.clear(url), 120)
-                  html = clearance.page.html or ''
-                  title = re.search(r'<title[^>]*>([\s\S]*?)</title>', html, re.I)
-                  return {
-                      'profile': name,
-                      'pageUrl': clearance.page.url,
-                      'status': clearance.page.status,
-                      'bytes': len(html),
-                      'title': title.group(1).strip()[:160] if title else '',
-                      'challenge': ('just a moment' in html.lower()) or ('un instant' in html.lower()),
-                      'animeLinkCount': html.count('/animes-vf/') + html.count('/animes-vostfr/') + html.count('/exclue/'),
-                      'cookies': sorted(clearance.cookie_dict().keys()),
-                      'head': html[:300],
-                  }
-              async def main():
-                  last = None
-                  for profile in (Profile.CHROME_149_LINUX, Profile.SAFARI_26_IOS):
-                      try:
-                          return await attempt(profile)
-                      except Exception as exc:
-                          last = {'profile': str(profile), 'error': type(exc).__name__ + ':' + str(exc)[:300]}
-                  return {'error': 'all_profiles_failed', 'last': last}
-              out = asyncio.run(main())
-          except Exception as exc:
-              out = {'error': type(exc).__name__ + ':' + str(exc)[:500]}
-          Path('automation/french-anime-cfsolve.json').write_text(json.dumps(out, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-          print('CFSOLVE_RESULT ' + json.dumps(out, ensure_ascii=False)[:1200])
+          def summarize(path):
+              p = Path(path)
+              raw = p.read_bytes() if p.exists() else b''
+              text = raw.decode('utf-8', errors='replace')
+              title = re.search(r'<title[^>]*>([\s\S]*?)</title>', text, re.I)
+              return {
+                  'bytes': len(raw),
+                  'title': title.group(1).strip()[:160] if title else '',
+                  'challenge': ('just a moment' in text.lower()) or ('un instant' in text.lower()),
+                  'hasAnimeLinks': ('/animes-vf/' in text) or ('/animes-vostfr/' in text),
+                  'head': text[:300],
+              }
+          summary = {
+              'trace': Path('automation/warp-trace.txt').read_text(encoding='utf-8', errors='replace') if Path('automation/warp-trace.txt').exists() else '',
+              'direct': summarize('/tmp/warp-direct.html'),
+              'service': summarize('/tmp/warp-service.html'),
+          }
+          Path('automation/french-anime-warp.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+          print('WARP_SUMMARY ' + json.dumps(summary, ensure_ascii=False)[:1500])
           PY
+          docker logs cfbypass 2>&1 | tail -n 40 || true
       - name: Ensure Xvfb for visible Chrome
         shell: bash
         run: |
@@ -262,3 +271,6 @@ jobs:
             automation/french-anime-probe.png
             automation/french-anime-service.json
             automation/french-anime-cfsolve.json
+            automation/french-anime-warp.json
+            automation/warp-trace.txt
+            automation/warp.log
