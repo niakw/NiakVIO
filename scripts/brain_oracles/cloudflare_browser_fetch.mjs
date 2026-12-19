@@ -365,7 +365,7 @@ async function browserFetch(request) {
     const bodyText = String(info && info.text || "");
     const pageReady = !info || info.ready === "complete";
     const pageChallenge = isChallengeText(title) || isChallengeText(bodyText);
-    if (pageChallenge && pageReady && clickCount < 4 && Date.now() - started >= 2500 && Date.now() - lastClickAt >= 4500) {
+    if (pageChallenge && pageReady && clickCount < 1 && Date.now() - started >= 2500) {
       lastClickAt = Date.now();
       const clicked = await clickTurnstile(cdp, sessionId, clickCount);
       if (clicked) { clickCount += 1; lastClickRect = clicked; clickStates.push(clicked); }
