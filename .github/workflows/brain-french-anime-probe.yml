@@ -31,6 +31,15 @@ jobs:
           git -C /tmp/cfsolve-src log -1 --format='CFSOLVE_SRC %h %cI %s'
           git clone --depth 1 https://github.com/iqbalmh18/cfsolve-python.git /tmp/cfsolve-python
           cp -r /tmp/cfsolve-python/profiles/chrome-149-linux* /tmp/cfsolve-src/profiles/
+          python3 - <<'PYFIX'
+          import json
+          from pathlib import Path
+          path = Path('/tmp/cfsolve-src/profiles/chrome-149-linux.json')
+          data = json.loads(path.read_text(encoding='utf-8'))
+          data.setdefault('resource_timing', {}).setdefault('navigation', {}).setdefault('load_ms', 46)
+          path.write_text(json.dumps(data, indent=2), encoding='utf-8')
+          print('chrome profile patched load_ms')
+          PYFIX
           ls -la /tmp/cfsolve-src/profiles/ /tmp/cfsolve-src/profiles/chrome-149-linux | head -40
           cat > /tmp/cfsolve-src/examples/probe.rs <<'RS'
           use cfsolve::{Browser, Options};
@@ -53,7 +62,7 @@ jobs:
           }
           RS
           cd /tmp/cfsolve-src
-          cargo build --release --example probe
+          cargo build --release --example probe --no-default-features
       - name: Run cfsolve probe
         shell: bash
         run: |
