@@ -1,13 +1,21 @@
 {
   "schemaVersion": 2,
-  "sourceCensusRunId": "50349541560",
-  "sourceCensusSha": "44b02587d6acc9fb6a2192fd41cd76b1348f5be2",
-  "repairRunId": "50352885870",
-  "sourceFastSha": "535853cbf21d59b4b9bd63218802628504a4252e",
+  "sourceCensusRunId": "50472404070",
+  "sourceCensusSha": "403235da9bf906c382d7be1c563fe85d222ae21f",
+  "repairRunId": "50472948552",
+  "sourceFastSha": "0f58124363163aa472fcc7259c44ffd211569b7f",
   "architectureForce": false,
-  "forceCompletenessProviders": [],
-  "selectedProviders": [
+  "forceCompletenessProviders": [
     "corsflix"
+  ],
+  "selectedProviders": [
+    "anikototv",
+    "anime-sama",
+    "corsflix",
+    "moiflix",
+    "nakios",
+    "papadustream",
+    "primewire"
   ],
   "candidateProviders": [],
   "retestedProviders": [],
@@ -17,66 +25,69 @@
   "brainFixedInLabProviders": [],
   "brainCompiledProviders": [],
   "brainDeferredLearningProviders": [
-    "corsflix"
+    "anikototv",
+    "anime-sama",
+    "corsflix",
+    "moiflix",
+    "nakios",
+    "papadustream",
+    "primewire"
   ],
   "brainBudgetLearningHandoffProviders": [],
-  "brainRemainingProviders": [],
-  "learnHandoffProviders": [
-    "corsflix"
+  "brainRemainingProviders": [
+    "anime-sama",
+    "corsflix",
+    "moiflix",
+    "papadustream",
+    "primewire"
   ],
-  "brainLearningPreferredHandoffs": {
-    "corsflix": {
-      "profile": "external_player_script_request_bootstrap_v1",
-      "failureClass": "media_extraction_gap",
-      "reason": "player_html_has_unfetched_same_origin_script_resources",
-      "proofAuthority": false,
-      "publicationAuthority": false,
-      "sourceProfile": "adaptive_runtime_recovery",
-      "deepestStage": "player",
-      "providerRequestCount": 300,
-      "successfulProviderRequestCount": 270,
-      "successfulPlayerResponseCount": 9,
-      "fourXxCount": 30,
-      "providerRequestDelta": 232,
-      "successfulProviderRequestDelta": 202,
-      "successfulPlayerResponseDelta": 9,
-      "fourXxDelta": 30,
-      "playerScriptResourceCount": 18,
-      "playerScriptResourceDelta": 18,
-      "playerObservedReaderHtmlSelectedCount": 0,
-      "playerObservedReaderScriptCandidatesCount": 0,
-      "playerObservedReaderScriptEmptyCount": 0,
-      "externalScriptBootstrapRequestCount": 0,
-      "externalScriptBootstrapRequestDelta": 0,
-      "playerContinuationRequestCount": 0,
-      "playerResponseKinds": [
-        "html"
-      ],
-      "newPlayerResponseKinds": [
-        "html"
-      ],
-      "playerScriptResourceOrigins": [
-        "same_origin"
-      ]
-    }
-  },
-  "brainObservedInitialParentSha256ByProvider": {
-    "corsflix": "ba8c9ece74a61f7008528d40ed8f0a6b7176048b4058427e61a4263129e7786f"
-  },
+  "learnHandoffProviders": [
+    "anikototv",
+    "anime-sama",
+    "corsflix",
+    "moiflix",
+    "nakios",
+    "papadustream",
+    "primewire"
+  ],
+  "brainLearningPreferredHandoffs": {},
+  "brainObservedInitialParentSha256ByProvider": {},
   "brainNoProgressReason": "experiment_variants_exhausted",
   "brainAttemptFunnel": {
-    "generatedAttemptCount": 1,
+    "generatedAttemptCount": 7,
     "generatedProviders": [
-      "corsflix"
+      "anikototv",
+      "anime-sama",
+      "corsflix",
+      "moiflix",
+      "nakios",
+      "papadustream",
+      "primewire"
     ],
-    "rejectedAttemptCount": 0,
+    "rejectedAttemptCount": 5,
     "unattributedRejectedAttemptCount": 0,
-    "rejectedProviders": [],
-    "rejectedReasonCounts": {},
-    "generatedAndRejectedProviders": [],
-    "explorationOnlyAttemptCount": 1,
+    "rejectedProviders": [
+      "anime-sama",
+      "corsflix",
+      "moiflix",
+      "papadustream",
+      "primewire"
+    ],
+    "rejectedReasonCounts": {
+      "introduced_runtime_error": 1,
+      "other": 4
+    },
+    "generatedAndRejectedProviders": [
+      "anime-sama",
+      "corsflix",
+      "moiflix",
+      "papadustream",
+      "primewire"
+    ],
+    "explorationOnlyAttemptCount": 2,
     "explorationOnlyProviders": [
-      "corsflix"
+      "anikototv",
+      "nakios"
     ],
     "withoutDispositionAttemptCount": 0,
     "withoutDispositionProviders": [],
@@ -86,7 +97,8 @@
   },
   "proofValidationOnlyProviders": [],
   "nonExecutableLearningProviders": [
-    "corsflix"
+    "anikototv",
+    "nakios"
   ],
   "brainTimeBudgetExhausted": false,
   "cohortDeferredProviders": [],
@@ -101,7 +113,6 @@
     "frenchstream",
     "moiflix",
     "nakios",
-    "neko-sama",
     "papadustream",
     "primewire",
     "shuttletv"

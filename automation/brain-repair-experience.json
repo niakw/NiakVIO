@@ -3,7 +3,14 @@
     "matching": "strategy+media-types+route-roles+request-shape",
     "maxNearestPeers": 3,
     "providerIds": [
-      "meowtv"
+      "castle",
+      "hindmoviez",
+      "kurage",
+      "meowtv",
+      "mugiwarastream",
+      "neko-sama",
+      "purstream",
+      "webflix"
     ],
     "version": 1
   },
@@ -1585,7 +1592,7 @@
       ]
     }
   ],
-  "operationalProviderCount": 1,
+  "operationalProviderCount": 8,
   "providerCount": 140,
   "providers": {
     "1jour1film0626": {
@@ -3187,7 +3194,7 @@
     "animevostfr": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -3620,7 +3627,7 @@
       "hasSearchRequestPlan": false,
       "mediaTypes": [],
       "officialHost": null,
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/film-api/v1.1.0/movie/searchByKeyword?channel=IndiaA&clientType=1&keyword={query}&lang=en-US&mode=1&packageName=com.external.castle&page=1&size=30",
@@ -3688,7 +3695,7 @@
         "/film-api/v2.0.1/movie/getVideo2?clientType=1&packageName=com.external.castle&channel=IndiaA&lang=en-US",
         "/api.hlowb.com"
       ],
-      "status": "PROOF REFRESH REQUIRED",
+      "status": "FULL OK",
       "strategy": "api_stream_resolver"
     },
     "chillflix": {
@@ -4409,26 +4416,224 @@
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
-      "hasSearchRequestPlan": false,
+      "hasSearchRequestPlan": true,
       "mediaTypes": [
         "anime",
         "movie",
         "tv"
       ],
-      "officialHost": "corsflix.gd",
+      "officialHost": "watch.corsflix.net",
       "operational": false,
-      "peerRequestRecipes": [],
+      "peerRequestRecipes": [
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search?q={query}",
+          "semanticType": "movie",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/tv/search?q={query}",
+          "semanticType": "movie",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search?q={query}",
+          "semanticType": "tv",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/{mediaType}/search?q={query}",
+          "semanticType": "tv",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search?q={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/tv/search?q={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        }
+      ],
       "peerRouteTemplates": [
         "/movies/{tmdbId}-{slug}",
         "/tv?s={query}",
         "/search?q={query}",
-        "/tv/search?q={query}"
+        "/tv/search?q={query}",
+        "/{mediaType}/search?q={query}",
+        "/{mediaType}?s={query}"
       ],
-      "providerLegoScripts": [],
-      "recipeMethods": [],
-      "recipeResponses": [],
-      "recipeRoles": [],
-      "requestRecipes": [],
+      "providerLegoScripts": [
+        "source_owned_named_reader_runtime_v1.py"
+      ],
+      "recipeMethods": [
+        "GET"
+      ],
+      "recipeResponses": [
+        "html-or-text"
+      ],
+      "recipeRoles": [
+        "search"
+      ],
+      "requestRecipes": [
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://corsflix.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search?q={query}",
+          "semanticType": "movie",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://corsflix.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/tv/search?q={query}",
+          "semanticType": "movie",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://corsflix.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search?q={query}",
+          "semanticType": "tv",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://corsflix.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/{mediaType}/search?q={query}",
+          "semanticType": "tv",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://corsflix.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search?q={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://corsflix.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/tv/search?q={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        }
+      ],
       "routeFamilies": [
         "detail",
         "search"
@@ -4437,7 +4642,9 @@
         "/movies/{tmdbId}-{slug}",
         "/tv?s={query}",
         "/search?q={query}",
-        "/tv/search?q={query}"
+        "/tv/search?q={query}",
+        "/{mediaType}/search?q={query}",
+        "/{mediaType}?s={query}"
       ],
       "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
@@ -6082,7 +6289,7 @@
       "hasSearchRequestPlan": false,
       "mediaTypes": [],
       "officialHost": "hindmovie.vin",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [
         {
           "body": {},
@@ -6310,7 +6517,7 @@
         "/wp-json/wp/v2/posts?search={query}",
         "/wp-json/wp/v2/posts?search={imdbId}&per_page=100"
       ],
-      "status": "PROOF REFRESH REQUIRED",
+      "status": "FULL OK",
       "strategy": "direct_media"
     },
     "ihavenotv": {
@@ -6860,7 +7067,7 @@
         "anime"
       ],
       "officialHost": "kurage.live",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/?tmdbId={tmdbId}&type=tv&season={season}&episode={episode}",
@@ -6885,7 +7092,7 @@
         "/api/v2",
         "/api/trpc/catalog.anilistInfo,episodes.source,episodes.source?batch=1&input="
       ],
-      "status": "PROOF REFRESH REQUIRED",
+      "status": "FULL OK",
       "strategy": "html_scraper"
     },
     "latestmovies": {
@@ -7056,7 +7263,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "movie=chain_reached",
-        "tv=lookup_only"
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -7427,7 +7634,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "anime=lookup_only",
-        "movie=chain_reached",
+        "movie=lookup_only",
         "tv=lookup_only"
       ],
       "hasApiRecipe": false,
@@ -7455,7 +7662,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "movy": {
@@ -7507,7 +7714,7 @@
         "anime"
       ],
       "officialHost": "mugiwara-no-streaming.com",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [
         {
           "body": {},
@@ -8267,7 +8474,7 @@
         "/api/search?q=Ulduzlararas%C4%B1",
         "/catalogue/{id}/episodes/saison1"
       ],
-      "status": "PROOF REFRESH REQUIRED",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "myfluneo": {
@@ -8475,7 +8682,7 @@
     "neko-sama": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=lookup_only"
+        "anime=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -8484,7 +8691,7 @@
         "anime"
       ],
       "officialHost": "animes-sama.su",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/anime/{slug}-saison-{season}/",
@@ -8536,7 +8743,7 @@
         "/anime/{slug}-saison-1/",
         "/?s={query}"
       ],
-      "status": "ROUTE PROVEN",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "neobam": {
@@ -8723,7 +8930,96 @@
       ],
       "officialHost": "papadustream-v2.watch",
       "operational": false,
-      "peerRequestRecipes": [],
+      "peerRequestRecipes": [
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/series/{imdbId}",
+          "semanticType": "tv",
+          "streamProof": true
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/hls/s2/serial/{imdbId}/1/1/playlist.m3u8",
+          "semanticType": "tv",
+          "streamProof": true
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/series/{imdbId}",
+          "semanticType": "tv",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/series/{imdbId}",
+          "semanticType": "anime",
+          "streamProof": true
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/hls/s1/serial/{imdbId}/1/1/playlist.m3u8",
+          "semanticType": "anime",
+          "streamProof": true
+        }
+      ],
       "peerRouteTemplates": [
         "/search?q={query}",
         "/watch/movie/{tmdbId}",
@@ -8740,10 +9036,104 @@
       "recipeRoles": [
         "detail"
       ],
-      "requestRecipes": [],
+      "requestRecipes": [
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://papadustream.club",
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/series/{imdbId}",
+          "semanticType": "tv",
+          "streamProof": true
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://papadustream.club",
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/hls/s2/serial/{imdbId}/1/1/playlist.m3u8",
+          "semanticType": "tv",
+          "streamProof": true
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://papadustream.club",
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/series/{imdbId}",
+          "semanticType": "tv",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://papadustream.club",
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/series/{imdbId}",
+          "semanticType": "anime",
+          "streamProof": true
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://papadustream.club",
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/hls/s1/serial/{imdbId}/1/1/playlist.m3u8",
+          "semanticType": "anime",
+          "streamProof": true
+        }
+      ],
       "routeFamilies": [
-        "api",
-        "detail",
+        "episode",
+        "player",
         "search"
       ],
       "routeTemplates": [
@@ -9111,7 +9501,7 @@
         "tv"
       ],
       "officialHost": "purstream.tech",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [
         {
           "body": {},
@@ -9247,7 +9637,7 @@
         "/stream/{id}",
         "/stream/{id}/episode?season={season}&episode={episode}"
       ],
-      "status": "PROOF REFRESH REQUIRED",
+      "status": "FULL OK",
       "strategy": "official_domain_hub"
     },
     "rarefilmm": {
@@ -11320,7 +11710,7 @@
         "tv"
       ],
       "officialHost": "webflix.art",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/api/series-season-discovery?tmdb_id={tmdbId}",
@@ -11340,7 +11730,7 @@
         "/api/series-season-discovery?tmdb_id={tmdbId}",
         "/api/fastflux?type=episode&tmdb_id={tmdbId}&season={season}&episode={episode}"
       ],
-      "status": "PROOF REFRESH REQUIRED",
+      "status": "FULL OK",
       "strategy": "api_stream_resolver"
     },
     "willow": {
@@ -12085,7 +12475,7 @@
     "youtitou": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=lookup_only"
+        "anime=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -12206,25 +12596,138 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "50349541560",
-  "sourceSha": "44b02587d6acc9fb6a2192fd41cd76b1348f5be2",
+  "sourceRunId": "50472404070",
+  "sourceSha": "403235da9bf906c382d7be1c563fe85d222ae21f",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
       "commonRouteTemplates": [],
+      "greenProviderCount": 3,
+      "greenProviders": [
+        "castle",
+        "meowtv",
+        "webflix"
+      ],
+      "routeFamilies": [
+        {
+          "providerSupport": 2,
+          "role": "detail",
+          "supportRatio": 0.6667
+        },
+        {
+          "providerSupport": 2,
+          "role": "episode",
+          "supportRatio": 0.6667
+        },
+        {
+          "providerSupport": 1,
+          "role": "search",
+          "supportRatio": 0.3333
+        },
+        {
+          "providerSupport": 1,
+          "role": "other",
+          "supportRatio": 0.3333
+        }
+      ]
+    },
+    "direct_media": {
+      "commonRequestRecipes": [],
+      "commonRouteTemplates": [],
       "greenProviderCount": 1,
       "greenProviders": [
-        "meowtv"
+        "hindmoviez"
       ],
       "routeFamilies": [
         {
           "providerSupport": 1,
+          "role": "search",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
+          "role": "detail",
+          "supportRatio": 1.0
+        }
+      ]
+    },
+    "html_scraper": {
+      "commonRequestRecipes": [],
+      "commonRouteTemplates": [],
+      "greenProviderCount": 1,
+      "greenProviders": [
+        "kurage"
+      ],
+      "routeFamilies": [
+        {
+          "providerSupport": 1,
+          "role": "episode",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
+          "role": "api",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
+          "role": "other",
+          "supportRatio": 1.0
+        }
+      ]
+    },
+    "mixed_embed_resolver": {
+      "commonRequestRecipes": [],
+      "commonRouteTemplates": [],
+      "greenProviderCount": 2,
+      "greenProviders": [
+        "mugiwarastream",
+        "neko-sama"
+      ],
+      "routeFamilies": [
+        {
+          "providerSupport": 2,
+          "role": "search",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 2,
+          "role": "episode",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 2,
           "role": "detail",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
+          "role": "player",
+          "supportRatio": 0.5
+        }
+      ]
+    },
+    "official_domain_hub": {
+      "commonRequestRecipes": [],
+      "commonRouteTemplates": [],
+      "greenProviderCount": 1,
+      "greenProviders": [
+        "purstream"
+      ],
+      "routeFamilies": [
+        {
+          "providerSupport": 1,
+          "role": "search",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
           "role": "episode",
+          "supportRatio": 1.0
+        },
+        {
+          "providerSupport": 1,
+          "role": "api",
           "supportRatio": 1.0
         }
       ]
