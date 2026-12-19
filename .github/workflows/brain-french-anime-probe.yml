@@ -36,9 +36,19 @@ jobs:
           from pathlib import Path
           path = Path('/tmp/cfsolve-src/profiles/chrome-149-linux.json')
           data = json.loads(path.read_text(encoding='utf-8'))
-          data.setdefault('resource_timing', {}).setdefault('navigation', {}).setdefault('load_ms', 46)
+          rt = data.setdefault('resource_timing', {})
+          rt.setdefault('navigation', {}).setdefault('load_ms', 46)
+          rt.setdefault('request_lead_ms', 1)
+          requests_headers = data.setdefault('transport', {}).setdefault('requests', {}).setdefault('headers', {})
+          requests_headers.setdefault('script_redirect', [
+              'sec-ch-ua-platform', 'user-agent', 'sec-ch-ua', 'sec-ch-ua-mobile',
+              'accept: */*', 'sec-fetch-site: cross-site', 'priority: u=3, i',
+              'sec-fetch-mode: no-cors', 'sec-fetch-dest: script', 'referer',
+              'accept-encoding: gzip, deflate, br, zstd', 'accept-language: en-US,en;q=0.9',
+          ])
+          data.setdefault('second', {}).setdefault('durations', {}).setdefault('websocket_echo', 7)
           path.write_text(json.dumps(data, indent=2), encoding='utf-8')
-          print('chrome profile patched load_ms')
+          print('chrome profile patched load_ms request_lead_ms script_redirect websocket_echo')
           PYFIX
           ls -la /tmp/cfsolve-src/profiles/ /tmp/cfsolve-src/profiles/chrome-149-linux | head -40
           cat > /tmp/cfsolve-src/examples/probe.rs <<'RS'
