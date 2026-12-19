@@ -25,6 +25,7 @@ from provider_source_discovery import fetch as base_fetch
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_HELPER = ROOT / "scripts/brain_oracles/cloudflare_browser_fetch.mjs"
+DEFAULT_PATCHRIGHT_HELPER = ROOT / "scripts/brain_oracles/cloudflare_patchright_fetch.py"
 CHALLENGE_MARKERS = (
     "just a moment",
     "un instant",
@@ -178,11 +179,25 @@ class CloudflareBypassFetcher:
             return False
         if self._disabled_reason:
             return False
-        if not self.helper.is_file() or not self._browser_binary_available():
-            self._disabled_reason = "browser_transport_unavailable"
-            return False
+        use_patchright = os.environ.get("NIAKVIO_CF_PATCHRIGHT") == "1" and DEFAULT_PATCHRIGHT_HELPER.is_file()
+        if use_patchright:
+            helper = DEFAULT_PATCHRIGHT_HELPER
+        else:
+            helper = self.helper
+            if not helper.is_file() or not self._browser_binary_available():
+                self._disabled_reason = "browser_transport_unavailable"
+                return False
         try:
-            command, environment, mode = browser_launch_plan(self.helper)
+            if use_patchright:
+                environment = dict(os.environ)
+                environment.setdefault("NIAKVIO_CF_PROXY", os.environ.get("NIAKVIO_CF_PROXY", ""))
+                command = ["python3", str(helper), "--serve"]
+                mode = "patchright-display" if environment.get("DISPLAY") else "patchright-headless"
+                if not environment.get("DISPLAY") and shutil.which("xvfb-run"):
+                    command = ["xvfb-run", "-a", "-s", "-screen 0 1366x900x24", *command]
+                    mode = "patchright-xvfb"
+            else:
+                command, environment, mode = browser_launch_plan(helper)
             self._process = subprocess.Popen(
                 command,
                 cwd=str(ROOT),
@@ -311,7 +326,7 @@ class CloudflareBypassFetcher:
             "body": body,
             "contentType": str(browser.get("contentType") or "").lower(),
             "truncated": False,
-            "via": "browser-bypass",
+            "via": str(browser.get("via") or "browser-bypass"),
         }
         for key in (
             "error", "challengeTitle", "challengeText", "challengeFrames", "challengeClicks",

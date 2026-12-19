@@ -39,50 +39,32 @@ jobs:
             tail -n 40 "$RUNNER_TEMP/npm-ci.log"
             exit 1
           }
-      - name: Start Cloudflare bypass service
-        shell: bash
-        run: |
-          docker run -d --name cfbypass -p 8000:8000 \
-            -e CF_CHALLENGE_TIMEOUT=60 -e CF_TURNSTILE_TIMEOUT=60 -e CF_JOB_TIMEOUT=180 \
-            -e CF_CACHE_ENABLED=true \
-            ghcr.io/sarperavci/cloudflarebypassforscraping:latest
-          ready=0
-          for i in $(seq 1 45); do
-            if curl -fsS -m 5 http://127.0.0.1:8000/browsers; then ready=1; break; fi
-            sleep 2
-          done
-          echo "FIELD_CLOUDFLARE_SERVICE ready=$ready"
-          docker logs cfbypass 2>&1 | tail -n 20 || true
-      - name: Prepare visible Chrome and Xvfb
+      - name: Prepare Xvfb and usque WARP proxy
         shell: bash
         run: |
           set -euo pipefail
-          browser=""
-          for candidate in google-chrome google-chrome-stable chromium chromium-browser; do
-            if command -v "$candidate" >/dev/null 2>&1; then
-              browser="$(command -v "$candidate")"
-              break
-            fi
-          done
-          if [ -z "$browser" ]; then
-            for candidate in /opt/google/chrome/chrome /snap/bin/chromium; do
-              if [ -x "$candidate" ]; then
-                browser="$candidate"
-                break
-              fi
-            done
-          fi
-          if [ -z "$browser" ]; then
-            echo "ERROR: no preinstalled Chrome or Chromium found" >&2
-            exit 1
-          fi
-          echo "FIELD_CLOUDFLARE_BROWSER preinstalled=$browser"
-          "$browser" --version || true
           if ! command -v xvfb-run >/dev/null 2>&1 || ! command -v xdotool >/dev/null 2>&1; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq xvfb xdotool
           fi
           echo "FIELD_CLOUDFLARE_XVFB xvfb-run=$(command -v xvfb-run) xdotool=$(command -v xdotool)"
+          mkdir -p /tmp/usque
+          curl -fsSL -m 60 -o /tmp/usque.zip https://github.com/Diniboy1123/usque/releases/download/v5.0.0/usque_5.0.0_linux_amd64.zip
+          unzip -o -q /tmp/usque.zip -d /tmp/usque
+          chmod +x /tmp/usque/usque
+          printf 'y\n' | /tmp/usque/usque -c /tmp/usque/config.json register > automation/usque.log 2>&1
+          nohup /tmp/usque/usque -c /tmp/usque/config.json l4-http-proxy -b 127.0.0.1 -p 8080 >> automation/usque.log 2>&1 &
+          echo $! > /tmp/usque.pid
+          sleep 4
+          curl -sS -m 25 -x http://127.0.0.1:8080 -o automation/warp-trace.txt -w 'FIELD_CLOUDFLARE_WARP_TRACE http=%{http_code}\n' https://www.cloudflare.com/cdn-cgi/trace || true
+          grep -q '^warp=on' automation/warp-trace.txt
+      - name: Install Patchright Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet patchright
+          patchright install chromium
+          python -c "import patchright; print('patchright installed')"
       - name: Run small Brain batch on french-anime
         id: brain
         continue-on-error: true
@@ -93,9 +75,10 @@ jobs:
           NIAKVIO_BRAIN_SOURCE_DISCOVERY_BUDGET: '300'
           NIAKVIO_BRAIN_SOURCE_DISCOVERY_SOURCES: '4'
           NIAKVIO_BRAIN_SOURCE_DISCOVERY_PROBES: '4'
-          NIAKVIO_BRAIN_SOURCE_DISCOVERY_WAIT_MS: '25000'
-          NIAKVIO_CF_BYPASS_SERVICE_URL: 'http://127.0.0.1:8000'
-          NIAKVIO_BRAIN_SOURCE_DISCOVERY_BROWSER_FETCHES: '4'
+          NIAKVIO_BRAIN_SOURCE_DISCOVERY_WAIT_MS: '45000'
+          NIAKVIO_CF_PATCHRIGHT: '1'
+          NIAKVIO_CF_PROXY: 'http://127.0.0.1:8080'
+          NIAKVIO_BRAIN_SOURCE_DISCOVERY_BROWSER_FETCHES: '8'
           NIAKVIO_BRAIN_SOURCE_DISCOVERY_HEALTH_TIMEOUT: '180'
         run: |
           set -uo pipefail

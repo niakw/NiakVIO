@@ -50,94 +50,18 @@ jobs:
           echo
           tail -n 30 automation/usque.log
           exit 0
-      - name: Probe with Patchright stealth browser
+      - name: Install Patchright Chromium
         shell: bash
         run: |
-          set +e
           python -m pip install --quiet patchright
           patchright install chromium
-          xvfb-run -a -s "-screen 0 1365x900x24" python - <<'PYBR'
-          import json, re, time
-          from pathlib import Path
-          results = {}
-          try:
-              from patchright.sync_api import sync_playwright
-              with sync_playwright() as p:
-                  warp_on = 'warp=on' in Path('automation/warp-trace.txt').read_text(encoding='utf-8', errors='ignore') if Path('automation/warp-trace.txt').exists() else False
-                  results['warp_on'] = warp_on
-                  for channel in (None,):
-                      label = channel or 'bundled'
-                      out = {'ok': False, 'channel': label}
-                      try:
-                          opts = {'headless': False}
-                          if channel:
-                              opts['channel'] = channel
-                          if warp_on:
-                              opts['proxy'] = {'server': 'http://127.0.0.1:8080'}
-                          browser = p.chromium.launch(**opts)
-                          context = browser.new_context(viewport={'width': 1365, 'height': 812})
-                          page = context.new_page()
-                          page.goto('https://ww1.french-anime.com/?s=Hell+Mode', wait_until='domcontentloaded', timeout=60000)
-                          out['initialTitle'] = page.title()
-                          clicked = False
-                          deadline = time.time() + 90
-                          while time.time() < deadline:
-                              title = page.title()
-                              if 'just a moment' not in title.lower() and 'un instant' not in title.lower():
-                                  break
-                              if not clicked:
-                                  for frame in page.frames:
-                                      try:
-                                          box = frame.locator('input[type="checkbox"]')
-                                          if box.count() > 0:
-                                              rect = box.first.bounding_box()
-                                              if rect and rect.get('width', 0) > 0:
-                                                  box.first.click(position={'x': 12, 'y': 12}, timeout=5000)
-                                                  out['clickedFrameUrl'] = frame.url[:160]
-                                                  out['clickRect'] = rect
-                                                  clicked = True
-                                                  try:
-                                                      out['checkedAfterClick'] = bool(box.first.is_checked(timeout=2000))
-                                                  except Exception as exc:
-                                                      out['checkedError'] = str(exc)[:120]
-                                                  page.wait_for_timeout(1500)
-                                                  break
-                                      except Exception:
-                                          pass
-                              page.wait_for_timeout(1000)
-                          out['clicked'] = clicked
-                          out['title'] = page.title()
-                          out['url'] = page.url
-                          html = page.content()
-                          out['bytes'] = len(html)
-                          out['challenge'] = ('just a moment' in html.lower()) or ('un instant' in html.lower())
-                          out['animeLinkCount'] = html.count('/animes-vf/') + html.count('/animes-vostfr/') + html.count('/exclue/')
-                          out['animeLinks'] = sorted(set(re.findall(r'href="([^"]*(?:/animes-vf/|/animes-vostfr/|/exclue/)[^"]*)"', html)))[:12]
-                          out['cookies'] = sorted([c['name'] for c in context.cookies()])
-                          out['ok'] = (not out['challenge']) and out['bytes'] > 1000
-                          if out['ok']:
-                              Path(f'automation/french-anime-patchright-{label}.html').write_text(html, encoding='utf-8')
-                          try:
-                              page.screenshot(path=f'automation/french-anime-patchright-{label}.png', full_page=False)
-                          except Exception:
-                              pass
-                          browser.close()
-                      except Exception as exc:
-                          out['error'] = type(exc).__name__ + ':' + str(exc)[:500]
-                      results[label] = out
-                      print('PATCHRIGHT ' + label + ' ' + json.dumps(out, ensure_ascii=False)[:1200])
-                      if out.get('ok'):
-                          break
-          except Exception as exc:
-              results['fatal'] = {'error': type(exc).__name__ + ':' + str(exc)[:500]}
-          Path('automation/french-anime-patchright.json').write_text(json.dumps(results, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-          print('PATCHRIGHT_DONE ' + json.dumps(results, ensure_ascii=False)[:1800])
-          PYBR
+          python -c "import patchright; print('patchright installed')"
       - name: Probe french-anime search and reader page structure
         shell: bash
         env:
           NIAKVIO_CF_DEBUG_CHALLENGE: '1'
-          NIAKVIO_CF_XDOTOOL: '0'
+          NIAKVIO_CF_PATCHRIGHT: '1'
+          NIAKVIO_CF_PROXY: 'http://127.0.0.1:8080'
         run: |
           python - <<'PY'
           import base64, json, re, sys, unicodedata, urllib.parse
@@ -278,11 +202,5 @@ jobs:
           path: |
             automation/french-anime-probe.json
             automation/french-anime-probe.png
-            automation/french-anime-patchright.json
-            automation/french-anime-patchright-bundled.html
-            automation/french-anime-patchright-bundled.png
-            automation/french-anime-patchright-chrome.html
-            automation/french-anime-patchright-chrome.png
             automation/usque.log
             automation/warp-trace.txt
-            automation/french-anime-service.json
