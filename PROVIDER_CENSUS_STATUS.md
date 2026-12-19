@@ -6,7 +6,7 @@ Observed media-response Census (manifest-enabled, source-level; NOT native playb
 Latest provider Repair diagnostic statuses: **🟢 1 FULL OK · 🟦 1 CANDIDATE OK · 🔹 6 PROOF REFRESH REQUIRED · 🟪 5 ROUTE PROVEN · 🟣 20 CHAIN REACHED · 🔵 18 NO PROOF · 🟧 13 HARNESS MISMATCH · 🟫 2 HARNESS/ENV BLOCKED · 🟤 3 PROVIDER NETWORK BLOCKED · 🔴 2 REGRESSION PROVIDER · ⚫ 27 DISABLED** across **98 providers**.
 Evidence authority: Repair census run 50431846113 · SHA 49d0a9de5547.
 Strict Repair identity-proof source freshness (not native playback): FULL status rows source-tested **0/1** · PARTIAL status rows source-tested **0/0**. These counts describe the **strict Repair status**, not the independent media-response tiers above; all strict FULL/PARTIAL rows not tested by this source are **carried historical identity evidence**. No network-source count is proof of correct native decoded playback.
-Latest Repair/FORCE attempt: **run 50428704483** · selected **3** · candidates **0** · validated **0** · Learning debt recorded **3** · result **time_budget_exhausted** (source census 50428704483-pre-repair; historical attempt, not current census proof).
+Latest Repair/FORCE attempt: **run 50464468823** · selected **0** · candidates **0** · validated **0** · Learning debt recorded **0** · result **canonical-skipped** (source census unknown; historical attempt, not current census proof).
 Symptomatic providers: **64** · automated repair queue: **13** · lifecycle disabled: **27** · authority rediscovery: **51** · harness/environment queue: **0** · harness mismatch: **0** · client transport gap: **0** · environment blocked: **0**.
 Transport-status rows (not dispatch queues): **18** · census-tested: **3** · carried: **15** · authority-blocked: **18**. Queue counts exclude authority-blocked providers; carried rows are not fresh transport tests.
 Media-response tier (manifest-enabled, last observed, NOT native playback): **1 FULL OK** · **12 PARTIAL OK**; latest-census media-positive **6** · historical-only media-positive **7**. Production manifest-enabled providers with last-observed media: **13**; identity proof pending: **10**; manifest-enabled FULL OK: **1**. Non-disabled Census positive (including off-manifest): **13**. This is last-observed diagnostic evidence, not newly repaired or native-decoded media.
@@ -14,8 +14,8 @@ Residential harness: **available** · private exit compared where matched.
 
 ## Status semantics
 
-- 🟢 **FULL OK** — all declared lanes have retained terminal-media response and independent source-identity match in the network probe; this is not native decoded playback, and carried rows were not revalidated on this census SHA.
-- 🟡 **PARTIAL OK** — at least one lane has retained terminal-media response plus independent source identity; unresolved lanes and native decoded playback remain separate.
+- 🟢 **FULL OK** — at least one readable playable stream was verified without an identity contradiction; other declared lanes are not required, and carried rows were not revalidated on this census SHA.
+- 🟡 **PARTIAL OK** — legacy status only: one readable playable stream now produces FULL OK.
 - 🟦 **CANDIDATE OK** — an unpublished repair/reconstruction candidate retained media/identity proof; current published provider bytes have not reproduced it; native playback is not implied.
 - 🔹 **PROOF REFRESH REQUIRED** — media responses have been observed without an independent source-identity match; retain streams as positive transport evidence and request identity proof, not another extractor repair.
 - 🟪 **ROUTE PROVEN** — live provider routes are qualified for the declared lanes, but terminal media is not currently verified.
