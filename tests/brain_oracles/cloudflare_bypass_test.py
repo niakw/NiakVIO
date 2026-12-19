@@ -75,6 +75,12 @@ def main() -> int:
     assert fallback["status"] == 403 and "Just a moment" in fallback["body"]
     assert unavailable.stats["browserFailures"] == 1
 
+    # No injected browser helper and missing helper file must degrade cleanly.
+    missing_helper = CloudflareBypassFetcher(base_fetcher=base, helper=ROOT / "missing-browser-helper.mjs")
+    degraded = missing_helper.fetch("https://example.test/protected")
+    assert degraded["status"] == 403 and not degraded["ok"]
+    assert missing_helper.stats["browserFailures"] == 1
+
     # Binary media URLs skip browser text download.
     before = calls["browser"]
     media = fetcher.fetch("https://cdn.example.test/movie.mp4")

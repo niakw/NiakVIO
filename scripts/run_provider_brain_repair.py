@@ -2842,6 +2842,38 @@ def durable_accepted_rows(
     return [by_provider[provider] for provider in sorted(by_provider)]
 
 
+def source_discovery_report_summary(report: dict[str, Any]) -> dict[str, Any]:
+    proposals = []
+    for row in report.get("proposals") or []:
+        if not isinstance(row, dict):
+            continue
+        discovery = row.get("discovery") if isinstance(row.get("discovery"), dict) else {}
+        bypass = discovery.get("bypass") if isinstance(discovery.get("bypass"), dict) else {}
+        proposals.append({
+            "provider": cid(row.get("provider")),
+            "status": str(row.get("status") or ""),
+            "error": str(row.get("error") or ""),
+            "discoveredSourceCount": int(discovery.get("discoveredSourceCount") or 0),
+            "testedSourceCount": int(discovery.get("testedSourceCount") or 0),
+            "workingSourceCount": int(discovery.get("workingSourceCount") or 0),
+            "bypass": {
+                "cloudflareDetected": int(bypass.get("cloudflareDetected") or 0),
+                "browserAttempts": int(bypass.get("browserAttempts") or 0),
+                "browserSuccesses": int(bypass.get("browserSuccesses") or 0),
+                "browserFailures": int(bypass.get("browserFailures") or 0),
+            },
+        })
+    return {
+        "attemptedProviders": report.get("attemptedProviders") or [],
+        "preparedProviders": report.get("preparedProviders") or [],
+        "acceptedProviders": report.get("acceptedProviders") or [],
+        "rolledBackProviders": report.get("rolledBackProviders") or [],
+        "healthOk": report.get("healthOk"),
+        "error": report.get("error"),
+        "proposals": proposals,
+    }
+
+
 def materialize(provider_ids: set[str] | list[str]) -> None:
     """Materialize only accepted Brain targets, then validate the published view."""
     # PROVIDER_BRAIN_INCREMENTAL_MATERIALIZATION_V1
@@ -3244,14 +3276,7 @@ def main() -> int:
                                 "accepted": discovery_rows,
                                 "fixedInLab": sorted(discovery_accepted),
                                 "sourceDiscoveryAccepted": sorted(discovery_accepted),
-                                "sourceDiscoveryReport": {
-                                    "attemptedProviders": source_discovery_report.get("attemptedProviders") or [],
-                                    "preparedProviders": source_discovery_report.get("preparedProviders") or [],
-                                    "acceptedProviders": sorted(discovery_accepted),
-                                    "rolledBackProviders": discovery_rolled_back,
-                                    "healthOk": source_discovery_report.get("healthOk"),
-                                    "error": source_discovery_report.get("error"),
-                                },
+                                "sourceDiscoveryReport": source_discovery_report_summary(source_discovery_report),
                                 "harnessDifferentialProviders": [],
                                 "deferredToLearning": [],
                                 "proofValidationOnly": [],
@@ -3536,16 +3561,7 @@ def main() -> int:
                     "causalProgressCount": causal_progress_count + len(discovery_rows),
                     "accepted": accepted + discovery_rows,
                     "sourceDiscoveryAccepted": sorted(discovery_accepted),
-                    "sourceDiscoveryReport": {
-                        "attemptedProviders": source_discovery_report.get("attemptedProviders") or [],
-                        "preparedProviders": source_discovery_report.get("preparedProviders") or [],
-                        "acceptedProviders": sorted(discovery_accepted),
-                        "rolledBackProviders": [
-                            cid(provider) for provider in source_discovery_report.get("rolledBackProviders") or [] if cid(provider)
-                        ],
-                        "healthOk": source_discovery_report.get("healthOk"),
-                        "error": source_discovery_report.get("error"),
-                    },
+                    "sourceDiscoveryReport": source_discovery_report_summary(source_discovery_report),
                     "fixedInLab": sorted(fixed),
                     "harnessDifferentialProviders": sorted(harness_differential),
                     "deferredToLearning": sorted(deferred),

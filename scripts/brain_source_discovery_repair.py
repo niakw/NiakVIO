@@ -631,7 +631,10 @@ def run_batch_source_discovery(
             f"tested={int(discovery.get('testedSourceCount') or 0)} "
             f"working={int(discovery.get('workingSourceCount') or 0)} "
             f"cf_detected={int(bypass.get('cloudflareDetected') or 0)} "
+            f"browser_attempts={int(bypass.get('browserAttempts') or 0)} "
             f"browser_ok={int(bypass.get('browserSuccesses') or 0)} "
+            f"browser_fail={int(bypass.get('browserFailures') or 0)} "
+            f"error={proposal.get('error') or 'none'} "
             "generated_by_brain=true"
         )
         report["proposals"].append({key: value for key, value in proposal.items() if key != "options"})

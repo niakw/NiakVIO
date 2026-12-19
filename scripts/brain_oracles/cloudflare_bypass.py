@@ -107,7 +107,7 @@ class CloudflareBypassFetcher:
     def _start_browser(self) -> bool:
         if self._process is not None and self._process.poll() is None:
             return True
-        if self._browser_fetch_fn is not None:
+        if self.browser_fetch_fn is not None:
             return True
         if not self.browser_enabled or self._browser_calls >= self.max_browser_fetches:
             return False
