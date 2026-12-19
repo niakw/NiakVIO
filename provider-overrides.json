@@ -14,9 +14,8 @@
     "anime-sama": {
       "capability": "mixed_embed_resolver",
       "official_hub": "https://anime-sama.wiki/",
-      "official_site": "https://referia.lol/animesama",
+      "official_site": "https://anime-sama.to",
       "domain_substitutions": {
-        "anime-sama.to": "referia.lol",
         "animes-sama.fr": "referia.lol"
       },
       "published_types": [
@@ -40,9 +39,10 @@
       ],
       "provider_lego_options": {
         "scripts/provider_patches/anime_sama_runtime_v1.py": {
-          "base": "https://referia.lol",
+          "base": "https://anime-sama.tv",
           "fallbackBases": [
-            "https://anime-sama.store"
+            "https://animes-sama.fr",
+            "https://animz-sama.fr"
           ],
           "languages": [
             "vostfr",
@@ -233,7 +233,6 @@
         "evidenceDestructive": false
       },
       "runtime_domain_replacements": {
-        "anime-sama.to": "referia.lol",
         "animes-sama.fr": "referia.lol"
       },
       "live_route_gate": {
@@ -2829,7 +2828,7 @@
     "anikototv": {
       "capability": "mixed_embed_resolver",
       "official_hub": "https://streamingsiteshub.com/",
-      "official_site": "https://anikototv.bz/home",
+      "official_site": "https://anikototv.to/home",
       "published_types": [
         "anime"
       ],
@@ -2843,7 +2842,7 @@
       ],
       "provider_lego_options": {
         "scripts/provider_patches/anikototv_runtime_v2.py": {
-          "mapping": "https://arm.haglund.dev/api/v2/tmdb",
+          "mapping": "https://arm.haglund.dev/api/v2/themoviedb",
           "domain": "megaplay.buzz",
           "modes": [
             "sub",
@@ -3013,12 +3012,8 @@
         },
         "evidenceDestructive": false
       },
-      "runtime_domain_replacements": {
-        "anikototv.to": "anikototv.bz"
-      },
-      "domain_substitutions": {
-        "anikototv.to": "anikototv.bz"
-      },
+      "runtime_domain_replacements": {},
+      "domain_substitutions": {},
       "live_route_gate": {
         "completion_state": "declared-types-qualified",
         "effective_coverage_ratio": 1,
@@ -12818,10 +12813,10 @@
         "disabledPlatforms": []
       },
       "learned_routes": [
-        "/?s={query}"
+        "/search/{query}"
       ],
       "candidate_learned_routes": [
-        "/?s={query}"
+        "/search/{query}"
       ],
       "route_proof_version": 5,
       "route_proof": {
@@ -12846,6 +12841,15 @@
         "lastRepairProbe": {
           "status": "no-proven-route",
           "positiveExecutionEvidence": false
+        }
+      },
+      "provider_lego_scripts": [
+        "scripts/provider_patches/nakios_search_runtime_v2.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/nakios_search_runtime_v2.py": {
+          "site": "https://nakios.live",
+          "timeout_ms": 7000
         }
       }
     },
@@ -13554,9 +13558,22 @@
         "disabledPlatforms": []
       },
       "learned_routes": [
+        "/?do=search&subaction=search&story={query}",
         "/search/{slug}",
         "/recherche/{slug}"
-      ]
+      ],
+      "provider_lego_scripts": [
+        "scripts/provider_patches/frenchstream_dle_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/frenchstream_dle_runtime_v1.py": {
+          "bases": [
+            "https://fs16.lol",
+            "https://fs11.site"
+          ],
+          "timeout_ms": 6000
+        }
+      }
     },
     "stigstream": {
       "notes": [

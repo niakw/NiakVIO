@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
   "sourceSha": "b8a58d727a0dcb857e2e527486580120034ec7ac",
-  "context": "main",
-  "generation": "a5043fa8d16f91bde84c62d3b659f275829998a5bcbd3c671541deb64eed6113",
+  "context": "workspace",
+  "generation": "efc5ffc0e3cdebe84f01c702be62aaaba458f72bbd963f2b1a5048b41f1a00fe",
   "providerCount": 71,
   "activeProviderIdentityCount": 71,
   "expectedProviderCount": 71,
@@ -603,9 +603,9 @@
     {
       "provider": "anikototv",
       "entryAuthority": "global-manifest",
-      "file": "providers/anikototv--nuvio--dd9044d829c17774.js",
-      "sha256": "dd9044d829c17774c086438eda629f030cfcf8dc91fef5bf8541a60ffe8b2987",
-      "providerDataSha256": "43ea38ed8483efa8ecdc7a93483004d8d27d54ed750ab0835f6513b63b2c7b58",
+      "file": "providers/anikototv-1334227dfd7f7ebc.js",
+      "sha256": "1334227dfd7f7ebc5ca5d561c2b66525e3d3b1fde3b9198a5e891c3ea50afb1b",
+      "providerDataSha256": "b3a2c05f03dad1b8bce2357a3b1eb10871b8c8572d1b273b08091df66a6e536f",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -750,24 +750,24 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "dd9044d829c17774c086438eda629f030cfcf8dc91fef5bf8541a60ffe8b2987",
+        "sourceSha256": "1334227dfd7f7ebc5ca5d561c2b66525e3d3b1fde3b9198a5e891c3ea50afb1b",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42468,
-        "transformedLines": 7146,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
       "provider": "anime-sama",
       "entryAuthority": "global-manifest",
-      "file": "providers/anime-sama--nuvio--6d49f549c905e9cf.js",
-      "sha256": "6d49f549c905e9cfb5913e49f3b752f12f58ada53bc777d1f23c9563c2acd1e0",
-      "providerDataSha256": "3951ebcef6aac5e8ebbf113c9ff55030ac70fa0804a4022f004c51a77a659f30",
+      "file": "providers/anime-sama-354bb62beaab3078.js",
+      "sha256": "354bb62beaab3078328f64173415ad78418a649241fa05f025b33677567cd6d4",
+      "providerDataSha256": "7bf9c585efdd14e4aa5cdc76712efbd832be8de9fa0dc688710c1e167956e38c",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -912,16 +912,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "6d49f549c905e9cfb5913e49f3b752f12f58ada53bc777d1f23c9563c2acd1e0",
+        "sourceSha256": "354bb62beaab3078328f64173415ad78418a649241fa05f025b33677567cd6d4",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 43240,
-        "transformedLines": 7289,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -4092,9 +4092,9 @@
     {
       "provider": "frenchstream",
       "entryAuthority": "france-only-catalog",
-      "file": "providers/frenchstream--nuvio--bbc38fd26c37c526.js",
-      "sha256": "bbc38fd26c37c526ac74975256f8ae1ce01913a73c370ed630a74bdefc08f730",
-      "providerDataSha256": "aa794f93ffd0e0fe28962fb9a3560ac37587fcd6533be2e480aeebc275c265a0",
+      "file": "providers/frenchstream-2bde40cdd00704c5.js",
+      "sha256": "2bde40cdd00704c5a9fc5941bf0c0fad5ab2ac49fea3efd50e2481adbf12e3f8",
+      "providerDataSha256": "3e8df2c59091788804e7cf5adb503f3f33d86a6963b4bee63b14c0502aac6dee",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -4102,6 +4102,7 @@
         "CORE.MEDIA_ENRICHMENT.V1",
         "CORE.MEDIA_TYPE_RESOLUTION.V1",
         "CORE.PROVIDER_BRANDING.V1",
+        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
         "CORE.RUNTIME_COMPAT.V1",
         "CORE.RUNTIME_MEDIA_SAFETY.V4",
@@ -4111,10 +4112,17 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
-        "PROVIDER.FRENCHSTREAM.CONFIG.V1"
+        "PROVIDER.FRENCHSTREAM.CONFIG.V1",
+        "PROVIDER.FRENCHSTREAM.DLE.RUNTIME.V1"
       ],
-      "coreCount": 14,
+      "coreCount": 15,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/frenchstream_dle_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.FRENCHSTREAM.DLE.RUNTIME.V1"
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -4144,6 +4152,12 @@
           "path": "scripts/provider_patches/global_runtime_compat_v1.py",
           "phase": "discovery",
           "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         },
         {
           "type": "patch_script",
@@ -4212,12 +4226,12 @@
       "brainCandidateHlsRootReceipt": false,
       "brainCandidateExperimentFingerprint": "",
       "securityHardening": {
-        "changed": false,
+        "changed": true,
         "alreadyHardened": false,
         "literalDecodeChanges": 0,
         "hostnameChanges": 0,
         "percentDecodeChanges": 0,
-        "htmlEntityDecodeReorders": 0,
+        "htmlEntityDecodeReorders": 1,
         "consoleSinkChanges": 0,
         "consoleShadow": false
       },
@@ -4225,16 +4239,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "bbc38fd26c37c526ac74975256f8ae1ce01913a73c370ed630a74bdefc08f730",
+        "sourceSha256": "2bde40cdd00704c5a9fc5941bf0c0fad5ab2ac49fea3efd50e2481adbf12e3f8",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -6513,9 +6527,9 @@
     {
       "provider": "nakios",
       "entryAuthority": "france-only-catalog",
-      "file": "providers/nakios--nuvio--233a0a32da084ca2.js",
-      "sha256": "233a0a32da084ca2cb20e66d513c5479ce8f27900d4e0e6016ad536625e23176",
-      "providerDataSha256": "f6dca6e08e3ac9ad003cfab44f2bc9d988f571c68fe03a8329ad1d0a69fb9e2e",
+      "file": "providers/nakios-b25ba24c4a3f8087.js",
+      "sha256": "b25ba24c4a3f8087ffb84271a7239bb440d57b14ae58b26c86a9bee15f3051a5",
+      "providerDataSha256": "768baacbca9fb9c7d1f804e507a7b49295caae72f90798a41f3e1328f78e50c5",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -6523,6 +6537,7 @@
         "CORE.MEDIA_ENRICHMENT.V1",
         "CORE.MEDIA_TYPE_RESOLUTION.V1",
         "CORE.PROVIDER_BRANDING.V1",
+        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
         "CORE.RUNTIME_COMPAT.V1",
         "CORE.RUNTIME_MEDIA_SAFETY.V4",
@@ -6532,10 +6547,26 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
-        "PROVIDER.NAKIOS.CONFIG.V1"
+        "PROVIDER.NAKIOS.CONFIG.V1",
+        "PROVIDER.NAKIOS.SEARCH.RUNTIME.V2"
       ],
-      "coreCount": 14,
+      "coreCount": 15,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/nakios_search_runtime_v2.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.NAKIOS.SEARCH.RUNTIME.V2"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/nakios_search_runtime_v2.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.NAKIOS.SEARCH.RUNTIME.V2",
+          "cap": 40,
+          "optionKeys": [],
+          "renderedConfigRewrites": 1
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -6565,6 +6596,12 @@
           "path": "scripts/provider_patches/global_runtime_compat_v1.py",
           "phase": "discovery",
           "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         },
         {
           "type": "patch_script",
@@ -6633,12 +6670,12 @@
       "brainCandidateHlsRootReceipt": false,
       "brainCandidateExperimentFingerprint": "",
       "securityHardening": {
-        "changed": false,
+        "changed": true,
         "alreadyHardened": false,
         "literalDecodeChanges": 0,
         "hostnameChanges": 0,
         "percentDecodeChanges": 0,
-        "htmlEntityDecodeReorders": 0,
+        "htmlEntityDecodeReorders": 1,
         "consoleSinkChanges": 0,
         "consoleShadow": false
       },
@@ -6646,16 +6683,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "233a0a32da084ca2cb20e66d513c5479ce8f27900d4e0e6016ad536625e23176",
+        "sourceSha256": "b25ba24c4a3f8087ffb84271a7239bb440d57b14ae58b26c86a9bee15f3051a5",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -10658,8 +10695,8 @@
     "perDeviceProviderForkAllowed": false,
     "clientManifestProjectionAllowed": true
   },
-  "publication": true,
-  "mainTouched": true,
+  "publication": false,
+  "mainTouched": false,
   "legacyProviderJsExecuted": false,
   "upstreamJsExecuted": false,
   "staticKnowledgeFile": "automation/provider-v3-static-knowledge.json",
