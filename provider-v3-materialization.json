@@ -3648,8 +3648,8 @@
     {
       "provider": "frembed",
       "entryAuthority": "france-only-catalog",
-      "file": "providers/frembed--nuvio--bf26205cbf9ca9fa.js",
-      "sha256": "bf26205cbf9ca9fac8285964801fc6dc829c620ed5c85a86b7a50cae106481c9",
+      "file": "providers/frembed-e36fab46e80cb00b.js",
+      "sha256": "e36fab46e80cb00b16e3126b087d4716ffa6ead1c6c25fc4d88837ab9e198509",
       "providerDataSha256": "51332ce1a36a20a4dd3cae480af02efe29181669256fdcbe194e0c0280ccb6ea",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -3658,6 +3658,7 @@
         "CORE.MEDIA_ENRICHMENT.V1",
         "CORE.MEDIA_TYPE_RESOLUTION.V1",
         "CORE.PROVIDER_BRANDING.V1",
+        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
         "CORE.RUNTIME_COMPAT.V1",
         "CORE.RUNTIME_MEDIA_SAFETY.V4",
@@ -3667,10 +3668,28 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
-        "PROVIDER.FREMBED.CONFIG.V1"
+        "PROVIDER.FREMBED.CONFIG.V1",
+        "PROVIDER.FREMBED.RUNTIME.V1"
       ],
-      "coreCount": 14,
+      "coreCount": 15,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/frembed_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.FREMBED.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/frembed_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.FREMBED.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -3700,6 +3719,12 @@
           "path": "scripts/provider_patches/global_runtime_compat_v1.py",
           "phase": "discovery",
           "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         },
         {
           "type": "patch_script",
@@ -3768,12 +3793,12 @@
       "brainCandidateHlsRootReceipt": false,
       "brainCandidateExperimentFingerprint": "",
       "securityHardening": {
-        "changed": false,
+        "changed": true,
         "alreadyHardened": false,
         "literalDecodeChanges": 0,
         "hostnameChanges": 0,
         "percentDecodeChanges": 0,
-        "htmlEntityDecodeReorders": 0,
+        "htmlEntityDecodeReorders": 1,
         "consoleSinkChanges": 0,
         "consoleShadow": false
       },
@@ -3781,16 +3806,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "bf26205cbf9ca9fac8285964801fc6dc829c620ed5c85a86b7a50cae106481c9",
+        "sourceSha256": "e36fab46e80cb00b16e3126b087d4716ffa6ead1c6c25fc4d88837ab9e198509",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {

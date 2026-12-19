@@ -11434,7 +11434,21 @@
       },
       "learned_routes": [
         "/embed/movie/{tmdbId}"
-      ]
+      ],
+      "provider_lego_scripts": [
+        "scripts/provider_patches/frembed_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/frembed_runtime_v1.py": {
+          "base": "https://frembed.cv",
+          "origin": "https://frembed.cv",
+          "referer": "https://frembed.cv/",
+          "brand": "Frembed",
+          "max_players": 8,
+          "max_streams": 3,
+          "timeout_ms": 9000
+        }
+      }
     },
     "nakastream": {
       "notes": [
