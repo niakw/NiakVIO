@@ -176,7 +176,7 @@ async function evaluate(cdp, sessionId, expression, awaitPromise = false) {
 function findClickableNode(node, depth = 0) {
   if (!node || typeof node !== "object" || depth > 80) return null;
   const name = String(node.nodeName || "").toUpperCase();
-  if (name === "INPUT" || name === "LABEL" || name === "BUTTON") return node;
+  if (name === "INPUT") return node;
   for (const key of ["children", "shadowRoots", "contentDocument", "templateContent"]) {
     const list = key === "contentDocument" ? (node.contentDocument ? [node.contentDocument] : []) : (Array.isArray(node[key]) ? node[key] : []);
     for (const child of list) {
@@ -184,6 +184,7 @@ function findClickableNode(node, depth = 0) {
       if (found) return found;
     }
   }
+  if (name === "LABEL" || name === "BUTTON") return node;
   return null;
 }
 
@@ -273,7 +274,7 @@ async function clickTurnstile(cdp, sessionId) {
         const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
         const width = right - left, height = bottom - top;
         if (width >= 2 && height >= 2) {
-          rect = { x: inner ? (left + right) / 2 : left + Math.min(22, width / 2), y: inner ? (top + bottom) / 2 : top + height / 2, width, height, inner: !!inner };
+          rect = { x: inner ? (left + right) / 2 : left + Math.min(22, width / 2), y: inner ? (top + bottom) / 2 : top + height / 2, width, height, inner: !!inner, nodeName: String(node.nodeName || "") };
         }
       }
     }
