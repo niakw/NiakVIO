@@ -69,29 +69,25 @@ jobs:
         shell: bash
         run: |
           set +e
-          curl -fsSL -m 60 -o /tmp/warp-plus.zip https://github.com/bepass-org/warp-plus/releases/download/v1.2.6/warp-plus_linux-amd64.zip
-          unzip -o -q /tmp/warp-plus.zip -d /tmp/warp-plus
-          WARP_BIN=$(find /tmp/warp-plus -type f -name 'warp-plus*' | head -n 1)
-          echo "WARP_BIN=$WARP_BIN"
-          chmod +x "$WARP_BIN"
-          nohup "$WARP_BIN" -b 127.0.0.1:1086 > automation/warp.log 2>&1 &
-          echo $! > /tmp/warp.pid
+          docker run -d --name wasque --rm -p 40000:40000 ghcr.io/diniboy1123/wasque:latest
           trace=''
-          for i in $(seq 1 15); do
-            trace=$(curl -sS -m 8 --socks5-hostname 127.0.0.1:1086 https://www.cloudflare.com/cdn-cgi/trace 2>/dev/null || true)
+          for i in $(seq 1 25); do
+            trace=$(curl -sS -m 8 --socks5-hostname 127.0.0.1:40000 https://www.cloudflare.com/cdn-cgi/trace 2>/dev/null || true)
             if echo "$trace" | grep -q '^warp=on'; then break; fi
             sleep 2
           done
           echo "WARP_TRACE $(echo "$trace" | tr '\n' ' ' | cut -c1-400)"
           echo "$trace" > automation/warp-trace.txt
-          curl -sS -m 25 --socks5-hostname 127.0.0.1:1086 -D /tmp/warp-direct-headers -o /tmp/warp-direct.html -w 'WARP_DIRECT http=%{http_code} size=%{size_download}\n' 'https://ww1.french-anime.com/?s=Hell+Mode'
+          docker logs wasque > automation/warp.log 2>&1 || true
+          curl -sS -m 25 --socks5-hostname 127.0.0.1:40000 -D /tmp/warp-direct-headers -o /tmp/warp-direct.html -w 'WARP_DIRECT http=%{http_code} size=%{size_download}\n' 'https://ww1.french-anime.com/?s=Hell+Mode'
           start=$(date +%s)
           curl -sS -m 220 -D /tmp/warp-service-headers -o /tmp/warp-service.html -w 'WARP_SERVICE http=%{http_code} size=%{size_download} time=%{time_total}\n' \
-            'http://127.0.0.1:8000/html?url=https%3A%2F%2Fww1.french-anime.com%2F%3Fs%3DHell%2BMode&proxy=socks5h%3A%2F%2F127.0.0.1%3A1086'
+            'http://127.0.0.1:8000/html?url=https%3A%2F%2Fww1.french-anime.com%2F%3Fs%3DHell%2BMode&proxy=socks5%3A%2F%2F127.0.0.1%3A40000'
           rc=$?
           end=$(date +%s)
           echo "WARP_SERVICE_CURL rc=$rc elapsed=$((end-start))"
           grep -i '^HTTP/\|^x-cf-bypasser\|^x-processing' /tmp/warp-service-headers || true
+          docker logs wasque 2>&1 | tail -n 20 || true
           python3 - <<'PY'
           import json, re
           from pathlib import Path
