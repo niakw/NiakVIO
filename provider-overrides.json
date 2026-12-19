@@ -6388,7 +6388,7 @@
     },
     "papadustream": {
       "capability": "html_scraper",
-      "official_hub": "https://papadustream.info/",
+      "official_hub": "https://papadustream.info/acces/",
       "official_site": "https://papadustream-v2.watch",
       "published_types": [
         "movie",
@@ -6636,7 +6636,9 @@
           ]
         }
       ],
-      "provider_lego_scripts": [],
+      "provider_lego_scripts": [
+        "scripts/provider_patches/papadustream_api_runtime_v2.py"
+      ],
       "live_route_gate": {
         "completion_state": "declared-types-qualified",
         "effective_coverage_ratio": 1,
@@ -6666,6 +6668,15 @@
         "blocked_plan_preserved": false,
         "declared_types_are_gate_denominator": true,
         "sequential": true
+      },
+      "provider_lego_options": {
+        "scripts/provider_patches/papadustream_api_runtime_v2.py": {
+          "base": "https://papadustream-v2.watch",
+          "provider": "papadustream",
+          "max_players": 6,
+          "max_streams": 2,
+          "timeout_ms": 7000
+        }
       }
     },
     "playimdb": {

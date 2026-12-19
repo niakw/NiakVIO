@@ -98,18 +98,20 @@ WRAPPER = r'''
       }else if(ch==="<"){inTag=true;out+=" ";}
       else out+=ch;
     }
-    return out.replace(/&(?:nbsp|amp|quot|apos|#39);/gi," ")
+    return out.replace(/&#(\d+);/g,function(_,n){var c=parseInt(n,10);return c>0&&c<65536?String.fromCharCode(c):" "})
+      .replace(/&#x([0-9a-f]+);/gi,function(_,n){var c=parseInt(n,16);return c>0&&c<65536?String.fromCharCode(c):" "})
+      .replace(/&(?:nbsp|amp|quot|apos|#39);/gi," ")
       .replace(/\s+/g," ").trim();
   }
   function catalogueSourceTitle(html,aliases){
     var src=s(html).slice(0,196608),raw=[],m;
     function add(v){
       v=catalogueSourceVisibleText(v);
-      v=v.replace(/\s*(?:[-|—]\s*)?(?:Neko[- ]?Sama|Anime[- ]?Sama)\s*$/i,"").trim();
+      v=v.replace(/\s*(?:[-|\u2014\u2013]\s*)?(?:Neko[- ]?Sama|Anime[- ]?Sama)\s*$/i,"").trim();
       // Only source-owned page language/season suffixes are presentation.
       // Keep the catalogue work title, never use TMDB/request text in its place.
-      v=v.replace(/\s*(?:[-|—]\s*)?(?:saison|season)\s*\d{1,3}(?:\s+(?:vf|vostfr))?\s*$/i,"").trim();
-      v=v.replace(/\s*[-|—]\s*(?:vf|vostfr)\s*$/i,"").trim();
+      v=v.replace(/\s*(?:[-|\u2014\u2013]\s*)?(?:saison|season)\s*\d{1,3}(?:\s+(?:vf|vostfr))?\s*$/i,"").trim();
+      v=v.replace(/\s*[-|\u2014\u2013]\s*(?:vf|vostfr)\s*$/i,"").trim();
       if(v&&v.length<=250&&!raw.includes(v))raw.push(v);
     }
     // A detail-page H1 is preferred over a document-title fallback. Never
