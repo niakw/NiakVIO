@@ -1,17 +1,17 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-19T15:53:41.760778+00:00",
+  "generated_at": "2026-12-19T16:00:48.733013+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 71,
   "status_counts": {
-    "healthy": 9,
+    "healthy": 11,
     "reachable": 0,
-    "blocked": 21,
+    "blocked": 20,
     "degraded": 2,
-    "no_streams": 33,
-    "provider_unreachable": 1,
+    "no_streams": 32,
+    "provider_unreachable": 2,
     "runtime_error": 0,
-    "unavailable": 5,
+    "unavailable": 4,
     "excluded": 0
   },
   "policy": {
@@ -1407,7 +1407,7 @@
     },
     {
       "id": "film-a-revoir",
-      "status": "blocked",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -1624,7 +1624,7 @@
     },
     {
       "id": "frenchstream",
-      "status": "unavailable",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -2451,7 +2451,7 @@
     },
     {
       "id": "kurage",
-      "status": "no_streams",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -3416,15 +3416,31 @@
     },
     {
       "id": "neonflix",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
-      "host_health": {},
+      "consecutive_successes": 1,
+      "hosts": [
+        "media.punkflix.net"
+      ],
+      "response_categories": [
+        "playable"
+      ],
+      "host_health": {
+        "media.punkflix.net": {
+          "last_checked_at": "2026-12-19T16:00:48.733013+00:00",
+          "last_category": "playable",
+          "reachable": true,
+          "http_status": 200,
+          "latency_ms": 305,
+          "kind": "hls",
+          "consecutive_hard_failures": 0,
+          "consecutive_successes": 1,
+          "consecutive_blocked": 0
+        }
+      },
       "activation_eligible": true,
       "activation_mode": "bulk_offline_contract_live_unverified"
     },
@@ -3459,7 +3475,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "cdn2.ngcloud.app"
       ],
@@ -3468,14 +3484,14 @@
       ],
       "host_health": {
         "cdn2.ngcloud.app": {
-          "last_checked_at": "2026-12-19T15:53:41.760778+00:00",
+          "last_checked_at": "2026-12-19T16:00:48.733013+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 334,
+          "latency_ms": 164,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 1,
+          "consecutive_successes": 2,
           "consecutive_blocked": 0
         }
       },
@@ -3916,7 +3932,7 @@
     },
     {
       "id": "rivestream-ru",
-      "status": "unavailable",
+      "status": "provider_unreachable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -4711,17 +4727,21 @@
     },
     {
       "id": "webflix",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "pro1.goliath.website"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "cdn80.zen-blk.store": {
-          "last_checked_at": "2026-12-19T15:49:39.547162+00:00",
+          "last_checked_at": "2026-12-19T16:00:48.733013+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -4732,7 +4752,7 @@
           "consecutive_blocked": 0
         },
         "cdn81.zen-cdn.store": {
-          "last_checked_at": "2026-12-19T15:49:39.547162+00:00",
+          "last_checked_at": "2026-12-19T16:00:48.733013+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -4743,7 +4763,7 @@
           "consecutive_blocked": 0
         },
         "cdn99.zen-200.store": {
-          "last_checked_at": "2026-12-19T15:49:39.547162+00:00",
+          "last_checked_at": "2026-12-19T16:00:48.733013+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -4754,14 +4774,14 @@
           "consecutive_blocked": 0
         },
         "pro1.goliath.website": {
-          "last_checked_at": "2026-12-19T15:49:39.547162+00:00",
+          "last_checked_at": "2026-12-19T16:00:48.733013+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 206,
-          "latency_ms": 218,
+          "latency_ms": 144,
           "kind": "mp4",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 9,
+          "consecutive_successes": 10,
           "consecutive_blocked": 0
         }
       },
