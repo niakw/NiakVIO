@@ -260,6 +260,9 @@ class CloudflareBypassFetcher:
             "truncated": False,
             "via": "browser-bypass",
         }
+        for key in ("error", "challengeTitle", "challengeText", "challengeFrames", "challengeClicks"):
+            if key in browser:
+                result[key] = browser[key]
         if is_cloudflare_challenge(result):
             self.stats["browserFailures"] += 1
             return result

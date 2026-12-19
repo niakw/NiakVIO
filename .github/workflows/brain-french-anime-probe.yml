@@ -87,6 +87,7 @@ jobs:
                       'challengeTitle': res.get('challengeTitle', ''),
                       'challengeText': res.get('challengeText', ''),
                       'challengeFrames': res.get('challengeFrames', []),
+                      'challengeClicks': res.get('challengeClicks', 0),
                       'scripts': re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', body, re.I)[:20],
                       'sampleLinks': [row for row in links if any(part in row['href'] for part in ('/animes-vf/', '/animes-vostfr/', '/exclue/', '/anime/'))][:15],
                   })

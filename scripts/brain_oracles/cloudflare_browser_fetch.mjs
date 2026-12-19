@@ -298,6 +298,7 @@ async function browserFetch(request) {
           error: "cloudflare_challenge_timeout", challengeTitle: String(finalDoc.title || ""),
           challengeText: debug && typeof debug === "object" ? String(debug.text || "") : "",
           challengeFrames: debug && typeof debug === "object" ? debug.frames || [] : [],
+          challengeClicks: clickCount,
         };
       }
     }
