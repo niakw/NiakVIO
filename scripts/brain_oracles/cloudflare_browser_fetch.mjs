@@ -111,7 +111,8 @@ async function ensureBrowser() {
   const args = [
     ...(headless ? ["--headless=new"] : []), "--no-sandbox", "--disable-setuid-sandbox", "--disable-gpu",
     "--disable-dev-shm-usage", "--no-first-run", "--no-default-browser-check",
-    "--disable-blink-features=AutomationControlled", "--disable-background-networking",
+    "--disable-blink-features=AutomationControlled", "--disable-site-isolation-trials",
+    "--disable-features=IsolateOrigins,site-per-process", "--disable-background-networking",
     "--disable-component-update", "--disable-sync", "--metrics-recording-only",
     "--mute-audio", "--hide-scrollbars", "--window-size=1366,900",
     "--lang=fr-FR,fr,en-US,en",
@@ -170,6 +171,20 @@ async function evaluate(cdp, sessionId, expression, awaitPromise = false) {
     throw new Error(String(result.exceptionDetails.text || "js_exception"));
   }
   return result && result.result ? result.result.value : undefined;
+}
+
+function findClickableNode(node, depth = 0) {
+  if (!node || typeof node !== "object" || depth > 80) return null;
+  const name = String(node.nodeName || "").toUpperCase();
+  if (name === "INPUT" || name === "LABEL" || name === "BUTTON") return node;
+  for (const key of ["children", "shadowRoots", "contentDocument", "templateContent"]) {
+    const list = key === "contentDocument" ? (node.contentDocument ? [node.contentDocument] : []) : (Array.isArray(node[key]) ? node[key] : []);
+    for (const child of list) {
+      const found = findClickableNode(child, depth + 1);
+      if (found) return found;
+    }
+  }
+  return null;
 }
 
 function findTurnstileNode(node, depth = 0) {
@@ -233,8 +248,10 @@ async function clickTurnstile(cdp, sessionId) {
   let rect = null;
   try {
     const doc = await cdp.send("DOM.getDocument", { depth: -1, pierce: true }, sessionId, 12000);
-    const node = findTurnstileNode(doc && doc.root);
-    if (node) {
+    const frameNode = findTurnstileNode(doc && doc.root);
+    if (frameNode) {
+      const inner = findClickableNode(frameNode);
+      const node = inner || frameNode;
       const target = node.backendNodeId ? { backendNodeId: node.backendNodeId } : { nodeId: node.nodeId };
       const model = await cdp.send("DOM.getBoxModel", target, sessionId, 8000);
       const quad = model && model.model && model.model.border;
@@ -244,7 +261,7 @@ async function clickTurnstile(cdp, sessionId) {
         const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
         const width = right - left, height = bottom - top;
         if (width >= 2 && height >= 2) {
-          rect = { x: left + Math.min(22, width / 2), y: top + height / 2, width, height };
+          rect = { x: inner ? (left + right) / 2 : left + Math.min(22, width / 2), y: inner ? (top + bottom) / 2 : top + height / 2, width, height, inner: !!inner };
         }
       }
     }
