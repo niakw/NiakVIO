@@ -44,10 +44,12 @@ jobs:
           nohup ./usque -c /tmp/usque/config.json l4-http-proxy -b 127.0.0.1 -p 8080 >> /home/runner/work/NiakVIO/NiakVIO/automation/usque.log 2>&1 &
           echo $! > /tmp/usque.pid
           sleep 4
-          curl -sS -m 25 -x http://127.0.0.1:8080 -D /tmp/warp-h -o /home/runner/work/NiakVIO/NiakVIO/automation/warp-trace.txt -w 'WARP_TRACE_HTTP http=%{http_code} size=%{size_download}\n' https://www.cloudflare.com/cdn-cgi/trace
+          curl -sS -m 25 -x http://127.0.0.1:8080 -D /tmp/warp-h -o "$GITHUB_WORKSPACE/automation/warp-trace.txt" -w 'WARP_TRACE_HTTP http=%{http_code} size=%{size_download}\n' https://www.cloudflare.com/cdn-cgi/trace
+          cd "$GITHUB_WORKSPACE"
           head -c 500 automation/warp-trace.txt
           echo
           tail -n 30 automation/usque.log
+          exit 0
       - name: Probe with Patchright stealth browser
         shell: bash
         run: |
