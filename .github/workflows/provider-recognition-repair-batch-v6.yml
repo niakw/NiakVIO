@@ -57,7 +57,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: provider-repair-batch-v3
+  group: provider-repair-batch-${{ github.run_id }}
   # Repair owns its integrated GitHub/Tailscale transport qualification.
   # Only an explicit trigger-file push may supersede an older push-triggered
   # Repair. Manual/scheduled long runs remain serialized and non-cancellable.
