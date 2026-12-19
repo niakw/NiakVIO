@@ -39,6 +39,20 @@ jobs:
             tail -n 40 "$RUNNER_TEMP/npm-ci.log"
             exit 1
           }
+      - name: Start Cloudflare bypass service
+        shell: bash
+        run: |
+          docker run -d --name cfbypass -p 8000:8000 \
+            -e CF_CHALLENGE_TIMEOUT=60 -e CF_TURNSTILE_TIMEOUT=60 -e CF_JOB_TIMEOUT=180 \
+            -e CF_CACHE_ENABLED=true \
+            ghcr.io/sarperavci/cloudflarebypassforscraping:latest
+          ready=0
+          for i in $(seq 1 45); do
+            if curl -fsS -m 5 http://127.0.0.1:8000/browsers; then ready=1; break; fi
+            sleep 2
+          done
+          echo "FIELD_CLOUDFLARE_SERVICE ready=$ready"
+          docker logs cfbypass 2>&1 | tail -n 20 || true
       - name: Prepare visible Chrome and Xvfb
         shell: bash
         run: |
