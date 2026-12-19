@@ -128,4 +128,77 @@ assert wrong["workingSources"] == []
 assert wrong["recommendedSourceTemplates"] == []
 assert probe_calls == [PAGE], probe_calls
 
+SEARCH_SITE = "https://anime.demo.test"
+SEARCH_URL = SEARCH_SITE + "/?s=Interstellar"
+SEARCH_HTML = (
+    '<html><body><a href="/genre/action">Action</a>'
+    '<a href="/animes-vf/42-interstellar.html">Interstellar VF</a>'
+    '<a href="https://twitter.com/demo">Twitter</a></body></html>'
+)
+RESOLVED_PAGE = (
+    SEARCH_SITE + "/animes-vf/42-interstellar.html"
+)
+RESOLVED_HTML = (
+    '<html><head><title>Interstellar VF</title></head><body>'
+    '<a href="/animes-vf/43-other.html">Autre</a>'
+    '<a class="player" href="https://uqload.bz/embed-abc.html">Lecteur UQ</a>'
+    '</body></html>'
+)
+ANCHOR_SOURCES, _scripts, _inline = mod.extract_html_sources(RESOLVED_HTML, RESOLVED_PAGE)
+assert ANCHOR_SOURCES == ["https://uqload.bz/embed-abc.html"], ANCHOR_SOURCES
+
+
+def search_fetch(url: str, headers: dict[str, str]) -> dict:
+    if url == "https://anime.demo.test/movies/157336?streaming=true":
+        return {"ok": True, "status": 200, "url": url, "body": "<title>Accueil</title>", "contentType": "text/html"}
+    if url == SEARCH_URL:
+        return {"ok": True, "status": 200, "url": url, "body": SEARCH_HTML, "contentType": "text/html"}
+    if url == RESOLVED_PAGE:
+        return {"ok": True, "status": 200, "url": url, "body": RESOLVED_HTML, "contentType": "text/html"}
+    if url == "https://uqload.bz/embed-abc.html":
+        return {"ok": True, "status": 200, "url": url, "body": '<html><iframe src="https://good.test/watch/1"></iframe></html>', "contentType": "text/html"}
+    if url == "https://good.test/watch/1":
+        return {"ok": True, "status": 200, "url": url, "body": '<script>var file="https://cdn.good.test/master.m3u8";</script>', "contentType": "text/html"}
+    if url == "https://cdn.good.test/master.m3u8":
+        return {"ok": True, "status": 200, "url": url, "body": "#EXTM3U\n#EXT-X-STREAM-INF:RESOLUTION=1280x720\nindex.m3u8", "contentType": "application/vnd.apple.mpegurl"}
+    return {"ok": False, "status": 404, "url": url, "body": "", "contentType": "text/html"}
+
+
+search_report = mod.discover_provider_sources(
+    "demo-search",
+    SEARCH_SITE,
+    [fixture],
+    search_template="/?s={query}",
+    max_sources=4,
+    max_probes=4,
+    fetcher=search_fetch,
+)
+search_row = search_report["fixtures"][0]
+assert search_row["pageIdentityVerified"] is True, search_row
+assert search_row["searchTried"] is True and search_row["searchUsed"] is True, search_row
+assert search_row["discoveredSources"] >= 1 and search_row["workingSources"] >= 1, search_row
+assert search_report["workingSources"][0]["template"] == "https://uqload.bz/embed-abc.html", search_report["workingSources"]
+assert search_report["suggestedLego"]["options"]["searchTemplate"] == "/?s={query}"
+assert search_report["suggestedLego"]["options"]["dynamicSources"] is True
+assert "cdn.good.test" not in json.dumps(search_report)
+
+# Alias identity: page title may use a known alias instead of the full TMDB title.
+alias_page = SITE + "/tv/280049?streaming=true"
+
+
+def alias_fetch(url: str, headers: dict[str, str]) -> dict:
+    if url == alias_page:
+        return {"ok": True, "status": 200, "url": url, "body": "<title>Hell Mode</title>", "contentType": "text/html"}
+    return {"ok": False, "status": 404, "url": url, "body": "", "contentType": "text/html"}
+
+
+alias_report = mod.discover_provider_sources(
+    "demo-alias",
+    SITE,
+    [{"tmdbId": "280049", "mediaType": "tv", "season": 1, "episode": 1,
+      "title": "Hell Mode: The Hardcore Gamer Dominates", "aliases": ["Hell Mode"]}],
+    fetcher=alias_fetch,
+)
+assert alias_report["fixtures"][0]["pageIdentityVerified"] is True, alias_report["fixtures"][0]
+
 print("Brain provider source discovery and source testing contract passed")

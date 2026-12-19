@@ -105,6 +105,8 @@ def main() -> int:
         fallback_movie, fallback_tv = bridge.page_templates_for(overrides["provider_patches"]["demo-fail"], ["movie", "tv"])
         assert fallback_movie == "/movies/{tmdbId}?streaming=true"
         assert fallback_tv == "/tv/{tmdbId}?streaming=true"
+        assert bridge.search_template_for({"learned_routes": ["/?s={query}", "/?q={query}"]}) == "/?s={query}"
+        assert bridge.search_template_for(patch) == ""
 
         materialize_calls: list[list[str]] = []
         snapshot_during_rollback_materialize: dict[str, dict] = {}

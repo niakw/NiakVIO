@@ -139,4 +139,67 @@ with tempfile.TemporaryDirectory(prefix="niakvio-embed-source-") as td:
     result = json.loads(proc.stdout.strip().splitlines()[-1])
 assert result["calls"] >= 6, result
 
+search_options = {
+    "provider": "demo",
+    "name": "DemoProvider",
+    "siteBase": "https://site.test",
+    "pageTemplate": "/movies/{tmdbId}?streaming=true",
+    "tvPageTemplate": "/tv/{tmdbId}?streaming=true",
+    "searchTemplate": "/?s={query}",
+    "sourceTemplates": ["https://dead.test/embed/movie/{tmdbId}"],
+    "dynamicSources": True,
+    "maxSources": 4,
+    "maxStreams": 3,
+    "timeoutMs": 4000,
+}
+search_compiled = mod.apply(BASE, options=search_options, context={"provider_id": "demo"})
+search_harness = r'''
+"use strict";
+const vm=require("vm");
+const compiled=process.argv[2];
+function makeResponse(ok,status,url,ct,body){
+ return {ok,status,url,headers:{get(k){return String(k).toLowerCase()==="content-type"?ct:null}},async text(){return body||""}};
+}
+const calls=[];
+const sandbox={
+ module:{exports:{}},exports:{},
+ __nuvioMediaContext:{tmdbMetadata:{title:"Fixture Search"}},
+ URL,AbortController,setTimeout,clearTimeout,console,
+ fetch:async function(url,opt){
+  url=String(url);calls.push(url);
+  if(url.indexOf("https://site.test/?s=")===0)
+   return makeResponse(true,200,url,"text/html",'<a href="/genre/action">Action</a><a href="/animes-vf/42-fixture-search.html">Fixture Search VF</a>');
+  if(url==="https://site.test/animes-vf/42-fixture-search.html")
+   return makeResponse(true,200,url,"text/html",'<html><title>Fixture Search VF</title><a href="https://good.test/player/movie/1">Player</a></html>');
+  if(url.indexOf("https://dead.test/")===0)
+   return makeResponse(false,404,url,"text/html","");
+  if(url==="https://good.test/player/movie/1")
+   return makeResponse(true,200,url,"text/html",'<script>var file="https://cdn.good.test/master.m3u8";</script>');
+  if(url==="https://cdn.good.test/master.m3u8")
+   return makeResponse(true,200,url,"application/vnd.apple.mpegurl","#EXTM3U\n#EXT-X-STREAM-INF:RESOLUTION=1920x1080\nindex.m3u8");
+  return makeResponse(false,404,url,"text/html","");
+ }
+};
+sandbox.globalThis=sandbox;
+vm.runInNewContext(compiled,sandbox,{timeout:15000});
+(async()=>{
+ const h=sandbox.__niakvioProviderRuntimeResolverV1;
+ const rows=await h.resolve([{tmdbId:"1",mediaType:"tv",season:1,episode:1}]);
+ if(rows.length!==1)throw new Error("expected one dynamic stream: "+JSON.stringify({rows,calls}));
+ if(rows[0].url!=="https://cdn.good.test/master.m3u8")throw new Error("wrong stream url");
+ if(!calls.some(u=>u.indexOf("https://site.test/?s=")===0))throw new Error("search route not used");
+ console.log(JSON.stringify({row:rows[0],calls:calls.length}));
+})().catch(e=>{console.error(e.stack||e);process.exit(1)});
+'''
+with tempfile.TemporaryDirectory(prefix="niakvio-embed-search-") as td:
+    path = Path(td) / "probe-search.cjs"
+    path.write_text(search_harness, encoding="utf-8")
+    proc = subprocess.run(
+        ["node", str(path), search_compiled],
+        cwd=ROOT, capture_output=True, text=True, timeout=30,
+    )
+    assert proc.returncode == 0, proc.stderr
+    search_result = json.loads(proc.stdout.strip().splitlines()[-1])
+assert search_result["row"]["quality"] == "1080p"
+
 print("Generic embed source discovery runtime Lego contract passed")
