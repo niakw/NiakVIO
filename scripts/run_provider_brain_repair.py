@@ -2906,6 +2906,8 @@ def main() -> int:
         raise SystemExit("Brain preferred profile requires --architecture-force and 1-12 providers")
     if preferred:
         os.environ["NUVIO_BRAIN_FORCE_PREFERRED_PROFILE"] = preferred
+        if len(args.provider) > 1:
+            os.environ["NUVIO_BRAIN_FORCE_PREFERRED_BATCH"] = "1"
 
     shard_count = max(1, min(int(args.shard_count), 64))
     shard_index = int(args.shard_index)

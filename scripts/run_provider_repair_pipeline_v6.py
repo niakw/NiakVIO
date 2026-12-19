@@ -733,6 +733,8 @@ def main() -> int:
         raise SystemExit("Brain preferred profile requires 1-12 explicit providers in FORCE mode")
     if preferred:
         os.environ["NUVIO_BRAIN_FORCE_PREFERRED_PROFILE"] = preferred
+        if len(args.provider) > 1:
+            os.environ["NUVIO_BRAIN_FORCE_PREFERRED_BATCH"] = "1"
         print("FIELD_PROVIDER_FORCE_PREFERRED requested="+preferred+" mode=force providers="+str(len(args.provider)), flush=True)
 
     skip_path = args.skip_file if args.skip_file.is_absolute() else ROOT / args.skip_file
