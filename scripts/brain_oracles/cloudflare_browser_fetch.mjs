@@ -243,7 +243,7 @@ async function clickTurnstileFrame(cdp) {
   return false;
 }
 
-async function clickTurnstile(cdp, sessionId) {
+async function clickTurnstile(cdp, sessionId, attempt = 0) {
   const frameClick = await clickTurnstileFrame(cdp);
   if (frameClick) return frameClick;
   let rect = null;
@@ -253,15 +253,21 @@ async function clickTurnstile(cdp, sessionId) {
     if (frameNode) {
       const inner = findClickableNode(frameNode);
       const node = inner || frameNode;
+      let jsChecked = null;
+      let objectId = "";
       if (inner && inner.backendNodeId) {
         try {
           const resolved = await cdp.send("DOM.resolveNode", { backendNodeId: inner.backendNodeId }, sessionId, 8000);
-          const objectId = resolved && resolved.object && resolved.object.objectId;
-          if (objectId) {
+          objectId = String(resolved && resolved.object && resolved.object.objectId || "");
+          if (objectId && attempt % 2 === 0) {
             await cdp.send("Runtime.callFunctionOn", {
               objectId, functionDeclaration: "function(){this.click();return true}",
               returnByValue: true, userGesture: true,
             }, sessionId, 8000);
+            const checked = await cdp.send("Runtime.callFunctionOn", {
+              objectId, functionDeclaration: "function(){return !!this.checked}", returnByValue: true,
+            }, sessionId, 5000);
+            jsChecked = checked && checked.result ? checked.result.value : null;
           }
         } catch {}
       }
@@ -274,7 +280,7 @@ async function clickTurnstile(cdp, sessionId) {
         const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
         const width = right - left, height = bottom - top;
         if (width >= 2 && height >= 2) {
-          rect = { x: inner ? (left + right) / 2 : left + Math.min(22, width / 2), y: inner ? (top + bottom) / 2 : top + height / 2, width, height, inner: !!inner, nodeName: String(node.nodeName || "") };
+          rect = { x: inner ? left + Math.min(14, width / 2) : left + Math.min(22, width / 2), y: inner ? top + height / 2 : top + height / 2, width, height, inner: !!inner, nodeName: String(node.nodeName || ""), jsChecked, attempt };
         }
       }
     }
@@ -346,7 +352,7 @@ async function browserFetch(request) {
     const pageChallenge = isChallengeText(title) || isChallengeText(bodyText);
     if (pageChallenge && pageReady && clickCount < 4 && Date.now() - started >= 2500 && Date.now() - lastClickAt >= 4500) {
       lastClickAt = Date.now();
-      const clicked = await clickTurnstile(cdp, sessionId);
+      const clicked = await clickTurnstile(cdp, sessionId, clickCount);
       if (clicked) { clickCount += 1; lastClickRect = clicked; }
     }
     if (pageReady && !pageChallenge) {
