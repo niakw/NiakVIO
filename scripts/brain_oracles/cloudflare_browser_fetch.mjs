@@ -38,7 +38,10 @@ function findChromium() {
       }
     }
   }
-  for (const candidate of ["/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable"]) {
+  for (const candidate of [
+    "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/opt/google/chrome/chrome",
+    "/usr/bin/chromium", "/usr/bin/chromium-browser", "/snap/bin/chromium",
+  ]) {
     if (existsSync(candidate)) return candidate;
   }
   return "";

@@ -102,7 +102,10 @@ class CloudflareBypassFetcher:
                     return True
             except OSError:
                 continue
-        return any(Path(p).is_file() for p in ("/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome"))
+        return any(Path(p).is_file() for p in (
+            "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/opt/google/chrome/chrome",
+            "/usr/bin/chromium", "/usr/bin/chromium-browser", "/snap/bin/chromium",
+        ))
 
     def _start_browser(self) -> bool:
         if self._process is not None and self._process.poll() is None:

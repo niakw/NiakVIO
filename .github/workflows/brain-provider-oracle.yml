@@ -113,8 +113,25 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Install Chromium with system libraries
-        run: npx --yes playwright@1.56.1 install --with-deps chromium
+      - name: Locate or install Chromium with system libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          for candidate in google-chrome google-chrome-stable chromium chromium-browser; do
+            if command -v "$candidate" >/dev/null 2>&1; then
+              echo "FIELD_CLOUDFLARE_BROWSER preinstalled=$(command -v "$candidate")"
+              "$candidate" --version || true
+              exit 0
+            fi
+          done
+          for candidate in /opt/google/chrome/chrome /snap/bin/chromium; do
+            if [ -x "$candidate" ]; then
+              echo "FIELD_CLOUDFLARE_BROWSER preinstalled=$candidate"
+              "$candidate" --version || true
+              exit 0
+            fi
+          done
+          npx --yes playwright@1.56.1 install --with-deps chromium
       - name: Prove Cloudflare challenge clearance on french-anime
         run: python scripts/brain_oracles/cloudflare_live_proof.py
 

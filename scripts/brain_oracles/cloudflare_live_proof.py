@@ -17,7 +17,7 @@ TARGET_URL = "https://ww1.french-anime.com/"
 
 
 def main() -> int:
-    with CloudflareBypassFetcher(timeout=12, wait_ms=22000, max_browser_fetches=2) as fetcher:
+    with CloudflareBypassFetcher(timeout=12, wait_ms=25000, max_browser_fetches=2) as fetcher:
         response = fetcher.fetch(
             TARGET_URL,
             {
