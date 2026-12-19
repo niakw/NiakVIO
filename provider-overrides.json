@@ -13174,7 +13174,19 @@
       },
       "learned_routes": [
         "/api/search?q={query}"
-      ]
+      ],
+      "provider_lego_scripts": [
+        "scripts/provider_patches/overlook_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/overlook_runtime_v1.py": {
+          "base": "https://vidrock.to",
+          "origin": "https://vidrock.to",
+          "referer": "https://vidrock.to/",
+          "brand": "Overlook",
+          "max_streams": 3
+        }
+      }
     },
     "hexa": {
       "notes": [
