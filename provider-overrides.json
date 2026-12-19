@@ -13062,17 +13062,13 @@
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
-      "replacements": {
-        "hianime.at": "hianime.fm"
-      },
-      "runtime_domain_replacements": {
-        "hianime.at": "hianime.fm"
-      },
+      "replacements": {},
+      "runtime_domain_replacements": {},
       "route_replacements": {},
       "profiles": [],
       "capability": "mixed_embed_resolver",
       "official_hub": null,
-      "official_site": "https://hianime.fm",
+      "official_site": "https://hianime.at/",
       "published_types": [
         "anime"
       ],
@@ -13083,8 +13079,19 @@
         "/?s={query}",
         "/search?q={query}"
       ],
-      "domain_substitutions": {
-        "hianime.at": "hianime.fm"
+      "domain_substitutions": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/hianime_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/hianime_runtime_v1.py": {
+          "base": "https://hianime.fm",
+          "provider": "hianime",
+          "name": "HiAnime",
+          "max_players": 6,
+          "max_streams": 2,
+          "timeout_ms": 8000
+        }
       }
     },
     "rivestream-app": {
