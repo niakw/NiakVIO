@@ -123,4 +123,59 @@ with tempfile.TemporaryDirectory() as directory:
     token_calls = [row for row in calls if "&seed=" in row["url"]]
     assert token_calls and token_calls[0]["headers"].get("Cookie") and "hv2=1" in token_calls[0]["headers"]["Cookie"], token_calls
 
+direct_generated = runtime_recovery_generator.apply(
+    "module.exports={getStreams:async function(){return []}};\n",
+    {
+        "provider_name": "WatchPageFixture",
+        "base_url": "https://movies.example",
+        "types": ["movie"],
+        "search_paths": [],
+        "direct_paths": ["/watch/movie/{tmdbId}"],
+        "max_pages": 4,
+        "max_embeds": 8,
+        "max_depth": 4,
+        "timeout_ms": 4000,
+    },
+)
+direct_runner = r'''
+const vm=require('vm');
+const source=require('fs').readFileSync(process.argv[2],'utf8');
+const calls=[];
+function res(ok,status,url,type,body){return {ok,status,url,headers:{get:k=>String(k).toLowerCase()==='content-type'?type:null,getSetCookie:()=>[]},text:async()=>body||'',json:async()=>JSON.parse(body||'{}')}}
+const watch='<html><body><nav><a href="/movies">Movies</a><a href="/tv">TV</a><a href="/watchlist">Watchlist</a><a href="/most-watched">Most watched</a></nav>'
+ +'<script>var SRV_MAP={"dead":"https://dead.example/embed/movie/1","good":"https://embed.example/embed/movie/1"};</script></body></html>';
+const sandbox={module:{exports:{}},exports:{},URL,AbortController,setTimeout,clearTimeout,Uint8Array,atob,btoa,
+ fetch:async(url,options={})=>{
+  const key=String(url);calls.push(key);
+  if(key.startsWith('https://api.themoviedb.org/3/movie/1'))return res(true,200,key,'application/json','{"title":"Fixture Movie","release_date":"2020-01-01"}');
+  if(key==='https://movies.example/watch/movie/1')return res(true,200,key,'text/html',watch);
+  if(key==='https://dead.example/embed/movie/1')return res(false,404,key,'text/html','');
+  if(key==='https://embed.example/embed/movie/1')return res(true,200,key,'text/html','<html><body><script>var src="https://cdn.example/e/stream.m3u8";</script></body></html>');
+  if(key==='https://cdn.example/e/stream.m3u8')return res(true,200,key,'application/vnd.apple.mpegurl','#EXTM3U\n#EXTINF:1,\nseg.ts');
+  return res(true,200,key,'text/html','<html><body></body></html>');
+ }
+};
+sandbox.globalThis=sandbox;
+vm.runInNewContext(source,sandbox,{timeout:15000});
+sandbox.module.exports.getStreams({tmdbId:'1',mediaType:'movie',title:'Fixture Movie',year:2020}).then(rows=>console.log(JSON.stringify({rows,calls}))).catch(e=>{console.error(e);process.exit(1)});
+'''
+
+with tempfile.TemporaryDirectory() as directory:
+    stage = Path(directory)
+    (stage / "provider.cjs").write_text(direct_generated, encoding="utf-8")
+    (stage / "runner.cjs").write_text(direct_runner, encoding="utf-8")
+    proc = subprocess.run(
+        ["node", str(stage / "runner.cjs"), str(stage / "provider.cjs")],
+        capture_output=True, text=True, timeout=30,
+    )
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout.strip())
+    rows = payload["rows"]
+    calls = payload["calls"]
+    assert len(rows) == 1 and rows[0]["url"] == "https://cdn.example/e/stream.m3u8", rows
+    assert "https://movies.example/watch/movie/1" in calls, calls
+    assert "https://dead.example/embed/movie/1" in calls, calls
+    assert "https://embed.example/embed/movie/1" in calls, calls
+    assert not any(u.startswith("https://movies.example/") and u != "https://movies.example/" and u != "https://movies.example/watch/movie/1" for u in calls), calls
+
 print("Adaptive browser-like provider path and readable stream passed")
