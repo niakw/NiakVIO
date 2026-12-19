@@ -36,6 +36,35 @@ jobs:
           done
           echo "cfbypass_ready=$ready"
           docker logs cfbypass 2>&1 | tail -n 30 || true
+      - name: Smoke test Cloudflare bypass service
+        shell: bash
+        run: |
+          set +e
+          curl -sS -m 10 http://127.0.0.1:8000/browsers; echo
+          start=$(date +%s)
+          curl -sS -m 220 -D /tmp/service_headers -o /tmp/service.html -w 'SERVICE_HTTP http=%{http_code} size=%{size_download} time=%{time_total}\n' \
+            'http://127.0.0.1:8000/html?url=https%3A%2F%2Fww1.french-anime.com%2F%3Fs%3DHell%2BMode'
+          rc=$?
+          end=$(date +%s)
+          echo "SERVICE_CURL rc=$rc elapsed=$((end-start))"
+          grep -i '^HTTP/\|^x-cf-bypasser\|^x-processing' /tmp/service_headers || true
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          raw = Path('/tmp/service.html').read_bytes() if Path('/tmp/service.html').exists() else b''
+          text = raw.decode('utf-8', errors='replace')
+          title = re.search(r'<title[^>]*>([\s\S]*?)</title>', text, re.I)
+          summary = {
+              'bytes': len(raw),
+              'title': title.group(1).strip()[:160] if title else '',
+              'challenge': ('just a moment' in text.lower()) or ('un instant' in text.lower()),
+              'hasAnimeLinks': ('/animes-vf/' in text) or ('/animes-vostfr/' in text),
+              'head': text[:300],
+          }
+          Path('automation/french-anime-service.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+          print('SERVICE_SUMMARY ' + json.dumps(summary, ensure_ascii=False)[:800])
+          PY
+          docker logs cfbypass 2>&1 | tail -n 60 || true
       - name: Ensure Xvfb for visible Chrome
         shell: bash
         run: |
@@ -189,3 +218,4 @@ jobs:
           path: |
             automation/french-anime-probe.json
             automation/french-anime-probe.png
+            automation/french-anime-service.json
