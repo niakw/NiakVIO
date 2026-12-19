@@ -230,7 +230,7 @@ async function clickTurnstile(cdp, sessionId) {
     await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: rect.x, y: rect.y }, sessionId, 5000);
     await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: rect.x, y: rect.y, button: "left", buttons: 1, clickCount: 1 }, sessionId, 5000);
     await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: rect.x, y: rect.y, button: "left", buttons: 0, clickCount: 1 }, sessionId, 5000);
-    return true;
+    return rect;
   } catch { return false; }
 }
 
@@ -266,6 +266,7 @@ async function browserFetch(request) {
   let lastResponse = null;
   let lastClickAt = 0;
   let clickCount = 0;
+  let lastClickRect = null;
   while (Date.now() - started < waitMs) {
     let info = null;
     try {
@@ -278,7 +279,8 @@ async function browserFetch(request) {
     const pageChallenge = isChallengeText(title) || isChallengeText(bodyText);
     if (pageChallenge && pageReady && clickCount < 3 && Date.now() - lastClickAt >= 1800) {
       lastClickAt = Date.now();
-      if (await clickTurnstile(cdp, sessionId)) clickCount += 1;
+      const clicked = await clickTurnstile(cdp, sessionId);
+      if (clicked) { clickCount += 1; lastClickRect = clicked; }
     }
     if (pageReady && !pageChallenge) {
       try {
@@ -329,6 +331,11 @@ async function browserFetch(request) {
             stage: (() => { const el = document.querySelector('#challenge-stage'); return el ? String(el.innerHTML || '').slice(0, 1200) : ''; })(),
           })`);
         } catch {}
+        let screenshot = "";
+        try {
+          const shot = await cdp.send("Page.captureScreenshot", { format: "png" }, sessionId, 15000);
+          screenshot = String(shot.data || "");
+        } catch {}
         return {
           ok: false, status: 200, url: String(finalDoc.href || url),
           contentType: "text/html; charset=utf-8", body: html, via: "browser-bypass",
@@ -336,6 +343,8 @@ async function browserFetch(request) {
           challengeText: debug && typeof debug === "object" ? String(debug.text || "") : "",
           challengeFrames: debug && typeof debug === "object" ? debug.frames || [] : [],
           challengeClicks: clickCount,
+          challengeClickRect: lastClickRect,
+          challengeScreenshot: screenshot,
           challengeNavigator: debug && typeof debug === "object" ? debug.navigator || null : null,
           challengeTurnstile: debug && typeof debug === "object" ? debug.turnstile || "" : "",
           challengeResources: debug && typeof debug === "object" ? debug.resources || [] : [],

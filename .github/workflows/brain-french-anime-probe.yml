@@ -28,7 +28,7 @@ jobs:
           NIAKVIO_CF_DEBUG_CHALLENGE: '1'
         run: |
           python - <<'PY'
-          import json, re, sys, unicodedata, urllib.parse
+          import base64, json, re, sys, unicodedata, urllib.parse
           from pathlib import Path
           sys.path.insert(0, 'scripts/brain_oracles')
           from cloudflare_bypass import CloudflareBypassFetcher
@@ -74,6 +74,9 @@ jobs:
                       hay = norm(row['text'] + ' ' + urllib.parse.unquote(href))
                       if tokens and any(t in hay for t in tokens):
                           matches.append(row)
+                  shot = res.get('challengeScreenshot')
+                  if isinstance(shot, str) and shot:
+                      Path('automation/french-anime-probe.png').write_bytes(base64.b64decode(shot))
                   result['searches'].append({
                       'query': query,
                       'requestUrl': url,
@@ -88,6 +91,7 @@ jobs:
                       'challengeText': res.get('challengeText', ''),
                       'challengeFrames': res.get('challengeFrames', []),
                       'challengeClicks': res.get('challengeClicks', 0),
+                      'challengeClickRect': res.get('challengeClickRect'),
                       'challengeNavigator': res.get('challengeNavigator'),
                       'challengeTurnstile': res.get('challengeTurnstile'),
                       'challengeResources': res.get('challengeResources'),
@@ -152,4 +156,6 @@ jobs:
           name: french-anime-probe-${{ github.run_id }}
           retention-days: 7
           if-no-files-found: warn
-          path: automation/french-anime-probe.json
+          path: |
+            automation/french-anime-probe.json
+            automation/french-anime-probe.png
