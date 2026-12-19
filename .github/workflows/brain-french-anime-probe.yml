@@ -39,7 +39,7 @@ jobs:
           unzip -o -q /tmp/usque.zip -d /tmp/usque
           chmod +x /tmp/usque/usque
           cd /tmp/usque
-          ./usque -c /tmp/usque/config.json register > /home/runner/work/NiakVIO/NiakVIO/automation/usque.log 2>&1
+          printf 'y\n' | ./usque -c /tmp/usque/config.json register > /home/runner/work/NiakVIO/NiakVIO/automation/usque.log 2>&1
           echo "WF_USQUE_REGISTER rc=$?" >> /home/runner/work/NiakVIO/NiakVIO/automation/usque.log
           nohup ./usque -c /tmp/usque/config.json l4-http-proxy -b 127.0.0.1 -p 8080 >> /home/runner/work/NiakVIO/NiakVIO/automation/usque.log 2>&1 &
           echo $! > /tmp/usque.pid
