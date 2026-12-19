@@ -13032,7 +13032,20 @@
       },
       "learned_routes": [
         "/?s={query}"
-      ]
+      ],
+      "provider_lego_scripts": [
+        "scripts/provider_patches/skstream_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/skstream_runtime_v1.py": {
+          "brand": "Skstream",
+          "base": "https://wvw.skstream.rip",
+          "max_players": 4,
+          "max_streams": 3,
+          "timeout_ms": 9000,
+          "sitemap_timeout_ms": 15000
+        }
+      }
     },
     "youtitou": {
       "notes": [
