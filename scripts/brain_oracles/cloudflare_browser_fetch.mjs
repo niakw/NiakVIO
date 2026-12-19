@@ -149,25 +149,14 @@ async function ensureBrowser() {
   const attached = await cdp.send("Target.attachToTarget", { targetId: target.targetId, flatten: true });
   const sessionId = attached.sessionId;
   await cdp.send("Page.enable", {}, sessionId);
-  await cdp.send("Runtime.enable", {}, sessionId);
-  await cdp.send("Network.enable", {}, sessionId);
   try { await cdp.send("Page.bringToFront", {}, sessionId); } catch {}
-  try { await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true }, sessionId); } catch {}
-  let actualUserAgent = DEFAULT_UA;
-  try {
-    const version = await cdp.send("Browser.getVersion");
-    actualUserAgent = String(version.userAgent || DEFAULT_UA);
-  } catch {}
-  actualUserAgent = actualUserAgent.replace(/HeadlessChrome/gi, "Chrome").replace(/\bHeadless\b/gi, "");
-  await cdp.send("Emulation.setUserAgentOverride", {
-    userAgent: process.env.NIAKVIO_CF_USER_AGENT || actualUserAgent,
-    acceptLanguage: "fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-  }, sessionId);
+  if (process.env.NIAKVIO_CF_USER_AGENT) {
+    await cdp.send("Emulation.setUserAgentOverride", {
+      userAgent: process.env.NIAKVIO_CF_USER_AGENT,
+    }, sessionId);
+  }
   await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
-    source: "Object.defineProperty(navigator,'webdriver',{get:()=>undefined});" +
-      "Object.defineProperty(navigator,'languages',{get:()=>['fr-FR','fr','en-US','en']});" +
-      "Object.defineProperty(navigator,'plugins',{get:()=>[1,2,3,4,5]});" +
-      "window.chrome=window.chrome||{runtime:{}};",
+    source: "Object.defineProperty(navigator,'webdriver',{get:()=>undefined});",
   }, sessionId);
   state = { proc, userDataDir, ws, cdp, sessionId };
   return state;
