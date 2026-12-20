@@ -709,7 +709,7 @@ def accepted_runtime_program(candidate: dict[str, Any], result: dict[str, Any] |
         "base_url", "endpoint_origins", "types", "search_paths", "direct_paths",
         "request_recipes", "contract_probes", "repair_focus", "census_status", "experiment_variant",
         "experiment_generation", "experiment_failure_class", "experiment_strategy", "new_strategy_id",
-        "provider_name", "scripted_request_mining", "source_reader_origins",
+        "provider_name", "scripted_request_mining", "source_reader_origins", "dle_live_search",
         "max_reader_attempts", "max_reader_route_visits", "transition_prefixes",
         "alias_search", "runtime_response_salvage", "document_request_mining", "session_bootstrap",
         "peer_route_min_variant", "peer_recipe_min_variant", "negative_memory_matches",

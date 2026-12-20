@@ -157,7 +157,8 @@ def compile_program(program:dict[str,Any],provider:str)->dict[str,Any]:
                 'role':x['role'] if x['role'] in {'detail','episode','player','api','source'} else 'detail',
             })
         if steps:pvp.append({'searchBase':s['origin'],'searchRoute':s['route'],'searchRequestSpec':s['requestSpec'],'steps':steps[:8],'semanticTypes':s['semanticTypes'],'proofModelVersion':6,'sourceRole':'brain-accepted-provider-value-correlation'})
-    if dep and not pvp:raise ValueError('lost dependent dataflow')
+    search_types={t for s in search for t in s['semanticTypes']}
+    if dep and not pvp and any(set(x['semanticTypes']) & search_types for x in dep):raise ValueError('lost dependent dataflow')
     # Independent terminal recipes do not belong to searchRequestPlan or the
     # value-bound traversal. Preserve their exact sanitized execution context
     # so a durable positive program can still justify and replay its proof.
@@ -196,6 +197,7 @@ def compile_program(program:dict[str,Any],provider:str)->dict[str,Any]:
             'source_reader_origins':source_reader_origins,
             'scripted_request_mining':True,
             'document_request_mining':True,
+            'dle_live_search':bool(o.get('dle_live_search')),
             'new_strategy_id':str(o.get('new_strategy_id') or ''),
             'experiment_failure_class':str(o.get('experiment_failure_class') or ''),
             'experiment_variant':max(0,int(o.get('experiment_variant') or 0)),

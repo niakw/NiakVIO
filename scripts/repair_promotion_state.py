@@ -24,7 +24,10 @@ def durable_accepted_event(event: dict[str, Any]) -> bool:
         except (TypeError, ValueError):
             return False
         return (playable > 0 and
-                event.get("identity_strict_reason") == "positive_content_identity_proof")
+                event.get("identity_strict_reason") in {
+                    "positive_content_identity_proof",
+                    "readable_playable_stream_proof",
+                })
     # Legacy Deep reports were persisted before strict fields existed. Keep
     # historical evidence readable; they are NOT current-byte validation.
     return True
