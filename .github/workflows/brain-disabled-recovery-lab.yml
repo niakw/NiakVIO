@@ -302,12 +302,31 @@ jobs:
             --output brain-disabled-recovery/brain-llm/live-context.json
           test -s brain-disabled-recovery/brain-llm/live-context.json
 
+      - id: brain_census
+        name: Prepare disabled recovery Brain census view
+        shell: bash
+        env:
+          PROVIDER: ${{ steps.target.outputs.provider }}
+        run: |
+          set -euo pipefail
+          brain_root="$RUNNER_TEMP/disabled-recovery-brain-root"
+          python scripts/prepare_disabled_recovery_brain_root.py \
+            --root . \
+            --provider "$PROVIDER" \
+            --live-evidence brain-disabled-recovery/brain-llm/live-context.json \
+            --health brain-disabled-recovery/health/health-results.json \
+            --output-root "$brain_root" \
+            --use-brain-adapter
+          test -d "$brain_root"
+          echo "path=$brain_root" >> "$GITHUB_OUTPUT"
+
       - id: brain_guidance
         name: Synthesize disabled-provider guidance through Brain LLM
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
           BRAIN_LLM_SHA: ${{ steps.brain_llm_pin.outputs.sha }}
+          BRAIN_ROOT: ${{ steps.brain_census.outputs.path }}
         run: |
           set -euo pipefail
           source_sha="$(git rev-parse HEAD)"
@@ -344,7 +363,7 @@ jobs:
             echo "FIELD_DISABLED_RECOVERY_LIVE_EVIDENCE attached=false reason=fixture_selection_incomplete"
           fi
           python brain-llm/scripts/plan_batch_from_checkout.py \
-            --niakvio-root . \
+            --niakvio-root "$BRAIN_ROOT" \
             --experience brain-disabled-recovery/brain-llm/public-experience.jsonl \
             --documents brain-disabled-recovery/brain-llm/public-documents.jsonl \
             --mode brain \

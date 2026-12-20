@@ -20,6 +20,10 @@ assert "Build disabled recovery live evidence" in workflow
 assert "scripts/build_disabled_recovery_live_context.py" in workflow
 assert "--live-evidence brain-disabled-recovery/brain-llm/live-context.json" in workflow
 assert "reason=fixture_selection_incomplete" in workflow
+assert "Prepare disabled recovery Brain census view" in workflow
+assert "scripts/prepare_disabled_recovery_brain_root.py" in workflow
+assert '--niakvio-root "$BRAIN_ROOT"' in workflow
+assert "BRAIN_ROOT: ${{ steps.brain_census.outputs.path }}" in workflow
 assert "NIAKVIO_BRAIN_LLM_GUIDANCE=$GITHUB_WORKSPACE/brain-disabled-recovery/brain-llm/guidance.json" in workflow
 assert "disabled recovery Brain routing did not select exactly one target" in workflow
 assert "classify_disabled_recovery_disposition.py" in workflow
@@ -102,4 +106,24 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([sys.executable,str(live_script),"--provider","4khdhub","--stage",str(stage),
                     "--health",str(health_path),"--output",str(live_path)],cwd=ROOT,check=True)
     assert json.loads(live_path.read_text(encoding="utf-8"))["fixture_selection_complete"] is False
+    brain_script=ROOT/"scripts/prepare_disabled_recovery_brain_root.py"
+    live=json.loads(live_path.read_text(encoding="utf-8"))
+    live["fixture_selection_complete"]=True
+    live["fixture_evidence"]=[{"fixture":"Interstellar","category":"movie","status":"no_streams","streamsPlayable":0,"streamsReturned":0}]
+    live["network_evidence"]=[{"fixture":"Interstellar","stage":"player","status":200,"functions":["resolve"],"http_observation":{}}]
+    live["sourceSha"]=subprocess.check_output(["git","rev-parse","HEAD"],text=True,cwd=ROOT).strip()
+    live_path.write_text(json.dumps(live),encoding="utf-8")
+    shadow=Path(tmp)/"brain-root"
+    census_before=(ROOT/"automation/provider-census-status.json").read_bytes()
+    subprocess.run([sys.executable,str(brain_script),"--root",str(ROOT),"--provider","4khdhub",
+                    "--live-evidence",str(live_path),"--health",str(health_path),"--output-root",str(shadow)],cwd=ROOT,check=True)
+    assert (ROOT/"automation/provider-census-status.json").read_bytes()==census_before
+    shadow_census=json.loads((shadow/"automation/provider-census-status.json").read_text(encoding="utf-8"))
+    target=next(row for row in shadow_census["providers"] if row.get("provider")=="4khdhub")
+    assert target["status"]=="CURRENT FAILURE",target
+    assert target["failureClass"]=="chain_terminal_gap",target
+    assert target["brainCheckRequired"] is True,target
+    assert subprocess.check_output(["git","rev-parse","HEAD"],text=True,cwd=shadow).strip()==live["sourceSha"]
+    assert (shadow/"automation/provider-census-status.json").is_file()
+    assert (shadow/"providers").is_symlink()
 print("Disabled provider recovery stage is exact-byte, isolated and non-publishing")
