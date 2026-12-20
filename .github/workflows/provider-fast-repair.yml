@@ -392,6 +392,39 @@ jobs:
           fi
           command -v xvfb-run
 
+      - name: Start usque WARP proxy for ordinary egress
+        if: ${{ env.NIAKVIO_FAST_REPAIR_RESIDENTIAL_EXIT_ACTIVE != '1' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          mkdir -p /tmp/usque
+          curl -fsSL -m 60 -o /tmp/usque.zip https://github.com/Diniboy1123/usque/releases/download/v5.0.0/usque_5.0.0_linux_amd64.zip
+          unzip -o -q /tmp/usque.zip -d /tmp/usque
+          chmod +x /tmp/usque/usque
+          printf 'y\n' | /tmp/usque/usque -c /tmp/usque/config.json register > automation/usque-fast-repair.log 2>&1
+          nohup /tmp/usque/usque -c /tmp/usque/config.json l4-http-proxy -b 127.0.0.1 -p 8080 >> automation/usque-fast-repair.log 2>&1 &
+          echo $! > /tmp/usque-fast-repair.pid
+          sleep 4
+          cd "$GITHUB_WORKSPACE"
+          curl -sS -m 25 -x http://127.0.0.1:8080 -o automation/warp-trace-fast-repair.txt -w 'FIELD_CLOUDFLARE_WARP_TRACE http=%{http_code}\n' https://www.cloudflare.com/cdn-cgi/trace
+          if grep -q '^warp=on' automation/warp-trace-fast-repair.txt; then
+            echo "NIAKVIO_CF_PROXY=http://127.0.0.1:8080" >> "$GITHUB_ENV"
+            echo "FIELD_CLOUDFLARE_WARP active=true"
+          else
+            echo "FIELD_CLOUDFLARE_WARP active=false"
+          fi
+          exit 0
+
+      - name: Install Patchright Chromium
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet patchright
+          patchright install chromium
+          python -c "import patchright; print('patchright installed')"
+
       - name: Run provider-local Brain Repair
         id: repair
         shell: bash
@@ -402,6 +435,14 @@ jobs:
           DISPATCH_BUDGET: ${{ inputs.time_budget_seconds || '1200' }}
           DISPATCH_MAX_ROUNDS: ${{ inputs.max_rounds_per_batch || '3' }}
           DISPATCH_PUBLISH: ${{ inputs.publish_validated || 'true' }}
+          NIAKVIO_CF_PATCHRIGHT: '1'
+          NIAKVIO_BRAIN_SOURCE_DISCOVERY: '1'
+          NIAKVIO_BRAIN_SOURCE_DISCOVERY_PROVIDERS: '12'
+          NIAKVIO_BRAIN_SOURCE_DISCOVERY_BUDGET: '600'
+          NIAKVIO_BRAIN_SOURCE_DISCOVERY_SOURCES: '4'
+          NIAKVIO_BRAIN_SOURCE_DISCOVERY_PROBES: '4'
+          NIAKVIO_BRAIN_SOURCE_DISCOVERY_WAIT_MS: '20000'
+          NIAKVIO_BRAIN_SOURCE_DISCOVERY_BROWSER_FETCHES: '8'
         run: |
           set -euo pipefail
           provider="${DISPATCH_PROVIDER:-}"
