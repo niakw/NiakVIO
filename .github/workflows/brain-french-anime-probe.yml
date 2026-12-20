@@ -94,7 +94,7 @@ jobs:
           page_candidates = []
           try:
               for query in queries:
-                  url = base + '/?s=' + urllib.parse.quote_plus(query)
+                  url = base + '/index.php?do=search&subaction=search&story=' + urllib.parse.quote_plus(query)
                   res = fetcher.fetch(url, {'Referer': base + '/'})
                   body = res.get('body') or ''
                   title_m = re.search(r'<title[^>]*>([\s\S]*?)</title>', body, re.I)
