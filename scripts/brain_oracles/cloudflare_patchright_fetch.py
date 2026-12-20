@@ -41,9 +41,47 @@ class BrowserSession:
         self.browser = self._pw.chromium.launch(**launch)
         self.context = self.browser.new_context(viewport={"width": 1365, "height": 812})
         self.page = self.context.new_page()
+        self._warmed = False
+
+    def _click_checkbox(self, page) -> bool:
+        for frame in page.frames:
+            try:
+                box = frame.locator('input[type="checkbox"]')
+                if box.count() > 0:
+                    rect = box.first.bounding_box()
+                    if rect and rect.get("width", 0) > 0:
+                        box.first.click(position={"x": 12, "y": 12}, timeout=5000)
+                        page.wait_for_timeout(1500)
+                        return True
+            except Exception:
+                continue
+        return False
+
+    def _warm_origin(self, url: str, wait_ms: int) -> None:
+        page = self.page
+        parts = url.split("/", 3)
+        origin = "/".join(parts[:3]) + "/" if len(parts) >= 3 else url
+        try:
+            page.goto(origin, wait_until="domcontentloaded", timeout=60000)
+        except Exception:
+            return
+        deadline = time.time() + max(10.0, min(wait_ms / 1000.0, 45.0))
+        while time.time() < deadline:
+            try:
+                title = page.title()
+                html = page.content()
+            except Exception:
+                title, html = "", ""
+            if html and len(html) > 500 and not is_challenge(title, html):
+                break
+            self._click_checkbox(page)
+            page.wait_for_timeout(1000)
 
     def fetch(self, url: str, wait_ms: int) -> dict:
         page = self.page
+        if not self._warmed and url:
+            self._warmed = True
+            self._warm_origin(url, wait_ms)
         try:
             response = page.goto(url, wait_until="domcontentloaded", timeout=60000)
             status = int(response.status) if response is not None else 0
@@ -57,7 +95,9 @@ class BrowserSession:
                 html = page.content() if not is_challenge(title, "") else ""
             except Exception:
                 title, html = "", ""
-            if title and not is_challenge(title, html):
+            if html and len(html) > 500 and not is_challenge(title, html):
+                break
+            if html and len(html) <= 500 and "just a moment" not in (title or "").lower() and "un instant" not in (title or "").lower():
                 break
             if not clicked:
                 for frame in page.frames:
@@ -77,6 +117,15 @@ class BrowserSession:
             title = page.title()
             html = page.content()
             final_url = page.url
+            if ("Access denied" in html and len(html) < 1000) or is_challenge(title, html):
+                page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_timeout(2500)
+                if self._click_checkbox(page):
+                    clicked = True
+                    page.wait_for_timeout(1500)
+                title = page.title()
+                html = page.content()
+                final_url = page.url
         except Exception as error:  # noqa: BLE001
             return {"ok": False, "status": 0, "url": url, "body": "", "contentType": "", "via": "patchright-bypass", "error": type(error).__name__}
         challenge = is_challenge(title, html)
