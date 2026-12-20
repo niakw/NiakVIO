@@ -824,6 +824,8 @@ def _planner_result(result: dict[str, Any]) -> dict[str, Any]:
         for key in (
             "streams_playable",
             "streams_returned",
+            "identity_verified_streams",
+            "identity_unverified_streams",
             "identity_contradiction_count",
             "duration_identity_mismatch_count",
         )
@@ -909,6 +911,11 @@ def _planner_result(result: dict[str, Any]) -> dict[str, Any]:
             "streams_playable": raw_test.get("streams_playable"),
             "stream_count": raw_test.get("stream_count"),
             "streams_returned": raw_test.get("streams_returned"),
+            "identity_verified_streams": raw_test.get("identity_verified_streams"),
+            "identity_unverified_streams": raw_test.get("identity_unverified_streams"),
+            "identity_match_count": raw_test.get("identity_match_count"),
+            "identity_contradiction_count": raw_test.get("identity_contradiction_count"),
+            "duration_identity_mismatch_count": raw_test.get("duration_identity_mismatch_count"),
             "announced_player_candidates": raw_test.get("announced_player_candidates"),
             "announced_variant_candidates": raw_test.get("announced_variant_candidates"),
             "announced_player_hosts": [_clip_text(value, 160) for value in (raw_test.get("announced_player_hosts") or [])[:24]],

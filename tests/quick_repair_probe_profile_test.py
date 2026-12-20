@@ -198,6 +198,32 @@ assert "private" not in minimal_result["evidence"]
 assert "secret" not in minimal_result["tests"][0]["error_details"]
 assert "url" not in minimal_result["tests"][0]["network_observations"][0]
 assert len(minimal_result["tests"][0]["error_details"]["message"]) == 600
+identity_result = brain._planner_result({
+    "status": "healthy",
+    "evidence": {
+        "streams_playable": 1,
+        "identity_verified_streams": 0,
+        "identity_unverified_streams": 1,
+        "identity_contradiction_count": 0,
+        "duration_identity_mismatch_count": 0,
+    },
+    "tests": [{
+        "failure_class": "",
+        "status": "healthy",
+        "fixture": {"category": "movie"},
+        "streams_playable": 1,
+        "identity_verified_streams": 0,
+        "identity_unverified_streams": 1,
+        "identity_match_count": 0,
+        "identity_contradiction_count": 0,
+        "duration_identity_mismatch_count": 0,
+    }],
+})
+assert identity_result["evidence"]["identity_verified_streams"] == 0
+assert identity_result["evidence"]["identity_unverified_streams"] == 1
+assert identity_result["tests"][0]["identity_verified_streams"] == 0
+assert identity_result["tests"][0]["identity_unverified_streams"] == 1
+assert identity_result["tests"][0]["identity_match_count"] == 0
 
 brain_source = (ROOT / "scripts" / "brain_repair_runtime.py").read_text(encoding="utf-8")
 assert "ensure_ascii=True" in brain_source
