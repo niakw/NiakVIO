@@ -67,6 +67,14 @@ lab = (ROOT / ".github/workflows/brain-disabled-recovery-lab.yml").read_text(enc
 assert "run-name: BRAIN - Disabled Provider Recovery Lab" in lab
 assert "group: niakvio-brain-disabled-recovery-lab-$" in lab
 assert "cancel-in-progress: true" in lab
+for needle in (
+    "actions: write",
+    "Continue disabled recovery queue",
+    "gh workflow run brain-disabled-recovery-queue.yml",
+    "FIELD_DISABLED_RECOVERY_QUEUE_RELAY",
+    "-f limit=6",
+):
+    assert needle in lab, needle
 assert "publicationAuthority" not in json.dumps(report) or report["publicationAuthority"] is False
 
 print("Disabled recovery queue dispatch contract passed")

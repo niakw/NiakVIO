@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
   id-token: write
 
 concurrency:
@@ -399,3 +400,22 @@ jobs:
             brain-disabled-recovery/brain-llm/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Continue disabled recovery queue
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUDGET: ${{ inputs.budget_minutes || '15' }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if gh workflow run brain-disabled-recovery-queue.yml \
+                 --repo "$GITHUB_REPOSITORY" --ref main \
+                 -f limit=6 -f budget_minutes="$BUDGET"; then
+              echo "FIELD_DISABLED_RECOVERY_QUEUE_RELAY dispatched=true attempt=$attempt"
+              exit 0
+            fi
+            sleep "$((attempt * 2))"
+          done
+          echo "FIELD_DISABLED_RECOVERY_QUEUE_RELAY dispatched=false reason=github_api_unavailable" >&2
