@@ -46,6 +46,11 @@ on:
         required: false
         default: ""
         type: string
+      skip_residential_exit:
+        description: Skip optional Tailscale residential exit and use ordinary GitHub egress with WARP
+        required: false
+        default: false
+        type: boolean
   push:
     branches: [main]
     paths:
@@ -319,7 +324,7 @@ jobs:
 
       - name: Capture ordinary baseline for authorized residential egress
         id: residential_baseline
-        if: ${{ env.TS_OAUTH_CLIENT_ID != '' && env.TS_AUDIENCE != '' && env.TS_EXIT_NODE != '' }}
+        if: ${{ inputs.skip_residential_exit != true && env.TS_OAUTH_CLIENT_ID != '' && env.TS_AUDIENCE != '' && env.TS_EXIT_NODE != '' }}
         shell: bash
         run: |
           set -euo pipefail
