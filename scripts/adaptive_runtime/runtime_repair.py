@@ -2844,6 +2844,16 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         or new_strategy_id == "player_response_continuation_v1"
     )
     session_bootstrap = new_strategy_id == "provider_session_bootstrap_replay_v1" or llm_experiment.get("sessionBootstrap") is True
+    lego_scripts = patch.get("provider_lego_scripts") if isinstance(patch.get("provider_lego_scripts"), list) else []
+    dle_signal_routes = [
+        str(route)
+        for route in [*configured_search, *configured_direct, *learned_search, *learned_direct]
+    ]
+    dle_live_search = any("dle" in str(script).casefold() for script in lego_scripts) or any(
+        marker in route.casefold()
+        for route in dle_signal_routes
+        for marker in ("do=search", "newsid=", "engine/ajax/")
+    )
 
     return {
         "provider_name": str(metadata.get("name") or provider_id or "Provider"),
@@ -2920,6 +2930,7 @@ def _adaptive_runtime_options(candidate: dict[str, Any], config: dict[str, Any])
         "runtime_response_salvage": runtime_response_salvage,
         "document_request_mining": document_request_mining,
         "scripted_request_mining": scripted_request_mining,
+        "dle_live_search": dle_live_search,
         "session_bootstrap": session_bootstrap,
         "historical_strategy_profile": historical_strategy_profile,
         "historical_strategy_case": str(brain_plan.get("historicalStrategyCase") or ""),
