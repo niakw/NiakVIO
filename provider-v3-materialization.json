@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
   "sourceSha": "a590b363358636176529c03fd17b343cccdc441c",
-  "context": "main",
-  "generation": "f0245e817e2221cd06fa0c2b4a02ae35a546cbf8401ea04a84185e67b69e5e99",
+  "context": "workspace",
+  "generation": "db3a3f63f4b667b635a92017343fcbdb78f2b4975111a661c4855b6aafe13175",
   "providerCount": 71,
   "activeProviderIdentityCount": 71,
   "expectedProviderCount": 71,
@@ -159,9 +159,9 @@
     {
       "provider": "67movies",
       "entryAuthority": "global-manifest",
-      "file": "providers/67movies--nuvio--33016cf597423898.js",
-      "sha256": "33016cf59742389877eb1004a329e8540408ff4560dddf000bd7b113d9daaef1",
-      "providerDataSha256": "bac416c837fe21dcdcc33b905b5519bae647eb0dd6637491080383d2b9d4777e",
+      "file": "providers/67movies--nuvio--54dd075e9e9632b7.js",
+      "sha256": "54dd075e9e9632b726e2bc4668630207e40bf6824e4b7704d2860d0353d0e844",
+      "providerDataSha256": "3fcfc6ebb6e4d8d03dd863f2fbdbb592b82ba7364ac390852a070f42559e2492",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -178,10 +178,17 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
-        "PROVIDER.67MOVIES.CONFIG.V1"
+        "PROVIDER.67MOVIES.CONFIG.V1",
+        "PROVIDER.GENERIC.ACCEPTED_PROGRAM.RUNTIME.V1"
       ],
       "coreCount": 14,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/accepted_program_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.ACCEPTED_PROGRAM.RUNTIME.V1"
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -292,16 +299,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "33016cf59742389877eb1004a329e8540408ff4560dddf000bd7b113d9daaef1",
+        "sourceSha256": "72dd50672c42bc959a2d326f3201367ea88e1020d2b972b89ba118681d929253",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -4018,9 +4025,9 @@
     {
       "provider": "french-manga",
       "entryAuthority": "global-manifest",
-      "file": "providers/french-manga--nuvio--89ce95b09e7dd5a7.js",
-      "sha256": "89ce95b09e7dd5a7a08fb8989acb7d02818459d5fbb7d6b5e636ca8024eedb73",
-      "providerDataSha256": "4bce92ee380ca97b11a1a496311b060ace9af084e6b982cdfa3392213014061b",
+      "file": "providers/french-manga--nuvio--dbb486f6bdb5f0c0.js",
+      "sha256": "dbb486f6bdb5f0c064e0d35066ec36766714df259bbf9c64bd3ee7efc7c3a09b",
+      "providerDataSha256": "28124a305404d4fdfa59168c5f84f0dd2ad2438dfe857538229c42394b32b173",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -4176,16 +4183,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "89ce95b09e7dd5a7a08fb8989acb7d02818459d5fbb7d6b5e636ca8024eedb73",
+        "sourceSha256": "9615091d95d60d5e9d527582a08187d8e92f9f987c034939a3ead801f7935e65",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42838,
-        "transformedLines": 7223,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -7713,9 +7720,9 @@
     {
       "provider": "primewire",
       "entryAuthority": "global-manifest",
-      "file": "providers/primewire--nuvio--51b0ff593a7ca46f.js",
-      "sha256": "51b0ff593a7ca46f5376c1d77860753e96c40b22ce5899facf2d67d68bd2a963",
-      "providerDataSha256": "a533ad6212d8804fb5cbb67991f781cbbbb84c7193d0f42a64aaa711341ac652",
+      "file": "providers/primewire--nuvio--1c51d897531d324a.js",
+      "sha256": "1c51d897531d324a16f95b970554b8b449557b57e4178a0ce9fc1a5c83b70420",
+      "providerDataSha256": "bc6b1eec369fec0c28bec01c27e5f28a01581edbd4631f1cdb18da98ac245232",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -7732,10 +7739,17 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
+        "PROVIDER.GENERIC.ACCEPTED_PROGRAM.RUNTIME.V1",
         "PROVIDER.PRIMEWIRE.CONFIG.V1"
       ],
       "coreCount": 14,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/accepted_program_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.ACCEPTED_PROGRAM.RUNTIME.V1"
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -7846,16 +7860,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "51b0ff593a7ca46f5376c1d77860753e96c40b22ce5899facf2d67d68bd2a963",
+        "sourceSha256": "313803d015dca8323a4e0f8c04fffb11b397f1f4f716a5b28d2e116921ee4097",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -8883,9 +8897,9 @@
     {
       "provider": "shuttletv",
       "entryAuthority": "global-manifest",
-      "file": "providers/shuttletv--nuvio--ecc6c4413a8292dd.js",
-      "sha256": "ecc6c4413a8292ddeec1fb69cf6ee9ca0e597a65808bcdad0e6cbbb0272f9c4e",
-      "providerDataSha256": "ab1c40db6647319e370cb181c9a748fd50529a87dfb971663b977a81f6929f59",
+      "file": "providers/shuttletv--nuvio--49ae81da17098fc6.js",
+      "sha256": "49ae81da17098fc63198485e41a157ddc8d79a82906f9dce37f7357f3be55675",
+      "providerDataSha256": "6209e4ed0b4babd48ac16dc8f9210c826a68718bb636c6512abf7cf60d2c8389",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -8902,10 +8916,17 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
+        "PROVIDER.GENERIC.ACCEPTED_PROGRAM.RUNTIME.V1",
         "PROVIDER.SHUTTLETV.CONFIG.V1"
       ],
       "coreCount": 14,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/accepted_program_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.ACCEPTED_PROGRAM.RUNTIME.V1"
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -9016,16 +9037,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "ecc6c4413a8292ddeec1fb69cf6ee9ca0e597a65808bcdad0e6cbbb0272f9c4e",
+        "sourceSha256": "5eea7e737edf25a6daa4425aa698197247eda81a7a81d60582f35a9f98800be6",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -10991,14 +11012,16 @@
     "perDeviceProviderForkAllowed": false,
     "clientManifestProjectionAllowed": true
   },
-  "publication": true,
-  "mainTouched": true,
+  "publication": false,
+  "mainTouched": false,
   "legacyProviderJsExecuted": false,
   "upstreamJsExecuted": false,
   "staticKnowledgeFile": "automation/provider-v3-static-knowledge.json",
   "staticKnowledgeProviderCount": 98,
   "targetedPublicationFixedPointProviders": [
-    "corsflix"
+    "67movies",
+    "primewire",
+    "shuttletv"
   ],
   "targetedPublicationComplete": true,
   "targetedPublicationReconciledProviders": [

@@ -2896,6 +2896,7 @@ def materialize(provider_ids: set[str] | list[str]) -> None:
             sys.executable,
             "scripts/materialize_provider_v3_one.py",
             provider_id,
+            "--preserve-structured-data",
         )
     reconcile = [
         sys.executable,

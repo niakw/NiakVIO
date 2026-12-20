@@ -3,163 +3,141 @@
     {
       "compiledProgram": {
         "acceptedProgramRevision": 5,
-        "experimentFailureClass": "media_extraction_gap",
+        "experimentFailureClass": "transport_blocked",
         "experimentGeneration": 1,
-        "experimentVariant": 2,
+        "experimentVariant": 1,
         "learnedRoutes": [
-          "/search.php?q={query}",
-          "/api/file/"
+          "/?s={query}",
+          "/search?q={query}",
+          "/api/search?q={query}",
+          "/index.php?do=search&subaction=search&story={query}",
+          "/embed/movie/{tmdbId}",
+          "/watch/movie/{tmdbId}",
+          "/watch/tv/{tmdbId}/{season}/{episode}",
+          "/{slug}",
+          "/film/{slug}",
+          "/anime/{slug}",
+          "/films/{slug}",
+          "/serie/{slug}",
+          "/series/{slug}",
+          "/watch/{mediaType}/{tmdbId}",
+          "/watch/{mediaType}/{binding:id}",
+          "/{mediaType}/{tmdbId}",
+          "/watch/",
+          "/embed/wa805bkcrb02",
+          "/embed/ihd7l819etlv"
         ],
         "origins": [
-          "https://mallumv.gay",
-          "https://mallumv.space",
-          "https://mallumv.cyou"
+          "https://67movies.gd"
         ],
-        "provider": "mallumv",
+        "provider": "67movies",
         "providerValuePlan": [],
         "schemaVersion": 1,
         "searchRequestPlan": [
           {
-            "base": "https://mallumv.gay",
+            "base": "https://67movies.gd",
             "proofModelVersion": 6,
             "requestSpec": {
               "headers": {
                 "Accept": "text/html,application/xhtml+xml,application/json,*/*",
                 "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+                "Origin": "https://67movies.gd",
+                "Referer": "https://67movies.gd/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
               },
               "method": "GET"
             },
             "responseKind": "html-or-text",
-            "route": "/search.php?q={query}",
+            "route": "/search?q={query}",
             "semanticTypes": [
-              "movie"
+              "anime"
             ],
             "sourceRole": "brain-accepted-runtime",
             "streamProof": false
           },
           {
-            "base": "https://mallumv.space",
+            "base": "https://67movies.gd",
             "proofModelVersion": 6,
             "requestSpec": {
               "headers": {
-                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "Accept": "application/json,text/plain,*/*",
                 "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
-                "Origin": "https://mallumv.space",
-                "Referer": "https://mallumv.space/",
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+                "Origin": "https://67movies.gd",
+                "Referer": "https://67movies.gd/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
               },
               "method": "GET"
             },
-            "responseKind": "html-or-text",
-            "route": "/search.php?q={query}",
+            "responseKind": "json",
+            "route": "/api/search?q={query}",
             "semanticTypes": [
-              "movie"
+              "anime"
             ],
             "sourceRole": "brain-accepted-runtime",
             "streamProof": false
           }
         ],
         "source": "strict-brain-accepted-runtime-program",
+        "terminalRequestPlan": [
+          {
+            "base": "https://67movies.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                "Referer": "https://67movies.gd/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "requiredBindings": [],
+            "responseKind": "html-or-text",
+            "role": "player",
+            "route": "/embed/wa805bkcrb02",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": true
+          },
+          {
+            "base": "https://67movies.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                "Referer": "https://67movies.gd/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "requiredBindings": [],
+            "responseKind": "html-or-text",
+            "role": "player",
+            "route": "/embed/ihd7l819etlv",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": true
+          }
+        ],
         "types": [
-          "movie"
+          "anime",
+          "movie",
+          "tv"
         ]
       },
       "experimentGeneration": 1,
-      "experimentVariant": 2,
-      "failureClass": "media_extraction_gap",
-      "fingerprint": "3fdda585dc03b4e91fa920ac9ab1ca207bd82738d618030167dad69e18d4ecba",
-      "playableAfter": 1,
+      "experimentVariant": 1,
+      "failureClass": "transport_blocked",
+      "fingerprint": "c16b5fa192609f047286da09a6b1d259b0f0aa932d5ca0bcec09b041b782a0d0",
+      "playableAfter": 3,
       "playableBefore": 0,
       "profile": "adaptive_runtime_recovery",
-      "providerId": "mallumv",
+      "providerId": "67movies",
       "reason": "strict_playable_stream_improvement",
-      "signature": "c92d106e5a46a2b33459e485",
-      "statusAfter": "healthy",
-      "statusBefore": "no_streams",
-      "validated": true,
-      "validationAuthority": "strict-deep-playable-improvement"
-    },
-    {
-      "compiledProgram": {
-        "acceptedProgramRevision": 5,
-        "experimentFailureClass": "media_extraction_gap",
-        "experimentGeneration": 2,
-        "experimentVariant": 4,
-        "learnedRoutes": [
-          "/search.php?q={query}",
-          "/api/file/",
-          "/mov",
-          "/marketing-cms/2b/2d/5773dbe7444982c82d71c4c0aa50/gemini-live.mp4",
-          "/marketing-cms/cd/0d/f10d1eba4df8acec24241acae3e2/videogen.mp4",
-          "/marketing-cms/3e/d4/472be25e4cb9af11bf1bdf9f73aa/flow-flowtv.mp4"
-        ],
-        "origins": [
-          "https://mallumv.cyou",
-          "https://mallumv.gay",
-          "https://mallumv.space",
-          "https://www.gstatic.com"
-        ],
-        "provider": "mallumv",
-        "providerValuePlan": [],
-        "schemaVersion": 1,
-        "searchRequestPlan": [
-          {
-            "base": "https://mallumv.gay",
-            "proofModelVersion": 6,
-            "requestSpec": {
-              "headers": {
-                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
-                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
-              },
-              "method": "GET"
-            },
-            "responseKind": "html-or-text",
-            "route": "/search.php?q={query}",
-            "semanticTypes": [
-              "movie"
-            ],
-            "sourceRole": "brain-accepted-runtime",
-            "streamProof": false
-          },
-          {
-            "base": "https://mallumv.space",
-            "proofModelVersion": 6,
-            "requestSpec": {
-              "headers": {
-                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
-                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
-                "Origin": "https://mallumv.space",
-                "Referer": "https://mallumv.space/",
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
-              },
-              "method": "GET"
-            },
-            "responseKind": "html-or-text",
-            "route": "/search.php?q={query}",
-            "semanticTypes": [
-              "movie"
-            ],
-            "sourceRole": "brain-accepted-runtime",
-            "streamProof": false
-          }
-        ],
-        "source": "strict-brain-accepted-runtime-program",
-        "types": [
-          "movie"
-        ]
-      },
-      "experimentGeneration": 2,
-      "experimentVariant": 4,
-      "failureClass": "media_extraction_gap",
-      "fingerprint": "bbd20565fffab86332b450ee3bd3d123bf87cf4429ed1f872aa9061b8aedc981",
-      "playableAfter": 1,
-      "playableBefore": 0,
-      "profile": "player_media_extractor_v1",
-      "providerId": "mallumv",
-      "reason": "strict_playable_stream_improvement",
-      "signature": "c92d106e5a46a2b33459e485",
+      "signature": "407798151f15452ec1ccd098",
       "statusAfter": "healthy",
       "statusBefore": "no_streams",
       "validated": true,
@@ -414,8 +392,834 @@
       "statusBefore": "no_streams",
       "validated": true,
       "validationAuthority": "strict-deep-playable-improvement"
+    },
+    {
+      "compiledProgram": {
+        "acceptedProgramRevision": 5,
+        "experimentFailureClass": "playback_context_gap",
+        "experimentGeneration": 1,
+        "experimentVariant": 0,
+        "learnedRoutes": [
+          "/?s={query}",
+          "/search?q={query}",
+          "/search?query={query}",
+          "/engine/ajax/search.php",
+          "/index.php?do=search&subaction=search&story={query}",
+          "/engine/ajax/manga_episodes_api.php?id={binding:id}",
+          "/engine/ajax/manga_episodes_api.php?id={tmdbId}",
+          "/api/v2/themoviedb?id={tmdbId}",
+          "/{slug}",
+          "/film/{slug}",
+          "/anime/{slug}",
+          "/films/{slug}",
+          "/serie/{slug}",
+          "/series/{slug}",
+          "/meta/series/tt12343534.json",
+          "/xfsearch/serie-statut/Film/",
+          "/engine/ajax/manga_episodes_api.php?id={id}",
+          "/xfsearch/tagz/demon/"
+        ],
+        "origins": [
+          "https://w16.french-manga.net"
+        ],
+        "provider": "french-manga",
+        "providerValuePlan": [
+          {
+            "proofModelVersion": 6,
+            "searchBase": "https://w16.french-manga.net",
+            "searchRequestSpec": {
+              "body": {
+                "page": "1",
+                "query": "{query}"
+              },
+              "bodyKind": "form",
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Origin": "https://w16.french-manga.net",
+                "Referer": "https://w16.french-manga.net/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "POST"
+            },
+            "searchRoute": "/engine/ajax/search.php",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-provider-value-correlation",
+            "steps": [
+              {
+                "base": "https://w16.french-manga.net",
+                "requestSpec": {
+                  "headers": {
+                    "Accept": "application/json,text/plain,*/*",
+                    "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                    "Origin": "https://w16.french-manga.net",
+                    "Referer": "https://w16.french-manga.net/",
+                    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                  },
+                  "method": "GET"
+                },
+                "responseKind": "json",
+                "role": "detail",
+                "route": "/engine/ajax/manga_episodes_api.php?id={id}",
+                "streamProof": false
+              }
+            ]
+          },
+          {
+            "proofModelVersion": 6,
+            "searchBase": "https://w16.french-manga.net",
+            "searchRequestSpec": {
+              "headers": {
+                "Accept": "application/json,text/plain,*/*",
+                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                "Referer": "https://w16.french-manga.net/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "searchRoute": "/engine/ajax/manga_episodes_api.php?id={tmdbId}",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-provider-value-correlation",
+            "steps": [
+              {
+                "base": "https://w16.french-manga.net",
+                "requestSpec": {
+                  "headers": {
+                    "Accept": "application/json,text/plain,*/*",
+                    "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                    "Origin": "https://w16.french-manga.net",
+                    "Referer": "https://w16.french-manga.net/",
+                    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                  },
+                  "method": "GET"
+                },
+                "responseKind": "json",
+                "role": "detail",
+                "route": "/engine/ajax/manga_episodes_api.php?id={id}",
+                "streamProof": false
+              }
+            ]
+          },
+          {
+            "proofModelVersion": 6,
+            "searchBase": "https://w16.french-manga.net",
+            "searchRequestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                "Origin": "https://w16.french-manga.net",
+                "Referer": "https://w16.french-manga.net/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "searchRoute": "/search?q={query}",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-provider-value-correlation",
+            "steps": [
+              {
+                "base": "https://w16.french-manga.net",
+                "requestSpec": {
+                  "headers": {
+                    "Accept": "application/json,text/plain,*/*",
+                    "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                    "Origin": "https://w16.french-manga.net",
+                    "Referer": "https://w16.french-manga.net/",
+                    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                  },
+                  "method": "GET"
+                },
+                "responseKind": "json",
+                "role": "detail",
+                "route": "/engine/ajax/manga_episodes_api.php?id={id}",
+                "streamProof": false
+              }
+            ]
+          },
+          {
+            "proofModelVersion": 6,
+            "searchBase": "https://w16.french-manga.net",
+            "searchRequestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                "Origin": "https://w16.french-manga.net",
+                "Referer": "https://w16.french-manga.net/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "searchRoute": "/search?query={query}",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-provider-value-correlation",
+            "steps": [
+              {
+                "base": "https://w16.french-manga.net",
+                "requestSpec": {
+                  "headers": {
+                    "Accept": "application/json,text/plain,*/*",
+                    "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                    "Origin": "https://w16.french-manga.net",
+                    "Referer": "https://w16.french-manga.net/",
+                    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                  },
+                  "method": "GET"
+                },
+                "responseKind": "json",
+                "role": "detail",
+                "route": "/engine/ajax/manga_episodes_api.php?id={id}",
+                "streamProof": false
+              }
+            ]
+          }
+        ],
+        "schemaVersion": 1,
+        "searchRequestPlan": [
+          {
+            "base": "https://w16.french-manga.net",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "body": {
+                "page": "1",
+                "query": "{query}"
+              },
+              "bodyKind": "form",
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Origin": "https://w16.french-manga.net",
+                "Referer": "https://w16.french-manga.net/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "POST"
+            },
+            "responseKind": "html-or-text",
+            "route": "/engine/ajax/search.php",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://w16.french-manga.net",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "application/json,text/plain,*/*",
+                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                "Referer": "https://w16.french-manga.net/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "json",
+            "route": "/engine/ajax/manga_episodes_api.php?id={tmdbId}",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://w16.french-manga.net",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                "Origin": "https://w16.french-manga.net",
+                "Referer": "https://w16.french-manga.net/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/search?q={query}",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://w16.french-manga.net",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                "Origin": "https://w16.french-manga.net",
+                "Referer": "https://w16.french-manga.net/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/search?query={query}",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          }
+        ],
+        "source": "strict-brain-accepted-runtime-program",
+        "terminalRequestPlan": [
+          {
+            "base": "https://w16.french-manga.net",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "body": {
+                "page": "1",
+                "query": "{query}"
+              },
+              "bodyKind": "form",
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Origin": "https://w16.french-manga.net",
+                "Referer": "https://w16.french-manga.net/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "POST"
+            },
+            "requiredBindings": [],
+            "responseKind": "html-or-text",
+            "role": "detail",
+            "route": "/engine/ajax/search.php",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": true
+          },
+          {
+            "base": "https://w16.french-manga.net",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "application/json,text/plain,*/*",
+                "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                "Referer": "https://w16.french-manga.net/",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "requiredBindings": [],
+            "responseKind": "json",
+            "role": "detail",
+            "route": "/engine/ajax/manga_episodes_api.php?id={id}",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": true
+          }
+        ],
+        "types": [
+          "anime"
+        ]
+      },
+      "experimentGeneration": 1,
+      "experimentVariant": 0,
+      "failureClass": "playback_context_gap",
+      "fingerprint": "21e59144185f0e8e1dd6ae87f1ad37c7b401f0072d331b8b52cd4d9e7b6f722d",
+      "playableAfter": 1,
+      "playableBefore": 0,
+      "profile": "adaptive_runtime_recovery",
+      "providerId": "french-manga",
+      "reason": "strict_playable_stream_improvement",
+      "signature": "53dd66ce2b35f19837598729",
+      "statusAfter": "healthy",
+      "statusBefore": "no_streams",
+      "validated": true,
+      "validationAuthority": "strict-deep-playable-improvement"
+    },
+    {
+      "compiledProgram": {
+        "acceptedProgramRevision": 5,
+        "experimentFailureClass": "transport_blocked",
+        "experimentGeneration": 1,
+        "experimentVariant": 0,
+        "learnedRoutes": [
+          "/?s={query}",
+          "/search?q={query}",
+          "/index.php?do=search&subaction=search&story={query}",
+          "/watch/movie/{tmdbId}",
+          "/watch/tv/{tmdbId}/{season}/{episode}",
+          "/{slug}",
+          "/film/{slug}",
+          "/anime/{slug}",
+          "/films/{slug}",
+          "/serie/{slug}",
+          "/series/{slug}",
+          "/movie/{tmdbId}",
+          "/watch/{mediaType}/{tmdbId}",
+          "/{mediaType}/{binding:id}",
+          "/watch/{mediaType}/{binding:id}",
+          "/watch/",
+          "/?tmdbId={binding:id}&type={mediaType}",
+          "/?tmdbId={tmdbId}&type={mediaType}&season={season}&episode={episode}"
+        ],
+        "origins": [
+          "https://primewire.gd"
+        ],
+        "provider": "primewire",
+        "providerValuePlan": [
+          {
+            "proofModelVersion": 6,
+            "searchBase": "https://primewire.gd",
+            "searchRequestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "searchRoute": "/watch/{mediaType}/{tmdbId}",
+            "semanticTypes": [
+              "movie"
+            ],
+            "sourceRole": "brain-accepted-provider-value-correlation",
+            "steps": [
+              {
+                "base": "https://primewire.gd",
+                "requestSpec": {
+                  "headers": {
+                    "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                  },
+                  "method": "GET"
+                },
+                "responseKind": "html-or-text",
+                "role": "detail",
+                "route": "/{mediaType}/{id}",
+                "streamProof": false
+              },
+              {
+                "base": "https://primewire.gd",
+                "requestSpec": {
+                  "headers": {
+                    "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                    "Referer": "https://primewire.gd/",
+                    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                  },
+                  "method": "GET"
+                },
+                "responseKind": "html-or-text",
+                "role": "player",
+                "route": "/watch/{mediaType}/{id}",
+                "streamProof": false
+              },
+              {
+                "base": "https://primewire.gd",
+                "requestSpec": {
+                  "headers": {
+                    "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                    "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                    "Origin": "https://primewire.gd",
+                    "Referer": "https://primewire.gd/",
+                    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                  },
+                  "method": "GET"
+                },
+                "responseKind": "html-or-text",
+                "role": "player",
+                "route": "/watch/{mediaType}/{id}",
+                "streamProof": false
+              },
+              {
+                "base": "https://primewire.gd",
+                "requestSpec": {
+                  "headers": {
+                    "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                  },
+                  "method": "GET"
+                },
+                "responseKind": "html-or-text",
+                "role": "detail",
+                "route": "/?tmdbId={id}&type={mediaType}",
+                "streamProof": false
+              }
+            ]
+          }
+        ],
+        "schemaVersion": 1,
+        "searchRequestPlan": [
+          {
+            "base": "https://primewire.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/watch/{mediaType}/{tmdbId}",
+            "semanticTypes": [
+              "movie"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://primewire.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/?tmdbId={tmdbId}&type={mediaType}&season={season}&episode={episode}",
+            "semanticTypes": [
+              "tv"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          }
+        ],
+        "source": "strict-brain-accepted-runtime-program",
+        "terminalRequestPlan": [],
+        "types": [
+          "movie",
+          "tv"
+        ]
+      },
+      "experimentGeneration": 1,
+      "experimentVariant": 0,
+      "failureClass": "transport_blocked",
+      "fingerprint": "cd3c27700f86e91e20dfb552322f50e560dfb5b279323e3cecd5f64eec3f55df",
+      "playableAfter": 1,
+      "playableBefore": 0,
+      "profile": "adaptive_runtime_recovery",
+      "providerId": "primewire",
+      "reason": "strict_playable_stream_improvement",
+      "signature": "407798151f15452ec1ccd098",
+      "statusAfter": "healthy",
+      "statusBefore": "no_streams",
+      "validated": true,
+      "validationAuthority": "strict-deep-playable-improvement"
+    },
+    {
+      "compiledProgram": {
+        "acceptedProgramRevision": 5,
+        "experimentFailureClass": "transport_blocked",
+        "experimentGeneration": 1,
+        "experimentVariant": 0,
+        "learnedRoutes": [
+          "/recherche?q={query}",
+          "/recherche?query={query}",
+          "/?s={query}",
+          "/search?q={query}",
+          "/index.php?do=search&subaction=search&story={query}",
+          "/watch/movie/{tmdbId}",
+          "/watch/tv/{tmdbId}/{season}/{episode}",
+          "/{slug}",
+          "/film/{slug}",
+          "/anime/{slug}",
+          "/films/{slug}",
+          "/serie/{slug}",
+          "/series/{slug}",
+          "/watch/{mediaType}/{tmdbId}",
+          "/watch/{mediaType}/{binding:id}",
+          "/{mediaType}/{tmdbId}",
+          "/watch/",
+          "/{mediaType}/{binding:id}"
+        ],
+        "origins": [
+          "https://shuttletv.gd"
+        ],
+        "provider": "shuttletv",
+        "providerValuePlan": [
+          {
+            "proofModelVersion": 6,
+            "searchBase": "https://shuttletv.gd",
+            "searchRequestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "searchRoute": "/recherche?q={query}",
+            "semanticTypes": [
+              "movie"
+            ],
+            "sourceRole": "brain-accepted-provider-value-correlation",
+            "steps": [
+              {
+                "base": "https://shuttletv.gd",
+                "requestSpec": {
+                  "headers": {
+                    "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                    "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                    "Origin": "https://shuttletv.gd",
+                    "Referer": "https://shuttletv.gd/",
+                    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                  },
+                  "method": "GET"
+                },
+                "responseKind": "html-or-text",
+                "role": "player",
+                "route": "/watch/{mediaType}/{id}",
+                "streamProof": false
+              }
+            ]
+          },
+          {
+            "proofModelVersion": 6,
+            "searchBase": "https://shuttletv.gd",
+            "searchRequestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "searchRoute": "/recherche?query={query}",
+            "semanticTypes": [
+              "movie"
+            ],
+            "sourceRole": "brain-accepted-provider-value-correlation",
+            "steps": [
+              {
+                "base": "https://shuttletv.gd",
+                "requestSpec": {
+                  "headers": {
+                    "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                    "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                    "Origin": "https://shuttletv.gd",
+                    "Referer": "https://shuttletv.gd/",
+                    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                  },
+                  "method": "GET"
+                },
+                "responseKind": "html-or-text",
+                "role": "player",
+                "route": "/watch/{mediaType}/{id}",
+                "streamProof": false
+              }
+            ]
+          },
+          {
+            "proofModelVersion": 6,
+            "searchBase": "https://shuttletv.gd",
+            "searchRequestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "searchRoute": "/recherche?q={query}",
+            "semanticTypes": [
+              "tv"
+            ],
+            "sourceRole": "brain-accepted-provider-value-correlation",
+            "steps": [
+              {
+                "base": "https://shuttletv.gd",
+                "requestSpec": {
+                  "headers": {
+                    "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                  },
+                  "method": "GET"
+                },
+                "responseKind": "html-or-text",
+                "role": "detail",
+                "route": "/{mediaType}/{id}",
+                "streamProof": false
+              }
+            ]
+          },
+          {
+            "proofModelVersion": 6,
+            "searchBase": "https://shuttletv.gd",
+            "searchRequestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "searchRoute": "/recherche?query={query}",
+            "semanticTypes": [
+              "tv"
+            ],
+            "sourceRole": "brain-accepted-provider-value-correlation",
+            "steps": [
+              {
+                "base": "https://shuttletv.gd",
+                "requestSpec": {
+                  "headers": {
+                    "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+                  },
+                  "method": "GET"
+                },
+                "responseKind": "html-or-text",
+                "role": "detail",
+                "route": "/{mediaType}/{id}",
+                "streamProof": false
+              }
+            ]
+          }
+        ],
+        "schemaVersion": 1,
+        "searchRequestPlan": [
+          {
+            "base": "https://shuttletv.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/recherche?q={query}",
+            "semanticTypes": [
+              "movie"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://shuttletv.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/recherche?query={query}",
+            "semanticTypes": [
+              "movie"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://shuttletv.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/recherche?q={query}",
+            "semanticTypes": [
+              "tv"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://shuttletv.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/recherche?query={query}",
+            "semanticTypes": [
+              "tv"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://shuttletv.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/recherche?q={query}",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          },
+          {
+            "base": "https://shuttletv.gd",
+            "proofModelVersion": 6,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "responseKind": "html-or-text",
+            "route": "/recherche?query={query}",
+            "semanticTypes": [
+              "anime"
+            ],
+            "sourceRole": "brain-accepted-runtime",
+            "streamProof": false
+          }
+        ],
+        "source": "strict-brain-accepted-runtime-program",
+        "terminalRequestPlan": [],
+        "types": [
+          "anime",
+          "movie",
+          "tv"
+        ]
+      },
+      "experimentGeneration": 1,
+      "experimentVariant": 0,
+      "failureClass": "transport_blocked",
+      "fingerprint": "de5c9efd399cf28236b109c163ad8f349e4752be94d7bb1616d99989febccf24",
+      "playableAfter": 3,
+      "playableBefore": 0,
+      "profile": "adaptive_runtime_recovery",
+      "providerId": "shuttletv",
+      "reason": "strict_playable_stream_improvement",
+      "signature": "407798151f15452ec1ccd098",
+      "statusAfter": "healthy",
+      "statusBefore": "no_streams",
+      "validated": true,
+      "validationAuthority": "strict-deep-playable-improvement"
     }
   ],
+  "rejectedEntries": [],
   "role": "validated-positive-program-prior-only",
   "safety": {
     "candidateJavaScriptPersisted": false,

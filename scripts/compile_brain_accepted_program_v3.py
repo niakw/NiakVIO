@@ -189,14 +189,13 @@ def compile_program(program:dict[str,Any],provider:str)->dict[str,Any]:
         'experimentGeneration':max(1,int(o.get('experiment_generation') or 1)),
         'experimentFailureClass':str(o.get('experiment_failure_class') or ''),
     }
-    if source_owned_reader:
-        runtime_options={
+    runtime_options={
             'provider_name':str(o.get('provider_name') or provider).strip() or cid(provider),
             'base_url':base_origin,
             'types':types,
             'source_reader_origins':source_reader_origins,
-            'scripted_request_mining':True,
-            'document_request_mining':True,
+            'scripted_request_mining':bool(o.get('scripted_request_mining')),
+            'document_request_mining':bool(o.get('document_request_mining')),
             'dle_live_search':bool(o.get('dle_live_search')),
             'new_strategy_id':str(o.get('new_strategy_id') or ''),
             'experiment_failure_class':str(o.get('experiment_failure_class') or ''),
@@ -220,8 +219,12 @@ def compile_program(program:dict[str,Any],provider:str)->dict[str,Any]:
             'blocked_hosts':[str(v) for v in (o.get('blocked_hosts') or [])][:64],
             'blocked_path_patterns':[str(v) for v in (o.get('blocked_path_patterns') or [])][:64],
             'max_reader_attempts':max(1,min(int(o.get('max_reader_attempts') or 18),24)),
-            'max_reader_route_visits':max(4,min(int(o.get('max_reader_route_visits') or 12),24)),
-        }
+        'max_reader_route_visits':max(4,min(int(o.get('max_reader_route_visits') or 12),24)),
+        'transition_prefixes':[str(x) for x in (o.get('transition_prefixes') or []) if str(x).strip()][:24],
+        'request_recipes':copy.deepcopy([x for x in (o.get('request_recipes') or []) if isinstance(x,dict)][:32]),
+        'contract_probes':copy.deepcopy([x for x in (o.get('contract_probes') or []) if isinstance(x,dict)][:6]),
+    }
+    if source_owned_reader:
         compiled['sourceOwnedNamedReader']={
             'schemaVersion':1,
             'scriptedRequestMining':True,
@@ -231,6 +234,16 @@ def compile_program(program:dict[str,Any],provider:str)->dict[str,Any]:
             'runtimeOptions':runtime_options,
         }
         compiled['origins']=list(dict.fromkeys([*compiled['origins'],*source_reader_origins]))[:24]
+    else:
+        raw_search=[str(x).strip() for x in o.get('search_paths') or [] if str(x).strip()]
+        raw_direct=[str(x).strip() for x in o.get('direct_paths') or [] if str(x).strip() and '{binding:' not in str(x) and str(x).strip() not in {'/','/watch/'} and not str(x).strip().startswith('/?')]
+        runtime_options['search_paths']=list(dict.fromkeys(raw_search))[:32]
+        runtime_options['direct_paths']=list(dict.fromkeys(raw_direct))[:32]
+        compiled['acceptedProgramRuntime']={
+            'schemaVersion':1,
+            'runtimeProfile':str(program.get('profile') or ''),
+            'runtimeOptions':runtime_options,
+        }
     return compiled
 
 def find_accepted_program(report:dict[str,Any],provider:str)->dict[str,Any]:
@@ -279,8 +292,16 @@ def apply_compiled(overrides:dict[str,Any],compiled:dict[str,Any])->dict[str,Any
     else:
         patch.pop('provider_value_plan',None)
     source_reader=compiled.get('sourceOwnedNamedReader')
+    accepted_runtime=compiled.get('acceptedProgramRuntime')
+    lego_script=''
+    runtime_options={}
     if isinstance(source_reader,dict) and source_reader.get('scriptedRequestMining') is True:
         lego_script='scripts/provider_patches/source_owned_named_reader_runtime_v1.py'
+        runtime_options=source_reader.get('runtimeOptions') if isinstance(source_reader.get('runtimeOptions'),dict) else {}
+    elif isinstance(accepted_runtime,dict) and isinstance(accepted_runtime.get('runtimeOptions'),dict):
+        lego_script='scripts/provider_patches/accepted_program_runtime_v1.py'
+        runtime_options=accepted_runtime.get('runtimeOptions') or {}
+    if lego_script:
         scripts=[str(x) for x in patch.get('provider_lego_scripts') or [] if str(x).strip()]
         if lego_script not in scripts:
             scripts.append(lego_script)
@@ -288,7 +309,6 @@ def apply_compiled(overrides:dict[str,Any],compiled:dict[str,Any])->dict[str,Any
         options=patch.get('provider_lego_options')
         if not isinstance(options,dict):
             options={}
-        runtime_options=source_reader.get('runtimeOptions') if isinstance(source_reader.get('runtimeOptions'),dict) else {}
         lego_options=copy.deepcopy(runtime_options)
         lego_options['provider']=provider
         options[lego_script]=lego_options

@@ -1641,7 +1641,7 @@
       "routeTemplates": [
         "/index.php?do=search&subaction=search&story={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "4khdhub": {
@@ -1695,7 +1695,7 @@
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
-      "hasSearchRequestPlan": false,
+      "hasSearchRequestPlan": true,
       "mediaTypes": [
         "anime",
         "movie",
@@ -1703,26 +1703,142 @@
       ],
       "officialHost": "67movies.gd",
       "operational": false,
-      "peerRequestRecipes": [],
+      "peerRequestRecipes": [
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search?q={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "json",
+          "role": "search",
+          "route": "/api/search?q={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        }
+      ],
       "peerRouteTemplates": [
+        "/?s={query}",
+        "/search?q={query}",
+        "/api/search?q={query}",
+        "/index.php?do=search&subaction=search&story={query}",
+        "/embed/movie/{tmdbId}",
         "/watch/movie/{tmdbId}",
         "/watch/tv/{tmdbId}/{season}/{episode}",
-        "/?s={query}"
+        "/{slug}",
+        "/film/{slug}",
+        "/anime/{slug}",
+        "/films/{slug}",
+        "/serie/{slug}",
+        "/series/{slug}",
+        "/watch/{mediaType}/{tmdbId}",
+        "/watch/{mediaType}/{binding:id}",
+        "/{mediaType}/{tmdbId}",
+        "/embed/wa805bkcrb02",
+        "/embed/ihd7l819etlv"
       ],
       "providerLegoScripts": [],
-      "recipeMethods": [],
-      "recipeResponses": [],
-      "recipeRoles": [],
-      "requestRecipes": [],
+      "recipeMethods": [
+        "GET"
+      ],
+      "recipeResponses": [
+        "html-or-text",
+        "json"
+      ],
+      "recipeRoles": [
+        "search"
+      ],
+      "requestRecipes": [
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://67movies.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search?q={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://67movies.gd",
+          "response": "json",
+          "role": "search",
+          "route": "/api/search?q={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        }
+      ],
       "routeFamilies": [
+        "detail",
         "episode",
+        "other",
         "player",
         "search"
       ],
       "routeTemplates": [
+        "/?s={query}",
+        "/search?q={query}",
+        "/api/search?q={query}",
+        "/index.php?do=search&subaction=search&story={query}",
+        "/embed/movie/{tmdbId}",
         "/watch/movie/{tmdbId}",
         "/watch/tv/{tmdbId}/{season}/{episode}",
-        "/?s={query}"
+        "/{slug}",
+        "/film/{slug}",
+        "/anime/{slug}",
+        "/films/{slug}",
+        "/serie/{slug}",
+        "/series/{slug}",
+        "/watch/{mediaType}/{tmdbId}",
+        "/watch/{mediaType}/{binding:id}",
+        "/{mediaType}/{tmdbId}",
+        "/watch/",
+        "/embed/wa805bkcrb02",
+        "/embed/ihd7l819etlv"
       ],
       "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
@@ -1973,7 +2089,7 @@
         "/?s={query}",
         "/?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "anikototv": {
@@ -2352,7 +2468,7 @@
       "routeTemplates": [
         "/animes?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "animekai": {
@@ -2674,7 +2790,7 @@
         "/?s={query}",
         "/search?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "animesalt": {
@@ -3546,7 +3662,7 @@
         "/movie/{tmdbId}",
         "/tv/{tmdbId}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "asiaflix": {
@@ -5204,7 +5320,7 @@
     "film-a-revoir": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=chain_reached"
+        "movie=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -5229,7 +5345,7 @@
       "routeTemplates": [
         "/search?q={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "ROUTE PROVEN",
       "strategy": "mixed_embed_resolver"
     },
     "flemmix": {
@@ -5519,7 +5635,7 @@
         "/?s={query}",
         "/recherche?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "frembed": {
@@ -5598,14 +5714,85 @@
         "anime=lookup_only"
       ],
       "hasApiRecipe": true,
-      "hasProviderValuePlan": false,
-      "hasSearchRequestPlan": false,
+      "hasProviderValuePlan": true,
+      "hasSearchRequestPlan": true,
       "mediaTypes": [
         "anime"
       ],
       "officialHost": "w16.french-manga.net",
       "operational": false,
       "peerRequestRecipes": [
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "json",
+          "role": "search",
+          "route": "/engine/ajax/manga_episodes_api.php?id={tmdbId}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search?q={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search?query={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "json",
+          "role": "detail",
+          "route": "/engine/ajax/manga_episodes_api.php?id={id}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
         {
           "body": {},
           "bodyKind": "none",
@@ -5628,7 +5815,17 @@
         "/?s={query}",
         "/{slug}",
         "/engine/ajax/manga_episodes_api.php?id={id}",
-        "/api/v2/themoviedb?id={tmdbId}"
+        "/api/v2/themoviedb?id={tmdbId}",
+        "/search?q={query}",
+        "/search?query={query}",
+        "/index.php?do=search&subaction=search&story={query}",
+        "/engine/ajax/manga_episodes_api.php?id={binding:id}",
+        "/engine/ajax/manga_episodes_api.php?id={tmdbId}",
+        "/film/{slug}",
+        "/anime/{slug}",
+        "/films/{slug}",
+        "/serie/{slug}",
+        "/series/{slug}"
       ],
       "providerLegoScripts": [
         "french_manga_dle_runtime_v1.py"
@@ -5647,6 +5844,104 @@
         "search"
       ],
       "requestRecipes": [
+        {
+          "body": {
+            "page": "1",
+            "query": "{query}"
+          },
+          "bodyKind": "form",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "content-type",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "POST",
+          "origin": "https://w16.french-manga.net",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/engine/ajax/search.php",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://w16.french-manga.net",
+          "response": "json",
+          "role": "search",
+          "route": "/engine/ajax/manga_episodes_api.php?id={tmdbId}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://w16.french-manga.net",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search?q={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://w16.french-manga.net",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/search?query={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://w16.french-manga.net",
+          "response": "json",
+          "role": "detail",
+          "route": "/engine/ajax/manga_episodes_api.php?id={id}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
         {
           "body": {
             "page": "1",
@@ -5797,7 +6092,17 @@
         "/engine/ajax/search.php",
         "/engine/ajax/manga_episodes_api.php?id={id}",
         "/api/v2/themoviedb?id={tmdbId}",
-        "/meta/series/tt12343534.json"
+        "/meta/series/tt12343534.json",
+        "/search?q={query}",
+        "/search?query={query}",
+        "/index.php?do=search&subaction=search&story={query}",
+        "/engine/ajax/manga_episodes_api.php?id={binding:id}",
+        "/engine/ajax/manga_episodes_api.php?id={tmdbId}",
+        "/film/{slug}",
+        "/anime/{slug}",
+        "/films/{slug}",
+        "/serie/{slug}",
+        "/series/{slug}"
       ],
       "status": "CANDIDATE OK",
       "strategy": "mixed_embed_resolver"
@@ -6242,7 +6547,7 @@
         "/voir-anime/{slug}",
         "/voir-anime/{slug}/episode/{episode}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "hexa": {
@@ -6592,7 +6897,7 @@
         "/?s={query}",
         "/?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "html_scraper"
     },
     "ilmiv": {
@@ -9827,7 +10132,7 @@
         "/api/search?query={query}",
         "/api/search-with-title?query={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS/ENV BLOCKED",
       "strategy": "html_scraper"
     },
     "rivestream-ru": {
@@ -9874,7 +10179,7 @@
         "/api/search?query={query}",
         "/api/search-with-title?query={query}"
       ],
-      "status": "PROVIDER NETWORK BLOCKED",
+      "status": "NO PROOF",
       "strategy": "html_scraper"
     },
     "sadisflix": {
@@ -10069,7 +10374,7 @@
       "routeTemplates": [
         "/search?keyword={query}"
       ],
-      "status": "HARNESS/ENV BLOCKED",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "shuttletv": {
@@ -10080,8 +10385,8 @@
         "tv=chain_reached"
       ],
       "hasApiRecipe": false,
-      "hasProviderValuePlan": false,
-      "hasSearchRequestPlan": false,
+      "hasProviderValuePlan": true,
+      "hasSearchRequestPlan": true,
       "mediaTypes": [
         "anime",
         "movie",
@@ -10089,28 +10394,321 @@
       ],
       "officialHost": "shuttletv.gd",
       "operational": false,
-      "peerRequestRecipes": [],
+      "peerRequestRecipes": [
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche?q={query}",
+          "semanticType": "movie",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche?query={query}",
+          "semanticType": "movie",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche?q={query}",
+          "semanticType": "tv",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche?query={query}",
+          "semanticType": "tv",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche?q={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche?query={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "player",
+          "route": "/watch/{mediaType}/{id}",
+          "semanticType": "movie",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/{mediaType}/{id}",
+          "semanticType": "tv",
+          "streamProof": false
+        }
+      ],
       "peerRouteTemplates": [
         "/recherche?q={query}",
         "/recherche?query={query}",
+        "/?s={query}",
+        "/search?q={query}",
+        "/index.php?do=search&subaction=search&story={query}",
         "/watch/movie/{tmdbId}",
-        "/watch/tv/{tmdbId}/{season}/{episode}"
+        "/watch/tv/{tmdbId}/{season}/{episode}",
+        "/{slug}",
+        "/film/{slug}",
+        "/anime/{slug}",
+        "/films/{slug}",
+        "/serie/{slug}",
+        "/series/{slug}",
+        "/watch/{mediaType}/{tmdbId}",
+        "/watch/{mediaType}/{binding:id}",
+        "/{mediaType}/{tmdbId}",
+        "/{mediaType}/{binding:id}"
       ],
       "providerLegoScripts": [],
-      "recipeMethods": [],
-      "recipeResponses": [],
-      "recipeRoles": [],
-      "requestRecipes": [],
+      "recipeMethods": [
+        "GET"
+      ],
+      "recipeResponses": [
+        "html-or-text"
+      ],
+      "recipeRoles": [
+        "detail",
+        "player",
+        "search"
+      ],
+      "requestRecipes": [
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://shuttletv.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche?q={query}",
+          "semanticType": "movie",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://shuttletv.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche?query={query}",
+          "semanticType": "movie",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://shuttletv.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche?q={query}",
+          "semanticType": "tv",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://shuttletv.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche?query={query}",
+          "semanticType": "tv",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://shuttletv.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche?q={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://shuttletv.gd",
+          "response": "html-or-text",
+          "role": "search",
+          "route": "/recherche?query={query}",
+          "semanticType": "anime",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "accept-language",
+            "origin",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://shuttletv.gd",
+          "response": "html-or-text",
+          "role": "player",
+          "route": "/watch/{mediaType}/{id}",
+          "semanticType": "movie",
+          "streamProof": false
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept",
+            "user-agent"
+          ],
+          "method": "GET",
+          "origin": "https://shuttletv.gd",
+          "response": "html-or-text",
+          "role": "detail",
+          "route": "/{mediaType}/{id}",
+          "semanticType": "tv",
+          "streamProof": false
+        }
+      ],
       "routeFamilies": [
+        "detail",
         "episode",
+        "other",
         "player",
         "search"
       ],
       "routeTemplates": [
         "/recherche?q={query}",
         "/recherche?query={query}",
+        "/?s={query}",
+        "/search?q={query}",
+        "/index.php?do=search&subaction=search&story={query}",
         "/watch/movie/{tmdbId}",
-        "/watch/tv/{tmdbId}/{season}/{episode}"
+        "/watch/tv/{tmdbId}/{season}/{episode}",
+        "/{slug}",
+        "/film/{slug}",
+        "/anime/{slug}",
+        "/films/{slug}",
+        "/serie/{slug}",
+        "/series/{slug}",
+        "/watch/{mediaType}/{tmdbId}",
+        "/watch/{mediaType}/{binding:id}",
+        "/{mediaType}/{tmdbId}",
+        "/watch/",
+        "/{mediaType}/{binding:id}"
       ],
       "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
@@ -11543,7 +12141,7 @@
       "routeTemplates": [
         "/recherche?q={query}"
       ],
-      "status": "HARNESS MISMATCH",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "vostfree": {
@@ -11622,9 +12220,9 @@
     "vuflix": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none",
-        "movie=none",
-        "tv=lookup_only"
+        "anime=chain_reached",
+        "movie=chain_reached",
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -11653,7 +12251,7 @@
         "/search?q={query}",
         "/search?keyword={query}"
       ],
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "watch-cartoon-online": {
@@ -11688,7 +12286,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "watchott": {
@@ -11759,7 +12357,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "webflix": {
@@ -12539,7 +13137,7 @@
     "youtitou": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -12660,8 +13258,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "50567092516",
-  "sourceSha": "fcce4e5799364a0a35f99996ae681b7113d5e78b",
+  "sourceRunId": "50598963281",
+  "sourceSha": "1701b7d79947c3c30f9b9d74c40722e4ca8384ef",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12685,12 +13283,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "other",
+          "role": "search",
           "supportRatio": 0.3333
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "other",
           "supportRatio": 0.3333
         }
       ]
@@ -12705,12 +13303,12 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "detail",
+          "role": "search",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "detail",
           "supportRatio": 1.0
         }
       ]
@@ -12738,12 +13336,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "other",
+          "role": "api",
           "supportRatio": 0.25
         },
         {
           "providerSupport": 1,
-          "role": "api",
+          "role": "other",
           "supportRatio": 0.25
         },
         {
@@ -12841,22 +13439,22 @@
         },
         {
           "providerSupport": 4,
-          "role": "detail",
-          "supportRatio": 0.3077
-        },
-        {
-          "providerSupport": 4,
           "role": "player",
           "supportRatio": 0.3077
         },
         {
-          "providerSupport": 2,
-          "role": "other",
-          "supportRatio": 0.1538
+          "providerSupport": 4,
+          "role": "detail",
+          "supportRatio": 0.3077
         },
         {
           "providerSupport": 2,
           "role": "api",
+          "supportRatio": 0.1538
+        },
+        {
+          "providerSupport": 2,
+          "role": "other",
           "supportRatio": 0.1538
         }
       ]
@@ -12871,7 +13469,7 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "episode",
           "supportRatio": 1.0
         },
         {
@@ -12881,7 +13479,7 @@
         },
         {
           "providerSupport": 1,
-          "role": "episode",
+          "role": "search",
           "supportRatio": 1.0
         }
       ]
