@@ -59,6 +59,7 @@ with tempfile.TemporaryDirectory(prefix="niakvio-disabled-current-census-") as t
         },
     }
     hubs = {"providers": {"demo": {
+        "hub": "https://demo.example/hub",
         "direct": "https://demo.example/",
         "manifest_status": "Désactivé",
         "activation_eligible": False,
@@ -141,6 +142,7 @@ with tempfile.TemporaryDirectory(prefix="niakvio-disabled-current-census-") as t
     assert proof["verifiedLanes"] == ["movie", "tv"]
     assert proof["repairRequired"] is False
     assert proof["routeAuthorityVerified"] is True
+    assert proof["hubUrl"] == "https://demo.example/hub"
 
     applied = mod.apply_proofs(root, [proof])
     assert applied["applied"] == ["demo"]
@@ -160,6 +162,16 @@ with tempfile.TemporaryDirectory(prefix="niakvio-disabled-current-census-") as t
     # Restore disabled control-plane files for negative cases.
     write(root / "manifest.json", manifest)
     write(root / "provider-overrides.json", overrides)
+    write(root / "provider-hubs.json", hubs)
+
+    # The apply path must refuse a hub-free registry even with a prior proof.
+    write(root / "provider-hubs.json", {"providers": {"demo": {"direct": "https://demo.example/"}}})
+    try:
+        mod.apply_proofs(root, [proof])
+    except RuntimeError as exc:
+        assert "no provider hub" in str(exc)
+    else:
+        raise AssertionError("current-census reactivation without a hub was accepted")
     write(root / "provider-hubs.json", hubs)
 
     raw["rows"][1]["status"] = "wrong_content"

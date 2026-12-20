@@ -11,6 +11,7 @@ MAX_COHORTS="${MAX_COHORTS:-8}"
 MAX_FAMILY_PROVIDERS="${MAX_FAMILY_PROVIDERS:-8}"
 LEARNING_SELECTION="${LEARNING_SELECTION:-}"
 ISOLATE_UNVERIFIED="${ISOLATE_UNVERIFIED:-false}"
+EXCLUDE_CSV="${EXCLUDE_CSV:-}"
 
 cohort_filters=()
 family_deferred=0
@@ -56,6 +57,9 @@ family_deferred=0
   elif [ "$ISOLATE_UNVERIFIED" != "false" ]; then
     echo "invalid ISOLATE_UNVERIFIED control" >&2
     exit 2
+  fi
+  if [ -n "$EXCLUDE_CSV" ]; then
+    planner_args+=(--exclude "$EXCLUDE_CSV")
   fi
   "${planner_args[@]}"
   readarray -t cohort_filters < <(jq -r '.cohorts[]?.providerFilter // empty' "$family_plan")

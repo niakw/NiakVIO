@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-20T17:30:00Z",
+  "method": "Direct HTTP marker probe and provider playback-runtime inspection",
+  "policy": "Diagnostic blocker routing only; not playback, identity or publication proof.",
+  "providers": {
+    "dulourd": {
+      "blockerClass": "cloudflare-challenge",
+      "observedAt": "2026-12-20",
+      "source": "direct-http-marker-probe",
+      "probeUrl": "https://www.dulourd.hair/",
+      "evidence": [
+        "HTTP 403 with Just a moment, challenge-platform and cloudflare challenge markup"
+      ]
+    },
+    "animeonsen": {
+      "blockerClass": "cloudflare-challenge",
+      "observedAt": "2026-12-20",
+      "source": "direct-http-marker-probe",
+      "probeUrl": "https://www.animeonsen.xyz/",
+      "evidence": [
+        "HTTP 403 with Just a moment, challenge-platform and cloudflare challenge markup"
+      ]
+    },
+    "1jour1film0626": {
+      "blockerClass": "cloudflare-challenge",
+      "observedAt": "2026-12-20",
+      "source": "direct-http-marker-probe",
+      "probeUrl": "https://1jour1film1226.cfd/",
+      "evidence": [
+        "Redirects to 1jour1film1226b.shop then HTTP 403 with Just a moment, challenge-platform and cloudflare challenge markup"
+      ]
+    },
+    "flixer": {
+      "blockerClass": "client-js-wasm",
+      "observedAt": "2026-12-20",
+      "source": "playback-runtime-inspection",
+      "probeUrl": "https://flixer.gd/",
+      "evidence": [
+        "Root HTTP 200; playback API requires protected client modules and WASM, while the TMDB metadata endpoint alone is reachable"
+      ]
+    },
+    "hexa": {
+      "blockerClass": "client-js-wasm",
+      "observedAt": "2026-12-20",
+      "source": "playback-runtime-inspection",
+      "probeUrl": "https://hexa.su/",
+      "evidence": [
+        "Same protected client/WASM playback mechanism as Flixer through theemoviedb.hexa.su"
+      ]
+    },
+    "watchott": {
+      "blockerClass": "site-antibot-protocol",
+      "observedAt": "2026-12-20",
+      "source": "playback-runtime-inspection",
+      "probeUrl": "https://watchott.org/",
+      "evidence": [
+        "Redirects to cinesuper.lol; search/details/season APIs answer, but the cinesrc.st embed requires /api/c/bootstrap, /api/c/issue and WASM donut.js before playback"
+      ]
+    },
+    "moviebite": {
+      "blockerClass": "site-antibot-protocol",
+      "observedAt": "2026-12-20",
+      "source": "playback-runtime-inspection",
+      "probeUrl": "https://moviebite.org/",
+      "evidence": [
+        "Root HTTP 200 serves a SHA-256 proof-of-work JavaScript challenge before catalogue content"
+      ]
+    },
+    "movish": {
+      "blockerClass": "site-antibot-protocol",
+      "observedAt": "2026-12-20",
+      "source": "playback-runtime-inspection",
+      "probeUrl": "https://movish.to/",
+      "evidence": [
+        "Catalogue page answers, but the HLS AES-128 key request returns HTTP 403 proof required"
+      ]
+    },
+    "emnexmovies": {
+      "blockerClass": "upstream-network",
+      "observedAt": "2026-12-20",
+      "source": "direct-http-marker-probe",
+      "probeUrl": "https://emnexmovies.tech/",
+      "evidence": [
+"Domain/connection failure during observation; provider upstream did not answer"
+      ]
+    }
+  }
+}

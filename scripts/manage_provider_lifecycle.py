@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import re
 import shutil
 from datetime import date, datetime, timedelta, timezone
@@ -543,6 +544,16 @@ def apply_lifecycle(root: Path = ROOT, *, day: date, apply: bool = False) -> dic
 
         if enabled:
             if record is not None or str(row.get("filename") or "").startswith("provider-disabled/"):
+                # A disabled-provider reactivation requires a declared hub.
+                # Checking the canonical registry here closes every lifecycle path,
+                # including manual manifest edits and rollback helpers.
+                scripts_dir = root / "scripts"
+                if str(scripts_dir) not in sys.path:
+                    sys.path.insert(0, str(scripts_dir))
+                from provider_hub_gate import require_provider_hub
+                hub_doc = load_json(root / "provider-hubs.json")
+                hub_map = hub_doc.get("providers") if isinstance(hub_doc, dict) else {}
+                require_provider_hub(hub_map if isinstance(hub_map, dict) else {}, pid)
                 relocate_family(pid, DISABLED_DIR, ACTIVE_DIR, apply=apply)
                 relocate_bases(pid, DISABLED_BASE_DIR, ACTIVE_BASE_DIR, apply=apply)
                 asset = current_asset(row)

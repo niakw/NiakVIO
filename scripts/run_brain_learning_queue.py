@@ -52,6 +52,11 @@ from brain_repair_runtime import (
     strategy_successor_handoff_authorized,
 )
 from restore_fast_player_frontier import restore_exact_fast_player_parent
+from cloudflare_runtime_clearance import (
+    acquire_cloudflare_clearance,
+    write_clearance_file as write_cloudflare_clearance_file,
+)
+from provider_blocker_taxonomy import blocker_provider_ids
 from brain_source_family_state import (
     RESOLVER_CONTRACT,
     RESOLVER_FAILURE_CLASS,
@@ -65,6 +70,22 @@ PLAYER_REQUEST_CONTRACT_FAILURE = "media_extraction_gap"
 SESSION_BOOTSTRAP_FOLLOWUP_PROFILE = "provider_session_bootstrap_replay_v1"
 PLAYER_RESPONSE_FOLLOWUP_PROFILE = "media_response_shape_inference_v1"
 PLAYER_RESPONSE_FOLLOWUP_FAILURE = "media_extraction_gap"
+_CLOUDFLARE_CLEARANCE_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+
+
+def learning_cloudflare_clearance(provider_id: str) -> dict[str, Any]:
+    """Return a bounded cleared browser session for a classified provider."""
+    key = norm(provider_id)
+    if not key:
+        return {"status": "not-needed"}
+    now = time.monotonic()
+    cached = _CLOUDFLARE_CLEARANCE_CACHE.get(key)
+    if cached and now - cached[0] < 600:
+        return copy.deepcopy(cached[1])
+    clearance = acquire_cloudflare_clearance(provider_id)
+    if clearance.get("status") == "cleared":
+        _CLOUDFLARE_CLEARANCE_CACHE[key] = (now, copy.deepcopy(clearance))
+    return clearance
 
 class BudgetExhausted(RuntimeError):
     """The bounded Learning work window ended; persist state and resume later."""
@@ -2479,9 +2500,14 @@ def current_repair_priority(
     raw_census_repair = census.get("repairQueue") if isinstance(census, dict) else None
     census_authoritative = isinstance(raw_census_repair, list)
     if census_authoritative:
+        prioritized = unique([
+            *(raw_census_repair or []),
+            *(census.get("brainQueue") or []),
+            *blocker_provider_ids(census),
+        ])
         census_repair = [
             provider_id
-            for provider_id in unique(raw_census_repair or [])
+            for provider_id in prioritized
             if provider_id in info_by_id and provider_id in staged_candidates
         ]
         current = set(census_repair)
@@ -2550,6 +2576,21 @@ def brain_owned_current_repair_providers(
     current_repair = {
         norm(value) for value in census.get("repairQueue") or [] if norm(value)
     }
+    current_repair.update(norm(value) for value in blocker_provider_ids(census))
+    if isinstance(census.get("brainQueue"), list) and census.get("brainQueue"):
+        # All active unresolved census rows belong to Brain Learning when the
+        # causal execution plan routes them there. The repairQueue alone is
+        # only a symptom subset and would leave NO PROOF/CHAIN REACHED work out.
+        current_repair.update(norm(value) for value in census.get("brainQueue") or [])
+    disabled = {
+        norm(value) for value in census.get("lifecycleDisabledQueue") or [] if norm(value)
+    }
+    for row in census.get("providers") or []:
+        if isinstance(row, dict) and str(row.get("status") or "").strip().upper() == "DISABLED":
+            provider = norm(row.get("provider"))
+            if provider:
+                disabled.add(provider)
+    current_repair -= disabled
     owned: list[str] = []
     for row in plan.get("executions") or []:
         if not isinstance(row, dict):
@@ -3206,6 +3247,9 @@ def run_lab(
         "max_distinct_hosts": 12,
         "max_redirects": 4,
     }
+    clearance = learning_cloudflare_clearance(provider_id)
+    if clearance.get("status") == "cleared":
+        config["cloudflareClearance"] = clearance
     response = session.request({"action": "run", "config": config}, deadline=deadline)
     payload = response.get("report") if isinstance(response.get("report"), dict) else {"providers": []}
     write_json(report_path, payload)
@@ -3303,9 +3347,14 @@ def repair_attempt(
     preferred_failure_class: str = "",
     causal_failure_class: str = "",
     require_published_parent_parity: bool = False,
+    cloudflare_clearance: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     env = os.environ.copy()
     env["NUVIO_BRAIN_TARGET_PROVIDER"] = provider_id
+    clearance_file: Path | None = None
+    if isinstance(cloudflare_clearance, dict) and cloudflare_clearance.get("status") == "cleared":
+        clearance_file = write_cloudflare_clearance_file({provider_id: cloudflare_clearance})
+        env["NUVIO_CLOUDFLARE_CLEARANCE_FILE"] = str(clearance_file)
     preferred = learning_preferred_env(preferred_profile, preferred_failure_class)
     handoff_cli = learning_handoff_cli(
         preferred_profile, preferred_failure_class, causal_failure_class,
@@ -3361,12 +3410,19 @@ def repair_attempt(
     history_baseline_path = output / "repair-history-baseline.json"
     write_json(history_baseline_path, baseline_counts)
 
-    completed = run([
-        sys.executable, str(SCRIPTS / "run_brain_learning_sandbox.py"),
-        "--stage", str(stage), "--registry", str(registry_path),
-        "--output", str(output), "--max-rounds", "0",
-        *handoff_cli,
-    ], env=env, deadline=deadline, allow_fail=True)
+    try:
+        completed = run([
+            sys.executable, str(SCRIPTS / "run_brain_learning_sandbox.py"),
+            "--stage", str(stage), "--registry", str(registry_path),
+            "--output", str(output), "--max-rounds", "0",
+            *handoff_cli,
+        ], env=env, deadline=deadline, allow_fail=True)
+    finally:
+        if clearance_file is not None:
+            try:
+                clearance_file.unlink(missing_ok=True)
+            except OSError:
+                pass
     health_path = output / "health-results.json"
     repair_path = output / "repair-report.json"
     report = load_json(repair_path, {})
@@ -4132,6 +4188,20 @@ def main() -> int:
                     fair_handoff,
                 )
     
+            provider_cloudflare_clearance = (
+                learning_cloudflare_clearance(provider_id)
+                if time.time() < provider_deadline
+                else {"status": "not-needed"}
+            )
+            if provider_cloudflare_clearance.get("status") not in {"", "not-needed"}:
+                print(
+                    "FIELD_BRAIN_CLOUDFLARE_BYPASS "
+                    f"provider={provider_id} status={provider_cloudflare_clearance.get('status')} "
+                    f"cookies={len(provider_cloudflare_clearance.get('cookies') or [])} "
+                    f"via={provider_cloudflare_clearance.get('via') or 'none'} "
+                    "proof_authority=false publication=false",
+                    flush=True,
+                )
             provider_attempts: list[dict[str, Any]] = []
             seen_experiment_identities: set[tuple[str, ...]] = set()
             seen_no_executable_mechanisms: set[tuple[str, ...]] = set()
@@ -4540,6 +4610,7 @@ def main() -> int:
                             str(info.get("status") or "").strip().casefold() == "healthy"
                             or int(info.get("published_streams_playable") or 0) > 0
                         ),
+                        cloudflare_clearance=provider_cloudflare_clearance,
                     )
                     parent_contradiction = repair_parent_baseline_contradiction(info, repair)
                     if parent_contradiction is not None:

@@ -14,6 +14,13 @@ from pathlib import Path
 from typing import Any
 
 from census_media_observation_history import retain_media_observation
+from provider_blocker_taxonomy import (
+    ACTIONABLE_BLOCKER_CLASSES,
+    BLOCKER_CLASSES,
+    apply_to_row,
+    blocker_counts,
+    blocker_queues,
+)
 
 GOOD = "playable_verified"
 
@@ -956,6 +963,7 @@ def build_status_rows(
     media_history: dict[str, Any] | None = None,
     observation_run_id: str = "",
     observation_sha: str = "",
+    blocker_evidence: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     history = history or {}
     baseline = baseline or {}
@@ -1094,6 +1102,11 @@ def build_status_rows(
             previous_run_id=str(baseline.get("runId") or ""),
             previous_sha=str(baseline.get("triggerSha") or ""),
         )
+        apply_to_row(
+            out[-1],
+            waf_evidence=waf_browser_evidence,
+            blocker_evidence=blocker_evidence,
+        )
         out[-1]["mediaResponseTier"] = media_response_tier(out[-1])
 
     # Retain prior rows only for identities still in the exact current
@@ -1180,6 +1193,11 @@ def build_status_rows(
             previous_run_id=str(baseline.get("runId") or ""),
             previous_sha=str(baseline.get("triggerSha") or ""),
         )
+        apply_to_row(
+            carried,
+            waf_evidence=waf_browser_evidence,
+            blocker_evidence=blocker_evidence,
+        )
         carried["mediaResponseTier"] = media_response_tier(carried)
         out.append(carried)
     return out
@@ -1252,6 +1270,7 @@ def render(
     current_catalogue_ids: set[str] | None = None,
     enabled_manifest_ids: set[str] | None = None,
     media_history: dict[str, Any] | None = None,
+    blocker_evidence: dict[str, Any] | None = None,
 ) -> str:
     rows = build_status_rows(
         report,
@@ -1265,8 +1284,17 @@ def render(
         media_history,
         str(run_id),
         str(sha),
+        blocker_evidence,
     )
     states = Counter(row["status"] for row in rows)
+    blockers = blocker_counts(rows)
+    blocked_queues = blocker_queues(rows)
+    blocker_summary = " · ".join(
+        f"{BLOCKER_CLASSES[key]['emoji']} {count} {BLOCKER_CLASSES[key]['label']}"
+        for key, count in blockers.items()
+        if key != "none" and count
+    )
+    blocker_queue_total = sum(len(values) for values in blocked_queues.values())
     media_summary = media_evidence_summary(rows, enabled_manifest_ids)
     symptomatic = sorted(row["provider"] for row in rows if row.get("brainCheckRequired") is True)
     repair_queue = sorted(row["provider"] for row in rows if row.get("repairEligible") is True)
@@ -1332,7 +1360,8 @@ def render(
         f"Latest provider census state: **{summary}** across **{len(rows)} providers**.",
         f"Evidence: run {run_id or 'local'} · SHA {short_sha} · scope **{scope}**.",
         *([attempt_notice] if (attempt_notice := repair_attempt_notice(historical_repair_attempt(baseline), str(run_id))) else []),
-        f"Symptomatic providers: **{len(symptomatic)}** · automated repair queue: **{len(repair_queue)}** · lifecycle disabled: **{len(lifecycle_disabled_queue)}** · authority rediscovery: **{len(authority_rediscovery_queue)}** · harness mismatch: **{len(harness_mismatch_queue)}** · environment blocked: **{len(environment_blocked_queue)}**.",
+        f"Symptomatic providers: **{len(symptomatic)}** · automated repair queue: **{len(repair_queue)}** · lifecycle disabled: **{len(lifecycle_disabled_queue)}** · authority rediscovery: **{len(authority_rediscovery_queue)}** · harness mismatch: **{len(harness_mismatch_queue)}** · environment blocked: **{len(environment_blocked_queue)}** · classified blockers: **{sum(count for key, count in blockers.items() if key != 'none')}** · Brain blocker queues: **{blocker_queue_total}**.",
+        f"Blocking layers (routing only, not playback proof): **{blocker_summary or 'none classified'}**.",
         (
             f"Production manifest-enabled providers with last-recorded media: "
             f"**{media_summary['mediaPositiveCount']}** "
@@ -1366,14 +1395,28 @@ def render(
         lines.append(f"- {emoji} **{state}** — {meaning}.")
     lines.extend([
         "",
+        "## Blocking layers",
+        "",
+        "A classified blocker routes the provider to its Brain handler. It never promotes playback, identity or publication proof, and it does not stop Brain scheduling.",
+        "",
+    ])
+    for key in (*ACTIONABLE_BLOCKER_CLASSES, "upstream-network"):
+        meta = BLOCKER_CLASSES[key]
+        queued = ", ".join(blocked_queues.get(key) or []) or "—"
+        lines.append(
+            f"- {meta['emoji']} **{meta['label']}** ({blockers.get(key, 0)}) — {meta['meaning']}. "
+            f"Handler `{meta['handler']}` / `{meta['strategy']}`. Queue: {queued}."
+        )
+    lines.extend([
+        "",
         "**Important:** provider_network_zero_result is not a healthy-provider verdict. Search/lookup-only stays NO PROOF only when no retained positive/candidate/route proof exists; "
         "a content-specific detail/episode/player chain becomes CHAIN REACHED; ROUTE PROVEN preserves qualified live provider routes without pretending terminal media worked; "
         "CANDIDATE OK preserves verified playback from an unpublished repair/reconstruction candidate that current published bytes have not reproduced. "
         "FULL OK requires only one readable verified playable stream; other declared lanes are not required. PARTIAL OK is a legacy status only. "
         "A carried row is last-known evidence, not a claim that this scoped run re-probed it. Repair eligibility is the intersection of runtime status and provider address/backend authority.",
         "",
-        "| Provider | Status | Run | Declared lanes | Verified lanes | Retained proof | Candidate proof | Route proof | Authority | Corpus progress | Evidence depth | Harness transport | Latest lane verdicts | Dominant issue | Next action |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Provider | Status | Run | Declared lanes | Verified lanes | Retained proof | Candidate proof | Route proof | Authority | Corpus progress | Evidence depth | Harness transport | Latest lane verdicts | Dominant issue | Next action | Blocker layer |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ])
 
     state_order = {
@@ -1393,6 +1436,10 @@ def render(
     entries = []
     for row in rows:
         status = row["status"]
+        blocker = (
+            f"{row.get('blockerLabel')} → {row.get('blockerHandler')}"
+            if row.get("blockerHandler") and status != "DISABLED" else "—"
+        )
         line = (
             f"| **{row['provider']}** | {row['color']} **{status}** | "
             f"{'tested' if row.get('testedThisRun') else 'carried'} | "
@@ -1407,7 +1454,7 @@ def render(
             f"{'; '.join(row.get('evidenceDepth') or []) or '—'} | "
             f"{row.get('harnessTransportClass') if row.get('harnessTransportClass') != 'not-applicable' else '—'} | "
             f"{'; '.join(row['latestLaneVerdicts']) or '—'} | "
-            f"{row['dominantIssue']} | {row['action']} |"
+            f"{row['dominantIssue']} | {row['action']} | {blocker} |"
         )
         entries.append((state_order.get(status, 9), row["provider"], line))
 
@@ -1434,6 +1481,7 @@ def main() -> int:
     parser.add_argument("--provider-overrides", type=Path, default=Path("provider-overrides.json"))
     parser.add_argument("--waf-browser-evidence", type=Path, default=Path("automation/provider-waf-browser-session-latest.json"))
     parser.add_argument("--authority-status", type=Path, default=Path("automation/provider-authority-status.json"))
+    parser.add_argument("--blocker-evidence", type=Path, default=Path("automation/provider-blocker-evidence.json"))
     parser.add_argument("--run-id", default="")
     parser.add_argument("--sha", default="")
     args = parser.parse_args()
@@ -1462,6 +1510,7 @@ def main() -> int:
     provider_overrides = load(args.provider_overrides) if args.provider_overrides.is_file() else {}
     waf_browser_evidence = load(args.waf_browser_evidence) if args.waf_browser_evidence.is_file() else {}
     authority_status = load(args.authority_status) if args.authority_status.is_file() else {}
+    blocker_evidence = load(args.blocker_evidence) if args.blocker_evidence.is_file() else {}
     # This is product membership, not old proof history. Load it lazily here
     # so unit callers can inject an isolated synthetic scope explicitly.
     from current_provider_scope import projection_runtime_visible_provider_ids
@@ -1480,6 +1529,7 @@ def main() -> int:
         media_history,
         str(args.run_id),
         str(args.sha),
+        blocker_evidence,
     )
     # A true all-current-source census must be an exact identity set, not a
     # historical 99+12 blend that makes CI green while retired sources remain
@@ -1514,6 +1564,7 @@ def main() -> int:
             current_catalogue_ids=current_catalogue_ids,
             enabled_manifest_ids=enabled_manifest_provider_ids(),
             media_history=media_history,
+            blocker_evidence=blocker_evidence,
         ),
         encoding="utf-8",
     )
@@ -1525,6 +1576,8 @@ def main() -> int:
             "triggerSha": str(args.sha),
             "providers": rows,
             "counts": dict(sorted(Counter(row["status"] for row in rows).items())),
+            "blockerCounts": blocker_counts(rows),
+            "blockerQueues": blocker_queues(rows),
             "mediaEvidence": media_evidence_summary(rows, enabled_manifest_provider_ids()),
             "mediaPositiveProviders": media_evidence_summary(rows, enabled_manifest_provider_ids())["mediaPositiveProviders"],
             "mediaIdentityPendingQueue": media_evidence_summary(rows, enabled_manifest_provider_ids())["mediaIdentityPendingQueue"],

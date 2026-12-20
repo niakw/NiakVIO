@@ -30,6 +30,8 @@ with tempfile.TemporaryDirectory() as td:
     }]}
     (root/"manifest.json").write_text(json.dumps(manifest),encoding="utf-8")
     (root/"provider_catalog.json").write_text(json.dumps({"providers":[]}),encoding="utf-8")
+    valid_hubs={"providers":{"demo":{"hub":"https://demo.example/hub"}}}
+    (root/"provider-hubs.json").write_text(json.dumps(valid_hubs),encoding="utf-8")
 
     stage={"candidates":[{
         "canonical_id":"demo","sha256":digest,
@@ -95,6 +97,8 @@ with tempfile.TemporaryDirectory() as td:
     assert proof["verifiedLanes"]==["movie","tv"]
     assert proof["identityVerifiedStreams"]==2
     assert proof["proofStatus"]=="terminal_identity_verified"
+    assert proof["hubUrl"]=="https://demo.example/hub"
+    assert proof["hubRequired"] is True
 
     # Aggregate identity counts are insufficient: each declared lane must own
     # at least one playable payload-verified identity match.
@@ -113,6 +117,19 @@ with tempfile.TemporaryDirectory() as td:
         json.dumps(health), encoding="utf-8"
     )
 
+    # A provider without a declared hub may be observed but never reactivated.
+    (root/"provider-hubs.json").write_text(
+        json.dumps({"providers":{"demo":{"hub":None,"direct":"https://demo.example/"}}}),
+        encoding="utf-8",
+    )
+    try:
+        mod.validate_recovery(root,"demo",root,proof_run_id="42",proof_head_sha="abc123")
+    except RuntimeError as exc:
+        assert "no provider hub" in str(exc)
+    else:
+        raise AssertionError("reactivation without a hub was accepted")
+    (root/"provider-hubs.json").write_text(json.dumps(valid_hubs),encoding="utf-8")
+
     # Exact-byte drift must invalidate the proof before any activation write.
     asset.write_text("console.log('drift')\n",encoding="utf-8")
     try:
@@ -124,7 +141,7 @@ with tempfile.TemporaryDirectory() as td:
 
 print("disabled recovery proof-bound reactivation contract passed")
 
-source = SCRIPT.read_text(encoding="utf-8")
+source = script.read_text(encoding="utf-8")
 assert 'manifest_overrides.pop("enabled", None)' in source
 assert 'manifest_overrides["enabled"] = True' not in source
 assert "Lifecycle/folder state is the activation authority" in source

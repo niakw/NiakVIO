@@ -17,6 +17,7 @@ ROOT=Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 from brain_exhausted_learning_debt import exhausted_learning_debt
+from provider_blocker_taxonomy import BLOCKER_CLASSES, BLOCKER_HANDLERS, blocker_provider_ids
 BATCH=ROOT/"automation/provider-repair-batch-plan-latest.json"
 REFINED=ROOT/"automation/provider-repair-batch-refined-latest.json"
 STATUS=ROOT/"automation/provider-census-status.json"
@@ -105,6 +106,7 @@ def select_batch_plan(
             *(status.get("authorityRediscoveryQueue") or []),
             *(status.get("environmentQueue") or []),
             *(status.get("targetedTransportBlockedQueue") or []),
+            *blocker_provider_ids(status),
         ]
         if str(value).strip()
     }
@@ -118,6 +120,26 @@ def lane_for(group:dict[str,Any], *, authority_qualified:bool=False)->dict[str,A
     scope=str(group.get("repairScope") or "learning")
     transport=str(group.get("transportSignature") or "not-applicable")
 
+    if scope in BLOCKER_HANDLERS:
+        blocker_class=str(group.get("blockerClass") or BLOCKER_HANDLERS.get(scope) or "")
+        meta=BLOCKER_CLASSES.get(blocker_class) or {}
+        return {
+            "owner":"BRAIN_LEARNING",
+            "lane":"BRAIN_LEARNING",
+            "workflow":"brain-learning-lab.yml",
+            "dispatchAllowed":True,
+            "mutatesProduction":False,
+            "fallbackLane":None,
+            "strategyBlueprint":meta.get("strategy") or (scope.replace("-","_")+"_v1"),
+            "blockerClass":blocker_class,
+            "blockerHandler":scope,
+            "decision":(
+                f"{meta.get('label', scope)} blocker routed to {scope}: {meta.get('action', 'handle the measured blocker in the Brain handler')}; "
+                "keep identity, playback and publication gates unchanged"
+            ),
+            "applicationValidated":False,
+            "applicationBlocker":"blocker handling does not waive identity, media or publication proof gates",
+        }
     if scope=="mixed-lane-learning":
         return {
             "owner":"BRAIN_LEARNING",
@@ -233,6 +255,7 @@ def build(batch:dict[str,Any],status:dict[str,Any],dynamic_repair:set[str] | Non
         if str(x).strip()
     }
     current_authority={str(x).strip().casefold() for x in status.get("authorityRediscoveryQueue") or [] if str(x).strip()}
+    current_blockers={cid(x) for x in blocker_provider_ids(status)}
     executions=[]
     provider_owner:dict[str,str]={}
     status_rows={cid(row.get("provider")):row for row in status.get("providers") or [] if isinstance(row,dict) and cid(row.get("provider"))}
@@ -243,6 +266,7 @@ def build(batch:dict[str,Any],status:dict[str,Any],dynamic_repair:set[str] | Non
     current_environment-=disabled
     current_authority-=disabled
     current_dynamic-=disabled
+    current_blockers-=disabled
     for group in batch.get("groups") or []:
         if not isinstance(group,dict):
             continue
@@ -293,6 +317,8 @@ def build(batch:dict[str,Any],status:dict[str,Any],dynamic_repair:set[str] | Non
                 "dynamicVariantProviders":group.get("dynamicVariantProviders") or [],
                 "authorityQualified":authority_qualified,
                 "fastExhaustedLearningDebt":deferred_reason=="fast-exhausted-learning",
+                "blockerClass":str(group.get("blockerClass") or route.get("blockerClass") or ""),
+                "blockerHandler":str(group.get("blockerHandler") or route.get("blockerHandler") or ""),
                 **route,
             }
             if row["lane"]=="DOMAIN_REFRESH":
@@ -308,10 +334,12 @@ def build(batch:dict[str,Any],status:dict[str,Any],dynamic_repair:set[str] | Non
                 unexpected=[p for p in partition_providers if p not in current_dynamic]
             elif row["lane"]=="BRAIN_LEARNING":
                 # Read-only Brain diagnosis may consume current authority-
-                # rediscovery debt; authority still gates publication/mutation.
+                # rediscovery or classified-blocker debt; authority still gates
+                # publication/mutation.
                 unexpected=[
                     p for p in partition_providers
                     if p not in current_repair and p not in current_authority
+                    and p not in current_blockers
                 ]
             else:
                 unexpected=[p for p in partition_providers if p not in current_repair]

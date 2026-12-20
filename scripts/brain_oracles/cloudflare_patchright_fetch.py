@@ -199,6 +199,28 @@ class BrowserSession:
         ok = (not challenge) and len(html) > 500 and not is_transient_jump(title, html)
         if ok and status in {0, 403, 429, 503}:
             status = 200
+        cookies = []
+        try:
+            for cookie in self.context.cookies() or []:
+                row = {
+                    "name": str(cookie.get("name") or ""),
+                    "value": str(cookie.get("value") or ""),
+                    "domain": str(cookie.get("domain") or ""),
+                    "path": str(cookie.get("path") or "/"),
+                    "secure": bool(cookie.get("secure")),
+                    "httpOnly": bool(cookie.get("httpOnly")),
+                }
+                if row["name"] and row["value"] and row["domain"]:
+                    cookies.append(row)
+                if len(cookies) >= 40:
+                    break
+        except Exception:
+            pass
+        user_agent = ""
+        try:
+            user_agent = str(self.page.evaluate("navigator.userAgent || ''") or "")
+        except Exception:
+            pass
         return {
             "ok": ok,
             "status": status if status > 0 else 200,
@@ -209,6 +231,8 @@ class BrowserSession:
             "challengeTitle": "" if not challenge else title,
             "challengeClicks": 1 if clicked else 0,
             "clicked": clicked,
+            "cookies": cookies,
+            "userAgent": user_agent,
         }
 
     def close(self) -> None:

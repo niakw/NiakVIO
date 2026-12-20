@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import render_provider_census_status as census
+from provider_blocker_taxonomy import apply_to_row, blocker_counts, blocker_queues
 
 
 def load(path: Path) -> dict[str, Any]:
@@ -899,6 +900,15 @@ def merge_transport(
     out["lifecycleDisabledQueue"] = sorted(lifecycle_disabled)
     out["authorityRediscoveryQueue"] = sorted(authority_rediscovery)
     out["authorityBlockedQueue"] = sorted(lifecycle_disabled | authority_rediscovery)
+
+    # Blocker layers are routing metadata. Recompute them after every overlay so
+    # a transport update cannot leave stale blocker queues or drop an explicit
+    # measured blocker already attached to its provider row.
+    for row in providers:
+        if isinstance(row, dict):
+            apply_to_row(row, waf_evidence=waf)
+    out["blockerCounts"] = blocker_counts(providers)
+    out["blockerQueues"] = blocker_queues(providers)
 
     out["counts"] = dict(sorted(Counter(
         str(row.get("status") or "")

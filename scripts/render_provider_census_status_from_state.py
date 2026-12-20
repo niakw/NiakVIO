@@ -13,6 +13,13 @@ from pathlib import Path
 from typing import Any
 
 import render_provider_census_status as census
+from provider_blocker_taxonomy import (
+    ACTIONABLE_BLOCKER_CLASSES,
+    BLOCKER_CLASSES,
+    blocker_counts,
+    blocker_queues,
+    classify_provider,
+)
 
 STATUS_ORDER = [
     "FULL OK",
@@ -146,6 +153,16 @@ def archived_product_scope(providers: list[dict[str, Any]]) -> set[str]:
 def render(state: dict[str, Any]) -> str:
     counts = state.get("counts") if isinstance(state.get("counts"), dict) else {}
     providers = [row for row in state.get("providers") or [] if isinstance(row, dict)]
+    for row in providers:
+        row.update(classify_provider(row.get("provider"), row))
+    blockers = blocker_counts(providers)
+    blocked_queues = blocker_queues(providers)
+    blocker_summary = " · ".join(
+        f"{BLOCKER_CLASSES[key]['emoji']} {count} {BLOCKER_CLASSES[key]['label']}"
+        for key, count in blockers.items()
+        if key != "none" and count
+    )
+    blocker_queue_total = sum(len(values) for values in blocked_queues.values())
     retired_in_census = archived_product_scope(providers)
     rank = {status: index for index, status in enumerate(STATUS_ORDER)}
     providers.sort(key=lambda row: (
@@ -279,7 +296,8 @@ def render(state: dict[str, Any]) -> str:
         evidence_line + ".",
         freshness_line,
         *([attempt_notice] if attempt_notice else []),
-        f"Symptomatic providers: **{len(state.get('symptomaticProviders') or [])}** · automated repair queue: **{len(state.get('repairQueue') or [])}** · lifecycle disabled: **{len(state.get('lifecycleDisabledQueue') or [])}** · authority rediscovery: **{len(state.get('authorityRediscoveryQueue') or [])}** · harness/environment queue: **{len(set(harness_mismatch_queue + client_transport_gap_queue + environment_blocked_queue))}** · harness mismatch: **{len(harness_mismatch_queue)}** · client transport gap: **{len(client_transport_gap_queue)}** · environment blocked: **{len(environment_blocked_queue)}**.",
+        f"Symptomatic providers: **{len(state.get('symptomaticProviders') or [])}** · automated repair queue: **{len(state.get('repairQueue') or [])}** · lifecycle disabled: **{len(state.get('lifecycleDisabledQueue') or [])}** · authority rediscovery: **{len(state.get('authorityRediscoveryQueue') or [])}** · harness/environment queue: **{len(set(harness_mismatch_queue + client_transport_gap_queue + environment_blocked_queue))}** · harness mismatch: **{len(harness_mismatch_queue)}** · client transport gap: **{len(client_transport_gap_queue)}** · environment blocked: **{len(environment_blocked_queue)}** · classified blockers: **{sum(count for key, count in blockers.items() if key != 'none')}** · Brain blocker queues: **{blocker_queue_total}**.",
+        f"Blocking layers (routing only, not playback proof): **{blocker_summary or 'none classified'}**.",
         transport_status_notice(providers),
         *([media_notice] if media_notice else []),
         *([residential_notice] if residential_notice else []),
@@ -294,17 +312,35 @@ def render(state: dict[str, Any]) -> str:
         lines.append(f"- {emoji} **{status}** — {description}.")
     lines.extend([
         "",
+        "## Blocking layers",
+        "",
+        "A classified blocker routes the provider to its Brain handler. It never promotes playback, identity or publication proof, and it does not stop Brain scheduling.",
+        "",
+    ])
+    for key in (*ACTIONABLE_BLOCKER_CLASSES, "upstream-network"):
+        meta = BLOCKER_CLASSES[key]
+        queued = ", ".join(blocked_queues.get(key) or []) or "—"
+        lines.append(
+            f"- {meta['emoji']} **{meta['label']}** ({blockers.get(key, 0)}) — {meta['meaning']}. "
+            f"Handler `{meta['handler']}` / `{meta['strategy']}`. Queue: {queued}."
+        )
+    lines.extend([
+        "",
         "**Important:** browser/OkHttp reachability is transport evidence only. It never promotes playback status and never authorizes provider-code mutation by itself. "
         "Media-response PARTIAL OK reports at least one retained media response, including identity-pending or mixed-lane providers; it does not change the Repair diagnostic, currentVerifiedLanes, activation or native decoder proof.",
         "",
-        "| Provider | Status | Run | Declared lanes | Verified lanes | Media observed lanes | Identity pending lanes | Latest-census media lanes | Retained proof | Candidate proof | Route proof | Authority | Corpus progress | Evidence depth | Harness transport | Residential probe | Residential replay | Network differential | Latest lane verdicts | Dominant issue | Next action | Media response tier |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Provider | Status | Run | Declared lanes | Verified lanes | Media observed lanes | Identity pending lanes | Latest-census media lanes | Retained proof | Candidate proof | Route proof | Authority | Corpus progress | Evidence depth | Harness transport | Residential probe | Residential replay | Network differential | Latest lane verdicts | Dominant issue | Next action | Media response tier | Blocker layer |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ])
     for row in providers:
         status = str(row.get("status") or "")
         is_retired = str(row.get("provider") or "").strip().casefold().replace("_", "-") in retired_in_census
         emoji = "⚪" if is_retired else str(row.get("color") or census.STATUS_META.get(status, ("⚪", ""))[0])
         display_status = "ARCHIVÉ — historique " + status if is_retired else status
+        blocker = (
+            f"{row.get('blockerLabel')} → {row.get('blockerHandler')}"
+            if row.get("blockerHandler") and status != "DISABLED" else "—"
+        )
         lines.append("| " + " | ".join([
             f"**{cell(row.get('provider'))}**",
             f"{emoji} **{cell(display_status)}**",
@@ -331,6 +367,7 @@ def render(state: dict[str, Any]) -> str:
             cell(row.get("dominantIssue") or "none"),
             cell(row.get("action") or "—"),
             cell(row.get("mediaResponseTier") or census.media_response_tier(row)),
+            cell(blocker),
         ]) + " |")
     lines.extend([
         "",

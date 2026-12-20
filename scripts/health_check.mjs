@@ -9,7 +9,7 @@
  */
 
 import { spawn } from 'node:child_process';
-import { promises as fs } from 'node:fs';
+import { promises as fs, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -146,6 +146,16 @@ function configuredWorkerMemoryMb() {
 const workerMemoryMb = configuredWorkerMemoryMb();
 const activationConfig = config.activation || {};
 const executionConfig = config.execution_context || {};
+function loadCloudflareClearances() {
+  const raw = String(process.env.NUVIO_CLOUDFLARE_CLEARANCE_FILE || '').trim();
+  if (!raw) return {};
+  try {
+    const data = JSON.parse(readFileSync(raw, 'utf8'));
+    const rows = data && typeof data.providers === 'object' && data.providers ? data.providers : {};
+    return rows && typeof rows === 'object' && !Array.isArray(rows) ? rows : {};
+  } catch { return {}; }
+}
+const cloudflareClearances = loadCloudflareClearances();
 function configuredConcurrency() {
   const fallback = Number(config.concurrency || 4);
   const requested = Number(process.env.NUVIO_HEALTH_CONCURRENCY || fallback);
@@ -1389,9 +1399,11 @@ function executionContextForCandidate(candidate) {
     : providerLocale(candidate);
   const language = locale.split('-')[0];
   const metadata = candidate.metadata || {};
+  const clearance = cloudflareClearances[String(candidate.canonical_id || '').trim().toLowerCase()] || null;
   return {
     providerId: candidate.canonical_id,
     source: candidate.source,
+    ...(clearance && clearance.status === 'cleared' ? { cloudflareClearance: clearance } : {}),
     locale,
     languages: [...new Set([locale, language])],
     platform: String(executionConfig.default_platform || 'android'),

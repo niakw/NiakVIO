@@ -284,7 +284,7 @@ legacy_row={
     "disabledReason":"auto_off_current_architecture_nonfunctional",
     "disabledAt":"2026-11-17","purgeAfter":"2026-11-24","lifecycleState":"disabled-retained",
 }
-legacy_registry=reg(manifest_status="Désactivé",activation_eligible=False,direct="https://demo.example/")
+legacy_registry=reg(manifest_status="Désactivé",activation_eligible=False,direct="https://demo.example/",hub="https://demo.example/hub")
 legacy_patch=patch(manifest_overrides={"enabled":False},route_data_state="off",activation_eligible=False,
                    route_proof={"provenRouteCount":1,"lastRepairProbe":{"positiveExecutionEvidence":True}})
 assert module.restore_deprecated_nonfunctional_auto_off(legacy_row,legacy_registry,legacy_patch) is True
@@ -294,6 +294,16 @@ assert "route_data_state" not in legacy_patch and "activation_eligible" not in l
 assert legacy_registry["manifest_status"]=="Active" and "activation_eligible" not in legacy_registry, legacy_registry
 r=module.classify("demo",legacy_row,legacy_registry,legacy_patch,{})
 assert r["action"]=="KEEP_DIRECT",r
+
+no_hub_rollback={
+    "id":"demo","enabled":False,
+    "disabledReason":"auto_off_current_architecture_nonfunctional",
+    "disabledAt":"2026-11-17","purgeAfter":"2026-11-24","lifecycleState":"disabled-retained",
+}
+assert module.restore_deprecated_nonfunctional_auto_off(
+    no_hub_rollback, reg(direct="https://demo.example/"), patch()
+) is False
+assert no_hub_rollback["enabled"] is False
 
 manual_disabled={"id":"demo","enabled":False,"disabledReason":"manual_off_test"}
 assert module.restore_deprecated_nonfunctional_auto_off(manual_disabled,reg(),patch()) is False

@@ -110,7 +110,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m py_compile scripts/reactivate_disabled_from_recovery.py
+          python -m py_compile scripts/reactivate_disabled_from_recovery.py scripts/provider_hub_gate.py
+          python tests/provider_hub_reactivation_gate_test.py
           python tests/provider_disabled_reactivation_contract_test.py
           python scripts/reactivate_disabled_from_recovery.py \
             --provider "${{ steps.provider.outputs.provider }}" \

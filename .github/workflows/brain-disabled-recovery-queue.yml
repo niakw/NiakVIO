@@ -1,0 +1,169 @@
+name: BRAIN - Disabled Recovery Queue
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Select the next target without dispatching the lab
+        required: false
+        default: false
+        type: boolean
+      budget_minutes:
+        description: Bounded Brain recovery budget
+        required: false
+        default: "15"
+        type: string
+      limit:
+        description: Number of hub-first disabled providers to dispatch in this wave
+        required: false
+        default: "6"
+        type: string
+  workflow_run:
+    workflows: ["BRAIN - Disabled Provider Recovery Lab"]
+    types: [completed]
+  schedule:
+    - cron: "37 * * * *"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: niakvio-brain-disabled-recovery-queue
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+
+      - name: List completed and in-flight disabled recovery targets
+        id: completed
+        shell: bash
+        env:
+          TRIGGER_EVENT: ${{ github.event_name }}
+          TRIGGER_TITLE: ${{ github.event.workflow_run.display_title || '' }}
+        run: |
+          set -euo pipefail
+          names="$RUNNER_TEMP/disabled-recovery-artifact-names.txt"
+          completed="$RUNNER_TEMP/disabled-recovery-completed.txt"
+          if ! gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+                 --jq '.artifacts[].name' > "$names"; then
+            echo "FIELD_DISABLED_RECOVERY_QUEUE_ARTIFACTS available=false action=defer" >&2
+            exit 1
+          fi
+          grep -E '^brain-disabled-recovery-.+-[0-9]+$' "$names" > "$completed" || true
+          active_titles="$RUNNER_TEMP/disabled-recovery-active-titles.txt"
+          : > "$active_titles"
+          for status in queued in_progress; do
+            if ! gh run list --repo "$GITHUB_REPOSITORY" \
+                   --workflow brain-disabled-recovery-lab.yml --status "$status" \
+                   --limit 100 --json displayTitle --jq '.[].displayTitle' >> "$active_titles"; then
+              echo "FIELD_DISABLED_RECOVERY_QUEUE_INFLIGHT_QUERY_ERROR status=$status action=defer" >&2
+              exit 1
+            fi
+          done
+          python - "$active_titles" "$completed" "$TRIGGER_EVENT" "$TRIGGER_TITLE" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          titles = Path(sys.argv[1]).read_text(encoding="utf-8", errors="ignore")
+          completed = Path(sys.argv[2])
+          trigger_event = sys.argv[3]
+          trigger_title = sys.argv[4]
+          active = set()
+          for line in titles.splitlines():
+              match = re.search(r"\(([^()]+)\)\s*$", line.strip())
+              if not match:
+                  continue
+              provider = re.sub(r"[^a-z0-9._-]+", "-", match.group(1).strip().casefold()).strip("-")
+              if provider and provider != "trigger":
+                  active.add(provider)
+          if trigger_event == "workflow_run" and trigger_title:
+              match = re.search(r"\(([^()]+)\)\s*$", trigger_title.strip())
+              if match:
+                  provider = re.sub(r"[^a-z0-9._-]+", "-", match.group(1).strip().casefold()).strip("-")
+                  if provider and provider != "trigger":
+                      active.add(provider)
+          if active:
+              with completed.open("a", encoding="utf-8") as handle:
+                  for provider in sorted(active):
+                      handle.write(provider + "\n")
+          PY
+          echo "completed_file=$completed" >> "$GITHUB_OUTPUT"
+          echo "FIELD_DISABLED_RECOVERY_QUEUE_ARTIFACTS available=true names=$(wc -l < "$completed")"
+
+      - name: Select next disabled recovery targets
+        id: select
+        shell: bash
+        env:
+          COMPLETED_FILE: ${{ steps.completed.outputs.completed_file }}
+          LIMIT: ${{ inputs.limit || '6' }}
+          BUDGET: ${{ inputs.budget_minutes || '15' }}
+        run: |
+          set -euo pipefail
+          selection="$RUNNER_TEMP/disabled-recovery-selection.json"
+          python scripts/select_disabled_recovery_targets.py \
+            --completed-file "$COMPLETED_FILE" \
+            --limit "$LIMIT" \
+            --output "$selection"
+          count="$(python -c 'import json,os; d=json.load(open(os.environ["RUNNER_TEMP"]+"/disabled-recovery-selection.json", encoding="utf-8")); print(len(d["selected"]))')"
+          echo "selection_file=$selection" >> "$GITHUB_OUTPUT"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch disabled recovery wave
+        if: ${{ steps.select.outputs.count != '0' && inputs.dry_run != true }}
+        shell: bash
+        env:
+          SELECTION_FILE: ${{ steps.select.outputs.selection_file }}
+          BUDGET: ${{ inputs.budget_minutes || '15' }}
+        run: |
+          set -euo pipefail
+          mapfile -t targets < <(python -c 'import json,os; d=json.load(open(os.environ["SELECTION_FILE"], encoding="utf-8")); print("\n".join(row["provider"] for row in d["selected"]))')
+          for target in "${targets[@]}"; do
+            [ -n "$target" ] || continue
+            gh workflow run brain-disabled-recovery-lab.yml \
+              --repo "$GITHUB_REPOSITORY" --ref main \
+              -f provider="$target" -f budget_minutes="$BUDGET"
+            echo "FIELD_DISABLED_RECOVERY_QUEUE_DISPATCH provider=$target production=false publication=false"
+          done
+          echo "FIELD_DISABLED_RECOVERY_QUEUE_WAVE dispatched=${#targets[@]}"
+
+      - name: Report complete or dry-run queue
+        if: ${{ steps.select.outputs.count == '0' || inputs.dry_run == true }}
+        shell: bash
+        env:
+          COUNT: ${{ steps.select.outputs.count }}
+          SELECTION_FILE: ${{ steps.select.outputs.selection_file }}
+        run: |
+          if [ "$COUNT" = "0" ]; then
+            echo "FIELD_DISABLED_RECOVERY_QUEUE_COMPLETE remaining=0"
+          else
+            python - "$SELECTION_FILE" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          print("FIELD_DISABLED_RECOVERY_QUEUE_DRY_RUN providers=" + ",".join(row["provider"] for row in data.get("selected") or []))
+          PY
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: brain-disabled-recovery-queue-${{ github.run_id }}
+          path: ${{ runner.temp }}/disabled-recovery-selection.json
+          if-no-files-found: warn
+          retention-days: 14

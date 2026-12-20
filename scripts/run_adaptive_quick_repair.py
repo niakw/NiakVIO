@@ -34,6 +34,11 @@ import brain_repair_runtime as brain  # noqa: E402
 from guard_nuvio_client_brain_compat import guard as guard_nuvio_client_brain_compat  # noqa: E402
 from provider_byte_stability import verify_candidate  # noqa: E402
 from repair_identity_gate import automatic_repair_safety_gate  # noqa: E402
+from cloudflare_runtime_clearance import (
+    acquire_clearances as acquire_cloudflare_clearances,
+    registry_provider_ids as registry_cloudflare_provider_ids,
+    write_clearance_file as write_cloudflare_clearance_file,
+)
 
 _loaded = Path(runtime_repair.__file__).resolve()
 _expected = (ADAPTIVE / "runtime_repair.py").resolve()
@@ -248,13 +253,54 @@ def _quick_run_health(*, stage: Path, registry_path: Path, output_dir: Path, mod
             "reason=published-parent-playable comparison=same-profile",
             file=sys.stderr,
         )
-    report = _base_run_health(
-        stage=stage,
-        registry_path=registry_path,
-        output_dir=output_dir,
-        mode=health_mode,
-        health_check=health_check,
+    # The adaptive runtime must not stop on a Cloudflare navigation challenge.
+    # Clear it with the existing browser skill and hand the bounded session to
+    # the Node health workers. This is transport clearance only: identity,
+    # playback and publication gates stay unchanged.
+    clearance_path: Path | None = None
+    previous_clearance_file = os.environ.get("NUVIO_CLOUDFLARE_CLEARANCE_FILE")
+    inherited_clearance = bool(
+        previous_clearance_file
+        and Path(previous_clearance_file).is_file()
     )
+    try:
+        if not inherited_clearance:
+            try:
+                registry = json.loads(registry_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                registry = {}
+            clearances = acquire_cloudflare_clearances(
+                registry_cloudflare_provider_ids(registry),
+                max_providers=3,
+            )
+            for provider, clearance in sorted(clearances.items()):
+                print(
+                    "FIELD_BRAIN_CLOUDFLARE_BYPASS "
+                    f"provider={provider} status=cleared cookies={len(clearance.get('cookies') or [])} "
+                    "via=browser-session proof_authority=false publication=false",
+                    file=sys.stderr,
+                )
+            if clearances:
+                clearance_path = write_cloudflare_clearance_file(clearances)
+                os.environ["NUVIO_CLOUDFLARE_CLEARANCE_FILE"] = str(clearance_path)
+        report = _base_run_health(
+            stage=stage,
+            registry_path=registry_path,
+            output_dir=output_dir,
+            mode=health_mode,
+            health_check=health_check,
+        )
+    finally:
+        if not inherited_clearance:
+            if previous_clearance_file is None:
+                os.environ.pop("NUVIO_CLOUDFLARE_CLEARANCE_FILE", None)
+            else:
+                os.environ["NUVIO_CLOUDFLARE_CLEARANCE_FILE"] = previous_clearance_file
+            if clearance_path is not None:
+                try:
+                    clearance_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
     _plan_quick_results(registry_path, report)
     return report
 

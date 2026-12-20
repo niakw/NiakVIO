@@ -553,6 +553,9 @@ function buildWorkerContext(runtimeGroup, fixture, config) {
     fixtureMetadata: fixture,
     settings: config.settings && typeof config.settings === 'object' ? config.settings : {},
     storage: {},
+    ...(config.cloudflareClearance && typeof config.cloudflareClearance === 'object'
+      ? { cloudflareClearance: config.cloudflareClearance }
+      : {}),
     networkLimits: {
       maxFetches: Math.max(1, Math.min(Number(config.max_fetches || 35), 60)),
       maxResponseBytes: Math.max(65536, Math.min(Number(config.max_response_bytes || 5 * 1024 * 1024), 8 * 1024 * 1024)),

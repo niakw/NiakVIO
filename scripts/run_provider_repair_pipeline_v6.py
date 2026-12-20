@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from current_provider_scope import projection_active_provider_ids, projection_visible_provider_ids, projection_visible_provider_rows
+from provider_blocker_taxonomy import blocker_provider_ids, is_actionable_blocker
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "manifest.json"
@@ -162,13 +163,18 @@ def unresolved_target_scope(
             queue_values = [
                 value for value in census.get("brainQueue") or []
                 if str((rows.get(cid(value)) or {}).get("status") or "") not in CENSUS_ENVIRONMENT_ONLY
+                or is_actionable_blocker(rows.get(cid(value)))
             ]
         queue = {cid(value) for value in queue_values or [] if cid(value)}
+        # Measured blockers are actionable Brain work: admit them to the target
+        # scope and lift only the generic authority hard-stop for these rows.
+        blocker_ids = set(blocker_provider_ids(census))
+        queue.update(blocker_ids)
         queue.update(cid(value) for value in (additional_symptoms or set()) if cid(value))
         selected = (set(requested) & queue) if requested else queue
         hard_blocked = {
             cid(value) for value in (authority_blocked or set()) if cid(value)
-        }
+        } - blocker_ids
         # Current-byte census is stronger authority than provider-repair-skip.
         # A provider reopened by repairQueue must be re-probed even when an old
         # exact-byte optimization still names it. Independent authority blockers

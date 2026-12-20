@@ -41,6 +41,7 @@ from import_external_brain_llm_guidance import is_executed_negative_experiment
 from brain_causal_followup import player_response_followup, sanitize_followup_metadata
 from brain_network_memory import _strict_integer_telemetry
 from brain_source_discovery_repair import run_batch_source_discovery, synthetic_accepted_row
+from provider_blocker_taxonomy import is_actionable_blocker
 STATUS = ROOT / "automation" / "provider-census-status.json"
 DEFAULT_OUTPUT = ROOT / "automation" / "provider-brain-repair-latest.json"
 DEFAULT_WORK = ROOT / "automation" / ".provider-brain-repair-work"
@@ -1117,7 +1118,29 @@ def census_queue(payload: dict[str, Any], *, include_environment: bool) -> set[s
                 value for value in values
                 if str((rows.get(cid(value)) or {}).get("status") or "") not in ENVIRONMENT
             ]
-    return {cid(value) for value in values if cid(value)}
+    selected = {cid(value) for value in values if cid(value)}
+    if not include_environment:
+        # Active unresolved Brain rows are actionable even when authority
+        # rediscovery kept them out of repairQueue. Pure environment/harness
+        # rows stay on their Core transport lane.
+        rows = status_rows(payload)
+        for value in payload.get("brainQueue") or []:
+            provider = cid(value)
+            if provider and str((rows.get(provider) or {}).get("status") or "") not in ENVIRONMENT:
+                selected.add(provider)
+        # Classified blockers are actionable Brain work, not dead ends. They
+        # enter the default cohort even when authority rediscovery or a harness
+        # label previously kept them out of repairQueue.
+        queues = payload.get("blockerQueues")
+        if isinstance(queues, dict):
+            for values in queues.values():
+                if isinstance(values, list):
+                    selected.update(cid(value) for value in values if cid(value))
+        selected.update(
+            provider for provider, row in rows.items()
+            if is_actionable_blocker(row) and row.get("brainCheckRequired") is True
+        )
+    return selected
 
 
 def current_dynamic_completeness_queue(
@@ -1233,7 +1256,7 @@ def select_targets(
     for provider in candidates:
         row = rows.get(provider) or {}
         state = str(row.get("status") or "")
-        if not include_environment and state in ENVIRONMENT:
+        if not include_environment and state in ENVIRONMENT and not is_actionable_blocker(row):
             skipped_environment.append(provider)
             continue
         if shard_for(provider, shard_count) != shard_index:

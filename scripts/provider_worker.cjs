@@ -714,6 +714,42 @@ function syntheticTmdbResponse(input, fixture = {}) {
   }
 }
 
+function clearanceCookieHeader(rawUrl, clearance, options = {}) {
+  if (!clearance || typeof clearance !== 'object') return '';
+  const includeHttpOnly = options.includeHttpOnly !== false;
+  const cookies = Array.isArray(clearance.cookies) ? clearance.cookies : [];
+  if (!cookies.length) return '';
+  let hostname = '';
+  let pathname = '/';
+  let protocol = 'https:';
+  try {
+    const parsed = new URL(String(rawUrl || ''));
+    hostname = parsed.hostname.toLowerCase();
+    pathname = parsed.pathname || '/';
+    protocol = parsed.protocol;
+  } catch { return ''; }
+  const pairs = [];
+  let bytes = 0;
+  for (const cookie of cookies.slice(0, 40)) {
+    if (!cookie || typeof cookie !== 'object') continue;
+    const name = String(cookie.name || '').trim();
+    const value = String(cookie.value || '').trim();
+    if (!name || !value || /[\r\n;,]/u.test(name + value)) continue;
+    if (!includeHttpOnly && cookie.httpOnly === true) continue;
+    const domain = String(cookie.domain || '').replace(/^\./, '').toLowerCase();
+    if (!domain) continue;
+    if (hostname !== domain && !hostname.endsWith('.' + domain)) continue;
+    if (cookie.secure === true && protocol !== 'https:') continue;
+    const cookiePath = String(cookie.path || '/');
+    if (cookiePath && cookiePath !== '/' && !(pathname === cookiePath || pathname.startsWith(cookiePath.replace(/\/$/, '') + '/'))) continue;
+    const pair = `${name}=${value}`;
+    if (bytes + pair.length > 4096) break;
+    pairs.push(pair);
+    bytes += pair.length + 2;
+  }
+  return pairs.join('; ');
+}
+
 function installPolyfills(context = {}) {
   if (!globalThis.crypto) defineGlobal('crypto', webcrypto);
   const tmdbApiKey = String(
@@ -752,8 +788,15 @@ function installPolyfills(context = {}) {
     ? context.languages.map(String)
     : [locale, locale.split('-')[0]];
   const platform = String(context.platform || 'android');
+  const clearance = context.cloudflareClearance && typeof context.cloudflareClearance === 'object'
+    ? context.cloudflareClearance
+    : null;
+  const clearanceUserAgent = clearance && typeof clearance.userAgent === 'string'
+    ? clearance.userAgent.trim()
+    : '';
   const userAgent = String(
-    context.userAgent
+    clearanceUserAgent
+      || context.userAgent
       || `Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36`,
   );
 
@@ -787,7 +830,7 @@ function installPolyfills(context = {}) {
   }
   if (!globalThis.document) {
     defineGlobal('document', {
-      cookie: '',
+      cookie: clearance ? clearanceCookieHeader(clearance.siteUrl || clearance.url || '', clearance, { includeHttpOnly: false }) : '',
       location: globalThis.location,
       createElement: () => ({
         style: {},
@@ -799,7 +842,9 @@ function installPolyfills(context = {}) {
     });
   }
 
-  defineGlobal('__NUVIO_PROVIDER_CONTEXT__', Object.freeze({ ...context }));
+  const exposedContext = { ...context };
+  delete exposedContext.cloudflareClearance;
+  defineGlobal('__NUVIO_PROVIDER_CONTEXT__', Object.freeze(exposedContext));
   defineGlobal('__NUVIO_PROVIDER_SETTINGS__', Object.freeze({ ...(context.settings || {}) }));
   defineGlobal('Platform', { OS: platform, select: (choices) => choices?.[platform] ?? choices?.default });
 
@@ -846,6 +891,12 @@ function installPolyfills(context = {}) {
       const rawRequestUrl = (() => {
         try { return typeof input === 'string' ? input : input?.url || ''; } catch { return ''; }
       })();
+      if (clearance && !headers.has('Cookie')) {
+        const clearanceCookie = clearanceCookieHeader(rawRequestUrl, clearance);
+        if (clearanceCookie) {
+          try { headers.set('Cookie', clearanceCookie); } catch {}
+        }
+      }
       const addressFields = safeAddressFields({ address_scope: addressReferences.scope,
         request_ref: addressReferences.ref(rawRequestUrl), referer_ref: addressReferences.ref(headers.get('referer') || ''),
         address_refs_truncated: addressReferences.truncated, address_trace_truncated: false });
@@ -1504,6 +1555,15 @@ async function main() {
   if (!providerArg || !fixtureArg) throw new Error('provider path and fixture JSON are required');
 
   const context = contextArg ? JSON.parse(contextArg) : {};
+  // Never leave browser clearance in provider-readable argv or environment.
+  try {
+    if (process.argv.length > 4) {
+      const scrubbed = { ...context };
+      delete scrubbed.cloudflareClearance;
+      process.argv[4] = JSON.stringify(scrubbed);
+    }
+  } catch {}
+  try { delete process.env.NUVIO_CLOUDFLARE_CLEARANCE_FILE; } catch {}
   installPolyfills(context);
   suppressProviderLogs();
 

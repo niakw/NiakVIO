@@ -14,10 +14,15 @@ import argparse
 import hashlib
 import json
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+from provider_hub_gate import require_provider_hub
+
 STATUS = ROOT / "automation/provider-census-status.json"
 LIFECYCLE = ROOT / "automation/provider-disabled-lifecycle.json"
 LEDGER = ROOT / "automation/provider-disabled-reactivation-ledger.json"
@@ -374,6 +379,10 @@ def validate_candidate(root: Path, provider: str) -> dict[str, Any]:
         raise EligibilityError(f"{provider}: provider hub/domain authority drifted since census")
     if str(patch.get("manual_off_reason") or registry.get("manual_off_reason") or "").strip():
         raise EligibilityError(f"{provider}: manual disable authority blocks automatic reactivation")
+    try:
+        hub = require_provider_hub({provider: registry}, provider)
+    except RuntimeError as exc:
+        raise EligibilityError(str(exc)) from exc
     authority_ok, authority_lanes = route_authority(patch, declared)
     if not authority_ok:
         raise EligibilityError(
@@ -383,6 +392,8 @@ def validate_candidate(root: Path, provider: str) -> dict[str, Any]:
     return {
         "provider": provider,
         "scope": scope,
+        "hubUrl": hub["hubUrl"],
+        "hubRequired": True,
         "proofAuthority": PROOF_AUTHORITY,
         "proofStatus": "terminal_identity_verified",
         "sourceKind": "current-bytes-census",
@@ -451,6 +462,9 @@ def apply_proofs(root: Path, proofs: list[dict[str, Any]]) -> dict[str, Any]:
             row = None
         if not isinstance(row, dict) or row.get("enabled") is not False:
             raise RuntimeError(f"{provider}: activation source row changed after validation")
+        hub = require_provider_hub(registries, provider)
+        if str(proof.get("hubUrl") or "") != hub["hubUrl"]:
+            raise RuntimeError(f"{provider}: provider hub drifted after validation")
 
         row["enabled"] = True
         patch = patches.setdefault(provider, {})

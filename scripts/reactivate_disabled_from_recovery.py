@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -135,6 +136,13 @@ def validate_recovery(
 ) -> dict[str, Any]:
     provider = canon(provider)
     scope, source_row, _ = provider_source_row(root, provider)
+    scripts_dir = root / "scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from provider_hub_gate import require_provider_hub
+    hubs = load(root / "provider-hubs.json", {"providers": {}})
+    hub = require_provider_hub(hubs.get("providers") if isinstance(hubs, dict) else {}, provider)
     if source_row.get("enabled") is not False:
         raise RuntimeError(f"{provider}: provider is not disabled")
     if str(source_row.get("lifecycleState") or "") != "disabled-retained":
@@ -228,6 +236,8 @@ def validate_recovery(
     return {
         "provider": provider,
         "scope": scope,
+        "hubUrl": hub["hubUrl"],
+        "hubRequired": True,
         "providerArtifactSha256": current_sha,
         "proofRunId": str(proof_run_id),
         "proofHeadSha": str(proof_head_sha),
@@ -253,6 +263,15 @@ def apply_reactivation(root: Path, proof: dict[str, Any], *, today: str | None =
     scope, source_row, source_doc = provider_source_row(root, provider)
     if scope != proof["scope"]:
         raise RuntimeError(f"{provider}: scope drifted since recovery validation")
+    scripts_dir = root / "scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from provider_hub_gate import require_provider_hub
+    hubs = load(root / "provider-hubs.json", {"providers": {}})
+    hub = require_provider_hub(hubs.get("providers") if isinstance(hubs, dict) else {}, provider)
+    if str(proof.get("hubUrl") or "") != hub["hubUrl"]:
+        raise RuntimeError(f"{provider}: provider hub drifted since recovery validation")
 
     source_row["enabled"] = True
     if scope == "global":

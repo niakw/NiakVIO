@@ -275,6 +275,14 @@ jobs:
               MAX_COHORTS=8 \
               ISOLATE_UNVERIFIED=true \
               bash scripts/dispatch_learning_family_cohorts.sh
+            if [ "$FORCE_MODE" != "true" ]; then
+              ELIGIBLE_CSV="$LEARNING" \
+                LEARNING_SELECTION="$RUNNER_TEMP/autopilot-learning-selection.json" \
+                FORCE_MODE="$FORCE_MODE" \
+                PUBLISH_PROPOSAL="$publish_proposal" \
+                RAPID_MAX_WAVES=6 \
+                bash scripts/dispatch_learning_backfill_waves.sh
+            fi
             echo "FIELD_PROVIDER_AUTOPILOT dispatch=BRAIN_LEARNING providers=$LEARNING immediate=true budget_minutes=90 force=$FORCE_MODE publish_proposal=$publish_proposal owner=parallel-family-learning"
           fi
 

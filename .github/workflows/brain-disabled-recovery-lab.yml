@@ -1,4 +1,5 @@
 name: BRAIN - Disabled Provider Recovery Lab
+run-name: BRAIN - Disabled Provider Recovery Lab (${{ inputs.provider || 'trigger' }})
 
 on:
   workflow_dispatch:
@@ -25,7 +26,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: niakvio-brain-disabled-recovery-lab
+  group: niakvio-brain-disabled-recovery-lab-${{ github.event_name == 'workflow_dispatch' && inputs.provider || 'trigger' }}
   cancel-in-progress: true
 
 jobs:
@@ -144,7 +145,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p brain-disabled-recovery/health
-          node scripts/health_check.mjs --deep
+          python scripts/run_with_cloudflare_clearance.py \
+            --provider "$PROVIDER" \
+            -- node scripts/health_check.mjs --deep
           test -s brain-disabled-recovery/health/health-results.json
 
       - name: Clear residential exit before Brain model bootstrap

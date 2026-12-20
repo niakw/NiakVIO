@@ -306,6 +306,8 @@ class CloudflareBypassFetcher:
                     }
                     if service.get("userAgent"):
                         result["serviceUserAgent"] = str(service.get("userAgent"))
+                    if service.get("cookies"):
+                        result["cookies"] = service.get("cookies")
                     if is_cloudflare_challenge(result):
                         self.stats["browserFailures"] += 1
                         return result
@@ -340,6 +342,7 @@ class CloudflareBypassFetcher:
             "challengeClickRect", "challengeClickStates", "challengeScreenshot", "clicked",
             "challengeNavigator", "challengeTurnstile", "challengeResources",
             "challengeShadowFrames", "challengeStage",
+            "cookies", "userAgent",
         ):
             if key in browser:
                 result[key] = browser[key]

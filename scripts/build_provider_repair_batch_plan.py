@@ -5,12 +5,16 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from datetime import datetime, timedelta, timezone
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
 ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+from provider_blocker_taxonomy import ACTIONABLE_BLOCKER_CLASSES, BLOCKER_CLASSES, normalize_blocker_class
 STATUS=ROOT/"automation/provider-census-status.json"
 SHARDED=ROOT/"automation/provider-census-sharded-latest.json"
 OVERRIDES=ROOT/"provider-overrides.json"
@@ -176,6 +180,10 @@ def action_for(status:str, depth:str, issue:str)->tuple[str,str]:
     return "learning", "queue by signature for Brain learning; provider-local repair only after shared profiles fail"
 
 def action_for_row(row:dict[str,Any], depth:str, issue:str)->tuple[str,str]:
+    blocker_class=normalize_blocker_class(row.get("blockerClass"))
+    if blocker_class in ACTIONABLE_BLOCKER_CLASSES:
+        meta=BLOCKER_CLASSES[blocker_class]
+        return meta["handler"], f"{meta['label']}: {meta['action']}"
     status=scalar(row.get("status"))
     replay=" ".join(str(value or "") for value in row.get("residentialProviderReplayEvidence") or []).casefold()
     if status.upper()=="NO PROOF" and row.get("repairEligible") is True:
@@ -284,6 +292,13 @@ def causal_scope_for_row(
     authority_rediscovery:set[str],
     environment_owned:set[str],
 )->tuple[str,str]:
+    # A measured blocker owns its Brain handler before harness/authority gates.
+    # Classification routes work to an actionable skill; it never bypasses the
+    # identity, playback or publication gates.
+    blocker_class=normalize_blocker_class(row.get("blockerClass"))
+    if blocker_class in ACTIONABLE_BLOCKER_CLASSES:
+        meta=BLOCKER_CLASSES[blocker_class]
+        return meta["handler"], f"{meta['label']}: {meta['action']}"
     if provider in environment_owned:
         return (
             "harness-compatibility",
@@ -432,6 +447,7 @@ def main()->int:
         strategy=scalar(cap.get("strategy") or patch.get("capability"))
         depth=depth_class(list(row.get("evidenceDepth") or []))
         issue=causal_issue_for_row(row)
+        blocker_class=normalize_blocker_class(row.get("blockerClass"))
         scope,action=causal_scope_for_row(
             pid,row,depth,issue,
             dynamic_debt=dynamic_debt,
@@ -465,17 +481,20 @@ def main()->int:
         # capability strategy over HTML, JSON/API or other provider families is
         # not evidence that one oracle applies to every topology. Harness-owned
         # failures remain grouped by transport signature instead.
-        key=(
-            (scope,strategy,"harness:"+harness_class)
-            if scope=="harness-compatibility"
-            else (
+        if blocker_class in ACTIONABLE_BLOCKER_CLASSES:
+            scope=BLOCKER_CLASSES[blocker_class]["handler"]
+            action=f"{BLOCKER_CLASSES[blocker_class]['label']}: {BLOCKER_CLASSES[blocker_class]['action']}"
+            key=(scope,strategy,"blocker:"+blocker_class)
+        elif scope=="harness-compatibility":
+            key=(scope,strategy,"harness:"+harness_class)
+        else:
+            key=(
                 scope,
                 strategy,
                 "runtime:"+runtime_family_key,
                 "issue:"+issue,
                 "depth:"+depth,
             )
-        )
         groups[key].append({
             "provider":pid,
             "status":scalar(row.get("status")),
@@ -483,6 +502,7 @@ def main()->int:
             "evidenceDepth":depth,
             "issueClass":issue,
             "harnessTransportClass":harness_class,
+            "blockerClass":blocker_class if blocker_class in ACTIONABLE_BLOCKER_CLASSES else "",
             "sourcePinnedDecoderWitness":decoded if decoded_conflict else None,
             "declaredLanes":row.get("declaredLanes") or [],
             "currentVerifiedLanes":row.get("currentVerifiedLanes") or [],
@@ -507,6 +527,11 @@ def main()->int:
             signature_key.split(":",1)[1]
             if signature_key.startswith("harness:")
             else "not-applicable"
+        )
+        blocker_class=(
+            signature_key.split(":",1)[1]
+            if signature_key.startswith("blocker:")
+            else ""
         )
         runtime_family_signature=(
             signature_key.split(":",1)[1]
@@ -547,6 +572,11 @@ def main()->int:
             "dominantIssues":issues,
             "harnessTransportClasses":harness_classes,
             "transportSignature":transport_signature,
+            "blockerClass":blocker_class,
+            "blockerHandler":(
+                BLOCKER_CLASSES[blocker_class]["handler"]
+                if blocker_class in BLOCKER_CLASSES else ""
+            ),
             "providerCount":len(providers),
             "providers":providers,
             "freshMediaProtection":{

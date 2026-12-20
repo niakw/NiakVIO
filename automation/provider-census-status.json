@@ -71,7 +71,16 @@
         "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
         "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      ],
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "Redirects to 1jour1film1226b.shop then HTTP 403 with Just a moment, challenge-platform and cloudflare challenge markup"
+      ],
+      "blockerSource": "direct-http-marker-probe"
     },
     {
       "mediaPositiveLanes": [],
@@ -233,7 +242,17 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "DISABLED"
+      "mediaResponseTier": "DISABLED",
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "movie: challenge=cloudflare, HTTP 403, outcome=browser_content_reached",
+        "tv: challenge=cloudflare, HTTP 403, outcome=browser_content_reached"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -352,7 +371,16 @@
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      ],
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "anime: challenge=cloudflare, HTTP 403, outcome=browser_content_reached"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -459,7 +487,16 @@
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      ],
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "anime: challenge=cloudflare, HTTP 403, outcome=browser_content_reached"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -567,7 +604,16 @@
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true
+      "residentialProviderReplayReclassified": true,
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "HTTP 403 with Just a moment, challenge-platform and cloudflare challenge markup"
+      ],
+      "blockerSource": "direct-http-marker-probe"
     },
     {
       "mediaPositiveLanes": [],
@@ -614,7 +660,16 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "DISABLED"
+      "mediaResponseTier": "DISABLED",
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "anime: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -712,7 +767,16 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "DISABLED"
+      "mediaResponseTier": "DISABLED",
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "anime: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -893,7 +957,18 @@
         "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
         "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      ],
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "anime: challenge=cloudflare, HTTP 403, outcome=browser_content_reached",
+        "movie: challenge=cloudflare, HTTP 403, outcome=browser_content_reached",
+        "tv: challenge=cloudflare, HTTP 403, outcome=browser_content_reached"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -945,7 +1020,17 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "DISABLED"
+      "mediaResponseTier": "DISABLED",
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "movie: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted",
+        "tv: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -1000,7 +1085,16 @@
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "movie: status=no_streams, stage=provider_network_http_error, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      ],
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "movie: challenge=cloudflare, HTTP 403, outcome=browser_content_reached"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -1069,7 +1163,16 @@
         "anime: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error",
         "movie: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error",
         "tv: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error"
-      ]
+      ],
+      "blockerClass": "upstream-network",
+      "blockerLabel": "Upstream/network unavailable",
+      "blockerHandler": "domain-refresh",
+      "blockerStrategy": "qualified_authority_transport_differential_v2",
+      "blockerAction": "refresh provider address/authority and re-probe the upstream before provider-code changes",
+      "blockerEvidence": [
+        "provider_network_exception×3"
+      ],
+      "blockerSource": "census-status"
     },
     {
       "mediaPositiveLanes": [],
@@ -1130,7 +1233,17 @@
       "residentialProviderReplayEvidence": [
         "movie: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      ],
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "movie: challenge=cloudflare, HTTP 403, outcome=browser_content_reached",
+        "tv: challenge=cloudflare, HTTP 403, outcome=browser_content_reached"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -1313,7 +1426,16 @@
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_waf_challenge, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      ],
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "HTTP 403 with Just a moment, challenge-platform and cloudflare challenge markup"
+      ],
+      "blockerSource": "direct-http-marker-probe"
     },
     {
       "mediaPositiveLanes": [],
@@ -1382,7 +1504,16 @@
         "anime: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error",
         "movie: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error",
         "tv: github-browser=browser_inconclusive, github-okhttp=okhttp_jvm_error, github-desktop-okhttp=okhttp_jvm_error, github-direct=direct_http_error, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_error, residential-desktop-okhttp=okhttp_jvm_error, residential-direct=direct_http_error"
-      ]
+      ],
+      "blockerClass": "upstream-network",
+      "blockerLabel": "Upstream/network unavailable",
+      "blockerHandler": "domain-refresh",
+      "blockerStrategy": "qualified_authority_transport_differential_v2",
+      "blockerAction": "refresh provider address/authority and re-probe the upstream before provider-code changes",
+      "blockerEvidence": [
+        "Domain/connection failure during observation; provider upstream did not answer"
+      ],
+      "blockerSource": "direct-http-marker-probe"
     },
     {
       "mediaPositiveLanes": [],
@@ -1614,7 +1745,17 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "DISABLED"
+      "mediaResponseTier": "DISABLED",
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "movie: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted",
+        "tv: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -1677,7 +1818,16 @@
         "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      ],
+      "blockerClass": "client-js-wasm",
+      "blockerLabel": "Client JS/WASM encryption",
+      "blockerHandler": "client-runtime-adapter",
+      "blockerStrategy": "client_js_wasm_runtime_adapter_v1",
+      "blockerAction": "extract the client runtime contract and build a provider-owned request recipe; Cloudflare clearance alone does not unlock playback",
+      "blockerEvidence": [
+        "Root HTTP 200; playback API requires protected client modules and WASM, while the TMDB metadata endpoint alone is reachable"
+      ],
+      "blockerSource": "playback-runtime-inspection"
     },
     {
       "mediaPositiveLanes": [],
@@ -1793,7 +1943,16 @@
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
-      ]
+      ],
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "anime: challenge=cloudflare, HTTP 403, outcome=browser_challenge_observed"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [
@@ -2041,7 +2200,16 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED"
+      "mediaResponseTier": "NO MEDIA OBSERVED",
+      "blockerClass": "client-js-wasm",
+      "blockerLabel": "Client JS/WASM encryption",
+      "blockerHandler": "client-runtime-adapter",
+      "blockerStrategy": "client_js_wasm_runtime_adapter_v1",
+      "blockerAction": "extract the client runtime contract and build a provider-owned request recipe; Cloudflare clearance alone does not unlock playback",
+      "blockerEvidence": [
+        "Same protected client/WASM playback mechanism as Flixer through theemoviedb.hexa.su"
+      ],
+      "blockerSource": "playback-runtime-inspection"
     },
     {
       "mediaPositiveLanes": [],
@@ -2161,7 +2329,16 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "DISABLED"
+      "mediaResponseTier": "DISABLED",
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "anime: challenge=cloudflare, HTTP 403, outcome=browser_inconclusive"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -2404,7 +2581,16 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED"
+      "mediaResponseTier": "NO MEDIA OBSERVED",
+      "blockerClass": "site-antibot-protocol",
+      "blockerLabel": "Site anti-bot protocol",
+      "blockerHandler": "protocol-session-adapter",
+      "blockerStrategy": "site_antibot_protocol_adapter_v1",
+      "blockerAction": "reproduce the bounded site anti-bot bootstrap/proof in the provider runtime before extracting media",
+      "blockerEvidence": [
+        "Root HTTP 200 serves a SHA-256 proof-of-work JavaScript challenge before catalogue content"
+      ],
+      "blockerSource": "playback-runtime-inspection"
     },
     {
       "mediaPositiveLanes": [
@@ -2478,7 +2664,16 @@
           "sourceTestedInSnapshot": true
         }
       ],
-      "mediaResponseTier": "DISABLED"
+      "mediaResponseTier": "DISABLED",
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "movie: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -2580,7 +2775,17 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "DISABLED"
+      "mediaResponseTier": "DISABLED",
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "movie: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted",
+        "tv: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -2637,7 +2842,16 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED"
+      "mediaResponseTier": "NO MEDIA OBSERVED",
+      "blockerClass": "site-antibot-protocol",
+      "blockerLabel": "Site anti-bot protocol",
+      "blockerHandler": "protocol-session-adapter",
+      "blockerStrategy": "site_antibot_protocol_adapter_v1",
+      "blockerAction": "reproduce the bounded site anti-bot bootstrap/proof in the provider runtime before extracting media",
+      "blockerEvidence": [
+        "Catalogue page answers, but the HLS AES-128 key request returns HTTP 403 proof required"
+      ],
+      "blockerSource": "playback-runtime-inspection"
     },
     {
       "mediaPositiveLanes": [],
@@ -3678,7 +3892,16 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "DISABLED"
+      "mediaResponseTier": "DISABLED",
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "movie: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -3950,7 +4173,16 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "DISABLED"
+      "mediaResponseTier": "DISABLED",
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
+      "blockerEvidence": [
+        "anime: challenge=cloudflare, HTTP 403, outcome=browser_content_reached"
+      ],
+      "blockerSource": "provider-waf-browser-session"
     },
     {
       "mediaPositiveLanes": [],
@@ -4163,7 +4395,16 @@
         "movie: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
         "tv: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
       ],
-      "residentialProviderReplayReclassified": true
+      "residentialProviderReplayReclassified": true,
+      "blockerClass": "site-antibot-protocol",
+      "blockerLabel": "Site anti-bot protocol",
+      "blockerHandler": "protocol-session-adapter",
+      "blockerStrategy": "site_antibot_protocol_adapter_v1",
+      "blockerAction": "reproduce the bounded site anti-bot bootstrap/proof in the provider runtime before extracting media",
+      "blockerEvidence": [
+        "Redirects to cinesuper.lol; search/details/season APIs answer, but the cinesrc.st embed requires /api/c/bootstrap, /api/c/issue and WASM donut.js before playback"
+      ],
+      "blockerSource": "playback-runtime-inspection"
     },
     {
       "mediaPositiveLanes": [],
@@ -10901,5 +11142,34 @@
       "publicationAuthority": false
     },
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
+  },
+  "blockerCounts": {
+    "cloudflare-challenge": 9,
+    "client-js-wasm": 2,
+    "site-antibot-protocol": 3,
+    "upstream-network": 2,
+    "none": 55
+  },
+  "blockerQueues": {
+    "cloudflare-challenge": [
+      "1jour1film0626",
+      "aniflix-uno",
+      "animejlprovider",
+      "animeonsen",
+      "arrowtv",
+      "cinegram",
+      "cinetimes",
+      "dulourd",
+      "french-anime"
+    ],
+    "client-js-wasm": [
+      "flixer",
+      "hexa"
+    ],
+    "site-antibot-protocol": [
+      "moviebite",
+      "movish",
+      "watchott"
+    ]
   }
 }

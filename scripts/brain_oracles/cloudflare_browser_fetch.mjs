@@ -338,6 +338,43 @@ function isChallengeText(value) {
   return /just a moment|un instant(?:…|\.{3})|one moment|attention required|checking your browser|verify you are human|v[eé]rifiez que vous [eê]tes humain|v[eé]rification de s[eé]curit[eé]|enable javascript and cookies|cf-chl|cf_chl_opt|cf-challenge|cf-turnstile|cf-browser-verification|challenge-platform|ddos-guard/.test(low);
 }
 
+async function browserClearance(cdp, sessionId, url) {
+  const cookies = [];
+  try {
+    const response = await cdp.send("Network.getAllCookies", {}, sessionId, 5000);
+    for (const cookie of (Array.isArray(response && response.cookies) ? response.cookies : [])) {
+      const row = {
+        name: String(cookie && cookie.name || ""),
+        value: String(cookie && cookie.value || ""),
+        domain: String(cookie && cookie.domain || ""),
+        path: String(cookie && cookie.path || "/"),
+        secure: Boolean(cookie && cookie.secure),
+        httpOnly: Boolean(cookie && cookie.httpOnly),
+      };
+      if (row.name && row.value && row.domain) cookies.push(row);
+      if (cookies.length >= 40) break;
+    }
+  } catch {}
+  if (!cookies.length) {
+    try {
+      const rawCookie = String(await evaluate(cdp, sessionId, "document.cookie || ''") || "");
+      let hostname = "";
+      try { hostname = new URL(url).hostname; } catch {}
+      for (const part of rawCookie.split(";")) {
+        const index = part.indexOf("=");
+        if (index <= 0) continue;
+        const name = part.slice(0, index).trim();
+        const value = part.slice(index + 1).trim();
+        if (name && value) cookies.push({ name, value, domain: hostname, path: "/", secure: true, httpOnly: false });
+        if (cookies.length >= 40) break;
+      }
+    } catch {}
+  }
+  let userAgent = "";
+  try { userAgent = String(await evaluate(cdp, sessionId, "navigator.userAgent || ''") || ""); } catch {}
+  return { cookies: cookies.slice(0, 40), userAgent };
+}
+
 async function browserFetch(request) {
   const url = String(request.url || "");
   const headers = request.headers && typeof request.headers === "object" ? request.headers : {};
@@ -397,7 +434,10 @@ async function browserFetch(request) {
             body,
             via: "browser-bypass",
           };
-          if (!challengeResponse) return lastResponse;
+          if (!challengeResponse) {
+            const clearance = await browserClearance(cdp, sessionId, url);
+            return { ...lastResponse, ...clearance };
+          }
         }
       } catch {}
     }
@@ -413,9 +453,11 @@ async function browserFetch(request) {
         || isChallengeText(head)
         || /just a moment|un instant(?:…|\.{3})|verify you are human|enable javascript and cookies|checking your browser|cf-chl-|attention required/i.test(head);
       if (!stillChallenge && html.length > 500) {
+        const clearance = await browserClearance(cdp, sessionId, url);
         return {
           ok: true, status: 200, url: String(finalDoc.href || url),
           contentType: "text/html; charset=utf-8", body: html, via: "browser-bypass",
+          ...clearance,
         };
       }
       if (process.env.NIAKVIO_CF_DEBUG_CHALLENGE === "1") {

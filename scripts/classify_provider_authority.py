@@ -562,6 +562,9 @@ def restore_deprecated_nonfunctional_auto_off(
         return False
     if str(row.get("disabledAt") or "").strip() != DEPRECATED_PROOF_ABSENCE_ROLLBACK_DATE:
         return False
+    from provider_hub_gate import explicit_hub_url
+    if not explicit_hub_url(registry):
+        return False
 
     row["enabled"] = True
     for key in ("disabledReason", "disabledAt", "purgeAfter", "lifecycleState"):

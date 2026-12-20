@@ -260,12 +260,14 @@ def plan(
     learning_memory: dict[str, Any] | None = None,
     learning_selection: dict[str, Any] | None = None,
     isolate_unverified: bool = False,
+    exclude_providers: list[str] | None = None,
 ) -> dict[str, Any]:
+    excluded = {canon(value) for value in (exclude_providers or []) if canon(value)}
     eligible = []
     seen: set[str] = set()
     for value in providers:
         provider = canon(value)
-        if provider and provider not in seen:
+        if provider and provider not in seen and provider not in excluded:
             eligible.append(provider)
             seen.add(provider)
 
@@ -474,6 +476,7 @@ def main() -> int:
     )
     parser.add_argument("--learning-memory", type=Path, default=None)
     parser.add_argument("--selection", type=Path, default=None)
+    parser.add_argument("--exclude", default="", help="Comma-separated providers already dispatched in an earlier rapid wave")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -495,6 +498,7 @@ def main() -> int:
             if args.selection is not None and args.selection.is_file()
             else {}
         ),
+        exclude_providers=[value for value in args.exclude.split(",") if canon(value)],
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(

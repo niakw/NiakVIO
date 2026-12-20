@@ -227,6 +227,7 @@ def _census_runtime_focus(provider_id: str) -> dict[str, Any]:
         chain_evidence = state == "CHAIN REACHED" or "chain_reached" in evidence_depth
         route_state = state == "ROUTE PROVEN"
         structural_state = candidate_state or chain_evidence or route_state
+        blocker_class = str(row.get("blockerClass") or "").strip().casefold()
         # BRAIN_TRANSPORT_BARE_TIMEOUT_V1: census may emit the compact
         # dominantIssue "timeout"; it has the same causal owner as
         # provider_network_timeout and must receive transport-first runtime focus.
@@ -258,6 +259,25 @@ def _census_runtime_focus(provider_id: str) -> dict[str, Any]:
             result = dict(profiles["CHAIN REACHED"])
         elif route_state:
             result = dict(profiles["ROUTE PROVEN"])
+        elif not structural_state and blocker_class == "cloudflare-challenge":
+            # The runtime pre-clears the navigation challenge with the browser
+            # session and injects bounded cookies. Keep focus on the provider
+            # chain instead of re-diagnosing the same WAF wall as transport.
+            result = {
+                "focus": "cloudflare-cleared-chain",
+                "direct_role_order": ["api", "detail", "search", "player", "episode", "other"],
+                "max_pages": 14,
+                "max_embeds": 12,
+                "max_depth": 3,
+            }
+        elif not structural_state and blocker_class in {"client-js-wasm", "site-antibot-protocol"}:
+            result = {
+                "focus": "protocol-runtime-chain",
+                "direct_role_order": ["api", "detail", "player", "search", "episode", "other"],
+                "max_pages": 16,
+                "max_embeds": 14,
+                "max_depth": 4,
+            }
         elif not structural_state and (
             any(token in issue for token in ("waf", "challenge", "blocked"))
             or network_regression
