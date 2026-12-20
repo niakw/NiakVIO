@@ -9,13 +9,19 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 import urllib.parse
 
 
 def is_challenge(title: str, html: str) -> bool:
+    normalized_title = (title or "").strip().lower()
+    if normalized_title in {"quick check", "just a quick check"}:
+        return True
     low = (title + "\n" + html[:8000]).lower()
+    if "__hvtok" in low and "quick check" in low:
+        return True
     markers = (
         "just a moment",
         "un instant",
@@ -28,6 +34,20 @@ def is_challenge(title: str, html: str) -> bool:
         "attention required",
     )
     return any(marker in low for marker in markers)
+
+
+def is_transient_jump(title: str, html: str) -> bool:
+    """Detect a small HTML page that redirects itself via meta refresh or JS."""
+    if not html or len(html) > 8000:
+        return False
+    low = html.lower()
+    if re.search(r"<meta[^>]+http-equiv\s*=\s*[\"']?refresh\b", low):
+        return True
+    return bool(re.search(
+        r"(?:window\.)?location\.(?:replace|assign)\s*\(|(?:window\.)?location\.href\s*=",
+        html,
+        re.I,
+    ))
 
 
 class BrowserSession:
@@ -45,6 +65,21 @@ class BrowserSession:
         self._warmed = False
 
     def _click_checkbox(self, page) -> bool:
+        try:
+            if (page.title() or "").strip().lower() in {"quick check", "just a quick check"}:
+                for frame in page.frames:
+                    try:
+                        button = frame.locator("#b")
+                        if button.count() > 0:
+                            rect = button.first.bounding_box()
+                            if rect and rect.get("width", 0) > 0:
+                                button.first.click(timeout=8000)
+                                page.wait_for_timeout(1500)
+                                return True
+                    except Exception:
+                        continue
+        except Exception:
+            pass
         for frame in page.frames:
             try:
                 box = frame.locator('input[type="checkbox"]')
@@ -73,7 +108,11 @@ class BrowserSession:
                 html = page.content()
             except Exception:
                 title, html = "", ""
-            if html and len(html) > 500 and not is_challenge(title, html):
+            if html and (is_challenge(title, html) or is_transient_jump(title, html)):
+                self._click_checkbox(page)
+                page.wait_for_timeout(1000)
+                continue
+            if html and len(html) > 500:
                 break
             self._click_checkbox(page)
             page.wait_for_timeout(1000)
@@ -87,7 +126,9 @@ class BrowserSession:
             response = page.goto(url, wait_until="domcontentloaded", timeout=60000)
             status = int(response.status) if response is not None else 0
         except Exception as error:  # noqa: BLE001
-            return {"ok": False, "status": 0, "url": url, "body": "", "contentType": "", "via": "patchright-bypass", "error": type(error).__name__}
+            if "ERR_ABORTED" not in str(error):
+                return {"ok": False, "status": 0, "url": url, "body": "", "contentType": "", "via": "patchright-bypass", "error": type(error).__name__}
+            status = 0
         clicked = False
         deadline = time.time() + max(10.0, min(wait_ms / 1000.0, 90.0))
         while time.time() < deadline:
@@ -96,23 +137,16 @@ class BrowserSession:
                 html = page.content() if not is_challenge(title, "") else ""
             except Exception:
                 title, html = "", ""
+            if html and is_transient_jump(title, html):
+                page.wait_for_timeout(1000)
+                continue
             if html and len(html) > 500 and not is_challenge(title, html):
                 break
             if html and len(html) <= 500 and "just a moment" not in (title or "").lower() and "un instant" not in (title or "").lower():
                 break
-            if not clicked:
-                for frame in page.frames:
-                    try:
-                        box = frame.locator('input[type="checkbox"]')
-                        if box.count() > 0:
-                            rect = box.first.bounding_box()
-                            if rect and rect.get("width", 0) > 0:
-                                box.first.click(position={"x": 12, "y": 12}, timeout=5000)
-                                clicked = True
-                                page.wait_for_timeout(1200)
-                                break
-                    except Exception:
-                        continue
+            if not clicked and self._click_checkbox(page):
+                clicked = True
+                page.wait_for_timeout(1200)
             page.wait_for_timeout(1000)
         try:
             title = page.title()
@@ -162,7 +196,7 @@ class BrowserSession:
         except Exception as error:  # noqa: BLE001
             return {"ok": False, "status": 0, "url": url, "body": "", "contentType": "", "via": "patchright-bypass", "error": type(error).__name__}
         challenge = is_challenge(title, html)
-        ok = (not challenge) and len(html) > 500
+        ok = (not challenge) and len(html) > 500 and not is_transient_jump(title, html)
         if ok and status in {0, 403, 429, 503}:
             status = 200
         return {

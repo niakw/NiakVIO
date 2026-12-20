@@ -63,6 +63,16 @@ assert.equal(challengeKind({
 
 assert.equal(challengeKind({
   contentType: 'text/html; charset=utf-8',
+  body: '<html><head><title>Quick check</title></head><body>Just a quick check</body><script>var EP="?__hvtok=1"</script></html>',
+}), 'generic');
+
+assert.equal(challengeKind({
+  contentType: 'text/html',
+  body: '<html><head><title>Movie review</title></head><body>Just a quick check of the plot.</body></html>',
+}), '');
+
+assert.equal(challengeKind({
+  contentType: 'text/html; charset=utf-8',
   body: '<html><body><form id="challenge-form"></form></body></html>',
 }), 'cloudflare');
 

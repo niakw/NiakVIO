@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "brain_oracles"))
 
 from cloudflare_bypass import CloudflareBypassFetcher, browser_launch_plan, is_cloudflare_challenge  # noqa: E402
+from cloudflare_patchright_fetch import is_challenge, is_transient_jump  # noqa: E402
 
 
 def challenge_response(url: str) -> dict:
@@ -38,10 +39,19 @@ def main() -> int:
     assert is_cloudflare_challenge(challenge_response("https://example.test"))
     assert is_cloudflare_challenge({"ok": True, "status": 200, "body": "<title>Un instant…</title><p>Vérification de votre navigateur</p>", "cfMitigated": False})
     assert not is_cloudflare_challenge({"ok": True, "status": 200, "body": "<title>French Anime</title><p>Un instant de lecture</p>", "cfMitigated": False})
+    assert is_cloudflare_challenge({"ok": True, "status": 200, "body": "<title>Quick check</title><h1>Just a quick check</h1><script>__hvtok</script>", "contentType": "text/html"})
+    assert is_cloudflare_challenge({"ok": True, "status": 200, "body": "<html><head><title> Just a quick check </title></head></html>", "contentType": "text/html"})
+    assert not is_cloudflare_challenge({"ok": True, "status": 200, "body": "<title>Movie review</title><p>Just a quick check of the plot</p>", "contentType": "text/html"})
     assert is_cloudflare_challenge({"status": 503, "body": "", "server": "cloudflare"})
     assert is_cloudflare_challenge({"status": 200, "body": "", "cfMitigated": True})
     assert not is_cloudflare_challenge({"status": 200, "body": "ok", "server": "nginx"})
     assert not is_cloudflare_challenge({"status": 403, "body": "forbidden", "server": "nginx"})
+    assert is_challenge("Quick check", "<h1>Just a quick check</h1>")
+    assert is_challenge("", "<script>var EP = '?__hvtok=1'; // quick check</script>")
+    assert not is_challenge("Interstellar (2014)", "<title>Interstellar</title><p>Just a quick check of the plot</p>")
+    assert is_transient_jump("67movies.gd", '<meta http-equiv="refresh" content="0;url=/watch/movie/1?dv1=1">')
+    assert is_transient_jump("67movies.gd", '<script>location.replace("/watch/movie/1?dv1=1")</script>')
+    assert not is_transient_jump("Watch Interstellar", '<html><head><title>Watch Interstellar</title></head><body>ok</body></html>')
 
     calls = {"base": 0, "browser": 0}
 

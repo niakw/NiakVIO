@@ -2,7 +2,8 @@
 """Cloudflare challenge bypass transport for Brain discovery probes.
 
 Normal requests use urllib.  When a response looks like a Cloudflare challenge
-(403/429/503 with challenge markup or cf-mitigated), the fetcher switches to a
+(403/429/503 with challenge markup or cf-mitigated) or an HTTP 200 JavaScript
+proof-of-work interstitial such as "Quick check", the fetcher switches to a
 persistent Chromium CDP session (Botasaurus-style browser clearance) and asks
 the browser page to fetch the target with cleared cookies.  The browser helper
 is optional: if Chromium is absent, the original bounded response is returned.
@@ -61,6 +62,9 @@ STRONG_CHALLENGE_MARKERS = (
     "vérification de sécurité",
     "vérification de votre navigateur",
 )
+QUICK_CHECK_TITLE = re.compile(
+    r"<title[^>]*>\s*(?:just a\s+)?quick check\s*</title>", re.I,
+)
 
 
 def is_cloudflare_challenge(response: dict[str, Any] | None) -> bool:
@@ -68,8 +72,11 @@ def is_cloudflare_challenge(response: dict[str, Any] | None) -> bool:
         return False
     if response.get("cfMitigated") is True:
         return True
+    raw_body = str(response.get("body") or "")
+    if QUICK_CHECK_TITLE.search(raw_body) or "__hvtok" in raw_body[:16000].lower():
+        return True
     status = int(response.get("status") or 0)
-    body = str(response.get("body") or "").lower()[:16000]
+    body = raw_body.lower()[:16000]
     if any(marker in body for marker in CHALLENGE_MARKERS):
         if status in {0, 403, 429, 503} or any(marker in body for marker in STRONG_CHALLENGE_MARKERS):
             return True

@@ -89,13 +89,14 @@ function challengeKind({ body = '', contentType = '', server = '', cfRay = '', c
   if (!html) return '';
 
   const title = extractTitleText(source);
-  const challengeTitle = /^(?:just a moment(?:\.{3})?|checking your browser(?: before accessing .+)?|verify you are human|attention required!?|security check)$/i.test(title);
+  const challengeTitle = /^(?:just a moment(?:\.{3})?|checking your browser(?: before accessing .+)?|verify you are human|attention required!?|security check|just a quick check|quick check)$/i.test(title);
 
   const captchaMarkup = (
     /\b(?:class|id)\s*=\s*["'][^"']*\b(?:g-recaptcha|h-captcha)\b/i.test(source)
     || hasCaptchaResource(source)
   );
-  if (challengeTitle || captchaMarkup) {
+  const quickCheckMarkup = /__hvtok\b/i.test(source) && /quick check/i.test(source);
+  if (challengeTitle || captchaMarkup || quickCheckMarkup) {
     return (
       String(server || '').toLowerCase().includes('cloudflare')
       || Boolean(String(cfRay || '').trim())
