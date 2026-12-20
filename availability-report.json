@@ -1,17 +1,17 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-20T13:02:42.140606+00:00",
+  "generated_at": "2026-12-20T14:44:48.272393+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 71,
   "status_counts": {
-    "healthy": 15,
+    "healthy": 17,
     "reachable": 0,
     "blocked": 19,
-    "degraded": 2,
+    "degraded": 1,
     "no_streams": 29,
     "provider_unreachable": 2,
     "runtime_error": 0,
-    "unavailable": 4,
+    "unavailable": 3,
     "excluded": 0
   },
   "policy": {
@@ -242,7 +242,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "vidsrc.buzz"
       ],
@@ -251,14 +251,14 @@
       ],
       "host_health": {
         "vidsrc.buzz": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 975,
+          "latency_ms": 680,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 1,
+          "consecutive_successes": 2,
           "consecutive_blocked": 0
         }
       },
@@ -1288,15 +1288,31 @@
     },
     {
       "id": "corsflix",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
-      "host_health": {},
+      "consecutive_successes": 1,
+      "hosts": [
+        "strm4.uqload.vc"
+      ],
+      "response_categories": [
+        "playable"
+      ],
+      "host_health": {
+        "strm4.uqload.vc": {
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
+          "last_category": "playable",
+          "reachable": true,
+          "http_status": 200,
+          "latency_ms": 456,
+          "kind": "hls",
+          "consecutive_hard_failures": 0,
+          "consecutive_successes": 1,
+          "consecutive_blocked": 0
+        }
+      },
       "activation_eligible": true,
       "activation_mode": "bulk_offline_contract_live_unverified"
     },
@@ -2535,18 +2551,14 @@
     },
     {
       "id": "kurage",
-      "status": "unavailable",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 2,
-      "hosts": [
-        "kurage.live"
-      ],
-      "response_categories": [
-        "playable"
-      ],
+      "consecutive_successes": 0,
+      "hosts": [],
+      "response_categories": [],
       "host_health": {
         "kurage.live": {
           "last_checked_at": "2026-12-19T23:16:37.126946+00:00",
@@ -2579,18 +2591,14 @@
     },
     {
       "id": "meowtv",
-      "status": "healthy",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
-      "hosts": [
-        "cdn2.ngcloud.app"
-      ],
-      "response_categories": [
-        "playable"
-      ],
+      "consecutive_successes": 0,
+      "hosts": [],
+      "response_categories": [],
       "host_health": {
         "cdn2.slowcloud.live": {
           "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
@@ -3401,15 +3409,31 @@
     },
     {
       "id": "nakios",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
-      "host_health": {},
+      "consecutive_successes": 1,
+      "hosts": [
+        "strm2.uqload.vc"
+      ],
+      "response_categories": [
+        "playable"
+      ],
+      "host_health": {
+        "strm2.uqload.vc": {
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
+          "last_category": "playable",
+          "reachable": true,
+          "http_status": 200,
+          "latency_ms": 545,
+          "kind": "hls",
+          "consecutive_hard_failures": 0,
+          "consecutive_successes": 1,
+          "consecutive_blocked": 0
+        }
+      },
       "activation_eligible": true,
       "activation_mode": "bulk_offline_contract_live_unverified"
     },
@@ -3543,27 +3567,29 @@
     },
     {
       "id": "neonflix",
-      "status": "degraded",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "media.punkflix.net"
+      ],
       "response_categories": [
-        "blocked"
+        "playable"
       ],
       "host_health": {
         "media.punkflix.net": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
-          "last_category": "blocked",
-          "reachable": false,
-          "http_status": 502,
-          "latency_ms": 316,
-          "kind": "html",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
+          "last_category": "playable",
+          "reachable": true,
+          "http_status": 200,
+          "latency_ms": 361,
+          "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 0,
-          "consecutive_blocked": 1
+          "consecutive_successes": 1,
+          "consecutive_blocked": 0
         }
       },
       "activation_eligible": true,
@@ -3630,7 +3656,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "strm11.uqload.vc"
       ],
@@ -3639,7 +3665,7 @@
       ],
       "host_health": {
         "papadustream.club": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3650,7 +3676,7 @@
           "consecutive_blocked": 0
         },
         "papadustream-v2.watch": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3661,7 +3687,7 @@
           "consecutive_blocked": 0
         },
         "www.papadustream.club": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3672,7 +3698,7 @@
           "consecutive_blocked": 0
         },
         "u14.vidzy.org": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3683,7 +3709,7 @@
           "consecutive_blocked": 0
         },
         "strm2.uqload.vc": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3694,7 +3720,7 @@
           "consecutive_blocked": 0
         },
         "strm1.uqload.vc": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3705,14 +3731,14 @@
           "consecutive_blocked": 0
         },
         "strm11.uqload.vc": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 643,
+          "latency_ms": 386,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 1,
+          "consecutive_successes": 2,
           "consecutive_blocked": 0
         }
       },
@@ -3961,7 +3987,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "vidsrc.buzz"
       ],
@@ -3970,14 +3996,14 @@
       ],
       "host_health": {
         "vidsrc.buzz": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 995,
+          "latency_ms": 657,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 1,
+          "consecutive_successes": 2,
           "consecutive_blocked": 0
         }
       },
@@ -4129,7 +4155,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "vidsrc.buzz"
       ],
@@ -4138,14 +4164,14 @@
       ],
       "host_health": {
         "vidsrc.buzz": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 1016,
+          "latency_ms": 697,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 1,
+          "consecutive_successes": 2,
           "consecutive_blocked": 0
         }
       },
@@ -4159,7 +4185,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "strm6.uqload.vc"
       ],
@@ -4168,7 +4194,7 @@
       ],
       "host_health": {
         "strm4.uqload.vc": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -4179,14 +4205,14 @@
           "consecutive_blocked": 0
         },
         "strm6.uqload.vc": {
-          "last_checked_at": "2026-12-20T13:02:42.140606+00:00",
+          "last_checked_at": "2026-12-20T14:44:48.272393+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 658,
+          "latency_ms": 563,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 1,
+          "consecutive_successes": 2,
           "consecutive_blocked": 0
         }
       },
