@@ -128,7 +128,7 @@ def compile_program(program:dict[str,Any],provider:str)->dict[str,Any]:
     indep=[x for x in norm if not x['bindings']];dep=[x for x in norm if x['bindings']];search=[]
     for x in indep:
         ser=json.dumps({'route':x['route'],'requestSpec':x['requestSpec']})
-        if x['role']=='search' and any(t in ser for t in ('{query}','{tmdbId}','{imdbId}')):search.append(x)
+        if any(t in ser for t in ('{query}','{tmdbId}','{imdbId}')):search.append(x)
     if not search:raise ValueError('no accepted search seed')
     srp=[{
         'base':x['origin'],
