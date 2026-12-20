@@ -64,9 +64,11 @@ jobs:
           meta="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id")"
           conclusion="$(python -c 'import json,sys; print(json.load(sys.stdin).get("conclusion") or "")' <<<"$meta")"
           actual_head="$(python -c 'import json,sys; print(json.load(sys.stdin).get("head_sha") or "")' <<<"$meta")"
-          workflow_name="$(python -c 'import json,sys; print(json.load(sys.stdin).get("name") or "")' <<<"$meta")"
+          workflow_path="$(python -c 'import json,sys; print(json.load(sys.stdin).get("path") or "")' <<<"$meta")"
           test "$conclusion" = "success"
-          test "$workflow_name" = "BRAIN - Disabled Provider Recovery Lab"
+          # run-name appends the provider, so the display "name" is not the
+          # workflow identity. Pin the exact workflow path instead.
+          test "$workflow_path" = ".github/workflows/brain-disabled-recovery-lab.yml"
           if [ -n "$expected_head" ]; then
             test "$actual_head" = "$expected_head"
           fi

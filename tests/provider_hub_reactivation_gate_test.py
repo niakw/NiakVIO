@@ -27,5 +27,7 @@ workflow = (ROOT / ".github/workflows/provider-disabled-reactivation.yml").read_
 script = (ROOT / "scripts/reactivate_disabled_from_recovery.py").read_text(encoding="utf-8")
 assert "scripts/reactivate_disabled_from_recovery.py" in workflow
 assert "tests/provider_hub_reactivation_gate_test.py" in workflow
+assert '".github/workflows/brain-disabled-recovery-lab.yml"' in workflow
+assert 'workflow_name' not in workflow
 assert "require_provider_hub" in script
 print("provider hub reactivation gate contract passed")

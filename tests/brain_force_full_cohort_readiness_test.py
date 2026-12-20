@@ -132,6 +132,14 @@ expected_focus = {
     "chain_terminal_gap": "terminal-chain",
     "candidate_replay_gap": "candidate-replay",
 }
+# Classified blockers route transport-gap providers to a dedicated bounded
+# runtime focus before the generic WAF/transport fallback. Keep this pinned to
+# the blocker class, not only to the failure family.
+expected_blocker_focus = {
+    "cloudflare-challenge": "cloudflare-cleared-chain",
+    "client-js-wasm": "protocol-runtime-chain",
+    "site-antibot-protocol": "protocol-runtime-chain",
+}
 
 missing_runtime_families = set(meta.FAILURE_EXECUTORS) - set(runtime.CAUSAL_STRATEGY_BASES)
 assert not missing_runtime_families, sorted(missing_runtime_families)
@@ -178,7 +186,17 @@ for provider in sorted(by_provider):
     assert len(str(generated.get("experimentFingerprint") or "")) == 64, provider
 
     focus = runtime._census_runtime_focus(provider)
-    wanted = expected_focus.get(failure)
+    depth = " ".join(
+        str(value or "").casefold() for value in source.get("evidenceDepth") or []
+    )
+    structural = (
+        str(source.get("status") or "") in {"CANDIDATE OK", "ROUTE PROVEN", "CHAIN REACHED"}
+        or "chain_reached" in depth
+    )
+    blocker_focus = expected_blocker_focus.get(
+        str(source.get("blockerClass") or "").strip().casefold()
+    )
+    wanted = (blocker_focus if not structural else None) or expected_focus.get(failure)
     if wanted:
         assert focus.get("focus") == wanted, (provider, failure, focus)
     coverage[provider] = {
