@@ -177,8 +177,12 @@ FAIR_HANDOFF_SMALL_COHORT_SECONDS = 120
 # at 60s. An isolated oracle normally stops after three bounded hypotheses,
 # but one third-attempt causal frontier gain may reserve a single convergence
 # attempt; 360s gives that exact successor time to execute instead of forcing a
-# second workflow while keeping the family oracle bounded.
-FAIR_HANDOFF_SINGLE_ORACLE_SECONDS = 360
+# second workflow while keeping the family oracle bounded. Deep health takes
+# about 200s on slow residential routes, so 360s left no room for a single
+# generated hypothesis and its validation; 600s keeps one bounded generation
+# plus evaluation inside the same workflow slice and still respects the
+# workflow's bounded work deadline.
+FAIR_HANDOFF_SINGLE_ORACLE_SECONDS = 600
 
 ANOMALY_SCORES = {
     "provider_unreachable": 120,

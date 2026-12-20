@@ -1374,3 +1374,82 @@ assert route_v2_second["strategyEscalated"] is True,route_v2_second
 assert route_v2_second["postExhaustionStrategyProfile"]=="route_transition_graph_v2",route_v2_second
 assert route_v2_second["allowedProfiles"]==["route_transition_graph_v2"],route_v2_second
 assert route_v2_second["postExhaustionStrategyMethod"]=="same-provider-observed-transition-salvage",route_v2_second
+
+# Identity counters outrank a secondary terminal 404 from an unrelated
+# wrong-content link. One playable but identity-unverified lane plus one
+# missing lane is a content-identity gap, so the Brain's identity guidance
+# must be applied exactly instead of drifting to playback_context_gap.
+identity_gap_candidate={
+    "canonical_id":"synthetic-identity-gap",
+    "metadata":{"supportedTypes":["movie","tv"]},
+}
+identity_gap_result={
+    "status":"healthy",
+    "evidence":{
+        "required_fixture_categories":["movie","tv"],
+        "healthy_fixture_categories":["movie"],
+        "streams_playable":1,
+        "identity_verified_streams":0,
+        "identity_unverified_streams":1,
+        "identity_contradiction_count":0,
+    },
+    "tests":[
+        {
+            "fixture":{"category":"movie","title":"Inception"},
+            "status":"healthy",
+            "streams_playable":1,
+            "stream_count":1,
+            "identity_verified_streams":0,
+            "identity_unverified_streams":1,
+            "network_observations":[{"stage":"player","status":200}],
+        },
+        {
+            "fixture":{"category":"tv","title":"Breaking Bad"},
+            "status":"no_streams",
+            "failure_class":"content_lookup_completed_no_streams",
+            "streams_playable":0,
+            "stream_count":0,
+            "network_observations":[
+                {"stage":"player","status":200,"infrastructure":False},
+                {"stage":"content_lookup","status":404,"infrastructure":False,
+                 "path_pattern":"/2Eaiz/After_-_Chapitre_1_(2).mp4"},
+            ],
+        },
+    ],
+}
+identity_gap_guidance=[{
+    "providerId":"synthetic-identity-gap",
+    "failureClass":"content-identity-gap",
+    "targetLayer":"provider",
+    "strategy":"bind-catalogue-result-to-requested-identity",
+    "profile":"identity_alias_search_traversal_v1",
+    "confidence":0.99,
+    "priorOnly":True,
+    "experiment":{"aliasSearch":True,"documentRequestMining":True,"roleOrder":["search","detail","api","episode","player","source","other"]},
+    "experimentFingerprint":"f"*64,
+}]
+identity_gap_payload={
+    "mode":"learning",
+    "policy":policy,
+    "learnedSkills":{},
+    "historicalSolutions":[],
+    "llmGuidance":identity_gap_guidance,
+    "negativeMemory":[],
+    "items":[{
+        "key":"published:synthetic-identity-gap",
+        "candidate":identity_gap_candidate,
+        "result":identity_gap_result,
+        "state":{},
+    }],
+}
+identity_gap_completed=subprocess.run(
+    ["node",str(PLANNER)],
+    cwd=ROOT,input=json.dumps(identity_gap_payload),capture_output=True,text=True,check=True,timeout=20,
+)
+identity_gap_plan=next(iter((json.loads(identity_gap_completed.stdout).get("plans") or {}).values()))
+assert identity_gap_plan["failureClass"]=="content_identity_gap",identity_gap_plan
+assert identity_gap_plan["llmAdvisorApplied"] is True,identity_gap_plan
+assert identity_gap_plan["llmAdvisorProfile"]=="identity_alias_search_traversal_v1",identity_gap_plan
+assert identity_gap_plan["llmAdvisorFailureCompatibility"]=="exact",identity_gap_plan
+assert identity_gap_plan["allowedProfiles"][0]=="identity_alias_search_traversal_v1",identity_gap_plan
+assert identity_gap_plan["action"]=="probe-targeted-repair",identity_gap_plan

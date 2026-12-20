@@ -2827,8 +2827,23 @@ function deriveEvidence(candidate, result) {
   const structuredParseFailure = status === "runtime_error" && playable === 0 && /(?:json(?:\.parse)?|syntaxerror|structured)[^\n]{0,120}(?:unexpected|invalid|escape|unterminated|control character|parse)|(?:unexpected token|bad escape|invalid json)/.test(failureText);
   const contractDrift = status === "runtime_error" && /invalid[_ -]?request[_ -]?argument|object%20object|object object|signature|argument/.test(failureText);
   const audioTrackGap = /(?:missing|no|without)[_ -]?(?:usable[_ -]?)?audio|audio[_ -]?(?:track|stream)[_ -]?(?:missing|absent|gap)|silent[_ -]?media/.test(failureText);
+  // A playable stream with explicitly unverified identity is an identity gap,
+  // even when another required lane is still missing or the fixture itself is
+  // labelled healthy. This keeps the aggregate identity counters authoritative
+  // instead of letting a secondary terminal 404 (an unrelated wrong-content
+  // link) relabel the provider as a playback-context failure.
+  const identityUnverifiedPlayable = aggregatePlayable > 0
+    && finiteNumber(evidence.identity_verified_streams, 0) === 0
+    && finiteNumber(evidence.identity_unverified_streams, 0) > 0
+    && !identityContradiction;
 
   if (audioTrackGap) return { invoked, audioTrackGap: true, request: { mediaType }, observedPipelineStage };
+  if (identityUnverifiedPlayable) {
+    return { invoked, contractDrift, playableStreams: aggregatePlayable,
+      contentIdentityGap: true,
+      request: { mediaType }, observedPipelineStage,
+      stages: { validation: { attempted: true, playable: true, playableCount: aggregatePlayable, statuses } } };
+  }
   if (playable > 0 && !identityContradiction && missingCategories.length === 0) {
     return { invoked, contractDrift, playableStreams: playable,
       contentIdentityGap: explicitlyUnverified,
