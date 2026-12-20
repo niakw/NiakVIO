@@ -2,19 +2,22 @@
   "schemaVersion": 1,
   "sourceRunId": "50566133816",
   "sourceTriggerSha": "42f9adedbd2689b1c5ffee5ef48d3d0ab0efad62",
-  "unresolvedProviderCount": 51,
+  "unresolvedProviderCount": 52,
   "identityProofProviderCount": 0,
   "identityProofLaneCount": 0,
   "identityProofFamilyCount": 0,
   "sourcePinnedDecodedMediaProviderCount": 0,
   "sourcePinnedDecodedMediaWitnesses": [],
   "identityProofFamilies": [],
-  "dynamicVariantProviderCount": 2,
+  "dynamicVariantProviderCount": 3,
   "dynamicVariantProviders": [
     "meowtv",
+    "movix-fr",
     "nakios"
   ],
-  "lifecycleSuppressedDynamicProviders": [],
+  "lifecycleSuppressedDynamicProviders": [
+    "moviebox"
+  ],
   "dynamicVariantCurrentObservedProviders": [
     "1jour1film0626",
     "4khdhub",
@@ -22,6 +25,8 @@
     "allwish",
     "anidb",
     "aniflix-uno",
+    "anikototv",
+    "anime-sama",
     "anime-ultime",
     "animejlprovider",
     "animekai",
@@ -32,11 +37,14 @@
     "animevostfr",
     "anisama",
     "arrowtv",
+    "boredflix",
+    "castle",
     "chillflix",
     "cinegram",
     "cinemabz",
     "cinetimes",
     "coflix",
+    "corsflix",
     "documentary-area",
     "dulourd",
     "emnexmovies",
@@ -45,16 +53,23 @@
     "film-a-revoir",
     "flemmix",
     "flixer",
+    "flixhq",
     "franime",
+    "frembed",
     "french-anime",
     "french-manga",
     "frenchstream",
+    "fsharetv",
     "fullanime",
     "hexa",
+    "hianime",
+    "hindmoviez",
     "ihavenotv",
     "kehflix",
     "kidraz",
+    "kurage",
     "latestmovies",
+    "meowtv",
     "moiflix",
     "moviebite",
     "moviebox",
@@ -62,17 +77,25 @@
     "moviesmod",
     "movish",
     "movix-fr",
+    "mugiwarastream",
+    "nakios",
+    "neko-sama",
     "neobam",
+    "neonflix",
+    "overlook",
+    "papadustream",
     "persianstremio",
     "playimdb",
     "primewire",
     "pstream",
+    "purstream",
     "rarefilmm",
     "reanime-to",
     "rivestream-app",
     "rivestream-ru",
     "showbox",
     "shuttletv",
+    "skstream",
     "stigstream",
     "uhdmovies",
     "videasy",
@@ -89,13 +112,14 @@
     "watch-cartoon-online",
     "watchott",
     "waveanime",
+    "webflix",
     "wookafr",
     "youtitou",
     "zone-streaming",
     "zone-telechargement"
   ],
-  "dynamicVariantFallbackUsed": true,
-  "groupCount": 29,
+  "dynamicVariantFallbackUsed": false,
+  "groupCount": 30,
   "executionModel": {
     "default": "family/signature batch",
     "liveProbeConcurrency": "audit_provider_quick_yield ThreadPool",
@@ -1038,6 +1062,51 @@
       ],
       "dynamicVariantProviders": [
         "meowtv"
+      ],
+      "sourcePinnedDecoderWitnesses": {},
+      "executionPolicy": "batch-first",
+      "providerLocalFallback": "only-after-shared-profile-failure"
+    },
+    {
+      "groupId": "variant-coverage|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
+      "repairScope": "variant-coverage",
+      "runtimeFamilies": [
+        "mixed_embed_resolver"
+      ],
+      "runtimeFamilySignature": "mixed_embed_resolver",
+      "causalIssueSignature": "network_zero_result",
+      "evidenceDepthSignature": "lookup",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "evidenceDepths": [
+        "lookup"
+      ],
+      "dominantIssues": [
+        "network_zero_result"
+      ],
+      "harnessTransportClasses": [],
+      "transportSignature": "not-applicable",
+      "providerCount": 1,
+      "providers": [
+        "movix-fr"
+      ],
+      "freshMediaProtection": {
+        "movix-fr": {
+          "protectedLanes": [
+            "movie",
+            "tv"
+          ],
+          "missingLanes": [
+            "anime"
+          ],
+          "identityPendingLanes": []
+        }
+      },
+      "action": "current execution proves playable output but fewer variants than the provider announced; keep publication authority unchanged and send completeness repair to Brain Learning",
+      "selectionAuthorities": [
+        "provider-census-sharded-latest.json:dynamic-variant-debt"
+      ],
+      "dynamicVariantProviders": [
+        "movix-fr"
       ],
       "sourcePinnedDecoderWitnesses": {},
       "executionPolicy": "batch-first",
