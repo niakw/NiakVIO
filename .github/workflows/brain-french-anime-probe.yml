@@ -93,6 +93,19 @@ jobs:
           queries = ['Hell Mode']
           page_candidates = []
           try:
+              pv = fetcher.fetch(base + '/tv/280049?streaming=true', {'Referer': base + '/'})
+              pv_body = pv.get('body') or ''
+              pv_title = re.search(r'<title[^>]*>([\s\S]*?)</title>', pv_body, re.I)
+              result['pageTemplate'] = {
+                  'requestUrl': base + '/tv/280049?streaming=true',
+                  'via': pv.get('via'),
+                  'status': pv.get('status'),
+                  'finalUrl': pv.get('url'),
+                  'bodyLength': len(pv_body),
+                  'title': pv_title.group(1).strip()[:160] if pv_title else '',
+                  'snippet': pv_body[:220],
+                  'clicks': pv.get('challengeClicks', 0),
+              }
               for query in queries:
                   url = base + '/index.php?do=search&subaction=search&story=' + urllib.parse.quote_plus(query)
                   res = fetcher.fetch(url, {'Referer': base + '/'})
@@ -153,33 +166,6 @@ jobs:
                   'forms': [re.sub(r'\s+', ' ', tag)[:500] for tag in re.findall(r'<form\b[\s\S]*?</form>', home_body, re.I)][:8],
                   'searchSnippets': [home_body[max(0, m.start()-150):m.start()+400] for m in list(re.finditer(r'(?:do=search|story=|search_term|opensearch|search-form|name=["\']s["\'])', home_body, re.I))[:8]],
               }
-              result['searchCandidates'] = []
-              for label, path in [
-                  ('dle_base', '/index.php?do=search&subaction=search&story=Hell+Mode'),
-                  ('dle_bleach', '/index.php?do=search&subaction=search&story=bleach'),
-                  ('dle_encoded', '/index.php?do=search&subaction=search&story=Hell%20Mode'),
-                  ('dle_full', '/index.php?do=search&subaction=search&full_search=0&result_from=1&story=Hell+Mode'),
-                  ('noindex', '/?do=search&subaction=search&story=Hell+Mode'),
-                  ('path_search', '/search/Hell+Mode'),
-                  ('search_q', '/search?q=Hell+Mode'),
-                  ('search_q_slash', '/search/?q=Hell+Mode'),
-                  ('s_query', '/?s=Hell+Mode'),
-              ]:
-                  cres = fetcher.fetch(base + path, {'Referer': base + '/'})
-                  cbody = cres.get('body') or ''
-                  title_m2 = re.search(r'<title[^>]*>([\s\S]*?)</title>', cbody, re.I)
-                  result['searchCandidates'].append({
-                      'label': label,
-                      'requestUrl': base + path,
-                      'via': cres.get('via'),
-                      'status': cres.get('status'),
-                      'finalUrl': cres.get('url'),
-                      'bodyLength': len(cbody),
-                      'title': title_m2.group(1).strip()[:160] if title_m2 else '',
-                      'hasHell': 'hell' in cbody.lower(),
-                      'snippet': cbody[:220],
-                      'clicks': cres.get('challengeClicks', 0),
-                  })
               for page_url in page_candidates[:3]:
                   res = fetcher.fetch(page_url, {'Referer': base + '/'})
                   body = res.get('body') or ''
