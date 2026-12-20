@@ -3,13 +3,27 @@
     "matching": "strategy+media-types+route-roles+request-shape",
     "maxNearestPeers": 3,
     "providerIds": [
+      "anikototv",
+      "anime-sama",
+      "boredflix",
       "castle",
+      "corsflix",
+      "flixhq",
+      "frembed",
+      "fsharetv",
+      "hianime",
       "hindmoviez",
       "kurage",
       "meowtv",
+      "movix-fr",
       "mugiwarastream",
+      "nakios",
       "neko-sama",
+      "neonflix",
+      "overlook",
+      "papadustream",
       "purstream",
+      "skstream",
       "webflix"
     ],
     "version": 1
@@ -1592,7 +1606,7 @@
       ]
     }
   ],
-  "operationalProviderCount": 8,
+  "operationalProviderCount": 22,
   "providerCount": 140,
   "providers": {
     "1jour1film0626": {
@@ -1965,7 +1979,7 @@
     "anikototv": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -1974,7 +1988,7 @@
         "anime"
       ],
       "officialHost": "anikototv.to",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/api/v2/tmdb?id={tmdbId}&s={season}&e={episode}",
@@ -2018,13 +2032,13 @@
         "/episode/",
         "/episodes/default?season={season}"
       ],
-      "status": "ROUTE PROVEN",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "anime-sama": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=lookup_only"
+        "anime=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -2033,7 +2047,7 @@
         "anime"
       ],
       "officialHost": "anime-sama.to",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [
         {
           "body": {},
@@ -2267,7 +2281,7 @@
         "/catalogue/{slug}/saison1/vostfr/episodes.js",
         "/catalogue/{slug}/saison1/vf/episodes.js"
       ],
-      "status": "ROUTE PROVEN",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "anime-ultime": {
@@ -3601,7 +3615,7 @@
         "tv"
       ],
       "officialHost": "boredflix.to",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/?s={query}",
@@ -3621,7 +3635,7 @@
         "/?s={query}",
         "/search?q={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "castle": {
@@ -4419,7 +4433,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "anime=chain_reached",
-        "movie=chain_reached",
+        "movie=lookup_only",
         "tv=chain_reached"
       ],
       "hasApiRecipe": false,
@@ -4431,7 +4445,7 @@
         "tv"
       ],
       "officialHost": "watch.corsflix.net",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [
         {
           "body": {},
@@ -4660,7 +4674,7 @@
         "/{mediaType}/search?q={query}",
         "/{mediaType}?s={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "cpasmal": {
@@ -5033,7 +5047,7 @@
       "routeTemplates": [
         "/index.php?do=search&subaction=search&story={query}"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "strategy": "mixed_embed_resolver"
     },
     "emnexmovies": {
@@ -5454,7 +5468,7 @@
         "tv"
       ],
       "officialHost": "flixhq.vc",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/search?keyword={query}"
@@ -5472,7 +5486,7 @@
       "routeTemplates": [
         "/search?keyword={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "FULL OK",
       "strategy": "html_scraper"
     },
     "franime": {
@@ -5511,9 +5525,9 @@
     "frembed": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=chain_reached",
-        "movie=chain_reached",
-        "tv=chain_reached"
+        "anime=lookup_only",
+        "movie=lookup_only",
+        "tv=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -5524,7 +5538,7 @@
         "tv"
       ],
       "officialHost": "frembed.surf",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/embed/movie/{tmdbId}"
@@ -5542,7 +5556,7 @@
       "routeTemplates": [
         "/embed/movie/{tmdbId}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "french-anime": {
@@ -5791,9 +5805,9 @@
     "frenchstream": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=lookup_only",
+        "anime=none",
         "movie=lookup_only",
-        "tv=lookup_only"
+        "tv=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -6158,7 +6172,7 @@
         "/search/{slug}",
         "/recherche/{slug}"
       ],
-      "status": "NO PROOF",
+      "status": "PROVIDER JS BROKEN",
       "strategy": "mixed_embed_resolver"
     },
     "fsharetv": {
@@ -6173,7 +6187,7 @@
         "movie"
       ],
       "officialHost": "fsharetv.co",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/movie/{slug}-episode-1-tt0816692"
@@ -6191,7 +6205,7 @@
       "routeTemplates": [
         "/movie/{slug}-episode-1-tt0816692"
       ],
-      "status": "CHAIN REACHED",
+      "status": "FULL OK",
       "strategy": "html_scraper"
     },
     "fullanime": {
@@ -6281,7 +6295,7 @@
         "anime"
       ],
       "officialHost": "hianime.at",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/?s={query}",
@@ -6301,7 +6315,7 @@
         "/?s={query}",
         "/search?q={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "hindmoviez": {
@@ -7660,7 +7674,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "anime=lookup_only",
-        "movie=chain_reached",
+        "movie=lookup_only",
         "tv=lookup_only"
       ],
       "hasApiRecipe": false,
@@ -7672,7 +7686,7 @@
         "tv"
       ],
       "officialHost": "movix.zip",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/?s={query}"
@@ -7690,7 +7704,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "movy": {
@@ -8558,8 +8572,8 @@
     "nakios": {
       "domainMemory": true,
       "evidenceDepth": [
-        "movie=lookup_only",
-        "tv=lookup_only"
+        "movie=chain_reached",
+        "tv=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -8569,7 +8583,7 @@
         "tv"
       ],
       "officialHost": "nakios.live",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [
         {
           "body": {},
@@ -8706,7 +8720,7 @@
       "routeTemplates": [
         "/search/{query}"
       ],
-      "status": "ROUTE PROVEN",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "neko-sama": {
@@ -8827,7 +8841,7 @@
         "tv"
       ],
       "officialHost": "neonflix.st",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/tv/{tmdbId}"
@@ -8845,7 +8859,7 @@
       "routeTemplates": [
         "/tv/{tmdbId}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "nomorflix": {
@@ -8913,9 +8927,9 @@
     "overlook": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=lookup_only",
-        "movie=lookup_only",
-        "tv=lookup_only"
+        "anime=chain_reached",
+        "movie=chain_reached",
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -8926,7 +8940,7 @@
         "tv"
       ],
       "officialHost": "overlook.cx",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/api/search?q={query}"
@@ -8944,7 +8958,7 @@
       "routeTemplates": [
         "/api/search?q={query}"
       ],
-      "status": "NO PROOF",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "papadustream": {
@@ -8963,7 +8977,7 @@
         "tv"
       ],
       "officialHost": "papadustream-v2.watch",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [
         {
           "body": {},
@@ -9178,7 +9192,7 @@
         "/watch/tv/{tmdbId}/s/{season}/e/{episode}",
         "/watch/anime/{id}/season/{season}/episode/{episode}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "FULL OK",
       "strategy": "html_scraper"
     },
     "persianstremio": {
@@ -10115,7 +10129,7 @@
         "tv"
       ],
       "officialHost": "wvw.skstream.rip",
-      "operational": false,
+      "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/?s={query}"
@@ -10133,7 +10147,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "ROUTE PROVEN",
+      "status": "FULL OK",
       "strategy": "mixed_embed_resolver"
     },
     "stigstream": {
@@ -11608,9 +11622,9 @@
     "vuflix": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=chain_reached",
+        "anime=none",
         "movie=none",
-        "tv=chain_reached"
+        "tv=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -11639,7 +11653,7 @@
         "/search?q={query}",
         "/search?keyword={query}"
       ],
-      "status": "CHAIN REACHED",
+      "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
     },
     "watch-cartoon-online": {
@@ -12525,7 +12539,7 @@
     "youtitou": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=lookup_only"
+        "anime=none"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -12646,8 +12660,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "50480755926",
-  "sourceSha": "6c36dd5532780f51b4f21b9c310d171f6cbe30c2",
+  "sourceRunId": "50567092516",
+  "sourceSha": "fcce4e5799364a0a35f99996ae681b7113d5e78b",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12704,56 +12718,146 @@
     "html_scraper": {
       "commonRequestRecipes": [],
       "commonRouteTemplates": [],
-      "greenProviderCount": 1,
+      "greenProviderCount": 4,
       "greenProviders": [
-        "kurage"
+        "flixhq",
+        "fsharetv",
+        "kurage",
+        "papadustream"
       ],
       "routeFamilies": [
         {
-          "providerSupport": 1,
-          "role": "other",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
-          "role": "api",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 1,
+          "providerSupport": 3,
           "role": "episode",
-          "supportRatio": 1.0
-        }
-      ]
-    },
-    "mixed_embed_resolver": {
-      "commonRequestRecipes": [],
-      "commonRouteTemplates": [],
-      "greenProviderCount": 2,
-      "greenProviders": [
-        "mugiwarastream",
-        "neko-sama"
-      ],
-      "routeFamilies": [
-        {
-          "providerSupport": 2,
-          "role": "detail",
-          "supportRatio": 1.0
-        },
-        {
-          "providerSupport": 2,
-          "role": "episode",
-          "supportRatio": 1.0
+          "supportRatio": 0.75
         },
         {
           "providerSupport": 2,
           "role": "search",
-          "supportRatio": 1.0
+          "supportRatio": 0.5
+        },
+        {
+          "providerSupport": 1,
+          "role": "other",
+          "supportRatio": 0.25
+        },
+        {
+          "providerSupport": 1,
+          "role": "api",
+          "supportRatio": 0.25
         },
         {
           "providerSupport": 1,
           "role": "player",
-          "supportRatio": 0.5
+          "supportRatio": 0.25
+        }
+      ]
+    },
+    "mixed_embed_resolver": {
+      "commonRequestRecipes": [
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept-language",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "providerSupport": 2,
+          "response": "html-or-text",
+          "role": "player",
+          "route": "/embed/wa805bkcrb02",
+          "semanticType": "anime",
+          "streamProof": true,
+          "supportRatio": 0.1538
+        },
+        {
+          "body": {},
+          "bodyKind": "none",
+          "executable": true,
+          "headerNames": [
+            "accept-language",
+            "referer",
+            "user-agent"
+          ],
+          "method": "GET",
+          "providerSupport": 2,
+          "response": "html-or-text",
+          "role": "player",
+          "route": "/embed/ihd7l819etlv",
+          "semanticType": "anime",
+          "streamProof": true,
+          "supportRatio": 0.1538
+        }
+      ],
+      "commonRouteTemplates": [
+        {
+          "providerSupport": 5,
+          "role": "search",
+          "route": "/?s={query}",
+          "supportRatio": 0.3846
+        },
+        {
+          "providerSupport": 3,
+          "role": "search",
+          "route": "/search?q={query}",
+          "supportRatio": 0.2308
+        },
+        {
+          "providerSupport": 2,
+          "role": "search",
+          "route": "/api/search?q={query}",
+          "supportRatio": 0.1538
+        }
+      ],
+      "greenProviderCount": 13,
+      "greenProviders": [
+        "anikototv",
+        "anime-sama",
+        "boredflix",
+        "corsflix",
+        "frembed",
+        "hianime",
+        "movix-fr",
+        "mugiwarastream",
+        "nakios",
+        "neko-sama",
+        "neonflix",
+        "overlook",
+        "skstream"
+      ],
+      "routeFamilies": [
+        {
+          "providerSupport": 10,
+          "role": "search",
+          "supportRatio": 0.7692
+        },
+        {
+          "providerSupport": 5,
+          "role": "episode",
+          "supportRatio": 0.3846
+        },
+        {
+          "providerSupport": 4,
+          "role": "detail",
+          "supportRatio": 0.3077
+        },
+        {
+          "providerSupport": 4,
+          "role": "player",
+          "supportRatio": 0.3077
+        },
+        {
+          "providerSupport": 2,
+          "role": "other",
+          "supportRatio": 0.1538
+        },
+        {
+          "providerSupport": 2,
+          "role": "api",
+          "supportRatio": 0.1538
         }
       ]
     },
