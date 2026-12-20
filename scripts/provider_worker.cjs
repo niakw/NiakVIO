@@ -13,6 +13,7 @@ const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { webcrypto } = require('node:crypto');
 const { guardedFetch } = require('./network_guard.cjs');
+const { createTransportFetch } = require('./provider_transport_fetch.cjs');
 const { extractResponseVariantHints, quarantineChallengeVariantHints } = require('./response_variant_hints.cjs');
 const { challengeKind } = require('./provider_response_challenge.cjs');
 const { providerCallNames } = require('./provider_callsite.cjs');
@@ -826,6 +827,7 @@ function installPolyfills(context = {}) {
     const maxTotalResponseBytes = Math.max(maxResponseBytes, Number(context.networkLimits?.maxTotalResponseBytes || 20 * 1024 * 1024));
     const contactedHosts = new Set();
     const maxDistinctHosts = Math.max(1, Number(context.networkLimits?.maxDistinctHosts || 20));
+    const transportFetch = createTransportFetch(nativeFetch, { maxRedirects: context.networkLimits?.maxRedirects || 5 });
     defineGlobal('fetch', async (input, init = {}) => {
       const providerFunctions = providerCallNames(new DiagnosticError().stack, activeProviderPath);
       fetchCount += 1;
@@ -876,7 +878,7 @@ function installPolyfills(context = {}) {
         let response;
         let synthetic = false;
         try {
-          response = await guardedFetch(nativeFetch, input, { ...init, headers }, { maxRedirects: context.networkLimits?.maxRedirects || 5 });
+          response = await transportFetch(input, { ...init, headers });
         } catch (networkError) {
           response = syntheticTmdbResponse(input, context.fixtureMetadata || {});
           if (!response) throw networkError;
