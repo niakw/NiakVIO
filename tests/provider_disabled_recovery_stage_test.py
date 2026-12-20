@@ -24,6 +24,10 @@ assert "Prepare disabled recovery Brain census view" in workflow
 assert "scripts/prepare_disabled_recovery_brain_root.py" in workflow
 assert '--niakvio-root "$BRAIN_ROOT"' in workflow
 assert "BRAIN_ROOT: ${{ steps.brain_census.outputs.path }}" in workflow
+assert "Snapshot Nuvio client compatibility once before any residential exit" in workflow
+assert "check_nuvio_client_upstreams.py --no-fail --paths-only" in workflow
+assert "NIAKVIO_NUVIO_CLIENT_STATUS_CACHE=$cache" in workflow
+assert workflow.index("Snapshot Nuvio client compatibility once before any residential exit") < workflow.index("Connect optional residential transport")
 assert "NIAKVIO_BRAIN_LLM_GUIDANCE=$GITHUB_WORKSPACE/brain-disabled-recovery/brain-llm/guidance.json" in workflow
 assert "disabled recovery Brain routing did not select exactly one target" in workflow
 assert "classify_disabled_recovery_disposition.py" in workflow

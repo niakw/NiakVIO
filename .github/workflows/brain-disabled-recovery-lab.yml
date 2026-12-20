@@ -57,6 +57,25 @@ jobs:
       - name: Install pinned runtime dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
 
+      - name: Snapshot Nuvio client compatibility once before any residential exit
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache="$RUNNER_TEMP/nuvio-client-upstream-status.json"
+          validated="$RUNNER_TEMP/nuvio-client-upstream-status-validated.json"
+          # Take the client compatibility snapshot over ordinary GitHub egress
+          # before the residential exit is active. Brain Deep reuses this exact
+          # verified report instead of refetching client upstreams over the
+          # residential route where that fetch timed out.
+          python scripts/check_nuvio_client_upstreams.py --no-fail --paths-only --output "$cache"
+          if NIAKVIO_NUVIO_CLIENT_STATUS_CACHE="$cache" python scripts/guard_nuvio_client_brain_compat.py "$validated"; then
+            echo "NIAKVIO_NUVIO_CLIENT_STATUS_CACHE=$cache" >> "$GITHUB_ENV"
+            echo "FIELD_DISABLED_RECOVERY_NUVIO_CLIENT_CACHE ready=true"
+          else
+            echo "FIELD_DISABLED_RECOVERY_NUVIO_CLIENT_CACHE ready=false action=fail-closed" >&2
+            exit 1
+          fi
+
       - id: target
         name: Resolve exact disabled recovery target
         shell: bash
