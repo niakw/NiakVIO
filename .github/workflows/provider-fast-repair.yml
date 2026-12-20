@@ -62,7 +62,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: provider-fast-repair-${{ github.event_name == 'workflow_dispatch' && inputs.skip_residential_exit == true && github.run_id || 'main' }}
+  group: provider-fast-repair-main
   # Fast Repair mutates/persists shared Brain evidence. Serialize runs, but never
   # let a later automatic census/Autopilot cohort cancel a representative run
   # that is already proving current bytes. Pending work may wait behind it.
