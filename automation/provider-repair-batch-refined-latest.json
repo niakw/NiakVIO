@@ -1,74 +1,36 @@
 {
   "schemaVersion": 1,
-  "sourceRunId": "44221592944",
-  "sourceTriggerSha": "3b6ec6830d6cb9ea236a8a50e28e38be29af3b1f",
-  "sourcePlanRunId": "44221592944",
-  "sourceVerdictRunId": "44226526037",
-  "providerCount": 73,
-  "groupCount": 12,
+  "sourceRunId": "50480755926",
+  "sourceTriggerSha": "6c36dd5532780f51b4f21b9c310d171f6cbe30c2",
+  "sourcePlanRunId": "50480755926",
+  "sourceVerdictRunId": "50557571110",
+  "providerCount": 64,
+  "groupCount": 30,
   "groups": [
     {
-      "groupId": "transport|mixed_embed_resolver|runtime:mixed_embed_resolver#r1",
-      "parentGroupId": "transport|mixed_embed_resolver|runtime:mixed_embed_resolver",
-      "repairScope": "transport",
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup#r1",
+      "parentGroupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
+      "repairScope": "learning",
       "capabilityStrategy": "mixed_embed_resolver",
       "transportSignature": "not-applicable",
       "evidenceDepths": [
-        "chain",
-        "lookup",
-        "none"
+        "lookup"
       ],
       "dominantIssues": [
-        "network_http_error",
-        "network_zero_result",
-        "provider_returned_streams, timeout",
-        "timeout",
-        "waf_challenge"
+        "network_zero_result"
       ],
-      "providerCount": 43,
+      "providerCount": 11,
       "providers": [
-        "1jour1film0626",
-        "67movies",
-        "anikototv",
-        "animeonsen",
-        "anisama",
-        "arrowtv",
-        "boredflix",
-        "cinegram",
-        "cinemabz",
-        "cinematheque-de-bretagne",
-        "cinetimes",
-        "dulourd",
-        "emnexmovies",
         "fawesome",
-        "fexini",
-        "film-a-revoir",
         "flixer",
-        "franime",
-        "frembed",
-        "fullanime",
+        "frenchstream",
         "hexa",
-        "hianime",
         "kidraz",
-        "latestmovies",
         "moviebite",
-        "movish",
-        "movix-fr",
         "neobam",
-        "neonflix",
         "overlook",
-        "primewire",
         "pstream",
-        "sadisflix",
-        "showbox",
-        "shuttletv",
-        "skstream",
-        "voirserie",
-        "vuflix",
-        "watch-cartoon-online",
-        "waveanime",
         "youtitou",
-        "zone-streaming",
         "zone-telechargement"
       ],
       "networkSignature": "provider|not-probed",
@@ -79,41 +41,224 @@
       "executionPolicy": "batch-first"
     },
     {
-      "groupId": "transport|html_scraper|runtime:html_scraper#r1",
-      "parentGroupId": "transport|html_scraper|runtime:html_scraper",
-      "repairScope": "transport",
-      "capabilityStrategy": "html_scraper",
-      "transportSignature": "not-applicable",
+      "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable#r1",
+      "parentGroupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable",
+      "repairScope": "harness-compatibility",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "native-policy-reachable",
       "evidenceDepths": [
-        "chain",
-        "lookup",
         "none"
       ],
       "dominantIssues": [
-        "network_exception",
-        "network_http_error",
-        "network_zero_result",
-        "provider_returned_streams, provider_returned_wrong_content",
-        "timeout",
         "waf_challenge"
       ],
-      "providerCount": 16,
+      "providerCount": 6,
       "providers": [
-        "anidb",
-        "aniflix-uno",
-        "animejlprovider",
-        "documentary-area",
-        "flixhq",
+        "1jour1film0626",
+        "arrowtv",
+        "cinegram",
+        "cinetimes",
+        "franime",
+        "fullanime"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "harness-compatibility|mixed_embed_resolver|harness:no-transport-evidence#r1",
+      "parentGroupId": "harness-compatibility|mixed_embed_resolver|harness:no-transport-evidence",
+      "repairScope": "harness-compatibility",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "no-transport-evidence",
+      "evidenceDepths": [
+        "none"
+      ],
+      "dominantIssues": [
+        "waf_challenge"
+      ],
+      "providerCount": 4,
+      "providers": [
+        "dulourd",
+        "fexini",
+        "watch-cartoon-online",
+        "waveanime"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_zero_result|depth:chain#r1",
+      "parentGroupId": "learning|html_scraper|runtime:html_scraper|issue:network_zero_result|depth:chain",
+      "repairScope": "learning",
+      "capabilityStrategy": "html_scraper",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "network_zero_result"
+      ],
+      "providerCount": 4,
+      "providers": [
         "fsharetv",
-        "ihavenotv",
         "rarefilmm",
         "reanime-to",
-        "rivestream-app",
-        "rivestream-ru",
-        "stigstream",
-        "topcartoons",
-        "videasy",
-        "vidlink",
+        "vidlink"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain#r1",
+      "parentGroupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+      "repairScope": "learning",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "network_zero_result"
+      ],
+      "providerCount": 4,
+      "providers": [
+        "frembed",
+        "hianime",
+        "latestmovies",
+        "neonflix"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain#r1",
+      "parentGroupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain",
+      "repairScope": "learning",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "timeout"
+      ],
+      "providerCount": 3,
+      "providers": [
+        "movix-fr",
+        "vuflix",
+        "zone-streaming"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain#r1",
+      "parentGroupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+      "repairScope": "terminal-extraction",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "network_zero_result"
+      ],
+      "providerCount": 3,
+      "providers": [
+        "67movies",
+        "primewire",
+        "shuttletv"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "harness-compatibility|html_scraper|harness:native-policy-reachable#r1",
+      "parentGroupId": "harness-compatibility|html_scraper|harness:native-policy-reachable",
+      "repairScope": "harness-compatibility",
+      "capabilityStrategy": "html_scraper",
+      "transportSignature": "native-policy-reachable",
+      "evidenceDepths": [
+        "none"
+      ],
+      "dominantIssues": [
+        "waf_challenge"
+      ],
+      "providerCount": 2,
+      "providers": [
+        "aniflix-uno",
+        "animejlprovider"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "harness-compatibility|html_scraper|harness:no-transport-evidence#r1",
+      "parentGroupId": "harness-compatibility|html_scraper|harness:no-transport-evidence",
+      "repairScope": "harness-compatibility",
+      "capabilityStrategy": "html_scraper",
+      "transportSignature": "no-transport-evidence",
+      "evidenceDepths": [
+        "none"
+      ],
+      "dominantIssues": [
+        "waf_challenge"
+      ],
+      "providerCount": 2,
+      "providers": [
+        "ihavenotv",
+        "rivestream-app"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_http_error|depth:lookup#r1",
+      "parentGroupId": "learning|html_scraper|runtime:html_scraper|issue:network_http_error|depth:lookup",
+      "repairScope": "learning",
+      "capabilityStrategy": "html_scraper",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "lookup"
+      ],
+      "dominantIssues": [
+        "network_http_error"
+      ],
+      "providerCount": 2,
+      "providers": [
+        "documentary-area",
         "watchott"
       ],
       "networkSignature": "provider|not-probed",
@@ -124,26 +269,21 @@
       "executionPolicy": "batch-first"
     },
     {
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver#r1",
-      "parentGroupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver",
+      "groupId": "learning|html_scraper|runtime:html_scraper|issue:timeout|depth:chain#r1",
+      "parentGroupId": "learning|html_scraper|runtime:html_scraper|issue:timeout|depth:chain",
       "repairScope": "learning",
-      "capabilityStrategy": "mixed_embed_resolver",
+      "capabilityStrategy": "html_scraper",
       "transportSignature": "not-applicable",
       "evidenceDepths": [
-        "chain",
-        "lookup"
+        "chain"
       ],
       "dominantIssues": [
-        "network_zero_result",
-        "provider_returned_streams"
+        "timeout"
       ],
-      "providerCount": 5,
+      "providerCount": 2,
       "providers": [
-        "frenchstream",
-        "mugiwarastream",
-        "nakios",
-        "neko-sama",
-        "streamzo"
+        "anidb",
+        "flixhq"
       ],
       "networkSignature": "provider|not-probed",
       "debugStages": [],
@@ -153,8 +293,56 @@
       "executionPolicy": "batch-first"
     },
     {
-      "groupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver#r1",
-      "parentGroupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver",
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain#r1",
+      "parentGroupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain",
+      "repairScope": "learning",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "waf_challenge"
+      ],
+      "providerCount": 2,
+      "providers": [
+        "boredflix",
+        "film-a-revoir"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "transport|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_exception|depth:none#r1",
+      "parentGroupId": "transport|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_exception|depth:none",
+      "repairScope": "transport",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "none"
+      ],
+      "dominantIssues": [
+        "network_exception"
+      ],
+      "providerCount": 2,
+      "providers": [
+        "cinemabz",
+        "emnexmovies"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:lookup#r1",
+      "parentGroupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:lookup",
       "repairScope": "candidate-replay",
       "capabilityStrategy": "mixed_embed_resolver",
       "transportSignature": "not-applicable",
@@ -162,34 +350,11 @@
         "lookup"
       ],
       "dominantIssues": [
-        "provider_returned_streams"
+        "timeout"
       ],
       "providerCount": 1,
       "providers": [
         "french-manga"
-      ],
-      "networkSignature": "provider|not-probed",
-      "debugStages": [],
-      "networkShape": [],
-      "observedHostCount": 0,
-      "splitReason": "shared-signature",
-      "executionPolicy": "batch-first"
-    },
-    {
-      "groupId": "harness-compatibility|api_stream_resolver|harness:native-policy-reachable#r1",
-      "parentGroupId": "harness-compatibility|api_stream_resolver|harness:native-policy-reachable",
-      "repairScope": "harness-compatibility",
-      "capabilityStrategy": "api_stream_resolver",
-      "transportSignature": "native-policy-reachable",
-      "evidenceDepths": [
-        "none"
-      ],
-      "dominantIssues": [
-        "waf_challenge"
-      ],
-      "providerCount": 1,
-      "providers": [
-        "movy"
       ],
       "networkSignature": "provider|not-probed",
       "debugStages": [],
@@ -212,7 +377,7 @@
       ],
       "providerCount": 1,
       "providers": [
-        "french-anime"
+        "showbox"
       ],
       "networkSignature": "provider|not-probed",
       "debugStages": [],
@@ -222,20 +387,20 @@
       "executionPolicy": "batch-first"
     },
     {
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-inconclusive#r1",
-      "parentGroupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-inconclusive",
+      "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-browser-reachable#r1",
+      "parentGroupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-browser-reachable",
       "repairScope": "harness-compatibility",
       "capabilityStrategy": "mixed_embed_resolver",
-      "transportSignature": "residential-exit-inconclusive",
+      "transportSignature": "residential-exit-browser-reachable",
       "evidenceDepths": [
-        "lookup"
+        "none"
       ],
       "dominantIssues": [
         "waf_challenge"
       ],
       "providerCount": 1,
       "providers": [
-        "moiflix"
+        "animeonsen"
       ],
       "networkSignature": "provider|not-probed",
       "debugStages": [],
@@ -245,8 +410,31 @@
       "executionPolicy": "batch-first"
     },
     {
-      "groupId": "learning|html_scraper|runtime:html_scraper#r1",
-      "parentGroupId": "learning|html_scraper|runtime:html_scraper",
+      "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable#r1",
+      "parentGroupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable",
+      "repairScope": "harness-compatibility",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "residential-exit-native-reachable",
+      "evidenceDepths": [
+        "none"
+      ],
+      "dominantIssues": [
+        "waf_challenge"
+      ],
+      "providerCount": 1,
+      "providers": [
+        "voirserie"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "learning|html_scraper|runtime:html_scraper|issue:waf_challenge|depth:chain#r1",
+      "parentGroupId": "learning|html_scraper|runtime:html_scraper|issue:waf_challenge|depth:chain",
       "repairScope": "learning",
       "capabilityStrategy": "html_scraper",
       "transportSignature": "not-applicable",
@@ -254,7 +442,174 @@
         "chain"
       ],
       "dominantIssues": [
-        "provider_returned_streams"
+        "waf_challenge"
+      ],
+      "providerCount": 1,
+      "providers": [
+        "stigstream"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:chain#r1",
+      "parentGroupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:chain",
+      "repairScope": "learning",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "network_http_error"
+      ],
+      "providerCount": 1,
+      "providers": [
+        "movish"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:lookup#r1",
+      "parentGroupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:lookup",
+      "repairScope": "learning",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "lookup"
+      ],
+      "dominantIssues": [
+        "network_http_error"
+      ],
+      "providerCount": 1,
+      "providers": [
+        "skstream"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:provider_zero_before_provider_network|depth:none#r1",
+      "parentGroupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:provider_zero_before_provider_network|depth:none",
+      "repairScope": "learning",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "none"
+      ],
+      "dominantIssues": [
+        "provider_zero_before_provider_network"
+      ],
+      "providerCount": 1,
+      "providers": [
+        "french-anime"
+      ],
+      "networkSignature": "provider|provider_waf_challenge||anime:GET:200:/{id}/tv/{id};anime:GET:403:/;anime:GET:403:/index.php",
+      "debugStages": [
+        "provider_waf_challenge"
+      ],
+      "networkShape": [
+        "anime:GET:200:/{id}/tv/{id}",
+        "anime:GET:403:/",
+        "anime:GET:403:/index.php"
+      ],
+      "observedHostCount": 2,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "route-to-terminal|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:lookup#r1",
+      "parentGroupId": "route-to-terminal|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:lookup",
+      "repairScope": "route-to-terminal",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "lookup"
+      ],
+      "dominantIssues": [
+        "network_http_error"
+      ],
+      "providerCount": 1,
+      "providers": [
+        "anime-sama"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "route-to-terminal|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:none#r1",
+      "parentGroupId": "route-to-terminal|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:none",
+      "repairScope": "route-to-terminal",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "none"
+      ],
+      "dominantIssues": [
+        "network_http_error"
+      ],
+      "providerCount": 1,
+      "providers": [
+        "anikototv"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "route-to-terminal|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup#r1",
+      "parentGroupId": "route-to-terminal|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
+      "repairScope": "route-to-terminal",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "lookup"
+      ],
+      "dominantIssues": [
+        "network_zero_result"
+      ],
+      "providerCount": 1,
+      "providers": [
+        "nakios"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "terminal-extraction|html_scraper|runtime:html_scraper|issue:waf_challenge|depth:chain#r1",
+      "parentGroupId": "terminal-extraction|html_scraper|runtime:html_scraper|issue:waf_challenge|depth:chain",
+      "repairScope": "terminal-extraction",
+      "capabilityStrategy": "html_scraper",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "waf_challenge"
       ],
       "providerCount": 1,
       "providers": [
@@ -268,20 +623,20 @@
       "executionPolicy": "batch-first"
     },
     {
-      "groupId": "learning|official_domain_hub|runtime:official_domain_hub#r1",
-      "parentGroupId": "learning|official_domain_hub|runtime:official_domain_hub",
-      "repairScope": "learning",
-      "capabilityStrategy": "official_domain_hub",
+      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:chain#r1",
+      "parentGroupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:chain",
+      "repairScope": "terminal-extraction",
+      "capabilityStrategy": "mixed_embed_resolver",
       "transportSignature": "not-applicable",
       "evidenceDepths": [
         "chain"
       ],
       "dominantIssues": [
-        "provider_returned_streams"
+        "network_http_error"
       ],
       "providerCount": 1,
       "providers": [
-        "purstream"
+        "moiflix"
       ],
       "networkSignature": "provider|not-probed",
       "debugStages": [],
@@ -291,8 +646,8 @@
       "executionPolicy": "batch-first"
     },
     {
-      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver#r1",
-      "parentGroupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver",
+      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain#r1",
+      "parentGroupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain",
       "repairScope": "terminal-extraction",
       "capabilityStrategy": "mixed_embed_resolver",
       "transportSignature": "not-applicable",
@@ -300,7 +655,7 @@
         "chain"
       ],
       "dominantIssues": [
-        "network_http_error"
+        "timeout"
       ],
       "providerCount": 1,
       "providers": [
@@ -314,20 +669,20 @@
       "executionPolicy": "batch-first"
     },
     {
-      "groupId": "transport|html_scraper|runtime:sitemap-script-family#r1",
-      "parentGroupId": "transport|html_scraper|runtime:sitemap-script-family",
+      "groupId": "transport|html_scraper|runtime:html_scraper|issue:network_exception|depth:none#r1",
+      "parentGroupId": "transport|html_scraper|runtime:html_scraper|issue:network_exception|depth:none",
       "repairScope": "transport",
       "capabilityStrategy": "html_scraper",
       "transportSignature": "not-applicable",
       "evidenceDepths": [
-        "chain"
+        "none"
       ],
       "dominantIssues": [
-        "network_http_error"
+        "network_exception"
       ],
       "providerCount": 1,
       "providers": [
-        "sekai"
+        "videasy"
       ],
       "networkSignature": "provider|not-probed",
       "debugStages": [],
@@ -337,8 +692,31 @@
       "executionPolicy": "batch-first"
     },
     {
-      "groupId": "variant-coverage|api_stream_resolver|runtime:api_stream_resolver#r1",
-      "parentGroupId": "variant-coverage|api_stream_resolver|runtime:api_stream_resolver",
+      "groupId": "transport|html_scraper|runtime:html_scraper|issue:timeout|depth:none#r1",
+      "parentGroupId": "transport|html_scraper|runtime:html_scraper|issue:timeout|depth:none",
+      "repairScope": "transport",
+      "capabilityStrategy": "html_scraper",
+      "transportSignature": "not-applicable",
+      "evidenceDepths": [
+        "none"
+      ],
+      "dominantIssues": [
+        "timeout"
+      ],
+      "providerCount": 1,
+      "providers": [
+        "rivestream-ru"
+      ],
+      "networkSignature": "provider|not-probed",
+      "debugStages": [],
+      "networkShape": [],
+      "observedHostCount": 0,
+      "splitReason": "shared-signature",
+      "executionPolicy": "batch-first"
+    },
+    {
+      "groupId": "variant-coverage|api_stream_resolver|runtime:api_stream_resolver|issue:none|depth:chain#r1",
+      "parentGroupId": "variant-coverage|api_stream_resolver|runtime:api_stream_resolver|issue:none|depth:chain",
       "repairScope": "variant-coverage",
       "capabilityStrategy": "api_stream_resolver",
       "transportSignature": "not-applicable",

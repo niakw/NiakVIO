@@ -2068,10 +2068,10 @@
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "continue corpus proof search; BRAIN checks",
+      "action": "current same-census targeted probe proves provider-origin WAF/challenge; exclude provider mutation until stronger residential/native replay disproves transport ownership",
       "brainCheckRequired": true,
       "statusRepairEligible": true,
-      "repairEligible": true,
+      "repairEligible": false,
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
@@ -2080,9 +2080,12 @@
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
+      "transportRepairEligible": false,
+      "targetedTransportClass": "provider-waf-challenge-current",
+      "targetedTransportEvidence": [
+        "anime:ww1.french-anime.com:403",
+        "anime:ww1.french-anime.com:403"
+      ],
       "residentialProviderReplayReclassified": true
     },
     {
@@ -6197,7 +6200,6 @@
     "anikototv",
     "anime-sama",
     "corsflix",
-    "french-anime",
     "french-manga",
     "frenchstream",
     "moiflix",
@@ -6442,7 +6444,9 @@
     "timeBudgetExhausted": false,
     "publicationAllowed": false
   },
-  "targetedTransportBlockedQueue": [],
+  "targetedTransportBlockedQueue": [
+    "french-anime"
+  ],
   "clientTransportGapQueue": [],
   "harnessEvidenceRunId": "50480755926-canonical-waf",
   "harnessEvidenceSha": "6c36dd5532780f51b4f21b9c310d171f6cbe30c2",
@@ -10473,5 +10477,10 @@
       "publicationAuthority": false
     },
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
-  }
+  },
+  "targetedTransportEvidenceRunId": "50557571110",
+  "targetedTransportSourceCensusRunId": "50480755926",
+  "targetedTransportUpdatedProviders": [
+    "french-anime"
+  ]
 }

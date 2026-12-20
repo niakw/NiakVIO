@@ -1,26 +1,211 @@
 {
   "contradictionProviders": [],
   "executionModel": "batch-plan concurrent provider probes",
-  "groupResults": [],
+  "groupResults": [
+    {
+      "contradictionProviders": [],
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:provider_zero_before_provider_network|depth:none",
+      "playableProviders": [],
+      "providerCount": 1,
+      "providers": [
+        "french-anime"
+      ],
+      "repairScope": "learning",
+      "verifiedProviders": []
+    }
+  ],
   "maxWorkers": 20,
-  "providerEvidenceCount": 0,
-  "providers": {},
+  "providerEvidenceCount": 1,
+  "providers": {
+    "french-anime": {
+      "contradictions": 0,
+      "debugStages": {
+        "anime": "provider_waf_challenge"
+      },
+      "network": {
+        "anime": [
+          {
+            "host": "api.themoviedb.org",
+            "method": "GET",
+            "path": "/{id}/tv/{id}",
+            "shape": {
+              "keys": [
+                "adult",
+                "backdrop_path",
+                "created_by",
+                "episode_run_time",
+                "first_air_date",
+                "genres",
+                "homepage",
+                "id",
+                "in_production",
+                "languages",
+                "last_air_date",
+                "last_episode_to_air",
+                "name",
+                "next_episode_to_air",
+                "networks",
+                "number_of_episodes"
+              ],
+              "kind": "json",
+              "top": "object"
+            },
+            "status": 200
+          },
+          {
+            "host": "ww1.french-anime.com",
+            "method": "GET",
+            "path": "/index.php",
+            "shape": {
+              "anchors": 0,
+              "classFacts": [
+                {
+                  "count": 1,
+                  "nestedAnchors": 0,
+                  "selfHref": 0,
+                  "signals": [],
+                  "tags": [
+                    "div"
+                  ],
+                  "token": "h2"
+                },
+                {
+                  "count": 1,
+                  "nestedAnchors": 0,
+                  "selfHref": 0,
+                  "signals": [],
+                  "tags": [
+                    "div"
+                  ],
+                  "token": "main-content"
+                },
+                {
+                  "count": 1,
+                  "nestedAnchors": 0,
+                  "selfHref": 0,
+                  "signals": [],
+                  "tags": [
+                    "div"
+                  ],
+                  "token": "main-wrapper"
+                }
+              ],
+              "classTokens": [
+                "h2",
+                "main-content",
+                "main-wrapper"
+              ],
+              "forms": 0,
+              "idTokens": [
+                "challenge-error-text"
+              ],
+              "iframes": 0,
+              "kind": "html",
+              "markers": [],
+              "sampleBytes": 5500,
+              "scripts": 1,
+              "sources": 0,
+              "videos": 0
+            },
+            "status": 403
+          },
+          {
+            "host": "ww1.french-anime.com",
+            "method": "GET",
+            "path": "/",
+            "shape": {
+              "anchors": 0,
+              "classFacts": [
+                {
+                  "count": 1,
+                  "nestedAnchors": 0,
+                  "selfHref": 0,
+                  "signals": [],
+                  "tags": [
+                    "div"
+                  ],
+                  "token": "h2"
+                },
+                {
+                  "count": 1,
+                  "nestedAnchors": 0,
+                  "selfHref": 0,
+                  "signals": [],
+                  "tags": [
+                    "div"
+                  ],
+                  "token": "main-content"
+                },
+                {
+                  "count": 1,
+                  "nestedAnchors": 0,
+                  "selfHref": 0,
+                  "signals": [],
+                  "tags": [
+                    "div"
+                  ],
+                  "token": "main-wrapper"
+                }
+              ],
+              "classTokens": [
+                "h2",
+                "main-content",
+                "main-wrapper"
+              ],
+              "forms": 0,
+              "idTokens": [
+                "challenge-error-text"
+              ],
+              "iframes": 0,
+              "kind": "html",
+              "markers": [],
+              "sampleBytes": 5311,
+              "scripts": 1,
+              "sources": 0,
+              "videos": 0
+            },
+            "status": 403
+          }
+        ]
+      },
+      "playableLanes": [],
+      "probeErrors": {},
+      "safeDiagnostics": [],
+      "sampleTitles": {
+        "anime": [
+          "Jujutsu Kaisen",
+          "Dragon Ball Super",
+          "One-Punch Man",
+          "Dan Da Dan",
+          "The Seven Deadly Sins",
+          "TONIKAWA: Over the Moon for You",
+          "Dr. STONE",
+          "Naruto"
+        ]
+      },
+      "statuses": {
+        "anime": "no_streams"
+      },
+      "verifiedLanes": []
+    }
+  },
   "requestedProviders": [
-    "hindmoviez"
+    "french-anime"
   ],
   "retainedProviderCount": 0,
   "retainedProviders": [],
-  "runId": "44226526037",
+  "runId": "50557571110",
   "schemaVersion": 3,
-  "selectedProviderCount": 0,
-  "selectedProviders": [],
+  "selectedProviderCount": 1,
+  "selectedProviders": [
+    "french-anime"
+  ],
   "shardCount": 1,
   "shardIndex": 0,
   "skippedEnvironmentProviders": [
     "1jour1film0626",
     "4khdhub",
     "67movies",
-    "allanime",
     "allwish",
     "anidb",
     "aniflix-uno",
@@ -33,8 +218,6 @@
     "animesalt",
     "animesama-co",
     "animesultra",
-    "animetsu",
-    "animevost-fr",
     "animevostfr",
     "anisama",
     "arrowtv",
@@ -42,11 +225,9 @@
     "chillflix",
     "cinegram",
     "cinemabz",
-    "cinematheque-de-bretagne",
     "cinetimes",
     "coflix",
     "corsflix",
-    "desiflix",
     "documentary-area",
     "dulourd",
     "emnexmovies",
@@ -58,20 +239,16 @@
     "flixhq",
     "franime",
     "frembed",
-    "french-anime",
     "french-manga",
     "frenchstream",
     "fsharetv",
     "fullanime",
     "hexa",
     "hianime",
-    "hindmoviez",
     "ihavenotv",
     "kehflix",
     "kidraz",
-    "kurage",
     "latestmovies",
-    "mallumv",
     "moiflix",
     "moviebite",
     "moviebox",
@@ -79,10 +256,7 @@
     "moviesmod",
     "movish",
     "movix-fr",
-    "movy",
-    "mugiwarastream",
     "nakios",
-    "neko-sama",
     "neobam",
     "neonflix",
     "overlook",
@@ -91,19 +265,14 @@
     "playimdb",
     "primewire",
     "pstream",
-    "purstream",
     "rarefilmm",
     "reanime-to",
     "rivestream-app",
     "rivestream-ru",
-    "sadisflix",
-    "sekai",
     "showbox",
     "shuttletv",
     "skstream",
     "stigstream",
-    "streamzo",
-    "topcartoons",
     "uhdmovies",
     "videasy",
     "vidfast",
@@ -120,13 +289,12 @@
     "watchott",
     "waveanime",
     "wookafr",
-    "yflix",
     "youtitou",
     "zone-streaming",
     "zone-telechargement"
   ],
-  "sourceCensusRunId": "44221592944",
-  "triggerSha": "53651d95065d2d0d5def1a4e397df10aad4d590a",
+  "sourceCensusRunId": "50480755926",
+  "triggerSha": "2d48d4565414c949e760eedebccc002b7f58d6bf",
   "verifiedProviderCount": 0,
   "verifiedProviders": []
 }
