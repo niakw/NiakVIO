@@ -118,11 +118,21 @@ class BrowserSession:
             html = page.content()
             final_url = page.url
             if ("Access denied" in html and len(html) < 1000) or is_challenge(title, html):
-                page.goto(url, wait_until="domcontentloaded", timeout=60000)
-                page.wait_for_timeout(2500)
-                if self._click_checkbox(page):
-                    clicked = True
+                parts = url.split("/", 3)
+                origin = "/".join(parts[:3]) + "/" if len(parts) >= 3 else url
+                try:
+                    page.goto(origin, wait_until="domcontentloaded", timeout=60000)
+                    page.wait_for_timeout(2000)
+                    if self._click_checkbox(page):
+                        clicked = True
                     page.wait_for_timeout(1500)
+                    page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                    page.wait_for_timeout(2500)
+                    if self._click_checkbox(page):
+                        clicked = True
+                        page.wait_for_timeout(1500)
+                except Exception:
+                    pass
                 title = page.title()
                 html = page.content()
                 final_url = page.url
