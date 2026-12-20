@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import time
+import urllib.parse
 
 
 def is_challenge(title: str, html: str) -> bool:
@@ -136,6 +137,28 @@ class BrowserSession:
                 title = page.title()
                 html = page.content()
                 final_url = page.url
+                if "Access denied" in html and len(html) < 1000:
+                    parsed = urllib.parse.urlsplit(url)
+                    params = urllib.parse.parse_qs(parsed.query)
+                    query = (params.get("story") or params.get("s") or params.get("q") or [""])[0]
+                    if query and ("do=search" in parsed.query or parsed.path in {"/", "/index.php"}):
+                        try:
+                            page.goto(origin, wait_until="domcontentloaded", timeout=60000)
+                            page.wait_for_timeout(1800)
+                            self._click_checkbox(page)
+                            field = page.locator('input[name="story"], input#story').first
+                            if field.count() > 0:
+                                field.fill(str(query))
+                                field.press("Enter")
+                                page.wait_for_timeout(4000)
+                                self._click_checkbox(page)
+                                page.wait_for_timeout(2500)
+                                title = page.title()
+                                html = page.content()
+                                final_url = page.url
+                                clicked = True
+                        except Exception:
+                            pass
         except Exception as error:  # noqa: BLE001
             return {"ok": False, "status": 0, "url": url, "body": "", "contentType": "", "via": "patchright-bypass", "error": type(error).__name__}
         challenge = is_challenge(title, html)
