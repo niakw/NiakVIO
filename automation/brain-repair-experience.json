@@ -1676,8 +1676,8 @@
       "domainMemory": true,
       "evidenceDepth": [
         "anime=lookup_only",
-        "movie=lookup_only",
-        "tv=lookup_only"
+        "movie=chain_reached",
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -1691,6 +1691,8 @@
       "operational": false,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
+        "/watch/movie/{tmdbId}",
+        "/watch/tv/{tmdbId}/{season}/{episode}",
         "/?s={query}"
       ],
       "providerLegoScripts": [],
@@ -1699,12 +1701,16 @@
       "recipeRoles": [],
       "requestRecipes": [],
       "routeFamilies": [
+        "episode",
+        "player",
         "search"
       ],
       "routeTemplates": [
+        "/watch/movie/{tmdbId}",
+        "/watch/tv/{tmdbId}/{season}/{episode}",
         "/?s={query}"
       ],
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "7movies": {
@@ -1967,7 +1973,7 @@
       "mediaTypes": [
         "anime"
       ],
-      "officialHost": "anikototv.bz",
+      "officialHost": "anikototv.to",
       "operational": false,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
@@ -2026,7 +2032,7 @@
       "mediaTypes": [
         "anime"
       ],
-      "officialHost": "referia.lol",
+      "officialHost": "anime-sama.to",
       "operational": false,
       "peerRequestRecipes": [
         {
@@ -3601,7 +3607,9 @@
         "/?s={query}",
         "/search?q={query}"
       ],
-      "providerLegoScripts": [],
+      "providerLegoScripts": [
+        "boredflix_runtime_v1.py"
+      ],
       "recipeMethods": [],
       "recipeResponses": [],
       "recipeRoles": [],
@@ -3617,7 +3625,7 @@
       "strategy": "mixed_embed_resolver"
     },
     "castle": {
-      "domainMemory": false,
+      "domainMemory": true,
       "evidenceDepth": [
         "movie=chain_reached",
         "tv=chain_reached"
@@ -3626,7 +3634,7 @@
       "hasProviderValuePlan": false,
       "hasSearchRequestPlan": false,
       "mediaTypes": [],
-      "officialHost": null,
+      "officialHost": "api.hlowb.com",
       "operational": true,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
@@ -4521,11 +4529,13 @@
         "/tv?s={query}",
         "/search?q={query}",
         "/tv/search?q={query}",
+        "/watch/movie/{tmdbId}",
+        "/watch/tv/{tmdbId}/{season}/{episode}",
         "/{mediaType}/search?q={query}",
         "/{mediaType}?s={query}"
       ],
       "providerLegoScripts": [
-        "source_owned_named_reader_runtime_v1.py"
+        "corsflix_runtime_v1.py"
       ],
       "recipeMethods": [
         "GET"
@@ -4636,6 +4646,8 @@
       ],
       "routeFamilies": [
         "detail",
+        "episode",
+        "player",
         "search"
       ],
       "routeTemplates": [
@@ -4643,6 +4655,8 @@
         "/tv?s={query}",
         "/search?q={query}",
         "/tv/search?q={query}",
+        "/watch/movie/{tmdbId}",
+        "/watch/tv/{tmdbId}/{season}/{episode}",
         "/{mediaType}/search?q={query}",
         "/{mediaType}?s={query}"
       ],
@@ -5439,13 +5453,15 @@
         "movie",
         "tv"
       ],
-      "officialHost": "flixhqz.net",
+      "officialHost": "flixhq.vc",
       "operational": false,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/search?keyword={query}"
       ],
-      "providerLegoScripts": [],
+      "providerLegoScripts": [
+        "flixhq_runtime_v1.py"
+      ],
       "recipeMethods": [],
       "recipeResponses": [],
       "recipeRoles": [],
@@ -5513,7 +5529,9 @@
       "peerRouteTemplates": [
         "/embed/movie/{tmdbId}"
       ],
-      "providerLegoScripts": [],
+      "providerLegoScripts": [
+        "frembed_runtime_v1.py"
+      ],
       "recipeMethods": [],
       "recipeResponses": [],
       "recipeRoles": [],
@@ -5542,8 +5560,8 @@
       "operational": false,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
-        "/?s={query}",
-        "/?q={query}"
+        "/index.php?do=search&subaction=search&story={query}",
+        "/?s={query}"
       ],
       "providerLegoScripts": [],
       "recipeMethods": [],
@@ -5554,8 +5572,8 @@
         "search"
       ],
       "routeTemplates": [
-        "/?s={query}",
-        "/?q={query}"
+        "/index.php?do=search&subaction=search&story={query}",
+        "/?s={query}"
       ],
       "status": "NO PROOF",
       "strategy": "mixed_embed_resolver"
@@ -5826,10 +5844,13 @@
         }
       ],
       "peerRouteTemplates": [
+        "/?do=search&subaction=search&story={query}",
         "/search/{slug}",
         "/recherche/{slug}"
       ],
-      "providerLegoScripts": [],
+      "providerLegoScripts": [
+        "frenchstream_dle_runtime_v1.py"
+      ],
       "recipeMethods": [
         "GET",
         "POST"
@@ -6133,6 +6154,7 @@
         "search"
       ],
       "routeTemplates": [
+        "/?do=search&subaction=search&story={query}",
         "/search/{slug}",
         "/recherche/{slug}"
       ],
@@ -6156,7 +6178,9 @@
       "peerRouteTemplates": [
         "/movie/{slug}-episode-1-tt0816692"
       ],
-      "providerLegoScripts": [],
+      "providerLegoScripts": [
+        "fsharetv_runtime_v1.py"
+      ],
       "recipeMethods": [],
       "recipeResponses": [],
       "recipeRoles": [],
@@ -6256,14 +6280,16 @@
       "mediaTypes": [
         "anime"
       ],
-      "officialHost": "hianime.fm",
+      "officialHost": "hianime.at",
       "operational": false,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/?s={query}",
         "/search?q={query}"
       ],
-      "providerLegoScripts": [],
+      "providerLegoScripts": [
+        "hianime_runtime_v1.py"
+      ],
       "recipeMethods": [],
       "recipeResponses": [],
       "recipeRoles": [],
@@ -7263,7 +7289,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "movie=chain_reached",
-        "tv=chain_reached"
+        "tv=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -7634,7 +7660,7 @@
       "domainMemory": true,
       "evidenceDepth": [
         "anime=lookup_only",
-        "movie=lookup_only",
+        "movie=chain_reached",
         "tv=lookup_only"
       ],
       "hasApiRecipe": false,
@@ -7645,13 +7671,15 @@
         "movie",
         "tv"
       ],
-      "officialHost": "movix.free",
+      "officialHost": "movix.zip",
       "operational": false,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/?s={query}"
       ],
-      "providerLegoScripts": [],
+      "providerLegoScripts": [
+        "movix_fr_runtime_v1.py"
+      ],
       "recipeMethods": [],
       "recipeResponses": [],
       "recipeRoles": [],
@@ -7662,7 +7690,7 @@
       "routeTemplates": [
         "/?s={query}"
       ],
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "movy": {
@@ -8599,9 +8627,11 @@
         }
       ],
       "peerRouteTemplates": [
-        "/?s={query}"
+        "/search/{query}"
       ],
-      "providerLegoScripts": [],
+      "providerLegoScripts": [
+        "nakios_search_runtime_v2.py"
+      ],
       "recipeMethods": [
         "GET"
       ],
@@ -8674,9 +8704,9 @@
         "search"
       ],
       "routeTemplates": [
-        "/?s={query}"
+        "/search/{query}"
       ],
-      "status": "NO PROOF",
+      "status": "ROUTE PROVEN",
       "strategy": "mixed_embed_resolver"
     },
     "neko-sama": {
@@ -8802,7 +8832,9 @@
       "peerRouteTemplates": [
         "/tv/{tmdbId}"
       ],
-      "providerLegoScripts": [],
+      "providerLegoScripts": [
+        "neonflix_runtime_v1.py"
+      ],
       "recipeMethods": [],
       "recipeResponses": [],
       "recipeRoles": [],
@@ -8899,7 +8931,9 @@
       "peerRouteTemplates": [
         "/api/search?q={query}"
       ],
-      "providerLegoScripts": [],
+      "providerLegoScripts": [
+        "overlook_runtime_v1.py"
+      ],
       "recipeMethods": [],
       "recipeResponses": [],
       "recipeRoles": [],
@@ -8916,9 +8950,9 @@
     "papadustream": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=lookup_only",
+        "anime=chain_reached",
         "movie=chain_reached",
-        "tv=lookup_only"
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -9026,7 +9060,9 @@
         "/watch/tv/{tmdbId}/s/{season}/e/{episode}",
         "/watch/anime/{id}/season/{season}/episode/{episode}"
       ],
-      "providerLegoScripts": [],
+      "providerLegoScripts": [
+        "papadustream_api_runtime_v2.py"
+      ],
       "recipeMethods": [
         "GET"
       ],
@@ -9436,6 +9472,8 @@
       "operational": false,
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
+        "/watch/movie/{tmdbId}",
+        "/watch/tv/{tmdbId}/{season}/{episode}",
         "/movie/{tmdbId}"
       ],
       "providerLegoScripts": [],
@@ -9444,9 +9482,13 @@
       "recipeRoles": [],
       "requestRecipes": [],
       "routeFamilies": [
-        "detail"
+        "detail",
+        "episode",
+        "player"
       ],
       "routeTemplates": [
+        "/watch/movie/{tmdbId}",
+        "/watch/tv/{tmdbId}/{season}/{episode}",
         "/movie/{tmdbId}"
       ],
       "status": "CHAIN REACHED",
@@ -10020,8 +10062,8 @@
       "domainMemory": true,
       "evidenceDepth": [
         "anime=lookup_only",
-        "movie=lookup_only",
-        "tv=lookup_only"
+        "movie=chain_reached",
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -10036,7 +10078,9 @@
       "peerRequestRecipes": [],
       "peerRouteTemplates": [
         "/recherche?q={query}",
-        "/recherche?query={query}"
+        "/recherche?query={query}",
+        "/watch/movie/{tmdbId}",
+        "/watch/tv/{tmdbId}/{season}/{episode}"
       ],
       "providerLegoScripts": [],
       "recipeMethods": [],
@@ -10044,13 +10088,17 @@
       "recipeRoles": [],
       "requestRecipes": [],
       "routeFamilies": [
+        "episode",
+        "player",
         "search"
       ],
       "routeTemplates": [
         "/recherche?q={query}",
-        "/recherche?query={query}"
+        "/recherche?query={query}",
+        "/watch/movie/{tmdbId}",
+        "/watch/tv/{tmdbId}/{season}/{episode}"
       ],
-      "status": "NO PROOF",
+      "status": "CHAIN REACHED",
       "strategy": "mixed_embed_resolver"
     },
     "skstream": {
@@ -10072,7 +10120,9 @@
       "peerRouteTemplates": [
         "/?s={query}"
       ],
-      "providerLegoScripts": [],
+      "providerLegoScripts": [
+        "skstream_runtime_v1.py"
+      ],
       "recipeMethods": [],
       "recipeResponses": [],
       "recipeRoles": [],
@@ -11559,8 +11609,8 @@
       "domainMemory": true,
       "evidenceDepth": [
         "anime=chain_reached",
-        "movie=chain_reached",
-        "tv=none"
+        "movie=none",
+        "tv=chain_reached"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -12475,7 +12525,7 @@
     "youtitou": {
       "domainMemory": true,
       "evidenceDepth": [
-        "anime=none"
+        "anime=lookup_only"
       ],
       "hasApiRecipe": false,
       "hasProviderValuePlan": false,
@@ -12596,8 +12646,8 @@
     "requiresDeepValidation": true
   },
   "schemaVersion": 2,
-  "sourceRunId": "50472404070",
-  "sourceSha": "403235da9bf906c382d7be1c563fe85d222ae21f",
+  "sourceRunId": "50480755926",
+  "sourceSha": "6c36dd5532780f51b4f21b9c310d171f6cbe30c2",
   "strategyPatterns": {
     "api_stream_resolver": {
       "commonRequestRecipes": [],
@@ -12621,12 +12671,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "other",
           "supportRatio": 0.3333
         },
         {
           "providerSupport": 1,
-          "role": "other",
+          "role": "search",
           "supportRatio": 0.3333
         }
       ]
@@ -12641,12 +12691,12 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "search",
+          "role": "detail",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "detail",
+          "role": "search",
           "supportRatio": 1.0
         }
       ]
@@ -12661,7 +12711,7 @@
       "routeFamilies": [
         {
           "providerSupport": 1,
-          "role": "episode",
+          "role": "other",
           "supportRatio": 1.0
         },
         {
@@ -12671,7 +12721,7 @@
         },
         {
           "providerSupport": 1,
-          "role": "other",
+          "role": "episode",
           "supportRatio": 1.0
         }
       ]
@@ -12687,7 +12737,7 @@
       "routeFamilies": [
         {
           "providerSupport": 2,
-          "role": "search",
+          "role": "detail",
           "supportRatio": 1.0
         },
         {
@@ -12697,7 +12747,7 @@
         },
         {
           "providerSupport": 2,
-          "role": "detail",
+          "role": "search",
           "supportRatio": 1.0
         },
         {
@@ -12722,12 +12772,12 @@
         },
         {
           "providerSupport": 1,
-          "role": "episode",
+          "role": "api",
           "supportRatio": 1.0
         },
         {
           "providerSupport": 1,
-          "role": "api",
+          "role": "episode",
           "supportRatio": 1.0
         }
       ]
