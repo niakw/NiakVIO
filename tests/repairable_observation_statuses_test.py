@@ -67,6 +67,48 @@ healthy = {
 assert runtime_repair._adaptive_failure(healthy) is False
 assert "adaptive_runtime_recovery" not in runtime_repair.matching_profiles(candidate, healthy, source)
 
+# A healthy label with playable but identity-unverified media is a content
+# identity gap, not a finished repair. Contradictions stay out of this branch.
+identity_unverified_healthy = {
+    "status": "healthy",
+    "tests": [],
+    "evidence": {
+        "streams_returned": 1,
+        "streams_playable": 1,
+        "identity_verified_streams": 0,
+        "identity_unverified_streams": 1,
+        "identity_contradiction_count": 0,
+        "duration_identity_mismatch_count": 0,
+    },
+}
+assert runtime_repair._adaptive_failure(identity_unverified_healthy) is True
+assert "adaptive_runtime_recovery" in runtime_repair.matching_profiles(candidate, identity_unverified_healthy, source)
+identity_plan_candidate = dict(candidate)
+identity_plan_candidate["brain_repair_plan"] = {
+    "action": "probe-targeted-repair",
+    "failureClass": "content_identity_gap",
+    "allowedProfiles": ["identity_alias_search_traversal_v1"],
+    "llmAdvisorApplied": True,
+    "llmAdvisorProfile": "identity_alias_search_traversal_v1",
+    "experimentVariant": 0,
+    "experimentGeneration": 1,
+}
+assert "identity_alias_search_traversal_v1" in runtime_repair.matching_profiles(
+    identity_plan_candidate, identity_unverified_healthy, source
+)
+identity_contradictory_healthy = {
+    "status": "healthy",
+    "tests": [],
+    "evidence": {
+        "streams_returned": 1,
+        "streams_playable": 1,
+        "identity_verified_streams": 0,
+        "identity_unverified_streams": 1,
+        "identity_contradiction_count": 1,
+    },
+}
+assert runtime_repair._adaptive_failure(identity_contradictory_healthy) is False
+
 # `excluded` is not a runtime failure. It represents an explicit policy/safety
 # decision (for example forbidden P2P/provenance) and must not be auto-repaired
 # into an active provider by the unattended availability engine.

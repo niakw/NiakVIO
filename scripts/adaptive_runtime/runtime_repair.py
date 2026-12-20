@@ -3052,9 +3052,25 @@ def _adaptive_failure(result: dict[str, Any]) -> bool:
     if status in NON_REPAIRABLE_POLICY_STATUSES:
         return False
     playable = _base.playable_stream_count(result)
-    # One readable stream is FULL OK. Do not keep repairing a provider just
-    # because another declared category did not return a stream in this pass.
-    return not (status == "healthy" and playable > 0)
+    if not (status == "healthy" and playable > 0):
+        return True
+    # A playable stream whose identity is explicitly unverified is still a
+    # content identity gap. Keep it repairable so a Brain identity plan can
+    # select the causal identity executor instead of stopping on the coarse
+    # healthy label. Absent identity counters remain conservative.
+    evidence = result.get("evidence") if isinstance(result.get("evidence"), dict) else {}
+    verified = evidence.get("identity_verified_streams")
+    unverified = evidence.get("identity_unverified_streams")
+    def _zero(value: Any) -> bool:
+        return isinstance(value, int) and not isinstance(value, bool) and value == 0
+    def _positive(value: Any) -> bool:
+        return isinstance(value, int) and not isinstance(value, bool) and value > 0
+    return bool(
+        _zero(verified)
+        and _positive(unverified)
+        and _zero(evidence.get("identity_contradiction_count", 0))
+        and _zero(evidence.get("duration_identity_mismatch_count", 0))
+    )
 
 
 def _load_safe_structured_parse_module():
