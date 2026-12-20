@@ -58,23 +58,51 @@ def fixture_key(fixture: dict[str, Any]) -> tuple[Any, ...] | None:
     )
 
 
-def expected_fixture_keys(required_categories: list[str], reference: dict[str, Any]) -> set[tuple[Any, ...]]:
-    expected: set[tuple[Any, ...]] = set()
-    for category in required_categories:
-        rows = reference.get(category)
-        if not isinstance(rows, list):
+def first_fixture_key(rows: Any, fallback_category: str) -> tuple[Any, ...] | None:
+    if not isinstance(rows, list):
+        return None
+    for row in rows:
+        if not isinstance(row, dict):
             continue
-        for row in rows:
-            if not isinstance(row, dict):
-                continue
-            normalized = {
-                **row,
-                "category": row.get("category") or row.get("mediaType") or category,
-            }
-            key = fixture_key(normalized)
+        normalized = {
+            **row,
+            "category": row.get("category") or row.get("mediaType") or fallback_category,
+        }
+        key = fixture_key(normalized)
+        if key is not None:
+            return key
+    return None
+
+
+def expected_fixture_keys(
+    required_categories: list[str],
+    reference: dict[str, Any],
+    *,
+    anime: bool = False,
+) -> dict[str, set[tuple[Any, ...]]]:
+    """Mirror health_check candidateProfile() primary fixture selection per lane.
+
+    Anime-focused catalogues use config.fixtures.anime_movie as their movie
+    lane. Accept either movie source when the profile reports anime support so
+    a valid primary fixture is not misread as incomplete.
+    """
+    expected: dict[str, set[tuple[Any, ...]]] = {}
+    for category in required_categories:
+        accepted: set[tuple[Any, ...]] = set()
+        if category == "movie":
+            movie_key = first_fixture_key(reference.get("movie"), "movie")
+            if movie_key is not None:
+                accepted.add(movie_key)
+            if anime:
+                anime_movie_key = first_fixture_key(reference.get("anime_movie"), "movie")
+                if anime_movie_key is not None:
+                    accepted.add(anime_movie_key)
+        elif category in {"tv", "anime"}:
+            key = first_fixture_key(reference.get(category), category)
             if key is not None:
-                expected.add(key)
-                break
+                accepted.add(key)
+        if accepted:
+            expected[category] = accepted
     return expected
 
 
@@ -123,13 +151,19 @@ def build(provider: str, stage: Path, health_path: Path) -> dict[str, Any]:
         if str(value or "").strip()
     ]
     reference = load(ROOT / "health-config.json").get("fixtures") or {}
-    expected = expected_fixture_keys(required, reference if isinstance(reference, dict) else {})
+    expected = expected_fixture_keys(
+        required,
+        reference if isinstance(reference, dict) else {},
+        anime=profile.get("anime") is True,
+    )
     actual = {
         key for test in result.get("tests") or [] if isinstance(test, dict)
         for fixture in [test.get("fixture") if isinstance(test.get("fixture"), dict) else {}]
         if (key := fixture_key(fixture)) is not None
     }
-    fixture_selection_complete = bool(expected) and expected <= actual
+    fixture_selection_complete = bool(expected) and all(
+        bool(accepted & actual) for accepted in expected.values()
+    )
     return {
         "provider": provider,
         "sourceSha": source_sha,
