@@ -678,6 +678,9 @@ def strict_projection(
     }
 
 
+POST_CORE_FIX_IDS = {"PROVIDER.GENERIC.ACCEPTED_PROGRAM.RUNTIME.V1"}
+
+
 def materialize_all(
     *,
     source_manifest_path: Path = DEFAULT_SOURCE_MANIFEST,
@@ -823,7 +826,7 @@ def materialize_all(
                 span = owned_span(text, fix_id)
                 if span is None:
                     raise ValueError(f"{provider_id}: managed Lego span missing: {fix_id}")
-                if fix_id.startswith("PROVIDER."):
+                if fix_id.startswith("PROVIDER.") and fix_id not in POST_CORE_FIX_IDS:
                     provider_fix_positions.append(span[0])
                 elif fix_id.startswith("CORE."):
                     core_fix_positions.append(span[0])

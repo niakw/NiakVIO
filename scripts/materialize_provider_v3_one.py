@@ -769,6 +769,9 @@ function _spv29NativeBlockingQueueScore(url) {
     return text.encode("utf-8")
 
 
+POST_CORE_FIX_IDS = {"PROVIDER.GENERIC.ACCEPTED_PROGRAM.RUNTIME.V1"}
+
+
 def materialize_one(
     provider_id: str,
     *,
@@ -955,7 +958,7 @@ def materialize_one(
         span = allmat.owned_span(text, fix_id)
         if span is None:
             raise ValueError(f"{provider_id}: managed Lego span missing: {fix_id}")
-        if fix_id.startswith("PROVIDER."):
+        if fix_id.startswith("PROVIDER.") and fix_id not in POST_CORE_FIX_IDS:
             provider_fix_positions.append(span[0])
         elif fix_id.startswith("CORE."):
             core_fix_positions.append(span[0])

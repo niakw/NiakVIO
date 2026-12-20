@@ -28,7 +28,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         # consumes the worker fetch budget before this adaptive wrapper runs.
         # Skip that legacy layer only for sandbox repair candidates; the native
         # provider body and its metadata stay unchanged.
-        "skipLegacyBaseRuntime": "NIAKVIO_PROVIDER_BASE_RUNTIME_V" in text,
+        "skipLegacyBaseRuntime": ("NIAKVIO_PROVIDER_BASE_RUNTIME_V" in text or "PROVIDER.FRENCHSTREAM.DLE.RUNTIME.V1" in text or "dleFilmApiMediaRows" in text),
         "documentRequestMining": bool(cfg.get("document_request_mining", False)),
         "scriptedRequestMining": bool(cfg.get("scripted_request_mining", False)),
         "dleLiveSearch": bool(cfg.get("dle_live_search", False)),
@@ -633,6 +633,66 @@ async function dleEpisodesApiUrls(page,body,q){
   return rows;
  }catch(_e){return[]}
 }
+function packerDecodeTexts(raw){
+ var src=s(raw).slice(0,262144),out=[],re=/eval\(function\(p,a,c,k,e,d\)\{[\s\S]{0,600}?\}\('([\s\S]*?)',([0-9]+),([0-9]+),'([\s\S]*?)'\.split\('\|'\)/gi,m;
+ while((m=re.exec(src))!==null){
+  var p=m[1],radix=parseInt(m[2],10),count=parseInt(m[3],10),keys=m[4].split('|');
+  if(!(radix>=2&&radix<=62)||!(count>0&&count<=4096))continue;
+  for(var c=count-1;c>=0;c--){var token=c.toString(radix);if(!keys[c])continue;try{p=p.replace(new RegExp('\\b'+token+'\\b','g'),keys[c])}catch(_e){}}
+  p=p.replace(/\\'/g,"'").replace(/\\"/g,'"').replace(/\\\//g,'/').replace(/&amp;/g,'&');
+  out.push(p);
+ }
+ return out.slice(0,4);
+}
+function decodedMediaUrls(raw,base){
+ var source=s(raw).slice(0,262144),texts=[source.replace(/\\\//g,'/').replace(/&amp;/g,'&')].concat(packerDecodeTexts(source)),out=[],seen={};
+ for(var ti=0;ti<texts.length;ti++){
+  var re=/https?:\/\/[^\s"'<>\\]+/gi,m;
+  while((m=re.exec(texts[ti]))!==null){
+   var u=m[0].replace(/[),;\]}]+$/,'');if(!mediaExt(u))continue;var a=abs(u,base);if(!a||seen[a]||bad(a))continue;seen[a]=1;out.push(a);
+  }
+ }
+ return out.slice(0,6);
+}
+async function dleFilmApiMediaRows(body,page,q){
+ var lane=s(q&&q.mediaType).toLowerCase();if(lane!=="movie")return[];
+ var html=s(body);if(!/id=["']film-data["']/i.test(html))return[];
+ var tagMatch=html.match(/<[^>]*\bid=["']film-data["'][^>]*>/i);var tag=tagMatch?tagMatch[0]:"";
+ var dataTitle=(tag.match(/\bdata-title\s*=\s*["']([^"']{1,300})["']/i)||[])[1]||"";
+ dataTitle=s(dataTitle).replace(/&amp;/g,'&').replace(/&#0?39;|&apos;|&#x27;/g,"'").replace(/&quot;/g,'"').replace(/&#x2f;/gi,'/');
+ var newsid=(tag.match(/\bdata-newsid\s*=\s*["']?([0-9]{1,12})/i)||[])[1]||"";
+ if(!newsid){var nm=s(page).match(/[?&]newsid=([0-9]{1,12})/i);if(nm)newsid=nm[1]}
+ if(!newsid)return [];
+ var m=q.__meta||await meta(q);if(!m||!m.title)return [];
+ if(responseIdentityStrictLabelScore({title:dataTitle},m,q)<100)return [];
+ var api=abs('/engine/ajax/film_api.php?id='+encodeURIComponent(newsid),page);if(!api||bad(api))return [];
+ var apiDoc=await req(api,false,page);if(!apiDoc||!apiDoc.body)return [];
+ var parsed=null;try{parsed=JSON.parse(s(apiDoc.body))}catch(_e){return []}
+ if(!parsed||typeof parsed!=="object")return [];
+ var meta=parsed.meta&&typeof parsed.meta==="object"?parsed.meta:{};
+ var ids=[],tagz=s(meta.tagz);
+ if(/^f-[0-9]{1,15}$/.test(tagz))ids.push(tagz.slice(2));
+ var mov=s(parsed.players&&parsed.players.mov&&(parsed.players.mov.default||parsed.players.mov.vff||parsed.players.mov.vostfr)||"");
+ var movId=mov.match(/(?:moviez\.ac|tmdb\.org|themoviedb\.org)[^0-9]{0,24}([1-9][0-9]{0,14})/i);
+ if(movId)ids.push(movId[1]);
+ ["tmdb_id","tmdbId"].forEach(function(k){var v=s(meta[k]||parsed[k]);if(/^[1-9][0-9]{0,14}$/.test(v))ids.push(v)});
+ ids=Array.from(new Set(ids.filter(Boolean)));
+ var wanted=s(q.tmdbId);if(!wanted||!ids.length||ids.some(function(id){return id!==wanted}))return [];
+ var identity={tmdbId:wanted,mediaType:"movie"};
+ var links=[],pobj=parsed.players&&typeof parsed.players==="object"?parsed.players:{};Object.keys(pobj).slice(0,16).forEach(function(k){var row=pobj[k],pick="";if(typeof row==="string")pick=row;else if(row&&typeof row==="object"){var order=["default","vff","vf","vfq","vostfr","vfq"];for(var oi=0;oi<order.length&&!pick;oi++){var val=s(row[order[oi]]).replace(/&amp;/g,"&");if(/^https?:\/\//i.test(val))pick=val}if(!pick){var ks=Object.keys(row).slice(0,8);for(var ki=0;ki<ks.length&&!pick;ki++){var av=s(row[ks[ki]]).replace(/&amp;/g,"&");if(/^https?:\/\//i.test(av))pick=av}}}pick=s(pick).replace(/&amp;/g,"&");if(pick&&/^https?:\/\//i.test(pick)&&pick.length<=800&&!bad(pick))links.push(pick)});
+ links=Array.from(new Set(links)).filter(function(u){return /(?:embed|player|\/e\/|\/v\/)/i.test(u)&&!/\.(?:jpg|jpeg|png|gif|webp|css|js)(?:[?#]|$)/i.test(u)});
+ var out=[];
+ for(var li=0;li<links.length&&li<8&&!out.length;li++){
+  var embed=links[li];
+  var edoc=await req(embed,false,page);if(!edoc)continue;
+  var ePage=edoc.url||embed;if(isMissingPage(ePage,edoc.body))continue;
+  var eProof=s(edoc.proof)||mediaProof(ePage,edoc.type,edoc.body,edoc.disposition);
+  if(eProof&&eProof!=="extension"){out.push({url:ePage,referer:page,direct:true,proof:eProof,dleIdentity:identity});break}
+  var hints=decodedMediaUrls(edoc.body,ePage);
+  for(var hi=0;hi<hints.length&&hi<4;hi++){var probed=await probeOpaque(hints[hi],ePage);if(probed){out.push({url:probed.url,referer:ePage,direct:true,proof:probed.proof,dleIdentity:identity});break}}
+ }
+ return out;
+}
 async function resolve(u,ref,depth,seen,q,seedDoc){if(depth>c.maxDepth||bad(u))return[];seen=seen||{};if(seen.__niakDeadline&&Date.now()>seen.__niakDeadline)return[];
 /* Named source-owned readers are probed once as a fair first pass. Their
    already-observed GET result (even null/OFF) is passed into depth-zero
@@ -649,7 +709,7 @@ if(namedBudget){
  }
  namedBudget.remaining--;
 }
-var requested=u,unwrapped=unwrapTerminalUrl(requested);if(unwrapped&&unwrapped!==requested){if(seen[requested])return[];seen[requested]=1;return await resolve(unwrapped,ref,depth,seen,q)}if(seen[requested])return[];seen[requested]=1;var staticProof=mediaProof(requested,"","","");if(staticProof)return[{url:requested,referer:ref||requested,direct:true,proof:staticProof}];if(!seededNamedReader&&opaqueProbeCandidate(requested,ref)){var probed=await probeOpaque(requested,ref);if(probed)return[{url:probed.url,referer:ref||requested,direct:true,proof:probed.proof}];if(U[requested])return[]}var doc=seededNamedReader?seedDoc:await req(requested,false,ref);if(!doc){var peerFallback=[],peers=peerUrls(requested);for(var pi=0;pi<peers.length&&peerFallback.length<c.maxEmbeds;pi++)peerFallback=peerFallback.concat(await resolve(peers[pi],ref,depth+1,seen,q));return unique(peerFallback).slice(0,c.maxEmbeds)}var page=doc.url||requested;if(seen[page]&&page!==requested)return[];seen[page]=1;if(isMissingPage(page,doc.body))return[];var proof=s(doc.proof)||mediaProof(page,doc.type,doc.body,doc.disposition);if(proof)return[{url:page,referer:ref||requested,direct:true,proof:proof}];var body=s(doc.body),out=[],typedHints=typedHosterSources(body,page,q);var scopedRows=await resolvedResponseIdentityRows(doc.body,page,q);if(scopedRows!==null&&(scopedRows.length||/["'](?:title|name|original_title|release_date|year|tmdbId|tmdb_id|imdb_id)["']\s*:/i.test(body)||!/["'](?:src|file|source|stream|hls|m3u8|url|playlist|manifest)["']\s*:/i.test(body))){var scopedOut=[];for(var si=0;si<scopedRows.length&&scopedOut.length<c.maxEmbeds;si++)scopedOut=scopedOut.concat(await resolve(scopedRows[si],page,depth+1,seen,q));return unique(scopedOut).slice(0,c.maxEmbeds)}
+var requested=u,unwrapped=unwrapTerminalUrl(requested);if(unwrapped&&unwrapped!==requested){if(seen[requested])return[];seen[requested]=1;return await resolve(unwrapped,ref,depth,seen,q)}if(seen[requested])return[];seen[requested]=1;var staticProof=mediaProof(requested,"","","");if(staticProof)return[{url:requested,referer:ref||requested,direct:true,proof:staticProof}];if(!seededNamedReader&&opaqueProbeCandidate(requested,ref)){var probed=await probeOpaque(requested,ref);if(probed)return[{url:probed.url,referer:ref||requested,direct:true,proof:probed.proof}];if(U[requested])return[]}var doc=seededNamedReader?seedDoc:await req(requested,false,ref);if(!doc){var peerFallback=[],peers=peerUrls(requested);for(var pi=0;pi<peers.length&&peerFallback.length<c.maxEmbeds;pi++)peerFallback=peerFallback.concat(await resolve(peers[pi],ref,depth+1,seen,q));return unique(peerFallback).slice(0,c.maxEmbeds)}var page=doc.url||requested;if(seen[page]&&page!==requested)return[];seen[page]=1;if(isMissingPage(page,doc.body))return[];var proof=s(doc.proof)||mediaProof(page,doc.type,doc.body,doc.disposition);if(proof)return[{url:page,referer:ref||requested,direct:true,proof:proof}];var body=s(doc.body),out=[],typedHints=typedHosterSources(body,page,q);var dleFilmApi=await dleFilmApiMediaRows(body,page,q);if(dleFilmApi.length)return unique(dleFilmApi).slice(0,c.maxEmbeds);var scopedRows=await resolvedResponseIdentityRows(doc.body,page,q);if(scopedRows!==null&&(scopedRows.length||/["'](?:title|name|original_title|release_date|year|tmdbId|tmdb_id|imdb_id)["']\s*:/i.test(body)||!/["'](?:src|file|source|stream|hls|m3u8|url|playlist|manifest)["']\s*:/i.test(body))){var scopedOut=[];for(var si=0;si<scopedRows.length&&scopedOut.length<c.maxEmbeds;si++)scopedOut=scopedOut.concat(await resolve(scopedRows[si],page,depth+1,seen,q));return unique(scopedOut).slice(0,c.maxEmbeds)}
 if(c.dleLiveSearch){var dleRows=await dleEpisodesApiUrls(page,body,q);for(var dlei=0;dlei<dleRows.length&&dlei<4&&!out.length;dlei++){var dleU=s(dleRows[dlei]);if(!dleU||bad(dleU)||!mediaExt(dleU)&&!/(?:^|\/)(?:embed|e|player|watch)\b/i.test(dleU))continue;out=out.concat(await resolve(dleU,page,depth+1,seen,q))}if(out.length)return unique(out).slice(0,c.maxEmbeds)}
 for(var thi=0;thi<typedHints.length&&thi<4&&!out.length;thi++){
  var typedProbe=await probeOpaque(typedHints[thi],page);
@@ -1149,7 +1209,7 @@ async function sourceOwnedNamedReaderRecovery(q){
  }
  return [];
 }
-async function recover(q,sourceReaderAlreadyAttempted){if(c.types.indexOf(q.mediaType)<0)return[];var m=await meta(q);if(!m.title)return[];if(c.sessionBootstrap)try{await req(c.baseUrl+"/",false,c.baseUrl+"/")}catch(_e){}var cand=[],directRank={},sl=slug(m.title),sharedSeen={},scriptBootstrapped=0;for(var i=0;i<c.directPaths.length;i++){var dp=c.directPaths[i],qm=s(q.mediaType).toLowerCase();if(/\{(?:season|episode)\}/i.test(dp)&&qm==="movie")continue;if(/(?:^|\/)(?:movie|movies|film|films)(?:\/|$)/i.test(dp)&&qm!=="movie")continue;if(/(?:^|\/)(?:tv|series)(?:\/|$)/i.test(dp)&&qm==="movie")continue;var du=abs(expandRoute(dp,q,m,sl,{}),c.baseUrl+"/");if(du){cand.push(du);directRank[du]=/\{(?:tmdbId|imdbId|id)\}/i.test(dp)?2:1}}var recipes=Array.isArray(c.requestRecipes)?c.requestRecipes.slice():[];recipes.sort(function(a,b){var ap=a&&a.streamProof?1:0,bp=b&&b.streamProof?1:0;if(ap!==bp)return bp-ap;var ar=s(a&&a.role),br=s(b&&b.role),order={player:0,source:1,api:2,episode:3,detail:4,search:5};return (order[ar]==null?9:order[ar])-(order[br]==null?9:order[br])});var bound={},executed={};for(var pass=0;pass<c.maxRecipePasses&&cand.length<c.maxPages*2;pass++){var progressed=false;for(var x=0;x<recipes.length&&cand.length<c.maxPages*2;x++){if(executed[x]||!bindingsReady(recipes[x],bound))continue;executed[x]=1;progressed=true;var rd=await requestRecipe(recipes[x],q,m,sl,bound);if(rd){collectRecipeBindings(rd,bound,m,q);cand=cand.concat(recipeCandidates(rd,m,q));
+async function recover(q,sourceReaderAlreadyAttempted){if(c.types.indexOf(q.mediaType)<0)return[];var m=await meta(q);if(!m.title)return[];q.__meta=m;if(c.sessionBootstrap)try{await req(c.baseUrl+"/",false,c.baseUrl+"/")}catch(_e){}var cand=[],directRank={},sl=slug(m.title),sharedSeen={},scriptBootstrapped=0;for(var i=0;i<c.directPaths.length;i++){var dp=c.directPaths[i],qm=s(q.mediaType).toLowerCase();if(/\{(?:season|episode)\}/i.test(dp)&&qm==="movie")continue;if(/(?:^|\/)(?:movie|movies|film|films)(?:\/|$)/i.test(dp)&&qm!=="movie")continue;if(/(?:^|\/)(?:tv|series)(?:\/|$)/i.test(dp)&&qm==="movie")continue;var du=abs(expandRoute(dp,q,m,sl,{}),c.baseUrl+"/");if(du){cand.push(du);directRank[du]=/\{(?:tmdbId|imdbId|id)\}/i.test(dp)?2:1}}var recipes=Array.isArray(c.requestRecipes)?c.requestRecipes.slice():[];recipes.sort(function(a,b){var ap=a&&a.streamProof?1:0,bp=b&&b.streamProof?1:0;if(ap!==bp)return bp-ap;var ar=s(a&&a.role),br=s(b&&b.role),order={player:0,source:1,api:2,episode:3,detail:4,search:5};return (order[ar]==null?9:order[ar])-(order[br]==null?9:order[br])});var bound={},executed={};for(var pass=0;pass<c.maxRecipePasses&&cand.length<c.maxPages*2;pass++){var progressed=false;for(var x=0;x<recipes.length&&cand.length<c.maxPages*2;x++){if(executed[x]||!bindingsReady(recipes[x],bound))continue;executed[x]=1;progressed=true;var rd=await requestRecipe(recipes[x],q,m,sl,bound);if(rd){collectRecipeBindings(rd,bound,m,q);cand=cand.concat(recipeCandidates(rd,m,q));
 /* NIAKVIO_RECIPE_PLAYER_SCRIPT_BOOTSTRAP_V1
   A successful, explicitly owned player recipe can return its HTML directly.
   Its <script src> assets are otherwise treated as navigation candidates
@@ -1181,7 +1241,7 @@ if(scriptBootstrapped<2&&c.scriptedRequestMining&&
     }
   }
 }
-}}if(!progressed)break}var searchPaths=(c.searchPaths||[]).slice().sort(function(a,b){function r(p){p=s(p).toLowerCase();return /do=search|engine\/ajax\/search/.test(p)?0:/\/search\/|\/recherche\//.test(p)?2:1}return r(a)-r(b)});var searchTitles=c.aliasSearch&&Array.isArray(m.aliases)&&m.aliases.length?m.aliases.slice(0,6):[m.title],searchAttempts=0,searchLimit=Math.min(12,Math.max(1,c.maxPages));for(var st=0;st<searchTitles.length&&searchAttempts<searchLimit;st++){var searchTitle=s(searchTitles[st]);if(!searchTitle)continue;var searchMeta={title:searchTitle,year:m.year,aliases:m.aliases};var remaining=searchLimit-searchAttempts,reserved=Math.min(searchTitles.length-st-1,remaining-1),titleBudget=Math.max(1,remaining-reserved);for(var j=0;j<searchPaths.length&&j<titleBudget&&searchAttempts<searchLimit;j++){searchAttempts++;var u=abs(expandRoute(searchPaths[j],q,searchMeta,slug(searchTitle),bound),c.baseUrl+"/"),doc=await req(u,false,c.baseUrl+"/");if(doc&&doc.body){var titleScoped=contextualSearchUrls(doc.body,doc.url||u,m,q);if(titleScoped.length){for(var tsi=0;tsi<titleScoped.length;tsi++)directRank[titleScoped[tsi]]=Math.max(directRank[titleScoped[tsi]]||0,2)}var searchRows=titleScoped.length?titleScoped:titleScoped.identityContradiction?[]:episodeFilter(urls(doc.body,doc.url||u),q);cand=cand.concat(searchRows.sort(function(a,b){return score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages));if(titleScoped.length)break;}}}if(c.dleLiveSearch&&!cand.length){for(var ds=0;ds<searchTitles.length&&ds<4;ds++){var dq=s(searchTitles[ds]);if(!dq)continue;var drows=episodeFilter(await dleLiveSearchUrls(dq),q).sort(function(a,b){return score(b,m,q)-score(a,m,q)});var dkept=0;for(var di=0;di<drows.length&&di<c.maxPages;di++){if(score(drows[di],m,q)>0){cand.push(drows[di]);dkept++}}if(dkept)break}}cand=Array.from(new Set(cand)).filter(Boolean).sort(function(a,b){return (directRank[b]||0)-(directRank[a]||0)||score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages);var found=[];for(var k=0;k<cand.length&&!found.length;k++){var r=await resolve(cand[k],c.baseUrl+"/",0,sharedSeen,q);found=found.concat(r)}if(!found.length&&!sourceReaderAlreadyAttempted&&c.scriptedRequestMining&&c.sourceReaderOrigins.length){var sourceReaders=await sourceOwnedNamedReaderRecovery(q);found=found.concat(sourceReaders)}return unique(found).slice(0,c.maxEmbeds).map(function(row,i){return row.readerLabel?namedReaderStream(row,m):{name:c.providerName+(i?" #"+(i+1):""),title:c.providerName+" - "+m.title,url:row.url,quality:"HD",headers:hdr(row.referer||c.baseUrl+"/",row.url),isDirect:row.direct===true||media(row.url,"","")}})}
+}}if(!progressed)break}var searchPaths=(c.searchPaths||[]).slice().sort(function(a,b){function r(p){p=s(p).toLowerCase();return /do=search|engine\/ajax\/search/.test(p)?0:/\/search\/|\/recherche\//.test(p)?2:1}return r(a)-r(b)});var searchTitles=c.aliasSearch&&Array.isArray(m.aliases)&&m.aliases.length?m.aliases.slice(0,6):[m.title],searchAttempts=0,searchLimit=Math.min(12,Math.max(1,c.maxPages));for(var st=0;st<searchTitles.length&&searchAttempts<searchLimit;st++){var searchTitle=s(searchTitles[st]);if(!searchTitle)continue;var searchMeta={title:searchTitle,year:m.year,aliases:m.aliases};var remaining=searchLimit-searchAttempts,reserved=Math.min(searchTitles.length-st-1,remaining-1),titleBudget=Math.max(1,remaining-reserved);for(var j=0;j<searchPaths.length&&j<titleBudget&&searchAttempts<searchLimit;j++){searchAttempts++;var u=abs(expandRoute(searchPaths[j],q,searchMeta,slug(searchTitle),bound),c.baseUrl+"/"),doc=await req(u,false,c.baseUrl+"/");if(doc&&doc.body){var titleScoped=contextualSearchUrls(doc.body,doc.url||u,m,q);if(titleScoped.length){for(var tsi=0;tsi<titleScoped.length;tsi++)directRank[titleScoped[tsi]]=Math.max(directRank[titleScoped[tsi]]||0,2)}var searchRows=titleScoped.length?titleScoped:titleScoped.identityContradiction?[]:episodeFilter(urls(doc.body,doc.url||u),q);cand=cand.concat(searchRows.sort(function(a,b){return score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages));if(titleScoped.length)break;}}}if(c.dleLiveSearch&&!cand.length){for(var ds=0;ds<searchTitles.length&&ds<4;ds++){var dq=s(searchTitles[ds]);if(!dq)continue;var drows=episodeFilter(await dleLiveSearchUrls(dq),q).sort(function(a,b){return score(b,m,q)-score(a,m,q)});var dkept=0;for(var di=0;di<drows.length&&di<c.maxPages;di++){if(score(drows[di],m,q)>0){cand.push(drows[di]);dkept++}}if(dkept)break}}cand=Array.from(new Set(cand)).filter(Boolean).sort(function(a,b){return (directRank[b]||0)-(directRank[a]||0)||score(b,m,q)-score(a,m,q)}).slice(0,c.maxPages);var found=[];for(var k=0;k<cand.length&&!found.length;k++){var r=await resolve(cand[k],c.baseUrl+"/",0,sharedSeen,q);found=found.concat(r)}if(!found.length&&!sourceReaderAlreadyAttempted&&c.scriptedRequestMining&&c.sourceReaderOrigins.length){var sourceReaders=await sourceOwnedNamedReaderRecovery(q);found=found.concat(sourceReaders)}return unique(found).slice(0,c.maxEmbeds).map(function(row,i){if(row.readerLabel)return namedReaderStream(row,m);var rowOut={name:c.providerName+(i?" #"+(i+1):""),title:c.providerName+" - "+m.title,url:row.url,quality:"HD",headers:hdr(row.referer||c.baseUrl+"/",row.url),isDirect:row.direct===true||media(row.url,"","")};if(row.dleIdentity&&row.dleIdentity.mediaType==="movie"&&/^[1-9][0-9]{0,14}$/.test(s(row.dleIdentity.tmdbId))){rowOut.niakvioIdentityAuthority="source-owned-reader-page-tmdb-v1";rowOut.niakvioIdentityMediaType="movie";rowOut.niakvioIdentityTmdbId=s(row.dleIdentity.tmdbId);rowOut.niakvioIdentitySourcePageMatched=true;rowOut.niakvioPresentationOnly=true}return rowOut})}
 function captureCandidate(u){if(!u||bad(u))return false;return playerScore(u,c.baseUrl+"/")>=120}
 function requestHeader(init,name){var h=init&&init.headers;if(!h)return"";name=s(name).toLowerCase();try{if(typeof h.get==="function")return s(h.get(name)||h.get(name[0].toUpperCase()+name.slice(1)))}catch(_e){}if(Array.isArray(h)){for(var i=0;i<h.length;i++){var row=h[i];if(Array.isArray(row)&&s(row[0]).toLowerCase()===name)return s(row[1])}return""}if(typeof h==="object"){var keys=Object.keys(h);for(var j=0;j<keys.length;j++)if(s(keys[j]).toLowerCase()===name)return s(h[keys[j]])}return""}
 function capturedRows(rows){return unique(rows).slice(0,c.maxEmbeds).map(function(row,i){return{name:c.providerName+" Captured"+(i?" #"+(i+1):""),title:c.providerName+" Captured Player",url:row.url,quality:"HD",headers:hdr(row.referer||c.baseUrl+"/",row.url),isDirect:row.direct===true||media(row.url,"","")}})}

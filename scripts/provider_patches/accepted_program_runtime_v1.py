@@ -17,6 +17,7 @@ from provider_patch_blocks import replace_managed_fix
 
 MANAGED_FIX_ID = "PROVIDER.GENERIC.ACCEPTED_PROGRAM.RUNTIME.V1"
 GENERIC_REUSABLE = True
+POST_CORE = True
 MARKER = "NIAKVIO_ACCEPTED_PROGRAM_RUNTIME_V1"
 
 V5_PATH = Path(__file__).resolve().parent / "adaptive_runtime_recovery_v5.py"

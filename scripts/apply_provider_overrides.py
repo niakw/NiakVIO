@@ -1561,6 +1561,7 @@ def apply_overrides(
             if str(value).strip()
         }
         expected_prefix = f"PROVIDER.{provider_id.upper()}."
+        post_core_lego_scripts: list[tuple[str, dict[str, Any], list[str], str]] = []
         for patch_script in [
             str(value) for value in provider_lego_scripts if str(value).strip()
         ]:
@@ -1601,6 +1602,17 @@ def apply_overrides(
             normalized_options, normalized_option_keys = _normalize_provider_stream_output_options(
                 dict(options)
             )
+            if bool(getattr(module, "POST_CORE", False)):
+                # Accepted-program runtimes must wrap the final Core
+                # getStreams chain. Applying them before CORE.* hooks lets a
+                # later Core wrapper bypass the verified recovery path.
+                post_core_lego_scripts.append([
+                    patch_script,
+                    normalized_options,
+                    list(normalized_option_keys),
+                    managed_fix_id,
+                ])
+                continue
             before = text
             text = _apply_patch_script(
                 text,
@@ -2027,6 +2039,44 @@ def apply_overrides(
                 "phase": phase,
                 "scope": "global_telemetry",
             })
+
+        # Post-Core provider Legos run after every CORE.* hook so their
+        # verified execution wrapper is the outermost getStreams layer.
+        for (
+            patch_script,
+            normalized_options,
+            normalized_option_keys,
+            managed_fix_id,
+        ) in post_core_lego_scripts:
+            before = text
+            text = _apply_patch_script(
+                text,
+                provider_id,
+                patch_script,
+                dict(normalized_options),
+                "provider_lego",
+            )
+            text, normalized_rendered_caps = _normalize_provider_owned_stream_output_cap(
+                text,
+                managed_fix_id,
+            )
+            if text != before:
+                applied.append({
+                    "type": "provider_lego",
+                    "path": patch_script,
+                    "phase": phase,
+                    "scope": managed_fix_id,
+                })
+            if normalized_option_keys or normalized_rendered_caps:
+                applied.append({
+                    "type": "provider_stream_output_cap",
+                    "path": patch_script,
+                    "phase": phase,
+                    "scope": managed_fix_id,
+                    "cap": PROVIDER_STREAM_OUTPUT_CAP,
+                    "optionKeys": normalized_option_keys,
+                    "renderedConfigRewrites": normalized_rendered_caps,
+                })
 
         # END PROVIDER is the final byte boundary.
         # Every CORE.* Lego is inserted immediately before it, after PROVIDER.* Lego.

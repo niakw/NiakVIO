@@ -10022,9 +10022,14 @@
     "frenchstream": {
       "capability": "mixed_embed_resolver",
       "learned_routes": [
-        "/?do=search&subaction=search&story={query}",
         "/search/{slug}",
-        "/recherche/{slug}"
+        "/?do=search&subaction=search&story={query}",
+        "/search/{query}",
+        "/recherche/{query}",
+        "/recherche/{slug}",
+        "/engine/ajax/film_api.php?id={binding:id}",
+        "/streaming-tv-realits/",
+        "/index.php?newsid={binding:id}"
       ],
       "manifest_overrides": {
         "disabledPlatforms": []
@@ -10038,16 +10043,148 @@
       "official_site": "https://fs16.lol/",
       "profiles": [],
       "provider_lego_options": {
-        "scripts/provider_patches/frenchstream_dle_runtime_v1.py": {
-          "bases": [
+        "scripts/provider_patches/accepted_program_runtime_v1.py": {
+          "provider_name": "🇫🇷 French-stream",
+          "base_url": "https://fs16.lol",
+          "repair_focus": "lane:anime,movie,tv",
+          "census_status": "PROVIDER JS BROKEN",
+          "experiment_variant": 4,
+          "experiment_generation": 2,
+          "new_strategy_id": "proven_route_terminal_traversal_v1",
+          "experiment_failure_class": "transport_blocked",
+          "negative_memory_matches": 14,
+          "alias_search": true,
+          "runtime_response_salvage": true,
+          "skip_legacy_base_runtime": true,
+          "document_request_mining": true,
+          "scripted_request_mining": false,
+          "dle_live_search": true,
+          "session_bootstrap": true,
+          "endpoint_origins": [
             "https://fs16.lol",
-            "https://fs11.site"
+            "https://invalid.local",
+            "https://video.sibnet.ru",
+            "https://fs11.site",
+            "https://old.invalid",
+            "https://www.eittyweb.fr"
           ],
-          "timeout_ms": 6000
+          "source_reader_origins": [],
+          "max_reader_attempts": 24,
+          "max_reader_route_visits": 12,
+          "types": [
+            "anime",
+            "movie",
+            "tv"
+          ],
+          "search_paths": [
+            "/search/{slug}",
+            "/?do=search&subaction=search&story={query}"
+          ],
+          "direct_paths": [
+            "/recherche/{slug}"
+          ],
+          "transition_prefixes": [],
+          "request_recipes": [
+            {
+              "route": "/?do=search&subaction=search&story={query}",
+              "role": "detail",
+              "method": "GET",
+              "bodyKind": "none",
+              "body": {},
+              "headerNames": [
+                "accept",
+                "accept-language",
+                "referer",
+                "user-agent"
+              ],
+              "response": "html-or-text",
+              "semanticType": "movie",
+              "streamProof": false,
+              "requiredBindings": [],
+              "executable": true,
+              "source": "current-observation",
+              "origin": "https://fs16.lol"
+            },
+            {
+              "route": "/index.php?newsid={binding:id}",
+              "role": "detail",
+              "method": "GET",
+              "bodyKind": "none",
+              "body": {},
+              "headerNames": [
+                "accept",
+                "accept-language",
+                "referer",
+                "user-agent"
+              ],
+              "response": "html-or-text",
+              "semanticType": "movie",
+              "streamProof": false,
+              "requiredBindings": [
+                "id"
+              ],
+              "executable": true,
+              "source": "current-observation",
+              "origin": "https://fs16.lol"
+            }
+          ],
+          "contract_probes": [],
+          "max_pages": 34,
+          "max_embeds": 21,
+          "max_depth": 5,
+          "max_recipe_passes": 5,
+          "timeout_ms": 9000,
+          "user_agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+          "blocked_hosts": [
+            "api.themoviedb.org",
+            "arm.haglund.dev",
+            "bing.com",
+            "cloudflareinsights.com",
+            "connect.facebook.net",
+            "doubleclick.net",
+            "duckduckgo.com",
+            "fstream.top",
+            "github.com",
+            "google-analytics.com",
+            "google.co.in",
+            "google.com",
+            "googlesyndication.com",
+            "googletagmanager.com",
+            "graphql.anilist.co",
+            "gstatic.com",
+            "html.duckduckgo.com",
+            "kitsu.io",
+            "lodash.com",
+            "npms.io",
+            "openjsf.org",
+            "raw.githubusercontent.com",
+            "static.cloudflareinsights.com",
+            "support.google.com",
+            "underscorejs.org",
+            "v3-cinemeta.strem.io",
+            "www.bing.com",
+            "www.google.co.in",
+            "www.google.com",
+            "www.gstatic.com",
+            "www.yandex.com",
+            "yandex.com",
+            "cinextream.cc",
+            "embedbandit.com",
+            "multiembed.mov",
+            "embed.vidrift.net",
+            "stellarconductornexus.com"
+          ],
+          "provider": "frenchstream",
+          "blocked_path_patterns": [
+            "/beacon.min.js",
+            "/cdn-cgi/rum",
+            "/gtag/js",
+            "/troll/"
+          ]
         }
       },
       "provider_lego_scripts": [
-        "scripts/provider_patches/frenchstream_dle_runtime_v1.py"
+        "scripts/provider_patches/accepted_program_runtime_v1.py"
       ],
       "published_types": [
         "movie",
@@ -10056,7 +10193,502 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "search_request_plan": [
+        {
+          "base": "https://fs16.lol",
+          "route": "/search/{query}",
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Referer": "https://fs16.lol/",
+              "Origin": "https://fs16.lol"
+            }
+          },
+          "responseKind": "html-or-text",
+          "streamProof": false,
+          "proofModelVersion": 6,
+          "sourceRole": "brain-accepted-runtime",
+          "semanticTypes": [
+            "movie"
+          ]
+        },
+        {
+          "base": "https://fs16.lol",
+          "route": "/recherche/{query}",
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Referer": "https://fs16.lol/",
+              "Origin": "https://fs16.lol"
+            }
+          },
+          "responseKind": "html-or-text",
+          "streamProof": false,
+          "proofModelVersion": 6,
+          "sourceRole": "brain-accepted-runtime",
+          "semanticTypes": [
+            "movie"
+          ]
+        },
+        {
+          "base": "https://fs16.lol",
+          "route": "/?do=search&subaction=search&story={query}",
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Referer": "https://fs16.lol/",
+              "Origin": "https://fs16.lol"
+            }
+          },
+          "responseKind": "html-or-text",
+          "streamProof": false,
+          "proofModelVersion": 6,
+          "sourceRole": "brain-accepted-runtime",
+          "semanticTypes": [
+            "tv"
+          ]
+        },
+        {
+          "base": "https://fs16.lol",
+          "route": "/?do=search&subaction=search&story={query}",
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Referer": "https://fs16.lol/",
+              "Origin": "https://fs16.lol"
+            }
+          },
+          "responseKind": "html-or-text",
+          "streamProof": false,
+          "proofModelVersion": 6,
+          "sourceRole": "brain-accepted-runtime",
+          "semanticTypes": [
+            "anime"
+          ]
+        },
+        {
+          "base": "https://fs16.lol",
+          "route": "/?do=search&subaction=search&story={query}",
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Referer": "https://fs16.lol/"
+            }
+          },
+          "responseKind": "html-or-text",
+          "streamProof": false,
+          "proofModelVersion": 6,
+          "sourceRole": "brain-accepted-runtime",
+          "semanticTypes": [
+            "movie"
+          ]
+        },
+        {
+          "base": "https://fs16.lol",
+          "route": "/?do=search&subaction=search&story={query}",
+          "requestSpec": {
+            "method": "GET",
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Referer": "https://fs16.lol/",
+              "Origin": "https://fs16.lol"
+            }
+          },
+          "responseKind": "html-or-text",
+          "streamProof": false,
+          "proofModelVersion": 6,
+          "sourceRole": "brain-accepted-runtime",
+          "semanticTypes": [
+            "movie"
+          ]
+        }
+      ],
+      "provider_value_plan": [
+        {
+          "searchBase": "https://fs16.lol",
+          "searchRoute": "/search/{query}",
+          "searchRequestSpec": {
+            "method": "GET",
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Referer": "https://fs16.lol/",
+              "Origin": "https://fs16.lol"
+            }
+          },
+          "steps": [
+            {
+              "base": "https://fs16.lol",
+              "route": "/index.php?newsid={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/",
+                  "Origin": "https://fs16.lol"
+                }
+              },
+              "responseKind": "html-or-text",
+              "streamProof": false,
+              "role": "detail"
+            },
+            {
+              "base": "https://fs16.lol",
+              "route": "/engine/ajax/film_api.php?id={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "application/json,text/plain,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/",
+                  "Origin": "https://fs16.lol"
+                }
+              },
+              "responseKind": "json",
+              "streamProof": false,
+              "role": "detail"
+            },
+            {
+              "base": "https://fs16.lol",
+              "route": "/index.php?newsid={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/"
+                }
+              },
+              "responseKind": "html-or-text",
+              "streamProof": false,
+              "role": "detail"
+            }
+          ],
+          "semanticTypes": [
+            "movie"
+          ],
+          "proofModelVersion": 6,
+          "sourceRole": "brain-accepted-provider-value-correlation"
+        },
+        {
+          "searchBase": "https://fs16.lol",
+          "searchRoute": "/recherche/{query}",
+          "searchRequestSpec": {
+            "method": "GET",
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Referer": "https://fs16.lol/",
+              "Origin": "https://fs16.lol"
+            }
+          },
+          "steps": [
+            {
+              "base": "https://fs16.lol",
+              "route": "/index.php?newsid={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/",
+                  "Origin": "https://fs16.lol"
+                }
+              },
+              "responseKind": "html-or-text",
+              "streamProof": false,
+              "role": "detail"
+            },
+            {
+              "base": "https://fs16.lol",
+              "route": "/engine/ajax/film_api.php?id={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "application/json,text/plain,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/",
+                  "Origin": "https://fs16.lol"
+                }
+              },
+              "responseKind": "json",
+              "streamProof": false,
+              "role": "detail"
+            },
+            {
+              "base": "https://fs16.lol",
+              "route": "/index.php?newsid={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/"
+                }
+              },
+              "responseKind": "html-or-text",
+              "streamProof": false,
+              "role": "detail"
+            }
+          ],
+          "semanticTypes": [
+            "movie"
+          ],
+          "proofModelVersion": 6,
+          "sourceRole": "brain-accepted-provider-value-correlation"
+        },
+        {
+          "searchBase": "https://fs16.lol",
+          "searchRoute": "/?do=search&subaction=search&story={query}",
+          "searchRequestSpec": {
+            "method": "GET",
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Referer": "https://fs16.lol/",
+              "Origin": "https://fs16.lol"
+            }
+          },
+          "steps": [
+            {
+              "base": "https://fs16.lol",
+              "route": "/index.php?newsid={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/",
+                  "Origin": "https://fs16.lol"
+                }
+              },
+              "responseKind": "html-or-text",
+              "streamProof": false,
+              "role": "detail"
+            }
+          ],
+          "semanticTypes": [
+            "tv"
+          ],
+          "proofModelVersion": 6,
+          "sourceRole": "brain-accepted-provider-value-correlation"
+        },
+        {
+          "searchBase": "https://fs16.lol",
+          "searchRoute": "/?do=search&subaction=search&story={query}",
+          "searchRequestSpec": {
+            "method": "GET",
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Referer": "https://fs16.lol/",
+              "Origin": "https://fs16.lol"
+            }
+          },
+          "steps": [
+            {
+              "base": "https://fs16.lol",
+              "route": "/index.php?newsid={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/",
+                  "Origin": "https://fs16.lol"
+                }
+              },
+              "responseKind": "html-or-text",
+              "streamProof": false,
+              "role": "detail"
+            }
+          ],
+          "semanticTypes": [
+            "anime"
+          ],
+          "proofModelVersion": 6,
+          "sourceRole": "brain-accepted-provider-value-correlation"
+        },
+        {
+          "searchBase": "https://fs16.lol",
+          "searchRoute": "/?do=search&subaction=search&story={query}",
+          "searchRequestSpec": {
+            "method": "GET",
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Referer": "https://fs16.lol/"
+            }
+          },
+          "steps": [
+            {
+              "base": "https://fs16.lol",
+              "route": "/index.php?newsid={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/",
+                  "Origin": "https://fs16.lol"
+                }
+              },
+              "responseKind": "html-or-text",
+              "streamProof": false,
+              "role": "detail"
+            },
+            {
+              "base": "https://fs16.lol",
+              "route": "/engine/ajax/film_api.php?id={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "application/json,text/plain,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/",
+                  "Origin": "https://fs16.lol"
+                }
+              },
+              "responseKind": "json",
+              "streamProof": false,
+              "role": "detail"
+            },
+            {
+              "base": "https://fs16.lol",
+              "route": "/index.php?newsid={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/"
+                }
+              },
+              "responseKind": "html-or-text",
+              "streamProof": false,
+              "role": "detail"
+            }
+          ],
+          "semanticTypes": [
+            "movie"
+          ],
+          "proofModelVersion": 6,
+          "sourceRole": "brain-accepted-provider-value-correlation"
+        },
+        {
+          "searchBase": "https://fs16.lol",
+          "searchRoute": "/?do=search&subaction=search&story={query}",
+          "searchRequestSpec": {
+            "method": "GET",
+            "headers": {
+              "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+              "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+              "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Referer": "https://fs16.lol/",
+              "Origin": "https://fs16.lol"
+            }
+          },
+          "steps": [
+            {
+              "base": "https://fs16.lol",
+              "route": "/index.php?newsid={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/",
+                  "Origin": "https://fs16.lol"
+                }
+              },
+              "responseKind": "html-or-text",
+              "streamProof": false,
+              "role": "detail"
+            },
+            {
+              "base": "https://fs16.lol",
+              "route": "/engine/ajax/film_api.php?id={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "application/json,text/plain,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/",
+                  "Origin": "https://fs16.lol"
+                }
+              },
+              "responseKind": "json",
+              "streamProof": false,
+              "role": "detail"
+            },
+            {
+              "base": "https://fs16.lol",
+              "route": "/index.php?newsid={id}",
+              "requestSpec": {
+                "method": "GET",
+                "headers": {
+                  "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+                  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                  "User-Agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+                  "Referer": "https://fs16.lol/"
+                }
+              },
+              "responseKind": "html-or-text",
+              "streamProof": false,
+              "role": "detail"
+            }
+          ],
+          "semanticTypes": [
+            "movie"
+          ],
+          "proofModelVersion": 6,
+          "sourceRole": "brain-accepted-provider-value-correlation"
+        }
+      ],
+      "brain_accepted_program": {
+        "schema_version": 1,
+        "profile_revision": 5,
+        "source": "strict-brain-accepted-runtime-program",
+        "experiment_variant": 4,
+        "experiment_generation": 2
+      }
     },
     "fsharetv": {
       "capability": "html_scraper",

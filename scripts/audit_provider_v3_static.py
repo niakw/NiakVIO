@@ -82,17 +82,22 @@ for row in rows:
         span=owned_span(text,fix_id)
         assert span is not None, (pid,fix_id)
         spans[fix_id]=span
+    post_core_ids={"PROVIDER.GENERIC.ACCEPTED_PROGRAM.RUNTIME.V1"}
     ordered=sorted(ids,key=lambda fix_id:spans[fix_id][0])
-    first_core=next((i for i,x in enumerate(ordered) if x.startswith("CORE.")),len(ordered))
-    assert all(x.startswith("PROVIDER.") for x in ordered[:first_core]), (pid,ordered)
-    assert all(x.startswith("CORE.") for x in ordered[first_core:]), (pid,ordered)
+    pre_core_order=[x for x in ordered if x not in post_core_ids]
+    first_core=next((i for i,x in enumerate(pre_core_order) if x.startswith("CORE.")),len(pre_core_order))
+    assert all(x.startswith("PROVIDER.") for x in pre_core_order[:first_core]), (pid,ordered)
+    assert all(x.startswith("CORE.") for x in pre_core_order[first_core:]), (pid,ordered)
     boundary="/* NUVIO_GLOBAL_CORE_START_BOUNDARY_V1 */"
     assert text.count(boundary)==1, (pid,text.count(boundary))
     boundary_at=text.index(boundary)
-    provider_positions=[spans[fix_id][0] for fix_id in ids if fix_id.startswith("PROVIDER.")]
+    provider_positions=[spans[fix_id][0] for fix_id in ids if fix_id.startswith("PROVIDER.") and fix_id not in post_core_ids]
     core_positions=[spans[fix_id][0] for fix_id in ids if fix_id.startswith("CORE.")]
     assert not provider_positions or max(provider_positions)<boundary_at, (pid,ordered)
     assert core_positions and min(core_positions)>boundary_at, (pid,ordered)
+    # Legacy accepted runtimes precede the boundary; the current materializer
+    # places them directly after it so no later CORE wrapper can bypass the
+    # verified recovery path. Both layouts remain valid managed fixes.
     data=decode_managed_data(text,cfg); assert canon(data.get("providerId"))==pid, pid
     expected=str((patches.get(pid) or {}).get("official_site") or "").rstrip("/")
     if expected: assert str(data.get("officialSite") or "").rstrip("/")==expected, pid
