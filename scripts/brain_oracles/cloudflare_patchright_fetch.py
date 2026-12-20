@@ -39,7 +39,7 @@ class BrowserSession:
         if proxy:
             launch["proxy"] = {"server": proxy}
         self.browser = self._pw.chromium.launch(**launch)
-        self.context = self.browser.new_context(viewport={"width": 1365, "height": 812}, locale="fr-FR")
+        self.context = self.browser.new_context(viewport={"width": 1365, "height": 812})
         self.page = self.context.new_page()
 
     def fetch(self, url: str, wait_ms: int) -> dict:
@@ -91,6 +91,7 @@ class BrowserSession:
             "contentType": "text/html; charset=utf-8",
             "via": "patchright-bypass",
             "challengeTitle": "" if not challenge else title,
+            "challengeClicks": 1 if clicked else 0,
             "clicked": clicked,
         }
 
