@@ -435,6 +435,17 @@ jobs:
           BUDGET: ${{ steps.target.outputs.budget_minutes }}
         run: |
           set -euo pipefail
+          # The Brain planner records lastMode in provider-overrides.json even
+          # in the non-publishing Learning sandbox. Keep the production file
+          # byte-identical so the non-publishing proof stays exact.
+          production_backup="$(mktemp -d)"
+          cp provider-overrides.json "$production_backup/provider-overrides.json"
+          restore_production_state() {
+            cp "$production_backup/provider-overrides.json" provider-overrides.json
+            rm -rf "$production_backup"
+            echo "FIELD_DISABLED_RECOVERY_PRODUCTION_STATE restored=true file=provider-overrides.json"
+          }
+          trap restore_production_state EXIT
           mkdir -p brain-disabled-recovery/output brain-disabled-recovery/input
           printf '{}\n' > brain-disabled-recovery/input/previous.json
           python scripts/run_brain_learning_queue.py             --stage staging-disabled-recovery-reconstruction             --health brain-disabled-recovery/health/health-results.json             --previous-state brain-disabled-recovery/input/previous.json             --output-dir brain-disabled-recovery/output             --budget-minutes "$BUDGET"             --reserve-minutes 2             --stream-safety-cap 1             --provider "$PROVIDER"             --provider-filter "$PROVIDER"

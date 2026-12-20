@@ -175,16 +175,31 @@ def prepare(
             for test in row.get("tests") or []
             if isinstance(test, dict) and type(test.get("streams_playable")) is int
         )
+    verified_identity = evidence.get("identity_verified_streams")
+    if type(verified_identity) is not int:
+        verified_identity = sum(
+            int(test.get("identity_verified_streams") or 0)
+            for test in row.get("tests") or []
+            if isinstance(test, dict) and type(test.get("identity_verified_streams")) is int
+        )
     override = False
     failure_class = ""
     reason = "aggregate_healthy_requires_identity_replay"
-    if live.get("fixture_selection_complete") is True and status != "healthy":
-        failure_class = (brainstorm_failure_class(root, provider) if use_brain_adapter else "") or live_failure_class(live)
-        if failure_class:
+    if live.get("fixture_selection_complete") is True:
+        if status == "healthy" and playable > 0 and verified_identity == 0:
+            # A playable stream without a verified identity is a distinct
+            # causal debt. Present it to the Brain as an identity gap even
+            # when aggregate fixture health is green for one lane.
             override = True
-            reason = "live_failure_requires_provider_guidance"
-        else:
-            reason = "no_recognized_provider_failure_class"
+            failure_class = "content_identity_gap"
+            reason = "live_playable_without_verified_identity"
+        elif status != "healthy":
+            failure_class = (brainstorm_failure_class(root, provider) if use_brain_adapter else "") or live_failure_class(live)
+            if failure_class:
+                override = True
+                reason = "live_failure_requires_provider_guidance"
+            else:
+                reason = "no_recognized_provider_failure_class"
     census = load(root / "automation" / "provider-census-status.json")
     if not isinstance(census, dict):
         raise ValueError("census status must be an object")

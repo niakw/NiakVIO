@@ -27,6 +27,8 @@ assert "BRAIN_ROOT: ${{ steps.brain_census.outputs.path }}" in workflow
 assert "Snapshot Nuvio client compatibility once before any residential exit" in workflow
 assert "check_nuvio_client_upstreams.py --no-fail --paths-only" in workflow
 assert "NIAKVIO_NUVIO_CLIENT_STATUS_CACHE=$cache" in workflow
+assert "cp provider-overrides.json \"$production_backup/provider-overrides.json\"" in workflow
+assert "trap restore_production_state EXIT" in workflow
 assert workflow.index("Snapshot Nuvio client compatibility once before any residential exit") < workflow.index("Connect optional residential transport")
 assert "NIAKVIO_BRAIN_LLM_GUIDANCE=$GITHUB_WORKSPACE/brain-disabled-recovery/brain-llm/guidance.json" in workflow
 assert "disabled recovery Brain routing did not select exactly one target" in workflow
@@ -130,4 +132,18 @@ with tempfile.TemporaryDirectory() as tmp:
     assert subprocess.check_output(["git","rev-parse","HEAD"],text=True,cwd=shadow).strip()==live["sourceSha"]
     assert (shadow/"automation/provider-census-status.json").is_file()
     assert (shadow/"providers").is_symlink()
+    healthy_health=json.loads(health_path.read_text(encoding="utf-8"))
+    healthy_health["results"][0]["status"]="healthy"
+    healthy_health["results"][0]["evidence"]["streams_playable"]=1
+    healthy_health["results"][0]["evidence"]["identity_verified_streams"]=0
+    healthy_health_path=Path(tmp)/"health-identity-gap.json"
+    healthy_health_path.write_text(json.dumps(healthy_health),encoding="utf-8")
+    shadow_identity=Path(tmp)/"brain-root-identity"
+    subprocess.run([sys.executable,str(brain_script),"--root",str(ROOT),"--provider","4khdhub",
+                    "--live-evidence",str(live_path),"--health",str(healthy_health_path),"--output-root",str(shadow_identity)],cwd=ROOT,check=True)
+    identity_census=json.loads((shadow_identity/"automation/provider-census-status.json").read_text(encoding="utf-8"))
+    identity_target=next(row for row in identity_census["providers"] if row.get("provider")=="4khdhub")
+    assert identity_target["status"]=="CURRENT FAILURE",identity_target
+    assert identity_target["failureClass"]=="content_identity_gap",identity_target
+    assert identity_target["brainCheckRequired"] is True,identity_target
 print("Disabled provider recovery stage is exact-byte, isolated and non-publishing")
