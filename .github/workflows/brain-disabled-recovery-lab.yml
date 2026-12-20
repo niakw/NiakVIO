@@ -289,6 +289,19 @@ jobs:
           fi
           echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_RESTORED active=false skipped=true"
 
+      - name: Build disabled recovery live evidence
+        shell: bash
+        env:
+          PROVIDER: ${{ steps.target.outputs.provider }}
+        run: |
+          set -euo pipefail
+          python scripts/build_disabled_recovery_live_context.py \
+            --provider "$PROVIDER" \
+            --stage staging-disabled-recovery \
+            --health brain-disabled-recovery/health/health-results.json \
+            --output brain-disabled-recovery/brain-llm/live-context.json
+          test -s brain-disabled-recovery/brain-llm/live-context.json
+
       - id: brain_guidance
         name: Synthesize disabled-provider guidance through Brain LLM
         shell: bash
@@ -316,6 +329,20 @@ jobs:
           if int(d.get("targets") or 0) != 1:
               raise SystemExit(f"disabled recovery Brain routing did not select exactly one target: {d}")
           PY
+          live_args=()
+          if python - <<'PY'
+          import json
+          from pathlib import Path
+          live=json.loads(Path("brain-disabled-recovery/brain-llm/live-context.json").read_text(encoding="utf-8"))
+          if live.get("fixture_selection_complete") is not True:
+              raise SystemExit(1)
+          PY
+          then
+            live_args+=(--live-evidence brain-disabled-recovery/brain-llm/live-context.json)
+            echo "FIELD_DISABLED_RECOVERY_LIVE_EVIDENCE attached=true"
+          else
+            echo "FIELD_DISABLED_RECOVERY_LIVE_EVIDENCE attached=false reason=fixture_selection_incomplete"
+          fi
           python brain-llm/scripts/plan_batch_from_checkout.py \
             --niakvio-root . \
             --experience brain-disabled-recovery/brain-llm/public-experience.jsonl \
@@ -330,6 +357,7 @@ jobs:
             --workers 1 \
             --max-tokens 256 \
             --timeout-seconds 180 \
+            "${live_args[@]}" \
             --output brain-disabled-recovery/brain-llm/batch.jsonl
           python scripts/brain_llm_guidance.py \
             --input brain-disabled-recovery/brain-llm/batch.jsonl \

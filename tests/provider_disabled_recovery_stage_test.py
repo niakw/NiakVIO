@@ -16,6 +16,10 @@ assert "source=validated-gitlink" in workflow
 assert "repository: niakw/NiakVIO-Brain-LLM" in workflow
 assert "--allow-disabled-explicit" in workflow
 assert "Synthesize disabled-provider guidance through Brain LLM" in workflow
+assert "Build disabled recovery live evidence" in workflow
+assert "scripts/build_disabled_recovery_live_context.py" in workflow
+assert "--live-evidence brain-disabled-recovery/brain-llm/live-context.json" in workflow
+assert "reason=fixture_selection_incomplete" in workflow
 assert "NIAKVIO_BRAIN_LLM_GUIDANCE=$GITHUB_WORKSPACE/brain-disabled-recovery/brain-llm/guidance.json" in workflow
 assert "disabled recovery Brain routing did not select exactly one target" in workflow
 assert "classify_disabled_recovery_disposition.py" in workflow
@@ -69,4 +73,33 @@ with tempfile.TemporaryDirectory() as tmp:
         assert row["production_execution_allowed"] is False
         assert row["publication_allowed"] is False
         assert (stage/row["local_path"]).is_file()
+    live_script=ROOT/"scripts/build_disabled_recovery_live_context.py"
+    health_path=Path(tmp)/"health.json"
+    live_path=Path(tmp)/"live-context.json"
+    health_payload={"results":[{
+        "canonical_id":"4khdhub","status":"no_streams",
+        "candidate_profile":{"required_fixture_categories":["movie","tv"]},
+        "evidence":{"streams_playable":0,"identity_contradiction_count":0},
+        "tests":[
+            {"fixture":{"label":"Interstellar","tmdbId":"157336","mediaType":"movie","category":"movie","expectedDurationMinutes":169},
+             "streams_returned":0,"streams_playable":0,"status":"no_streams","streams_probed":0,"network_observations":[]},
+            {"fixture":{"label":"Breaking Bad S01E01","tmdbId":"1396","mediaType":"tv","category":"tv","season":1,"episode":1,"expectedDurationMinutes":58},
+             "streams_returned":0,"streams_playable":0,"status":"no_streams","streams_probed":0,"network_observations":[]},
+        ],
+    }]}
+    health_path.write_text(json.dumps(health_payload),encoding="utf-8")
+    subprocess.run([sys.executable,str(live_script),"--provider","4khdhub","--stage",str(stage),
+                    "--health",str(health_path),"--output",str(live_path)],cwd=ROOT,check=True)
+    live=json.loads(live_path.read_text(encoding="utf-8"))
+    assert live["provider"]=="4khdhub" and len(live["sourceSha"])==40,live
+    assert live["fixture_selection_complete"] is True,live
+    assert live["publicationAuthority"] is False and live["proofAuthority"] is False and live["mutationAuthority"] is False,live
+    assert live["expected_fixture_count"]==2,live
+    assert "http://" not in live_path.read_text(encoding="utf-8").lower()
+    assert "https://" not in live_path.read_text(encoding="utf-8").lower()
+    health_payload["results"][0]["tests"]=health_payload["results"][0]["tests"][:1]
+    health_path.write_text(json.dumps(health_payload),encoding="utf-8")
+    subprocess.run([sys.executable,str(live_script),"--provider","4khdhub","--stage",str(stage),
+                    "--health",str(health_path),"--output",str(live_path)],cwd=ROOT,check=True)
+    assert json.loads(live_path.read_text(encoding="utf-8"))["fixture_selection_complete"] is False
 print("Disabled provider recovery stage is exact-byte, isolated and non-publishing")
