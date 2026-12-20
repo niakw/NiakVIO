@@ -3825,6 +3825,8 @@ def main() -> int:
                 # A rejected experiment is still useful evidence. Rotate to the
                 # next bounded hypothesis immediately instead of aborting Repair.
                 no_progress_reason = "rotating_rejected_experiment"
+                if materialize_targets_this_wave:
+                    materialize(materialize_targets_this_wave)
                 continue
             if decision in {"exhausted", "stalled"}:
                 # A stalled generation is LEARN debt, not successful convergence.
@@ -3853,6 +3855,8 @@ def main() -> int:
                     if decision == "exhausted"
                     else "no_new_repair_experiment"
                 )
+                if materialize_targets_this_wave:
+                    materialize(materialize_targets_this_wave)
                 break
 
             # Accepted profile assignments and trusted skill memory are now in
