@@ -26,7 +26,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: niakvio-brain-disabled-recovery-lab-${{ github.event_name == 'workflow_dispatch' && inputs.provider || 'trigger' }}
+  group: niakvio-brain-disabled-recovery-lab-${{ github.event.inputs.provider || 'trigger' }}
   cancel-in-progress: true
 
 jobs:
