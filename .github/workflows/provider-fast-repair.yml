@@ -361,6 +361,7 @@ jobs:
         id: residential_exit_route
         if: ${{ steps.residential_tailscale_connect.outcome == 'success' }}
         continue-on-error: true
+        timeout-minutes: 3
         shell: bash
         run: |
           set -euo pipefail
