@@ -557,6 +557,21 @@ jobs:
           print("FIELD_DISABLED_RECOVERY_NON_PUBLISHING production=false publication=false")
           PY
 
+      - name: Clear residential exit before artifact upload
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${NIAKVIO_DISABLED_RECOVERY_RESIDENTIAL:-0}" = "1" ]; then
+            if timeout -k 5s 12s sudo tailscale set --exit-node= >/dev/null 2>&1; then
+              echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_UPLOAD cleared=true"
+            else
+              echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_UPLOAD cleared=false"
+            fi
+          fi
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
