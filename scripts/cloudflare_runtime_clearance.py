@@ -54,6 +54,17 @@ def _provider_rows(payload: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
     return {}
 
 
+def _status_has_waf_challenge(row: dict[str, Any] | None) -> bool:
+    if not isinstance(row, dict):
+        return False
+    for key in ("dominantIssue", "latestLaneVerdicts"):
+        value = row.get(key)
+        text = " ".join(str(item or "") for item in value) if isinstance(value, list) else str(value or "")
+        if "provider-waf-challenge" in canon(text):
+            return True
+    return False
+
+
 def provider_needs_cloudflare_bypass(
     provider_id: object,
     *,
@@ -65,6 +76,8 @@ def provider_needs_cloudflare_bypass(
         return False
     status_row = _provider_rows(status if isinstance(status, dict) else _load_json(STATUS_PATH)).get(provider) or {}
     if normalize_blocker_class(status_row.get("blockerClass")) == "cloudflare-challenge":
+        return True
+    if _status_has_waf_challenge(status_row):
         return True
     evidence_row = _provider_rows(evidence if isinstance(evidence, dict) else _load_json(EVIDENCE_PATH)).get(provider) or {}
     return normalize_blocker_class(evidence_row.get("blockerClass") or evidence_row.get("class")) == "cloudflare-challenge"

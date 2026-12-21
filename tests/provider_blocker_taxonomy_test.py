@@ -192,6 +192,20 @@ with tempfile.TemporaryDirectory() as td:
 clearance = load_module("blocker_cloudflare_clearance", "scripts/cloudflare_runtime_clearance.py")
 assert clearance.provider_needs_cloudflare_bypass("cloud", status=status) is True
 assert clearance.provider_needs_cloudflare_bypass("wasm", status=status) is False
+waf_only_status = {"providers": {
+    "wafonly": {
+        "provider": "wafonly",
+        "dominantIssue": "provider_waf_challenge×2",
+        "latestLaneVerdicts": ["movie=no_streams/provider_waf_challenge"],
+    },
+    "plain": {
+        "provider": "plain",
+        "dominantIssue": "provider_network_http_error",
+        "latestLaneVerdicts": ["movie=no_streams/provider_network_http_error"],
+    },
+}}
+assert clearance.provider_needs_cloudflare_bypass("wafonly", status=waf_only_status) is True
+assert clearance.provider_needs_cloudflare_bypass("plain", status=waf_only_status) is False
 assert clearance.official_site_url("cloud", overrides={
     "provider_patches": {"cloud": {"official_site": "https://www.cloud.example"}},
 }, hubs={}) == "https://www.cloud.example"
