@@ -29,6 +29,7 @@ from provider_blocker_taxonomy import canon, normalize_blocker_class
 
 STATUS_PATH = ROOT / "automation" / "provider-census-status.json"
 EVIDENCE_PATH = ROOT / "automation" / "provider-blocker-evidence.json"
+WAF_BROWSER_EVIDENCE_PATH = ROOT / "automation" / "provider-waf-browser-session-latest.json"
 OVERRIDES_PATH = ROOT / "provider-overrides.json"
 HUBS_PATH = ROOT / "provider-hubs.json"
 
@@ -108,6 +109,42 @@ def official_site_url(
     return ""
 
 
+def evidence_browser_user_agent(
+    provider_id: object,
+    *,
+    evidence_path: Path | str | None = None,
+) -> str:
+    """Return the browser profile UA that already reached provider content.
+
+    The browser-session proof records one row per provider and lane. Only an
+    explicit Chromium profile that reached non-challenge content on ordinary
+    egress authorizes a User-Agent override for clearance; the default browser
+    profile (no explicit UA) and challenge-only rows never do.
+    """
+    provider = canon(provider_id)
+    if not provider:
+        return ""
+    path = Path(evidence_path) if evidence_path is not None else WAF_BROWSER_EVIDENCE_PATH
+    payload = _load_json(path)
+    rows = payload.get("rows") if isinstance(payload.get("rows"), list) else []
+    for row in rows:
+        if not isinstance(row, dict) or canon(row.get("provider")) != provider:
+            continue
+        profiles = row.get("clientProfileMatrix")
+        if not isinstance(profiles, list):
+            continue
+        for profile in profiles:
+            if not isinstance(profile, dict):
+                continue
+            if str(profile.get("outcome") or "") != "browser_content_reached":
+                continue
+            user_agent = str(profile.get("userAgent") or "").strip()
+            if not user_agent or len(user_agent) > 512 or any(ch in user_agent for ch in "\r\n"):
+                continue
+            return user_agent
+    return ""
+
+
 def _safe_cookie_rows(raw: object, site_urls: list[str] | None = None) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     allowed_hosts: list[str] = []
@@ -179,12 +216,19 @@ def acquire_cloudflare_clearance(
         return {"status": "no-site", "provider": provider}
     fetcher = None
     challenge_check = None
+    previous_user_agent = os.environ.get("NIAKVIO_CF_USER_AGENT")
+    applied_user_agent = ""
     try:
         if fetcher_factory is not None:
             fetcher = fetcher_factory()
         else:
             from cloudflare_bypass import CloudflareBypassFetcher, is_cloudflare_challenge
 
+            if not str(previous_user_agent or "").strip():
+                evidence_user_agent = evidence_browser_user_agent(provider)
+                if evidence_user_agent:
+                    os.environ["NIAKVIO_CF_USER_AGENT"] = evidence_user_agent
+                    applied_user_agent = evidence_user_agent
             fetcher = CloudflareBypassFetcher(
                 timeout=timeout,
                 wait_ms=wait_ms,
@@ -213,7 +257,8 @@ def acquire_cloudflare_clearance(
         user_agent = str(
             result.get("userAgent")
             or result.get("serviceUserAgent")
-            or os.environ.get("NIAKVIO_CF_USER_AGENT")
+            or applied_user_agent
+            or previous_user_agent
             or ""
         ).strip()
         if len(user_agent) > 512 or any(ch in user_agent for ch in "\r\n"):
@@ -238,6 +283,11 @@ def acquire_cloudflare_clearance(
             "reason": f"{type(error).__name__}:{str(error)[:120]}",
         }
     finally:
+        if applied_user_agent:
+            if previous_user_agent is None:
+                os.environ.pop("NIAKVIO_CF_USER_AGENT", None)
+            else:
+                os.environ["NIAKVIO_CF_USER_AGENT"] = previous_user_agent
         close = getattr(fetcher, "close", None)
         if callable(close):
             try:

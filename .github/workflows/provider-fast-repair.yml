@@ -422,15 +422,6 @@ jobs:
           fi
           exit 0
 
-      - name: Install Patchright Chromium
-        continue-on-error: true
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m pip install --quiet patchright
-          patchright install chromium
-          python -c "import patchright; print('patchright installed')"
-
       - name: Run provider-local Brain Repair
         id: repair
         shell: bash
@@ -441,7 +432,6 @@ jobs:
           DISPATCH_BUDGET: ${{ inputs.time_budget_seconds || '1200' }}
           DISPATCH_MAX_ROUNDS: ${{ inputs.max_rounds_per_batch || '3' }}
           DISPATCH_PUBLISH: ${{ inputs.publish_validated || 'true' }}
-          NIAKVIO_CF_PATCHRIGHT: '1'
           NIAKVIO_BRAIN_SOURCE_DISCOVERY: '1'
           NIAKVIO_BRAIN_SOURCE_DISCOVERY_PROVIDERS: '12'
           NIAKVIO_BRAIN_SOURCE_DISCOVERY_BUDGET: '600'

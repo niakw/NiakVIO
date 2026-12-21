@@ -26,6 +26,7 @@ for entry in (str(SCRIPTS), str(ORACLES), str(PATCHES)):
         sys.path.insert(0, entry)
 
 from cloudflare_bypass import CloudflareBypassFetcher  # noqa: E402
+from cloudflare_runtime_clearance import evidence_browser_user_agent  # noqa: E402
 from embed_source_discovery_runtime_v1 import apply as apply_discovery_lego  # noqa: E402
 from provider_source_discovery import discover_provider_sources  # noqa: E402
 from repair_identity_gate import automatic_repair_identity_gate  # noqa: E402
@@ -289,20 +290,28 @@ def discover_provider_proposal(
     page_template, tv_page_template = page_templates_for(patch, list(patch.get("published_types") or []))
     search_template = search_template_for(patch)
     bypass: CloudflareBypassFetcher | None = None
-    if fetcher_factory is not None:
-        created = fetcher_factory()
-        fetcher = getattr(created, "fetch", created)
-        close = getattr(created, "close", None)
-    else:
-        bypass = CloudflareBypassFetcher(
-            timeout=timeout,
-            wait_ms=wait_ms,
-            max_browser_fetches=max_browser_fetches,
-        )
-        fetcher = bypass.fetch
-        close = bypass.close
+    previous_user_agent = os.environ.get("NIAKVIO_CF_USER_AGENT")
+    applied_user_agent = ""
+    close: Callable[[], Any] | None = None
     report: dict[str, Any] = {}
     try:
+        if fetcher_factory is not None:
+            created = fetcher_factory()
+            fetcher = getattr(created, "fetch", created)
+            close = getattr(created, "close", None)
+        else:
+            if not str(previous_user_agent or "").strip():
+                evidence_user_agent = evidence_browser_user_agent(provider)
+                if evidence_user_agent:
+                    os.environ["NIAKVIO_CF_USER_AGENT"] = evidence_user_agent
+                    applied_user_agent = evidence_user_agent
+            bypass = CloudflareBypassFetcher(
+                timeout=timeout,
+                wait_ms=wait_ms,
+                max_browser_fetches=max_browser_fetches,
+            )
+            fetcher = bypass.fetch
+            close = bypass.close
         discovery_kwargs: dict[str, Any] = {
             "page_template": page_template,
             "tv_page_template": tv_page_template,
@@ -317,6 +326,11 @@ def discover_provider_proposal(
     except Exception as error:  # discovery failure must not abort Brain
         return {**base, "status": "error", "error": f"{type(error).__name__}:{str(error)[:160]}", "siteBase": site_base}
     finally:
+        if applied_user_agent:
+            if previous_user_agent is None:
+                os.environ.pop("NIAKVIO_CF_USER_AGENT", None)
+            else:
+                os.environ["NIAKVIO_CF_USER_AGENT"] = previous_user_agent
         if close:
             try:
                 close()
