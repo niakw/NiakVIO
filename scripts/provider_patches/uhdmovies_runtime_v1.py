@@ -20,6 +20,7 @@ MARKER = "NIAKVIO_UHDMOVIES_RUNTIME_V1"
 
 WRAPPER = r'''
 /* NIAKVIO_UHDMOVIES_RUNTIME_V1 */
+/* NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5: uhdmovies-managed-source-page-imdb-crosswalk */
 /* NIAKVIO_PROVIDER_RUNTIME_RESOLVER_V1 */
 ;(function(g,c){"use strict";
 function s(v){return String(v==null?"":v).trim()}
@@ -35,6 +36,7 @@ function terminalResponse(r){if(!r)return false;var ct=header(r,"content-type").
 async function request(url,opt){try{var o=Object.assign({redirect:"follow"},opt||{});o.headers=Object.assign(headers(o.referer||""),o.headers||{});delete o.referer;var r=typeof _fetch==="function"?await _fetch(url,o):await g.fetch(url,o);if(!r||r.ok===false)return null;var media=terminalResponse(r),body="";if(!media)try{body=await r.text()}catch(_bodyError){}return{url:r.url||url,text:body,status:r.status,headers:r.headers,terminalMedia:media,contentType:header(r,"content-type"),contentRange:header(r,"content-range")}}catch(_e){return null}}
 async function meta(q){try{var fn=g.__nuvioCoreGetTmdbDataV1;if(typeof fn==="function"){var z=await fn({tmdbId:q.tmdbId,mediaType:"movie",tmdbNamespace:"movie"}),m=z&&z.metadata;if(m)return m}}catch(_e){}try{var x=g.__nuvioMediaContext||{};return x.tmdbMetadata||x.fixtureMetadata||null}catch(_e){return null}}
 function titleMeta(m,q){var title=s(m&&(m.title||m.name||m.original_title||m.original_name)),year=s(m&&(m.release_date||m.year)).slice(0,4);return{title:title,year:year,tmdbId:q.tmdbId}}
+function sourceOwnedMoviePageIdentity(page,root,q,m){if(!page||!page.url||!origin(page.url)||!/(^|\.)uhdmovies\./i.test(new URL(page.url).hostname)||!/(^|\.)uhdmovies\./i.test(origin(root)||""))return null;var expected=s(m&&(m.imdb_id||m.imdbId||(m.external_ids&&(m.external_ids.imdb_id||m.external_ids.imdbId)))).toLowerCase(),text=String(page.text||""),hit=/imdb\.com\/title\/(tt\d{7,12})/i.exec(text),imdb=hit?hit[1].toLowerCase():"";if(!/^tt\d{7,12}$/.test(imdb))return null;if(/^tt\d{7,12}$/.test(expected)&&expected!==imdb)return null;var info=titleMeta(m,q),plain=visible(text).slice(0,60000).toLowerCase();if(!info.title||plain.indexOf(norm(info.title))<0)return null;if(info.year&&text.indexOf(info.year)<0)return null;return{tmdbId:s(q.tmdbId),imdbId:imdb,mediaType:"movie"}}
 function base(){try{var m=typeof NIAKVIO_PROVIDER_MODEL!=="undefined"&&NIAKVIO_PROVIDER_MODEL;return s(m&&(m.officialSite||m.knownSite)||c.base).replace(/\/$/,"")}catch(_e){return s(c.base).replace(/\/$/,"")}}
 function articleRows(html){var blocks=String(html||"").match(/<article\b[^>]*>[\s\S]*?<\/article>/gi)||[],out=[];for(var i=0;i<blocks.length;i++){var a=(blocks[i].match(/<a\b[^>]+href=["'][^"']+["'][^>]*>[\s\S]*?<\/a>/i)||[])[0]||"",u=attr(a,"href"),label=attr(a,"title")||visible(a)||visible(blocks[i]);if(u)out.push({url:u,label:label})}return out}
 function score(row,m){var label=norm(row.label),want=norm(m.title),sc=0;if(want&&label.indexOf(want)>=0)sc+=100;var y=(row.label||"").match(/\b(19|20)\d{2}\b/);if(m.year&&y){if(y[0]===m.year)sc+=30;else if(Math.abs(Number(y[0])-Number(m.year))>1)sc-=80}if(/\bseason\b|\bs\d{1,2}\b/i.test(row.label))sc-=100;return sc}
@@ -58,8 +60,8 @@ for(var i=0;i<buttons.length&&i<c.maxDownloadButtons&&out.length<c.maxTerminals;
 pushUrls(out,seen,directLinks(page.text,page.url));
 if(out.length)return out;
 try{if(typeof _crawlDirectMedia==="function"){var crawled=await _crawlDirectMedia([cur],cur,2);if(Array.isArray(crawled)&&crawled.length){pushUrls(out,seen,crawled.map(function(x){var u=x&&x.url;return redirectedDirect(u)||u}).filter(Boolean));if(out.length)return out}}}catch(_e){}return[]}
-async function resolveRelease(rel,meta){var ds=await gateway(rel.url);if(!ds)return[];var urls=await driveSeed(ds),out=[];for(var i=0;i<urls.length;i++){if(!urls[i])continue;out.push({name:"UHDMovies"+(rel.quality?" | "+rel.quality:""),title:(meta.title||"UHDMovies")+(meta.year?" ("+meta.year+")":"")+(rel.size?" | "+rel.size:""),url:urls[i],quality:rel.quality||"",language:rel.language||"multi",provider:"uhdmovies",headers:{"Referer":ds}})}return out}
-async function resolve(a,_ctx){var q=req(a);if(!q)return[];var m=titleMeta(await meta(q),q);if(!m.title)return[];var posts=await findPosts(m),out=[],seen={};for(var p=0;p<posts.length&&out.length<8;p++){var page=await request(posts[p].url,{referer:base()+"/"});if(!page)continue;var rels=releases(page.text,page.url);for(var r=0;r<rels.length&&out.length<8;r++){var rows=await resolveRelease(rels[r],m);for(var j=0;j<rows.length&&out.length<8;j++){var st=rows[j];if(st.url&&!seen[st.url]){seen[st.url]=1;out.push(st)}}}}return out}
+async function resolveRelease(rel,meta,identity){var ds=await gateway(rel.url);if(!ds)return[];var urls=await driveSeed(ds),out=[];for(var i=0;i<urls.length;i++){if(!urls[i])continue;var row={name:"UHDMovies"+(rel.quality?" | "+rel.quality:""),title:(meta.title||"UHDMovies")+(meta.year?" ("+meta.year+")":"")+(rel.size?" | "+rel.size:""),url:urls[i],quality:rel.quality||"",language:rel.language||"multi",provider:"uhdmovies",headers:{"Referer":ds}};if(identity){row.niakvioIdentityAuthority="source-owned-reader-page-tmdb-v1";row.niakvioIdentityMediaType="movie";row.niakvioIdentityTmdbId=identity.tmdbId;row.niakvioIdentityImdbId=identity.imdbId;row.niakvioIdentitySourcePageMatched=true;row.niakvioPresentationOnly=true}out.push(row)}return out}
+async function resolve(a,_ctx){var q=req(a);if(!q)return[];var raw=await meta(q),m=titleMeta(raw,q);if(!m.title)return[];var posts=await findPosts(m),out=[],seen={};for(var p=0;p<posts.length&&out.length<8;p++){var page=await request(posts[p].url,{referer:base()+"/"});if(!page)continue;var rels=releases(page.text,page.url),identity=sourceOwnedMoviePageIdentity(page,base(),q,raw);for(var r=0;r<rels.length&&out.length<8;r++){var rows=await resolveRelease(rels[r],m,identity);for(var j=0;j<rows.length&&out.length<8;j++){var st=rows[j];if(st.url&&!seen[st.url]){seen[st.url]=1;out.push(st)}}}}return out}
 try{g.__niakvioProviderRuntimeResolverV1={provider:"uhdmovies",resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
 '''
@@ -86,7 +88,9 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         js.lstrip(),
         data={
             "runtimeFamily": "uhdmovies-search-gateway-driveseed-v4-button-first-multiterminal",
-            "identity": "core-tmdb-movie-title-year",
+            "identity": "source-owned-reader-page-tmdb-v1",
+            "identityProof": "source-detail-page-imdb-link-crosschecked-with-tmdb-external-id",
+            "sourcePageIdentityFunction": "sourceOwnedMoviePageIdentity",
             "runtimeResolverRegistration": True,
             "coreFinalOutputOwnership": True,
             "semanticLanes": ["movie"],
