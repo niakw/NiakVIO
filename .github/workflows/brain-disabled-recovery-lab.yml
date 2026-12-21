@@ -19,7 +19,6 @@ on:
     paths:
       - '.github/triggers/brain-disabled-recovery-lab.json'
       - 'scripts/build_disabled_provider_recovery_stage.py'
-      - '.github/workflows/brain-disabled-recovery-lab.yml'
 
 permissions:
   contents: read
@@ -265,6 +264,7 @@ jobs:
 
       - name: Start bounded Brain LLM advisor
         id: brain_llm_server
+        timeout-minutes: 12
         shell: bash
         run: |
           set -euo pipefail
@@ -276,7 +276,7 @@ jobs:
             > brain-disabled-recovery/brain-llm/llama-server.log 2>&1 &
           server_pid=$!
           for _ in $(seq 1 300); do
-            if curl -fsS http://127.0.0.1:8080/health >/dev/null 2>&1; then
+            if curl -fsS --connect-timeout 2 --max-time 5 http://127.0.0.1:8080/health >/dev/null 2>&1; then
               echo "FIELD_DISABLED_RECOVERY_LLM_SERVER available=true model=qwen2.5-coder-3b"
               exit 0
             fi
