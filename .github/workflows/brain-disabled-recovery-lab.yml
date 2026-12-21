@@ -118,6 +118,16 @@ jobs:
           esac
           printf 'TS_ACTION_TAG=%s\n' "$normalized" >> "$GITHUB_ENV"
 
+      - name: Snapshot baseline public egress before residential transport
+        id: residential_baseline
+        continue-on-error: true
+        timeout-minutes: 2
+        if: ${{ env.TS_OAUTH_CLIENT_ID != '' && env.TS_AUDIENCE != '' && env.TS_EXIT_NODE != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/verify_waf_exit_route.py baseline --state "$RUNNER_TEMP/disabled_recovery_egress_state"
+
       - name: Connect optional residential transport
         id: tailscale_connect
         continue-on-error: true
@@ -139,16 +149,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for attempt in 1 2 3 4 5; do
-            if timeout -k 5s 12s sudo tailscale set --exit-node="$TS_EXIT_NODE" --exit-node-allow-lan-access=false >/dev/null 2>&1; then
-              echo "NIAKVIO_DISABLED_RECOVERY_RESIDENTIAL=1" >> "$GITHUB_ENV"
-              echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL active=true"
-              exit 0
-            fi
-            sleep "$((attempt * 2))"
-          done
-          echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL active=false" >&2
-          exit 1
+          python scripts/verify_waf_exit_route.py select --exit-node "$TS_EXIT_NODE" --attempts 5
+          echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL active=true selected=true egress_attested=false"
+
+      - name: Attest optional residential exit egress
+        id: residential_verify
+        timeout-minutes: 2
+        if: ${{ env.TS_EXIT_NODE != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/disabled_recovery_egress_state"
+          if [ ! -s "$state" ]; then
+            echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL active=false egress_attested=false reason=baseline-missing" >&2
+            exit 1
+          fi
+          python scripts/verify_waf_exit_route.py verify --state "$state" --attempts 3
+          echo "NIAKVIO_DISABLED_RECOVERY_RESIDENTIAL=1" >> "$GITHUB_ENV"
+          echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL active=true egress_attested=true"
 
       - name: Observe disabled bytes without production authority
         shell: bash
@@ -299,15 +317,15 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${NIAKVIO_DISABLED_RECOVERY_RESIDENTIAL:-0}" = "1" ]; then
-            for attempt in 1 2 3 4 5; do
-              if timeout -k 5s 12s sudo tailscale set --exit-node="$TS_EXIT_NODE" --exit-node-allow-lan-access=false >/dev/null 2>&1; then
-                echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_RESTORED active=true"
-                exit 0
-              fi
-              sleep "$((attempt * 2))"
-            done
-            echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_RESTORED active=false" >&2
-            exit 1
+            python scripts/verify_waf_exit_route.py select --exit-node "$TS_EXIT_NODE" --attempts 5
+            state="$RUNNER_TEMP/disabled_recovery_egress_state"
+            if [ ! -s "$state" ]; then
+              echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_RESTORED active=false reason=baseline-missing" >&2
+              exit 1
+            fi
+            python scripts/verify_waf_exit_route.py verify --state "$state" --attempts 3
+            echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_RESTORED active=true egress_attested=true"
+            exit 0
           fi
           echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_RESTORED active=false skipped=true"
 
