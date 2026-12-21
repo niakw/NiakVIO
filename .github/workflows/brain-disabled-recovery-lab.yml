@@ -134,12 +134,13 @@ jobs:
       - name: Select optional residential exit
         id: residential_exit
         continue-on-error: true
+        timeout-minutes: 3
         if: ${{ env.TS_EXIT_NODE != '' }}
         shell: bash
         run: |
           set -euo pipefail
           for attempt in 1 2 3 4 5; do
-            if timeout 12s sudo tailscale set --exit-node="$TS_EXIT_NODE" --exit-node-allow-lan-access=false >/dev/null 2>&1; then
+            if timeout -k 5s 12s sudo tailscale set --exit-node="$TS_EXIT_NODE" --exit-node-allow-lan-access=false >/dev/null 2>&1; then
               echo "NIAKVIO_DISABLED_RECOVERY_RESIDENTIAL=1" >> "$GITHUB_ENV"
               echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL active=true"
               exit 0
@@ -170,11 +171,12 @@ jobs:
           test -s brain-disabled-recovery/health/health-results.json
 
       - name: Clear residential exit before Brain model bootstrap
+        timeout-minutes: 2
         shell: bash
         run: |
           set -euo pipefail
           if [ "${NIAKVIO_DISABLED_RECOVERY_RESIDENTIAL:-0}" = "1" ]; then
-            if timeout 12s sudo tailscale set --exit-node= >/dev/null 2>&1; then
+            if timeout -k 5s 12s sudo tailscale set --exit-node= >/dev/null 2>&1; then
               echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_BOOTSTRAP isolated=true"
             else
               echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_BOOTSTRAP isolated=false"
@@ -292,12 +294,13 @@ jobs:
           exit 1
 
       - name: Restore residential exit for provider recovery replay
+        timeout-minutes: 3
         shell: bash
         run: |
           set -euo pipefail
           if [ "${NIAKVIO_DISABLED_RECOVERY_RESIDENTIAL:-0}" = "1" ]; then
             for attempt in 1 2 3 4 5; do
-              if timeout 12s sudo tailscale set --exit-node="$TS_EXIT_NODE" --exit-node-allow-lan-access=false >/dev/null 2>&1; then
+              if timeout -k 5s 12s sudo tailscale set --exit-node="$TS_EXIT_NODE" --exit-node-allow-lan-access=false >/dev/null 2>&1; then
                 echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_RESTORED active=true"
                 exit 0
               fi
