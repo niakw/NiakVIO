@@ -1,6 +1,6 @@
 # NiakVIO — difficulté estimée par provider
 
-Source census: `50861212870` / `ceb513291546d2d5b80645e962ea3dbf9f02ee1b`.
+Source census: `50862231737` / `ea2646c1aebf656100993a21fe7c80222195e8ac`.
 98 recensés; 61 testés à ce census; 26 FULL OK conservés; **0 nouvelle réparation fonctionnelle certifiée**.
 
 Note 1/10 = facile; 10/10 = complexe/bloqué. Diagnostic interne uniquement, aucune autorisation de mutation/publication.
@@ -10,7 +10,7 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 
 | Provider | Note | État | Action |
 |---|---:|---|---|
-| french-manga | 5/10 | CANDIDATE OK | strict-playback-replay |
+| french-manga | 5/10 | CANDIDATE OK | transport-differential |
 
 ## Catalogue complet
 
@@ -42,7 +42,7 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | shuttletv | 1/10 | faible | FULL OK | timeout | monitor-only |
 | skstream | 1/10 | faible | FULL OK | provider_network_zero_result | monitor-only |
 | webflix | 1/10 | faible | FULL OK | none | monitor-only |
-| french-manga | 5/10 | élevée | CANDIDATE OK | provider_network_http_error | strict-playback-replay |
+| french-manga | 5/10 | élevée | CANDIDATE OK | provider_network_exception | transport-differential |
 | frenchstream | 5/10 | élevée | NO PROOF | timeout×3 | lookup-to-player |
 | anidb | 6/10 | moyenne | CHAIN REACHED | timeout | player-continuation |
 | moiflix | 6/10 | moyenne | CHAIN REACHED | provider_network_http_error×2 | player-continuation |
@@ -54,7 +54,7 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | movish | 7/10 | moyenne | CHAIN REACHED | timeout×2, provider_network_zero_result | player-continuation |
 | vidlink | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×2 | player-continuation |
 | vuflix | 7/10 | moyenne | CHAIN REACHED | timeout×3 | player-continuation |
-| zone-streaming | 7/10 | moyenne | CHAIN REACHED | timeout×2, provider_network_zero_result | player-continuation |
+| zone-streaming | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×2, timeout | player-continuation |
 | animesama-co | 8/10 | moyenne | DISABLED | none | disabled-rediscovery |
 | anisama | 8/10 | moyenne | DISABLED | none | disabled-rediscovery |
 | fawesome | 8/10 | moyenne | NO PROOF | provider_network_zero_result×2 | lookup-to-player |
@@ -100,14 +100,14 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | persianstremio | 10/10 | moyenne | DISABLED | provider_network_http_error×2 | disabled-rediscovery |
 | playimdb | 10/10 | moyenne | DISABLED | provider_network_zero_result×2 | disabled-rediscovery |
 | rivestream-app | 10/10 | faible | HARNESS/ENV BLOCKED | provider_waf_challenge×3 | transport-differential |
-| rivestream-ru | 10/10 | moyenne | NO PROOF | provider_network_exception×3 | transport-differential |
+| rivestream-ru | 10/10 | moyenne | NO PROOF | timeout×3 | lookup-to-player |
 | showbox | 10/10 | moyenne | NO PROOF | provider_waf_challenge×2 | transport-differential |
 | uhdmovies | 10/10 | moyenne | DISABLED | provider_waf_challenge | disabled-rediscovery |
 | videasy | 10/10 | moyenne | REGRESSION PROVIDER | provider_network_exception×2 | transport-differential |
 | vidfast | 10/10 | moyenne | DISABLED | provider_network_http_error×2 | disabled-rediscovery |
 | vidlove | 10/10 | moyenne | DISABLED | provider_network_exception×2 | disabled-rediscovery |
 | voiranime | 10/10 | moyenne | DISABLED | provider_network_exception | disabled-rediscovery |
-| voiranime-homes | 10/10 | moyenne | DISABLED | provider_network_http_error | disabled-rediscovery |
+| voiranime-homes | 10/10 | moyenne | DISABLED | provider_network_zero_result | disabled-rediscovery |
 | voiranime-rip | 10/10 | moyenne | DISABLED | provider_network_http_error | disabled-rediscovery |
 | voirserie | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
 | vostfree | 10/10 | moyenne | DISABLED | provider_waf_challenge | disabled-rediscovery |
