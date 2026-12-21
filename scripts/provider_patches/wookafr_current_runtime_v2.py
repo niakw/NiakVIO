@@ -61,10 +61,11 @@ function origin(u){try{return new URL(s(u)).origin}catch(_e){return""}}
 function sourceOwnedMoviePageIdentity(page,root,q,m){
  if(!page||origin(page.url)!==origin(root)||!/text\/html/i.test(s(page.type||"text/html")))return null;
  if(q.type!=="movie")return null;
- var imdb=s(q.imdbId).toLowerCase();if(!/^tt\d{7,12}$/.test(imdb))return null;
- var raw=String(page.body||""),hit=/imdb\.com\/title\/(tt\d{7,12})/i.exec(raw);if(!hit||hit[1].toLowerCase()!==imdb)return null;
+ var raw=String(page.body||""),hit=/imdb\.com\/title\/(tt\d{7,12})/i.exec(raw),expected=s(q.imdbId).toLowerCase(),imdb=hit?hit[1].toLowerCase():"";
+ if(!/^tt\d{7,12}$/.test(imdb))return null;if(/^tt\d{7,12}$/.test(expected)&&expected!==imdb)return null;
  var title=s(q.title||(m&&m.title));if(!title)return null;
  var plain=norm(visibleHtml(raw).slice(0,60000));if(plain.indexOf(norm(title))<0)return null;
+ if(m&&m.year&&raw.indexOf(s(m.year))<0)return null;
  return{tmdbId:s(q.id),imdbId:imdb,mediaType:"movie"}
 }
 function smpConfig(page){var m=/data-smp\s*=\s*["']([^"']+)["']/i.exec(page.text||"");if(!m)return null;try{var d=JSON.parse(htmlDecode(m[1]));return{rest:s(d.rest),params:d.params&&typeof d.params==="object"?d.params:{}}}catch(_e){return null}}
