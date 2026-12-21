@@ -4,7 +4,7 @@
 
 Observed media-response Census (manifest-enabled, source-level; NOT native playback): **28 FULL OK · 0 PARTIAL OK**; latest-census media-positive **0** · historical-only media-positive **28**. Repair diagnosis is reported separately.
 Latest provider Repair diagnostic statuses: **🟢 26 FULL OK · 🟦 1 CANDIDATE OK · 🟪 3 ROUTE PROVEN · 🟣 9 CHAIN REACHED · 🔵 26 NO PROOF · 🟧 3 HARNESS MISMATCH · 🟤 2 PROVIDER NETWORK BLOCKED · 🔴 2 REGRESSION PROVIDER · ⚫ 26 DISABLED** across **98 providers**.
-Evidence authority: Repair census run 50885114815 · SHA 3841dd8e551c · transport overlay 50886119581-waf-transport.
+Evidence authority: Repair census run 50885114815 · SHA 3841dd8e551c · transport overlay 50887332785-waf-transport.
 Strict Repair identity-proof source freshness (not native playback): FULL status rows source-tested **0/26** · PARTIAL status rows source-tested **0/0**. These counts describe the **strict Repair status**, not the independent media-response tiers above; all strict FULL/PARTIAL rows not tested by this source are **carried historical identity evidence**. No network-source count is proof of correct native decoded playback.
 Latest Repair/FORCE attempt: **run 50596430967** · selected **7** · candidates **0** · validated **0** · Learning debt recorded **7** · result **experiment_variants_exhausted** (source census 50567092516; historical attempt, not current census proof).
 Symptomatic providers: **46** · automated repair queue: **4** · lifecycle disabled: **26** · authority rediscovery: **42** · harness/environment queue: **0** · harness mismatch: **0** · client transport gap: **0** · environment blocked: **0** · classified blockers: **19** · Brain blocker queues: **14**.
