@@ -1,13 +1,13 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-21T12:08:54.775371+00:00",
+  "generated_at": "2026-12-21T13:38:54.757692+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 72,
   "status_counts": {
-    "healthy": 18,
+    "healthy": 19,
     "reachable": 0,
     "blocked": 20,
-    "degraded": 2,
+    "degraded": 1,
     "no_streams": 28,
     "provider_unreachable": 0,
     "runtime_error": 0,
@@ -2637,7 +2637,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "kurage.live"
       ],
@@ -2646,14 +2646,14 @@
       ],
       "host_health": {
         "kurage.live": {
-          "last_checked_at": "2026-12-21T12:08:54.775371+00:00",
+          "last_checked_at": "2026-12-21T13:38:54.757692+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 206,
-          "latency_ms": 436,
+          "latency_ms": 297,
           "kind": "mp4",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 28,
+          "consecutive_successes": 29,
           "consecutive_blocked": 0
         }
       },
@@ -4259,26 +4259,28 @@
     },
     {
       "id": "shuttletv",
-      "status": "degraded",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "vidsrc.buzz"
+      ],
       "response_categories": [
-        "endpoint_reachable"
+        "playable"
       ],
       "host_health": {
         "vidsrc.buzz": {
-          "last_checked_at": "2026-12-21T12:04:19.208075+00:00",
-          "last_category": "endpoint_reachable",
-          "reachable": false,
+          "last_checked_at": "2026-12-21T13:38:54.757692+00:00",
+          "last_category": "playable",
+          "reachable": true,
           "http_status": 200,
-          "latency_ms": 600,
+          "latency_ms": 661,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 0,
+          "consecutive_successes": 1,
           "consecutive_blocked": 0
         }
       },
