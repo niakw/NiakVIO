@@ -1,0 +1,5135 @@
+{
+  "schema_version": 6,
+  "requested_scope": "sharded",
+  "resolved_scope": "merged-shards",
+  "selected_providers": [
+    "movieshunt"
+  ],
+  "environment": "node-adaptive-provider-targeted-first-real-stream-census-with-tmdb-runtime-context",
+  "fixture_selection_policy": "retained-proof-first-then-provider-targeted-then-representative-then-three-corpus-rotated",
+  "provider_count": 1,
+  "task_count": 1,
+  "probe_count": 1,
+  "rotated_task_count": 0,
+  "max_samples_per_lane": 8,
+  "raw_provider_count": 1,
+  "playable_provider_count": 1,
+  "accepted_playable_provider_count": 1,
+  "verified_provider_count": 1,
+  "wrong_content_provider_count": 0,
+  "raw_providers": [
+    "movieshunt"
+  ],
+  "playable_providers": [
+    "movieshunt"
+  ],
+  "accepted_playable_providers": [
+    "movieshunt"
+  ],
+  "verified_providers": [
+    "movieshunt"
+  ],
+  "wrong_content_providers": [],
+  "type_summary": {
+    "movie": {
+      "tasks": 1,
+      "raw": 1,
+      "playable": 1,
+      "accepted_playable": 1,
+      "verified": 1,
+      "wrong_content": 0
+    },
+    "tv": {
+      "tasks": 0,
+      "raw": 0,
+      "playable": 0,
+      "accepted_playable": 0,
+      "verified": 0,
+      "wrong_content": 0
+    },
+    "anime": {
+      "tasks": 0,
+      "raw": 0,
+      "playable": 0,
+      "accepted_playable": 0,
+      "verified": 0,
+      "wrong_content": 0
+    }
+  },
+  "status_counts": {
+    "playable_verified": 1
+  },
+  "debug_stage_counts": {
+    "provider_returned_streams": 1
+  },
+  "debug_stage_providers": {
+    "provider_returned_streams": [
+      "movieshunt"
+    ]
+  },
+  "shards": [
+    {
+      "file": "provider-census-shard-0.json",
+      "shardCount": 1,
+      "shardIndex": 0,
+      "providerCount": 1
+    }
+  ],
+  "rows": [
+    {
+      "provider_id": "movieshunt",
+      "provider_name": "🎬 MoviesHunt",
+      "semantic_type": "movie",
+      "fixture_title": "Sinners",
+      "fixture": {
+        "tmdbId": "1233413",
+        "mediaType": "movie",
+        "category": "movie",
+        "title": "Sinners",
+        "year": 2025
+      },
+      "streams_returned": 2,
+      "announced_player_candidates": 0,
+      "announced_variant_candidates": 0,
+      "announced_player_hosts": [],
+      "announced_quality_heights": [],
+      "explored_player_requests": 0,
+      "explored_player_hosts": [],
+      "variant_fanout_state": "not-observed",
+      "status": "playable_verified",
+      "debug_stage": "provider_returned_streams",
+      "debug_model": {
+        "strategy": "direct_media",
+        "source_runtime_family": "unknown",
+        "reconstruction_state": "learning-clean-seed",
+        "identity_mode": "tmdb_direct",
+        "requires_tmdb_before_run": false,
+        "supported_types": [
+          "movie"
+        ],
+        "route_count": 0,
+        "route_kinds": [],
+        "has_api_recipe": false,
+        "official_site": "https://movieshunt.app",
+        "official_hub": "https://movieshunt.cc",
+        "official_api": null
+      },
+      "debug_fetch_count": 36,
+      "debug_provider_fetch_count": 35,
+      "debug_progress_stage": "lookup_only",
+      "debug_fetches": [
+        {
+          "url": "https://api.themoviedb.org/3/movie/1233413?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "response_url": "https://api.themoviedb.org/3/movie/1233413?append_to_response=keywords%2Calternative_titles%2Cexternal_ids%2Crelease_dates&language=fr-FR&api_key=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "adult",
+              "backdrop_path",
+              "belongs_to_collection",
+              "budget",
+              "genres",
+              "homepage",
+              "id",
+              "imdb_id",
+              "origin_country",
+              "original_language",
+              "original_title",
+              "overview",
+              "popularity",
+              "poster_path",
+              "production_companies",
+              "production_countries"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 202
+        },
+        {
+          "url": "https://movieshunt.run/?s=Sinners",
+          "response_url": "https://movieshunt.watch/search.html?q=Sinners",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://movieshunt.run/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 65536,
+            "forms": 1,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 5,
+            "anchors": 49,
+            "classTokens": [
+              "menu-item",
+              "menu-item-object-category",
+              "menu-item-type-taxonomy",
+              "container",
+              "page-numbers",
+              "d-flex",
+              "flex-wrap",
+              "headbt",
+              "m4u-find-empty",
+              "align-center",
+              "dots",
+              "fal",
+              "maintenance-txt",
+              "bi",
+              "bi-fire",
+              "buttontg"
+            ],
+            "idTokens": [
+              "classic-theme-styles-inline-css",
+              "header-social",
+              "m4u-pages",
+              "m4u-pagination",
+              "m4u-results",
+              "m4u-stats",
+              "m4u-title",
+              "masthead",
+              "menu-header-menu",
+              "menu-item-10122",
+              "menu-item-10516",
+              "menu-item-29091"
+            ],
+            "classFacts": [
+              {
+                "token": "menu-item",
+                "count": 12,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "movie"
+                ]
+              },
+              {
+                "token": "menu-item-object-category",
+                "count": 12,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "movie"
+                ]
+              },
+              {
+                "token": "menu-item-type-taxonomy",
+                "count": 12,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "movie"
+                ]
+              },
+              {
+                "token": "container",
+                "count": 6,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "movie",
+                  "year"
+                ]
+              },
+              {
+                "token": "page-numbers",
+                "count": 4,
+                "tags": [
+                  "span",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 2,
+                "signals": [
+                  "movie"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "ul"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "movie",
+                  "year"
+                ]
+              },
+              {
+                "token": "flex-wrap",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "ul"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "movie",
+                  "year"
+                ]
+              },
+              {
+                "token": "headbt",
+                "count": 3,
+                "tags": [
+                  "span"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "movie",
+                  "download"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            480,
+            720,
+            1080,
+            2160
+          ],
+          "duration_ms": 948
+        },
+        {
+          "url": "https://movieshunt.watch/lookup.php?q=Sinners&page=1&per_page=30",
+          "response_url": "https://movieshunt.watch/lookup.php?q=Sinners&page=1&per_page=30",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/plain,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://movieshunt.watch/search.html?q=Sinners",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "application/json",
+          "challenge": "",
+          "response_shape": {
+            "kind": "json",
+            "top": "object",
+            "keys": [
+              "ok",
+              "q",
+              "page",
+              "per_page",
+              "found",
+              "total_pages",
+              "hits"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 522
+        },
+        {
+          "url": "https://movieshunt.watch/sinners-2025-imax-web-dl-dual-audio-hindi-studio-dub-english-full-movie/",
+          "response_url": "https://movieshunt.watch/sinners-2025-imax-web-dl-dual-audio-hindi-studio-dub-english-full-movie/",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://movieshunt.watch/search.html?q=Sinners",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 65536,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 4,
+            "anchors": 0,
+            "classTokens": [
+              "rank-math-schema"
+            ],
+            "idTokens": [
+              "classic-theme-styles-inline-css",
+              "global-styles-inline-css",
+              "movies-style-css",
+              "wp-block-library-inline-css",
+              "wp-emoji-styles-inline-css",
+              "wp-img-auto-sizes-contain-inline-css"
+            ],
+            "classFacts": [
+              {
+                "token": "rank-math-schema",
+                "count": 1,
+                "tags": [
+                  "script"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": [
+                  "movie",
+                  "4k",
+                  "1080p",
+                  "720p",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "json-ld",
+              "player",
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 2,
+          "declared_url_player_candidate_count": 2,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "movieshunt.watch"
+          ],
+          "declared_quality_heights": [
+            480,
+            720,
+            1080,
+            2160
+          ],
+          "duration_ms": 932
+        },
+        {
+          "url": "https://abhilinks.site/archives/21920/",
+          "response_url": "https://abhilinks.site/archives/21920/",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://movieshunt.watch/sinners-2025-imax-web-dl-dual-audio-hindi-studio-dub-english-full-movie/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 42671,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 13,
+            "anchors": 21,
+            "classTokens": [
+              "btn",
+              "downloads-btns-div",
+              "container",
+              "emoji",
+              "join-tg",
+              "telegram-content",
+              "tg-btn",
+              "adult-box",
+              "adult-img",
+              "alert-box",
+              "category-uncategorized",
+              "download-links-div",
+              "entry-content",
+              "entry-header",
+              "entry-title",
+              "flex"
+            ],
+            "idTokens": [
+              "classic-theme-styles-inline-css",
+              "comment-reply-js",
+              "global-styles-inline-css",
+              "m4u-navigation-js",
+              "m4u-style-css",
+              "OBJECTS",
+              "post-21920",
+              "primary",
+              "wp-block-library-inline-css",
+              "wp-emoji-settings",
+              "wp-emoji-styles-inline-css",
+              "wp-img-auto-sizes-contain-inline-css"
+            ],
+            "classFacts": [
+              {
+                "token": "btn",
+                "count": 12,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 12,
+                "nestedAnchors": 24,
+                "signals": [
+                  "4k",
+                  "1080p",
+                  "720p",
+                  "year"
+                ]
+              },
+              {
+                "token": "downloads-btns-div",
+                "count": 9,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "1080p",
+                  "720p",
+                  "4k"
+                ]
+              },
+              {
+                "token": "container",
+                "count": 2,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 1,
+                "signals": []
+              },
+              {
+                "token": "emoji",
+                "count": 2,
+                "tags": [
+                  "img"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              },
+              {
+                "token": "join-tg",
+                "count": 2,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 1,
+                "signals": []
+              },
+              {
+                "token": "telegram-content",
+                "count": 2,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "movie",
+                  "series",
+                  "season",
+                  "download"
+                ]
+              },
+              {
+                "token": "tg-btn",
+                "count": 2,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 2,
+                "nestedAnchors": 2,
+                "signals": [
+                  "movie",
+                  "season",
+                  "download"
+                ]
+              },
+              {
+                "token": "adult-box",
+                "count": 1,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 0,
+                "signals": []
+              }
+            ],
+            "markers": [
+              "player",
+              "download",
+              "episode"
+            ]
+          },
+          "declared_player_candidate_count": 11,
+          "declared_url_player_candidate_count": 11,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "abhilinks.site",
+            "gdflix.vip"
+          ],
+          "declared_quality_heights": [
+            480,
+            720,
+            1080,
+            2160
+          ],
+          "duration_ms": 986
+        },
+        {
+          "url": "https://hubcloud.mov/drive/pwpeerr7skepfj5",
+          "response_url": "https://hubcloud.mov/drive/pwpeerr7skepfj5",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21245,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 475
+        },
+        {
+          "url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=pwpeerr7skepfj5&token=%3Credacted%3E",
+          "response_url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=pwpeerr7skepfj5&token=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hubcloud.mov/drive/pwpeerr7skepfj5",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 17348,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 1,
+            "sources": 1,
+            "scripts": 16,
+            "anchors": 13,
+            "classTokens": [
+              "btn",
+              "h6",
+              "alert",
+              "btn-lg",
+              "fa-lg",
+              "align-items-center",
+              "btn-success",
+              "card-body",
+              "d-flex",
+              "fa-file-download",
+              "fas",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-warning",
+              "card"
+            ],
+            "idTokens": [
+              "button1",
+              "AdsCoreLoader105753",
+              "basic-addon2",
+              "date",
+              "div1",
+              "ilink",
+              "link",
+              "pxl-1",
+              "section2",
+              "sharelink",
+              "size"
+            ],
+            "classFacts": [
+              {
+                "token": "btn",
+                "count": 6,
+                "tags": [
+                  "span",
+                  "a",
+                  "button"
+                ],
+                "selfHref": 4,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 5,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 3,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 19,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "btn-lg",
+                "count": 4,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 4,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "fa-lg",
+                "count": 4,
+                "tags": [
+                  "i"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "btn-success",
+                "count": 3,
+                "tags": [
+                  "a",
+                  "button"
+                ],
+                "selfHref": 2,
+                "nestedAnchors": 16,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 15,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "lh3.googleusercontent.com"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 633
+        },
+        {
+          "url": "https://hubcloud.mov/drive/pwpeerr7skepfj5",
+          "response_url": "https://hubcloud.mov/drive/pwpeerr7skepfj5",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21245,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 27
+        },
+        {
+          "url": "https://hubcloud.mov/drive/plzw9tuvzs9w9x9",
+          "response_url": "https://hubcloud.mov/drive/plzw9tuvzs9w9x9",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21255,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "720p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "720p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 353
+        },
+        {
+          "url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=plzw9tuvzs9w9x9&token=%3Credacted%3E",
+          "response_url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=plzw9tuvzs9w9x9&token=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hubcloud.mov/drive/plzw9tuvzs9w9x9",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 17358,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 1,
+            "sources": 1,
+            "scripts": 16,
+            "anchors": 13,
+            "classTokens": [
+              "btn",
+              "h6",
+              "alert",
+              "btn-lg",
+              "fa-lg",
+              "align-items-center",
+              "btn-success",
+              "card-body",
+              "d-flex",
+              "fa-file-download",
+              "fas",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-warning",
+              "card"
+            ],
+            "idTokens": [
+              "button1",
+              "AdsCoreLoader105753",
+              "basic-addon2",
+              "date",
+              "div1",
+              "ilink",
+              "link",
+              "pxl-1",
+              "section2",
+              "sharelink",
+              "size"
+            ],
+            "classFacts": [
+              {
+                "token": "btn",
+                "count": 6,
+                "tags": [
+                  "span",
+                  "a",
+                  "button"
+                ],
+                "selfHref": 4,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 5,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 3,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "720p",
+                  "year"
+                ]
+              },
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 19,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "btn-lg",
+                "count": 4,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 4,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "fa-lg",
+                "count": 4,
+                "tags": [
+                  "i"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "btn-success",
+                "count": 3,
+                "tags": [
+                  "a",
+                  "button"
+                ],
+                "selfHref": 2,
+                "nestedAnchors": 16,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 15,
+                "signals": [
+                  "download",
+                  "720p",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "lh3.googleusercontent.com"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 529
+        },
+        {
+          "url": "https://hubcloud.mov/drive/plzw9tuvzs9w9x9",
+          "response_url": "https://hubcloud.mov/drive/plzw9tuvzs9w9x9",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21255,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "720p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "720p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 19
+        },
+        {
+          "url": "https://hubcloud.mov/drive/cgplq6mg9n9ihhf",
+          "response_url": "https://hubcloud.mov/drive/cgplq6mg9n9ihhf",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21281,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "720p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "720p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 385
+        },
+        {
+          "url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=cgplq6mg9n9ihhf&token=%3Credacted%3E",
+          "response_url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=cgplq6mg9n9ihhf&token=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hubcloud.mov/drive/cgplq6mg9n9ihhf",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 16601,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 1,
+            "sources": 1,
+            "scripts": 16,
+            "anchors": 11,
+            "classTokens": [
+              "alert",
+              "btn",
+              "h6",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-warning",
+              "btn-lg",
+              "btn-success",
+              "card",
+              "fa-lg",
+              "mb-3",
+              "ad-container"
+            ],
+            "idTokens": [
+              "button1",
+              "AdsCoreLoader105753",
+              "basic-addon2",
+              "date",
+              "div1",
+              "ilink",
+              "link",
+              "pxl-1",
+              "section2",
+              "sharelink",
+              "size"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 5,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "btn",
+                "count": 4,
+                "tags": [
+                  "span",
+                  "a",
+                  "button"
+                ],
+                "selfHref": 2,
+                "nestedAnchors": 22,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 4,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "720p",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 15,
+                "signals": [
+                  "download",
+                  "720p",
+                  "year"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "lh3.googleusercontent.com"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 496
+        },
+        {
+          "url": "https://hubcloud.mov/drive/cgplq6mg9n9ihhf",
+          "response_url": "https://hubcloud.mov/drive/cgplq6mg9n9ihhf",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21281,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "720p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "720p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 26
+        },
+        {
+          "url": "https://hubcloud.mov/drive/g7nengn1n7x2edi",
+          "response_url": "https://hubcloud.mov/drive/g7nengn1n7x2edi",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21259,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "720p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "720p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 413
+        },
+        {
+          "url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=g7nengn1n7x2edi&token=%3Credacted%3E",
+          "response_url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=g7nengn1n7x2edi&token=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hubcloud.mov/drive/g7nengn1n7x2edi",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 17362,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 1,
+            "sources": 1,
+            "scripts": 16,
+            "anchors": 13,
+            "classTokens": [
+              "btn",
+              "h6",
+              "alert",
+              "btn-lg",
+              "fa-lg",
+              "align-items-center",
+              "btn-success",
+              "card-body",
+              "d-flex",
+              "fa-file-download",
+              "fas",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-warning",
+              "card"
+            ],
+            "idTokens": [
+              "button1",
+              "AdsCoreLoader105753",
+              "basic-addon2",
+              "date",
+              "div1",
+              "ilink",
+              "link",
+              "pxl-1",
+              "section2",
+              "sharelink",
+              "size"
+            ],
+            "classFacts": [
+              {
+                "token": "btn",
+                "count": 6,
+                "tags": [
+                  "span",
+                  "a",
+                  "button"
+                ],
+                "selfHref": 4,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 5,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 3,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "720p",
+                  "year"
+                ]
+              },
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 19,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "btn-lg",
+                "count": 4,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 4,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "fa-lg",
+                "count": 4,
+                "tags": [
+                  "i"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "btn-success",
+                "count": 3,
+                "tags": [
+                  "a",
+                  "button"
+                ],
+                "selfHref": 2,
+                "nestedAnchors": 16,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 15,
+                "signals": [
+                  "download",
+                  "720p",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "lh3.googleusercontent.com"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 494
+        },
+        {
+          "url": "https://hubcloud.mov/drive/g7nengn1n7x2edi",
+          "response_url": "https://hubcloud.mov/drive/g7nengn1n7x2edi",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21259,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "720p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "720p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 18
+        },
+        {
+          "url": "https://hubcloud.mov/drive/qaxudz0zfmbibz1",
+          "response_url": "https://hubcloud.mov/drive/qaxudz0zfmbibz1",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21271,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 386
+        },
+        {
+          "url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=qaxudz0zfmbibz1&token=%3Credacted%3E",
+          "response_url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=qaxudz0zfmbibz1&token=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hubcloud.mov/drive/qaxudz0zfmbibz1",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 16591,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 1,
+            "sources": 1,
+            "scripts": 16,
+            "anchors": 11,
+            "classTokens": [
+              "alert",
+              "btn",
+              "h6",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-warning",
+              "btn-lg",
+              "btn-success",
+              "card",
+              "fa-lg",
+              "mb-3",
+              "ad-container"
+            ],
+            "idTokens": [
+              "button1",
+              "AdsCoreLoader105753",
+              "basic-addon2",
+              "date",
+              "div1",
+              "ilink",
+              "link",
+              "pxl-1",
+              "section2",
+              "sharelink",
+              "size"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 5,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "btn",
+                "count": 4,
+                "tags": [
+                  "span",
+                  "a",
+                  "button"
+                ],
+                "selfHref": 2,
+                "nestedAnchors": 22,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 4,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "1080p",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 15,
+                "signals": [
+                  "download",
+                  "1080p",
+                  "year"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "lh3.googleusercontent.com"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 524
+        },
+        {
+          "url": "https://hubcloud.mov/drive/qaxudz0zfmbibz1",
+          "response_url": "https://hubcloud.mov/drive/qaxudz0zfmbibz1",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21271,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 26
+        },
+        {
+          "url": "https://hubcloud.mov/drive/zhasas55z1hcua7",
+          "response_url": "https://hubcloud.mov/drive/zhasas55z1hcua7",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21283,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 340
+        },
+        {
+          "url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=zhasas55z1hcua7&token=%3Credacted%3E",
+          "response_url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=zhasas55z1hcua7&token=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hubcloud.mov/drive/zhasas55z1hcua7",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 19425,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 1,
+            "sources": 1,
+            "scripts": 16,
+            "anchors": 15,
+            "classTokens": [
+              "btn",
+              "h6",
+              "btn-lg",
+              "fa-lg",
+              "fas",
+              "alert",
+              "btn-success",
+              "fa-file-download",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-warning",
+              "btn-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "AdsCoreLoader105753",
+              "basic-addon2",
+              "date",
+              "div1",
+              "ilink",
+              "link",
+              "pxl-1",
+              "s3",
+              "section2",
+              "sharelink",
+              "size"
+            ],
+            "classFacts": [
+              {
+                "token": "btn",
+                "count": 8,
+                "tags": [
+                  "span",
+                  "a",
+                  "button"
+                ],
+                "selfHref": 6,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 7,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 5,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "1080p",
+                  "year"
+                ]
+              },
+              {
+                "token": "btn-lg",
+                "count": 6,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 6,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "fa-lg",
+                "count": 6,
+                "tags": [
+                  "i"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "fas",
+                "count": 5,
+                "tags": [
+                  "i"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 16,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "btn-success",
+                "count": 4,
+                "tags": [
+                  "a",
+                  "button"
+                ],
+                "selfHref": 3,
+                "nestedAnchors": 23,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "fa-file-download",
+                "count": 4,
+                "tags": [
+                  "i"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 2,
+          "declared_url_player_candidate_count": 2,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "701ab416771ea1b49a24683d35a33206.r2.cloudflarestorage.com",
+            "lh3.googleusercontent.com"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 480
+        },
+        {
+          "url": "https://hubcloud.mov/drive/g7wm5oae4deo74y",
+          "response_url": "https://hubcloud.mov/drive/g7wm5oae4deo74y",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21261,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 375
+        },
+        {
+          "url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=g7wm5oae4deo74y&token=%3Credacted%3E",
+          "response_url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=g7wm5oae4deo74y&token=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hubcloud.mov/drive/g7wm5oae4deo74y",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 17364,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 1,
+            "sources": 1,
+            "scripts": 16,
+            "anchors": 13,
+            "classTokens": [
+              "btn",
+              "h6",
+              "alert",
+              "btn-lg",
+              "fa-lg",
+              "align-items-center",
+              "btn-success",
+              "card-body",
+              "d-flex",
+              "fa-file-download",
+              "fas",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-warning",
+              "card"
+            ],
+            "idTokens": [
+              "button1",
+              "AdsCoreLoader105753",
+              "basic-addon2",
+              "date",
+              "div1",
+              "ilink",
+              "link",
+              "pxl-1",
+              "section2",
+              "sharelink",
+              "size"
+            ],
+            "classFacts": [
+              {
+                "token": "btn",
+                "count": 6,
+                "tags": [
+                  "span",
+                  "a",
+                  "button"
+                ],
+                "selfHref": 4,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 5,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 3,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "1080p",
+                  "year"
+                ]
+              },
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 19,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "btn-lg",
+                "count": 4,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 4,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "fa-lg",
+                "count": 4,
+                "tags": [
+                  "i"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "btn-success",
+                "count": 3,
+                "tags": [
+                  "a",
+                  "button"
+                ],
+                "selfHref": 2,
+                "nestedAnchors": 16,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 15,
+                "signals": [
+                  "download",
+                  "1080p",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "lh3.googleusercontent.com"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 484
+        },
+        {
+          "url": "https://hubcloud.mov/drive/g7wm5oae4deo74y",
+          "response_url": "https://hubcloud.mov/drive/g7wm5oae4deo74y",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21261,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 16
+        },
+        {
+          "url": "https://hubcloud.mov/drive/o7eeg2f2oochdiu",
+          "response_url": "https://hubcloud.mov/drive/o7eeg2f2oochdiu",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21271,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 356
+        },
+        {
+          "url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=o7eeg2f2oochdiu&token=%3Credacted%3E",
+          "response_url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=o7eeg2f2oochdiu&token=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hubcloud.mov/drive/o7eeg2f2oochdiu",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 17045,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 1,
+            "sources": 1,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "btn",
+              "h6",
+              "alert",
+              "align-items-center",
+              "btn-lg",
+              "btn-success",
+              "card-body",
+              "d-flex",
+              "fa-file-download",
+              "fa-lg",
+              "fas",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-warning",
+              "card"
+            ],
+            "idTokens": [
+              "button1",
+              "AdsCoreLoader105753",
+              "basic-addon2",
+              "date",
+              "div1",
+              "ilink",
+              "link",
+              "pxl-1",
+              "section2",
+              "sharelink",
+              "size"
+            ],
+            "classFacts": [
+              {
+                "token": "btn",
+                "count": 5,
+                "tags": [
+                  "span",
+                  "a",
+                  "button"
+                ],
+                "selfHref": 3,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 5,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 3,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "1080p",
+                  "year"
+                ]
+              },
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 18,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "btn-lg",
+                "count": 3,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 3,
+                "nestedAnchors": 21,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "btn-success",
+                "count": 3,
+                "tags": [
+                  "a",
+                  "button"
+                ],
+                "selfHref": 2,
+                "nestedAnchors": 14,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 14,
+                "signals": [
+                  "download",
+                  "1080p",
+                  "year"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 1,
+          "declared_url_player_candidate_count": 1,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "lh3.googleusercontent.com"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 514
+        },
+        {
+          "url": "https://hubcloud.mov/drive/o7eeg2f2oochdiu",
+          "response_url": "https://hubcloud.mov/drive/o7eeg2f2oochdiu",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/json,text/html,application/xhtml+xml,text/plain,*/*",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 NiakVIO/3"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21271,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "1080p",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 19
+        },
+        {
+          "url": "https://hubcloud.mov/drive/nui9y17yk7kephy",
+          "response_url": "https://hubcloud.mov/drive/nui9y17yk7kephy",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://abhilinks.site/archives/21920/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 21298,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 0,
+            "sources": 0,
+            "scripts": 16,
+            "anchors": 12,
+            "classTokens": [
+              "alert",
+              "align-items-center",
+              "card-body",
+              "d-flex",
+              "h6",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-info",
+              "btn",
+              "btn2",
+              "card",
+              "img-fluid",
+              "main",
+              "ads-btns",
+              "alert-primary"
+            ],
+            "idTokens": [
+              "button1",
+              "size",
+              "aclib",
+              "clever-core",
+              "div1",
+              "download",
+              "link",
+              "section2"
+            ],
+            "classFacts": [
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 12,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 4,
+                "signals": [
+                  "4k",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 3,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 1,
+                "nestedAnchors": 11,
+                "signals": [
+                  "4k",
+                  "year",
+                  "download"
+                ]
+              },
+              {
+                "token": "justify-content-between",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "list-group-item",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 6,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "active",
+                "count": 2,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 2,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [
+            1440
+          ],
+          "duration_ms": 410
+        },
+        {
+          "url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=nui9y17yk7kephy&token=%3Credacted%3E",
+          "response_url": "https://gamerxyt.com/hubcloud.php?host=hubcloud&id=nui9y17yk7kephy&token=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "text/html,*/*",
+            "accept-language": "en-US,en;q=0.9",
+            "referer": "https://hubcloud.mov/drive/nui9y17yk7kephy",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 200,
+          "content_type": "text/html",
+          "challenge": "",
+          "response_shape": {
+            "kind": "html",
+            "sampleBytes": 17095,
+            "forms": 0,
+            "iframes": 0,
+            "videos": 1,
+            "sources": 1,
+            "scripts": 15,
+            "anchors": 12,
+            "classTokens": [
+              "btn",
+              "h6",
+              "alert",
+              "align-items-center",
+              "btn-lg",
+              "btn-success",
+              "card-body",
+              "d-flex",
+              "fa-file-download",
+              "fa-lg",
+              "fas",
+              "justify-content-between",
+              "list-group-item",
+              "active",
+              "alert-warning",
+              "card"
+            ],
+            "idTokens": [
+              "button1",
+              "AdsCoreLoader105753",
+              "basic-addon2",
+              "date",
+              "div1",
+              "ilink",
+              "link",
+              "section2",
+              "sharelink",
+              "size"
+            ],
+            "classFacts": [
+              {
+                "token": "btn",
+                "count": 5,
+                "tags": [
+                  "span",
+                  "a",
+                  "button"
+                ],
+                "selfHref": 3,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "h6",
+                "count": 5,
+                "tags": [
+                  "div",
+                  "a"
+                ],
+                "selfHref": 3,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "4k",
+                  "year"
+                ]
+              },
+              {
+                "token": "alert",
+                "count": 4,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 18,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "align-items-center",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              },
+              {
+                "token": "btn-lg",
+                "count": 3,
+                "tags": [
+                  "a"
+                ],
+                "selfHref": 3,
+                "nestedAnchors": 21,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "btn-success",
+                "count": 3,
+                "tags": [
+                  "a",
+                  "button"
+                ],
+                "selfHref": 2,
+                "nestedAnchors": 13,
+                "signals": [
+                  "download"
+                ]
+              },
+              {
+                "token": "card-body",
+                "count": 3,
+                "tags": [
+                  "div"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 14,
+                "signals": [
+                  "download",
+                  "4k",
+                  "year"
+                ]
+              },
+              {
+                "token": "d-flex",
+                "count": 3,
+                "tags": [
+                  "li"
+                ],
+                "selfHref": 0,
+                "nestedAnchors": 24,
+                "signals": [
+                  "download",
+                  "year"
+                ]
+              }
+            ],
+            "markers": [
+              "download"
+            ]
+          },
+          "declared_player_candidate_count": 2,
+          "declared_url_player_candidate_count": 2,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [
+            "lh3.googleusercontent.com",
+            "small-brook-3e88.terapiyo248.workers.dev"
+          ],
+          "declared_quality_heights": [],
+          "duration_ms": 556
+        },
+        {
+          "url": "https://701ab416771ea1b49a24683d35a33206.r2.cloudflarestorage.com/hub/%3Credacted%3E?X-Amz-Algorithm=%3Credacted%3E&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=%3Credacted%3E&response-content-disposition=%3Credacted%3E&X-Amz-Signature=%3Credacted%3E",
+          "response_url": "https://701ab416771ea1b49a24683d35a33206.r2.cloudflarestorage.com/hub/%3Credacted%3E?X-Amz-Algorithm=%3Credacted%3E&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=%3Credacted%3E&response-content-disposition=%3Credacted%3E&X-Amz-Signature=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/vnd.apple.mpegurl,application/x-mpegURL,application/dash+xml,video/*,*/*;q=0.8",
+            "referer": "https://movieshunt.watch/sinners-2025-imax-web-dl-dual-audio-hindi-studio-dub-english-full-movie/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "application/octet-stream",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 364
+        },
+        {
+          "url": "https://small-brook-3e88.terapiyo248.workers.dev/880385e74609a06b58dd0afdf043748ef62efaea15942c2e191fc48cffb5985d1f294f9a2c1fbae26072b132b14b590a::3be32002e4b88935fcc64be1c7a6fe13/1398024249/(Movies4u.Ws).Sinners.2025.4K-2160p.SDR.10Bit.MA.WEB-DL.Hindi.Studio-Dub.DDP5.1-English.DDPA5.1.HEVC.x265.mkv",
+          "response_url": "https://small-brook-3e88.terapiyo248.workers.dev/880385e74609a06b58dd0afdf043748ef62efaea15942c2e191fc48cffb5985d1f294f9a2c1fbae26072b132b14b590a::3be32002e4b88935fcc64be1c7a6fe13/1398024249/(Movies4u.Ws).Sinners.2025.4K-2160p.SDR.10Bit.MA.WEB-DL.Hindi.Studio-Dub.DDP5.1-English.DDPA5.1.HEVC.x265.mkv",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/vnd.apple.mpegurl,application/x-mpegURL,application/dash+xml,video/*,*/*;q=0.8",
+            "referer": "https://movieshunt.watch/sinners-2025-imax-web-dl-dual-audio-hindi-studio-dub-english-full-movie/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 986
+        },
+        {
+          "url": "https://701ab416771ea1b49a24683d35a33206.r2.cloudflarestorage.com/hub/%3Credacted%3E?X-Amz-Algorithm=%3Credacted%3E&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=%3Credacted%3E&response-content-disposition=%3Credacted%3E&X-Amz-Signature=%3Credacted%3E",
+          "response_url": "https://701ab416771ea1b49a24683d35a33206.r2.cloudflarestorage.com/hub/%3Credacted%3E?X-Amz-Algorithm=%3Credacted%3E&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=%3Credacted%3E&response-content-disposition=%3Credacted%3E&X-Amz-Signature=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/vnd.apple.mpegurl,application/x-mpegURL,video/*,*/*",
+            "referer": "https://movieshunt.watch/sinners-2025-imax-web-dl-dual-audio-hindi-studio-dub-english-full-movie/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "application/octet-stream",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 163
+        },
+        {
+          "url": "https://small-brook-3e88.terapiyo248.workers.dev/880385e74609a06b58dd0afdf043748ef62efaea15942c2e191fc48cffb5985d1f294f9a2c1fbae26072b132b14b590a::3be32002e4b88935fcc64be1c7a6fe13/1398024249/(Movies4u.Ws).Sinners.2025.4K-2160p.SDR.10Bit.MA.WEB-DL.Hindi.Studio-Dub.DDP5.1-English.DDPA5.1.HEVC.x265.mkv",
+          "response_url": "https://small-brook-3e88.terapiyo248.workers.dev/880385e74609a06b58dd0afdf043748ef62efaea15942c2e191fc48cffb5985d1f294f9a2c1fbae26072b132b14b590a::3be32002e4b88935fcc64be1c7a6fe13/1398024249/(Movies4u.Ws).Sinners.2025.4K-2160p.SDR.10Bit.MA.WEB-DL.Hindi.Studio-Dub.DDP5.1-English.DDPA5.1.HEVC.x265.mkv",
+          "method": "GET",
+          "request_headers": {
+            "accept": "application/vnd.apple.mpegurl,application/x-mpegURL,video/*,*/*",
+            "referer": "https://movieshunt.watch/sinners-2025-imax-web-dl-dual-audio-hindi-studio-dub-english-full-movie/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 1224
+        },
+        {
+          "url": "https://701ab416771ea1b49a24683d35a33206.r2.cloudflarestorage.com/hub/%3Credacted%3E?X-Amz-Algorithm=%3Credacted%3E&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=%3Credacted%3E&response-content-disposition=%3Credacted%3E&X-Amz-Signature=%3Credacted%3E",
+          "response_url": "https://701ab416771ea1b49a24683d35a33206.r2.cloudflarestorage.com/hub/%3Credacted%3E?X-Amz-Algorithm=%3Credacted%3E&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=%3Credacted%3E&response-content-disposition=%3Credacted%3E&X-Amz-Signature=%3Credacted%3E",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "referer": "https://movieshunt.watch/sinners-2025-imax-web-dl-dual-audio-hindi-studio-dub-english-full-movie/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "application/octet-stream",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 86
+        },
+        {
+          "url": "https://small-brook-3e88.terapiyo248.workers.dev/880385e74609a06b58dd0afdf043748ef62efaea15942c2e191fc48cffb5985d1f294f9a2c1fbae26072b132b14b590a::3be32002e4b88935fcc64be1c7a6fe13/1398024249/(Movies4u.Ws).Sinners.2025.4K-2160p.SDR.10Bit.MA.WEB-DL.Hindi.Studio-Dub.DDP5.1-English.DDPA5.1.HEVC.x265.mkv",
+          "response_url": "https://small-brook-3e88.terapiyo248.workers.dev/880385e74609a06b58dd0afdf043748ef62efaea15942c2e191fc48cffb5985d1f294f9a2c1fbae26072b132b14b590a::3be32002e4b88935fcc64be1c7a6fe13/1398024249/(Movies4u.Ws).Sinners.2025.4K-2160p.SDR.10Bit.MA.WEB-DL.Hindi.Studio-Dub.DDP5.1-English.DDPA5.1.HEVC.x265.mkv",
+          "method": "GET",
+          "request_headers": {
+            "accept": "*/*",
+            "referer": "https://movieshunt.watch/sinners-2025-imax-web-dl-dual-audio-hindi-studio-dub-english-full-movie/",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+          },
+          "status": 206,
+          "content_type": "video/x-matroska",
+          "challenge": "",
+          "response_shape": null,
+          "declared_player_candidate_count": 0,
+          "declared_url_player_candidate_count": 0,
+          "declared_indexed_player_candidate_count": 0,
+          "declared_player_hosts": [],
+          "declared_quality_heights": [],
+          "duration_ms": 588
+        }
+      ],
+      "debug_provider_value_trace_v18": null,
+      "debug_provider_value_trace_history_v21": [],
+      "debug_provider_runtime_dispatch_error_v1": null,
+      "debug_identity_reasons": [
+        {
+          "host": "701ab416771ea1b49a24683d35a33206.r2.cloudflarestorage.com",
+          "title": "🎬 MoviesHunt - 1080p",
+          "filename": "",
+          "identity_status": "match",
+          "identity_reason": "matching_catalogue_id",
+          "metadata_status": "match",
+          "metadata_reason": "matching_catalogue_id",
+          "duration_status": "unknown",
+          "duration_reason": "duration_unavailable",
+          "duration_ratio": null,
+          "media_kind": "matroska",
+          "media_status": 206,
+          "media_error": ""
+        },
+        {
+          "host": "small-brook-3e88.terapiyo248.workers.dev",
+          "title": "🎬 MoviesHunt - 4K",
+          "filename": "",
+          "identity_status": "match",
+          "identity_reason": "matching_catalogue_id",
+          "metadata_status": "match",
+          "metadata_reason": "matching_catalogue_id",
+          "duration_status": "unknown",
+          "duration_reason": "duration_unavailable",
+          "duration_ratio": null,
+          "media_kind": "matroska",
+          "media_status": 206,
+          "media_error": ""
+        }
+      ],
+      "stderr_tail": "FIELD_TMDB_PROBE_CONTEXT state=core_ready credential_visible=false metadata_hydrated=false dynamic=true core_capability=true\n",
+      "raw": 2,
+      "playable": 2,
+      "verified": 2,
+      "contradictions": 0,
+      "identity_safe": true,
+      "duration_ms": 14874,
+      "sample_count": 1,
+      "fanout_fixture_title": "Sinners",
+      "sample_titles": [
+        "Sinners"
+      ],
+      "adaptive_rotated": false,
+      "samples": [
+        {
+          "fixture_title": "Sinners",
+          "fixture": {
+            "tmdbId": "1233413",
+            "mediaType": "movie",
+            "category": "movie",
+            "title": "Sinners",
+            "year": 2025
+          },
+          "status": "playable_verified",
+          "debug_stage": "provider_returned_streams",
+          "debug_progress_stage": "lookup_only",
+          "raw": 2,
+          "playable": 2,
+          "verified": 2,
+          "contradictions": 0,
+          "duration_ms": 14826,
+          "streams_returned": 2,
+          "announced_player_candidates": 0,
+          "announced_variant_candidates": 0,
+          "announced_player_hosts": [],
+          "announced_quality_heights": [],
+          "explored_player_requests": 0,
+          "explored_player_hosts": [],
+          "variant_fanout_state": "not-observed"
+        }
+      ],
+      "provider_budget_seconds": 90,
+      "provider_budget_exhausted": false
+    }
+  ]
+}

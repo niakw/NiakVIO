@@ -2576,17 +2576,21 @@
       "mediaResponseTier": "DISABLED"
     },
     {
-      "mediaPositiveLanes": [],
+      "mediaPositiveLanes": [
+        "movie"
+      ],
       "identityPendingLanes": [],
-      "mediaEvidenceFresh": false,
+      "mediaEvidenceFresh": true,
       "provider": "movieshunt",
       "status": "DISABLED",
-      "underlyingStatus": "DISABLED",
+      "underlyingStatus": "FULL OK",
       "color": "⚫",
       "declaredLanes": [
         "movie"
       ],
-      "currentVerifiedLanes": [],
+      "currentVerifiedLanes": [
+        "movie"
+      ],
       "historicalProof": [
         "movie: Sinners"
       ],
@@ -2597,11 +2601,11 @@
         "3 live routes / movie"
       ],
       "latestLaneVerdicts": [
-        "movie=no_streams/provider_network_http_error"
+        "movie=OK"
       ],
-      "dominantIssue": "provider_network_http_error",
+      "dominantIssue": "none",
       "searchProgress": [
-        "movie: 8 works tested / 14 retained misses"
+        "movie: 1 works tested / 14 retained misses"
       ],
       "evidenceDepth": [
         "movie=lookup_only"
@@ -2622,9 +2626,22 @@
       "statusRepairEligible": false,
       "repairEligible": false,
       "testedThisRun": true,
-      "mediaLatestPositiveLanes": [],
-      "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "DISABLED"
+      "mediaLatestPositiveLanes": [
+        "movie"
+      ],
+      "mediaLastObservedWitnesses": [
+        {
+          "lane": "movie",
+          "response": "OK",
+          "snapshotRunId": "50786953779",
+          "snapshotTriggerSha": "a429d9989a43693e81913ae0b81fc31547b2203a",
+          "snapshotCommit": "",
+          "sourceTestedInSnapshot": true
+        }
+      ],
+      "mediaResponseTier": "FULL OK",
+      "targetedCensusRunId": "50786953779",
+      "targetedCensusSha": "a429d9989a43693e81913ae0b81fc31547b2203a"
     },
     {
       "mediaPositiveLanes": [],
@@ -7058,7 +7075,9 @@
   "clientTransportGapQueue": [],
   "harnessEvidenceRunId": "",
   "harnessEvidenceSha": "",
-  "authorityRefreshedProviders": [],
+  "authorityRefreshedProviders": [
+    "movieshunt"
+  ],
   "harnessTransportUpdatedProviders": [
     "1jour1film0626",
     "anidb",
@@ -11197,9 +11216,7 @@
         "aniflix-uno",
         "animejlprovider",
         "animeonsen",
-        "animesalt",
         "arrowtv",
-        "chillflix",
         "cinegram",
         "cinetimes",
         "dulourd"
@@ -11227,5 +11244,17 @@
       "publicationAuthority": false
     },
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
+  },
+  "targetedCensusOverlay": {
+    "schemaVersion": 1,
+    "runId": "50786953779",
+    "triggerSha": "a429d9989a43693e81913ae0b81fc31547b2203a",
+    "providers": [
+      "movieshunt"
+    ],
+    "baseRunId": "50675355079",
+    "baseTriggerSha": "7084acf43099e0c470a652a124af0bdf0792d5af",
+    "fleetAuthorityPreserved": true,
+    "providerRowAuthorityOnly": true
   }
 }
