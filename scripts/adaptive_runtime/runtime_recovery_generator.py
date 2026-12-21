@@ -1446,7 +1446,7 @@ function install(o,k){if(!o||typeof o[k]!=="function")return false;var depth=o[k
 if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="function"&&observedReaderHtmlInspected<32){
  try{
   var observedUrl=s(response.url||u),observedType=response.headers&&typeof response.headers.get==="function"?s(response.headers.get("content-type")):"";
-  
+
   if((observedReaderHtmlOwned(observedUrl,requestRef)||observedReaderHtmlProviderRefAnchored(observedUrl,requestRef))&&!observedReaderHtmlSeen[observedUrl]&&
      (!observedType||/(?:text\/html|application\/xhtml\+xml|text\/plain)/i.test(observedType))){
     observedReaderHtmlInspected++;
@@ -1455,7 +1455,7 @@ if(c.scriptedRequestMining&&response&&response.ok&&typeof response.clone==="func
    var observedText=observedTexts[oi];
    if(typeof observedText==="string"&&observedText.length<=131072&&/<script\b/i.test(observedText)&&observedReaderHtmlOwned(observedUrl,requestRef,observedText)){
     observedAccepted=true;
-    
+
     /* NIAKVIO_OBSERVED_READER_PAGE_PRIORITY_V1:
        Keep just the three strongest same-origin HTML response documents.
        Native readers commonly fetch several generic pages before their
