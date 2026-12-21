@@ -18,10 +18,10 @@ report = mod.build(queue, limit=1)
 assert report["proofAuthority"] is False
 assert report["executionAuthority"] is False
 assert report["publicationAuthority"] is False
-assert report["queueEligibleCount"] == 26, report
+assert report["queueEligibleCount"] == 25, report
 assert report["completedCount"] == 0
-assert report["remainingCount"] == 26
-assert report["remainingWithHubCount"] == 17, report
+assert report["remainingCount"] == 25
+assert report["remainingWithHubCount"] == 16, report
 first = report["selected"][0]["provider"]
 assert first, report
 assert report["selected"][0]["hasHub"] is True
@@ -40,17 +40,19 @@ with tempfile.TemporaryDirectory() as tmp:
     )
     after = mod.build(queue, completed_paths=[completed], limit=2)
     assert after["completedCount"] == 1, after
-    assert after["remainingCount"] == 25, after
+    assert after["remainingCount"] == 24, after
     selected = [row["provider"] for row in after["selected"]]
     assert first not in selected
     assert len(selected) == 2
     excluded = mod.build(queue, completed_paths=[completed], exclude={selected[0]}, limit=1)
-    assert excluded["remainingCount"] == 24
+    assert excluded["remainingCount"] == 23
     assert excluded["selected"][0]["provider"] != selected[0]
 
 workflow = (ROOT / ".github/workflows/brain-disabled-recovery-queue.yml").read_text(encoding="utf-8")
 for needle in (
     "scripts/select_disabled_recovery_targets.py",
+    "disabled-recovery-artifacts.tsv",
+    "FIELD_DISABLED_RECOVERY_QUEUE_EPOCH",
     "brain-disabled-recovery-lab.yml",
     "-f provider=\"$target\"",
     "steps.select.outputs.count != '0'",

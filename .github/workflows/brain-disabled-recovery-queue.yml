@@ -57,13 +57,40 @@ jobs:
           TRIGGER_TITLE: ${{ github.event.workflow_run.display_title || '' }}
         run: |
           set -euo pipefail
+          raw="$RUNNER_TEMP/disabled-recovery-artifacts.tsv"
           names="$RUNNER_TEMP/disabled-recovery-artifact-names.txt"
           completed="$RUNNER_TEMP/disabled-recovery-completed.txt"
           if ! gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
-                 --jq '.artifacts[].name' > "$names"; then
+                 --jq '.artifacts[] | [.name, .created_at] | @tsv' > "$raw"; then
             echo "FIELD_DISABLED_RECOVERY_QUEUE_ARTIFACTS available=false action=defer" >&2
             exit 1
           fi
+          repair_epoch="$(git log -1 --format=%cI -- \
+            provider-disabled \
+            scripts/provider_patches \
+            scripts/cloudflare_runtime_clearance.py \
+            scripts/provider_worker.cjs \
+            scripts/canonical_media_identity.cjs)"
+          echo "FIELD_DISABLED_RECOVERY_QUEUE_EPOCH since=$repair_epoch"
+          python - "$raw" "$names" "$repair_epoch" <<'PY'
+          import sys
+          from datetime import datetime
+          from pathlib import Path
+          raw, output, cutoff = sys.argv[1], sys.argv[2], sys.argv[3]
+          threshold = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
+          recent = []
+          for line in Path(raw).read_text(encoding="utf-8").splitlines():
+              parts = line.split("\t")
+              if len(parts) < 2:
+                  continue
+              try:
+                  created = datetime.fromisoformat(parts[1].replace("Z", "+00:00"))
+              except ValueError:
+                  continue
+              if created >= threshold:
+                  recent.append(parts[0])
+          Path(output).write_text("\n".join(recent) + ("\n" if recent else ""), encoding="utf-8")
+          PY
           grep -E '^brain-disabled-recovery-.+-[0-9]+$' "$names" > "$completed" || true
           active_titles="$RUNNER_TEMP/disabled-recovery-active-titles.txt"
           : > "$active_titles"
