@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import re
 import time
 import unicodedata
@@ -108,8 +109,11 @@ def normalize(text: Any) -> str:
 
 
 def fetch(url: str, headers: dict[str, str] | None = None, *, timeout: int = TIMEOUT) -> dict[str, Any]:
+    override_ua = str(os.environ.get("NIAKVIO_CF_USER_AGENT") or "").strip()
+    if len(override_ua) > 512 or any(ch in override_ua for ch in "\r\n"):
+        override_ua = ""
     request_headers = {
-        "User-Agent": (
+        "User-Agent": override_ua or (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
             "(KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
         ),

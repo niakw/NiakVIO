@@ -26,7 +26,7 @@ for entry in (str(SCRIPTS), str(ORACLES), str(PATCHES)):
         sys.path.insert(0, entry)
 
 from cloudflare_bypass import CloudflareBypassFetcher  # noqa: E402
-from cloudflare_runtime_clearance import evidence_browser_user_agent  # noqa: E402
+from cloudflare_runtime_clearance import evidence_content_user_agent  # noqa: E402
 from embed_source_discovery_runtime_v1 import apply as apply_discovery_lego  # noqa: E402
 from provider_source_discovery import discover_provider_sources  # noqa: E402
 from repair_identity_gate import automatic_repair_identity_gate  # noqa: E402
@@ -301,7 +301,7 @@ def discover_provider_proposal(
             close = getattr(created, "close", None)
         else:
             if not str(previous_user_agent or "").strip():
-                evidence_user_agent = evidence_browser_user_agent(provider)
+                evidence_user_agent = evidence_content_user_agent(provider)
                 if evidence_user_agent:
                     os.environ["NIAKVIO_CF_USER_AGENT"] = evidence_user_agent
                     applied_user_agent = evidence_user_agent

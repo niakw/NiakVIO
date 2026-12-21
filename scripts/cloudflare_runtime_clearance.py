@@ -109,17 +109,25 @@ def official_site_url(
     return ""
 
 
-def evidence_browser_user_agent(
+def _clean_user_agent(value: object) -> str:
+    user_agent = str(value or "").strip()
+    if not user_agent or len(user_agent) > 512 or any(ch in user_agent for ch in "\r\n"):
+        return ""
+    return user_agent
+
+
+def evidence_content_user_agent(
     provider_id: object,
     *,
     evidence_path: Path | str | None = None,
 ) -> str:
-    """Return the browser profile UA that already reached provider content.
+    """Return the explicit UA that already reached provider content.
 
-    The browser-session proof records one row per provider and lane. Only an
-    explicit Chromium profile that reached non-challenge content on ordinary
-    egress authorizes a User-Agent override for clearance; the default browser
-    profile (no explicit UA) and challenge-only rows never do.
+    Priority is a Chromium profile that reached non-challenge content. If no
+    browser profile reached content, accept a transport profile from the same
+    proof (direct HTTP or OkHttp JVM) that reached content with an explicit UA.
+    The default browser profile (no explicit UA) and challenge-only rows never
+    authorize an override.
     """
     provider = canon(provider_id)
     if not provider:
@@ -131,17 +139,24 @@ def evidence_browser_user_agent(
         if not isinstance(row, dict) or canon(row.get("provider")) != provider:
             continue
         profiles = row.get("clientProfileMatrix")
-        if not isinstance(profiles, list):
-            continue
-        for profile in profiles:
+        if isinstance(profiles, list):
+            for profile in profiles:
+                if not isinstance(profile, dict):
+                    continue
+                if str(profile.get("outcome") or "") != "browser_content_reached":
+                    continue
+                user_agent = _clean_user_agent(profile.get("userAgent"))
+                if user_agent:
+                    return user_agent
+        for key in ("directHttpProfile", "okHttpJvmProfile", "desktopOkHttpJvmProfile"):
+            profile = row.get(key)
             if not isinstance(profile, dict):
                 continue
-            if str(profile.get("outcome") or "") != "browser_content_reached":
+            if not str(profile.get("outcome") or "").endswith("content_reached"):
                 continue
-            user_agent = str(profile.get("userAgent") or "").strip()
-            if not user_agent or len(user_agent) > 512 or any(ch in user_agent for ch in "\r\n"):
-                continue
-            return user_agent
+            user_agent = _clean_user_agent(profile.get("userAgent"))
+            if user_agent:
+                return user_agent
     return ""
 
 
@@ -225,7 +240,7 @@ def acquire_cloudflare_clearance(
             from cloudflare_bypass import CloudflareBypassFetcher, is_cloudflare_challenge
 
             if not str(previous_user_agent or "").strip():
-                evidence_user_agent = evidence_browser_user_agent(provider)
+                evidence_user_agent = evidence_content_user_agent(provider)
                 if evidence_user_agent:
                     os.environ["NIAKVIO_CF_USER_AGENT"] = evidence_user_agent
                     applied_user_agent = evidence_user_agent
@@ -264,6 +279,21 @@ def acquire_cloudflare_clearance(
         if len(user_agent) > 512 or any(ch in user_agent for ch in "\r\n"):
             user_agent = ""
         if not cookies:
+            # Some protected origins allow the proven TV User-Agent through
+            # without issuing cookies. The current fetch already used that UA
+            # and reached real content, so hand only the UA to provider workers.
+            if applied_user_agent and user_agent:
+                return {
+                    "status": "cleared",
+                    "provider": provider,
+                    "siteUrl": site,
+                    "finalUrl": str(result.get("url") or site)[:500],
+                    "userAgent": user_agent,
+                    "cookies": [],
+                    "via": "evidence-ua",
+                    "evidenceUaOnly": True,
+                    "obtainedAt": datetime.now(timezone.utc).isoformat(),
+                }
             return {"status": "no-cookies", "provider": provider, "siteUrl": site}
         return {
             "status": "cleared",
