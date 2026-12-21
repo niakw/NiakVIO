@@ -41,6 +41,7 @@ from import_external_brain_llm_guidance import is_executed_negative_experiment
 from brain_causal_followup import player_response_followup, sanitize_followup_metadata
 from brain_network_memory import _strict_integer_telemetry
 from brain_source_discovery_repair import run_batch_source_discovery, synthetic_accepted_row
+from cloudflare_runtime_clearance import acquire_clearances as acquire_runtime_clearances, write_clearance_file as write_runtime_clearance_file
 from provider_blocker_taxonomy import is_actionable_blocker
 STATUS = ROOT / "automation" / "provider-census-status.json"
 DEFAULT_OUTPUT = ROOT / "automation" / "provider-brain-repair-latest.json"
@@ -3163,6 +3164,33 @@ def main() -> int:
         if requested_health_concurrency > 0
         else 0
     )
+    clearance_file: Path | None = None
+    previous_clearance_file = os.environ.get("NUVIO_CLOUDFLARE_CLEARANCE_FILE")
+    if not (previous_clearance_file and Path(previous_clearance_file).is_file()):
+        try:
+            acquired_clearances = acquire_runtime_clearances(
+                selected,
+                max_providers=min(8, max(1, len(selected))),
+            )
+        except Exception as error:  # noqa: BLE001 - clearance must not abort repair
+            acquired_clearances = {}
+            print(
+                "FIELD_PROVIDER_BRAIN_CLOUDFLARE_BYPASS_ERROR "
+                f"error={type(error).__name__}:{str(error)[:120]}",
+                flush=True,
+            )
+        if acquired_clearances:
+            clearance_file = write_runtime_clearance_file(acquired_clearances)
+            os.environ["NUVIO_CLOUDFLARE_CLEARANCE_FILE"] = str(clearance_file)
+            for provider, clearance in sorted(acquired_clearances.items()):
+                print(
+                    "FIELD_PROVIDER_BRAIN_CLOUDFLARE_BYPASS "
+                    f"provider={provider} status={clearance.get('status')} "
+                    f"cookies={len(clearance.get('cookies') or [])} "
+                    f"via={clearance.get('via') or 'none'} "
+                    "proof_authority=false publication=false",
+                    flush=True,
+                )
 
     try:
         for wave in range(1, advisor_dynamic_wave_ceiling + 1):
@@ -4038,6 +4066,15 @@ def main() -> int:
         )
         return 0
     finally:
+        if clearance_file is not None:
+            if previous_clearance_file is None:
+                os.environ.pop("NUVIO_CLOUDFLARE_CLEARANCE_FILE", None)
+            else:
+                os.environ["NUVIO_CLOUDFLARE_CLEARANCE_FILE"] = previous_clearance_file
+            try:
+                clearance_file.unlink(missing_ok=True)
+            except OSError:
+                pass
         if not args.keep_work:
             shutil.rmtree(work, ignore_errors=True)
 
