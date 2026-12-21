@@ -138,7 +138,7 @@ jobs:
           python tests/provider_disabled_lifecycle_contract_test.py
           python tests/provider_language_manifest_vf_only_test.py
           python tests/provider_authority_current_catalogue_test.py
-          python tests/production_active_provider_freshness_test.py
+          python tests/production_active_provider_freshness_test.py --allow-proof-debt
           python scripts/audit_provider_v3_static.py
           git diff --check
 

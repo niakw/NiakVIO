@@ -297,11 +297,8 @@ def apply_reactivation(root: Path, proof: dict[str, Any], *, today: str | None =
 
     # Existing lifecycle owns file relocation, derived projections, catalog,
     # disabled-state cleanup, static knowledge and materialization reconciliation.
-    import sys
-    scripts_dir = root / "scripts"
-    if str(scripts_dir) not in sys.path:
-        sys.path.insert(0, str(scripts_dir))
     import manage_provider_lifecycle as lifecycle
+    from reconcile_provider_static_authority import persist_static_from_bundle
     day = lifecycle.parse_day(today) if today else lifecycle.today_utc()
     report = lifecycle.apply_lifecycle(day=day, apply=True)
     if provider not in set(report.get("reenabled") or []):
@@ -315,6 +312,16 @@ def apply_reactivation(root: Path, proof: dict[str, Any], *, today: str | None =
         raise RuntimeError(f"{provider}: lifecycle did not move provider to active directory")
     if sha256(active_path) != proof["providerArtifactSha256"]:
         raise RuntimeError(f"{provider}: provider bytes changed during reactivation")
+
+    # Persist the exact managed CONFIG of the proven bytes as the provider's
+    # static authority, as bulk activation does for proof-bound reactivation.
+    static_path = root / "automation/provider-v3-static-knowledge.json"
+    static = load(static_path)
+    persist_static_from_bundle(
+        static, provider, active_path,
+        source="activation-static-config", overwrite=True,
+    )
+    dump(static_path, static)
 
     ledger = load(LEDGER, {"schemaVersion": 1, "authority": "provider-disabled-reactivation-ledger-v1", "providers": {}})
     ledger["schemaVersion"] = 1
