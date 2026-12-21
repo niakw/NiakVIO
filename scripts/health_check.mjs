@@ -1403,7 +1403,9 @@ function executionContextForCandidate(candidate) {
   return {
     providerId: candidate.canonical_id,
     source: candidate.source,
-    ...(clearance && clearance.status === 'cleared' ? { cloudflareClearance: clearance } : {}),
+    ...(clearance && clearance.status === 'cleared'
+      ? { cloudflareClearance: clearance, cloudflareNoAlpnTransport: true }
+      : {}),
     locale,
     languages: [...new Set([locale, language])],
     platform: String(executionConfig.default_platform || 'android'),

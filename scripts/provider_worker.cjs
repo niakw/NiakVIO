@@ -27,6 +27,51 @@ const DiagnosticError = Error;
 let activeProviderPath = '';
 const Module = require('node:module');
 
+// Cloudflare accepts the proven Nuvio TV transport (libcurl/OkHttp/urllib) but
+// challenges the Node fetch stack on protected origins. The bundled undici
+// hardcodes ALPN http/1.1; a cleared session uses the locked undici client
+// with a connector that omits ALPN so the TLS hello matches the proven client.
+function createCloudflareNoAlpnFetch() {
+  try {
+    const tls = require('node:tls');
+    const net = require('node:net');
+    const undici = require('undici');
+    const connect = function({ hostname, protocol, port, servername, localAddress }, callback) {
+      let socket;
+      if (protocol === 'https:') {
+        socket = tls.connect({
+          highWaterMark: 16384,
+          servername: servername || hostname,
+          localAddress,
+          port: port || 443,
+          host: hostname,
+        });
+      } else {
+        socket = net.connect({ highWaterMark: 65536, localAddress, port: port || 80, host: hostname });
+      }
+      if (socket.setKeepAlive) socket.setKeepAlive(true, 60000);
+      if (socket.setNoDelay) socket.setNoDelay(true);
+      const timer = setTimeout(() => {
+        const error = new Error('connect timeout');
+        if (callback) { const pending = callback; callback = null; pending(error); }
+        try { socket.destroy(); } catch {}
+      }, 15000);
+      socket.once(protocol === 'https:' ? 'secureConnect' : 'connect', function() {
+        clearTimeout(timer);
+        if (callback) { const pending = callback; callback = null; pending(null, this); }
+      }).on('error', function(error) {
+        clearTimeout(timer);
+        if (callback) { const pending = callback; callback = null; pending(error); }
+      });
+      return socket;
+    };
+    const agent = new undici.Agent({ connections: 8, pipelining: 0, connect });
+    return (input, init = {}) => undici.fetch(input, { ...init, dispatcher: agent });
+  } catch {
+    return null;
+  }
+}
+
 const networkObservations = [];
 let networkFetchBudget = null;
 const BRAIN_CAUSAL_EVENT_OWNERS = new Map([
@@ -849,7 +894,11 @@ function installPolyfills(context = {}) {
   defineGlobal('Platform', { OS: platform, select: (choices) => choices?.[platform] ?? choices?.default });
 
   if (typeof globalThis.fetch === 'function') {
-    const nativeFetch = globalThis.fetch.bind(globalThis);
+    let nativeFetch = globalThis.fetch.bind(globalThis);
+    if (clearance && clearanceUserAgent && context.cloudflareNoAlpnTransport === true) {
+      const cloudflareFetch = createCloudflareNoAlpnFetch();
+      if (cloudflareFetch) nativeFetch = cloudflareFetch;
+    }
     const addressReferences = createAddressReferences();
     activeAddressReferences = addressReferences;
     const observedMediaProbe = context.observedMediaProbe === true ? createObservedMediaProbe({
@@ -888,8 +937,14 @@ function installPolyfills(context = {}) {
       // provider profile default sent to the wire (for example NiakVIO/3) must
       // not shadow the proven clearance User-Agent, otherwise the site serves
       // a fresh challenge despite valid clearance.
-      if (clearance && clearanceUserAgent) headers.set('User-Agent', clearanceUserAgent);
-      else if (!headers.has('User-Agent')) headers.set('User-Agent', userAgent);
+      if (clearance && clearanceUserAgent) {
+        headers.set('User-Agent', clearanceUserAgent);
+        // The proven Nuvio TV transport opens a fresh connection per request
+        // (libcurl/OkHttp/urllib), while undici reuses keep-alive pools. On
+        // protected origins that difference alone triggers a fresh challenge
+        // even with the proven UA and valid clearance cookies.
+        if (!headers.has('Connection')) headers.set('Connection', 'close');
+      } else if (!headers.has('User-Agent')) headers.set('User-Agent', userAgent);
       const requestMeta = safeRequestMetadata(input, init);
       const routeProofEnabled = context.routeProofTrace === true;
       const routeProofRequest = routeProofEnabled ? await routeProofRequestMetadata(input, init, headers) : {};
