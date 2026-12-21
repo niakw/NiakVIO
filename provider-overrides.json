@@ -12539,9 +12539,6 @@
           "movie"
         ]
       },
-      "manifest_overrides": {
-        "enabled": false
-      },
       "notes": [
         "2026-09-19 current runtime reconstruction: use the provider-local upstream base movieshunt.run with the current WordPress /?s={query} catalogue route; redirects are followed at fetch time and are not promoted into static route authority.",
         "2026-09-19 executable authority cleanup: retired /lookup.php removed from learned_routes; only the current WordPress /?s={query} catalogue search remains executable.",
@@ -12741,7 +12738,47 @@
           ],
           "sourceRole": "catalog-search"
         }
-      ]
+      ],
+      "disabled_reactivation_proof": {
+        "provider": "movieshunt",
+        "scope": "global",
+        "hubUrl": "https://movieshunt.cc/",
+        "hubRequired": true,
+        "providerArtifactSha256": "641f3f1b00202d1181caecc4b47e5b57f732b904b841820bab5620f85b48f755",
+        "proofRunId": "50778515423",
+        "proofHeadSha": "824e8d77be3208da65611cadf47c486755fbf9c8",
+        "proofStatus": "terminal_identity_verified",
+        "brainAbstained": true,
+        "repairRequired": false,
+        "directMutationAuthority": false,
+        "declaredLanes": [
+          "movie"
+        ],
+        "verifiedLanes": [
+          "movie"
+        ],
+        "laneIdentityEvidence": {
+          "movie": [
+            {
+              "fixture": "Interstellar",
+              "tmdbId": "157336",
+              "hosts": [
+                {
+                  "host": "556138dca7367763ed46eecaa4284eca.r2.cloudflarestorage.com",
+                  "kind": "matroska",
+                  "reason": "matching_catalogue_id"
+                }
+              ]
+            }
+          ]
+        },
+        "streamsPlayable": 1,
+        "payloadVerifiedStreams": 1,
+        "identityVerifiedStreams": 1,
+        "verifiedMaxHeight": 2160,
+        "audioLanguages": [],
+        "proofAuthority": "disabled-recovery-exact-byte-residential-v1"
+      }
     },
     "moviesmod": {
       "activation_eligible": false,
