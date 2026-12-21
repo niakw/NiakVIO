@@ -1158,8 +1158,32 @@ function buildPlan(item) {
       .map((value) => value.toLowerCase())
       .filter((value) => ["movie", "tv", "anime"].includes(value)),
   );
+  const identityUnverifiedCategories = new Set(
+    asArray(result.tests)
+      .filter(isRecord)
+      .filter((row) => (
+        finiteNumber(row.streams_playable, 0) > 0
+        && finiteNumber(row.identity_verified_streams, 0) === 0
+        && finiteNumber(row.identity_unverified_streams, 0) > 0
+        && finiteNumber(row.identity_contradiction_count, 0) === 0
+        && finiteNumber(row.duration_identity_mismatch_count, 0) === 0
+      ))
+      .map((row) => {
+        const fixture = asRecord(row.fixture);
+        return stringValue(fixture.category ?? fixture.mediaType).toLowerCase();
+      })
+      .filter(Boolean),
+  );
+  const identityUnverifiedAggregate = (
+    finiteNumber(rawResultEvidence.identity_verified_streams, 0) === 0
+    && finiteNumber(rawResultEvidence.identity_unverified_streams, 0) > 0
+  );
   const targetCategories = requiredTargetCategories.filter(
-    (value) => !healthyTargetCategories.has(value),
+    (value) => (
+      !healthyTargetCategories.has(value)
+      || identityUnverifiedAggregate
+      || identityUnverifiedCategories.has(value)
+    ),
   );
   const signature = evidenceSignature(evidence);
   const experiencePrior = asRecord(candidate.experiencePrior);

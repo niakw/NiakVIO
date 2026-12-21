@@ -1453,3 +1453,7 @@ assert identity_gap_plan["llmAdvisorProfile"]=="identity_alias_search_traversal_
 assert identity_gap_plan["llmAdvisorFailureCompatibility"]=="exact",identity_gap_plan
 assert identity_gap_plan["allowedProfiles"][0]=="identity_alias_search_traversal_v1",identity_gap_plan
 assert identity_gap_plan["action"]=="probe-targeted-repair",identity_gap_plan
+# The playable movie lane is healthy only by coarse status; its identity is
+# unverified, so an identity executor must not be scoped to the missing TV
+# lane alone (that would return no movie stream without any request).
+assert identity_gap_plan["targetCategories"]==["movie","tv"],identity_gap_plan
