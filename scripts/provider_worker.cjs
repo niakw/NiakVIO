@@ -884,7 +884,12 @@ function installPolyfills(context = {}) {
       const inherited = (typeof Request !== 'undefined' && input instanceof Request) ? input.headers : undefined;
       const headers = new Headers(init.headers || inherited || {});
       if (context.injectAcceptLanguage !== false && !headers.has('Accept-Language')) headers.set('Accept-Language', languages.join(','));
-      if (!headers.has('User-Agent')) headers.set('User-Agent', userAgent);
+      // A cleared Cloudflare session is bound to its browser User-Agent. The
+      // provider profile default sent to the wire (for example NiakVIO/3) must
+      // not shadow the proven clearance User-Agent, otherwise the site serves
+      // a fresh challenge despite valid clearance.
+      if (clearance && clearanceUserAgent) headers.set('User-Agent', clearanceUserAgent);
+      else if (!headers.has('User-Agent')) headers.set('User-Agent', userAgent);
       const requestMeta = safeRequestMetadata(input, init);
       const routeProofEnabled = context.routeProofTrace === true;
       const routeProofRequest = routeProofEnabled ? await routeProofRequestMetadata(input, init, headers) : {};
