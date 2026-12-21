@@ -162,9 +162,13 @@ jobs:
           state="$RUNNER_TEMP/disabled_recovery_egress_state"
           if [ ! -s "$state" ]; then
             echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL active=false egress_attested=false reason=baseline-missing" >&2
+            timeout -k 5s 12s sudo tailscale set --exit-node= >/dev/null 2>&1 || true
             exit 1
           fi
-          python scripts/verify_waf_exit_route.py verify --state "$state" --attempts 3
+          if ! python scripts/verify_waf_exit_route.py verify --state "$state" --attempts 3; then
+            timeout -k 5s 12s sudo tailscale set --exit-node= >/dev/null 2>&1 || true
+            exit 1
+          fi
           echo "NIAKVIO_DISABLED_RECOVERY_RESIDENTIAL=1" >> "$GITHUB_ENV"
           echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL active=true egress_attested=true"
 
@@ -321,9 +325,13 @@ jobs:
             state="$RUNNER_TEMP/disabled_recovery_egress_state"
             if [ ! -s "$state" ]; then
               echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_RESTORED active=false reason=baseline-missing" >&2
+              timeout -k 5s 12s sudo tailscale set --exit-node= >/dev/null 2>&1 || true
               exit 1
             fi
-            python scripts/verify_waf_exit_route.py verify --state "$state" --attempts 3
+            if ! python scripts/verify_waf_exit_route.py verify --state "$state" --attempts 3; then
+              timeout -k 5s 12s sudo tailscale set --exit-node= >/dev/null 2>&1 || true
+              exit 1
+            fi
             echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_RESTORED active=true egress_attested=true"
             exit 0
           fi
@@ -582,7 +590,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "${NIAKVIO_DISABLED_RECOVERY_RESIDENTIAL:-0}" = "1" ]; then
+          if [ -n "${TS_EXIT_NODE:-}" ] || [ "${NIAKVIO_DISABLED_RECOVERY_RESIDENTIAL:-0}" = "1" ]; then
             if timeout -k 5s 12s sudo tailscale set --exit-node= >/dev/null 2>&1; then
               echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_UPLOAD cleared=true"
             else
