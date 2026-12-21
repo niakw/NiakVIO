@@ -3022,7 +3022,6 @@
     "1jour1film0626": {
       "capability": "mixed_embed_resolver",
       "domain_substitutions": {
-        "1jour1film1026.monster": "1jour1film1226.cfd",
         "1jour1film1126.shop": "1jour1film1226.cfd"
       },
       "learned_routes": [
@@ -3034,10 +3033,11 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_1JOUR1FILM0626_RUNTIME_V1: WP REST /wp-json/wp/v2 movies|tvshows|seasons|episodes -> admin-ajax doo_player_ajax -> reader vpm_get_sources (movies) or vidara embed (tv) -> /api/stream HLS. Movies use source title+reader year (provider-source-catalogue-movie-v1); episodes use source series title+S/E (provider-source-coordinate-v1)."
       ],
       "official_hub": null,
-      "official_site": "https://1jour1film1226.cfd",
+      "official_site": "https://1jour1film1026.monster",
       "profiles": [],
       "published_types": [
         "movie",
@@ -3045,13 +3045,30 @@
         "anime"
       ],
       "replacements": {
-        "1jour1film1026.monster": "1jour1film1226.cfd",
         "1jour1film1126.shop": "1jour1film1226.cfd"
       },
       "route_replacements": {},
       "runtime_domain_replacements": {
-        "1jour1film1026.monster": "1jour1film1226.cfd",
         "1jour1film1126.shop": "1jour1film1226.cfd"
+      },
+      "provider_lego_scripts": [
+        "scripts/provider_patches/1jour1film0626_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/1jour1film0626_runtime_v1.py": {
+          "provider": "1jour1film0626",
+          "brand": "1jour1film0626",
+          "base": "https://1jour1film1226b.shop",
+          "timeout_ms": 12000
+        }
+      },
+      "identity_input": {
+        "mode": "tmdb_direct",
+        "required_fields": [
+          "tmdbId",
+          "mediaType"
+        ],
+        "requires_tmdb_before_run": false
       }
     },
     "4khdhub": {
@@ -4621,7 +4638,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_ANIFLIX_UNO_RUNTIME_V1: source api.aniflix.uno /api/aniflix/lookup -> exact catalogue title -> playback candidates saitama -> episode embeds -> megavid player payload -> /mal/<mal>/<ep>/<lang>/source HLS. Streams carry provider-source-coordinate-v1 only for an exact lookup title and matching source S/E; missing titles fail closed."
       ],
       "official_hub": null,
       "official_site": "https://aniflix.uno",
@@ -4631,7 +4649,27 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/aniflix_uno_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/aniflix_uno_runtime_v1.py": {
+          "provider": "aniflix-uno",
+          "brand": "AniFlix",
+          "site": "https://aniflix.uno",
+          "api": "https://api.aniflix.uno",
+          "timeout_ms": 14000
+        }
+      },
+      "identity_input": {
+        "mode": "tmdb_direct",
+        "required_fields": [
+          "tmdbId",
+          "mediaType"
+        ],
+        "requires_tmdb_before_run": false
+      }
     },
     "anikototv": {
       "candidate_config_reconciliation": {
@@ -5378,7 +5416,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_ANIMEJL_RUNTIME_V1: source anime-jl.net /animes?q=<title> -> exact catalogue anime_info title + episodes S/E -> episode iframe -> packed unpack -> HLS master. Streams carry provider-source-coordinate-v1 only for an exact source title alias and valid source S/E; mismatches fail closed."
       ],
       "official_hub": null,
       "official_site": "https://www.anime-jl.net",
@@ -5388,7 +5427,26 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/animejlprovider_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/animejlprovider_runtime_v1.py": {
+          "provider": "animejlprovider",
+          "brand": "Anime-JL",
+          "base": "https://www.anime-jl.net",
+          "timeout_ms": 12000
+        }
+      },
+      "identity_input": {
+        "mode": "tmdb_direct",
+        "required_fields": [
+          "tmdbId",
+          "mediaType"
+        ],
+        "requires_tmdb_before_run": false
+      }
     },
     "animekai": {
       "activation_eligible": false,

@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "sourceSha": "73e01ff76c9313893d17b60bed0aa8c05b3b0ce7",
   "context": "workspace",
-  "generation": "3dcb60548ecb5ce67b94ac2a6eaeabf5c3d106745c355c8b588b266fc97d58ff",
+  "generation": "48d6e18e4392b6e33242a5e534a8c6289f4c2de0681351250701445c481e5c25",
   "providerCount": 72,
   "activeProviderIdentityCount": 72,
   "expectedProviderCount": 72,
@@ -11,9 +11,9 @@
     {
       "provider": "1jour1film0626",
       "entryAuthority": "france-only-catalog",
-      "file": "providers/1jour1film0626--nuvio--533b6db9108743d1.js",
-      "sha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a",
-      "providerDataSha256": "f1b7b5fe03b1a551067b988cf3f7ebf4ab69b98576bf18435e705decb6682719",
+      "file": "providers/1jour1film0626-4392505ed456c0a0.js",
+      "sha256": "4392505ed456c0a0cd1143b40f9f9b13ca1d69ac114fc41a13a041b052a4a706",
+      "providerDataSha256": "1395b800a366bf269795d2d11f31caead4e41ba401a667e2c6eae2e3e8292e1b",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -21,6 +21,7 @@
         "CORE.MEDIA_ENRICHMENT.V1",
         "CORE.MEDIA_TYPE_RESOLUTION.V1",
         "CORE.PROVIDER_BRANDING.V1",
+        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
         "CORE.RUNTIME_COMPAT.V1",
         "CORE.RUNTIME_MEDIA_SAFETY.V4",
@@ -30,10 +31,17 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
-        "PROVIDER.1JOUR1FILM0626.CONFIG.V1"
+        "PROVIDER.1JOUR1FILM0626.CONFIG.V1",
+        "PROVIDER.1JOUR1FILM0626.RUNTIME.V1"
       ],
-      "coreCount": 14,
+      "coreCount": 15,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/1jour1film0626_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.1JOUR1FILM0626.RUNTIME.V1"
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -63,6 +71,12 @@
           "path": "scripts/provider_patches/global_runtime_compat_v1.py",
           "phase": "discovery",
           "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         },
         {
           "type": "patch_script",
@@ -144,16 +158,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a",
+        "sourceSha256": "4392505ed456c0a0cd1143b40f9f9b13ca1d69ac114fc41a13a041b052a4a706",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -462,9 +476,9 @@
     {
       "provider": "aniflix-uno",
       "entryAuthority": "global-manifest",
-      "file": "providers/aniflix-uno--nuvio--3d276851308f2ea7.js",
-      "sha256": "3d276851308f2ea7f58a51cc4f7d5c511cd491519e8d845ad99ff780e8ac2454",
-      "providerDataSha256": "0da79bcebd115beeab8dbfeb0236644217e6e231e37b4ad11e870ef3b5987f9c",
+      "file": "providers/aniflix-uno-bff95ebac7c8840b.js",
+      "sha256": "bff95ebac7c8840bec37d12b1b5235d68452edde26a92b3c0cffeeca892d7dbe",
+      "providerDataSha256": "6b337692f2a1d552fb319f6cd3fbb5384c07c8568a0abdf7a1c6ef64ec65d649",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -472,6 +486,7 @@
         "CORE.MEDIA_ENRICHMENT.V1",
         "CORE.MEDIA_TYPE_RESOLUTION.V1",
         "CORE.PROVIDER_BRANDING.V1",
+        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
         "CORE.RUNTIME_COMPAT.V1",
         "CORE.RUNTIME_MEDIA_SAFETY.V4",
@@ -481,10 +496,17 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
-        "PROVIDER.ANIFLIX-UNO.CONFIG.V1"
+        "PROVIDER.ANIFLIX-UNO.CONFIG.V1",
+        "PROVIDER.ANIFLIX-UNO.RUNTIME.V1"
       ],
-      "coreCount": 14,
+      "coreCount": 15,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/aniflix_uno_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.ANIFLIX-UNO.RUNTIME.V1"
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -514,6 +536,12 @@
           "path": "scripts/provider_patches/global_runtime_compat_v1.py",
           "phase": "discovery",
           "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         },
         {
           "type": "patch_script",
@@ -595,16 +623,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "3d276851308f2ea7f58a51cc4f7d5c511cd491519e8d845ad99ff780e8ac2454",
+        "sourceSha256": "bff95ebac7c8840bec37d12b1b5235d68452edde26a92b3c0cffeeca892d7dbe",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -934,9 +962,9 @@
     {
       "provider": "animejlprovider",
       "entryAuthority": "global-manifest",
-      "file": "providers/animejlprovider--nuvio--9de1719c8d988ca6.js",
-      "sha256": "9de1719c8d988ca68b1d4dfe95f525d6c8c2d607bb4a7e1eaf9d3ab85ab85b70",
-      "providerDataSha256": "faf2d30a2843af1a011802202e219f0c43bfb1433879d62992bbcd6a25f0edf1",
+      "file": "providers/animejlprovider-2dfa59e7b9af633b.js",
+      "sha256": "2dfa59e7b9af633b83b044b83f623ee21fc28860b638f950d5f35db9a014cb7e",
+      "providerDataSha256": "c6ffdd9a70ba9797a1cc0488b0a05200e0e60504736d1a7db566aa2161ede0be",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
         "CORE.CATALOGUE_ALIAS_RECOVERY.V2",
@@ -944,6 +972,7 @@
         "CORE.MEDIA_ENRICHMENT.V1",
         "CORE.MEDIA_TYPE_RESOLUTION.V1",
         "CORE.PROVIDER_BRANDING.V1",
+        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
         "CORE.RUNTIME_COMPAT.V1",
         "CORE.RUNTIME_MEDIA_SAFETY.V4",
@@ -953,10 +982,17 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
-        "PROVIDER.ANIMEJLPROVIDER.CONFIG.V1"
+        "PROVIDER.ANIMEJLPROVIDER.CONFIG.V1",
+        "PROVIDER.ANIMEJLPROVIDER.RUNTIME.V1"
       ],
-      "coreCount": 14,
+      "coreCount": 15,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/animejlprovider_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.ANIMEJLPROVIDER.RUNTIME.V1"
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -986,6 +1022,12 @@
           "path": "scripts/provider_patches/global_runtime_compat_v1.py",
           "phase": "discovery",
           "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         },
         {
           "type": "patch_script",
@@ -1067,16 +1109,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "9de1719c8d988ca68b1d4dfe95f525d6c8c2d607bb4a7e1eaf9d3ab85ab85b70",
+        "sourceSha256": "2dfa59e7b9af633b83b044b83f623ee21fc28860b638f950d5f35db9a014cb7e",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
