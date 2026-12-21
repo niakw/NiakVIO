@@ -7115,7 +7115,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_ARROWTV_RUNTIME_V1: source-owned /movie|/tv/<tmdbId> page carries the serialized TMDB record (t.id/type/title/year); /watch/{movie|tv}/<tmdbId> embeds player.cinezo.live/embed/<type>/<tmdbId>[/s/e]; the reader bundle declares punkflix JSON HLS, vidgold HLS and flikhub sadie HLS sources. Streams keep the source-owned TMDB provenance and fail closed without the source record."
       ],
       "official_hub": null,
       "official_site": "https://arrowtv.net",
@@ -7127,7 +7128,30 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/arrowtv_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/arrowtv_runtime_v1.py": {
+          "provider": "arrowtv",
+          "base": "https://arrowtv.net",
+          "reader_origin": "https://player.cinezo.live",
+          "reader_json_origin": "https://punkflix.net",
+          "fallback_origin": "https://q.vidgold.vip",
+          "max_streams": 3,
+          "timeout_ms": 12000,
+          "flikhub_origin": "https://proxy1.flikhub.net"
+        }
+      },
+      "identity_input": {
+        "mode": "tmdb_direct",
+        "required_fields": [
+          "tmdbId",
+          "mediaType"
+        ],
+        "requires_tmdb_before_run": false
+      }
     },
     "asiaflix": {
       "capability": "mixed_embed_resolver",
