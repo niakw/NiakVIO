@@ -1,14 +1,14 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-22T14:27:56.550363+00:00",
+  "generated_at": "2026-12-22T14:32:14.594175+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 72,
   "status_counts": {
-    "healthy": 19,
+    "healthy": 20,
     "reachable": 0,
-    "blocked": 18,
+    "blocked": 19,
     "degraded": 0,
-    "no_streams": 34,
+    "no_streams": 32,
     "provider_unreachable": 0,
     "runtime_error": 0,
     "unavailable": 1,
@@ -74,18 +74,14 @@
     },
     {
       "id": "anidb",
-      "status": "healthy",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 2,
-      "hosts": [
-        "momo.anixx.cloud"
-      ],
-      "response_categories": [
-        "playable"
-      ],
+      "consecutive_successes": 0,
+      "hosts": [],
+      "response_categories": [],
       "host_health": {
         "momo.anixx.cloud": {
           "last_checked_at": "2026-12-22T09:21:41.416252+00:00",
@@ -941,7 +937,7 @@
     },
     {
       "id": "film-a-revoir",
-      "status": "no_streams",
+      "status": "blocked",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -2050,24 +2046,28 @@
     },
     {
       "id": "kurage",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "kurage.live"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "kurage.live": {
-          "last_checked_at": "2026-12-22T02:19:42.667040+00:00",
+          "last_checked_at": "2026-12-22T14:32:14.594175+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 206,
-          "latency_ms": 310,
+          "latency_ms": 239,
           "kind": "mp4",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 31,
+          "consecutive_successes": 32,
           "consecutive_blocked": 0
         }
       },
@@ -2081,7 +2081,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "api.latestmovies.net"
       ],
@@ -2090,14 +2090,14 @@
       ],
       "host_health": {
         "api.latestmovies.net": {
-          "last_checked_at": "2026-12-22T14:27:56.550363+00:00",
+          "last_checked_at": "2026-12-22T14:32:14.594175+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 451,
+          "latency_ms": 82,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 1,
+          "consecutive_successes": 2,
           "consecutive_blocked": 0
         }
       },
@@ -3684,17 +3684,21 @@
     },
     {
       "id": "webflix",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "pro4.logistilla.website"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "cdn80.zen-blk.store": {
-          "last_checked_at": "2026-12-21T12:08:54.775371+00:00",
+          "last_checked_at": "2026-12-22T14:32:14.594175+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3705,7 +3709,7 @@
           "consecutive_blocked": 0
         },
         "cdn81.zen-cdn.store": {
-          "last_checked_at": "2026-12-21T12:08:54.775371+00:00",
+          "last_checked_at": "2026-12-22T14:32:14.594175+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3716,7 +3720,7 @@
           "consecutive_blocked": 0
         },
         "cdn99.zen-200.store": {
-          "last_checked_at": "2026-12-21T12:08:54.775371+00:00",
+          "last_checked_at": "2026-12-22T14:32:14.594175+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3727,14 +3731,25 @@
           "consecutive_blocked": 0
         },
         "pro1.goliath.website": {
-          "last_checked_at": "2026-12-21T12:08:54.775371+00:00",
-          "last_category": "playable",
-          "reachable": true,
-          "http_status": 206,
-          "latency_ms": 69,
+          "last_checked_at": "2026-12-22T14:32:14.594175+00:00",
+          "last_category": "not_returned",
+          "reachable": false,
+          "http_status": null,
+          "latency_ms": null,
           "kind": "mp4",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 16,
+          "consecutive_successes": 0,
+          "consecutive_blocked": 0
+        },
+        "pro4.logistilla.website": {
+          "last_checked_at": "2026-12-22T14:32:14.594175+00:00",
+          "last_category": "playable",
+          "reachable": true,
+          "http_status": 200,
+          "latency_ms": 212,
+          "kind": "mp4",
+          "consecutive_hard_failures": 0,
+          "consecutive_successes": 1,
           "consecutive_blocked": 0
         }
       },
