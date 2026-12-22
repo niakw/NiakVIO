@@ -1,17 +1,17 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-22T15:08:58.371964+00:00",
+  "generated_at": "2026-12-22T15:28:22.436345+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 72,
   "status_counts": {
-    "healthy": 20,
+    "healthy": 19,
     "reachable": 0,
-    "blocked": 18,
+    "blocked": 19,
     "degraded": 0,
-    "no_streams": 32,
+    "no_streams": 33,
     "provider_unreachable": 0,
     "runtime_error": 0,
-    "unavailable": 2,
+    "unavailable": 1,
     "excluded": 0
   },
   "policy": {
@@ -74,18 +74,14 @@
     },
     {
       "id": "anidb",
-      "status": "healthy",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
-      "hosts": [
-        "momo.anixx.cloud"
-      ],
-      "response_categories": [
-        "playable"
-      ],
+      "consecutive_successes": 0,
+      "hosts": [],
+      "response_categories": [],
       "host_health": {
         "momo.anixx.cloud": {
           "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
@@ -941,7 +937,7 @@
     },
     {
       "id": "film-a-revoir",
-      "status": "no_streams",
+      "status": "blocked",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -3163,7 +3159,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "strm4.uqload.vc"
       ],
@@ -3172,7 +3168,7 @@
       ],
       "host_health": {
         "papadustream.club": {
-          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
+          "last_checked_at": "2026-12-22T15:28:22.436345+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3183,7 +3179,7 @@
           "consecutive_blocked": 0
         },
         "papadustream-v2.watch": {
-          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
+          "last_checked_at": "2026-12-22T15:28:22.436345+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3194,7 +3190,7 @@
           "consecutive_blocked": 0
         },
         "www.papadustream.club": {
-          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
+          "last_checked_at": "2026-12-22T15:28:22.436345+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3205,7 +3201,7 @@
           "consecutive_blocked": 0
         },
         "u14.vidzy.org": {
-          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
+          "last_checked_at": "2026-12-22T15:28:22.436345+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3216,7 +3212,7 @@
           "consecutive_blocked": 0
         },
         "strm2.uqload.vc": {
-          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
+          "last_checked_at": "2026-12-22T15:28:22.436345+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3227,7 +3223,7 @@
           "consecutive_blocked": 0
         },
         "strm1.uqload.vc": {
-          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
+          "last_checked_at": "2026-12-22T15:28:22.436345+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3238,7 +3234,7 @@
           "consecutive_blocked": 0
         },
         "strm11.uqload.vc": {
-          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
+          "last_checked_at": "2026-12-22T15:28:22.436345+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3249,7 +3245,7 @@
           "consecutive_blocked": 0
         },
         "strm12.uqload.vc": {
-          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
+          "last_checked_at": "2026-12-22T15:28:22.436345+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3260,7 +3256,7 @@
           "consecutive_blocked": 0
         },
         "strm5.uqload.vc": {
-          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
+          "last_checked_at": "2026-12-22T15:28:22.436345+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3271,14 +3267,14 @@
           "consecutive_blocked": 0
         },
         "strm4.uqload.vc": {
-          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
+          "last_checked_at": "2026-12-22T15:28:22.436345+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 596,
+          "latency_ms": 542,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 1,
+          "consecutive_successes": 2,
           "consecutive_blocked": 0
         }
       },
@@ -3769,7 +3765,7 @@
     },
     {
       "id": "youtitou",
-      "status": "unavailable",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
