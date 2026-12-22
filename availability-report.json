@@ -1,12 +1,12 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-22T14:02:44.060904+00:00",
+  "generated_at": "2026-12-22T14:27:56.550363+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 72,
   "status_counts": {
-    "healthy": 18,
+    "healthy": 19,
     "reachable": 0,
-    "blocked": 19,
+    "blocked": 18,
     "degraded": 0,
     "no_streams": 34,
     "provider_unreachable": 0,
@@ -941,7 +941,7 @@
     },
     {
       "id": "film-a-revoir",
-      "status": "blocked",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -2076,15 +2076,31 @@
     },
     {
       "id": "latestmovies",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
-      "host_health": {},
+      "consecutive_successes": 1,
+      "hosts": [
+        "api.latestmovies.net"
+      ],
+      "response_categories": [
+        "playable"
+      ],
+      "host_health": {
+        "api.latestmovies.net": {
+          "last_checked_at": "2026-12-22T14:27:56.550363+00:00",
+          "last_category": "playable",
+          "reachable": true,
+          "http_status": 200,
+          "latency_ms": 451,
+          "kind": "hls",
+          "consecutive_hard_failures": 0,
+          "consecutive_successes": 1,
+          "consecutive_blocked": 0
+        }
+      },
       "activation_eligible": true,
       "activation_mode": "bulk_offline_contract_live_unverified"
     },

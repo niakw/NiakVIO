@@ -1,6 +1,6 @@
 {
   "schema_version": 63,
-  "updated_at": "2026-12-22T14:02:44.060904+00:00",
+  "updated_at": "2026-12-22T14:27:56.550363+00:00",
   "providers": {
     "1jour1film0626": {
       "last_checked_at": "2026-11-16T15:15:55.700455+00:00",
@@ -950,15 +950,15 @@
       "host_health": {}
     },
     "film-a-revoir": {
-      "last_checked_at": "2026-12-22T13:29:15.504379+00:00",
-      "last_status": "blocked",
-      "last_score": 30,
-      "last_sha256": "d2e259106a314e4cbec96495bf271364c4dd52ec7a00965748fd08def201b23b",
+      "last_checked_at": "2026-12-22T14:27:56.550363+00:00",
+      "last_status": "no_streams",
+      "last_score": 100,
+      "last_sha256": "e87104a93a2ee2da65b2618fb0895436f81558abea5c053f5adaa1f82dcfa252",
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
       "consecutive_successes": 0,
-      "consecutive_blocked": 1,
-      "consecutive_no_streams": 0,
+      "consecutive_blocked": 0,
+      "consecutive_no_streams": 1,
       "auto_disabled": false,
       "last_success_at": null,
       "hosts": [],
@@ -2117,20 +2117,36 @@
       }
     },
     "latestmovies": {
-      "last_checked_at": "2026-11-15T00:05:07.458593+00:00",
-      "last_status": "no_streams",
+      "last_checked_at": "2026-12-22T14:27:56.550363+00:00",
+      "last_status": "healthy",
       "last_score": 100,
-      "last_sha256": "c25124230f09f7ff70a47926521d4db3d45a0262ad0cdff2c32be1c9dec85423",
+      "last_sha256": "0d5ae72973bc3d39cad06b3d99c70af7b5f69c6cf00ee572a6df7008545e0db8",
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
+      "consecutive_successes": 1,
       "consecutive_blocked": 0,
-      "consecutive_no_streams": 1,
+      "consecutive_no_streams": 0,
       "auto_disabled": false,
-      "last_success_at": null,
-      "hosts": [],
-      "response_categories": [],
-      "host_health": {}
+      "last_success_at": "2026-12-22T14:27:56.550363+00:00",
+      "hosts": [
+        "api.latestmovies.net"
+      ],
+      "response_categories": [
+        "playable"
+      ],
+      "host_health": {
+        "api.latestmovies.net": {
+          "last_checked_at": "2026-12-22T14:27:56.550363+00:00",
+          "last_category": "playable",
+          "reachable": true,
+          "http_status": 200,
+          "latency_ms": 451,
+          "kind": "hls",
+          "consecutive_hard_failures": 0,
+          "consecutive_successes": 1,
+          "consecutive_blocked": 0
+        }
+      }
     },
     "meowtv": {
       "last_checked_at": "2026-12-22T00:23:25.616570+00:00",
