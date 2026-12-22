@@ -69,15 +69,23 @@ global.fetch=async(url,opt={})=>{
   if(text.includes('/api/trpc/')){
     const parsed=new URL(text);
     const input=JSON.parse(parsed.searchParams.get('input'));
-    trpcAnimeId=Number(input['1'].json.animeId);
-    trpcEpisode=Number(input['1'].json.episode);
-    return {ok:true,status:200,json:async()=>[
-      {result:{data:{json:{id:scenario==='bad-catalogue'?999:trpcAnimeId}}}},
-      {result:{data:{json:{sources:[{url:scenario==='first'||scenario==='opaque'||scenario==='bad-catalogue'
+    const payload=input.json||{};
+    if(parsed.pathname.endsWith('/catalog.anilistInfo')){
+      const id=Number(payload.id);
+      return {ok:true,status:200,json:async()=>({result:{data:{json:{id:scenario==='bad-catalogue'?999:id,anilistId:scenario==='bad-catalogue'?999:id}}}})};
+    }
+    if(parsed.pathname.endsWith('/episodes.source')){
+      trpcAnimeId=Number(payload.animeId);
+      trpcEpisode=Number(payload.episode);
+      if(String(payload.language).toLowerCase()==='dub'){
+        return {ok:true,status:200,json:async()=>({result:{data:{json:{available:false}}}})};
+      }
+      const url=scenario==='first'||scenario==='opaque'||scenario==='bad-catalogue'
         ?(scenario==='opaque'?'/api/proxy/master.m3u8':'/api/proxy/hell-mode-s1e1.m3u8')
-        :scenario==='wrong-episode'?'/api/proxy/hell-mode-s2e11.m3u8':'/api/proxy/hell-mode-s2e10.m3u8',quality:'1080p',language:'sub'}]}}}},
-      {result:{data:{json:{sources:[]}}}}
-    ]};
+        :scenario==='wrong-episode'?'/api/proxy/hell-mode-s2e11.m3u8':'/api/proxy/hell-mode-s2e10.m3u8';
+      return {ok:true,status:200,json:async()=>({result:{data:{json:{available:true,sourceType:'mp4',url,label:'Server 2',language:'sub',servers:[{url,quality:'1080p',language:'sub',label:'Server 2',sourceType:'mp4'}]}}}})};
+    }
+    throw new Error('unexpected trpc path '+parsed.pathname);
   }
   throw new Error('unexpected fetch '+text);
 };
@@ -104,6 +112,8 @@ require(process.argv[2]);
   if(trpcEpisode!==targetEpisode)throw new Error('wrong episode '+trpcEpisode);
   if(Number(out[0].anilistId)!==expectedAniId||Number(out[0].season)!==targetSeason||Number(out[0].episode)!==targetEpisode)throw new Error('output identity mismatch '+JSON.stringify(out[0]));
   if(scenario==='first'){
+    if(out[0].language!=='ja'||out[0].sourceProvider!=='Server 2')
+      throw new Error('audio language or server label missing '+JSON.stringify(out[0]));
     if(out[0].niakvioIdentityAuthority!=='provider-source-coordinate-v1'
       ||out[0].niakvioIdentitySourceTitle!=='Hell Mode'
       ||out[0].niakvioIdentitySeason!==1||out[0].niakvioIdentityEpisode!==1
