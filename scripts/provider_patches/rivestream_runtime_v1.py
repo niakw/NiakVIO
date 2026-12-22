@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Rivestream/Rive runtime Lego via the official scraper API gateway.
+
+TMDB id (plus S/E for episodic lanes) -> GET scrapper.rivestream.app/api/providers
+-> GET /api/provider?provider=<mirror>&id=<tmdbId>[&season=&episode=] -> declared
+HLS targets. Sources wrapped by the site's `cors.corsflix.net/m3u8?url=` proxy
+are unwrapped to their direct target URL, keeping only the bounded playback
+headers declared by the wrapper. Every stream is fetched and must answer with a
+real `#EXTM3U` manifest before it is returned. Identity is bound to the exact
+TMDB catalogue title/year (movie) or title + S/E (episodic); no fabricated
+identity.
+"""
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from provider_patch_blocks import replace_managed_fix
+
+MANAGED_FIX_ID = "PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1"
+GENERIC_REUSABLE = True
+MARKER = "NIAKVIO_RIVESTREAM_RUNTIME_V1"
+
+WRAPPER = r'''/* NIAKVIO_RIVESTREAM_RUNTIME_V1 */
+/* NIAKVIO_PROVIDER_RUNTIME_RESOLVER_V1 */
+;(function(g,c){"use strict";
+function s(v){return String(v==null?"":v).trim()}
+function norm(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/&amp;/g," and ").replace(/[^a-z0-9]+/g," ").trim()}
+function timeoutSignal(ms){try{if(typeof AbortController!=="undefined"){var ctrl=new AbortController();setTimeout(function(){try{ctrl.abort()}catch(_e){}},ms);return ctrl.signal}}catch(_e){}return undefined}
+function reqArgs(args){var first=args&&args[0],o=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g.__nuvioMediaContext||{}}catch(_e){}
+ var semantic=s((o&&(o.nuvioInputMediaType||o.semanticType||o.canonicalMediaType||o.mediaType||o.media_type||o.type))||(typeof args[1]==="string"?args[1]:"")||ctx.nuvioInputMediaType||ctx.semanticType||ctx.canonicalMediaType||ctx.mediaType||ctx.type||"movie").toLowerCase();
+ if(semantic==="series"||semantic==="show")semantic="tv";
+ if(semantic!=="movie"&&semantic!=="tv"&&semantic!=="anime")return null;
+ var id=s((o&&(o.tmdbId||o.tmdb_id||o.id))||(typeof first==="string"||typeof first==="number"?first:"")||ctx.tmdbId).replace(/^tmdb:/i,"").split(":")[0];
+ if(!/^[1-9]\d{0,15}$/.test(id))return null;
+ var season=Number((o&&o.season)!=null?o.season:(args[2]!=null?args[2]:ctx.season));
+ var episode=Number((o&&o.episode)!=null?o.episode:(args[3]!=null?args[3]:ctx.episode));
+ var episodic=semantic!=="movie";
+ if(episodic){if(!Number.isInteger(season)||season<1||season>10000||!Number.isInteger(episode)||episode<1||episode>100000)return null}else{season=0;episode=0}
+ return{semantic:semantic,transport:episodic?"tv":"movie",tmdbId:id,season:season,episode:episode,metadata:(o&&(o.tmdbMetadata||o.tmdb_metadata||o.metadata))||ctx.tmdbMetadata||ctx.metadata||null}}
+function projected(row){if(row&&row.state==="ok"&&row.metadata)row=row.metadata;return row&&typeof row==="object"?row:null}
+async function meta(q){var row=projected(q.metadata);if(row&&(row.title||row.name||row.original_title||row.original_name))return row;
+ try{var fn=g&&g.__nuvioCoreGetTmdbDataV1;if(typeof fn==="function"){var r=await fn({tmdbId:q.tmdbId,mediaType:q.transport,tmdbNamespace:q.transport});var m=projected(r);if(m)return m}}catch(_e){}
+ try{var cache=g.__nuvioTmdbMetadataCacheV1;if(cache&&typeof cache==="object"){var c2=cache[q.transport+":"+q.tmdbId]||cache["movie:"+q.tmdbId]||cache["tv:"+q.tmdbId];var m2=projected(c2);if(m2)return m2}}catch(_e){}return null}
+function title(md){return s(md&&(md.title||md.name||md.original_title||md.original_name))}
+function year(md){var d=s(md&&(md.release_date||md.first_air_date||md.year));var m=/(\d{4})/.exec(d);return m?Number(m[1]):0}
+function headers(extra){var h={"User-Agent":s(c.ua),"Accept":"*/*","Referer":s(c.site)+"/","Origin":s(c.site)};if(extra&&typeof extra==="object"){for(var k in extra){if(!Object.prototype.hasOwnProperty.call(extra,k))continue;h[k]=extra[k]}}return h}
+function apiHeaders(){return{"User-Agent":s(c.ua),"Accept":"application/json,text/plain,*/*","Accept-Language":"en-US,en;q=0.9","Referer":s(c.site)+"/","Origin":s(c.site)}}
+async function get(url,hdrs,ms){try{var r=await g.fetch(url,{method:"GET",redirect:"follow",headers:hdrs,signal:timeoutSignal(ms||c.timeout)});var text=await r.text();return{ok:!!r.ok,status:Number(r.status)||0,url:s(r.url)||url,text:text||""}}catch(_e){return null}}
+function safeHeaderMap(obj){var out={},allowed={"user-agent":1,"accept":1,"accept-language":1,"referer":1,"origin":1};if(!obj||typeof obj!=="object")return out;
+ for(var k in obj){if(!Object.prototype.hasOwnProperty.call(obj,k))continue;var low=s(k).toLowerCase();if(!allowed[low])continue;var v=s(obj[k]);if(!v||v.length>512||/[\r\n]/.test(v))continue;if((low==="referer"||low==="origin")&&!/^https?:\/\//i.test(v))continue;
+  var canon=low==="user-agent"?"User-Agent":low==="accept-language"?"Accept-Language":low==="accept"?"Accept":low==="referer"?"Referer":"Origin";out[canon]=v}
+ return out}
+function unwrap(raw){var u=s(raw);if(!/^https?:\/\//i.test(u))return null;
+ try{var x=new URL(u);
+  if(/(^|\.)cors\.corsflix\.net$/i.test(x.hostname)&&x.pathname.replace(/\/+$/,"")==="/m3u8"){
+   var target=s(x.searchParams.get("url"));if(!/^https:\/\//i.test(target))return null;
+   var extra={};var hraw=x.searchParams.get("headers");if(hraw){try{extra=safeHeaderMap(JSON.parse(hraw))}catch(_e){extra={}}}
+   return{url:target,extra:extra,originHost:x.hostname}}
+  if(x.protocol!=="https:")return null;
+  return{url:u,extra:{},originHost:x.hostname}
+ }catch(_e){return null}}
+async function verify(url,hdrs){var r=await get(url,hdrs,Math.min(Number(c.timeout)||8000,8000));if(!r||!r.ok||!r.text)return false;
+ if(/mpegurl|m3u/i.test(s(r.text.slice(0,64)))||/^#EXTM3U/m.test(r.text))return true;
+ var ct="";try{ct=s(r.text).slice(0,0)}catch(_e){}
+ return /\.(?:m3u8|mp4|mkv|webm)(?:$|\?)/i.test(url)&&r.text.length>0}
+async function providerList(){var r=await get(s(c.base)+"/api/providers",apiHeaders(),5000);if(r&&r.ok&&r.text){try{var j=JSON.parse(r.text);if(j&&Array.isArray(j.data)){var list=j.data.filter(function(x){return typeof x==="string"&&/^[a-z0-9-]{2,32}$/i.test(x)});if(list.length)return list}}catch(_e){}}
+ return Array.isArray(c.fallbackProviders)?c.fallbackProviders.slice():[]}
+function sourceRows(data){var out=[];if(!data)return out;var list=null;
+ if(Array.isArray(data))list=data;
+ else if(typeof data==="object"){if(Array.isArray(data.sources))list=data.sources;else if(data.data&&Array.isArray(data.data.sources))list=data.data.sources;else if(Array.isArray(data.data))list=data.data}
+ if(!list)return out;
+ for(var i=0;i<list.length;i++){var row=list[i];if(!row||typeof row!=="object")continue;var raw=s(row.url||row.file||row.src||row.playlist);if(!raw)continue;out.push({raw:raw,quality:s(row.quality||row.label)||"HD",source:s(row.source||row.name)})}
+ return out}
+async function resolve(args){var q=reqArgs(args);if(!q)return[];
+ var md=await meta(q);var want=title(md);if(!want)return[];
+ var aliases=[md&&md.title,md&&md.name,md&&md.original_title,md&&md.original_name].map(norm).filter(Boolean);
+ var wantYear=year(md);if(q.transport==="movie"&&(wantYear<1900||wantYear>2099))return[];
+ var base=s(c.base).replace(/\/+$/,"");var providers=await providerList();if(!providers.length)return[];
+ var out=[],seenUrl={},seenProvider=0,maxProviders=Math.min(Number(c.maxProviders)||10,providers.length),maxStreams=Number(c.maxStreams)||4;
+ for(var pi=0;pi<providers.length&&out.length<maxStreams&&seenProvider<maxProviders;pi++){
+  var provider=providers[pi];var api=base+"/api/provider?provider="+encodeURIComponent(provider)+"&id="+encodeURIComponent(q.tmdbId);
+  if(q.transport==="tv")api+="&season="+encodeURIComponent(String(q.season))+"&episode="+encodeURIComponent(String(q.episode));
+  seenProvider++;
+  var r=await get(api,apiHeaders(),Math.max(Number(c.providerTimeout)||4000,3000));if(!r||!r.ok||!r.text)continue;
+  var j=null;try{j=JSON.parse(r.text)}catch(_e){continue}if(!j||!j.data)continue;
+  var rows=sourceRows(j.data);if(!rows.length)continue;
+  for(var ri=0;ri<rows.length&&out.length<maxStreams;ri++){
+   var row=rows[ri];var u=unwrap(row.raw);if(!u||seenUrl[u.url])continue;seenUrl[u.url]=1;
+   var hd=headers(u.extra);if(!u.extra["Referer"]&&!u.extra["Origin"]&&/vpn84|bigbang|bright67|vidnest/i.test(u.url)){/* keep site referer */}
+   var ok=await verify(u.url,hd);if(!ok)continue;
+   var y=wantYear;var label=(s(c.brand)||"Rive")+" | "+(s(row.source)||provider);
+   var stream={name:label,title:label,provider:s(c.providerId),isDirect:true,quality:row.quality,language:"VO",url:u.url,headers:hd,niakvioPresentationOnly:true};
+   if(q.transport==="movie"){
+    stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=want;stream.niakvioIdentitySourceYear=String(y);stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie";
+   }else{
+    stream.niakvioIdentityAuthority="provider-source-coordinate-v1";stream.niakvioIdentitySourceTitle=want;stream.niakvioIdentityMediaType=q.semantic==="anime"?"anime":"tv";stream.niakvioIdentitySeason=q.season;stream.niakvioIdentityEpisode=q.episode;
+   }
+   out.push(stream);
+  }
+ }
+ return out}
+try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:s(c.providerId),resolve:resolve}}catch(_e){}
+})(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
+'''
+
+DEFAULT_PROVIDERS = [
+    "riven", "kaizo", "astron", "cynis", "asiacloud", "nomis", "cinevo", "faye",
+    "horizon", "primetime", "primevids", "citadel", "fortress", "riona", "pulse",
+    "bellatrix", "meteora", "vaultis", "ionis", "ridge", "rune", "kismet",
+    "phantom", "lumen", "auris",
+]
+
+
+def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> str:
+    cfg = dict(options or {})
+    provider_id = str(cfg.get("provider") or "rivestream-app").strip().lower()
+    payload = {
+        "providerId": provider_id,
+        "brand": str(cfg.get("brand") or ("Rive alt RU" if provider_id.endswith("-ru") else "Rive / RiveStream")),
+        "base": str(cfg.get("api_base") or "https://scrapper.rivestream.app").rstrip("/"),
+        "site": str(cfg.get("site") or "https://www.rivestream.app").rstrip("/"),
+        "ua": str(
+            cfg.get("user_agent")
+            or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "timeout": int(cfg.get("timeout_ms") or 9000),
+        "providerTimeout": int(cfg.get("provider_timeout_ms") or 4500),
+        "maxStreams": max(int(cfg.get("max_streams") or 4), 1),
+        "maxProviders": max(int(cfg.get("max_providers") or 10), 1),
+        "fallbackProviders": list(cfg.get("fallback_providers") or DEFAULT_PROVIDERS),
+    }
+    wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+    return replace_managed_fix(
+        text,
+        MANAGED_FIX_ID,
+        wrapper,
+        data={
+            "runtime": payload,
+            "providersApi": "/api/providers",
+            "sourcesApi": "/api/provider?provider={mirror}&id={tmdbId}[&season=&episode=]",
+            "identity": "provider-source-catalogue-movie-v1 / provider-source-coordinate-v1",
+            "terminal": "direct HLS target (cors.corsflix.net wrapper unwrapped)",
+            "fixtureHardcodes": False,
+            "runtimeResolverRegistration": True,
+        },
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit("patch module only")

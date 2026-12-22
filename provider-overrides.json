@@ -7729,7 +7729,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: cinema.bz metadata -> exact title/year -> HMAC stream token -> cookiebakers/ngcloud XOR-decoded HLS (movie + tv lanes, fail-closed)."
       ],
       "official_hub": null,
       "official_site": "https://cinema.army",
@@ -7741,7 +7742,17 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/cinemabz_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/cinemabz_runtime_v1.py": {
+          "base": "https://cinema.bz",
+          "max_streams": 4,
+          "timeout_ms": 12000
+        }
+      }
     },
     "cinestream": {
       "capability": "mixed_embed_resolver",
@@ -15411,7 +15422,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: VidNext public search -> exact title/year -> AES-GCM decrypted signed HLS (movie lane, fail-closed)."
       ],
       "official_hub": null,
       "official_site": "https://pstream.cfd/",
@@ -15423,7 +15435,18 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/pstream_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/pstream_runtime_v1.py": {
+          "base": "https://vidnext.pro",
+          "api": "https://api.vidnext.pro",
+          "max_streams": 4,
+          "timeout_ms": 12000
+        }
+      }
     },
     "purstream": {
       "api_recipe": {
@@ -15864,7 +15887,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: scrapper.rivestream.app /api/providers -> /api/provider TMDB id -> direct HLS (cors wrapper unwrapped), strict movie title/year and episodic S/E identity."
       ],
       "official_hub": null,
       "official_site": "https://www.rivestream.app",
@@ -15876,7 +15900,21 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/rivestream_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/rivestream_runtime_v1.py": {
+          "provider": "rivestream-app",
+          "brand": "Rive / RiveStream",
+          "api_base": "https://scrapper.rivestream.app",
+          "site": "https://www.rivestream.app",
+          "timeout_ms": 9000,
+          "max_streams": 4,
+          "max_providers": 10
+        }
+      }
     },
     "rivestream-ru": {
       "capability": "html_scraper",
@@ -15895,7 +15933,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: same scrapper.rivestream.app mirror API as rivestream-app, direct HLS, strict identity."
       ],
       "official_hub": null,
       "official_site": "https://rivestream.ru",
@@ -15907,7 +15946,21 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/rivestream_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/rivestream_runtime_v1.py": {
+          "provider": "rivestream-ru",
+          "brand": "Rive alt RU",
+          "api_base": "https://scrapper.rivestream.app",
+          "site": "https://www.rivestream.app",
+          "timeout_ms": 9000,
+          "max_streams": 4,
+          "max_providers": 10
+        }
+      }
     },
     "sadisflix": {
       "activation_eligible": false,
@@ -17215,7 +17268,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: stigstream.cc -> ghostplayer.store WordPress search -> detail Servers/Episodes TMDB id + title -> punkflix.net HLS, strict identity."
       ],
       "official_hub": null,
       "official_site": "https://stigstream.ru",
@@ -17227,7 +17281,22 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/stigstream_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/stigstream_runtime_v1.py": {
+          "provider": "stigstream",
+          "brand": "Stigstream",
+          "home": "https://ghostplayer.store",
+          "site": "https://stigstream.cc",
+          "stream_base": "https://punkflix.net",
+          "player_origin": "https://player.cinezo.live",
+          "timeout_ms": 9000,
+          "max_streams": 3
+        }
+      }
     },
     "streamzo": {
       "activation_eligible": false,

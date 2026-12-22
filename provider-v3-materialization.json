@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "sourceSha": "73e01ff76c9313893d17b60bed0aa8c05b3b0ce7",
   "context": "workspace",
-  "generation": "2c61069be97cd228bdd594844f405e89980a77a2cd9d295cf576f10219b4a7ac",
+  "generation": "4a89056a51a867634208df4b6142432aefe593d85d7e119e0d1abcf183e7a6f9",
   "providerCount": 72,
   "activeProviderIdentityCount": 72,
   "expectedProviderCount": 72,
@@ -1953,8 +1953,8 @@
     {
       "provider": "cinemabz",
       "entryAuthority": "global-manifest",
-      "file": "providers/cinemabz--nuvio--6072cb6cae11bd5a.js",
-      "sha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4",
+      "file": "providers/cinemabz-c7373a72a28fce00.js",
+      "sha256": "c7373a72a28fce0026d69417521fd9dd72589353a05654e9088a6b88e05446f9",
       "providerDataSha256": "b8b91a9ed0f297bd8edfd5f120e3a4b2e7d28ffd01edc9dd22fa43f602f9574f",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -1963,6 +1963,7 @@
         "CORE.MEDIA_ENRICHMENT.V1",
         "CORE.MEDIA_TYPE_RESOLUTION.V1",
         "CORE.PROVIDER_BRANDING.V1",
+        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
         "CORE.RUNTIME_COMPAT.V1",
         "CORE.RUNTIME_MEDIA_SAFETY.V4",
@@ -1972,10 +1973,28 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
-        "PROVIDER.CINEMABZ.CONFIG.V1"
+        "PROVIDER.CINEMABZ.CONFIG.V1",
+        "PROVIDER.CINEMABZ.RUNTIME.V1"
       ],
-      "coreCount": 14,
+      "coreCount": 15,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/cinemabz_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.CINEMABZ.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/cinemabz_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.CINEMABZ.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -2005,6 +2024,12 @@
           "path": "scripts/provider_patches/global_runtime_compat_v1.py",
           "phase": "discovery",
           "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         },
         {
           "type": "patch_script",
@@ -2086,16 +2111,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4",
+        "sourceSha256": "c7373a72a28fce0026d69417521fd9dd72589353a05654e9088a6b88e05446f9",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -8134,8 +8159,8 @@
     {
       "provider": "pstream",
       "entryAuthority": "global-manifest",
-      "file": "providers/pstream--nuvio--c296d71204d109ac.js",
-      "sha256": "c296d71204d109ac75beac1699a8ee4c1ff47268e324a68a872b98a4b5f977c3",
+      "file": "providers/pstream-e5500091d7fe0b99.js",
+      "sha256": "e5500091d7fe0b99ca15747a87cb79ea7385c67f2993c77c4ba9184e7eab58bd",
       "providerDataSha256": "a3f93f1ecfcfe828b1aa68f04fd9e7ca76a0701e10afca162120c6a5466780e4",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -8144,6 +8169,7 @@
         "CORE.MEDIA_ENRICHMENT.V1",
         "CORE.MEDIA_TYPE_RESOLUTION.V1",
         "CORE.PROVIDER_BRANDING.V1",
+        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
         "CORE.RUNTIME_COMPAT.V1",
         "CORE.RUNTIME_MEDIA_SAFETY.V4",
@@ -8153,10 +8179,28 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
-        "PROVIDER.PSTREAM.CONFIG.V1"
+        "PROVIDER.PSTREAM.CONFIG.V1",
+        "PROVIDER.PSTREAM.RUNTIME.V1"
       ],
-      "coreCount": 14,
+      "coreCount": 15,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/pstream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.PSTREAM.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/pstream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.PSTREAM.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -8186,6 +8230,12 @@
           "path": "scripts/provider_patches/global_runtime_compat_v1.py",
           "phase": "discovery",
           "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         },
         {
           "type": "patch_script",
@@ -8267,16 +8317,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "c296d71204d109ac75beac1699a8ee4c1ff47268e324a68a872b98a4b5f977c3",
+        "sourceSha256": "e5500091d7fe0b99ca15747a87cb79ea7385c67f2993c77c4ba9184e7eab58bd",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -8726,8 +8776,8 @@
     {
       "provider": "rivestream-app",
       "entryAuthority": "global-manifest",
-      "file": "providers/rivestream-app--nuvio--c099cdb33b1cffb8.js",
-      "sha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512",
+      "file": "providers/rivestream-app-0870d8d7ab69bef8.js",
+      "sha256": "0870d8d7ab69bef81b0014e4ef965c6df6d75b7b6e38eb2bbd6abab18d77c557",
       "providerDataSha256": "4ad85e902922ed782909b94032158df38947f383b39c0305dea410c59227b60f",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -8736,6 +8786,7 @@
         "CORE.MEDIA_ENRICHMENT.V1",
         "CORE.MEDIA_TYPE_RESOLUTION.V1",
         "CORE.PROVIDER_BRANDING.V1",
+        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
         "CORE.RUNTIME_COMPAT.V1",
         "CORE.RUNTIME_MEDIA_SAFETY.V4",
@@ -8745,10 +8796,28 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
+        "PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1",
         "PROVIDER.RIVESTREAM-APP.CONFIG.V1"
       ],
-      "coreCount": 14,
+      "coreCount": 15,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/rivestream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/rivestream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -8778,6 +8847,12 @@
           "path": "scripts/provider_patches/global_runtime_compat_v1.py",
           "phase": "discovery",
           "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         },
         {
           "type": "patch_script",
@@ -8859,23 +8934,23 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512",
+        "sourceSha256": "0870d8d7ab69bef81b0014e4ef965c6df6d75b7b6e38eb2bbd6abab18d77c557",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
       "provider": "rivestream-ru",
       "entryAuthority": "global-manifest",
-      "file": "providers/rivestream-ru--nuvio--702fa6f6a415fec2.js",
-      "sha256": "702fa6f6a415fec280a0c3ab0839a26c65fe69fc9babfa52aab25bffb6dd2fbe",
+      "file": "providers/rivestream-ru-9eadbbd6c07bdde3.js",
+      "sha256": "9eadbbd6c07bdde37fec930645c349181c4a111b3a8bf5fc0a864e3ebb8d6c9a",
       "providerDataSha256": "d3e783337f08486960a491a0d36816ecfd0c95aeaa0e6a082d0313b139847612",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -8884,6 +8959,7 @@
         "CORE.MEDIA_ENRICHMENT.V1",
         "CORE.MEDIA_TYPE_RESOLUTION.V1",
         "CORE.PROVIDER_BRANDING.V1",
+        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
         "CORE.RUNTIME_COMPAT.V1",
         "CORE.RUNTIME_MEDIA_SAFETY.V4",
@@ -8893,10 +8969,28 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
+        "PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1",
         "PROVIDER.RIVESTREAM-RU.CONFIG.V1"
       ],
-      "coreCount": 14,
+      "coreCount": 15,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/rivestream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/rivestream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -8926,6 +9020,12 @@
           "path": "scripts/provider_patches/global_runtime_compat_v1.py",
           "phase": "discovery",
           "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         },
         {
           "type": "patch_script",
@@ -9007,16 +9107,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "702fa6f6a415fec280a0c3ab0839a26c65fe69fc9babfa52aab25bffb6dd2fbe",
+        "sourceSha256": "9eadbbd6c07bdde37fec930645c349181c4a111b3a8bf5fc0a864e3ebb8d6c9a",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
@@ -9498,8 +9598,8 @@
     {
       "provider": "stigstream",
       "entryAuthority": "france-only-catalog",
-      "file": "providers/stigstream--nuvio--954a36ce91fe584e.js",
-      "sha256": "954a36ce91fe584ee60a63a70b9a430a99d029db06342154faadc99f7aae2552",
+      "file": "providers/stigstream-0ffc63ca9fce5f71.js",
+      "sha256": "0ffc63ca9fce5f713bbc55fff8813bb2e7ba4ef0ed48abbe1d559f06a605ec24",
       "providerDataSha256": "66e1f65ea3cbf77f428f18a0bd58d05a5280ea3b58c7ea7123abd2167c930633",
       "baseStrippedGeneratedCore": false,
       "fixIds": [
@@ -9508,6 +9608,7 @@
         "CORE.MEDIA_ENRICHMENT.V1",
         "CORE.MEDIA_TYPE_RESOLUTION.V1",
         "CORE.PROVIDER_BRANDING.V1",
+        "CORE.PROVIDER_RUNTIME_DISPATCH.V1",
         "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
         "CORE.RUNTIME_COMPAT.V1",
         "CORE.RUNTIME_MEDIA_SAFETY.V4",
@@ -9517,10 +9618,28 @@
         "CORE.STREAM_SANITIZER.V6",
         "CORE.STREAM_SCORE.V1",
         "CORE.TELEMETRY.V1",
-        "PROVIDER.STIGSTREAM.CONFIG.V1"
+        "PROVIDER.STIGSTREAM.CONFIG.V1",
+        "PROVIDER.STIGSTREAM.RUNTIME.V1"
       ],
-      "coreCount": 14,
+      "coreCount": 15,
       "applied": [
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/stigstream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.STIGSTREAM.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/stigstream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.STIGSTREAM.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
         {
           "type": "patch_script",
           "path": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
@@ -9550,6 +9669,12 @@
           "path": "scripts/provider_patches/global_runtime_compat_v1.py",
           "phase": "discovery",
           "scope": "global_runtime_compat"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         },
         {
           "type": "patch_script",
@@ -9631,16 +9756,16 @@
         "tool": "raw-bytes",
         "toolVersion": "raw-v1",
         "phase": "provider-byte-stability-v1",
-        "sourceSha256": "954a36ce91fe584ee60a63a70b9a430a99d029db06342154faadc99f7aae2552",
+        "sourceSha256": "0ffc63ca9fce5f713bbc55fff8813bb2e7ba4ef0ed48abbe1d559f06a605ec24",
         "fixedPointVerified": true
       },
       "staticAuthorityReconciledProviders": [],
       "domainSubstitutionReconciledProviders": [],
       "minimizer": {
-        "enabled": true,
-        "savedBytes": 42310,
-        "transformedLines": 7075,
-        "skippedReason": ""
+        "enabled": false,
+        "savedBytes": 0,
+        "transformedLines": 0,
+        "skippedReason": "final-stage-only"
       }
     },
     {
