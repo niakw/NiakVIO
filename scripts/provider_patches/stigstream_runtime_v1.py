@@ -39,7 +39,7 @@ function reqArgs(args){var first=args&&args[0],o=first&&typeof first==="object"&
  var season=Number((o&&o.season)!=null?o.season:(args[2]!=null?args[2]:ctx.season));
  var episode=Number((o&&o.episode)!=null?o.episode:(args[3]!=null?args[3]:ctx.episode));
  var episodic=semantic!=="movie";
- if(episodic){if(!Number.isInteger(season)||season<1||season>10000||!Number.isInteger(episode)||episode<1||episode>100000)return null}else{season=0;episode=0}
+ if(episodic){if(!Number.isInteger(season)||season<0||season>10000||!Number.isInteger(episode)||episode<1||episode>100000)return null}else{season=0;episode=0}
  return{semantic:semantic,transport:episodic?"tv":"movie",tmdbId:id,season:season,episode:episode,metadata:(o&&(o.tmdbMetadata||o.tmdb_metadata||o.metadata))||ctx.tmdbMetadata||ctx.metadata||null}}
 function projected(row){if(row&&row.state==="ok"&&row.metadata)row=row.metadata;return row&&typeof row==="object"?row:null}
 async function meta(q){var row=projected(q.metadata);if(row&&(row.title||row.name||row.original_title||row.original_name))return row;

@@ -144,7 +144,7 @@ WRAPPER = r'''
   }
   async function resolve(args){
     var q=requestArgs(args);if(!/^\d+$/.test(q.id))return [];
-    if(q.type==="tv"&&(!q.season||!q.episode))return [];
+    if(q.type==="tv"&&(q.season<0||!Number.isInteger(q.season)||!Number.isInteger(q.episode)||q.episode<1||q.episode>5000))return [];
     var rows=await Promise.all(c.servers.map(function(server){return one(server,q)})),out=[],seen=Object.create(null);
     for(var i=0;i<rows.length;i++)for(var j=0;j<rows[i].length;j++){var r=rows[i][j];if(!seen[r.url]){seen[r.url]=1;out.push(r)}}
     return out.slice(0,40);

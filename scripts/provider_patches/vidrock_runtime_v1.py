@@ -102,7 +102,7 @@ WRAPPER = r'''
     var best=0,re=/RESOLUTION=\d+x(\d+)/gi,m;while((m=re.exec(text||""))!==null){var h=parseInt(m[1],10)||0;if(h>best)best=h}return best?String(best)+"p":"HD";
   }
   async function resolve(args){
-    var q=requestArgs(args);if(!/^\d+$/.test(q.id))return [];if(q.type==="tv"&&(!q.season||!q.episode))return [];
+    var q=requestArgs(args);if(!/^\d+$/.test(q.id))return [];if(q.type==="tv"&&(q.season<0||!Number.isInteger(q.season)||!Number.isInteger(q.episode)||q.episode<1||q.episode>5000))return [];
     var base=s(c.base).replace(/\/+$/,"");if(!/^https?:\/\//i.test(base))return [];
     var url=base+"/api/"+q.type+"/"+encodeURIComponent(q.id);if(q.type==="tv")url+="/"+q.season+"/"+q.episode;
     var response,data;try{response=await g.fetch(url,{headers:headers(),redirect:"follow"});if(!response||!response.ok)return [];data=await response.json()}catch(_e){return []}

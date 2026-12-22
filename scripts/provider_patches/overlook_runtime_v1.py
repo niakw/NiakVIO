@@ -105,11 +105,47 @@ WRAPPER = r'''
     try{var getter=g&&g.__nuvioCoreGetTmdbDataV1;if(typeof getter==="function"){var res=await getter({tmdbId:q.id,mediaType:q.type,tmdbNamespace:q.type,season:q.season,episode:q.episode});var md2=res&&(res.metadata||res);if(md2&&typeof md2==="object")q.title=s(md2.title||md2.name||md2.original_title||md2.original_name)}}catch(_e){}
   }
   function headers(){return {"User-Agent":c.userAgent,"Origin":c.origin,"Referer":c.referer,"Accept":"application/json,text/plain,*/*","Accept-Language":"en-US,en;q=0.9"}}
-  function qualityFromManifest(text){
+    function qualityFromManifest(text){
     var best=0,re=/RESOLUTION=\d+x(\d+)/gi,m;while((m=re.exec(text||""))!==null){var h=parseInt(m[1],10)||0;if(h>best)best=h}return best?String(best)+"p":"HD";
   }
+  async function verifyHls(url){
+    var probe,text="";try{probe=await g.fetch(url,{headers:headers(),redirect:"follow"});if(!probe||!probe.ok)return"";text=await probe.text()}catch(_e){return""}
+    if(!/^#EXTM3U/m.test(text))return"";
+    var basePlaylist=url,vtext=text,variant="";
+    if(/#EXT-X-STREAM-INF\s*:/i.test(text)){
+      var lines=text.split(/\r?\n/);
+      for(var i=0;i<lines.length;i++){
+        if(!/^#EXT-X-STREAM-INF\s*:/i.test(lines[i]))continue;
+        for(var j=i+1;j<lines.length;j++){var candidate=s(lines[j]);if(!candidate)continue;if(candidate.charAt(0)==="#")continue;variant=candidate;break}
+        if(variant)break;
+      }
+      if(!variant)return"";
+      try{variant=new URL(variant,url).toString()}catch(_e){return""}
+      var vr;try{vr=await g.fetch(variant,{headers:headers(),redirect:"follow"});if(!vr||!vr.ok)return"";vtext=await vr.text()}catch(_e){return""}
+      if(!/^#EXTM3U/m.test(vtext))return"";basePlaylist=variant;
+    }
+    if(!/#EXTINF\s*:/i.test(vtext))return"";
+    var seg="",sl=vtext.split(/\r?\n/);for(var k=0;k<sl.length;k++){var line=s(sl[k]);if(line&&line.charAt(0)!=="#"){seg=line;break}}
+    if(!seg)return"";
+    try{seg=new URL(seg,basePlaylist).toString()}catch(_e){return""}
+    var sr=null,bytes=null,total=0;
+    try{
+      sr=await g.fetch(seg,{headers:Object.assign({},headers(),{Range:"bytes=0-4095"}),redirect:"follow"});if(!sr||!sr.ok)return"";
+      var ct=s(sr.headers&&sr.headers.get?sr.headers.get("content-type"):"").toLowerCase();
+      if(/^(?:image\/|text\/html|application\/json)/i.test(ct))return"";
+      total=Number(sr.headers&&sr.headers.get?sr.headers.get("content-length"):0)||0;
+      var cr=s(sr.headers&&sr.headers.get?sr.headers.get("content-range"):""),cm=/\/(\d+)\s*$/.exec(cr);if(cm)total=Number(cm[1])||total;
+      if(total>0&&total<50000)return"";
+      if(typeof sr.arrayBuffer==="function")bytes=new Uint8Array(await sr.arrayBuffer());
+    }catch(_e){return""}
+    if(!/#EXT-X-KEY\s*:/i.test(vtext)&&bytes&&bytes.length>=16){
+      var b=bytes,ts=b[0]===0x47,f4=b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70,eb=b[0]===0x1a&&b[1]===0x45&&b[2]===0xdf&&b[3]===0xa3,id3=b[0]===0x49&&b[1]===0x44&&b[2]===0x33,adts=b[0]===0xff&&(b[1]&0xf6)===0xf0,ogg=b[0]===0x4f&&b[1]===0x67&&b[2]===0x67&&b[3]===0x53;
+      if(!ts&&!f4&&!eb&&!id3&&!adts&&!ogg)return"";
+    }
+    return qualityFromManifest(text);
+  }
   async function resolve(args){
-    var q=requestArgs(args);if(!/^\d+$/.test(q.id))return [];if(q.type==="tv"&&(!q.season||!q.episode))return [];
+    var q=requestArgs(args);if(!/^\d+$/.test(q.id))return[];if(q.type==="tv"&&(q.season<0||!Number.isInteger(q.season)||q.season>10000||!Number.isInteger(q.episode)||q.episode<1||q.episode>100000))return[];
     await fillTitle(q);
     var base=s(c.base).replace(/\/+$/,"");if(!/^https?:\/\//i.test(base))return [];
     var url=base+"/api/"+q.type+"/"+encodeURIComponent(q.id);if(q.type==="tv")url+="/"+q.season+"/"+q.episode;
@@ -124,17 +160,19 @@ WRAPPER = r'''
       var name=ordered[i],row=data[name];if(Array.isArray(c.excludedServers)&&c.excludedServers.indexOf(name)>=0)continue;if(!row||typeof row!=="object")continue;
       var token=s(row.url);if(!token)continue;
       var media=decryptToken(token);if(!media||seenUrl[media])continue;
-      var probe,text="";try{probe=await g.fetch(media,{headers:headers(),redirect:"follow"});if(!probe||!probe.ok)continue;text=await probe.text()}catch(_e){continue}
-      if(!/^#EXTM3U/m.test(text))continue;
+      var verified=await verifyHls(media);if(!verified)continue;
       seenUrl[media]=1;var label=s(c.brand||"Overlook")+" | "+name+(q.title?" | "+q.title:"");
       out.push({
         name:label,
         title:label,
         url:media,
-        quality:qualityFromManifest(text),
+        quality:verified,
         language:"Original",
         headers:headers(),
-        provider:c.provider||"overlook"
+        provider:c.provider||"overlook",
+        sourceProvider:name,
+        sourceName:name,
+        server:name
       });
       if(out.length>=c.maxStreams)break;
     }
@@ -165,7 +203,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "movieServerOrder": cfg.get("movie_server_order") or ["Atlas", "Orion", "Astra", "Nova", "Lyra", "Elara"],
         "movieExcludedServers": cfg.get("movie_excluded_servers") or ["Luna"],
         "excludedServers": cfg.get("excluded_servers") or ["Luna"],
-        "maxStreams": max(1, min(12, int(cfg.get("max_streams") or 4))),
+        "maxStreams": max(1, min(12, int(cfg.get("max_streams") or 8))),
     }
     wrapper = WRAPPER.replace(
         "CONFIG_PLACEHOLDER",

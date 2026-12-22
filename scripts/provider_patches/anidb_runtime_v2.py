@@ -43,7 +43,7 @@ function reqArgs(args){var first=args&&args[0],obj=first&&typeof first==="object
  var media=s((obj&&(obj.nuvioInputMediaType||obj.semanticType||obj.canonicalMediaType||obj.mediaType||obj.media_type||obj.type))||(typeof args[1]==="string"?args[1]:"")||ctx.nuvioInputMediaType||ctx.semanticType||ctx.canonicalMediaType||ctx.mediaType||ctx.type||"anime").toLowerCase();
  if(media==="series"||media==="show"||media==="tv")media="anime";if(media!=="anime")return null;
  var seasonRaw=obj&&obj.season!=null?obj.season:(args[2]!=null?args[2]:ctx.season);var episodeRaw=obj&&obj.episode!=null?obj.episode:(args[3]!=null?args[3]:ctx.episode);
- var season=Number(seasonRaw),episode=Number(episodeRaw);if(!Number.isInteger(season)||season<1||season>100)season=1;if(!Number.isInteger(episode)||episode<1||episode>5000)return null;
+ var season=Number(seasonRaw),episode=Number(episodeRaw);if(!Number.isInteger(season)||season<0||season>100)season=1;if(!Number.isInteger(episode)||episode<1||episode>5000)return null;
  return{tmdbId:raw,mediaType:"anime",season:season,episode:episode,metadata:(obj&&(obj.tmdbMetadata||obj.tmdb_metadata||obj.metadata))||ctx.tmdbMetadata||null};
 }
 async function metadata(q){var md=q.metadata;if(md&&md.state==="ok"&&md.metadata)md=md.metadata;if(md&&typeof md==="object"&&Object.keys(md).length)return md;try{var fn=g&&g.__nuvioCoreGetTmdbDataV1;if(typeof fn==="function"){var r=await fn({tmdbId:q.tmdbId,mediaType:"tv",tmdbNamespace:"tv",season:q.season,episode:q.episode});if(r&&r.metadata)return r.metadata;if(r&&typeof r==="object"&&!r.state)return r}}catch(_e){}return{}}

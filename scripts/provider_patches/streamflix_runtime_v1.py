@@ -112,7 +112,7 @@ WRAPPER = r'''
   async function resolve(args){
     var q=requestArgs(args);
     if(!/^\d+$/.test(q.id)||!q.title)return [];
-    if(q.type==="tv"&&(!q.season||!q.episode))return [];
+    if(q.type==="tv"&&(q.season<0||!Number.isInteger(q.season)||!Number.isInteger(q.episode)||q.episode<1||q.episode>5000))return [];
     try{
       var pair=await Promise.all([
         json(c.apiBase+"/data.json"),

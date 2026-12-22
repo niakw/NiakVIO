@@ -54,7 +54,7 @@ async function one(server,q){
    return rows(data,server,q);
  }catch(_e){return []}
 }
-async function resolve(a){var q=args(a);if(!/^\d+$/.test(q.id))return [];if(q.type==="tv"&&(!q.season||!q.episode))return [];
+async function resolve(a){var q=args(a);if(!/^\d+$/.test(q.id))return [];if(q.type==="tv"&&(q.season<0||!Number.isInteger(q.season)||!Number.isInteger(q.episode)||q.episode<1||q.episode>5000))return [];
  var all=await Promise.all(c.servers.map(function(x){return one(x,q)})),out=[],seen=Object.create(null);for(var i=0;i<all.length;i++)for(var j=0;j<all[i].length;j++){var r=all[i][j];if(!seen[r.url]){seen[r.url]=1;out.push(r)}}return out.slice(0,40);
 }
 function install(x,k){if(!x||typeof x[k]!=="function"||x[k].__niakvioVidnestRuntimeV1)return false;var w=async function(){return await resolve(arguments)};w.__niakvioVidnestRuntimeV1=true;x[k]=w;return true}

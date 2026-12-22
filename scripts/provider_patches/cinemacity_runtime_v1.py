@@ -105,7 +105,7 @@ WRAPPER = r'''
   }
   function episodeEvidence(html,q,url){
     if(q.type!=="tv")return true;
-    if(!q.season||!q.episode)return false;
+    if(q.season<0||!Number.isInteger(q.season)||!Number.isInteger(q.episode)||q.episode<1)return false;
     var ss=String(q.season),ee=String(q.episode),patterns=[
       new RegExp("s0*"+ss+"\\s*e0*"+ee,"i"),
       new RegExp("season\\s*0*"+ss+"[^\\n]{0,120}episode\\s*0*"+ee,"i"),
@@ -133,7 +133,7 @@ WRAPPER = r'''
   async function resolve(args){
     var q=requestArgs(args);
     if(!q.titles.length||!q.year)return [];
-    if(q.type==="tv"&&(!q.season||!q.episode))return [];
+    if(q.type==="tv"&&(q.season<0||!Number.isInteger(q.season)||!Number.isInteger(q.episode)||q.episode<1||q.episode>5000))return [];
     try{
       var rows=await sitemap(),ranked=rows.map(function(row){return {row:row,score:score(q,row)}})
         .filter(function(x){return x.score>=240}).sort(function(a,b){return b.score-a.score}).slice(0,3);

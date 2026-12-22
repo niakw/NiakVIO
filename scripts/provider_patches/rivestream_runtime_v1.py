@@ -36,7 +36,7 @@ function reqArgs(args){var first=args&&args[0],o=first&&typeof first==="object"&
  var season=Number((o&&o.season)!=null?o.season:(args[2]!=null?args[2]:ctx.season));
  var episode=Number((o&&o.episode)!=null?o.episode:(args[3]!=null?args[3]:ctx.episode));
  var episodic=semantic!=="movie";
- if(episodic){if(!Number.isInteger(season)||season<1||season>10000||!Number.isInteger(episode)||episode<1||episode>100000)return null}else{season=0;episode=0}
+ if(episodic){if(!Number.isInteger(season)||season<0||season>10000||!Number.isInteger(episode)||episode<1||episode>100000)return null}else{season=0;episode=0}
  return{semantic:semantic,transport:episodic?"tv":"movie",tmdbId:id,season:season,episode:episode,metadata:(o&&(o.tmdbMetadata||o.tmdb_metadata||o.metadata))||ctx.tmdbMetadata||ctx.metadata||null}}
 function projected(row){if(row&&row.state==="ok"&&row.metadata)row=row.metadata;return row&&typeof row==="object"?row:null}
 async function meta(q){var row=projected(q.metadata);if(row&&(row.title||row.name||row.original_title||row.original_name))return row;
@@ -77,7 +77,7 @@ async function resolve(args){var q=reqArgs(args);if(!q)return[];
  var aliases=[md&&md.title,md&&md.name,md&&md.original_title,md&&md.original_name].map(norm).filter(Boolean);
  var wantYear=year(md);if(q.transport==="movie"&&(wantYear<1900||wantYear>2099))return[];
  var base=s(c.base).replace(/\/+$/,"");var providers=await providerList();if(!providers.length)return[];
- var out=[],seenUrl={},seenProvider=0,maxProviders=Math.min(Number(c.maxProviders)||10,providers.length),maxStreams=Number(c.maxStreams)||4;
+ var out=[],seenUrl={},seenProvider=0,maxProviders=Math.min(Number(c.maxProviders)||16,providers.length),maxStreams=Number(c.maxStreams)||10;
  for(var pi=0;pi<providers.length&&out.length<maxStreams&&seenProvider<maxProviders;pi++){
   var provider=providers[pi];var api=base+"/api/provider?provider="+encodeURIComponent(provider)+"&id="+encodeURIComponent(q.tmdbId);
   if(q.transport==="tv")api+="&season="+encodeURIComponent(String(q.season))+"&episode="+encodeURIComponent(String(q.episode));
@@ -90,7 +90,7 @@ async function resolve(args){var q=reqArgs(args);if(!q)return[];
    var hd=headers(u.extra);if(!u.extra["Referer"]&&!u.extra["Origin"]&&/vpn84|bigbang|bright67|vidnest/i.test(u.url)){/* keep site referer */}
    var ok=await verify(u.url,hd);if(!ok)continue;
    var y=wantYear;var label=(s(c.brand)||"Rive")+" | "+(s(row.source)||provider);
-   var stream={name:label,title:label,provider:s(c.providerId),isDirect:true,quality:row.quality,language:"VO",url:u.url,headers:hd,niakvioPresentationOnly:true};
+   var stream={name:label,title:label,provider:s(c.providerId),isDirect:true,quality:row.quality,language:"VO",url:u.url,headers:hd,sourceProvider:s(row.source)||provider,sourceName:s(row.source)||provider,server:s(row.source)||provider,niakvioPresentationOnly:true};
    if(q.transport==="movie"){
     stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=want;stream.niakvioIdentitySourceYear=String(y);stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie";
    }else{
@@ -126,8 +126,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         ),
         "timeout": int(cfg.get("timeout_ms") or 9000),
         "providerTimeout": int(cfg.get("provider_timeout_ms") or 4500),
-        "maxStreams": max(int(cfg.get("max_streams") or 4), 1),
-        "maxProviders": max(int(cfg.get("max_providers") or 10), 1),
+        "maxStreams": max(int(cfg.get("max_streams") or 10), 1),
+        "maxProviders": max(int(cfg.get("max_providers") or 16), 1),
         "fallbackProviders": list(cfg.get("fallback_providers") or DEFAULT_PROVIDERS),
     }
     wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))

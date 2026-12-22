@@ -95,7 +95,7 @@ if(r&&r.status===202){if(!(await waitProgress(pu,ph)))return false;await sleep(4
 if(!r){if(canAbort){await req(du,hdr,c.timeout,"GET",600);await sleep(250);continue}return false}
 return false}
 return false}
-async function resolve(args){var q=request(args);if(!q||q.mediaType==="movie")return[];if(q.season<1||q.episode<1||q.season>100||q.episode>5000)return[];
+async function resolve(args){var q=request(args);if(!q||q.mediaType==="movie")return[];if(q.season<0||q.episode<1||q.season>100||q.episode>5000)return[];
 await fillMeta(q);if(!q.aliases.length)return[];
 var rows=await searchRows(q);if(!rows.length)return[];
 var maxStreams=Math.min(Math.max(1,Number(c.maxStreams)||3),3);var maxCandidates=Math.min(Math.max(1,Number(c.maxCandidates)||4),4);

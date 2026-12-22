@@ -48,7 +48,7 @@ function collectM3u8(value,out,depth){if(depth>6||value==null)return;if(typeof v
 if(Array.isArray(value)){for(var j=0;j<value.length;j++)collectM3u8(value[j],out,depth+1);return}
 if(typeof value==="object"){for(var k in value)if(Object.prototype.hasOwnProperty.call(value,k))collectM3u8(value[k],out,depth+1)}}
 async function addCandidate(url,candidates,seen){try{var u=new URL(url,c.playerOrigin).toString();if(!/^https?:\/\//i.test(u)||seen[u])return;seen[u]=1;candidates.push(u)}catch(_e){}}
-async function resolve(args){var q=request(args),out=[];if(!/^\d+$/.test(q.tmdbId||""))return out;if(q.isTv&&(!q.season||!q.episode))return out;await fillTitle(q);
+async function resolve(args){var q=request(args),out=[];if(!/^\d+$/.test(q.tmdbId||""))return out;if(q.isTv&&(q.season<0||!Number.isInteger(q.season)||q.season>100||!Number.isInteger(q.episode)||q.episode<1||q.episode>5000))return out;await fillTitle(q);
 var candidates=[],seen={};
 /* Primary: Punkflix JSON used by Cinezo "Jennifer" source. */
 var punk=q.isTv?(c.punkBase+"/tv/"+encodeURIComponent(q.tmdbId)+"/"+q.season+"/"+q.episode+".json"):(c.punkBase+"/movie/"+encodeURIComponent(q.tmdbId)+".json");
@@ -64,7 +64,7 @@ for(var j=0;j<candidates.length&&out.length<c.maxStreams;j++){var manifestUrl=ca
   var finalUrl=probe.url||manifestUrl,baseKey=finalUrl.split("?")[0];if(seenEq[baseKey])continue;seenEq[baseKey]=1;
   var title=s(q.title),label=s(c.brand||"Neonflix")+(title?" | "+title:"")+" [HLS]";
   var streamHeaders={"User-Agent":c.userAgent,"Referer":c.playerOrigin+"/","Origin":c.playerOrigin};
-  out.push({name:label,title:label,url:finalUrl,quality:quality(probe.text),language:"Original",headers:streamHeaders,provider:"neonflix",isDirect:true})}
+  out.push({name:label,title:label,url:finalUrl,quality:quality(probe.text),language:"Original",headers:streamHeaders,provider:"neonflix",sourceName:"Neonflix",server:"Neonflix",isDirect:true})}
 return out}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"neonflix",resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
@@ -84,7 +84,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             cfg.get("user_agent")
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
         ),
-        "maxStreams": max(1, min(8, int(cfg.get("max_streams") or 3))),
+        "maxStreams": max(1, min(12, int(cfg.get("max_streams") or 8))),
         "timeout": int(cfg.get("timeout_ms") or 9000),
     }
     wrapper = WRAPPER.replace(
