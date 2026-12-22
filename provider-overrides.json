@@ -4704,7 +4704,9 @@
         "/episodes/default?season={season}"
       ],
       "capability": "mixed_embed_resolver",
-      "domain_substitutions": {},
+      "domain_substitutions": {
+        "anikototv.to": "anikototv.bz"
+      },
       "learned_routes": [
         "/api/v2/tmdb?id={tmdbId}&s={season}&e={episode}",
         "/stream/{identityKind}/{identityId}/{episode}/{mode}",
@@ -4745,7 +4747,7 @@
         "2026-09-24 structured route authority aligned to Runtime V2: TMDB mapping -> MegaPlay stream page -> getSources; historical AniKoto search/watch/ajax routes remain candidate/history only and are no longer executable learned_routes."
       ],
       "official_hub": "https://streamingsiteshub.com/",
-      "official_site": "https://anikototv.to/home",
+      "official_site": "https://anikototv.bz/home",
       "provider_lego_options": {
         "scripts/provider_patches/anikototv_runtime_v2.py": {
           "domain": "megaplay.buzz",
@@ -4897,7 +4899,9 @@
         "version": 5
       },
       "route_proof_version": 5,
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {
+        "anikototv.to": "anikototv.bz"
+      }
     },
     "anime-sama": {
       "candidate_api_recipe": {
@@ -4983,7 +4987,8 @@
         "wrongContent": false
       },
       "domain_substitutions": {
-        "animes-sama.fr": "anime-sama.to"
+        "animes-sama.fr": "referia.lol",
+        "anime-sama.to": "referia.lol"
       },
       "identity_input": {
         "mode": "catalog_search",
@@ -5030,7 +5035,7 @@
         "Authoritative semantic contract is anime-only; tv is transport compatibility and movie must never be manufactured for anime-first providers."
       ],
       "official_hub": "https://anime-sama.wiki/",
-      "official_site": "https://anime-sama.to",
+      "official_site": "https://referia.lol/animesama",
       "provider_lego_options": {
         "scripts/provider_patches/anime_sama_runtime_v1.py": {
           "base": "https://anime-sama.tv",
@@ -5191,7 +5196,8 @@
       },
       "route_proof_version": 5,
       "runtime_domain_replacements": {
-        "animes-sama.fr": "anime-sama.to"
+        "animes-sama.fr": "referia.lol",
+        "anime-sama.to": "referia.lol"
       }
     },
     "anime-ultime": {
@@ -8785,7 +8791,9 @@
     },
     "documentary-area": {
       "capability": "html_scraper",
-      "domain_substitutions": {},
+      "domain_substitutions": {
+        "www.documentarymania.com": "www.documentaryarea.com"
+      },
       "learned_routes": [
         "/results.php?search={query}"
       ],
@@ -8799,14 +8807,18 @@
         "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: results/player PHP session -> playback token -> MP4 probe with Referer/Cookie."
       ],
       "official_hub": null,
-      "official_site": "https://www.documentarymania.com",
+      "official_site": "https://www.documentaryarea.com",
       "profiles": [],
       "published_types": [
         "movie"
       ],
-      "replacements": {},
+      "replacements": {
+        "www.documentarymania.com": "www.documentaryarea.com"
+      },
       "route_replacements": {},
-      "runtime_domain_replacements": {},
+      "runtime_domain_replacements": {
+        "www.documentarymania.com": "www.documentaryarea.com"
+      },
       "provider_lego_scripts": [
         "scripts/provider_patches/documentary_area_runtime_v1.py"
       ],
@@ -9462,7 +9474,9 @@
     },
     "flixhq": {
       "capability": "html_scraper",
-      "domain_substitutions": {},
+      "domain_substitutions": {
+        "flixhq.vc": "flixhqz.net"
+      },
       "learned_routes": [
         "/search?keyword={query}"
       ],
@@ -9475,7 +9489,7 @@
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
       "official_hub": null,
-      "official_site": "https://flixhq.vc/",
+      "official_site": "https://flixhqz.net",
       "profiles": [],
       "provider_lego_options": {
         "scripts/provider_patches/flixhq_runtime_v1.py": {
@@ -9494,9 +9508,13 @@
         "movie",
         "tv"
       ],
-      "replacements": {},
+      "replacements": {
+        "flixhq.vc": "flixhqz.net"
+      },
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {
+        "flixhq.vc": "flixhqz.net"
+      }
     },
     "franime": {
       "capability": "mixed_embed_resolver",
@@ -9563,7 +9581,9 @@
     },
     "french-anime": {
       "capability": "mixed_embed_resolver",
-      "domain_substitutions": {},
+      "domain_substitutions": {
+        "french-anime.com": "ww1.french-anime.com"
+      },
       "learned_routes": [
         "/index.php?do=search&subaction=search&story={query}",
         "/?s={query}"
@@ -9577,14 +9597,18 @@
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
       "official_hub": null,
-      "official_site": "https://french-anime.com",
+      "official_site": "https://ww1.french-anime.com",
       "profiles": [],
       "published_types": [
         "anime"
       ],
-      "replacements": {},
+      "replacements": {
+        "french-anime.com": "ww1.french-anime.com"
+      },
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {
+        "french-anime.com": "ww1.french-anime.com"
+      }
     },
     "french-manga": {
       "api_recipe": {
@@ -10776,7 +10800,9 @@
     },
     "hianime": {
       "capability": "mixed_embed_resolver",
-      "domain_substitutions": {},
+      "domain_substitutions": {
+        "hianime.at": "hianime.fm"
+      },
       "learned_routes": [
         "/?s={query}",
         "/search?q={query}"
@@ -10790,7 +10816,7 @@
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
       "official_hub": null,
-      "official_site": "https://hianime.at/",
+      "official_site": "https://hianime.fm",
       "profiles": [],
       "provider_lego_options": {
         "scripts/provider_patches/hianime_runtime_v1.py": {
@@ -10808,9 +10834,13 @@
       "published_types": [
         "anime"
       ],
-      "replacements": {},
+      "replacements": {
+        "hianime.at": "hianime.fm"
+      },
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {
+        "hianime.at": "hianime.fm"
+      }
     },
     "hindmoviez": {
       "candidate_config_reconciliation": {
@@ -12531,11 +12561,12 @@
       ],
       "capability": "direct_media",
       "domain_substitutions": {
-        "movieshunt.casa": "movieshunt.app",
-        "movieshunt.monster": "movieshunt.app",
-        "movieshunt.run": "movieshunt.app",
-        "movieshunt.work": "movieshunt.app",
-        "movieshunt.ws": "movieshunt.app"
+        "movieshunt.casa": "movieshunt.baby",
+        "movieshunt.monster": "movieshunt.baby",
+        "movieshunt.run": "movieshunt.baby",
+        "movieshunt.work": "movieshunt.baby",
+        "movieshunt.ws": "movieshunt.baby",
+        "movieshunt.app": "movieshunt.baby"
       },
       "identity_input": {
         "mode": "catalog_search",
@@ -12584,16 +12615,16 @@
         "2026-09-19 census authority: provider-owned corpus fixtures are tested before generic representatives; Sinners is the primary current MoviesHunt proof fixture."
       ],
       "official_hub": "https://movieshunt.cc",
-      "official_site": "https://movieshunt.app",
+      "official_site": "https://movieshunt.baby",
       "proof_protected_hosts": [
         "movieshunt.run"
       ],
       "proof_search_bases": [
-        "https://movieshunt.app"
+        "https://movieshunt.baby"
       ],
       "provider_lego_options": {
         "scripts/provider_patches/movieshunt_runtime_v1.py": {
-          "base": "https://movieshunt.app",
+          "base": "https://movieshunt.baby",
           "maxStreams": 6
         }
       },
@@ -12741,11 +12772,12 @@
       },
       "route_proof_version": 5,
       "runtime_domain_replacements": {
-        "movieshunt.casa": "movieshunt.app",
-        "movieshunt.monster": "movieshunt.app",
-        "movieshunt.run": "movieshunt.app",
-        "movieshunt.work": "movieshunt.app",
-        "movieshunt.ws": "movieshunt.app"
+        "movieshunt.casa": "movieshunt.baby",
+        "movieshunt.monster": "movieshunt.baby",
+        "movieshunt.run": "movieshunt.baby",
+        "movieshunt.work": "movieshunt.baby",
+        "movieshunt.ws": "movieshunt.baby",
+        "movieshunt.app": "movieshunt.baby"
       },
       "runtime_plan_lkg": {
         "activationAuthority": false,
@@ -13151,7 +13183,9 @@
     },
     "movix-fr": {
       "capability": "mixed_embed_resolver",
-      "domain_substitutions": {},
+      "domain_substitutions": {
+        "movix.zip": "movix.rest"
+      },
       "learned_routes": [
         "/?s={query}"
       ],
@@ -13164,7 +13198,7 @@
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
       "official_hub": null,
-      "official_site": "https://movix.zip/",
+      "official_site": "https://movix.rest",
       "profiles": [],
       "provider_lego_options": {
         "scripts/provider_patches/movix_fr_runtime_v1.py": {
@@ -13183,9 +13217,13 @@
         "tv",
         "anime"
       ],
-      "replacements": {},
+      "replacements": {
+        "movix.zip": "movix.rest"
+      },
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {
+        "movix.zip": "movix.rest"
+      }
     },
     "movy": {
       "activation_eligible": false,
@@ -13315,7 +13353,9 @@
         "/catalogue/{id}/episodes/saison1"
       ],
       "capability": "mixed_embed_resolver",
-      "domain_substitutions": {},
+      "domain_substitutions": {
+        "www.mugiwara-no-streaming.com": "mugiwara-no-streaming.com"
+      },
       "identity_input": {
         "mode": "catalog_search",
         "required_fields": [
@@ -13360,7 +13400,7 @@
         "Authoritative semantic contract is anime-only; tv is transport compatibility and movie must never be manufactured for anime-first providers."
       ],
       "official_hub": "https://streaminganime.fr/site/10/mugiwara-no-streaming",
-      "official_site": "https://www.mugiwara-no-streaming.com",
+      "official_site": "https://mugiwara-no-streaming.com",
       "proof_protected_hosts": [
         "ansembed.net",
         "smoothpre.com"
@@ -13582,7 +13622,9 @@
         "version": 5
       },
       "route_proof_version": 5,
-      "runtime_domain_replacements": {},
+      "runtime_domain_replacements": {
+        "www.mugiwara-no-streaming.com": "mugiwara-no-streaming.com"
+      },
       "search_request_plan": [
         {
           "base": "https://www.mugiwara-no-streaming.com",
@@ -14187,7 +14229,7 @@
         "Legacy papadustream_anime_tv_v1 and native sync-fetch source-shape patches are not executed in v3.",
         "NIAKVIO_RUNTIME_REPAIR_V1: NIAKVIO_RUNTIME_REPAIR_V1: Dean Edwards uqload unpack + maxStreams 4."
       ],
-      "official_hub": "https://papadustream.info/acces/",
+      "official_hub": "https://papadustream.info",
       "official_site": "https://papadustream-v2.watch",
       "proof_detail_bases": [
         "https://papadustream-v2.watch"
@@ -15825,7 +15867,9 @@
     },
     "reanime-to": {
       "capability": "html_scraper",
-      "domain_substitutions": {},
+      "domain_substitutions": {
+        "reanime.to": "reanime.cz"
+      },
       "learned_routes": [
         "/search?q={query}"
       ],
@@ -15838,14 +15882,18 @@
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
       "official_hub": null,
-      "official_site": "https://reanime.to",
+      "official_site": "https://reanime.cz",
       "profiles": [],
       "published_types": [
         "anime"
       ],
-      "replacements": {},
+      "replacements": {
+        "reanime.to": "reanime.cz"
+      },
       "route_replacements": {},
-      "runtime_domain_replacements": {},
+      "runtime_domain_replacements": {
+        "reanime.to": "reanime.cz"
+      },
       "provider_lego_scripts": [
         "scripts/provider_patches/reanime_to_runtime_v1.py"
       ],

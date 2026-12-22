@@ -2051,17 +2051,19 @@
       "manifest_status": "Désactivé",
       "category": "International",
       "hub": "https://movieshunt.cc/",
-      "direct": "https://movieshunt.app/",
+      "direct": "https://movieshunt.baby/",
       "source": "curated_user_registry",
       "schema_notes": "MoviesHunt authority is provider-local. movieshunt.run remains the explicit-current entry authority; current live search redirects may traverse movieshunt.monster, which is an allowed intermediary but must not replace the direct authority without Domain Refresh promotion.",
       "aliases": [
         "movieshunt"
       ],
       "direct_candidates": [
+        "https://movieshunt.baby/",
         "https://movieshunt.app/",
         "https://movieshunt.run/"
       ],
       "allowed_terminal_hosts": [
+        "movieshunt.baby",
         "movieshunt.app",
         "movieshunt.run"
       ],
@@ -2080,12 +2082,22 @@
           "query": "\"MoviesHunt\" \"movieshunt.run\"",
           "priority": 35,
           "purpose": "Fallback verification only."
+        },
+        {
+          "type": "telegram_public",
+          "url": "https://t.me/Movieshunt_com",
+          "priority": 90,
+          "role": "fallback",
+          "resolver": "latest_telegram_domain",
+          "purpose": "Official address fallback discovered from authoritative hub link",
+          "discovery": "authoritative_hub_link",
+          "discovered_from": "https://movieshunt.cc/"
         }
       ],
       "search_confirmation_runs": 2,
       "direct_authority": "explicit_current",
       "direct_authority_source": "domain-refresh-authoritative-source",
-      "direct_authority_observed_at": "2026-11-01",
+      "direct_authority_observed_at": "2026-12-22",
       "blocked_hosts": [
         "movieshunt.ws",
         "movieshunt.work",
@@ -3756,7 +3768,7 @@
       "manifest_status": "Active",
       "category": "VF",
       "hub": null,
-      "direct": "https://movix.free/",
+      "direct": "https://movix.rest/",
       "telegram": null,
       "api": null,
       "source": "provider_onboarding_workflow",
@@ -3765,10 +3777,12 @@
         "movix-fr"
       ],
       "direct_candidates": [
+        "https://movix.rest/",
         "https://movix.free/",
         "https://movix.zip/"
       ],
       "allowed_terminal_hosts": [
+        "movix.rest",
         "movix.free",
         "movix.zip"
       ],
