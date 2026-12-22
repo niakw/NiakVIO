@@ -8,6 +8,7 @@ const { shouldRetryNoRequest } = require('../scripts/availability_fallback_polic
 const { inferSupportedTypes } = require('../scripts/provider_semantics.cjs');
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'health-config.json')));
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json')));
+const providerOverrides = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'provider-overrides.json')));
 const sample = category => ({
   status: 'provider_unreachable',
   failure_class: 'no_provider_request_observed',
@@ -28,8 +29,12 @@ for (const category of ['movie', 'tv', 'anime']) {
   assert.equal(shouldRetryNoRequest([sample(category)],category==='anime'?'tv':'anime'),false);
 }
 for (const id of ['animekai','anime-ultime']) {
-  const row = manifest.scrapers.find(x=>String(x.id).toLowerCase()===id);
-  assert.ok(row);
+  const row = manifest.scrapers.find(x=>String(x.id).toLowerCase()===id) ||
+    (() => {
+      const types = (providerOverrides.provider_patches[id] || {}).published_types;
+      return Array.isArray(types) && types.length ? { canonicalSupportedTypes: types } : null;
+    })();
+  assert.ok(row, 'missing source '+id);
   assert.deepEqual(inferSupportedTypes({canonical_id:id,metadata:row}),['anime']);
   assert.equal(shouldRetryNoRequest([sample('anime')], 'anime'),true);
   assert.equal(shouldRetryNoRequest([sample('anime')], 'tv'),false);

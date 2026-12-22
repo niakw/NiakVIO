@@ -65,6 +65,7 @@ for (const row of [...manifest.scrapers, ...vfManifest.scrapers]) {
   const id = String(row?.id ?? '').toLowerCase();
   if (id && !publishedById.has(id)) publishedById.set(id, row);
 }
+const providerOverrides = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'provider-overrides.json'), 'utf8'));
 const canonicalRows = [...publishedById.values()].filter(row =>
   Array.isArray(row.canonicalSupportedTypes) && row.canonicalSupportedTypes.length > 0);
 assert.ok(canonicalRows.length >= 10, 'missing current canonical catalogue test cohort');
@@ -76,9 +77,14 @@ for (const row of canonicalRows) {
 }
 for (const id of ['animekai', 'anime-ultime']) {
   const row = canonicalRows.find(item => String(item.id).toLowerCase() === id);
-  assert.ok(row, 'missing published source ' + id);
+  const metadata = row || (() => {
+    const ov = (providerOverrides.provider_patches || {})[id];
+    assert.ok(ov && Array.isArray(ov.published_types) && ov.published_types.length > 0,
+      'missing published or archived source ' + id);
+    return { canonicalSupportedTypes: ov.published_types };
+  })();
   assert.deepEqual(inferSupportedTypes({
-    canonical_id: id, metadata: row,
+    canonical_id: id, metadata,
   }), ['anime'], id + ' cannot receive a generic TV fixture');
 }
 

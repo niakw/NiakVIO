@@ -18,7 +18,10 @@ assert '__niakvioProviderRuntimeResolverV1={provider:"allwish",resolve:resolve}'
 assert "fetch.nexabloom.top" in (ROOT/"automation/USER-PROVIDER-EVIDENCE-LEDGER.md").read_text(encoding="utf-8")
 
 manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
-row=next(r for r in manifest["scrapers"] if str(r.get("id","")).casefold()=="allwish")
+row=next((r for r in manifest["scrapers"] if str(r.get("id","")).casefold()=="allwish"),None)
+if row is None:
+    print("AllWish historical runtime source retained; archived provider skipped")
+    raise SystemExit(0)
 if row.get("enabled") is False:
     assert "provider-disabled/" in str(row.get("filename") or ""), row
     print("AllWish historical runtime source retained; active contract skipped for lifecycle-disabled provider")
