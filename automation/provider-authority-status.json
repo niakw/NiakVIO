@@ -19,14 +19,16 @@
     "terminalPlaybackRequiredForActiveCurrentBytes": true,
     "bulkOnboardingPendingGetsTargetedProofWithoutRuntimeAuthority": true
   },
-  "providerCount": 129,
+  "providerCount": 128,
   "projectionScope": "Global+France visible union",
   "repairEligible": [
     "67movies",
+    "aniflix-uno",
     "anikototv",
     "anime-sama",
     "castle",
     "corsflix",
+    "emnexmovies",
     "french-anime",
     "french-manga",
     "frenchstream",
@@ -34,13 +36,17 @@
     "kurage",
     "meowtv",
     "moiflix",
+    "moviebite",
     "movieshunt",
     "mugiwarastream",
     "nakios",
     "neko-sama",
     "papadustream",
     "primewire",
+    "pstream",
     "purstream",
+    "rivestream-app",
+    "rivestream-ru",
     "shuttletv",
     "webflix"
   ],
@@ -52,7 +58,6 @@
     "all-you-can-watch",
     "allwish",
     "anidb",
-    "aniflix-uno",
     "anime-ultime",
     "animejlprovider",
     "animekai",
@@ -62,7 +67,6 @@
     "animesama-co",
     "animesultra",
     "animevostfr",
-    "anisama",
     "arrowtv",
     "asiaflix",
     "bcine",
@@ -82,7 +86,6 @@
     "dotriv",
     "dpstream",
     "dulourd",
-    "emnexmovies",
     "fawesome",
     "fexini",
     "film-a-revoir",
@@ -105,7 +108,6 @@
     "kisskh",
     "kordoz",
     "latestmovies",
-    "moviebite",
     "moviebox",
     "moviesmod",
     "movish",
@@ -119,12 +121,9 @@
     "overlook",
     "persianstremio",
     "playimdb",
-    "pstream",
     "rarefilmm",
     "reanime-to",
     "rivestream",
-    "rivestream-app",
-    "rivestream-ru",
     "sflix",
     "showbox",
     "skstream",
@@ -264,14 +263,16 @@
     },
     {
       "provider": "aniflix-uno",
-      "action": "REDISCOVER_SEARCH",
-      "repairEligible": false,
-      "confidence": "low",
-      "authorityClass": "unproven-direct-candidate",
+      "action": "KEEP_BACKEND",
+      "repairEligible": true,
+      "confidence": "high",
+      "authorityClass": "api-or-backend",
       "failureCount": 0,
+      "backendUrls": [
+        "https://api.aniflix.uno"
+      ],
       "reasons": [
-        "direct_candidate_unproven",
-        "search_supplement_only",
+        "structured_backend_authority",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
         "current_status:HARNESS MISMATCH"
@@ -403,17 +404,6 @@
     },
     {
       "provider": "animevostfr",
-      "action": "KEEP_DISABLED",
-      "repairEligible": false,
-      "confidence": "terminal",
-      "authorityClass": "disabled",
-      "failureCount": 0,
-      "reasons": [
-        "already_disabled"
-      ]
-    },
-    {
-      "provider": "anisama",
       "action": "KEEP_DISABLED",
       "repairEligible": false,
       "confidence": "terminal",
@@ -696,14 +686,16 @@
     },
     {
       "provider": "emnexmovies",
-      "action": "REDISCOVER_SEARCH",
-      "repairEligible": false,
-      "confidence": "low",
-      "authorityClass": "unproven-direct-candidate",
+      "action": "KEEP_BACKEND",
+      "repairEligible": true,
+      "confidence": "high",
+      "authorityClass": "api-or-backend",
       "failureCount": 0,
+      "backendUrls": [
+        "https://api.emnexmovies.cc"
+      ],
       "reasons": [
-        "direct_candidate_unproven",
-        "search_supplement_only",
+        "structured_backend_authority",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
         "current_status:PROVIDER NETWORK BLOCKED"
@@ -911,8 +903,13 @@
       "failureCount": 0,
       "reasons": [
         "direct_candidate_unproven",
-        "search_supplement_only"
-      ]
+        "search_supplement_only",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:FULL OK"
+      ],
+      "productionFreshnessAuthorized": false,
+      "productionProofAuthority": "no-current-byte-production-proof"
     },
     {
       "provider": "fullanime",
@@ -1129,14 +1126,16 @@
     },
     {
       "provider": "moviebite",
-      "action": "REDISCOVER_SEARCH",
-      "repairEligible": false,
-      "confidence": "low",
-      "authorityClass": "unproven-direct-candidate",
+      "action": "KEEP_BACKEND",
+      "repairEligible": true,
+      "confidence": "high",
+      "authorityClass": "api-or-backend",
       "failureCount": 0,
+      "backendUrls": [
+        "https://api.wecollege.net"
+      ],
       "reasons": [
-        "direct_candidate_unproven",
-        "search_supplement_only",
+        "structured_backend_authority",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
         "current_status:NO PROOF"
@@ -1348,8 +1347,13 @@
       "authorityClass": "hub-or-redirect",
       "failureCount": 0,
       "reasons": [
-        "authoritative_route_source"
-      ]
+        "authoritative_route_source",
+        "current_bytes_lack_production_freshness_authority",
+        "production_proof:no-current-byte-production-proof",
+        "current_status:FULL OK"
+      ],
+      "productionFreshnessAuthorized": false,
+      "productionProofAuthority": "no-current-byte-production-proof"
     },
     {
       "provider": "persianstremio",
@@ -1391,14 +1395,16 @@
     },
     {
       "provider": "pstream",
-      "action": "REDISCOVER_SEARCH",
-      "repairEligible": false,
-      "confidence": "low",
-      "authorityClass": "unproven-direct-candidate",
+      "action": "KEEP_BACKEND",
+      "repairEligible": true,
+      "confidence": "high",
+      "authorityClass": "api-or-backend",
       "failureCount": 0,
+      "backendUrls": [
+        "https://api.vidnext.pro"
+      ],
       "reasons": [
-        "direct_candidate_unproven",
-        "search_supplement_only",
+        "structured_backend_authority",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
         "current_status:NO PROOF"
@@ -1467,14 +1473,16 @@
     },
     {
       "provider": "rivestream-app",
-      "action": "REDISCOVER_SEARCH",
-      "repairEligible": false,
-      "confidence": "low",
-      "authorityClass": "unproven-direct-candidate",
+      "action": "KEEP_BACKEND",
+      "repairEligible": true,
+      "confidence": "high",
+      "authorityClass": "api-or-backend",
       "failureCount": 0,
+      "backendUrls": [
+        "https://scrapper.rivestream.app"
+      ],
       "reasons": [
-        "direct_candidate_unproven",
-        "search_supplement_only",
+        "structured_backend_authority",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
         "current_status:NO PROOF"
@@ -1484,14 +1492,16 @@
     },
     {
       "provider": "rivestream-ru",
-      "action": "REDISCOVER_SEARCH",
-      "repairEligible": false,
-      "confidence": "low",
-      "authorityClass": "unproven-direct-candidate",
+      "action": "KEEP_BACKEND",
+      "repairEligible": true,
+      "confidence": "high",
+      "authorityClass": "api-or-backend",
       "failureCount": 0,
+      "backendUrls": [
+        "https://scrapper.rivestream.app"
+      ],
       "reasons": [
-        "direct_candidate_unproven",
-        "search_supplement_only",
+        "structured_backend_authority",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
         "current_status:NO PROOF"

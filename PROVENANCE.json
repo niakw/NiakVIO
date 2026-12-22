@@ -3372,9 +3372,9 @@
     },
     "anidb": {
       "id": "anidb",
-      "published_filename": "providers/anidb--nuvio--b8ac628fb7cef0db.js",
-      "sha256": "b8ac628fb7cef0db813acdd9cef2dbe0d7e9e2723c8dae00c1fd6553fb0d1a99",
-      "patched_sha256": "b8ac628fb7cef0db813acdd9cef2dbe0d7e9e2723c8dae00c1fd6553fb0d1a99",
+      "published_filename": "providers/anidb--nuvio--4d1da8597c0a03c9.js",
+      "sha256": "4d1da8597c0a03c9510db52c51c48e0e714b543127e7a9868254bc9428a66b55",
+      "patched_sha256": "4d1da8597c0a03c9510db52c51c48e0e714b543127e7a9868254bc9428a66b55",
       "upstream_sha256": "60ec5bba1e6d0052b9fa495ddaeec23841a43dcaee18158db5f222e055c0c209",
       "local_patches": [
         {
@@ -3466,6 +3466,18 @@
           "path": "scripts/provider_patches/stream_output_sanitizer_v12.py",
           "phase": "discovery",
           "scope": "global_terminal_stream_sanitizer"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/anidb_runtime_v2.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.ANIDB.RUNTIME.V2"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -3689,10 +3701,10 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "b8ac628fb7cef0db813acdd9cef2dbe0d7e9e2723c8dae00c1fd6553fb0d1a99",
+        "sha256": "4d1da8597c0a03c9510db52c51c48e0e714b543127e7a9868254bc9428a66b55",
         "one_physical_line": true
       },
-      "build_input_sha256": "c7d046f3614606b62e7fe2d97e3ae54f05b340a7b13a27d20c5c9d65c545fcf3",
+      "build_input_sha256": "3ddbee64a536dd1718ae70839e7c37b30dfe6c07e181fde6d5268e059e520706",
       "clean_reconstruction_required": false,
       "clean_reconstruction_marked_at": "2026-08-29T17:52:00+00:00",
       "legacy_base_filename_before_clean_candidate": "provider-bases/anidb--base--a70c328f7be2984c.js",
@@ -3749,12 +3761,12 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42504,
+        "transformed_lines": 7157,
         "skipped_reason": "",
-        "sha256": "b8ac628fb7cef0db813acdd9cef2dbe0d7e9e2723c8dae00c1fd6553fb0d1a99"
+        "sha256": "4d1da8597c0a03c9510db52c51c48e0e714b543127e7a9868254bc9428a66b55"
       },
-      "provider_policy_sha256": "16ab2abec256d8d67bbf7447391092e867183b085a796da1de3de5540d7e52a8",
+      "provider_policy_sha256": "ffb61c2147504ff8802a42fc5f47bebccfa87e579423450db0e7252b6dcac9c7",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false
     },
@@ -4374,7 +4386,7 @@
         "one_physical_line": true
       },
       "build_contract_schema": 4,
-      "build_input_sha256": "e54c98651f3c5f780d032a136faa787d6e75c2ac9a93bb1a06ccf544159e7599",
+      "build_input_sha256": "a53e00962c81a2e2cf11926212490bdd408dad6b46fd3d18c06fcdd172532312",
       "clean_reconstruction_required": false,
       "clean_reconstruction_marked_at": "2026-08-29T17:52:00+00:00",
       "legacy_base_filename_before_clean_candidate": "provider-bases/anikototv--base--aa12a0c6cc5e4328.js",
@@ -5091,7 +5103,7 @@
         "one_physical_line": true
       },
       "build_contract_schema": 4,
-      "build_input_sha256": "8f4b9b5f0ce6e9f52f2c016a3151bec922debc671316f08c19ffaf85d4349fcf",
+      "build_input_sha256": "f9094976fb5e7bf5d75a087a6963c560882a72d521937853a5c9876cffaf1a5b",
       "clean_reconstruction_required": false,
       "clean_reconstruction_marked_at": "2026-08-29T17:52:00+00:00",
       "preserved_reason": "ci_uncertain_kept_last_published_artifact",
@@ -14611,7 +14623,7 @@
         "one_physical_line": true
       },
       "build_contract_schema": 4,
-      "build_input_sha256": "98cb1126b086eadd15ac5646a0858c4ade2ef72db504e89c1c2c9551f59d9579",
+      "build_input_sha256": "e05de845ef8d2fc082ca6c4457a035356ad0697fb5eb4a7eae53421590f75094",
       "clean_reconstruction_required": false,
       "clean_reconstruction_marked_at": "2026-08-29T17:52:00+00:00",
       "legacy_base_filename_before_clean_candidate": "provider-bases/castle--base--9615d54d97f7747a.js",
@@ -24405,7 +24417,7 @@
         "one_physical_line": true
       },
       "build_contract_schema": 4,
-      "build_input_sha256": "790cf0057ecb05715009e0b04eaf5741863c17a984e5e079a37adf4eba6ef57a",
+      "build_input_sha256": "b7968cc20aaf5b7b5c8eab3c0890137d5b289ebf970debbce01e26e55ee90dad",
       "clean_reconstruction_required": false,
       "clean_reconstruction_marked_at": "2026-08-29T17:52:00+00:00",
       "legacy_base_filename_before_clean_candidate": "provider-bases/french-manga--base--b3fa537b4bc20185.js",
@@ -28890,7 +28902,7 @@
         "one_physical_line": true
       },
       "build_contract_schema": 4,
-      "build_input_sha256": "e9f5d62649d9d4d10ddf031d97d0f7c450d2daa0dd8ae96a595bff86c6fc119e",
+      "build_input_sha256": "a3fcaedd9d1e705632a445cab95e20088687693351f093b5968c59ab5d56dcd2",
       "preserved_reason": "ci_uncertain_kept_last_published_artifact",
       "restored_from_activation_lkg": false,
       "preservation_upstream_enabled": true,
@@ -30421,7 +30433,7 @@
         "sha256": "7fc72ffdafde56d5b87cded265defde8dff228d757e150f2e3cef8c56ddb86f0",
         "one_physical_line": true
       },
-      "build_input_sha256": "cb033961e82d680ba1e6731de1684774bf2b547ca7b3b3eb59b051942e34e814",
+      "build_input_sha256": "230aa7b0f8ce9a3ac6917cde0cce9f308e8df4c76c735240194070af7e188e95",
       "clean_reconstruction_required": false,
       "clean_reconstruction_marked_at": "2026-08-29T17:52:00+00:00",
       "legacy_base_filename_before_clean_candidate": "provider-bases/kurage--base--b1999310691a4f89.js",
@@ -34526,7 +34538,7 @@
         "one_physical_line": true
       },
       "build_contract_schema": 4,
-      "build_input_sha256": "1f761d42dd8b9474dcd7307b64c5ff98e1768a2850ed9a4764a79c14ae5934da",
+      "build_input_sha256": "4b1e247718ea0bae137dc032ed0a77e9f1942b41666a6488849197af6dbc1061",
       "clean_reconstruction_required": false,
       "clean_reconstruction_marked_at": "2026-08-29T17:52:00+00:00",
       "preserved_reason": "ci_uncertain_kept_last_published_artifact",
@@ -36976,7 +36988,7 @@
         "one_physical_line": true
       },
       "build_contract_schema": 4,
-      "build_input_sha256": "7f35f2e8d59758cb279157c4263293ffefeda6bf756e915e2757d1c39832baab",
+      "build_input_sha256": "68b2ce6d680225037bfd836c70ab645c4d2b9eea7cb78a373f4d144d97dd4034",
       "preserved_reason": "ci_uncertain_kept_last_published_artifact",
       "restored_from_activation_lkg": false,
       "preservation_upstream_enabled": true,
@@ -37639,9 +37651,9 @@
     },
     "nakios": {
       "id": "nakios",
-      "published_filename": "providers/nakios--nuvio--20c31d3adc193e1e.js",
-      "sha256": "20c31d3adc193e1e7280220678c8f916720dd488329c17afb0aa39fb7ada2c57",
-      "patched_sha256": "20c31d3adc193e1e7280220678c8f916720dd488329c17afb0aa39fb7ada2c57",
+      "published_filename": "providers/nakios--nuvio--8af125d10076d4cb.js",
+      "sha256": "8af125d10076d4cb8bc3bc83c53a207d7c6b0ccdf2e31c4b81334eb345d6b79e",
+      "patched_sha256": "8af125d10076d4cb8bc3bc83c53a207d7c6b0ccdf2e31c4b81334eb345d6b79e",
       "base_filename": "provider-bases/nakios--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -37951,7 +37963,7 @@
         "tool": "raw-bytes",
         "mangle": false,
         "one_physical_line": true,
-        "sha256": "20c31d3adc193e1e7280220678c8f916720dd488329c17afb0aa39fb7ada2c57"
+        "sha256": "8af125d10076d4cb8bc3bc83c53a207d7c6b0ccdf2e31c4b81334eb345d6b79e"
       },
       "build_contract_schema": 4,
       "build_input_sha256": "ceac8346076230f17300f81144f439c799d4ec3a5a254aaa130a5bfccf9c5522",
@@ -38019,10 +38031,10 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 39548,
-        "transformed_lines": 6714,
+        "saved_bytes": 42468,
+        "transformed_lines": 7152,
         "skipped_reason": "",
-        "sha256": "20c31d3adc193e1e7280220678c8f916720dd488329c17afb0aa39fb7ada2c57"
+        "sha256": "8af125d10076d4cb8bc3bc83c53a207d7c6b0ccdf2e31c4b81334eb345d6b79e"
       },
       "provider_policy_sha256": "c160b6c693756e651a3526411693b93cb326f8319cd60adf7344ad276e08aaba",
       "legacy_provider_js_role": "knowledge-only",
@@ -38636,7 +38648,7 @@
         "one_physical_line": true
       },
       "build_contract_schema": 4,
-      "build_input_sha256": "597f53f41189eccb1024ea8d6687aa19174994b4dc348c1822c36e9caae6716c",
+      "build_input_sha256": "e0986d344e860266c83ee7d6f553e7361f94f3aef956b9f7817352d9eb102fac",
       "clean_reconstruction_required": false,
       "clean_reconstruction_marked_at": "2026-08-29T17:52:00+00:00",
       "legacy_base_filename_before_clean_candidate": "provider-bases/neko-sama--base--66b1d00925526207.js",
@@ -39259,9 +39271,9 @@
     },
     "papadustream": {
       "id": "papadustream",
-      "published_filename": "providers/papadustream--nuvio--fe1052493839e673.js",
-      "sha256": "fe1052493839e673627356f5c95eb7aa8e866f2a44cf7aee1fe084f0c25ce83e",
-      "patched_sha256": "fe1052493839e673627356f5c95eb7aa8e866f2a44cf7aee1fe084f0c25ce83e",
+      "published_filename": "providers/papadustream--nuvio--4348eea8d51ebfd7.js",
+      "sha256": "4348eea8d51ebfd7d657ce9f57057f8a29aa4d88d0ee2bdfc983c8035c1c51b3",
+      "patched_sha256": "4348eea8d51ebfd7d657ce9f57057f8a29aa4d88d0ee2bdfc983c8035c1c51b3",
       "upstream_sha256": "19fc281914eeaf7c943ba9a05ad9fa5288307a62e2d30f5599aa2e76c18db8fa",
       "local_patches": [
         {
@@ -40135,10 +40147,10 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "fe1052493839e673627356f5c95eb7aa8e866f2a44cf7aee1fe084f0c25ce83e",
+        "sha256": "4348eea8d51ebfd7d657ce9f57057f8a29aa4d88d0ee2bdfc983c8035c1c51b3",
         "one_physical_line": true
       },
-      "build_input_sha256": "aade1c8b98e8fdb0617ddf1bce26357f604cb64b1bed973459db8bfe59056e64",
+      "build_input_sha256": "f27497cc4a1023c3718dd5c36ec2ae2490f018dcacf829e62e3224f2abcf6f24",
       "clean_reconstruction_required": false,
       "clean_reconstruction_marked_at": "2026-08-29T17:52:00+00:00",
       "legacy_base_filename_before_clean_candidate": "provider-bases/papadustream--base--f24f4c5872c04057.js",
@@ -40169,11 +40181,11 @@
         "terser_allowed": false,
         "one_physical_line": true,
         "saved_bytes": 42517,
-        "transformed_lines": 7186,
+        "transformed_lines": 7187,
         "skipped_reason": "",
-        "sha256": "fe1052493839e673627356f5c95eb7aa8e866f2a44cf7aee1fe084f0c25ce83e"
+        "sha256": "4348eea8d51ebfd7d657ce9f57057f8a29aa4d88d0ee2bdfc983c8035c1c51b3"
       },
-      "provider_policy_sha256": "ae0ae522c4671e668496a56101994ea5dc9b6345a9c9d02f5711c0d96f108e55",
+      "provider_policy_sha256": "655bf6ed5e514499f6c8b6c600133d6bca75bd3e627c7896fc7dd27adca39def",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false
     },
@@ -42634,7 +42646,7 @@
         "one_physical_line": true
       },
       "build_contract_schema": 4,
-      "build_input_sha256": "704a3fbf68a562cb736043f37bd89b69fdaaf51d2c7adcd9de162c7e77356ec8",
+      "build_input_sha256": "3456a86032f72efd7dbe050b22bc901ec25ac8d184a2ce73c067cee1d9961f7f",
       "preserved_reason": "ci_uncertain_kept_last_published_artifact",
       "restored_from_activation_lkg": false,
       "preservation_upstream_enabled": true,
@@ -47941,7 +47953,7 @@
         "one_physical_line": true
       },
       "build_contract_schema": 4,
-      "build_input_sha256": "8d8e2531bb7d27668dff34ec071f723cc5608defe6cb8effbf2ecb267373f0e2",
+      "build_input_sha256": "fd706334ab7a35ad8ebe07a318e6b3c0f634a79e287339a8adfaef06575934b4",
       "clean_reconstruction_required": false,
       "clean_reconstruction_marked_at": "2026-08-29T17:52:00+00:00",
       "preserved_reason": "ci_uncertain_kept_last_published_artifact",
@@ -48771,9 +48783,9 @@
     },
     "vidlink": {
       "id": "vidlink",
-      "published_filename": "providers/vidlink--nuvio--5922ca8773be2592.js",
-      "sha256": "5922ca8773be2592309c9c6baff31b1f80f78c8b85428d766bfebacce3af7cbb",
-      "patched_sha256": "5922ca8773be2592309c9c6baff31b1f80f78c8b85428d766bfebacce3af7cbb",
+      "published_filename": "providers/vidlink--nuvio--fde2fa775e0f1bfe.js",
+      "sha256": "fde2fa775e0f1bfe5fc849d08120c3be06d7fc3c84b98b457e0ecdfdc2a6f6df",
+      "patched_sha256": "fde2fa775e0f1bfe5fc849d08120c3be06d7fc3c84b98b457e0ecdfdc2a6f6df",
       "upstream_sha256": "bedc41b8caf7e7cb371b5b96bb949970278c8a51b83847eaa64f46ca0317c521",
       "local_patches": [
         {
@@ -48865,6 +48877,18 @@
           "path": "scripts/provider_patches/stream_output_sanitizer_v12.py",
           "phase": "discovery",
           "scope": "global_terminal_stream_sanitizer"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/vidlink_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.VIDLINK.RUNTIME.V1"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -49090,10 +49114,10 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "5922ca8773be2592309c9c6baff31b1f80f78c8b85428d766bfebacce3af7cbb",
+        "sha256": "fde2fa775e0f1bfe5fc849d08120c3be06d7fc3c84b98b457e0ecdfdc2a6f6df",
         "one_physical_line": true
       },
-      "build_input_sha256": "c8afb2908fda5c87b1b01292816ad666695bdb04c14d2580137d361801ce3ad8",
+      "build_input_sha256": "4124991a374537613e9c9663e39ed135565ae88014d392413266dbcfb0368086",
       "clean_reconstruction_required": false,
       "clean_reconstruction_marked_at": "2026-08-29T17:52:00+00:00",
       "legacy_base_filename_before_clean_candidate": "provider-bases/vidlink--base--b1b24a19f562bcc0.js",
@@ -49150,12 +49174,12 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42477,
+        "transformed_lines": 7145,
         "skipped_reason": "",
-        "sha256": "5922ca8773be2592309c9c6baff31b1f80f78c8b85428d766bfebacce3af7cbb"
+        "sha256": "fde2fa775e0f1bfe5fc849d08120c3be06d7fc3c84b98b457e0ecdfdc2a6f6df"
       },
-      "provider_policy_sha256": "d7568b4442b08220ceb977abcd6c3a974856435c7f712d8a81ec1f175618690d",
+      "provider_policy_sha256": "d14a6aebf403f1c2a9cfe54618320fa85509188b29c65c2bd5a07bb93a523b29",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false
     },
@@ -58246,9 +58270,9 @@
     },
     "frenchstream": {
       "id": "frenchstream",
-      "published_filename": "providers/frenchstream--nuvio--5aae5b7cff0952ca.js",
-      "sha256": "5aae5b7cff0952ca90bf75f17ac3827aa560a8fe926e5d15a2ffbbe70e71b52f",
-      "patched_sha256": "5aae5b7cff0952ca90bf75f17ac3827aa560a8fe926e5d15a2ffbbe70e71b52f",
+      "published_filename": "providers/frenchstream--nuvio--c4556a2c23efdcda.js",
+      "sha256": "c4556a2c23efdcda2997208eedfbd762c348283a626f52d00b6b1c1029c202b7",
+      "patched_sha256": "c4556a2c23efdcda2997208eedfbd762c348283a626f52d00b6b1c1029c202b7",
       "upstream_sha256": "b91c0d32785411f1c788166d8dcc91a8fd9c17348b20abeac96ead20506044b1",
       "local_patches": [
         {
@@ -58607,7 +58631,7 @@
         "tool": "raw-bytes",
         "mangle": false,
         "one_physical_line": true,
-        "sha256": "5aae5b7cff0952ca90bf75f17ac3827aa560a8fe926e5d15a2ffbbe70e71b52f"
+        "sha256": "c4556a2c23efdcda2997208eedfbd762c348283a626f52d00b6b1c1029c202b7"
       },
       "build_input_sha256": "e1daee5d30ebd840a159bc51dec5b7686614e1b21f0a4425fa6d1a5c745199d4",
       "clean_reconstruction_required": false,
@@ -58666,10 +58690,10 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 54184,
-        "transformed_lines": 8420,
+        "saved_bytes": 42474,
+        "transformed_lines": 7152,
         "skipped_reason": "",
-        "sha256": "5aae5b7cff0952ca90bf75f17ac3827aa560a8fe926e5d15a2ffbbe70e71b52f"
+        "sha256": "c4556a2c23efdcda2997208eedfbd762c348283a626f52d00b6b1c1029c202b7"
       },
       "provider_policy_sha256": "4685a527edabae8d75b08e33c119dd96220421cb3803cdd363141d3295bd662e",
       "legacy_provider_js_role": "knowledge-only",
@@ -62253,9 +62277,9 @@
     },
     "1jour1film0626": {
       "id": "1jour1film0626",
-      "published_filename": "providers/1jour1film0626--nuvio--533b6db9108743d1.js",
-      "sha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a",
-      "patched_sha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a",
+      "published_filename": "providers/1jour1film0626--nuvio--f948376ac5cd3a08.js",
+      "sha256": "f948376ac5cd3a089b6b2678677eb647be2ef623a5e643462148726832677fe1",
+      "patched_sha256": "f948376ac5cd3a089b6b2678677eb647be2ef623a5e643462148726832677fe1",
       "base_filename": "provider-bases/1jour1film0626--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -62405,7 +62429,7 @@
         "tool": "raw-bytes",
         "mangle": false,
         "one_physical_line": true,
-        "sha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a"
+        "sha256": "f948376ac5cd3a089b6b2678677eb647be2ef623a5e643462148726832677fe1"
       },
       "final_minimizer": {
         "schema_version": 3,
@@ -62414,10 +62438,10 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 39548,
-        "transformed_lines": 6714,
+        "saved_bytes": 42580,
+        "transformed_lines": 7227,
         "skipped_reason": "",
-        "sha256": "533b6db9108743d10bb6fb0729c66fa2baaa6a5ff7987b517865208de9337a9a"
+        "sha256": "f948376ac5cd3a089b6b2678677eb647be2ef623a5e643462148726832677fe1"
       },
       "provider_policy_sha256": "691becb5add66735da25059fe6bb9104920fb6c0189d2bcf6d8f77bcaeece056",
       "build_contract_schema": 4,
@@ -62651,9 +62675,9 @@
     },
     "kidraz": {
       "id": "kidraz",
-      "published_filename": "providers/kidraz--nuvio--115343fd8982bddb.js",
-      "sha256": "115343fd8982bddbb46b6e02468772a952be54705e9dc709e0898e140dfaea34",
-      "patched_sha256": "115343fd8982bddbb46b6e02468772a952be54705e9dc709e0898e140dfaea34",
+      "published_filename": "providers/kidraz--nuvio--5ae84cc4b3c9f416.js",
+      "sha256": "5ae84cc4b3c9f41647edb92166ac550cb51e524e1171969a786510ea134a255a",
+      "patched_sha256": "5ae84cc4b3c9f41647edb92166ac550cb51e524e1171969a786510ea134a255a",
       "base_filename": "provider-bases/kidraz--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -62803,7 +62827,7 @@
         "tool": "raw-bytes",
         "mangle": false,
         "one_physical_line": true,
-        "sha256": "115343fd8982bddbb46b6e02468772a952be54705e9dc709e0898e140dfaea34"
+        "sha256": "5ae84cc4b3c9f41647edb92166ac550cb51e524e1171969a786510ea134a255a"
       },
       "final_minimizer": {
         "schema_version": 3,
@@ -62812,10 +62836,10 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 39548,
-        "transformed_lines": 6714,
+        "saved_bytes": 42471,
+        "transformed_lines": 7150,
         "skipped_reason": "",
-        "sha256": "115343fd8982bddbb46b6e02468772a952be54705e9dc709e0898e140dfaea34"
+        "sha256": "5ae84cc4b3c9f41647edb92166ac550cb51e524e1171969a786510ea134a255a"
       },
       "provider_policy_sha256": "bed325b3a06ec19778f655bcf848deab0225076ff28f6a832de83c2a5b4d6463",
       "build_contract_schema": 4,
@@ -63510,7 +63534,7 @@
       },
       "provider_policy_sha256": "f403c355108e4860f770c3c28d4054042593b64d3148f7896b27f470cbf83fcd",
       "build_contract_schema": 4,
-      "build_input_sha256": "4abdc0537e967deeaffc7e118a616373ec0fed17f73d79b135aa5089a675945b",
+      "build_input_sha256": "6eb66166e9dac1bee7db028067df31a31e11ab7754c21c297c5fd5fb09eafc36",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/corsflix--base--3fd8abb9336e6d81.js",
@@ -63519,9 +63543,9 @@
     },
     "emnexmovies": {
       "id": "emnexmovies",
-      "published_filename": "providers/emnexmovies--nuvio--75383a6dcf11b14c.js",
-      "sha256": "75383a6dcf11b14ca385a89c6d76878de39edf18002464ad829ccd2e7390becf",
-      "patched_sha256": "75383a6dcf11b14ca385a89c6d76878de39edf18002464ad829ccd2e7390becf",
+      "published_filename": "providers/emnexmovies--nuvio--3373d55b7bf530ea.js",
+      "sha256": "3373d55b7bf530ea34a5632fe0bab4781e5c50b5402d6f03d456b73be95d58dc",
+      "patched_sha256": "3373d55b7bf530ea34a5632fe0bab4781e5c50b5402d6f03d456b73be95d58dc",
       "base_filename": "provider-bases/emnexmovies--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -63619,6 +63643,29 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/emnexmovies_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.EMNEXMOVIES.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/emnexmovies_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.EMNEXMOVIES.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -63677,7 +63724,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "75383a6dcf11b14ca385a89c6d76878de39edf18002464ad829ccd2e7390becf",
+        "sha256": "3373d55b7bf530ea34a5632fe0bab4781e5c50b5402d6f03d456b73be95d58dc",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -63687,14 +63734,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42467,
+        "transformed_lines": 7166,
         "skipped_reason": "",
-        "sha256": "75383a6dcf11b14ca385a89c6d76878de39edf18002464ad829ccd2e7390becf"
+        "sha256": "3373d55b7bf530ea34a5632fe0bab4781e5c50b5402d6f03d456b73be95d58dc"
       },
-      "provider_policy_sha256": "30ac592b552a45f96e9fa1162ea5338fe8dc0fdb0431e6637692c3b12105b290",
+      "provider_policy_sha256": "e0c8a3bedee927b72a53d0ba26d1d590e0b7ceea2624662870a557bf0409a4df",
       "build_contract_schema": 4,
-      "build_input_sha256": "3f19843ed86255de2d1808066eee7abc7fb85599965216e436947c20f635993c",
+      "build_input_sha256": "675efb5411fc7d1fec47769ea809ad3859ffbdeed25628f58b01f30750294409",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/emnexmovies--base--3fd8abb9336e6d81.js",
@@ -63878,7 +63925,7 @@
       },
       "provider_policy_sha256": "ad8a3c248234209013d5f5bf95bf8a334e80385b63f2519269bdea0938c5491e",
       "build_contract_schema": 4,
-      "build_input_sha256": "d526ca0559bf4326243745d4c84f234b668544b7209ecb640011d5bf45044d1c",
+      "build_input_sha256": "4bde54cc16bab9a3a3ab515241a82aaf19ea145047fbc0b50ce61a0072eb6f21",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/latestmovies--base--3fd8abb9336e6d81.js",
@@ -64275,7 +64322,7 @@
       },
       "provider_policy_sha256": "bff8f3c3ed9ce0ebe844616d717adb92b40fc0af7c72d2766ab3aa5a01b2080e",
       "build_contract_schema": 4,
-      "build_input_sha256": "66fbb373c275fc37b312bbf66113f6bea03bb456489f6cb1497b5cfda58c53e5",
+      "build_input_sha256": "c00c2019aa13b53d95f5f68ed2b6b6c4ee0cdb9d78bb98a8f96fc81bdc2ff64a",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/arrowtv--base--3fd8abb9336e6d81.js",
@@ -64620,7 +64667,7 @@
       },
       "provider_policy_sha256": "5df5c08f2dbe17c2284a0e3aef2dac36df39ec91dd93478935a00a6d54cac307",
       "build_contract_schema": 4,
-      "build_input_sha256": "09983bbd9019c1565e06597b4815ec97929f883cf65885622373f6ed20a2d90f",
+      "build_input_sha256": "faf08d12d13c0367ad920212d3af9f7b7b3314a3329a0666ee92f7536b629b5f",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/neonflix--base--3fd8abb9336e6d81.js",
@@ -64827,7 +64874,7 @@
       },
       "provider_policy_sha256": "24d34e25550292c85531aeb962d9fdea8a6e0b7e8da564dd289101b89b858257",
       "build_contract_schema": 4,
-      "build_input_sha256": "5c314a97e0431ddc0450fa8c8857f788b40136d84eb2c15fb81262d7b7f4aac2",
+      "build_input_sha256": "7887f8ba4d6fb0ba36b3f9b3bf014834e32a1763dd31e5cc4fd20aea187454da",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/boredflix--base--3fd8abb9336e6d81.js",
@@ -64836,9 +64883,9 @@
     },
     "fexini": {
       "id": "fexini",
-      "published_filename": "providers/fexini--nuvio--8f9b165188bb15cb.js",
-      "sha256": "8f9b165188bb15cbc69a583c2f3870605f8e7b07aa5997a42344e9f2b905b73a",
-      "patched_sha256": "8f9b165188bb15cbc69a583c2f3870605f8e7b07aa5997a42344e9f2b905b73a",
+      "published_filename": "providers/fexini--nuvio--aa66fbcac3ec2c15.js",
+      "sha256": "aa66fbcac3ec2c157c7449ab0edf94312408161d2823de15498aa8a68aab3a98",
+      "patched_sha256": "aa66fbcac3ec2c157c7449ab0edf94312408161d2823de15498aa8a68aab3a98",
       "base_filename": "provider-bases/fexini--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -64982,7 +65029,7 @@
         "tool": "raw-bytes",
         "mangle": false,
         "one_physical_line": true,
-        "sha256": "8f9b165188bb15cbc69a583c2f3870605f8e7b07aa5997a42344e9f2b905b73a"
+        "sha256": "aa66fbcac3ec2c157c7449ab0edf94312408161d2823de15498aa8a68aab3a98"
       },
       "final_minimizer": {
         "schema_version": 3,
@@ -64991,10 +65038,10 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 39548,
-        "transformed_lines": 6714,
+        "saved_bytes": 42478,
+        "transformed_lines": 7151,
         "skipped_reason": "",
-        "sha256": "8f9b165188bb15cbc69a583c2f3870605f8e7b07aa5997a42344e9f2b905b73a"
+        "sha256": "aa66fbcac3ec2c157c7449ab0edf94312408161d2823de15498aa8a68aab3a98"
       },
       "provider_policy_sha256": "525cc44499b4720424f582aa1288b58be733e41dd12327a15b8fba937706acc7",
       "build_contract_schema": 4,
@@ -65353,7 +65400,7 @@
       },
       "provider_policy_sha256": "e2bdcbe762182e0eca46e77bd1454bb295f74a87e4bc0114778dc5e87681a3c0",
       "build_contract_schema": 4,
-      "build_input_sha256": "bd68b0de67e307f9c0889f18f6fe9643890c8ac66062fed4df36a7935c61f760",
+      "build_input_sha256": "fe19b388c759425b5ab8151787e52859c0003003631f4ee5e05550508a7be35b",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/shuttletv--base--3fd8abb9336e6d81.js",
@@ -65543,7 +65590,7 @@
       },
       "provider_policy_sha256": "9d029095b8e294f06b678085935fd3506d903d19879e39a43a9e885b6613e270",
       "build_contract_schema": 4,
-      "build_input_sha256": "f2f1bb071502f60b2aeaa379a9a3d65e043363b992cc223c1a6b15a057a188fb",
+      "build_input_sha256": "004167b1158ea1a3bf781caebc147cd1330f6118dd4caed48518166f95c0ea75",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/primewire--base--3fd8abb9336e6d81.js",
@@ -65733,7 +65780,7 @@
       },
       "provider_policy_sha256": "17d9e054eca56d5af8ff7fa1636645179679b9818dde79b8f54b68bd1e243a21",
       "build_contract_schema": 4,
-      "build_input_sha256": "3e520e31ab1b04efd31f0f14baf41fe9d26070688837705bf874cd10bfca7c04",
+      "build_input_sha256": "d027ab1c8e789381c2dcd27fca912bd8046f4041243190bb9b58140e450ea29c",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/67movies--base--3fd8abb9336e6d81.js",
@@ -65742,9 +65789,9 @@
     },
     "watch-cartoon-online": {
       "id": "watch-cartoon-online",
-      "published_filename": "providers/watch-cartoon-online--nuvio--9b9a932982738d67.js",
-      "sha256": "9b9a932982738d670fe56d457fb868fd4628b50bc687aef593e95f2192643f11",
-      "patched_sha256": "9b9a932982738d670fe56d457fb868fd4628b50bc687aef593e95f2192643f11",
+      "published_filename": "providers/watch-cartoon-online--nuvio--8960db0157fef0bd.js",
+      "sha256": "8960db0157fef0bd555cbbb16b5fdb12a55bf49e3496005fdf873142fbe873ff",
+      "patched_sha256": "8960db0157fef0bd555cbbb16b5fdb12a55bf49e3496005fdf873142fbe873ff",
       "base_filename": "provider-bases/watch-cartoon-online--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -65842,6 +65889,29 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/watch_cartoon_online_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.WATCH-CARTOON-ONLINE.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/watch_cartoon_online_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.WATCH-CARTOON-ONLINE.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "maxStreams"
+          ],
+          "renderedConfigRewrites": 0
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -65900,7 +65970,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "9b9a932982738d670fe56d457fb868fd4628b50bc687aef593e95f2192643f11",
+        "sha256": "8960db0157fef0bd555cbbb16b5fdb12a55bf49e3496005fdf873142fbe873ff",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -65910,14 +65980,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42520,
+        "transformed_lines": 7181,
         "skipped_reason": "",
-        "sha256": "9b9a932982738d670fe56d457fb868fd4628b50bc687aef593e95f2192643f11"
+        "sha256": "8960db0157fef0bd555cbbb16b5fdb12a55bf49e3496005fdf873142fbe873ff"
       },
-      "provider_policy_sha256": "b69bcf635a072a5f5e27cbc52b627bf0b2e186bbac8b860bdf2da23e1cf41e24",
+      "provider_policy_sha256": "5592e48d7aeff892284c7c9629c7259a2a90df1a0836f2b155ab01b0d120a8a6",
       "build_contract_schema": 4,
-      "build_input_sha256": "835384b8f108d55267f06fd008e6285d14f5f33a75653ccab4a4599c3fe9e84d",
+      "build_input_sha256": "2dee213084db320b1084ed3795c76946172c455a9616ec8a399799b578c3e80f",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/watch-cartoon-online--base--3fd8abb9336e6d81.js",
@@ -65926,9 +65996,9 @@
     },
     "cinemabz": {
       "id": "cinemabz",
-      "published_filename": "providers/cinemabz--nuvio--6072cb6cae11bd5a.js",
-      "sha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4",
-      "patched_sha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4",
+      "published_filename": "providers/cinemabz--nuvio--8fe863738cb637a6.js",
+      "sha256": "8fe863738cb637a608cf26c53916b443cc718001e5c1d3f882db254ee273e54e",
+      "patched_sha256": "8fe863738cb637a608cf26c53916b443cc718001e5c1d3f882db254ee273e54e",
       "base_filename": "provider-bases/cinemabz--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -66026,6 +66096,29 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/cinemabz_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.CINEMABZ.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/cinemabz_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.CINEMABZ.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -66084,7 +66177,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4",
+        "sha256": "8fe863738cb637a608cf26c53916b443cc718001e5c1d3f882db254ee273e54e",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -66094,14 +66187,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42467,
+        "transformed_lines": 7159,
         "skipped_reason": "",
-        "sha256": "6072cb6cae11bd5adf5c9283213ce1c1807b0eaca843cf1b3f737d2febfa9ca4"
+        "sha256": "8fe863738cb637a608cf26c53916b443cc718001e5c1d3f882db254ee273e54e"
       },
-      "provider_policy_sha256": "61636aea0bee68b09dbde70067d343dd1e0f134b780415d61cf5dbddd53caa9a",
+      "provider_policy_sha256": "38189320a94a75b30dd276fcf3bdd4fd4a6fb75f4e2d6bce87e47be4b3421c33",
       "build_contract_schema": 4,
-      "build_input_sha256": "7fcc71cf1c898d6e8ea44969a2233347173b53e1d96ca21f253b7e58bccb090e",
+      "build_input_sha256": "69888c78ac128c7a80beae5218a0fb9ab3074b10850c2afd628971bc38454ded",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/cinemabz--base--3fd8abb9336e6d81.js",
@@ -66285,7 +66378,7 @@
       },
       "provider_policy_sha256": "fffa5992acd39f6566fa17f538cc191c7cc32972606aa7a3b3b8993d497a72d4",
       "build_contract_schema": 4,
-      "build_input_sha256": "fbb31b01a4444bf5e4abfe129f819dc0834e18b0a83bac5053c65ef7ca14183a",
+      "build_input_sha256": "dc65c003e6126f29ce392a2b318c7984ca9975e35b8b42ba1ca5a6642d7eff20",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/flixer--base--3fd8abb9336e6d81.js",
@@ -66294,9 +66387,9 @@
     },
     "cinegram": {
       "id": "cinegram",
-      "published_filename": "providers/cinegram--nuvio--166f06b99bfb16b4.js",
-      "sha256": "166f06b99bfb16b421428fc05668113d8362f784ad4f49ed01d2059e2ff303db",
-      "patched_sha256": "166f06b99bfb16b421428fc05668113d8362f784ad4f49ed01d2059e2ff303db",
+      "published_filename": "providers/cinegram--nuvio--8ee7f0315929f9fb.js",
+      "sha256": "8ee7f0315929f9fb0508ca77632b3e2128d1117a887568e7e5427c5cf55ec5a4",
+      "patched_sha256": "8ee7f0315929f9fb0508ca77632b3e2128d1117a887568e7e5427c5cf55ec5a4",
       "base_filename": "provider-bases/cinegram--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -66475,7 +66568,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "166f06b99bfb16b421428fc05668113d8362f784ad4f49ed01d2059e2ff303db",
+        "sha256": "8ee7f0315929f9fb0508ca77632b3e2128d1117a887568e7e5427c5cf55ec5a4",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -66486,13 +66579,13 @@
         "terser_allowed": false,
         "one_physical_line": true,
         "saved_bytes": 42473,
-        "transformed_lines": 7149,
+        "transformed_lines": 7152,
         "skipped_reason": "",
-        "sha256": "166f06b99bfb16b421428fc05668113d8362f784ad4f49ed01d2059e2ff303db"
+        "sha256": "8ee7f0315929f9fb0508ca77632b3e2128d1117a887568e7e5427c5cf55ec5a4"
       },
-      "provider_policy_sha256": "d5c6bdf5af9805551e7e2d54af8731422553933861d48f37222bbefa43370bc0",
+      "provider_policy_sha256": "fcacd7ed666461d5749e4e9ab6da80f466b65734a653cf59b0fdfcfce661c427",
       "build_contract_schema": 4,
-      "build_input_sha256": "4102bd305de495b438a6b07f8d17c27df00eb1adbed216280af67ee19a1d613c",
+      "build_input_sha256": "682c8dab5cbac25d1df765fb8c26a4de32df6217ef2b9750735fea5db5dc82fc",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/cinegram--base--3fd8abb9336e6d81.js",
@@ -66501,9 +66594,9 @@
     },
     "movish": {
       "id": "movish",
-      "published_filename": "providers/movish--nuvio--0636c1b2ffb6838f.js",
-      "sha256": "0636c1b2ffb6838feacf319040690b214bf2395a2bedd6194be2f5589461691e",
-      "patched_sha256": "0636c1b2ffb6838feacf319040690b214bf2395a2bedd6194be2f5589461691e",
+      "published_filename": "providers/movish--nuvio--380bfa89e4c5f229.js",
+      "sha256": "380bfa89e4c5f229c94cc3c7dc115da3361dd5d46494a84d57017667f9cdf794",
+      "patched_sha256": "380bfa89e4c5f229c94cc3c7dc115da3361dd5d46494a84d57017667f9cdf794",
       "base_filename": "provider-bases/movish--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -66601,6 +66694,29 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/movish_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.MOVISH.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/movish_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.MOVISH.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "maxStreams"
+          ],
+          "renderedConfigRewrites": 0
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -66659,7 +66775,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "0636c1b2ffb6838feacf319040690b214bf2395a2bedd6194be2f5589461691e",
+        "sha256": "380bfa89e4c5f229c94cc3c7dc115da3361dd5d46494a84d57017667f9cdf794",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -66669,14 +66785,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42478,
+        "transformed_lines": 7142,
         "skipped_reason": "",
-        "sha256": "0636c1b2ffb6838feacf319040690b214bf2395a2bedd6194be2f5589461691e"
+        "sha256": "380bfa89e4c5f229c94cc3c7dc115da3361dd5d46494a84d57017667f9cdf794"
       },
-      "provider_policy_sha256": "a5d653eaeb47a41a95fe31e83d7991c169794f3e68b6b13a45f494a3c223daa1",
+      "provider_policy_sha256": "c5675679f7e6db9f83df5d2975ebffb60346b799f3100fd57a01338c541855bc",
       "build_contract_schema": 4,
-      "build_input_sha256": "7f98efdca5476902fabebc2ea0be95705ddbe6cd9c65e6c5542f8e64c8b66fbd",
+      "build_input_sha256": "7a384dabb08b7526f5a876d8498f59e96858928fac89ca0eaf75766b601e0a1b",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/movish--base--3fd8abb9336e6d81.js",
@@ -66685,9 +66801,9 @@
     },
     "vuflix": {
       "id": "vuflix",
-      "published_filename": "providers/vuflix--nuvio--cc0e5a7379dccda9.js",
-      "sha256": "cc0e5a7379dccda97c58255a01e522232a3bbe062f05ed1f84169b938c1f22ec",
-      "patched_sha256": "cc0e5a7379dccda97c58255a01e522232a3bbe062f05ed1f84169b938c1f22ec",
+      "published_filename": "providers/vuflix--nuvio--4962702bbc7365fc.js",
+      "sha256": "4962702bbc7365fcf2df9046576f66a3b304deb9af71c97c06872056e6e758c8",
+      "patched_sha256": "4962702bbc7365fcf2df9046576f66a3b304deb9af71c97c06872056e6e758c8",
       "base_filename": "provider-bases/vuflix--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -66785,6 +66901,29 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/vuflix_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.VUFLIX.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/vuflix_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.VUFLIX.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -66843,7 +66982,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "cc0e5a7379dccda97c58255a01e522232a3bbe062f05ed1f84169b938c1f22ec",
+        "sha256": "4962702bbc7365fcf2df9046576f66a3b304deb9af71c97c06872056e6e758c8",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -66853,14 +66992,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42469,
+        "transformed_lines": 7170,
         "skipped_reason": "",
-        "sha256": "cc0e5a7379dccda97c58255a01e522232a3bbe062f05ed1f84169b938c1f22ec"
+        "sha256": "4962702bbc7365fcf2df9046576f66a3b304deb9af71c97c06872056e6e758c8"
       },
-      "provider_policy_sha256": "df5ce94771d897eff53904fb8d9ab3d74fb81cc72e3d8e668563aa10f785dad5",
+      "provider_policy_sha256": "a6d06dfed13e46dfda2a31dc421dbc412f6df7947834a58b40cbe994129f82a7",
       "build_contract_schema": 4,
-      "build_input_sha256": "30d5b1d286ce40c221820ff11f6b454dc5cdf0ba448cacf9dfc7a335087f01d6",
+      "build_input_sha256": "19d126aad69521283507a599bcf7e1c245cc0a9174911182eb691e8f803ef017",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/vuflix--base--3fd8abb9336e6d81.js",
@@ -67374,9 +67513,9 @@
     },
     "fawesome": {
       "id": "fawesome",
-      "published_filename": "providers/fawesome--nuvio--02e88072b2e1c46e.js",
-      "sha256": "02e88072b2e1c46e32ec89c4d6df8c13ac4fb5fa97bd75067d438628120c07e6",
-      "patched_sha256": "02e88072b2e1c46e32ec89c4d6df8c13ac4fb5fa97bd75067d438628120c07e6",
+      "published_filename": "providers/fawesome--nuvio--b6ce6ba2a9a86ea2.js",
+      "sha256": "b6ce6ba2a9a86ea23f717c1b3d1455ed50fe4d595a8dd796b2aa52ed681ec3fc",
+      "patched_sha256": "b6ce6ba2a9a86ea23f717c1b3d1455ed50fe4d595a8dd796b2aa52ed681ec3fc",
       "base_filename": "provider-bases/fawesome--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -67520,7 +67659,7 @@
         "tool": "raw-bytes",
         "mangle": false,
         "one_physical_line": true,
-        "sha256": "02e88072b2e1c46e32ec89c4d6df8c13ac4fb5fa97bd75067d438628120c07e6"
+        "sha256": "b6ce6ba2a9a86ea23f717c1b3d1455ed50fe4d595a8dd796b2aa52ed681ec3fc"
       },
       "final_minimizer": {
         "schema_version": 3,
@@ -67529,10 +67668,10 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 39548,
-        "transformed_lines": 6714,
+        "saved_bytes": 42471,
+        "transformed_lines": 7148,
         "skipped_reason": "",
-        "sha256": "02e88072b2e1c46e32ec89c4d6df8c13ac4fb5fa97bd75067d438628120c07e6"
+        "sha256": "b6ce6ba2a9a86ea23f717c1b3d1455ed50fe4d595a8dd796b2aa52ed681ec3fc"
       },
       "provider_policy_sha256": "4b88abdf2614eb439acb47666b498e548ff1594160b9bbd97cc8610643c952f7",
       "build_contract_schema": 4,
@@ -68551,9 +68690,9 @@
     },
     "rivestream-app": {
       "id": "rivestream-app",
-      "published_filename": "providers/rivestream-app--nuvio--c099cdb33b1cffb8.js",
-      "sha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512",
-      "patched_sha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512",
+      "published_filename": "providers/rivestream-app--nuvio--01bf3f55f76c0530.js",
+      "sha256": "01bf3f55f76c0530f0822c62ff4bb6c7bdd800ac094617dafa92346f1b41e12e",
+      "patched_sha256": "01bf3f55f76c0530f0822c62ff4bb6c7bdd800ac094617dafa92346f1b41e12e",
       "base_filename": "provider-bases/rivestream-app--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -68651,6 +68790,29 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/rivestream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/rivestream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -68709,7 +68871,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512",
+        "sha256": "01bf3f55f76c0530f0822c62ff4bb6c7bdd800ac094617dafa92346f1b41e12e",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -68719,14 +68881,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42590,
+        "transformed_lines": 7199,
         "skipped_reason": "",
-        "sha256": "c099cdb33b1cffb8fe1484d8857566d0e48f1ab690e08d388df17fb72b45e512"
+        "sha256": "01bf3f55f76c0530f0822c62ff4bb6c7bdd800ac094617dafa92346f1b41e12e"
       },
-      "provider_policy_sha256": "8608eed4bfa688b9f42889367ee4a6a080d87f165f1f5b6341bb75e004befccd",
+      "provider_policy_sha256": "967dfb42a77bf50358ed01e5663e5f79c78f1d82279ec94dcd6bb54e6cadaf8c",
       "build_contract_schema": 4,
-      "build_input_sha256": "27dd3abd2fbad3447130edfe307c4bdf463a82215ea239149bbd045df745ebfd",
+      "build_input_sha256": "7994cdffcceeac4bca0dd4e177e5f5e5467e0a5320bebea0fa11c4ad1f7d909b",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/rivestream-app--base--3fd8abb9336e6d81.js",
@@ -68933,7 +69095,7 @@
       },
       "provider_policy_sha256": "82d53e434a2a94d4745e135c927b76d7b70e3ceed1372eafcd679164dde9a5ca",
       "build_contract_schema": 4,
-      "build_input_sha256": "982396b1e55935a0afb9c4eb108f7518bb8b82134bce66a7faa70c7f061aaf65",
+      "build_input_sha256": "79b1a7a68917570eafe063cd4c89fb6de14bd6a211d9cc5f6d0fb300b842ab78",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/overlook--base--3fd8abb9336e6d81.js",
@@ -69117,7 +69279,7 @@
       },
       "provider_policy_sha256": "76e5470bde18915af9f17b4a759849d9d9cf44ac0a4fa74d8855167229a96cb5",
       "build_contract_schema": 4,
-      "build_input_sha256": "5e0fde6044938978c6ca171c9a2570405f5fb788ab106d4a9a187e01e18d790d",
+      "build_input_sha256": "94d31d98de85810c5c46857f0e723d3e24241c2116e9d36750b266bb6903d1b5",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/hexa--base--3fd8abb9336e6d81.js",
@@ -69126,9 +69288,9 @@
     },
     "rivestream-ru": {
       "id": "rivestream-ru",
-      "published_filename": "providers/rivestream-ru--nuvio--702fa6f6a415fec2.js",
-      "sha256": "702fa6f6a415fec280a0c3ab0839a26c65fe69fc9babfa52aab25bffb6dd2fbe",
-      "patched_sha256": "702fa6f6a415fec280a0c3ab0839a26c65fe69fc9babfa52aab25bffb6dd2fbe",
+      "published_filename": "providers/rivestream-ru--nuvio--14e97a34d44bd374.js",
+      "sha256": "14e97a34d44bd3741fa5746aebfddcd555ad55f64bf154eaa9b75e3d8e13a94b",
+      "patched_sha256": "14e97a34d44bd3741fa5746aebfddcd555ad55f64bf154eaa9b75e3d8e13a94b",
       "base_filename": "provider-bases/rivestream-ru--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -69226,6 +69388,29 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/rivestream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/rivestream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.GENERIC.RIVESTREAM.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -69284,7 +69469,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "702fa6f6a415fec280a0c3ab0839a26c65fe69fc9babfa52aab25bffb6dd2fbe",
+        "sha256": "14e97a34d44bd3741fa5746aebfddcd555ad55f64bf154eaa9b75e3d8e13a94b",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -69294,14 +69479,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42590,
+        "transformed_lines": 7199,
         "skipped_reason": "",
-        "sha256": "702fa6f6a415fec280a0c3ab0839a26c65fe69fc9babfa52aab25bffb6dd2fbe"
+        "sha256": "14e97a34d44bd3741fa5746aebfddcd555ad55f64bf154eaa9b75e3d8e13a94b"
       },
-      "provider_policy_sha256": "fb6177b5c5a53e023421aef06715b7f21941ce3d031e28d375a30dfef08f0e78",
+      "provider_policy_sha256": "ea05f53289fbd9db9a3f2ad8562575d08bce721a5767d2a26d47966afa227ef8",
       "build_contract_schema": 4,
-      "build_input_sha256": "08b28e48f7a4b722998696350e8f55b67bd07cc3644cdb2f7a840666734fc443",
+      "build_input_sha256": "b32a925bb02cff0d668e8fecc578e139f0b1345a57ca90feffa210bf2e4f6c5c",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/rivestream-ru--base--3fd8abb9336e6d81.js",
@@ -69310,9 +69495,9 @@
     },
     "moviebite": {
       "id": "moviebite",
-      "published_filename": "providers/moviebite--nuvio--be7bb945a44dbe8b.js",
-      "sha256": "be7bb945a44dbe8b79bba07c3450a670d5bf92f61b1381f8faf122bb8c7d1d80",
-      "patched_sha256": "be7bb945a44dbe8b79bba07c3450a670d5bf92f61b1381f8faf122bb8c7d1d80",
+      "published_filename": "providers/moviebite--nuvio--1077075b0109b39a.js",
+      "sha256": "1077075b0109b39a67ee78accab1a83f09131c4644c052dee6471374d645496e",
+      "patched_sha256": "1077075b0109b39a67ee78accab1a83f09131c4644c052dee6471374d645496e",
       "base_filename": "provider-bases/moviebite--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -69410,6 +69595,29 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/moviebite_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.MOVIEBITE.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/moviebite_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.MOVIEBITE.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -69468,7 +69676,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "be7bb945a44dbe8b79bba07c3450a670d5bf92f61b1381f8faf122bb8c7d1d80",
+        "sha256": "1077075b0109b39a67ee78accab1a83f09131c4644c052dee6471374d645496e",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -69478,14 +69686,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42544,
+        "transformed_lines": 7191,
         "skipped_reason": "",
-        "sha256": "be7bb945a44dbe8b79bba07c3450a670d5bf92f61b1381f8faf122bb8c7d1d80"
+        "sha256": "1077075b0109b39a67ee78accab1a83f09131c4644c052dee6471374d645496e"
       },
-      "provider_policy_sha256": "35aaf622848eb4852f48c30822ac60bb9174bb3c0c5ec9b416b6eddaf14defa5",
+      "provider_policy_sha256": "984b27d35baf25cc2d4af7030ec1ed65c9f46eb8b51e682d3acdfb00f0f023a6",
       "build_contract_schema": 4,
-      "build_input_sha256": "b3d027c1b6185049b019ade0c26f6f7d3d2c1815ae6a4316a09983c5d099a268",
+      "build_input_sha256": "a294b22bdb504890448b4e6127a8be13d0b64f450fc76a146ab40183cb9d080c",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/moviebite--base--3fd8abb9336e6d81.js",
@@ -69494,9 +69702,9 @@
     },
     "pstream": {
       "id": "pstream",
-      "published_filename": "providers/pstream--nuvio--c296d71204d109ac.js",
-      "sha256": "c296d71204d109ac75beac1699a8ee4c1ff47268e324a68a872b98a4b5f977c3",
-      "patched_sha256": "c296d71204d109ac75beac1699a8ee4c1ff47268e324a68a872b98a4b5f977c3",
+      "published_filename": "providers/pstream--nuvio--1d17825f087acebe.js",
+      "sha256": "1d17825f087acebec5cdf0289bcdc51af82a15ef142fef793f090fb21c952cbd",
+      "patched_sha256": "1d17825f087acebec5cdf0289bcdc51af82a15ef142fef793f090fb21c952cbd",
       "base_filename": "provider-bases/pstream--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -69594,6 +69802,29 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/pstream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.PSTREAM.RUNTIME.V1"
+        },
+        {
+          "type": "provider_stream_output_cap",
+          "path": "scripts/provider_patches/pstream_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.PSTREAM.RUNTIME.V1",
+          "cap": 40,
+          "optionKeys": [
+            "max_streams"
+          ],
+          "renderedConfigRewrites": 0
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -69652,7 +69883,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "c296d71204d109ac75beac1699a8ee4c1ff47268e324a68a872b98a4b5f977c3",
+        "sha256": "1d17825f087acebec5cdf0289bcdc51af82a15ef142fef793f090fb21c952cbd",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -69662,14 +69893,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42467,
+        "transformed_lines": 7159,
         "skipped_reason": "",
-        "sha256": "c296d71204d109ac75beac1699a8ee4c1ff47268e324a68a872b98a4b5f977c3"
+        "sha256": "1d17825f087acebec5cdf0289bcdc51af82a15ef142fef793f090fb21c952cbd"
       },
-      "provider_policy_sha256": "d74f381c810f2d171ea613ceffd5ab077a080fd188838f76ad4872d33aad4bc7",
+      "provider_policy_sha256": "83d34fef0af1d7097c616c58111782eb1059c90cca1183ce31057f537be279e5",
       "build_contract_schema": 4,
-      "build_input_sha256": "bb27f75519d80a8b24cd9359a666be0f5f152cd668cc3e03a7a040b97557e308",
+      "build_input_sha256": "e044872bf0c55435ce920fb54d8426a8a0db4d45968420644fd9f2d5ae17632e",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/pstream--base--3fd8abb9336e6d81.js",
@@ -69853,7 +70084,7 @@
       },
       "provider_policy_sha256": "4725f15a5df57408499f92ffc00e123d111678792599f3f7f72a35284755b189",
       "build_contract_schema": 4,
-      "build_input_sha256": "3992b6a5f1df235fb70c3e9dde965914a757730db178e3bb8d8d626943a601e2",
+      "build_input_sha256": "13ece6e3ec43a3c4eb89cdddeeb61e798bf478f02c17c5c53dabd1722e6e4c61",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/ihavenotv--base--3fd8abb9336e6d81.js",
@@ -70037,7 +70268,7 @@
       },
       "provider_policy_sha256": "d0ec4d00213f547ad03c6c69e5814612d35c78005674196c579ca1005e1d93ef",
       "build_contract_schema": 4,
-      "build_input_sha256": "f9742ecf032c1137e2a78bdf61b15d472ca3d3157889e1e88162494d86a782dd",
+      "build_input_sha256": "3ae432753c599fcc5d3bb4cf2ad31cac742820d23da0e27bfeef3a4d925cf938",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/reanime-to--base--3fd8abb9336e6d81.js",
@@ -70257,7 +70488,7 @@
       },
       "provider_policy_sha256": "c5aa34404d4f3fa82b59d06757bbca8293406132a2bae862240d8dec21a1cf55",
       "build_contract_schema": 4,
-      "build_input_sha256": "15da0e509a5c9e3a322f57534838da11c59bc4949b6d8f69cc6346ff303ff1d5",
+      "build_input_sha256": "ec270593107b72768eba4931f9100d33e814f839c20cc654ed67c20c200a0228",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/flixhq--base--3fd8abb9336e6d81.js",
@@ -70266,9 +70497,9 @@
     },
     "documentary-area": {
       "id": "documentary-area",
-      "published_filename": "providers/documentary-area--nuvio--226d533cb47b2876.js",
-      "sha256": "226d533cb47b2876a89fb2fed82ed296b676939334311ba48148d8fee3912162",
-      "patched_sha256": "226d533cb47b2876a89fb2fed82ed296b676939334311ba48148d8fee3912162",
+      "published_filename": "providers/documentary-area--nuvio--d5e59e03c4e6e548.js",
+      "sha256": "d5e59e03c4e6e5489a403b49a74ee2b69536da2eb313cac0e226b285c736950d",
+      "patched_sha256": "d5e59e03c4e6e5489a403b49a74ee2b69536da2eb313cac0e226b285c736950d",
       "base_filename": "provider-bases/documentary-area--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -70366,6 +70597,18 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/documentary_area_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.DOCUMENTARY-AREA.RUNTIME.V1"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -70424,7 +70667,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "226d533cb47b2876a89fb2fed82ed296b676939334311ba48148d8fee3912162",
+        "sha256": "d5e59e03c4e6e5489a403b49a74ee2b69536da2eb313cac0e226b285c736950d",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -70434,14 +70677,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42470,
+        "transformed_lines": 7142,
         "skipped_reason": "",
-        "sha256": "226d533cb47b2876a89fb2fed82ed296b676939334311ba48148d8fee3912162"
+        "sha256": "d5e59e03c4e6e5489a403b49a74ee2b69536da2eb313cac0e226b285c736950d"
       },
-      "provider_policy_sha256": "46af2a8e506c76237310830dec3843ca016b51bf92480c222bdd5c70a0270dc3",
+      "provider_policy_sha256": "b2db289ddbdafde29ce0c36b5f1ab75dba6e5e1544d4108ffaffe88ee1164637",
       "build_contract_schema": 4,
-      "build_input_sha256": "08085491f9d2252bfd6dffba865230adfa1790c4c2728c828b73c441e3673021",
+      "build_input_sha256": "32803df35f9e2712053af32a50f355fc70c9e3a13d6fe6b14e87c8adff28565f",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/documentary-area--base--3fd8abb9336e6d81.js",
@@ -70450,9 +70693,9 @@
     },
     "fsharetv": {
       "id": "fsharetv",
-      "published_filename": "providers/fsharetv--nuvio--6caa575269af4e0e.js",
-      "sha256": "6caa575269af4e0ef5e1a74e0ccb36c0ef79a8698d2f91d991e91f4629fa530c",
-      "patched_sha256": "6caa575269af4e0ef5e1a74e0ccb36c0ef79a8698d2f91d991e91f4629fa530c",
+      "published_filename": "providers/fsharetv--nuvio--cd9ad7c148959b5f.js",
+      "sha256": "cd9ad7c148959b5fc1e34c8343d007cb98459df6b070568caaa10a27fa965656",
+      "patched_sha256": "cd9ad7c148959b5fc1e34c8343d007cb98459df6b070568caaa10a27fa965656",
       "base_filename": "provider-bases/fsharetv--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -70644,7 +70887,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "6caa575269af4e0ef5e1a74e0ccb36c0ef79a8698d2f91d991e91f4629fa530c",
+        "sha256": "cd9ad7c148959b5fc1e34c8343d007cb98459df6b070568caaa10a27fa965656",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -70655,13 +70898,13 @@
         "terser_allowed": false,
         "one_physical_line": true,
         "saved_bytes": 42495,
-        "transformed_lines": 7172,
+        "transformed_lines": 7175,
         "skipped_reason": "",
-        "sha256": "6caa575269af4e0ef5e1a74e0ccb36c0ef79a8698d2f91d991e91f4629fa530c"
+        "sha256": "cd9ad7c148959b5fc1e34c8343d007cb98459df6b070568caaa10a27fa965656"
       },
-      "provider_policy_sha256": "7a83d6de96028d75c679397b6d5fcac63f55ab727a79ad7108c2b917b3803e6d",
+      "provider_policy_sha256": "22bb1b50dd1c27e14fd5c0c7f8060c1393683516356ceacb2ae74dd973d418dd",
       "build_contract_schema": 4,
-      "build_input_sha256": "a45df423e1b279ef802eee24622f2f9b168e401c01a502c95bd4330910075de3",
+      "build_input_sha256": "5b3d2a450893eac3b3813c24f621d448ec5b434ec066f61d1d47f6e5c89b2c0f",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/fsharetv--base--3fd8abb9336e6d81.js",
@@ -70670,9 +70913,9 @@
     },
     "aniflix-uno": {
       "id": "aniflix-uno",
-      "published_filename": "providers/aniflix-uno--nuvio--3d276851308f2ea7.js",
-      "sha256": "3d276851308f2ea7f58a51cc4f7d5c511cd491519e8d845ad99ff780e8ac2454",
-      "patched_sha256": "3d276851308f2ea7f58a51cc4f7d5c511cd491519e8d845ad99ff780e8ac2454",
+      "published_filename": "providers/aniflix-uno--nuvio--4fc83c957375b25f.js",
+      "sha256": "4fc83c957375b25f189a59484a93f7e229ac11925f648b02e3645140c9408b81",
+      "patched_sha256": "4fc83c957375b25f189a59484a93f7e229ac11925f648b02e3645140c9408b81",
       "base_filename": "provider-bases/aniflix-uno--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -70770,6 +71013,18 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/aniflix_uno_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.ANIFLIX-UNO.RUNTIME.V1"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -70828,7 +71083,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "3d276851308f2ea7f58a51cc4f7d5c511cd491519e8d845ad99ff780e8ac2454",
+        "sha256": "4fc83c957375b25f189a59484a93f7e229ac11925f648b02e3645140c9408b81",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -70838,14 +71093,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42524,
+        "transformed_lines": 7195,
         "skipped_reason": "",
-        "sha256": "3d276851308f2ea7f58a51cc4f7d5c511cd491519e8d845ad99ff780e8ac2454"
+        "sha256": "4fc83c957375b25f189a59484a93f7e229ac11925f648b02e3645140c9408b81"
       },
-      "provider_policy_sha256": "64f8f3862027930bd4d914c305d745d62962668ec07a77968a2202f4dbc99092",
+      "provider_policy_sha256": "5176244dd6c45143f666d78b71a232dd90fd00f2a1d9f9a2a45105b61d8e4cfd",
       "build_contract_schema": 4,
-      "build_input_sha256": "276f7b8f20d4258e0d9a33d31e90b60f4d5e5e73af95de8611ba4f94de5ec285",
+      "build_input_sha256": "1eac5f6877b9024b48b5634997a63a449f4657de653cdf9a939b30ab2c2c83a7",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/aniflix-uno--base--3fd8abb9336e6d81.js",
@@ -70854,9 +71109,9 @@
     },
     "rarefilmm": {
       "id": "rarefilmm",
-      "published_filename": "providers/rarefilmm--nuvio--0f58e25af28f627f.js",
-      "sha256": "0f58e25af28f627f2a0d71969a7baf923ed806397fecae7dc70dc7bd6b62a869",
-      "patched_sha256": "0f58e25af28f627f2a0d71969a7baf923ed806397fecae7dc70dc7bd6b62a869",
+      "published_filename": "providers/rarefilmm--nuvio--a3d858fe9cf9552c.js",
+      "sha256": "a3d858fe9cf9552cb6e6f26a3503c2eada937accaa70dc9a74a4855e02600e0a",
+      "patched_sha256": "a3d858fe9cf9552cb6e6f26a3503c2eada937accaa70dc9a74a4855e02600e0a",
       "base_filename": "provider-bases/rarefilmm--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -70954,6 +71209,18 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/rarefilmm_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.RAREFILMM.RUNTIME.V1"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -71012,7 +71279,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "0f58e25af28f627f2a0d71969a7baf923ed806397fecae7dc70dc7bd6b62a869",
+        "sha256": "a3d858fe9cf9552cb6e6f26a3503c2eada937accaa70dc9a74a4855e02600e0a",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -71022,14 +71289,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42473,
+        "transformed_lines": 7143,
         "skipped_reason": "",
-        "sha256": "0f58e25af28f627f2a0d71969a7baf923ed806397fecae7dc70dc7bd6b62a869"
+        "sha256": "a3d858fe9cf9552cb6e6f26a3503c2eada937accaa70dc9a74a4855e02600e0a"
       },
-      "provider_policy_sha256": "2f961b13a8f87e53981415736586d49bb647d574857950d3927edb9c0c1ca1b1",
+      "provider_policy_sha256": "6a0b78c89e02bc3355caad780b6bcee32d8c361601065677628a8fab093d75ba",
       "build_contract_schema": 4,
-      "build_input_sha256": "89143998e1517657601483ed5b5767f27f50ffbeb10596b7e88606d91f291716",
+      "build_input_sha256": "569596e0637ba596f20e510ed13801796172551dc3ff6bce6e4f0f837f0a6722",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/rarefilmm--base--3fd8abb9336e6d81.js",
@@ -71038,9 +71305,9 @@
     },
     "stigstream": {
       "id": "stigstream",
-      "published_filename": "providers/stigstream--nuvio--954a36ce91fe584e.js",
-      "sha256": "954a36ce91fe584ee60a63a70b9a430a99d029db06342154faadc99f7aae2552",
-      "patched_sha256": "954a36ce91fe584ee60a63a70b9a430a99d029db06342154faadc99f7aae2552",
+      "published_filename": "providers/stigstream--nuvio--43952b3649604727.js",
+      "sha256": "43952b3649604727e62209f27cde81600f42e4b91bc798eb8d909a75480f0a9f",
+      "patched_sha256": "43952b3649604727e62209f27cde81600f42e4b91bc798eb8d909a75480f0a9f",
       "base_filename": "provider-bases/stigstream--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -71184,7 +71451,7 @@
         "tool": "raw-bytes",
         "mangle": false,
         "one_physical_line": true,
-        "sha256": "954a36ce91fe584ee60a63a70b9a430a99d029db06342154faadc99f7aae2552"
+        "sha256": "43952b3649604727e62209f27cde81600f42e4b91bc798eb8d909a75480f0a9f"
       },
       "final_minimizer": {
         "schema_version": 3,
@@ -71193,10 +71460,10 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 39548,
-        "transformed_lines": 6714,
+        "saved_bytes": 42526,
+        "transformed_lines": 7190,
         "skipped_reason": "",
-        "sha256": "954a36ce91fe584ee60a63a70b9a430a99d029db06342154faadc99f7aae2552"
+        "sha256": "43952b3649604727e62209f27cde81600f42e4b91bc798eb8d909a75480f0a9f"
       },
       "provider_policy_sha256": "c0edafb207dc2ce6ce6e5874186652e5ae6adeb8947ef7f0b2a33a8a4e43f931",
       "build_contract_schema": 4,
@@ -71885,7 +72152,7 @@
       },
       "provider_policy_sha256": "a86e3c38d9718cefc8e91d5b36072f86d1665ec9d81790fe2d647c78afd660ad",
       "build_contract_schema": 4,
-      "build_input_sha256": "526ca2de6ed8505bbf6f5a38f0132e35b243517506a6e40ab5a0622085039b57",
+      "build_input_sha256": "2c009c15072453dbba3e43cce72ddc1f139c7957302bcbaac697e4bd797ad92d",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/watchott--base--3fd8abb9336e6d81.js",
@@ -71894,9 +72161,9 @@
     },
     "animejlprovider": {
       "id": "animejlprovider",
-      "published_filename": "providers/animejlprovider--nuvio--9de1719c8d988ca6.js",
-      "sha256": "9de1719c8d988ca68b1d4dfe95f525d6c8c2d607bb4a7e1eaf9d3ab85ab85b70",
-      "patched_sha256": "9de1719c8d988ca68b1d4dfe95f525d6c8c2d607bb4a7e1eaf9d3ab85ab85b70",
+      "published_filename": "providers/animejlprovider--nuvio--200aa44786893385.js",
+      "sha256": "200aa447868933850ca13c336e00f773d1b39ece916b8011526edaee96249d47",
+      "patched_sha256": "200aa447868933850ca13c336e00f773d1b39ece916b8011526edaee96249d47",
       "base_filename": "provider-bases/animejlprovider--base--3fd8abb9336e6d81.js",
       "base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "base_source": "niakvio-clean-reconstruction-v3",
@@ -71994,6 +72261,18 @@
           "path": "scripts/provider_patches/global_provider_branding_v1.py",
           "phase": "discovery",
           "scope": "global_provider_branding"
+        },
+        {
+          "type": "provider_lego",
+          "path": "scripts/provider_patches/animejlprovider_runtime_v1.py",
+          "phase": "discovery",
+          "scope": "PROVIDER.ANIMEJLPROVIDER.RUNTIME.V1"
+        },
+        {
+          "type": "patch_script",
+          "path": "scripts/provider_patches/global_provider_runtime_dispatch_v1.py",
+          "phase": "discovery",
+          "scope": "global_provider_runtime_dispatch"
         }
       ],
       "source": "niakvio-onboarding",
@@ -72052,7 +72331,7 @@
         "tool": "raw-bytes",
         "tool_version": "raw-v1",
         "mangle": false,
-        "sha256": "9de1719c8d988ca68b1d4dfe95f525d6c8c2d607bb4a7e1eaf9d3ab85ab85b70",
+        "sha256": "200aa447868933850ca13c336e00f773d1b39ece916b8011526edaee96249d47",
         "one_physical_line": true
       },
       "final_minimizer": {
@@ -72062,14 +72341,14 @@
         "production_enabled": true,
         "terser_allowed": false,
         "one_physical_line": true,
-        "saved_bytes": 42310,
-        "transformed_lines": 7075,
+        "saved_bytes": 42531,
+        "transformed_lines": 7194,
         "skipped_reason": "",
-        "sha256": "9de1719c8d988ca68b1d4dfe95f525d6c8c2d607bb4a7e1eaf9d3ab85ab85b70"
+        "sha256": "200aa447868933850ca13c336e00f773d1b39ece916b8011526edaee96249d47"
       },
-      "provider_policy_sha256": "d3d93422852d9b06aa0ebfe02c79f5a8605348b80914d6d1e91002bc4effff74",
+      "provider_policy_sha256": "8f08909c4c2ebfade03474fa46308f68c199b6f85c5b390691b365536104b73f",
       "build_contract_schema": 4,
-      "build_input_sha256": "60d5c135455d6e147e03416ab2168926e24f16403cb588add9996f1268b54266",
+      "build_input_sha256": "6b250f55230d2c3752a8f9e94b8af5c29f2474ace00c66a00e6ac3ff15f8f067",
       "legacy_provider_js_role": "knowledge-only",
       "legacy_provider_js_executed_for_reconstruction": false,
       "published_runtime_base_filename": "provider-bases/animejlprovider--base--3fd8abb9336e6d81.js",
@@ -73686,7 +73965,7 @@
       },
       "provider_policy_sha256": "aedec14974531622a8a86310a15f04bfa61c44d132ac26c5456bb0279d66571e",
       "build_contract_schema": 4,
-      "build_input_sha256": "55d89e73f755dd311f7abdc418e53cfcba40a9765d507a5568e518490c5842da",
+      "build_input_sha256": "0bfd1d6dcba1488f45f560cb9acb50d4445d53abab284e240a47bf683e7590b6",
       "published_runtime_base_filename": "provider-bases/meowtv--base--3fd8abb9336e6d81.js",
       "published_runtime_base_sha256": "3fd8abb9336e6d813bed499acccb94efa9deeff5bc6177ed6cecf9eefae15ac5",
       "published_runtime_base_source": "canonical-providerbase",
@@ -74767,7 +75046,7 @@
   },
   "provider_publication_contract": {
     "schema_version": 4,
-    "sha256": "6387eed94eb01665666eb0e143196217f81b5465023aefaf339248eeef0d3ab4",
+    "sha256": "0b14f91c7b73f39340ea069faa65baa1b15d96543656350904ab5261be3e3082",
     "provider_count": 45,
     "mode": "provider_base_plus_deterministic_core"
   }
