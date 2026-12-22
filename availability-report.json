@@ -1,17 +1,17 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-22T14:56:07.922361+00:00",
+  "generated_at": "2026-12-22T15:08:58.371964+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 72,
   "status_counts": {
-    "healthy": 18,
+    "healthy": 20,
     "reachable": 0,
-    "blocked": 20,
+    "blocked": 18,
     "degraded": 0,
-    "no_streams": 33,
+    "no_streams": 32,
     "provider_unreachable": 0,
     "runtime_error": 0,
-    "unavailable": 1,
+    "unavailable": 2,
     "excluded": 0
   },
   "policy": {
@@ -74,24 +74,28 @@
     },
     {
       "id": "anidb",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "momo.anixx.cloud"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "momo.anixx.cloud": {
-          "last_checked_at": "2026-12-22T09:21:41.416252+00:00",
+          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 507,
+          "latency_ms": 463,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 2,
+          "consecutive_successes": 3,
           "consecutive_blocked": 0
         }
       },
@@ -937,7 +941,7 @@
     },
     {
       "id": "film-a-revoir",
-      "status": "blocked",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -951,7 +955,7 @@
     },
     {
       "id": "flixer",
-      "status": "blocked",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -3154,17 +3158,21 @@
     },
     {
       "id": "papadustream",
-      "status": "no_streams",
+      "status": "healthy",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 0,
-      "hosts": [],
-      "response_categories": [],
+      "consecutive_successes": 1,
+      "hosts": [
+        "strm4.uqload.vc"
+      ],
+      "response_categories": [
+        "playable"
+      ],
       "host_health": {
         "papadustream.club": {
-          "last_checked_at": "2026-12-22T11:55:25.450739+00:00",
+          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3175,7 +3183,7 @@
           "consecutive_blocked": 0
         },
         "papadustream-v2.watch": {
-          "last_checked_at": "2026-12-22T11:55:25.450739+00:00",
+          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3186,7 +3194,7 @@
           "consecutive_blocked": 0
         },
         "www.papadustream.club": {
-          "last_checked_at": "2026-12-22T11:55:25.450739+00:00",
+          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3197,7 +3205,7 @@
           "consecutive_blocked": 0
         },
         "u14.vidzy.org": {
-          "last_checked_at": "2026-12-22T11:55:25.450739+00:00",
+          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3208,7 +3216,7 @@
           "consecutive_blocked": 0
         },
         "strm2.uqload.vc": {
-          "last_checked_at": "2026-12-22T11:55:25.450739+00:00",
+          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3219,7 +3227,7 @@
           "consecutive_blocked": 0
         },
         "strm1.uqload.vc": {
-          "last_checked_at": "2026-12-22T11:55:25.450739+00:00",
+          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3230,7 +3238,7 @@
           "consecutive_blocked": 0
         },
         "strm11.uqload.vc": {
-          "last_checked_at": "2026-12-22T11:55:25.450739+00:00",
+          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3241,7 +3249,7 @@
           "consecutive_blocked": 0
         },
         "strm12.uqload.vc": {
-          "last_checked_at": "2026-12-22T11:55:25.450739+00:00",
+          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
           "last_category": "not_returned",
           "reachable": false,
           "http_status": null,
@@ -3252,14 +3260,25 @@
           "consecutive_blocked": 0
         },
         "strm5.uqload.vc": {
-          "last_checked_at": "2026-12-22T11:55:25.450739+00:00",
+          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
+          "last_category": "not_returned",
+          "reachable": false,
+          "http_status": null,
+          "latency_ms": null,
+          "kind": "hls",
+          "consecutive_hard_failures": 0,
+          "consecutive_successes": 0,
+          "consecutive_blocked": 0
+        },
+        "strm4.uqload.vc": {
+          "last_checked_at": "2026-12-22T15:08:58.371964+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 200,
-          "latency_ms": 407,
+          "latency_ms": 596,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 2,
+          "consecutive_successes": 1,
           "consecutive_blocked": 0
         }
       },
@@ -3750,7 +3769,7 @@
     },
     {
       "id": "youtitou",
-      "status": "no_streams",
+      "status": "unavailable",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
