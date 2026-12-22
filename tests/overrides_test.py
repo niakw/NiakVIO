@@ -84,7 +84,8 @@ def test_domain_overrides() -> None:
     runtime_domains = purstream.get("runtime_domain_replacements") or {}
     assert isinstance(runtime_domains, dict) and runtime_domains
     replacement_hosts = {urlsplit(value if "://" in str(value) else f"https://{value}").hostname for value in runtime_domains.values()}
-    assert "purstream.tech" in replacement_hosts and "api.purstream.ad" in replacement_hosts, replacement_hosts
+    site_host = urlsplit(site).hostname
+    assert site_host in replacement_hosts and "api.purstream.ad" in replacement_hosts, replacement_hosts
     assert "enabled" not in (purstream.get("manifest_overrides") or {})
     assert "purstream" in projection_active_provider_ids()
 

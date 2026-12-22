@@ -181,8 +181,12 @@ def main() -> int:
     history_rows = rows(history, "providers")
 
     selected_provider = str(args.provider or "").strip().casefold()
+    _, _, publication_by_id = transaction.active_publication_documents()
+    active_ids = set(publication_by_id)
     changed: dict[str, list[str]] = {}
     for provider_id, patch in sorted(patches.items()):
+        if provider_id.casefold() not in active_ids and not selected_provider:
+            continue
         if selected_provider and provider_id.casefold() != selected_provider:
             continue
         fields = reconcile_patch(
