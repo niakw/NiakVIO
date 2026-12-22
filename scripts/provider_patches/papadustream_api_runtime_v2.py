@@ -26,7 +26,7 @@ WRAPPER = r'''/* NIAKVIO_PAPADUSTREAM_API_RUNTIME_V2 */
 /* NIAKVIO_PROVIDER_RUNTIME_RESOLVER_V1 */
 ;(function(g,c){"use strict";
 function s(v){return String(v==null?"":v).trim()}
-function dec(v){return s(v).replace(/&quot;/g,'"').replace(/&#0?39;|&#x27;/g,"'").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/\\\//g,"/").replace(/\\u002[fF]/g,"/").replace(/\\u0026/g,"&").replace(/\\u003[dD]/g,"=")}
+function dec(v){return s(v).replace(/&quot;/g,'"').replace(/&#0?39;|&#x27;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").replace(/\\\//g,"/").replace(/\\u002[fF]/g,"/").replace(/\\u0026/g,"&").replace(/\\u003[dD]/g,"=")}
 function coord(v,d){var n=Number(v);return Number.isInteger(n)&&n>=0?n:d}
 function request(args){var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g.__nuvioMediaContext||{}}catch(_e){}
 var raw=s((obj&&(obj.nuvioInputMediaType||obj.mediaType||obj.canonicalMediaType||obj.semanticType||obj.type))||args[1]||ctx.canonicalMediaType||ctx.mediaType||"").toLowerCase();

@@ -21,7 +21,7 @@ WRAPPER = r'''/* NIAKVIO_NAKIOS_SEARCH_RUNTIME_V2 */
 ;(function(g,c){"use strict";
 function s(v){return String(v==null?"":v).trim()}
 function slug(v){return s(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
-function dec(v){return s(v).replace(/&quot;/g,'"').replace(/&#0?39;|&#x27;/g,"'").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/\\\//g,"/").replace(/\\u002[fF]/g,"/").replace(/\\u0026/g,"&").replace(/\\u003[dD]/g,"=")}
+function dec(v){return s(v).replace(/&quot;/g,'"').replace(/&#0?39;|&#x27;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").replace(/\\\//g,"/").replace(/\\u002[fF]/g,"/").replace(/\\u0026/g,"&").replace(/\\u003[dD]/g,"=")}
 function request(args){var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g.__nuvioMediaContext||{}}catch(_e){}
 var raw=s((obj&&(obj.canonicalMediaType||obj.semanticType||obj.mediaType||obj.type))||args[1]||ctx.canonicalMediaType||ctx.mediaType||"").toLowerCase();if(raw==="series"||raw==="anime")raw="tv";if(raw!=="movie"&&raw!=="tv")return null;
 var meta=(obj&&(obj.tmdbMetadata||obj.metadata))||ctx.tmdbMetadata||{};

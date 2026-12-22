@@ -19,6 +19,7 @@ WRAPPER = r'''
 /* NIAKVIO_PROVIDER_RUNTIME_RESOLVER_V1 */
 ;(function(g,c){"use strict";
 function s(v){return String(v==null?"":v).trim()}
+function stripHtml(v){var src=String(v==null?"":v),out="",tag=false;for(var i=0;i<src.length;i++){var c=src.charAt(i);if(tag){if(c===">")tag=false;continue}if(c==="<"){tag=true;continue}out+=c}return out}
 function seasonCoord(v){if(v==null||s(v)==="")return 1;var n=Number(v);return Number.isInteger(n)&&n>=0?n:1}
 function episodeCoord(v){if(v==null||s(v)==="")return 1;var n=Number(v);return Number.isInteger(n)&&n>=1?n:1}
 function norm(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/&amp;/g," and ").replace(/[^a-z0-9]+/g," ").trim()}
@@ -37,7 +38,7 @@ async function post(url,body){try{var h=headers(c.base+"/");h["Content-Type"]="a
 var entry="";
 function entryFromHtml(html){var re=/<a\b[^>]*>/gi,m;while((m=re.exec(html||""))!==null){var tag=m[0];if(/aria-label=['"]Entrer sur zagziv['"]/i.test(tag)){var h=/href=['"]([^'"]+)['"]/i.exec(tag);if(h)return h[1].replace(/^\/+|\/+$/g,"")}}return""}
 async function getEntry(){if(entry)return entry;var r=await get(c.base+"/");if(r.ok){entry=entryFromHtml(r.text)}if(!entry){var m=/href=['"]([0-9a-f]{6,12})['"]/i.exec(r.text||"");if(m)entry=m[1]}return entry||s(c.entry)||"65b2ee4"}
-function parseCards(html){var out=[],re=/<a[^>]+class=["'][^"']*c__titre[^"']*["'][^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>[\s\S]{0,500}?<span[^>]*class=["']note["'][^>]*>[\s\S]*?<span>\s*(\d{4})\s*<\/span>/gi,m;while((m=re.exec(html||""))!==null&&out.length<40){var href=htmlDecode(m[1]);if(!/\/b\/zagziv\/\d+/.test(href))continue;var label=htmlDecode(m[2].replace(/<[^>]+>/g," ")).replace(/\s+/g," ").trim();if(label)out.push({href:href,title:label,year:Number(m[3])||0})}return out}
+function parseCards(html){var out=[],re=/<a[^>]+class=["'][^"']*c__titre[^"']*["'][^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>[\s\S]{0,500}?<span[^>]*class=["']note["'][^>]*>[\s\S]*?<span>\s*(\d{4})\s*<\/span>/gi,m;while((m=re.exec(html||""))!==null&&out.length<40){var href=htmlDecode(m[1]);if(!/\/b\/zagziv\/\d+/.test(href))continue;var label=htmlDecode(stripHtml(m[2])).replace(/\s+/g," ").trim();if(label)out.push({href:href,title:label,year:Number(m[3])||0})}return out}
 function abs(u,base){try{return new URL(htmlDecode(u),base).toString()}catch(_e){return""}}
 function score(row,want,wantYear){var a=norm(row&&row.title),b=norm(want),n=0;if(!a||!b)return-1;if(a===b)n=120;else return-1;if(wantYear&&row.year){if(wantYear===row.year)n+=30;else return-1}return n}
 function pick(rows,want,wantYear){var best=null,bestScore=-1;for(var i=0;i<rows.length;i++){var n=score(rows[i],want,wantYear);if(n>bestScore){best=rows[i];bestScore=n}}return bestScore>=120?best:null}

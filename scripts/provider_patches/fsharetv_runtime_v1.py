@@ -21,8 +21,9 @@ WRAPPER = r'''/* NIAKVIO_FSHARETV_RUNTIME_V1 */
 /* NIAKVIO_PROVIDER_RUNTIME_RESOLVER_V1 */
 ;(function(g,c){"use strict";
 function s(v){return String(v==null?"":v).trim()}
+function stripHtml(v){var src=String(v==null?"":v),out="",tag=false;for(var i=0;i<src.length;i++){var c=src.charAt(i);if(tag){if(c===">")tag=false;continue}if(c==="<"){tag=true;continue}out+=c}return out}
 function uniq(v){var out=[],seen={};for(var i=0;i<v.length;i++){var x=s(v[i]);if(!x||seen[x])continue;seen[x]=1;out.push(x)}return out}
-function dec(v){return s(v).replace(/&#(\d+);/g,function(_,n){var x=parseInt(n,10);return x>0&&x<65536?String.fromCharCode(x):" "}).replace(/&#x([0-9a-f]+);/gi,function(_,n){var x=parseInt(n,16);return x>0&&x<65536?String.fromCharCode(x):" "}).replace(/&quot;/g,'"').replace(/&#0?39;|&#x27;|&apos;/g,"'").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">")}
+function dec(v){return s(v).replace(/&#(\d+);/g,function(_,n){var x=parseInt(n,10);return x>0&&x<65536?String.fromCharCode(x):" "}).replace(/&#x([0-9a-f]+);/gi,function(_,n){var x=parseInt(n,16);return x>0&&x<65536?String.fromCharCode(x):" "}).replace(/&quot;/g,'"').replace(/&#0?39;|&#x27;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")}
 function norm(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/[^a-z0-9]+/g," ").trim()}
 function request(args){var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g.__nuvioMediaContext||{}}catch(_e){}
 var md=(obj&&(obj.tmdbMetadata||obj.tmdb_metadata||obj.metadata))||(args[4]&&typeof args[4]==="object"?args[4]:null)||ctx.tmdbMetadata||{};
@@ -38,7 +39,7 @@ function H(ref,json,extra){var h={"User-Agent":c.ua,"Accept":json?"application/j
 async function get(url,ref,opt){opt=opt||{};var ctrl=null,tid=null;try{if(typeof AbortController!=="undefined"){ctrl=new AbortController();tid=setTimeout(function(){try{ctrl.abort()}catch(_e){}},opt.timeout||c.timeout)}
 var r=await g.fetch(url,{method:"GET",redirect:"follow",headers:H(ref,opt.json,opt.headers),signal:ctrl?ctrl.signal:undefined});var text=await r.text();var hs={};try{r.headers.forEach(function(v,k){hs[k.toLowerCase()]=v})}catch(_e){}
 return{ok:!!r.ok,status:r.status,text:text,url:r.url||url,headers:hs}}catch(_e){return null}finally{if(tid)clearTimeout(tid)}}
-function cards(html){var out=[],seen={},re=/<a\b[^>]*href=["'](\/movie\/[^"']+)["'][^>]*>[\s\S]{0,1400}?<b>\s*([\s\S]*?)<\/b>/gi,m;while((m=re.exec(html||""))!==null){var path=dec(m[1]),raw=dec(m[2]).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();if(!path||seen[path])continue;seen[path]=1;var ym=/\((\d{4})\)\s*$/.exec(raw),title=raw.replace(/\s*\(\d{4}\)\s*$/,"").trim();out.push({path:path,title:title,year:ym?ym[1]:""})}return out}
+function cards(html){var out=[],seen={},re=/<a\b[^>]*href=["'](\/movie\/[^"']+)["'][^>]*>[\s\S]{0,1400}?<b>\s*([\s\S]*?)<\/b>/gi,m;while((m=re.exec(html||""))!==null){var path=dec(m[1]),raw=dec(stripHtml(m[2])).replace(/\s+/g," ").trim();if(!path||seen[path])continue;seen[path]=1;var ym=/\((\d{4})\)\s*$/.exec(raw),title=raw.replace(/\s*\(\d{4}\)\s*$/,"").trim();out.push({path:path,title:title,year:ym?ym[1]:""})}return out}
 function pickCard(list,aliases,year){var best=null,bestScore=0;
 for(var j=0;j<aliases.length;j++){var q=norm(aliases[j]);if(!q)continue;
   for(var i=0;i<list.length;i++){var card=list[i],ct=norm(card.title);if(!ct)continue;var score=0;

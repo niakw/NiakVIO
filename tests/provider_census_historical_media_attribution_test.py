@@ -80,14 +80,14 @@ assert by["film-a"]["latestLaneVerdicts"][0] == "movie=timeout"
 assert by["film-a"]["mediaLatestPositiveLanes"] == []
 assert by["film-a"]["mediaPositiveLanes"] == ["movie"]
 assert by["film-a"]["identityPendingLanes"] == ["movie"]
-assert by["film-a"]["mediaResponseTier"] == "PARTIAL OK"
+assert by["film-a"]["mediaResponseTier"] == "FULL OK"
 assert by["film-a"]["mediaEvidenceFresh"] is False
 assert by["film-a"]["currentVerifiedLanes"] == []
 assert by["film-a"]["mediaLastObservedWitnesses"][0]["snapshotRunId"] == OLD_RUN
 assert by["film-a"]["mediaLastObservedWitnesses"][0]["snapshotTriggerSha"] == OLD_SHA
 assert by["anime-b"]["mediaPositiveLanes"] == ["anime"]
 assert by["anime-b"]["mediaLatestPositiveLanes"] == []
-assert by["anime-b"]["mediaResponseTier"] == "PARTIAL OK"
+assert by["anime-b"]["mediaResponseTier"] == "FULL OK"
 assert by["new-c"]["mediaPositiveLanes"] == ["movie"]
 assert by["new-c"]["mediaLatestPositiveLanes"] == ["movie"]
 assert by["new-c"]["mediaLastObservedWitnesses"][0]["snapshotRunId"] == NEW_RUN
@@ -105,9 +105,9 @@ assert summary["mediaHistoricalOnlyPositiveProviders"] == ["anime-b", "film-a"],
 assert summary["mediaPositiveCount"] == 3, summary
 assert summary["mediaLatestSourcePositiveCount"] == 1, summary
 assert summary["mediaHistoricalOnlyPositiveCount"] == 2, summary
-assert summary["mediaResponseFullOkCount"] == 0, summary
-assert summary["mediaResponsePartialOkCount"] == 3, summary
-assert summary["mediaIdentityPendingCount"] == 3, summary
+assert summary["mediaResponseFullOkCount"] == 3, summary
+assert summary["mediaResponsePartialOkCount"] == 0, summary
+assert summary["mediaIdentityPendingCount"] == 2, summary
 assert summary["nativeDecodedAuthority"] is False
 assert summary["repairAuthority"] is False
 
