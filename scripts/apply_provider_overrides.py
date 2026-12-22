@@ -1425,6 +1425,7 @@ def apply_overrides(
     provider_capability = (config.get("provider_capabilities") or {}).get(provider_id, {})
     if not isinstance(provider_capability, dict):
         raise ValueError(f"provider_capabilities.{provider_id} must be an object")
+    post_core_lego_scripts: list[tuple[str, dict[str, Any], list[str], str]] = []
 
     provider_v3 = (
         "NIAKVIO_PROVIDER_BASE_OWNED_V3" in text

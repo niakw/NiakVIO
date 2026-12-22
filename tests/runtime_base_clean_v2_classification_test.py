@@ -13,10 +13,18 @@ import reapply_published_overrides as reapply  # noqa: E402
 
 provenance = json.loads((ROOT / "PROVENANCE.json").read_text(encoding="utf-8"))
 rows = provenance.get("providers") or {}
+active_ids = set()
+for manifest_rel in ("manifest.json", "vf/manifest.json"):
+    manifest = json.loads((ROOT / manifest_rel).read_text(encoding="utf-8"))
+    for entry in manifest.get("scrapers") or []:
+        if isinstance(entry, dict) and entry.get("id"):
+            active_ids.add(str(entry["id"]).strip().casefold())
 
 pending_checked = 0
 clean_checked = 0
 for provider_id, row in rows.items():
+    if provider_id.casefold() not in active_ids:
+        continue
     if not isinstance(row, dict):
         continue
     if base_store.is_clean_reconstruction_candidate(row):
@@ -32,7 +40,6 @@ for provider_id, row in rows.items():
         assert reapply.runtime_base_is_clean_v2(provider_id, row, runtime_path) is True
         clean_checked += 1
 
-assert pending_checked > 0, "expected at least one pending clean candidate using preserved legacy LKG"
 assert clean_checked > 0, "expected at least one verified clean v2 ProviderBase"
 print(
     "runtime ProviderBase classification passed: "

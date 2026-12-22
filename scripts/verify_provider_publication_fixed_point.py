@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Verify exact raw-byte publication proof for every provider.
+"""Verify exact raw-byte publication proof for every active provider.
 
 Provider JavaScript transformation is disabled. Publication records the validated
 SHA verbatim; this verifier rejects byte, proof-metadata or build-input drift.
@@ -16,8 +16,10 @@ from provider_byte_stability import BYTE_STABILITY_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "manifest.json"
+VF_MANIFEST = ROOT / "vf" / "manifest.json"
 PROVENANCE = ROOT / "PROVENANCE.json"
 PROVIDERS = ROOT / "providers"
+SUPPORTED_CONTRACT_SCHEMAS = {2, 3, 4}
 
 
 def load_object(path: Path) -> dict[str, Any]:
@@ -27,8 +29,29 @@ def load_object(path: Path) -> dict[str, Any]:
     return value
 
 
+def active_rows() -> list[tuple[str, Path]]:
+    rows: dict[str, Path] = {}
+    for manifest_path in (MANIFEST, VF_MANIFEST):
+        manifest = load_object(manifest_path)
+        for entry in manifest.get("scrapers") or []:
+            if not isinstance(entry, dict):
+                continue
+            provider_id = str(entry.get("id") or "").strip().casefold()
+            relative = str(entry.get("filename") or "").strip()
+            if not provider_id or not relative:
+                continue
+            path = (manifest_path.parent / relative).resolve()
+            try:
+                path.relative_to(PROVIDERS.resolve())
+            except ValueError as exc:
+                raise ValueError(f"{provider_id}: unsafe published provider path") from exc
+            if not path.is_file():
+                raise FileNotFoundError(path)
+            rows.setdefault(provider_id, path)
+    return sorted(rows.items())
+
+
 def main() -> int:
-    manifest = load_object(MANIFEST)
     provenance = load_object(PROVENANCE)
     provenance_rows = provenance.get("providers")
     if not isinstance(provenance_rows, dict):
@@ -36,32 +59,26 @@ def main() -> int:
 
     contract = provenance.get("provider_publication_contract")
     contract_schema = int(contract.get("schema_version") or 0) if isinstance(contract, dict) else 0
-    if contract_schema not in {2, 3}:
+    if contract_schema not in SUPPORTED_CONTRACT_SCHEMAS:
         raise ValueError("missing current provider publication contract proof")
     if not str(contract.get("sha256") or "").strip():
         raise ValueError("provider publication contract SHA is missing")
 
+    rows = active_rows()
+    if int(contract.get("provider_count") or 0) not in {0, len(rows)}:
+        raise ValueError(
+            f"publication contract provider count mismatch: expected={contract.get('provider_count')} active={len(rows)}"
+        )
+
     checked = 0
-    for entry in manifest.get("scrapers") or []:
-        if not isinstance(entry, dict):
-            continue
-        provider_id = str(entry.get("id") or "").strip().casefold()
-        relative = str(entry.get("filename") or "").strip()
-        if not provider_id or not relative.startswith("providers/"):
-            continue
+    for provider_id, path in rows:
         row = provenance_rows.get(provider_id)
         if not isinstance(row, dict):
             raise ValueError(f"{provider_id}: missing provenance")
+        relative = path.relative_to(ROOT.resolve()).as_posix()
         if str(row.get("published_filename") or "") != relative:
             raise ValueError(f"{provider_id}: provenance/public manifest reference mismatch")
 
-        path = (ROOT / relative).resolve()
-        try:
-            path.relative_to(PROVIDERS.resolve())
-        except ValueError as exc:
-            raise ValueError(f"{provider_id}: unsafe published provider path") from exc
-        if not path.is_file():
-            raise FileNotFoundError(path)
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         if digest != str(row.get("sha256") or "").casefold():
             raise ValueError(f"{provider_id}: published provider SHA drift")
@@ -89,10 +106,8 @@ def main() -> int:
 
     if checked < 1:
         raise ValueError("no published provider was checked")
-    if checked != len(provenance_rows):
-        raise ValueError(
-            f"manifest/provenance provider count mismatch: checked={checked} provenance={len(provenance_rows)}"
-        )
+    if checked != len(rows):
+        raise ValueError(f"active provider verification mismatch: checked={checked} active={len(rows)}")
 
     print(
         f"FIELD_FINAL_RAW_BYTE_FIXED_POINT providers={checked} "
