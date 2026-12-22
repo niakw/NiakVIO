@@ -15839,9 +15839,7 @@
     },
     "reanime-to": {
       "capability": "html_scraper",
-      "domain_substitutions": {
-        "reanime.to": "reanime.cz"
-      },
+      "domain_substitutions": {},
       "learned_routes": [
         "/search?q={query}"
       ],
@@ -15854,17 +15852,27 @@
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
       "official_hub": null,
-      "official_site": "https://reanime.cz",
+      "official_site": "https://reanime.to",
       "profiles": [],
       "published_types": [
         "anime"
       ],
-      "replacements": {
-        "reanime.to": "reanime.cz"
-      },
+      "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {
-        "reanime.to": "reanime.cz"
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/reanime_to_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/reanime_to_runtime_v1.py": {
+          "provider": "reanime-to",
+          "base": "https://reanime.cz",
+          "flix_base": "https://flixcloud.cc",
+          "timeout_ms": 12000,
+          "progress_timeout_ms": 20000,
+          "max_streams": 3,
+          "max_candidates": 4
+        }
       }
     },
     "rivestream": {
