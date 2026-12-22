@@ -12247,7 +12247,26 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/moviebite_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/moviebite_runtime_v1.py": {
+          "provider": "moviebite",
+          "api_base": "https://api.wecollege.net",
+          "db_base": "https://db.wecollege.net/3",
+          "site": "https://www.vidy.st/",
+          "timeout_ms": 12000,
+          "max_streams": 4,
+          "cities": [
+            "miami",
+            "boise",
+            "seattle",
+            "phoenix"
+          ]
+        }
+      }
     },
     "moviebox": {
       "activation_eligible": false,
@@ -19883,7 +19902,21 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/vuflix_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/vuflix_runtime_v1.py": {
+          "provider": "vuflix",
+          "site": "https://vuflix.co",
+          "embed_base": "https://www.chillflix.pw",
+          "meta_timeout_ms": 12000,
+          "source_timeout_ms": 45000,
+          "resolve_budget_ms": 25000,
+          "max_streams": 4
+        }
+      }
     },
     "watch-cartoon-online": {
       "capability": "mixed_embed_resolver",
