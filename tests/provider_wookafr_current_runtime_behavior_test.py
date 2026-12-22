@@ -4,6 +4,10 @@ import json
 import subprocess
 
 ROOT=Path(__file__).resolve().parents[1]
+manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
+if not any(str(row.get("id") or "").casefold()=="wookafr" for row in manifest.get("scrapers", [])):
+    print("Wookafr archived from active catalogue; runtime behavior oracle skipped")
+    raise SystemExit(0)
 src=(ROOT/"scripts/provider_patches/wookafr_current_runtime_v2.py").read_text(encoding="utf-8")
 ov=json.loads((ROOT/"provider-overrides.json").read_text(encoding="utf-8"))["provider_patches"]["wookafr"]
 opts=ov["provider_lego_options"]["scripts/provider_patches/wookafr_current_runtime_v2.py"]

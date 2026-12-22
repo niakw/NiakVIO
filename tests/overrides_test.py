@@ -74,16 +74,17 @@ def test_domain_overrides() -> None:
     site = str(purstream.get("official_site") or "").rstrip("/")
     api = str(purstream.get("official_api") or "").rstrip("/")
     assert hub == "https://purstream.wiki", hub
+    assert site == "https://purstream.ad", site
     hubs = json.loads((ROOT / "provider-hubs.json").read_text(encoding="utf-8"))
     purstream_hub = (hubs.get("providers") or {}).get("purstream") or {}
-    expected_site_host = urlsplit(str(purstream_hub.get("direct") or "")).hostname
-    assert expected_site_host, purstream_hub
-    assert urlsplit(site).hostname == expected_site_host, (site, purstream_hub)
+    allowed_hosts = set(purstream_hub.get("allowed_terminal_hosts") or [])
+    assert "purstream.ad" in allowed_hosts, purstream_hub
+    assert urlsplit(site).hostname in allowed_hosts, (site, purstream_hub)
     assert urlsplit(api).hostname == "api.purstream.ad", api
     runtime_domains = purstream.get("runtime_domain_replacements") or {}
     assert isinstance(runtime_domains, dict) and runtime_domains
     replacement_hosts = {urlsplit(value if "://" in str(value) else f"https://{value}").hostname for value in runtime_domains.values()}
-    assert expected_site_host in replacement_hosts and "api.purstream.ad" in replacement_hosts, replacement_hosts
+    assert "purstream.tech" in replacement_hosts and "api.purstream.ad" in replacement_hosts, replacement_hosts
     assert "enabled" not in (purstream.get("manifest_overrides") or {})
     assert "purstream" in projection_active_provider_ids()
 

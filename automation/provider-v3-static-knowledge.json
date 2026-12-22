@@ -8092,30 +8092,36 @@
         "apiRecipe": null,
         "authoring": "niakvio-owned-v3",
         "displayName": "🎬 MoviesHunt",
-        "domainSubstitutions": {},
+        "domainSubstitutions": {
+          "movieshunt.casa": "movieshunt.app",
+          "movieshunt.monster": "movieshunt.app",
+          "movieshunt.work": "movieshunt.app",
+          "movieshunt.ws": "movieshunt.app"
+        },
         "externalIdentityPlan": [],
         "fixedApi": null,
         "identityInput": {
-          "mode": "tmdb_direct",
+          "mode": "catalog_search",
           "requiredFields": [
-            "tmdbId",
+            "title",
+            "year",
             "mediaType"
           ],
-          "requiresTmdbBeforeRun": false
+          "requiresTmdbBeforeRun": true
         },
         "knownSite": "https://movieshunt.app",
         "modelSchemaVersion": 4,
         "observedUrls": [
           "https://abhilinks.site/",
           "https://vcloud.zip/",
-          "https://movieshunt.run/"
+          "https://movieshunt.run/",
+          "https://movieshunt.app"
         ],
         "officialApi": null,
         "officialHub": "https://movieshunt.cc",
         "officialSite": "https://movieshunt.app",
         "origins": [
           "https://movieshunt.app",
-          "https://movieshunt.cc",
           "https://abhilinks.site",
           "https://vcloud.zip",
           "https://movieshunt.run"
@@ -8123,17 +8129,43 @@
         "outputLanguageRules": [],
         "outputUrlHostRewrites": [],
         "proofDetailBases": [],
-        "proofProtectedHosts": [],
-        "proofSearchBases": [],
+        "proofProtectedHosts": [
+          "movieshunt.run"
+        ],
+        "proofSearchBases": [
+          "https://movieshunt.app"
+        ],
         "providerValuePlan": [],
         "reconstructionState": "learning-clean-seed",
         "routePlanVersion": 3,
-        "routeProofVersion": 0,
-        "routes": [],
+        "routeProofVersion": 5,
+        "routes": [
+          "/search.html?q={query}",
+          "/?s={query}"
+        ],
         "runtimeDiscovery": false,
         "runtimeRole": "reader",
-        "searchRequestPlan": [],
-        "sourceRuntimeFamily": "unknown",
+        "searchRequestPlan": [
+          {
+            "base": "https://movieshunt.run",
+            "proofModelVersion": 5,
+            "requestSpec": {
+              "headers": {
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "en-US,en;q=0.9",
+                "Referer": "https://movieshunt.run/",
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
+              },
+              "method": "GET"
+            },
+            "route": "/search.html?q={query}",
+            "semanticTypes": [
+              "movie"
+            ],
+            "sourceRole": "catalog-search"
+          }
+        ],
+        "sourceRuntimeFamily": "catalogue-html",
         "strategy": "direct_media",
         "strictHtmlIdentity": false,
         "strictIdentity": false,
@@ -8151,15 +8183,19 @@
           "vcloud.zip",
           "movieshunt.run"
         ],
-        "routes": [],
+        "routes": [
+          "/search.html?q={query}",
+          "/?s={query}"
+        ],
         "routeFragments": [],
         "observedUrls": [
           "https://abhilinks.site/",
           "https://vcloud.zip/",
-          "https://movieshunt.run/"
+          "https://movieshunt.run/",
+          "https://movieshunt.app"
         ],
         "decodedStaticStringCount": 0,
-        "runtimeFamily": "unknown"
+        "runtimeFamily": "catalogue-html"
       },
       "sources": [
         {

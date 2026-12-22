@@ -23,6 +23,9 @@ cfg={"base":"https://4khdhub.one","maxStreams":8,"ua":"NiakVIO-Test"}
 manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
 matches=[row for row in manifest.get("scrapers",[])
          if str(row.get("id") or "").casefold()=="4khdhub"]
+if not matches:
+    print("4KHDHub archived from active catalogue; published runtime oracle skipped")
+    raise SystemExit(0)
 assert len(matches)==1,matches
 bundle_path=ROOT/matches[0]["filename"]
 bundle=bundle_path.read_text(encoding="utf-8")

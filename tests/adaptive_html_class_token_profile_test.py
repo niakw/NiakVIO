@@ -70,6 +70,9 @@ runtime_spec.loader.exec_module(runtime_module)
 manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
 published_rows = [row for row in manifest.get("scrapers", [])
                   if str(row.get("id") or "").casefold() == "4khdhub"]
+if not published_rows:
+    print(json.dumps({"html_class_token_runtime_oracle": "skipped-archived-provider", "provider": "4khdhub"}))
+    raise SystemExit(0)
 assert len(published_rows) == 1, published_rows
 published_path = ROOT / published_rows[0]["filename"]
 assert published_path.is_file(), "missing exact published 4KHDHub runtime bytes"

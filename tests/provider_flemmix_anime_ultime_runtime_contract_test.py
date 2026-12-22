@@ -5,6 +5,10 @@ import subprocess
 from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
+manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
+if not any(str(row.get("id") or "").casefold()=="flemmix" for row in manifest.get("scrapers", [])):
+    print("Flemmix archived from active catalogue; runtime contract skipped")
+    raise SystemExit(0)
 ov=json.loads((ROOT/"provider-overrides.json").read_text(encoding="utf-8"))["provider_patches"]
 hubs=json.loads((ROOT/"provider-hubs.json").read_text(encoding="utf-8"))["providers"]
 

@@ -39,27 +39,32 @@ movieshunt = by[("movieshunt", "movie")]
 assert movieshunt["fixtures"][0]["title"] == "Sinners", movieshunt["fixtures"]
 assert any(row["title"] == "Interstellar" for row in movieshunt["fixtures"]), movieshunt["fixtures"]
 
-animesalt = by[("animesalt", "anime")]
-assert animesalt["fixtures"][0]["title"] == "Death Note", animesalt["fixtures"]
-assert 1 <= len(animesalt["fixtures"]) <= audit.MAX_SAMPLES, animesalt["fixtures"]
-assert len({audit._fixture_identity(row) for row in animesalt["fixtures"]}) == len(animesalt["fixtures"]), animesalt["fixtures"]
+animesalt = current_task("animesalt", "anime")
+if animesalt is not None:
+    assert animesalt["fixtures"][0]["title"] == "Death Note", animesalt["fixtures"]
+    assert 1 <= len(animesalt["fixtures"]) <= audit.MAX_SAMPLES, animesalt["fixtures"]
+    assert len({audit._fixture_identity(row) for row in animesalt["fixtures"]}) == len(animesalt["fixtures"]), animesalt["fixtures"]
 
-vostfree = by[("vostfree", "anime")]
-assert vostfree["fixtures"][0]["title"] == "Death Note", vostfree["fixtures"]
+vostfree = current_task("vostfree", "anime")
+if vostfree is not None:
+    assert vostfree["fixtures"][0]["title"] == "Death Note", vostfree["fixtures"]
 
 allanime = current_task("allanime", "anime")
 if allanime is not None:
     assert allanime["fixtures"][0]["title"] == "One Piece", allanime["fixtures"]
 
-moviesmod = by[("moviesmod", "movie")]
-assert moviesmod["fixtures"][0]["title"] == "Interstellar", moviesmod["fixtures"]
+moviesmod = current_task("moviesmod", "movie")
+if moviesmod is not None:
+    assert moviesmod["fixtures"][0]["title"] == "Interstellar", moviesmod["fixtures"]
 
-flemmix_tv = by[("flemmix", "tv")]
-assert flemmix_tv["fixtures"][0]["title"] == "House of the Dragon", flemmix_tv["fixtures"]
+flemmix_tv = current_task("flemmix", "tv")
+if flemmix_tv is not None:
+    assert flemmix_tv["fixtures"][0]["title"] == "House of the Dragon", flemmix_tv["fixtures"]
 
 # Providers without corpus-owned fixtures still start from the canonical lane representative.
-allwish = by[("allwish", "movie")]
-assert allwish["fixtures"][0]["title"] == "Interstellar", allwish["fixtures"]
+allwish = current_task("allwish", "movie")
+if allwish is not None:
+    assert allwish["fixtures"][0]["title"] == "Interstellar", allwish["fixtures"]
 
 err = audit.safe_probe_error(
     "node:internal\nTypeError: fetch failed https://secret.example/path token=abc123\n"

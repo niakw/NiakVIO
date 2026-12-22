@@ -46,7 +46,7 @@ assert anikoto_cfg["provider_lego_scripts"]==["scripts/provider_patches/anikotot
 assert "scripts/provider_patches/anikototv_runtime_v1.py" not in anikoto_cfg.get("provider_lego_options", {})
 
 anikoto=(ROOT/"scripts/provider_patches/anikototv_runtime_v2.py").read_text(encoding="utf-8")
-for token in ("NIAKVIO_ANIKOTOTV_RUNTIME_V3", "https://arm.haglund.dev/api/v2/tmdb", "megaplay.buzz", "/stream/getSources?id=", "AES-CBC", "j&&j.enc", "await sourceFile(j)", '"semanticLanes": ["anime"]', "season:coord(rawSeason,1,0)"):
+for token in ("NIAKVIO_ANIKOTOTV_RUNTIME_V3", "https://arm.haglund.dev/api/v2/themoviedb", "megaplay.buzz", "/stream/getSources?id=", "AES-CBC", "j&&j.enc", "await sourceFile(j)", '"semanticLanes": ["anime"]', "season:coord(rawSeason,1,0)"):
     assert token in anikoto, token
 for stale in ("/ajax/anime/search", "/ajax/episode/list/", "/ajax/server/list", "/ajax/server?get="):
     assert stale not in anikoto, stale

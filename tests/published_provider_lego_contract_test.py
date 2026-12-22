@@ -16,6 +16,13 @@ MANIFEST = ROOT / "manifest.json"
 CORE_BOUNDARY = "/* NUVIO_GLOBAL_CORE_START_BOUNDARY_V1 */"
 QUARANTINE_MARKER = "NUVIO_PROVIDER_QUARANTINE_V1"
 
+POST_CORE_PROVIDER_FIX_IDS = {
+    # Brain-accepted adaptive programs run after the Core boundary by explicit
+    # POST_CORE design in materialize_provider_v3_one/all and
+    # accepted_program_runtime_v1.py. No other Provider brick may live there.
+    "PROVIDER.GENERIC.ACCEPTED_PROGRAM.RUNTIME.V1",
+}
+
 UNIVERSAL_CORE_IDS = {
     "CORE.RUNTIME_MEDIA_SAFETY.V4",
     "CORE.PROVIDER_SECURITY_BOUNDARY.V1",
@@ -124,7 +131,7 @@ def main() -> int:
                 continue
             if fix_id.startswith("CORE.") and span[0] <= boundary:
                 errors.append(f"{provider_id}: Core brick outside managed tail={fix_id}")
-            if fix_id.startswith("PROVIDER.") and span[1] > boundary:
+            if fix_id.startswith("PROVIDER.") and fix_id not in POST_CORE_PROVIDER_FIX_IDS and span[1] > boundary:
                 errors.append(f"{provider_id}: Provider brick leaked into Core tail={fix_id}")
 
         if MEDIA_TYPE_REVISION not in text:

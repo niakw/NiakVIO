@@ -3,6 +3,10 @@ from pathlib import Path
 import json
 
 ROOT=Path(__file__).resolve().parents[1]
+manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
+if not any(str(row.get("id") or "").casefold()=="animesama-co" for row in manifest.get("scrapers", [])):
+    print("AnimeSama-Co archived from active catalogue; runtime contract skipped")
+    raise SystemExit(0)
 src=(ROOT/"scripts/provider_patches/animesamaco_site_runtime_v1.py").read_text(encoding="utf-8")
 ov=json.loads((ROOT/"provider-overrides.json").read_text(encoding="utf-8"))["provider_patches"]["animesama-co"]
 

@@ -591,11 +591,39 @@ def freeze_exploration_generation_context(
 
 
 def durable_promotion_state(result: dict[str, Any], reason: str) -> tuple[bool, str]:
-    """Keep quick-only endpoint improvements as Learning evidence, never mutations."""
+    """Keep quick-only endpoint improvements as Learning evidence, never mutations.
+
+    A durable promotion still requires positive identity for every playable
+    stream. Readable media without verified content identity is provisional
+    evidence only; it cannot become a durable learning mutation.
+    """
     identity_ok, proof = automatic_repair_identity_gate(result)
     if str(reason or "").startswith("provisional_quick_"):
         return False, "quick_candidate_requires_strict_identity_replay"
-    return bool(identity_ok), proof
+    if not identity_ok:
+        return False, proof
+    if proof == "positive_content_identity_proof":
+        return True, proof
+    evidence = result.get("evidence") if isinstance(result.get("evidence"), dict) else {}
+    playable = int(evidence.get("streams_playable") or 0)
+    verified = int(evidence.get("identity_verified_streams") or 0)
+    unknown = int(evidence.get("identity_unverified_streams") or 0)
+    if playable <= 0 or verified < playable or unknown > 0:
+        return False, "identity_gate:no_positive_content_identity_proof"
+    playable_tests = [
+        row for row in (result.get("tests") or [])
+        if isinstance(row, dict) and int(row.get("streams_playable") or 0) > 0
+    ]
+    if not playable_tests:
+        return False, "identity_gate:no_fixture_level_playable_identity_proof"
+    for row in playable_tests:
+        count = int(row.get("streams_playable") or 0)
+        row_verified = int(row.get("identity_verified_streams") or 0)
+        row_unknown = int(row.get("identity_unverified_streams") or 0)
+        if row_verified < count or row_unknown > 0:
+            fixture = (row.get("fixture") or {}).get("label") or "fixture"
+            return False, f"identity_gate:{fixture}:playable_identity_not_fully_verified"
+    return True, "positive_content_identity_proof"
 
 
 def compare_causally_exercised_exploration_progress(
