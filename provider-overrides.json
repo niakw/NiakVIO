@@ -4614,7 +4614,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: exact search -> watch page -> TryEmbed PoW/AES signing -> HLS."
       ],
       "official_hub": null,
       "official_site": "https://anidb.pics",
@@ -4624,7 +4625,16 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/anidb_runtime_v2.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/anidb_runtime_v2.py": {
+          "base": "https://anidb.pics",
+          "timeout_ms": 15000
+        }
+      }
     },
     "aniflix-uno": {
       "capability": "html_scraper",
@@ -8770,9 +8780,7 @@
     },
     "documentary-area": {
       "capability": "html_scraper",
-      "domain_substitutions": {
-        "www.documentarymania.com": "www.documentaryarea.com"
-      },
+      "domain_substitutions": {},
       "learned_routes": [
         "/results.php?search={query}"
       ],
@@ -8782,20 +8790,26 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: results/player PHP session -> playback token -> MP4 probe with Referer/Cookie."
       ],
       "official_hub": null,
-      "official_site": "https://www.documentaryarea.com",
+      "official_site": "https://www.documentarymania.com",
       "profiles": [],
       "published_types": [
         "movie"
       ],
-      "replacements": {
-        "www.documentarymania.com": "www.documentaryarea.com"
-      },
+      "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {
-        "www.documentarymania.com": "www.documentaryarea.com"
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/documentary_area_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/documentary_area_runtime_v1.py": {
+          "base": "https://www.documentaryarea.com",
+          "timeout_ms": 9000
+        }
       }
     },
     "dotriv": {
@@ -8909,7 +8923,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: api.emnexmovies.cc search/subjectId -> sources -> exact fixture streams."
       ],
       "official_hub": null,
       "official_site": "https://emnexmovies.tech",
@@ -8921,7 +8936,18 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/emnexmovies_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/emnexmovies_runtime_v1.py": {
+          "api_base": "https://api.emnexmovies.cc",
+          "site_origin": "https://www.emnexmovies.cc",
+          "max_streams": 6,
+          "timeout_ms": 9000
+        }
+      }
     },
     "fawesome": {
       "capability": "mixed_embed_resolver",
@@ -8935,7 +8961,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: Fawesome security token + recipes search -> exact title/year -> HLS/MP4 (movie lane, fail-closed)."
       ],
       "official_hub": null,
       "official_site": "https://fawesome.tv",
@@ -8946,7 +8973,16 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/fawesome_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/fawesome_runtime_v1.py": {
+          "base": "https://fawesome.tv",
+          "maxStreams": 8
+        }
+      }
     },
     "fexini": {
       "capability": "mixed_embed_resolver",
@@ -8959,7 +8995,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: miaw.tv exact search -> moviez.ac v2 stream token -> HLS."
       ],
       "official_hub": null,
       "official_site": "https://fexini.net/",
@@ -8971,7 +9008,17 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/fexini_runtime_v2.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/fexini_runtime_v2.py": {
+          "base": "https://miaw.tv",
+          "apiOrigin": "https://api.moviez.ac",
+          "maxStreams": 8
+        }
+      }
     },
     "film-a-revoir": {
       "capability": "mixed_embed_resolver",
@@ -10119,154 +10166,21 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: fs16/fs27 source lookup -> moviez.ac player API -> HLS."
       ],
       "official_hub": null,
       "official_site": "https://fs16.lol/",
       "profiles": [],
       "provider_lego_options": {
-        "scripts/provider_patches/accepted_program_runtime_v1.py": {
-          "provider_name": "🇫🇷 French-stream",
-          "base_url": "https://fs16.lol",
-          "repair_focus": "lane:anime,movie,tv",
-          "census_status": "PROVIDER JS BROKEN",
-          "experiment_variant": 4,
-          "experiment_generation": 2,
-          "new_strategy_id": "proven_route_terminal_traversal_v1",
-          "experiment_failure_class": "transport_blocked",
-          "negative_memory_matches": 14,
-          "alias_search": true,
-          "runtime_response_salvage": true,
-          "skip_legacy_base_runtime": true,
-          "document_request_mining": true,
-          "scripted_request_mining": false,
-          "dle_live_search": true,
-          "session_bootstrap": true,
-          "endpoint_origins": [
-            "https://fs16.lol",
-            "https://invalid.local",
-            "https://video.sibnet.ru",
-            "https://fs11.site",
-            "https://old.invalid",
-            "https://www.eittyweb.fr"
-          ],
-          "source_reader_origins": [],
-          "max_reader_attempts": 24,
-          "max_reader_route_visits": 12,
-          "types": [
-            "anime",
-            "movie",
-            "tv"
-          ],
-          "search_paths": [
-            "/search/{slug}",
-            "/?do=search&subaction=search&story={query}"
-          ],
-          "direct_paths": [
-            "/recherche/{slug}"
-          ],
-          "transition_prefixes": [],
-          "request_recipes": [
-            {
-              "route": "/?do=search&subaction=search&story={query}",
-              "role": "detail",
-              "method": "GET",
-              "bodyKind": "none",
-              "body": {},
-              "headerNames": [
-                "accept",
-                "accept-language",
-                "referer",
-                "user-agent"
-              ],
-              "response": "html-or-text",
-              "semanticType": "movie",
-              "streamProof": false,
-              "requiredBindings": [],
-              "executable": true,
-              "source": "current-observation",
-              "origin": "https://fs16.lol"
-            },
-            {
-              "route": "/index.php?newsid={binding:id}",
-              "role": "detail",
-              "method": "GET",
-              "bodyKind": "none",
-              "body": {},
-              "headerNames": [
-                "accept",
-                "accept-language",
-                "referer",
-                "user-agent"
-              ],
-              "response": "html-or-text",
-              "semanticType": "movie",
-              "streamProof": false,
-              "requiredBindings": [
-                "id"
-              ],
-              "executable": true,
-              "source": "current-observation",
-              "origin": "https://fs16.lol"
-            }
-          ],
-          "contract_probes": [],
-          "max_pages": 34,
-          "max_embeds": 21,
-          "max_depth": 5,
-          "max_recipe_passes": 5,
-          "timeout_ms": 9000,
-          "user_agent": "Mozilla/5.0 (Linux; Android 14; Nuvio) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
-          "blocked_hosts": [
-            "api.themoviedb.org",
-            "arm.haglund.dev",
-            "bing.com",
-            "cloudflareinsights.com",
-            "connect.facebook.net",
-            "doubleclick.net",
-            "duckduckgo.com",
-            "fstream.top",
-            "github.com",
-            "google-analytics.com",
-            "google.co.in",
-            "google.com",
-            "googlesyndication.com",
-            "googletagmanager.com",
-            "graphql.anilist.co",
-            "gstatic.com",
-            "html.duckduckgo.com",
-            "kitsu.io",
-            "lodash.com",
-            "npms.io",
-            "openjsf.org",
-            "raw.githubusercontent.com",
-            "static.cloudflareinsights.com",
-            "support.google.com",
-            "underscorejs.org",
-            "v3-cinemeta.strem.io",
-            "www.bing.com",
-            "www.google.co.in",
-            "www.google.com",
-            "www.gstatic.com",
-            "www.yandex.com",
-            "yandex.com",
-            "cinextream.cc",
-            "embedbandit.com",
-            "multiembed.mov",
-            "embed.vidrift.net",
-            "stellarconductornexus.com"
-          ],
-          "provider": "frenchstream",
-          "blocked_path_patterns": [
-            "/beacon.min.js",
-            "/cdn-cgi/rum",
-            "/gtag/js",
-            "/troll/"
-          ]
+        "scripts/provider_patches/frenchstream_runtime_v4.py": {
+          "base": "https://fs16.lol",
+          "max_streams": 4,
+          "timeout_ms": 8000
         }
       },
       "provider_lego_scripts": [
-        "scripts/provider_patches/accepted_program_runtime_v1.py"
+        "scripts/provider_patches/frenchstream_runtime_v4.py"
       ],
       "published_types": [
         "movie",
@@ -10783,7 +10697,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: NIAKVIO_RUNTIME_REPAIR_V1: source mirror fallbacks + final dedupe; min 4 variants, duration-gated."
       ],
       "official_hub": null,
       "official_site": "https://fsharetv.co/",
@@ -11598,7 +11513,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: Zagziv live entry -> search -> exact detail -> sharecloudy embed -> HLS (movie lane only, fail-closed)."
       ],
       "official_hub": null,
       "official_site": "https://fronav.com",
@@ -11610,7 +11526,17 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/kidraz_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/kidraz_runtime_v1.py": {
+          "base": "https://zagziv.com",
+          "entry": "65b2ee4",
+          "maxStreams": 8
+        }
+      }
     },
     "kisskh": {
       "capability": "mixed_embed_resolver",
@@ -13170,7 +13096,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: player-sources rigel JSON -> exact TMDB coordinate HLS with movie/tv identity."
       ],
       "official_hub": null,
       "official_site": "https://movish.to",
@@ -13182,7 +13109,16 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/movish_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/movish_runtime_v1.py": {
+          "base": "https://movish.to",
+          "maxStreams": 8
+        }
+      }
     },
     "movix-fr": {
       "capability": "mixed_embed_resolver",
@@ -13700,7 +13636,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: NIAKVIO_RUNTIME_REPAIR_V1: exact series search -> episode route -> HLS while keeping movie route."
       ],
       "official_hub": null,
       "official_site": "https://nakios.live/",
@@ -14222,7 +14159,8 @@
       },
       "notes": [
         "Clean v3 keeps anime as semantic anime and maps provider transport anime -> tv through provider_capabilities.request_type_aliases.",
-        "Legacy papadustream_anime_tv_v1 and native sync-fetch source-shape patches are not executed in v3."
+        "Legacy papadustream_anime_tv_v1 and native sync-fetch source-shape patches are not executed in v3.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: NIAKVIO_RUNTIME_REPAIR_V1: Dean Edwards uqload unpack + maxStreams 4."
       ],
       "official_hub": "https://papadustream.info/acces/",
       "official_site": "https://papadustream-v2.watch",
@@ -15836,7 +15774,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Added source flow patch: WordPress exact search -> OK.ru iframe -> HLS manifest; standard fixtures absent, verified with source fixture."
       ],
       "official_hub": null,
       "official_site": "https://rarefilmm.com/",
@@ -15846,7 +15785,15 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/rarefilmm_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/rarefilmm_runtime_v1.py": {
+          "base": "https://rarefilmm.com"
+        }
+      }
     },
     "reanime-to": {
       "capability": "html_scraper",
@@ -18265,7 +18212,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: enc-dec TMDB encryption -> DASH webkit -> signed proxy HLS."
       ],
       "official_hub": null,
       "official_site": "https://vidlink.pro",
@@ -18276,7 +18224,18 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/vidlink_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/vidlink_runtime_v1.py": {
+          "base": "https://vidlink.pro",
+          "enc_base": "https://enc-dec.app",
+          "proxy_base": "https://surge.flooderrr.store",
+          "timeout_ms": 15000
+        }
+      }
     },
     "vidlove": {
       "activation_eligible": false,
@@ -19868,7 +19827,8 @@
       "notes": [
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
-        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
+        "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: wco.tv exact series/episode -> wcostream embed -> signed MP4."
       ],
       "official_hub": null,
       "official_site": "https://www.wco.tv",
@@ -19880,7 +19840,18 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/watch_cartoon_online_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/watch_cartoon_online_runtime_v1.py": {
+          "base": "https://www.wco.tv",
+          "embedBase": "https://embed.wcostream.com",
+          "maxStreams": 2,
+          "timeout": 20000
+        }
+      }
     },
     "watchott": {
       "capability": "html_scraper",

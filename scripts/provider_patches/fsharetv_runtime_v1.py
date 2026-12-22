@@ -52,9 +52,12 @@ var tm=/(?:id=["']trailer["'][^>]*value=["']([^"']*)["'])|(?:value=["']([^"']*)[
 var title="";var ti=/<title>([\s\S]*?)<\/title>/i.exec(text);if(ti){title=dec(ti[1]).replace(/\s*[-|]\s*FshareTV.*$/i,"").replace(/^Watch\s+/i,"").replace(/\s+Full Movie.*$/i,"").trim()}
 return{token:sm[1],trailer:trailer,pageTitle:title}}
 function qualityNum(q){var n=Number(q&&q.quality);return Number.isFinite(n)&&n>0?n:0}
-function sourceRows(data){var srcs=data&&data.sources;if(!Array.isArray(srcs))return[];var out=[],seen={};for(var i=0;i<srcs.length;i++){var row=srcs[i]||{},u=s(row.src);if(!u||seen[u])continue;seen[u]=1;if(!/^\/api\/media\/|^https?:\/\//i.test(u))continue;out.push({src:u,quality:qualityNum(row)||parseInt(s(row.label),10)||0,label:s(row.label),selected:row.selected===true})}
+function sourceRows(data){var out=[],seen={};function add(row){if(!row||typeof row!=="object")return;var u=s(row.src);if(!u||seen[u])return;if(!/^\/api\/media\/|^https?:\/\//i.test(u))return;seen[u]=1;out.push({src:u,quality:qualityNum(row)||parseInt(s(row.label),10)||0,label:s(row.label),storage:s(row.storage),selected:row.selected===true})}
+if(data&&Array.isArray(data.sources))for(var i=0;i<data.sources.length;i++)add(data.sources[i]);
+if(data&&Array.isArray(data.backups))for(var b=0;b<data.backups.length;b++)add(data.backups[b]);
+if(data&&Array.isArray(data.alternatives)){for(var a=0;a<data.alternatives.length;a++){var grp=data.alternatives[a];if(Array.isArray(grp)){for(var g=0;g<grp.length;g++)add(grp[g])}else{add(grp)}}}
 out.sort(function(a,b){if(a.selected!==b.selected)return a.selected?-1:1;return b.quality-a.quality});return out}
-async function resolve(args){var q=request(args),out=[],seen={};if(!/^\d+$/.test(q.tmdbId||""))return out;await fillMeta(q);if(!q.aliases.length)return out;
+async function resolve(args){var q=request(args),out=[],seen={},seenFinal={};if(!/^\d+$/.test(q.tmdbId||""))return out;await fillMeta(q);if(!q.aliases.length)return out;
 var card=null;for(var a=0;a<q.aliases.length&&!card&&a<3;a++){var sr=await get(c.base+"/search?q="+encodeURIComponent(q.aliases[a]),c.base+"/",{timeout:c.timeout});if(!sr||!sr.ok)continue;card=pickCard(cards(sr.text),q.aliases,q.year)}
 if(!card)return out;
 var pageUrl=new URL(card.path,c.base).toString();var pr=await get(pageUrl,c.base+"/",{timeout:c.timeout});if(!pr||!pr.ok)return out;var player=parsePlayer(pr.text);if(!player||!player.token)return out;
@@ -63,9 +66,9 @@ var api=c.base+"/api/file/"+player.token+"/source?trailer="+encodeURIComponent(p
 var ar=await get(api,watchRef,{json:true,timeout:c.timeout});if(!ar||!ar.ok)return out;var data=null;try{data=JSON.parse(ar.text||"")}catch(_e){data=null}if(!data||!data.data||!data.data.file)return out;
 var title=s(q.title||player.pageTitle||card.title);if(!title)return out;
 var rows=sourceRows(data.data.file);
-for(var i=0;i<rows.length&&out.length<c.maxStreams&&i<4;i++){var row=rows[i],mediaUrl=new URL(row.src,c.base).toString();if(seen[mediaUrl])continue;seen[mediaUrl]=1;
+for(var i=0;i<rows.length&&out.length<c.maxStreams;i++){var row=rows[i],mediaUrl=new URL(row.src,c.base).toString();if(seen[mediaUrl])continue;seen[mediaUrl]=1;
   var probe=await get(mediaUrl,watchRef,{timeout:c.timeout,headers:{"Range":"bytes=0-2047"}});if(!probe||!probe.ok)continue;
-  var ct=s(probe.headers&&probe.headers["content-type"]).toLowerCase();var finalUrl=s(probe.url||mediaUrl);if(!/^https?:\/\//i.test(finalUrl))continue;
+  var ct=s(probe.headers&&probe.headers["content-type"]).toLowerCase();var finalUrl=s(probe.url||mediaUrl);if(!/^https?:\/\//i.test(finalUrl)||seenFinal[finalUrl])continue;seenFinal[finalUrl]=1;
   if(!(/video\//.test(ct)||/\.mp4(?:[?#]|$)/i.test(finalUrl)||/bytes\s+\d+-\d+\//i.test(s(probe.headers&&probe.headers["content-range"]))))continue;
   var qual=row.quality?row.quality+"p":(row.label||"HD");var label="Fsharetv ["+(qual||"HD")+"]";
   out.push({name:label+" "+title,title:label+" "+title,url:finalUrl,quality:qual,language:"en",headers:{"User-Agent":c.ua,"Referer":c.base+"/"},provider:"fsharetv",isDirect:true})}
@@ -84,7 +87,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
         ),
         "maxPlayers": int(cfg.get("max_players") or 4),
-        "maxStreams": int(cfg.get("max_streams") or 1),
+        "maxStreams": max(int(cfg.get("max_streams") or 4), 4),
         "timeout": int(cfg.get("timeout_ms") or 9000),
     }
     wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
