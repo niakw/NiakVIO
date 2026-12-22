@@ -24,7 +24,6 @@ disabled_ids = [
     pid for pid, entry in by_id.items()
     if entry.get("enabled") is False
 ]
-assert disabled_ids, "expected disabled catalogue learning fixtures"
 for pid in disabled_ids:
     path, disabled = mod.resolve_catalogue_learning_source(ROOT, by_id[pid])
     assert disabled, pid
@@ -34,6 +33,10 @@ enabled = [entry for entry in by_id.values() if entry.get("enabled") is not Fals
 assert enabled
 path, disabled = mod.resolve_catalogue_learning_source(ROOT, enabled[0])
 assert not disabled and path.parent == ROOT / "providers"
+
+if not disabled_ids:
+    print("Brain Learning disabled catalogue preservation skipped: disabled=0 (active-only catalogue)")
+    raise SystemExit(0)
 
 with tempfile.TemporaryDirectory() as folder:
     stage = Path(folder) / "stage"

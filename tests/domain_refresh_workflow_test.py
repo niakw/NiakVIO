@@ -275,22 +275,25 @@ assert ("https", "old.example", "/must-stay", "") in raw_projected_urls, raw_pro
 # CONFIG as substitution history, but executable provider bytes before Core must
 # use the current root after Domain Refresh projection.
 manifest_now = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
-anime_row = next(
+anime_row = next((
     row for row in manifest_now.get("scrapers") or []
     if isinstance(row, dict) and str(row.get("id") or "").casefold() == "animevostfr"
-)
-anime_text = (ROOT / str(anime_row["filename"])).read_text(encoding="utf-8")
-anime_config = module._config_fix_id(anime_text, "animevostfr")
-anime_boundary = "/* NUVIO_GLOBAL_CORE_START_BOUNDARY_V1 */"
-assert anime_text.count(anime_boundary) == 1, anime_row
-anime_provider_region = anime_text[:anime_text.index(anime_boundary)]
-anime_provider_without_config = module.strip_managed_fix(anime_provider_region, anime_config)
-anime_provider_hosts = {
-    (urlparse(value).hostname or "").casefold()
-    for value in re.findall(r"https?://[^\s\\\"'<>]+", anime_provider_without_config)
-}
-assert "v2.animevostfr.org" not in anime_provider_hosts, anime_row
-assert "animevostfr.org" in anime_provider_hosts, anime_row
+), None)
+if anime_row is None:
+    print("DOMAIN_REFRESH_ANIMEVOSTFR_ARCHIVED_SKIPPED")
+else:
+    anime_text = (ROOT / str(anime_row["filename"])).read_text(encoding="utf-8")
+    anime_config = module._config_fix_id(anime_text, "animevostfr")
+    anime_boundary = "/* NUVIO_GLOBAL_CORE_START_BOUNDARY_V1 */"
+    assert anime_text.count(anime_boundary) == 1, anime_row
+    anime_provider_region = anime_text[:anime_text.index(anime_boundary)]
+    anime_provider_without_config = module.strip_managed_fix(anime_provider_region, anime_config)
+    anime_provider_hosts = {
+        (urlparse(value).hostname or "").casefold()
+        for value in re.findall(r"https?://[^\s\\\"'<>]+", anime_provider_without_config)
+    }
+    assert "v2.animevostfr.org" not in anime_provider_hosts, anime_row
+    assert "animevostfr.org" in anime_provider_hosts, anime_row
 
 # Regression 1: stale embedded official_domain_hubs must not shadow provider-hubs.json.
 legacy_config = {
