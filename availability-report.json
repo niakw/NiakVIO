@@ -1,14 +1,14 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-22T14:32:14.594175+00:00",
+  "generated_at": "2026-12-22T14:56:07.922361+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 72,
   "status_counts": {
-    "healthy": 20,
+    "healthy": 18,
     "reachable": 0,
-    "blocked": 19,
+    "blocked": 20,
     "degraded": 0,
-    "no_streams": 32,
+    "no_streams": 33,
     "provider_unreachable": 0,
     "runtime_error": 0,
     "unavailable": 1,
@@ -951,7 +951,7 @@
     },
     {
       "id": "flixer",
-      "status": "no_streams",
+      "status": "blocked",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -2051,7 +2051,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "kurage.live"
       ],
@@ -2060,14 +2060,14 @@
       ],
       "host_health": {
         "kurage.live": {
-          "last_checked_at": "2026-12-22T14:32:14.594175+00:00",
+          "last_checked_at": "2026-12-22T14:56:07.922361+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 206,
-          "latency_ms": 239,
+          "latency_ms": 556,
           "kind": "mp4",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 32,
+          "consecutive_successes": 33,
           "consecutive_blocked": 0
         }
       },
@@ -3154,18 +3154,14 @@
     },
     {
       "id": "papadustream",
-      "status": "healthy",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 2,
-      "hosts": [
-        "strm5.uqload.vc"
-      ],
-      "response_categories": [
-        "playable"
-      ],
+      "consecutive_successes": 0,
+      "hosts": [],
+      "response_categories": [],
       "host_health": {
         "papadustream.club": {
           "last_checked_at": "2026-12-22T11:55:25.450739+00:00",
@@ -3684,18 +3680,14 @@
     },
     {
       "id": "webflix",
-      "status": "healthy",
+      "status": "no_streams",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
-      "hosts": [
-        "pro4.logistilla.website"
-      ],
-      "response_categories": [
-        "playable"
-      ],
+      "consecutive_successes": 0,
+      "hosts": [],
+      "response_categories": [],
       "host_health": {
         "cdn80.zen-blk.store": {
           "last_checked_at": "2026-12-22T14:32:14.594175+00:00",
