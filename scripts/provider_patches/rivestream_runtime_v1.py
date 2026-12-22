@@ -77,14 +77,17 @@ async function resolve(args){var q=reqArgs(args);if(!q)return[];
  var aliases=[md&&md.title,md&&md.name,md&&md.original_title,md&&md.original_name].map(norm).filter(Boolean);
  var wantYear=year(md);if(q.transport==="movie"&&(wantYear<1900||wantYear>2099))return[];
  var base=s(c.base).replace(/\/+$/,"");var providers=await providerList();if(!providers.length)return[];
- var out=[],seenUrl={},seenProvider=0,maxProviders=Math.min(Number(c.maxProviders)||16,providers.length),maxStreams=Number(c.maxStreams)||10;
- for(var pi=0;pi<providers.length&&out.length<maxStreams&&seenProvider<maxProviders;pi++){
-  var provider=providers[pi];var api=base+"/api/provider?provider="+encodeURIComponent(provider)+"&id="+encodeURIComponent(q.tmdbId);
+ var out=[],seenUrl={},maxProviders=Math.min(Number(c.maxProviders)||16,providers.length),maxStreams=Number(c.maxStreams)||10;
+ async function fetchProviderRows(provider){
+  var api=base+"/api/provider?provider="+encodeURIComponent(provider)+"&id="+encodeURIComponent(q.tmdbId);
   if(q.transport==="tv")api+="&season="+encodeURIComponent(String(q.season))+"&episode="+encodeURIComponent(String(q.episode));
-  seenProvider++;
-  var r=await get(api,apiHeaders(),Math.max(Number(c.providerTimeout)||4000,3000));if(!r||!r.ok||!r.text)continue;
-  var j=null;try{j=JSON.parse(r.text)}catch(_e){continue}if(!j||!j.data)continue;
-  var rows=sourceRows(j.data);if(!rows.length)continue;
+  var r=await get(api,apiHeaders(),Math.max(Number(c.providerTimeout)||4000,3000));if(!r||!r.ok||!r.text)return{provider:provider,rows:[]};
+  var j=null;try{j=JSON.parse(r.text)}catch(_e){return{provider:provider,rows:[]}}if(!j||!j.data)return{provider:provider,rows:[]};
+  return{provider:provider,rows:sourceRows(j.data)};
+ }
+ var providerResults=await Promise.all(providers.slice(0,maxProviders).map(fetchProviderRows));
+ for(var pi=0;pi<providerResults.length&&out.length<maxStreams;pi++){
+  var provider=providerResults[pi].provider,rows=providerResults[pi].rows;if(!rows.length)continue;
   for(var ri=0;ri<rows.length&&out.length<maxStreams;ri++){
    var row=rows[ri];var u=unwrap(row.raw);if(!u||seenUrl[u.url])continue;seenUrl[u.url]=1;
    var hd=headers(u.extra);if(!u.extra["Referer"]&&!u.extra["Origin"]&&/vpn84|bigbang|bright67|vidnest/i.test(u.url)){/* keep site referer */}
