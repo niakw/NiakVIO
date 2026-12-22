@@ -11876,7 +11876,18 @@
       ],
       "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {}
+      "runtime_domain_replacements": {},
+      "provider_lego_scripts": [
+        "scripts/provider_patches/latestmovies_runtime_v1.py"
+      ],
+      "provider_lego_options": {
+        "scripts/provider_patches/latestmovies_runtime_v1.py": {
+          "provider": "latestmovies",
+          "site": "https://latestmovies.net",
+          "timeout_ms": 12000,
+          "max_streams": 2
+        }
+      }
     },
     "mallumv": {
       "activation_eligible": false,
