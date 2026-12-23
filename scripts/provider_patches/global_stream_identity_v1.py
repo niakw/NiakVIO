@@ -111,9 +111,9 @@ async function episodeJson(q,language){if(!episodic(q)||!q.hasSeason||q.season<0
 async function ensureEpisodeTitles(q,m){if(!episodic(q)||!q.hasSeason||q.season<0||q.episode<=0||m.__episodeTitlesLoaded)return m;m.__episodeTitlesLoaded=true;var eps=await Promise.all([episodeJson(q,"fr-FR"),episodeJson(q,"en-US")]);eps.forEach(function(ep){if(ep)m.episodeTitles=uniq((m.episodeTitles||[]).concat([ep.name,ep.original_name]))});return m}
 function episodeMarkers(v){
   var text=s(v).slice(0,16384),out=[],patterns=[
-    /(?:^|\D)s(?:eason|aison)?\s*0*(\d{1,3})\s*[-_. /]*e(?:p(?:isode)?)?\s*0*(\d{1,4})(?=\D|$)/gi,
-    /(?:season|saison)\s*0*(\d{1,3})[^\d]{0,12}(?:episode|ep)\s*0*(\d{1,4})(?=\D|$)/gi,
-    /(?:^|\D)0*(\d{1,2})\s*x\s*0*(\d{1,4})(?=\D|$)/gi
+    /(?:^|[^a-z0-9])s(?:eason|aison)?\s*0*(\d{1,3})\s*[-_. /]*e(?:p(?:isode)?)?\s*0*(\d{1,4})(?=[^a-z0-9]|$)/gi,
+    /(?:^|[^a-z0-9])(?:season|saison)\s*0*(\d{1,3})[^\d]{0,12}(?:episode|ep)\s*0*(\d{1,4})(?=[^a-z0-9]|$)/gi,
+    /(?:^|[^a-z0-9])0*(\d{1,2})\s*x\s*0*(\d{1,4})(?=[^a-z0-9]|$)/gi
   ];
   for(var i=0;i<patterns.length;i++){var m;while((m=patterns[i].exec(text))!==null&&out.length<128)out.push(m)}
   return out;
@@ -131,7 +131,7 @@ function explicitQueryEpisodeContradicts(params,q){
 }
 function explicitObjectEpisodeContradicts(row,q){
   if(!row||!episodic(q)||q.episode<=0)return false;
-  var pairs=[{keys:["season","seasonNumber","season_number"],expected:q.season,required:q.hasSeason},{keys:["episode","episodeNumber","episode_number"],expected:q.episode,required:true}];
+  var pairs=[{keys:["season","seasonNumber","season_number","niakvioIdentitySeason"],expected:q.season,required:q.hasSeason},{keys:["episode","episodeNumber","episode_number","niakvioIdentityEpisode"],expected:q.episode,required:true}];
   return pairs.some(function(p){return p.required&&p.keys.some(function(k){var n=observedEpisodeNumber(row,[k]);return n!==null&&n!==p.expected})});
 }
 function observedEpisodeNumber(obj,keys){if(!obj||typeof obj!=="object")return null;for(var i=0;i<keys.length;i++){var v=obj[keys[i]];if(v==null||!/^\d{1,4}$/.test(s(v)))continue;var n=Number(v);if(Number.isInteger(n))return n}return null}
@@ -143,7 +143,9 @@ function expectedTokens(m){var map={};uniq((m.titles||[]).concat(m.episodeTitles
 function overlapsExpected(text,expected){var w=tokens(text);for(var i=0;i<w.length;i++)if(expected[w[i]])return true;return false}
 function pathText(v){return s(v).replace(/%(20|2d|2e|5f)/ig,function(_m,code){code=String(code).toLowerCase();return code==="2d"?"-":code==="2e"?".":code==="5f"?"_":" "})}
 function provenanceText(raw){try{var u=new URL(s(raw)),parts=u.pathname.split("/").filter(Boolean).map(pathText),markers={film:1,movie:1,films:1,movies:1,serie:1,series:1,show:1,shows:1,anime:1,title:1,titles:1};for(var i=0;i<parts.length-1;i++){if(!markers[norm(parts[i])])continue;var value=s(parts[i+1]).replace(/\.(?:html?|php)$/i,"").replace(/[-_. ]+(?:vf|vff|vfq|vostfr|truefrench|french)$/i,"").replace(/[-_. ]+(?:s(?:eason|aison)?[-_. ]*\d+[-_. ]*e(?:p(?:isode)?)?[-_. ]*\d+|\d+x\d+)$/i,"");if(tokens(value).length)return value}return""}catch(_e){return""}}
-function explicitCandidates(row){var out=[],title=s(row&&row.title);if(title)out.push({text:title,kind:"title"});var filename=s(row&&row.filename);if(filename)out.push({text:filename,kind:"filename"});try{var base=pathText(new URL(s(row&&row.url)).pathname.split("/").filter(Boolean).pop()||"").replace(/\.(?:m3u8|mpd|mp4|mkv|webm|m4v|ts)$/i,"");if(base)out.push({text:base,kind:"url"})}catch(_e){}var name=s(row&&row.name);if(name&&norm(name)!==norm(c.providerId))out.push({text:name,kind:"name"});var headers=row&&row.headers&&typeof row.headers==="object"?row.headers:{},sources=[row&&row.pageUrl,row&&row.sourceUrl,row&&row.referrer,row&&row.referer,row&&row.playerUrl,row&&row.embedUrl];Object.keys(headers).forEach(function(k){if(String(k).toLowerCase()==="referer")sources.push(headers[k])});for(var i=0;i<sources.length;i++){var p=provenanceText(sources[i]);if(p)out.push({text:p,kind:"provenance"})}return out}
+function hostWords(row){var out={};function add(raw){try{new URL(s(raw)).hostname.toLowerCase().split(/[^a-z0-9]+/).forEach(function(part){if(part.length>=3&&part!=="www")out[part]=1})}catch(_e){}}add(row&&row.url);identitySources(row).forEach(add);return out}
+function withoutHosts(text,row){var h=hostWords(row);if(!Object.keys(h).length)return s(text);return s(text).split(/\s+/).filter(function(part){return !h[norm(part)]}).join(" ")}
+function explicitCandidates(row){var out=[],title=withoutHosts(row&&row.title,row);if(title)out.push({text:title,kind:"title"});var filename=s(row&&row.filename);if(filename)out.push({text:filename,kind:"filename"});try{var base=pathText(new URL(s(row&&row.url)).pathname.split("/").filter(Boolean).pop()||"").replace(/\.(?:m3u8|mpd|mp4|mkv|webm|m4v|ts)$/i,"");if(base)out.push({text:base,kind:"url"})}catch(_e){}var name=withoutHosts(row&&row.name,row);if(name&&norm(name)!==norm(c.providerId))out.push({text:name,kind:"name"});var headers=row&&row.headers&&typeof row.headers==="object"?row.headers:{},sources=[row&&row.pageUrl,row&&row.sourceUrl,row&&row.referrer,row&&row.referer,row&&row.playerUrl,row&&row.embedUrl];Object.keys(headers).forEach(function(k){if(String(k).toLowerCase()==="referer")sources.push(headers[k])});for(var i=0;i<sources.length;i++){var p=provenanceText(sources[i]);if(p)out.push({text:p,kind:"provenance"})}return out}
 function contentLike(candidate,q){var w=tokens(candidate.text),se=episode(candidate.text),years=norm(candidate.text).match(/\b(?:19|20)\d{2}\b/g)||[];if(se)return true;if(!episodic(q)&&years.length&&w.length>=1)return true;if((candidate.kind==="title"||candidate.kind==="filename"||candidate.kind==="provenance"||candidate.kind==="player-page")&&w.length>=2)return true;return false}
 function identitySources(row){var out=[],seen={},headers=row&&row.headers&&typeof row.headers==="object"?row.headers:{},values=[row&&row.playerUrl,row&&row.embedUrl,row&&row.referrer,row&&row.referer,row&&row.pageUrl,row&&row.sourceUrl];Object.keys(headers).forEach(function(k){if(String(k).toLowerCase()==="referer")values.unshift(headers[k])});for(var i=0;i<values.length;i++){var u=s(values[i]);if(!/^https?:\/\//i.test(u)||seen[u])continue;seen[u]=1;out.push(u)}return out}
 function playerLikeUrl(raw){try{var u=new URL(s(raw)),p=u.pathname.toLowerCase();return /\/(?:embed(?:[-./]|$)|player(?:[-./]|$)|watch(?:[-./]|$)|e\/|f\/|video\.php(?:$|\/))/i.test(p)||/[?&](?:id|v|video|file|embed)=/i.test(u.search)}catch(_e){return false}}
@@ -160,8 +162,8 @@ function exactSpecialEpisodeEvidence(row,q){
   // episode identity evidence, so never promote title/name-only markers.
   if(!episodic(q)||!q.hasSeason||q.season!==0||q.episode<=0)return true;
   if(!row||typeof row!=="object")return false;
-  var rs=observedEpisodeNumber(row,["season","seasonNumber","season_number"]);
-  var re=observedEpisodeNumber(row,["episode","episodeNumber","episode_number"]);
+  var rs=observedEpisodeNumber(row,["season","seasonNumber","season_number","niakvioIdentitySeason"]);
+  var re=observedEpisodeNumber(row,["episode","episodeNumber","episode_number","niakvioIdentityEpisode"]);
   if(rs===0&&re===q.episode)return true;
   // An actual source/file URL can carry an explicit episode path or query
   // coordinate. An opaque URL cannot establish S00 identity.

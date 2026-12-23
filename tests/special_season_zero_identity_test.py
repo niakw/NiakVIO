@@ -43,6 +43,10 @@ rows = [
     {"title": "Spartacus S00E01", "url": "https://cdn.example/opaque-season3-mislabeled.m3u8"},
     {"name": "Server 1", "url": "https://cdn.example/opaque-unverified.m3u8"},
     {"name": "Server 2", "sourceUrl": "https://reader.example/watch?season=0&episode=1", "url": "https://cdn.example/correct-source-coordinate.m3u8"},
+    {"name": "Provider row", "niakvioIdentityAuthority": "provider-source-coordinate-v1", "niakvioIdentitySeason": 0, "niakvioIdentityEpisode": 1, "niakvioPresentationOnly": True, "url": "https://cdn.example/provenance-opaque.mp4"},
+    {"name": "Provider row random token", "niakvioIdentitySeason": 0, "niakvioIdentityEpisode": 1, "url": "https://cdn.example/r6/AbC2x7XyZq_opaque.m3u8?s=s1.1234"},
+    {"name": "Spartacus", "niakvioIdentitySeason": 1, "niakvioIdentityEpisode": 1, "url": "https://cdn.example/provenance-wrong-season.mp4"},
+    {"title": "Example | Uqload [VF]", "season": 0, "episode": 1, "url": "https://strm2.uqload.vc/hls2/01/00802/abc2x7def_n/master.m3u8?t=abc"},
 ]
 compiled = core.apply(source.replace("ROWS", json.dumps(rows)), context={"provider_id": "example"})
 assert 'cross-client-player-page-identity-v20-url-path-consistency' in compiled
@@ -56,8 +60,13 @@ runner = compiled + """
   assert.deepEqual(rows.map(r=>r.url), [
     'https://cdn.example/Spartacus.S00E01.m3u8',
     'https://cdn.example/correct-structured.m3u8',
-    'https://cdn.example/correct-source-coordinate.m3u8'
+    'https://cdn.example/correct-source-coordinate.m3u8',
+    'https://cdn.example/provenance-opaque.mp4',
+    'https://cdn.example/r6/AbC2x7XyZq_opaque.m3u8?s=s1.1234',
+    'https://strm2.uqload.vc/hls2/01/00802/abc2x7def_n/master.m3u8?t=abc'
   ], JSON.stringify(rows));
+  assert(!rows.some(r=>r.url==='https://cdn.example/provenance-wrong-season.mp4'),
+    'provider provenance with a contradicting season must be rejected');
   const s1=await module.exports.getStreams({...q,season:1});
   assert(s1.some(r=>r.url==='https://cdn.example/wrong-s1.m3u8'));
   assert(!s1.some(r=>r.url==='https://cdn.example/Spartacus.S00E01.m3u8'));
@@ -206,6 +215,7 @@ unsafe_patterns = (
     re.compile(r"season\s*:\s*Number\([^\n;]*\)\s*\|\|\s*1"),
     re.compile(r"\bq\.season\s*\|\|\s*1\b"),
     re.compile(r"\b(?:row|x)\.season\s*=\s*Number\([^\n;]*\)\s*\|\|\s*1"),
+    re.compile(r"\bseason\s*=\s*Number\([^\n;]*\)\s*\|\|\s*1\b"),
 )
 checked_episodic_legos: list[str] = []
 for provider_id, patch in (overrides.get("provider_patches") or {}).items():

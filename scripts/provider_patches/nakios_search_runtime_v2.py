@@ -26,7 +26,7 @@ function request(args){var first=args[0],obj=first&&typeof first==="object"&&!Ar
 var raw=s((obj&&(obj.canonicalMediaType||obj.semanticType||obj.mediaType||obj.type))||args[1]||ctx.canonicalMediaType||ctx.mediaType||"").toLowerCase();if(raw==="series"||raw==="anime")raw="tv";if(raw!=="movie"&&raw!=="tv")return null;
 var meta=(obj&&(obj.tmdbMetadata||obj.metadata))||ctx.tmdbMetadata||{};
 var title=s((obj&&(obj.title||obj.name))||meta.title||meta.name||meta.original_title||meta.original_name||args[2]||"");if(!title)return null;
-var season=Number((obj&&obj.season!=null?obj.season:(args[2]!=null?args[2]:ctx.season))||0)||1;
+var rawSeason=(obj&&obj.season!=null?obj.season:(args[2]!=null?args[2]:ctx.season));var season=(rawSeason!=null&&s(rawSeason)!==""&&Number.isInteger(Number(rawSeason))&&Number(rawSeason)>=0)?Number(rawSeason):1;
 var episode=Number((obj&&obj.episode!=null?obj.episode:(args[3]!=null?args[3]:ctx.episode))||0)||1;
 return{title:title,slug:slug(title),type:raw,season:season,episode:episode}}
 function H(ref){return{"User-Agent":c.ua,"Accept":"text/html,application/xhtml+xml,application/json,*/*","Accept-Language":"fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7","Referer":ref||c.site+"/"}}
