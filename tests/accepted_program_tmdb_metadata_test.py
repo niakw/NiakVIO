@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Accepted-program runtime uses Core metadata before a direct TMDB request."""
+"""Accepted-program runtime consumes Core metadata and never requests TMDB directly."""
 from __future__ import annotations
 
 import json
@@ -76,7 +76,9 @@ def run(bundle: str) -> dict:
 
 
 bundle = accepted_program_runtime_v1.apply(BASE_PROVIDER, OPTIONS, context={"provider_id": "primewire"})
-assert "if(!b&&K){" in bundle
+assert "if(!b&&K){" not in bundle
+assert "api.themoviedb.org/3/" not in bundle
+assert "api_key=" not in bundle
 assert "g.__nuvioMediaContext" in bundle and "g.__nuvioTmdbMetadataCacheV1" in bundle
 assert "g.__nuvioCoreGetTmdbDataV1" in bundle
 assert "/home-v1?to=/watch/movie/{tmdbId}?dv1=1" in bundle
@@ -91,4 +93,4 @@ assert result["emptyHandoffCalls"] == [], result
 assert any(call.startswith("https://primewire.gd/") for call in result["calls"]), result
 assert any("search" in call and "Dune" in call for call in result["calls"]), result
 
-print("Accepted-program runtime passed: Core TMDB metadata, no empty-key TMDB call, /home-v1 handoff guarded")
+print("Accepted-program runtime passed: Core TMDB metadata only, no direct TMDB call, /home-v1 handoff guarded")
