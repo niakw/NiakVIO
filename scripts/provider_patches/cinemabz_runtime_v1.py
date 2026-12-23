@@ -82,7 +82,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             or "f16a6b92fcd6eed3e9476297f893f2505c32f79bc6efef9b6c95496aa5914548"
         ),
         "timeout": int(cfg.get("timeout_ms") or 12000),
-        "maxStreams": max(int(cfg.get("max_streams") or 4), 1),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
     }
     wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     return replace_managed_fix(

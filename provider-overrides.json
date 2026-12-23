@@ -14,9 +14,9 @@
     "global_discovery_hook": "scripts/provider_patches/global_catalogue_alias_recovery_v2.py",
     "id_first": true,
     "options": {
-      "max_aliases": 8,
-      "max_candidates": 8,
-      "max_players": 8,
+      "max_aliases": 16,
+      "max_candidates": 40,
+      "max_players": 40,
       "timeout_ms": 7000
     },
     "provider_specific_titles_forbidden": true,
@@ -37,9 +37,9 @@
     "enabled": true,
     "global_discovery_hook": "scripts/provider_patches/global_media_enrichment_v1.py",
     "options": {
-      "max_candidates": 10,
-      "max_depth": 2,
-      "max_rows": 6,
+      "max_candidates": 40,
+      "max_depth": 4,
+      "max_rows": 40,
       "preserve_original": true,
       "timeout_ms": 6500
     },
@@ -3148,7 +3148,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/4khdhub_runtime_v1.py": {
           "base": "https://4khdhub.one",
-          "maxStreams": 8
+          "maxStreams": 40
         }
       },
       "provider_lego_scripts": [
@@ -3728,7 +3728,7 @@
             "/index.php?do=search&subaction=search&story={query}"
           ],
           "max_pages": 16,
-          "max_embeds": 24,
+          "max_embeds": 40,
           "max_depth": 4,
           "max_recipe_passes": 3,
           "timeout_ms": 9000,
@@ -4291,7 +4291,7 @@
           "currentApi": "https://api.mkissa.net/api",
           "currentCdn": "https://cdn.mkissa.net/all/mk/_app/immutable",
           "currentOrigin": "https://mkissa.to",
-          "maxStreams": 6,
+          "maxStreams": 40,
           "referer": "https://allanime.day/",
           "searchOrigin": "https://allmanga.to",
           "siteBase": "https://ww2.aniwatch.fit",
@@ -4518,7 +4518,7 @@
         "scripts/provider_patches/allwish_runtime_v1.py": {
           "base": "https://all-wish.me",
           "depth": 3,
-          "maxStreams": 6
+          "maxStreams": 40
         }
       },
       "provider_lego_scripts": [
@@ -5047,7 +5047,7 @@
             "vostfr",
             "vf"
           ],
-          "targetStreams": 3
+          "targetStreams": 40
         }
       },
       "provider_lego_scripts": [
@@ -5781,7 +5781,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/animesalt_runtime_v1.py": {
           "base": "https://animesalt.cx",
-          "maxStreams": 2
+          "maxStreams": 40
         }
       },
       "provider_lego_scripts": [
@@ -6468,7 +6468,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/animetsu_runtime_v1.py": {
           "api": "https://animetsu.live/v2/api",
-          "maxStreams": 8,
+          "maxStreams": 40,
           "proxy": "https://swiftstream.top/proxy",
           "servers": [
             "kite",
@@ -6964,7 +6964,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/animevostfr_runtime_v1.py": {
           "base": "https://animevostfr.org",
-          "maxStreams": 6
+          "maxStreams": 40
         }
       },
       "provider_lego_scripts": [
@@ -7199,7 +7199,7 @@
           "reader_origin": "https://player.cinezo.live",
           "reader_json_origin": "https://punkflix.net",
           "fallback_origin": "https://q.vidgold.vip",
-          "max_streams": 3,
+          "max_streams": 40,
           "timeout_ms": 12000,
           "flikhub_origin": "https://proxy1.flikhub.net"
         }
@@ -7282,7 +7282,7 @@
         "scripts/provider_patches/boredflix_runtime_v1.py": {
           "base": "https://vidrock.to",
           "brand": "Boredflix",
-          "max_streams": 8,
+          "max_streams": 40,
           "origin": "https://vidrock.to",
           "referer": "https://vidrock.to/"
         }
@@ -7587,7 +7587,7 @@
           ],
           "embedBase": "https://www.chillflix.pw",
           "maxDepth": 2,
-          "maxStreams": 8,
+          "maxStreams": 40,
           "movieEmbedTemplate": "/embed/movie/{tmdbId}",
           "name": "Chillflix",
           "parentOriginParam": "parent_origin",
@@ -7668,7 +7668,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/cinegram_runtime_v1.py": {
           "base": "https://cinegram.tv",
-          "maxStreams": 12,
+          "maxStreams": 40,
           "name": "Cinegram",
           "provider": "cinegram"
         }
@@ -7741,7 +7741,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/cinemabz_runtime_v1.py": {
           "base": "https://cinema.bz",
-          "max_streams": 4,
+          "max_streams": 40,
           "timeout_ms": 12000
         }
       }
@@ -8174,8 +8174,8 @@
         "scripts/provider_patches/corsflix_runtime_v1.py": {
           "base": "https://frembed.cv",
           "brand": "Corsflix",
-          "max_players": 8,
-          "max_streams": 3,
+          "max_players": 40,
+          "max_streams": 40,
           "site": "https://watch.corsflix.net",
           "timeout_ms": 9000
         }
@@ -8953,7 +8953,7 @@
         "scripts/provider_patches/emnexmovies_runtime_v1.py": {
           "api_base": "https://api.emnexmovies.cc",
           "site_origin": "https://www.emnexmovies.cc",
-          "max_streams": 6,
+          "max_streams": 40,
           "timeout_ms": 9000
         }
       }
@@ -8989,7 +8989,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/fawesome_runtime_v1.py": {
           "base": "https://fawesome.tv",
-          "maxStreams": 8
+          "maxStreams": 40
         }
       }
     },
@@ -9025,7 +9025,7 @@
         "scripts/provider_patches/fexini_runtime_v2.py": {
           "base": "https://miaw.tv",
           "apiOrigin": "https://api.moviez.ac",
-          "maxStreams": 8
+          "maxStreams": 40
         }
       }
     },
@@ -9488,8 +9488,8 @@
           "base": "https://flixhqz.net",
           "brand": "FlixHQ",
           "embed_timeout_ms": 20000,
-          "max_players": 4,
-          "max_streams": 3,
+          "max_players": 40,
+          "max_streams": 40,
           "timeout_ms": 9000
         }
       },
@@ -9552,8 +9552,8 @@
         "scripts/provider_patches/frembed_runtime_v1.py": {
           "base": "https://frembed.cv",
           "brand": "Frembed",
-          "max_players": 8,
-          "max_streams": 3,
+          "max_players": 40,
+          "max_streams": 40,
           "origin": "https://frembed.cv",
           "referer": "https://frembed.cv/",
           "timeout_ms": 9000
@@ -9669,7 +9669,7 @@
           ],
           "max_aliases": 8,
           "max_candidates": 8,
-          "max_players": 8,
+          "max_players": 40,
           "provider_name": "french-manga",
           "search_paths": [
             "/?s={query}",
@@ -9761,7 +9761,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/french_manga_dle_runtime_v1.py": {
           "base": "https://w16.french-manga.net",
-          "max_streams": 6,
+          "max_streams": 40,
           "name": "French-Manga",
           "provider": "french-manga"
         }
@@ -10190,7 +10190,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/frenchstream_runtime_v4.py": {
           "base": "https://fs11.site",
-          "max_streams": 4,
+          "max_streams": 40,
           "timeout_ms": 8000
         }
       },
@@ -10722,8 +10722,8 @@
         "scripts/provider_patches/fsharetv_runtime_v1.py": {
           "base": "https://fsharetv.co",
           "brand": "Fsharetv",
-          "max_players": 4,
-          "max_streams": 1,
+          "max_players": 40,
+          "max_streams": 40,
           "origin": "https://fsharetv.co",
           "referer": "https://fsharetv.co/",
           "timeout_ms": 9000
@@ -10813,8 +10813,8 @@
       "provider_lego_options": {
         "scripts/provider_patches/hianime_runtime_v1.py": {
           "base": "https://hianime.fm",
-          "max_players": 6,
-          "max_streams": 2,
+          "max_players": 40,
+          "max_streams": 40,
           "name": "HiAnime",
           "provider": "hianime",
           "timeout_ms": 8000
@@ -10995,9 +10995,9 @@
       "official_site": "https://hindmovie.vin",
       "provider_lego_options": {
         "scripts/provider_patches/hindmoviez_runtime_v1.py": {
-          "api": "https://hindmovie.vin/wp-json/wp/v2/posts",
+          "api": "https://v5.hindmovie.im/wp-json/wp/v2/posts",
           "mv_ajax": "https://mvlink.blog/wp-admin/admin-ajax.php",
-          "site_ref": "https://hindmovie.vin/",
+          "site_ref": "https://v5.hindmovie.im/",
           "user_agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
         }
       },
@@ -11555,7 +11555,7 @@
         "scripts/provider_patches/kidraz_runtime_v1.py": {
           "base": "https://zagziv.com",
           "entry": "65b2ee4",
-          "maxStreams": 8
+          "maxStreams": 40
         }
       }
     },
@@ -11895,7 +11895,7 @@
           "provider": "latestmovies",
           "site": "https://latestmovies.net",
           "timeout_ms": 12000,
-          "max_streams": 2
+          "max_streams": 40
         }
       }
     },
@@ -11971,7 +11971,7 @@
           "base": "https://mallumv.space",
           "crawlDepth": 4,
           "maxConfirm": 8,
-          "maxStreams": 12,
+          "maxStreams": 40,
           "minIdentityScore": 55,
           "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
         }
@@ -12162,7 +12162,7 @@
           "decryptBodyField": "data",
           "decryptUrl": "https://enc-dec.app/api/dec-meowtv",
           "maxPow": 500000,
-          "maxStreams": 8,
+          "maxStreams": 40,
           "maxSubtitles": 48,
           "moviePath": "/streams/movie/{id}",
           "provider": "meowtv",
@@ -12279,7 +12279,7 @@
           "db_base": "https://db.wecollege.net/3",
           "site": "https://www.vidy.st/",
           "timeout_ms": 12000,
-          "max_streams": 10,
+          "max_streams": 40,
           "cities": [
             "miami",
             "boise",
@@ -12380,7 +12380,7 @@
           ],
           "legacyBase": "https://vidsrcme.ru",
           "legacyReferer": "https://vidsrcme.ru/",
-          "maxStreams": 12,
+          "maxStreams": 40,
           "streamReferer": "https://stremio-moviebox-1.onrender.com/",
           "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
         }
@@ -12617,7 +12617,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/movieshunt_runtime_v1.py": {
           "base": "https://movieshunt.baby",
-          "maxStreams": 6
+          "maxStreams": 40
         }
       },
       "provider_lego_scripts": [
@@ -13169,7 +13169,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/movish_runtime_v1.py": {
           "base": "https://movish.to",
-          "maxStreams": 8
+          "maxStreams": 40
         }
       }
     },
@@ -13196,8 +13196,8 @@
         "scripts/provider_patches/movix_fr_runtime_v1.py": {
           "base": "https://frembed.cv",
           "brand": "Movix",
-          "max_players": 8,
-          "max_streams": 3,
+          "max_players": 40,
+          "max_streams": 40,
           "timeout_ms": 9000
         }
       },
@@ -14001,7 +14001,7 @@
         "scripts/provider_patches/neonflix_runtime_v1.py": {
           "brand": "Neonflix",
           "flik_base": "https://proxy1.flikhub.net",
-          "max_streams": 8,
+          "max_streams": 40,
           "origin": "https://player.cinezo.live",
           "player_origin": "https://player.cinezo.live",
           "punk_base": "https://punkflix.net",
@@ -14099,7 +14099,7 @@
         "scripts/provider_patches/overlook_runtime_v1.py": {
           "base": "https://vidrock.to",
           "brand": "Overlook",
-          "max_streams": 8,
+          "max_streams": 40,
           "origin": "https://vidrock.to",
           "referer": "https://vidrock.to/"
         }
@@ -14142,7 +14142,7 @@
           "budget_ms": 25000,
           "max_aliases": 4,
           "max_candidates": 4,
-          "max_players": 4,
+          "max_players": 40,
           "provider_name": "papadustream",
           "timeout_ms": 4000
         }
@@ -14226,8 +14226,8 @@
       "provider_lego_options": {
         "scripts/provider_patches/papadustream_api_runtime_v2.py": {
           "base": "https://papadustream-v2.watch",
-          "max_players": 6,
-          "max_streams": 2,
+          "max_players": 40,
+          "max_streams": 40,
           "provider": "papadustream",
           "timeout_ms": 7000
         }
@@ -15220,7 +15220,7 @@
             "/watch/{mediaType}/{tmdbId}"
           ],
           "max_pages": 16,
-          "max_embeds": 20,
+          "max_embeds": 40,
           "max_depth": 4,
           "max_recipe_passes": 3,
           "timeout_ms": 9000,
@@ -15482,7 +15482,7 @@
         "scripts/provider_patches/pstream_runtime_v1.py": {
           "base": "https://vidnext.pro",
           "api": "https://api.vidnext.pro",
-          "max_streams": 4,
+          "max_streams": 40,
           "timeout_ms": 12000
         }
       }
@@ -15893,7 +15893,7 @@
           "flix_base": "https://flixcloud.cc",
           "timeout_ms": 12000,
           "progress_timeout_ms": 20000,
-          "max_streams": 3,
+          "max_streams": 40,
           "max_candidates": 4
         }
       }
@@ -15961,7 +15961,7 @@
           "api_base": "https://scrapper.rivestream.app",
           "site": "https://www.rivestream.app",
           "timeout_ms": 9000,
-          "max_streams": 10,
+          "max_streams": 40,
           "max_providers": 16
         }
       }
@@ -16007,7 +16007,7 @@
           "api_base": "https://scrapper.rivestream.app",
           "site": "https://www.rivestream.app",
           "timeout_ms": 9000,
-          "max_streams": 10,
+          "max_streams": 40,
           "max_providers": 16
         }
       }
@@ -16857,7 +16857,7 @@
             "/index.php?do=search&subaction=search&story={query}"
           ],
           "max_pages": 16,
-          "max_embeds": 20,
+          "max_embeds": 40,
           "max_depth": 4,
           "max_recipe_passes": 3,
           "timeout_ms": 9000,
@@ -17283,8 +17283,8 @@
         "scripts/provider_patches/skstream_runtime_v1.py": {
           "base": "https://wvw.skstream.rip",
           "brand": "Skstream",
-          "max_players": 4,
-          "max_streams": 3,
+          "max_players": 40,
+          "max_streams": 40,
           "sitemap_timeout_ms": 15000,
           "timeout_ms": 9000
         }
@@ -17338,7 +17338,7 @@
           "stream_base": "https://punkflix.net",
           "player_origin": "https://player.cinezo.live",
           "timeout_ms": 9000,
-          "max_streams": 3
+          "max_streams": 40
         }
       }
     },
@@ -17853,10 +17853,10 @@
       "official_site": "https://uhdmovies.forum",
       "provider_lego_options": {
         "scripts/provider_patches/uhdmovies_runtime_v1.py": {
-          "maxDownloadButtons": 8,
-          "maxGatewayValues": 8,
-          "maxReleases": 4,
-          "maxTerminals": 12
+          "maxDownloadButtons": 40,
+          "maxGatewayValues": 40,
+          "maxReleases": 40,
+          "maxTerminals": 40
         }
       },
       "provider_lego_scripts": [
@@ -18150,7 +18150,7 @@
             }
           ],
           "decrypt": "https://enc-dec.app/api",
-          "maxStreams": 8,
+          "maxStreams": 40,
           "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
         }
       },
@@ -18701,7 +18701,7 @@
         "scripts/provider_patches/vidrock_runtime_v1.py": {
           "base": "https://vidrock.ru",
           "key_hex": "7f3e9c2a8b5d1f4e6a9c3b7d2e5f8a1c4b6d9e2f5a8c1b4d7e9f2a5c8b1d4e7f",
-          "max_streams": 5,
+          "max_streams": 40,
           "origin": "https://vidrock.to",
           "referer": "https://vidrock.to",
           "server_order": [
@@ -18992,10 +18992,10 @@
       "provider_lego_options": {
         "scripts/provider_patches/voiranime_anime_runtime_v2.py": {
           "base": "https://voir-anime.to",
-          "maxStreams": 4
+          "maxStreams": 40
         },
         "scripts/provider_patches/voiranime_homes_runtime_v1.py": {
-          "max_streams": 4,
+          "max_streams": 40,
           "movie_site": "https://voir-anime.to"
         }
       },
@@ -19253,7 +19253,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/voiranime_homes_dle_runtime_v1.py": {
           "base": "https://voiranime.homes",
-          "max_streams": 6,
+          "max_streams": 40,
           "name": "VoirAnime Homes",
           "provider": "voiranime-homes"
         }
@@ -19481,7 +19481,7 @@
       "provider_lego_options": {
         "scripts/provider_patches/voiranime_rip_runtime_v1.py": {
           "base": "https://voiranime.rip",
-          "maxStreams": 4
+          "maxStreams": 40
         }
       },
       "provider_lego_scripts": [
@@ -19930,7 +19930,7 @@
           "meta_timeout_ms": 12000,
           "source_timeout_ms": 45000,
           "resolve_budget_ms": 25000,
-          "max_streams": 10
+          "max_streams": 40
         }
       }
     },
@@ -19966,7 +19966,7 @@
         "scripts/provider_patches/watch_cartoon_online_runtime_v1.py": {
           "base": "https://www.wco.tv",
           "embedBase": "https://embed.wcostream.com",
-          "maxStreams": 2,
+          "maxStreams": 40,
           "timeout": 20000
         }
       }
@@ -20216,8 +20216,8 @@
             "https://wookafr.plus"
           ],
           "crawlDepth": 4,
-          "maxPlayers": 16,
-          "maxStreams": 12,
+          "maxPlayers": 40,
+          "maxStreams": 40,
           "minIdentityScore": 80,
           "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
         },
@@ -20522,7 +20522,7 @@
           ],
           "api": "https://enc-dec.app/api",
           "db": "https://enc-dec.app/db/flix",
-          "maxStreams": 8,
+          "maxStreams": 40,
           "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36"
         }
       },

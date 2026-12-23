@@ -52,11 +52,11 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/148 Safari/537.36",
         "clientInfo": '{"timezone":"Europe/Paris"}',
         "requestTimeoutMs": 7000,
-        "maxStreams": 8,
+        "maxStreams": 40,
     }
     cfg.update(dict(options or {}))
     cfg["requestTimeoutMs"] = max(2500, min(8000, int(cfg.get("requestTimeoutMs") or 7000)))
-    cfg["maxStreams"] = max(1, min(12, int(cfg.get("maxStreams") or 8)))
+    cfg["maxStreams"] = max(1, min(40, int(cfg.get("maxStreams") or 40)))
     js = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(cfg, ensure_ascii=False, separators=(",", ":")))
     return replace_managed_fix(
         text,

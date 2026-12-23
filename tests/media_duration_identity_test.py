@@ -62,12 +62,12 @@ import tempfile
 import threading
 
 def _minimal_mp4(duration_seconds: int) -> bytes:
-    ftyp = (24).to_bytes(4, 'big') + b'ftyp' + b'isom' + b'\\x00\\x00\\x00\\x00' + b'isomiso2'
+    ftyp = (24).to_bytes(4, 'big') + b'ftyp' + b'isom' + b'\x00\x00\x00\x00' + b'isomiso2'
     mvhd = (
-        (32).to_bytes(4, 'big') + b'mvhd' + b'\\x00\\x00\\x00\\x00'
+        (32).to_bytes(4, 'big') + b'mvhd' + b'\x00\x00\x00\x00'
         + (0).to_bytes(4, 'big') + (0).to_bytes(4, 'big')
         + (1000).to_bytes(4, 'big') + (duration_seconds * 1000).to_bytes(4, 'big')
-        + b'\\x00\\x01\\x00\\x00'
+        + b'\x00\x01\x00\x00'
     )
     return ftyp + mvhd
 

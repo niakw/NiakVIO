@@ -48,7 +48,7 @@ legacy = legacy.replace(
     "NUVIO_ADAPTIVE_RUNTIME_RECOVERY_V4:",
     1,
 ).replace(
-    '"runtimeRevision":"generic-core-v3-census-focus"',
+    '"runtimeRevision":"generic-core-v4-current-contract-probe"',
     '"runtimeRevision":"generic-core-v2"',
     1,
 )
@@ -62,7 +62,12 @@ provenance = {
 }
 
 upgraded, records = reapply.reapply_adaptive_runtime_revision(legacy.encode(), provenance)
-assert upgraded.decode() == expected
+# Re-applying over an existing wrapper historically triggers the generator's
+# legacy-base skip guard; the fresh-base output keeps native base execution.
+expected_from_legacy = current.apply(legacy, options=options)
+assert upgraded.decode() == expected_from_legacy
+assert '"skipLegacyBaseRuntime":true' in upgraded.decode()
+assert '"skipLegacyBaseRuntime":false' in expected
 assert "NUVIO_ADAPTIVE_RUNTIME_RECOVERY_V4" not in upgraded.decode()
 assert records and records[0]["runtime_revision"] == "generic-core-v3"
 assert records[0]["migrated_from_revision"] == 0

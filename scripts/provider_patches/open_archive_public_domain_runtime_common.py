@@ -114,7 +114,7 @@ def apply_runtime(
         "base": base,
         "provider": str(cfg.get("provider") or "internet-archive").strip(),
         "name": str(cfg.get("name") or "Internet Archive — Public Domain").strip(),
-        "maxStreams": max(1, min(int(cfg.get("max_streams") or 4), 8)),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
         "userAgent": str(cfg.get("user_agent") or "NiakVIO/5 public-domain archive reader"),
     }
     wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))

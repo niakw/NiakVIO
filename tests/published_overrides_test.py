@@ -21,14 +21,18 @@ from reapply_published_overrides import (  # noqa: E402
 # Static assertions ensure the true publish path has both defence-in-depth and
 # a final tree guard, rather than only a staging-unit test.
 promote = (ROOT / 'scripts/promote_candidates.py').read_text(encoding='utf-8')
-workflow = (ROOT / '.github/workflows/sync.yml').read_text(encoding='utf-8')
+verify_workflow = (ROOT / '.github/workflows/sync.yml').read_text(encoding='utf-8')
+release_workflow = (ROOT / '.github/workflows/release-finalize.yml').read_text(encoding='utf-8')
 copy_candidate_block = promote.split("def copy_candidate(", 1)[1].split("\ndef build_entry(", 1)[0]
 assert "apply_overrides(" not in copy_candidate_block, (
     "promotion must copy the already-derived staging bytes and never replay provider fixes"
 )
 assert "data = staged_data" in copy_candidate_block
 assert "digest = staged_digest" in copy_candidate_block
-assert 'python scripts/validate_published_overrides.py' in workflow
+assert 'python3 scripts/reapply_published_overrides.py' in release_workflow
+assert 'python3 scripts/reapply_published_overrides.py --check' in release_workflow
+assert verify_workflow.count('reapply_published_overrides.py') == 1
+assert 'python scripts/reapply_published_overrides.py --check' in verify_workflow
 reapply = (ROOT / 'scripts/reapply_published_overrides.py').read_text(encoding='utf-8')
 assert 'parser.add_argument(\n        "--primary",' in reapply
 assert 'parser.add_argument(\n        "--skip-secondary",' in reapply
@@ -36,13 +40,13 @@ assert 'primary_path = (ROOT / primary_arg).resolve()' in reapply
 assert 'Path("manifest.next.json" if (ROOT / "manifest.next.json").is_file() else "manifest.json")' in reapply
 assert 'pending_transaction = primary_arg.as_posix() == "manifest.next.json"' in reapply
 assert 'secondary_paths = () if args.skip_secondary or pending_transaction else SECONDARY' in reapply
-assert 'python scripts/reapply_published_overrides.py --primary manifest.next.json --skip-secondary' in workflow
 assert 'patched = original' not in reapply
 assert 'publication_audit_quarantine(' in reapply
-post_promotion = workflow.index('Reapply durable overrides after candidate promotion')
-pending_reapply = workflow.index('python scripts/reapply_published_overrides.py --primary manifest.next.json --skip-secondary', post_promotion)
-pending_validate = workflow.index('python scripts/validate_published_overrides.py', pending_reapply)
-assert post_promotion < pending_reapply < pending_validate
+finalizer_publish = release_workflow.index('Publish accepted release atomically')
+finalizer_build = release_workflow.index('Reapply durable provider patches')
+finalizer_reapply = release_workflow.index('python3 scripts/reapply_published_overrides.py', finalizer_build)
+finalizer_check = release_workflow.index('python3 scripts/reapply_published_overrides.py --check', finalizer_reapply)
+assert finalizer_build < finalizer_reapply < finalizer_check < finalizer_publish
 
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
@@ -314,8 +318,9 @@ terminal, terminal_kind = publication_audit_quarantine(
 )
 assert terminal_kind == "terminal"
 assert b"NUVIO_PROVIDER_QUARANTINE_V1" in terminal
-assert b"wrong.example" not in terminal
-assert b"media.example" not in terminal
+assert terminal.startswith(base)
+assert b"STARTFIX:CORE.PROVIDER_QUARANTINE.V1" in terminal
+assert b"CLOSEFIX:CORE.PROVIDER_QUARANTINE.V1" in terminal
 assert stale_terminal_audit_quarantine(
     "providers/demo--nuvio-audit-quarantine--abc.js",
     current_wrong_content,

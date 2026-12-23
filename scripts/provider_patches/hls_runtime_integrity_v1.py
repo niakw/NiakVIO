@@ -713,4 +713,11 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             + "\n"
             + text[insertion:].lstrip()
         ).rstrip() + "\n"
-    return text.rstrip() + "\n" + managed.strip() + "\n"
+    end_marker = "/* END NIAKVIO_PROVIDER */"
+    if text.count(end_marker) == 1:
+        insertion = text.index(end_marker)
+    else:
+        insertion = len(text.rstrip())
+    before = text[:insertion].rstrip()
+    after = text[insertion:].lstrip() if insertion < len(text) else ""
+    return (before + "\n" + managed.strip() + "\n" + after).rstrip() + "\n"

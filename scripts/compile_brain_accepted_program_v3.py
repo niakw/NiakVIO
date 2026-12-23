@@ -211,7 +211,7 @@ def compile_program(program:dict[str,Any],provider:str)->dict[str,Any]:
             'search_paths':learned_routes[:32],
             'direct_paths':[],
             'max_pages':max(2,min(int(o.get('max_pages') or 10),40)),
-            'max_embeds':max(2,min(int(o.get('max_embeds') or 10),40)),
+            'max_embeds':max(2,min(int(o.get('max_embeds') or 40),40)),
             'max_depth':max(1,min(int(o.get('max_depth') or 3),6)),
             'max_recipe_passes':max(1,min(int(o.get('max_recipe_passes') or 3),6)),
             'timeout_ms':max(2000,min(int(o.get('timeout_ms') or 12000),20000)),

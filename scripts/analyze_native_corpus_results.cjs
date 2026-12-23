@@ -176,6 +176,7 @@ for (const row of rows) {
   const measuredDuration = player?.durationSeconds || transport?.durationSeconds || null;
   const durationRatio = expectedDurationSeconds && measuredDuration ? measuredDuration / expectedDurationSeconds : null;
   // Duration stays diagnostic; it cannot upgrade an unknown catalogue ID.
+  const releaseGuard = releaseIdentityGuard(row.stream, fixture);
   const record = {
     client: row.client, provider: row.provider, requestType: row.requestType, routeMode: row.routeMode,
     capability: row.capability, index: row.index, status: identity.status, reason: identity.reason,

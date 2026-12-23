@@ -253,7 +253,11 @@ def _first_core_fix_start(text: str, begin: int, provider_end: int) -> int:
 def _insert_editable_block(before: str, block: str, after: str) -> str:
     """Insert a multiline editable block into either multiline or monoline bytes."""
     lead = "" if not before or before.endswith(("\n", "\r")) else "\n"
-    tail = "" if not after or after.startswith(("\n", "\r")) else "\n"
+    tail = "" if (
+        not after
+        or after.startswith(("\n", "\r"))
+        or block.endswith(("\n", "\r"))
+    ) else "\n"
     return before + lead + block + tail + after
 
 
@@ -275,6 +279,9 @@ def replace_provider_fix(
     if provider_end <= begin:
         raise ValueError("Provider envelope is malformed")
     provider_limit = _first_core_fix_start(source, begin, provider_end)
+    boundary_at = source.find("/* NUVIO_GLOBAL_CORE_START_BOUNDARY_V1 */", begin, provider_end)
+    if boundary_at >= 0:
+        provider_limit = min(provider_limit, boundary_at)
     span = _owned_span(source, fid)
     clean_v3 = _is_clean_v3_provider(source)
     block = _render_current_owned_fix(fid, javascript, data=data) if clean_v3 else render_managed_fix(fid, javascript, data=data)

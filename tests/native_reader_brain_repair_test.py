@@ -35,7 +35,7 @@ def write_result_log(
     path: Path,
     *,
     client: str,
-    provider: str = "MOVIESDRIVE",
+    provider: str = "MOVIESHUNT",
     count: int = 0,
     enabled: bool = True,
     route_mode: str = "declared",
@@ -103,7 +103,7 @@ with tempfile.TemporaryDirectory(dir=ROOT) as tmp_raw:
         "brainVersion": 6,
         "readerFailures": 1,
         "plans": [{
-            "provider": "moviesdrive",
+            "provider": "movieshunt",
             "client": "tv",
             "fixture": "sinners-2025",
             "requestType": "movie",
@@ -114,7 +114,7 @@ with tempfile.TemporaryDirectory(dir=ROOT) as tmp_raw:
             "hypotheses": [{"id": "replay-native-request-context"}],
         }],
         "observations": [{
-            "provider": "moviesdrive", "client": "tv", "fixture": "sinners-2025",
+            "provider": "movieshunt", "client": "tv", "fixture": "sinners-2025",
             "requestType": "movie", "routeMode": "declared", "index": 0,
             "failureClass": "playback_http_access", "state": "error",
         }],
@@ -134,22 +134,22 @@ with tempfile.TemporaryDirectory(dir=ROOT) as tmp_raw:
         "readerFailures": 2,
         "plans": [
             {
-                "provider": "moviesdrive", "client": "mobile", "fixture": "sinners-2025",
+                "provider": "movieshunt", "client": "mobile", "fixture": "sinners-2025",
                 "requestType": "movie", "routeMode": "declared", "index": 0,
                 "failureClass": "playback_http_access", "action": "probe-targeted-repair",
                 "hypotheses": [{"id": "replay-native-request-context"}],
             },
             {
-                "provider": "moviesdrive", "client": "desktop", "fixture": "sinners-2025",
+                "provider": "movieshunt", "client": "desktop", "fixture": "sinners-2025",
                 "requestType": "movie", "routeMode": "declared", "index": 0,
                 "failureClass": "playback_http_access", "action": "probe-targeted-repair",
                 "hypotheses": [{"id": "replay-native-request-context"}],
             },
         ],
         "observations": [
-            {"provider": "moviesdrive", "client": "mobile", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "playback_http_access", "state": "error"},
-            {"provider": "moviesdrive", "client": "desktop", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "playback_http_access", "state": "error"},
-            {"provider": "moviesdrive", "client": "tv", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "healthy", "state": "ready"},
+            {"provider": "movieshunt", "client": "mobile", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "playback_http_access", "state": "error"},
+            {"provider": "movieshunt", "client": "desktop", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "playback_http_access", "state": "error"},
+            {"provider": "movieshunt", "client": "tv", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "healthy", "state": "ready"},
         ],
     }), encoding="utf-8")
     peer_report = run_builder(healthy_peer, tmp / "peer-repair")
@@ -167,23 +167,23 @@ with tempfile.TemporaryDirectory(dir=ROOT) as tmp_raw:
         "readerFailures": 2,
         "plans": [
             {
-                "provider": "moviesdrive", "client": "tv", "fixture": "sinners-2025",
+                "provider": "movieshunt", "client": "tv", "fixture": "sinners-2025",
                 "requestType": "movie", "routeMode": "declared", "index": 1,
                 "failureClass": "playback_http_access", "action": "probe-targeted-repair",
                 "hypotheses": [{"id": "replay-native-request-context"}],
             },
             {
-                "provider": "moviesdrive", "client": "mobile", "fixture": "sinners-2025",
+                "provider": "movieshunt", "client": "mobile", "fixture": "sinners-2025",
                 "requestType": "movie", "routeMode": "declared", "index": 1,
                 "failureClass": "playback_http_access", "action": "probe-targeted-repair",
                 "hypotheses": [{"id": "replay-native-request-context"}],
             },
         ],
         "observations": [
-            {"provider": "moviesdrive", "client": "tv", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "healthy", "state": "ready"},
-            {"provider": "moviesdrive", "client": "tv", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 1, "failureClass": "playback_http_access", "state": "error"},
-            {"provider": "moviesdrive", "client": "mobile", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "healthy", "state": "ready"},
-            {"provider": "moviesdrive", "client": "mobile", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 1, "failureClass": "playback_http_access", "state": "error"},
+            {"provider": "movieshunt", "client": "tv", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "healthy", "state": "ready"},
+            {"provider": "movieshunt", "client": "tv", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 1, "failureClass": "playback_http_access", "state": "error"},
+            {"provider": "movieshunt", "client": "mobile", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "healthy", "state": "ready"},
+            {"provider": "movieshunt", "client": "mobile", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 1, "failureClass": "playback_http_access", "state": "error"},
         ],
     }), encoding="utf-8")
     mixed_report = run_builder(mixed_streams, tmp / "mixed-streams-repair")
@@ -205,13 +205,13 @@ with tempfile.TemporaryDirectory(dir=ROOT) as tmp_raw:
         "extractionFailures": 1,
         "plans": [
             {
-                "provider": "moviesdrive", "client": "tv", "fixture": "sinners-2025",
+                "provider": "movieshunt", "client": "tv", "fixture": "sinners-2025",
                 "requestType": "movie", "routeMode": "declared", "index": 0,
                 "failureClass": "playback_http_access", "action": "probe-targeted-repair",
                 "hypotheses": [{"id": "replay-native-request-context"}],
             },
             {
-                "provider": "moviesdrive", "client": "mobile", "fixture": "sinners-2025",
+                "provider": "movieshunt", "client": "mobile", "fixture": "sinners-2025",
                 "requestType": "movie", "routeMode": "declared", "index": -1,
                 "failureClass": "media_extraction_gap", "action": "probe-targeted-repair",
                 "hypotheses": [{"id": "capture-media-network"}],
@@ -321,7 +321,7 @@ with tempfile.TemporaryDirectory(dir=ROOT) as tmp_raw:
         "readerFailures": 2,
         "plans": [
             {
-                "provider": "moviesdrive", "client": "tv", "fixture": "sinners-2025",
+                "provider": "movieshunt", "client": "tv", "fixture": "sinners-2025",
                 "requestType": "movie", "routeMode": "declared", "index": 0,
                 "failureClass": "playback_http_access", "action": "probe-targeted-repair",
                 "hypotheses": [
@@ -330,22 +330,22 @@ with tempfile.TemporaryDirectory(dir=ROOT) as tmp_raw:
                 ],
             },
             {
-                "provider": "moviesdrive", "client": "mobile", "fixture": "sinners-2025",
+                "provider": "movieshunt", "client": "mobile", "fixture": "sinners-2025",
                 "requestType": "movie", "routeMode": "declared", "index": 0,
                 "failureClass": "playback_http_access", "action": "probe-targeted-repair",
                 "hypotheses": [{"id": "replay-native-request-context"}],
             },
         ],
         "observations": [
-            {"provider": "moviesdrive", "client": "tv", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "playback_http_access", "state": "error"},
-            {"provider": "moviesdrive", "client": "mobile", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "playback_http_access", "state": "error"},
+            {"provider": "movieshunt", "client": "tv", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "playback_http_access", "state": "error"},
+            {"provider": "movieshunt", "client": "mobile", "fixture": "sinners-2025", "requestType": "movie", "routeMode": "declared", "index": 0, "failureClass": "playback_http_access", "state": "error"},
         ],
     }), encoding="utf-8")
     repair_dir = tmp / "repair"
     report = run_builder(diagnosis, repair_dir)
     assert report["proposalCount"] == 1, report
     proposal = report["proposals"][0]
-    assert proposal["provider"] == "moviesdrive"
+    assert proposal["provider"] == "movieshunt"
     assert proposal["failingClients"] == ["mobile", "tv"]
     assert proposal["crossClientConfirmed"] is True
     assert proposal["skills"] == ["global_media_enrichment_v1"]
@@ -363,8 +363,8 @@ with tempfile.TemporaryDirectory(dir=ROOT) as tmp_raw:
         "brainVersion": 4,
         "readerFailures": 0,
         "observations": [
-            {"provider": "moviesdrive", "client": "tv", "fixture": "sinners-2025", "requestType": "movie", "index": 0, "failureClass": "healthy", "state": "ready"},
-            {"provider": "moviesdrive", "client": "mobile", "fixture": "sinners-2025", "requestType": "movie", "index": 0, "failureClass": "healthy", "state": "ready"},
+            {"provider": "movieshunt", "client": "tv", "fixture": "sinners-2025", "requestType": "movie", "index": 0, "failureClass": "healthy", "state": "ready"},
+            {"provider": "movieshunt", "client": "mobile", "fixture": "sinners-2025", "requestType": "movie", "index": 0, "failureClass": "healthy", "state": "ready"},
         ],
     }), encoding="utf-8")
     compared = tmp / "compare.json"
@@ -379,7 +379,7 @@ with tempfile.TemporaryDirectory(dir=ROOT) as tmp_raw:
     assert comparison.returncode == 0, comparison.stdout + comparison.stderr
     result = json.loads(compared.read_text(encoding="utf-8"))
     assert result["acceptedCount"] == 1, result
-    assert result["acceptedProviders"] == ["moviesdrive"], result
+    assert result["acceptedProviders"] == ["movieshunt"], result
     assert result["policy"]["freshNativeReaderProofRequired"] is True
 
 print("native reader Brain repair cross-client, zero-stream and multi-stream safety tests passed")

@@ -23,6 +23,10 @@ import json
 from typing import Any
 
 from provider_patch_blocks import has_managed_fix, render_managed_fix, replace_managed_fix
+try:
+    import multihost_player_resolution_v1 as multihost
+except ModuleNotFoundError:
+    from provider_patches import multihost_player_resolution_v1 as multihost
 
 MARKER = "NUVIO_GLOBAL_MEDIA_ENRICHMENT_V1"
 MANAGED_FIX_ID = "CORE.MEDIA_ENRICHMENT.V1"
@@ -53,6 +57,11 @@ def _insert_before_runtime_safety(text: str, wrapper: str) -> str:
         safety = text.find(f"/* {SAFETY_MARKER}:")
     clean_wrapper = wrapper.lstrip().rstrip()
     if safety < 0:
+        end_marker = "/* END NIAKVIO_PROVIDER */"
+        if text.count(end_marker) == 1:
+            before = text[:text.index(end_marker)].rstrip()
+            after = text[text.index(end_marker):].lstrip()
+            return before + "\n" + clean_wrapper + "\n" + after
         return text.rstrip() + "\n" + clean_wrapper + "\n"
     before = text[:safety].rstrip()
     after = text[safety:].lstrip()
@@ -62,9 +71,9 @@ def _insert_before_runtime_safety(text: str, wrapper: str) -> str:
 def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> str:
     cfg = dict(options or {})
     payload = {
-        "maxRows": max(1, min(int(cfg.get("max_rows", 6)), 12)),
-        "maxDepth": max(1, min(int(cfg.get("max_depth", 2)), 3)),
-        "maxCandidates": max(2, min(int(cfg.get("max_candidates", 10)), 20)),
+        "maxRows": max(1, min(int(cfg.get("max_rows", 40)), 40)),
+        "maxDepth": max(1, min(int(cfg.get("max_depth", 4)), 4)),
+        "maxCandidates": max(2, min(int(cfg.get("max_candidates", 40)), 40)),
         "timeoutMs": max(2500, min(int(cfg.get("timeout_ms", 6500)), 12000)),
         "preserveOriginal": bool(cfg.get("preserve_original", True)),
         "defaultUserAgent": str(cfg.get("default_user_agent") or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"),
@@ -79,6 +88,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     js = r'''
 /* MARKER_PLACEHOLDER */
 ;(function(g,c){"use strict";
+/* MULTIHOST_HELPER_ANCHOR */
 var ASSET=/\.(?:css|js|mjs|map|png|jpe?g|gif|svg|ico|woff2?|ttf|otf|eot|json|xml|vtt|srt)(?:[?#]|$)/i;
 var NONMEDIA_NAV=/(?:\/cdn-cgi\/l\/email-protection(?:[?#]|$)|\/(?:about(?:-us)?|privacy(?:-policy)?|terms(?:-conditions)?|contact(?:-us)?)\/?(?:[?#]|$))/i;
 var BADHOST=/(?:^|\.)(?:youtube\.com|youtu\.be|twitter\.com|x\.com|twimg\.com|facebook\.com|instagram\.com|googletagmanager\.com|google-analytics\.com|doubleclick\.net)$/i;
@@ -180,11 +190,11 @@ function slot(v){if(Array.isArray(v))return{key:null,list:v};if(v&&typeof v==="o
 function rebuild(v,x,list){if(x.key===null)return list;var o=Object.assign({},v);o[x.key]=list;return o}
 function clone(row,media){var proof={url:media.url,kind:media.kind};if(media.kind==="hls"&&s(media.proofBody).indexOf("#EXTM3U")===0)proof.body=s(media.proofBody);var out=Object.assign({},normalizeRow(row),{url:media.url,headers:media.headers||baseHeaders(row),isDirect:true,type:media.kind,__nuvioCoreMediaProofV1:proof});if(media.kind==="hls"&&"format" in out)out.format="m3u8";if(media.kind==="dash"&&"format" in out)out.format="mpd";return out}
 function refererOf(row,u){var h=baseHeaders(row),k=keyOf(h,"Referer");return s(k?h[k]:(row&&(row.referer||row.referrer||row.playerUrl||row.embedUrl||row.pageUrl))||u)}
-async function enrich(list){if(providerDeadlineExpired())return[];var out=[],seen={};function add(row){row=normalizeRow(row);var u=urlOf(row);if(!u||seen[u])return;seen[u]=1;out.push(row)}for(var i=0;i<list.length;i++){var row=list[i];if(!row||typeof row!=="object")continue;var u=urlOf(row);if(!u||rejected(u))continue;if(declaredDirect(row,u)){add(row);continue}if(i<c.maxRows){var ref=refererOf(row,u),jar=[],found=await resolve(u,row,ref,0,{},jar);for(var j=0;j<found.length;j++)add(clone(row,found[j]));if(found.length)continue}/* Unresolved player/download pages are not playable streams. */}return out}
+async function enrich(list){if(providerDeadlineExpired())return[];var out=[],seen={};function add(row){row=normalizeRow(row);var u=urlOf(row);if(!u||seen[u])return;seen[u]=1;out.push(row)}for(var i=0;i<list.length;i++){var row=list[i];if(!row||typeof row!=="object")continue;var u=urlOf(row);if(!u||rejected(u))continue;if(declaredDirect(row,u)){add(row);continue}if(i<c.maxRows){var ref=refererOf(row,u),found=[];if(typeof mhResolveEmbedAll==="function"){var mhGot=await mhResolveEmbedAll(u,ref,{host:s(row.host||row.hoster||row.player||row.embedHost||""),timeout:Math.min(c.timeoutMs,7000),parentRef:ref,maxResults:c.maxRows});for(var mi=0;mhGot&&mi<mhGot.length;mi++){var g=mhGot[mi];if(!g||!g.url)continue;var kh=g.kind==="hls"?"hls":(g.kind==="mp4"?"mp4":"video");var hh=Object.assign({},baseHeaders(row));hh["Referer"]=g.referer||ref;if(!keyOf(hh,"User-Agent")&&c.defaultUserAgent)hh["User-Agent"]=c.defaultUserAgent;found.push({url:g.url,kind:kh,headers:hh,proofBody:kh==="hls"?s(g.text):""})}}if(!found.length){var jar=[];found=await resolve(u,row,ref,0,{},jar)}for(var j=0;j<found.length;j++)add(clone(row,found[j]));if(found.length)continue}/* Unresolved player/download pages are not playable streams. */}return out}
 function install(o,k){if(!o||typeof o[k]!=="function"||o[k].__nuvioGlobalMediaEnrichmentV1)return false;var native=o[k];var wrap=async function(){var v=await native.apply(this,arguments),x=slot(v);if(!x||!x.list.length)return v;var list=await enrich(x.list);return rebuild(v,x,list)};wrap.__nuvioGlobalMediaEnrichmentV1=true;o[k]=wrap;return true}
 var ok=false;try{if(typeof module!=="undefined"&&module.exports)ok=install(module.exports,"getStreams")}catch(_){}try{if(g&&typeof g.getStreams==="function"){if(ok&&typeof module!=="undefined"&&module.exports)g.getStreams=module.exports.getStreams;else install(g,"getStreams")}}catch(_){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
-'''.replace("MARKER_PLACEHOLDER", marker).replace("CONFIG_PLACEHOLDER", serialized)
+'''.replace("MARKER_PLACEHOLDER", marker).replace("/* MULTIHOST_HELPER_ANCHOR */", multihost.JS).replace("CONFIG_PLACEHOLDER", serialized)
     clean_v3 = (
         text.count("/* BEGIN NIAKVIO_PROVIDER */") == 1
         and text.count("/* END NIAKVIO_PROVIDER */") == 1

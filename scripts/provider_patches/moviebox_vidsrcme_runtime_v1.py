@@ -42,7 +42,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "currentBases": [],
         "legacyBase": "https://vidsrcme.ru",
         "legacyReferer": "https://vidsrcme.ru/",
-        "maxStreams": 12,
+        "maxStreams": 40,
         "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36",
     }
     cfg.update(dict(options or {}))
@@ -66,7 +66,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     cfg["currentBases"] = current_bases[:6]
     cfg["legacyBase"] = str(cfg.get("legacyBase") or "").rstrip("/")
     cfg["legacyReferer"] = str(cfg.get("legacyReferer") or cfg["legacyBase"] + "/")
-    cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or 12), 24))
+    cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or 40), 40))
     if not cfg["currentBases"]:
         raise ValueError(f"{MANAGED_FIX_ID}: at least one current Cinescrape/Stremio base must be http(s)")
     js = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(cfg, ensure_ascii=False, separators=(",", ":")))

@@ -51,7 +51,7 @@ function jsonMedia(text,base){var out=[],urls=[];try{var root=JSON.parse(text||"
 function walk(node,key){if(!node)return;if(Array.isArray(node)){for(var i=0;i<node.length&&i<12;i++)walk(node[i],key);return}
 if(typeof node==="object"){for(var k in node){if(!Object.prototype.hasOwnProperty.call(node,k))continue;walk(node[k],String(k).toLowerCase())}return}
 if(typeof node==="string"){var v=clean(node,base);if(!v||!/^https?:\/\//i.test(v))return;var k=String(key||"");if(mediaCandidate(v)||/^(file|src|url|source|link|stream|hls|mp4|video)$/.test(k)){if(mediaCandidate(v))out.push(v);else urls.push(v)}}}
-walk(root,"");return{media:uniq(out).slice(0,8),urls:uniq(urls).slice(0,8)}}
+    walk(root,"");return{media:uniq(out).slice(0,40),urls:uniq(urls).slice(0,40)}}
 function scanMedia(text,base){var out=[],full=s(text)+"\n"+unpack(s(text)),re=/https?:\/\/[^"'<>\s\\]+\.(?:m3u8|mp4|webm)[^"'<>\s\\]*/gi,m;
 while((m=re.exec(full))!==null){var u=clean(m[0],base);if(u)out.push(u);if(out.length>=8)break}
 var fileRe=/["']?(?:file|src|source)["']?\s*[:=]\s*["'](https?:\/\/[^"']+)["']/gi;while((m=fileRe.exec(full))!==null){var f=clean(m[1],base);if(f&&mediaCandidate(f))out.push(f);if(out.length>=12)break}
@@ -111,7 +111,7 @@ for(i2=0;i2<templates.length;i2++){var row=templates[i2],tplText=typeof row==="s
 var cands=[];for(i2=0;i2<entries.length;i2++){var en=entries[i2];if(!en.url||seen["cand:"+en.url])continue;seen["cand:"+en.url]=1;cands.push(en)}
 cands=cands.slice(0,Math.max(1,Number(c.maxSources)||12));
 for(i=0;i<cands.length&&out.length<c.maxStreams;i++){var entry=cands[i],candidate=entry.url;
- var media=await probe(candidate,pageUrl);if(!media)continue;var key=(media.url||"").split("?")[0];if(seen["media:"+key])continue;seen["media:"+key]=1;
+ var media=await probe(candidate,pageUrl);if(!media)continue;var key=(media.url||"").trim();if(seen["media:"+key])continue;seen["media:"+key]=1;
  var title=c.name+" ["+(entry.label||"Auto")+"] "+q.title;
  out.push({name:title,title:title,url:media.url,quality:quality(media.text),language:entry.language||"Auto",headers:{"User-Agent":c.ua,"Referer":media.referer||pageUrl},provider:c.provider,isDirect:true})}
 return out}
@@ -164,7 +164,7 @@ def apply(text: str, options: dict[str, Any] | None = None, context: dict[str, A
         "tvPageTemplate": str(raw.get("tvPageTemplate") or raw.get("tv_page_template") or "/tv/{tmdbId}?streaming=true").strip(),
         "sourceTemplates": templates,
         "maxSources": max(1, min(int(raw.get("maxSources") or raw.get("max_sources") or 12), 24)),
-        "maxStreams": max(1, min(int(raw.get("maxStreams") or raw.get("max_streams") or 3), 8)),
+        "maxStreams": max(1, min(int(raw.get("maxStreams") or raw.get("max_streams") or 40), 40)),
         "maxDepth": max(0, min(int(raw.get("maxDepth") or raw.get("max_depth") or 2), 2)),
         "timeout": max(1000, min(int(raw.get("timeoutMs") or raw.get("timeout_ms") or 9000), 20000)),
         "requireTitle": bool(raw.get("requireTitle", True)),

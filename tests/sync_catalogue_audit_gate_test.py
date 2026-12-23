@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
-import json
 import subprocess
 import sys
 import tempfile
@@ -67,39 +66,49 @@ def assert_scoped_quarantine_runtime() -> None:
 
 def main() -> int:
     text = WORKFLOW.read_text(encoding="utf-8")
-    prepare = text.index("- name: Build canonical publication transaction")
-    audit = text.index("- name: Audit content identity and media")
-    upload = text.index("- name: Upload catalogue/media audit")
-    publish = text.index("- name: Publish atomic ARCHI2 transaction")
-    push = text.index("git push origin HEAD:main", publish)
-    assert prepare < audit < upload < publish < push
+    assert text.startswith("name: CORE - Verify & Publish")
 
-    assert "python scripts/audit_catalogue_media.py" in text
-    assert 'name: catalogue-media-audit-${{ github.run_id }}' in text
-    assert 'path: /tmp/catalogue-media-audit.json' in text
+    # Current verification workflow observes exact published bytes and publishes
+    # only allowlisted observation evidence. Runtime publication belongs to the
+    # separate release finalizer.
+    build = text.index("- name: Deep - build exact published-provider observation stage")
+    observe = text.index("- name: Deep - observe all exact published providers")
+    reproject = text.index("- name: Deep - reproject manifests and integrity inventories")
+    publish = text.index("- name: Deep - publish reports, manifests and hashes")
+    assert build < observe < reproject < publish
 
-    audit_block = text[audit:upload]
-    assert "if: steps.freshness.outputs.stale != 'true' && needs.stage-and-test.outputs.validation_mode == 'deep'" in audit_block
-    assert "quarantine_catalogue_audit_failures.py" in audit_block
-    assert audit_block.count("sync_release_versions.py") == 1
-    assert "activation_preservation_core_rehash.py" in audit_block
-    assert "validate_language_projection.py" in audit_block
-    assert "bootstrap-provider-catalog.mjs" in audit_block
-    assert "render-manifests-from-catalog.mjs" in audit_block
-    assert "release_evidence_fence.py fingerprint" in audit_block
+    assert "python scripts/build_published_provider_stage.py --stage staging-published" in text
+    assert "node scripts/health_check.mjs --deep" in text
+    assert "python scripts/build_observational_health_report.py" in text
+    assert "python scripts/generate_diagnostics.py" in text
+    assert "python scripts/reapply_published_overrides.py --check" in text
+    assert (
+        "git diff --exit-code -- providers provider-bases provider-overrides.json "
+        "provider_catalog.json provider-type-policy.json scripts/provider_patches"
+    ) in text
 
-    publish_block = text[publish:push]
-    assert "release_evidence_fence.py validate" in publish_block
-    assert "generate_release_hashes.py" in publish_block
-    assert "validate_release_integrity.py" in publish_block
-    assert "provider-catalog.test.mjs" in publish_block
+    upload = text[text.index("- name: Deep - upload evidence"):publish]
+    assert "name: provider-v3-deep-${{ github.run_id }}" in upload
+    assert "health-output/diagnostics-report.json" in upload
+    assert "health-output/diagnostics-report.html" in upload
 
-    publish_job = text[text.index("  publish:"):]
-    timeout_line = next(line for line in publish_job.splitlines() if "timeout-minutes:" in line)
-    assert int(timeout_line.split(":", 1)[1].strip()) >= 60, timeout_line
+    publish_block = text[publish:]
+    assert "github.event_name != 'pull_request' && github.ref == 'refs/heads/main'" in publish_block
+    assert "Deep staged a forbidden runtime/DATA path." in publish_block
+    assert "FIELD_CORE_PUBLICATION_SKIPPED reason=main_advanced" in publish_block
+
+    for forbidden in (
+        "scripts/audit_catalogue_media.py",
+        "run_adaptive_deep_repair.py",
+        "run_adaptive_quick_repair.py",
+        "promote_candidates.py",
+        "materialize_provider_v3_all.py",
+        "git push --force",
+    ):
+        assert forbidden not in text, forbidden
 
     assert_scoped_quarantine_runtime()
-    print("ARCHI2 catalogue/media audit publication gate and scoped quarantine tests passed")
+    print("observational sync workflow guard and scoped quarantine tests passed")
     return 0
 
 

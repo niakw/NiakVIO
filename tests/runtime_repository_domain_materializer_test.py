@@ -2,15 +2,17 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from scripts.normalize_runtime_repository_dependencies import (
     LEGACY_PATCH,
     assert_contract,
     normalize,
 )
-
-ROOT = Path(__file__).resolve().parents[1]
 config = json.loads((ROOT / "provider-overrides.json").read_text(encoding="utf-8"))
 normalized, changed = normalize(json.loads(json.dumps(config)))
 assert changed == [], f"clean-v3 provider DATA unexpectedly needs repository normalization: {changed}"

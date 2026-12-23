@@ -64,7 +64,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36",
         "minIdentityScore": 55,
         "maxConfirm": 8,
-        "maxStreams": 12,
+        "maxStreams": 40,
         "crawlDepth": 4,
     }
     cfg.update(dict(options or {}))
@@ -73,7 +73,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         raise ValueError(f"{MANAGED_FIX_ID}: base must be http(s)")
     cfg["minIdentityScore"] = max(40, min(int(cfg.get("minIdentityScore") or 55), 100))
     cfg["maxConfirm"] = max(1, min(int(cfg.get("maxConfirm") or 8), 16))
-    cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or 12), 24))
+    cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or 40), 40))
     cfg["crawlDepth"] = max(1, min(int(cfg.get("crawlDepth") or 4), 5))
     js = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(cfg, ensure_ascii=False, separators=(",", ":")))
     return replace_managed_fix(

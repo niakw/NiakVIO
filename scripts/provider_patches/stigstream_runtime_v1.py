@@ -82,7 +82,7 @@ async function resolve(args){var q=reqArgs(args);if(!q)return[];
  var pkTitle=s(data.title);if(q.transport==="movie"){
   if(!pkTitle||aliases.indexOf(norm(pkTitle))<0)return[];var pkYear=Number(data.year)||0;if(wantYear&&pkYear!==wantYear)return[];
  }
- var urls=streamCandidates(data);var out=[];var maxStreams=Number(c.maxStreams)||3;
+ var urls=streamCandidates(data);var out=[];var maxStreams=Number(c.maxStreams)||40;
  for(var i=0;i<urls.length&&out.length<maxStreams;i++){var got=await verifyHls(urls[i]);if(!got)continue;
   var res=s(data.quality&&data.quality.resolution),qy=res?res.split("x").pop()+"p":s(data.quality&&data.quality.label)||"HD";
   var label=(s(c.brand)||"Stigstream")+" ["+qy+"]";
@@ -111,7 +111,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         ),
         "timeout": int(cfg.get("timeout_ms") or 9000),
-        "maxStreams": max(int(cfg.get("max_streams") or 3), 1),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
     }
     wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     return replace_managed_fix(

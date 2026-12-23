@@ -27,6 +27,20 @@ if _spec is None or _spec.loader is None:
 _v5 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_v5)
 
+HANDOFF_DIRECT_PATHS = (
+    "/home-v1?to=/watch/movie/{tmdbId}?dv1=1",
+    "/home-v1?to=/watch/tv/{tmdbId}/{season}/{episode}?dv1=1",
+)
+
+ABS_OLD = 'function abs(v,b){try{return new URL(s(v),b).toString()}catch(_){return""}}'
+ABS_NEW = (
+    'function abs(v,b){try{var u=new URL(s(v),b).toString();'
+    'if(/\\/home-v1(?:\\?|$)/i.test(u)){var i=u.indexOf("?"),q=i>=0?u.slice(i+1):"";'
+    'if(!/(?:^|&)to=[^&]+/i.test(q))return ""}return u}catch(_){return""}}'
+)
+
+META_JS = r'''async function meta(q){var title=s(q.title||q.name||q.label),year=Number(q.year)||0,aliases=[],b=null,k=(q.mediaType==="tv"||q.mediaType==="anime")?"tv":"movie";function add(v){v=s(v).replace(/\s*\(\d{4}\)\s*$/,"");if(!v)return;var key=n(v);for(var ai=0;ai<aliases.length;ai++)if(n(aliases[ai])===key)return;aliases.push(v)}function project(r){if(r&&r.state==="ok"&&r.metadata&&typeof r.metadata==="object")return r.metadata;if(r&&r.metadata&&typeof r.metadata==="object")return r.metadata;return r&&typeof r==="object"?r:null}function applyMeta(m){if(!m||typeof m!=="object")return;title=title||s(m.title||m.name);year=Number(s(m.release_date||m.first_air_date).slice(0,4))||year;add(title);add(m.title);add(m.name);add(m.original_title);add(m.original_name);var alt=m.alternative_titles&&(m.alternative_titles.titles||m.alternative_titles.results)||[];for(var i=0;i<alt.length&&aliases.length<12;i++)add(alt[i]&&(alt[i].title||alt[i].name));var imdb=s(m.external_ids&&m.external_ids.imdb_id||m.imdb_id);if(imdb&&!q.imdbId)q.imdbId=imdb}add(title);if(q.tmdbId){if(!b){try{if(q.tmdbMetadata)b=project(q.tmdbMetadata);else if(q.metadata)b=project(q.metadata)}catch(_e){}}if(!b){try{var ctx=g.__nuvioMediaContext;if(ctx&&ctx.tmdbMetadata&&(!ctx.tmdbId||String(ctx.tmdbId)===String(q.tmdbId)))b=project(ctx.tmdbMetadata)}catch(_e){}}if(!b){try{var cache=g.__nuvioTmdbMetadataCacheV1,raw=cache&&(cache[k+":"+q.tmdbId]||cache[k+":"+q.tmdbId+":fr-FR"]);if(raw&&typeof raw.then==="function")raw=await raw;b=project(raw)}catch(_e){}}if(!b){try{var getter=g.__nuvioCoreGetTmdbDataV1;if(typeof getter==="function")b=project(await getter({tmdbId:String(q.tmdbId),mediaType:k,tmdbNamespace:k,season:q.season,episode:q.episode}))}catch(_e){}}if(!b&&K){try{var d=await req("https://api.themoviedb.org/3/"+k+"/"+encodeURIComponent(q.tmdbId)+"?api_key="+K+"&language=fr-FR&append_to_response=alternative_titles,external_ids",true);if(d&&d.body)b=d.body}catch(_e){}}if(b)applyMeta(b)}title=s(title).replace(/\s*\(\d{4}\)\s*$/,"");add(title);return{title:title,year:year,aliases:aliases.slice(0,12)}}'''
+
 URL_OLD = (
     'var target=new URL(u);Object.keys(params).forEach(function(k)'
     '{target.searchParams.set(k,s(params[k]))});u=target.toString()'
@@ -67,10 +81,22 @@ def apply(
     cfg = dict(raw)
     cfg["provider_name"] = str(raw.get("provider_name") or raw.get("providerName") or provider_id)
     cfg["base_url"] = base_url
+    current_paths = cfg.get("direct_paths") if isinstance(cfg.get("direct_paths"), list) else []
+    cfg["direct_paths"] = list(HANDOFF_DIRECT_PATHS) + [
+        str(path) for path in current_paths if str(path) not in HANDOFF_DIRECT_PATHS
+    ]
     origins = raw.get("endpoint_origins") if isinstance(raw.get("endpoint_origins"), list) else []
     if not origins:
         cfg["endpoint_origins"] = [base_url]
     wrapper = _v5.apply("", options=cfg).strip()
+    meta_start = wrapper.find("async function meta(q){")
+    meta_end = wrapper.find("\nfunction jsLiteral(", meta_start)
+    if meta_start < 0 or meta_end < 0:
+        raise ValueError("accepted program Lego lost TMDB metadata function")
+    wrapper = wrapper[:meta_start] + META_JS + wrapper[meta_end:]
+    if wrapper.count(ABS_OLD) != 1:
+        raise ValueError("accepted program Lego lost URL resolver anchor")
+    wrapper = wrapper.replace(ABS_OLD, ABS_NEW, 1)
     if wrapper.count(URL_OLD) != 1:
         raise ValueError("accepted program Lego lost URL parameter builder")
     wrapper = wrapper.replace(URL_OLD, URL_NEW, 1)

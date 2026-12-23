@@ -107,11 +107,11 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "sourceReferer":"https://youtu-chan.com",
         "referer":"https://allanime.day/",
         "siteBase":"https://ww2.aniwatch.fit",
-        "maxStreams":6,
+        "maxStreams":40,
         "ua":"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0",
     }
     cfg.update(dict(options or {}))
-    cfg["maxStreams"]=max(1,min(int(cfg.get("maxStreams") or 6),10))
+    cfg["maxStreams"]=max(1,min(int(cfg.get("maxStreams") or 40),40))
     js=WRAPPER.replace("CONFIG_PLACEHOLDER",json.dumps(cfg,ensure_ascii=False,separators=(",",":")))
     return replace_managed_fix(text,MANAGED_FIX_ID,js.lstrip(),data={
         "runtimeFamily":"allanime-mkissa-aaReq-gcm-plus-legacy-ctr-v5",

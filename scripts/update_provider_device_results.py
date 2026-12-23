@@ -15,11 +15,16 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from current_provider_scope import projection_active_provider_rows
+try:
+    from current_provider_scope import projection_active_provider_rows
+except ModuleNotFoundError:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from current_provider_scope import projection_active_provider_rows
 
 ROOT = Path(__file__).resolve().parents[1]
 START = "<!-- NIAKVIO_PROVIDER_RESULTS_START -->"

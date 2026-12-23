@@ -68,7 +68,7 @@ async function resolve(args,_ctx){
  var q=request(args);if(!q)return null;
  var md=await metadata(q),titles=pickTitle(md,q);if(!titles.length)return[];
  var qs=queries(titles),links=[],seen={};
- for(var qi=0;qi<qs.length&&links.length<24;qi++){var sr=await req(c.base+"/animes?q="+encodeURIComponent(qs[qi]),{ref:c.base+"/"});if(!sr||!sr.ok||!sr.text)continue;var re=/href=["']([^"']*\/anime\/\d+\/[^"']+)["']/gi,m;while((m=re.exec(sr.text))!==null){var u=abs(m[1],c.base);if(!u||u.indexOf(c.base+"/anime/")!==0||seen[u])continue;seen[u]=1;links.push(u)}}
+ for(var qi=0;qi<qs.length&&links.length<40;qi++){var sr=await req(c.base+"/animes?q="+encodeURIComponent(qs[qi]),{ref:c.base+"/"});if(!sr||!sr.ok||!sr.text)continue;var re=/href=["']([^"']*\/anime\/\d+\/[^"']+)["']/gi,m;while((m=re.exec(sr.text))!==null){var u=abs(m[1],c.base);if(!u||u.indexOf(c.base+"/anime/")!==0||seen[u])continue;seen[u]=1;links.push(u)}}
  if(!links.length)return[];
  links.sort(function(a,b){return slugScore(b,titles,q.season)-slugScore(a,titles,q.season)});
  var chosen=null,sourceTitle="",epUrl="";

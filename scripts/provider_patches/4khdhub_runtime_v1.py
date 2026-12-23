@@ -57,12 +57,12 @@ try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"4khdhub",resolve:resolv
 def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> str:
     cfg = {
         "base": "https://4khdhub.one",
-        "maxStreams": 8,
+        "maxStreams": 40,
         "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
     }
     cfg.update(dict(options or {}))
     cfg["base"] = str(cfg.get("base") or "").rstrip("/")
-    cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or 8), 12))
+    cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or 40), 40))
     js = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(cfg, ensure_ascii=False, separators=(",", ":")))
     return replace_managed_fix(
         text,

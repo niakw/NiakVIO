@@ -232,7 +232,15 @@ def apply(text: str, options: dict[str, Any] | None = None, **kwargs: Any) -> st
             sanitizer_unit,
             data=managed_data,
         )
-        output = (body.rstrip() + "\n" if body else "") + managed.strip() + "\n"
+        base = body.rstrip() if body else ""
+        end_marker = "/* END NIAKVIO_PROVIDER */"
+        if base.count(end_marker) == 1:
+            insertion = base.index(end_marker)
+            output = (
+                base[:insertion].rstrip() + "\n" + managed.strip() + "\n" + base[insertion:].lstrip()
+            ) + "\n"
+        else:
+            output = (base + "\n" if base else "") + managed.strip() + "\n"
     sanitizer_span = owned_span(output, MANAGED_FIX_ID)
     sanitizer = sanitizer_span[0] if sanitizer_span is not None else -1
     predecessor = _latest_predecessor_position(output)

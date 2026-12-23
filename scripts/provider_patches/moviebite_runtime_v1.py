@@ -112,7 +112,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         ),
         "timeout": int(cfg.get("timeout_ms") or 12000),
-        "maxStreams": max(int(cfg.get("max_streams") or 4), 1),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
         "cities": list(cfg.get("cities") or ["miami", "boise", "seattle", "phoenix"]),
     }
     wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))

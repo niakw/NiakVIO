@@ -54,13 +54,13 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     cfg = {
         "base": "https://all-wish.me",
         "depth": 3,
-        "maxStreams": 6,
+        "maxStreams": 40,
         "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145 Safari/537.36",
     }
     cfg.update(dict(options or {}))
     cfg["base"] = str(cfg.get("base") or "").rstrip("/")
     cfg["depth"] = max(1, min(int(cfg.get("depth") or 3), 4))
-    cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or 6), 10))
+    cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or 40), 40))
     if not cfg["base"].startswith(("http://", "https://")):
         raise ValueError("AllWish runtime base must be http(s)")
     js = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(cfg, ensure_ascii=False, separators=(",", ":")))

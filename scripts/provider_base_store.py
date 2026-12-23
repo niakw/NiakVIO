@@ -1361,6 +1361,39 @@ function _spv21DecodedObfuscatedHls(html, pageUrl) {
   }
   return videoUrl;
 }
+/* NIAKVIO_PROVIDER_VOE_JSON_PLAYER_V35 */
+function _spv35VoeDecodedMedia(html) {
+  try {
+    const m = /<script[^>]*type=["']application\/json["'][^>]*>([\s\S]*?)<\/script>/i.exec(_text(html));
+    if (!m) return "";
+    const raw = JSON.parse(m[1]);
+    const payload = Array.isArray(raw) ? raw[0] : (typeof raw === "string" ? raw : "");
+    if (!payload) return "";
+    let s = String(payload).replace(/[a-zA-Z]/g, function(ch) {
+      const c = ch.charCodeAt(0), base = c < 91 ? 65 : 97;
+      return String.fromCharCode(((c - base + 13) % 26) + base);
+    });
+    s = s.replace(/[^A-Za-z0-9+/=]/g, "");
+    while (s.length % 4) s += "=";
+    let binary = "";
+    try { binary = atob(s); } catch (_) { return ""; }
+    let shifted = "";
+    for (let i = 0; i < binary.length; i += 1) shifted += String.fromCharCode((binary.charCodeAt(i) - 3) & 255);
+    let reversed = shifted.split("").reverse().join("").replace(/[^A-Za-z0-9+/=]/g, "");
+    while (reversed.length % 4) reversed += "=";
+    let decoded = "";
+    try { decoded = atob(reversed); } catch (_) { return ""; }
+    let obj = null;
+    try { obj = JSON.parse(decoded); } catch (_) {}
+    let candidate = obj && typeof obj === "object"
+      ? (obj.source || obj.direct_access_url || obj.file || "")
+      : (/^https?:\/\//i.test(decoded) ? decoded.trim() : "");
+    candidate = _text(candidate);
+    if (!/^https?:\/\//i.test(candidate) || /test-videos\.co\.uk|big_buck_bunny|\/troll\/|troll\.m3u8/i.test(candidate)) return "";
+    if (!/\.(?:m3u8|mp4)(?:[?#]|$)/i.test(candidate)) return "";
+    return candidate;
+  } catch (_) { return ""; }
+}
 /* NIAKVIO_PROVIDER_EXPLICIT_PLAYER_PAYLOAD_V24_1 */
 function _spv241ExplicitPlayerPayloadUrls(text, base) {
   const source = _text(text).slice(0, 524288);
@@ -1479,6 +1512,11 @@ async function _crawlDirectMedia(seedUrls, referer, maxDepth) {
         ? _spv21DecodedObfuscatedHls(playerText, responseUrl) : "";
       if (decodedObfuscatedHls) {
         streams.push(..._streams([decodedObfuscatedHls], responseUrl));
+      }
+      const decodedVoeMedia = playerText
+        ? _spv35VoeDecodedMedia(playerText) : "";
+      if (decodedVoeMedia) {
+        streams.push(..._streams([decodedVoeMedia], responseUrl));
       }
       // Never promote the known content-shape decoy as a direct stream.
       urls = urls.filter(url => !/\/troll\/master\.m3u8(?:[?#]|$)/i.test(_text(url)));
@@ -3447,7 +3485,7 @@ function _spv251EmbeddedJsonValues(raw) {
   }
   const decoded = chunks.join("").slice(0, 2097152);
   const out = [], seen = new Set();
-  for (let i = 0, scanned = 0; i < decoded.length && scanned < 160 && out.length < 32; i += 1) {
+  for (let i = 0, scanned = 0; i < decoded.length && scanned < 160 && out.length < 40; i += 1) {
     if (decoded[i] !== ":") continue;
     let cursor = i + 1;
     while (cursor < decoded.length && /\s/.test(decoded[cursor])) cursor += 1;
@@ -3928,7 +3966,7 @@ function _spv216FallbackStreams(rows) {
       }
       out.push(stream);
     }
-    if (out.length >= 12) break;
+    if (out.length >= 40) break;
   }
   return out.slice(0, 12);
 }
@@ -4300,9 +4338,9 @@ async function _spv23VerifiedHlsEpisodes(rows, pageUrl, requestSpec) {
       if (!/^#EXTM3U(?:\r?\n|$)/.test(_text(body).trimStart())) continue;
       result.push(..._streams([url], pageUrl, headers));
     } catch (_) {}
-    if (result.length >= 3) break;
+    if (result.length >= 40) break;
   }
-  return _dedupeStreamRows(result).slice(0,3);
+  return _dedupeStreamRows(result).slice(0, 40);
 }
 async function _resolveExternalIdentityPlan(meta, mediaType, season, episode) {
   const plans = Array.isArray(NIAKVIO_PROVIDER_MODEL.externalIdentityPlan)
@@ -4643,7 +4681,7 @@ function _spv15ExplicitPlayerAttrs(html, base) {
   while ((match = re.exec(source)) !== null) {
     const absolute = _absolute(match[1], base);
     if (absolute && /^https?:/i.test(absolute)) out.push(absolute);
-    if (out.length >= 32) break;
+    if (out.length >= 40) break;
   }
   return _uniq(out);
 }
@@ -4766,9 +4804,9 @@ function _spv15ArticleDetails(html, base, meta, mediaType, season) {
         url,
         score: Math.max(identityScore, urlScore) + (bookmark ? 24 : 0) + _spv10SeasonUrlScore(url, mediaType, season)
       });
-      if (out.length >= 24) break;
+      if (out.length >= 40) break;
     }
-    if (out.length >= 24) break;
+    if (out.length >= 40) break;
   }
   return out;
 }
@@ -4966,12 +5004,12 @@ async function _spv4FindDetails(meta, mediaType, season, episode, family) {
 }
 function _spv4DirectStreams(urls, referer) {
   const direct = _uniq(urls).filter(_directMedia);
-  return direct.length ? _streams(direct, referer).slice(0, 12) : [];
+  return direct.length ? _streams(direct, referer).slice(0, 40) : [];
 }
 async function _spv4NestedStreams(urls, referer) {
-  const candidates = _uniq(urls.map(_crawlCanonical)).filter(Boolean).filter(url => _crawlEligible(url) || /(?:sibnet|vidmoly|streamtape|sendvid|vidoza|myvi)/i.test(url)).sort((a,b)=>_crawlUrlScore(b)-_crawlUrlScore(a)).slice(0, 8);
+  const candidates = _uniq(urls.map(_crawlCanonical)).filter(Boolean).filter(url => _crawlEligible(url) || /(?:sibnet|vidmoly|streamtape|sendvid|vidoza|myvi)/i.test(url)).sort((a,b)=>_crawlUrlScore(b)-_crawlUrlScore(a)).slice(0, 40);
   if (!candidates.length) return [];
-  return (await _crawlDirectMedia(candidates, referer, 2)).slice(0, 12);
+  return (await _crawlDirectMedia(candidates, referer, 2)).slice(0, 40);
 }
 async function _spv4FullStory(detailUrl, meta, mediaType, season, episode) {
   const idMatch = _text(detailUrl).match(/\/(\d+)-/);
@@ -5099,14 +5137,14 @@ async function _spv4Saga(detailUrl, html, episode) {
   const targets = _spv4SagaTargets(episode);
   if (!targets.length) return [];
   let urls = _spv4ParseSagaMedia(html, targets);
-  if (urls.length) return _streams(urls, detailUrl).slice(0, 6);
-  const sagaUrls = _spv4AttrUrls(html, detailUrl).filter(url => /\/saga-\d+(?:[/?#]|$)/i.test(url)).slice(0, 6);
+  if (urls.length) return _streams(urls, detailUrl).slice(0, 40);
+  const sagaUrls = _spv4AttrUrls(html, detailUrl).filter(url => /\/saga-\d+(?:[/?#]|$)/i.test(url)).slice(0, 40);
   for (const sagaUrl of sagaUrls) {
     try {
       const response = await _fetch(sagaUrl);
       const sagaHtml = await response.text();
       urls = _spv4ParseSagaMedia(sagaHtml, targets);
-      if (urls.length) return _streams(urls, sagaUrl).slice(0, 6);
+      if (urls.length) return _streams(urls, sagaUrl).slice(0, 40);
     } catch (_) {}
   }
   return [];
@@ -5275,9 +5313,9 @@ function _spv7DleDetailLinks(html, base, meta) {
     const score = _spv4TitleScore(label, meta);
     const url = _absolute(match[2], base);
     if (url && score >= 36 && _spv4SameProviderOrigin(url)) out.push({url:_substituteDomain(url), score});
-    if (out.length >= 12) break;
+    if (out.length >= 40) break;
   }
-  return out.sort((a,b)=>b.score-a.score).map(row=>row.url).slice(0,6);
+  return out.sort((a,b)=>b.score-a.score).map(row=>row.url).slice(0,40);
 }
 async function _spv7DleFindDetails(meta, mediaType, season, episode) {
   const out = [];
@@ -5293,7 +5331,7 @@ async function _spv7DleFindDetails(meta, mediaType, season, episode) {
     } catch (_) {}
     if (out.length) break;
   }
-  if (out.length) return _uniq(out).slice(0,8);
+  if (out.length) return _uniq(out).slice(0,40);
   return _spv4FindDetails(meta, mediaType, season, episode, "dle-film-api");
 }
 async function _spv7DleTv(tmdbId, mediaType, season, episode) {
@@ -5334,7 +5372,7 @@ async function _spv7DleTv(tmdbId, mediaType, season, episode) {
           rows.push({name:NIAKVIO_PROVIDER_MODEL.displayName,title:"["+lang.toUpperCase()+"] "+_text(host).toUpperCase(),url,language:lang,headers:{Referer:base+"/"}});
         }
       }
-      if (rows.length) return rows.slice(0,24);
+      if (rows.length) return rows.slice(0,40);
     } catch (_) {}
   }
   return [];

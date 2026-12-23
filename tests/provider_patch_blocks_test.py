@@ -9,7 +9,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from apply_provider_overrides import _apply_fixed_endpoint, _fixed_endpoint_fix_id
 from provider_patch_blocks import (
+    begin_marker,
     decode_managed_data,
+    end_marker,
     render_managed_fix,
     replace_core_fix,
     replace_provider_fix,
@@ -35,8 +37,8 @@ first, record = _apply_fixed_endpoint(source, "purstream", config_v1)
 assert record is not None
 fix_id = _fixed_endpoint_fix_id("purstream", "detectPurstreamDomain")
 assert record["fix_id"] == fix_id
-assert first.count(f"/* START NIAKVIO_FIX:{fix_id} */") == 1
-assert first.count(f"/* END NIAKVIO_FIX:{fix_id} */") == 1
+assert first.count(begin_marker(fix_id)) == 1
+assert first.count(end_marker(fix_id)) == 1
 assert validate_managed_fixes(first) == [fix_id]
 
 data = decode_managed_data(first, fix_id)
@@ -58,8 +60,8 @@ config_v2 = {
 }
 second, second_record = _apply_fixed_endpoint(first, "purstream", config_v2)
 assert second_record is not None
-assert second.count(f"/* START NIAKVIO_FIX:{fix_id} */") == 1
-assert second.count(f"/* END NIAKVIO_FIX:{fix_id} */") == 1
+assert second.count(begin_marker(fix_id)) == 1
+assert second.count(end_marker(fix_id)) == 1
 second_data = decode_managed_data(second, fix_id)
 assert second_data["api"] == config_v2["fixed_endpoint"]["api"]
 assert second_data["referer"] == config_v2["fixed_endpoint"]["referer"]
@@ -84,7 +86,7 @@ clean, ids = strip_all_managed_fixes(bundle, require_provider_base_restore=True)
 assert ids == ["CORE.TEST.APPEND.V1"]
 assert clean.rstrip() == source.rstrip()
 
-malformed = first + f"\n/* START NIAKVIO_FIX:{fix_id} */\n"
+malformed = first + "\n" + begin_marker(fix_id) + "\n"
 try:
     validate_managed_fixes(malformed)
 except ValueError:

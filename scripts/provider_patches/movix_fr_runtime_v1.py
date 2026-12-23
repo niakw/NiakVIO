@@ -12,6 +12,10 @@ import json
 from typing import Any
 
 from provider_patch_blocks import replace_managed_fix
+try:
+    import multihost_player_resolution_v1 as multihost
+except ModuleNotFoundError:
+    from provider_patches import multihost_player_resolution_v1 as multihost
 
 MANAGED_FIX_ID = "PROVIDER.MOVIX-FR.RUNTIME.V1"
 MARKER = "NIAKVIO_MOVIX_FR_RUNTIME_V1"
@@ -61,15 +65,15 @@ var res=await get(api,pageRef,{json:true,timeout:c.timeout});if(!res||!res.ok)re
 var title=s(q.title||data.title||data.title_fr||data.original_title||"");if(!title)return out;
 var rows=serverRows(data);
 for(var i=0;i<rows.length&&out.length<c.maxStreams&&i<c.maxPlayers;i++){var row=rows[i],streamUrl=new URL(row.url,c.base).toString();
-  var embed=await get(streamUrl,pageRef,{timeout:c.timeout});if(!embed||!embed.ok)continue;
-  var file=mediaUrl(embed);if(!file)continue;
-  var fileKey=file.split("?")[0];if(seen[fileKey])continue;
-  var origin="";try{origin=new URL(embed.url||streamUrl).origin}catch(_e){origin=c.base}
-  var term=await terminal(file,origin+"/");if(!term)continue;
-  var termKey=(term.url||file).split("?")[0];if(seen[termKey])continue;seen[fileKey]=1;seen[termKey]=1;
-  var lang=row.lang||"VF",label=(c.brand||"Movix")+" ["+lang+"]";
-  var headers={"User-Agent":c.ua,"Referer":origin+"/"};
-  out.push({name:label+" "+title,title:label+" "+title,url:term.url,quality:quality(term.text),language:lang,headers:headers,provider:c.provider||"movix-fr",isDirect:true})}
+  var origin="";try{origin=new URL(streamUrl).origin}catch(_e){origin=c.base}
+  var found=await mhResolveEmbedAll(streamUrl,pageRef,{host:row.host,timeout:Math.min(c.timeout,7000),parentRef:pageRef,maxResults:c.maxStreams});if(!found||!found.length)continue;
+  for(var gi=0;gi<found.length&&out.length<c.maxStreams;gi++){var got=found[gi];if(!got||!got.url)continue;
+    var term={url:got.url,text:got.text};
+    var fileKey=s(got.url);if(seen[fileKey])continue;
+    seen[fileKey]=1;
+    var lang=row.lang||"VF",label=(c.brand||"Movix")+" ["+lang+"]";
+    var headers={"User-Agent":c.ua,"Referer":got.referer||origin+"/"};
+    out.push({name:label+" "+title,title:label+" "+title,url:term.url,quality:quality(term.text),language:lang,headers:headers,provider:c.provider||"movix-fr",isDirect:true})}}
 return out}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:c.provider||"movix-fr",resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
@@ -86,11 +90,11 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             cfg.get("user_agent")
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
         ),
-        "maxPlayers": int(cfg.get("max_players") or 8),
-        "maxStreams": int(cfg.get("max_streams") or 3),
+        "maxPlayers": max(1, min(int(cfg.get("max_players") or 40), 40)),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
         "timeout": int(cfg.get("timeout_ms") or 9000),
     }
-    wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+    wrapper = multihost.inject(WRAPPER).replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     return replace_managed_fix(
         text,
         MANAGED_FIX_ID,
@@ -99,8 +103,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "runtime": payload,
             "filmsApi": "/api/films?id={tmdb}&idType=tmdb",
             "seriesApi": "/api/series?id={tmdb}&idType=tmdb&sa={season}&epi={episode}",
-            "player": "Uqload packed JWPlayer -> signed HLS",
-            "terminal": "2xx + EXTM3U",
+            "player": "Multi-hoster embeds (Moviez/Vidzy/FSVID/Uqload/Voe/Dood) -> HLS/MP4",
+            "terminal": "2xx + EXTM3U or video proof",
             "fixtureHardcodes": False,
             "runtimeResolverRegistration": True,
         },

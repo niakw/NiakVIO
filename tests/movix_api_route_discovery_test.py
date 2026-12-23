@@ -1,52 +1,43 @@
+#!/usr/bin/env python3
+"""Movix recovery is owned by the current ProviderBase/Lego adapter.
+
+The retired global VF catalogue recovery module must stay absent. The current
+Movix FR adapter uses fixed provider endpoints and never discovers routes at
+runtime.
+"""
+from __future__ import annotations
+
 import importlib.util
 import json
-import subprocess
-import tempfile
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('recovery', ROOT / 'scripts/provider_patches/vf_catalogue_recovery.py')
-recovery = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(recovery)
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "provider_patches"))
 
-source = 'module.exports={getStreams:async()=>{throw new Error("native route must be skipped")}};'
-patched = recovery.apply(source, options={
-    'strategy': 'api_fixed',
-    'provider_name': 'Movix',
-    'base_url': 'https://movix.fun',
-    'api_url': 'https://api.movix.fun',
-    'types': ['movie'],
-    'recovery_first': True,
-    'skip_native_when_unresolved': True,
-    'api_routes': ['/api/catalog/movie/{id}', '/api/catalog/tv/{id}/season/{season}'],
-})
+RETIRED = ROOT / "scripts/provider_patches/vf_catalogue_recovery.py"
+assert not RETIRED.exists()
+config = json.loads((ROOT / "provider-overrides.json").read_text(encoding="utf-8"))
+for provider_id in ("movix", "movix-fr"):
+    row = config["provider_patches"].get(provider_id) or {}
+    serialized = json.dumps(row)
+    assert "vf_catalogue_recovery.py" not in serialized, provider_id
+    assert "nuvio_tv_target_media_v4.py" not in serialized, provider_id
 
-with tempfile.TemporaryDirectory() as tmp:
-    target = Path(tmp) / 'movix.js'
-    target.write_text(patched)
-    harness = r'''
-const target=process.argv[1], requested=[];
-global.fetch=async function(input){
- const url=typeof input==='string'?input:String(input&&input.url||input); requested.push(url);
- if(url==='https://movix.fun'||url.includes('/assets/')) throw new Error('runtime route discovery is forbidden');
- if(url==='https://api.movix.fun/api/catalog/movie/577922') return {ok:true,status:200,text:async()=>'',json:async()=>({players:{VF:[{url:'https://video.example/movie.m3u8'}]}})};
- return {ok:false,status:404,text:async()=>'',json:async()=>({})};
-};
-(async()=>{const p=require(target);const rows=await p.getStreams('577922','movie',null,null);process.stdout.write(JSON.stringify({requested,rows}));})().catch(e=>{console.error(e.stack||e);process.exit(1)});
-'''
-    result = subprocess.run(['node','-e',harness,str(target)],text=True,capture_output=True,check=True)
-    payload=json.loads(result.stdout)
-    assert payload['requested'] == ['https://api.movix.fun/api/catalog/movie/577922'], payload['requested']
-    assert payload['rows'] and payload['rows'][0]['url']=='https://video.example/movie.m3u8'
+movix_fr = config["provider_patches"]["movix-fr"]
+adapter = "scripts/provider_patches/movix_fr_runtime_v1.py"
+assert adapter in movix_fr.get("provider_lego_scripts", [])
+options = movix_fr["provider_lego_options"][adapter]
 
-# Fixed route unavailable: return an empty result and never execute the unsafe native function.
-with tempfile.TemporaryDirectory() as tmp:
-    target = Path(tmp) / 'movix.js'; target.write_text(patched)
-    harness = r'''
-global.fetch=async()=>({ok:true,status:200,text:async()=>'<html></html>',json:async()=>({})});
-(async()=>{const p=require(process.argv[1]);const rows=await p.getStreams('577922','movie',null,null);process.stdout.write(JSON.stringify(rows));})().catch(e=>{console.error(e.stack||e);process.exit(1)});
-'''
-    result=subprocess.run(['node','-e',harness,str(target)],text=True,capture_output=True,check=True)
-    assert json.loads(result.stdout)==[]
+spec = importlib.util.spec_from_file_location("movix_fr_runtime_v1", ROOT / adapter)
+assert spec and spec.loader
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+patched = module.apply("module.exports={getStreams:async()=>[]};\n", options=options)
+assert module.MARKER in patched
+assert "/api/films?id=" in patched and "/api/series?id=" in patched
+assert "api.movix.fun" not in patched
+assert module.apply(patched, options=options) == patched
 
-print('movix fixed learned API route tests passed: no runtime route discovery')
+print("movix fixed adapter tests passed: retired VF recovery module absent")

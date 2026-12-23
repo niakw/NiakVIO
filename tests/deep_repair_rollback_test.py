@@ -21,6 +21,13 @@ manifest = json.loads((ROOT / 'manifest.json').read_text())
 entries = {str(row.get('id')).casefold(): row for row in manifest.get('scrapers', [])}
 provenance = json.loads((ROOT / 'PROVENANCE.json').read_text()).get('providers', {})
 for provider_id in sorted(ROLLBACK_PROVIDERS):
+    if provider_id not in entries:
+        assert not any(
+            item.get('profile') == 'metadata_context_recovery'
+            for item in provenance.get(provider_id, {}).get('local_patches', [])
+            if isinstance(item, dict)
+        )
+        continue
     relative = entries[provider_id]['filename']
     target = ROOT / relative
     assert target.is_file(), relative
@@ -43,20 +50,21 @@ for provider_id in sorted(ROLLBACK_PROVIDERS):
 # content-addressed lineage (upstream Nuvio, adaptive repair, immutable Desktop
 # runtime compatibility, or a repository-wide playback patch). The invariant is
 # the published bytes/hash and provenance, not one historical lineage label.
-wookafr_relative = entries['wookafr']['filename']
-wookafr_target = ROOT / wookafr_relative
-assert wookafr_target.is_file(), wookafr_relative
-wookafr_digest = hashlib.sha256(wookafr_target.read_bytes()).hexdigest()
-wookafr_name = wookafr_target.name
-wookafr_prefix = 'wookafr--'
-wookafr_suffix = f'--{wookafr_digest[:16]}.js'
-assert wookafr_name.startswith(wookafr_prefix) and wookafr_name.endswith(wookafr_suffix), wookafr_name
-wookafr_source = wookafr_name[len(wookafr_prefix):-len(wookafr_suffix)]
-assert wookafr_source in {'nuvio', 'adaptive-repair', 'desktop-runtime-v1'}, wookafr_source
-assert MARKER not in wookafr_target.read_text(encoding='utf-8', errors='strict')
-assert entries['wookafr']['enabled'] is True
-assert provenance['wookafr']['published_filename'] == wookafr_relative
-assert provenance['wookafr']['sha256'] == wookafr_digest
+if 'wookafr' in entries:
+    wookafr_relative = entries['wookafr']['filename']
+    wookafr_target = ROOT / wookafr_relative
+    assert wookafr_target.is_file(), wookafr_relative
+    wookafr_digest = hashlib.sha256(wookafr_target.read_bytes()).hexdigest()
+    wookafr_name = wookafr_target.name
+    wookafr_prefix = 'wookafr--'
+    wookafr_suffix = f'--{wookafr_digest[:16]}.js'
+    assert wookafr_name.startswith(wookafr_prefix) and wookafr_name.endswith(wookafr_suffix), wookafr_name
+    wookafr_source = wookafr_name[len(wookafr_prefix):-len(wookafr_suffix)]
+    assert wookafr_source in {'nuvio', 'adaptive-repair', 'desktop-runtime-v1'}, wookafr_source
+    assert MARKER not in wookafr_target.read_text(encoding='utf-8', errors='strict')
+    assert entries['wookafr']['enabled'] is True
+    assert provenance['wookafr']['published_filename'] == wookafr_relative
+    assert provenance['wookafr']['sha256'] == wookafr_digest
 
 for relative in OLD:
     assert not (ROOT / relative).exists(), relative

@@ -65,7 +65,7 @@ def main() -> int:
         for item in report.get("providers", [])
         if isinstance(item, dict)
     }
-    expected = build_manifest(manifest, language_by_id, {"vf"}, "VF uniquement")
+    expected = build_manifest(manifest, language_by_id, {"vf"}, "VF uniquement", root=args.manifest.resolve().parent)
 
     if actual != expected:
         expected_ids = ids(expected)

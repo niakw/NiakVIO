@@ -1,99 +1,83 @@
 #!/usr/bin/env python3
-"""Guard ARCHI2 publication as one atomic main-branch transaction."""
+"""Guard the current ownership split between verification and release publication.
+
+sync.yml validates published bytes and only publishes observation reports.
+release-finalize.yml owns the atomic provider/runtime publication transaction.
+"""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-workflow = (ROOT / ".github" / "workflows" / "sync.yml").read_text(encoding="utf-8")
-activation_adapter = (ROOT / "scripts" / "activation_preservation_core_rehash.py").read_text(encoding="utf-8")
+sync = (ROOT / ".github" / "workflows" / "sync.yml").read_text(encoding="utf-8")
+finalizer = (ROOT / ".github" / "workflows" / "release-finalize.yml").read_text(encoding="utf-8")
 
-assert workflow.count("git push origin HEAD:main") == 1, (
-    "ARCHI2 must have exactly one main push after all publication gates"
-)
-assert 'git commit -m "chore: publish validated ARCHI2 provider transaction"' in workflow
-assert "Publish atomic ARCHI2 transaction" in workflow
-assert "Build canonical publication transaction" in workflow
-assert "Audit content identity and media" in workflow
-assert "provider_catalog.json" in workflow
-assert workflow.count("python scripts/sync_release_versions.py") >= 2
-assert workflow.count("--manifest manifest.json") >= 2
-assert workflow.count('--previous "$NUVIO_PUBLISHED_MANIFEST_BASELINE"') >= 2
-assert "Capture published manifest baseline" in workflow
-assert workflow.count("      - 'scripts/activation_preservation_core_rehash.py'") == 2, (
-    "Sync must run on preservation-adapter changes for both PR and main push"
-)
-assert workflow.count("      - 'tests/**'") == 2, (
-    "Sync must run on every test change for both PR and main push"
-)
+# Verification workflow: never mutates runtime/provider inputs.
+assert sync.startswith("name: CORE - Verify & Publish")
+assert sync.count("schedule:") == 1
+assert "47 4 * * 2,5" in sync
+assert "python scripts/reapply_published_overrides.py --check" in sync
+assert "python scripts/reapply_published_overrides.py\n" not in sync
+for forbidden in (
+    "--apply",
+    "promote_candidates.py",
+    "run_adaptive_quick_repair.py",
+    "run_adaptive_deep_repair.py",
+    "materialize_provider_v3_all.py",
+    "git push --force",
+):
+    assert forbidden not in sync, f"verify workflow must not mutate runtime state: {forbidden}"
 
-stage_block = workflow[workflow.index("  stage-and-test:"):workflow.index("\n  resolve-publish-source:\n")]
-resolve_block = workflow[workflow.index("\n  resolve-publish-source:\n"):workflow.index("\n  publish:\n")]
-publish_block = workflow[workflow.index("\n  publish:\n"):]
+quick = sync.index("- name: Quick gate - exact published bytes and critical Core contracts")
+deep = sync.index("- name: Deep gate - full structural contracts")
+stage = sync.index("- name: Deep - build exact published-provider observation stage")
+observe = sync.index("- name: Deep - observe all exact published providers")
+reproject = sync.index("- name: Deep - reproject manifests and integrity inventories")
+publish = sync.index("- name: Deep - publish reports, manifests and hashes")
+assert quick < deep < stage < observe < reproject < publish
+assert "python scripts/build_published_provider_stage.py --stage staging-published" in sync
+assert "node scripts/health_check.mjs --deep" in sync
+assert "python scripts/build_observational_health_report.py" in sync
+assert "python scripts/generate_diagnostics.py" in sync
+assert "python scripts/generate_release_hashes.py" in sync
+assert "python scripts/validate_release_integrity.py" in sync
+assert "git diff --exit-code -- providers provider-bases provider-overrides.json provider_catalog.json provider-type-policy.json scripts/provider_patches" in sync
 
-# Scheduled and PR observation remain latest-wins, but a push validation is
-# isolated by commit SHA so a newer main push cannot cancel an already-running
-# Deep proof. Stale publication is still rejected by the freshness gate.
-assert "group: nuvio-provider-stage-${{ github.event_name == 'schedule' && 'scheduled' || (github.event_name == 'pull_request' && github.event.pull_request.number || github.sha) }}" in stage_block
-assert "cancel-in-progress: true" in stage_block
-assert "|| github.sha" in stage_block
-assert "group: nuvio-provider-publish-source-main" in resolve_block
-assert "cancel-in-progress: true" in resolve_block
-assert "group: niakvio-provider-publication-main" in publish_block
-assert "cancel-in-progress: true" in publish_block
-assert "github.event_name != 'pull_request'" in resolve_block
-assert "github.event_name != 'pull_request'" in publish_block, (
-    "PR validation must never publish provider transactions to main"
-)
-assert "validated_sha: ${{ steps.validated-tree.outputs.sha }}" in stage_block
-assert "validated_sha: ${{ steps.source.outputs.validated_sha }}" in resolve_block
-assert "Reject stale validated transaction" in publish_block
-assert 'VALIDATED_SHA: ${{ needs.resolve-publish-source.outputs.validated_sha }}' in publish_block
-assert 'PUBLISH_ONLY: ${{ needs.resolve-publish-source.outputs.publish_only }}' in publish_block
-assert 'FIELD_PROVIDER_PUBLICATION_SKIPPED reason=main_advanced' in publish_block
-assert 'FIELD_PROVIDER_PUBLICATION_RESUME validated=$VALIDATED_SHA current=$CURRENT_SHA' in publish_block
-assert "steps.freshness.outputs.stale != 'true'" in publish_block
-assert "nuvio-validation-stage-${{ needs.resolve-publish-source.outputs.artifact_run_id }}" in publish_block
+# Deep report publication is allowlisted and uses a freshness guard.
+publish_block = sync[publish:]
+assert "github.event_name != 'pull_request' && github.ref == 'refs/heads/main'" in publish_block
+assert "Deep staged a forbidden runtime/DATA path." in publish_block
+assert "FIELD_CORE_PUBLICATION_SKIPPED reason=main_advanced" in publish_block
+assert sync.count("push origin HEAD:main") == 1
 
-assert "ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}" in stage_block, (
-    "serialized main runs must validate the current main tree when they actually start"
-)
-assert "fetch-depth: 0" in stage_block, (
-    "full history is required so delayed push runs can still resolve github.event.before for Deep detection"
-)
+for critical_path in (
+    "provider-overrides.json",
+    "provider-type-policy.json",
+    "scripts/provider_base_store.py",
+    "scripts/provider_patches/**",
+    "tests/**",
+):
+    assert sync.count(f"- '{critical_path}'") >= 2, (
+        f"sync push/PR triggers must include {critical_path}"
+    )
 
-for forbidden_dns_coupling in [
-    "scripts/provider_dns_preflight.mjs",
-    "scripts/apply_dns_migration_overrides.py",
-    "NUVIO_DNS_PREFLIGHT_RESULTS",
-    "dns-preflight-report.json",
-]:
-    assert forbidden_dns_coupling not in workflow, forbidden_dns_coupling
+# Final release workflow: exactly one atomic push after every publication gate.
+assert finalizer.startswith("name: CORE - Finalize Accepted Release")
+assert finalizer.count("git push origin HEAD:main") == 1
+assert "git push --force" not in finalizer
+assert "FIELD_RELEASE_PUBLISH_BLOCKED reason=executable_main_drift" in finalizer
+assert "FIELD_RELEASE_REQUEUED" in finalizer
+assert "domain_refresh_publication_drift_gate.py --drift-file" in finalizer
+assert "git merge-base --is-ancestor" in finalizer
+assert "git merge --no-ff --no-edit origin/main" in finalizer
+assert finalizer.count("python3 scripts/reapply_published_overrides.py --check") >= 1
+first_reapply = finalizer.index("python3 scripts/reapply_published_overrides.py")
+materialize = finalizer.index("python3 scripts/materialize_provider_v3_all.py", first_reapply)
+reapply_check = finalizer.index("python3 scripts/reapply_published_overrides.py --check", materialize)
+assert first_reapply < materialize < reapply_check
 
-build = workflow.index("Build canonical publication transaction")
-first_version = workflow.index("python scripts/sync_release_versions.py", build)
-first_activation = workflow.index("python scripts/activation_preservation_core_rehash.py", first_version)
-audit = workflow.index("Audit content identity and media", first_activation)
-final_version = workflow.index("python scripts/sync_release_versions.py", audit)
-final_activation = workflow.index("python scripts/activation_preservation_core_rehash.py", final_version)
-final_catalog = workflow.index("node engine_v2/scripts/bootstrap-provider-catalog.mjs", final_activation)
-hashes = workflow.index("python scripts/generate_release_hashes.py", final_catalog)
-commit = workflow.index('git commit -m "chore: publish validated ARCHI2 provider transaction"', hashes)
-rebase = workflow.index("git rebase origin/main", commit)
-post_rebase_hashes = workflow.index("python scripts/generate_release_hashes.py", rebase)
-post_rebase_integrity = workflow.index("python scripts/validate_release_integrity.py", post_rebase_hashes)
-push = workflow.index("git push origin HEAD:main", post_rebase_integrity)
-verify = workflow.index("Verify exact published main", push)
+publish_block = finalizer[finalizer.index("Publish accepted release atomically"):]
+assert publish_block.index("domain_refresh_publication_drift_gate.py --drift-file") < publish_block.index(
+    "git merge --no-ff --no-edit origin/main"
+) < publish_block.index("git push origin HEAD:main")
+assert publish_block.rindex("validate_release_integrity.py") < publish_block.index("git push origin HEAD:main")
 
-assert build < first_version < first_activation < audit < final_version < final_activation < final_catalog < hashes < commit < rebase < post_rebase_hashes < post_rebase_integrity < push < verify
-assert "git add -A providers" in workflow
-assert "git add -A provider-bases" in workflow
-assert workflow.index("git add -A providers", hashes) < commit
-assert workflow.index("git add -A provider-bases", hashes) < commit
-assert workflow.index("git add FILE-HASHES.json PATCH-SHA256SUMS.txt SHA256SUMS.json", rebase) < push
-assert workflow.index("git commit --amend --no-edit", rebase) < push
-
-assert "_baseline_matches_checked_out_head" in activation_adapter
-assert "FIELD_ACTIVATION_PRESERVATION_BASELINE_STALE" in activation_adapter
-assert "_rematerialize_current_core_after_restore()" in activation_adapter
-assert '[sys.executable, "scripts/reapply_published_overrides.py", "--check"]' in activation_adapter
-
-print("atomic ARCHI2 publication workflow test passed")
+print("verification/report publication and atomic release finalization workflow test passed")

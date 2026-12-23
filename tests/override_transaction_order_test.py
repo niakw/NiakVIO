@@ -11,7 +11,7 @@ MODULE_PATH = SCRIPTS / "apply_provider_overrides.py"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-CLEANUP_LINE = "    text, removed_guards = _strip_legacy_global_stream_guards(text)"
+CLEANUP_LINE = "        text, removed_guards = _strip_legacy_global_stream_guards(text)"
 
 
 def load_module():

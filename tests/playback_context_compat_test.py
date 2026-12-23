@@ -105,7 +105,7 @@ function resp(url,status,ct,body,setCookie){return {ok:status>=200&&status<300,s
     assert headers["Cookie"] == "token=abc", headers
     assert headers["Referer"] == "https://player.example.com/watch", headers
     assert headers["Origin"] == "https://player.example.com", headers
-    assert "User-Agent" not in headers, headers
+    assert headers["User-Agent"].startswith("Mozilla/5.0"), headers
     child = next(x for x in result["requests"] if x["url"] == "https://cdn.example.com/master.m3u8")
     assert child["headers"].get("Cookie") == "token=abc", child
 

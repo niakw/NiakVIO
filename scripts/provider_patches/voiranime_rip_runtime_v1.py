@@ -50,12 +50,12 @@ try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"voiranime-rip",resolve:
 def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> str:
     cfg = {
         "base": "https://voiranime.rip",
-        "maxStreams": 4,
+        "maxStreams": 40,
         "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145 Safari/537.36",
     }
     cfg.update(dict(options or {}))
     cfg["base"] = str(cfg.get("base") or "").rstrip("/")
-    cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or 4), 8))
+    cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or 40), 40))
     if not cfg["base"].startswith(("http://", "https://")):
         raise ValueError("VoirAnime.rip runtime base must be http(s)")
     js = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(cfg, ensure_ascii=False, separators=(",", ":")))

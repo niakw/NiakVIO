@@ -87,8 +87,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             cfg.get("user_agent")
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
         ),
-        "maxPlayers": int(cfg.get("max_players") or 4),
-        "maxStreams": max(int(cfg.get("max_streams") or 4), 4),
+        "maxPlayers": max(1, min(int(cfg.get("max_players") or 40), 40)),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
         "timeout": int(cfg.get("timeout_ms") or 9000),
     }
     wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))

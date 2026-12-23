@@ -66,7 +66,7 @@ var srcYear=yearOf(kind==="movie"?(meta.release_date||meta.year):(meta.first_air
 if(kind==="movie"){if(srcYear<1900||srcYear>2099||(q.year&&srcYear!==q.year))return[]}
 else{if(!Array.isArray(meta.seasons)||!meta.seasons.some(function(row){return Number(row&&row.season_number)===q.season}))return[];
   var sr=await get(base+"/api/tv/"+encodeURIComponent(q.tmdbId)+"/season/"+q.season,apiHeaders(embedRef),c.metaTimeout);var season=parseJson(sr);if(!season||!Array.isArray(season.episodes)||!season.episodes.some(function(row){return Number(row&&row.episode_number)===q.episode}))return[]}
-var rows=await sourceRows(q);if(!rows.length)return[];var out=[],max=Math.max(1,Number(c.maxStreams)||4);
+var rows=await sourceRows(q);if(!rows.length)return[];var out=[],max=Math.max(1,Number(c.maxStreams)||40);
 for(var i=0;i<rows.length&&out.length<max;i++){var row=rows[i];var label="Vuflix ["+row.quality+"]";
 var stream={name:label,title:label,provider:"vuflix",isDirect:true,quality:row.quality,language:"VO",url:row.url,headers:{"User-Agent":c.ua,"Referer":row.referer||base+"/","Accept":"*/*"},niakvioPresentationOnly:true};
 if(kind==="movie"){stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=srcTitle;stream.niakvioIdentitySourceYear=String(srcYear);stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie"}
@@ -90,7 +90,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "metaTimeout": int(cfg.get("meta_timeout_ms") or 12000),
         "sourceTimeout": int(cfg.get("source_timeout_ms") or 45000),
         "resolveBudget": int(cfg.get("resolve_budget_ms") or 25000),
-        "maxStreams": max(int(cfg.get("max_streams") or 4), 1),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
     }
     wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     return replace_managed_fix(

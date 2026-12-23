@@ -96,7 +96,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "base": "https://vidsrc.sh",
         "name": "VidSrc",
         "maxDepth": 3,
-        "maxStreams": 8,
+        "maxStreams": 40,
         "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/151 Safari/537.36",
     }
     cfg.update(dict(options or {}))

@@ -101,7 +101,7 @@ def apply(
         "max_reader_attempts": raw.get("max_reader_attempts", 18),
         "max_reader_route_visits": raw.get("max_reader_route_visits", 12),
         "max_pages": raw.get("max_pages", 10),
-        "max_embeds": raw.get("max_embeds", 10),
+        "max_embeds": max(1, min(int(raw.get("max_embeds") or 40), 40)),
         "max_depth": raw.get("max_depth", 3),
         "max_recipe_passes": raw.get("max_recipe_passes", 3),
         "timeout_ms": raw.get("timeout_ms", 12000),

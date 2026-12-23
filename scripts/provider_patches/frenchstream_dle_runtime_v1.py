@@ -45,7 +45,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "bases": [str(v).rstrip("/") for v in raw_bases if str(v).strip()],
         "ua": str(cfg.get("user_agent") or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"),
         "maxDetails": int(cfg.get("max_details") or 4),
-        "maxPlayers": int(cfg.get("max_players") or 6),
+        "maxPlayers": max(1, min(int(cfg.get("max_players") or 40), 40)),
         "timeout": int(cfg.get("timeout_ms") or 6000),
     }
     wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))

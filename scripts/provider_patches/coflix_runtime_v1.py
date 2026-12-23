@@ -54,11 +54,11 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     cfg = {
         "base": "https://coflix.red",
         "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
-        "maxStreams": 4,
+        "maxStreams": 40,
     }
     cfg.update(dict(options or {}))
     cfg["base"] = str(cfg.get("base") or "").rstrip("/")
-    cfg["maxStreams"] = max(1, min(8, int(cfg.get("maxStreams") or 4)))
+    cfg["maxStreams"] = max(1, min(40, int(cfg.get("maxStreams") or 40)))
     js = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(cfg, ensure_ascii=False, separators=(",", ":")))
     return replace_managed_fix(text, MANAGED_FIX_ID, js.lstrip(), data={
         "runtimeFamily": "coflix-wordpress-rest-cfp-player-v2",

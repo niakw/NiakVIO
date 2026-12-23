@@ -827,7 +827,7 @@ def _rotate_meta_gap_experiment(
             next_value["sessionBootstrap"] = step % 2 == 0 or bool(next_value.get("sessionBootstrap"))
     next_value["maxDepth"] = min(6, max(2, int(next_value.get("maxDepth") or 4) + step // 4))
     next_value["maxPages"] = min(36, max(6, int(next_value.get("maxPages") or 18) + (step % 4) * 2))
-    next_value["maxEmbeds"] = min(36, max(6, int(next_value.get("maxEmbeds") or 16) + (step % 5)))
+    next_value["maxEmbeds"] = min(40, max(6, int(next_value.get("maxEmbeds") or 16) + (step % 5)))
     next_value["maxRecipePasses"] = min(6, max(1, int(next_value.get("maxRecipePasses") or 4) + step // 5))
     return next_value
 

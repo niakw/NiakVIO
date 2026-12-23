@@ -203,7 +203,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "movieServerOrder": cfg.get("movie_server_order") or ["Atlas", "Orion", "Astra", "Nova", "Lyra", "Elara"],
         "movieExcludedServers": cfg.get("movie_excluded_servers") or ["Luna"],
         "excludedServers": cfg.get("excluded_servers") or ["Luna"],
-        "maxStreams": max(1, min(12, int(cfg.get("max_streams") or 8))),
+        "maxStreams": max(1, min(40, int(cfg.get("max_streams") or 40))),
     }
     wrapper = WRAPPER.replace(
         "CONFIG_PLACEHOLDER",

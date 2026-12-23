@@ -84,7 +84,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "provider": provider,
         "base": str(cfg.get("base") or default_bases[provider]).rstrip("/"),
         "userAgent": str(cfg.get("user_agent") or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145 Safari/537.36"),
-        "maxStreams": max(1, min(int(cfg.get("max_streams") or 4), 8)),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
     }
     if not payload["base"].startswith("https://"):
         raise ValueError("non-display recovery runtime requires https base")

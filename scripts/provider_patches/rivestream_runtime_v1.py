@@ -77,7 +77,7 @@ async function resolve(args){var q=reqArgs(args);if(!q)return[];
  var aliases=[md&&md.title,md&&md.name,md&&md.original_title,md&&md.original_name].map(norm).filter(Boolean);
  var wantYear=year(md);if(q.transport==="movie"&&(wantYear<1900||wantYear>2099))return[];
  var base=s(c.base).replace(/\/+$/,"");var providers=await providerList();if(!providers.length)return[];
- var out=[],seenUrl={},maxProviders=Math.min(Number(c.maxProviders)||16,providers.length),maxStreams=Number(c.maxStreams)||10;
+ var out=[],seenUrl={},maxProviders=Math.min(Number(c.maxProviders)||40,providers.length),maxStreams=Number(c.maxStreams)||40;
  async function fetchProviderRows(provider){
   var api=base+"/api/provider?provider="+encodeURIComponent(provider)+"&id="+encodeURIComponent(q.tmdbId);
   if(q.transport==="tv")api+="&season="+encodeURIComponent(String(q.season))+"&episode="+encodeURIComponent(String(q.episode));
@@ -129,7 +129,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         ),
         "timeout": int(cfg.get("timeout_ms") or 9000),
         "providerTimeout": int(cfg.get("provider_timeout_ms") or 4500),
-        "maxStreams": max(int(cfg.get("max_streams") or 10), 1),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
         "maxProviders": max(int(cfg.get("max_providers") or 16), 1),
         "fallbackProviders": list(cfg.get("fallback_providers") or DEFAULT_PROVIDERS),
     }

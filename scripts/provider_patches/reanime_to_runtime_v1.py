@@ -98,7 +98,7 @@ return false}
 async function resolve(args){var q=request(args);if(!q||q.mediaType==="movie")return[];if(q.season<0||q.episode<1||q.season>100||q.episode>5000)return[];
 await fillMeta(q);if(!q.aliases.length)return[];
 var rows=await searchRows(q);if(!rows.length)return[];
-var maxStreams=Math.min(Math.max(1,Number(c.maxStreams)||3),3);var maxCandidates=Math.min(Math.max(1,Number(c.maxCandidates)||4),4);
+var maxStreams=Math.min(Math.max(1,Number(c.maxStreams)||40),40);var maxCandidates=Math.min(Math.max(1,Number(c.maxCandidates)||40),40);
 var out=[],seenUrls={},checked=0;
 for(var ci=0;ci<rows.length&&checked<maxCandidates&&out.length<maxStreams;ci++,checked++){var sr=rows[ci];var detail=await getJson(base()+"/api/v1/anime/"+encodeURIComponent(sr.id),base()+"/");if(!detail||typeof detail!=="object")continue;
 if(String(detail.themoviedb_id||"")!==q.tmdbId)continue;
@@ -138,8 +138,8 @@ def render(cfg: dict[str, Any] | None = None) -> tuple[str, dict[str, Any]]:
         ),
         "timeout": int(options.get("timeout_ms") or 12000),
         "progressTimeout": int(options.get("progress_timeout_ms") or 20000),
-        "maxStreams": max(int(options.get("max_streams") or 3), 1),
-        "maxCandidates": max(int(options.get("max_candidates") or 4), 1),
+        "maxStreams": max(1, min(int(options.get("max_streams") or 40), 40)),
+        "maxCandidates": max(1, min(int(options.get("max_candidates") or 40), 40)),
     }
     wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     return wrapper, payload

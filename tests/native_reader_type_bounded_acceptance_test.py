@@ -18,7 +18,7 @@ from current_provider_scope import projection_active_provider_ids
 
 
 def source(client: str) -> str:
-    return f'''package example\n\nimport android.util.Log\nimport androidx.test.platform.app.InstrumentationRegistry\nimport org.junit.Test\n\nclass Sample {{\n    private fun b64(v: Any?) = ""\n    private fun hostOnly(v: String) = ""\n    private fun probeTransport(url: String, headers: Map<String,String>?) = TODO()\n\n    @Test\n    fun run() {{\n        val fixtureSlug = "interstellar"\n        val provider = object {{ val id = "MOVIESDRIVE" }}\n        val rows = emptyList<dynamic>()\n                rows.take(3).forEachIndexed {{ index, row ->\n                    emit("FIELD_NATIVE_ROW client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} index=$index")\n                }}\n                rows.firstOrNull()?.let {{ row ->\n                    val probe = probeTransport(row.url, row.headers)\n                    emit("FIELD_NATIVE_TRANSPORT client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} state=${{probe.state}} kind=${{probe.kind}} status=${{probe.status}} content_type64=${{b64(probe.contentType)}} extm3u=${{probe.extm3u}} audio_track_count=${{probe.audioTrackCount}} duration_seconds=${{probe.durationSeconds ?: 0.0}} host64=${{b64(probe.host)}} media_hint64=${{b64(probe.mediaHint)}}")\n                }}\n    }}\n    private fun emit(v: String) {{}}\n}}\n'''
+    return f'''package example\n\nimport android.util.Log\nimport androidx.test.platform.app.InstrumentationRegistry\nimport org.junit.Test\n\nclass Sample {{\n    private fun b64(v: Any?) = ""\n    private fun hostOnly(v: String) = ""\n    private fun probeTransport(url: String, headers: Map<String,String>?) = TODO()\n\n    @Test\n    fun run() {{\n        val fixtureSlug = "interstellar"\n        val provider = object {{ val id = "MOVIESDRIVE" }}\n        val rows = emptyList<dynamic>()\n                rows.take(3).forEachIndexed {{ index, row ->\n                    emit("FIELD_NATIVE_ROW client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} index=$index")\n                }}\n                rows.firstOrNull()?.let {{ row ->\n                    val probe = probeTransport(row.url, row.headers)\n                    emit("FIELD_NATIVE_TRANSPORT client={client} fixture=$fixtureSlug provider64=${{b64(provider.id)}} state=${{probe.state}} kind=${{probe.kind}} status=${{probe.status}} content_type64=${{b64(probe.contentType)}} extm3u=${{probe.extm3u}} audio_track_count=${{probe.audioTrackCount}} audio_track_languages64=${{b64(probe.audioTrackLanguages)}} subtitle_track_count=${{probe.subtitleTrackCount}} subtitle_track_languages64=${{b64(probe.subtitleTrackLanguages)}} audio_variant_matrix64=${{b64(probe.audioVariantMatrix)}} subtitle_variant_matrix64=${{b64(probe.subtitleVariantMatrix)}} variant_heights64=${{b64(probe.variantHeights)}} variant_codecs64=${{b64(probe.variantCodecs)}} duration_seconds=${{probe.durationSeconds ?: 0.0}} host64=${{b64(probe.host)}} media_hint64=${{b64(probe.mediaHint)}}")\n                }}\n    }}\n    private fun emit(v: String) {{}}\n}}\n'''
 
 
 out = mod.reader_source(source("tv"), "tv", 137, "all")
@@ -37,19 +37,16 @@ sampled = mod.reader_source(source("tv"), "tv", 137, 2)
 assert "rows.take(2).forEachIndexed" in sampled
 assert "rows.take(3).forEachIndexed" in sampled
 
-# Curated fixture scope remains available for a manual/targeted diagnosis.
-selected_fixture = mod.select_providers("manifest.json", "sinners-2025", "fixture")
-fixture_ids = [str(row["id"]).casefold() for row in selected_fixture]
-assert fixture_ids == [
-    "cineby",
-    "movieshunt",
-    "videasy",
-    "vixsrc",
-    "moviesdrive",
-    "moviesmod",
-    "4khdhub",
-], fixture_ids
-assert "4khdhubnew" not in fixture_ids
+# Curated fixture scope fails closed when no curated provider remains in the
+# manifest; an explicit provider id stays available for targeted diagnosis.
+try:
+    mod.select_providers("manifest.json", "sinners-2025", "fixture")
+except SystemExit as error:
+    assert "selected no providers" in str(error)
+else:
+    raise AssertionError("empty curated fixture scope must fail closed")
+explicit = mod.select_providers("manifest.json", "sinners-2025", "anime-sama")
+assert [str(row["id"]).casefold() for row in explicit] == ["anime-sama"]
 
 # Canonical release acceptance is exhaustive over the active Global+France
 # projection union, not the wider visible catalogue. Disabled providers remain

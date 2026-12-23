@@ -35,7 +35,7 @@ assert hubs["direct_authority"] == "explicit_current"
 assert ov["provider_lego_scripts"] == ["scripts/provider_patches/movieshunt_runtime_v1.py"]
 opts = ov["provider_lego_options"]["scripts/provider_patches/movieshunt_runtime_v1.py"]
 assert opts["base"] == site
-assert int(opts["maxStreams"]) == 6
+assert int(opts["maxStreams"]) == 40
 assert ov["learned_routes"] == ["/search.html?q={query}", "/?s={query}"], ov["learned_routes"]
 # A retained request recipe may use an explicitly approved mirror while the
 # current runtime origin advances through domain refresh.

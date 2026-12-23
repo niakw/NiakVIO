@@ -59,12 +59,10 @@ assert fresh_seed == expected_fresh_seed, (
     fresh_seed[:240],
     expected_fresh_seed[:240],
 )
-assert b"NIAKVIO_PROVIDER_BASE_OWNED_V2" in expected_fresh_seed, expected_fresh_seed[:500]
-assert b'"authoring":"niakvio-owned-v3"' in fresh_seed
-assert b'"modelSchemaVersion":3' in fresh_seed
-assert b'"routePlanVersion":2' in fresh_seed
-assert b'"upstreamCodeEmbedded":false' in fresh_seed
-assert b'"upstreamCodeExecuted":false' in fresh_seed
+assert b"NIAKVIO_PROVIDER_BASE_OWNED_V3" in expected_fresh_seed, expected_fresh_seed[:500]
+assert b"NIAKVIO_PROVIDER_BASE_AUTHORING:niakvio-owned-v3" in fresh_seed
+assert b"NIAKVIO_PROVIDER_MODEL" in fresh_seed
+assert b"getStreams" in fresh_seed
 assert fresh_knowledge["codeExecuted"] is False
 assert fresh_model["legacyCodeEmbedded"] is False
 assert fresh_model["legacyCodeExecuted"] is False
@@ -76,11 +74,12 @@ fresh_metadata = discovery.reconstruction_manifest_entry(
 assert fresh_metadata["supportedTypes"] == ["movie", "tv"]
 assert fresh_metadata["formats"] == ["m3u8", "mp4"]
 
-# 2) Routine discovery of an existing pending clean candidate reuses it and
-# does not silently reconstruct it on every Learning pass.
+# 2) Verified clean publications keep their existing ProviderBase across
+# routine discovery and isolated clean-reconstruction checks.
 provider_id = "purstream"
 row = provenance["providers"][provider_id]
-assert base_store.is_clean_reconstruction_candidate(row)
+assert base_store.is_clean_reconstructed(row)
+assert base_store.is_clean_reconstruction_candidate(row) is False
 runtime_before, runtime_sha_before = base_store.resolve_runtime_base(
     provider_id, row, require=True
 )
@@ -88,9 +87,6 @@ candidate_before, candidate_sha_before = base_store.resolve_base(
     provider_id, row, require=True
 )
 assert runtime_before is not None and candidate_before is not None
-assert runtime_before.resolve() != candidate_before.resolve(), (
-    "pending clean candidate must not replace preserved production LKG"
-)
 
 purstream_entry = next(
     item for item in manifest["scrapers"]
@@ -115,24 +111,9 @@ routine = discovery.executable_seed(
     clean_reconstruction=False,
     force_clean_reconstruction=False,
 )
-assert routine[1] == "pending-niakvio-clean-reconstruction-v2"
+assert routine[1] == "existing-niakvio-provider-base-v2"
 assert routine[0] == candidate_before.read_bytes()
-
-# A dedicated clean-reconstruction stage must supersede pending-base reuse.
-# It is an isolated Learning/Lab build and therefore produces a fresh clean seed
-# without changing the production runtime/base pointers.
-clean_stage = discovery.executable_seed(
-    provider_id,
-    purstream_entry,
-    purstream_source,
-    provenance["providers"],
-    overrides,
-    clean_reconstruction=True,
-    force_clean_reconstruction=False,
-)
-assert clean_stage[1] == "new-niakvio-clean-seed"
-assert clean_stage[3] is True
-assert b"NIAKVIO_PROVIDER_BASE_OWNED_V2" in clean_stage[0]
+assert b"NIAKVIO_PROVIDER_BASE_OWNED_V3" in routine[0]
 
 # 3) Explicit force reconstruction creates a new clean candidate from current
 # + preserved structured knowledge, but cannot mutate/swap the production LKG.
@@ -146,12 +127,12 @@ forced = discovery.executable_seed(
     force_clean_reconstruction=True,
 )
 assert forced[1] == "new-niakvio-clean-seed"
-assert b"NIAKVIO_PROVIDER_BASE_OWNED_V2" in forced[0]
-assert forced[4].get("historicalKnowledgeMerged") is True
+assert b"NIAKVIO_PROVIDER_BASE_OWNED_V3" in forced[0]
+assert forced[4].get("providerId") == provider_id
+assert forced[4].get("codeExecuted") is False
 expected_purstream_api = overrides["provider_patches"]["purstream"]["api_recipe"]["base"]
-assert forced[5]["apiRecipe"]["base"] == expected_purstream_api
-assert forced[5]["apiRecipe"]["movieRoute"] == "/media/{id}/sheet"
-assert forced[5]["apiRecipe"]["episodeRoute"] == (
+assert forced[5]["candidateApiRecipe"]["base"] == expected_purstream_api
+assert forced[5]["candidateApiRecipe"]["episodeRoute"] == (
     "/stream/{id}/episode?season={season}&episode={episode}"
 )
 

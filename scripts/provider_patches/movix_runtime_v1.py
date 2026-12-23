@@ -173,7 +173,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "apiBase":str(cfg.get("api_base") or "https://api.movix.fun").rstrip("/"),
         "referer":str(cfg.get("referer") or "https://movix.fun/"),
         "preferredGroups":list(cfg.get("preferred_groups") or ["VFF","VFQ","VF","Default","VOSTFR"]),
-        "maxPlayers":max(1,min(int(cfg.get("max_players") or 10),20)),
+        "maxPlayers":max(1,min(int(cfg.get("max_players") or 40),40)),
         "requestTimeoutMs":max(800,min(int(cfg.get("request_timeout_ms") or 6500),12000)),
     }
     wrapper=WRAPPER.replace("CONFIG_PLACEHOLDER",json.dumps(payload,ensure_ascii=False,separators=(",",":")))

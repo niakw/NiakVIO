@@ -124,8 +124,14 @@ for provider_id in sorted(expected_vf_movie):
 # provider_catalog identities. It never owns catalogue membership, activation,
 # or manifest transport aliases.
 assert int(json.loads((ROOT / 'provider-type-policy.json').read_text()).get('schema_version') or 0) >= 2
-assert set(type_policy) <= set(catalog_by_id), sorted(set(type_policy) - set(catalog_by_id))
-for provider_id, rule in sorted(type_policy.items()):
+archived_bases = {
+    path.name.split('--base--')[0].casefold()
+    for path in (ROOT / 'provider-old' / 'provider-bases').glob('*--base--*.js')
+}
+current_type_policy = {key: value for key, value in type_policy.items() if key in catalog_by_id}
+archived_only_policy = set(type_policy) - set(catalog_by_id)
+assert archived_only_policy <= archived_bases, sorted(archived_only_policy - archived_bases)
+for provider_id, rule in sorted(current_type_policy.items()):
     record = catalog_by_id[provider_id]
     scraper = record['scraper']
     desired = [str(value).strip().casefold() for value in rule.get('supportedTypes', [])]
@@ -157,10 +163,9 @@ policy_check = subprocess.run(
 assert policy_check.returncode == 0, policy_check.stdout + policy_check.stderr
 assert 'mode=check' in policy_check.stdout
 
-# Goated remains a confirmed movie-capable provider. Whether it is currently
-# active is governed by the same repository-wide evidence policy above rather
-# than a one-provider exception.
-assert 'movie' in by_id['goated']['supportedTypes']
+# Removed historical identities are never resurrected by a policy test.
+assert 'goated' not in catalog_by_id
+assert 'goated' not in by_id
 
 # Playback capability is a catalogue-wide contract, not a provider-specific
 # exception list. When a provider explicitly says the external player is not
@@ -177,7 +182,13 @@ for provider_id, row in sorted(by_id.items()):
         formats = {str(value).strip().lower() for value in row.get('formats', [])}
         assert formats & direct_media_formats, (provider_id, sorted(formats))
 
-assert 'movie' in by_id['frenchstream']['supportedTypes']
+vf_by_id = {
+    str(row['id']).lower(): row
+    for row in json.loads((ROOT / 'vf' / 'manifest.json').read_text())['scrapers']
+}
+assert 'movie' in catalog_by_id['frenchstream']['scraper']['supportedTypes']
+assert 'movie' in vf_by_id['frenchstream']['supportedTypes']
+assert 'frenchstream' not in by_id  # VF-only projection
 assert not ({'dahmermovies', 'dahmermovies-tv'} & set(by_id))
 assert not list((ROOT / 'providers').glob('dahmermovies*.js'))
 
@@ -186,7 +197,11 @@ assert hubs['flemmix']['hub'].rstrip('/') != hubs['flemmix']['direct'].rstrip('/
 assert hubs['coflix']['hub'].rstrip('/') != hubs['coflix']['direct'].rstrip('/')
 assert hubs['flemmix']['direct'].startswith('https://flemmix.')
 assert hubs['coflix']['direct'].startswith('https://coflix.')
-for provider_id in ('frenchstream', 'coflix', 'streamzo', 'flemmix'):
+for provider_id in ('streamzo', 'frenchstream'):
+    assert hubs[provider_id].get('hub') is None, provider_id
+assert hubs['streamzo']['direct'].startswith('https://streamzo.')
+assert 'fs11.site' in hubs['frenchstream']['direct']
+for provider_id in ('coflix', 'streamzo', 'flemmix'):
     assert hubs[provider_id].get('terminal_markers'), provider_id
 
 # API-backed providers may not persist a new site address unless a meaningful
@@ -203,50 +218,42 @@ for provider_id in ('purstream', 'movix', 'nakios'):
     else:
         assert cfg.get('api_probe_routes'), provider_id
 
-recovery = 'scripts/provider_patches/vf_catalogue_recovery.py'
-shared_recovery = 'scripts/provider_patches/global_catalogue_alias_recovery_v2.py'
-sanitizer_v5 = 'scripts/provider_patches/stream_output_sanitizer_v5.py'
-sanitizer_v6 = 'scripts/provider_patches/stream_output_sanitizer_v6.py'
-
-# Legacy VF providers still own their explicit recovery adapter. StreamZo was
-# intentionally migrated to the shared Core catalogue recovery path: TMDB/type
-# resolution happens in Core first, and only declarative routes/options remain
-# provider-owned.
-for provider_id in ('frenchstream', 'movix', 'coflix', 'flemmix'):
+# Current VF providers use ProviderBase DATA + Provider Lego + Core options.
+# The retired vf_catalogue_recovery patch chain must not return. Catalogue and
+# stream safety are Core-owned; providers only declare declarative options.
+for retired in (
+    'scripts/provider_patches/vf_catalogue_recovery.py',
+    'scripts/provider_patches/nuvio_tv_target_media_v4.py',
+    'scripts/provider_patches/hls_master_audio_preserver_v1.py',
+):
+    assert not (ROOT / retired).exists(), retired
+for provider_id, adapter in (
+    ('frenchstream', 'scripts/provider_patches/frenchstream_runtime_v4.py'),
+    ('movix-fr', 'scripts/provider_patches/movix_fr_runtime_v1.py'),
+    ('coflix', 'scripts/provider_patches/coflix_runtime_v1.py'),
+    ('flemmix', 'scripts/provider_patches/flemmix_runtime_v1.py'),
+    ('streamzo', 'scripts/provider_patches/streamzo_runtime_v1.py'),
+):
     patch = patches[provider_id]
-    scripts = patch.get('patch_scripts', [])
-    assert recovery in scripts, provider_id
-    if provider_id == 'coflix':
-        # V6 is a Core-owned terminal brick. Coflix may declare stricter options,
-        # but must never own/reapply the sanitizer itself from patch_scripts.
-        assert sanitizer_v6 not in scripts, provider_id
-        assert sanitizer_v5 not in scripts, provider_id
-        strict = patch.get('patch_script_options', {}).get(sanitizer_v6, {})
-        assert strict.get('probe_all_urls') is True, provider_id
-        assert int(strict.get('max_probes') or 0) > 0, provider_id
-    else:
-        assert sanitizer_v5 in scripts, provider_id
-    options = patch.get('patch_script_options', {}).get(recovery, {})
-    expected_types = ['movie'] if provider_id == 'flemmix' else patch.get('published_types')
-    assert options.get('types') == expected_types, provider_id
-    assert 'fstream.top' in options.get('blocked_hosts', []), provider_id
+    assert adapter in patch.get('provider_lego_scripts', []), provider_id
+    assert not patch.get('patch_scripts'), provider_id
+    assert (ROOT / adapter).is_file(), adapter
+for provider_id in ('coflix', 'flemmix', 'streamzo'):
+    patch = patches[provider_id]
+    sanitizer = patch['core_options']['stream_sanitizer']
+    assert 'fstream.top' in sanitizer.get('blocked_hosts', []), provider_id
     # A path name is not proof of invalid media. The response body must prove
     # `#EXTM3U`; HTML/403 responses and the known fake host remain rejected.
-    assert '/troll/' not in options.get('blocked_path_patterns', []), provider_id
+    assert '/troll/' not in sanitizer.get('blocked_path_patterns', []), provider_id
+assert not patches['frenchstream'].get('core_options')
 
-streamzo = patches['streamzo']
-assert any('shared Core' in str(note) for note in streamzo.get('notes', [])), 'streamzo'
-streamzo_scripts = streamzo.get('patch_scripts', [])
-assert recovery not in streamzo_scripts
-assert shared_recovery not in streamzo_scripts
-assert sanitizer_v5 in streamzo_scripts
-streamzo_shared = streamzo.get('patch_script_options', {}).get(shared_recovery, {})
-assert streamzo_shared.get('search_paths'), 'streamzo'
-assert streamzo_shared.get('direct_paths'), 'streamzo'
-assert streamzo_shared.get('mirror_routes'), 'streamzo'
-streamzo_sanitizer = streamzo.get('patch_script_options', {}).get(sanitizer_v5, {})
-assert 'fstream.top' in streamzo_sanitizer.get('blocked_hosts', []), 'streamzo'
-assert '/troll/' not in streamzo_sanitizer.get('blocked_path_patterns', []), 'streamzo'
+streamzo_shared = patches['streamzo']['core_options']['catalogue_alias_recovery']
+assert streamzo_shared.get('authoritative') is True, 'streamzo'
+assert isinstance(streamzo_shared.get('search_paths'), list), 'streamzo'
+assert '/{slug}' in streamzo_shared.get('direct_paths', []), 'streamzo'
+assert '/series/{slug}' in streamzo_shared.get('direct_paths', []), 'streamzo'
+assert streamzo_shared.get('mirror_routes') == [], 'streamzo'
+assert patches['coflix']['core_options']['stream_sanitizer'].get('max_probes') == 40
 
 # Prefix collisions such as flemmix.me -> flemmix.men may never create .menn.
 for path in (ROOT / 'providers').glob('*.js'):

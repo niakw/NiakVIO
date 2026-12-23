@@ -37,7 +37,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "provider": "voiranime-homes",
         "name": str(cfg.get("name") or "VoirAnime Homes"),
         "userAgent": str(cfg.get("user_agent") or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145 Safari/537.36"),
-        "maxStreams": max(1, min(int(cfg.get("max_streams") or 6), 12)),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
     }
     wrapper = _voiranime_homes_wrapper().replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     return replace_managed_fix(

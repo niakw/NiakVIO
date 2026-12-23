@@ -154,9 +154,8 @@ def score_stream(facts:dict[str,Any],playback:dict[str,Any]|None=None)->dict[str
     if cap is not None: raw=min(raw,cap)
     score=round(max(0.0,min(100.0,raw)),1)
     has_video=any(name=="videoQuality" for name,_,_,_ in components)
-    threshold=.60 if play is not None else .30
-    eligible=has_video and confidence>=threshold
-    status=("scored" if play is not None else "estimated") if eligible else "insufficient-evidence"
+    eligible=has_video and confidence>=.30
+    status=("scored" if play is not None and confidence>=.60 else "estimated") if eligible else "insufficient-evidence"
     grade=_grade(score) if eligible else None
     return {"schemaVersion":1,"status":status,"score":score if eligible else None,"grade":grade,"badgeId":GRADE_BADGES.get(grade) if grade else None,"token":f"STREAM_SCORE={grade}" if grade else None,"confidence":round(confidence,3),"breakdown":{n:{"weight":w,"score":round(s,1),"confidence":round(c,3)} for n,w,s,c in components},"playback":detail,"hardCap":cap,"mode":"measured" if play is not None else "technical-estimate"}
 

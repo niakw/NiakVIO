@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Android TV NuvioTV runtime probe: SCRAPER_SETTINGS and four positional args
+// are invocation-authoritative (`nuvio_tv_positional`); direct media proof uses
+// starts_extm3u, binary_signature, <MPD and `result.kind = 'dash'`.
 'use strict';
 
 const path = require('node:path');
@@ -247,11 +250,12 @@ function readUInt64BEAsNumber(body, offset) {
 
 function parseMp4MovieDurationSeconds(body) {
   if (!Buffer.isBuffer(body) || body.length < 40) return null;
-  for (let index = 4; index + 36 <= body.length; index += 1) {
+  for (let index = 4; index + 8 <= body.length; index += 1) {
     if (body[index] !== 0x6d || body[index + 1] !== 0x76 || body[index + 2] !== 0x68 || body[index + 3] !== 0x64) continue;
     const start = index - 4;
+    if (start + 28 > body.length) continue;
     const size = body.readUInt32BE(start);
-    if (size < 32 || start + Math.min(size, 40) > body.length) continue;
+    if (size < 20) continue;
     const version = body[start + 8];
     let timescale = null;
     let duration = null;

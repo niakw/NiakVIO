@@ -40,7 +40,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             {"base": "https://vidfast.vc", "movie": "/movie/{id}/", "tv": "/tv/{id}/{season}/{episode}/"},
         ],
         "decrypt": "https://enc-dec.app/api",
-        "maxStreams": 8,
+        "maxStreams": 40,
         "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145.0.0.0 Safari/537.36",
     }
     cfg.update(dict(options or {}))

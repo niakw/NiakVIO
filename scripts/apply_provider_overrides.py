@@ -1332,7 +1332,7 @@ def _strip_generated_core_tail(text: str) -> tuple[str, bool]:
 
 PROVIDER_STREAM_OUTPUT_CAP = 40
 _PROVIDER_STREAM_CAP_LITERAL_RE = re.compile(
-    r'(?P<prefix>(?:["\']?maxStreams["\']?|["\']?max_streams["\']?)\s*:\s*)'
+    r'(?P<prefix>(?:["\']?(?:maxStreams|max_streams|maxPlayers|max_players|maxEmbeds|max_embeds|maxRows|max_rows)["\']?)\s*:\s*)'
     r'(?P<quote>["\']?)(?P<value>\d+)(?P=quote)'
 )
 
@@ -1345,7 +1345,16 @@ def _normalize_provider_stream_output_options(options: dict[str, Any]) -> tuple[
     """
     normalized = dict(options)
     changed: list[str] = []
-    for key in ("maxStreams", "max_streams"):
+    for key in (
+        "maxStreams",
+        "max_streams",
+        "maxPlayers",
+        "max_players",
+        "maxEmbeds",
+        "max_embeds",
+        "maxRows",
+        "max_rows",
+    ):
         if key not in normalized:
             continue
         raw = normalized.get(key)
@@ -1427,6 +1436,22 @@ def apply_overrides(
         raise ValueError(f"provider_capabilities.{provider_id} must be an object")
     post_core_lego_scripts: list[tuple[str, dict[str, Any], list[str], str]] = []
 
+    # Clean ProviderBase V3 bytes carry their ownership marker but are wrapped
+    # in the canonical Provider envelope only during composition. Wrap before
+    # branch selection so a first build and a re-apply both execute the same
+    # V3 Lego path instead of materializing provider Lego only on re-apply.
+    if (
+        "NIAKVIO_PROVIDER_BASE_OWNED_V3" in text
+        and text.count(PROVIDER_BEGIN_MARKER) == 0
+        and text.count(PROVIDER_END_MARKER) == 0
+    ):
+        text = (
+            f"{PROVIDER_BEGIN_MARKER}\n"
+            f"/* NIAKVIO_PROVIDER_ID:{provider_id} */\n"
+            + text.strip()
+            + f"\n{PROVIDER_END_MARKER}\n"
+        )
+
     provider_v3 = (
         "NIAKVIO_PROVIDER_BASE_OWNED_V3" in text
         and text.count(PROVIDER_BEGIN_MARKER) == 1
@@ -1473,7 +1498,18 @@ def apply_overrides(
             raise ValueError("patch_profiles must be an object")
 
         explicitly_requested = _normalize_profile_names(profile_names)
-        explicitly_requested.update(str(value) for value in (specific.get("profiles") or []))
+        # Persisted runtime-generated strategies (adaptive recovery and mining)
+        # are materialized from accepted deep evidence, not static patch_profiles.
+        # They remain provenance markers and must not fail static composition.
+        runtime_generated_profiles = {
+            "adaptive_runtime_recovery",
+            "document_request_contract_mining_v1",
+        }
+        explicitly_requested.update(
+            str(value)
+            for value in (specific.get("profiles") or [])
+            if str(value) not in runtime_generated_profiles
+        )
         unknown = explicitly_requested - set(profiles)
         if unknown:
             raise ValueError("unknown patch profile(s): " + ", ".join(sorted(unknown)))
@@ -1702,9 +1738,7 @@ def apply_overrides(
         if boundary_needle in text:
             raise ValueError(f"{provider_id}: stale Core boundary survived Core-tail stripping")
         provider_end = text.index(PROVIDER_END_MARKER)
-        before_end = text[:provider_end]
-        if before_end and not before_end.endswith(("\n", "\r")):
-            before_end += "\n"
+        before_end = text[:provider_end].rstrip() + "\n"
         text = before_end + boundary_needle + "\n" + text[provider_end:]
 
         def _apply_playback_stage(hooks: list[str]) -> None:
@@ -1766,6 +1800,7 @@ def apply_overrides(
             options.update(
                 _provider_core_options("catalogue_alias_recovery")
             )
+            options = _normalize_provider_stream_output_options(options)[0]
             options.update({"provider_name": provider_id})
             before = text
             text = _apply_patch_script(text, provider_id, patch_script, options, None)
@@ -1801,6 +1836,7 @@ def apply_overrides(
             options.update(
                 _provider_core_options("media_enrichment")
             )
+            options = _normalize_provider_stream_output_options(options)[0]
             before = text
             text = _apply_patch_script(text, provider_id, patch_script, options, None)
             if text != before:

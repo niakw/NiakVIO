@@ -64,7 +64,7 @@ WRAPPER = r'''
   }
   async function resolveRows(rows,detailRef){
     rows.sort(function(a,b){return hostRank(a.host)-hostRank(b.host)});var streams=[],seen={};
-    for(var i=0;i<rows.length&&i<12;i++){if(hostRank(rows[i].host)>=100)continue;var st=await player(rows[i],detailRef);if(st&&!seen[st.url]){seen[st.url]=1;streams.push(st)}if(streams.length>=4)break}
+    var limit=Math.max(1,Number(c.maxStreams)||40);for(var i=0;i<rows.length&&streams.length<limit;i++){if(hostRank(rows[i].host)>=100)continue;var st=await player(rows[i],detailRef);if(st&&!seen[st.url]){seen[st.url]=1;streams.push(st)}}
     return streams;
   }
   function seasonId(rows,n){
@@ -118,6 +118,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     payload={
         "bases":[str(v).rstrip("/") for v in bases if str(v).strip()],
         "ua":str(cfg.get("user_agent") or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"),
+        "maxStreams":max(1, min(int(cfg.get("max_streams") or 40), 40)),
     }
     wrapper=WRAPPER.replace("CONFIG_PLACEHOLDER",json.dumps(payload,ensure_ascii=False,separators=(",",":")))
     return replace_managed_fix(text,MANAGED_FIX_ID,wrapper,data={"semanticLanes":["movie","tv"],"movieIdentity":"f-{tmdbId}","movieApi":"film_api.php?id={newsId}","tvIdentity":"s-{tmdbId}","seasonApi":"get_seasons.php","episodeApi":"eps_{seasonNewsId}.txt","packedDecodeNoEval":True,"terminal":"2xx + EXTM3U","rejectTrollHls":True,"runtimeResolverRegistration":True,"fixtureHardcodes":False})

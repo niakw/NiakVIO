@@ -77,7 +77,7 @@ async function resolve(args){var q=request(args);if(!q)return[];await fillMeta(q
 if(!q.aliases.length)return[];if(q.transport==="movie"&&!(q.year>=1900&&q.year<=2099))return[];
 var cat=await catalogue(q);if(!cat)return[];
 var rows=await fluxRows(q);if(!rows.length)return[];
-var out=[],max=Math.max(1,Number(c.maxStreams)||2);
+var out=[],max=Math.max(1,Number(c.maxStreams)||40);
 for(var i=0;i<rows.length&&out.length<max;i++){var row=rows[i];var label="LatestMovies ["+row.quality+"]";
 var stream={name:label,title:label,provider:"latestmovies",isDirect:true,quality:row.quality,language:"en",url:row.url,headers:{"User-Agent":c.ua,"Referer":site()+"/","Accept":"*/*"},niakvioPresentationOnly:true};
 if(q.transport==="movie"){stream.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";stream.niakvioIdentitySourceTitle=cat.title;stream.niakvioIdentitySourceYear=String(cat.year);stream.niakvioIdentitySourceCatalogueBound=true;stream.niakvioIdentityMediaType="movie"}
@@ -99,7 +99,7 @@ def render(cfg: dict[str, Any] | None = None) -> tuple[str, dict[str, Any]]:
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         ),
         "timeout": int(options.get("timeout_ms") or 12000),
-        "maxStreams": max(int(options.get("max_streams") or 2), 1),
+        "maxStreams": max(1, min(int(options.get("max_streams") or 40), 40)),
     }
     wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     return wrapper, payload

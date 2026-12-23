@@ -16,6 +16,10 @@ import json
 from typing import Any
 
 from provider_patch_blocks import replace_managed_fix
+try:
+    import multihost_player_resolution_v1 as multihost
+except ModuleNotFoundError:
+    from provider_patches import multihost_player_resolution_v1 as multihost
 
 MANAGED_FIX_ID = "PROVIDER.DLE.ANIME.RUNTIME.V1"
 MARKER = "NIAKVIO_DLE_ANIME_RUNTIME_V1"
@@ -101,7 +105,7 @@ WRAPPER = r'''
   }
   function collectUrls(value,base,out,depth){
     if(depth>5||value==null||out.length>=20)return;
-    if(typeof value==="string"){var text=value.replace(/\\\//g,"/");var direct=text.match(/https?:\/\/[^"'<>\s]+/gi)||[];for(var i=0;i<direct.length&&out.length<20;i++){var u=absolute(direct[i],base);if(u&&out.indexOf(u)<0)out.push(u)};var frame=/<iframe[^>]+src=["']([^"']+)["']/gi,m;while((m=frame.exec(text))!==null&&out.length<20){var f=absolute(m[1],base);if(f&&out.indexOf(f)<0)out.push(f)};return}
+    if(typeof value==="string"){var text=value.replace(/\\\//g,"/");var direct=text.match(/https?:\/\/[^"'<>\s]+/gi)||[];for(var i=0;i<direct.length&&out.length<40;i++){var u=absolute(direct[i],base);if(u&&out.indexOf(u)<0)out.push(u)};var frame=/<iframe[^>]+src=["']([^"']+)["']/gi,m;while((m=frame.exec(text))!==null&&out.length<40){var f=absolute(m[1],base);if(f&&out.indexOf(f)<0)out.push(f)};return}
     if(Array.isArray(value)){for(var a=0;a<value.length;a++)collectUrls(value[a],base,out,depth+1);return}
     if(typeof value==="object")for(var k in value)if(Object.prototype.hasOwnProperty.call(value,k))collectUrls(value[k],base,out,depth+1)
   }
@@ -112,14 +116,17 @@ WRAPPER = r'''
     var ep=await responseJson(c.base+"/engine/ajax/manga_episodes_api.php?id="+encodeURIComponent(hit.id),{headers:headers(hit.url||c.base+"/","application/json,text/plain,*/*")});if(!ep||!ep.data)return [];
     var node=episodeNode(ep.data,q.episode);if(!node)return [];
     var players=[];collectUrls(node.value,hit.url||c.base+"/",players,0);if(!players.length)return [];
-    var rows=[];if(typeof _crawlDirectMedia==="function")try{rows=await _crawlDirectMedia(players,hit.url||c.base+"/",3)}catch(_e){rows=[]}
-    if(!Array.isArray(rows)||!rows.length){for(var p=0;p<players.length&&p<c.maxStreams;p++)rows.push({url:players[p],headers:{Referer:hit.url||c.base+"/"}})}
+    var rows=[];if(typeof _crawlDirectMedia==="function")try{var generic=await _crawlDirectMedia(players,hit.url||c.base+"/",3);if(Array.isArray(generic))rows=rows.concat(generic)}catch(_e){}
+    for(var p=0;p<players.length&&rows.length<c.maxStreams;p++){var found=await mhResolveEmbedAll(players[p],hit.url||c.base+"/",{timeout:Math.min(c.timeout||7000,6500),parentRef:hit.url||c.base+"/",maxResults:Math.min(c.maxStreams-rows.length,40)});for(var gi=0;found&&gi<found.length&&rows.length<c.maxStreams;gi++){var got=found[gi];if(got&&got.url)rows.push({url:got.url,headers:{Referer:got.referer||hit.url||c.base+"/"}})}}
+    if(!Array.isArray(rows)||!rows.length){for(var p2=0;p2<players.length&&p2<c.maxStreams;p2++)rows.push({url:players[p2],headers:{Referer:hit.url||c.base+"/"}})}
     var out=[],seen=Object.create(null);for(var z=0;z<rows.length&&out.length<c.maxStreams;z++){var r=rows[z];if(!r||!/^https?:\/\//i.test(s(r.url))||seen[r.url])continue;seen[r.url]=1;r.provider=c.provider;r.name=r.name||c.name;r.title=r.title||c.name+" | "+node.language;r.language=r.language||node.language;if(sourceTitle){r.niakvioIdentityAuthority="provider-source-coordinate-v1";r.niakvioIdentitySourceTitle=sourceTitle;r.niakvioIdentityMediaType=q.identityMediaType;r.niakvioIdentitySeason=q.season;r.niakvioIdentityEpisode=q.episode;r.niakvioPresentationOnly=true}out.push(r)}return out
   }
   async function resolve(args,_ctx){var q=request(args);if(q===null)return null;if(!q||!q.tmdbId)return [];return await resolveDle(q)}
   try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:c.provider,resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
 '''
+
+WRAPPER = multihost.inject(WRAPPER)
 
 
 def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> str:
@@ -129,7 +136,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "provider": str(cfg.get("provider") or "dle-anime"),
         "name": str(cfg.get("name") or cfg.get("provider") or "DLE Anime"),
         "userAgent": str(cfg.get("user_agent") or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145 Safari/537.36"),
-        "maxStreams": max(1, min(int(cfg.get("max_streams") or 6), 12)),
+        "maxPlayers": max(1, min(int(cfg.get("max_players") or 40), 40)),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
     }
     if not payload["base"].startswith("https://"):
         raise ValueError("DLE anime runtime requires an https base")
@@ -143,7 +151,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "scope": "episodic-anime-fallback-provider-resolver",
             "searchContract": "POST /engine/ajax/search.php query+page",
             "episodesContract": "GET /engine/ajax/manga_episodes_api.php?id=<local-news-id>",
-            "mediaResolution": "existing-bounded-direct-media-crawler",
+            "mediaResolution": "multi-hoster structural extractors + bounded direct-media crawler",
             "runtimeResolverRegistration": True,
             "sourceIdentity": "provider-source-coordinate-v1-season-aware-visible-title-v2",
             "coreFinalOutputOwnership": True,

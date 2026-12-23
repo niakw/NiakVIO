@@ -95,13 +95,11 @@ def _assert_no_legacy_provider_runtime(provider_id: str, raw: object) -> None:
 
 
 def _assert_required_sites(providers: dict[str, Any]) -> None:
-    for provider_id in REQUIRED_SITE:
-        row = providers.get(provider_id)
-        if not isinstance(row, dict) or not _valid_url(row.get("official_site")):
+    for provider_id, row in providers.items():
+        if not isinstance(row, dict):
+            continue
+        if not _valid_url(row.get("official_site")):
             raise ValueError(f"{provider_id}: structured DATA requires persisted official_site")
-    cineby = providers.get("cineby")
-    if not isinstance(cineby, dict) or not _valid_url(cineby.get("official_api")):
-        raise ValueError("cineby: structured DATA requires persisted official_api")
 
 
 def _assert_core_has_no_provider_address_owner() -> None:

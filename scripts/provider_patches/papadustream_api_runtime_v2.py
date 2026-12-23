@@ -18,6 +18,10 @@ import json
 from typing import Any
 
 from provider_patch_blocks import replace_managed_fix
+try:
+    import multihost_player_resolution_v1 as multihost
+except ModuleNotFoundError:
+    from provider_patches import multihost_player_resolution_v1 as multihost
 
 MANAGED_FIX_ID = "PROVIDER.PAPADUSTREAM.API.RUNTIME.V2"
 MARKER = "NIAKVIO_PAPADUSTREAM_API_RUNTIME_V2"
@@ -71,15 +75,14 @@ var hls=s(data&&data.hls);if(!/^https?:\/\//i.test(hls))return null;
 var ok=await terminal(hls,c.playerOrigin+"/",c.timeout);if(!ok)return null;
 return{url:ok.url,text:ok.text,lang:lang}}
 function packerUnpack(html){var re=/eval\(function\(p,a,c,k,e,d\)\{[\s\S]*?\}\('((?:\\.|[^'])*)',\s*(\d+),\s*(\d+),\s*'((?:\\.|[^'])*)'\.split\('\|'\)/,m=re.exec(html||"");if(!m)return"";var p=m[1].replace(/\\'/g,"'").replace(/\\\\/g,"\\"),a=parseInt(m[2],10)||36,c=parseInt(m[3],10)||0,k=m[4].split("|");function enc(n){var d="0123456789abcdefghijklmnopqrstuvwxyz",o="";while(true){o=d.charAt(n%a)+o;n=Math.floor(n/a);if(n<=0)break}return o}while(c>0){c--;if(k[c]){try{p=p.replace(new RegExp("\\b"+enc(c)+"\\b","g"),k[c])}catch(_e){}}}return p}
-async function genericStream(embedUrl,lang){var page=await get(embedUrl,c.base+"/",c.timeout);if(!page||!page.ok)return null;
-var xs=hlsList((page.text||"")+"\n"+packerUnpack(page.text));for(var i=0;i<xs.length&&i<3;i++){var ok=await terminal(xs[i],embedUrl,/vidzy/i.test(xs[i])?Math.min(c.timeout,3500):c.timeout);if(ok)return{url:ok.url,text:ok.text,lang:lang}}return null}
+async function genericStreams(embedUrl,lang){var got=await mhResolveEmbedAll(embedUrl,c.base+"/",{timeout:Math.min(c.timeout,7000),parentRef:c.base+"/",maxResults:c.maxStreams}),out=[];if(!got||!got.length)return out;for(var i=0;i<got.length;i++){var g=got[i];if(g&&g.url)out.push({url:g.url,text:g.text,lang:lang,referer:g.referer||c.base+"/"})}return out}
 async function resolve(args){var q=request(args);if(!q)return[];
 var base=c.base.replace(/\/$/,""),out=[],seen={};
-async function addLabels(labels){labels=sortLabels(labels);for(var i=0;i<labels.length&&i<c.maxPlayers;i++){var row=labels[i];if(seen[row.url])continue;seen[row.url]=1;
-  var media=null;if(/moviez\./i.test(row.url)||/api\.moviez\./i.test(row.url))media=await moviezStream(row.url,row.lang);else media=await genericStream(row.url,row.lang);
-  if(!media||!media.url||seen[media.url])continue;seen[media.url]=1;
-  out.push({name:"PapaDuStream ["+(media.lang||"VF")+"]",title:"PapaDuStream ["+(media.lang||"VF")+"]",url:media.url,quality:quality(media.text),language:media.lang||"VF",headers:H(c.playerOrigin+"/"),provider:"papadustream",isDirect:true});
-  if(out.length>=c.maxStreams)break}}
+async function addLabels(labels){labels=sortLabels(labels);for(var i=0;i<labels.length&&out.length<c.maxStreams&&i<c.maxPlayers;i++){var row=labels[i];if(seen[row.url])continue;seen[row.url]=1;
+  var medias=[];if(/moviez\./i.test(row.url)||/api\.moviez\./i.test(row.url)){var one=await moviezStream(row.url,row.lang);if(one)medias=[one]}else medias=await genericStreams(row.url,row.lang);
+  for(var mi=0;mi<medias.length&&out.length<c.maxStreams;mi++){var media=medias[mi];if(!media||!media.url||seen[media.url])continue;seen[media.url]=1;
+    out.push({name:"PapaDuStream ["+(media.lang||"VF")+"]",title:"PapaDuStream ["+(media.lang||"VF")+"]",url:media.url,quality:quality(media.text),language:media.lang||"VF",headers:H(media.referer||c.playerOrigin+"/"),provider:"papadustream",isDirect:true});
+    if(out.length>=c.maxStreams)break}}}
 var fstreamUrl;
 if(q.type==="movie"){fstreamUrl=base+"/api/fstream/movie/"+encodeURIComponent(q.tmdbId);}
 else{fstreamUrl=base+"/api/fstream/tv/"+encodeURIComponent(q.tmdbId)+"/season/"+encodeURIComponent(String(q.season))+"?episode="+encodeURIComponent(String(q.episode));}
@@ -100,13 +103,13 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     payload = {
         "base": str(cfg.get("base") or "https://papadustream-v2.watch").rstrip("/"),
         "ua": str(cfg.get("user_agent") or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"),
-        "maxPlayers": int(cfg.get("max_players") or 6),
-        "maxStreams": max(int(cfg.get("max_streams") or 4), 4),
+        "maxPlayers": max(1, min(int(cfg.get("max_players") or 40), 40)),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
         "timeout": int(cfg.get("timeout_ms") or 7000),
         "playerApi": "https://api.moviez.ac/api/v2/stream",
         "playerOrigin": "https://api.moviez.ac",
     }
-    wrapper = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+    wrapper = multihost.inject(WRAPPER).replace("CONFIG_PLACEHOLDER", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     return replace_managed_fix(
         text,
         MANAGED_FIX_ID,
@@ -116,7 +119,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "movieApi": "/api/fstream/movie/{tmdbId}",
             "tvApi": "/api/fstream/tv/{tmdbId}/season/{season}?episode={episode}",
             "playerPriority": ["moviez", "vidzy", "uqload"],
-            "terminal": "2xx + EXTM3U",
+            "terminal": "2xx + EXTM3U or video proof",
             "fixtureHardcodes": False,
             "runtimeResolverRegistration": True,
         },

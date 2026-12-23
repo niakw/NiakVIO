@@ -100,7 +100,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             cfg.get("user_agent")
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
         ),
-        "maxStreams": int(cfg.get("max_streams") or 4),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
     }
     wrapper = WRAPPER.replace(
         "CONFIG_PLACEHOLDER",

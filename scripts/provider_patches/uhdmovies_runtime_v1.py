@@ -61,7 +61,7 @@ pushUrls(out,seen,directLinks(page.text,page.url));
 if(out.length)return out;
 try{if(typeof _crawlDirectMedia==="function"){var crawled=await _crawlDirectMedia([cur],cur,2);if(Array.isArray(crawled)&&crawled.length){pushUrls(out,seen,crawled.map(function(x){var u=x&&x.url;return redirectedDirect(u)||u}).filter(Boolean));if(out.length)return out}}}catch(_e){}return[]}
 async function resolveRelease(rel,meta,identity){var ds=await gateway(rel.url);if(!ds)return[];var urls=await driveSeed(ds),out=[];for(var i=0;i<urls.length;i++){if(!urls[i])continue;var row={name:"UHDMovies"+(rel.quality?" | "+rel.quality:""),title:(meta.title||"UHDMovies")+(meta.year?" ("+meta.year+")":"")+(rel.size?" | "+rel.size:""),url:urls[i],quality:rel.quality||"",language:rel.language||"multi",provider:"uhdmovies",headers:{"Referer":ds}};if(identity){row.niakvioIdentityAuthority="source-owned-reader-page-tmdb-v1";row.niakvioIdentityMediaType="movie";row.niakvioIdentityTmdbId=identity.tmdbId;row.niakvioIdentityImdbId=identity.imdbId;row.niakvioIdentitySourcePageMatched=true;row.niakvioPresentationOnly=true}out.push(row)}return out}
-async function resolve(a,_ctx){var q=req(a);if(!q)return[];var raw=await meta(q),m=titleMeta(raw,q);if(!m.title)return[];var posts=await findPosts(m),out=[],seen={};for(var p=0;p<posts.length&&out.length<8;p++){var page=await request(posts[p].url,{referer:base()+"/"});if(!page)continue;var rels=releases(page.text,page.url),identity=sourceOwnedMoviePageIdentity(page,base(),q,raw);for(var r=0;r<rels.length&&out.length<8;r++){var rows=await resolveRelease(rels[r],m,identity);for(var j=0;j<rows.length&&out.length<8;j++){var st=rows[j];if(st.url&&!seen[st.url]){seen[st.url]=1;out.push(st)}}}}return out}
+async function resolve(a,_ctx){var q=req(a);if(!q)return[];var raw=await meta(q),m=titleMeta(raw,q);if(!m.title)return[];var posts=await findPosts(m),out=[],seen={};for(var p=0;p<posts.length&&out.length<40;p++){var page=await request(posts[p].url,{referer:base()+"/"});if(!page)continue;var rels=releases(page.text,page.url),identity=sourceOwnedMoviePageIdentity(page,base(),q,raw);for(var r=0;r<rels.length&&out.length<40;r++){var rows=await resolveRelease(rels[r],m,identity);for(var j=0;j<rows.length&&out.length<40;j++){var st=rows[j];if(st.url&&!seen[st.url]){seen[st.url]=1;out.push(st)}}}}return out}
 try{g.__niakvioProviderRuntimeResolverV1={provider:"uhdmovies",resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
 '''
@@ -70,17 +70,17 @@ try{g.__niakvioProviderRuntimeResolverV1={provider:"uhdmovies",resolve:resolve}}
 def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> str:
     cfg = {
         "base": "",
-        "maxReleases": 4,
-        "maxGatewayValues": 8,
-        "maxDownloadButtons": 8,
-        "maxTerminals": 12,
+        "maxReleases": 40,
+        "maxGatewayValues": 40,
+        "maxDownloadButtons": 40,
+        "maxTerminals": 40,
         "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/149 Safari/537.36",
     }
     cfg.update(dict(options or {}))
-    cfg["maxReleases"] = max(1, min(int(cfg.get("maxReleases") or 4), 8))
-    cfg["maxGatewayValues"] = max(1, min(int(cfg.get("maxGatewayValues") or 8), 16))
-    cfg["maxDownloadButtons"] = max(1, min(int(cfg.get("maxDownloadButtons") or 8), 16))
-    cfg["maxTerminals"] = max(1, min(int(cfg.get("maxTerminals") or 12), 24))
+    cfg["maxReleases"] = max(1, min(int(cfg.get("maxReleases") or 40), 40))
+    cfg["maxGatewayValues"] = max(1, min(int(cfg.get("maxGatewayValues") or 40), 40))
+    cfg["maxDownloadButtons"] = max(1, min(int(cfg.get("maxDownloadButtons") or 40), 40))
+    cfg["maxTerminals"] = max(1, min(int(cfg.get("maxTerminals") or 40), 40))
     js = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(cfg, ensure_ascii=False, separators=(",", ":")))
     return replace_managed_fix(
         text,

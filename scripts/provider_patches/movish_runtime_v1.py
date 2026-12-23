@@ -43,7 +43,7 @@ async function resolve(args,_ctx){var q=req(args);if(!q||!q.tmdbId)return[];var 
  var playerRef=c.base+"/player/"+q.transport+"/"+encodeURIComponent(q.tmdbId);
  var path="/player-sources/rigel/"+q.transport+"/"+encodeURIComponent(q.tmdbId)+(q.transport==="tv"?"/"+q.season+"/"+q.episode:"");
  var data=await getJson(c.base+path,playerRef);if(!data||data.success===false||!Array.isArray(data.streams))return[];
- var out=[],seen={};for(var i=0;i<data.streams.length&&out.length<c.maxStreams;i++){var src=data.streams[i]||{},u=s(src.url);if(!/^https?:\/\//i.test(u)||seen[u])continue;seen[u]=1;var label=s(src.label)||s(src.quality)||"HD";var row={name:(c.name||"Movish")+" "+label,title:(c.name||"Movish")+" "+label,provider:"movish",isDirect:true,quality:s(src.quality)||"HD",language:"VO",url:u,headers:{"User-Agent":c.userAgent,"Referer":playerRef,"Origin":c.base,"Accept":"*/*"},niakvioPresentationOnly:true};
+ var out=[],seen={};for(var i=0;i<data.streams.length&&out.length<c.maxStreams;i++){var src=data.streams[i]||{},u=s(src.url);if(!/^https?:\/\//i.test(u)||seen[u])continue;seen[u]=1;var h={"User-Agent":c.userAgent,"Referer":playerRef,"Origin":c.base,"Accept":"*/*"};var label=s(src.label)||s(src.quality)||"HD";var row={name:(c.name||"Movish")+" "+label,title:(c.name||"Movish"),provider:"movish",isDirect:true,quality:s(src.quality)||"HD",language:"VO",url:u,headers:h,niakvioPresentationOnly:true};
   if(q.transport==="movie"){row.niakvioIdentityAuthority="provider-source-catalogue-movie-v1";row.niakvioIdentitySourceTitle=srcTitle;row.niakvioIdentitySourceYear=String(year(md));row.niakvioIdentitySourceCatalogueBound=true;row.niakvioIdentityMediaType="movie"}else{row.niakvioIdentityAuthority="provider-source-coordinate-v1";row.niakvioIdentitySourceTitle=srcTitle;row.niakvioIdentityMediaType=q.semantic==="anime"?"anime":"tv";row.niakvioIdentitySeason=q.season;row.niakvioIdentityEpisode=q.episode}
   out.push(row)}return out}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:"movish",resolve:resolve}}catch(_e){}
@@ -59,7 +59,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
             "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         ),
-        "maxStreams": 8,
+        "maxStreams": 40,
+        "timeout": 8000,
     }
     cfg.update(dict(options or {}))
     cfg["base"] = str(cfg.get("base") or "").rstrip("/")
@@ -74,6 +75,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "runtimeFamily": "tmdb-coordinate-rigel-hls-v1",
             "identityAuthority": "provider-source-catalogue-movie-v1 / provider-source-coordinate-v1",
             "identity": "tmdb-id-endpoint-plus-exact-catalogue-title-year-or-source-coordinate",
+            "titleFieldPolicy": "provider display name only; server label stays in name so stream identity does not treat the label as a title candidate",
             "runtimeResolverRegistration": True,
             "coreFinalOutputOwnership": True,
             "semanticLanes": ["movie", "tv", "anime"],

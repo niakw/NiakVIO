@@ -173,7 +173,7 @@ async function resolve(args,_ctx){
   }
  }
  if(out.length<1)return[];
- return out.slice(0,Number(c.maxStreams)||3);
+ return out.slice(0,Number(c.maxStreams)||40);
 }
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:c.provider||"arrowtv",resolve:resolve}}catch(_e){}
 })(typeof globalThis!=="undefined"?globalThis:this,CONFIG_PLACEHOLDER);
@@ -194,7 +194,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             cfg.get("user_agent")
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         ),
-        "maxStreams": int(cfg.get("max_streams") or 3),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
         "timeout": int(cfg.get("timeout_ms") or 12000),
         "assetTimeout": 16000,
     }

@@ -112,7 +112,9 @@ assert 'targets = manifest_ids' in ASSETS
 # Learning keeps one warm Lab process and strict quick parameters.
 assert "class LearningLabSession" in LEARNING
 assert "subprocess.Popen(" in LEARNING
-assert '"provider_timeout_ms": 12000' in LEARNING
+assert 'provider_timeout_ms: int = 12000' in LEARNING
+assert 'provider_timeout_ms = max(12000, min(int(provider_timeout_ms), 45000))' in LEARNING
+assert '"provider_timeout_ms": provider_timeout_ms' in LEARNING
 assert '"retry_provider_timeouts": False' in LEARNING
 assert '"max_settings_profiles": 1' in LEARNING
 assert "learning_stream_probe_policy" in LEARNING
@@ -129,7 +131,7 @@ assert "NIAKVIO_IOS_TARGET_PROVIDER" in IOS
 assert "FIELD_NATIVE_IOS_SESSION state=warm-created" in IOS_SUITE
 assert "FIELD_NATIVE_IOS_SESSION state=warm-reused" in IOS_SUITE
 assert 'xcrun simctl launch --terminate-running-process' in IOS_SUITE
-assert "native-mobile-ios-${{ inputs.mode == 'only' && 'only' || 'full' }}-${{ github.run_id }}" in IOS
+assert "native-mobile-ios-${{ inputs.mode == 'only' && 'only' || 'full' }}-${{ matrix.projection }}-${{ github.run_id }}" in IOS
 
 # Full native platform Labs remain weekly + manual, never push-triggered.
 for path in (

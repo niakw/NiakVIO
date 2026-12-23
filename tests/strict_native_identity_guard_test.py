@@ -13,7 +13,7 @@ spec = importlib.util.spec_from_file_location("global_alias_identity", PATCH)
 assert spec and spec.loader
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
-options = {"base_url":"https://catalog.example","provider_name":"example","max_aliases":8,"max_candidates":8,"max_players":8,"timeout_ms":5000,"budget_ms":20000}
+options = {"base_url":"https://catalog.example","provider_name":"example","max_aliases":8,"max_candidates":8,"max_players":8,"timeout_ms":5000,"budget_ms":20000,"authoritative":True}
 base = "module.exports={getStreams:async function(){return [{title:'TopCartoons - Unknown',url:'https://ww.topcartoons.tv/video/Ben-10-Ultimate-Alien-Fame.mp4'}];}};"
 patched = module.apply(base, options)
 assert "nativeIdentityReject" in patched
@@ -27,6 +27,7 @@ const assert=require('assert');
 function response(body,status=200,type='application/json',url=''){return {ok:status>=200&&status<400,status,url,headers:{get(n){return String(n).toLowerCase()==='content-type'?type:null}},async json(){return JSON.parse(body)},async text(){return body}}}
 const metadata={id:424242,title:'Mon ninja et moi 3',original_title:'Ternet Ninja 3',release_date:'2025-08-21',alternative_titles:{titles:[]},external_ids:{imdb_id:'tt0000001'}};
 global.__nuvioMediaContext={tmdbId:'424242',canonicalMediaType:'movie',tmdbMetadata:{state:'ok',metadata}};
+global.NIAKVIO_PROVIDER_MODEL={officialSite:'https://catalog.example',displayName:'Example'};
 const seen=[];
 global.fetch=async function(url){url=String(url);seen.push(url);
  if(url.startsWith('https://catalog.example/?s=')||url.startsWith('https://catalog.example/search?'))return response('<a href="/ternet-ninja-3-2025">Ternet Ninja 3 (2025)</a>',200,'text/html',url);

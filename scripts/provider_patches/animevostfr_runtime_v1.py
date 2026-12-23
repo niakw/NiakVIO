@@ -41,7 +41,7 @@ async function findAnime(tt,q){var direct=await directAnime(tt);if(direct)return
 function episodeRows(html,base){var out=[],seen={},re=/<a[^>]+href=["']([^"']*(?:\/episode\/|episode-)[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi,m;while((m=re.exec(html||""))!==null&&out.length<500){var u=abs(m[1],base),label=visible(m[2]);if(!u||seen[u])continue;seen[u]=1;out.push({url:u,label:label})}return out}
 function episodeScore(row,q){var blob=(row.url+" "+row.label).toLowerCase(),score=0;var sm=blob.match(/(?:saison[- _]?|\/)(\d+)[-_ /]*episode[- _]?(\d+)/i);if(sm){if(Number(sm[1])===q.season&&Number(sm[2])===q.episode)score+=150;else if(Number(sm[2])===q.episode)score+=50;else return-100}var em=blob.match(/(?:episode|ep)[- _]?(\d+)/i);if(em)score+=Number(em[1])===q.episode?80:-50;if(new RegExp("(?:^|[^0-9])"+q.episode+"(?:[^0-9]|$)").test(row.label))score+=30;return score}
 async function findEpisode(anime,q){var page=anime&&anime.page||await text(anime.url,{referer:c.base+"/"});if(!page)return null;var rows=episodeRows(page.text,page.url),best=null,bestScore=-999;for(var i=0;i<rows.length;i++){var sc=episodeScore(rows[i],q);if(sc>bestScore){bestScore=sc;best=rows[i]}}if(best&&bestScore>=60)return best.url;var slug="";try{slug=new URL(anime.url).pathname.replace(/^.*\/animes\//,"").replace(/\/$/,"")}catch(_e){}if(slug){var guesses=[c.base+"/episode/"+slug+"-"+q.season+"-episode-"+q.episode+"/",c.base+"/episode/"+slug+"-episode-"+q.episode+"/"];for(var j=0;j<guesses.length;j++){var z=await text(guesses[j],{referer:page.url});if(z&&z.text.length>500)return z.url}}return null}
-function playerRows(html,base){var out=[],seen={},re=/(?:src|data-src)=["']([^"']+)["']/gi,m;while((m=re.exec(html||""))!==null&&out.length<20){var u=abs(m[1],base);if(!u||seen[u])continue;if(u.indexOf("trembed")<0&&u.indexOf(c.base)<0)continue;seen[u]=1;out.push(u)}return out}
+function playerRows(html,base){var out=[],seen={},re=/(?:src|data-src)=["']([^"']+)["']/gi,m;while((m=re.exec(html||""))!==null&&out.length<40){var u=abs(m[1],base);if(!u||seen[u])continue;if(u.indexOf("trembed")<0&&u.indexOf(c.base)<0)continue;seen[u]=1;out.push(u)}return out}
 async function externalPlayer(url,ref){var p=await text(url,{referer:ref});if(!p)return"";var re=/(?:src|data-src|href)=["'](https?:\/\/[^"']+)["']/gi,m;while((m=re.exec(p.text))!==null){var u=s(m[1]);if(!u||u.indexOf("animevostfr")>=0)continue;return u}return""}
 function langFrom(url){var x=s(url).toLowerCase();if(/(?:^|[-_/])vf(?:[-_/]|$)/.test(x))return"VF";if(/vostfr/.test(x))return"VOSTFR";if(/(?:^|[-_/])vo(?:[-_/]|$)/.test(x))return"VO";return"VOSTFR"}
 async function resolve(a,_ctx){var q=req(a);if(!q)return[];var m=await metadata(q),tt=titles(m);if(!tt.length)return[];try{if(typeof console!=="undefined"&&console.error)console.error("FIELD_ANIMEVOSTFR_SEARCH_TITLES "+JSON.stringify({preferred:q.fixtureTitle||"",titles:tt.slice(0,6)}))}catch(_e){}var anime=await findAnime(tt,q);if(!anime)return[];var episode=await findEpisode(anime,q);if(!episode)return[];var ep=await text(episode,{referer:anime.url});if(!ep)return[];var players=playerRows(ep.text,ep.url),out=[],seen={};for(var i=0;i<players.length&&out.length<c.maxStreams;i++){var ext=await externalPlayer(players[i],ep.url);if(!ext||seen[ext])continue;seen[ext]=1;var lang=langFrom(anime.url+" "+anime.label),rows=[];try{if(typeof _crawlDirectMedia==="function")rows=await _crawlDirectMedia([ext],players[i],2)}catch(_e){rows=[]}if(!Array.isArray(rows)||!rows.length)continue;for(var j=0;j<rows.length&&out.length<c.maxStreams;j++){var st=Object.assign({},rows[j]);if(!st.url)continue;st.name="AnimeVOSTFR | "+lang;st.title=(st.title||"AnimeVOSTFR")+" | S"+q.season+"E"+q.episode+" | "+lang;st.language=lang;st.provider="animevostfr";st.headers=Object.assign({"Referer":c.base+"/"},st.headers||{});out.push(st)}}return out}
@@ -53,12 +53,12 @@ try{g.__niakvioProviderRuntimeResolverV1={provider:"animevostfr",resolve:resolve
 def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> str:
     cfg = {
         "base": "https://animevostfr.org",
-        "maxStreams": 6,
+        "maxStreams": 40,
         "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145 Safari/537.36",
     }
     cfg.update(dict(options or {}))
     cfg["base"] = str(cfg.get("base") or "").rstrip("/")
-    cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or 6), 12))
+    cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or 40), 40))
     js = WRAPPER.replace("CONFIG_PLACEHOLDER", json.dumps(cfg, ensure_ascii=False, separators=(",", ":")))
     return replace_managed_fix(
         text,

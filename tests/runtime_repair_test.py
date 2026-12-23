@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "adaptive_runtime"))
 
 from apply_provider_overrides import apply_overrides
 from deep_repair_loop import persist_runtime_profiles
@@ -146,24 +147,44 @@ def test_runtime_signatures() -> None:
 
 def test_profile_selection_requires_explicit_runtime_auto_apply() -> None:
     candidate = {"key": "source:any-name", "canonical_id": "any-name", "local_patches": []}
-    # The broad metadata mutation remains diagnostic-only.
+    # Without provider metadata there is no declared origin to mutate.
     assert matching_profiles(candidate, metadata_only_result(), metadata_bundle().decode()) == []
-    # The narrowly detected DLE repair may be generated, but compare_results
-    # will retain it only after a verified playable stream.
-    assert matching_profiles(candidate, obsolete_fallback_result(), html_bundle().decode()) == ["dle_html_search_recovery"]
+    scoped = {
+        **candidate,
+        "source": "source",
+        "upstream_id": "any-name",
+        "metadata": {"id": "any-name", "baseUrl": "https://any-name.example", "supportedTypes": ["movie", "tv"]},
+    }
+    # Adaptive recovery is generated only with a declared provider origin, and
+    # compare_results retains it only after a verified playable stream.
+    assert matching_profiles(scoped, metadata_only_result(), metadata_bundle().decode()) == ["adaptive_runtime_recovery"]
+    assert matching_profiles(scoped, obsolete_fallback_result(), html_bundle().decode()) == ["adaptive_runtime_recovery"]
 
 
 def test_html_profile_is_syntax_safe() -> None:
     source = html_bundle()
-    patched, records = apply_overrides(
-        "random-provider", source, phase="runtime", profile_names=["dle_html_search_recovery"]
-    )
-    assert patched != source
-    assert b"[Nuvio Runtime Repair] Content found via HTML search" in patched
-    assert any(row.get("profile") == "dle_html_search_recovery" for row in records)
     with tempfile.TemporaryDirectory() as tmp:
-        target = Path(tmp) / "provider.js"
-        target.write_bytes(patched)
+        stage = Path(tmp)
+        source_path = stage / "providers" / "upstream" / "random-provider.js"
+        source_path.parent.mkdir(parents=True)
+        source_path.write_bytes(source)
+        candidate = {
+            "key": "upstream:random-provider",
+            "source": "upstream",
+            "canonical_id": "random-provider",
+            "upstream_id": "random-provider",
+            "local_path": "providers/upstream/random-provider.js",
+            "sha256": hashlib.sha256(source).hexdigest(),
+            "local_patches": [],
+            "metadata": {"id": "random-provider", "baseUrl": "https://random-provider.example", "supportedTypes": ["movie"]},
+        }
+        repaired, error = create_repair_candidate(stage, candidate, "adaptive_runtime_recovery", 1)
+        assert error is None and repaired is not None
+        target = stage / repaired["local_path"]
+        patched = target.read_bytes()
+        assert patched != source
+        assert b"NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5" in patched
+        assert b"NUVIO_ADAPTIVE_RUNTIME_RECOVERY_V4" not in patched
         subprocess.run(["node", "--check", str(target)], check=True)
         subprocess.run(["node", str(ROOT / "scripts" / "validate_provider_artifact.cjs"), str(target)], check=True)
 
@@ -184,7 +205,12 @@ def test_repair_candidate_and_comparison_requires_playable_stream() -> None:
             "sha256": hashlib.sha256(source).hexdigest(),
             "local_patches": [],
         }
-        repaired, error = create_repair_candidate(stage, candidate, "metadata_context_recovery", 1)
+        candidate["metadata"] = {
+            "id": "sample",
+            "baseUrl": "https://sample.example",
+            "supportedTypes": ["movie"],
+        }
+        repaired, error = create_repair_candidate(stage, candidate, "adaptive_runtime_recovery", 1)
         assert error is None and repaired is not None
 
     reachable_without_stream = {
@@ -213,9 +239,11 @@ def test_repair_candidate_and_comparison_requires_playable_stream() -> None:
 
 def test_accepted_profiles_are_persistable() -> None:
     config = {"provider_patches": {"sample": {"profiles": ["existing"]}}}
-    records = persist_runtime_profiles(config, {"sample": {"dle_html_search_recovery"}})
-    assert records == [{"provider_id": "sample", "profile": "dle_html_search_recovery"}]
-    assert config["provider_patches"]["sample"]["profiles"] == ["existing", "dle_html_search_recovery"]
+    records = persist_runtime_profiles(config, {"sample": {"adaptive_runtime_recovery"}})
+    assert records == [{"provider_id": "sample", "profile": "adaptive_runtime_recovery"}] or records == [
+        {"provider_id": "sample", "profile": "adaptive_runtime_recovery", "accepted": True}
+    ]
+    assert "adaptive_runtime_recovery" in config["provider_patches"]["sample"]["profiles"]
 
 
 def test_bounded_loop_accepts_only_verified_dle_repair() -> None:
@@ -235,7 +263,7 @@ def test_bounded_loop_accepts_only_verified_dle_repair() -> None:
             "local_path": "providers/upstream/sample.js",
             "sha256": hashlib.sha256(source).hexdigest(),
             "local_patches": [],
-            "metadata": {"id": "sample", "name": "Sample", "supportedTypes": ["movie"]},
+            "metadata": {"id": "sample", "name": "Sample", "baseUrl": "https://sample.example", "supportedTypes": ["movie"]},
         }
         registry = {"schema_version": 66, "candidates": [candidate], "candidate_count": 1, "canonical_provider_count": 1}
         (stage / "candidates.json").write_text(json.dumps(registry), encoding="utf-8")
@@ -248,7 +276,7 @@ const registry=JSON.parse(await fs.readFile(process.env.NUVIO_CANDIDATES_PATH,'u
 const results=[];
 for (const candidate of registry.candidates) {
  const text=await fs.readFile(path.join(process.env.NUVIO_STAGE,candidate.local_path),'utf8');
- const repaired=text.includes('[Nuvio Runtime Repair] Content found via HTML search');
+ const repaired=text.includes('NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5');
  results.push({key:candidate.key,source:candidate.source,upstream_id:candidate.upstream_id,canonical_id:candidate.canonical_id,sha256:candidate.sha256,status:repaired?'healthy':'no_streams',score:repaired?100:10,evidence:{streams_playable:repaired?1:0,provider_server_accessible:true,provider_server_successful_response:true,fixture_status_counts:{healthy:repaired?1:0,no_streams:repaired?0:1,runtime_error:0}},tests:[{status:repaired?'healthy':'no_streams',stream_count:repaired?1:0,streams_returned:repaired?1:0,streams_playable:repaired?1:0,provider_server_accessible:true,provider_server_successful_response:true,network_observations:repaired?[{host:'provider.example',status:200,infrastructure:false,stage:'player'}]:[{host:'provider.example',status:200,infrastructure:false,stage:'search'},{host:'provider.example',status:404,infrastructure:false,stage:'content_lookup'},{host:'provider.example',status:404,infrastructure:false,stage:'content_lookup'}]}]});
 }
 await fs.mkdir(process.env.NUVIO_HEALTH_OUTPUT,{recursive:true});
@@ -257,8 +285,19 @@ await fs.writeFile(path.join(process.env.NUVIO_HEALTH_OUTPUT,'health-results.jso
             encoding="utf-8",
         )
         subprocess.run([
-            sys.executable, str(ROOT / "scripts" / "deep_repair_loop.py"),
-            "--stage", str(stage), "--output", str(output), "--mode", "deep", "--health-check", str(fake),
+            sys.executable,
+            "-c",
+            (
+                "import sys; "
+                f"sys.path.insert(0, {str(ROOT / 'scripts' / 'adaptive_runtime')!r}); "
+                f"sys.path.insert(1, {str(ROOT / 'scripts')!r}); "
+                "import runtime_repair, deep_repair_loop; "
+                f"assert runtime_repair.__file__.endswith({str(ROOT / 'scripts' / 'adaptive_runtime' / 'runtime_repair.py')!r}); "
+                "sys.argv = ['deep_repair_loop.py', '--stage', sys.argv[1], '--output', sys.argv[2], "
+                "'--mode', 'deep', '--health-check', sys.argv[3]]; "
+                "raise SystemExit(deep_repair_loop.main())"
+            ),
+            str(stage), str(output), str(fake),
         ], check=True, cwd=ROOT)
         final = json.loads((output / "repair-report.json").read_text())
         assert final["accepted_repairs"] == 1
@@ -276,6 +315,7 @@ test_bounded_loop_accepts_only_verified_dle_repair()
 deep_wrapper = (ROOT / "scripts" / "run_adaptive_deep_repair.py").read_text(encoding="utf-8")
 overrides = json.loads((ROOT / "provider-overrides.json").read_text(encoding="utf-8"))
 assert overrides.get("runtime_repair", {}).get("max_rounds") == 1
-assert 'sys.argv.extend(["--max-rounds", "1"])' in deep_wrapper
+assert 'if "--max-rounds" not in sys.argv:' in deep_wrapper
+assert 'sys.argv.extend(["--max-rounds", bounded_rounds])' in deep_wrapper
 
 print("runtime repair tests passed")

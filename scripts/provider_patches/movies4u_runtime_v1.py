@@ -134,7 +134,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         ),
         "perPage": int(cfg.get("per_page") or 30),
         "maxResolverLinks": int(cfg.get("max_resolver_links") or 4),
-        "maxStreams": int(cfg.get("max_streams") or 4),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
     }
     wrapper = WRAPPER.replace(
         "CONFIG_PLACEHOLDER",

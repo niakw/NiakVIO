@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-HLS_PATCH = ROOT / "scripts" / "provider_patches" / "hls_master_audio_preserver_v1.py"
+HLS_PATCH = ROOT / "scripts" / "provider_patches" / "hls_runtime_integrity_v1.py"
 SAFETY_PATCH = ROOT / "scripts" / "provider_patches" / "runtime_capability_media_safety_v4.py"
 
 def load_module(path: Path, name: str):
@@ -33,7 +33,7 @@ def patched(provider_id: str, source: str = BASE) -> str:
 
 future = patched("future-provider")
 assert future.count("NUVIO_GLOBAL_RUNTIME_MEDIA_SAFETY_V1:") == 1
-assert '"implementationRevision":"field-safety-v7-stream-scoped-p2p-vod-duration"' in future
+assert '"implementationRevision":"field-safety-v10-short-vod-and-correlated-player"' in future
 assert '"implementationRevision":"scoped-playback-context-v4"' not in future
 assert '"durationIdentity":true' in future
 assert '"strictPlayback":false' in future

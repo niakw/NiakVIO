@@ -44,7 +44,7 @@ var init={method:opt.method||"GET",redirect:"follow",headers:headers,signal:ctrl
 var r=await g.fetch(url,init);var text=await r.text();return{ok:!!r.ok,status:r.status,text:text,url:r.url||url}}catch(_e){return null}finally{if(tid)clearTimeout(tid)}}
 function normSlug(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function aliasesOf(q){var out=[],seen={};for(var i=0;i<q.aliases.length;i++){var n=normSlug(q.aliases[i]);if(n&&!seen[n]){seen[n]=1;out.push(n)}}return out}
-function slugMatches(raw,aliases){var lo=normSlug(raw).toLowerCase();if(!lo)return false;for(var i=0;i<aliases.length;i++){var a=aliases[i];if(lo===a)return true;var m=/^(.+)-([a-z0-9]{5})$/.exec(lo);if(m&&m[1]===a)return true}return false}
+function slugMatches(raw,aliases){var rv=s(raw),lo=normSlug(rv).toLowerCase();if(!lo)return false;for(var i=0;i<aliases.length;i++){if(lo===aliases[i])return true}var m=/^(.+)-([A-Za-z0-9]{3,6})$/.exec(rv);if(m&&/[A-Za-z]/.test(m[2])&&/\d/.test(m[2])){var base=normSlug(m[1]).toLowerCase();for(var j=0;j<aliases.length;j++){if(base===aliases[j])return true}}return false}
 async function sitemapUrls(){var cache=g.__nuvioSkstreamSitemapV1;if(cache&&cache.urls&&Date.now()-cache.at<c.cacheTtl)return cache.urls;if(cache&&cache.promise&&Date.now()-cache.at<c.cacheTtl)return cache.promise;
 var promise=(async function(){var list=[],seen={},index=await req(c.base+"/sitemap.xml",{timeout:c.sitemapTimeout});if(index&&index.ok){var re=/<loc>([^<]+)<\/loc>/gi,m;while((m=re.exec(index.text||""))!==null){var u=dec(m[1]);if(/\.xml(\?|$)/i.test(u)&&!seen[u]){seen[u]=1;list.push(u)}}}if(!list.length){for(var i=1;i<=4;i++)list.push(c.base+"/uploads/sitemap"+i+".xml")}
 var parts=await Promise.all(list.map(function(u){return req(u,{timeout:c.sitemapTimeout}).then(function(r){return r&&r.ok?r.text:""}).catch(function(){return""})}));var urls=[],us={};for(var j=0;j<parts.length;j++){var txt=parts[j]||"",rr=/<loc>([^<]+)<\/loc>/gi,mm;while((mm=rr.exec(txt))!==null){var v=dec(mm[1]);if(/(\/films-en-illimite\/|\/series-en-illimite\/)/i.test(v)&&!us[v]){us[v]=1;urls.push(v)}}}return urls})();
@@ -77,9 +77,9 @@ if(q.isTv){ajax=await req(c.base+"/engine/ajax/Season.php",{method:"POST",body:"
 else{ajax=await req(c.base+"/engine/ajax/getxfield.php?id="+encodeURIComponent(row.id)+"&xfield="+encodeURIComponent(row.xf),{ref:page,timeout:c.timeout})}
 if(!ajax||!ajax.ok)continue;var embed=embedFrom(ajax.text);if(!embed)continue;
 var emb=await req(embed,{ref:c.base+"/",timeout:c.timeout});if(!emb||!emb.ok)continue;
-var file=mediaUrl(emb);if(!file)continue;var fileKey=file.split("?")[0];if(seen[fileKey])continue;
+var file=mediaUrl(emb);if(!file)continue;var fileKey=file;if(seen[fileKey])continue;
 var origin="";try{origin=new URL(emb.url||embed).origin}catch(_e){origin=c.base}
-var term=await terminal(file,origin+"/");if(!term)continue;var termKey=(term.url||file).split("?")[0];if(seen[termKey])continue;seen[fileKey]=1;seen[termKey]=1;
+var term=await terminal(file,origin+"/");if(!term)continue;var termKey=(term.url||file);if(seen[termKey])continue;seen[fileKey]=1;seen[termKey]=1;
 var label=(c.brand||"Skstream")+" ["+row.lang+"] "+(q.title||"");out.push({name:label,title:label,url:term.url,quality:quality(term.text),language:row.lang,headers:{"User-Agent":c.ua,"Referer":origin+"/"},provider:c.provider||"skstream",isDirect:true})}
 return out}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:c.provider||"skstream",resolve:resolve}}catch(_e){}
@@ -97,8 +97,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             cfg.get("user_agent")
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
         ),
-        "maxPlayers": int(cfg.get("max_players") or 4),
-        "maxStreams": int(cfg.get("max_streams") or 3),
+        "maxPlayers": max(1, min(int(cfg.get("max_players") or 40), 40)),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
         "timeout": int(cfg.get("timeout_ms") or 9000),
         "sitemapTimeout": int(cfg.get("sitemap_timeout_ms") or 15000),
         "cacheTtl": int(cfg.get("sitemap_cache_ttl_ms") or 600000),

@@ -60,8 +60,8 @@ var page=await req(playUrl,{ref:c.base+"/",timeout:c.timeout});if(!page||!page.o
 var form=multipart(q.isTv?"players_show":"players",token);var aj=await req(c.base+"/ajax/ajax.php",{method:"POST",body:form.body,form:{type:form.type},ref:playUrl,timeout:c.timeout});if(!aj||!aj.ok)return out;
 var servers=null;try{servers=JSON.parse(aj.text||"")}catch(_e){servers=null}if(!Array.isArray(servers))return out;
 var rows=servers.filter(function(x){return x&&typeof x==="object"&&s(x.link)}).map(function(x){var link=s(x.link),name=s(x.name),host="";try{host=new URL(link).hostname}catch(_e){}var rank=/kaembed|vidmoly/i.test(host+name)?0:(/mfw|filemoon|streamwish/i.test(host)?1:5);return{link:link,name:name,rank:rank}});rows.sort(function(a,b){return a.rank-b.rank});
-for(var i=0;i<rows.length&&out.length<c.maxStreams&&i<c.maxPlayers;i++){var row=rows[i];var emb=await req(row.link,{ref:playUrl,timeout:c.embedTimeout||c.timeout});if(!emb||!emb.ok)continue;var file=mediaUrl(emb);if(!file)continue;var fileKey=file.split("?")[0];if(seen[fileKey])continue;
-var origin="";try{origin=new URL(emb.url||row.link).origin}catch(_e){origin=c.base}var term=await terminal(file,origin+"/");if(!term)continue;var termKey=(term.url||file).split("?")[0];if(seen[termKey])continue;seen[fileKey]=1;seen[termKey]=1;
+for(var i=0;i<rows.length&&out.length<c.maxStreams&&i<c.maxPlayers;i++){var row=rows[i];var emb=await req(row.link,{ref:playUrl,timeout:c.embedTimeout||c.timeout});if(!emb||!emb.ok)continue;var file=mediaUrl(emb);if(!file)continue;var fileKey=file;if(seen[fileKey])continue;
+var origin="";try{origin=new URL(emb.url||row.link).origin}catch(_e){origin=c.base}var term=await terminal(file,origin+"/");if(!term)continue;var termKey=(term.url||file);if(seen[termKey])continue;seen[fileKey]=1;seen[termKey]=1;
 var label=(c.brand||"FlixHQ")+" "+(q.title||"");out.push({name:label,title:label,url:term.url,quality:quality(term.text),language:"Original",headers:{"User-Agent":c.ua,"Referer":origin+"/"},provider:c.provider||"flixhq",isDirect:true})}
 return out}
 try{if(g)g.__niakvioProviderRuntimeResolverV1={provider:c.provider||"flixhq",resolve:resolve}}catch(_e){}
@@ -79,8 +79,8 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             cfg.get("user_agent")
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
         ),
-        "maxPlayers": int(cfg.get("max_players") or 4),
-        "maxStreams": int(cfg.get("max_streams") or 3),
+        "maxPlayers": max(1, min(int(cfg.get("max_players") or 40), 40)),
+        "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
         "timeout": int(cfg.get("timeout_ms") or 9000),
         "embedTimeout": int(cfg.get("embed_timeout_ms") or 20000),
     }

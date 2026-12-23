@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import tempfile
 from pathlib import Path
 
@@ -15,7 +16,9 @@ spec.loader.exec_module(mod)
 
 canonical = mod.manifest_providers('manifest.json')
 canonical_manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
-assert len(canonical) >= 90, len(canonical)
+policy = json.loads((ROOT / '.github/provider-portfolio-policy.json').read_text(encoding='utf-8'))
+minimum = int(policy['retirement_guard']['minimum_breadth_fixtures_before_redundancy_deactivation'])
+assert len(canonical) >= minimum, len(canonical)
 assert len({str(row['id']).casefold() for row in canonical}) == len(canonical)
 for row in canonical:
     assert row['source'].is_file(), row['id']
@@ -26,7 +29,10 @@ for row in canonical:
 # generic without retaining a historical playback-hotfix repository.
 with tempfile.TemporaryDirectory(dir=ROOT, prefix='.native-manifest-test-') as tmp:
     temp_root = Path(tmp)
-    selected = canonical_manifest.get('scrapers', [])[:2]
+    selected = [
+        {**row, 'filename': os.path.relpath(ROOT / row['filename'], temp_root)}
+        for row in canonical_manifest.get('scrapers', [])[:2]
+    ]
     assert len(selected) == 2
     alternate = temp_root / 'manifest.json'
     alternate.write_text(json.dumps({'name': 'Native staging fixture', 'scrapers': selected}), encoding='utf-8')

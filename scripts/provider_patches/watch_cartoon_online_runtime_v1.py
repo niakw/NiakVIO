@@ -55,7 +55,7 @@ async function playerStreams(embedUrl,ref,q,sourceTitle,year,dubLabel){var out=[
  var lr=await req(link,{ref:vurl,origin:c.embedBase,ajax:true,json:true,timeout:20000});if(!lr||!lr.ok)return[];var data;try{data=JSON.parse(lr.text||"")}catch(_e){return[]}if(!data||typeof data!=="object")return[];
  var server=s(data.server).replace(/\/+$/,"");var su;try{su=new URL(server)}catch(_e){return[]}if(su.protocol!=="https:"||!allowedHost(su.hostname))return[];
  var evids=[],labels=[],seenE={};function addE(v,label){v=s(v);if(!v||seenE[v])return;seenE[v]=1;evids.push(v);labels.push(label)}addE(data.enc,"SD");addE(data.hd,"HD");addE(data.fhd,"FHD");
- for(var i=0;i<evids.length&&out.length<Math.max(1,Number(c.maxStreams)||2);i++){var tr=await req(server+"/getvid?evid="+encodeURIComponent(evids[i])+"&json",{ref:c.embedBase+"/",accept:"*/*",timeout:20000});if(!tr||!tr.ok)continue;var direct=parseDirect(tr.text);if(!direct||seen[direct])continue;seen[direct]=1;
+ for(var i=0;i<evids.length&&out.length<Math.max(1,Number(c.maxStreams)||40);i++){var tr=await req(server+"/getvid?evid="+encodeURIComponent(evids[i])+"&json",{ref:c.embedBase+"/",accept:"*/*",timeout:20000});if(!tr||!tr.ok)continue;var direct=parseDirect(tr.text);if(!direct||seen[direct])continue;seen[direct]=1;
   out.push({url:direct,quality:labels[i]||"HD"});}
  return out}catch(_e){return[]}}
 function makeRow(q,sourceTitle,year,dubLabel,stream){var row={name:(c.brand||"Watch Cartoon Online")+" ["+(dubLabel||"EN")+"]",title:(c.brand||"Watch Cartoon Online")+" ["+stream.quality+"]",provider:c.provider||"watch-cartoon-online",isDirect:true,quality:stream.quality,language:dubLabel||"EN",url:stream.url,headers:{"User-Agent":c.ua,"Referer":c.embedBase+"/","Accept":"*/*"}};
@@ -69,7 +69,7 @@ async function episodic(q,md,titles){var qs=[],seenQ={};for(var i=0;i<titles.len
   for(var e=0;e<eps.length&&e<4;e++){var ep=await req(eps[e].url,{ref:series[si],timeout:20000});if(!ep||!ep.ok||!ep.text)continue;var wsUrls=[];var ehs=hrefs(ep.text);for(var wi=0;wi<ehs.length;wi++){var wu;try{wu=new URL(ehs[wi])}catch(_e){continue}if(wu.hostname==="www.wcostream.tv"||wu.hostname==="wcostream.tv")wsUrls.push(wu.toString())}if(!wsUrls.length)continue;
    wsUrls.sort(function(a,b){var ap=new URL(a).pathname,bp=new URL(b).pathname;if(ap===new URL(eps[e].url).pathname)return -1;if(bp===new URL(eps[e].url).pathname)return 1;return 0});
    for(var w=0;w<wsUrls.length&&w<2;w++){var wp=await req(wsUrls[w],{ref:eps[e].url,timeout:20000});if(!wp||!wp.ok||!wp.text)continue;var ems=[];var re=/https?:\/\/embed\.wcostream\.com\/inc\/embed\/index\.php\?[^"'\s<>]+/gi,x;while((x=re.exec(wp.text))!==null){var cand=htmlDecode(x[0]);if(cand.indexOf("&amp;")>=0)cand=htmlDecode(cand);if(ems.indexOf(cand)<0)ems.push(cand)}if(!ems.length)continue;
-    for(var x2=0;x2<ems.length&&x2<2;x2++){var streams=await playerStreams(ems[x2],wsUrls[w],q,st,0,"EN");if(streams.length){var rows=[];for(var z=0;z<streams.length;z++)rows.push(makeRow(q,st,0,"EN",streams[z]));return rows}}
+    for(var x2=0;x2<ems.length&&x2<40;x2++){var streams=await playerStreams(ems[x2],wsUrls[w],q,st,0,"EN");if(streams.length){var rows=[];for(var z=0;z<streams.length;z++)rows.push(makeRow(q,st,0,"EN",streams[z]));return rows}}
    }
   }
  }
@@ -79,7 +79,7 @@ async function movie(q,md,titles){var y=yearOf(md),aliases=titles.slice();var ca
  for(var ci=0;ci<cands.length&&ci<6;ci++){var cp=await req(cands[ci].url,{ref:c.base+"/",timeout:20000});if(!cp||!cp.ok||!cp.text)continue;var st=pageTitle(cp.text);var stN=norm(st);var want=norm(cands[ci].title);if(stN!==want&&(!y||stN!==norm(cands[ci].title+" "+y)))continue;
   var ems=[];var re=/https?:\/\/embed\.wcostream\.com\/[^"'\s<>]+/gi,x;while((x=re.exec(cp.text))!==null){var cand=htmlDecode(x[0]);if(ems.indexOf(cand)<0)ems.push(cand)}
   if(!ems.length){var ws=hrefs(cp.text).filter(function(h){try{var wu=new URL(h);return wu.hostname==="www.wcostream.tv"||wu.hostname==="wcostream.tv"}catch(_e){return false}});for(var wi=0;wi<ws.length&&wi<2;wi++){var wp=await req(ws[wi],{ref:cp.url,timeout:20000});if(!wp||!wp.ok||!wp.text)continue;var wm=/https?:\/\/embed\.wcostream\.com\/inc\/embed\/index\.php\?[^"'\s<>]+/gi,y2;while((y2=wm.exec(wp.text))!==null){var ec=htmlDecode(y2[0]);if(ems.indexOf(ec)<0)ems.push(ec)}}}
-  for(var ei=0;ei<ems.length&&ei<2;ei++){var streams=await playerStreams(ems[ei],cp.url,q,aliases[0],y,"EN");if(streams.length){var rows=[];for(var z=0;z<streams.length;z++)rows.push(makeRow(q,aliases[0],y,"EN",streams[z]));return rows}}
+  for(var ei=0;ei<ems.length&&ei<40;ei++){var streams=await playerStreams(ems[ei],cp.url,q,aliases[0],y,"EN");if(streams.length){var rows=[];for(var z=0;z<streams.length;z++)rows.push(makeRow(q,aliases[0],y,"EN",streams[z]));return rows}}
  }
  return[]}
 async function resolve(args,_ctx){var q=request(args);if(!q)return null;var md=await metadata(q),titles=titleList(md);if(!titles.length)return[];if(q.episodic)return await episodic(q,md,titles);return await movie(q,md,titles)}
@@ -98,7 +98,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
             "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         ),
-        "maxStreams": 2,
+        "maxStreams": 40,
         "timeout": 20000,
     }
     cfg.update(dict(options or {}))

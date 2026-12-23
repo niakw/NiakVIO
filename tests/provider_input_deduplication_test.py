@@ -21,7 +21,7 @@ sources = json.loads(SOURCES.read_text(encoding="utf-8"))
 
 # Duplicate identity is decided at import, before any expensive provider fetch.
 duplicate_check = 'if provider_id in seen_canonical_ids:'
-fetch_call = 'data = fetch_bytes(provider_url)'
+fetch_call = 'data = fetch_bytes(\n                            provider_url'
 assert duplicate_check in discovery
 assert fetch_call in discovery
 assert discovery.index(duplicate_check) < discovery.index(fetch_call)
@@ -48,7 +48,7 @@ assert 'sibling' not in quick.casefold()
 
 policy = sources.get("selection_policy") or {}
 assert policy.get("deduplicate_at_input") is True
-assert "reject later declaration immediately" in str(policy.get("duplicate_policy") or "")
-assert policy.get("duplicate_key") == "case-insensitive canonical provider id"
+assert "reject later duplicate" in str(policy.get("duplicate_policy") or "")
+assert policy.get("provider_identity") == "case-insensitive canonical provider id"
 
 print("provider input deduplication tests passed")

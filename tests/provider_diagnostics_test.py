@@ -23,18 +23,20 @@ for patch in overrides.get('provider_patches',{}).values():
 assert 'dns_preflight' not in config
 assert 'dnsPreflightForCandidate' not in health
 assert 'runtime_skipped_by_dns_preflight' not in health
-route_stage = 'Resolve current provider routes'
-discovery_stage = 'Discover all non-P2P candidates before triage'
-profile_stage = 'Apply known runtime profiles before repair'
-repair_stage = 'Repair unresolved provider structures'
-diagnostics_stage = 'Generate diagnostics after repair'
-assert route_stage in workflow and discovery_stage in workflow and profile_stage in workflow and repair_stage in workflow and diagnostics_stage in workflow
-assert workflow.index(route_stage) < workflow.index(discovery_stage) < workflow.index(profile_stage) < workflow.index(repair_stage) < workflow.index(diagnostics_stage)
-assert 'resolve_provider_hubs.py --apply' in workflow
+route_stage = 'Deep - read-only authoritative hub observation'
+observe_stage = 'Deep - observe all exact published providers'
+reproject_stage = 'Deep - reproject manifests and integrity inventories'
+publish_stage = 'Deep - publish reports, manifests and hashes'
+assert route_stage in workflow and observe_stage in workflow and reproject_stage in workflow and publish_stage in workflow
+assert workflow.index(route_stage) < workflow.index(observe_stage) < workflow.index(reproject_stage) < workflow.index(publish_stage)
+assert 'python scripts/resolve_provider_hubs.py' in workflow
+assert 'resolve_provider_hubs.py --apply' not in workflow
 assert '--include-disabled' in workflow
 assert '--output health-output/provider-hub-report.json' in workflow
-assert 'run_adaptive_quick_repair.py' in workflow
-assert 'run_adaptive_deep_repair.py' in workflow
+assert 'python scripts/build_observational_health_report.py' in workflow
+assert 'python scripts/generate_diagnostics.py' in workflow
+assert 'run_adaptive_quick_repair.py' not in workflow
+assert 'run_adaptive_deep_repair.py' not in workflow
 
 assert 'fixture_status_counts' in health
 assert 'failure_class' in health
@@ -48,7 +50,7 @@ assert 'NUVIO_INVALID_REQUEST_ARGUMENT' in worker
 assert 'runtime_errors: profileErrors' in worker
 assert 'fixture_metadata' not in worker
 assert overrides['runtime_repair']['require_playable_stream_proof'] is True
-assert overrides['patch_profiles']['metadata_context_recovery']['runtime_auto_apply'] is False
+assert 'metadata_context_recovery' not in (overrides.get('patch_profiles') or {})
 
 
 # Production Deep validates current executable/LKG ProviderBases. Clean-v2 seeds

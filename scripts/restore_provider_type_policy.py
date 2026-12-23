@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE_BASES = ROOT / "provider-old" / "provider-bases"
 POLICY = ROOT / "provider-type-policy.json"
 CATALOG = ROOT / "provider_catalog.json"
 OVERRIDES = ROOT / "provider-overrides.json"
@@ -88,15 +89,25 @@ def catalog_rows(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return out
 
 
+def archived_identities() -> set[str]:
+    return {
+        cid(path.name.split("--base--")[0])
+        for path in ARCHIVE_BASES.glob("*--base--*.js")
+    }
+
+
 def validate(
     policy: dict[str, dict[str, Any]],
     catalog: dict[str, dict[str, Any]],
     overrides: dict[str, Any],
+    archived: set[str] | None = None,
 ) -> list[str]:
     errors: list[str] = []
+    history = archived if archived is not None else archived_identities()
     outside = sorted(set(policy) - set(catalog))
-    if outside:
-        errors.append("policy identities outside current catalog: " + ",".join(outside))
+    unexpected = sorted(set(outside) - history)
+    if unexpected:
+        errors.append("policy identities outside current catalog or archive: " + ",".join(unexpected))
 
     patches = overrides.get("provider_patches") if isinstance(overrides.get("provider_patches"), dict) else {}
     capabilities = overrides.get("provider_capabilities") if isinstance(overrides.get("provider_capabilities"), dict) else {}
@@ -183,7 +194,7 @@ def main() -> int:
     else:
         changed = []
 
-    errors = validate(policy, catalog, overrides)
+    errors = validate(policy, catalog, overrides, archived_identities())
     if errors:
         raise SystemExit("provider type policy contract failed:\n- " + "\n- ".join(errors))
 

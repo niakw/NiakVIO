@@ -53,7 +53,7 @@ function identityOk(html,q,title){
 }
 function iframes(html,base){
   var out=[],seen={},re=/<iframe\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi,m;
-  while((m=re.exec(html||""))!==null&&out.length<8){
+  while((m=re.exec(html||""))!==null&&out.length<40){
     var u=s(m[1]).replace(/&amp;/gi,"&");
     try{u=new URL(u,base).toString()}catch(_e){continue}
     if(!/^https?:/i.test(u)||seen[u])continue;
@@ -73,7 +73,7 @@ async function resolve(a,_ctx){
   try{if(typeof _crawlDirectMedia==="function")direct=await _crawlDirectMedia(frames,page.url,Math.max(1,Number(c.maxDepth)||2))}catch(_e){direct=[]}
   if(!Array.isArray(direct)||!direct.length)return[];
   var out=[],seen={};
-  for(var i=0;i<direct.length&&out.length<Math.max(1,Number(c.maxStreams)||6);i++){
+  for(var i=0;i<direct.length&&out.length<Math.max(1,Number(c.maxStreams)||40);i++){
     var st=direct[i];if(!st||!st.url||seen[st.url])continue;seen[st.url]=1;
     st=Object.assign({},st);
     st.provider="watchott";
@@ -94,7 +94,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "name": "WatchOTT",
         "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/151 Safari/537.36",
         "maxDepth": 2,
-        "maxStreams": 6,
+        "maxStreams": 40,
     }
     cfg.update(dict(options or {}))
     cfg["base"] = str(cfg.get("base") or "").rstrip("/")

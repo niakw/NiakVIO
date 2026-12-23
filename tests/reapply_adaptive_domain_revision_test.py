@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
+"""Regression guard: no published bundle depends on the retired domain patcher."""
 from __future__ import annotations
 
-import base64
 import importlib.util
-import json
 import sys
 from pathlib import Path
 
@@ -19,39 +18,18 @@ def load(name: str, path: Path):
     return module
 
 
-patch = load("adaptive_domain_patch", ROOT / "scripts" / "provider_patches" / "adaptive_domain_recovery.py")
 reapply = load("reapply", ROOT / "scripts" / "reapply_published_overrides.py")
+retired = ROOT / "scripts" / "provider_patches" / "adaptive_domain_recovery.py"
+assert not retired.exists()
+assert reapply.ADAPTIVE_DOMAIN_SCRIPT == retired
 
-source = 'module.exports={getStreams:async()=>fetch("https://old.example/api/item?id=42")};'
-groups = [{"hosts": ["old.example"], "candidates": ["https://new.example"]}]
-options = {"groups": groups}
-current = patch.apply(source, options=options)
-current_payload = base64.b64encode(
-    json.dumps(
-        {"revision": patch.IMPLEMENTATION_REVISION, "groups": groups},
-        separators=(",", ":"),
-        sort_keys=True,
-    ).encode()
-).decode()
-legacy_payload = base64.b64encode(
-    json.dumps(groups, separators=(",", ":"), sort_keys=True).encode()
-).decode()
-legacy = current.replace(current_payload, legacy_payload)
-assert legacy != current
-assert legacy_payload in legacy and current_payload not in legacy
+plain = b"module.exports={getStreams:async()=>[]};\n"
+unchanged, records = reapply.reapply_adaptive_domain_revision(plain)
+assert unchanged == plain and records == []
 
-migrated, records = reapply.reapply_adaptive_domain_revision(legacy.encode("utf-8"))
-assert migrated.decode("utf-8") == current
-assert records
-assert records[-1]["name"] == "adaptive_domain_implementation_revision"
-assert records[-1]["runtime_revision"] == patch.IMPLEMENTATION_REVISION
+for folder in ("providers", "provider-bases"):
+    for path in (ROOT / folder).glob("*.js"):
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        assert "NUVIO_ADAPTIVE_DOMAIN_RECOVERY_V1:BEGIN" not in text, path.name
 
-again, again_records = reapply.reapply_adaptive_domain_revision(migrated)
-assert again == migrated
-assert again_records == []
-
-plain, plain_records = reapply.reapply_adaptive_domain_revision(source.encode("utf-8"))
-assert plain == source.encode("utf-8")
-assert plain_records == []
-
-print("published adaptive domain revision reapply test passed")
+print("adaptive domain revision retirement reapply test passed")

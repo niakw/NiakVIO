@@ -127,8 +127,8 @@ async function catalogueJsonSeasons(meta) {
     // Multiple parts with identical ordinal are ambiguous unless only one
     // part has that episode. Never select by first array index.
     if(matching.length!==1)continue;
-    var players=matching[0].players.slice(0,12);
-    for(var ri=0;ri<players.length&&ri<6;ri++){
+    var players=matching[0].players.slice(0,40);
+    for(var ri=0;ri<players.length&&ri<40;ri++){
       var player=players[ri],src=s(player&&player.src);
       if(!catalogueJsonSafeHost(src)||seen[src])continue;
       seen[src]=true;
@@ -137,14 +137,14 @@ async function catalogueJsonSeasons(meta) {
   }
   if(!candidates.length)return [];
   var output=[],langCounts=Object.create(null),seenStream=Object.create(null);
-  for(var ci=0;ci<candidates.length&&ci<12&&output.length<8;ci++){
+  for(var ci=0;ci<candidates.length&&ci<40&&output.length<40;ci++){
     var player=candidates[ci],label=player.language.toUpperCase();
     if((langCounts[label]||0)>=2)continue;
     var rows=[];
     try{if(typeof _crawlDirectMedia==="function")
       rows=await _crawlDirectMedia([player.url],resolvedDetail,3)}catch(_e){rows=[]}
     if(!Array.isArray(rows))continue;
-    for(var ri=0;ri<rows.length&&output.length<8;ri++){
+    for(var ri=0;ri<rows.length&&output.length<40;ri++){
       var row=rows[ri];if(!row||!catalogueJsonSafeHost(row.url))continue;
       if(typeof _directMedia==="function"&&!_directMedia(row.url))continue;
       var key=label+"|"+row.url;if(seenStream[key])continue;

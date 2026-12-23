@@ -62,7 +62,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "proxy":"https://swiftstream.top/proxy",
         "servers":["kite","dio"],
         "sourceTypes":["sub","dub"],
-        "maxStreams":8,
+        "maxStreams":40,
         "ua":"Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
     }
     cfg.update(dict(options or {}))
@@ -71,7 +71,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
     cfg["proxy"]=str(cfg.get("proxy") or "").rstrip("/")
     cfg["servers"]=[str(x) for x in (cfg.get("servers") or []) if str(x)][:4]
     cfg["sourceTypes"]=[str(x) for x in (cfg.get("sourceTypes") or []) if str(x) in {"sub","dub"}][:2]
-    cfg["maxStreams"]=max(1,min(int(cfg.get("maxStreams") or 8),12))
+    cfg["maxStreams"]=max(1,min(int(cfg.get("maxStreams") or 40),40))
     if not cfg["api"].startswith(("http://","https://")) or not cfg["proxy"].startswith(("http://","https://")):
         raise ValueError(f"{MANAGED_FIX_ID}: api/proxy must be http(s)")
     js=WRAPPER.replace("CONFIG_PLACEHOLDER",json.dumps(cfg,ensure_ascii=False,separators=(",",":")))

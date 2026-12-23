@@ -58,10 +58,10 @@ if(pdata&&pdata.stream){await addCandidate(s(pdata.stream.hls),candidates,seen);
 /* Fallback: Flikhub Zendaya JSON (HLS or DASH entries). */
 var fbase=q.isTv?(c.flikBase+"/tv?id="+encodeURIComponent(q.tmdbId)+"&season="+q.season+"&episode="+q.episode+"&mode=json&sources=zendaya&hevc=1"):(c.flikBase+"/movie?id="+encodeURIComponent(q.tmdbId)+"&mode=json&sources=zendaya&hevc=1");
 var fres=await fetchText(fbase,c.playerOrigin+"/",c.timeout);
-if(fres&&fres.ok){var fdata=null;try{fdata=JSON.parse(fres.text||"")}catch(_e){fdata=null}if(fdata){var urls=[];collectM3u8(fdata,urls,0);for(var i=0;i<urls.length&&i<12;i++)await addCandidate(urls[i],candidates,seen)}}
+if(fres&&fres.ok){var fdata=null;try{fdata=JSON.parse(fres.text||"")}catch(_e){fdata=null}if(fdata){var urls=[];collectM3u8(fdata,urls,0);for(var i=0;i<urls.length&&i<c.maxStreams;i++)await addCandidate(urls[i],candidates,seen)}}
 var seenEq={};
 for(var j=0;j<candidates.length&&out.length<c.maxStreams;j++){var manifestUrl=candidates[j],probe=await fetchText(manifestUrl,c.playerOrigin+"/",c.timeout);if(!probe||!probe.ok||!/^\s*#EXTM3U/i.test(probe.text||""))continue;
-  var finalUrl=probe.url||manifestUrl,baseKey=finalUrl.split("?")[0];if(seenEq[baseKey])continue;seenEq[baseKey]=1;
+  var finalUrl=probe.url||manifestUrl,baseKey=finalUrl;if(seenEq[baseKey])continue;seenEq[baseKey]=1;
   var title=s(q.title),label=s(c.brand||"Neonflix")+(title?" | "+title:"")+" [HLS]";
   var streamHeaders={"User-Agent":c.userAgent,"Referer":c.playerOrigin+"/","Origin":c.playerOrigin};
   out.push({name:label,title:label,url:finalUrl,quality:quality(probe.text),language:"Original",headers:streamHeaders,provider:"neonflix",sourceName:"Neonflix",server:"Neonflix",isDirect:true})}
@@ -84,7 +84,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
             cfg.get("user_agent")
             or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
         ),
-        "maxStreams": max(1, min(12, int(cfg.get("max_streams") or 8))),
+        "maxStreams": max(1, min(40, int(cfg.get("max_streams") or 40))),
         "timeout": int(cfg.get("timeout_ms") or 9000),
     }
     wrapper = WRAPPER.replace(
