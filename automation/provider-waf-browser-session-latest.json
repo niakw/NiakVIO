@@ -3,7 +3,7 @@
   "mode": "ordinary-headless-browser-session-no-challenge-solver",
   "browserAvailable": true,
   "browserExecutable": "google-chrome",
-  "targetCount": 144,
+  "targetCount": 145,
   "providerFilter": [],
   "attemptsPerTarget": 2,
   "clientProfileMatrixEnabled": false,
@@ -23,7 +23,7 @@
   ],
   "counts": {
     "browser_challenge_observed": 1,
-    "browser_challenge_persisted": 25,
+    "browser_challenge_persisted": 26,
     "browser_content_reached": 97,
     "browser_inconclusive": 10,
     "browser_timeout": 11
@@ -17676,6 +17676,62 @@
       }
     },
     {
+      "provider": "reanime-to",
+      "lane": "anime",
+      "publicUrl": "https://flixcloud.cc/d/yom3727gsqrb/__data.json",
+      "host": "flixcloud.cc",
+      "path": "/d/yom3727gsqrb/__data.json",
+      "method": "GET",
+      "fetchStatus": 403,
+      "challenge": "cloudflare",
+      "seedKind": null,
+      "seedRoute": null,
+      "outcome": "browser_challenge_persisted",
+      "attemptCount": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "outcome": "browser_challenge_observed",
+          "exitCode": 0
+        },
+        {
+          "attempt": 2,
+          "outcome": "browser_challenge_observed",
+          "exitCode": 0
+        }
+      ],
+      "ordinarySessionReused": true,
+      "browserAttemptTimeoutSeconds": 12,
+      "clientProfileMatrix": [
+        {
+          "profile": "github-default-browser",
+          "userAgent": null,
+          "outcome": "browser_challenge_persisted",
+          "attemptCount": 2,
+          "attempts": [
+            {
+              "attempt": 1,
+              "outcome": "browser_challenge_observed",
+              "exitCode": 0
+            },
+            {
+              "attempt": 2,
+              "outcome": "browser_challenge_observed",
+              "exitCode": 0
+            }
+          ],
+          "ordinarySessionReused": true
+        }
+      ],
+      "directHttpProfile": null,
+      "okHttpJvmProfile": null,
+      "desktopOkHttpJvmProfile": null,
+      "contentProfiles": [],
+      "transportDiagnosis": "browser_waf_persisted",
+      "nativeTvTransportStillUnproven": true,
+      "durationMs": 3483
+    },
+    {
       "provider": "rivestream-app",
       "lane": "anime",
       "publicUrl": "https://www.rivestream.app/search/multi",
@@ -29138,7 +29194,6 @@
       "available": true,
       "providerCount": 1,
       "refreshedProviders": [
-        "1jour1film0626",
         "animeonsen",
         "cinegram",
         "cinetimes",
@@ -29148,7 +29203,8 @@
         "franime",
         "french-anime",
         "fullanime",
-        "ihavenotv"
+        "ihavenotv",
+        "reanime-to"
       ],
       "replayedProviders": [
         "youtitou"
@@ -29164,7 +29220,6 @@
     "providerBundleDigestAuthority": "executed-global-vf-published-bytes"
   },
   "lastRefreshProviderFilter": [
-    "1jour1film0626",
     "animeonsen",
     "cinegram",
     "cinetimes",
@@ -29174,7 +29229,8 @@
     "franime",
     "french-anime",
     "fullanime",
-    "ihavenotv"
+    "ihavenotv",
+    "reanime-to"
   ],
   "residentialExitNodeLastAttempt": {
     "enabled": true,
@@ -29197,20 +29253,20 @@
     "publicationAuthority": false
   },
   "currentRefreshProviderCount": 11,
-  "currentRefreshRowCount": 18,
+  "currentRefreshRowCount": 16,
   "currentRefreshCounts": {
     "browser_challenge_observed": 1,
-    "browser_content_reached": 17
+    "browser_challenge_persisted": 1,
+    "browser_content_reached": 14
   },
-  "historicalRetainedRowCount": 126,
+  "historicalRetainedRowCount": 129,
   "historicalRetainedCounts": {
     "browser_challenge_persisted": 25,
-    "browser_content_reached": 80,
+    "browser_content_reached": 83,
     "browser_inconclusive": 10,
     "browser_timeout": 11
   },
   "staleCurrentRowsSuppressedProviders": [
-    "1jour1film0626",
     "animeonsen",
     "cinegram",
     "cinetimes",

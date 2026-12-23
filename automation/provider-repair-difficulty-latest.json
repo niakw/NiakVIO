@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "policy": "difficulty-estimate-only; never validation or mutation authority",
-  "sourceCensusRunId": "51306200135",
+  "sourceCensusRunId": "51306183336",
   "sourceCensusSha": "ab993df3ea154fcfdc2c0f9ce1f8c1814b215df8",
-  "sourceBatchPlanRunId": "51306200135",
-  "sourceRankInputsSha256": "f69adb7b1a0fdb9d4766b9d53977ed791b04823149b556fe80527f731628d656",
+  "sourceBatchPlanRunId": "51306183336",
+  "sourceRankInputsSha256": "21121c5d121556ff3a6c0134c5edcb5381a340fa702f3ff010c24d1f9db55729",
   "providerCount": 76,
   "testedThisRunCount": 39,
   "historicalFullOkCount": 41,
@@ -1184,35 +1184,6 @@
       "certifiedNewRepair": false
     },
     {
-      "provider": "movish",
-      "difficulty": 7,
-      "band": "difficile",
-      "status": "CHAIN REACHED",
-      "dominantIssue": "provider_network_zero_result×3",
-      "declaredLanes": [
-        "anime",
-        "movie",
-        "tv"
-      ],
-      "evidenceDepth": [
-        "anime=chain_reached",
-        "movie=chain_reached",
-        "tv=chain_reached"
-      ],
-      "testedThisRun": true,
-      "confidence": "moyenne",
-      "historicalRepairObservations": 6,
-      "repairQueue": false,
-      "brainQueue": true,
-      "causalGroups": [
-        "protocol-session-adapter|mixed_embed_resolver|blocker:site-antibot-protocol"
-      ],
-      "nextAction": "player-continuation",
-      "solution": "Use positive player response and sanitized HTTP shape as the causal anchor; generate a new Brain continuation Bloc only on evidence gain; reject repeated failed fingerprints",
-      "additionalEvidence": {},
-      "certifiedNewRepair": false
-    },
-    {
       "provider": "zone-streaming",
       "difficulty": 7,
       "band": "difficile",
@@ -1290,6 +1261,35 @@
       ],
       "nextAction": "lookup-to-player",
       "solution": "Trace search, detail, source and player by role-attributed deltas; mutate only when next stage is reached and replay exact bytes",
+      "additionalEvidence": {},
+      "certifiedNewRepair": false
+    },
+    {
+      "provider": "movish",
+      "difficulty": 8,
+      "band": "difficile",
+      "status": "CHAIN REACHED",
+      "dominantIssue": "provider_network_http_error×2, provider_network_exception",
+      "declaredLanes": [
+        "anime",
+        "movie",
+        "tv"
+      ],
+      "evidenceDepth": [
+        "anime=chain_reached",
+        "movie=chain_reached",
+        "tv=chain_reached"
+      ],
+      "testedThisRun": true,
+      "confidence": "moyenne",
+      "historicalRepairObservations": 6,
+      "repairQueue": false,
+      "brainQueue": true,
+      "causalGroups": [
+        "protocol-session-adapter|mixed_embed_resolver|blocker:site-antibot-protocol"
+      ],
+      "nextAction": "transport-differential",
+      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
       "additionalEvidence": {},
       "certifiedNewRepair": false
     },
@@ -1486,8 +1486,8 @@
       "provider": "1jour1film0626",
       "difficulty": 10,
       "band": "complexe/bloqué",
-      "status": "HARNESS MISMATCH",
-      "dominantIssue": "timeout×2, provider_waf_challenge",
+      "status": "NO PROOF",
+      "dominantIssue": "timeout×3",
       "declaredLanes": [
         "anime",
         "movie",
@@ -1498,16 +1498,16 @@
         "movie=none",
         "tv=none"
       ],
-      "testedThisRun": false,
-      "confidence": "faible",
+      "testedThisRun": true,
+      "confidence": "moyenne",
       "historicalRepairObservations": 1,
       "repairQueue": false,
       "brainQueue": true,
       "causalGroups": [
         "cloudflare-bypass|mixed_embed_resolver|blocker:cloudflare-challenge"
       ],
-      "nextAction": "transport-differential",
-      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
+      "nextAction": "lookup-to-player",
+      "solution": "Trace search, detail, source and player by role-attributed deltas; mutate only when next stage is reached and replay exact bytes",
       "additionalEvidence": {},
       "certifiedNewRepair": false
     },
@@ -1899,13 +1899,13 @@
       "evidenceDepth": [
         "anime=lookup_only"
       ],
-      "testedThisRun": true,
-      "confidence": "moyenne",
+      "testedThisRun": false,
+      "confidence": "faible",
       "historicalRepairObservations": 14,
       "repairQueue": false,
       "brainQueue": true,
       "causalGroups": [
-        "harness-compatibility|html_scraper|harness:no-transport-evidence"
+        "cloudflare-bypass|html_scraper|blocker:cloudflare-challenge"
       ],
       "nextAction": "transport-differential",
       "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",

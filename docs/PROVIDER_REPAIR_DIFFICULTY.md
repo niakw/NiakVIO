@@ -1,6 +1,6 @@
 # NiakVIO — difficulté estimée par provider
 
-Source census: `51306200135` / `ab993df3ea154fcfdc2c0f9ce1f8c1814b215df8`.
+Source census: `51306183336` / `ab993df3ea154fcfdc2c0f9ce1f8c1814b215df8`.
 76 recensés; 39 testés à ce census; 41 FULL OK conservés; **0 nouvelle réparation fonctionnelle certifiée**.
 
 Note 1/10 = facile; 10/10 = complexe/bloqué. Diagnostic interne uniquement, aucune autorisation de mutation/publication.
@@ -60,10 +60,10 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | french-manga | 5/10 | élevée | CANDIDATE OK | timeout | strict-playback-replay |
 | moiflix | 6/10 | moyenne | CHAIN REACHED | provider_network_http_error×2 | player-continuation |
 | documentary-area | 7/10 | moyenne | ROUTE PROVEN | provider_network_http_error | backend-route-contract |
-| movish | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×3 | player-continuation |
 | zone-streaming | 7/10 | moyenne | CHAIN REACHED | timeout×2, provider_network_zero_result | player-continuation |
 | aniflix-uno | 8/10 | moyenne | NO PROOF | timeout | lookup-to-player |
 | fawesome | 8/10 | moyenne | NO PROOF | provider_network_zero_result×2 | lookup-to-player |
+| movish | 8/10 | moyenne | CHAIN REACHED | provider_network_http_error×2, provider_network_exception | transport-differential |
 | rarefilmm | 8/10 | moyenne | NO PROOF | provider_network_zero_result | lookup-to-player |
 | watchott | 8/10 | moyenne | ROUTE PROVEN | provider_network_http_error×2, provider_network_zero_result | backend-route-contract |
 | youtitou | 8/10 | moyenne | NO PROOF | provider_network_zero_result | lookup-to-player |
@@ -71,7 +71,7 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | animejlprovider | 9/10 | moyenne | NO PROOF | timeout | lookup-to-player |
 | kidraz | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | neobam | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
-| 1jour1film0626 | 10/10 | faible | HARNESS MISMATCH | timeout×2, provider_waf_challenge | transport-differential |
+| 1jour1film0626 | 10/10 | moyenne | NO PROOF | timeout×3 | lookup-to-player |
 | animeonsen | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 | arrowtv | 10/10 | moyenne | NO PROOF | timeout×3 | lookup-to-player |
 | cinegram | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
@@ -86,7 +86,7 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | fullanime | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 | hexa | 10/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | ihavenotv | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
-| reanime-to | 10/10 | moyenne | HARNESS/ENV BLOCKED | provider_waf_challenge | transport-differential |
+| reanime-to | 10/10 | faible | HARNESS/ENV BLOCKED | provider_waf_challenge | transport-differential |
 | showbox | 10/10 | moyenne | NO PROOF | provider_waf_challenge×2 | transport-differential |
 | videasy | 10/10 | moyenne | REGRESSION PROVIDER | provider_network_exception×2 | transport-differential |
 | voirserie | 10/10 | moyenne | NO PROOF | provider_waf_challenge×2 | transport-differential |
