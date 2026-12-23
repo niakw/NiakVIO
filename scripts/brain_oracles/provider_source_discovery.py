@@ -552,7 +552,7 @@ def extract_html_sources(page_html: str, page_url: str) -> tuple[list[str], list
             target = parsed.path + "?" + parsed.query
             if PLAYER_LINK_HINT.search(target) or PLAYER_LINK_HINT.search(parsed.hostname or ""):
                 sources.append(url)
-    for match in re.finditer(r"<script\b([^>]*)>([\s\S]*?)</script>", page_html, re.I):
+    for match in re.finditer(r"<script\b([^>]*)>([\s\S]*?)</script[^>]*>", page_html, re.I):
         attrs, body = match.group(1), match.group(2)
         src = re.search(r"\bsrc\s*=\s*[\"']([^\"']+)[\"']", attrs, re.I)
         if src:

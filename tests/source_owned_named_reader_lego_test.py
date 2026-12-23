@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -32,7 +33,11 @@ assert "/* CLOSEFIX:PROVIDER.GENERIC.SOURCE_OWNED_NAMED_READER.RUNTIME.V1 */" in
 assert "NUVIO_VERIFIED_MEDIA_RUNTIME_RECOVERY_V5:" in text
 assert "function sourceOwnedMoviePageIdentity" in text
 assert "function sourceOwnedNamedReaderRecovery" in text
-assert "https://watch.corsflix.net" in text
+marker = '})(typeof globalThis!=="undefined"?globalThis:this,'
+marker_at = text.rfind(marker)
+assert marker_at >= 0, "generated runtime config missing"
+config, _ = json.JSONDecoder().raw_decode(text, marker_at + len(marker))
+assert config["sourceReaderOrigins"] == options["source_reader_origins"], config.get("sourceReaderOrigins")
 assert text.rstrip().endswith("/* END NIAKVIO_PROVIDER */")
 # Idempotent reapply keeps one owned block.
 again=mod.apply(text,options=options,context={"provider_id":"corsflix"})

@@ -48,16 +48,25 @@ function isQuickCheckHtml(html) {
   return /__hvtok\b/i.test(text) && /quick\s+check/i.test(text.slice(0, 20000));
 }
 
+const HTML_ENTITIES = Object.freeze({
+  '&amp;': '&',
+  '&#38;': '&',
+  '&#x26;': '&',
+  '&quot;': '"',
+  '&#34;': '"',
+  '&#39;': "'",
+  '&apos;': "'",
+  '&lt;': '<',
+  '&gt;': '>',
+});
+
 function decodeHtmlEntities(value) {
-  return String(value || '')
-    .replace(/&amp;/gi, '&')
-    .replace(/&#38;/g, '&')
-    .replace(/&#x26;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#34;/g, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>');
+  // Decode exactly one HTML-entity pass: decoded '&' must stay literal data
+  // and is never fed into a second entity replacement (double-unescaping).
+  return String(value || '').replace(/&(?:amp|quot|lt|gt|apos|#38|#34|#39|#x26);/gi, (entity) => {
+    const key = entity.toLowerCase();
+    return Object.prototype.hasOwnProperty.call(HTML_ENTITIES, key) ? HTML_ENTITIES[key] : entity;
+  });
 }
 
 function decodeScriptUrl(value) {
