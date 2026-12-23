@@ -3299,37 +3299,41 @@
       "providerArtifactSha256": "78d72cd3f62981d754fe55f4de68d33b4d8c958716acc583d033c519420e3616"
     },
     {
-      "mediaPositiveLanes": [],
+      "mediaPositiveLanes": [
+        "movie"
+      ],
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "rivestream-app",
-      "status": "NO PROOF",
+      "status": "FULL OK",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟢",
       "declaredLanes": [
         "anime",
         "movie",
         "tv"
       ],
-      "currentVerifiedLanes": [],
-      "historicalProof": [],
-      "candidateProof": [],
-      "routeProof": [],
-      "latestLaneVerdicts": [
-        "anime=no_streams/provider_waf_challenge",
-        "movie=no_streams/provider_waf_challenge",
-        "tv=no_streams/provider_waf_challenge"
+      "currentVerifiedLanes": [
+        "movie"
       ],
-      "dominantIssue": "provider_waf_challenge×3",
+      "historicalProof": [
+        "movie: Dune (438631)"
+      ],
+      "candidateProof": [],
+      "routeProof": [
+        "live probe verified terminal media / movie"
+      ],
+      "latestLaneVerdicts": [
+        "movie=OK"
+      ],
+      "dominantIssue": "none",
       "searchProgress": [
         "anime: 8 works tested / 0 retained misses",
         "movie: 8 works tested / 0 retained misses",
         "tv: 8 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
-        "anime=none",
-        "movie=none",
-        "tv=none"
+        "movie=chain_reached"
       ],
       "harnessTransportClass": "residential-exit-all-challenged",
       "harnessTransportEvidence": [
@@ -3337,27 +3341,34 @@
         "movie: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_challenge_persisted, residential-tv-browser=browser_challenge_observed, residential-okhttp=okhttp_jvm_challenge_persisted, residential-desktop-okhttp=okhttp_jvm_challenge_persisted, residential-direct=direct_http_challenge_persisted",
         "tv: browser=browser_challenge_persisted, tv-browser=browser_challenge_observed, okhttp=okhttp_jvm_challenge_persisted, desktop-okhttp=okhttp_jvm_challenge_persisted, direct=direct_http_challenge_persisted, residential-browser=browser_challenge_persisted, residential-tv-browser=browser_challenge_observed, residential-okhttp=okhttp_jvm_challenge_persisted, residential-desktop-okhttp=okhttp_jvm_challenge_persisted, residential-direct=direct_http_challenge_persisted"
       ],
-      "authorityRepairEligible": false,
-      "authorityAction": "REDISCOVER_SEARCH",
-      "authorityClass": "unproven-direct-candidate",
-      "authorityConfidence": "low",
+      "authorityRepairEligible": true,
+      "authorityAction": "KEEP_ROUTE_AUTHORITY",
+      "authorityClass": "published-production-provider",
+      "authorityConfidence": "high",
       "authorityReasons": [
-        "direct_candidate_unproven",
-        "search_supplement_only",
-        "current_bytes_lack_production_freshness_authority",
-        "production_proof:no-current-byte-production-proof",
-        "current_status:HARNESS/ENV BLOCKED"
+        "live_probe_terminal_media",
+        "source_identity_match",
+        "manifest_enabled"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
-      "action": "Domain/authority rediscovery required before Repair; search remains supplementary evidence only and cannot authorize provider mutation",
-      "brainCheckRequired": true,
-      "statusRepairEligible": true,
+      "action": "protect + replay retained proof",
+      "brainCheckRequired": false,
+      "statusRepairEligible": false,
       "repairEligible": false,
-      "testedThisRun": true,
+      "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
-      "mediaLastObservedWitnesses": [],
-      "mediaResponseTier": "NO MEDIA OBSERVED",
+      "mediaLastObservedWitnesses": [
+        {
+          "lane": "movie",
+          "response": "OK",
+          "snapshotRunId": "50889012635",
+          "snapshotTriggerSha": "1686e9f5206869d5bd9c1ec908a11e0fd598c83a",
+          "snapshotCommit": "",
+          "sourceTestedInSnapshot": false
+        }
+      ],
+      "mediaResponseTier": "FULL OK",
       "transportRepairEligible": true,
       "targetedTransportClass": "not-applicable",
       "targetedTransportEvidence": [],
@@ -3367,7 +3378,14 @@
         "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "providerArtifactSha256": "0a1c8d0720f2286db147fbd3d92910ef00562205de51364b9fee4e58a24a0979"
+      "providerArtifactSha256": "0a1c8d0720f2286db147fbd3d92910ef00562205de51364b9fee4e58a24a0979",
+      "blockerClass": "none",
+      "blockerLabel": "No classified blocker",
+      "blockerHandler": "",
+      "blockerStrategy": "",
+      "blockerAction": "",
+      "blockerEvidence": [],
+      "blockerSource": ""
     },
     {
       "mediaPositiveLanes": [
@@ -6924,9 +6942,9 @@
   "counts": {
     "HARNESS MISMATCH": 8,
     "DISABLED": 25,
-    "FULL OK": 42,
+    "FULL OK": 43,
     "PROVIDER NETWORK BLOCKED": 1,
-    "NO PROOF": 17,
+    "NO PROOF": 16,
     "CHAIN REACHED": 4,
     "CANDIDATE OK": 1,
     "REGRESSION PROVIDER": 1,
@@ -6998,6 +7016,7 @@
       "pstream",
       "purstream",
       "rarefilmm",
+      "rivestream-app",
       "rivestream-ru",
       "shuttletv",
       "skstream",
@@ -7013,7 +7032,7 @@
       "french-manga",
       "zone-streaming"
     ],
-    "mediaPositiveCount": 44,
+    "mediaPositiveCount": 45,
     "mediaPositiveFreshCount": 0,
     "mediaLatestSourcePositiveProviders": [],
     "mediaLatestSourcePositiveCount": 0,
@@ -7053,6 +7072,7 @@
       "pstream",
       "purstream",
       "rarefilmm",
+      "rivestream-app",
       "rivestream-ru",
       "shuttletv",
       "skstream",
@@ -7063,7 +7083,7 @@
       "webflix",
       "zone-streaming"
     ],
-    "mediaHistoricalOnlyPositiveCount": 44,
+    "mediaHistoricalOnlyPositiveCount": 45,
     "mediaResponseFullOkProviders": [
       "67movies",
       "anidb",
@@ -7100,6 +7120,7 @@
       "pstream",
       "purstream",
       "rarefilmm",
+      "rivestream-app",
       "rivestream-ru",
       "shuttletv",
       "skstream",
@@ -7110,11 +7131,11 @@
       "webflix",
       "zone-streaming"
     ],
-    "mediaResponseFullOkCount": 44,
+    "mediaResponseFullOkCount": 45,
     "mediaResponsePartialOkProviders": [],
     "mediaResponsePartialOkCount": 0,
     "mediaResponseFreshCount": 0,
-    "mediaResponseCarriedCount": 44,
+    "mediaResponseCarriedCount": 45,
     "mediaIdentityPendingCount": 2,
     "manifestEnabledFullOkProviders": [
       "67movies",
@@ -7152,6 +7173,7 @@
       "pstream",
       "purstream",
       "rarefilmm",
+      "rivestream-app",
       "rivestream-ru",
       "shuttletv",
       "skstream",
@@ -7162,7 +7184,7 @@
       "webflix",
       "zone-streaming"
     ],
-    "manifestEnabledFullOkCount": 44,
+    "manifestEnabledFullOkCount": 45,
     "censusNonDisabledMediaPositiveProviders": [
       "67movies",
       "anidb",
@@ -7199,6 +7221,7 @@
       "pstream",
       "purstream",
       "rarefilmm",
+      "rivestream-app",
       "rivestream-ru",
       "shuttletv",
       "skstream",
@@ -7213,7 +7236,7 @@
       "french-manga",
       "zone-streaming"
     ],
-    "censusNonDisabledMediaPositiveCount": 44,
+    "censusNonDisabledMediaPositiveCount": 45,
     "censusNonDisabledIdentityPendingCount": 2,
     "nativeDecodedCount": null,
     "nativeDecodedAuthority": false,
@@ -7255,6 +7278,7 @@
     "pstream",
     "purstream",
     "rarefilmm",
+    "rivestream-app",
     "rivestream-ru",
     "shuttletv",
     "skstream",
@@ -7293,7 +7317,6 @@
     "movy",
     "neobam",
     "reanime-to",
-    "rivestream-app",
     "showbox",
     "videasy",
     "voirserie",
@@ -7328,7 +7351,6 @@
     "movy",
     "neobam",
     "reanime-to",
-    "rivestream-app",
     "showbox",
     "videasy",
     "voirserie",
@@ -7382,7 +7404,6 @@
     "persianstremio",
     "playimdb",
     "reanime-to",
-    "rivestream-app",
     "showbox",
     "uhdmovies",
     "videasy",
@@ -7450,7 +7471,6 @@
     "movy",
     "neobam",
     "reanime-to",
-    "rivestream-app",
     "showbox",
     "videasy",
     "voirserie",

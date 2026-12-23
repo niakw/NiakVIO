@@ -157,3 +157,28 @@ assert quality_only_row["streamScore"]["mode"] == "technical-estimate", quality_
 assert quality_only_row["streamScore"]["grade"], quality_only_row
 assert any(str(x).startswith("stream-score-") for x in quality_only_row["badgeIds"]), quality_only_row
 
+
+# Unknown-quality stream: keep a neutral video fallback so an estimated badge is
+# still emitted, and flag the missing picture quality in the breakdown.
+unknown_quality_source = r'''module.exports={getStreams:async()=>[{
+  name:"No Quality",title:"No Quality",description:"No Quality",size:"No Quality",
+  url:"https://cdn.example/stream.m3u8",badgeIds:["hls"],displayBadges:["HLS"]
+}]};'''
+unknown_quality_patched = runtime.apply(unknown_quality_source)
+with tempfile.TemporaryDirectory() as tmp:
+    provider = Path(tmp) / "provider.cjs"
+    provider.write_text(unknown_quality_patched, encoding="utf-8")
+    runner = Path(tmp) / "runner.cjs"
+    runner.write_text(
+        "const p=require(process.argv[2]);p.getStreams('1','movie').then(v=>console.log(JSON.stringify(v[0]))).catch(e=>{console.error(e);process.exit(1)});",
+        encoding="utf-8",
+    )
+    proc = subprocess.run(["node", str(runner), str(provider)], text=True, capture_output=True, timeout=10)
+assert proc.returncode == 0, proc.stdout + proc.stderr
+unknown_quality_row = json.loads(proc.stdout.strip().splitlines()[-1])
+unknown_score = unknown_quality_row["streamScore"]
+assert unknown_score["status"] == "estimated", unknown_score
+assert unknown_score["breakdown"]["videoQuality"]["unknown"] is True, unknown_score
+assert unknown_score["grade"], unknown_score
+assert any(str(x).startswith("stream-score-") for x in unknown_quality_row["badgeIds"]), unknown_quality_row
+print("stream score unknown-quality fallback contract passed")
