@@ -84,6 +84,7 @@ async function run(version,{html=false,oversized=false,rewrite=false}={}){
   _spv241ExplicitPlayerPayloadUrls:()=>[],
   _extractUrls:s=>s==='player html'?[master]:[],
   _spv21DecodedObfuscatedHls:()=> '',
+  _spv35VoeDecodedMedia:()=> '',
   _spv188PlayerForm:()=>null,
   _fetch:async u=>{
     requests.push(u);

@@ -60,6 +60,7 @@ function make(native, slowHost, fastHost, blockingNativeBridge=false, nonBlockin
     _spv241ExplicitPlayerPayloadUrls: () => [],
     _extractUrls: text => text.includes('fast-master') ? ['https://media.example/fast-master.m3u8'] : [],
     _spv21DecodedObfuscatedHls: () => '',
+    _spv35VoeDecodedMedia: () => '',
     _spv188PlayerForm: () => null,
     _dedupeStreamRows: rows => [...new Map(rows.map(x=>[x.url,x])).values()],
     _fetch: async u => {

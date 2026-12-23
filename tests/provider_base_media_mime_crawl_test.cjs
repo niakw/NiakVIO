@@ -41,6 +41,7 @@ function createMock(pages, touched) {
     _spv186UnpackPackedPlayer: (value) => value,
     _spv241ExplicitPlayerPayloadUrls: () => [],
     _spv21DecodedObfuscatedHls: () => '',
+    _spv35VoeDecodedMedia: () => '',
     _spv188PlayerForm: () => null,
     _spv187PlayerRouteVariants: () => [],
     _extractUrls: (html, base) => {
