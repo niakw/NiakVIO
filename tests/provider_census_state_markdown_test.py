@@ -76,8 +76,8 @@ assert "🟢 1 FULL OK" in text, text
 assert "FULL status rows source-tested **0/1**" in text, text
 assert "PARTIAL status rows source-tested **0/0**" in text, text
 assert "carried historical identity evidence" in text, text
-assert "FULL OK** — all declared lanes have retained terminal-media response and independent source-identity match" in text, text
-assert "PARTIAL OK** — at least one lane has retained terminal-media response plus independent source identity" in text, text
+assert "FULL OK** — at least one readable playable stream was verified without an identity contradiction" in text, text
+assert "PARTIAL OK** — legacy status only: one readable playable stream now produces FULL OK" in text, text
 assert "carried rows were not revalidated on this census SHA" in text, text
 assert "current verified playback" not in text, text
 assert "🟧 1 HARNESS MISMATCH" in text, text
