@@ -1,6 +1,6 @@
-# Provider history & live classification — 76 current / historical archive
+# Provider history & live classification — 74 current / historical archive
 
-- Current manifest: **5.21.226**, providers: **76**.
+- Current manifest: **5.21.227**, providers: **74**.
 - Historical snapshots are compared without cross-version fallback: **5.21.0 → 5.21.16 → 5.21.36 → current**.
 - State legend: **🟢 positive**, **🟡 partial/degraded**, **🟠 LEARN debt**, **🔴 explicit failure**, **⚪ unknown/inconclusive**.
 - A version/hash is not treated as green unless that exact snapshot has matching evidence.
@@ -10,7 +10,7 @@
 
 ## Classification counts
 
-- **LEARN**: 64
+- **LEARN**: 62
 - **CURRENT_RED**: 3
 - **UNVERIFIED**: 3
 - **PARTIAL_PROTECT**: 2
@@ -24,7 +24,7 @@
 - Providers with at least one **🟢 historical snapshot** and a **🔴/🟠 current state**: **3**.
 - `anikototv`, `movieshunt`, `purstream`
 
-## 76-current-provider matrix
+## 74-current-provider matrix
 
 | Provider | Types | Family | 5.21.0 state | 5.21.16 state | 5.21.36 state | Current state | Retained | 5.21.36 live | Current published/field | Class | Action |
 |---|---|---|---|---|---|---|---:|---|---|---|---|
@@ -57,9 +57,8 @@
 | frembed | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.6 / `9ff2722c0ea66bf4` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | french-anime | anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.6 / `8716efb449c66020` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | french-manga | anime | catalogue-html-embed | 🟢 healthy · 1.0.49 / `cbb3b26d43fea959` | 🟡 provider-unreachable/playable-host · 1.0.83 / `02c60e53f47b6927` | 🔴 no-streams · 1.0.101 / `21ccc21b1cd5e0fa` | 🟡 candidate-green · 1.0.214 / `6a38cfe5ca9a121f` | 10 | movie:0 anime:0 | — | **CANDIDATE_GREEN** | Keep candidate; A/B against published bytes before promotion. |
-| frenchstream | movie, tv, anime | — | 🟡 provider-unreachable/playable-host · 2.0.51 / `afc63f94bce386c8` | 🟡 provider-unreachable/playable-host · 2.0.57 / `4651c83c32fff552` | 🔴 no-streams · 2.0.64 / `04d1ef06234fb56c` | 🟠 learn-debt · 2.0.64 / `3cc519bbf40ed30f` | 10 | movie:0 tv:0 anime:0 | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
+| frenchstream | movie, tv, anime | — | 🟡 provider-unreachable/playable-host · 2.0.51 / `afc63f94bce386c8` | 🟡 provider-unreachable/playable-host · 2.0.57 / `4651c83c32fff552` | 🔴 no-streams · 2.0.64 / `04d1ef06234fb56c` | 🟠 learn-debt · 2.0.64 / `3cc519bbf40ed30f` | 8 | movie:0 tv:0 anime:0 | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | fsharetv | movie | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.69 / `a028008950603397` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
-| fullanime | anime | wordpress-search-episode | ⚪ — | ⚪ provider-unreachable/inconclusive · 0.0.25 / `17d89747ed077f44` | 🔴 no-streams · 0.0.39 / `c7b21640de1416af` | 🟠 learn-debt · 1.0.5 / `e5039c6d77984339` | 10 | tv:0 anime:0 | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | hexa | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.67 / `a147f455cdc16399` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | hianime | anime | — | 🔴 runtime-error · 1.0.26 / `383d76e06c8b0d02` | 🟡 provider-unreachable/playable-host · 1.0.32 / `9942954b35d3ca9e` | 🔴 no-streams · 1.0.46 / `d0107f5b04a0c779` | 🟠 learn-debt · 1.0.43 / `260e807045ca2fe5` | 10 | anime:0 | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | hindmoviez | movie, tv | catalogue-form-html | 🟡 degraded · 1.0.34 / `a2fad478d23b3c67` | 🟡 degraded · 1.0.56 / `2afd92f17104b65c` | 🟡 partial · 1.0.70 / `3eb339d4e0b0bf13` | 🟡 published-partial · 1.0.198 / `366877c23979acab` | 10 | movie:✓ tv:0 | guard movie:✓ tv:0 | **PARTIAL** | Preserve green lanes; LEARN failing lanes. |
@@ -88,7 +87,6 @@
 | reanime-to | anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.69 / `dbe722b58bfcbd13` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | rivestream-app | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.68 / `35ae8d36b7677c60` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | rivestream-ru | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.68 / `23ce40343d3b3c00` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
-| showbox | movie, tv | catalogue-html | 🔴 runtime-error · 1.0.27 / `c450d3154b1b69b9` | ⚪ provider-unreachable/inconclusive · 1.0.57 / `b4aee24095349027` | 🔴 no-streams · 1.0.71 / `d6f66e7e18942c9b` | 🟠 learn-debt · 1.0.68 / `2f56a99d221d0b1b` | 10 | movie:0 tv:0 | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | shuttletv | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.71 / `75657fe5a0ad2645` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | skstream | movie, tv | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.5 / `d92c6e6783b7705a` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | stigstream | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.6 / `00a5dbd099d2827e` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
