@@ -21,14 +21,16 @@ overrides = json.loads((ROOT / "provider-overrides.json").read_text(encoding="ut
 history = json.loads((ROOT / "provider-domain-history.json").read_text(encoding="utf-8"))
 lifecycle = json.loads((ROOT / "automation/provider-disabled-lifecycle.json").read_text(encoding="utf-8"))
 
-rows = {
-    str(row.get("id") or "").strip().casefold(): row
-    for row in manifest.get("scrapers") or []
-    if isinstance(row, dict)
-}
 vf_rows = {
     str(row.get("id") or "").strip().casefold(): row
     for row in vf_manifest.get("scrapers") or []
+    if isinstance(row, dict)
+}
+# The current production catalogue is the Global + France projection union.
+# France-only rows live in vf/manifest.json and must be classified too.
+rows = {
+    str(row.get("id") or "").strip().casefold(): row
+    for row in (manifest.get("scrapers") or []) + (vf_manifest.get("scrapers") or [])
     if isinstance(row, dict)
 }
 registries = hubs.get("providers") or {}

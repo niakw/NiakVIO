@@ -185,6 +185,24 @@ def general_only_catalog_ids(*, root: Path = ROOT) -> set[str]:
     return result
 
 
+def archived_lifecycle_ids(*, root: Path = ROOT) -> set[str]:
+    """Return terminal provider IDs recorded in the disabled lifecycle archive."""
+    lifecycle_path = root / "automation" / "provider-disabled-lifecycle.json"
+    if not lifecycle_path.is_file():
+        return set()
+    lifecycle = load_json(lifecycle_path)
+    archived = lifecycle.get("archived") if isinstance(lifecycle, dict) else None
+    if not isinstance(archived, dict):
+        return set()
+    return {
+        str(provider).strip().casefold()
+        for provider, row in archived.items()
+        if str(provider).strip()
+        and isinstance(row, dict)
+        and row.get("state") == "archived-provider-old"
+    }
+
+
 def france_only_catalog_rows(*, root: Path = ROOT) -> list[dict[str, Any]]:
     """Restore canonical VF-only providers from catalog during projection rebuild.
 
@@ -196,6 +214,7 @@ def france_only_catalog_rows(*, root: Path = ROOT) -> list[dict[str, Any]]:
     catalog_path = root / "provider_catalog.json"
     if not catalog_path.is_file():
         return []
+    archived_ids = archived_lifecycle_ids(root=root)
     catalog = load_json(catalog_path)
     if not isinstance(catalog, dict) or catalog.get("sourceOfTruth") is not True:
         raise ValueError("France-only catalog authority is invalid")
@@ -214,6 +233,8 @@ def france_only_catalog_rows(*, root: Path = ROOT) -> list[dict[str, Any]]:
         if not isinstance(row, dict):
             raise ValueError("France-only catalog row is missing scraper DATA")
         cid = str(row.get("id") or "").strip().casefold()
+        if cid in archived_ids:
+            continue
         filename = str(row.get("filename") or "").strip()
         languages = normalized_declared_languages(row)
         if not re.fullmatch(r"[a-z0-9_-]{2,100}", cid) or cid in seen:

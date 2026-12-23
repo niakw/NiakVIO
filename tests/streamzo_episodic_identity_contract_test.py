@@ -11,8 +11,9 @@ assert 'q.season||1' not in p
 assert 'Number(q.season)||1' not in p
 assert 'resolveEmbed(vars[i].embed,vars[i].lang,hit.quality,page.url,q,vars[i].player)' in p
 assert 'movieRows=await resolveEmbed(embeds[mi].embed,movieLang,hit.quality,page.url,q,embeds[mi].player)' in p
-assert 'out.length<8' in p
-assert 'movieOut.length<8' in p
+assert 'out.length<c.maxStreams' in p
+assert 'movieOut.length<c.maxStreams' in p
+assert 'cfg["maxStreams"] = max(1, min(int(cfg.get("maxStreams") or cfg.get("max_streams") or 40), 40))' in p
 assert 'if(rows[j]&&rows[j].url&&!seen[rows[j].url])' in p
 assert 'row.sourceLabel=label' in p
 assert 'x.sourceLabel=x.sourceLabel||player' in p

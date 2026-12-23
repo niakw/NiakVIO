@@ -19,20 +19,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from current_provider_scope import runtime_visible_provider_ids
+from current_provider_scope import (
+    projection_runtime_visible_provider_ids,
+    projection_runtime_visible_provider_rows,
+)
 
 HISTORICAL_PROVIDER_COUNT = 50
 FIXTURE = json.loads(
     (ROOT / "tests/fixtures/provider-production-5.21.0-capabilities.json").read_text(encoding="utf-8")
 )
-MANIFEST = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
 OVERRIDES = json.loads((ROOT / "provider-overrides.json").read_text(encoding="utf-8"))
 LIFECYCLE = json.loads((ROOT / "automation/provider-disabled-lifecycle.json").read_text(encoding="utf-8"))
-CURRENT_IDS = runtime_visible_provider_ids()
+CURRENT_IDS = projection_runtime_visible_provider_ids()
 
 rows = {
     str(row.get("id") or "").strip().casefold(): row
-    for row in MANIFEST.get("scrapers") or []
+    for row in projection_runtime_visible_provider_rows()
     if isinstance(row, dict)
     and str(row.get("id") or "").strip().casefold() in CURRENT_IDS
 }
