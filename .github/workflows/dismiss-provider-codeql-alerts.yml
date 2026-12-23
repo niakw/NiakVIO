@@ -1,0 +1,83 @@
+name: SEC - Dismiss provider snapshot CodeQL alerts
+
+# SECURITY.md policy: findings limited to generated/vendored provider snapshots
+# (providers/**, upstream-lkg/providers/**) and lifecycle-disabled snapshots
+# (provider-disabled/**) may be dismissed only after verification that no
+# repository-owned path is involved. This job selects exact path prefixes only.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: niakvio-provider-snapshot-codeql-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  dismiss-provider-snapshots:
+    name: "CodeQL · dismiss provider snapshot alerts"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Dismiss open alerts limited to provider snapshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          dismissed=0
+          already=0
+          failed=0
+
+          for pass in 1 2 3; do
+            mapfile -t alerts < <(
+              gh api --paginate \
+                -H 'Accept: application/vnd.github+json' \
+                "/repos/${GITHUB_REPOSITORY}/code-scanning/alerts?state=open&per_page=100" \
+                --jq '.[] | select((.tool.name // "") == "CodeQL") | select(((.most_recent_instance.location.path // "") | (startswith("provider-disabled/") or startswith("providers/") or startswith("upstream-lkg/providers/")))) | .number' \
+                | sort -nu
+            )
+
+            echo "Pass ${pass}: ${#alerts[@]} CodeQL alerts open under provider snapshot paths."
+            (( ${#alerts[@]} == 0 )) && break
+
+            for number in "${alerts[@]}"; do
+              body_file="$(mktemp)"
+              if gh api --method PATCH \
+                -H 'Accept: application/vnd.github+json' \
+                "/repos/${GITHUB_REPOSITORY}/code-scanning/alerts/${number}" \
+                -f state='dismissed' \
+                -f dismissed_reason="won't fix" \
+                -f dismissed_comment='Vendored, generated or disabled provider snapshot is untrusted input, not maintained source (SECURITY.md). Runtime sandbox and publication integrity gates remain enforced; repository-owned paths are never dismissed.' \
+                >"${body_file}" 2>&1; then
+                ((dismissed+=1))
+              elif grep -qi 'already dismissed' "${body_file}"; then
+                ((already+=1))
+              else
+                echo "Failed to dismiss CodeQL alert #${number}:" >&2
+                cat "${body_file}" >&2
+                ((failed+=1))
+              fi
+              rm -f "${body_file}"
+            done
+          done
+
+          mapfile -t remaining < <(
+            gh api --paginate \
+              -H 'Accept: application/vnd.github+json' \
+              "/repos/${GITHUB_REPOSITORY}/code-scanning/alerts?state=open&per_page=100" \
+              --jq '.[] | select((.tool.name // "") == "CodeQL") | select(((.most_recent_instance.location.path // "") | (startswith("provider-disabled/") or startswith("providers/") or startswith("upstream-lkg/providers/")))) | .number' \
+              | sort -nu
+          )
+
+          echo "Dismissed=${dismissed} already_dismissed=${already} failed=${failed} remaining=${#remaining[@]}"
+
+          if (( ${#remaining[@]} > 0 )); then
+            printf 'Still-open provider snapshot CodeQL alerts: %s\n' "${remaining[*]:-none}" >&2
+            exit 1
+          fi
+          echo 'All generated/vendored provider snapshot CodeQL alerts are dismissed.'
