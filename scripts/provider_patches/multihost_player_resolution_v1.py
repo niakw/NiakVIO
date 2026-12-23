@@ -163,9 +163,11 @@ async function mhVidaraStream(html,finalUrl,timeout){
 }
 async function mhCheckPlayable(url,ref,timeout){
   var low=mhS(url).toLowerCase(),nameHls=low.indexOf(".m3u8")>=0;
-  var refs=[ref,""],i;
+  var refs=[ref,""],i,budget=Math.min(timeout||8000,7000),started=Date.now();
   for(i=0;i<refs.length;i++){
-    var r=await mhGetText(url,refs[i],nameHls?"application/vnd.apple.mpegurl,application/x-mpegURL,*/*":"video/*,*/*",Math.min(timeout||8000,7000),nameHls?{}:{"Range":"bytes=0-2047"});
+    var remaining=budget-(Date.now()-started);if(remaining<=0)break;
+    var slice=i===0&&refs.length>1?Math.max(1200,Math.floor(remaining*0.6)):remaining;
+    var r=await mhGetText(url,refs[i],nameHls?"application/vnd.apple.mpegurl,application/x-mpegURL,*/*":"video/*,*/*",slice,nameHls?{}:{"Range":"bytes=0-2047"});
     if(!r||!r.ok)continue;
     var ct="";try{if(r.headers&&typeof r.headers.get==="function")ct=mhS(r.headers.get("content-type")).toLowerCase()}catch(_e){}
     var head=(r.text||"").slice(0,4096);

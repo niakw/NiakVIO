@@ -160,6 +160,31 @@ def normalized_declared_languages(entry: dict[str, Any]) -> list[str]:
     return [str(value).strip().casefold() for value in declared if str(value).strip()]
 
 
+def general_only_catalog_ids(*, root: Path = ROOT) -> set[str]:
+    """Return canonical IDs that the catalog explicitly keeps out of VF."""
+    catalog_path = root / "provider_catalog.json"
+    if not catalog_path.is_file():
+        return set()
+    catalog = load_json(catalog_path)
+    if not isinstance(catalog, dict) or catalog.get("sourceOfTruth") is not True:
+        raise ValueError("catalog projection authority is invalid")
+    providers = catalog.get("providers")
+    if not isinstance(providers, list):
+        raise ValueError("catalog providers must be an array")
+    result: set[str] = set()
+    for record in providers:
+        if not isinstance(record, dict):
+            continue
+        projections = record.get("projections")
+        if not isinstance(projections, dict) or projections.get("vf") is not False:
+            continue
+        row = record.get("scraper") if isinstance(record.get("scraper"), dict) else {}
+        identity = str(record.get("canonicalId") or row.get("id") or "").strip().casefold()
+        if identity:
+            result.add(identity)
+    return result
+
+
 def france_only_catalog_rows(*, root: Path = ROOT) -> list[dict[str, Any]]:
     """Restore canonical VF-only providers from catalog during projection rebuild.
 
@@ -374,10 +399,13 @@ def build_manifest(
         for provider_id, group in language_by_id.items()
     }
     entries: list[dict[str, Any]] = []
+    general_only_ids = general_only_catalog_ids(root=root)
     for entry in source.get("scrapers", []):
         if not isinstance(entry, dict):
             continue
         provider_id = str(entry.get("id", ""))
+        if provider_id.strip().casefold() in general_only_ids:
+            continue
         declared = normalized_declared_languages(entry)
         declared_fr = any(value.startswith("fr") for value in declared)
         observed_group = normalized_language_by_id.get(provider_id.casefold(), "").strip()

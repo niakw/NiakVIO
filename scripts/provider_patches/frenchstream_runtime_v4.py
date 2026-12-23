@@ -80,7 +80,7 @@ function quality(text){var best=0,re=/RESOLUTION=\d+x(\d+)/gi,m;while((m=re.exec
 async function checkHls(url,ref){var r=await get(url,ref,"application/vnd.apple.mpegurl,application/x-mpegURL,*/*",Math.min(c.timeout,7000));if(!r)return null;if(!/^#EXTM3U/m.test(r.text||""))return null;return{url:r.url||url,text:r.text}}
 async function moviez(page,lang,q){var p=await get(page,"https://api.moviez.ac/","text/html,application/xhtml+xml,*/*",c.timeout);if(!p)return null;var m=/window\.P2\s*=\s*(\{[\s\S]*?\})\s*;/i.exec(p.text||"");if(!m)return null;var tok="";try{var obj=JSON.parse(m[1]);tok=s(obj&&obj.t)}catch(_e){}if(!tok)return null;var api=await postJson("https://api.moviez.ac/api/v2/stream",{t:tok},p.url,c.timeout);if(!api)return null;var data=null;try{data=JSON.parse(api.text||"")}catch(_e2){}var hls=s(data&&data.hls);if(!/^https?:\/\//i.test(hls))return null;var ok=await checkHls(hls,p.url);if(!ok)return null;var stream={name:"Frenchstream | Moviez",title:"Frenchstream | Moviez ["+langLabel(lang)+"]",provider:"frenchstream",isDirect:true,quality:quality(ok.text),language:langLabel(lang),url:ok.url,headers:{"User-Agent":c.ua,"Referer":p.url,"Origin":"https://api.moviez.ac","Accept":"*/*"}};if(q.type!=="movie"){stream.season=q.season;stream.episode=q.episode}return stream}
 async function otherPlayer(row,ref,q){try{
-  var found=await mhResolveEmbedAll(row.url,ref,{host:row.host,timeout:Math.min(c.timeout,7000),parentRef:ref,maxResults:c.maxStreams});
+  var found=await mhResolveEmbedAll(row.url,ref,{host:row.host,timeout:Math.min(c.timeout,c.hosterTimeout||5000),parentRef:ref,maxResults:c.maxStreams});
   if(!found||!found.length)return [];
   var label=hostLabel(row.host),out=[];
   for(var i=0;i<found.length&&i<c.maxStreams;i++){
@@ -92,20 +92,26 @@ async function otherPlayer(row,ref,q){try{
   return out;
 }catch(_e){return []}}
 async function resolveRows(rows,ref,q){
-  var out=[],seen={},limit=rows.length;
-  for(var start=0;start<limit&&out.length<c.maxStreams;start+=4){
-    var batch=rows.slice(start,Math.min(start+4,limit));
-    var results=await Promise.all(batch.map(async function(row){
-      if(row.host==="mov"||/moviez/i.test(row.host)){var one=await moviez(row.url,row.lang,q);return one?[one]:[]}
-      return await otherPlayer(row,ref,q);
-    }));
-    for(var j=0;j<results.length&&out.length<c.maxStreams;j++){
-      var list=results[j]||[];
-      for(var k=0;k<list.length&&out.length<c.maxStreams;k++){
-        var st=list[k];if(!st||!st.url)continue;
-        var key=s(st.url);
-        if(seen[key])continue;seen[key]=1;out.push(st);
-      }
+  var limit=Math.min(rows.length,40),next=0,results=new Array(limit),out=[],seen={};
+  async function worker(){
+    while(true){
+      var i=next++;if(i>=limit)return;
+      var row=rows[i];
+      try{
+        if(row.host==="mov"||/moviez/i.test(row.host)){var one=await moviez(row.url,row.lang,q);results[i]=one?[one]:[]}
+        else results[i]=await otherPlayer(row,ref,q);
+      }catch(_e){results[i]=[]}
+    }
+  }
+  var workers=[],conc=Math.min(8,limit||1);
+  for(var w=0;w<conc;w++)workers.push(worker());
+  await Promise.all(workers);
+  for(var r=0;r<limit&&out.length<c.maxStreams;r++){
+    var list=results[r]||[];
+    for(var k=0;k<list.length&&out.length<c.maxStreams;k++){
+      var st=list[k];if(!st||!st.url)continue;
+      var key=s(st.url);
+      if(seen[key])continue;seen[key]=1;out.push(st);
     }
   }
   return out}
@@ -131,6 +137,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
         "bases": [str(v).rstrip("/") for v in raw_bases if str(v).strip()],
         "ua": str(cfg.get("user_agent") or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"),
         "maxStreams": max(1, min(int(cfg.get("max_streams") or 40), 40)),
+        "hosterTimeout": int(cfg.get("hoster_timeout_ms") or 5000),
         "timeout": int(cfg.get("timeout_ms") or 8000),
     }
     wrapper = WRAPPER.replace("/* MULTIHOST_HELPER_ANCHOR */", multihost.JS)

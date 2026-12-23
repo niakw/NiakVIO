@@ -557,6 +557,10 @@ function budgetedFetch(original,deadline,requestToken,requestController){
         : await Promise.race([base.apply(this,args),abortPromise]);
     }catch(error){
       if(error&&(error.__nuvioProviderStale||error.__nuvioProviderTimeout))throw error;
+      // A provider-aborted request is a deliberate per-route timeout/reset, not
+      // a hard upstream failure. Counting these made concurrent hoster probes
+      // trip fail-fast and blocked Core's post-output verification fetches.
+      if(error&&error.name==="AbortError"&&!error.__nuvioProviderFetchTimeout)throw error;
       noteFailure(0);
       if(failFast)throw providerFailFastError(lastHardStatus);
       throw error;
