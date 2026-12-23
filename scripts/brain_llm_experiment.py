@@ -10,13 +10,13 @@ RECIPE_POLICIES={"current_only","current_plus_provider","current_plus_provider_p
 PUBLIC_KEYS={"routePolicy","recipePolicy","roleOrder","terminalOnly","aliasSearch","responseSalvage","documentRequestMining","sessionBootstrap","maxDepth","maxPages","maxEmbeds","maxRecipePasses"}
 RAW_KEYS={"route_policy","recipe_policy","role_order","terminal_only","alias_search","response_salvage","document_request_mining","session_bootstrap","max_depth","max_pages","max_embeds","max_recipe_passes"}
 DEFAULTS={
- "provider-owned-origin-header-and-domain-replay":{"route_policy":"owned_plus_peer","recipe_policy":"current_plus_provider","role_order":["api","detail","search","player","source","episode","other"],"session_bootstrap":True,"max_depth":3,"max_pages":14,"max_embeds":40,"max_recipe_passes":3},
- "search-detail-player-terminal-traversal":{"route_policy":"owned_plus_peer","recipe_policy":"current_plus_provider_peer","role_order":["search","detail","episode","player","source","api","other"],"max_depth":5,"max_pages":24,"max_embeds":40,"max_recipe_passes":4},
- "terminal-media-extractor-with-playback-validation":{"route_policy":"owned_plus_peer","recipe_policy":"current_plus_provider_peer","role_order":["player","source","api","episode","detail","other"],"terminal_only":True,"response_salvage":True,"max_depth":5,"max_pages":20,"max_embeds":40,"max_recipe_passes":4},
- "same-provider-candidate-program-replay":{"route_policy":"owned_only","recipe_policy":"current_plus_provider","role_order":["player","api","source","detail","episode","other"],"max_depth":4,"max_pages":18,"max_embeds":40,"max_recipe_passes":4},
- "proven-request-program-and-terminal-extraction":{"route_policy":"owned_only","recipe_policy":"current_plus_provider","role_order":["api","source","player","episode","detail","other"],"terminal_only":True,"response_salvage":True,"max_depth":5,"max_pages":18,"max_embeds":40,"max_recipe_passes":5},
- "discover-api-from-current-page-and-bundles":{"route_policy":"owned_plus_peer_generic","recipe_policy":"current_plus_provider_peer","role_order":["search","api","detail","player","source","episode","other"],"document_request_mining":True,"max_depth":4,"max_pages":28,"max_embeds":40,"max_recipe_passes":4},
- "bind-catalogue-result-to-requested-identity":{"route_policy":"owned_plus_peer_generic","recipe_policy":"current_plus_provider_peer","role_order":["search","detail","api","episode","player","source","other"],"alias_search":True,"response_salvage":True,"document_request_mining":True,"max_depth":5,"max_pages":28,"max_embeds":40,"max_recipe_passes":5},
+ "provider-owned-origin-header-and-domain-replay":{"route_policy":"owned_plus_peer","recipe_policy":"current_plus_provider","role_order":["api","detail","search","player","source","episode","other"],"session_bootstrap":True,"max_depth":3,"max_pages":14,"max_embeds":12,"max_recipe_passes":3},
+ "search-detail-player-terminal-traversal":{"route_policy":"owned_plus_peer","recipe_policy":"current_plus_provider_peer","role_order":["search","detail","episode","player","source","api","other"],"max_depth":5,"max_pages":24,"max_embeds":24,"max_recipe_passes":4},
+ "terminal-media-extractor-with-playback-validation":{"route_policy":"owned_plus_peer","recipe_policy":"current_plus_provider_peer","role_order":["player","source","api","episode","detail","other"],"terminal_only":True,"response_salvage":True,"max_depth":5,"max_pages":20,"max_embeds":28,"max_recipe_passes":4},
+ "same-provider-candidate-program-replay":{"route_policy":"owned_only","recipe_policy":"current_plus_provider","role_order":["player","api","source","detail","episode","other"],"max_depth":4,"max_pages":18,"max_embeds":24,"max_recipe_passes":4},
+ "proven-request-program-and-terminal-extraction":{"route_policy":"owned_only","recipe_policy":"current_plus_provider","role_order":["api","source","player","episode","detail","other"],"terminal_only":True,"response_salvage":True,"max_depth":5,"max_pages":18,"max_embeds":28,"max_recipe_passes":5},
+ "discover-api-from-current-page-and-bundles":{"route_policy":"owned_plus_peer_generic","recipe_policy":"current_plus_provider_peer","role_order":["search","api","detail","player","source","episode","other"],"document_request_mining":True,"max_depth":4,"max_pages":28,"max_embeds":20,"max_recipe_passes":4},
+ "bind-catalogue-result-to-requested-identity":{"route_policy":"owned_plus_peer_generic","recipe_policy":"current_plus_provider_peer","role_order":["search","detail","api","episode","player","source","other"],"alias_search":True,"response_salvage":True,"document_request_mining":True,"max_depth":5,"max_pages":28,"max_embeds":18,"max_recipe_passes":5},
 }
 def _bounded(value:Any,lo:int,hi:int)->int:
  if isinstance(value,bool) or not isinstance(value,int): raise ValueError("experiment budget must be an integer")
@@ -60,7 +60,7 @@ def from_proposal(value:Any,*,strategy:str)->dict[str,Any]:
   "sessionBootstrap":_boolean(src.get("session_bootstrap",default.get("session_bootstrap",False))),
   "maxDepth":_bounded(src.get("max_depth",default.get("max_depth",4)),2,6),
   "maxPages":_bounded(src.get("max_pages",default.get("max_pages",18)),6,36),
-  "maxEmbeds":_bounded(src.get("max_embeds",default.get("max_embeds",40)),6,40),
+  "maxEmbeds":_bounded(src.get("max_embeds",default.get("max_embeds",20)),6,36),
   "maxRecipePasses":_bounded(src.get("max_recipe_passes",default.get("max_recipe_passes",4)),1,6),
  }
 def fingerprint(experiment:dict[str,Any])->str:
@@ -73,7 +73,7 @@ def validate_public(value:Any,expected_fingerprint:str="")->tuple[dict[str,Any],
  if not isinstance(roles,list) or not roles or len(roles)>7 or any(not isinstance(r,str) or r not in ROLES for r in roles) or len(set(roles))!=len(roles): raise ValueError("invalid public experiment roles")
  bools=("terminalOnly","aliasSearch","responseSalvage","documentRequestMining","sessionBootstrap")
  if any(not isinstance(value.get(k),bool) for k in bools): raise ValueError("invalid public experiment boolean")
- bounds={"maxDepth":(2,6),"maxPages":(6,36),"maxEmbeds":(6,40),"maxRecipePasses":(1,6)}
+ bounds={"maxDepth":(2,6),"maxPages":(6,36),"maxEmbeds":(6,36),"maxRecipePasses":(1,6)}
  for key,(lo,hi) in bounds.items():
   raw=value.get(key)
   if isinstance(raw,bool) or not isinstance(raw,int) or not lo<=raw<=hi: raise ValueError("invalid public experiment budget")
