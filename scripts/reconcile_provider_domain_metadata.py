@@ -203,6 +203,11 @@ def main() -> int:
         if args.rebuild:
             transaction.source_qualified_provider_name = preserve_publication_filename_stage
             transaction.rebuild_provider_configs(sorted(changed))
+            # A rebuilt provider can rotate its published filename (notably a
+            # France-only catalog row). Keep derived VF/no-anime projections in
+            # parity immediately so validation and census never read a stale asset.
+            from sync_manifest_projection_rows import sync as sync_manifest_projections
+            sync_manifest_projections(check=False)
 
     if args.changes_output:
         changes_path = ROOT / args.changes_output

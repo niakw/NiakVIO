@@ -201,14 +201,18 @@ def finalize(*, check: bool) -> dict[str, Any]:
             current=prov.get("final_minimizer"),
             changed=changed,
         )
-        fixed = {
+        current_fixed = prov.get("final_fixed_point")
+        if not isinstance(current_fixed, dict):
+            current_fixed = {}
+        fixed = dict(current_fixed)
+        fixed.update({
             "schema_version": 1,
             "verified": True,
             "tool": "raw-bytes",
             "mangle": False,
             "one_physical_line": True,
             "sha256": digest,
-        }
+        })
 
         next_version = str(scraper.get("version") or "1.0.0")
         if changed:
