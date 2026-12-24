@@ -237,6 +237,12 @@ for required in (
 ):
     assert required in nonreg, f"non-regression ownership missing: {required}"
 assert "pull_request:" in nonreg and "branches: [main]" in nonreg
+_nonreg_reconcile = nonreg.index("python scripts/reconcile_provider_domain_metadata.py --rebuild")
+_nonreg_base_materialize = nonreg.index("python scripts/materialize_provider_base_v3_store.py", _nonreg_reconcile)
+_nonreg_early_reproject = nonreg.index("python scripts/generate_language_manifests.py --manifest manifest.json --report health-report.json", _nonreg_reconcile)
+assert _nonreg_early_reproject < _nonreg_base_materialize, (
+    "non-regression must reproject domain-reconciled France-only filenames before ProviderBase materialization"
+)
 _nonreg_materialize = nonreg.index("python scripts/materialize_provider_v3_all.py")
 _nonreg_reproject = nonreg.index("python scripts/generate_language_manifests.py --manifest manifest.json --report health-report.json", _nonreg_materialize)
 _nonreg_validate = nonreg.index("python scripts/validate_published_provider_config.py", _nonreg_reproject)

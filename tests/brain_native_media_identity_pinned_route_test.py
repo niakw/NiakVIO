@@ -44,14 +44,24 @@ source=real[0]
 assert re.fullmatch(r"[0-9a-f]{40}",source["sourceNiakvioSha"])
 assert re.fullmatch(r"[0-9a-f]{64}",source["providerArtifactSha256"])
 digest=source["providerArtifactSha256"]
-archived=ROOT/("providers/mugiwarastream--nuvio--"+digest[:16]+".js")
-assert archived.is_file() and archived.resolve().is_relative_to((ROOT/"providers").resolve())
+archived=ROOT/("tests/fixtures/archived-providers/mugiwarastream--nuvio--"+digest[:16]+".js")
+assert archived.is_file() and archived.resolve().is_relative_to((ROOT/"tests/fixtures").resolve())
 assert hashlib.sha256(archived.read_bytes()).hexdigest()==digest
-manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
-published=[row for row in manifest["scrapers"] if row.get("id")=="mugiwarastream" and row.get("enabled") is True]
+projection_manifests=[
+    (ROOT/"manifest.json",json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))),
+    (ROOT/"vf"/"manifest.json",json.loads((ROOT/"vf"/"manifest.json").read_text(encoding="utf-8"))),
+]
+published=[]
+for manifest_path,manifest in projection_manifests:
+    for row in manifest["scrapers"]:
+        if row.get("id")=="mugiwarastream" and row.get("enabled") is True:
+            published.append((manifest_path,row))
 assert len(published)==1
+manifest_path,published_entry=published[0]
+published_path=(manifest_path.parent/published_entry["filename"]).resolve()
+assert published_path.is_relative_to((ROOT/"providers").resolve())
 # Different historical/current JS files are NEVER called the same execution.
-is_current=(published[0]["filename"]=="providers/"+archived.name)
+is_current=(published_path==archived)
 obs=_provider_android_tv_emulator_observations(
     ledger,"mugiwarastream",current_bundle_sha256=digest,
     active_manifest_scopes=["manifest.json"]

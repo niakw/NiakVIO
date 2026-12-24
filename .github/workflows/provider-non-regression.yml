@@ -226,6 +226,9 @@ jobs:
           python tests/provider_domain_metadata_reconcile_test.py
           python tests/user_provider_manual_evidence_crosscheck_test.py
           python scripts/reconcile_provider_domain_metadata.py --rebuild
+          # Domain reconciliation can rotate a France-only provider filename in
+          # provider_catalog.json; reproject before ProviderBase reads VF rows.
+          python scripts/generate_language_manifests.py --manifest manifest.json --report health-report.json
           python scripts/materialize_provider_base_v3_store.py
           python scripts/materialize_provider_v3_all.py
           # materialize_provider_v3_all rewrites canonical provider filenames in

@@ -17,15 +17,22 @@ gitlink=subprocess.check_output(
     ["git","ls-tree","HEAD","--","brain-llm"],cwd=ROOT,text=True,
 ).strip()
 assert gitlink=="160000 commit "+pin["sha"]+"\tbrain-llm"
-manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
-providers=[p for p in manifest["scrapers"]
-           if p.get("id")=="purstream" and p.get("enabled") is True]
+projection_manifests=[
+    (ROOT/"manifest.json",json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))),
+    (ROOT/"vf"/"manifest.json",json.loads((ROOT/"vf"/"manifest.json").read_text(encoding="utf-8"))),
+]
+providers=[]
+for manifest_path,manifest in projection_manifests:
+    for provider in manifest["scrapers"]:
+        if provider.get("id")=="purstream" and provider.get("enabled") is True:
+            providers.append((manifest_path,provider))
 assert len(providers)==1
-published=ROOT/providers[0]["filename"]
-assert published.resolve().is_relative_to((ROOT/"providers").resolve())
-# Exact historical version, retained within the provider-version policy.
-archived=ROOT/"providers/purstream--nuvio--4c294ec8e0bc9c82.js"
-assert archived.is_file() and archived.resolve().is_relative_to((ROOT/"providers").resolve())
+manifest_path,published_entry=providers[0]
+published=(manifest_path.parent/published_entry["filename"]).resolve()
+assert published.is_relative_to((ROOT/"providers").resolve())
+# Exact historical version retained in the test fixture archive.
+archived=ROOT/"tests/fixtures/archived-providers/purstream--nuvio--4c294ec8e0bc9c82.js"
+assert archived.is_file() and archived.resolve().is_relative_to((ROOT/"tests/fixtures").resolve())
 digest=hashlib.sha256(archived.read_bytes()).hexdigest()
 assert digest=="4c294ec8e0bc9c8273a14481bc39b1e1921ecc38e73ed71e542e9233e02e2e5b"
 is_current=published==archived

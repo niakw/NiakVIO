@@ -21,15 +21,23 @@ gitlink=subprocess.check_output(
     ["git","ls-tree","HEAD","--","brain-llm"],cwd=ROOT,text=True,
 ).strip()
 assert gitlink == "160000 commit "+pin["sha"]+"\tbrain-llm"
-manifest=json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
-entries=[e for e in manifest["scrapers"] if e.get("id")=="purstream" and e.get("enabled") is True]
+projection_manifests=[
+    (ROOT/"manifest.json",json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))),
+    (ROOT/"vf"/"manifest.json",json.loads((ROOT/"vf"/"manifest.json").read_text(encoding="utf-8"))),
+]
+entries=[]
+for manifest_path,manifest in projection_manifests:
+    for entry in manifest["scrapers"]:
+        if entry.get("id")=="purstream" and entry.get("enabled") is True:
+            entries.append((manifest_path,entry))
 assert len(entries)==1
 # The native audio/UI gap belongs to an older *retained* JS release.
 # It must not be passed off as evidence for the current manifest's bytes.
-published=ROOT/entries[0]["filename"]
-assert published.resolve().is_relative_to((ROOT/"providers").resolve())
-archived=ROOT/"providers/purstream--nuvio--4c294ec8e0bc9c82.js"
-assert archived.is_file() and archived.resolve().is_relative_to((ROOT/"providers").resolve())
+manifest_path,published_entry=entries[0]
+published=(manifest_path.parent/published_entry["filename"]).resolve()
+assert published.is_relative_to((ROOT/"providers").resolve())
+archived=ROOT/"tests/fixtures/archived-providers/purstream--nuvio--4c294ec8e0bc9c82.js"
+assert archived.is_file() and archived.resolve().is_relative_to((ROOT/"tests/fixtures").resolve())
 digest=hashlib.sha256(archived.read_bytes()).hexdigest()
 assert digest=="4c294ec8e0bc9c8273a14481bc39b1e1921ecc38e73ed71e542e9233e02e2e5b"
 is_current=published==archived
