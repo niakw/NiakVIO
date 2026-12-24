@@ -81,7 +81,24 @@ if "flixer" in active:
     assert active["flixer"]["lane"] == "BRAIN_LEARNING", active["flixer"]
 if "cinemabz" in active:
     assert active["cinemabz"]["lane"] == "CORE_CLIENT_LEARNING", active["cinemabz"]
-assert any(row["lane"] == "CORE_CLIENT_LEARNING" for row in report["activeInProgress"])
+batch_plan = json.loads((ROOT / "automation" / "provider-repair-batch-plan-latest.json").read_text(encoding="utf-8"))
+execution = mod.build_execution_plan(batch_plan, census)
+lane_by_provider = {
+    mod.norm(provider): item.get("lane")
+    for item in execution.get("executions") or []
+    if isinstance(item, dict)
+    for provider in item.get("providers") or []
+}
+for row in report["activeInProgress"]:
+    assert row["lane"] == (lane_by_provider.get(row["provider"]) or ""), (row, lane_by_provider.get(row["provider"]))
+expected_core = {
+    provider for provider in expected_active
+    if lane_by_provider.get(provider) == "CORE_CLIENT_LEARNING"
+}
+assert {
+    row["provider"] for row in report["activeInProgress"]
+    if row["lane"] == "CORE_CLIENT_LEARNING"
+} == expected_core
 
 queue_spec = importlib.util.spec_from_file_location(
     "brain_learning_owner_coverage_test", ROOT / "scripts" / "run_brain_learning_queue.py"
