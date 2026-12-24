@@ -67,7 +67,7 @@ jobs:
           else
             echo "METADATA_CONFIGURED=false" >> "$GITHUB_ENV"
           fi
-          python3 - "$TARGET_PROVIDER" <<'PY' >> "$GITHUB_ENV"
+          TARGET_MANIFEST="$(python3 - "$TARGET_PROVIDER" <<'PY'
           import json, sys
           from pathlib import Path
           provider = sys.argv[1].strip().lower()
@@ -79,11 +79,14 @@ jobs:
               if any(isinstance(row, dict)
                      and str(row.get('id') or '').strip().lower() == provider
                      and row.get('enabled') is True for row in rows):
-                  print('TARGET_MANIFEST=' + manifest)
+                  print(manifest)
                   break
           else:
               raise SystemExit(f'provider {provider} is not enabled in a canonical manifest')
           PY
+          )"
+          test -n "$TARGET_MANIFEST"
+          echo "TARGET_MANIFEST=$TARGET_MANIFEST" >> "$GITHUB_ENV"
           timeout 160s node scripts/native_provider_identity_sidecar.cjs \
             --root . --manifest "$TARGET_MANIFEST" \
             --provider "$TARGET_PROVIDER" --fixture "$TARGET_FIXTURE" \
