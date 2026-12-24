@@ -140,6 +140,7 @@ def apply(text: str, options: dict[str, Any] | None = None, **_kwargs: Any) -> s
       }
       return 0;
     };
+    try{g.__nuvioGlobalRuntimeCompatV1.timerShim=true}catch(_e){}
   }
   if(typeof g.clearTimeout!=="function")g.clearTimeout=function(){};
   if(typeof g.setInterval!=="function")g.setInterval=function(){return 0;};
