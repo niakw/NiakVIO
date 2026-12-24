@@ -612,11 +612,12 @@ def main() -> int:
         scope_path = args.scope_matrix
         if not scope_path.is_absolute():
             scope_path = ROOT / scope_path
-        explicit_scope = scope_ids(scope_path)
-        scoped = explicit_scope & active
-        inactive_matrix_providers = sorted(explicit_scope - active)
+        matrix_scoped = scope_ids(scope_path)
+        scoped = matrix_scoped & active
+        inactive_matrix_providers = sorted(matrix_scoped - active)
     else:
         scoped = set(active)
+        matrix_scoped = set(scoped)
         inactive_matrix_providers = []
     if not scoped:
         raise SystemExit("parity campaign has no currently active providers")
@@ -687,6 +688,18 @@ def main() -> int:
                         "error": f"{type(exc).__name__}: {exc}"[:240],
                         "lanes": [],
                     })
+
+    # Downloaded-upstream failures still need an auditable row: otherwise one
+    # transient upstream fetch error would violate selected-provider accounting
+    # and abort the whole campaign after every worker has finished.
+    for error in download_errors:
+        rows.append({
+            "providerId": error["providerId"],
+            "upstreamSource": error.get("source"),
+            "status": "UPSTREAM_DOWNLOAD_ERROR",
+            "error": error.get("error"),
+            "lanes": [],
+        })
 
     # Every selected provider must have an auditable row. Providers without an
     # upstream authority are evaluated locally instead of disappearing from the

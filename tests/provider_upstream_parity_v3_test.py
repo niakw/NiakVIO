@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
+import json
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,4 +127,74 @@ row = parity.run_lane(
 assert row["status"] == "RESAMPLE", row
 assert len(row["samples"]) == 3, row
 
-print(f"provider upstream parity v3 tests passed: active_campaign_scope={len(scope)} active_catalogue={projection_active_provider_count()} clean-miss=RESAMPLE")
+# Main must keep selected-provider accounting exact: matrix scope is restored
+# in the report, and a transient upstream download failure becomes an audited
+# row instead of a late NameError/accounting crash after the whole campaign.
+def run_accounted_main(fake_one_provider, fake_get_bytes):
+    originals = (
+        parity.projection_active_provider_ids,
+        parity.parity.local_catalog,
+        parity.parity_v2.upstream_catalog,
+        parity.parity.get_bytes,
+        parity.one_provider,
+    )
+    try:
+        parity.projection_active_provider_ids = lambda: {"demo"}
+        parity.parity.local_catalog = lambda: {
+            "demo": {"entry": {"id": "demo", "supportedTypes": ["movie"]}, "path": Path("local.js")}
+        }
+        parity.parity_v2.upstream_catalog = lambda: (
+            {"demo": {"url": "https://upstream.example/demo.js", "source": "fixture", "entry": {"id": "demo"}}},
+            [],
+        )
+        parity.parity.get_bytes = fake_get_bytes
+        parity.one_provider = fake_one_provider
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "parity.json"
+            old_argv = sys.argv
+            sys.argv = ["run_provider_upstream_parity_v3.py", "--out", str(out), "--samples-per-lane", "1"]
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    rc = parity.main()
+            finally:
+                sys.argv = old_argv
+            return rc, json.loads(out.read_text(encoding="utf-8"))
+    finally:
+        (
+            parity.projection_active_provider_ids,
+            parity.parity.local_catalog,
+            parity.parity_v2.upstream_catalog,
+            parity.parity.get_bytes,
+            parity.one_provider,
+        ) = originals
+
+
+def accounted_row(provider_id, local_row, upstream, path, *, timeout, sample_count, seed):
+    return {
+        "providerId": provider_id,
+        "upstreamSource": upstream["source"],
+        "status": "FULL",
+        "lanes": [],
+    }
+
+
+rc, payload = run_accounted_main(accounted_row, lambda url: b"provider")
+assert rc == 0, payload
+assert payload["scopeProviderCount"] == 1, payload
+assert payload["matrixScopeProviderCount"] == 1, payload
+assert payload["allSelectedProvidersAccounted"] is True, payload
+assert payload["statusCounts"] == {"FULL": 1}, payload
+
+
+def failing_download(url):
+    raise RuntimeError("upstream unavailable")
+
+
+rc, payload = run_accounted_main(accounted_row, failing_download)
+assert rc == 0, payload
+assert payload["testedProviders"] == 1, payload
+assert payload["allSelectedProvidersAccounted"] is True, payload
+assert payload["providerDownloadErrors"][0]["providerId"] == "demo", payload
+assert payload["providers"][0]["status"] == "UPSTREAM_DOWNLOAD_ERROR", payload
+
+print(f"provider upstream parity v3 tests passed: active_campaign_scope={len(scope)} active_catalogue={projection_active_provider_count()} clean-miss=RESAMPLE accounting=exact")
