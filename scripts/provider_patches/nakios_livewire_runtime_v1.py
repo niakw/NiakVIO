@@ -22,7 +22,7 @@ WRAPPER = r'''
   "use strict";
   function s(v){return String(v==null?"":v).trim()}
   function slug(v){return s(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
-  function entity(v){return s(v).replace(/&quot;/g,'"').replace(/&#039;|&#39;/g,"'").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/\\\//g,"/")}
+  function entity(v){return s(v).replace(/&quot;/g,'"').replace(/&#039;|&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/\\\//g,"/").replace(/&amp;/g,"&")}
   function request(args){
     var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g&&g.__nuvioMediaContext||{}}catch(_e){}
     var canonical=s((obj&&(obj.canonicalMediaType||obj.semanticType||obj.mediaType))||ctx.canonicalMediaType||ctx.mediaType||"").toLowerCase();

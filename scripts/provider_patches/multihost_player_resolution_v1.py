@@ -20,15 +20,25 @@ function mhS(v){return String(v==null?"":v).trim()}
 function mhHost(u){try{return new URL(u).hostname.toLowerCase()}catch(_e){return""}}
 function mhHeaders(accept,ref,extra){var h={"User-Agent":(typeof c!=="undefined"&&c&&(c.ua||c.userAgent||c.user_agent))||"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/145 Safari/537.36","Accept":accept||"*/*","Accept-Language":"fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7"};if(ref)h.Referer=ref;if(extra)for(var k in extra)if(Object.prototype.hasOwnProperty.call(extra,k))h[k]=extra[k];return h}
 function mhAbort(timeout){var ctrl=typeof AbortController!=="undefined"?new AbortController():null,tid=ctrl?setTimeout(function(){try{ctrl.abort()}catch(_e){}},timeout||8000):null;return{ctrl:ctrl,tid:tid}}
-function mhDec(v){return mhS(v).replace(/\\\//g,"/").replace(/\\u002f/gi,"/").replace(/\\x2f/gi,"/").replace(/\\u0026/gi,"&").replace(/\\x26/gi,"&").replace(/\\u003d/gi,"=").replace(/\\x3d/gi,"=").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#0?39;|&#x27;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">")}
+function mhDec(v){return mhS(v).replace(/\\\//g,"/").replace(/\\u002f/gi,"/").replace(/\\x2f/gi,"/").replace(/\\u003d/gi,"=").replace(/\\x3d/gi,"=").replace(/&quot;/gi,'"').replace(/&#0?39;|&#x27;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&amp;|\\u0026|\\x26/gi,"&")}
 function mhRot13(v){return String(v||"").replace(/[a-zA-Z]/g,function(ch){var c=ch.charCodeAt(0),b=c<91?65:97;return String.fromCharCode(((c-b+13)%26)+b)})}
 function mhB64(v){var x=mhS(v).replace(/-/g,"+").replace(/_/g,"/").replace(/[^A-Za-z0-9+/=]/g,"");var pad=x.length%4;if(pad)x+="=".repeat(4-pad);try{if(typeof atob==="function")return atob(x);if(typeof Buffer!=="undefined")return Buffer.from(x,"base64").toString("binary")}catch(_e){}return""}
 function mhToBase(n,a){var d="0123456789abcdefghijklmnopqrstuvwxyz",o="";while(true){o=d.charAt(n%a)+o;n=Math.floor(n/a);if(n<=0)break}return o}
+function mhSkipWs(src,pos){while(pos<src.length&&/\s/.test(src.charAt(pos)))pos++;return pos}
+function mhReadQuote(src,pos){pos=mhSkipWs(src,pos);var q=src.charAt(pos);if(q!=="'"&&q!=='"')return null;var out="",i=pos+1;for(;i<src.length&&i-pos<262144;i++){var ch=src.charAt(i);if(ch==="\\"){out+=ch;if(i+1<src.length)out+=src.charAt(++i);continue}if(ch===q)return{value:out,next:i+1};out+=ch}return null}
+function mhReadInt(src,pos){pos=mhSkipWs(src,pos);var st=pos;while(pos<src.length&&/[0-9]/.test(src.charAt(pos)))pos++;return pos>st?{value:src.slice(st,pos),next:pos}:null}
 function mhUnpackOne(text){
   try{
-    var m=/eval\s*\(\s*function\s*\(\s*p\s*,\s*a\s*,\s*c\s*,\s*k\s*,\s*e\s*,\s*d\s*\)\s*\{[\s\S]*?\}\s*\(\s*'((?:\\.|[^'])*)'\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*'((?:\\.|[^'])*)'\.split\s*\(\s*'\|'\s*\)/.exec(text||"");
-    if(!m)return"";
-    var p=m[1].replace(/\\'/g,"'").replace(/\\\\/g,"\\"),a=parseInt(m[2],10)||36,c=parseInt(m[3],10)||0,k=m[4].split("|");
+    var full=String(text||"").slice(0,262144),hm=/eval\s*\(\s*function\s*\(\s*p\s*,\s*a\s*,\s*c\s*,\s*k\s*,\s*e\s*,\s*d\s*\)\s*\{/.exec(full);
+    if(!hm)return"";
+    var call=-1,scan=hm.index+hm[0].length;while(scan<full.length){var close=full.indexOf("}",scan);if(close<0)break;var after=mhSkipWs(full,close+1);if(full.charAt(after)==="("){call=after;break}scan=close+1}
+    if(call<0)return"";
+    var i=call+1,payload=mhReadQuote(full,i);if(!payload)return"";i=mhSkipWs(full,payload.next);if(full.charAt(i)!==",")return"";i++;
+    var radix=mhReadInt(full,i);if(!radix)return"";i=mhSkipWs(full,radix.next);if(full.charAt(i)!==",")return"";i++;
+    var count=mhReadInt(full,i);if(!count)return"";i=mhSkipWs(full,count.next);if(full.charAt(i)!==",")return"";i++;
+    var words=mhReadQuote(full,i);if(!words)return"";i=mhSkipWs(full,words.next);if(full.slice(i,i+6)!==".split")return"";i=mhSkipWs(full,i+6);if(full.charAt(i)!=="(")return"";i=mhSkipWs(full,i+1);
+    var sep=mhReadQuote(full,i);if(!sep||sep.value!=="|")return"";
+    var p=payload.value.replace(/\\'/g,"'").replace(/\\\\/g,"\\"),a=parseInt(radix.value,10)||36,c=parseInt(count.value,10)||0,k=words.value.split("|");
     if(!a||!c||!k.length||c>10000)return"";
     while(c>0){c--;if(k[c]){try{p=p.replace(new RegExp("\\b"+mhToBase(c,a).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","g"),function(){return k[c]})}catch(_e){}}}
     return p;

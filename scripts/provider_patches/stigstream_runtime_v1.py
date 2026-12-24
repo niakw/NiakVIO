@@ -27,7 +27,7 @@ WRAPPER = r'''/* NIAKVIO_STIGSTREAM_RUNTIME_V1 */
 ;(function(g,c){"use strict";
 function s(v){return String(v==null?"":v).trim()}
 function norm(v){var x=s(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/&amp;/g," and ").replace(/[^a-z0-9]+/g," ").trim()}
-function dec(v){return s(v).replace(/&#8211;|&#8212;/g,"-").replace(/&#8217;|&#039;|&apos;/g,"'").replace(/&#8220;|&#8221;|&quot;/g,'"').replace(/&#038;|&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\d+);/g,function(_,n){try{return String.fromCharCode(Number(n))}catch(_e){return""}})}
+function dec(v){return s(v).replace(/&#8211;|&#8212;/g,"-").replace(/&#8217;|&#039;|&apos;/g,"'").replace(/&#8220;|&#8221;|&quot;/g,'"').replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\d+);/g,function(_,n){try{return String.fromCharCode(Number(n))}catch(_e){return""}}).replace(/&#038;|&amp;/g,"&")}
 function htmlDecode(v){return s(v).replace(/&#0*39;|&apos;/gi,"'").replace(/&quot;/gi,'"').replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&amp;/gi,"&")}
 function timeoutSignal(ms){try{if(typeof AbortController!=="undefined"){var ctrl=new AbortController();setTimeout(function(){try{ctrl.abort()}catch(_e){}},ms);return ctrl.signal}}catch(_e){}return undefined}
 function reqArgs(args){var first=args&&args[0],o=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g.__nuvioMediaContext||{}}catch(_e){}

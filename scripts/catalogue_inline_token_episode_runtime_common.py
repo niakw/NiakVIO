@@ -96,7 +96,7 @@ async function inlineEpisodeSources(base, catalogueSlug, lang, q, requestedTitle
   var sourceTitle=inlineSourceTitleText(h1[1]);
   var titleSlug=slug(sourceTitle.replace(/\s*[-|—]\s*(?:saison|season)\s*\d{1,3}\s*$/i,""));
   if(!(requestedTitles||[]).some(function(v){return slug(v).length>=6&&slug(v)===titleSlug}))return [];
-  var scripts="",scriptRe=/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi,scriptMatch,count=0;
+  var scripts="",scriptRe=/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi,scriptMatch,count=0;
   while((scriptMatch=scriptRe.exec(html))!==null&&count++<32){
     if(scripts.length+scriptMatch[1].length>150000)return [];
     scripts+="\n"+scriptMatch[1];

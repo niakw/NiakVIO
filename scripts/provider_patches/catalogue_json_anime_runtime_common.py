@@ -89,7 +89,7 @@ async function catalogueJsonSeasons(meta) {
   var page="";
   try{page=await pageResponse.text()}catch(_e){return []}
   if(typeof page!=="string"||page.length>1048576||page.length<40)return [];
-  var scripts=/<script\b([^>]{0,500})>([\s\S]{1,700000}?)<\/script\s*>/gi,hit,seasonRaw="",scanned=0;
+  var scripts=/<script\b([^>]{0,500})>([\s\S]{1,700000}?)<\/script\b[^>]*>/gi,hit,seasonRaw="",scanned=0;
   while((hit=scripts.exec(page))!==null&&scanned++<48){
     if(/\bid\s*=\s*(["'])js-seasons-data\1/i.test(hit[1])){
       seasonRaw=hit[2];break;

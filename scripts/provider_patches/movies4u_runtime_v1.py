@@ -25,7 +25,7 @@ WRAPPER = r'''
   function s(v){return String(v==null?"":v).trim()}
   function norm(v){return s(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&amp;/g," and ").replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim()}
   function abs(base,value){try{return new URL(s(value),base).href}catch(_e){return ""}}
-  function decodeHtml(v){return s(v).replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">")}
+  function decodeHtml(v){return s(v).replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")}
   function stripTags(v){return decodeHtml(s(v).replace(/<[^>]*>/g," ")).replace(/\s+/g," ").trim()}
   function req(args){
     var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};try{ctx=g&&g.__nuvioMediaContext||{}}catch(_e){}

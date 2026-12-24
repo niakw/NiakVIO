@@ -19,7 +19,7 @@ WRAPPER = r'''/* NIAKVIO_RAREFILMM_RUNTIME_V1 */
 ;(function(g,c){"use strict";
 function s(v){return String(v==null?"":v).trim()}
 function stripHtml(v){var src=String(v==null?"":v),out="",tag=false;for(var i=0;i<src.length;i++){var c=src.charAt(i);if(tag){if(c===">")tag=false;continue}if(c==="<"){tag=true;continue}out+=c}return out}
-function htmlDecode(v){return s(v).replace(/&#0*39;|&apos;/gi,"'").replace(/&#0*34;|&quot;/gi,'"').replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#0*38;|&amp;/gi,"&").replace(/&#8211;|&ndash;/gi,"-").replace(/&#8217;|&rsquo;/gi,"'")}
+function htmlDecode(v){return s(v).replace(/&#0*39;|&apos;/gi,"'").replace(/&#0*34;|&quot;/gi,'"').replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#8211;|&ndash;/gi,"-").replace(/&#8217;|&rsquo;/gi,"'").replace(/&#0*38;|&amp;/gi,"&")}
 function norm(v){var x=htmlDecode(v).toLowerCase();try{x=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(_e){}return x.replace(/[^a-z0-9]+/g," ").trim()}
 function timeoutSignal(ms){try{if(typeof AbortController!=="undefined"){var ctrl=new AbortController();setTimeout(function(){try{ctrl.abort()}catch(_e){}},ms);return ctrl.signal}}catch(_e){}return undefined}
 async function req(url,opt){opt=opt||{};if(!/^https?:\/\//i.test(s(url)))return null;try{var h={"User-Agent":c.ua,"Accept":opt.accept||"text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8","Accept-Language":"en-US,en;q=0.9"};if(opt.ref)h.Referer=opt.ref;if(opt.origin)h.Origin=opt.origin;var r=await g.fetch(url,{method:opt.method||"GET",headers:h,redirect:"follow",signal:timeoutSignal(opt.timeout||c.timeout)});var text=await r.text();return{ok:!!r.ok,status:Number(r.status)||0,url:s(r.url)||url,text:text||""}}catch(_e){return null}}

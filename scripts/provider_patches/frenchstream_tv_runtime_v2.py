@@ -49,7 +49,7 @@ WRAPPER = r'''
   }
   function media(src){
     var full=s(src),pos=0;for(var i=0;i<8;i++){var row=unpackOne(full,pos);if(!row)break;full+="\n"+row.decoded;pos=row.next}
-    full=full.replace(/\\\//g,"/").replace(/&amp;/g,"&").replace(/&quot;/g,'"');
+    full=full.replace(/\\\//g,"/").replace(/&quot;/g,'"').replace(/&amp;/g,"&");
     var out=[],seen={},re=/https?:\/\/[^\s"'<>\\]+(?:\.m3u8|\/hls2\/|\/master\.m3u8)[^\s"'<>\\]*/gi,m;
     while((m=re.exec(full))!==null){var u=m[0].replace(/[),\];}]+$/g,"");if(/\/troll\/master\.m3u8/i.test(u)||seen[u])continue;seen[u]=1;out.push(u)}return out;
   }
