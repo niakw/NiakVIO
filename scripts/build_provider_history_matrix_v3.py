@@ -105,22 +105,25 @@ def normalize_historical_semantic_types(
     ``canonicalSupportedTypes``: anime providers were exposed through ``tv`` and,
     before the semantic/transport split, sometimes through ``movie`` as well.
     Neither alias may become a permanent semantic capability obligation when the
-    current canonical provider is anime-only and the historical lane was never
-    independently verified.
+    current canonical provider declares anime without that alias type and the
+    historical lane was never independently verified. Current semantic types
+    (for example a real movie capability) are never discarded as aliases.
     """
     normalized = set(values)
-    anime_only_current = current_semantic == {"anime"}
+    anime_current = "anime" in current_semantic
     alias_only_tv = (
         "anime" in normalized
         and "tv" in normalized
-        and anime_only_current
+        and anime_current
+        and "tv" not in current_semantic
         and "tv" in current_transport
         and "tv" not in historical_verified_lanes
     )
     alias_only_movie = (
         "anime" in normalized
         and "movie" in normalized
-        and anime_only_current
+        and anime_current
+        and "movie" not in current_semantic
         and "movie" not in historical_verified_lanes
     )
     if alias_only_tv:
