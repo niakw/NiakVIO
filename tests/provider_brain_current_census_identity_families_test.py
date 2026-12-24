@@ -94,7 +94,14 @@ assert {
 
 for p in active_fresh:
     observed, pending, missing = brain.fresh_source_media_lanes(rows[p])
-    assert observed and pending
+    assert observed, (p, rows[p].get("latestLaneVerdicts"))
+    verified = {brain.cid(x) for x in rows[p].get("currentVerifiedLanes") or []}
+    if pending:
+        assert set(pending).issubset(observed), (p, pending, observed)
+        assert set(pending).isdisjoint(verified), (p, pending, verified)
+        assert all((p, lane) in actual for lane in pending), (p, pending, actual)
+    else:
+        assert set(observed).issubset(verified), (p, observed, verified)
     if missing and rows[p].get("brainCheckRequired") is True and rows[p].get("status") != "CANDIDATE OK":
         scope, _ = brain.causal_scope_for_row(
             p, rows[p], "chain", "network_zero_result",
