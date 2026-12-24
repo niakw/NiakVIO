@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "policy": "difficulty-estimate-only; never validation or mutation authority",
-  "sourceCensusRunId": "51568013583",
-  "sourceCensusSha": "c45b8691111caebe06c5f055d519196c2c1f9d88",
-  "sourceBatchPlanRunId": "51568013583",
-  "sourceRankInputsSha256": "15ab84ac88af99c18feb42c06a041c0fd801403f9b5ebe896e77593a5ddf2b9b",
+  "sourceCensusRunId": "51570647340",
+  "sourceCensusSha": "ff988b876084326ec8f41a71f3800ff6a8285db0",
+  "sourceBatchPlanRunId": "51570647340",
+  "sourceRankInputsSha256": "f49b7cc5c5f271128b2e608e524c3671b30d8979d84d456637806edecab14f3c",
   "providerCount": 74,
   "testedThisRunCount": 16,
   "historicalFullOkCount": 47,
   "certifiedNewRepairCount": 0,
   "bandCounts": {
     "facile": 47,
-    "moyen": 2,
-    "difficile": 5,
-    "complexe/bloqué": 20
+    "moyen": 1,
+    "difficile": 7,
+    "complexe/bloqué": 19
   },
   "quickQualificationCohort": [
     "french-manga"
@@ -315,14 +315,12 @@
         "movie=chain_reached",
         "tv=chain_reached"
       ],
-      "testedThisRun": true,
-      "confidence": "moyenne",
+      "testedThisRun": false,
+      "confidence": "faible",
       "historicalRepairObservations": 9,
       "repairQueue": false,
       "brainQueue": false,
-      "causalGroups": [
-        "variant-coverage|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:none|depth:chain"
-      ],
+      "causalGroups": [],
       "nextAction": "monitor-only",
       "solution": "Refresh saved proof on exact bytes and official native client; historical FULL OK is not a new repair",
       "additionalEvidence": {},
@@ -1240,7 +1238,7 @@
       ],
       "testedThisRun": true,
       "confidence": "élevée",
-      "historicalRepairObservations": 157,
+      "historicalRepairObservations": 158,
       "repairQueue": true,
       "brainQueue": true,
       "causalGroups": [
@@ -1255,18 +1253,43 @@
       "certifiedNewRepair": false
     },
     {
-      "provider": "moiflix",
-      "difficulty": 6,
-      "band": "moyen",
+      "provider": "film-a-revoir",
+      "difficulty": 7,
+      "band": "difficile",
       "status": "CHAIN REACHED",
-      "dominantIssue": "provider_network_http_error×2",
+      "dominantIssue": "provider_waf_challenge",
+      "declaredLanes": [
+        "movie"
+      ],
+      "evidenceDepth": [
+        "movie=chain_reached"
+      ],
+      "testedThisRun": true,
+      "confidence": "moyenne",
+      "historicalRepairObservations": 18,
+      "repairQueue": false,
+      "brainQueue": true,
+      "causalGroups": [
+        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain"
+      ],
+      "nextAction": "transport-differential",
+      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
+      "additionalEvidence": {},
+      "certifiedNewRepair": false
+    },
+    {
+      "provider": "moiflix",
+      "difficulty": 7,
+      "band": "difficile",
+      "status": "CHAIN REACHED",
+      "dominantIssue": "provider_network_http_error, provider_waf_challenge",
       "declaredLanes": [
         "movie",
         "tv"
       ],
       "evidenceDepth": [
         "movie=chain_reached",
-        "tv=lookup_only"
+        "tv=chain_reached"
       ],
       "testedThisRun": true,
       "confidence": "moyenne",
@@ -1274,10 +1297,10 @@
       "repairQueue": true,
       "brainQueue": true,
       "causalGroups": [
-        "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:chain"
+        "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain"
       ],
-      "nextAction": "player-continuation",
-      "solution": "Use positive player response and sanitized HTTP shape as the causal anchor; generate a new Brain continuation Bloc only on evidence gain; reject repeated failed fingerprints",
+      "nextAction": "transport-differential",
+      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
       "additionalEvidence": {},
       "certifiedNewRepair": false
     },
@@ -1286,7 +1309,7 @@
       "difficulty": 7,
       "band": "difficile",
       "status": "CHAIN REACHED",
-      "dominantIssue": "provider_network_zero_result×2, timeout",
+      "dominantIssue": "timeout×2, provider_network_zero_result",
       "declaredLanes": [
         "anime",
         "movie",
@@ -1303,7 +1326,7 @@
       "repairQueue": false,
       "brainQueue": true,
       "causalGroups": [
-        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain"
+        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain"
       ],
       "nextAction": "player-continuation",
       "solution": "Use positive player response and sanitized HTTP shape as the causal anchor; generate a new Brain continuation Bloc only on evidence gain; reject repeated failed fingerprints",
@@ -1417,6 +1440,31 @@
       "certifiedNewRepair": false
     },
     {
+      "provider": "animejlprovider",
+      "difficulty": 9,
+      "band": "complexe/bloqué",
+      "status": "NO PROOF",
+      "dominantIssue": "timeout",
+      "declaredLanes": [
+        "anime"
+      ],
+      "evidenceDepth": [
+        "anime=none"
+      ],
+      "testedThisRun": true,
+      "confidence": "moyenne",
+      "historicalRepairObservations": 1,
+      "repairQueue": false,
+      "brainQueue": true,
+      "causalGroups": [
+        "cloudflare-bypass|html_scraper|blocker:cloudflare-challenge"
+      ],
+      "nextAction": "lookup-to-player",
+      "solution": "Trace search, detail, source and player by role-attributed deltas; mutate only when next stage is reached and replay exact bytes",
+      "additionalEvidence": {},
+      "certifiedNewRepair": false
+    },
+    {
       "provider": "neobam",
       "difficulty": 9,
       "band": "complexe/bloqué",
@@ -1471,31 +1519,6 @@
       ],
       "nextAction": "lookup-to-player",
       "solution": "Trace search, detail, source and player by role-attributed deltas; mutate only when next stage is reached and replay exact bytes",
-      "additionalEvidence": {},
-      "certifiedNewRepair": false
-    },
-    {
-      "provider": "animejlprovider",
-      "difficulty": 10,
-      "band": "complexe/bloqué",
-      "status": "HARNESS MISMATCH",
-      "dominantIssue": "provider_waf_challenge",
-      "declaredLanes": [
-        "anime"
-      ],
-      "evidenceDepth": [
-        "anime=none"
-      ],
-      "testedThisRun": false,
-      "confidence": "faible",
-      "historicalRepairObservations": 1,
-      "repairQueue": false,
-      "brainQueue": true,
-      "causalGroups": [
-        "cloudflare-bypass|html_scraper|blocker:cloudflare-challenge"
-      ],
-      "nextAction": "transport-differential",
-      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
       "additionalEvidence": {},
       "certifiedNewRepair": false
     },
@@ -1662,31 +1685,6 @@
       "certifiedNewRepair": false
     },
     {
-      "provider": "film-a-revoir",
-      "difficulty": 10,
-      "band": "complexe/bloqué",
-      "status": "HARNESS MISMATCH",
-      "dominantIssue": "provider_waf_challenge",
-      "declaredLanes": [
-        "movie"
-      ],
-      "evidenceDepth": [
-        "movie=lookup_only"
-      ],
-      "testedThisRun": false,
-      "confidence": "faible",
-      "historicalRepairObservations": 18,
-      "repairQueue": false,
-      "brainQueue": true,
-      "causalGroups": [
-        "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable"
-      ],
-      "nextAction": "transport-differential",
-      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
-      "additionalEvidence": {},
-      "certifiedNewRepair": false
-    },
-    {
       "provider": "flixer",
       "difficulty": 10,
       "band": "complexe/bloqué",
@@ -1798,7 +1796,7 @@
       "provider": "ihavenotv",
       "difficulty": 10,
       "band": "complexe/bloqué",
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "dominantIssue": "provider_waf_challenge×2",
       "declaredLanes": [
         "movie",
@@ -1808,8 +1806,8 @@
         "movie=none",
         "tv=none"
       ],
-      "testedThisRun": true,
-      "confidence": "moyenne",
+      "testedThisRun": false,
+      "confidence": "faible",
       "historicalRepairObservations": 1,
       "repairQueue": false,
       "brainQueue": true,
