@@ -1,20 +1,19 @@
 {
   "schemaVersion": 1,
-  "sourceRunId": "51309765734",
-  "sourceTriggerSha": "d852c9ad8f6229344ea8f409e4aa1451dec66f55",
-  "unresolvedProviderCount": 40,
+  "sourceRunId": "51470489506",
+  "sourceTriggerSha": "d70a9421a1eda552a7682cc09d29dec2c308609d",
+  "unresolvedProviderCount": 33,
   "identityProofProviderCount": 0,
   "identityProofLaneCount": 0,
   "identityProofFamilyCount": 0,
   "sourcePinnedDecodedMediaProviderCount": 0,
   "sourcePinnedDecodedMediaWitnesses": [],
   "identityProofFamilies": [],
-  "dynamicVariantProviderCount": 7,
+  "dynamicVariantProviderCount": 6,
   "dynamicVariantProviders": [
     "fsharetv",
     "meowtv",
     "moviebox",
-    "movish",
     "nakios",
     "neonflix",
     "papadustream"
@@ -22,43 +21,106 @@
   "lifecycleSuppressedDynamicProviders": [],
   "dynamicVariantCurrentObservedProviders": [
     "1jour1film0626",
+    "4khdhub",
+    "67movies",
+    "allwish",
+    "anidb",
     "aniflix-uno",
+    "anikototv",
+    "anime-sama",
+    "anime-ultime",
     "animejlprovider",
+    "animekai",
     "animeonsen",
+    "animesalt",
+    "animesama-co",
+    "animesultra",
+    "animevostfr",
+    "anisama",
     "arrowtv",
+    "boredflix",
+    "castle",
+    "chillflix",
     "cinegram",
+    "cinemabz",
     "cinetimes",
+    "coflix",
+    "corsflix",
     "documentary-area",
     "dulourd",
     "emnexmovies",
     "fawesome",
     "fexini",
     "film-a-revoir",
+    "flemmix",
     "flixer",
+    "flixhq",
     "franime",
+    "frembed",
     "french-anime",
     "french-manga",
+    "frenchstream",
+    "fsharetv",
     "fullanime",
     "hexa",
+    "hianime",
+    "hindmoviez",
     "ihavenotv",
+    "kehflix",
     "kidraz",
+    "kurage",
+    "latestmovies",
+    "meowtv",
     "moiflix",
+    "moviebite",
+    "moviebox",
+    "movieshunt",
+    "moviesmod",
     "movish",
+    "movix-fr",
+    "mugiwarastream",
+    "nakios",
+    "neko-sama",
     "neobam",
+    "neonflix",
+    "overlook",
+    "papadustream",
+    "persianstremio",
+    "playimdb",
+    "primewire",
+    "pstream",
+    "purstream",
     "rarefilmm",
     "reanime-to",
+    "rivestream-app",
+    "rivestream-ru",
     "showbox",
+    "shuttletv",
+    "skstream",
+    "stigstream",
+    "uhdmovies",
     "videasy",
+    "vidfast",
+    "vidlink",
+    "vidlove",
+    "vidrock",
+    "voiranime",
+    "voiranime-homes",
+    "voiranime-rip",
     "voirserie",
+    "vostfree",
+    "vuflix",
     "watch-cartoon-online",
     "watchott",
     "waveanime",
+    "webflix",
+    "wookafr",
     "youtitou",
     "zone-streaming",
     "zone-telechargement"
   ],
-  "dynamicVariantFallbackUsed": true,
-  "groupCount": 23,
+  "dynamicVariantFallbackUsed": false,
+  "groupCount": 19,
   "executionModel": {
     "default": "family/signature batch",
     "liveProbeConcurrency": "audit_provider_quick_yield ThreadPool",
@@ -79,6 +141,7 @@
       "evidenceDepthSignature": "not-applicable",
       "capabilityStrategy": "mixed_embed_resolver",
       "evidenceDepths": [
+        "chain",
         "none"
       ],
       "dominantIssues": [
@@ -93,7 +156,7 @@
       "transportSignature": "not-applicable",
       "blockerClass": "cloudflare-challenge",
       "blockerHandler": "cloudflare-bypass",
-      "providerCount": 7,
+      "providerCount": 10,
       "providers": [
         "1jour1film0626",
         "animeonsen",
@@ -101,6 +164,9 @@
         "cinegram",
         "cinetimes",
         "dulourd",
+        "fexini",
+        "film-a-revoir",
+        "franime",
         "french-anime"
       ],
       "freshMediaProtection": {},
@@ -133,97 +199,14 @@
       "transportSignature": "not-applicable",
       "blockerClass": "",
       "blockerHandler": "",
-      "providerCount": 5,
+      "providerCount": 3,
       "providers": [
-        "fawesome",
-        "kidraz",
         "neobam",
         "youtitou",
         "zone-telechargement"
       ],
       "freshMediaProtection": {},
       "action": "domain/backend authority is unresolved but is not a prerequisite for read-only Brain diagnosis; learn from current runtime evidence while keeping production mutation gated",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "sourcePinnedDecoderWitnesses": {},
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable",
-      "repairScope": "harness-compatibility",
-      "runtimeFamilies": [
-        "mixed_embed_resolver"
-      ],
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "evidenceDepths": [
-        "lookup",
-        "none"
-      ],
-      "dominantIssues": [
-        "waf_challenge"
-      ],
-      "harnessTransportClasses": [
-        "native-policy-reachable"
-      ],
-      "transportSignature": "native-policy-reachable",
-      "blockerClass": "",
-      "blockerHandler": "",
-      "providerCount": 4,
-      "providers": [
-        "fexini",
-        "film-a-revoir",
-        "franime",
-        "fullanime"
-      ],
-      "freshMediaProtection": {},
-      "action": "domain/backend authority is unresolved, but current transport evidence must be reproduced through browser/native/residential clients before any Domain or provider mutation",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "sourcePinnedDecoderWitnesses": {},
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "cloudflare-bypass|html_scraper|blocker:cloudflare-challenge",
-      "repairScope": "cloudflare-bypass",
-      "runtimeFamilies": [
-        "html_scraper"
-      ],
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "capabilityStrategy": "html_scraper",
-      "evidenceDepths": [
-        "lookup",
-        "none"
-      ],
-      "dominantIssues": [
-        "provider_network_zero_result",
-        "timeout",
-        "waf_challenge"
-      ],
-      "harnessTransportClasses": [
-        "github-all-transports-challenged"
-      ],
-      "transportSignature": "not-applicable",
-      "blockerClass": "cloudflare-challenge",
-      "blockerHandler": "cloudflare-bypass",
-      "providerCount": 3,
-      "providers": [
-        "aniflix-uno",
-        "animejlprovider",
-        "reanime-to"
-      ],
-      "freshMediaProtection": {},
-      "action": "Cloudflare challenge: use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
@@ -259,6 +242,44 @@
       ],
       "freshMediaProtection": {},
       "action": "Client JS/WASM encryption: extract the client runtime contract and build a provider-owned request recipe; Cloudflare clearance alone does not unlock playback",
+      "selectionAuthorities": [
+        "provider-census-status.json:brainCheckRequired"
+      ],
+      "dynamicVariantProviders": [],
+      "sourcePinnedDecoderWitnesses": {},
+      "executionPolicy": "batch-first",
+      "providerLocalFallback": "only-after-shared-profile-failure"
+    },
+    {
+      "groupId": "cloudflare-bypass|html_scraper|blocker:cloudflare-challenge",
+      "repairScope": "cloudflare-bypass",
+      "runtimeFamilies": [
+        "html_scraper"
+      ],
+      "runtimeFamilySignature": "not-applicable",
+      "causalIssueSignature": "not-applicable",
+      "evidenceDepthSignature": "not-applicable",
+      "capabilityStrategy": "html_scraper",
+      "evidenceDepths": [
+        "lookup",
+        "none"
+      ],
+      "dominantIssues": [
+        "waf_challenge"
+      ],
+      "harnessTransportClasses": [
+        "github-all-transports-challenged"
+      ],
+      "transportSignature": "not-applicable",
+      "blockerClass": "cloudflare-challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "providerCount": 2,
+      "providers": [
+        "ihavenotv",
+        "reanime-to"
+      ],
+      "freshMediaProtection": {},
+      "action": "Cloudflare challenge: use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
@@ -340,42 +361,6 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "harness-compatibility|html_scraper|harness:native-policy-reachable",
-      "repairScope": "harness-compatibility",
-      "runtimeFamilies": [
-        "html_scraper"
-      ],
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "capabilityStrategy": "html_scraper",
-      "evidenceDepths": [
-        "none"
-      ],
-      "dominantIssues": [
-        "waf_challenge"
-      ],
-      "harnessTransportClasses": [
-        "native-policy-reachable"
-      ],
-      "transportSignature": "native-policy-reachable",
-      "blockerClass": "",
-      "blockerHandler": "",
-      "providerCount": 1,
-      "providers": [
-        "ihavenotv"
-      ],
-      "freshMediaProtection": {},
-      "action": "domain/backend authority is unresolved, but current transport evidence must be reproduced through browser/native/residential clients before any Domain or provider mutation",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "sourcePinnedDecoderWitnesses": {},
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
       "groupId": "harness-compatibility|mixed_embed_resolver|harness:browser-profile-only",
       "repairScope": "harness-compatibility",
       "runtimeFamilies": [
@@ -400,42 +385,6 @@
       "providerCount": 1,
       "providers": [
         "waveanime"
-      ],
-      "freshMediaProtection": {},
-      "action": "domain/backend authority is unresolved, but current transport evidence must be reproduced through browser/native/residential clients before any Domain or provider mutation",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "sourcePinnedDecoderWitnesses": {},
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-all-challenged",
-      "repairScope": "harness-compatibility",
-      "runtimeFamilies": [
-        "mixed_embed_resolver"
-      ],
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "evidenceDepths": [
-        "none"
-      ],
-      "dominantIssues": [
-        "waf_challenge"
-      ],
-      "harnessTransportClasses": [
-        "residential-exit-all-challenged"
-      ],
-      "transportSignature": "residential-exit-all-challenged",
-      "blockerClass": "",
-      "blockerHandler": "",
-      "providerCount": 1,
-      "providers": [
-        "showbox"
       ],
       "freshMediaProtection": {},
       "action": "domain/backend authority is unresolved, but current transport evidence must be reproduced through browser/native/residential clients before any Domain or provider mutation",
@@ -484,20 +433,20 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_http_error|depth:lookup",
+      "groupId": "learning|html_scraper|runtime:html_scraper|issue:provider_network_zero_result|depth:none",
       "repairScope": "learning",
       "runtimeFamilies": [
         "html_scraper"
       ],
       "runtimeFamilySignature": "html_scraper",
-      "causalIssueSignature": "network_http_error",
-      "evidenceDepthSignature": "lookup",
+      "causalIssueSignature": "provider_network_zero_result",
+      "evidenceDepthSignature": "none",
       "capabilityStrategy": "html_scraper",
       "evidenceDepths": [
-        "lookup"
+        "none"
       ],
       "dominantIssues": [
-        "network_http_error"
+        "provider_network_zero_result"
       ],
       "harnessTransportClasses": [],
       "transportSignature": "not-applicable",
@@ -505,10 +454,10 @@
       "blockerHandler": "",
       "providerCount": 1,
       "providers": [
-        "documentary-area"
+        "aniflix-uno"
       ],
       "freshMediaProtection": {},
-      "action": "domain/backend authority is unresolved but is not a prerequisite for read-only Brain diagnosis; learn from current runtime evidence while keeping production mutation gated",
+      "action": "final census NO PROOF remains repair/Learning-owned; issue-only WAF/network text cannot recreate harness or transport ownership",
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
@@ -518,20 +467,20 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_zero_result|depth:lookup",
+      "groupId": "learning|html_scraper|runtime:html_scraper|issue:timeout|depth:none",
       "repairScope": "learning",
       "runtimeFamilies": [
         "html_scraper"
       ],
       "runtimeFamilySignature": "html_scraper",
-      "causalIssueSignature": "network_zero_result",
-      "evidenceDepthSignature": "lookup",
+      "causalIssueSignature": "timeout",
+      "evidenceDepthSignature": "none",
       "capabilityStrategy": "html_scraper",
       "evidenceDepths": [
-        "lookup"
+        "none"
       ],
       "dominantIssues": [
-        "network_zero_result"
+        "timeout"
       ],
       "harnessTransportClasses": [],
       "transportSignature": "not-applicable",
@@ -539,7 +488,7 @@
       "blockerHandler": "",
       "providerCount": 1,
       "providers": [
-        "rarefilmm"
+        "animejlprovider"
       ],
       "freshMediaProtection": {},
       "action": "domain/backend authority is unresolved but is not a prerequisite for read-only Brain diagnosis; learn from current runtime evidence while keeping production mutation gated",
@@ -654,42 +603,6 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "protocol-session-adapter|mixed_embed_resolver|blocker:site-antibot-protocol",
-      "repairScope": "protocol-session-adapter",
-      "runtimeFamilies": [
-        "mixed_embed_resolver"
-      ],
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "evidenceDepths": [
-        "chain"
-      ],
-      "dominantIssues": [
-        "network_zero_result"
-      ],
-      "harnessTransportClasses": [],
-      "transportSignature": "not-applicable",
-      "blockerClass": "site-antibot-protocol",
-      "blockerHandler": "protocol-session-adapter",
-      "providerCount": 1,
-      "providers": [
-        "movish"
-      ],
-      "freshMediaProtection": {},
-      "action": "Site anti-bot protocol: reproduce the bounded site anti-bot bootstrap/proof in the provider runtime before extracting media",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [
-        "movish"
-      ],
-      "sourcePinnedDecoderWitnesses": {},
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
       "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:chain",
       "repairScope": "terminal-extraction",
       "runtimeFamilies": [
@@ -712,6 +625,40 @@
       "providerCount": 1,
       "providers": [
         "moiflix"
+      ],
+      "freshMediaProtection": {},
+      "action": "apply/test shared terminal-player extraction profile to the whole capability family",
+      "selectionAuthorities": [
+        "provider-census-status.json:brainCheckRequired"
+      ],
+      "dynamicVariantProviders": [],
+      "sourcePinnedDecoderWitnesses": {},
+      "executionPolicy": "batch-first",
+      "providerLocalFallback": "only-after-shared-profile-failure"
+    },
+    {
+      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
+      "repairScope": "terminal-extraction",
+      "runtimeFamilies": [
+        "mixed_embed_resolver"
+      ],
+      "runtimeFamilySignature": "mixed_embed_resolver",
+      "causalIssueSignature": "network_zero_result",
+      "evidenceDepthSignature": "chain",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "network_zero_result"
+      ],
+      "harnessTransportClasses": [],
+      "transportSignature": "not-applicable",
+      "blockerClass": "",
+      "blockerHandler": "",
+      "providerCount": 1,
+      "providers": [
+        "emnexmovies"
       ],
       "freshMediaProtection": {},
       "action": "apply/test shared terminal-player extraction profile to the whole capability family",
@@ -749,40 +696,6 @@
       ],
       "freshMediaProtection": {},
       "action": "domain/backend authority is unresolved, but current transport evidence must be reproduced through browser/native/residential clients before any Domain or provider mutation",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "sourcePinnedDecoderWitnesses": {},
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "transport|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:none",
-      "repairScope": "transport",
-      "runtimeFamilies": [
-        "mixed_embed_resolver"
-      ],
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "network_http_error",
-      "evidenceDepthSignature": "none",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "evidenceDepths": [
-        "none"
-      ],
-      "dominantIssues": [
-        "network_http_error"
-      ],
-      "harnessTransportClasses": [],
-      "transportSignature": "not-applicable",
-      "blockerClass": "",
-      "blockerHandler": "",
-      "providerCount": 1,
-      "providers": [
-        "emnexmovies"
-      ],
-      "freshMediaProtection": {},
-      "action": "refresh domain/upstream transport and residential/native evidence before provider-local code changes",
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
       ],
