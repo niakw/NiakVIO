@@ -255,6 +255,9 @@ jobs:
           python3 tests/brain_observation_memory_test.py
           python3 tests/brain_learning_memory_import_test.py
 
+      - name: Install locked runtime dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
       - name: Validate workflow architecture contracts
         run: |
           python3 tests/workflow_security_policy_test.py
