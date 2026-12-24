@@ -142,20 +142,20 @@ const workflow=fs.readFileSync(path.join(__dirname,
 // MP4/1080p READY stream while enriched Node context returned zero after a
 // network error. Keep this exact fixture as the cheaper reproducible contrast.
 assert.match(workflow,/provider: webflix\s+fixture: breaking-bad-s01e01\s+manifest: vf\/manifest\.json/);
-assert.match(workflow,/provider: mugiwarastream\s+fixture: health-anime-95479-s1e1\s+manifest: manifest\.json/);
+assert.match(workflow,/provider: mugiwarastream\s+fixture: health-anime-95479-s1e1\s+manifest: vf\/manifest\.json/);
 assert.match(workflow,/provider: castle\s+fixture: oppenheimer-2023\s+manifest: manifest\.json/);
-assert.match(workflow,/provider: purstream\s+fixture: health-tv-1396-s1e1\s+manifest: manifest\.json/);
+assert.match(workflow,/provider: purstream\s+fixture: health-tv-1396-s1e1\s+manifest: vf\/manifest\.json/);
 assert(workflow.includes('MANIFEST_PATH: ${{ matrix.manifest }}'));
 assert(workflow.includes('--root . --manifest "$MANIFEST_PATH"'));
 // New source-metadata probes use the exact media-positive fixtures from
 // #49885582873. They diagnose provider-owned identity without mutating JS.
 const positiveSourceScopes=[
- ['french-manga','health-anime-95479-s1e1','manifest.json'],
+ ['french-manga','health-anime-95479-s1e1','vf/manifest.json'],
  ['kurage','black-clover-2017-s01e01','manifest.json'],
- ['neko-sama','high-school-of-the-dead-2010-s01e01','manifest.json'],
- ['papadustream','health-anime-95479-s1e1','manifest.json'],
- ['papadustream','health-movie-157336','manifest.json'],
- ['papadustream','health-tv-1396-s1e1','manifest.json'],
+ ['neko-sama','high-school-of-the-dead-2010-s01e01','vf/manifest.json'],
+ ['papadustream','health-anime-95479-s1e1','vf/manifest.json'],
+ ['papadustream','health-movie-157336','vf/manifest.json'],
+ ['papadustream','health-tv-1396-s1e1','vf/manifest.json'],
  ['zone-streaming','the-queen-s-gambit-2020-s01e01','vf/manifest.json'],
  ['meowtv','health-movie-19995','manifest.json'],
  ['nakios','health-tv-1396-s1e1','vf/manifest.json'],
@@ -169,6 +169,19 @@ for(const [provider,fixture,manifest] of positiveSourceScopes){
 const rows=[...workflow.matchAll(/^          - provider: ([a-z0-9-]+)\n            fixture: ([a-z0-9-]+)\n            manifest: (.+)$/gm)];
 assert.equal(rows.length,14,'matrix should include 4 regression rows and 10 metadata rows');
 assert.equal(new Set(rows.map(x=>x[1]+'|'+x[2]+'|'+x[3])).size,rows.length);
+// Every matrix scope must name a manifest that actually publishes the provider.
+// France-only providers live in vf/manifest.json; a stale Global manifest path
+// makes the diagnostic fail before probing and gives no Brain evidence.
+const manifestRows=new Map();
+for(const manifest of ['manifest.json','vf/manifest.json']){
+ const doc=JSON.parse(fs.readFileSync(path.join(__dirname,'..',manifest),'utf8'));
+ manifestRows.set(manifest,new Set((doc.scrapers||[]).map(row=>String(row.id||'').toLowerCase())));
+}
+for(const [provider,fixture,manifest] of rows.map(x=>[x[1],x[2],x[3]])){
+ assert(manifestRows.has(manifest),provider+' unknown manifest '+manifest);
+ assert(manifestRows.get(manifest).has(provider),
+   provider+' fixture '+fixture+' is not published in '+manifest);
+}
 for(const field of ['node_source_identity_matches=','node_source_identity_unknown=',
  'node_source_identity_contradictions=','proof_authority=false']){
  assert(workflow.includes(field),'source metadata witness missing: '+field);

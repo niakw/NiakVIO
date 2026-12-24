@@ -562,7 +562,7 @@
     "videasy": {
       "id": "videasy",
       "name": "VidEasy",
-      "manifest_status": "Active",
+      "manifest_status": "Désactivé",
       "category": "VF",
       "hub": null,
       "direct": "https://www.vidking.net",
@@ -590,7 +590,16 @@
           "purpose": "Fallback route discovery"
         }
       ],
-      "search_confirmation_runs": 2
+      "search_confirmation_runs": 2,
+      "lifecycle": {
+        "state": "upstream_shutdown",
+        "source_type": "official_operator_notice",
+        "source_url": "https://www.videasy.to/",
+        "effective_date": "2026-09-15",
+        "evidence": "VidEasy announced permanent closure on 15/09/2026; vidking.net returns NXDOMAIN globally."
+      },
+      "activation_eligible": false,
+      "manual_off_reason": "auto_off_upstream_shutdown"
     },
     "animepahe": {
       "id": "animepahe",

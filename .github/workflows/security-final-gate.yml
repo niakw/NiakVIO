@@ -60,8 +60,11 @@ permissions:
 
 concurrency:
   # Exact release-certification dispatches must never be cancelled by a later
-  # push-triggered Final Gate on main. Automated runs remain latest-wins.
-  group: niakvio-final-provider-security-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  # push-triggered Final Gate on main. Automated push runs remain latest-wins,
+  # while a CodeQL completion event gets its own run_id suffix so a stale
+  # CodeQL run finishing for an older SHA cannot cancel the push gate that is
+  # still waiting for the exact tested SHA's analysis.
+  group: niakvio-final-provider-security-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}-${{ github.event_name == 'workflow_run' && github.run_id || 'shared' }}
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:

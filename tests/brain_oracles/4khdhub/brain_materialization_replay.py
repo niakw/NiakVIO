@@ -28,6 +28,16 @@ brain_spec.loader.exec_module(brain_planner)
 manifest = json.loads((ROOT/"manifest.json").read_text(encoding="utf-8"))
 matches = [row for row in manifest["scrapers"]
            if str(row.get("id") or "").casefold()=="4khdhub"]
+if not matches:
+    # 4KHDHub is archived and no longer in the active Global/VF projection.
+    # Fail closed unless the curated registry confirms it is retired/disabled;
+    # an active provider silently vanishing from the manifest must stay an error.
+    hubs = json.loads((ROOT/"provider-hubs.json").read_text(encoding="utf-8")).get("providers") or {}
+    hub = hubs.get("4khdhub") or {}
+    assert str(hub.get("manifest_status") or "").casefold() != "active", hub
+    assert hub.get("activation_eligible") is False, hub
+    print(json.dumps({"brain_html_class_reverse_replay": "skipped-archived-provider", "provider": "4khdhub"}, sort_keys=True))
+    raise SystemExit(0)
 assert len(matches)==1, matches
 relative = matches[0]["filename"]
 old_bytes = (ROOT/relative).read_bytes()

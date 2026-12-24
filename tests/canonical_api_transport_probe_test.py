@@ -124,4 +124,24 @@ with tempfile.TemporaryDirectory() as temp:
     except ValueError as ex:
         assert "hash mismatch" in str(ex)
 
+    # France-only providers live in vf/manifest.json with a ../providers path.
+    # The probe must resolve the exact published bytes from that canonical row.
+    vf_model = {**model, "providerId": "vfdemo", "apiRecipe": {
+        **model["apiRecipe"],
+        "requestHeaders": {k: v for k, v in model["apiRecipe"]["requestHeaders"].items()
+                           if k.lower() != "authorization"},
+    }}
+    vf_js = root / "providers/vfdemo.js"
+    vf_js.write_text("const NIAKVIO_PROVIDER_MODEL = Object.freeze(" + json.dumps(vf_model) + ");", encoding="utf-8")
+    (root / "vf").mkdir()
+    (root / "vf/manifest.json").write_text(json.dumps({"scrapers": [
+        {"id": "vfdemo", "filename": "../providers/vfdemo.js", "enabled": True},
+    ]}), encoding="utf-8")
+    vf_lab = {"fixtures": [{"slug": "one-movie", "providers": ["VFDemo"],
+                            "fixture": {"title": "A Good Film", "mediaType": "movie"}}]}
+    (root / ".github/triggers/nuvio-client-lab.json").write_text(json.dumps(vf_lab), encoding="utf-8")
+    vf_prepared = mod.prepare(root, "vfdemo", "one-movie", "b" * 40)
+    assert vf_prepared["searchUrl"] == p["searchUrl"]
+    assert vf_prepared["provider"] == "vfdemo"
+
 print("Read-only published API recipe transport preparation/classification contract passed")

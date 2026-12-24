@@ -18,6 +18,7 @@ on:
       - tests/provider_worker_managed_identity_provenance.test.cjs
       - providers/purstream--nuvio--*.js
       - manifest.json
+      - vf/manifest.json
       - automation/brain-historical-experience-seed.json
       - automation/brain-repair-experience.json
       - .github/workflows/provider-base-source-identity-proof.yml
@@ -63,7 +64,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           mkdir -p .diagnostic
           node scripts/native_provider_identity_sidecar.cjs \
-            --root . --manifest manifest.json \
+            --root . --manifest vf/manifest.json \
             --provider purstream --fixture oppenheimer-2023 \
             --source-sha "$GITHUB_SHA" \
             --output .diagnostic/purstream-identity.json

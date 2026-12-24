@@ -147,14 +147,14 @@ jobs:
             echo "FIELD_PROVIDER_API_NODE_METADATA configured=false"
           fi
           timeout 160s node scripts/native_provider_identity_sidecar.cjs \
-            --root . --manifest manifest.json --provider purstream \
+            --root . --manifest vf/manifest.json --provider purstream \
             --fixture interstellar --source-sha "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/api-node.json" \
             || echo "FIELD_PROVIDER_API_NODE_CONTROL metadata=present status=unavailable proof_authority=false"
           env -u TMDB_API_KEY -u TMDB_ACCESS_TOKEN \
               -u NIAKVIO_TMDB_BOOTSTRAP_KEY -u NIAKVIO_TMDB_BOOTSTRAP_TOKEN \
             timeout 160s node scripts/native_provider_identity_sidecar.cjs \
-            --root . --manifest manifest.json --provider purstream \
+            --root . --manifest vf/manifest.json --provider purstream \
             --fixture interstellar --source-sha "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/api-node-no-metadata.json" \
             || echo "FIELD_PROVIDER_API_NODE_CONTROL metadata=absent status=unavailable proof_authority=false"

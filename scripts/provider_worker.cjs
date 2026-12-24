@@ -1382,6 +1382,10 @@ const MANAGED_IDENTITY_AUTHORITIES = Object.freeze({
       }),
     ]),
   }),
+  'provider-source-catalogue-id-v1': Object.freeze({
+    fix: 'STARTFIX:PROVIDER.PURSTREAM.IDENTITY.V1',
+    marker: 'NIAKVIO_PURSTREAM_SOURCE_TMDB_IDENTITY_V1',
+  }),
 });
 
 function managedIdentityAuthorities(sourceText) {
@@ -1452,6 +1456,30 @@ function sanitizeIdentityProvenance(stream, allowedAuthorities) {
       niakvioIdentitySeason: season,
       niakvioIdentityEpisode: episode,
       niakvioIdentitySourcePageMatched: true,
+      niakvioPresentationOnly: true,
+    };
+  }
+  if (authority === 'provider-source-catalogue-id-v1') {
+    const tmdbId = String(stream?.niakvioIdentityTmdbId || '').trim();
+    if (stream?.niakvioPresentationOnly !== true || !/^[1-9]\d{0,15}$/.test(tmdbId)) return {};
+    if (mediaType === 'movie') {
+      return {
+        niakvioIdentityAuthority: authority,
+        niakvioIdentityMediaType: 'movie',
+        niakvioIdentityTmdbId: tmdbId,
+        niakvioPresentationOnly: true,
+      };
+    }
+    const season = Number(stream?.niakvioIdentitySeason);
+    const episode = Number(stream?.niakvioIdentityEpisode);
+    if (!Number.isInteger(season) || season < 0 || season > 10000
+        || !Number.isInteger(episode) || episode < 1 || episode > 100000) return {};
+    return {
+      niakvioIdentityAuthority: authority,
+      niakvioIdentityMediaType: mediaType,
+      niakvioIdentityTmdbId: tmdbId,
+      niakvioIdentitySeason: season,
+      niakvioIdentityEpisode: episode,
       niakvioPresentationOnly: true,
     };
   }

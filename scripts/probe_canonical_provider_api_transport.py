@@ -86,13 +86,24 @@ def prepare(root: Path, provider: str, fixture: str, source_sha: str) -> dict:
     root = root.resolve()
     if not IDENT.fullmatch(provider) or not IDENT.fullmatch(fixture) or not SHA40.fullmatch(source_sha):
         raise ValueError("provider, fixture and source SHA must be canonical")
-    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    rows = [r for r in manifest.get("scrapers") or []
-            if isinstance(r, dict) and str(r.get("id") or "").lower() == provider
-            and r.get("enabled") is True]
-    if len(rows) != 1:
+    # Global and France-only providers are published in disjoint canonical
+    # manifests. Resolve both so a VF-only provider (for example purstream)
+    # is still read from its exact published bytes.
+    matches: list[tuple[Path, dict]] = []
+    for manifest_name in ("manifest.json", "vf/manifest.json"):
+        manifest_path = root / manifest_name
+        if not manifest_path.is_file():
+            continue
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for row in manifest.get("scrapers") or []:
+            if (isinstance(row, dict)
+                    and str(row.get("id") or "").lower() == provider
+                    and row.get("enabled") is True):
+                matches.append((manifest_path.parent, row))
+    if len(matches) != 1:
         raise ValueError("one enabled canonical provider required")
-    p = (root / str(rows[0].get("filename") or "")).resolve()
+    base_dir, row = matches[0]
+    p = (base_dir / str(row.get("filename") or "")).resolve()
     if not p.is_relative_to(root / "providers") or not p.is_file():
         raise ValueError("published provider JS is not inside canonical providers/")
     payload = p.read_bytes()

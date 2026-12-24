@@ -172,5 +172,38 @@ for (const markers of [
   assert.equal(Object.hasOwn(stripped.streams[0],'niakvioIdentityAuthority'),false,markers);
 }
 
+// Purstream source-owned media URL path proof: only the managed provider
+// marker may expose the TMDB ID observed in the server-returned URL path.
+const purstreamMarkers='/* STARTFIX:PROVIDER.PURSTREAM.IDENTITY.V1 */\n/* NIAKVIO_PURSTREAM_SOURCE_TMDB_IDENTITY_V1 */';
+const purstreamStream={
+  name:'Purstream',title:'Jujutsu Kaisen',
+  url:'https://media.example/tv/95479-thp6q/S01/E01/master.m3u8',
+  niakvioIdentityAuthority:'provider-source-catalogue-id-v1',
+  niakvioIdentityMediaType:'anime',niakvioIdentityTmdbId:'95479',
+  niakvioIdentitySeason:1,niakvioIdentityEpisode:1,niakvioPresentationOnly:true,
+};
+const purstreamManaged=run(purstreamMarkers,purstreamStream);
+assert.equal(purstreamManaged.streams.length,1);
+for(const key of ['niakvioIdentityAuthority','niakvioIdentityMediaType','niakvioIdentityTmdbId',
+                  'niakvioIdentitySeason','niakvioIdentityEpisode','niakvioPresentationOnly']){
+  assert.deepEqual(purstreamManaged.streams[0][key],purstreamStream[key],key);
+}
+for(const markers of ['', '/* STARTFIX:PROVIDER.PURSTREAM.IDENTITY.V1 */',
+                      '/* NIAKVIO_PURSTREAM_SOURCE_TMDB_IDENTITY_V1 */']){
+  const stripped=run(markers,purstreamStream);
+  assert.equal(Object.hasOwn(stripped.streams[0],'niakvioIdentityAuthority'),false,markers);
+}
+const purstreamMovieFixture=JSON.stringify({tmdbId:'157336',mediaType:'movie',category:'movie',title:'Interstellar',year:2014});
+const purstreamMovieStream={
+  name:'Purstream',title:'Interstellar',url:'https://media.example/movies/157336-unr8i/master.m3u8',
+  niakvioIdentityAuthority:'provider-source-catalogue-id-v1',niakvioIdentityTmdbId:'157336',
+  niakvioIdentityMediaType:'movie',niakvioPresentationOnly:true,
+};
+const purstreamMovie=run(purstreamMarkers,purstreamMovieStream,purstreamMovieFixture);
+assert.equal(purstreamMovie.streams[0].niakvioIdentityAuthority,'provider-source-catalogue-id-v1');
+assert.equal(purstreamMovie.streams[0].niakvioIdentityTmdbId,'157336');
+assert.equal(purstreamMovie.streams[0].niakvioIdentityMediaType,'movie');
+assert.equal(purstreamMovie.streams[0].niakvioPresentationOnly,true);
+
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('provider worker managed identity provenance contract passed');

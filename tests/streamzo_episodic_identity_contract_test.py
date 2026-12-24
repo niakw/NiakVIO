@@ -2,6 +2,7 @@
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 p=(ROOT/"scripts/provider_patches/streamzo_runtime_v1.py").read_text(encoding="utf-8")
+assert 'id=["\']player-facade["\'][^>]*data-(?:embed|src)=' in p
 assert 'function stream(u,lang,quality,q,player)' in p
 assert 'function seasonCoord(v)' in p
 assert 'function episodeCoord(v)' in p

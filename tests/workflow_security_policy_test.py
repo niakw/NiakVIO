@@ -117,6 +117,8 @@ if "ref: ${{ github.sha }}" not in security_gate:
     errors.append('security-final-gate.yml: security gate must checkout the exact triggering SHA')
 if "github.event_name == 'workflow_dispatch' && github.run_id || github.ref" not in security_gate:
     errors.append('security-final-gate.yml: exact release dispatches must use an isolated concurrency group')
+if "github.event_name == 'workflow_run' && github.run_id || 'shared'" not in security_gate:
+    errors.append('security-final-gate.yml: workflow_run events must not cancel the exact-SHA push gate')
 if "cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}" not in security_gate:
     errors.append('security-final-gate.yml: exact workflow_dispatch certification must never be cancelled')
 for required_path in (

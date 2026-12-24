@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "authority": "provider-authority-arbiter-v1",
-  "censusStatusSource": "/home/runner/work/NiakVIO/NiakVIO/automation/provider-census-status.json",
+  "censusStatusSource": "/workspace/chats/307031e3075035670b60db3c/automation/provider-census-status.json",
   "productionFreshnessStatusSource": "persisted-all-scope",
   "policy": {
     "searchRole": "historical-supplement-only",
@@ -99,7 +99,9 @@
     "zone-streaming",
     "zone-telechargement"
   ],
-  "disabledNow": [],
+  "disabledNow": [
+    "videasy"
+  ],
   "restoredDeprecatedNonfunctionalAutoOff": [],
   "providers": [
     {
@@ -282,7 +284,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:FULL OK"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -335,7 +337,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:HARNESS MISMATCH"
+        "current_status:FULL OK"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -472,7 +474,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:HARNESS MISMATCH"
+        "current_status:FULL OK"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -590,7 +592,7 @@
         "existing_positive_route_prior",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:CANDIDATE OK"
+        "current_status:FULL OK"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"
@@ -1183,20 +1185,26 @@
     },
     {
       "provider": "videasy",
-      "action": "REDISCOVER_SEARCH",
+      "action": "DISABLE_UPSTREAM_SHUTDOWN",
       "repairEligible": false,
-      "confidence": "low",
-      "authorityClass": "unproven-direct-candidate",
+      "confidence": "terminal",
+      "authorityClass": "upstream-shutdown",
       "failureCount": 0,
+      "shutdownEvidence": {
+        "state": "upstream_shutdown",
+        "effectiveDate": "2026-09-15",
+        "sourceType": "official_operator_notice",
+        "sourceUrl": "https://www.videasy.to/"
+      },
       "reasons": [
-        "direct_candidate_unproven",
-        "search_supplement_only",
+        "upstream_shutdown_effective:2026-09-15",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
         "current_status:REGRESSION PROVIDER"
       ],
       "productionFreshnessAuthorized": false,
-      "productionProofAuthority": "no-current-byte-production-proof"
+      "productionProofAuthority": "no-current-byte-production-proof",
+      "appliedDisableReason": "auto_off_upstream_shutdown"
     },
     {
       "provider": "vidlink",
@@ -1278,7 +1286,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:ROUTE PROVEN"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "productionFreshnessAuthorized": false,
       "productionProofAuthority": "no-current-byte-production-proof"

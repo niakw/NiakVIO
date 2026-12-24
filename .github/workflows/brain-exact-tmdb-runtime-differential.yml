@@ -67,15 +67,32 @@ jobs:
           else
             echo "METADATA_CONFIGURED=false" >> "$GITHUB_ENV"
           fi
+          python3 - "$TARGET_PROVIDER" <<'PY' >> "$GITHUB_ENV"
+          import json, sys
+          from pathlib import Path
+          provider = sys.argv[1].strip().lower()
+          for manifest in ('manifest.json', 'vf/manifest.json'):
+              path = Path(manifest)
+              if not path.is_file():
+                  continue
+              rows = json.loads(path.read_text(encoding='utf-8')).get('scrapers') or []
+              if any(isinstance(row, dict)
+                     and str(row.get('id') or '').strip().lower() == provider
+                     and row.get('enabled') is True for row in rows):
+                  print('TARGET_MANIFEST=' + manifest)
+                  break
+          else:
+              raise SystemExit(f'provider {provider} is not enabled in a canonical manifest')
+          PY
           timeout 160s node scripts/native_provider_identity_sidecar.cjs \
-            --root . --manifest manifest.json \
+            --root . --manifest "$TARGET_MANIFEST" \
             --provider "$TARGET_PROVIDER" --fixture "$TARGET_FIXTURE" \
             --source-sha "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/tmdb-context-pair/with.json"
           env -u TMDB_API_KEY -u TMDB_ACCESS_TOKEN \
             -u NIAKVIO_TMDB_BOOTSTRAP_KEY -u NIAKVIO_TMDB_BOOTSTRAP_TOKEN \
             timeout 160s node scripts/native_provider_identity_sidecar.cjs \
-            --root . --manifest manifest.json \
+            --root . --manifest "$TARGET_MANIFEST" \
             --provider "$TARGET_PROVIDER" --fixture "$TARGET_FIXTURE" \
             --source-sha "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/tmdb-context-pair/without.json"
