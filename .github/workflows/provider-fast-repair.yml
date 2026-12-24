@@ -685,7 +685,7 @@ jobs:
               return 0
             fi
             local next_targets=()
-            if ! mapfile -t next_targets < <(python scripts/select_provider_repair_resume_scope.py \
+            if ! mapfile -t next_targets < <(python3 scripts/select_provider_repair_resume_scope.py \
               --status "$resume_status" --report "$resume_report" --format lines); then
               echo "FIELD_PROVIDER_FAST_REPAIR_UNVISITED_CONTINUATION dispatched=false reason=invalid-resume-report"
               return 0

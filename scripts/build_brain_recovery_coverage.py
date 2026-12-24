@@ -58,7 +58,13 @@ def build() -> dict[str, Any]:
     hubs = load(HUBS, {})
     hub_map = hubs.get("providers") if isinstance(hubs, dict) and isinstance(hubs.get("providers"), dict) else {}
     execution = load(EXECUTION, {})
-    if not isinstance(execution, dict) or str(execution.get("sourceRunId") or "") != str(census.get("runId") or ""):
+    execution_current = (
+        isinstance(execution, dict)
+        and str(execution.get("sourceCensusRunId") or "") == str(census.get("runId") or "")
+        and str(execution.get("sourceCensusSha") or "").strip().casefold()
+        == str(census.get("triggerSha") or "").strip().casefold()
+    )
+    if not execution_current:
         execution = build_execution_plan(batch if isinstance(batch, dict) else {}, census if isinstance(census, dict) else {})
     active = active_providers()
     rows = {

@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import subprocess
+import sys
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -61,7 +62,7 @@ with tempfile.TemporaryDirectory() as td:
     fp.write_text(json.dumps(fallback),encoding="utf-8")
     op.write_text(json.dumps(overrides),encoding="utf-8")
     subprocess.run([
-        "python",str(script),
+        sys.executable,str(script),
         "--status",str(sp),
         "--sharded-census",str(cp),
         "--fallback-sharded-census",str(fp),
@@ -114,7 +115,7 @@ with tempfile.TemporaryDirectory() as td:
         return {"provider_id":pid,"semantic_type":"movie","streams_returned":1,"announced_variant_candidates":4,"variant_fanout_state":"returned-subset"}
     sp.write_text(json.dumps(off_status)); cp.write_text(json.dumps({"rows":[variant("status-off"),variant("still-live")]}))
     fp.write_text(json.dumps({"rows":[variant("ledger-off")]})); op.write_text("{}")
-    subprocess.run(["python",str(script),"--status",str(sp),"--sharded-census",str(cp),"--fallback-sharded-census",str(fp),"--overrides",str(op),"--output",str(out)],check=True)
+    subprocess.run([sys.executable,str(script),"--status",str(sp),"--sharded-census",str(cp),"--fallback-sharded-census",str(fp),"--overrides",str(op),"--output",str(out)],check=True)
     result=json.loads(out.read_text())
     assert result["dynamicVariantProviders"]==["still-live"],result
     assert result["lifecycleSuppressedDynamicProviders"]==["ledger-off","status-off"],result
@@ -156,7 +157,7 @@ with tempfile.TemporaryDirectory() as td:
     }
     sp.write_text(json.dumps(causal_status)); cp.write_text('{"rows":[]}'); op.write_text(json.dumps(causal_overrides))
     subprocess.run([
-        "python",str(script),"--status",str(sp),"--sharded-census",str(cp),
+        sys.executable,str(script),"--status",str(sp),"--sharded-census",str(cp),
         "--overrides",str(op),"--output",str(out)
     ],check=True)
     causal_plan=json.loads(out.read_text())

@@ -9,7 +9,7 @@ if [[ ! "$run_id" =~ ^[0-9]{6,20}$ ]] || [[ ! "$tested_sha" =~ ^[a-f0-9]{40}$ ]]
   echo "FIELD_REPAIR_EVIDENCE_RACE invalid-arguments" >&2
   exit 2
 fi
-python - "$report" <<'PY'
+python3 - "$report" <<'PY'
 import json,sys
 data=json.load(open(sys.argv[1],encoding="utf-8"))
 if data.get("schemaVersion") not in (1,2) or not isinstance(data.get("selectedProviders"),list):
@@ -25,7 +25,7 @@ for attempt in 1 2 3; do
   report_path="automation/provider-brain-repair-$run_id.json"
   proof_path="automation/provider-brain-repair-$run_id-stale-provenance.json"
   cp "$report" "$report_path"
-  python - "$proof_path" "$tested_sha" "$main_sha" "$run_id" <<'PY'
+  python3 - "$proof_path" "$tested_sha" "$main_sha" "$run_id" <<'PY'
 import json,sys
 from pathlib import Path
 data={

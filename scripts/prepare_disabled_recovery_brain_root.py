@@ -209,7 +209,22 @@ def prepare(
             target = candidate
             break
     if target is None:
-        raise ValueError(f"{provider}: census row is missing")
+        # The fresh active-census can omit lifecycle-disabled providers. Keep
+        # the disabled recovery path usable from the durable recovery queue,
+        # without mutating the production census.
+        queue_path = root / "automation" / "provider-disabled-recovery-queue.json"
+        queue = load(queue_path) if queue_path.is_file() else {}
+        queue_row = next(
+            (
+                row for row in queue.get("providers") or []
+                if isinstance(row, dict) and canon(row.get("provider") or row.get("id")) == provider
+            ),
+            None,
+        )
+        if queue_row is None:
+            raise ValueError(f"{provider}: census row is missing")
+        target = {**queue_row, "provider": provider, "status": "DISABLED"}
+        census = {**census, "providers": [*(census.get("providers") or []), target]}
     if canon(target.get("status")) != "disabled":
         raise ValueError(f"{provider}: recovery census view only applies to disabled providers")
     if override:

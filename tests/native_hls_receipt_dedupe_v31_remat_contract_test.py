@@ -270,12 +270,18 @@ with tempfile.TemporaryDirectory() as d:
 
 # Keep the transfer gate anchored to the exact current published parent shape.
 # This is test-only evidence; executable transfer logic remains provider-agnostic.
-production_manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
-french_manga_row = next(
-    row for row in production_manifest.get("scrapers") or []
-    if isinstance(row, dict) and str(row.get("id") or "").strip().casefold() == "french-manga"
-)
-current_provider_path = ROOT / str(french_manga_row["filename"])
+current_provider_path = None
+for manifest_name in ("manifest.json", "vf/manifest.json", "no-anime/manifest.json", "vf-no-anime/manifest.json"):
+    production_manifest = json.loads((ROOT / manifest_name).read_text(encoding="utf-8"))
+    french_manga_row = next(
+        (row for row in production_manifest.get("scrapers") or []
+         if isinstance(row, dict) and str(row.get("id") or "").strip().casefold() == "french-manga"),
+        None,
+    )
+    if french_manga_row is not None:
+        current_provider_path = (ROOT / manifest_name).parent / str(french_manga_row["filename"])
+        break
+assert current_provider_path is not None, "French-Manga must stay published in at least one manifest projection"
 current_provider_source = current_provider_path.read_text(encoding="utf-8")
 assert native._v31_transfer_structure_compatible(current_provider_source), (
     current_provider_path,

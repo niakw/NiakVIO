@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceRunId": "50598963281",
-  "sourceTriggerSha": "1701b7d79947c3c30f9b9d74c40722e4ca8384ef",
+  "sourceRunId": "51570647340",
+  "sourceTriggerSha": "ff988b876084326ec8f41a71f3800ff6a8285db0",
   "publicationAuthority": false,
   "activeInProgress": [
     {
@@ -13,30 +13,6 @@
       "lane": "BRAIN_LEARNING",
       "owner": "BRAIN_LEARNING",
       "groupId": "cloudflare-bypass|mixed_embed_resolver|blocker:cloudflare-challenge",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "67movies",
-      "scopes": [
-        "vo"
-      ],
-      "status": "CHAIN REACHED",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain#fast-exhausted-learning",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "anidb",
-      "scopes": [
-        "vo"
-      ],
-      "status": "CHAIN REACHED",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:timeout|depth:chain",
       "dispatchAllowed": true,
       "covered": true
     },
@@ -69,7 +45,7 @@
       "scopes": [
         "vf"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "lane": "BRAIN_LEARNING",
       "owner": "BRAIN_LEARNING",
       "groupId": "cloudflare-bypass|mixed_embed_resolver|blocker:cloudflare-challenge",
@@ -101,18 +77,6 @@
       "covered": true
     },
     {
-      "provider": "cinemabz",
-      "scopes": [
-        "vo"
-      ],
-      "status": "PROVIDER NETWORK BLOCKED",
-      "lane": "CORE_CLIENT_LEARNING",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "groupId": "transport|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_exception|depth:none",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
       "provider": "cinetimes",
       "scopes": [
         "vf"
@@ -121,18 +85,6 @@
       "lane": "BRAIN_LEARNING",
       "owner": "BRAIN_LEARNING",
       "groupId": "cloudflare-bypass|mixed_embed_resolver|blocker:cloudflare-challenge",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "documentary-area",
-      "scopes": [
-        "vo"
-      ],
-      "status": "ROUTE PROVEN",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_http_error|depth:lookup",
       "dispatchAllowed": true,
       "covered": true
     },
@@ -149,35 +101,11 @@
       "covered": true
     },
     {
-      "provider": "emnexmovies",
-      "scopes": [
-        "vo"
-      ],
-      "status": "PROVIDER NETWORK BLOCKED",
-      "lane": "CORE_CLIENT_LEARNING",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "groupId": "transport|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_exception|depth:none",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "fawesome",
-      "scopes": [
-        "vf"
-      ],
-      "status": "NO PROOF",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
       "provider": "fexini",
       "scopes": [
         "vf"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "lane": "CORE_CLIENT_LEARNING",
       "owner": "CORE_CLIENT_TRANSPORT",
       "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable",
@@ -189,10 +117,10 @@
       "scopes": [
         "vf"
       ],
-      "status": "ROUTE PROVEN",
+      "status": "CHAIN REACHED",
       "lane": "BRAIN_LEARNING",
       "owner": "BRAIN_LEARNING",
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:lookup",
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain",
       "dispatchAllowed": true,
       "covered": true
     },
@@ -213,7 +141,7 @@
       "scopes": [
         "vf"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "lane": "CORE_CLIENT_LEARNING",
       "owner": "CORE_CLIENT_TRANSPORT",
       "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable",
@@ -225,7 +153,7 @@
       "scopes": [
         "vf"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "lane": "BRAIN_LEARNING",
       "owner": "BRAIN_LEARNING",
       "groupId": "cloudflare-bypass|mixed_embed_resolver|blocker:cloudflare-challenge",
@@ -235,37 +163,12 @@
     {
       "provider": "french-manga",
       "scopes": [
-        "vf",
-        "vo"
+        "vf"
       ],
       "status": "CANDIDATE OK",
       "lane": "REMAT_TEST",
       "owner": "PROVIDER_BYTES",
-      "groupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:lookup",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "frenchstream",
-      "scopes": [
-        "vf"
-      ],
-      "status": "PROVIDER JS BROKEN",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:provider_zero_before_provider_network|depth:lookup",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "fullanime",
-      "scopes": [
-        "vf"
-      ],
-      "status": "NO PROOF",
-      "lane": "CORE_CLIENT_LEARNING",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable",
+      "groupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:lookup",
       "dispatchAllowed": true,
       "covered": true
     },
@@ -294,30 +197,6 @@
       "covered": true
     },
     {
-      "provider": "kidraz",
-      "scopes": [
-        "vf"
-      ],
-      "status": "NO PROOF",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "latestmovies",
-      "scopes": [
-        "vo"
-      ],
-      "status": "CHAIN REACHED",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
       "provider": "moiflix",
       "scopes": [
         "vf"
@@ -325,31 +204,7 @@
       "status": "CHAIN REACHED",
       "lane": "BRAIN_LEARNING",
       "owner": "BRAIN_LEARNING",
-      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:chain#fast-exhausted-learning",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "moviebite",
-      "scopes": [
-        "vo"
-      ],
-      "status": "NO PROOF",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "protocol-session-adapter|mixed_embed_resolver|blocker:site-antibot-protocol",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "movish",
-      "scopes": [
-        "vo"
-      ],
-      "status": "CHAIN REACHED",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "protocol-session-adapter|mixed_embed_resolver|blocker:site-antibot-protocol",
+      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain#fast-exhausted-learning",
       "dispatchAllowed": true,
       "covered": true
     },
@@ -366,117 +221,20 @@
       "covered": true
     },
     {
-      "provider": "primewire",
-      "scopes": [
-        "vo"
-      ],
-      "status": "CHAIN REACHED",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain#fast-exhausted-learning",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "pstream",
-      "scopes": [
-        "vo"
-      ],
-      "status": "NO PROOF",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "rarefilmm",
-      "scopes": [
-        "vo"
-      ],
-      "status": "CHAIN REACHED",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_zero_result|depth:chain",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
       "provider": "reanime-to",
       "scopes": [
         "vo"
       ],
-      "status": "CHAIN REACHED",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_zero_result|depth:chain",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "rivestream-app",
-      "scopes": [
-        "vo"
-      ],
       "status": "HARNESS/ENV BLOCKED",
-      "lane": "CORE_CLIENT_LEARNING",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "groupId": "harness-compatibility|html_scraper|harness:residential-exit-all-challenged",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "rivestream-ru",
-      "scopes": [
-        "vo"
-      ],
-      "status": "NO PROOF",
       "lane": "BRAIN_LEARNING",
       "owner": "BRAIN_LEARNING",
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:timeout|depth:none",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "showbox",
-      "scopes": [
-        "vf"
-      ],
-      "status": "NO PROOF",
-      "lane": "CORE_CLIENT_LEARNING",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-all-challenged",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "shuttletv",
-      "scopes": [
-        "vo"
-      ],
-      "status": "CHAIN REACHED",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain#fast-exhausted-learning",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "stigstream",
-      "scopes": [
-        "vf"
-      ],
-      "status": "CHAIN REACHED",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:waf_challenge|depth:chain",
+      "groupId": "cloudflare-bypass|html_scraper|blocker:cloudflare-challenge",
       "dispatchAllowed": true,
       "covered": true
     },
     {
       "provider": "videasy",
       "scopes": [
-        "vf",
         "vo"
       ],
       "status": "REGRESSION PROVIDER",
@@ -487,38 +245,14 @@
       "covered": true
     },
     {
-      "provider": "vidlink",
-      "scopes": [
-        "vo"
-      ],
-      "status": "CHAIN REACHED",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_zero_result|depth:chain",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
       "provider": "voirserie",
       "scopes": [
         "vf"
       ],
-      "status": "NO PROOF",
+      "status": "HARNESS MISMATCH",
       "lane": "CORE_CLIENT_LEARNING",
       "owner": "CORE_CLIENT_TRANSPORT",
       "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable",
-      "dispatchAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "vuflix",
-      "scopes": [
-        "vo"
-      ],
-      "status": "CHAIN REACHED",
-      "lane": "BRAIN_LEARNING",
-      "owner": "BRAIN_LEARNING",
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain",
       "dispatchAllowed": true,
       "covered": true
     },
@@ -527,10 +261,10 @@
       "scopes": [
         "vo"
       ],
-      "status": "HARNESS MISMATCH",
-      "lane": "CORE_CLIENT_LEARNING",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-inconclusive",
+      "status": "NO PROOF",
+      "lane": "BRAIN_LEARNING",
+      "owner": "BRAIN_LEARNING",
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:none",
       "dispatchAllowed": true,
       "covered": true
     },
@@ -678,23 +412,6 @@
       "covered": true
     },
     {
-      "provider": "animesama-co",
-      "scopes": [
-        "france",
-        "global"
-      ],
-      "family": "current-architecture-nonfunctional",
-      "lane": "DISABLED_RECOVERY_LAB",
-      "owner": "BRAIN_DISABLED_RECOVERY",
-      "workflow": "brain-disabled-recovery-lab.yml",
-      "brainLabEligible": true,
-      "hasHub": true,
-      "hubUrl": "https://animesama.co/",
-      "hubReason": "declared_hub",
-      "reactivationAllowed": true,
-      "covered": true
-    },
-    {
       "provider": "animesultra",
       "scopes": [
         "france",
@@ -807,22 +524,6 @@
       "brainLabEligible": true,
       "hasHub": true,
       "hubUrl": "https://moviiebox.lol/",
-      "hubReason": "declared_hub",
-      "reactivationAllowed": true,
-      "covered": true
-    },
-    {
-      "provider": "movieshunt",
-      "scopes": [
-        "global"
-      ],
-      "family": "current-architecture-nonfunctional",
-      "lane": "DISABLED_RECOVERY_LAB",
-      "owner": "BRAIN_DISABLED_RECOVERY",
-      "workflow": "brain-disabled-recovery-lab.yml",
-      "brainLabEligible": true,
-      "hasHub": true,
-      "hubUrl": "https://movieshunt.cc/",
       "hubReason": "declared_hub",
       "reactivationAllowed": true,
       "covered": true
@@ -1026,11 +727,11 @@
     }
   ],
   "summary": {
-    "activeInProgressCount": 49,
-    "activeCoveredCount": 49,
-    "disabledReviewCount": 26,
-    "disabledCoveredCount": 26,
-    "disabledWithHubCount": 17,
+    "activeInProgressCount": 27,
+    "activeCoveredCount": 27,
+    "disabledReviewCount": 24,
+    "disabledCoveredCount": 24,
+    "disabledWithHubCount": 15,
     "disabledWithoutHubCount": 9,
     "disabledWithoutHub": [
       "anime-ultime",

@@ -91,7 +91,10 @@ missingProjection.providers.find((row) => row.canonicalId === "france-exclusive-
 assert.throws(() => validateProviderCatalog(missingProjection), /must belong to Global or France/);
 // A shared ID with conflicting metadata must still be rejected, not split.
 const divergent = structuredClone(vf);
-divergent.scrapers[0].description = "unrelated-content";
+const sharedScraper = structuredClone(general.scrapers[0]);
+sharedScraper.filename = `../${String(sharedScraper.filename || "").replace(/^\.\.\//, "")}`;
+sharedScraper.description = "unrelated-content";
+divergent.scrapers.push(sharedScraper);
 assert.throws(
   () => buildCatalogFromPublished({ generalManifest: general, vfManifest: divergent }),
   /metadata diverges from general manifest/,

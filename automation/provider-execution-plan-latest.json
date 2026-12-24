@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "sourceCensusRunId": "50598963281",
-  "sourceCensusSha": "1701b7d79947c3c30f9b9d74c40722e4ca8384ef",
-  "sourceBatchRunId": "50598963281",
+  "sourceCensusRunId": "51570647340",
+  "sourceCensusSha": "ff988b876084326ec8f41a71f3800ff6a8285db0",
+  "sourceBatchRunId": "51570647340",
   "sourceCensusConsistent": true,
   "executionModel": {
     "controlPlane": "causal-owner-router",
@@ -11,64 +11,44 @@
     "memory": "prior-only; current census remains authority",
     "automaticCoreMutation": false
   },
-  "providerCount": 52,
-  "executionCount": 30,
-  "dispatchableExecutionCount": 30,
+  "providerCount": 32,
+  "executionCount": 19,
+  "dispatchableExecutionCount": 19,
   "blockedExecutionCount": 0,
   "providersByLane": {
     "BRAIN_LEARNING": [
       "1jour1film0626",
-      "67movies",
-      "anidb",
       "aniflix-uno",
       "animejlprovider",
       "animeonsen",
       "arrowtv",
       "cinegram",
       "cinetimes",
-      "documentary-area",
       "dulourd",
-      "fawesome",
       "film-a-revoir",
       "flixer",
       "french-anime",
-      "frenchstream",
+      "fsharetv",
       "hexa",
-      "kidraz",
-      "latestmovies",
       "meowtv",
       "moiflix",
-      "moviebite",
-      "movish",
-      "movix-fr",
       "nakios",
       "neobam",
-      "primewire",
-      "pstream",
-      "rarefilmm",
+      "neonflix",
+      "papadustream",
       "reanime-to",
-      "rivestream-ru",
-      "shuttletv",
-      "stigstream",
-      "vidlink",
-      "vuflix",
+      "watch-cartoon-online",
       "watchott",
       "youtitou",
       "zone-streaming",
       "zone-telechargement"
     ],
     "CORE_CLIENT_LEARNING": [
-      "cinemabz",
-      "emnexmovies",
       "fexini",
       "franime",
-      "fullanime",
       "ihavenotv",
-      "rivestream-app",
-      "showbox",
       "videasy",
       "voirserie",
-      "watch-cartoon-online",
       "waveanime"
     ],
     "REMAT_TEST": [
@@ -77,7 +57,7 @@
   },
   "executions": [
     {
-      "groupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:lookup",
+      "groupId": "candidate-replay|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:lookup",
       "repairScope": "candidate-replay",
       "providers": [
         "french-manga"
@@ -85,7 +65,7 @@
       "providerCount": 1,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "network_http_error",
+      "causalIssueSignature": "timeout",
       "evidenceDepthSignature": "lookup",
       "transportSignature": "not-applicable",
       "selectionAuthorities": [
@@ -140,39 +120,6 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "harness-compatibility|html_scraper|harness:residential-exit-all-challenged",
-      "repairScope": "harness-compatibility",
-      "providers": [
-        "rivestream-app"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "html_scraper",
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "transportSignature": "residential-exit-all-challenged",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "lane": "CORE_CLIENT_LEARNING",
-      "workflow": "provider-waf-browser-session.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": "BRAIN_ARCHITECTURE_LEARNING",
-      "strategyBlueprint": "persistent_challenge_session_boundary_v1",
-      "decision": "run targeted browser/direct/OkHttp/residential transport differential first; keep provider mutation forbidden and escalate persistent client/harness gaps to architecture Learning",
-      "applicationValidated": false,
-      "applicationBlocker": "evidence collection is autonomous; Core/client production mutation still requires a validated native-Lab application contract",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
       "groupId": "harness-compatibility|mixed_embed_resolver|harness:browser-profile-only",
       "repairScope": "harness-compatibility",
       "providers": [
@@ -206,47 +153,13 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-inconclusive",
-      "repairScope": "harness-compatibility",
-      "providers": [
-        "watch-cartoon-online"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "transportSignature": "native-policy-inconclusive",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "lane": "CORE_CLIENT_LEARNING",
-      "workflow": "provider-waf-browser-session.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": "BRAIN_ARCHITECTURE_LEARNING",
-      "strategyBlueprint": "harness_transport_differential_v1",
-      "decision": "run targeted browser/direct/OkHttp/residential transport differential first; keep provider mutation forbidden and escalate persistent client/harness gaps to architecture Learning",
-      "applicationValidated": false,
-      "applicationBlocker": "evidence collection is autonomous; Core/client production mutation still requires a validated native-Lab application contract",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
       "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable",
       "repairScope": "harness-compatibility",
       "providers": [
         "fexini",
-        "franime",
-        "fullanime"
+        "franime"
       ],
-      "providerCount": 3,
+      "providerCount": 2,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "not-applicable",
       "causalIssueSignature": "not-applicable",
@@ -267,39 +180,6 @@
       "mutatesProduction": false,
       "fallbackLane": "BRAIN_ARCHITECTURE_LEARNING",
       "strategyBlueprint": "harness_transport_differential_v1",
-      "decision": "run targeted browser/direct/OkHttp/residential transport differential first; keep provider mutation forbidden and escalate persistent client/harness gaps to architecture Learning",
-      "applicationValidated": false,
-      "applicationBlocker": "evidence collection is autonomous; Core/client production mutation still requires a validated native-Lab application contract",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-all-challenged",
-      "repairScope": "harness-compatibility",
-      "providers": [
-        "showbox"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "transportSignature": "residential-exit-all-challenged",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "lane": "CORE_CLIENT_LEARNING",
-      "workflow": "provider-waf-browser-session.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": "BRAIN_ARCHITECTURE_LEARNING",
-      "strategyBlueprint": "persistent_challenge_session_boundary_v1",
       "decision": "run targeted browser/direct/OkHttp/residential transport differential first; keep provider mutation forbidden and escalate persistent client/harness gaps to architecture Learning",
       "applicationValidated": false,
       "applicationBlocker": "evidence collection is autonomous; Core/client production mutation still requires a validated native-Lab application contract",
@@ -373,40 +253,6 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "transport|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_exception|depth:none",
-      "repairScope": "transport",
-      "providers": [
-        "cinemabz",
-        "emnexmovies"
-      ],
-      "providerCount": 2,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "network_exception",
-      "evidenceDepthSignature": "none",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "CORE_CLIENT_TRANSPORT",
-      "lane": "CORE_CLIENT_LEARNING",
-      "workflow": "provider-waf-browser-session.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": "DOMAIN_REFRESH",
-      "strategyBlueprint": "unresolved_authority_transport_differential_v1",
-      "decision": "address authority is unresolved; reproduce browser/direct/TV-OkHttp/Desktop-OkHttp/residential transport first and refresh Domain only if the differential proves address/backend ownership",
-      "applicationValidated": false,
-      "applicationBlocker": "transport evidence may reclassify ownership; provider/Core/Domain publication still requires ordinary current-byte validation",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
       "groupId": "client-runtime-adapter|mixed_embed_resolver|blocker:client-js-wasm",
       "repairScope": "client-runtime-adapter",
       "providers": [
@@ -445,9 +291,10 @@
       "repairScope": "cloudflare-bypass",
       "providers": [
         "aniflix-uno",
-        "animejlprovider"
+        "animejlprovider",
+        "reanime-to"
       ],
-      "providerCount": 2,
+      "providerCount": 3,
       "capabilityStrategy": "html_scraper",
       "runtimeFamilySignature": "not-applicable",
       "causalIssueSignature": "not-applicable",
@@ -514,232 +361,17 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_http_error|depth:lookup",
-      "repairScope": "learning",
-      "providers": [
-        "documentary-area"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "html_scraper",
-      "runtimeFamilySignature": "html_scraper",
-      "causalIssueSignature": "network_http_error",
-      "evidenceDepthSignature": "lookup",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "BRAIN_LEARNING",
-      "lane": "BRAIN_LEARNING",
-      "workflow": "brain-learning-lab.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": null,
-      "decision": "no safe deterministic repair lane remains; learn a new bounded strategy",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:network_zero_result|depth:chain",
-      "repairScope": "learning",
-      "providers": [
-        "rarefilmm",
-        "reanime-to",
-        "vidlink"
-      ],
-      "providerCount": 3,
-      "capabilityStrategy": "html_scraper",
-      "runtimeFamilySignature": "html_scraper",
-      "causalIssueSignature": "network_zero_result",
-      "evidenceDepthSignature": "chain",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "BRAIN_LEARNING",
-      "lane": "BRAIN_LEARNING",
-      "workflow": "brain-learning-lab.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": null,
-      "decision": "no safe deterministic repair lane remains; learn a new bounded strategy",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:timeout|depth:chain",
-      "repairScope": "learning",
-      "providers": [
-        "anidb"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "html_scraper",
-      "runtimeFamilySignature": "html_scraper",
-      "causalIssueSignature": "timeout",
-      "evidenceDepthSignature": "chain",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "BRAIN_LEARNING",
-      "lane": "BRAIN_LEARNING",
-      "workflow": "brain-learning-lab.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": null,
-      "decision": "no safe deterministic repair lane remains; learn a new bounded strategy",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:timeout|depth:none",
-      "repairScope": "learning",
-      "providers": [
-        "rivestream-ru"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "html_scraper",
-      "runtimeFamilySignature": "html_scraper",
-      "causalIssueSignature": "timeout",
-      "evidenceDepthSignature": "none",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "BRAIN_LEARNING",
-      "lane": "BRAIN_LEARNING",
-      "workflow": "brain-learning-lab.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": null,
-      "decision": "no safe deterministic repair lane remains; learn a new bounded strategy",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
-      "groupId": "learning|html_scraper|runtime:html_scraper|issue:waf_challenge|depth:chain",
-      "repairScope": "learning",
-      "providers": [
-        "stigstream"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "html_scraper",
-      "runtimeFamilySignature": "html_scraper",
-      "causalIssueSignature": "waf_challenge",
-      "evidenceDepthSignature": "chain",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "BRAIN_LEARNING",
-      "lane": "BRAIN_LEARNING",
-      "workflow": "brain-learning-lab.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": null,
-      "decision": "no safe deterministic repair lane remains; learn a new bounded strategy",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain",
-      "repairScope": "learning",
-      "providers": [
-        "latestmovies"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "network_zero_result",
-      "evidenceDepthSignature": "chain",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "BRAIN_LEARNING",
-      "lane": "BRAIN_LEARNING",
-      "workflow": "brain-learning-lab.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": null,
-      "decision": "no safe deterministic repair lane remains; learn a new bounded strategy",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
       "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
       "repairScope": "learning",
       "providers": [
-        "fawesome",
-        "kidraz",
         "neobam",
-        "pstream",
         "youtitou",
         "zone-telechargement"
       ],
-      "providerCount": 6,
+      "providerCount": 3,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "mixed_embed_resolver",
       "causalIssueSignature": "network_zero_result",
-      "evidenceDepthSignature": "lookup",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "BRAIN_LEARNING",
-      "lane": "BRAIN_LEARNING",
-      "workflow": "brain-learning-lab.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": null,
-      "decision": "no safe deterministic repair lane remains; learn a new bounded strategy",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:provider_zero_before_provider_network|depth:lookup",
-      "repairScope": "learning",
-      "providers": [
-        "frenchstream"
-      ],
-      "providerCount": 1,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "provider_zero_before_provider_network",
       "evidenceDepthSignature": "lookup",
       "transportSignature": "not-applicable",
       "selectionAuthorities": [
@@ -764,10 +396,9 @@
       "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain",
       "repairScope": "learning",
       "providers": [
-        "vuflix",
         "zone-streaming"
       ],
-      "providerCount": 2,
+      "providerCount": 1,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "mixed_embed_resolver",
       "causalIssueSignature": "timeout",
@@ -792,7 +423,37 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:lookup",
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:none",
+      "repairScope": "learning",
+      "providers": [
+        "watch-cartoon-online"
+      ],
+      "providerCount": 1,
+      "capabilityStrategy": "mixed_embed_resolver",
+      "runtimeFamilySignature": "mixed_embed_resolver",
+      "causalIssueSignature": "timeout",
+      "evidenceDepthSignature": "none",
+      "transportSignature": "not-applicable",
+      "selectionAuthorities": [
+        "provider-census-status.json:brainCheckRequired"
+      ],
+      "dynamicVariantProviders": [],
+      "authorityQualified": false,
+      "fastExhaustedLearningDebt": false,
+      "blockerClass": "",
+      "blockerHandler": "",
+      "owner": "BRAIN_LEARNING",
+      "lane": "BRAIN_LEARNING",
+      "workflow": "brain-learning-lab.yml",
+      "dispatchAllowed": true,
+      "mutatesProduction": false,
+      "fallbackLane": null,
+      "decision": "no safe deterministic repair lane remains; learn a new bounded strategy",
+      "queueConsistent": true,
+      "queueMismatchProviders": []
+    },
+    {
+      "groupId": "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain",
       "repairScope": "learning",
       "providers": [
         "film-a-revoir"
@@ -801,7 +462,7 @@
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "mixed_embed_resolver",
       "causalIssueSignature": "waf_challenge",
-      "evidenceDepthSignature": "lookup",
+      "evidenceDepthSignature": "chain",
       "transportSignature": "not-applicable",
       "selectionAuthorities": [
         "provider-census-status.json:brainCheckRequired"
@@ -855,79 +516,12 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "protocol-session-adapter|mixed_embed_resolver|blocker:site-antibot-protocol",
-      "repairScope": "protocol-session-adapter",
-      "providers": [
-        "moviebite",
-        "movish"
-      ],
-      "providerCount": 2,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "not-applicable",
-      "causalIssueSignature": "not-applicable",
-      "evidenceDepthSignature": "not-applicable",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": false,
-      "blockerClass": "site-antibot-protocol",
-      "blockerHandler": "protocol-session-adapter",
-      "owner": "BRAIN_LEARNING",
-      "lane": "BRAIN_LEARNING",
-      "workflow": "brain-learning-lab.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": null,
-      "strategyBlueprint": "site_antibot_protocol_adapter_v1",
-      "decision": "Site anti-bot protocol blocker routed to protocol-session-adapter: reproduce the bounded site anti-bot bootstrap/proof in the provider runtime before extracting media; keep identity, playback and publication gates unchanged",
-      "applicationValidated": false,
-      "applicationBlocker": "blocker handling does not waive identity, media or publication proof gates",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
-      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_http_error|depth:chain#fast-exhausted-learning",
+      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain#fast-exhausted-learning",
       "repairScope": "terminal-extraction",
       "providers": [
         "moiflix"
       ],
       "providerCount": 1,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "network_http_error",
-      "evidenceDepthSignature": "chain",
-      "transportSignature": "not-applicable",
-      "selectionAuthorities": [
-        "provider-census-status.json:brainCheckRequired"
-      ],
-      "dynamicVariantProviders": [],
-      "authorityQualified": false,
-      "fastExhaustedLearningDebt": true,
-      "blockerClass": "",
-      "blockerHandler": "",
-      "owner": "BRAIN_LEARNING",
-      "lane": "BRAIN_LEARNING",
-      "workflow": "brain-learning-lab.yml",
-      "dispatchAllowed": true,
-      "mutatesProduction": false,
-      "fallbackLane": null,
-      "decision": "executed zero-gain Fast exhausted; a new causal Learning strategy or fresh source media proof is required before automatic Fast redispatch",
-      "applicationBlocker": "no unchanged Fast rerun or provider mutation; persistent negative methods remain binding",
-      "queueConsistent": true,
-      "queueMismatchProviders": []
-    },
-    {
-      "groupId": "terminal-extraction|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain#fast-exhausted-learning",
-      "repairScope": "terminal-extraction",
-      "providers": [
-        "67movies",
-        "primewire",
-        "shuttletv"
-      ],
-      "providerCount": 3,
       "capabilityStrategy": "mixed_embed_resolver",
       "runtimeFamilySignature": "mixed_embed_resolver",
       "causalIssueSignature": "waf_challenge",
@@ -985,22 +579,56 @@
       "queueMismatchProviders": []
     },
     {
-      "groupId": "variant-coverage|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup",
+      "groupId": "variant-coverage|html_scraper|runtime:html_scraper|issue:none|depth:chain",
       "repairScope": "variant-coverage",
       "providers": [
-        "movix-fr"
+        "fsharetv",
+        "papadustream"
       ],
-      "providerCount": 1,
-      "capabilityStrategy": "mixed_embed_resolver",
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "network_zero_result",
-      "evidenceDepthSignature": "lookup",
+      "providerCount": 2,
+      "capabilityStrategy": "html_scraper",
+      "runtimeFamilySignature": "html_scraper",
+      "causalIssueSignature": "none",
+      "evidenceDepthSignature": "chain",
       "transportSignature": "not-applicable",
       "selectionAuthorities": [
         "provider-census-sharded-latest.json:dynamic-variant-debt"
       ],
       "dynamicVariantProviders": [
-        "movix-fr"
+        "fsharetv",
+        "papadustream"
+      ],
+      "authorityQualified": false,
+      "fastExhaustedLearningDebt": false,
+      "blockerClass": "",
+      "blockerHandler": "",
+      "owner": "BRAIN_LEARNING",
+      "lane": "BRAIN_LEARNING",
+      "workflow": "brain-learning-lab.yml",
+      "dispatchAllowed": true,
+      "mutatesProduction": false,
+      "fallbackLane": null,
+      "decision": "current playable health does not cancel execution-proven variant debt; learn a bounded completeness strategy and require ordinary materialization/playback/non-regression gates before publication",
+      "queueConsistent": true,
+      "queueMismatchProviders": []
+    },
+    {
+      "groupId": "variant-coverage|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:none|depth:chain",
+      "repairScope": "variant-coverage",
+      "providers": [
+        "neonflix"
+      ],
+      "providerCount": 1,
+      "capabilityStrategy": "mixed_embed_resolver",
+      "runtimeFamilySignature": "mixed_embed_resolver",
+      "causalIssueSignature": "none",
+      "evidenceDepthSignature": "chain",
+      "transportSignature": "not-applicable",
+      "selectionAuthorities": [
+        "provider-census-sharded-latest.json:dynamic-variant-debt"
+      ],
+      "dynamicVariantProviders": [
+        "neonflix"
       ],
       "authorityQualified": false,
       "fastExhaustedLearningDebt": false,
