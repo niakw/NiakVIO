@@ -72,7 +72,9 @@ def build(root: Path) -> dict[str, Any]:
     if not isinstance(disabled_state, dict):
         disabled_state = {}
     archived = lifecycle.get("archived") if isinstance(lifecycle, dict) else {}
-    archived_ids = {cid(k) for k in archived} if isinstance(archived, dict) else set()
+    if not isinstance(archived, dict):
+        archived = {}
+    archived_ids = {cid(k) for k in archived}
 
     global_rows = manifest_rows(root, "manifest.json", "global")
     france_rows = manifest_rows(root, "vf/manifest.json", "france")
@@ -80,6 +82,14 @@ def build(root: Path) -> dict[str, Any]:
     census_rows = {
         cid(row.get("provider")): row
         for row in (census.get("providers") or [])
+        if isinstance(row, dict) and cid(row.get("provider"))
+    }
+    existing_queue = load(root / "automation/provider-disabled-recovery-queue.json", {})
+    if not isinstance(existing_queue, dict):
+        existing_queue = {}
+    existing_rows = {
+        cid(row.get("provider")): row
+        for row in (existing_queue.get("providers") or [])
         if isinstance(row, dict) and cid(row.get("provider"))
     }
 
@@ -124,7 +134,7 @@ def build(root: Path) -> dict[str, Any]:
             "disabledAt": state.get("disabledAt"),
             "purgeAfter": state.get("purgeAfter"),
             "scopes": sorted({str(row.get("_scope")) for row in rows}),
-            "asset": asset_path,
+            "asset": asset_path if isinstance(asset_path, str) else str(asset_path),
             "assetSha256": asset_sha,
             "lastCensusStatus": current.get("status"),
             "lastDominantIssue": current.get("dominantIssue"),
@@ -134,6 +144,61 @@ def build(root: Path) -> dict[str, Any]:
             "publicationAllowed": False,
         })
 
+    # Archived providers keep retained exact bytes under provider-disabled/ as
+    # recovery debt even after they leave active manifests. Preserve only prior
+    # queue rows whose archived reason is still auto-off eligible and whose
+    # exact asset hash still matches: lifecycle rebuilds must not silently
+    # erase that debt.
+    for raw_provider, state in sorted(archived.items()):
+        provider = cid(raw_provider)
+        if not provider or not isinstance(state, dict):
+            continue
+        reason = str(state.get("reason") or "").strip()
+        if not reason.startswith(ELIGIBLE_PREFIXES):
+            continue
+        existing = existing_rows.get(provider)
+        if not isinstance(existing, dict):
+            continue
+        if (
+            existing.get("brainLabEligible") is not True
+            or existing.get("productionExecutionAllowed") is not False
+            or existing.get("publicationAllowed") is not False
+        ):
+            continue
+        relative = str(existing.get("asset") or "").strip().replace("\\", "/")
+        if not relative.startswith("provider-disabled/"):
+            continue
+        asset_path = (root / relative).resolve()
+        disabled_root = (root / "provider-disabled").resolve()
+        if asset_path.parent != disabled_root or not asset_path.is_file():
+            continue
+        asset_sha = sha256(asset_path)
+        if asset_sha != str(existing.get("assetSha256") or "").casefold():
+            continue
+        current = census_rows.get(provider) or {}
+        family = (
+            "current-architecture-regression"
+            if reason.startswith("auto_off_current_architecture_regression")
+            else "current-architecture-nonfunctional"
+        )
+        providers.append({
+            "provider": provider,
+            "family": family,
+            "disabledReason": reason,
+            "disabledAt": state.get("disabledAt") or existing.get("disabledAt"),
+            "purgeAfter": state.get("purgeAfter") or existing.get("purgeAfter"),
+            "scopes": sorted({str(scope) for scope in existing.get("scopes") or [] if str(scope)}),
+            "asset": relative,
+            "assetSha256": asset_sha,
+            "lastCensusStatus": current.get("status") if current else existing.get("lastCensusStatus"),
+            "lastDominantIssue": current.get("dominantIssue") if current else existing.get("lastDominantIssue"),
+            "lastLaneVerdicts": current.get("latestLaneVerdicts") if current else existing.get("lastLaneVerdicts"),
+            "brainLabEligible": True,
+            "productionExecutionAllowed": False,
+            "publicationAllowed": False,
+        })
+
+    providers.sort(key=lambda row: str(row.get("provider") or ""))
     return {
         "schemaVersion": 1,
         "authority": "brain-disabled-recovery-lab-v1",

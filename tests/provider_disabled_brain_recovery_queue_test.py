@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import hashlib
 import importlib.util
 import json
 import tempfile
@@ -67,5 +68,69 @@ with tempfile.TemporaryDirectory(prefix="niakvio-disabled-recovery-") as td:
     assert all(row["productionExecutionAllowed"] is False for row in rows.values())
     assert all(row["publicationAllowed"] is False for row in rows.values())
     assert len(rows["regressed"]["assetSha256"]) == 64
+
+    # Archived auto-off providers keep retained zero-stream debt across
+    # lifecycle rebuilds; manual archived providers stay excluded.
+    archived_asset = root / "provider-disabled" / "archived--nuvio--demo.js"
+    archived_asset.write_text("// archived\n", encoding="utf-8")
+    archived_sha = hashlib.sha256(archived_asset.read_bytes()).hexdigest()
+    manual_asset = root / "provider-disabled" / "archived-manual--nuvio--demo.js"
+    manual_asset.write_text("// manual\n", encoding="utf-8")
+    write("automation/provider-disabled-lifecycle.json", {
+        "updatedAt": "2026-11-14",
+        "disabled": {},
+        "archived": {
+            "archived": {
+                "state": "archived-provider-old",
+                "reason": "auto_off_current_architecture_regression",
+            },
+            "archived-manual": {
+                "state": "archived-provider-old",
+                "reason": "manual_off_no_current_authority",
+            },
+        },
+    })
+    write("automation/provider-disabled-recovery-queue.json", {
+        "proofAuthority": False,
+        "executionAuthority": False,
+        "publicationAuthority": False,
+        "providers": [
+            {
+                "provider": "archived",
+                "family": "current-architecture-regression",
+                "disabledReason": "auto_off_current_architecture_regression",
+                "disabledAt": "2026-10-01",
+                "purgeAfter": "2026-10-08",
+                "scopes": ["france", "global"],
+                "asset": "provider-disabled/archived--nuvio--demo.js",
+                "assetSha256": archived_sha,
+                "lastCensusStatus": "DISABLED",
+                "lastDominantIssue": "provider_network_zero_result",
+                "lastLaneVerdicts": ["anime=timeout"],
+                "brainLabEligible": True,
+                "productionExecutionAllowed": False,
+                "publicationAllowed": False,
+            },
+            {
+                "provider": "archived-manual",
+                "family": "current-architecture-nonfunctional",
+                "disabledReason": "manual_off_no_current_authority",
+                "scopes": ["global"],
+                "asset": "provider-disabled/archived-manual--nuvio--demo.js",
+                "assetSha256": hashlib.sha256(manual_asset.read_bytes()).hexdigest(),
+                "brainLabEligible": True,
+                "productionExecutionAllowed": False,
+                "publicationAllowed": False,
+            },
+        ],
+    })
+    archived_payload = mod.build(root)
+    archived_rows = {row["provider"]: row for row in archived_payload["providers"]}
+    assert set(archived_rows) == {"archived"}, archived_rows
+    assert archived_rows["archived"]["disabledAt"] == "2026-10-01"
+    assert archived_rows["archived"]["purgeAfter"] == "2026-10-08"
+    assert archived_rows["archived"]["scopes"] == ["france", "global"]
+    assert archived_rows["archived"]["lastCensusStatus"] == "DISABLED"
+    assert archived_payload["eligibleCount"] == 1
 
 print("Disabled provider Brain recovery queue contract passed")
