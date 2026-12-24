@@ -2,16 +2,15 @@
   "schemaVersion": 1,
   "sourceRunId": "51568013583",
   "sourceTriggerSha": "c45b8691111caebe06c5f055d519196c2c1f9d88",
-  "unresolvedProviderCount": 33,
+  "unresolvedProviderCount": 32,
   "identityProofProviderCount": 0,
   "identityProofLaneCount": 0,
   "identityProofFamilyCount": 0,
   "sourcePinnedDecodedMediaProviderCount": 0,
   "sourcePinnedDecodedMediaWitnesses": [],
   "identityProofFamilies": [],
-  "dynamicVariantProviderCount": 7,
+  "dynamicVariantProviderCount": 6,
   "dynamicVariantProviders": [
-    "emnexmovies",
     "fsharetv",
     "meowtv",
     "moviebox",
@@ -22,35 +21,105 @@
   "lifecycleSuppressedDynamicProviders": [],
   "dynamicVariantCurrentObservedProviders": [
     "1jour1film0626",
+    "4khdhub",
+    "67movies",
+    "allwish",
+    "anidb",
     "aniflix-uno",
+    "anikototv",
+    "anime-sama",
+    "anime-ultime",
     "animejlprovider",
+    "animekai",
     "animeonsen",
+    "animesalt",
+    "animesama-co",
+    "animesultra",
+    "animevostfr",
+    "anisama",
     "arrowtv",
+    "boredflix",
+    "castle",
+    "chillflix",
     "cinegram",
+    "cinemabz",
     "cinetimes",
+    "coflix",
+    "corsflix",
+    "documentary-area",
     "dulourd",
     "emnexmovies",
+    "fawesome",
     "fexini",
     "film-a-revoir",
+    "flemmix",
     "flixer",
+    "flixhq",
     "franime",
+    "frembed",
     "french-anime",
     "french-manga",
+    "frenchstream",
+    "fsharetv",
+    "fullanime",
     "hexa",
+    "hianime",
+    "hindmoviez",
     "ihavenotv",
+    "kehflix",
+    "kidraz",
+    "kurage",
+    "latestmovies",
+    "meowtv",
     "moiflix",
+    "moviebite",
+    "moviebox",
+    "movieshunt",
+    "moviesmod",
+    "movish",
+    "movix-fr",
+    "mugiwarastream",
+    "nakios",
+    "neko-sama",
     "neobam",
+    "neonflix",
+    "overlook",
+    "papadustream",
+    "persianstremio",
+    "playimdb",
+    "primewire",
+    "pstream",
+    "purstream",
+    "rarefilmm",
     "reanime-to",
+    "rivestream-app",
+    "rivestream-ru",
+    "showbox",
+    "shuttletv",
+    "skstream",
+    "stigstream",
+    "uhdmovies",
     "videasy",
+    "vidfast",
+    "vidlink",
+    "vidlove",
+    "vidrock",
+    "voiranime",
+    "voiranime-homes",
+    "voiranime-rip",
     "voirserie",
+    "vostfree",
+    "vuflix",
     "watch-cartoon-online",
     "watchott",
     "waveanime",
+    "webflix",
+    "wookafr",
     "youtitou",
     "zone-streaming",
     "zone-telechargement"
   ],
-  "dynamicVariantFallbackUsed": true,
+  "dynamicVariantFallbackUsed": false,
   "groupCount": 18,
   "executionModel": {
     "default": "family/signature batch",
@@ -75,6 +144,7 @@
         "none"
       ],
       "dominantIssues": [
+        "provider_zero_before_provider_network",
         "timeout",
         "waf_challenge"
       ],
@@ -290,54 +360,6 @@
       "dynamicVariantProviders": [
         "fsharetv",
         "papadustream"
-      ],
-      "sourcePinnedDecoderWitnesses": {},
-      "executionPolicy": "batch-first",
-      "providerLocalFallback": "only-after-shared-profile-failure"
-    },
-    {
-      "groupId": "variant-coverage|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:none|depth:chain",
-      "repairScope": "variant-coverage",
-      "runtimeFamilies": [
-        "mixed_embed_resolver"
-      ],
-      "runtimeFamilySignature": "mixed_embed_resolver",
-      "causalIssueSignature": "none",
-      "evidenceDepthSignature": "chain",
-      "capabilityStrategy": "mixed_embed_resolver",
-      "evidenceDepths": [
-        "chain"
-      ],
-      "dominantIssues": [
-        "none"
-      ],
-      "harnessTransportClasses": [],
-      "transportSignature": "not-applicable",
-      "blockerClass": "",
-      "blockerHandler": "",
-      "providerCount": 2,
-      "providers": [
-        "emnexmovies",
-        "neonflix"
-      ],
-      "freshMediaProtection": {
-        "emnexmovies": {
-          "protectedLanes": [
-            "anime",
-            "movie",
-            "tv"
-          ],
-          "missingLanes": [],
-          "identityPendingLanes": []
-        }
-      },
-      "action": "current execution proves playable output but fewer variants than the provider announced; keep publication authority unchanged and send completeness repair to Brain Learning",
-      "selectionAuthorities": [
-        "provider-census-sharded-latest.json:dynamic-variant-debt"
-      ],
-      "dynamicVariantProviders": [
-        "emnexmovies",
-        "neonflix"
       ],
       "sourcePinnedDecoderWitnesses": {},
       "executionPolicy": "batch-first",
@@ -686,6 +708,42 @@
       ],
       "dynamicVariantProviders": [
         "meowtv"
+      ],
+      "sourcePinnedDecoderWitnesses": {},
+      "executionPolicy": "batch-first",
+      "providerLocalFallback": "only-after-shared-profile-failure"
+    },
+    {
+      "groupId": "variant-coverage|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:none|depth:chain",
+      "repairScope": "variant-coverage",
+      "runtimeFamilies": [
+        "mixed_embed_resolver"
+      ],
+      "runtimeFamilySignature": "mixed_embed_resolver",
+      "causalIssueSignature": "none",
+      "evidenceDepthSignature": "chain",
+      "capabilityStrategy": "mixed_embed_resolver",
+      "evidenceDepths": [
+        "chain"
+      ],
+      "dominantIssues": [
+        "none"
+      ],
+      "harnessTransportClasses": [],
+      "transportSignature": "not-applicable",
+      "blockerClass": "",
+      "blockerHandler": "",
+      "providerCount": 1,
+      "providers": [
+        "neonflix"
+      ],
+      "freshMediaProtection": {},
+      "action": "current execution proves playable output but fewer variants than the provider announced; keep publication authority unchanged and send completeness repair to Brain Learning",
+      "selectionAuthorities": [
+        "provider-census-sharded-latest.json:dynamic-variant-debt"
+      ],
+      "dynamicVariantProviders": [
+        "neonflix"
       ],
       "sourcePinnedDecoderWitnesses": {},
       "executionPolicy": "batch-first",
