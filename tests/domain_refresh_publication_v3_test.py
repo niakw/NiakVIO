@@ -71,5 +71,5 @@ assert 'source = parts[-2] if len(parts) >= 3 else "nuvio"' not in source
 assert 'return f"{_safe_fragment(provider_id.casefold())}-{digest[:16]}.js"' in source
 assert "allmat.provider_model(provider_id, patch, capability, static_row)" in source
 assert "replace_provider_fix(" in source
-assert "domain refresh changed bytes outside CONFIG Lego" in source
+assert "domain refresh changed bytes beyond CONFIG + authorized provider host projection" in source
 print("domain refresh publication v3 contract passed: full CONFIG + filename-stage preservation + generic A->B derivatives")

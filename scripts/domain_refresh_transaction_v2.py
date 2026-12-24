@@ -623,12 +623,14 @@ def _safe_fragment(value: object) -> str:
 
 
 def source_qualified_provider_name(provider_id: str, old_path: Path, digest: str) -> str:
-    """Retain the publisher/source namespace while rotating content hash."""
+    """Preserve the accepted generation's filename stage while rotating its hash."""
     parts = old_path.stem.split("--")
-    source = parts[-2] if len(parts) >= 3 else "nuvio"
-    if source.endswith("-audit-quarantine"):
-        source = source[: -len("-audit-quarantine")] or "nuvio"
-    return f"{_safe_fragment(provider_id.casefold())}--{_safe_fragment(source)}--{digest[:16]}.js"
+    if len(parts) >= 3:
+        source = parts[-2]
+        if source.endswith("-audit-quarantine"):
+            source = source[: -len("-audit-quarantine")] or "nuvio"
+        return f"{_safe_fragment(provider_id.casefold())}--{_safe_fragment(source)}--{digest[:16]}.js"
+    return f"{_safe_fragment(provider_id.casefold())}-{digest[:16]}.js"
 
 
 def _normalized_domain_projection(data: dict[str, Any]) -> dict[str, Any]:

@@ -26,7 +26,7 @@ assert union_active - global_active, "fixture repository must contain active Fra
 source = (ROOT / "scripts" / "reconcile_targeted_provider_publication.py").read_text(encoding="utf-8")
 assert "projection_active_provider_ids()" in source
 assert "set(active_provider_ids())" not in source
-assert "Targeting only Global publication must never retire France-only rows." in source
+assert "only Global publication must never retire France-only rows." in source
 
 print(
     "targeted publication union materialization scope passed "

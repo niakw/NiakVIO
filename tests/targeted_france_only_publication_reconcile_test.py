@@ -100,9 +100,11 @@ with tempfile.TemporaryDirectory(prefix="niakvio-fr-publish-") as tmp_name:
 
     catalog = json.loads((root / "provider_catalog.json").read_text(encoding="utf-8"))
     scraper = catalog["providers"][0]["scraper"]
-    assert scraper["filename"].startswith("providers/fronly--")
-    assert scraper["filename"].endswith(".js")
-    assert (root / scraper["filename"]).is_file()
+    published = root / scraper["filename"]
+    assert published.is_file()
+    assert scraper["filename"] == (
+        "providers/fronly-" + hashlib.sha256(published.read_bytes()).hexdigest()[:16] + ".js"
+    ), scraper["filename"]
 
     material = json.loads((root / "provider-v3-materialization.json").read_text(encoding="utf-8"))
     row = material["providers"][0]

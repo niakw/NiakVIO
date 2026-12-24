@@ -65,7 +65,7 @@ def validate(text: str | None = None) -> None:
         "if len(parts) >= 3:",
         'return f"{_safe_fragment(provider_id.casefold())}--{_safe_fragment(source)}--{digest[:16]}.js"',
         'return f"{_safe_fragment(provider_id.casefold())}-{digest[:16]}.js"',
-        "domain refresh changed bytes outside CONFIG Lego",
+        "domain refresh changed bytes beyond CONFIG + authorized provider host projection",
         "allmat.provider_model(provider_id, patch, capability, static_row)",
         "replace_provider_fix(",
     ):
