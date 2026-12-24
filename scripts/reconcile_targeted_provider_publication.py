@@ -218,7 +218,17 @@ def reconcile(
         if not isinstance(data, dict):
             raise RuntimeError(f"{provider_id}: CONFIG data is not an object")
 
-        old_rel = str(material_row.get("file") or current_rel).strip() or current_rel
+        # materialize_provider_v3_one rewrites manifest and materialization rows
+        # to the workspace grammar before this reconciliation. Keep the accepted
+        # publication stage from provenance so targeted publication does not
+        # demote a source-qualified provider to an unqualified filename.
+        provenance_row = provenance_rows.get(provider_id) if isinstance(provenance_rows, dict) else None
+        accepted_rel = (
+            str(provenance_row.get("published_filename") or "").strip()
+            if isinstance(provenance_row, dict)
+            else ""
+        )
+        old_rel = accepted_rel or str(material_row.get("file") or current_rel).strip() or current_rel
         old_path = root / old_rel
         new_rel = f"providers/{source_qualified_provider_name(provider_id, old_path, digest)}"
         new_path = root / new_rel
@@ -240,7 +250,6 @@ def reconcile(
             sync_global_catalog_scraper(provider_id, manifest_row, catalog_record)
 
         if isinstance(provenance_rows, dict):
-            provenance_row = provenance_rows.get(provider_id)
             if not isinstance(provenance_row, dict):
                 raise RuntimeError(f"{provider_id}: provenance row missing")
             provenance_row["published_filename"] = new_rel
