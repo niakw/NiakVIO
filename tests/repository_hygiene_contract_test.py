@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -363,30 +364,25 @@ assert "path.parent.mkdir(parents=True, exist_ok=True)" in live_safety
 
 # Public repository privacy contract: private ChatGPT identifiers, conversation
 # URLs, local-user paths and credential-shaped literals must never be committed.
+# git grep scans tracked text files directly (compressed index/worktree fast
+# paths) instead of decoding six gigabytes of operational JSON in Python.
 PRIVACY_PATTERNS = {
-    "chatgpt-project-id": re.compile(r"g-p-[0-9a-f]{24,}", re.I),
-    "chatgpt-conversation-url": re.compile(r"https?://chatgpt\.com/[^\s\"']*/c/[0-9a-f-]{20,}", re.I),
-    "github-token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{30,})\b"),
-    "tailscale-auth-key": re.compile(r"\btskey-[A-Za-z0-9_-]{20,}\b"),
-    "openai-api-key": re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
-    "mac-local-user-path": re.compile(r"/Users/[A-Za-z0-9._-]+/"),
+    "chatgpt-project-id": r"(?i:g-p-[0-9a-f]{24,})",
+    "chatgpt-conversation-url": r"(?i:https?://chatgpt\.com/[^\s\"']*/c/[0-9a-f-]{20,})",
+    "github-token": r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{30,})\b",
+    "tailscale-auth-key": r"\btskey-[A-Za-z0-9_-]{20,}\b",
+    "openai-api-key": r"\bsk-[A-Za-z0-9_-]{20,}\b",
+    "mac-local-user-path": r"/Users/[A-Za-z0-9._-]+/",
 }
-privacy_hits = []
-text_suffixes = {
-    "", ".cjs", ".css", ".html", ".js", ".json", ".md", ".mjs", ".py", ".sh",
-    ".txt", ".yaml", ".yml",
-}
-for path in ROOT.rglob("*"):
-    if not path.is_file() or path.suffix.lower() not in text_suffixes:
-        continue
-    rel = path.relative_to(ROOT).as_posix()
-    if rel.startswith(".git/"):
-        continue
-    try:
-        source = path.read_text(encoding="utf-8")
-    except (UnicodeDecodeError, OSError):
-        continue
-    for label, pattern in PRIVACY_PATTERNS.items():
-        if pattern.search(source):
-            privacy_hits.append((label, rel))
+privacy_command = ["git", "grep", "-I", "-n", "-P"]
+for pattern in PRIVACY_PATTERNS.values():
+    privacy_command.extend(["-e", pattern])
+privacy_scan = subprocess.run(
+    privacy_command,
+    cwd=ROOT,
+    capture_output=True,
+    text=True,
+)
+assert privacy_scan.returncode in {0, 1}, privacy_scan.stderr
+privacy_hits = privacy_scan.stdout.splitlines()
 assert not privacy_hits, f"privacy-sensitive literal committed: {privacy_hits[:20]}"
