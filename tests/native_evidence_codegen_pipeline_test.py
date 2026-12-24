@@ -38,10 +38,20 @@ manifest = ROOT / "manifest.json"
 providers = corpus.manifest_providers()
 assert len(providers) == visible_provider_count(), len(providers)
 selected = []
+seen_selected: set[str] = set()
 for wanted in ("movieshunt", "purstream", "anime-sama"):
     row = next((p for p in providers if str(p["id"]).casefold() == wanted), None)
-    if row is not None:
+    if row is not None and wanted not in seen_selected:
         selected.append({**row, "asset": f"p{len(selected):03d}.js"})
+        seen_selected.add(wanted)
+for row in providers:
+    if len(selected) >= 2:
+        break
+    key = str(row["id"]).casefold()
+    if key in seen_selected:
+        continue
+    selected.append({**row, "asset": f"p{len(selected):03d}.js"})
+    seen_selected.add(key)
 assert len(selected) >= 2
 
 with tempfile.TemporaryDirectory() as tmp_raw:
