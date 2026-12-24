@@ -140,7 +140,10 @@ for provider, row in rows.items():
     result = classify(provider)
     assert result["action"] == "KEEP_DISABLED", (provider, result)
     assert result["repairEligible"] is False, (provider, result)
-for provider in sorted(pending):
+# Historical provenance rows may still carry a pending activation mode long
+# after they left the catalogue. Only catalogue-visible pending identities
+# constrain the current projection.
+for provider in sorted(pending & set(rows)):
     projection = rows.get(provider) or vf_rows.get(provider)
     assert projection is not None and projection.get("enabled") is False, provider
     if provider in rows:
@@ -170,13 +173,19 @@ for proof in census.get("providers") or []:
 # Explicit-current authority remains useful for Repair while active, but current
 # runtime evidence wins the production activation decision. Do not special-case
 # an identity merely because its address authority is strong.
-animesultra = classify("animesultra")
-if rows["animesultra"].get("enabled") is False or "animesultra" in withdrawn_current:
-    assert animesultra["action"] == "KEEP_DISABLED", animesultra
-    assert animesultra["repairEligible"] is False, animesultra
+if "animesultra" in rows:
+    animesultra = classify("animesultra")
+    if rows["animesultra"].get("enabled") is False or "animesultra" in withdrawn_current:
+        assert animesultra["action"] == "KEEP_DISABLED", animesultra
+        assert animesultra["repairEligible"] is False, animesultra
+    else:
+        assert animesultra["action"] == "KEEP_DIRECT", animesultra
+        assert animesultra["failureCount"] == 0, animesultra
 else:
-    assert animesultra["action"] == "KEEP_DIRECT", animesultra
-    assert animesultra["failureCount"] == 0, animesultra
+    animesultra_record = archived.get("animesultra")
+    assert isinstance(animesultra_record, dict), animesultra_record
+    assert animesultra_record.get("state") == "archived-provider-old", animesultra_record
+    assert animesultra_record.get("reason") == "auto_off_current_architecture_nonfunctional", animesultra_record
 
 # Search is still available for the historical catalogue, but never as current
 # authority by itself. ShowBox has now been explicitly marked non-activable after
