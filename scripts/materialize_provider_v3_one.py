@@ -820,6 +820,7 @@ def materialize_one(
     )
     entry_authority = "global-manifest"
     catalog_record: dict[str, object] | None = None
+    catalog_authority_row: dict[str, object] | None = None
     if not isinstance(entry, dict):
         providers = catalog.get("providers") if isinstance(catalog, dict) else None
         if isinstance(providers, list):
@@ -837,7 +838,11 @@ def materialize_one(
                     raise ValueError(
                         f"{provider_id}: non-global catalog row lacks strict France-only projection authority"
                     )
-                entry = scraper
+                # Materialization mutates supportedTypes into the Nuvio transport
+                # surface. Keep that mutation off the canonical semantic catalogue;
+                # only filename/version are written back to the authority row.
+                entry = dict(scraper)
+                catalog_authority_row = scraper
                 catalog_record = record
                 entry_authority = "france-only-catalog"
                 break
@@ -1037,8 +1042,10 @@ def materialize_one(
     if entry_authority == "global-manifest":
         allmat.write_json(allmat.DEFAULT_SOURCE_MANIFEST, manifest)
     else:
-        if not isinstance(catalog_record, dict) or catalog_record.get("scraper") is not entry:
+        if not isinstance(catalog_record, dict) or catalog_record.get("scraper") is not catalog_authority_row:
             raise AssertionError(f"{provider_id}: France-only catalog authority detached during materialization")
+        catalog_authority_row["filename"] = relative
+        catalog_authority_row["version"] = allmat.base_version(catalog_authority_row.get("version"))
         allmat.write_json(PROVIDER_CATALOG, catalog)
     from sync_manifest_projection_rows import sync as sync_manifest_projections
     sync_manifest_projections(check=False)
