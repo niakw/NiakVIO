@@ -197,6 +197,8 @@ assert wf.count("- name: Build atomic provider publication") == 1
 assert wf.count("- name: Publish exact reconciled projection") == 1
 assert wf.count("- name: Finalize integrity and dispatch exact-head validation") == 1
 final_handoff=wf.split("- name: Finalize integrity and dispatch exact-head validation",1)[1]
+assert "FIELD_PROVIDER_PROJECTION_POST_PUBLISH_SAFE_MERGE" in final_handoff
+assert "projection-post-publish-drift.paths" in final_handoff
 assert 'gh workflow run release-finalize.yml --repo "$GITHUB_REPOSITORY" --ref main' in final_handoff
 assert '-f expected_sha="$FINAL_SHA" -F post_census=true' in final_handoff
 assert final_handoff.index('gh workflow run security-final-gate.yml') < final_handoff.index('gh workflow run release-finalize.yml')

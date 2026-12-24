@@ -20,6 +20,10 @@ safe=[
     "M\tautomation/provider-census-all-status-latest.json",
     "M\tautomation/provider-census-sharded-latest-summary.json",
     "M\tautomation/current-bytes-full-provider-census-latest-summary.json",
+    "M\tautomation/PROVIDER-HISTORY-MATRIX.md",
+    "M\tautomation/provider-history-matrix.json",
+    "M\tautomation/provider-repair-difficulty-latest.json",
+    "M\tdocs/PROVIDER_REPAIR_DIFFICULTY.md",
     "A\tautomation/current-bytes-full-provider-census-44221592944.json",
     "A\tautomation/current-bytes-full-provider-census-44221592944-summary.json",
     "A\tautomation/provider-repair-batch-plan-44221592944.json",
@@ -39,6 +43,7 @@ safe=[
     "M\tautomation/provider-onboarding-pending-status-latest.json",
 ]
 assert {"availability-history.json","availability-report.json"} <= gate.SAFE_FILES
+assert {"automation/PROVIDER-HISTORY-MATRIX.md", "automation/provider-history-matrix.json", "automation/provider-repair-difficulty-latest.json"} <= gate.SAFE_FILES
 assert gate.classify_drift(safe) == (True, [])
 assert gate.classify_drift(["automation/provider-census-status.json"]) == (True, [])
 for bad in (

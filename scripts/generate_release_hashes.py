@@ -44,18 +44,55 @@ IGNORED_FILES = {
     # regenerated on every routine refresh. The canonical deep health report,
     # manifests, provider bytes and provenance remain release-hashed.
     "refresh-health-report.json",
-    # WAF/census state is durable operational evidence, not immutable release
-    # input. These files are versioned in Git and consumed by Repair/Learning,
-    # but routine transport refreshes must not invalidate published checksums.
+    # WAF/census/matrix/Brain state is durable operational evidence, not
+    # immutable release input. These files are versioned in Git and consumed by
+    # Repair/Learning, but routine evidence refreshes must not invalidate
+    # published checksums or turn their bot commits into executable drift.
     "PROVIDER_CENSUS_STATUS.md",
     "automation/provider-census-status.json",
     "automation/provider-repair-batch-plan-latest.json",
     "automation/provider-waf-browser-session-latest.json",
+    "automation/PROVIDER-HISTORY-MATRIX.md",
+    "automation/provider-history-matrix.json",
+    "automation/current-bytes-full-provider-census-latest-summary.json",
+    "automation/provider-census-proof-history.json",
+    "automation/provider-authority-status.json",
+    "automation/provider-repair-difficulty-latest.json",
+    "automation/provider-repair-learn-handoff-v1.json",
+    "automation/provider-repair-batch-refined-latest.json",
+    "automation/provider-remat-qualified-candidates.json",
+    "automation/provider-retest-latest.json",
+    "automation/provider-retest-targets-latest.json",
+    "automation/provider-retest-brain-evidence-latest.json",
+    "automation/provider-retest-brain-evidence-history.json",
+    "automation/provider-fast-repair-summary.json",
+    "automation/provider-brain-repair-latest.json",
+    "automation/brain-repair-memory.json",
+    "automation/brain-repair-experience.json",
+    "automation/brain-llm-force-memory.json",
+    "automation/brain-positive-program-memory.json",
+    "automation/brain-android-tv-emulator-history.json",
+    "automation/provider-disabled-recovery-queue.json",
+    "automation/provider-learning-handoff.json",
+    "automation/provider-census-sharded-latest.json",
+    "automation/provider-census-sharded-latest-summary.json",
+    "automation/provider-census-all-status-latest.json",
+    "automation/provider-route-proof-lkg.json",
+    "automation/provider-targeted-regression-recovery-latest.json",
+    "automation/provider-onboarding-pending-census-latest.json",
+    "automation/provider-onboarding-pending-status-latest.json",
+    "automation/provider-execution-plan-latest.json",
+    "docs/PROVIDER_REPAIR_DIFFICULTY.md",
 }
 IGNORED_PREFIXES = (
     ".github/ci-status/",
     ".github/triggers/",
     ".github/workflows/tmp-",
+    "automation/current-bytes-full-provider-census-",
+    "automation/provider-census-sharded-",
+    "automation/provider-waf-browser-session-",
+    "automation/provider-repair-batch-plan-",
+    "automation/provider-onboarding-pending-",
 )
 CORE_FILES = [
     "package.json",

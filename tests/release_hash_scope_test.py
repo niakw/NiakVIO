@@ -19,11 +19,27 @@ for mutable_evidence in (
     "automation/provider-census-status.json",
     "automation/provider-repair-batch-plan-latest.json",
     "automation/provider-waf-browser-session-latest.json",
+    "automation/PROVIDER-HISTORY-MATRIX.md",
+    "automation/provider-history-matrix.json",
+    "automation/current-bytes-full-provider-census-latest-summary.json",
+    "automation/provider-census-proof-history.json",
+    "automation/provider-authority-status.json",
+    "automation/provider-repair-difficulty-latest.json",
+    "automation/provider-repair-learn-handoff-v1.json",
+    "docs/PROVIDER_REPAIR_DIFFICULTY.md",
 ):
     assert mutable_evidence in module.IGNORED_FILES
 assert ".github/ci-status/" in module.IGNORED_PREFIXES
 assert ".github/triggers/" in module.IGNORED_PREFIXES
 assert ".github/workflows/tmp-" in module.IGNORED_PREFIXES
+for evidence_prefix in (
+    "automation/current-bytes-full-provider-census-",
+    "automation/provider-census-sharded-",
+    "automation/provider-waf-browser-session-",
+    "automation/provider-repair-batch-plan-",
+    "automation/provider-onboarding-pending-",
+):
+    assert evidence_prefix in module.IGNORED_PREFIXES
 assert "automation/platform-runtime-contracts.json" in module.CORE_FILES
 assert "automation/nuvio-tv-runtime-contract.json" in module.CORE_FILES
 assert "automation/nuvio-client-upstreams.json" in module.CORE_FILES

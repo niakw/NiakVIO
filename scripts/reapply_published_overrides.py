@@ -731,7 +731,10 @@ PUBLICATION_CONTRACT_FILES = (
     "scripts/provider_byte_stability.py",
     "scripts/validate_provider_artifact.cjs",
     "package-lock.json",
-    "provider-version-floors.json",
+    # provider-version-floors.json is post-publication downgrade guard metadata,
+    # not a provider build input. Keeping it out of the shared contract hash
+    # prevents one provider's floor update from invalidating every published
+    # provider's build fingerprint.
 )
 
 SHARED_CORE_PUBLICATION_FILES = (

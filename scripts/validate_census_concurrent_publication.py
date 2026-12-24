@@ -10,7 +10,10 @@ from pathlib import Path
 
 LEARN_HANDOFF = "automation/provider-repair-learn-handoff-v1.json"
 ALLOWED = frozenset({"PROVIDER_CENSUS_STATUS.md", "automation/provider-census-status.json",
-                     "ARCHITECTURE.md", "MEMORY.md", LEARN_HANDOFF})
+                     "ARCHITECTURE.md", "MEMORY.md", LEARN_HANDOFF,
+                     "availability-history.json", "availability-report.json",
+                     "automation/PROVIDER-HISTORY-MATRIX.md",
+                     "automation/provider-history-matrix.json"})
 PROVIDER_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,95}$")
 LEARN_REASONS = frozenset({"target-not-verified", "brain-strategy-exhausted",
                            "brain-unresolved", "lost-upstream-positive",

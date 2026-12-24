@@ -428,25 +428,44 @@ jobs:
           # Actions-authored pushes do not recursively trigger ordinary push
           # workflows. Projection publication therefore owns explicit exact-head
           # handoff to census, CORE Quick and the final security gate.
-          BASE_SHA="$(git rev-parse HEAD)"
-          python scripts/generate_release_hashes.py
-          python scripts/validate_release_integrity.py
-          python tests/release_hash_scope_test.py
-
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add FILE-HASHES.json PATCH-SHA256SUMS.txt SHA256SUMS.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(release): refresh post-reconcile integrity"
-            git fetch origin main
-            CURRENT_SHA="$(git rev-parse origin/main)"
-            if [ "$CURRENT_SHA" != "$BASE_SHA" ]; then
-              echo "FIELD_PROVIDER_PROJECTION_VALIDATION_SKIPPED reason=main_advanced baseline=$BASE_SHA current=$CURRENT_SHA"
-              exit 1
+          for attempt in 1 2 3 4; do
+            python scripts/generate_release_hashes.py
+            python scripts/validate_release_integrity.py
+            python tests/release_hash_scope_test.py
+            git add FILE-HASHES.json PATCH-SHA256SUMS.txt SHA256SUMS.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(release): refresh post-reconcile integrity"
             fi
-            git push origin HEAD:main
-          fi
 
+            FINAL_SHA="$(git rev-parse HEAD)"
+            git fetch --no-tags origin main
+            REMOTE_SHA="$(git rev-parse origin/main)"
+            if [ "$REMOTE_SHA" = "$FINAL_SHA" ]; then
+              break
+            fi
+            if git merge-base --is-ancestor "$REMOTE_SHA" "$FINAL_SHA"; then
+              git push origin HEAD:main || true
+              continue
+            fi
+            if git merge-base --is-ancestor "$FINAL_SHA" "$REMOTE_SHA"; then
+              MERGE_BASE="$FINAL_SHA"
+            else
+              MERGE_BASE="$(git merge-base HEAD origin/main)"
+            fi
+            git diff-tree -r --no-renames --name-only "$MERGE_BASE" "$REMOTE_SHA" > "$RUNNER_TEMP/projection-post-publish-drift.paths"
+            python scripts/domain_refresh_publication_drift_gate.py --drift-file "$RUNNER_TEMP/projection-post-publish-drift.paths" || {
+              echo "FIELD_PROVIDER_PROJECTION_POST_PUBLISH_BLOCKED reason=executable_main_drift expected=$FINAL_SHA current=$REMOTE_SHA" >&2
+              gh workflow run provider-projection-reconcile.yml --repo "$GITHUB_REPOSITORY" --ref main -f expected_sha="$REMOTE_SHA" || true
+              exit 1
+            }
+            git merge --no-ff --no-edit -m "ci(providers): join safe post-publication evidence" origin/main || {
+              echo "FIELD_PROVIDER_PROJECTION_POST_PUBLISH_BLOCKED reason=merge_conflict current=$REMOTE_SHA" >&2
+              exit 1
+            }
+            echo "FIELD_PROVIDER_PROJECTION_POST_PUBLISH_SAFE_MERGE current=$REMOTE_SHA"
+          done
           FINAL_SHA="$(git rev-parse HEAD)"
           git fetch --no-tags origin main
           REMOTE_SHA="$(git rev-parse origin/main)"

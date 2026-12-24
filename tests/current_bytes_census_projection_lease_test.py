@@ -122,4 +122,14 @@ with tempfile.TemporaryDirectory() as tmp:
     doc = commit(root, "documentation")
     assert mod.check(root, base, doc) == (True, "safe-display-only-concurrent-commit")
     assert not mod.check(root, doc, base)[0]
+    # Routine derived evidence bots must not evict a valid source-pinned census.
+    git(root, "reset", "--hard", base)
+    write(root, "automation/PROVIDER-HISTORY-MATRIX.md", "matrix\n")
+    write(root, "automation/provider-history-matrix.json", {"schemaVersion": 3})
+    write(root, "availability-report.json", {"generatedAt": "2026-12-24T19:00:00Z"})
+    write(root, "availability-history.json", {"entries": []})
+    evidence = commit(root, "derived evidence refresh")
+    assert mod.check(root, base, evidence) == (
+        True, "safe-display-only-concurrent-commit")
+    assert not mod.check(root, evidence, base)[0]
 print("FIELD_CENSUS_PERSIST_LEASE_TEST passed=true display_only=true strict_diagnosis_protected=true")
