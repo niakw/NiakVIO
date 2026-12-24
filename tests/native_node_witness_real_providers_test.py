@@ -12,8 +12,10 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from native_node_witness_schedule import witnesses
-manifest_path=ROOT/"manifest.json"
-manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
+projection_manifests = [
+    (ROOT / "manifest.json", json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))),
+    (ROOT / "vf" / "manifest.json", json.loads((ROOT / "vf" / "manifest.json").read_text(encoding="utf-8"))),
+]
 ledger=json.loads((ROOT/"automation/native-node-source-witnesses.json").read_text(encoding="utf-8"))
 expected={
  "french-manga":"health-anime-95479-s1e1",
@@ -27,12 +29,18 @@ current_count = 0
 superseded_count = 0
 for row in ledger["witnesses"]:
     provider=row["provider"]
-    matched=[item for item in manifest["scrapers"] if
-             str(item.get("id","")).casefold().replace("_","-")==provider]
-    assert len(matched)==1 and matched[0].get("enabled") is True
-    filename=matched[0]["filename"]
-    assert filename.startswith("providers/") and ".." not in filename
-    actual=hashlib.sha256((ROOT/filename).read_bytes()).hexdigest()
+    matched=[]
+    for candidate_path, candidate_manifest in projection_manifests:
+        for item in candidate_manifest["scrapers"]:
+            if str(item.get("id","")).casefold().replace("_","-")==provider:
+                matched.append((candidate_path, candidate_manifest, item))
+    assert len(matched)==1 and matched[0][2].get("enabled") is True
+    manifest_path, manifest, manifest_row = matched[0]
+    filename=manifest_row["filename"]
+    actual_path=(manifest_path.parent/filename).resolve()
+    providers_root=(ROOT/"providers").resolve()
+    assert actual_path.is_relative_to(providers_root) and actual_path.is_file()
+    actual=hashlib.sha256(actual_path.read_bytes()).hexdigest()
     selected=witnesses(manifest,provider,manifest_path,ledger,root=ROOT)
     if actual==row["providerArtifactSha256"]:
         # Only exact current bytes retain Node scheduling eligibility.
