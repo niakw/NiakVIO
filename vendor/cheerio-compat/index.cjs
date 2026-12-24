@@ -30,7 +30,7 @@ function parseHtml(html) {
       script: true,
       noscript: true,
       style: true,
-      textarea: false,
+      textarea: true,
     },
   });
 }
@@ -199,16 +199,28 @@ class Selection {
   }
 
   has(selector) {
-    return this.filter((node) => {
-      if (!isElement(node) && typeof node.querySelectorAll !== 'function') return false;
+    const nodes = this.nodes.filter((node) => {
+      if (!isNode(node) || typeof node.querySelectorAll !== 'function') return false;
       if (isNode(selector) || selector instanceof Selection) {
         const wanted = selector instanceof Selection ? selector.nodes : [selector];
-        return wanted.some((candidate) => candidate !== node && typeof node.querySelectorAll === 'function'
-          ? node.contains(candidate)
-          : false);
+        return wanted.some((candidate) => {
+          if (!isNode(candidate) || candidate === node) return false;
+          let current = candidate.parentNode;
+          while (isNode(current)) {
+            if (current === node) return true;
+            current = current.parentNode;
+          }
+          return false;
+        });
       }
-      return typeof node.querySelectorAll === 'function' && node.querySelectorAll(String(selector)).length > 0;
+      if (typeof selector !== 'string') return false;
+      try {
+        return node.querySelectorAll(selector).length > 0;
+      } catch {
+        return false;
+      }
     });
+    return new Selection(nodes, this.root);
   }
 
   is(selector) {
@@ -721,8 +733,8 @@ function makeApi(root) {
   api.root = () => new Selection([root], root);
   api.html = (selector) => {
     if (selector === undefined) return root.innerHTML;
-    if (selector instanceof Selection) return selector.html();
-    return api(selector).html();
+    if (selector instanceof Selection) return selector.toString();
+    return api(selector).toString();
   };
   api.text = (selector) => api(selector === undefined ? '*' : selector).text();
   api.parseHTML = (html) => topLevelNodes(parseHtml(html));

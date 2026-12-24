@@ -3958,6 +3958,7 @@ def main() -> int:
             "executionModel": "family-batched-multi-wave-brain-repair",
             "providerSpecificRules": False,
             "sourceCensusRunId": status_payload().get("runId"),
+            "sourceCensusSha": status_payload().get("triggerSha"),
             "selectionSource": "current-run-same-source-route-proof+repairQueue" if args.source_proof_report else "automation/provider-census-status.json:repairQueue",
             "sourceQualifiedProviders": sorted(source_qualified),
             "positiveProgramRecovery": {

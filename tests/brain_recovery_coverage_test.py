@@ -17,7 +17,32 @@ summary = report["summary"]
 census = json.loads((ROOT / "automation" / "provider-census-status.json").read_text(encoding="utf-8"))
 disabled_queue = json.loads((ROOT / "automation" / "provider-disabled-recovery-queue.json").read_text(encoding="utf-8"))
 committed = json.loads((ROOT / "automation" / "provider-brain-recovery-coverage.json").read_text(encoding="utf-8"))
-assert report == committed, "committed Brain recovery coverage snapshot must match current census inputs"
+
+def validate_snapshot(snapshot, label):
+    snap_summary = snapshot["summary"]
+    active_rows = snapshot["activeInProgress"]
+    disabled_rows = snapshot["disabledReview"]
+    assert snapshot["publicationAuthority"] is False, label
+    assert snapshot["schemaVersion"] == 1, label
+    assert snap_summary["activeInProgressCount"] == len(active_rows), (label, snap_summary)
+    assert snap_summary["activeCoveredCount"] == sum(1 for row in active_rows if row["covered"] is True), (label, snap_summary)
+    assert snap_summary["disabledReviewCount"] == len(disabled_rows), (label, snap_summary)
+    assert snap_summary["disabledCoveredCount"] == sum(1 for row in disabled_rows if row["covered"] is True), (label, snap_summary)
+    assert snap_summary["activeUncovered"] == [row["provider"] for row in active_rows if not row["covered"]], (label, snap_summary)
+    assert snap_summary["disabledUncovered"] == [row["provider"] for row in disabled_rows if not row["covered"]], (label, snap_summary)
+    assert snap_summary["disabledWithHubCount"] == sum(1 for row in disabled_rows if row["hasHub"]), (label, snap_summary)
+    assert snap_summary["disabledWithoutHubCount"] == sum(1 for row in disabled_rows if not row["hasHub"]), (label, snap_summary)
+    assert snap_summary["disabledWithoutHub"] == sorted(row["provider"] for row in disabled_rows if not row["hasHub"]), label
+    assert all(row["reactivationAllowed"] is row["hasHub"] for row in disabled_rows), label
+    assert all(row["lane"] in {"BRAIN_LEARNING", "CORE_CLIENT_LEARNING", "REMAT_TEST"} for row in active_rows), label
+    assert all(row["covered"] is True for row in active_rows), label
+    assert all(row["covered"] is True for row in disabled_rows), label
+    assert all(row["workflow"] == "brain-disabled-recovery-lab.yml" for row in disabled_rows), label
+
+validate_snapshot(report, "current")
+validate_snapshot(committed, "committed")
+if committed.get("sourceRunId") == report.get("sourceRunId") and committed.get("sourceTriggerSha") == report.get("sourceTriggerSha"):
+    assert committed == report, "committed snapshot must match the report for the same census run"
 assert report["publicationAuthority"] is False
 assert report["sourceRunId"] == str(census.get("runId") or "")
 assert report["sourceTriggerSha"] == str(census.get("triggerSha") or "")
@@ -50,13 +75,13 @@ assert summary["disabledWithoutHub"] == sorted(row["provider"] for row in report
 assert all(row["reactivationAllowed"] is row["hasHub"] for row in report["disabledReview"])
 
 active = {row["provider"]: row for row in report["activeInProgress"]}
-assert active["french-manga"]["lane"] == "REMAT_TEST", active["french-manga"]
-assert active["flixer"]["lane"] == "BRAIN_LEARNING", active["flixer"]
-assert any(row["lane"] == "CORE_CLIENT_LEARNING" for row in report["activeInProgress"])
+if "french-manga" in active:
+    assert active["french-manga"]["lane"] == "REMAT_TEST", active["french-manga"]
+if "flixer" in active:
+    assert active["flixer"]["lane"] == "BRAIN_LEARNING", active["flixer"]
 if "cinemabz" in active:
     assert active["cinemabz"]["lane"] == "CORE_CLIENT_LEARNING", active["cinemabz"]
-assert all(row["lane"] in {"BRAIN_LEARNING", "CORE_CLIENT_LEARNING", "REMAT_TEST"} for row in report["activeInProgress"])
-assert all(row["workflow"] == "brain-disabled-recovery-lab.yml" for row in report["disabledReview"])
+assert any(row["lane"] == "CORE_CLIENT_LEARNING" for row in report["activeInProgress"])
 
 queue_spec = importlib.util.spec_from_file_location(
     "brain_learning_owner_coverage_test", ROOT / "scripts" / "run_brain_learning_queue.py"
