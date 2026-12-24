@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "policy": "difficulty-estimate-only; never validation or mutation authority",
-  "sourceCensusRunId": "51568025044",
+  "sourceCensusRunId": "51568013583",
   "sourceCensusSha": "c45b8691111caebe06c5f055d519196c2c1f9d88",
-  "sourceBatchPlanRunId": "51568025044",
-  "sourceRankInputsSha256": "ef7b4500a18dd9342c8f973e119df68dcf2b90c3dbc7aa568df3bf20f7132a1a",
+  "sourceBatchPlanRunId": "51568013583",
+  "sourceRankInputsSha256": "15ab84ac88af99c18feb42c06a041c0fd801403f9b5ebe896e77593a5ddf2b9b",
   "providerCount": 74,
-  "testedThisRunCount": 18,
+  "testedThisRunCount": 16,
   "historicalFullOkCount": 47,
   "certifiedNewRepairCount": 0,
   "bandCounts": {
@@ -1282,36 +1282,11 @@
       "certifiedNewRepair": false
     },
     {
-      "provider": "film-a-revoir",
-      "difficulty": 7,
-      "band": "difficile",
-      "status": "CHAIN REACHED",
-      "dominantIssue": "provider_waf_challenge",
-      "declaredLanes": [
-        "movie"
-      ],
-      "evidenceDepth": [
-        "movie=chain_reached"
-      ],
-      "testedThisRun": true,
-      "confidence": "moyenne",
-      "historicalRepairObservations": 18,
-      "repairQueue": false,
-      "brainQueue": true,
-      "causalGroups": [
-        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain"
-      ],
-      "nextAction": "transport-differential",
-      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
-      "additionalEvidence": {},
-      "certifiedNewRepair": false
-    },
-    {
       "provider": "zone-streaming",
       "difficulty": 7,
       "band": "difficile",
       "status": "CHAIN REACHED",
-      "dominantIssue": "timeout×2, provider_network_zero_result",
+      "dominantIssue": "provider_network_zero_result×2, timeout",
       "declaredLanes": [
         "anime",
         "movie",
@@ -1328,7 +1303,7 @@
       "repairQueue": false,
       "brainQueue": true,
       "causalGroups": [
-        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:timeout|depth:chain"
+        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:chain"
       ],
       "nextAction": "player-continuation",
       "solution": "Use positive player response and sanitized HTTP shape as the causal anchor; generate a new Brain continuation Bloc only on evidence gain; reject repeated failed fingerprints",
@@ -1390,6 +1365,31 @@
       "certifiedNewRepair": false
     },
     {
+      "provider": "youtitou",
+      "difficulty": 8,
+      "band": "difficile",
+      "status": "NO PROOF",
+      "dominantIssue": "provider_network_zero_result",
+      "declaredLanes": [
+        "anime"
+      ],
+      "evidenceDepth": [
+        "anime=lookup_only"
+      ],
+      "testedThisRun": true,
+      "confidence": "moyenne",
+      "historicalRepairObservations": 16,
+      "repairQueue": false,
+      "brainQueue": true,
+      "causalGroups": [
+        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup"
+      ],
+      "nextAction": "lookup-to-player",
+      "solution": "Trace search, detail, source and player by role-attributed deltas; mutate only when next stage is reached and replay exact bytes",
+      "additionalEvidence": {},
+      "certifiedNewRepair": false
+    },
+    {
       "provider": "zone-telechargement",
       "difficulty": 8,
       "band": "difficile",
@@ -1410,31 +1410,6 @@
       "brainQueue": true,
       "causalGroups": [
         "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_zero_result|depth:lookup"
-      ],
-      "nextAction": "lookup-to-player",
-      "solution": "Trace search, detail, source and player by role-attributed deltas; mutate only when next stage is reached and replay exact bytes",
-      "additionalEvidence": {},
-      "certifiedNewRepair": false
-    },
-    {
-      "provider": "animejlprovider",
-      "difficulty": 9,
-      "band": "complexe/bloqué",
-      "status": "NO PROOF",
-      "dominantIssue": "timeout",
-      "declaredLanes": [
-        "anime"
-      ],
-      "evidenceDepth": [
-        "anime=none"
-      ],
-      "testedThisRun": true,
-      "confidence": "moyenne",
-      "historicalRepairObservations": 1,
-      "repairQueue": false,
-      "brainQueue": true,
-      "causalGroups": [
-        "cloudflare-bypass|html_scraper|blocker:cloudflare-challenge"
       ],
       "nextAction": "lookup-to-player",
       "solution": "Trace search, detail, source and player by role-attributed deltas; mutate only when next stage is reached and replay exact bytes",
@@ -1496,6 +1471,31 @@
       ],
       "nextAction": "lookup-to-player",
       "solution": "Trace search, detail, source and player by role-attributed deltas; mutate only when next stage is reached and replay exact bytes",
+      "additionalEvidence": {},
+      "certifiedNewRepair": false
+    },
+    {
+      "provider": "animejlprovider",
+      "difficulty": 10,
+      "band": "complexe/bloqué",
+      "status": "HARNESS MISMATCH",
+      "dominantIssue": "provider_waf_challenge",
+      "declaredLanes": [
+        "anime"
+      ],
+      "evidenceDepth": [
+        "anime=none"
+      ],
+      "testedThisRun": false,
+      "confidence": "faible",
+      "historicalRepairObservations": 1,
+      "repairQueue": false,
+      "brainQueue": true,
+      "causalGroups": [
+        "cloudflare-bypass|html_scraper|blocker:cloudflare-challenge"
+      ],
+      "nextAction": "transport-differential",
+      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
       "additionalEvidence": {},
       "certifiedNewRepair": false
     },
@@ -1651,6 +1651,31 @@
       "testedThisRun": false,
       "confidence": "faible",
       "historicalRepairObservations": 7,
+      "repairQueue": false,
+      "brainQueue": true,
+      "causalGroups": [
+        "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable"
+      ],
+      "nextAction": "transport-differential",
+      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
+      "additionalEvidence": {},
+      "certifiedNewRepair": false
+    },
+    {
+      "provider": "film-a-revoir",
+      "difficulty": 10,
+      "band": "complexe/bloqué",
+      "status": "HARNESS MISMATCH",
+      "dominantIssue": "provider_waf_challenge",
+      "declaredLanes": [
+        "movie"
+      ],
+      "evidenceDepth": [
+        "movie=lookup_only"
+      ],
+      "testedThisRun": false,
+      "confidence": "faible",
+      "historicalRepairObservations": 18,
       "repairQueue": false,
       "brainQueue": true,
       "causalGroups": [
@@ -1923,31 +1948,6 @@
       "brainQueue": true,
       "causalGroups": [
         "harness-compatibility|mixed_embed_resolver|harness:browser-profile-only"
-      ],
-      "nextAction": "transport-differential",
-      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
-      "additionalEvidence": {},
-      "certifiedNewRepair": false
-    },
-    {
-      "provider": "youtitou",
-      "difficulty": 10,
-      "band": "complexe/bloqué",
-      "status": "NO PROOF",
-      "dominantIssue": "provider_network_exception",
-      "declaredLanes": [
-        "anime"
-      ],
-      "evidenceDepth": [
-        "anime=none"
-      ],
-      "testedThisRun": true,
-      "confidence": "moyenne",
-      "historicalRepairObservations": 16,
-      "repairQueue": false,
-      "brainQueue": true,
-      "causalGroups": [
-        "transport|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:network_exception|depth:none"
       ],
       "nextAction": "transport-differential",
       "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
