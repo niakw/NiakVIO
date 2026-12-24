@@ -97,9 +97,9 @@ async function watchReaderProof(q,root){
  var bundle=await req(bundleUrl,{ref:found,timeout:Math.max(Number(c.timeout)||9000,Number(c.assetTimeout)||15000)});
  if(!bundle||!bundle.ok||s(bundle.text).length<5000)return null;
  var js=s(bundle.text);
- var canJennifer=js.indexOf("https://punkflix.net/tv/")>=0&&js.indexOf("https://punkflix.net/movie/")>=0;
- var canAnne=js.indexOf("https://q.vidgold.vip/pk/")>=0;
- var canSadie=js.indexOf("https://proxy1.flikhub.net")>=0;
+ var canJennifer=/https:\/\/punkflix\.net\/tv\//i.test(js)&&/https:\/\/punkflix\.net\/movie\//i.test(js);
+ var canAnne=/https:\/\/q\.vidgold\.vip\/pk\//i.test(js);
+ var canSadie=/https:\/\/proxy1\.flikhub\.net/i.test(js);
  if(!canJennifer&&!canAnne&&!canSadie)return null;
  return{identity:identity,embedUrl:found,watchUrl:watch.url||watchUrl,canJennifer:canJennifer,canAnne:canAnne,canSadie:canSadie};
 }

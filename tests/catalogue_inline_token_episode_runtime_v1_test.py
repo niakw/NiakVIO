@@ -12,7 +12,9 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from provider_patches import anime_sama_runtime_v1 as anime  # noqa: E402
 
-model={"base":"https://animes-sama.fr","fallbackBases":[],"languages":["vostfr"],
+# A non-legacy origin isolates the inline source-title fallback: the
+# currentEpisodeSources fast path is restricted to the official hosts.
+model={"base":"https://animes-sama.test","fallbackBases":[],"languages":["vostfr"],
        "targetStreams":3}
 generated=anime.apply(
  'async function getStreams(){return [];}\nmodule.exports={getStreams};\n',
@@ -22,7 +24,7 @@ assert generated.count(marker)==1
 assert "NIAKVIO_CATALOGUE_INLINE_SOURCE_TITLE_SCANNER_V2" in generated
 assert "replace(/<[^>]*>/g" not in generated
 assert "INLINE_EPISODE_SCRIPT_PLACEHOLDER" not in generated
-oldCall='if(q.type!=="movie")rows=await inlineEpisodeSources(base,s,language,q,expectedTitles);'
+oldCall='if(!rows.length&&q.type!=="movie")rows=await inlineEpisodeSources(base,s,language,q,expectedTitles);'
 assert generated.count(oldCall)==1
 baseline=generated.replace(oldCall,"",1)
 

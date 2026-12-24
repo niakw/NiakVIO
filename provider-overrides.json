@@ -4704,9 +4704,7 @@
         "/episodes/default?season={season}"
       ],
       "capability": "mixed_embed_resolver",
-      "domain_substitutions": {
-        "anikototv.to": "anikototv.bz"
-      },
+      "domain_substitutions": {},
       "learned_routes": [
         "/api/v2/tmdb?id={tmdbId}&s={season}&e={episode}",
         "/stream/{identityKind}/{identityId}/{episode}/{mode}",
@@ -4747,7 +4745,7 @@
         "2026-09-24 structured route authority aligned to Runtime V2: TMDB mapping -> MegaPlay stream page -> getSources; historical AniKoto search/watch/ajax routes remain candidate/history only and are no longer executable learned_routes."
       ],
       "official_hub": "https://streamingsiteshub.com/",
-      "official_site": "https://anikototv.bz/home",
+      "official_site": "https://anikototv.to/home",
       "provider_lego_options": {
         "scripts/provider_patches/anikototv_runtime_v2.py": {
           "domain": "megaplay.buzz",
@@ -4899,9 +4897,7 @@
         "version": 5
       },
       "route_proof_version": 5,
-      "runtime_domain_replacements": {
-        "anikototv.to": "anikototv.bz"
-      }
+      "runtime_domain_replacements": {}
     },
     "anime-sama": {
       "candidate_api_recipe": {
@@ -4987,8 +4983,7 @@
         "wrongContent": false
       },
       "domain_substitutions": {
-        "animes-sama.fr": "referia.lol",
-        "anime-sama.to": "referia.lol"
+        "animes-sama.fr": "referia.lol"
       },
       "identity_input": {
         "mode": "catalog_search",
@@ -5035,7 +5030,7 @@
         "Authoritative semantic contract is anime-only; tv is transport compatibility and movie must never be manufactured for anime-first providers."
       ],
       "official_hub": "https://anime-sama.wiki/",
-      "official_site": "https://referia.lol/animesama",
+      "official_site": "https://anime-sama.to",
       "provider_lego_options": {
         "scripts/provider_patches/anime_sama_runtime_v1.py": {
           "base": "https://anime-sama.tv",
@@ -5196,8 +5191,7 @@
       },
       "route_proof_version": 5,
       "runtime_domain_replacements": {
-        "animes-sama.fr": "referia.lol",
-        "anime-sama.to": "referia.lol"
+        "animes-sama.fr": "referia.lol"
       }
     },
     "anime-ultime": {
@@ -7176,7 +7170,8 @@
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
-        "NIAKVIO_ARROWTV_RUNTIME_V1: source-owned /movie|/tv/<tmdbId> page carries the serialized TMDB record (t.id/type/title/year); /watch/{movie|tv}/<tmdbId> embeds player.cinezo.live/embed/<type>/<tmdbId>[/s/e]; the reader bundle declares punkflix JSON HLS, vidgold HLS and flikhub sadie HLS sources. Streams keep the source-owned TMDB provenance and fail closed without the source record."
+        "NIAKVIO_ARROWTV_RUNTIME_V1: source-owned /movie|/tv/<tmdbId> page carries the serialized TMDB record (t.id/type/title/year); /watch/{movie|tv}/<tmdbId> embeds player.cinezo.live/embed/<type>/<tmdbId>[/s/e]; the reader bundle declares punkflix JSON HLS, vidgold HLS and flikhub sadie HLS sources. Streams keep the source-owned TMDB provenance and fail closed without the source record.",
+        "NIAKVIO_ARROWTV_RUNTIME_V2: arrowtv.net catalogue is Cloudflare-challenged; player.cinezo.live headers -> public punkflix.net TMDB-keyed movie/tv JSON -> media.punkflix.net validated EXTM3U HLS (flikhub sadie fallback); identity tmdb-direct-route-v1."
       ],
       "official_hub": null,
       "official_site": "https://arrowtv.net",
@@ -7190,10 +7185,10 @@
       "route_replacements": {},
       "runtime_domain_replacements": {},
       "provider_lego_scripts": [
-        "scripts/provider_patches/arrowtv_runtime_v1.py"
+        "scripts/provider_patches/arrowtv_runtime_v2.py"
       ],
       "provider_lego_options": {
-        "scripts/provider_patches/arrowtv_runtime_v1.py": {
+        "scripts/provider_patches/arrowtv_runtime_v2.py": {
           "provider": "arrowtv",
           "base": "https://arrowtv.net",
           "reader_origin": "https://player.cinezo.live",
@@ -7660,21 +7655,22 @@
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
         "NIAKVIO_CINEGRAM_RUNTIME_ORACLE_V1: physical-Mac oracle proves current GET search, exact title/year selection and /ajax/cinemov.php?t=<token> movie player chain.",
-        "NIAKVIO_PHYSICAL_MAC_ROUTE_PROOF_V5: exact identity-aware search route returned HTTP 200 from physical Mac; terminal media remains separately fail-closed."
+        "NIAKVIO_PHYSICAL_MAC_ROUTE_PROOF_V5: exact identity-aware search route returned HTTP 200 from physical Mac; terminal media remains separately fail-closed.",
+        "NIAKVIO_CINEGRAM_RUNTIME_V2: cinegram.tv is Cloudflare-challenged; public vidbolt.xyz iframe embed by TMDB id (/movie/<id>, /tv/<id>/<s>/<e>) -> window.__vbTok -> /api/resolve -> validated EXTM3U HLS; identity tmdb-direct-route-v1."
       ],
       "official_hub": null,
       "official_site": "https://cinegram.tv",
       "profiles": [],
       "provider_lego_options": {
-        "scripts/provider_patches/cinegram_runtime_v1.py": {
-          "base": "https://cinegram.tv",
+        "scripts/provider_patches/cinegram_runtime_v2.py": {
+          "vidboltBase": "https://vidbolt.xyz",
           "maxStreams": 40,
           "name": "Cinegram",
           "provider": "cinegram"
         }
       },
       "provider_lego_scripts": [
-        "scripts/provider_patches/cinegram_runtime_v1.py"
+        "scripts/provider_patches/cinegram_runtime_v2.py"
       ],
       "published_types": [
         "movie"
@@ -8783,9 +8779,7 @@
     },
     "documentary-area": {
       "capability": "html_scraper",
-      "domain_substitutions": {
-        "www.documentarymania.com": "www.documentaryarea.com"
-      },
+      "domain_substitutions": {},
       "learned_routes": [
         "/results.php?search={query}"
       ],
@@ -8799,18 +8793,14 @@
         "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: results/player PHP session -> playback token -> MP4 probe with Referer/Cookie."
       ],
       "official_hub": null,
-      "official_site": "https://www.documentaryarea.com",
+      "official_site": "https://www.documentarymania.com",
       "profiles": [],
       "published_types": [
         "movie"
       ],
-      "replacements": {
-        "www.documentarymania.com": "www.documentaryarea.com"
-      },
+      "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {
-        "www.documentarymania.com": "www.documentaryarea.com"
-      },
+      "runtime_domain_replacements": {},
       "provider_lego_scripts": [
         "scripts/provider_patches/documentary_area_runtime_v1.py"
       ],
@@ -9005,7 +8995,8 @@
         "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
         "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group.",
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending.",
-        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: miaw.tv exact search -> moviez.ac v2 stream token -> HLS."
+        "NIAKVIO_RUNTIME_REPAIR_V1: Repaired: miaw.tv exact search -> moviez.ac v2 stream token -> HLS.",
+        "NIAKVIO_FEXINI_RUNTIME_V3: public api.moviez.ac TMDB-keyed reader -> /api/v2/stream validated EXTM3U HLS; Cloudflare-challenged miaw.tv catalogue step removed."
       ],
       "official_hub": null,
       "official_site": "https://fexini.net/",
@@ -9019,13 +9010,13 @@
       "route_replacements": {},
       "runtime_domain_replacements": {},
       "provider_lego_scripts": [
-        "scripts/provider_patches/fexini_runtime_v2.py"
+        "scripts/provider_patches/fexini_runtime_v3.py"
       ],
       "provider_lego_options": {
-        "scripts/provider_patches/fexini_runtime_v2.py": {
-          "base": "https://miaw.tv",
+        "scripts/provider_patches/fexini_runtime_v3.py": {
           "apiOrigin": "https://api.moviez.ac",
-          "maxStreams": 40
+          "maxStreams": 40,
+          "timeout_ms": 12000
         }
       }
     },
@@ -9466,9 +9457,7 @@
     },
     "flixhq": {
       "capability": "html_scraper",
-      "domain_substitutions": {
-        "flixhq.vc": "flixhqz.net"
-      },
+      "domain_substitutions": {},
       "learned_routes": [
         "/search?keyword={query}"
       ],
@@ -9481,7 +9470,7 @@
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
       "official_hub": null,
-      "official_site": "https://flixhqz.net",
+      "official_site": "https://flixhq.vc/",
       "profiles": [],
       "provider_lego_options": {
         "scripts/provider_patches/flixhq_runtime_v1.py": {
@@ -9500,13 +9489,9 @@
         "movie",
         "tv"
       ],
-      "replacements": {
-        "flixhq.vc": "flixhqz.net"
-      },
+      "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {
-        "flixhq.vc": "flixhqz.net"
-      }
+      "runtime_domain_replacements": {}
     },
     "franime": {
       "capability": "mixed_embed_resolver",
@@ -9573,9 +9558,7 @@
     },
     "french-anime": {
       "capability": "mixed_embed_resolver",
-      "domain_substitutions": {
-        "french-anime.com": "ww1.french-anime.com"
-      },
+      "domain_substitutions": {},
       "learned_routes": [
         "/index.php?do=search&subaction=search&story={query}",
         "/?s={query}"
@@ -9589,18 +9572,14 @@
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
       "official_hub": null,
-      "official_site": "https://ww1.french-anime.com",
+      "official_site": "https://french-anime.com",
       "profiles": [],
       "published_types": [
         "anime"
       ],
-      "replacements": {
-        "french-anime.com": "ww1.french-anime.com"
-      },
+      "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {
-        "french-anime.com": "ww1.french-anime.com"
-      }
+      "runtime_domain_replacements": {}
     },
     "french-manga": {
       "api_recipe": {
@@ -10792,9 +10771,7 @@
     },
     "hianime": {
       "capability": "mixed_embed_resolver",
-      "domain_substitutions": {
-        "hianime.at": "hianime.fm"
-      },
+      "domain_substitutions": {},
       "learned_routes": [
         "/?s={query}",
         "/search?q={query}"
@@ -10808,7 +10785,7 @@
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
       "official_hub": null,
-      "official_site": "https://hianime.fm",
+      "official_site": "https://hianime.at/",
       "profiles": [],
       "provider_lego_options": {
         "scripts/provider_patches/hianime_runtime_v1.py": {
@@ -10826,13 +10803,9 @@
       "published_types": [
         "anime"
       ],
-      "replacements": {
-        "hianime.at": "hianime.fm"
-      },
+      "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {
-        "hianime.at": "hianime.fm"
-      }
+      "runtime_domain_replacements": {}
     },
     "hindmoviez": {
       "candidate_config_reconciliation": {
@@ -13175,9 +13148,7 @@
     },
     "movix-fr": {
       "capability": "mixed_embed_resolver",
-      "domain_substitutions": {
-        "movix.zip": "movix.rest"
-      },
+      "domain_substitutions": {},
       "learned_routes": [
         "/?s={query}"
       ],
@@ -13190,7 +13161,7 @@
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
       "official_hub": null,
-      "official_site": "https://movix.rest",
+      "official_site": "https://movix.zip/",
       "profiles": [],
       "provider_lego_options": {
         "scripts/provider_patches/movix_fr_runtime_v1.py": {
@@ -13209,13 +13180,9 @@
         "tv",
         "anime"
       ],
-      "replacements": {
-        "movix.zip": "movix.rest"
-      },
+      "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {
-        "movix.zip": "movix.rest"
-      }
+      "runtime_domain_replacements": {}
     },
     "movy": {
       "capability": "api_stream_resolver",
@@ -13342,9 +13309,7 @@
         "/catalogue/{id}/episodes/saison1"
       ],
       "capability": "mixed_embed_resolver",
-      "domain_substitutions": {
-        "www.mugiwara-no-streaming.com": "mugiwara-no-streaming.com"
-      },
+      "domain_substitutions": {},
       "identity_input": {
         "mode": "catalog_search",
         "required_fields": [
@@ -13389,7 +13354,7 @@
         "Authoritative semantic contract is anime-only; tv is transport compatibility and movie must never be manufactured for anime-first providers."
       ],
       "official_hub": "https://streaminganime.fr/site/10/mugiwara-no-streaming",
-      "official_site": "https://mugiwara-no-streaming.com",
+      "official_site": "https://www.mugiwara-no-streaming.com",
       "proof_protected_hosts": [
         "ansembed.net",
         "smoothpre.com"
@@ -13611,9 +13576,7 @@
         "version": 5
       },
       "route_proof_version": 5,
-      "runtime_domain_replacements": {
-        "www.mugiwara-no-streaming.com": "mugiwara-no-streaming.com"
-      },
+      "runtime_domain_replacements": {},
       "search_request_plan": [
         {
           "base": "https://www.mugiwara-no-streaming.com",
@@ -14218,7 +14181,7 @@
         "Legacy papadustream_anime_tv_v1 and native sync-fetch source-shape patches are not executed in v3.",
         "NIAKVIO_RUNTIME_REPAIR_V1: NIAKVIO_RUNTIME_REPAIR_V1: Dean Edwards uqload unpack + maxStreams 4."
       ],
-      "official_hub": "https://papadustream.info",
+      "official_hub": "https://papadustream.info/acces/",
       "official_site": "https://papadustream-v2.watch",
       "proof_detail_bases": [
         "https://papadustream-v2.watch"
@@ -15856,9 +15819,7 @@
     },
     "reanime-to": {
       "capability": "html_scraper",
-      "domain_substitutions": {
-        "reanime.to": "reanime.cz"
-      },
+      "domain_substitutions": {},
       "learned_routes": [
         "/search?q={query}"
       ],
@@ -15871,18 +15832,14 @@
         "Activated from exact-byte offline Provider v3 contract proof because GitHub-hosted network/WAF checks are non-authoritative; live native validation remains pending."
       ],
       "official_hub": null,
-      "official_site": "https://reanime.cz",
+      "official_site": "https://reanime.to",
       "profiles": [],
       "published_types": [
         "anime"
       ],
-      "replacements": {
-        "reanime.to": "reanime.cz"
-      },
+      "replacements": {},
       "route_replacements": {},
-      "runtime_domain_replacements": {
-        "reanime.to": "reanime.cz"
-      },
+      "runtime_domain_replacements": {},
       "provider_lego_scripts": [
         "scripts/provider_patches/reanime_to_runtime_v1.py"
       ],

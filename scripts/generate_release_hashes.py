@@ -32,6 +32,10 @@ IGNORED_PARTS = {
     "health-output",
     "checked-artifact",
     "__pycache__",
+    # Git submodules are pinned by their gitlink commit, not by the parent
+    # repository release inventory. A populated working tree must produce the
+    # same hashes as an empty submodule checkout.
+    "brain-llm",
 }
 IGNORED_FILES = {
     "availability-history.json",

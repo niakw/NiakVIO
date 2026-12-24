@@ -27,7 +27,7 @@ PAGE_FALLBACK = r'''
   function abs(v,b){try{return new URL(s(v),b).toString()}catch(_e){return ""}}
   function esc(v){return s(v).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
   function uniq(rows){var out=[],seen=Object.create(null);for(var i=0;i<rows.length;i++){var u=s(rows[i]);if(!u||seen[u])continue;seen[u]=1;out.push(u)}return out}
-  function decode(v){return s(v).replace(/&amp;/gi,"&").replace(/&#0*38;/gi,"&").replace(/\\\//g,"/").replace(/\\u0026/gi,"&")}
+  function decode(v){return s(v).replace(/\\\//g,"/").replace(/&amp;|&#0*38;|\\u0026/gi,"&")}
   function direct(u){return /\.(?:m3u8|mpd|mp4|mkv|webm)(?:[?#]|$)|\/(?:hls|dash|stream)(?:\/|[?#]|$)/i.test(s(u))}
   function requestArgs(args){
     var first=args[0],obj=first&&typeof first==="object"&&!Array.isArray(first)?first:null,ctx={};

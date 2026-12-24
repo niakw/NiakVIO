@@ -49,7 +49,7 @@ WRAPPER = r'''
     if(!response||!response.ok)throw new Error("cinemacity_http_"+(response&&response.status||0));
     return {body:await response.text(),url:response.url||url,headers:response.headers};
   }
-  function decodeEntities(v){return s(v).replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">")}
+  function decodeEntities(v){return s(v).replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")}
   function entries(xml){
     var out=[],re=/<loc>(https:\/\/cinemacity\.cc\/(movies|tv-series)\/\d+-([a-z0-9-]+)\.html)<\/loc>/gi,m;
     while((m=re.exec(s(xml)))&&out.length<8000){
