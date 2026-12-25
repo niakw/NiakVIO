@@ -161,6 +161,23 @@ Aucun n'a produit de réparation acceptée ni de publication.
    de promotion `10_content_identity_integrity` échoue. Aucun type n'est déclaré
    prouvé pour ce provider dans ce cas.
 
+### Vérification réelle après gardes (run `51815216819`)
+
+- Source : commit `0c4b964d0b93e9a111aaed335d50458d2ab7514e` sur `main`.
+- Provider : `wookafr` ; run de recovery terminé `success`.
+- Étape `Run bounded Brain Learning recovery` : `skipped`.
+- Disposition : `nextAction=cross_fixture_payload_conflict`,
+  `repairRequired=false`, `crossFixtureDuplicateDuration=true`,
+  `guidanceSuppressedByPayloadConflict=true`,
+  `guidanceSuppressedByBaselineMismatch=true`,
+  `currentDisabledHealthHealthy=false`.
+- SHA santé : `0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e`.
+- SHA candidat Learning :
+  `209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a`.
+- Santé observée : `healthy`, score 100, 2 flux jouables, identité vérifiée 0.
+- L'étape `Prove recovery stayed non-publishing` est passée : aucune mutation
+  de production ni publication.
+
 Pour `wookafr`, il faut maintenant une réparation réelle du candidat avec des
 flux distincts par œuvre et une identité vérifiée, puis une nouvelle
 observation. Le replay des octets désactivés exacts ne peut pas produire cette
