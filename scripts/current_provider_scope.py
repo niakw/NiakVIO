@@ -116,13 +116,19 @@ def visible_provider_ids() -> set[str]:
     return ids
 
 
-def pending_provider_ids() -> set[str]:
-    """Bulk-staged candidates are catalogue-visible but not runtime authority.
+PENDING_ONBOARDING_MODES = frozenset(
+    {"bulk_onboarding_pending", "onboarding_pending_learning"}
+)
 
-    Pending artifacts deliberately live under provider-disabled/ until a separate
-    proof-driven activation transaction moves their exact bytes into providers/.
-    They therefore must not enlarge execution/static/materialization authority or
-    enter disabled-retention simply because they are visible in a projection.
+
+def pending_provider_ids() -> set[str]:
+    """Pending onboarding candidates are catalogue-visible but not runtime authority.
+
+    Single-provider and bulk onboarding artifacts deliberately live under
+    provider-disabled/ until a separate proof-driven activation transaction moves
+    their exact bytes into providers/. They therefore must not enlarge
+    execution/static/materialization authority or enter disabled-retention simply
+    because they are visible in a projection.
     """
     if not PROVENANCE.is_file():
         return set()
@@ -135,7 +141,7 @@ def pending_provider_ids() -> set[str]:
         for provider, row in providers.items()
         if cid(provider)
         and isinstance(row, dict)
-        and str(row.get("activation_mode") or "").strip() == "bulk_onboarding_pending"
+        and str(row.get("activation_mode") or "").strip() in PENDING_ONBOARDING_MODES
         and row.get("activation_eligible") is not True
     }
 

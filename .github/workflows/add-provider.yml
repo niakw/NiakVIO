@@ -207,6 +207,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          git show HEAD:manifest.json > /tmp/provider-manifest-baseline.json
+          git show HEAD:vf/manifest.json > /tmp/provider-vf-manifest-baseline.json
           python scripts/verify_unrelated_active_provider_bytes.py \
             --request "$REQUEST" \
             --baseline /tmp/provider-active-byte-baseline.json \
@@ -366,6 +368,11 @@ jobs:
           node engine_v2/scripts/bootstrap-provider-catalog.mjs
           node engine_v2/scripts/render-manifests-from-catalog.mjs
           python scripts/provider_base_store.py repair-legacy
+          python scripts/sync_release_versions.py \
+            --previous /tmp/provider-manifest-baseline.json \
+            --previous-vf /tmp/provider-vf-manifest-baseline.json
+          python scripts/generate_release_hashes.py
+          python scripts/validate_release_integrity.py
 
       - name: Require unrelated active bytes unchanged
         shell: bash
@@ -401,7 +408,7 @@ jobs:
           PROVIDER_ID: ${{ steps.provider.outputs.id }}
         run: |
           set -euo pipefail
-          git add             manifest.json vf/manifest.json no-anime/manifest.json vf-no-anime/manifest.json             provider_catalog.json PROVENANCE.json provider-overrides.json provider-hubs.json provider-type-policy.json             provider-v3-materialization.json automation/provider-v3-static-knowledge.json provider-domain-history.json             provider-bases providers provider-disabled assets/providers
+          git add             manifest.json vf/manifest.json no-anime/manifest.json vf-no-anime/manifest.json             provider_catalog.json PROVENANCE.json provider-overrides.json provider-hubs.json provider-type-policy.json             provider-v3-materialization.json automation/provider-v3-static-knowledge.json provider-domain-history.json             package.json package-lock.json sources.json nuvio-client-id-state.json provider-version-floors.json             FILE-HASHES.json PATCH-SHA256SUMS.txt SHA256SUMS.json             provider-bases providers provider-disabled assets/providers
           mkdir -p .provider-onboarding
           git rev-parse HEAD > .provider-onboarding/base-sha.txt
           printf '%s\n' "$PROVIDER_ID" > .provider-onboarding/provider-id.txt

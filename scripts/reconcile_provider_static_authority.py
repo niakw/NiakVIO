@@ -524,6 +524,7 @@ def reconcile_materialization_from_active_bundles(*, apply: bool) -> dict[str, A
     from the exact current published bundle.
     """
     doc = load(MATERIALIZATION, {"schemaVersion": 3, "providers": []})
+    before_doc = copy.deepcopy(doc)
     current_rows = active_current_rows()
     current_ids = {canonical_id(row.get("id")) for row in current_rows if canonical_id(row.get("id"))}
     projection_ids = projection_active_provider_ids()
@@ -589,7 +590,7 @@ def reconcile_materialization_from_active_bundles(*, apply: bool) -> dict[str, A
         + recovered
         + rebound
     ))
-    changed = bool(recovered or rebound or retired or raw_rows != rows)
+    changed = bool(recovered or rebound or retired or raw_rows != rows or doc != before_doc)
     if apply and changed:
         write(MATERIALIZATION, doc)
     return {

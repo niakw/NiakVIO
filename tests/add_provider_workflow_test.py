@@ -59,12 +59,23 @@ for token in (
     "reapply_published_overrides.py --check",
 ):
     assert token in ADD, token
+assert "sync_release_versions.py" in ADD
+assert "--previous /tmp/provider-manifest-baseline.json" in ADD
+assert "--previous-vf /tmp/provider-vf-manifest-baseline.json" in ADD
+assert "generate_release_hashes.py" in ADD
+assert "validate_release_integrity.py" in ADD
+assert ADD.index("sync_release_versions.py") < ADD.index("Require unrelated active bytes unchanged")
 packaging = ADD.split("Package validated provider transaction", 1)[1]
 for token in (
     "provider-disabled",
     "provider-v3-materialization.json",
     "automation/provider-v3-static-knowledge.json",
     "provider-domain-history.json",
+    "nuvio-client-id-state.json",
+    "provider-version-floors.json",
+    "FILE-HASHES.json",
+    "PATCH-SHA256SUMS.txt",
+    "SHA256SUMS.json",
 ):
     assert token in packaging, token
 assert "group: nuvio-provider-onboarding-stage-main" in ADD
