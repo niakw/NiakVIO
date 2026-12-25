@@ -6650,6 +6650,47 @@
         }
       ],
       "search_confirmation_runs": 2
+    },
+    "hdfull": {
+      "id": "hdfull",
+      "name": "HDFull",
+      "manifest_status": "Onboarding",
+      "category": "International",
+      "hub": "https://dominioshdfull.com/",
+      "direct": "https://hdfull.love/",
+      "telegram": null,
+      "api": null,
+      "source": "provider_onboarding_workflow",
+      "schema_notes": "Address sources are evaluated in trust order and every terminal route is runtime-validated before persistence.",
+      "aliases": [
+        "hdfull"
+      ],
+      "direct_candidates": [
+        "https://hdfull.love/"
+      ],
+      "allowed_terminal_hosts": [
+        "hdfull.love"
+      ],
+      "search_queries": [
+        "\"HDFull\" dominios oficiales"
+      ],
+      "sources": [
+        {
+          "type": "hub",
+          "url": "https://dominioshdfull.com/",
+          "priority": 100,
+          "role": "primary",
+          "purpose": "Authoritative address reference"
+        },
+        {
+          "type": "search",
+          "query": "\"HDFull\" dominios oficiales",
+          "priority": 35,
+          "role": "fallback",
+          "purpose": "Fallback route discovery"
+        }
+      ],
+      "search_confirmation_runs": 2
     }
   },
   "resolution_policy": {

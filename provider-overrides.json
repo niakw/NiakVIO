@@ -495,6 +495,59 @@
       "persist_official_site_without_api": true,
       "require_api_validation": false,
       "resolver": "latest_telegram_domain"
+    },
+    "hdfull": {
+      "hub": "https://dominioshdfull.com/",
+      "aliases": [
+        "hdfull"
+      ],
+      "resolver": "official_outbound",
+      "sources": [
+        {
+          "type": "hub",
+          "url": "https://dominioshdfull.com/",
+          "priority": 100,
+          "role": "primary",
+          "purpose": "Authoritative address reference"
+        },
+        {
+          "type": "search",
+          "query": "\"HDFull\" dominios oficiales",
+          "priority": 35,
+          "role": "fallback",
+          "purpose": "Fallback route discovery"
+        }
+      ],
+      "official_link_labels": [
+        "Entrer",
+        "Accéder",
+        "Accedez",
+        "site officiel",
+        "adresse officielle",
+        "ouvrir",
+        "website",
+        "click here"
+      ],
+      "old_site_hosts": [],
+      "old_api_hosts": [],
+      "api_templates": [],
+      "api_probe_routes": [
+        "/",
+        "/health",
+        "/api"
+      ],
+      "api_success_statuses": [
+        200,
+        400,
+        401,
+        403,
+        404,
+        405,
+        429
+      ],
+      "require_api_validation": false,
+      "persist_official_site_without_api": true,
+      "direct_fallback": "https://hdfull.love/"
     }
   },
   "playback_integrity_policy": {
@@ -2984,6 +3037,22 @@
       "requires_direct_media": false,
       "strategy": "mixed_embed_resolver",
       "validation": "bulk_offline_contract_live_unverified"
+    },
+    "hdfull": {
+      "strategy": "mixed_embed_resolver",
+      "validation": "onboarding_pending_learning",
+      "allow_html_url": true,
+      "requires_direct_media": false,
+      "observed_origins": [
+        "https://hdfull.love"
+      ],
+      "generated_from_manifest": true,
+      "generated_from_manifest_or_stage": true,
+      "catalogue_types": [
+        "movie",
+        "tv",
+        "anime"
+      ]
     }
   },
   "provider_engine_normalization": {
@@ -20723,6 +20792,29 @@
       "replacements": {},
       "route_replacements": {},
       "runtime_domain_replacements": {}
+    },
+    "hdfull": {
+      "notes": [
+        "Created by the NiakVIO full-auto provider onboarding workflow from structured route knowledge only.",
+        "Activation remains disabled until the onboarding quick Lab proves the provider on every requested runtime group."
+      ],
+      "replacements": {},
+      "runtime_domain_replacements": {},
+      "route_replacements": {},
+      "profiles": [],
+      "capability": "mixed_embed_resolver",
+      "official_hub": "https://dominioshdfull.com/",
+      "official_site": "https://hdfull.love/",
+      "published_types": [
+        "movie",
+        "tv",
+        "anime"
+      ],
+      "manifest_overrides": {
+        "enabled": false,
+        "disabledPlatforms": [],
+        "formats": []
+      }
     }
   },
   "provider_profile_generation": {
