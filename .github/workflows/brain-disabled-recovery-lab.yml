@@ -251,7 +251,23 @@ jobs:
             echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_BOOTSTRAP isolated=false"
           fi
 
+      - name: Classify deterministic transport lane before Brain
+        id: transport_gate
+        shell: bash
+        env:
+          PROVIDER: ${{ steps.target.outputs.provider }}
+        run: |
+          set -euo pipefail
+          python scripts/classify_disabled_recovery_transport.py \
+            --health brain-disabled-recovery/health/health-results.json \
+            --provider "$PROVIDER" \
+            --output brain-disabled-recovery/transport-gate.json \
+            --disposition-output brain-disabled-recovery/brain-llm/recovery-disposition.json \
+            --github-output "$GITHUB_OUTPUT"
+          test -s brain-disabled-recovery/transport-gate.json
+
       - name: Build clean Brain reconstruction stage
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -274,6 +290,7 @@ jobs:
 
       - name: Resolve validated source-pinned Brain LLM revision
         id: brain_llm_pin
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -282,6 +299,7 @@ jobs:
           echo "FIELD_DISABLED_RECOVERY_BRAIN_PIN sha=$sha source=validated-gitlink"
 
       - name: Checkout pinned Brain LLM synthesis authority
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: niakw/NiakVIO-Brain-LLM
@@ -291,12 +309,14 @@ jobs:
           persist-credentials: false
 
       - name: Install pinned Brain LLM package
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
         shell: bash
         run: |
           set -euo pipefail
           python -m pip install -e brain-llm
 
       - name: Build bounded Brain LLM public memory
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -313,6 +333,7 @@ jobs:
           test -s brain-disabled-recovery/brain-llm/public-documents.jsonl
 
       - name: Download and verify official llama.cpp runtime
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -332,6 +353,7 @@ jobs:
 
       - name: Start bounded Brain LLM advisor
         id: brain_llm_server
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
         timeout-minutes: 12
         shell: bash
         run: |
@@ -360,6 +382,7 @@ jobs:
           exit 1
 
       - name: Restore residential exit for provider recovery replay
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
         timeout-minutes: 3
         shell: bash
         run: |
@@ -382,6 +405,7 @@ jobs:
           echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL_RESTORED active=false skipped=true"
 
       - name: Build disabled recovery live evidence
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -396,6 +420,7 @@ jobs:
 
       - id: brain_census
         name: Prepare disabled recovery Brain census view
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -414,6 +439,7 @@ jobs:
 
       - id: brain_guidance
         name: Synthesize disabled-provider guidance through Brain LLM
+        if: steps.transport_gate.outputs.transport_inconclusive != 'true'
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -545,7 +571,7 @@ jobs:
 
       - name: Run bounded Brain Learning recovery
         id: brain_learning
-        if: steps.brain_guidance.outputs.has_guidance == 'true'
+        if: steps.brain_guidance.outputs.has_guidance == 'true' && steps.transport_gate.outputs.transport_inconclusive != 'true'
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -573,7 +599,7 @@ jobs:
 
       - name: Verify repaired candidate proof on exact candidate bytes
         id: candidate_proof
-        if: steps.brain_guidance.outputs.has_guidance == 'true' && steps.brain_learning.outcome == 'success'
+        if: steps.brain_guidance.outputs.has_guidance == 'true' && steps.brain_learning.outcome == 'success' && steps.transport_gate.outputs.transport_inconclusive != 'true'
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -673,6 +699,21 @@ jobs:
                   )
                   if key in proof
               }
+          gate = load("brain-disabled-recovery/transport-gate.json")
+          if isinstance(gate, dict) and gate:
+              summary["transportGate"] = {
+                  key: gate.get(key)
+                  for key in (
+                      "transportInconclusive",
+                      "brainRequired",
+                      "brainLlmCalled",
+                      "repairSkipped",
+                      "nextAction",
+                      "observedStatuses",
+                      "failureClasses",
+                  )
+                  if key in gate
+              }
           lab = load("brain-disabled-recovery/output/learning-queue-summary.json")
           if isinstance(lab, dict):
               summary["learning"] = {
@@ -732,6 +773,7 @@ jobs:
             staging-disabled-recovery-reconstruction/providers/
             brain-disabled-recovery/health/health-results.json
             brain-disabled-recovery/health/observation-complete.txt
+            brain-disabled-recovery/transport-gate.json
             brain-disabled-recovery/candidate-proof.json
             brain-disabled-recovery/output/
             brain-disabled-recovery/brain-llm/

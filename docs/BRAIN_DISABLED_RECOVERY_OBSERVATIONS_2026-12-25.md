@@ -162,7 +162,14 @@ Aucun n'a produit de réparation acceptée ni de publication.
    la preuve (`duplicate playable payload duration across fixtures`) et le gate
    de promotion `10_content_identity_integrity` échoue. Aucun type n'est déclaré
    prouvé pour ce provider dans ce cas.
-4. **Preuve du candidat réparé** : après Learning, le workflow vérifie les
+4. **Voie transport déterministe** : après l'observation des octets désactivés,
+   un contrôle `classify_disabled_recovery_transport.py` classe les statuts
+   `blocked`, `unavailable`, `provider_unreachable` et l'absence de requête
+   avant tout appel au Brain. Dans ce cas, la reconstruction propre, le
+   bootstrap LLM, la guidance Brain, le Learning et la preuve candidat sont
+   sautés. La disposition `transport_inconclusive_replay` est écrite avec
+   `brainLlmCalled=false` et `repairSkipped=true`.
+5. **Preuve du candidat réparé** : après Learning, le workflow vérifie les
    octets exacts du candidat reconstruit. Le SHA des octets doit égaler le SHA
    de la santé candidat, le candidat doit venir d'une réparation acceptée et
    d'une reconstruction propre (pas des octets désactivés), et chaque type
