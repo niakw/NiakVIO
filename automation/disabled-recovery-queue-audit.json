@@ -46,21 +46,28 @@
       "timeout": 1,
       "timeout×2": 2
     },
-    "observedCount": 17,
-    "unobservedCount": 7,
+    "observedCount": 24,
+    "unobservedCount": 0,
     "observedProviders": [
+      "4khdhub",
       "allwish",
+      "anime-ultime",
       "animekai",
       "animesalt",
+      "animesultra",
+      "animevostfr",
       "chillflix",
       "coflix",
       "flemmix",
       "kehflix",
+      "moviebox",
       "moviesmod",
       "persianstremio",
+      "playimdb",
       "uhdmovies",
       "vidfast",
       "vidlove",
+      "vidrock",
       "voiranime",
       "voiranime-homes",
       "voiranime-rip",
@@ -121,11 +128,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51833017810",
+        "sourceCommit": "89eb128fc9c287742cc774d01c0096ee1ad17932",
+        "artifactId": 17866717944,
+        "artifactDigest": "sha256:2d54252306c7dbcb8f79bbc214adf14ece94fb7959f455ea640bbd97b5f0271e",
+        "healthStatus": "unavailable",
+        "disposition": "transport_inconclusive_replay",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": true
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "allwish",
@@ -170,16 +188,16 @@
       "brainLabEligible": true,
       "observed": true,
       "latestObservation": {
-        "runId": "51816152141",
-        "sourceCommit": "08bc7d066",
-        "artifactId": null,
-        "artifactDigest": null,
+        "runId": "51833020287",
+        "sourceCommit": "89eb128fc9c287742cc774d01c0096ee1ad17932",
+        "artifactId": 17866628463,
+        "artifactDigest": "sha256:c0eacef0997137a1bb452c9aa8bc8e773f1aba01bc5f1a837454d2218935e7ac",
         "healthStatus": "no_streams",
-        "disposition": "candidate_baseline_replay",
-        "brainLlmCalled": true,
+        "disposition": "observation_only_historical_asset",
+        "brainLlmCalled": false,
         "repairSkipped": true,
         "learningLaunched": false,
-        "deterministicTransportLane": null
+        "deterministicTransportLane": false
       },
       "classification": "historical_asset_only",
       "reasons": [],
@@ -226,11 +244,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51833264708",
+        "sourceCommit": "0d67d5e4c18e3f5e026e62b854d7050b5cd02add",
+        "artifactId": 17866972311,
+        "artifactDigest": "sha256:dbde6a56308a80745d4024aad56ce33812cf75c56d701773eaa1b2fb384276b0",
+        "healthStatus": "degraded",
+        "disposition": "observation_only_historical_asset",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": false
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "animekai",
@@ -387,11 +416,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51833258657",
+        "sourceCommit": "0d67d5e4c18e3f5e026e62b854d7050b5cd02add",
+        "artifactId": 17867316952,
+        "artifactDigest": "sha256:a2cfe7c1d196dc41e9e802d47302e4575f597b4214f1797e3581027f2410b23a",
+        "healthStatus": "provider_unreachable",
+        "disposition": "transport_inconclusive_replay",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": true
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "animevostfr",
@@ -434,11 +474,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51833261691",
+        "sourceCommit": "0d67d5e4c18e3f5e026e62b854d7050b5cd02add",
+        "artifactId": 17867201596,
+        "artifactDigest": "sha256:3facf9664fb0ff759fe9707dfd298785b032ca4dab5cb1c220bdab50bff56fd6",
+        "healthStatus": "provider_unreachable",
+        "disposition": "transport_inconclusive_replay",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": true
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "chillflix",
@@ -543,10 +594,10 @@
       "brainLabEligible": true,
       "observed": true,
       "latestObservation": {
-        "runId": "51826159844",
-        "sourceCommit": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
-        "artifactId": 17863214315,
-        "artifactDigest": "sha256:1d99ad2432f88c4bbbc9daeeb63eae4754398e06b3a98e286eb39c5882f32eb5",
+        "runId": "51833022523",
+        "sourceCommit": "89eb128fc9c287742cc774d01c0096ee1ad17932",
+        "artifactId": 17866357869,
+        "artifactDigest": "sha256:80f7e0b095b943ae94988867830d3a9acd0d2d200130c2fdd0772aff8166e3ce",
         "healthStatus": "unavailable",
         "disposition": "transport_inconclusive_replay",
         "brainLlmCalled": false,
@@ -718,11 +769,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51833024724",
+        "sourceCommit": "89eb128fc9c287742cc774d01c0096ee1ad17932",
+        "artifactId": 17866523869,
+        "artifactDigest": "sha256:e9ed8ff7574a193eb8861826ee282127f572c94968404bce72c619781ab73778",
+        "healthStatus": "no_streams",
+        "disposition": "observation_only_historical_asset",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": false
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "moviesmod",
@@ -767,11 +829,11 @@
       "brainLabEligible": true,
       "observed": true,
       "latestObservation": {
-        "runId": "51822928358",
-        "sourceCommit": "df351b1fb58259f985adc9d4abc7278f014aca05",
-        "artifactId": 17863330720,
-        "artifactDigest": "sha256:3b1f58851d966fbc205988000fb3ee68f8b24a07b1322d782b830143e67f61bd",
-        "healthStatus": "blocked",
+        "runId": "51833026809",
+        "sourceCommit": "89eb128fc9c287742cc774d01c0096ee1ad17932",
+        "artifactId": 17867460850,
+        "artifactDigest": "sha256:a154e855c15cc597b98a0fd2b93ed6cfe9efde508ea98d6b1613b645143c7a49",
+        "healthStatus": "unavailable",
         "disposition": "transport_inconclusive_replay",
         "brainLlmCalled": false,
         "repairSkipped": true,
@@ -881,11 +943,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51833252464",
+        "sourceCommit": "0d67d5e4c18e3f5e026e62b854d7050b5cd02add",
+        "artifactId": 17866507852,
+        "artifactDigest": "sha256:4089fb6fca308fca0fca5a850f5aa47ef62d133acef01dceea4241634f4c49df",
+        "healthStatus": "no_streams",
+        "disposition": "observation_only_historical_asset",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": false
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "uhdmovies",
@@ -987,10 +1060,10 @@
       "brainLabEligible": true,
       "observed": true,
       "latestObservation": {
-        "runId": "51826160064",
-        "sourceCommit": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
-        "artifactId": 17864875552,
-        "artifactDigest": "sha256:43a1cb91d054d34a678f2744dc507a65633c3d3369245083f004419d509e3a86",
+        "runId": "51833029073",
+        "sourceCommit": "89eb128fc9c287742cc774d01c0096ee1ad17932",
+        "artifactId": 17866422779,
+        "artifactDigest": "sha256:3e5cac5f9a1cdc89281a5df7584ec782e63f29bdd618296c28f7c46b79283205",
         "healthStatus": "blocked",
         "disposition": "transport_inconclusive_replay",
         "brainLlmCalled": false,
@@ -1101,11 +1174,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51833255596",
+        "sourceCommit": "0d67d5e4c18e3f5e026e62b854d7050b5cd02add",
+        "artifactId": 17866986315,
+        "artifactDigest": "sha256:a5670a358b3e893a03dee6b9c1b2ebb4b79cad5faba4bbb7fd10e982f51acbd9",
+        "healthStatus": "no_streams",
+        "disposition": "observation_only_historical_asset",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": false
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "voiranime",
@@ -1324,10 +1408,10 @@
       "brainLabEligible": true,
       "observed": true,
       "latestObservation": {
-        "runId": "51826159933",
-        "sourceCommit": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
-        "artifactId": 17864106887,
-        "artifactDigest": "sha256:a158a85d4361b5a4ffae4cf5690252a53ab123b599e4f6fd04a83e6f22e3ffe5",
+        "runId": "51833249466",
+        "sourceCommit": "0d67d5e4c18e3f5e026e62b854d7050b5cd02add",
+        "artifactId": 17867111967,
+        "artifactDigest": "sha256:581ea0c6e97a704c8580309f55f6596590b821307716c5ee36beb5ace0d6df85",
         "healthStatus": "provider_unreachable",
         "disposition": "transport_inconclusive_replay",
         "brainLlmCalled": false,
