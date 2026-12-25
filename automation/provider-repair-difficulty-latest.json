@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "policy": "difficulty-estimate-only; never validation or mutation authority",
-  "sourceCensusRunId": "51774186312",
-  "sourceCensusSha": "83c0d96556a6e3d5a48f3bf110a8bb8e6fa2dc0a",
-  "sourceBatchPlanRunId": "51774186312",
-  "sourceRankInputsSha256": "e5643e83492e828a289e75f7859a3ee7d7c20bf8ca0e579fe167574da904be07",
+  "sourceCensusRunId": "51781261299",
+  "sourceCensusSha": "71bef7fd162f66183ce2f5908d55f75054731b7f",
+  "sourceBatchPlanRunId": "51781261299",
+  "sourceRankInputsSha256": "0ce92245693408ba97babaddb82176710ffd54c2a361c2591722b6ba4422061d",
   "providerCount": 74,
-  "testedThisRunCount": 14,
+  "testedThisRunCount": 13,
   "historicalFullOkCount": 51,
   "certifiedNewRepairCount": 0,
   "bandCounts": {
     "facile": 51,
     "moyen": 1,
-    "difficile": 5,
-    "complexe/bloqué": 17
+    "difficile": 4,
+    "complexe/bloqué": 18
   },
   "quickQualificationCohort": [],
   "repairQueueByDifficulty": [
@@ -1352,31 +1352,6 @@
       "certifiedNewRepair": false
     },
     {
-      "provider": "film-a-revoir",
-      "difficulty": 7,
-      "band": "difficile",
-      "status": "CHAIN REACHED",
-      "dominantIssue": "provider_waf_challenge",
-      "declaredLanes": [
-        "movie"
-      ],
-      "evidenceDepth": [
-        "movie=chain_reached"
-      ],
-      "testedThisRun": true,
-      "confidence": "moyenne",
-      "historicalRepairObservations": 18,
-      "repairQueue": false,
-      "brainQueue": true,
-      "causalGroups": [
-        "learning|mixed_embed_resolver|runtime:mixed_embed_resolver|issue:waf_challenge|depth:chain"
-      ],
-      "nextAction": "transport-differential",
-      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
-      "additionalEvidence": {},
-      "certifiedNewRepair": false
-    },
-    {
       "provider": "zone-streaming",
       "difficulty": 7,
       "band": "difficile",
@@ -1638,6 +1613,31 @@
       "brainQueue": true,
       "causalGroups": [
         "cloudflare-bypass|mixed_embed_resolver|blocker:cloudflare-challenge"
+      ],
+      "nextAction": "transport-differential",
+      "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
+      "additionalEvidence": {},
+      "certifiedNewRepair": false
+    },
+    {
+      "provider": "film-a-revoir",
+      "difficulty": 10,
+      "band": "complexe/bloqué",
+      "status": "HARNESS MISMATCH",
+      "dominantIssue": "provider_waf_challenge",
+      "declaredLanes": [
+        "movie"
+      ],
+      "evidenceDepth": [
+        "movie=none"
+      ],
+      "testedThisRun": false,
+      "confidence": "faible",
+      "historicalRepairObservations": 18,
+      "repairQueue": false,
+      "brainQueue": true,
+      "causalGroups": [
+        "harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable"
       ],
       "nextAction": "transport-differential",
       "solution": "Compare DNS/TLS/WAF/timeout, browser, residential transport and Android OkHttp; separate environment blocks without weakening checks",
