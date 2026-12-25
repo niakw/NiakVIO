@@ -106,4 +106,28 @@ assert gates["04_fixture_and_type_coverage"]["passed"] is True, gates["04_fixtur
 assert gates["04_fixture_and_type_coverage"]["evidence"]["healthy_fixture_ratio"] == 1.0
 assert gates["04_fixture_and_type_coverage"]["evidence"]["fixtures_tested"] == 1
 
+import copy
+
+duplicate_item = copy.deepcopy(item)
+healthy_movie_with_duration = copy.deepcopy(healthy_movie)
+healthy_movie_with_duration["fixture"] = {"category": "movie", "tmdbId": "27205", "label": "Inception"}
+healthy_movie_with_duration["host_results"] = [{
+    "playback_verified": True,
+    "payload_verified": True,
+    "media_duration_seconds": 3728.725,
+}]
+healthy_tv_with_duration = copy.deepcopy(healthy_movie_with_duration)
+healthy_tv_with_duration["fixture"] = {"category": "tv", "tmdbId": "1396", "label": "Breaking Bad S01E01"}
+duplicate_item["health"]["tests"] = [healthy_movie_with_duration, healthy_tv_with_duration]
+duplicate_gates, duplicate_proof = promoter.evaluate_pre_stability_gates(duplicate_item, activation)
+assert duplicate_gates["10_content_identity_integrity"]["passed"] is False, duplicate_gates["10_content_identity_integrity"]
+assert duplicate_gates["10_content_identity_integrity"]["evidence"]["playable_cross_fixture_duplicate_duration"] is True
+assert duplicate_proof["activation_supported_types"] == [], duplicate_proof
+assert promoter.independently_proven_categories(duplicate_item["health"], activation) == set()
+
+same_fixture_item = copy.deepcopy(duplicate_item)
+same_fixture_item["health"]["tests"][1] = copy.deepcopy(healthy_movie_with_duration)
+same_fixture_gates, _ = promoter.evaluate_pre_stability_gates(same_fixture_item, activation)
+assert same_fixture_gates["10_content_identity_integrity"]["passed"] is True, same_fixture_gates["10_content_identity_integrity"]
+
 print('type-scoped activation tests passed')

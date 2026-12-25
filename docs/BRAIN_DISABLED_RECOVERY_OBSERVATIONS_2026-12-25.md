@@ -112,3 +112,56 @@ preuve de lecture Native Lab.
 4. Ne modifier ni les manifests de production ni les bytes providers à partir
    de ce seul rapport : autorité de preuve, de mutation et de publication
    restent `false`.
+
+## Suivi des 7 runs de recovery (`e7774f78a`)
+
+Sept labs ciblés (`wookafr`, `allwish`, `animekai`, `moviesmod`, `coflix`,
+`kehflix`, `chillflix`) sont allés au bout du pipeline le 25 décembre 2026.
+Aucun n'a produit de réparation acceptée ni de publication.
+
+| Provider | Santé de base | Guidance | Disposition | Learning |
+|---|---|---|---|---|
+| `wookafr` | `healthy`, 2 flux jouables, identité 0 | 1 ligne identité | réparation bornée | 2 tentatives, 0 flux jouable |
+| `allwish` | `no_streams`, 100 | abstention | replay transport | non lancé |
+| `animekai` | `provider_unreachable`, 0 | abstention | replay transport | non lancé |
+| `moviesmod` | `blocked`, 30 | 1 ligne | réparation bornée | 0 accepté |
+| `coflix` | `unavailable`, 15 | 1 ligne | réparation bornée | 0 accepté |
+| `kehflix` | `blocked`, 30 | 1 ligne | réparation bornée | 3 tentatives |
+| `chillflix` | `blocked`, 30 | abstention | replay transport | non lancé |
+
+### Constats `wookafr`
+
+- La santé a été mesurée sur les octets désactivés exacts
+  `0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e`.
+- Le Learning a tourné sur le seed reconstruit
+  `209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a`
+  (`gowaru:wookafr`, `new-niakvio-clean-seed`).
+- Les deux flux dits jouables (`Inception` et `Breaking Bad S01E01`) ont la même
+  durée HLS exacte (`3728.725 s`), sans identité vérifiée. Cela indique un même
+  payload pour deux œuvres différentes.
+- La guidance d'identité (`content-identity-gap`,
+  `identity_alias_search_traversal_v1`) n'a pas été appliquée
+  (`llmAdvisorApplied=false`) : la classe d'échec du seed reconstruit était
+  `media_extraction_gap`, incompatible avec la guidance.
+
+### Gardes ajoutées
+
+1. **Transport inconclusif** : `blocked`, `unavailable`,
+   `provider_unreachable` et l'absence de requête provider n'ouvrent pas le
+   Learning ; la disposition devient `transport_inconclusive_replay`.
+2. **SHA santé/candidat** : si la santé de base et le candidat n'ont pas le même
+   SHA, le Learning est fermé (`candidate_baseline_replay` ou
+   `identity_inconclusive_replay`). La file Learning enregistre
+   `baseline_candidate_mismatch` sans tentative de mutation. Le contrôle est
+   fail-closed quand le SHA candidat ou le SHA santé manque.
+3. **Payload dupliqué entre fixtures** : deux fixtures distinctes avec la même
+   durée jouable déclenchent `cross_fixture_payload_conflict`. La file Learning
+   enregistre `baseline_payload_conflict` sans mutation, la réactivation refuse
+   la preuve (`duplicate playable payload duration across fixtures`) et le gate
+   de promotion `10_content_identity_integrity` échoue. Aucun type n'est déclaré
+   prouvé pour ce provider dans ce cas.
+
+Pour `wookafr`, il faut maintenant une réparation réelle du candidat avec des
+flux distincts par œuvre et une identité vérifiée, puis une nouvelle
+observation. Le replay des octets désactivés exacts ne peut pas produire cette
+preuve en l'état.

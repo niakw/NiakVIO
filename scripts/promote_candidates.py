@@ -996,6 +996,40 @@ def result_evidence(result: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def has_cross_fixture_duplicate_duration(result: dict[str, Any]) -> bool:
+    """Detect one playable payload duration reused for distinct fixtures."""
+    durations: dict[int, set[str]] = {}
+    for test in result.get("tests") or []:
+        if not isinstance(test, dict):
+            continue
+        fixture = test.get("fixture") if isinstance(test.get("fixture"), dict) else {}
+        identity = canonical_id(
+            str(fixture.get("tmdbId") or fixture.get("id") or fixture.get("label") or fixture.get("title") or "")
+        )
+        lane = canonical_id(str(fixture.get("category") or fixture.get("mediaType") or ""))
+        fixture_key = f"{lane}:{identity}" if identity else lane
+        if not fixture_key:
+            continue
+        for host in test.get("host_results") or []:
+            if not isinstance(host, dict):
+                continue
+            if not (
+                host.get("playback_verified") is True
+                and host.get("payload_verified") is True
+            ):
+                continue
+            if host.get("duration_identity_mismatch") is True or host.get("short_vod_preview") is True:
+                continue
+            duration = host.get("media_duration_seconds")
+            if not isinstance(duration, (int, float)) or isinstance(duration, bool):
+                continue
+            seconds = int(round(float(duration)))
+            if seconds <= 0:
+                continue
+            durations.setdefault(seconds, set()).add(fixture_key)
+    return any(len(fixtures) >= 2 for fixtures in durations.values())
+
+
 def independently_proven_categories(
     result: dict[str, Any], activation: dict[str, Any]
 ) -> set[str]:
@@ -1005,6 +1039,8 @@ def independently_proven_categories(
     subtitle richness and latency are stream-quality attributes and must not
     decide whether the provider supports movie/tv/anime.
     """
+    if has_cross_fixture_duplicate_duration(result):
+        return set()
     tests = [row for row in (result.get("tests") or []) if isinstance(row, dict)]
     minimum_streams = max(1, int(activation.get("minimum_playable_streams", 1)))
     minimum_payload = max(1, int(activation.get("minimum_payload_verified_streams", 1)))
@@ -1048,6 +1084,7 @@ def evaluate_pre_stability_gates(
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     result = item["health"]
     proof = result_evidence(result)
+    cross_fixture_duplicate_duration = has_cross_fixture_duplicate_duration(result)
     status = str(result.get("status", "runtime_error"))
     provider_status = str(
         result.get("provider_status")
@@ -1415,12 +1452,14 @@ def evaluate_pre_stability_gates(
                 playable_streams >= minimum_streams
                 and playable_identity_contradictions == 0
                 and playable_duration_identity_mismatches == 0
+                and not cross_fixture_duplicate_duration
             ),
             {
                 "playable_identity_verified_streams": identity_verified_streams,
                 "playable_identity_unverified_streams": identity_unverified_streams,
                 "playable_identity_contradiction_count": playable_identity_contradictions,
                 "playable_duration_identity_mismatch_count": playable_duration_identity_mismatches,
+                "playable_cross_fixture_duplicate_duration": cross_fixture_duplicate_duration,
                 "rejected_identity_streams": streams_rejected_identity,
                 "rejected_duration_streams": streams_rejected_duration,
                 "rejected_unreachable_streams": streams_rejected_unreachable,
@@ -1429,6 +1468,7 @@ def evaluate_pre_stability_gates(
                 "minimum_surviving_playable_streams": minimum_streams,
                 "maximum_playable_identity_contradictions": 0,
                 "maximum_playable_duration_identity_mismatches": 0,
+                "cross_fixture_duplicate_duration_allowed": False,
                 "rejected_streams_do_not_disable_healthy_provider": True,
                 "unknown_identity_is_not_ui_unknown_quality": True,
             },

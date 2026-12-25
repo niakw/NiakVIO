@@ -93,6 +93,37 @@ def find_health(health: dict[str, Any], provider: str) -> dict[str, Any]:
         raise RuntimeError(f"{provider}: expected one health row, got {len(rows)}")
     return rows[0]
 
+def cross_fixture_duplicate_duration(row: dict[str, Any]) -> bool:
+    durations: dict[int, set[str]] = {}
+    for test in row.get("tests") or []:
+        if not isinstance(test, dict):
+            continue
+        fixture = test.get("fixture") if isinstance(test.get("fixture"), dict) else {}
+        identity = canon(fixture.get("tmdbId") or fixture.get("id") or fixture.get("label") or fixture.get("title"))
+        lane = canon(fixture.get("category") or fixture.get("mediaType"))
+        fixture_key = f"{lane}:{identity}" if identity else lane
+        if not fixture_key:
+            continue
+        for host in test.get("host_results") or []:
+            if not isinstance(host, dict):
+                continue
+            if not (
+                host.get("playback_verified") is True
+                and host.get("payload_verified") is True
+            ):
+                continue
+            if host.get("duration_identity_mismatch") is True or host.get("short_vod_preview") is True:
+                continue
+            duration = host.get("media_duration_seconds")
+            if not isinstance(duration, (int, float)) or isinstance(duration, bool):
+                continue
+            seconds = int(round(float(duration)))
+            if seconds <= 0:
+                continue
+            durations.setdefault(seconds, set()).add(fixture_key)
+    return any(len(fixtures) >= 2 for fixtures in durations.values())
+
+
 def identity_verified_lanes(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     proven: dict[str, list[dict[str, Any]]] = {}
     for test in row.get("tests") or []:
@@ -174,6 +205,10 @@ def validate_recovery(
         raise RuntimeError(f"{provider}: recovery health is not healthy")
     if str(row.get("ci_classification") or "") != "conclusive_success":
         raise RuntimeError(f"{provider}: recovery health is not conclusive")
+    if cross_fixture_duplicate_duration(row):
+        raise RuntimeError(
+            f"{provider}: duplicate playable payload duration across fixtures"
+        )
 
     profile = row.get("candidate_profile") if isinstance(row.get("candidate_profile"), dict) else {}
     evidence = row.get("evidence") if isinstance(row.get("evidence"), dict) else {}

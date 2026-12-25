@@ -759,6 +759,76 @@ published_info = queue.diagnostic(published_row)
 assert published_info["published_streams_playable"] == 2, published_info
 assert published_info["published_streams_returned"] == 2, published_info
 
+# A health baseline observed on different bytes must never seed Learning.
+duplicate_health_row = {
+    **published_row,
+    "tests": [
+        {
+            "fixture": {"category": "movie", "tmdbId": "27205", "label": "Inception"},
+            "host_results": [{
+                "playback_verified": True,
+                "payload_verified": True,
+                "media_duration_seconds": 3728.725,
+            }],
+        },
+        {
+            "fixture": {"category": "tv", "tmdbId": "1396", "label": "Breaking Bad S01E01"},
+            "host_results": [{
+                "playback_verified": True,
+                "payload_verified": True,
+                "media_duration_seconds": 3728.725,
+            }],
+        },
+    ],
+}
+duplicate_info = queue.diagnostic(duplicate_health_row)
+assert duplicate_info["health_cross_fixture_duplicate_duration"] is True, duplicate_info
+payload_conflict = queue.baseline_payload_conflict(duplicate_info)
+assert payload_conflict is not None, payload_conflict
+assert payload_conflict["providerMutationAttempted"] is False, payload_conflict
+conflict_state = {}
+conflict_queue = {"pendingProviders": ["wookafr"], "completedInCycle": []}
+conflict_result = queue.defer_baseline_payload_conflict(
+    "wookafr", conflict_state, duplicate_info, conflict_queue, payload_conflict
+)
+assert conflict_result["attempts"] == [], conflict_result
+assert conflict_result["finalLab"] is None, conflict_result
+assert conflict_state["lastStatus"] == "baseline_payload_conflict", conflict_state
+assert conflict_queue["pendingProviders"] == [], conflict_queue
+assert conflict_queue["baselinePayloadConflictDeferredProviders"] == ["wookafr"], conflict_queue
+same_fixture_row = {**duplicate_health_row, "tests": [
+    duplicate_health_row["tests"][0], duplicate_health_row["tests"][0],
+]}
+assert queue.baseline_payload_conflict(queue.diagnostic(same_fixture_row)) is None
+
+health_sha = "a" * 64
+published_row_with_sha = {**published_row, "sha256": health_sha}
+info_with_sha = queue.diagnostic(published_row_with_sha)
+assert info_with_sha["health_sha256"] == health_sha
+same_candidate = {"sha256": health_sha}
+different_candidate = {"sha256": "b" * 64}
+assert queue.baseline_candidate_sha_mismatch(info_with_sha, same_candidate) is None
+assert queue.baseline_candidate_sha_mismatch(info_with_sha, {}) is not None
+mismatch = queue.baseline_candidate_sha_mismatch(info_with_sha, different_candidate)
+assert mismatch is not None, mismatch
+assert mismatch["healthSha256"] == health_sha, mismatch
+assert mismatch["candidateSha256"] == "b" * 64, mismatch
+assert mismatch["providerMutationAttempted"] is False, mismatch
+assert queue.baseline_candidate_sha_mismatch(
+    queue.diagnostic(published_row), different_candidate
+) is None
+mismatch_state = {}
+mismatch_queue = {"pendingProviders": ["wookafr"], "completedInCycle": []}
+mismatch_result = queue.defer_baseline_candidate_mismatch(
+    "wookafr", mismatch_state, info_with_sha, mismatch_queue, mismatch
+)
+assert mismatch_result["attempts"] == [], mismatch_result
+assert mismatch_result["finalLab"] is None, mismatch_result
+assert mismatch_result["providerMutationAttempted"] is False, mismatch_result
+assert mismatch_state["lastStatus"] == "baseline_candidate_mismatch", mismatch_state
+assert mismatch_queue["pendingProviders"] == [], mismatch_queue
+assert mismatch_queue["baselineCandidateMismatchDeferredProviders"] == ["wookafr"], mismatch_queue
+
 contradictory_repair = {
     "attemptedProfiles": ["chain_terminal_extractor_v1_g3"],
     "report": {

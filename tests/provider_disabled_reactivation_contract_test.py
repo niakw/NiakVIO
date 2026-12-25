@@ -117,6 +117,25 @@ with tempfile.TemporaryDirectory() as td:
         json.dumps(health), encoding="utf-8"
     )
 
+    # Distinct fixtures with the same playable duration indicate one payload
+    # reused for different works, even when host identity claims match.
+    health["results"][0]["tests"][0]["host_results"][0]["media_duration_seconds"]=3728.725
+    health["results"][0]["tests"][1]["host_results"][0]["media_duration_seconds"]=3728.725
+    (root/"brain-disabled-recovery/health/health-results.json").write_text(
+        json.dumps(health), encoding="utf-8"
+    )
+    try:
+        mod.validate_recovery(root,"demo",root,proof_run_id="42",proof_head_sha="abc123")
+    except RuntimeError as exc:
+        assert "duplicate playable payload duration across fixtures" in str(exc)
+    else:
+        raise AssertionError("duplicate cross-fixture payload was accepted")
+    health["results"][0]["tests"][0]["host_results"][0].pop("media_duration_seconds",None)
+    health["results"][0]["tests"][1]["host_results"][0].pop("media_duration_seconds",None)
+    (root/"brain-disabled-recovery/health/health-results.json").write_text(
+        json.dumps(health), encoding="utf-8"
+    )
+
     # A provider without a declared hub may be observed but never reactivated.
     (root/"provider-hubs.json").write_text(
         json.dumps({"providers":{"demo":{"hub":None,"direct":"https://demo.example/"}}}),

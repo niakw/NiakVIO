@@ -7,6 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 script=ROOT/"scripts/build_disabled_provider_recovery_stage.py"
 workflow=(ROOT/".github/workflows/brain-disabled-recovery-lab.yml").read_text(encoding="utf-8")
 classifier=(ROOT/"scripts/classify_disabled_recovery_disposition.py").read_text(encoding="utf-8")
+reactivation=(ROOT/"scripts/reactivate_disabled_from_recovery.py").read_text(encoding="utf-8")
 assert "group: niakvio-brain-disabled-recovery-lab" in workflow
 assert "cancel-in-progress: true" in workflow
 
@@ -70,7 +71,24 @@ assert 'next_action="exact_playback_identity_replay"' in classifier
 assert 'next_action="bounded_learning_repair"' in classifier
 assert 'next_action="identity_inconclusive_replay"' in classifier
 assert 'next_action="transport_inconclusive_replay"' in classifier
+assert "guidanceSuppressedByTransport" in classifier
+assert "guidanceSuppressedByPayloadConflict" in classifier
+assert "crossFixtureDuplicateDuration" in classifier
+assert "guidanceSuppressedByBaselineMismatch" in classifier
+assert "baselineCandidateMismatch" in classifier
+assert "TRANSPORT_INCONCLUSIVE_STATUSES" in classifier
+assert "TRANSPORT_INCONCLUSIVE_FAILURES" in classifier
 assert "steps.brain_guidance.outputs.has_guidance == 'true'" in workflow
+assert 'd.get("repairRequired") is True' in workflow
+assert '== "bounded_learning_repair"' in workflow
+assert "FIELD_DISABLED_RECOVERY_LEARNING_GATE" in workflow
+assert "--candidate-sha" in workflow
+assert '"staging-disabled-recovery-reconstruction/candidates.json"' in workflow
+assert "missing or ambiguous learning candidate" in workflow
+assert "invalid learning candidate sha" in workflow
+assert 'next_action="candidate_baseline_replay"' in classifier
+assert 'next_action="cross_fixture_payload_conflict"' in classifier
+assert "duplicate playable payload duration across fixtures" in reactivation
 assert "publicationAuthority" in classifier and "directMutationAuthority" in classifier
 assert "id-token: write" in workflow
 assert 'row.get("canonical_id")' in classifier

@@ -215,6 +215,40 @@ def provider_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
     rows = report.get("results")
     return [x for x in rows if isinstance(x, dict)] if isinstance(rows, list) else []
 
+def health_cross_fixture_duplicate_duration(row: dict[str, Any]) -> bool:
+    """Detect one playable payload duration reused for distinct fixtures."""
+    durations: dict[int, set[str]] = {}
+    for test in row.get("tests") or []:
+        if not isinstance(test, dict):
+            continue
+        fixture = test.get("fixture") if isinstance(test.get("fixture"), dict) else {}
+        identity = norm(
+            fixture.get("tmdbId") or fixture.get("id") or fixture.get("label") or fixture.get("title") or ""
+        )
+        lane = norm(fixture.get("category") or fixture.get("mediaType") or "")
+        fixture_key = f"{lane}:{identity}" if identity else lane
+        if not fixture_key:
+            continue
+        for host in test.get("host_results") or []:
+            if not isinstance(host, dict):
+                continue
+            if not (
+                host.get("playback_verified") is True
+                and host.get("payload_verified") is True
+            ):
+                continue
+            if host.get("duration_identity_mismatch") is True or host.get("short_vod_preview") is True:
+                continue
+            duration = host.get("media_duration_seconds")
+            if not isinstance(duration, (int, float)) or isinstance(duration, bool):
+                continue
+            seconds = int(round(float(duration)))
+            if seconds <= 0:
+                continue
+            durations.setdefault(seconds, set()).add(fixture_key)
+    return any(len(fixtures) >= 2 for fixtures in durations.values())
+
+
 def diagnostic(row: dict[str, Any]) -> dict[str, Any]:
     provider_id = norm(row.get("id") or row.get("canonical_id") or row.get("upstream_id"))
     status = str(row.get("observed_status") or row.get("status") or "").strip()
@@ -234,6 +268,8 @@ def diagnostic(row: dict[str, Any]) -> dict[str, Any]:
     return {
         "provider": provider_id,
         "status": status,
+        "health_sha256": str(row.get("sha256") or "").strip().casefold(),
+        "health_cross_fixture_duplicate_duration": health_cross_fixture_duplicate_duration(row),
         "score": score,
         "needs_route_search": (
             status in {"provider_unreachable", "unavailable"}
@@ -333,6 +369,123 @@ def repair_parent_baseline_contradiction(
         "baselineStatuses": baseline_statuses[:8],
         "baselineStreamsReturned": baseline_returned,
         "baselineStreamsPlayable": baseline_playable,
+        "proofAuthority": False,
+        "publicationAuthority": False,
+    }
+
+
+def baseline_candidate_sha_mismatch(
+    published_info: dict[str, Any],
+    candidate: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Block Learning when the health baseline measured different bytes."""
+    info = published_info if isinstance(published_info, dict) else {}
+    row = candidate if isinstance(candidate, dict) else {}
+    health_sha = str(info.get("health_sha256") or "").strip().casefold()
+    candidate_sha = str(
+        row.get("sha256") or row.get("learning_parent_published_sha256") or ""
+    ).strip().casefold()
+    if not re.fullmatch(r"[0-9a-f]{64}", health_sha):
+        return None
+    if health_sha == candidate_sha:
+        return None
+    return {
+        "healthSha256": health_sha,
+        "candidateSha256": candidate_sha,
+        "providerMutationAttempted": False,
+        "proofAuthority": False,
+        "publicationAuthority": False,
+    }
+
+
+def defer_baseline_candidate_mismatch(
+    provider_id: str,
+    state: dict[str, Any],
+    info: dict[str, Any],
+    queue: dict[str, Any],
+    mismatch: dict[str, Any],
+) -> dict[str, Any]:
+    """Return a non-mutating run result for a mismatched baseline/candidate."""
+    if mismatch.get("providerMutationAttempted") is not False:
+        raise ValueError("unsafe baseline mismatch deferral")
+    state["lastStatus"] = "baseline_candidate_mismatch"
+    state["lastAttemptAt"] = datetime.now(timezone.utc).isoformat()
+    queue["pendingProviders"] = [
+        pid for pid in queue.get("pendingProviders") or []
+        if pid != provider_id
+    ]
+    queue["completedInCycle"] = unique([
+        *(queue.get("completedInCycle") or []), provider_id,
+    ])
+    queue["baselineCandidateMismatchDeferredProviders"] = unique([
+        *(queue.get("baselineCandidateMismatchDeferredProviders") or []), provider_id,
+    ])
+    queue["baselineCandidateMismatchDeferredProviderCount"] = len(
+        queue["baselineCandidateMismatchDeferredProviders"]
+    )
+    return {
+        "provider": provider_id,
+        "coreHypothesis": info,
+        "routeSearch": None,
+        "routeRefresh": None,
+        "resolved": False,
+        "attempts": [],
+        "finalLab": None,
+        "baselineCandidateMismatch": mismatch,
+        "providerMutationAttempted": False,
+        "proofAuthority": False,
+        "publicationAuthority": False,
+    }
+
+
+def baseline_payload_conflict(published_info: dict[str, Any]) -> dict[str, Any] | None:
+    """Block Learning when the health baseline reuses one payload for works."""
+    info = published_info if isinstance(published_info, dict) else {}
+    if info.get("health_cross_fixture_duplicate_duration") is not True:
+        return None
+    return {
+        "crossFixtureDuplicateDuration": True,
+        "providerMutationAttempted": False,
+        "proofAuthority": False,
+        "publicationAuthority": False,
+    }
+
+
+def defer_baseline_payload_conflict(
+    provider_id: str,
+    state: dict[str, Any],
+    info: dict[str, Any],
+    queue: dict[str, Any],
+    conflict: dict[str, Any],
+) -> dict[str, Any]:
+    """Return a non-mutating run result for a duplicate-payload baseline."""
+    if conflict.get("providerMutationAttempted") is not False:
+        raise ValueError("unsafe baseline payload conflict deferral")
+    state["lastStatus"] = "baseline_payload_conflict"
+    state["lastAttemptAt"] = datetime.now(timezone.utc).isoformat()
+    queue["pendingProviders"] = [
+        pid for pid in queue.get("pendingProviders") or []
+        if pid != provider_id
+    ]
+    queue["completedInCycle"] = unique([
+        *(queue.get("completedInCycle") or []), provider_id,
+    ])
+    queue["baselinePayloadConflictDeferredProviders"] = unique([
+        *(queue.get("baselinePayloadConflictDeferredProviders") or []), provider_id,
+    ])
+    queue["baselinePayloadConflictDeferredProviderCount"] = len(
+        queue["baselinePayloadConflictDeferredProviders"]
+    )
+    return {
+        "provider": provider_id,
+        "coreHypothesis": info,
+        "routeSearch": None,
+        "routeRefresh": None,
+        "resolved": False,
+        "attempts": [],
+        "finalLab": None,
+        "baselinePayloadConflict": conflict,
+        "providerMutationAttempted": False,
         "proofAuthority": False,
         "publicationAuthority": False,
     }
@@ -4119,6 +4272,37 @@ def main() -> int:
             run_dir = output / "providers" / provider_id
             run_dir.mkdir(parents=True, exist_ok=True)
             info = info_by_id.get(provider_id, {"provider": provider_id, "status": "", "needs_route_search": False})
+            payload_conflict = baseline_payload_conflict(info)
+            if payload_conflict is not None:
+                run_results.append(defer_baseline_payload_conflict(
+                    provider_id, state, info, queue, payload_conflict
+                ))
+                processed.append(provider_id)
+                print(
+                    "FIELD_BRAIN_LEARNING_BASELINE_PAYLOAD_CONFLICT "
+                    f"provider={provider_id} "
+                    "cross_fixture_duplicate_duration=true "
+                    "provider_mutations=0 proof_authority=false publication=false",
+                    flush=True,
+                )
+                continue
+            baseline_mismatch = baseline_candidate_sha_mismatch(
+                info, staged_candidates.get(provider_id) or {}
+            )
+            if baseline_mismatch is not None:
+                run_results.append(defer_baseline_candidate_mismatch(
+                    provider_id, state, info, queue, baseline_mismatch
+                ))
+                processed.append(provider_id)
+                print(
+                    "FIELD_BRAIN_LEARNING_BASELINE_CANDIDATE_MISMATCH "
+                    f"provider={provider_id} "
+                    f"health_sha={baseline_mismatch['healthSha256'][:12]} "
+                    f"candidate_sha={baseline_mismatch['candidateSha256'][:12]} "
+                    "provider_mutations=0 proof_authority=false publication=false",
+                    flush=True,
+                )
+                continue
             if provider_id in queue["nativeRuntimeContextCausalFrontier"]:
                 run_results.append(
                     defer_attested_native_network_context(provider_id, state, info, queue)
@@ -5266,6 +5450,10 @@ def main() -> int:
         "fastRepairHandoffMaxEvolvedAttemptsPerProviderThisPhase": 3 if fair_handoff else 0,
         "cleanReconstructionRequiredProviders": reconstruction_required,
         "cleanReconstructionRequiredCount": len(reconstruction_required),
+        "baselineCandidateMismatchDeferredProviders": queue.get("baselineCandidateMismatchDeferredProviders") or [],
+        "baselineCandidateMismatchDeferredProviderCount": len(queue.get("baselineCandidateMismatchDeferredProviders") or []),
+        "baselinePayloadConflictDeferredProviders": queue.get("baselinePayloadConflictDeferredProviders") or [],
+        "baselinePayloadConflictDeferredProviderCount": len(queue.get("baselinePayloadConflictDeferredProviders") or []),
         "deferredRepairProviders": queue["deferredRepairProviders"],
         "deferredRepairProviderCount": queue["deferredRepairProviderCount"],
         "clientRuntimeNetworkDeferredProviders": queue["clientRuntimeNetworkDeferredProviders"],
