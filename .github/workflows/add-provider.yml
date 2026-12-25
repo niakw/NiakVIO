@@ -243,6 +243,30 @@ jobs:
           python scripts/probe_provider_site_structure.py             --current .provider-onboarding/current.json             --output .provider-onboarding/routes/provider-site-structure.json             --timeout 8 --max-chunks 12 || true
           python scripts/add_provider.py refresh --provider "$PROVIDER_ID"
 
+      - name: Put pending provider bundle at its minimizer fixed point
+        shell: bash
+        env:
+          PROVIDER_ID: ${{ steps.provider.outputs.id }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("scripts").resolve()))
+          import add_provider, stage_provider_batch
+          pid = add_provider.norm_id(os.environ["PROVIDER_ID"])
+          current = json.loads((add_provider.WORK / "current.json").read_text(encoding="utf-8"))
+          scope = add_provider.normalized_scope(current.get("scope") or "global")
+          manifest_path = add_provider.VF_MANIFEST if scope == "france" else add_provider.MANIFEST
+          manifest = add_provider.load_json(manifest_path, {"scrapers": []})
+          rows = [row for row in manifest.get("scrapers") or [] if isinstance(row, dict) and add_provider.norm_id(row.get("id")) == pid]
+          if rows and rows[0].get("enabled") is False:
+              result = stage_provider_batch.finalize_staged_pending_bundle(pid, scope)
+              print(f"FIELD_PROVIDER_ONBOARDING_PENDING_MINIMIZER provider={pid} state=minimized filename={result['filename']}")
+          else:
+              print(f"FIELD_PROVIDER_ONBOARDING_PENDING_MINIMIZER provider={pid} state=not-pending")
+          PY
+
       - name: Delegate automatic defaults to Provider branding assets engine
         shell: bash
         env:

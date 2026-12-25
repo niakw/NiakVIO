@@ -26,6 +26,9 @@ assert "existing_entry = staged_existing_entry(" in stage_body
 assert 'target_manifest = vf_manifest if scope == "france" else manifest' in stage_body
 
 assert "Delegate automatic defaults to Provider branding assets engine" in ADD
+assert "Put pending provider bundle at its minimizer fixed point" in ADD
+assert "finalize_staged_pending_bundle(" in ADD
+assert ADD.index("Resolve hub, direct") < ADD.index("Put pending provider bundle at its minimizer fixed point") < ADD.index("Delegate automatic defaults to Provider branding assets engine")
 assert "scripts/provider_branding_assets.py" in ADD
 assert "--logo-url" not in ADD
 assert "--emoji" not in ADD
