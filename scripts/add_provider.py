@@ -1181,6 +1181,11 @@ def refresh(provider_id: str) -> dict[str, Any]:
         model,
         base_relative,
     )
+    if entry.get("enabled") is False:
+        # Refresh runs before finalize. A disabled/pending manifest row must
+        # keep its executable bundle and base in provider-disabled/, never in
+        # the active managed directories.
+        published_relative = relocate_pending_artifacts(published_relative, base_relative)
     entry["filename"] = (
         "../" + published_relative if scope == "france" else published_relative
     )
