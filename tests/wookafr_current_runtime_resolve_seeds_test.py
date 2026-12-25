@@ -19,6 +19,7 @@ assert "return[directPlay]" not in src, "direct play must not return before serv
 assert "add(directPlay)" in src and "servers.sort" in src
 assert "add(directSeed)" not in src
 assert 'host.indexOf("uqload.")<0' in src
+assert "async function targetCrawl" in src
 
 with tempfile.TemporaryDirectory() as tmp:
     provider = Path(tmp) / "wookafr.js"
@@ -27,14 +28,9 @@ with tempfile.TemporaryDirectory() as tmp:
     harness = Path(tmp) / "harness.cjs"
     harness.write_text(r'''
 const calls = [];
-let seedCapture = null;
-globalThis._crawlDirectMedia = async function (seeds, referer, depth) {
-  seedCapture = seeds.slice();
-  return seeds.map(url => ({url, name: "Wookafr", title: "Wookafr", provider: "wookafr", headers: {Referer: referer || ""}}));
-};
-function response(url, body, headers, ok=true, status=200) {
+function response(url, body, headers, ok=true, status=200, finalUrl="") {
   return {
-    ok, status, url,
+    ok, status, url: finalUrl || url,
     headers: {get: name => String((headers || {})[String(name).toLowerCase()] || "")},
     text: async () => String(body || ""),
     json: async () => JSON.parse(String(body || "{}")),
@@ -60,14 +56,19 @@ globalThis.fetch = async function (url, options) {
   if (path === "/wp-json/smp/v1/play") {
     return response(value, JSON.stringify({ok: true, url: "https://lecteurvideo.com/embed/abc"}), {"content-type": "application/json"});
   }
+  if (value.includes("lecteurvideo.com/embed/abc")) {
+    return response(value, '<iframe src="https://uqload.cx/embed-abc.html"></iframe>', {"content-type": "text/html"});
+  }
+  if (value.includes("uqload.cx/embed-abc.html")) {
+    return response(value, '<script>var file="https://strm1.uqload.vc/hls2/id/master.m3u8?e=1";</script>', {"content-type": "text/html"}, true, 200, "https://uqload.vc/embed-abc.html?utm_source=x");
+  }
   return response(value, "<html></html>", {"content-type": "text/html"});
 };
 (async () => {
   const provider = require(process.argv[2]);
   const rows = await provider.getStreams({tmdbId: "157336", mediaType: "movie", metadata: {title: "Interstellar", release_date: "2014-11-07", imdb_id: "tt0816692"}}, "movie");
   const playRequested = calls.some(u => u.includes("/wp-json/smp/v1/play?"));
-  const seeds = seedCapture || [];
-  console.log(JSON.stringify({playRequested, seeds, rowUrls: (rows || []).map(x => x.url)}));
+  console.log(JSON.stringify({playRequested, calls, rowUrls: (rows || []).map(x => x.url), referers: (rows || []).map(x => x.headers && x.headers.Referer)}));
 })().catch(error => { console.error(error); process.exit(1); });
 ''', encoding="utf-8")
     result = subprocess.run(
@@ -77,9 +78,9 @@ globalThis.fetch = async function (url, options) {
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout.strip().splitlines()[-1])
     assert payload["playRequested"] is True, payload
-    assert any("lecteurvideo.com/embed/abc" in url for url in payload["seeds"]), payload
-    assert any("lecteurvideo.com/embed/abc" in url for url in payload["rowUrls"]), payload
-    assert not any("strm1.uqload.vc" in url for url in payload["seeds"] + payload["rowUrls"]), payload
-    assert not any("taunt/promo" in url for url in payload["seeds"] + payload["rowUrls"]), payload
+    assert any("strm1.uqload.vc/hls2/id/master.m3u8" in url for url in payload["rowUrls"]), payload
+    assert any("uqload.vc/embed-abc.html" in (ref or "") for ref in payload["referers"]), payload
+    assert any("uqload.cx/embed-abc.html" in url for url in payload["calls"]), payload
+    assert not any("taunt/promo" in url for url in payload["calls"] + payload["rowUrls"]), payload
 
 print("Wookafr current runtime resolve-seeds test passed")
