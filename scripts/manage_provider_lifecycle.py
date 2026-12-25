@@ -294,6 +294,27 @@ def update_provider_catalog(root_rows: dict[str, dict[str, Any]], archived: set[
             manifest_order[projection] = prior
         doc["manifestOrder"] = manifest_order
 
+    policy = doc.get("policy")
+    if isinstance(policy, dict):
+        if "committedProviderNameCount" in policy:
+            policy["committedProviderNameCount"] = len(providers)
+        if "committedProviderLogoCount" in policy:
+            logo_doc = load_json(ROOT / "assets/providers/index.json", {})
+            logo_rows = logo_doc.get("providers") if isinstance(logo_doc.get("providers"), dict) else {}
+            visible_ids = {
+                cid(entry.get("canonicalId") or ((entry.get("scraper") or {}).get("id") if isinstance(entry.get("scraper"), dict) else ""))
+                for entry in providers
+                if isinstance(entry, dict)
+            }
+            policy["committedProviderLogoCount"] = sum(
+                1
+                for key, row in logo_rows.items()
+                if cid(key) in visible_ids
+                and isinstance(row, dict)
+                and isinstance(row.get("urls"), dict)
+                and isinstance(row["urls"].get("96x96"), str)
+                and row["urls"]["96x96"]
+            )
     dump_json(path, doc)
 
 
