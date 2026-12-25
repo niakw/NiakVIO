@@ -86,6 +86,10 @@ assert "--candidate-sha" in workflow
 assert '"staging-disabled-recovery-reconstruction/candidates.json"' in workflow
 assert "missing or ambiguous learning candidate" in workflow
 assert "invalid learning candidate sha" in workflow
+assert "Verify repaired candidate proof on exact candidate bytes" in workflow
+assert "scripts/verify_disabled_recovery_candidate_proof.py" in workflow
+assert "--disabled-stage staging-disabled-recovery" in workflow
+assert "brain-disabled-recovery/candidate-proof.json" in workflow
 assert 'next_action="candidate_baseline_replay"' in classifier
 assert 'next_action="cross_fixture_payload_conflict"' in classifier
 assert "duplicate playable payload duration across fixtures" in reactivation

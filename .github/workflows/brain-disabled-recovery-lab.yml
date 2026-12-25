@@ -544,6 +544,7 @@ jobs:
           fi
 
       - name: Run bounded Brain Learning recovery
+        id: brain_learning
         if: steps.brain_guidance.outputs.has_guidance == 'true'
         shell: bash
         env:
@@ -569,6 +570,22 @@ jobs:
           test -s brain-disabled-recovery/output/learning-queue-summary.json
           test -n "${NIAKVIO_BRAIN_LLM_GUIDANCE:-}"
           test -s "$NIAKVIO_BRAIN_LLM_GUIDANCE"
+
+      - name: Verify repaired candidate proof on exact candidate bytes
+        id: candidate_proof
+        if: steps.brain_guidance.outputs.has_guidance == 'true' && steps.brain_learning.outcome == 'success'
+        shell: bash
+        env:
+          PROVIDER: ${{ steps.target.outputs.provider }}
+        run: |
+          set -euo pipefail
+          python scripts/verify_disabled_recovery_candidate_proof.py \
+            --provider "$PROVIDER" \
+            --stage staging-disabled-recovery-reconstruction \
+            --disabled-stage staging-disabled-recovery \
+            --output-dir brain-disabled-recovery/output \
+            --output brain-disabled-recovery/candidate-proof.json
+          test -s brain-disabled-recovery/candidate-proof.json
 
       - name: Print compact disabled recovery evidence
         if: always()
@@ -640,6 +657,22 @@ jobs:
                       "failures": evidence.get("failure_classes"),
                   })
           summary["attemptHealth"] = attempt_health[-8:]
+          proof = load("brain-disabled-recovery/candidate-proof.json")
+          if isinstance(proof, dict) and proof:
+              summary["candidateProof"] = {
+                  key: proof.get(key)
+                  for key in (
+                      "proofVerified",
+                      "status",
+                      "reasons",
+                      "candidateSha256",
+                      "disabledBaselineSha256",
+                      "healthSha256",
+                      "crossFixtureDuplicateDuration",
+                      "missingIdentityVerifiedLanes",
+                  )
+                  if key in proof
+              }
           lab = load("brain-disabled-recovery/output/learning-queue-summary.json")
           if isinstance(lab, dict):
               summary["learning"] = {
@@ -694,9 +727,12 @@ jobs:
           name: brain-disabled-recovery-${{ steps.target.outputs.provider }}-${{ github.run_id }}
           path: |
             staging-disabled-recovery/candidates.json
+            staging-disabled-recovery/providers/
             staging-disabled-recovery-reconstruction/candidates.json
+            staging-disabled-recovery-reconstruction/providers/
             brain-disabled-recovery/health/health-results.json
             brain-disabled-recovery/health/observation-complete.txt
+            brain-disabled-recovery/candidate-proof.json
             brain-disabled-recovery/output/
             brain-disabled-recovery/brain-llm/
           if-no-files-found: warn

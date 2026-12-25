@@ -162,6 +162,14 @@ Aucun n'a produit de réparation acceptée ni de publication.
    la preuve (`duplicate playable payload duration across fixtures`) et le gate
    de promotion `10_content_identity_integrity` échoue. Aucun type n'est déclaré
    prouvé pour ce provider dans ce cas.
+4. **Preuve du candidat réparé** : après Learning, le workflow vérifie les
+   octets exacts du candidat reconstruit. Le SHA des octets doit égaler le SHA
+   de la santé candidat, le candidat doit venir d'une réparation acceptée et
+   d'une reconstruction propre (pas des octets désactivés), et chaque type
+   déclaré doit avoir une identité vérifiée avec des durées distinctes. Le
+   verdict est écrit dans
+   `brain-disabled-recovery/candidate-proof.json` sans autorité de mutation, de
+   réactivation ou de publication.
 
 ### Vérifications réelles après gardes
 
