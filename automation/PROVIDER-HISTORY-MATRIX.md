@@ -1,6 +1,6 @@
-# Provider history & live classification — 75 current / historical archive
+# Provider history & live classification — 74 current / historical archive
 
-- Current manifest: **5.21.231**, providers: **75**.
+- Current manifest: **5.21.231**, providers: **74**.
 - Historical snapshots are compared without cross-version fallback: **5.21.0 → 5.21.16 → 5.21.36 → current**.
 - State legend: **🟢 positive**, **🟡 partial/degraded**, **🟠 LEARN debt**, **🔴 explicit failure**, **⚪ unknown/inconclusive**.
 - A version/hash is not treated as green unless that exact snapshot has matching evidence.
@@ -11,8 +11,8 @@
 ## Classification counts
 
 - **LEARN**: 62
-- **UNVERIFIED**: 4
 - **CURRENT_RED**: 3
+- **UNVERIFIED**: 3
 - **PARTIAL_PROTECT**: 2
 - **CANDIDATE_GREEN**: 1
 - **HISTORICAL_GREEN_UNRETESTED**: 1
@@ -24,7 +24,7 @@
 - Providers with at least one **🟢 historical snapshot** and a **🔴/🟠 current state**: **3**.
 - `anikototv`, `movieshunt`, `purstream`
 
-## 75-current-provider matrix
+## 74-current-provider matrix
 
 | Provider | Types | Family | 5.21.0 state | 5.21.16 state | 5.21.36 state | Current state | Retained | 5.21.36 live | Current published/field | Class | Action |
 |---|---|---|---|---|---|---|---:|---|---|---|---|
@@ -59,7 +59,6 @@
 | french-manga | anime | catalogue-html-embed | 🟢 healthy · 1.0.49 / `cbb3b26d43fea959` | 🟡 provider-unreachable/playable-host · 1.0.83 / `02c60e53f47b6927` | 🔴 no-streams · 1.0.101 / `21ccc21b1cd5e0fa` | 🟡 candidate-green · 1.0.215 / `e1fca76f188a5dee` | 10 | movie:0 anime:0 | — | **CANDIDATE_GREEN** | Keep candidate; A/B against published bytes before promotion. |
 | frenchstream | movie, tv, anime | — | 🟡 provider-unreachable/playable-host · 2.0.51 / `afc63f94bce386c8` | 🟡 provider-unreachable/playable-host · 2.0.57 / `4651c83c32fff552` | 🔴 no-streams · 2.0.64 / `04d1ef06234fb56c` | 🟠 learn-debt · 2.0.65 / `b4767da455a22cf2` | 10 | movie:0 tv:0 anime:0 | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | fsharetv | movie | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.74 / `1b89dab52c227e50` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
-| hdfull | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | ⚪ current-unverified · 1.0.0 / `3a76641949ba4d9b` | 0 | — | — | **UNVERIFIED** | Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts. |
 | hexa | movie, tv, anime | — | ⚪ — | ⚪ — | ⚪ — | 🟠 learn-debt · 1.0.72 / `458b6d401efa823d` | 10 | — | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | hianime | anime | — | 🔴 runtime-error · 1.0.26 / `383d76e06c8b0d02` | 🟡 provider-unreachable/playable-host · 1.0.32 / `9942954b35d3ca9e` | 🔴 no-streams · 1.0.46 / `d0107f5b04a0c779` | 🟠 learn-debt · 1.0.44 / `be5b562c7c97f5d5` | 10 | anime:0 | — | **LEARN** | Do not spend manual Repair loops unless a shared family fix is proven. |
 | hindmoviez | movie, tv | catalogue-form-html | 🟡 degraded · 1.0.34 / `a2fad478d23b3c67` | 🟡 degraded · 1.0.56 / `2afd92f17104b65c` | 🟡 partial · 1.0.70 / `3eb339d4e0b0bf13` | 🟡 published-partial · 1.0.203 / `7340eea3332c3b77` | 10 | movie:✓ tv:0 | guard movie:✓ tv:0 | **PARTIAL** | Preserve green lanes; LEARN failing lanes. |

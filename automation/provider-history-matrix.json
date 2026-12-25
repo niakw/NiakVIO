@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "providerCount": 75,
+  "providerCount": 74,
   "currentManifestVersion": "5.21.231",
   "snapshotRefs": {
     "tag_5_21_0": {
@@ -28,7 +28,7 @@
     "PARTIAL": 1,
     "PARTIAL_PROTECT": 2,
     "PROTECT": 1,
-    "UNVERIFIED": 4
+    "UNVERIFIED": 3
   },
   "desktopMacFieldObservation": "No provider returned a visible result on Desktop macOS in the user's current field test.",
   "policy": "Historical/current evidence ledger for provider preservation. A later repair must not replace a known-good published provider or lane without an A/B live non-regression proof. Field evidence and published-byte guards outrank reconstruction-only green states.",
@@ -3269,105 +3269,6 @@
         "hlsM3u8Lost": false,
         "historicalLanguages": [],
         "currentLanguages": [],
-        "lostLanguages": [],
-        "disabledAfterHistoricalEnabled": false
-      },
-      "nonRegressionStatus": "NO_HISTORICAL_GREEN",
-      "publicationProofRequired": false,
-      "externalDriftAccepted": false
-    },
-    {
-      "provider": "hdfull",
-      "name": "🔗 HDFull",
-      "types": [
-        "movie",
-        "tv",
-        "anime"
-      ],
-      "languages": [
-        "es",
-        "en"
-      ],
-      "family": "—",
-      "snapshots": {
-        "5.21.0": "—",
-        "5.21.16": "—",
-        "5.21.36": "—",
-        "5.21.231": "1.0.0 / `3a76641949ba4d9b`"
-      },
-      "retainedGenerationCount": 0,
-      "publishedBaselineRetained": false,
-      "historical52136": {},
-      "currentPublishedGuard": {},
-      "currentTvField": [],
-      "learnOwned": false,
-      "priority": false,
-      "vfRegressionGuard": false,
-      "classification": "UNVERIFIED",
-      "historyVerdict": "No current positive evidence is recorded.",
-      "action": "Continue portfolio sweep; route/data debt goes to LEARN after bounded attempts.",
-      "snapshotStates": {
-        "5.21.0": {
-          "icon": "⚪",
-          "label": "no-report",
-          "source": "5.21.0 availability-report"
-        },
-        "5.21.16": {
-          "icon": "⚪",
-          "label": "no-report",
-          "source": "5.21.16 availability-report"
-        },
-        "5.21.36": {
-          "icon": "⚪",
-          "label": "no-proof",
-          "source": "5.21.36 provider-v3-quick-yield"
-        },
-        "5.21.231": {
-          "icon": "⚪",
-          "label": "current-unverified",
-          "source": "no-current-proof"
-        }
-      },
-      "regressionWatch": false,
-      "historicalPositiveVersions": [],
-      "historicalVerifiedLanes": [],
-      "currentVerifiedLanes": [],
-      "explicitCurrentFailedLanes": [],
-      "missingHistoricalVerifiedLanes": [],
-      "contractDrift": {
-        "historicalSemanticTypes": {
-          "5.21.0": [],
-          "5.21.16": [],
-          "5.21.36": []
-        },
-        "historicalSemanticTypeSources": {
-          "5.21.0": "unproven-transport-only",
-          "5.21.16": "unproven-transport-only",
-          "5.21.36": "unproven-transport-only"
-        },
-        "historicalTransportTypes": {
-          "5.21.0": [],
-          "5.21.16": [],
-          "5.21.36": []
-        },
-        "semanticTypeFloor": [],
-        "currentSemanticTypes": [
-          "anime",
-          "movie",
-          "tv"
-        ],
-        "currentSemanticTypeSource": "supportedTypes-current-fallback",
-        "lostSemanticTypes": [],
-        "blockingLostSemanticTypes": [],
-        "unprovedSemanticReclassificationTypes": [],
-        "historicalFormats": [],
-        "currentFormats": [],
-        "hlsM3u8Lost": false,
-        "historicalLanguages": [],
-        "currentLanguages": [
-          "en",
-          "es"
-        ],
         "lostLanguages": [],
         "disabledAfterHistoricalEnabled": false
       },
@@ -7993,7 +7894,7 @@
   },
   "nonRegressionStatusCounts": {
     "HARD_REGRESSION": 3,
-    "NO_HISTORICAL_GREEN": 68,
+    "NO_HISTORICAL_GREEN": 67,
     "PARTIAL_REGRESSION": 1,
     "PARTIAL_REVALIDATION": 1,
     "PRESERVED": 1,
