@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
-  "runId": "51705582306",
-  "triggerSha": "a9f3403cd54c7bec0cbf266aa6b8b9b4aed167ac",
+  "runId": "51772276493",
+  "triggerSha": "48913b92d4d7b75362872333ddd63e29648ac595",
   "providers": [
     {
       "mediaPositiveLanes": [],
@@ -47,7 +47,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -68,22 +68,22 @@
       ],
       "blockerSource": "direct-http-marker-probe",
       "mediaResponseTier": "NO MEDIA OBSERVED",
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
         "movie: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
       "networkDifferentialClass": "github-native-route-reachable",
       "networkDifferentialEvidence": [
         "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
         "movie: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
         "tv: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
-      ]
+      ],
+      "residentialProviderReplayReclassified": true
     },
     {
       "mediaPositiveLanes": [],
@@ -105,7 +105,7 @@
       ],
       "dominantIssue": "timeout",
       "searchProgress": [
-        "anime: 6 works tested / 8 retained misses"
+        "anime: 7 works tested / 8 retained misses"
       ],
       "evidenceDepth": [
         "anime=none"
@@ -120,7 +120,7 @@
         "structured_backend_authority",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -131,37 +131,37 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "blockerClass": "upstream-network",
-      "blockerLabel": "Upstream/network unavailable",
-      "blockerHandler": "domain-refresh",
-      "blockerStrategy": "qualified_authority_transport_differential_v2",
-      "blockerAction": "refresh provider address/authority and re-probe the upstream before provider-code changes",
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
       "blockerEvidence": [
-        "timeout"
+        "anime: challenge=cloudflare, HTTP 403, outcome=browser_content_reached"
       ],
-      "blockerSource": "census-status",
+      "blockerSource": "provider-waf-browser-session",
       "mediaResponseTier": "NO MEDIA OBSERVED",
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
       "networkDifferentialClass": "github-native-route-reachable",
       "networkDifferentialEvidence": [
         "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
-      ]
+      ],
+      "residentialProviderReplayReclassified": true
     },
     {
       "mediaPositiveLanes": [],
       "identityPendingLanes": [],
       "mediaEvidenceFresh": false,
       "provider": "animejlprovider",
-      "status": "NO PROOF",
+      "status": "PROVIDER JS BROKEN",
       "underlyingStatus": "",
-      "color": "🔵",
+      "color": "🟠",
       "declaredLanes": [
         "anime"
       ],
@@ -170,9 +170,9 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "anime=timeout"
+        "anime=no_streams/provider_zero_before_provider_network"
       ],
-      "dominantIssue": "timeout",
+      "dominantIssue": "provider_zero_before_provider_network",
       "searchProgress": [
         "anime: 8 works tested / 0 retained misses"
       ],
@@ -190,7 +190,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:PROVIDER JS BROKEN"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -201,27 +201,19 @@
       "testedThisRun": true,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "blockerClass": "upstream-network",
-      "blockerLabel": "Upstream/network unavailable",
-      "blockerHandler": "domain-refresh",
-      "blockerStrategy": "qualified_authority_transport_differential_v2",
-      "blockerAction": "refresh provider address/authority and re-probe the upstream before provider-code changes",
+      "blockerClass": "cloudflare-challenge",
+      "blockerLabel": "Cloudflare challenge",
+      "blockerHandler": "cloudflare-bypass",
+      "blockerStrategy": "cloudflare_browser_bypass_v1",
+      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
       "blockerEvidence": [
-        "timeout"
+        "anime: challenge=cloudflare, HTTP 403, outcome=browser_content_reached"
       ],
-      "blockerSource": "census-status",
+      "blockerSource": "provider-waf-browser-session",
       "mediaResponseTier": "NO MEDIA OBSERVED",
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_network_zero_result, raw=0, playable=0, verified=0, identitySafe=true"
-      ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
-      "networkDifferentialClass": "github-native-route-reachable",
-      "networkDifferentialEvidence": [
-        "anime: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
       ]
     },
     {
@@ -344,8 +336,8 @@
       "blockerStrategy": "cloudflare_browser_bypass_v1",
       "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
       "blockerEvidence": [
-        "movie: challenge=cloudflare, HTTP 403, outcome=browser_challenge_observed",
-        "tv: challenge=cloudflare, HTTP 403, outcome=browser_challenge_observed"
+        "movie: challenge=cloudflare, HTTP 403, outcome=browser_content_reached",
+        "tv: challenge=cloudflare, HTTP 403, outcome=browser_content_reached"
       ],
       "blockerSource": "provider-waf-browser-session",
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -453,7 +445,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:CHAIN REACHED"
+        "current_status:HARNESS MISMATCH"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -587,15 +579,6 @@
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "blockerClass": "cloudflare-challenge",
-      "blockerLabel": "Cloudflare challenge",
-      "blockerHandler": "cloudflare-bypass",
-      "blockerStrategy": "cloudflare_browser_bypass_v1",
-      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
-      "blockerEvidence": [
-        "anime: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted"
-      ],
-      "blockerSource": "provider-waf-browser-session",
       "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
@@ -652,7 +635,7 @@
       "blockerStrategy": "cloudflare_browser_bypass_v1",
       "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
       "blockerEvidence": [
-        "anime: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted"
+        "anime: challenge=cloudflare, HTTP 403, outcome=browser_challenge_observed"
       ],
       "blockerSource": "provider-waf-browser-session",
       "mediaResponseTier": "NO MEDIA OBSERVED"
@@ -777,16 +760,6 @@
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "blockerClass": "cloudflare-challenge",
-      "blockerLabel": "Cloudflare challenge",
-      "blockerHandler": "cloudflare-bypass",
-      "blockerStrategy": "cloudflare_browser_bypass_v1",
-      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
-      "blockerEvidence": [
-        "movie: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted",
-        "tv: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted"
-      ],
-      "blockerSource": "provider-waf-browser-session",
       "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
@@ -840,6 +813,9 @@
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
       "mediaResponseTier": "NO MEDIA OBSERVED",
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "movie: status=no_streams, stage=provider_network_http_error, raw=0, playable=0, verified=0, identitySafe=true",
@@ -850,9 +826,6 @@
         "movie: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
         "tv: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true
     },
     {
@@ -998,13 +971,13 @@
       "candidateProof": [],
       "routeProof": [],
       "latestLaneVerdicts": [
-        "movie=timeout",
-        "tv=timeout"
+        "movie=no_streams/provider_network_exception",
+        "tv=no_streams/provider_network_exception"
       ],
-      "dominantIssue": "timeout×2",
+      "dominantIssue": "provider_network_exception×2",
       "searchProgress": [
-        "movie: 7 works tested / 0 retained misses",
-        "tv: 7 works tested / 0 retained misses"
+        "movie: 8 works tested / 0 retained misses",
+        "tv: 8 works tested / 0 retained misses"
       ],
       "evidenceDepth": [
         "movie=none",
@@ -1084,16 +1057,6 @@
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "blockerClass": "cloudflare-challenge",
-      "blockerLabel": "Cloudflare challenge",
-      "blockerHandler": "cloudflare-bypass",
-      "blockerStrategy": "cloudflare_browser_bypass_v1",
-      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
-      "blockerEvidence": [
-        "movie: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted",
-        "tv: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted"
-      ],
-      "blockerSource": "provider-waf-browser-session",
       "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
@@ -1120,7 +1083,7 @@
       ],
       "dominantIssue": "timeout×3",
       "searchProgress": [
-        "anime: 5 works tested / 0 retained misses",
+        "anime: 6 works tested / 0 retained misses",
         "movie: 5 works tested / 0 retained misses",
         "tv: 5 works tested / 0 retained misses"
       ],
@@ -1140,7 +1103,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:NO PROOF"
+        "current_status:PROVIDER NETWORK BLOCKED"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1161,16 +1124,15 @@
       ],
       "blockerSource": "census-status",
       "mediaResponseTier": "NO MEDIA OBSERVED",
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "movie: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
         "tv: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
-      "residentialProviderReplayReclassified": true,
       "networkDifferentialClass": "network-route-inconclusive",
       "networkDifferentialEvidence": [
         "anime: github-browser=browser_challenge_persisted, github-okhttp=okhttp_jvm_inconclusive, github-desktop-okhttp=okhttp_jvm_inconclusive, github-direct=direct_http_inconclusive, residential-browser=browser_inconclusive, residential-okhttp=okhttp_jvm_inconclusive, residential-desktop-okhttp=okhttp_jvm_inconclusive, residential-direct=direct_http_inconclusive",
@@ -1292,15 +1254,6 @@
       "testedThisRun": false,
       "mediaLatestPositiveLanes": [],
       "mediaLastObservedWitnesses": [],
-      "blockerClass": "cloudflare-challenge",
-      "blockerLabel": "Cloudflare challenge",
-      "blockerHandler": "cloudflare-bypass",
-      "blockerStrategy": "cloudflare_browser_bypass_v1",
-      "blockerAction": "use the existing Cloudflare browser-bypass skill to clear the challenge, then re-probe provider source discovery instead of stopping on the challenge",
-      "blockerEvidence": [
-        "anime: challenge=cloudflare, HTTP 403, outcome=browser_challenge_persisted"
-      ],
-      "blockerSource": "provider-waf-browser-session",
       "mediaResponseTier": "NO MEDIA OBSERVED"
     },
     {
@@ -1386,8 +1339,8 @@
       ],
       "dominantIssue": "provider_network_zero_result×2, timeout",
       "searchProgress": [
-        "anime: 7 works tested / 40 retained misses / 3 retained chain hits",
-        "movie: 6 works tested / 35 retained misses / 4 retained chain hits",
+        "anime: 5 works tested / 41 retained misses / 3 retained chain hits",
+        "movie: 7 works tested / 35 retained misses / 4 retained chain hits",
         "tv: 4 works tested / 39 retained misses / 2 retained chain hits"
       ],
       "evidenceDepth": [
@@ -1406,7 +1359,7 @@
         "search_supplement_only",
         "current_bytes_lack_production_freshness_authority",
         "production_proof:no-current-byte-production-proof",
-        "current_status:CHAIN REACHED"
+        "current_status:REGRESSION PROVIDER"
       ],
       "authorityKnown": true,
       "onboardingRuntimePlanState": "",
@@ -1427,6 +1380,9 @@
         }
       ],
       "mediaResponseTier": "FULL OK",
+      "transportRepairEligible": true,
+      "targetedTransportClass": "not-applicable",
+      "targetedTransportEvidence": [],
       "residentialProviderReplayClass": "no-verified-media",
       "residentialProviderReplayEvidence": [
         "anime: status=no_streams, stage=provider_zero_before_provider_network, raw=0, playable=0, verified=0, identitySafe=true",
@@ -1439,9 +1395,6 @@
         "movie: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached",
         "tv: github-browser=browser_content_reached, github-okhttp=okhttp_jvm_content_reached, github-desktop-okhttp=okhttp_jvm_content_reached, github-direct=direct_http_content_reached, residential-browser=browser_content_reached, residential-okhttp=okhttp_jvm_content_reached, residential-desktop-okhttp=okhttp_jvm_content_reached, residential-direct=direct_http_content_reached"
       ],
-      "transportRepairEligible": true,
-      "targetedTransportClass": "not-applicable",
-      "targetedTransportEvidence": [],
       "residentialProviderReplayReclassified": true
     },
     {
@@ -5483,28 +5436,27 @@
     "FULL OK": 51,
     "HARNESS MISMATCH": 9,
     "HARNESS/ENV BLOCKED": 1,
-    "NO PROOF": 9,
+    "NO PROOF": 8,
+    "PROVIDER JS BROKEN": 1,
     "PROVIDER NETWORK BLOCKED": 1
   },
   "blockerCounts": {
-    "cloudflare-challenge": 12,
+    "cloudflare-challenge": 10,
     "client-js-wasm": 2,
     "site-antibot-protocol": 3,
-    "upstream-network": 4,
-    "none": 52
+    "upstream-network": 2,
+    "none": 56
   },
   "blockerQueues": {
     "cloudflare-challenge": [
       "1jour1film0626",
+      "aniflix-uno",
+      "animejlprovider",
       "animeonsen",
       "cinetimes",
       "dulourd",
-      "franime",
       "french-anime",
-      "ihavenotv",
-      "reanime-to",
-      "voirserie",
-      "waveanime"
+      "reanime-to"
     ],
     "client-js-wasm": [
       "flixer",
@@ -6047,13 +5999,12 @@
   },
   "targetedTransportBlockedQueue": [],
   "clientTransportGapQueue": [],
-  "harnessEvidenceRunId": "51705582306-canonical-waf",
-  "harnessEvidenceSha": "a9f3403cd54c7bec0cbf266aa6b8b9b4aed167ac",
+  "harnessEvidenceRunId": "",
+  "harnessEvidenceSha": "",
   "authorityRefreshedProviders": [],
   "harnessTransportUpdatedProviders": [
     "1jour1film0626",
     "aniflix-uno",
-    "animejlprovider",
     "animeonsen",
     "cinetimes",
     "dulourd",
@@ -6064,14 +6015,12 @@
     "moiflix",
     "reanime-to",
     "voirserie",
-    "watch-cartoon-online",
     "waveanime",
     "zone-streaming"
   ],
   "networkDifferentialUpdatedProviders": [
     "1jour1film0626",
     "aniflix-uno",
-    "animejlprovider",
     "moiflix",
     "watch-cartoon-online",
     "zone-streaming"
@@ -6080,9 +6029,7 @@
   "residentialProviderReplayReclassifiedProviders": [
     "1jour1film0626",
     "aniflix-uno",
-    "animejlprovider",
     "moiflix",
-    "watch-cartoon-online",
     "zone-streaming"
   ],
   "residentialProviderReplayRepairableProviders": [

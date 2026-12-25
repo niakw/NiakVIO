@@ -83,12 +83,17 @@
     "webflix"
   ],
   "debugStageCounts": {
+    "provider_network_exception": 2,
     "provider_network_http_error": 4,
     "provider_network_zero_result": 15,
     "provider_waf_challenge": 14,
-    "timeout": 11
+    "provider_zero_before_provider_network": 1,
+    "timeout": 8
   },
   "debugStageProviders": {
+    "provider_network_exception": [
+      "videasy"
+    ],
     "provider_network_http_error": [
       "moiflix",
       "watchott"
@@ -114,11 +119,12 @@
       "voirserie",
       "waveanime"
     ],
+    "provider_zero_before_provider_network": [
+      "animejlprovider"
+    ],
     "timeout": [
       "1jour1film0626",
       "aniflix-uno",
-      "animejlprovider",
-      "videasy",
       "watch-cartoon-online",
       "zone-streaming"
     ]
@@ -291,23 +297,23 @@
   "partialOkCount": 0,
   "partialOkProviders": [],
   "providerCount": 74,
-  "rawMinusStateTestedCount": 0,
-  "runId": 51705582306,
+  "rawMinusStateTestedCount": 10,
+  "runId": 51772276493,
   "schemaVersion": 3,
-  "scope": "unresolved",
-  "stateTestedProviderCount": 23,
+  "scope": "merged-shards",
+  "stateTestedProviderCount": 13,
   "statusCounts": {
-    "CHAIN REACHED": 1,
+    "CHAIN REACHED": 2,
     "DISABLED": 1,
     "FULL OK": 51,
-    "HARNESS MISMATCH": 1,
-    "HARNESS/ENV BLOCKED": 9,
-    "NO PROOF": 5,
-    "PROVIDER NETWORK BLOCKED": 5,
-    "REGRESSION PROVIDER": 1
+    "HARNESS MISMATCH": 9,
+    "HARNESS/ENV BLOCKED": 1,
+    "NO PROOF": 8,
+    "PROVIDER JS BROKEN": 1,
+    "PROVIDER NETWORK BLOCKED": 1
   },
   "testedProviderCount": 23,
-  "triggerSha": "a9f3403cd54c7bec0cbf266aa6b8b9b4aed167ac",
+  "triggerSha": "48913b92d4d7b75362872333ddd63e29648ac595",
   "verifiedOutsideStateProviders": [],
   "verifiedProviderCount": 0,
   "verifiedProviders": [],

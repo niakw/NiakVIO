@@ -1,7 +1,7 @@
 # NiakVIO — difficulté estimée par provider
 
-Source census: `51570647340` / `ff988b876084326ec8f41a71f3800ff6a8285db0`.
-74 recensés; 16 testés à ce census; 47 FULL OK conservés; **0 nouvelle réparation fonctionnelle certifiée**.
+Source census: `51772276493` / `48913b92d4d7b75362872333ddd63e29648ac595`.
+74 recensés; 13 testés à ce census; 51 FULL OK conservés; **0 nouvelle réparation fonctionnelle certifiée**.
 
 Note 1/10 = facile; 10/10 = complexe/bloqué. Diagnostic interne uniquement, aucune autorisation de mutation/publication.
 Les compteurs Repair sont des observations historiques, pas le nombre de tentatives indépendantes.
@@ -10,7 +10,6 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 
 | Provider | Note | État | Action |
 |---|---:|---|---|
-| french-manga | 5/10 | CANDIDATE OK | strict-playback-replay |
 
 ## Catalogue complet
 
@@ -22,15 +21,19 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | anime-sama | 1/10 | faible | FULL OK | none | monitor-only |
 | animesama-co | 1/10 | faible | FULL OK | none | monitor-only |
 | anisama | 1/10 | faible | FULL OK | none | monitor-only |
+| arrowtv | 1/10 | faible | FULL OK | none | monitor-only |
 | boredflix | 1/10 | faible | FULL OK | none | monitor-only |
 | castle | 1/10 | faible | FULL OK | none | monitor-only |
+| cinegram | 1/10 | faible | FULL OK | none | monitor-only |
 | cinemabz | 1/10 | faible | FULL OK | none | monitor-only |
 | corsflix | 1/10 | faible | FULL OK | none | monitor-only |
 | documentary-area | 1/10 | faible | FULL OK | none | monitor-only |
 | emnexmovies | 1/10 | faible | FULL OK | none | monitor-only |
 | fawesome | 1/10 | faible | FULL OK | none | monitor-only |
+| fexini | 1/10 | faible | FULL OK | none | monitor-only |
 | flixhq | 1/10 | faible | FULL OK | none | monitor-only |
 | frembed | 1/10 | faible | FULL OK | none | monitor-only |
+| french-manga | 1/10 | faible | FULL OK | none | monitor-only |
 | frenchstream | 1/10 | faible | FULL OK | provider_network_http_error | monitor-only |
 | fsharetv | 1/10 | faible | FULL OK | none | monitor-only |
 | hianime | 1/10 | faible | FULL OK | none | monitor-only |
@@ -63,32 +66,28 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | vidlink | 1/10 | faible | FULL OK | none | monitor-only |
 | vuflix | 1/10 | faible | FULL OK | none | monitor-only |
 | webflix | 1/10 | faible | FULL OK | none | monitor-only |
-| french-manga | 5/10 | élevée | CANDIDATE OK | timeout | strict-playback-replay |
-| film-a-revoir | 7/10 | moyenne | CHAIN REACHED | provider_waf_challenge | transport-differential |
-| moiflix | 7/10 | moyenne | CHAIN REACHED | provider_network_http_error, provider_waf_challenge | transport-differential |
-| zone-streaming | 7/10 | moyenne | CHAIN REACHED | timeout×2, provider_network_zero_result | player-continuation |
+| moiflix | 6/10 | moyenne | CHAIN REACHED | provider_network_http_error×2 | player-continuation |
+| zone-streaming | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×2, timeout | player-continuation |
 | aniflix-uno | 8/10 | moyenne | NO PROOF | timeout | lookup-to-player |
-| watchott | 8/10 | moyenne | ROUTE PROVEN | provider_network_http_error×2, provider_network_zero_result | backend-route-contract |
 | youtitou | 8/10 | moyenne | NO PROOF | provider_network_zero_result | lookup-to-player |
 | zone-telechargement | 8/10 | moyenne | NO PROOF | provider_network_zero_result×2 | lookup-to-player |
-| animejlprovider | 9/10 | moyenne | NO PROOF | timeout | lookup-to-player |
 | neobam | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | 1jour1film0626 | 10/10 | moyenne | NO PROOF | timeout×3 | lookup-to-player |
+| animejlprovider | 10/10 | moyenne | PROVIDER JS BROKEN | provider_zero_before_provider_network | lookup-to-player |
 | animeonsen | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
-| arrowtv | 10/10 | moyenne | NO PROOF | timeout×3 | lookup-to-player |
-| cinegram | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 | cinetimes | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
 | dulourd | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
-| fexini | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×3 | transport-differential |
+| film-a-revoir | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 | flixer | 10/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | franime | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 | french-anime | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 | hexa | 10/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | ihavenotv | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
 | reanime-to | 10/10 | faible | HARNESS/ENV BLOCKED | provider_waf_challenge | transport-differential |
-| videasy | 10/10 | moyenne | REGRESSION PROVIDER | provider_network_exception×2 | transport-differential |
+| videasy | 10/10 | moyenne | DISABLED | provider_network_exception×2 | disabled-rediscovery |
 | voirserie | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
 | watch-cartoon-online | 10/10 | moyenne | NO PROOF | timeout×3 | lookup-to-player |
+| watchott | 10/10 | moyenne | PROVIDER NETWORK BLOCKED | provider_network_http_error×2, provider_network_zero_result | transport-differential |
 | waveanime | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 
 ## Mécanismes et critères de validation
