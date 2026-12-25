@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+from urllib.error import HTTPError
 
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=ROOT/"scripts/delete_stale_codeql_one_shot_configurations.py"
@@ -95,5 +96,39 @@ try:
     assert [row["number"] for row in remaining]==[3]
 finally:
     mod.guard.read_pages=original
+
+# Several deletable analyses can share one stale category. The first DELETE
+# may remove the older rows through GitHub's confirm chain; later direct ids
+# then answer 404 and must count as already deleted.
+multi_category="/language:javascript-typescript/one-shot"
+multi_rows=[
+    analysis(multi_category,key=stale_key,analysis_id=31,deletable=True),
+    analysis(multi_category,key=stale_key,analysis_id=32,deletable=True),
+    analysis(multi_category,key=stale_key,analysis_id=33,deletable=True),
+]
+multi_calls=[]
+def multi_api(path,method="GET",body=None):
+    multi_calls.append((path,method))
+    assert method=="DELETE"
+    if path.endswith("/analyses/33"):
+        return {"confirm_delete_url":"https://api.github.com/repos/niakw/NiakVIO/code-scanning/analyses/32?confirm_delete=true"}
+    if path.endswith("/analyses/32?confirm_delete=true"):
+        return {"confirm_delete_url":"https://api.github.com/repos/niakw/NiakVIO/code-scanning/analyses/31?confirm_delete=true"}
+    if path.endswith("/analyses/31?confirm_delete=true"):
+        return {}
+    if path.endswith("/analyses/32") or path.endswith("/analyses/31"):
+        raise HTTPError("https://api.github.com/"+path,404,"Not Found",{},None)
+    raise AssertionError(path)
+original_api=mod.guard.api
+try:
+    mod.guard.api=multi_api
+    assert mod.delete_category(multi_category,multi_rows)==3
+finally:
+    mod.guard.api=original_api
+assert multi_calls[0][0].endswith("/analyses/33")
+assert multi_calls[1][0].endswith("/analyses/32?confirm_delete=true")
+assert multi_calls[2][0].endswith("/analyses/31?confirm_delete=true")
+assert multi_calls[3][0].endswith("/analyses/32")
+assert multi_calls[4][0].endswith("/analyses/31")
 
 print("CodeQL one-shot cleanup contract passed")

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import sys
+from urllib.error import HTTPError
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -107,20 +108,7 @@ def current_maintained_open_alerts(expected: str) -> list[dict]:
     return current
 
 
-def delete_category(category: str, rows: list[dict]) -> int:
-    matching = stale_one_shot_categories(rows).get(category, [])
-    if not matching:
-        return 0
-    deletable = [row for row in matching if row.get("deletable") is True]
-    if len(deletable) != 1:
-        raise RuntimeError(
-            "Expected exactly one deletable analysis for stale one-shot category "
-            + category + ", got " + str(len(deletable))
-        )
-    analysis_id = deletable[0].get("id")
-    if not isinstance(analysis_id, int) or analysis_id <= 0:
-        raise RuntimeError("Invalid stale CodeQL analysis id")
-
+def delete_one_analysis(analysis_id: int) -> int:
     response = guard.api(
         "repos/" + REPO + "/code-scanning/analyses/" + str(analysis_id),
         "DELETE",
@@ -138,7 +126,38 @@ def delete_category(category: str, rows: list[dict]) -> int:
             return deleted
         if not isinstance(response, dict):
             raise RuntimeError("GitHub returned invalid stale-analysis deletion response")
-    raise RuntimeError("Stale one-shot CodeQL category exceeded bounded deletions")
+    raise RuntimeError("Stale one-shot CodeQL analysis exceeded bounded deletions")
+
+
+def delete_category(category: str, rows: list[dict]) -> int:
+    matching = stale_one_shot_categories(rows).get(category, [])
+    if not matching:
+        return 0
+    deletable = [row for row in matching if row.get("deletable") is True]
+    if not deletable:
+        raise RuntimeError(
+            "No deletable analysis for stale one-shot category " + category
+        )
+    analysis_ids: list[int] = []
+    for row in deletable:
+        analysis_id = row.get("id")
+        if not isinstance(analysis_id, int) or isinstance(analysis_id, bool) or analysis_id <= 0:
+            raise RuntimeError("Invalid stale CodeQL analysis id")
+        if analysis_id not in analysis_ids:
+            analysis_ids.append(analysis_id)
+
+    # One category can keep several deletable analyses (for example after
+    # repeated one-shot runs). GitHub may remove the older rows through the
+    # server-provided confirm_delete_url chain of the first deletion; a later
+    # id that is already gone (404) is therefore an idempotent success.
+    deleted = 0
+    for analysis_id in sorted(analysis_ids, reverse=True):
+        try:
+            deleted += delete_one_analysis(analysis_id)
+        except HTTPError as exc:
+            if exc.code != 404:
+                raise
+    return deleted
 
 
 def remaining_stale_alerts() -> list[dict]:
