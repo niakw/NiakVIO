@@ -57,6 +57,7 @@ from cloudflare_runtime_clearance import (
     write_clearance_file as write_cloudflare_clearance_file,
 )
 from provider_blocker_taxonomy import blocker_provider_ids
+import disabled_recovery_integrity_rules as integrity_rules
 from brain_source_family_state import (
     RESOLVER_CONTRACT,
     RESOLVER_FAILURE_CLASS,
@@ -184,12 +185,8 @@ FAIR_HANDOFF_SMALL_COHORT_SECONDS = 120
 # workflow's bounded work deadline.
 FAIR_HANDOFF_SINGLE_ORACLE_SECONDS = 600
 
-TRANSPORT_INCONCLUSIVE_STATUSES = {"blocked", "unavailable", "provider-unreachable"}
-TRANSPORT_INCONCLUSIVE_FAILURES = {
-    "provider-http-blocked",
-    "provider-http-unavailable",
-    "no-provider-request-observed",
-}
+TRANSPORT_INCONCLUSIVE_STATUSES = integrity_rules.TRANSPORT_INCONCLUSIVE_STATUSES
+TRANSPORT_INCONCLUSIVE_FAILURES = integrity_rules.TRANSPORT_INCONCLUSIVE_FAILURES
 
 ANOMALY_SCORES = {
     "provider_unreachable": 120,
@@ -224,46 +221,16 @@ def provider_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
 
 def health_cross_fixture_duplicate_duration(row: dict[str, Any]) -> bool:
     """Detect one playable payload duration reused for distinct fixtures."""
-    durations: dict[int, set[str]] = {}
-    for test in row.get("tests") or []:
-        if not isinstance(test, dict):
-            continue
-        fixture = test.get("fixture") if isinstance(test.get("fixture"), dict) else {}
-        identity = norm(
-            fixture.get("tmdbId") or fixture.get("id") or fixture.get("label") or fixture.get("title") or ""
-        )
-        lane = norm(fixture.get("category") or fixture.get("mediaType") or "")
-        fixture_key = f"{lane}:{identity}" if identity else lane
-        if not fixture_key:
-            continue
-        for host in test.get("host_results") or []:
-            if not isinstance(host, dict):
-                continue
-            if not (
-                host.get("playback_verified") is True
-                and host.get("payload_verified") is True
-            ):
-                continue
-            if host.get("duration_identity_mismatch") is True or host.get("short_vod_preview") is True:
-                continue
-            duration = host.get("media_duration_seconds")
-            if not isinstance(duration, (int, float)) or isinstance(duration, bool):
-                continue
-            seconds = int(round(float(duration)))
-            if seconds <= 0:
-                continue
-            durations.setdefault(seconds, set()).add(fixture_key)
-    return any(len(fixtures) >= 2 for fixtures in durations.values())
+    return integrity_rules.cross_fixture_duplicate_duration(
+        [row if isinstance(row, dict) else {}]
+    )
 
 
 def health_transport_inconclusive(row: dict[str, Any]) -> bool:
     """Detect a transport-inconclusive health baseline."""
-    source = row if isinstance(row, dict) else {}
-    if norm(source.get("observed_status") or source.get("status")) in TRANSPORT_INCONCLUSIVE_STATUSES:
-        return True
-    evidence = source.get("evidence") if isinstance(source.get("evidence"), dict) else {}
-    failures = evidence.get("failure_classes") if isinstance(evidence.get("failure_classes"), list) else []
-    return any(norm(value) in TRANSPORT_INCONCLUSIVE_FAILURES for value in failures)
+    return integrity_rules.transport_inconclusive(
+        [row if isinstance(row, dict) else {}]
+    )
 
 
 def diagnostic(row: dict[str, Any]) -> dict[str, Any]:

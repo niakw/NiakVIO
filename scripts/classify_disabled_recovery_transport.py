@@ -20,9 +20,9 @@ SCRIPTS = ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-from classify_disabled_recovery_disposition import (
+from classify_disabled_recovery_disposition import classify
+from disabled_recovery_integrity_rules import (
     canon,
-    classify,
     matching_health_rows,
     transport_inconclusive,
 )

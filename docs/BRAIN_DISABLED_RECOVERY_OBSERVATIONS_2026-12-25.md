@@ -222,3 +222,14 @@ Pour `wookafr`, il faut maintenant une réparation réelle du candidat avec des
 flux distincts par œuvre et une identité vérifiée, puis une nouvelle
 observation. Le replay des octets désactivés exacts ne peut pas produire cette
 preuve en l'état.
+
+## Règles d'intégrité partagées
+
+Les règles de normalisation, de détection transport (`blocked`, `unavailable`,
+`provider_unreachable`, `provider_http_blocked`, `provider_http_unavailable`,
+absence de requête), de durée dupliquée entre œuvres, d'identité vérifiée par
+type et de lecture des lignes santé sont désormais dans
+`scripts/disabled_recovery_integrity_rules.py`. Les scripts de disposition, de
+voie transport, de preuve candidat, de réactivation, de promotion et de file
+Learning y délèguent ; leurs anciennes fonctions restent des enveloppes
+compatibles et n'accordent aucune autorité de mutation ou de publication.

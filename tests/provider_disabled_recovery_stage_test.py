@@ -8,6 +8,7 @@ script=ROOT/"scripts/build_disabled_provider_recovery_stage.py"
 workflow=(ROOT/".github/workflows/brain-disabled-recovery-lab.yml").read_text(encoding="utf-8")
 classifier=(ROOT/"scripts/classify_disabled_recovery_disposition.py").read_text(encoding="utf-8")
 reactivation=(ROOT/"scripts/reactivate_disabled_from_recovery.py").read_text(encoding="utf-8")
+integrity=(ROOT/"scripts/disabled_recovery_integrity_rules.py").read_text(encoding="utf-8")
 assert "group: niakvio-brain-disabled-recovery-lab" in workflow
 assert "cancel-in-progress: true" in workflow
 
@@ -95,7 +96,7 @@ assert 'next_action="cross_fixture_payload_conflict"' in classifier
 assert "duplicate playable payload duration across fixtures" in reactivation
 assert "publicationAuthority" in classifier and "directMutationAuthority" in classifier
 assert "id-token: write" in workflow
-assert 'row.get("canonical_id")' in classifier
+assert 'row.get("canonical_id")' in integrity
 assert "--ephemeral-overrides-output staging-disabled-recovery-reconstruction/provider-overrides.ephemeral.json" in workflow
 assert "--overrides staging-disabled-recovery-reconstruction/provider-overrides.ephemeral.json" in workflow
 assert "--config staging-disabled-recovery-reconstruction/provider-overrides.ephemeral.json" in workflow

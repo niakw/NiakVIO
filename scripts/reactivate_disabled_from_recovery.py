@@ -23,8 +23,18 @@ CATALOG = ROOT / "provider_catalog.json"
 OVERRIDES = ROOT / "provider-overrides.json"
 LEDGER = ROOT / "automation/provider-disabled-reactivation-ledger.json"
 
-def canon(value: object) -> str:
-    return str(value or "").strip().casefold().replace("_", "-")
+SCRIPTS = ROOT / "scripts"
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+from disabled_recovery_integrity_rules import (
+    canon,
+    cross_fixture_duplicate_duration as _cross_fixture_duplicate_duration,
+    identity_verified_lane_evidence,
+)
+
+
+def cross_fixture_duplicate_duration(row: dict[str, Any]) -> bool:
+    return _cross_fixture_duplicate_duration([row if isinstance(row, dict) else {}])
 
 def load(path: Path, default: Any = None) -> Any:
     if not path.exists():
@@ -93,70 +103,6 @@ def find_health(health: dict[str, Any], provider: str) -> dict[str, Any]:
         raise RuntimeError(f"{provider}: expected one health row, got {len(rows)}")
     return rows[0]
 
-def cross_fixture_duplicate_duration(row: dict[str, Any]) -> bool:
-    durations: dict[int, set[str]] = {}
-    for test in row.get("tests") or []:
-        if not isinstance(test, dict):
-            continue
-        fixture = test.get("fixture") if isinstance(test.get("fixture"), dict) else {}
-        identity = canon(fixture.get("tmdbId") or fixture.get("id") or fixture.get("label") or fixture.get("title"))
-        lane = canon(fixture.get("category") or fixture.get("mediaType"))
-        fixture_key = f"{lane}:{identity}" if identity else lane
-        if not fixture_key:
-            continue
-        for host in test.get("host_results") or []:
-            if not isinstance(host, dict):
-                continue
-            if not (
-                host.get("playback_verified") is True
-                and host.get("payload_verified") is True
-            ):
-                continue
-            if host.get("duration_identity_mismatch") is True or host.get("short_vod_preview") is True:
-                continue
-            duration = host.get("media_duration_seconds")
-            if not isinstance(duration, (int, float)) or isinstance(duration, bool):
-                continue
-            seconds = int(round(float(duration)))
-            if seconds <= 0:
-                continue
-            durations.setdefault(seconds, set()).add(fixture_key)
-    return any(len(fixtures) >= 2 for fixtures in durations.values())
-
-
-def identity_verified_lanes(row: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
-    proven: dict[str, list[dict[str, Any]]] = {}
-    for test in row.get("tests") or []:
-        if not isinstance(test, dict):
-            continue
-        fixture = test.get("fixture") if isinstance(test.get("fixture"), dict) else {}
-        lane = canon(fixture.get("category") or fixture.get("mediaType"))
-        if not lane:
-            continue
-        hosts = []
-        for host in test.get("host_results") or []:
-            if not isinstance(host, dict):
-                continue
-            if (
-                host.get("playback_verified") is True
-                and host.get("payload_verified") is True
-                and str(host.get("content_identity_status") or "") == "match"
-                and host.get("duration_identity_mismatch") is not True
-            ):
-                hosts.append({
-                    "host": host.get("host"),
-                    "kind": host.get("kind"),
-                    "reason": host.get("content_identity_reason"),
-                })
-        if hosts:
-            proven.setdefault(lane, []).append({
-                "fixture": fixture.get("label") or fixture.get("title") or fixture.get("tmdbId"),
-                "tmdbId": str(fixture.get("tmdbId") or ""),
-                "hosts": hosts,
-            })
-    return proven
-
-
 def validate_recovery(
     root: Path,
     provider: str,
@@ -222,7 +168,7 @@ def validate_recovery(
         raise RuntimeError(f"{provider}: insufficient payload-verified streams")
     if int(evidence.get("identity_verified_streams") or 0) < len(declared):
         raise RuntimeError(f"{provider}: insufficient identity-verified streams")
-    lane_identity = identity_verified_lanes(row)
+    lane_identity = identity_verified_lane_evidence([row])
     missing_identity_lanes = sorted(declared - set(lane_identity))
     if missing_identity_lanes:
         raise RuntimeError(

@@ -48,6 +48,7 @@ from provider_base_store import (
     resolve_base,
     provider_base_store_metadata,
 )
+import disabled_recovery_integrity_rules as integrity_rules
 
 ROOT = Path(__file__).resolve().parents[1]
 STAGE = Path(os.environ.get("NUVIO_STAGE", ROOT / "staging")).resolve()
@@ -998,36 +999,9 @@ def result_evidence(result: dict[str, Any]) -> dict[str, Any]:
 
 def has_cross_fixture_duplicate_duration(result: dict[str, Any]) -> bool:
     """Detect one playable payload duration reused for distinct fixtures."""
-    durations: dict[int, set[str]] = {}
-    for test in result.get("tests") or []:
-        if not isinstance(test, dict):
-            continue
-        fixture = test.get("fixture") if isinstance(test.get("fixture"), dict) else {}
-        identity = canonical_id(
-            str(fixture.get("tmdbId") or fixture.get("id") or fixture.get("label") or fixture.get("title") or "")
-        )
-        lane = canonical_id(str(fixture.get("category") or fixture.get("mediaType") or ""))
-        fixture_key = f"{lane}:{identity}" if identity else lane
-        if not fixture_key:
-            continue
-        for host in test.get("host_results") or []:
-            if not isinstance(host, dict):
-                continue
-            if not (
-                host.get("playback_verified") is True
-                and host.get("payload_verified") is True
-            ):
-                continue
-            if host.get("duration_identity_mismatch") is True or host.get("short_vod_preview") is True:
-                continue
-            duration = host.get("media_duration_seconds")
-            if not isinstance(duration, (int, float)) or isinstance(duration, bool):
-                continue
-            seconds = int(round(float(duration)))
-            if seconds <= 0:
-                continue
-            durations.setdefault(seconds, set()).add(fixture_key)
-    return any(len(fixtures) >= 2 for fixtures in durations.values())
+    return integrity_rules.cross_fixture_duplicate_duration(
+        [result if isinstance(result, dict) else {}]
+    )
 
 
 def independently_proven_categories(

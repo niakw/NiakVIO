@@ -4,12 +4,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
+SCRIPTS = Path(__file__).resolve().parent
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
 
-def canon(value: object) -> str:
-    return str(value or "").strip().casefold().replace("_", "-")
+from disabled_recovery_integrity_rules import (
+    TRANSPORT_INCONCLUSIVE_FAILURES,
+    TRANSPORT_INCONCLUSIVE_STATUSES,
+    canon,
+    cross_fixture_duplicate_duration,
+    declared_lanes,
+    identity_verified_lanes,
+    matching_health_rows,
+    transport_inconclusive,
+)
 
 
 def load(path: Path) -> dict[str, Any]:
@@ -17,102 +29,6 @@ def load(path: Path) -> dict[str, Any]:
     if not isinstance(value,dict):
         raise ValueError(path)
     return value
-
-
-TRANSPORT_INCONCLUSIVE_STATUSES = {"blocked", "unavailable", "provider-unreachable"}
-TRANSPORT_INCONCLUSIVE_FAILURES = {
-    "provider-http-blocked",
-    "provider-http-unavailable",
-    "no-provider-request-observed",
-}
-
-
-def transport_inconclusive(rows: list[dict[str, Any]]) -> bool:
-    for row in rows:
-        if canon(row.get("status")) in TRANSPORT_INCONCLUSIVE_STATUSES:
-            return True
-        evidence=row.get("evidence") if isinstance(row.get("evidence"),dict) else {}
-        failures=evidence.get("failure_classes") if isinstance(evidence.get("failure_classes"),list) else []
-        if any(canon(value) in TRANSPORT_INCONCLUSIVE_FAILURES for value in failures):
-            return True
-    return False
-
-
-def matching_health_rows(health: dict[str, Any], provider: str) -> list[dict[str, Any]]:
-    rows=health.get("providers") or health.get("results") or []
-    return [
-        row for row in rows
-        if isinstance(row,dict)
-        and canon(row.get("provider") or row.get("canonical_id") or row.get("upstream_id") or row.get("id"))==provider
-    ]
-
-
-def declared_lanes(rows: list[dict[str, Any]]) -> set[str]:
-    lanes:set[str]=set()
-    for row in rows:
-        profile=row.get("candidate_profile") if isinstance(row.get("candidate_profile"),dict) else {}
-        raw=profile.get("required_fixture_categories") or []
-        for value in raw:
-            lane=canon(value)
-            if lane:
-                lanes.add(lane)
-    return lanes
-
-
-def cross_fixture_duplicate_duration(rows: list[dict[str, Any]]) -> bool:
-    durations:dict[int,set[str]]={}
-    for row in rows:
-        for test in row.get("tests") or []:
-            if not isinstance(test,dict):
-                continue
-            fixture=test.get("fixture") if isinstance(test.get("fixture"),dict) else {}
-            identity=canon(fixture.get("tmdbId") or fixture.get("id") or fixture.get("label") or fixture.get("title"))
-            lane=canon(fixture.get("category") or fixture.get("mediaType"))
-            fixture_key=f"{lane}:{identity}" if identity else lane
-            if not fixture_key:
-                continue
-            for host in test.get("host_results") or []:
-                if not isinstance(host,dict):
-                    continue
-                if not (
-                    host.get("playback_verified") is True
-                    and host.get("payload_verified") is True
-                ):
-                    continue
-                if host.get("duration_identity_mismatch") is True or host.get("short_vod_preview") is True:
-                    continue
-                duration=host.get("media_duration_seconds")
-                if not isinstance(duration,(int,float)) or isinstance(duration,bool):
-                    continue
-                seconds=int(round(float(duration)))
-                if seconds <= 0:
-                    continue
-                durations.setdefault(seconds,set()).add(fixture_key)
-    return any(len(fixtures)>=2 for fixtures in durations.values())
-
-
-def identity_verified_lanes(rows: list[dict[str, Any]]) -> set[str]:
-    lanes:set[str]=set()
-    for row in rows:
-        for test in row.get("tests") or []:
-            if not isinstance(test,dict):
-                continue
-            fixture=test.get("fixture") if isinstance(test.get("fixture"),dict) else {}
-            lane=canon(fixture.get("category") or fixture.get("mediaType"))
-            if not lane:
-                continue
-            for host in test.get("host_results") or []:
-                if not isinstance(host,dict):
-                    continue
-                if (
-                    host.get("playback_verified") is True
-                    and host.get("payload_verified") is True
-                    and str(host.get("content_identity_status") or "")=="match"
-                    and host.get("duration_identity_mismatch") is not True
-                ):
-                    lanes.add(lane)
-                    break
-    return lanes
 
 
 def classify(
