@@ -15,7 +15,8 @@
     "observedCount": 24,
     "unobservedCount": 0,
     "decisionCounts": {
-      "retire_historical_asset": 24
+      "keep_for_candidate_proof_review": 1,
+      "retire_historical_asset": 23
     },
     "brainLlmRequiredCount": 0,
     "deletionPerformed": false,
@@ -541,9 +542,9 @@
       "candidateProofVerified": false,
       "lastCensusIssue": "timeout×2",
       "purgeAfter": "2026-11-21",
-      "decision": "retire_historical_asset",
-      "reason": "Observed disposition bounded_learning_repair with health healthy; the archived asset is absent from catalogue and manifests and does not justify another Brain run. Retirement is a proposal only.",
-      "nextAction": "operator_review_retire_proposal_no_deletion",
+      "decision": "keep_for_candidate_proof_review",
+      "reason": "Reconstructed candidate health is healthy with 2 playable streams, but the candidate proof is not verified; keep for bounded proof and identity review, without reactivation.",
+      "nextAction": "review_candidate_proof_and_identity_without_reactivation",
       "automated": false,
       "requiresBrainLlm": false,
       "deletionPerformed": false,

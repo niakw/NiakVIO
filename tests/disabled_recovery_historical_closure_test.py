@@ -29,8 +29,13 @@ assert len(providers) == 24
 assert providers["wookafr"]["observed"] is True
 assert providers["wookafr"]["decision"] in {
     "keep_for_bounded_candidate_extraction_repair",
+    "keep_for_candidate_proof_review",
     "keep_for_operator_reactivation_review",
 }, providers["wookafr"]
+if providers["wookafr"]["decision"] == "keep_for_candidate_proof_review":
+    assert providers["wookafr"]["candidateHealthStatus"] == "healthy"
+    assert providers["wookafr"]["candidateStreamsPlayable"] > 0
+    assert providers["wookafr"]["candidateProofVerified"] is False
 synthetic_degraded = closure.decide(
     {"provider": "demo", "lastDominantIssue": "timeout"},
     {
@@ -44,6 +49,19 @@ synthetic_degraded = closure.decide(
 )
 assert synthetic_degraded["decision"] == "keep_for_bounded_candidate_extraction_repair"
 assert synthetic_degraded["automated"] is False
+synthetic_healthy_unverified = closure.decide(
+    {"provider": "demo", "lastDominantIssue": "timeout"},
+    {
+        "healthStatus": "healthy",
+        "disposition": "bounded_learning_repair",
+        "candidateHealthObserved": True,
+        "candidateHealthStatus": "healthy",
+        "candidateStreamsPlayable": 2,
+        "candidateProofVerified": False,
+    },
+)
+assert synthetic_healthy_unverified["decision"] == "keep_for_candidate_proof_review"
+assert synthetic_healthy_unverified["automated"] is False
 synthetic_observe = closure.decide(
     {"provider": "demo", "lastDominantIssue": "provider_waf_challenge"}, None
 )

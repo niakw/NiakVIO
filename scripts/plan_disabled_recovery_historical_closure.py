@@ -63,6 +63,17 @@ def decide(row: dict[str, Any], observation: dict[str, Any] | None) -> dict[str,
                 "nextAction": "rerun_bounded_candidate_repair_after_extraction_fix",
                 "automated": False,
             }
+        if candidate_observed and canon(candidate_status) == "healthy":
+            streams_label = str(candidate_streams) if isinstance(candidate_streams, (int, float)) else "inconnue"
+            return {
+                "decision": "keep_for_candidate_proof_review",
+                "reason": (
+                    f"Reconstructed candidate health is healthy with {streams_label} playable streams, "
+                    "but the candidate proof is not verified; keep for bounded proof and identity review, without reactivation."
+                ),
+                "nextAction": "review_candidate_proof_and_identity_without_reactivation",
+                "automated": False,
+            }
         if disposition == "observation_only_historical_asset":
             if canon(health) == "healthy":
                 return {

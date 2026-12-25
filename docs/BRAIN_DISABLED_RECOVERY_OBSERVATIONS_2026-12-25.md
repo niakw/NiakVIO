@@ -493,3 +493,27 @@ fabriquer une identité ou affaiblir la règle d'identité source. Un autre déf
 réel a été corrigé dans le wrapper : un fichier de sous-titres `.vtt` servi en
 `application/octet-stream` était accepté comme flux vidéo sur `Interstellar` ;
 les réponses binaires sans type média explicite ne sont plus retenues.
+
+### Vérification réelle du correctif `.vtt` (run `51847602210`)
+
+Le run réel `51847602210` sur `f8e49d9f4` termine `success` (artefact
+`17873112570`, digest
+`sha256:2837778ad73a0b5b4b5064132cd8aadd037faa841cd0e974a1b513e436e4a104`).
+
+- Santé de base : `healthy`, score 100, 2 flux jouables.
+- Santé candidate : `healthy`, score 100, 2 flux jouables ; `Interstellar`
+  n'est plus compté comme flux (0 flux, `no_streams`), le faux sous-titre
+  `application/octet-stream` est donc bien écarté. SHA candidat
+  `149ef4a6…`, 1 identité vérifiée (`Inception`), classification
+  `conclusive_success`.
+- Preuve candidat : toujours `candidate_proof_rejected` pour
+  `accepted_repair_missing`, `insufficient_identity_verified_streams` et
+  `missing_identity_verified_lanes` (`movie` vérifiée, `tv` manquante).
+- Learning a été lancé sans réparation acceptée ; disposition
+  `bounded_learning_repair`. L'ingestion automatique `dd80b0d45` a ajouté
+  l'observation (38 observations) et régénéré les sorties.
+
+Le plan de clôture distingue désormais un candidat `healthy` non prouvé
+(`keep_for_candidate_proof_review`) au lieu de proposer le retrait de l'actif.
+Le provider reste désactivé ; aucune activation, mutation de production ou
+publication automatique n'a eu lieu.
