@@ -447,3 +447,36 @@ ingéré indique donc `brainLlmCalled=true` et `learningLaunched=true`.
   est couverte par le test Node, mais ce run réel ne produit toujours aucune
   réparation positive : le provider reste désactivé et aucune activation ou
   publication n'a eu lieu.
+
+### Santé candidate positive réelle après correction du référent `uqload` (run `51844798169`)
+
+Les runs réels intermédiaires `51836450594` (`b35d619dd`), `51839504931`
+(`f39ef809c`) et `51842296618` (`9201bfc2b`) sont restés `no_streams`. Leurs
+artefacts ont montré successivement que le maître `uqload` direct renvoyé avec
+le référent de la page `wookafr` sert le leurre `/taunt/promo/index.m3u8`, que
+le crawl séquentiel dépassait le délai de santé et jetait les lignes
+partielles, puis que les lecteurs de la page et les vrais manifestes HLS
+manquaient dans la résolution ciblée.
+
+Le correctif `149c23acc` ajoute les lecteurs extraits de la page aux seeds,
+suit la chaîne `lecteurvideo` → `uqload` avec le référent de la page embed et
+ne retient comme flux immédiat que les manifestes HLS/DASH. Le run réel
+`51844798169` termine `success` (artefact `17872295314`, digest
+`sha256:1e69cb9fc605c56c293ca895e0e0bdbbb2f235e1e2feca87ff427e7ec73bfd41`).
+
+- Santé de base : `healthy`, score 100, 2 flux jouables (`Breaking Bad` sur
+  `strm5.uqload.vc`, `Inception` sur `strm8.uqload.vc`).
+- Santé candidate : `healthy`, score 85, 2 flux jouables (`Breaking Bad` sur
+  `strm1.uqload.vc`, `Inception` sur `strm8.uqload.vc`), 1 identité vérifiée
+  (`Inception`), `Interstellar` dégradé non jouable. SHA candidat
+  `69b9b797…`, classification `conclusive_success`.
+- Preuve candidat : `candidate_proof_rejected` uniquement pour
+  `accepted_repair_missing`, `insufficient_identity_verified_streams` et
+  `missing_identity_verified_lanes` (`movie` vérifiée, `tv` manquante).
+- Learning a été lancé sans réparation acceptée ; disposition
+  `bounded_learning_repair`. L'ingestion automatique `c4d8fb584` a ajouté
+  l'observation (37 observations), avec santé base/candidate `healthy/healthy`
+  dans le tableau de bord, l'audit et la clôture.
+
+Le provider reste désactivé ; aucune activation, mutation de production ou
+publication automatique n'a eu lieu.
