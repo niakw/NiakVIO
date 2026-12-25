@@ -48,6 +48,22 @@ assert ADD.count("nuvio_client_lab.cjs") >= 2
 assert ADD.index("Rebuild exact publication after activation decision") < ADD.index("Verify exact rebuilt provider on first declared type")
 assert ADD.index("Verify exact rebuilt provider on first declared type") < ADD.index("Rebuild publication after exact verification")
 assert ADD.index("Rebuild publication after exact verification") < ADD.index("Validate onboarding contracts")
+# Onboarding must reach the proof-bound minimizer/publication fixed point and
+# reconcile durable static authority before packaging a pending or active row.
+for token in (
+    "finalize_provider_v3_minimizer.py --check",
+    "reconcile_provider_static_authority.py --apply",
+    "reapply_published_overrides.py --check",
+):
+    assert token in ADD, token
+packaging = ADD.split("Package validated provider transaction", 1)[1]
+for token in (
+    "provider-disabled",
+    "provider-v3-materialization.json",
+    "automation/provider-v3-static-knowledge.json",
+    "provider-domain-history.json",
+):
+    assert token in packaging, token
 assert "group: nuvio-provider-onboarding-stage-main" in ADD
 assert "group: niakvio-add-provider-publication-main" in ADD
 assert "Package validated provider transaction" in ADD

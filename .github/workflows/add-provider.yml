@@ -261,7 +261,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Rebuild + minimize to the publication fixed point, reconcile the
+          # durable static authority (which can change the publication
+          # contract), then rebuild + minimize once more before asserting the
+          # exact override fixed point.
           python scripts/reapply_published_overrides.py
+          python scripts/finalize_provider_v3_minimizer.py
+          python scripts/reconcile_provider_static_authority.py --apply
+          python scripts/reapply_published_overrides.py
+          python scripts/finalize_provider_v3_minimizer.py
+          python scripts/reconcile_provider_static_authority.py --apply
+          python scripts/finalize_provider_v3_minimizer.py --check
+          python scripts/reapply_published_overrides.py --check
           python scripts/generate_language_manifests.py
           node engine_v2/scripts/bootstrap-provider-catalog.mjs
           node engine_v2/scripts/render-manifests-from-catalog.mjs
@@ -287,6 +298,13 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/reapply_published_overrides.py
+          python scripts/finalize_provider_v3_minimizer.py
+          python scripts/reconcile_provider_static_authority.py --apply
+          python scripts/reapply_published_overrides.py
+          python scripts/finalize_provider_v3_minimizer.py
+          python scripts/reconcile_provider_static_authority.py --apply
+          python scripts/finalize_provider_v3_minimizer.py --check
+          python scripts/reapply_published_overrides.py --check
           python scripts/generate_language_manifests.py
           node engine_v2/scripts/bootstrap-provider-catalog.mjs
           node engine_v2/scripts/render-manifests-from-catalog.mjs
@@ -313,6 +331,13 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/reapply_published_overrides.py
+          python scripts/finalize_provider_v3_minimizer.py
+          python scripts/reconcile_provider_static_authority.py --apply
+          python scripts/reapply_published_overrides.py
+          python scripts/finalize_provider_v3_minimizer.py
+          python scripts/reconcile_provider_static_authority.py --apply
+          python scripts/finalize_provider_v3_minimizer.py --check
+          python scripts/reapply_published_overrides.py --check
           python scripts/generate_language_manifests.py
           node engine_v2/scripts/bootstrap-provider-catalog.mjs
           node engine_v2/scripts/render-manifests-from-catalog.mjs
@@ -352,7 +377,7 @@ jobs:
           PROVIDER_ID: ${{ steps.provider.outputs.id }}
         run: |
           set -euo pipefail
-          git add             manifest.json vf/manifest.json no-anime/manifest.json vf-no-anime/manifest.json             provider_catalog.json PROVENANCE.json provider-overrides.json provider-hubs.json provider-type-policy.json             provider-bases providers assets/providers
+          git add             manifest.json vf/manifest.json no-anime/manifest.json vf-no-anime/manifest.json             provider_catalog.json PROVENANCE.json provider-overrides.json provider-hubs.json provider-type-policy.json             provider-v3-materialization.json automation/provider-v3-static-knowledge.json provider-domain-history.json             provider-bases providers provider-disabled assets/providers
           mkdir -p .provider-onboarding
           git rev-parse HEAD > .provider-onboarding/base-sha.txt
           printf '%s\n' "$PROVIDER_ID" > .provider-onboarding/provider-id.txt
