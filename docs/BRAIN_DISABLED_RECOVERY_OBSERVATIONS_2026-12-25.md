@@ -180,7 +180,7 @@ Aucun n'a produit de réparation acceptée ni de publication.
 
 ### Vérifications réelles après gardes
 
-Trois runs ciblés sur `main` sont terminés `success`, avec l'étape
+Quatre runs ciblés sur `main` sont terminés `success`, avec l'étape
 `Run bounded Brain Learning recovery` sautée et l'étape
 `Prove recovery stayed non-publishing` réussie.
 
@@ -189,6 +189,7 @@ Trois runs ciblés sur `main` sont terminés `success`, avec l'étape
 | `51815216819` | `wookafr` | `healthy`, 100, 2 flux, identité 0 | `cross_fixture_payload_conflict` | payload + mismatch SHA |
 | `51816152141` | `allwish` | `no_streams`, 100, 0 flux | `candidate_baseline_replay` | mismatch SHA |
 | `51816753848` | `moviesmod` | `blocked`, 30, 0 flux | `transport_inconclusive_replay` | transport + mismatch SHA |
+| `51818921062` | `moviesmod` | `blocked`, 30, 0 flux | `transport_inconclusive_replay` | voie transport déterministe, Brain non appelé |
 
 - `wookafr` : `repairRequired=false`,
   `crossFixtureDuplicateDuration=true`,
@@ -208,8 +209,14 @@ Trois runs ciblés sur `main` sont terminés `success`, avec l'étape
   `1dd3cc8e0719e4ce65843cb334c31042b7881b3878a7270fac283b2a28e42ff8` contre
   SHA candidat
   `d0ff3fd08100bdf861f7dcf36cbef718712b305b08e6d6d85e80ead9f3c5dd7c`.
-- Source des runs : commit `0c4b964d0` pour `wookafr`, puis
-  `08bc7d066` pour `allwish` et `moviesmod`.
+- Sur le run `51818921062`, l'étape 17 classe le transport et les étapes 18 à
+  30 (reconstruction, bootstrap Brain LLM, guidance, Learning, preuve candidat)
+  sont toutes `skipped`. L'artefact contient `transport-gate.json` et une
+  disposition avec `brainLlmCalled=false`, `repairSkipped=true`,
+  `brainGuidanceRows=0`, `repairRequired=false` et aucune sortie Learning.
+- Source des runs : commit `0c4b964d0` pour `wookafr`, `08bc7d066` pour
+  `allwish` et `moviesmod`, puis `f9bdbd609` pour la voie transport déterministe
+  de `moviesmod`.
 
 Pour `wookafr`, il faut maintenant une réparation réelle du candidat avec des
 flux distincts par œuvre et une identité vérifiée, puis une nouvelle
