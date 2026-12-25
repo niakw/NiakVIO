@@ -44,7 +44,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 | voiranime-homes | éligible | provider_unreachable | non observé | run 51832718734 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
 | voiranime-rip | éligible | provider_unreachable | non observé | run 51832718712 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
 | vostfree | éligible | provider_unreachable | non observé | run 51833249466 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
-| wookafr | éligible | healthy | degraded (0 flux) | run 51826159881 : bounded_learning_repair | reconstructed_candidate_not_playable | lancé | repair_candidate_stream_extraction_before_new_bounded_repair |
+| wookafr | éligible | healthy | no_streams (0 flux) | run 51832716147 : bounded_learning_repair | reconstructed_candidate_not_playable | lancé | repair_candidate_stream_extraction_before_new_bounded_repair |
 
 ## Sources
 
