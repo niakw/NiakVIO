@@ -7,7 +7,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 
 - Providers désactivés actuels : 2.
 - Entrées dans la file d'observation des octets désactivés : 24.
-- Providers avec une observation live enregistrée : 8.
+- Providers avec une observation live enregistrée : 9.
 - Providers désactivés actuels avec preuve de lecture : 0.
 
 ## Providers désactivés actuels
@@ -38,7 +38,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 | playimdb | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | uhdmovies | éligible | unavailable | non observé | run 51832716331 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
 | vidfast | éligible | blocked | non observé | run 51826160064 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
-| vidlove | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| vidlove | éligible | unavailable | non observé | run 51832718793 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
 | vidrock | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | voiranime | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | voiranime-homes | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |

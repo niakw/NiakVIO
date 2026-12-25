@@ -46,8 +46,8 @@
       "timeout": 1,
       "timeout×2": 2
     },
-    "observedCount": 8,
-    "unobservedCount": 16,
+    "observedCount": 9,
+    "unobservedCount": 15,
     "observedProviders": [
       "allwish",
       "animesalt",
@@ -55,6 +55,7 @@
       "moviesmod",
       "uhdmovies",
       "vidfast",
+      "vidlove",
       "vostfree",
       "wookafr"
     ],
@@ -979,11 +980,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51832718793",
+        "sourceCommit": "c13a864490377c32d363b11ef47427748a7262c4",
+        "artifactId": 17866174433,
+        "artifactDigest": "sha256:e5f27410d0c9a9d704de1c8981ef3aaa6d0104149507e32acb27a7f68e0e7f11",
+        "healthStatus": "unavailable",
+        "disposition": "transport_inconclusive_replay",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": true
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "vidrock",

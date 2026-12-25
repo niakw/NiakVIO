@@ -9,7 +9,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 - `current_disabled_catalog` : 0.
 - `historical_asset_only` : 24.
 - `needs_repair_or_retire` : 0.
-- Providers observés : 8 ; non observés : 16.
+- Providers observés : 9 ; non observés : 15.
 - Actifs désactivés valides (SHA identique) : 24 ; manquants : 0 ; SHA différents : 0.
 - Présence : catalogue 0 ; manifeste global 0 ; manifeste VF 0.
 - Cycle de vie : disabled 0 ; archived 24 ; absent 0.
@@ -45,7 +45,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 | playimdb | historical_asset_only | archived | aucune | provider_network_zero_result×2 | bounded_observation_only_or_retire |
 | uhdmovies | historical_asset_only | archived | run 51832716331 : transport_inconclusive_replay | provider_waf_challenge | review_observed_history_then_retire_or_reobserve |
 | vidfast | historical_asset_only | archived | run 51826160064 : transport_inconclusive_replay | provider_network_http_error×2 | review_observed_history_then_retire_or_reobserve |
-| vidlove | historical_asset_only | archived | aucune | provider_network_exception×2 | bounded_observation_only_or_retire |
+| vidlove | historical_asset_only | archived | run 51832718793 : transport_inconclusive_replay | provider_network_exception×2 | review_observed_history_then_retire_or_reobserve |
 | vidrock | historical_asset_only | archived | aucune | provider_network_zero_result×2 | bounded_observation_only_or_retire |
 | voiranime | historical_asset_only | archived | aucune | provider_network_exception | bounded_observation_only_or_retire |
 | voiranime-homes | historical_asset_only | archived | aucune | provider_network_http_error | bounded_observation_only_or_retire |
