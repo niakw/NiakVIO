@@ -21,30 +21,105 @@
   "lifecycleSuppressedDynamicProviders": [],
   "dynamicVariantCurrentObservedProviders": [
     "1jour1film0626",
+    "4khdhub",
+    "67movies",
+    "allwish",
+    "anidb",
     "aniflix-uno",
+    "anikototv",
+    "anime-sama",
+    "anime-ultime",
     "animejlprovider",
+    "animekai",
     "animeonsen",
+    "animesalt",
+    "animesama-co",
+    "animesultra",
+    "animevostfr",
+    "anisama",
+    "arrowtv",
+    "boredflix",
+    "castle",
+    "chillflix",
+    "cinegram",
+    "cinemabz",
     "cinetimes",
+    "coflix",
+    "corsflix",
+    "documentary-area",
     "dulourd",
+    "emnexmovies",
+    "fawesome",
+    "fexini",
     "film-a-revoir",
+    "flemmix",
     "flixer",
+    "flixhq",
     "franime",
+    "frembed",
     "french-anime",
+    "french-manga",
+    "frenchstream",
+    "fsharetv",
+    "fullanime",
     "hexa",
+    "hianime",
+    "hindmoviez",
     "ihavenotv",
+    "kehflix",
+    "kidraz",
+    "kurage",
+    "latestmovies",
+    "meowtv",
     "moiflix",
+    "moviebite",
+    "moviebox",
+    "movieshunt",
+    "moviesmod",
+    "movish",
+    "movix-fr",
+    "mugiwarastream",
+    "nakios",
+    "neko-sama",
     "neobam",
+    "neonflix",
+    "overlook",
+    "papadustream",
+    "persianstremio",
+    "playimdb",
+    "primewire",
+    "pstream",
+    "purstream",
+    "rarefilmm",
     "reanime-to",
+    "rivestream-app",
+    "rivestream-ru",
+    "showbox",
+    "shuttletv",
+    "skstream",
+    "stigstream",
+    "uhdmovies",
     "videasy",
+    "vidfast",
+    "vidlink",
+    "vidlove",
+    "vidrock",
+    "voiranime",
+    "voiranime-homes",
+    "voiranime-rip",
     "voirserie",
+    "vostfree",
+    "vuflix",
     "watch-cartoon-online",
     "watchott",
     "waveanime",
+    "webflix",
+    "wookafr",
     "youtitou",
     "zone-streaming",
     "zone-telechargement"
   ],
-  "dynamicVariantFallbackUsed": true,
+  "dynamicVariantFallbackUsed": false,
   "groupCount": 17,
   "executionModel": {
     "default": "family/signature batch",
@@ -69,6 +144,7 @@
         "none"
       ],
       "dominantIssues": [
+        "provider_zero_before_provider_network",
         "timeout",
         "waf_challenge"
       ],
@@ -175,7 +251,7 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable",
+      "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable",
       "repairScope": "harness-compatibility",
       "runtimeFamilies": [
         "mixed_embed_resolver"
@@ -191,15 +267,15 @@
         "waf_challenge"
       ],
       "harnessTransportClasses": [
-        "native-policy-reachable"
+        "residential-exit-native-reachable"
       ],
-      "transportSignature": "native-policy-reachable",
+      "transportSignature": "residential-exit-native-reachable",
       "blockerClass": "",
       "blockerHandler": "",
       "providerCount": 2,
       "providers": [
         "film-a-revoir",
-        "franime"
+        "voirserie"
       ],
       "freshMediaProtection": {},
       "action": "domain/backend authority is unresolved, but current transport evidence must be reproduced through browser/native/residential clients before any Domain or provider mutation",
@@ -357,7 +433,7 @@
       "providerLocalFallback": "only-after-shared-profile-failure"
     },
     {
-      "groupId": "harness-compatibility|mixed_embed_resolver|harness:residential-exit-native-reachable",
+      "groupId": "harness-compatibility|mixed_embed_resolver|harness:native-policy-reachable",
       "repairScope": "harness-compatibility",
       "runtimeFamilies": [
         "mixed_embed_resolver"
@@ -373,14 +449,14 @@
         "waf_challenge"
       ],
       "harnessTransportClasses": [
-        "residential-exit-native-reachable"
+        "native-policy-reachable"
       ],
-      "transportSignature": "residential-exit-native-reachable",
+      "transportSignature": "native-policy-reachable",
       "blockerClass": "",
       "blockerHandler": "",
       "providerCount": 1,
       "providers": [
-        "voirserie"
+        "franime"
       ],
       "freshMediaProtection": {},
       "action": "domain/backend authority is unresolved, but current transport evidence must be reproduced through browser/native/residential clients before any Domain or provider mutation",
