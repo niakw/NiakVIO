@@ -1,7 +1,7 @@
 # NiakVIO — difficulté estimée par provider
 
-Source census: `51772268799` / `48913b92d4d7b75362872333ddd63e29648ac595`.
-74 recensés; 13 testés à ce census; 51 FULL OK conservés; **0 nouvelle réparation fonctionnelle certifiée**.
+Source census: `51774186312` / `83c0d96556a6e3d5a48f3bf110a8bb8e6fa2dc0a`.
+74 recensés; 14 testés à ce census; 51 FULL OK conservés; **0 nouvelle réparation fonctionnelle certifiée**.
 
 Note 1/10 = facile; 10/10 = complexe/bloqué. Diagnostic interne uniquement, aucune autorisation de mutation/publication.
 Les compteurs Repair sont des observations historiques, pas le nombre de tentatives indépendantes.
@@ -67,17 +67,17 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | vuflix | 1/10 | faible | FULL OK | none | monitor-only |
 | webflix | 1/10 | faible | FULL OK | none | monitor-only |
 | moiflix | 6/10 | moyenne | CHAIN REACHED | provider_network_http_error×2 | player-continuation |
-| zone-streaming | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×2, provider_network_http_error | player-continuation |
+| film-a-revoir | 7/10 | moyenne | CHAIN REACHED | provider_waf_challenge | transport-differential |
+| zone-streaming | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×2, timeout | player-continuation |
 | aniflix-uno | 8/10 | moyenne | NO PROOF | timeout | lookup-to-player |
+| youtitou | 8/10 | moyenne | NO PROOF | provider_network_zero_result | lookup-to-player |
 | zone-telechargement | 8/10 | moyenne | NO PROOF | provider_network_zero_result×2 | lookup-to-player |
 | animejlprovider | 9/10 | moyenne | NO PROOF | timeout | lookup-to-player |
 | neobam | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
-| youtitou | 9/10 | moyenne | NO PROOF | provider_network_http_error | lookup-to-player |
 | 1jour1film0626 | 10/10 | moyenne | NO PROOF | timeout×3 | lookup-to-player |
 | animeonsen | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 | cinetimes | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
 | dulourd | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
-| film-a-revoir | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 | flixer | 10/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
 | franime | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 | french-anime | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
