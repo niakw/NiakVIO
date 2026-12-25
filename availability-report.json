@@ -1,14 +1,14 @@
 {
   "schema_version": 63,
-  "generated_at": "2026-12-25T01:22:07.865866+00:00",
+  "generated_at": "2026-12-25T01:48:06.292826+00:00",
   "test_environment": "github-actions-node",
   "checked_providers": 73,
   "status_counts": {
-    "healthy": 27,
+    "healthy": 26,
     "reachable": 0,
-    "blocked": 15,
-    "degraded": 0,
-    "no_streams": 31,
+    "blocked": 16,
+    "degraded": 1,
+    "no_streams": 30,
     "provider_unreachable": 0,
     "runtime_error": 0,
     "unavailable": 0,
@@ -1183,7 +1183,7 @@
     },
     {
       "id": "film-a-revoir",
-      "status": "no_streams",
+      "status": "blocked",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
@@ -2428,7 +2428,7 @@
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "hosts": [
         "kurage.live"
       ],
@@ -2437,14 +2437,14 @@
       ],
       "host_health": {
         "kurage.live": {
-          "last_checked_at": "2026-12-25T01:22:07.865866+00:00",
+          "last_checked_at": "2026-12-25T01:48:06.292826+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 206,
-          "latency_ms": 338,
+          "latency_ms": 327,
           "kind": "mp4",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 42,
+          "consecutive_successes": 43,
           "consecutive_blocked": 0
         }
       },
@@ -3866,17 +3866,15 @@
     },
     {
       "id": "rivestream-app",
-      "status": "healthy",
+      "status": "degraded",
       "action": "unchanged",
       "enabled": true,
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
-      "hosts": [
-        "ss-cf.ehgfdas.workers.dev"
-      ],
+      "consecutive_successes": 0,
+      "hosts": [],
       "response_categories": [
-        "playable"
+        "endpoint_reachable"
       ],
       "host_health": {
         "oppai.raildock.dev": {
@@ -3891,14 +3889,14 @@
           "consecutive_blocked": 0
         },
         "ss-cf.ehgfdas.workers.dev": {
-          "last_checked_at": "2026-12-25T01:22:07.865866+00:00",
-          "last_category": "playable",
-          "reachable": true,
+          "last_checked_at": "2026-12-25T01:48:06.292826+00:00",
+          "last_category": "endpoint_reachable",
+          "reachable": false,
           "http_status": 200,
-          "latency_ms": 60,
+          "latency_ms": 32,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 1,
+          "consecutive_successes": 0,
           "consecutive_blocked": 0
         },
         "media.vumeto.live": {
