@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 1,
+  "fixtureAuthority": "real-github-actions-artifact-excerpt-v1",
+  "provenance": {
+    "provider": "moviesmod",
+    "runId": "51818921062",
+    "sourceCommit": "f9bdbd609aa3a3eb99952625beb7c78e11cfb152",
+    "artifactId": 17862040874,
+    "artifactName": "brain-disabled-recovery-moviesmod-51818921062",
+    "artifactDigest": "sha256:fe37b3c58501f5d1b1140af83d968ba51c1233083595898d1b1dd4f6df83d64a",
+    "artifactCreatedAt": "2026-12-25T17:05:58Z",
+    "sourceFiles": [
+      "brain-disabled-recovery/health/health-results.json",
+      "brain-disabled-recovery/brain-llm/recovery-disposition.json",
+      "brain-disabled-recovery/transport-gate.json",
+      "staging-disabled-recovery/candidates.json"
+    ],
+    "projection": "Health row keeps gate inputs: provider status, SHA, declared lanes, fixture identity and playable/payload duration host fields. Disposition, transport gate, guidance and candidate SHA/refs are verbatim from the artifact."
+  },
+  "disposition": {
+    "schemaVersion": 2,
+    "provider": "moviesmod",
+    "brainGuidanceRows": 0,
+    "brainAbstained": true,
+    "aggregateHealthHealthy": false,
+    "currentDisabledHealthHealthy": false,
+    "declaredLanes": [
+      "movie",
+      "tv"
+    ],
+    "identityVerifiedLanes": [],
+    "missingIdentityVerifiedLanes": [
+      "movie",
+      "tv"
+    ],
+    "observedStatuses": [
+      "blocked"
+    ],
+    "residentialTransportActive": true,
+    "transportInconclusive": true,
+    "crossFixtureDuplicateDuration": false,
+    "baselineCandidateMismatch": false,
+    "observedHealthSha256": "1dd3cc8e0719e4ce65843cb334c31042b7881b3878a7270fac283b2a28e42ff8",
+    "learningCandidateSha256": "",
+    "guidanceSuppressedByTransport": false,
+    "guidanceSuppressedByPayloadConflict": false,
+    "guidanceSuppressedByBaselineMismatch": false,
+    "repairRequired": false,
+    "publicationAuthority": false,
+    "directMutationAuthority": false,
+    "nextAction": "transport_inconclusive_replay",
+    "deterministicTransportLane": true,
+    "brainLlmCalled": false,
+    "repairSkipped": true
+  },
+  "transportGate": {
+    "schemaVersion": 1,
+    "provider": "moviesmod",
+    "transportInconclusive": true,
+    "observedStatuses": [
+      "blocked"
+    ],
+    "failureClasses": [
+      "provider-http-blocked"
+    ],
+    "brainRequired": false,
+    "brainLlmCalled": false,
+    "repairAllowed": false,
+    "repairSkipped": true,
+    "nextAction": "transport_inconclusive_replay",
+    "deterministicTransportLane": true,
+    "providerMutationAttempted": false,
+    "proofAuthority": false,
+    "directMutationAuthority": false,
+    "publicationAuthority": false
+  },
+  "guidance": {
+    "rows": [],
+    "providerCount": 0,
+    "publicationAuthority": false,
+    "directMutationAuthority": false
+  },
+  "candidate": {
+    "initial": {
+      "canonical_id": "moviesmod",
+      "sha256": "1dd3cc8e0719e4ce65843cb334c31042b7881b3878a7270fac283b2a28e42ff8",
+      "local_path": "providers/moviesmod--nuvio--1dd3cc8e0719e4ce.js",
+      "disabled_recovery_exact_bytes": true,
+      "production_execution_allowed": false,
+      "publication_allowed": false
+    },
+    "reconstructed": null
+  },
+  "health": {
+    "schema_version": 68,
+    "environment": "github-actions-node",
+    "mode": "deep",
+    "generated_at": "2026-12-25T17:05:57.531Z",
+    "duration_seconds": 27,
+    "candidate_count": 1,
+    "counts": {
+      "healthy": 0,
+      "reachable": 0,
+      "blocked": 1,
+      "degraded": 0,
+      "no_streams": 0,
+      "provider_unreachable": 0,
+      "runtime_error": 0,
+      "unavailable": 0,
+      "excluded": 0
+    },
+    "results": [
+      {
+        "key": "disabled-recovery:moviesmod",
+        "source": "disabled-recovery-v1",
+        "upstream_id": "moviesmod",
+        "canonical_id": "moviesmod",
+        "sha256": "1dd3cc8e0719e4ce65843cb334c31042b7881b3878a7270fac283b2a28e42ff8",
+        "mode": "deep",
+        "status": "blocked",
+        "provider_status": "blocked",
+        "provider_score": 30,
+        "score": 30,
+        "candidate_profile": {
+          "anime": false,
+          "supported_types": [
+            "movie",
+            "tv"
+          ],
+          "required_fixture_categories": [
+            "movie",
+            "tv"
+          ],
+          "derived_locale": "en-US",
+          "has_settings": false,
+          "manifest_claims": {
+            "max_height": null,
+            "accepted_languages": [],
+            "supported_types": [
+              "movie",
+              "tv"
+            ],
+            "formats": [],
+            "description_present": false,
+            "curation_score": 0,
+            "quality_signals": []
+          }
+        },
+        "evidence": {
+          "primary_fixtures_tested": 2,
+          "fallback_fixtures_tested": 6,
+          "fallback_triggered": true,
+          "zero_stream_preflight_enabled": false,
+          "fixtures_tested": 6,
+          "total_fixtures_executed": 8,
+          "failure_classes": [
+            "provider_http_blocked"
+          ],
+          "malformed_request_count": 0,
+          "activation_fixture_phase": "fallback",
+          "healthy_fixtures": 0,
+          "healthy_fixture_ratio": 0,
+          "playable_fixtures": 0,
+          "provider_status": "blocked",
+          "provider_score": 30,
+          "stream_status": "blocked",
+          "stream_quality_score": 0,
+          "streams_playable": 0,
+          "payload_verified_streams": 0,
+          "identity_verified_streams": 0,
+          "identity_unverified_streams": 0,
+          "identity_contradiction_count": 0,
+          "duration_identity_mismatch_count": 0,
+          "playable_identity_contradiction_count": 0,
+          "playable_duration_identity_mismatch_count": 0,
+          "streams_rejected_policy": 0,
+          "streams_rejected_identity": 0,
+          "streams_rejected_duration": 0,
+          "streams_rejected_unreachable": 0,
+          "streams_rejected_slow": 0,
+          "distinct_reachable_hosts": 0,
+          "accepted_subtitles_advertised": 0,
+          "accepted_subtitles_reachable": 0,
+          "disallowed_streams": 0,
+          "provider_server_accessible": true,
+          "provider_server_successful_response": false,
+          "manifest_description_present": false,
+          "manifest_curation_score": 0,
+          "settings_profiles_tested": 8,
+          "settings_profiles_producing_streams": 0
+        },
+        "tests": [
+          {
+            "fixture": {
+              "tmdbId": "157336",
+              "mediaType": "movie",
+              "season": null,
+              "episode": null,
+              "label": "Interstellar",
+              "title": "Interstellar",
+              "year": 2014,
+              "category": "movie",
+              "expectedDurationMinutes": 169,
+              "expectedDurationSource": "configured"
+            },
+            "status": "blocked",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "1396",
+              "mediaType": "tv",
+              "season": 1,
+              "episode": 1,
+              "label": "Breaking Bad S01E01",
+              "title": "Breaking Bad",
+              "year": 2008,
+              "category": "tv",
+              "expectedDurationMinutes": 58,
+              "expectedDurationSource": "configured"
+            },
+            "status": "blocked",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "577922",
+              "mediaType": "movie",
+              "season": null,
+              "episode": null,
+              "label": "Tenet",
+              "title": "Tenet",
+              "year": 2020,
+              "category": "movie",
+              "expectedDurationMinutes": 150,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "blocked",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "872585",
+              "mediaType": "movie",
+              "season": null,
+              "episode": null,
+              "label": "Oppenheimer",
+              "title": "Oppenheimer",
+              "year": 2023,
+              "category": "movie",
+              "expectedDurationMinutes": 181,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "blocked",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "27205",
+              "mediaType": "movie",
+              "season": null,
+              "episode": null,
+              "label": "Inception",
+              "title": "Inception",
+              "year": 2010,
+              "category": "movie",
+              "expectedDurationMinutes": 148,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "blocked",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "1399",
+              "mediaType": "tv",
+              "season": 1,
+              "episode": 1,
+              "label": "Game of Thrones S01E01",
+              "title": "Game of Thrones",
+              "year": 2011,
+              "category": "tv",
+              "expectedDurationMinutes": 62,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "blocked",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "100088",
+              "mediaType": "tv",
+              "season": 1,
+              "episode": 1,
+              "label": "The Last of Us S01E01",
+              "title": "The Last of Us",
+              "year": 2023,
+              "category": "tv",
+              "expectedDurationMinutes": 81,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "blocked",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "host_results": []
+          },
+          {
+            "fixture": {
+              "tmdbId": "66732",
+              "mediaType": "tv",
+              "season": 1,
+              "episode": 1,
+              "label": "Stranger Things S01E01",
+              "title": "Stranger Things",
+              "year": 2016,
+              "category": "tv",
+              "expectedDurationMinutes": 48,
+              "expectedDurationSource": "tmdb-runtime"
+            },
+            "status": "blocked",
+            "streams_returned": 0,
+            "streams_playable": 0,
+            "streams_probed": 0,
+            "host_results": []
+          }
+        ]
+      }
+    ]
+  }
+}

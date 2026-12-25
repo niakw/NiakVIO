@@ -223,6 +223,21 @@ flux distincts par œuvre et une identité vérifiée, puis une nouvelle
 observation. Le replay des octets désactivés exacts ne peut pas produire cette
 preuve en l'état.
 
+## Fixtures de non-régression sur artefacts réels
+
+Quatre artefacts réels encore disponibles ont été téléchargés depuis GitHub
+Actions et résumés sans URL ni secret dans
+`tests/fixtures/disabled-recovery/real-artifacts/` :
+`wookafr-51815216819.json`, `allwish-51816152141.json`,
+`moviesmod-51816753848.json` et `moviesmod-51818921062.json`. Chaque fixture
+porte le run, le commit source, l'identifiant et le digest de l'artefact, la
+disposition et la guidance réelles, le gate transport réel quand il existe, les
+références de candidat et une projection de la ligne santé contenant les
+champs de décision. Le test
+`tests/disabled_recovery_real_artifacts_regression_test.py` rejoue le
+classificateur et le gate transport sur ces données et retrouve exactement les
+dispositions enregistrées, sans autorité de mutation ou de publication.
+
 ## Règles d'intégrité partagées
 
 Les règles de normalisation, de détection transport (`blocked`, `unavailable`,
