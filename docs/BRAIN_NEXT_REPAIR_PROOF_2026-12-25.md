@@ -86,10 +86,23 @@ Un run réel a été dispatché le 25/12 après cette préparation (voir ci-dess
 - Aucune réparation acceptée ni proposition de réparation pour `hexa` n'a été
   produite (`repair-proposal.json` ne contient pas `hexa`). Le run vert atteste
   l'exécution du workflow, pas une réparation.
-- Conclusion : **0 réparation certifiée**. La première frontière bloquante est
-  l'absence de preuve jouable après la stratégie ciblée (`safety_gate`), sans
-  génération ni exécution observée d'une mutation. Ne pas relancer la même
-  signature sans nouvelle hypothèse causale ni ouvrir de lot.
+- Précision du 25/12 sur les drapeaux : dans le code,
+  `generationAttemptObserved=false` signifie seulement qu'aucun résultat
+  `not_generated` n'a été enregistré ; ce n'est pas une preuve qu'aucun
+  candidat n'a été généré. Le rejet `safety_gate:no_playable_proof` est produit
+  par `_quick_compare_results()` après génération et retest d'un candidat
+  (`scripts/run_adaptive_quick_repair.py`). Le run a donc généré et testé un
+  candidat, puis l'a rejeté faute de preuve jouable ; il n'a pas produit de
+  réparation acceptée. `executionObserved=false` ne doit pas non plus être lu
+  comme une absence totale de test candidat.
+- Conclusion : **0 réparation certifiée**, aucune réparation acceptée ni
+  proposition de réparation. La première frontière bloquante est l'absence de
+  preuve jouable après la stratégie ciblée (`safety_gate`). Ne pas relancer la
+  même signature sans nouvelle hypothèse causale ni ouvrir de lot.
+- Mise à jour du 25/12 au soir : la cause du zéro-génération sur `wookafr`
+  (profils vides masqués) est corrigée et diagnostiquée ; voir
+  `docs/ACTIVE_PROVIDER_REPAIR_PREP_2026-12-25.md`. Le compteur reste à
+  **0 réparation certifiée** tant qu'aucune preuve terminale n'est obtenue.
 
 ## Critères de sortie
 

@@ -102,6 +102,159 @@ def refuse_non_provider_archive(provider_id: str, request: dict[str, Any]) -> No
         )
 
 
+CREDENTIAL_REASON = "requires_operator_credentials_or_login"
+CREDENTIAL_FLAG_KEYS = {
+    "requires_login", "login_required", "needs_login", "login_only",
+    "requires_credentials", "credentials_required", "needs_credentials",
+    "requires_operator_credentials", "operator_credentials_required",
+    "requires_operator_secrets", "requires_secrets", "secrets_required",
+    "requires_auth", "auth_required", "authenticated_only",
+    "requires_account", "account_required", "requires_subscription",
+}
+CREDENTIAL_VALUE_TOKENS = {
+    "login", "login_required", "requires_login", "account", "account_required",
+    "credentials", "credentials_required", "operator_credentials",
+    "requires_operator_credentials", "operator_secrets", "secrets",
+    "secrets_required", "auth", "auth_required", "authenticated",
+    "requires_credentials", "requires_account", "requires_auth",
+    "operator_credentials_or_login", "disabled_requires_operator_credentials",
+}
+CREDENTIAL_TEXT_MARKERS = (
+    "requires_login", "login_required", "requires_operator_credentials",
+    "operator_credentials", "requires_credentials", "credentials_required",
+    "secrets_required", "requires_secrets", "auth_required", "requires_auth",
+)
+CREDENTIAL_URL_FIELDS = (
+    "login", "login_url", "loginUrl", "auth", "auth_url", "authUrl",
+    "credentials", "credentials_url", "credentialsUrl",
+)
+LOGIN_PATHS = {
+    "/login", "/signin", "/sign-in", "/connexion", "/auth/login",
+    "/account/login", "/members/login", "/user/login",
+}
+
+
+def _credential_value_required(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value != 0
+    if isinstance(value, str):
+        token = value.strip().casefold().replace("-", "_").replace(" ", "_")
+        return token in CREDENTIAL_VALUE_TOKENS or token in {"1", "true", "yes", "required"}
+    return False
+
+
+def _snake_key(value: Any) -> str:
+    text = re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", str(value or ""))
+    return text.strip().casefold().replace("-", "_")
+
+
+def _credential_reason_from_mapping(provider_id: str, value: Any) -> str:
+    if not isinstance(value, dict):
+        return ""
+    for key, item in value.items():
+        normalized_key = _snake_key(key)
+        if normalized_key in CREDENTIAL_FLAG_KEYS and _credential_value_required(item):
+            return f"flag:{normalized_key}"
+        if normalized_key in {
+            "access", "access_model", "auth", "authentication",
+            "requirement", "requirements", "requires", "required", "mode", "value",
+        }:
+            if isinstance(item, dict):
+                nested = _credential_reason_from_mapping(provider_id, item)
+                if nested:
+                    return nested
+            elif _credential_value_required(item):
+                return f"provider:{normalized_key}"
+    for field in CREDENTIAL_URL_FIELDS:
+        if str(value.get(field) or "").strip():
+            return f"field:{field}"
+
+    def check_url(raw: Any) -> str:
+        text = str(raw or "").strip()
+        if not text:
+            return ""
+        try:
+            parsed = urlsplit(text)
+        except ValueError:
+            return ""
+        path = (parsed.path or "").rstrip("/").casefold()
+        if path in LOGIN_PATHS or any(path.startswith(prefix + "/") for prefix in LOGIN_PATHS):
+            return "login_route"
+        return ""
+
+    for field in ("hub", "hub_url", "direct", "direct_url", "telegram", "telegram_url", "api", "api_url"):
+        if check_url(value.get(field)):
+            return f"url:{field}"
+    for field in ("routes", "routeHints", "route_hints"):
+        for raw in parse_list(value.get(field)):
+            if raw.strip().startswith(("http://", "https://")):
+                if check_url(raw):
+                    return f"route:{field}"
+            else:
+                path = "/" + raw.strip().lstrip("/").split("?", 1)[0].rstrip("/").casefold()
+                if path in LOGIN_PATHS or any(path.startswith(prefix + "/") for prefix in LOGIN_PATHS):
+                    return f"route:{field}"
+    for field in ("sources", "hub_sources", "providerBlocks", "provider_blocks"):
+        raw_rows = value.get(field)
+        if not isinstance(raw_rows, list):
+            continue
+        for row in raw_rows:
+            if not isinstance(row, dict):
+                continue
+            if check_url(row.get("url")) or check_url(row.get("direct")) or check_url(row.get("api")):
+                return f"source:{field}"
+            nested = _credential_reason_from_mapping(provider_id, row)
+            if nested:
+                return nested
+    for field in (
+        "blocker", "blockers", "reason", "reasons", "activation_blockers",
+        "requiredAccess", "required_access", "requiredAccessReason",
+        "required_access_reason", "verdict", "status", "failureClass",
+        "failure_class",
+    ):
+        raw = value.get(field)
+        texts: list[str] = []
+        if isinstance(raw, list):
+            texts = [str(item or "").strip().casefold() for item in raw]
+        elif raw not in (None, ""):
+            texts = [str(raw).strip().casefold()]
+        if any(marker in text for text in texts for marker in CREDENTIAL_TEXT_MARKERS):
+            return f"marker:{field}"
+    return ""
+
+
+def refuse_operator_credential_provider(
+    provider_id: str, request: dict[str, Any], report: dict[str, Any] | None = None,
+) -> None:
+    """Fail closed before onboarding any provider that needs login or secrets.
+
+    HDFull was archived after a secret preflight was discovered to be the only
+    path to activation. New providers with credential requirements must stay
+    out of the catalogue and pending queues instead of waiting for an operator.
+    """
+    reason = _credential_reason_from_mapping(provider_id, request)
+    if not reason and isinstance(report, dict):
+        policy = report.get("policy")
+        if isinstance(policy, dict):
+            reason = _credential_reason_from_mapping(provider_id, policy)
+        providers = report.get("providers")
+        if not reason and isinstance(providers, list):
+            for row in providers:
+                if isinstance(row, dict) and norm_id(row.get("id")) == provider_id:
+                    reason = _credential_reason_from_mapping(provider_id, row)
+                    if reason:
+                        break
+        if not reason:
+            reason = _credential_reason_from_mapping(provider_id, report)
+    if reason:
+        raise ValueError(
+            f"{provider_id}: provider requires login or operator credentials "
+            f"({reason}); onboarding refused, history only"
+        )
+
+
 PENDING_VALIDATION_ROUTE_REASONS = {
     "observed_identity_executable_routes",
 }
@@ -689,6 +842,7 @@ def stage(request_path: Path, *, bulk: bool = False) -> dict[str, Any]:
     request = load_json(request_path, {})
     provider_id = norm_id(request.get("id") or request.get("provider"))
     refuse_non_provider_archive(provider_id, request)
+    refuse_operator_credential_provider(provider_id, request)
     name = str(request.get("name") or provider_id).strip() or provider_id
     types = normalized_types(request.get("types") or request.get("supportedTypes"))
     languages = [value.casefold() for value in parse_list(request.get("languages") or request.get("contentLanguage"))]
@@ -1237,6 +1391,8 @@ def refresh(provider_id: str) -> dict[str, Any]:
 def finalize(provider_id: str, report_path: Path) -> bool:
     provider_id = norm_id(provider_id)
     report = load_json(report_path, {})
+    current = load_json(WORK / "current.json", {})
+    refuse_operator_credential_provider(provider_id, current, report)
     provider = next(
         (
             row for row in report.get("providers") or []
@@ -1255,7 +1411,6 @@ def finalize(provider_id: str, report_path: Path) -> bool:
     safety_pass = bool((report.get("policy") or {}).get("safety_blocking_pass", True))
     active = all_playable and safety_pass
 
-    current = load_json(WORK / "current.json", {})
     scope = normalized_scope(current.get("scope") or "global")
     target_manifest_path = VF_MANIFEST if scope == "france" else MANIFEST
     manifest = load_json(target_manifest_path, {})

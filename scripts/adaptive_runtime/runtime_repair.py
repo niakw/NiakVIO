@@ -3054,20 +3054,20 @@ def _adaptive_failure(result: dict[str, Any]) -> bool:
     playable = _base.playable_stream_count(result)
     if not (status == "healthy" and playable > 0):
         return True
-    # A playable stream whose identity is explicitly unverified is still a
-    # content identity gap. Keep it repairable so a Brain identity plan can
-    # select the causal identity executor instead of stopping on the coarse
-    # healthy label. Absent identity counters remain conservative.
+    # Any playable stream whose identity is explicitly unverified is still a
+    # content identity gap, even when another stream on the same provider is
+    # already verified. Keep it repairable so a Brain identity plan can select
+    # the causal identity executor instead of stopping on the coarse healthy
+    # label. Absent identity counters remain conservative; contradictions and
+    # duration mismatches still stop bounded repair.
     evidence = result.get("evidence") if isinstance(result.get("evidence"), dict) else {}
-    verified = evidence.get("identity_verified_streams")
     unverified = evidence.get("identity_unverified_streams")
     def _zero(value: Any) -> bool:
         return isinstance(value, int) and not isinstance(value, bool) and value == 0
     def _positive(value: Any) -> bool:
         return isinstance(value, int) and not isinstance(value, bool) and value > 0
     return bool(
-        _zero(verified)
-        and _positive(unverified)
+        _positive(unverified)
         and _zero(evidence.get("identity_contradiction_count", 0))
         and _zero(evidence.get("duration_identity_mismatch_count", 0))
     )

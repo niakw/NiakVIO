@@ -796,6 +796,35 @@ def persist_runtime_profiles(config: dict[str, Any], assignments: dict[str, set[
     return records
 
 
+def no_matching_profile_diagnostic(
+    parent_key: str,
+    candidate: dict[str, Any],
+    result: dict[str, Any],
+    profiles: list[str],
+) -> dict[str, Any]:
+    """Explain a zero-generation round instead of leaving attempts empty."""
+    plan = candidate.get("brain_repair_plan")
+    row: dict[str, Any] = {
+        "parent_key": parent_key,
+        "parent_sha256": candidate.get("sha256"),
+        "profile": None,
+        "status": "no_matching_profile",
+        "reason": "no_matching_runtime_profiles",
+        "matching_profile_count": len(profiles or []),
+        "baseline_status": result.get("status"),
+        "baseline_score": result.get("score"),
+        "baseline_streams_returned": stream_count(result),
+        "baseline_streams_playable": playable_stream_count(result),
+        "baseline_runtime_errors": runtime_error_count(result),
+        "baseline_malformed_requests": malformed_request_count(result),
+        "brain_plan": copy.deepcopy(plan) if isinstance(plan, dict) else {},
+    }
+    exhaustion = candidate.get("brain_runtime_layer_exhaustion")
+    if isinstance(exhaustion, dict):
+        row["runtime_layer_exhaustion"] = copy.deepcopy(exhaustion)
+    return row
+
+
 def run_health(
     *,
     stage: Path,
@@ -906,6 +935,13 @@ def main() -> int:
                 continue
             source_text = source_path.read_text(encoding="utf-8", errors="strict")
             profiles = matching_profiles(candidate, result, source_text, config)
+            if not profiles:
+                attempts.append(
+                    no_matching_profile_diagnostic(
+                        parent_key, candidate, result, profiles
+                    )
+                )
+                continue
             for profile_name in profiles:
                 repaired, error = create_repair_candidate(stage, candidate, profile_name, round_number)
                 plan_snapshot = copy.deepcopy(

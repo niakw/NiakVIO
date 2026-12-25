@@ -805,7 +805,18 @@ def phase_experiment_entries(
         elif profile not in attempted and not generated:
             failures = 1
             outcome = "profile_unavailable"
-            reason = "planned_profile_not_applicable_to_current_bytes"
+            no_matching = any(
+                str(row.get("status") or "") == "no_matching_profile"
+                and str(row.get("reason") or "") == "no_matching_runtime_profiles"
+                for round_row in rounds
+                for row in round_row.get("attempts") or []
+                if isinstance(row, dict)
+            )
+            reason = (
+                "no_matching_runtime_profiles"
+                if no_matching
+                else "planned_profile_not_applicable_to_current_bytes"
+            )
         else:
             failures = 1
             outcome = "rejected"
