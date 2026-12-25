@@ -7,7 +7,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 
 - Providers désactivés actuels : 2.
 - Entrées dans la file d'observation des octets désactivés : 24.
-- Providers avec une observation live enregistrée : 3.
+- Providers avec une observation live enregistrée : 6.
 - Providers désactivés actuels avec preuve de lecture : 0.
 
 ## Providers désactivés actuels
@@ -29,7 +29,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 | animesultra | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | animevostfr | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | chillflix | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| coflix | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| coflix | éligible | unavailable | run 51826159844 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
 | flemmix | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | kehflix | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | moviebox | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
@@ -37,14 +37,14 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 | persianstremio | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | playimdb | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | uhdmovies | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| vidfast | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| vidfast | éligible | blocked | run 51826160064 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
 | vidlove | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | vidrock | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | voiranime | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | voiranime-homes | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | voiranime-rip | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| vostfree | éligible | DISABLED | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| wookafr | éligible | healthy | run 51815216819 : cross_fixture_payload_conflict | cross_fixture_duplicate_duration | non lancé | repair_candidate_with_distinct_identity_bound_streams |
+| vostfree | éligible | provider_unreachable | run 51826159933 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
+| wookafr | éligible | healthy | run 51826159881 : bounded_learning_repair | recorded_disposition_bounded_learning_repair | lancé | review_recorded_disposition_manually |
 
 ## Sources
 

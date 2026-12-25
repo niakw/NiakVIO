@@ -175,13 +175,24 @@ def verify_candidate_proof(
             reasons.append("disabled_baseline_sha_mismatch")
 
     source_sha = str(candidate.get("disabled_recovery_source_sha256") or "").strip().casefold()
-    if disabled_sha and source_sha != disabled_sha:
+    origin = str(candidate.get("candidate_code_origin") or "").strip().casefold()
+    # An upstream manifest clean seed is rebuilt from static knowledge only; it
+    # has no disabled-recovery source field. The disabled baseline is still
+    # verified separately and the candidate bytes must differ from it.
+    upstream_clean = bool(
+        candidate
+        and not source_sha
+        and origin == "new-niakvio-clean-seed"
+        and str(candidate.get("upstream_code_role") or "").strip().casefold() == "knowledge-only"
+        and candidate.get("upstream_code_executed") is False
+        and str(candidate.get("source") or "").strip().casefold() != "disabled-recovery-v1"
+    )
+    if disabled_sha and source_sha != disabled_sha and not upstream_clean:
         reasons.append("disabled_source_sha_mismatch")
     if candidate_sha and disabled_sha and candidate_sha == disabled_sha:
         reasons.append("candidate_reuses_disabled_bytes")
     if candidate and candidate.get("upstream_code_executed") is not False:
         reasons.append("upstream_code_executed_not_false")
-    origin = str(candidate.get("candidate_code_origin") or "").strip().casefold()
     if candidate and origin not in {
         "new-niakvio-clean-seed",
         "pending-niakvio-clean-reconstruction-v2",
@@ -294,6 +305,7 @@ def verify_candidate_proof(
         "candidateSha256": candidate_sha,
         "disabledBaselineSha256": disabled_sha,
         "disabledSourceSha256": source_sha,
+        "upstreamStaticKnowledge": upstream_clean,
         "healthSha256": health_sha,
         "healthFile": str(selected_health_path or ""),
         "healthStatus": str(health_row.get("status") or ""),

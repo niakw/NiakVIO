@@ -46,11 +46,14 @@
       "timeout": 1,
       "timeout×2": 2
     },
-    "observedCount": 3,
-    "unobservedCount": 21,
+    "observedCount": 6,
+    "unobservedCount": 18,
     "observedProviders": [
       "allwish",
+      "coflix",
       "moviesmod",
+      "vidfast",
+      "vostfree",
       "wookafr"
     ],
     "validAssetCount": 24,
@@ -494,11 +497,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51826159844",
+        "sourceCommit": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
+        "artifactId": 17863214315,
+        "artifactDigest": "sha256:1d99ad2432f88c4bbbc9daeeb63eae4754398e06b3a98e286eb39c5882f32eb5",
+        "healthStatus": "unavailable",
+        "disposition": "transport_inconclusive_replay",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": true
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "flemmix",
@@ -883,11 +897,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51826160064",
+        "sourceCommit": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
+        "artifactId": 17864875552,
+        "artifactDigest": "sha256:43a1cb91d054d34a678f2744dc507a65633c3d3369245083f004419d509e3a86",
+        "healthStatus": "blocked",
+        "disposition": "transport_inconclusive_replay",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": true
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "vidlove",
@@ -1165,11 +1190,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51826159933",
+        "sourceCommit": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
+        "artifactId": 17864106887,
+        "artifactDigest": "sha256:a158a85d4361b5a4ffae4cf5690252a53ab123b599e4f6fd04a83e6f22e3ffe5",
+        "healthStatus": "provider_unreachable",
+        "disposition": "transport_inconclusive_replay",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": true
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "wookafr",
@@ -1215,16 +1251,16 @@
       "brainLabEligible": true,
       "observed": true,
       "latestObservation": {
-        "runId": "51815216819",
-        "sourceCommit": "0c4b964d0",
-        "artifactId": null,
-        "artifactDigest": null,
+        "runId": "51826159881",
+        "sourceCommit": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
+        "artifactId": 17864908438,
+        "artifactDigest": "sha256:8e40f957c0840a59be9e74378db2a88f037edf88bed1e5c60a9bb472f7dca229",
         "healthStatus": "healthy",
-        "disposition": "cross_fixture_payload_conflict",
+        "disposition": "bounded_learning_repair",
         "brainLlmCalled": true,
-        "repairSkipped": true,
-        "learningLaunched": false,
-        "deterministicTransportLane": null
+        "repairSkipped": false,
+        "learningLaunched": true,
+        "deterministicTransportLane": false
       },
       "classification": "historical_asset_only",
       "reasons": [],

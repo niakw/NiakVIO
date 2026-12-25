@@ -9,7 +9,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 - `current_disabled_catalog` : 0.
 - `historical_asset_only` : 24.
 - `needs_repair_or_retire` : 0.
-- Providers observés : 3 ; non observés : 21.
+- Providers observés : 6 ; non observés : 18.
 - Actifs désactivés valides (SHA identique) : 24 ; manquants : 0 ; SHA différents : 0.
 - Présence : catalogue 0 ; manifeste global 0 ; manifeste VF 0.
 - Cycle de vie : disabled 0 ; archived 24 ; absent 0.
@@ -36,7 +36,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 | animesultra | historical_asset_only | archived | aucune | provider_network_zero_result | bounded_observation_only_or_retire |
 | animevostfr | historical_asset_only | archived | aucune | provider_network_zero_result | bounded_observation_only_or_retire |
 | chillflix | historical_asset_only | archived | aucune | provider_waf_challenge×2 | bounded_observation_only_or_retire |
-| coflix | historical_asset_only | archived | aucune | timeout×2 | bounded_observation_only_or_retire |
+| coflix | historical_asset_only | archived | run 51826159844 : transport_inconclusive_replay | timeout×2 | review_observed_history_then_retire_or_reobserve |
 | flemmix | historical_asset_only | archived | aucune | provider_waf_challenge×2 | bounded_observation_only_or_retire |
 | kehflix | historical_asset_only | archived | aucune | provider_network_http_error×3 | bounded_observation_only_or_retire |
 | moviebox | historical_asset_only | archived | aucune | provider_network_zero_result×2 | bounded_observation_only_or_retire |
@@ -44,14 +44,14 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 | persianstremio | historical_asset_only | archived | aucune | provider_network_http_error×2 | bounded_observation_only_or_retire |
 | playimdb | historical_asset_only | archived | aucune | provider_network_zero_result×2 | bounded_observation_only_or_retire |
 | uhdmovies | historical_asset_only | archived | aucune | provider_waf_challenge | bounded_observation_only_or_retire |
-| vidfast | historical_asset_only | archived | aucune | provider_network_http_error×2 | bounded_observation_only_or_retire |
+| vidfast | historical_asset_only | archived | run 51826160064 : transport_inconclusive_replay | provider_network_http_error×2 | review_observed_history_then_retire_or_reobserve |
 | vidlove | historical_asset_only | archived | aucune | provider_network_exception×2 | bounded_observation_only_or_retire |
 | vidrock | historical_asset_only | archived | aucune | provider_network_zero_result×2 | bounded_observation_only_or_retire |
 | voiranime | historical_asset_only | archived | aucune | provider_network_exception | bounded_observation_only_or_retire |
 | voiranime-homes | historical_asset_only | archived | aucune | provider_network_http_error | bounded_observation_only_or_retire |
 | voiranime-rip | historical_asset_only | archived | aucune | provider_network_http_error | bounded_observation_only_or_retire |
-| vostfree | historical_asset_only | archived | aucune | provider_waf_challenge | bounded_observation_only_or_retire |
-| wookafr | historical_asset_only | archived | run 51815216819 : cross_fixture_payload_conflict | timeout×2 | review_observed_history_then_retire_or_reobserve |
+| vostfree | historical_asset_only | archived | run 51826159933 : transport_inconclusive_replay | provider_waf_challenge | review_observed_history_then_retire_or_reobserve |
+| wookafr | historical_asset_only | archived | run 51826159881 : bounded_learning_repair | timeout×2 | review_observed_history_then_retire_or_reobserve |
 
 ## Sources
 

@@ -248,3 +248,105 @@ type et de lecture des lignes santé sont désormais dans
 voie transport, de preuve candidat, de réactivation, de promotion et de file
 Learning y délèguent ; leurs anciennes fonctions restent des enveloppes
 compatibles et n'accordent aucune autorité de mutation ou de publication.
+
+## Audit de file, ingestion et preuve uniforme (second lot)
+
+- **Audit de la file** : `scripts/audit_disabled_recovery_queue.py` produit
+  `automation/disabled-recovery-queue-audit.json` et
+  `docs/DISABLED_RECOVERY_QUEUE_AUDIT_2026-12-25.md`. Les 24 entrées sont des
+  `historical_asset_only` : actif désactivé valide et SHA identique, absents du
+  catalogue et des manifests actuels, tous `archived` dans le cycle de vie. Les
+  causes du dernier census sont `provider_network_http_error` 7,
+  `provider_network_zero_result` 7, `provider_waf_challenge` 5, `timeout` 3 et
+  `provider_network_exception` 2. Aucune entrée ne demande de réparation ou de
+  retrait immédiat ; l'audit est en lecture seule.
+- **Ingestion automatique** : `scripts/ingest_disabled_recovery_artifact.py`
+  lit un ZIP ou un répertoire d'artefact, exige la santé, la disposition et le
+  marqueur de completion, refuse toute autorité vraie, et n'écrit qu'avec
+  `--apply`. Il conserve les métadonnées d'artefact (id, digest) et distingue
+  la voie transport de la voie Brain. Les observations réelles ci-dessous ont
+  été ajoutées avec cet outil, puis le tableau de bord et l'audit de file ont
+  été régénérés.
+- **Preuve uniforme par run** :
+  `scripts/build_disabled_recovery_outcome_proof.py` écrit
+  `brain-disabled-recovery/outcome-proof.json` pour chaque run observé, avec
+  `candidateProofVerified`, `candidateProofStatus`, les raisons, le statut
+  santé, l'appel Brain et les compteurs de réparation acceptée. En voie
+  transport, le statut vaut `not_applicable_transport` ; hors transport sans
+  réparation acceptée, il vaut `not_verified` avec
+  `candidate_proof_not_present`. Aucune autorité n'est accordée.
+- **Santé des octets reconstruits** : après reconstruction propre et restauration
+  du transport résidentiel, le workflow observe la santé des octets exacts du
+  candidat avant de classifier la disposition et de lancer Learning. La santé
+  des octets désactivés reste la référence de transport ; elle n'est plus
+  confondue avec le SHA du candidat reconstruit.
+- **Cinquième fixture réelle** : `moviesmod-51822928358.json` (artefact
+  `17863330720`, digest `sha256:3b1f5885…`) est ajoutée aux fixtures de
+  non-régression. Le test rejoue la voie transport pour les 5 artefacts.
+
+### Vague d'observation transport du second lot
+
+Trois runs déterministes sur `main` (commit `6367cf7196`) sont terminés
+`success`, avec `brainLlmCalled=false`, `repairSkipped=true` et preuve de
+sortie uniforme présente :
+
+| Run | Provider | Santé | Disposition | Issue du run |
+|---|---|---|---|---|
+| `51826159844` | `coflix` | `unavailable` | `transport_inconclusive_replay` | `transport_inconclusive` |
+| `51826159933` | `vostfree` | `provider_unreachable` | `transport_inconclusive_replay` | `transport_inconclusive` |
+| `51826160064` | `vidfast` | `blocked` | `transport_inconclusive_replay` | `transport_inconclusive` |
+
+Les artefacts ont été vérifiés par SHA-256, ingérés dans
+`automation/disabled-recovery-observations.json`, puis le tableau de bord et
+l'audit ont été régénérés (6 providers observés, 18 restants).
+
+### Run `wookafr` `51826159881` : reconstruction observée, aucune réparation acceptée
+
+Le run `51826159881` sur le commit `6367cf7196` est terminé `success`
+(artefact `17864908438`, digest `sha256:8e40f957…`). Pour la première fois,
+la santé a été mesurée sur les octets reconstruits exacts
+`209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a` :
+
+- Santé désactivée de référence : `healthy`, 2 flux jouables, identité 0
+  (SHA `0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e`).
+- Santé du candidat reconstruit : `degraded`, score 100, 0 flux jouable,
+  0 identité vérifiée ; 7 fixtures sur 8 en `no_streams` et 1 flux non jouable
+  sur `Stranger Things S01E01` (`stream_not_playback_verified`).
+- `crossFixtureDuplicateDuration=false`, `baselineCandidateMismatch=false`,
+  `observedHealthSha256=learningCandidateSha256=2091246…`.
+- Disposition : `bounded_learning_repair`, guidance Brain 1 ligne
+  (`identity_alias_search_traversal_v1`), Learning lancé.
+- Learning : 3 tentatives `adaptive_runtime_recovery` générées, 0 réparation
+  acceptée ; le candidat final reste `2091246…`.
+- Preuve candidat : `candidate_proof_rejected`
+  (`accepted_repair_missing`, `health_not_healthy`,
+  `health_not_conclusive`, `insufficient_playable_streams`,
+  `missing_identity_verified_lanes`, `disabled_source_sha_mismatch`).
+- Preuve uniforme : `outcome=brain_observed_no_accepted_repair`,
+  `acceptedRepairs=0`, `candidateProofVerified=false`.
+
+**Conclusion honnête** : `wookafr` n'est pas réparé. La boucle mesure et
+apprend désormais sur les bons octets, mais le seed reconstruit n'extrait
+aucun flux jouable (classe `media_extraction_gap`) ; une réparation réelle de
+l'extraction reste nécessaire avant toute preuve positive. Le provider reste
+désactivé, sans autorité de mutation ou de publication. L'observation
+`51826159881` remplace la précédente dans le tableau de bord ; le run
+historique `51815216819` reste dans les fixtures de non-régression.
+
+### Corrections issues de ce run
+
+- **Provenance du seed upstream** : un candidat `new-niakvio-clean-seed` issu
+d'un manifeste upstream (`upstream_code_role=knowledge-only`,
+`upstream_code_executed=false`, source différente de `disabled-recovery-v1`)
+peut ne pas porter `disabled_recovery_source_sha256`. La preuve candidat ne
+signale plus `disabled_source_sha_mismatch` dans ce cas précis ; le SHA de
+base désactivé reste vérifié et les octets candidats doivent toujours différer.
+Le test couvre ce cas et vérifie `upstreamStaticKnowledge=true`.
+- **Ingestion** : une voie non-transport écrit `brainLlmCalled=false` dans le
+gate pré-Brain ; l'ingestion considère désormais le Brain appelé dès que le
+disposition non-transport existe, et lit `processedProviders` sous forme de
+liste (schéma réel de `learning-queue-summary.json`). Le run `wookafr`
+ingéré indique donc `brainLlmCalled=true` et `learningLaunched=true`.
+- **Tests** : 9 observations au total, 6 providers observés
+  (`allwish`, `coflix`, `moviesmod`, `vidfast`, `vostfree`, `wookafr`),
+  18 non observés, 24 entrées historiques inchangées.

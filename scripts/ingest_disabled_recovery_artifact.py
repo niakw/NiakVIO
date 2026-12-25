@@ -256,9 +256,12 @@ def build_entry(
     if not next_action:
         raise IngestError("recovery-disposition.json has no nextAction")
 
-    if gate is not None:
+    if gate is not None and bool(gate.get("transportInconclusive")):
         brain_llm_called = bool(gate.get("brainLlmCalled"))
     else:
+        # The transport gate runs before the Brain on non-transport runs; its
+        # brainLlmCalled=false is a pre-Brain value. A non-transport disposition
+        # is written by the Brain guidance step, so the Brain was called.
         brain_llm_called = True
     deterministic_transport_lane = bool(gate.get("deterministicTransportLane")) if gate else False
     if gate is not None and "repairSkipped" in gate:
@@ -273,13 +276,24 @@ def build_entry(
     if summary is not None:
         parsed = parse_json_object(summary, "learning-queue-summary.json")
         processed = parsed.get("processedProviders")
-        if isinstance(processed, (int, float)) and not isinstance(processed, bool):
+        if isinstance(processed, list):
+            learning_launched = any(str(item).strip() for item in processed)
+        elif isinstance(processed, dict):
+            learning_launched = bool(processed)
+        elif isinstance(processed, (int, float)) and not isinstance(processed, bool):
             learning_launched = processed > 0
         elif isinstance(processed, str):
             try:
                 learning_launched = int(processed.strip()) > 0
             except ValueError:
-                learning_launched = False
+                learning_launched = bool(processed.strip())
+        count = parsed.get("processedProviderCount")
+        if not learning_launched and isinstance(count, (int, float)) and not isinstance(count, bool):
+            learning_launched = count > 0
+    if not learning_launched:
+        learning_launched = any(
+            name.startswith(OUTPUT_PREFIX + "providers/") for name in output_files
+        )
 
     evidence = row.get("evidence") if isinstance(row.get("evidence"), dict) else {}
     raw_streams = evidence.get("streams_playable")

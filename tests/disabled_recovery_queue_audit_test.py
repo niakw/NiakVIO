@@ -51,9 +51,9 @@ assert summary["classificationCounts"] == {
 }, summary
 assert summary["validAssetCount"] == 24, summary
 assert summary["missingAssetCount"] == 0 and summary["shaMismatchCount"] == 0, summary
-assert summary["observedCount"] == 3, summary
-assert summary["unobservedCount"] == 21, summary
-assert summary["observedProviders"] == ["allwish", "moviesmod", "wookafr"], summary
+assert summary["observedCount"] == 6, summary
+assert summary["unobservedCount"] == 18, summary
+assert summary["observedProviders"] == ["allwish", "coflix", "moviesmod", "vidfast", "vostfree", "wookafr"], summary
 assert summary["presentInCatalogCount"] == 0
 assert summary["presentInManifestCount"] == 0
 assert summary["presentInVfManifestCount"] == 0
@@ -77,11 +77,18 @@ for row in providers.values():
     else:
         assert row["nextAction"] == "bounded_observation_only_or_retire", row
 assert providers["wookafr"]["observed"] is True
-assert providers["wookafr"]["latestObservation"]["runId"] == "51815216819"
-assert providers["wookafr"]["latestObservation"]["disposition"] == "cross_fixture_payload_conflict"
+assert providers["wookafr"]["latestObservation"]["runId"] == "51826159881"
+assert providers["wookafr"]["latestObservation"]["disposition"] == "bounded_learning_repair"
+assert providers["wookafr"]["latestObservation"]["learningLaunched"] is True
 assert providers["allwish"]["latestObservation"]["runId"] == "51816152141"
 assert providers["moviesmod"]["latestObservation"]["runId"] == "51822928358"
 assert providers["moviesmod"]["latestObservation"]["disposition"] == "transport_inconclusive_replay"
+assert providers["coflix"]["latestObservation"]["runId"] == "51826159844"
+assert providers["coflix"]["latestObservation"]["disposition"] == "transport_inconclusive_replay"
+assert providers["vostfree"]["latestObservation"]["runId"] == "51826159933"
+assert providers["vostfree"]["latestObservation"]["disposition"] == "transport_inconclusive_replay"
+assert providers["vidfast"]["latestObservation"]["runId"] == "51826160064"
+assert providers["vidfast"]["latestObservation"]["disposition"] == "transport_inconclusive_replay"
 assert providers["4khdhub"]["observed"] is False and providers["4khdhub"]["latestObservation"] is None
 
 recorded = json.loads((ROOT / "automation/disabled-recovery-queue-audit.json").read_text(encoding="utf-8"))

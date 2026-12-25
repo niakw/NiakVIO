@@ -265,7 +265,10 @@ with tempfile.TemporaryDirectory() as tmp_name:
         output_dir,
         wookafr_fixture,
         extra_output={
-            "brain-disabled-recovery/output/learning-queue-summary.json": {"processedProviders": 1},
+            "brain-disabled-recovery/output/learning-queue-summary.json": {
+                "processedProviders": ["wookafr"],
+                "processedProviderCount": 1,
+            },
             "brain-disabled-recovery/output/repair-report.json": {"rounds": []},
         },
     )

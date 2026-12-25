@@ -166,6 +166,42 @@ with tempfile.TemporaryDirectory() as tmp:
     assert proof["productionExecutionAllowed"] is False, proof
 
 with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    stage = root / "reconstruction"
+    disabled_stage = root / "disabled"
+    output = root / "output"
+    cand_path = stage / "providers/gowaru/demo.js"
+    cand_path.parent.mkdir(parents=True, exist_ok=True)
+    cand_path.write_bytes(candidate_bytes)
+    disabled_path = disabled_stage / "providers/demo.js"
+    disabled_path.parent.mkdir(parents=True, exist_ok=True)
+    disabled_path.write_bytes(disabled_bytes)
+    write_json(stage / "candidates.json", {"candidates": [{
+        "key": "gowaru:demo", "canonical_id": "demo", "source": "gowaru",
+        "candidate_code_origin": "new-niakvio-clean-seed", "upstream_code_role": "knowledge-only",
+        "upstream_code_executed": False, "publication_allowed": False,
+        "local_path": "providers/gowaru/demo.js", "sha256": candidate_sha,
+        "metadata": {"supportedTypes": ["movie", "tv"], "canonicalSupportedTypes": ["movie", "tv"]},
+    }]})
+    write_json(disabled_stage / "candidates.json", {"candidates": [{
+        "key": "disabled-recovery:demo", "canonical_id": "demo",
+        "local_path": "providers/demo.js", "sha256": disabled_sha,
+    }]})
+    write_json(output / "providers/demo/attempt-1/health-results.json", {"results": [health_row(candidate_sha)]})
+    write_json(output / "repair-report.json", repair)
+    proof_path = root / "candidate-proof.json"
+    result = subprocess.run([
+        sys.executable, str(SCRIPT), "--provider", "demo", "--stage", str(stage),
+        "--disabled-stage", str(disabled_stage), "--output-dir", str(output),
+        "--output", str(proof_path),
+    ], cwd=ROOT, text=True, capture_output=True, check=True)
+    proof = json.loads(proof_path.read_text(encoding="utf-8"))
+    assert proof["proofVerified"] is True, proof
+    assert proof["upstreamStaticKnowledge"] is True, proof
+    assert proof["disabledSourceSha256"] == "", proof
+    assert "disabled_source_sha_mismatch" not in proof["reasons"], proof
+
+with tempfile.TemporaryDirectory() as tmp:
     duplicate_health = health_row(candidate_sha)
     duplicate_health["tests"][1]["host_results"][0]["media_duration_seconds"] = 1800.0
     proof = run_case(

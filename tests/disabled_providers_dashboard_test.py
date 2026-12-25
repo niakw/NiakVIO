@@ -19,7 +19,8 @@ for key in ("proofAuthority", "executionAuthority", "mutationAuthority", "public
     assert payload[key] is False, key
 assert payload["summary"]["currentDisabledCount"] == 2, payload["summary"]
 assert payload["summary"]["recoveryQueueCount"] == 24, payload["summary"]
-assert payload["summary"]["observedProviderCount"] == 3, payload["summary"]
+assert payload["summary"]["observedProviderCount"] == 6, payload["summary"]
+assert payload["summary"]["observedProviders"] == ["allwish", "coflix", "moviesmod", "vidfast", "vostfree", "wookafr"]
 assert payload["summary"]["currentDisabledWithMediaProof"] == 0
 
 current = {row["provider"]: row for row in payload["currentDisabled"]}
@@ -34,10 +35,12 @@ assert current["videasy"]["catalog"]["fileSha256"] == current["videasy"]["proven
 
 queue = {row["provider"]: row for row in payload["recoveryQueue"]}
 assert "wookafr" in queue and "allwish" in queue and "moviesmod" in queue
-assert queue["wookafr"]["blocker"]["code"] == "cross_fixture_duplicate_duration"
-assert queue["wookafr"]["nextRun"]["action"] == "repair_candidate_with_distinct_identity_bound_streams"
+assert queue["wookafr"]["blocker"]["code"] == "recorded_disposition_bounded_learning_repair"
+assert queue["wookafr"]["nextRun"]["action"] == "review_recorded_disposition_manually"
+assert queue["wookafr"]["evidence"]["lastObservation"]["runId"] == "51826159881"
+assert queue["wookafr"]["evidence"]["lastObservation"]["disposition"] == "bounded_learning_repair"
 assert queue["wookafr"]["evidence"]["lastObservation"]["brainLlmCalled"] is True
-assert queue["wookafr"]["evidence"]["lastObservation"]["repairSkipped"] is True
+assert queue["wookafr"]["evidence"]["lastObservation"]["repairSkipped"] is False
 assert queue["allwish"]["blocker"]["code"] == "repair_remained_on_disabled_baseline"
 assert queue["allwish"]["nextRun"]["requiresBrainLlm"] is False
 assert queue["allwish"]["evidence"]["lastObservation"]["brainLlmCalled"] is True
@@ -52,9 +55,19 @@ assert queue["moviesmod"]["evidence"]["lastObservation"]["brainLlmCalled"] is Fa
 assert queue["moviesmod"]["evidence"]["lastObservation"]["deterministicTransportLane"] is True
 assert queue["4khdhub"]["nextRun"]["action"] == "schedule_bounded_disabled_bytes_observation"
 assert queue["wookafr"]["healthStatus"] == "healthy"
-assert queue["wookafr"]["learningLaunched"] is False
+assert queue["wookafr"]["learningLaunched"] is True
 assert queue["moviesmod"]["healthStatus"] == "blocked"
 assert queue["moviesmod"]["learningLaunched"] is False
+assert queue["coflix"]["healthStatus"] == "unavailable"
+assert queue["coflix"]["evidence"]["lastObservation"]["runId"] == "51826159844"
+assert queue["coflix"]["evidence"]["lastObservation"]["brainLlmCalled"] is False
+assert queue["vostfree"]["healthStatus"] == "provider_unreachable"
+assert queue["vostfree"]["evidence"]["lastObservation"]["runId"] == "51826159933"
+assert queue["vostfree"]["evidence"]["lastObservation"]["brainLlmCalled"] is False
+assert queue["vidfast"]["healthStatus"] == "blocked"
+assert queue["vidfast"]["evidence"]["lastObservation"]["runId"] == "51826160064"
+assert queue["vidfast"]["evidence"]["lastObservation"]["brainLlmCalled"] is False
+assert queue["vidfast"]["nextRun"]["requiresBrainLlm"] is False
 for row in payload["currentDisabled"]:
     assert row["learningLaunched"] is False
 for row in payload["recoveryQueue"]:
@@ -70,7 +83,7 @@ assert "operator_secrets_required" in markdown
 assert "51818921062" not in markdown
 assert "51822928358" in markdown
 assert "| Santé |" in markdown and "| Learning |" in markdown
-assert markdown.count("non lancé") >= 26
+assert markdown.count("non lancé") >= 25
 assert "Aucune activation, réparation ou publication" in markdown
 assert "secret" not in markdown.lower() or "operator_secrets_required" in markdown
 

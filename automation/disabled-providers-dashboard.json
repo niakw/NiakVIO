@@ -20,10 +20,13 @@
   "summary": {
     "currentDisabledCount": 2,
     "recoveryQueueCount": 24,
-    "observedProviderCount": 3,
+    "observedProviderCount": 6,
     "observedProviders": [
       "allwish",
+      "coflix",
       "moviesmod",
+      "vidfast",
+      "vostfree",
       "wookafr"
     ],
     "currentDisabledWithMediaProof": 0,
@@ -504,21 +507,41 @@
         ]
       },
       "brainLabEligible": true,
-      "healthStatus": "DISABLED",
+      "healthStatus": "unavailable",
       "learningLaunched": false,
       "evidence": {
-        "lastObservation": null,
-        "latestDisposition": null
+        "lastObservation": {
+          "provider": "coflix",
+          "runId": "51826159844",
+          "sourceCommit": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
+          "artifactId": 17863214315,
+          "artifactDigest": "sha256:1d99ad2432f88c4bbbc9daeeb63eae4754398e06b3a98e286eb39c5882f32eb5",
+          "healthStatus": "unavailable",
+          "disposition": "transport_inconclusive_replay",
+          "brainLlmCalled": false,
+          "brainGuidanceRows": 0,
+          "brainAbstained": true,
+          "repairSkipped": true,
+          "deterministicTransportLane": true,
+          "learningLaunched": false,
+          "evidence": {
+            "streamsPlayable": 0,
+            "transportInconclusive": true,
+            "learningSkipped": true,
+            "learningOutputs": []
+          }
+        },
+        "latestDisposition": "transport_inconclusive_replay"
       },
       "blocker": {
-        "code": "last_census_issue_requires_observation",
-        "detail": "Last census issue: timeout×2."
+        "code": "transport_inconclusive",
+        "detail": "Run 51826159844: transport status is inconclusive; adversarial Brain and repair are skipped."
       },
       "nextRun": {
-        "action": "schedule_bounded_disabled_bytes_observation",
+        "action": "replay_observation_with_residential_transport",
         "automated": true,
         "requiresBrainLlm": false,
-        "reason": "Observe transport before any Learning or repair."
+        "reason": "Repeat only the deterministic observation until transport is conclusive."
       },
       "productionExecutionAllowed": false,
       "publicationAllowed": false,
@@ -836,21 +859,41 @@
         ]
       },
       "brainLabEligible": true,
-      "healthStatus": "DISABLED",
+      "healthStatus": "blocked",
       "learningLaunched": false,
       "evidence": {
-        "lastObservation": null,
-        "latestDisposition": null
+        "lastObservation": {
+          "provider": "vidfast",
+          "runId": "51826160064",
+          "sourceCommit": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
+          "artifactId": 17864875552,
+          "artifactDigest": "sha256:43a1cb91d054d34a678f2744dc507a65633c3d3369245083f004419d509e3a86",
+          "healthStatus": "blocked",
+          "disposition": "transport_inconclusive_replay",
+          "brainLlmCalled": false,
+          "brainGuidanceRows": 0,
+          "brainAbstained": true,
+          "repairSkipped": true,
+          "deterministicTransportLane": true,
+          "learningLaunched": false,
+          "evidence": {
+            "streamsPlayable": 0,
+            "transportInconclusive": true,
+            "learningSkipped": true,
+            "learningOutputs": []
+          }
+        },
+        "latestDisposition": "transport_inconclusive_replay"
       },
       "blocker": {
-        "code": "last_census_issue_requires_observation",
-        "detail": "Last census issue: provider_network_http_error×2."
+        "code": "transport_inconclusive",
+        "detail": "Run 51826160064: transport status is inconclusive; adversarial Brain and repair are skipped."
       },
       "nextRun": {
-        "action": "schedule_bounded_disabled_bytes_observation",
+        "action": "replay_observation_with_residential_transport",
         "automated": true,
         "requiresBrainLlm": false,
-        "reason": "Observe transport before any Learning or repair."
+        "reason": "Repeat only the deterministic observation until transport is conclusive."
       },
       "productionExecutionAllowed": false,
       "publicationAllowed": false,
@@ -1066,21 +1109,41 @@
         ]
       },
       "brainLabEligible": true,
-      "healthStatus": "DISABLED",
+      "healthStatus": "provider_unreachable",
       "learningLaunched": false,
       "evidence": {
-        "lastObservation": null,
-        "latestDisposition": null
+        "lastObservation": {
+          "provider": "vostfree",
+          "runId": "51826159933",
+          "sourceCommit": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
+          "artifactId": 17864106887,
+          "artifactDigest": "sha256:a158a85d4361b5a4ffae4cf5690252a53ab123b599e4f6fd04a83e6f22e3ffe5",
+          "healthStatus": "provider_unreachable",
+          "disposition": "transport_inconclusive_replay",
+          "brainLlmCalled": false,
+          "brainGuidanceRows": 0,
+          "brainAbstained": true,
+          "repairSkipped": true,
+          "deterministicTransportLane": true,
+          "learningLaunched": false,
+          "evidence": {
+            "streamsPlayable": 0,
+            "transportInconclusive": true,
+            "learningSkipped": true,
+            "learningOutputs": []
+          }
+        },
+        "latestDisposition": "transport_inconclusive_replay"
       },
       "blocker": {
-        "code": "last_census_issue_requires_observation",
-        "detail": "Last census issue: provider_waf_challenge."
+        "code": "transport_inconclusive",
+        "detail": "Run 51826159933: transport status is inconclusive; adversarial Brain and repair are skipped."
       },
       "nextRun": {
-        "action": "schedule_bounded_disabled_bytes_observation",
+        "action": "replay_observation_with_residential_transport",
         "automated": true,
         "requiresBrainLlm": false,
-        "reason": "Observe transport before any Learning or repair."
+        "reason": "Repeat only the deterministic observation until transport is conclusive."
       },
       "productionExecutionAllowed": false,
       "publicationAllowed": false,
@@ -1106,36 +1169,72 @@
       },
       "brainLabEligible": true,
       "healthStatus": "healthy",
-      "learningLaunched": false,
+      "learningLaunched": true,
       "evidence": {
         "lastObservation": {
           "provider": "wookafr",
-          "runId": "51815216819",
-          "sourceCommit": "0c4b964d0",
+          "runId": "51826159881",
+          "sourceCommit": "6367cf71964abefca90773ac2cda8d30a0b2c50e",
+          "artifactId": 17864908438,
+          "artifactDigest": "sha256:8e40f957c0840a59be9e74378db2a88f037edf88bed1e5c60a9bb472f7dca229",
           "healthStatus": "healthy",
-          "disposition": "cross_fixture_payload_conflict",
+          "disposition": "bounded_learning_repair",
           "brainLlmCalled": true,
           "brainGuidanceRows": 1,
           "brainAbstained": false,
-          "repairSkipped": true,
+          "repairSkipped": false,
+          "deterministicTransportLane": false,
+          "learningLaunched": true,
           "evidence": {
             "streamsPlayable": 2,
-            "identityVerifiedStreams": 0,
-            "crossFixtureDuplicateDuration": true
-          },
-          "learningLaunched": false
+            "transportInconclusive": false,
+            "learningSkipped": false,
+            "learningOutputs": [
+              "brain-disabled-recovery/output/learning-queue-state.json",
+              "brain-disabled-recovery/output/learning-queue-summary.json",
+              "brain-disabled-recovery/output/phase-learning-state.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-1/health-results.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-1/nuvio-client-upstream-status.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-1/repair-history-baseline.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-1/repair-report.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-1/repair-round-0-baseline/health-results.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-1/repair-round-1/health-results.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-1/targeted-lab.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-1/targeted-lab.md",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-2/health-results.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-2/nuvio-client-upstream-status.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-2/repair-history-baseline.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-2/repair-report.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-2/repair-round-0-baseline/health-results.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-2/repair-round-1/health-results.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-2/targeted-lab.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-2/targeted-lab.md",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-3/health-results.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-3/nuvio-client-upstream-status.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-3/repair-history-baseline.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-3/repair-report.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-3/repair-round-0-baseline/health-results.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-3/repair-round-1/health-results.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-3/targeted-lab.json",
+              "brain-disabled-recovery/output/providers/wookafr/attempt-3/targeted-lab.md",
+              "brain-disabled-recovery/output/providers/wookafr/candidates.json",
+              "brain-disabled-recovery/output/repair-report.json",
+              "brain-disabled-recovery/output/runtime-experiment-memory.json",
+              "brain-disabled-recovery/output/targeted-lab-summary.json"
+            ]
+          }
         },
-        "latestDisposition": "cross_fixture_payload_conflict"
+        "latestDisposition": "bounded_learning_repair"
       },
       "blocker": {
-        "code": "cross_fixture_duplicate_duration",
-        "detail": "Run 51815216819: one playable payload duration is reused across distinct fixtures; no identity-verified lanes."
+        "code": "recorded_disposition_bounded_learning_repair",
+        "detail": "Run 51826159881: no automatic mutation is allowed from this disposition."
       },
       "nextRun": {
-        "action": "repair_candidate_with_distinct_identity_bound_streams",
+        "action": "review_recorded_disposition_manually",
         "automated": false,
         "requiresBrainLlm": false,
-        "reason": "Learning stays closed until a real repaired candidate yields distinct streams with verified identity."
+        "reason": "Unknown disposition stays fail-closed."
       },
       "productionExecutionAllowed": false,
       "publicationAllowed": false,
