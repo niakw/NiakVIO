@@ -20,10 +20,11 @@
   "summary": {
     "currentDisabledCount": 2,
     "recoveryQueueCount": 24,
-    "observedProviderCount": 9,
+    "observedProviderCount": 10,
     "observedProviders": [
       "allwish",
       "animesalt",
+      "chillflix",
       "coflix",
       "moviesmod",
       "uhdmovies",
@@ -587,31 +588,58 @@
         ]
       },
       "brainLabEligible": true,
-      "healthStatus": "DISABLED",
+      "healthStatus": "no_streams",
       "learningLaunched": false,
       "evidence": {
-        "lastObservation": null,
-        "latestDisposition": null,
+        "lastObservation": {
+          "provider": "chillflix",
+          "runId": "51832716304",
+          "sourceCommit": "c13a864490377c32d363b11ef47427748a7262c4",
+          "artifactId": 17866877608,
+          "artifactDigest": "sha256:64a7ffe3d469662f426e88c5bacb17fb64ec275ff0695138cd0110cf203134f2",
+          "healthStatus": "no_streams",
+          "disposition": "observation_only_historical_asset",
+          "brainLlmCalled": true,
+          "brainGuidanceRows": 0,
+          "brainAbstained": true,
+          "repairSkipped": false,
+          "deterministicTransportLane": false,
+          "learningLaunched": false,
+          "candidateHealthObserved": false,
+          "candidateHealthStatus": "",
+          "candidateStreamsPlayable": null,
+          "candidateIdentityVerifiedStreams": null,
+          "candidateSha256": "",
+          "candidateProofVerified": false,
+          "candidateProofStatus": "not_verified",
+          "evidence": {
+            "streamsPlayable": 0,
+            "transportInconclusive": false,
+            "learningSkipped": true,
+            "learningOutputs": []
+          }
+        },
+        "latestDisposition": "observation_only_historical_asset",
         "candidateHealthObserved": false,
-        "candidateHealthStatus": null,
+        "candidateHealthStatus": "",
         "candidateStreamsPlayable": null,
-        "candidateSha256": null,
+        "candidateSha256": "",
         "candidateProofVerified": false
       },
       "candidateHealthObserved": false,
-      "candidateHealthStatus": null,
+      "candidateHealthStatus": "",
       "candidateStreamsPlayable": null,
-      "candidateSha256": null,
+      "candidateSha256": "",
       "candidateProofVerified": false,
       "blocker": {
-        "code": "last_census_issue_requires_observation",
-        "detail": "Last census issue: provider_waf_challenge×2."
+        "code": "historical_observation_only",
+        "detail": "Run 51832716304: historical asset observed without reconstruction, Brain or repair; baseline bytes remain disabled."
       },
       "nextRun": {
-        "action": "schedule_bounded_disabled_bytes_observation",
-        "automated": true,
+        "action": "prepare_historical_retire_or_keep_decision",
+        "automated": false,
         "requiresBrainLlm": false,
-        "reason": "Observe transport before any Learning or repair."
+        "reason": "Decide retire or keep from observation-only health; no mass Brain campaign is scheduled."
       },
       "productionExecutionAllowed": false,
       "publicationAllowed": false,

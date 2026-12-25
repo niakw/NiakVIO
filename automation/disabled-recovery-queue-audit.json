@@ -46,11 +46,12 @@
       "timeout": 1,
       "timeout×2": 2
     },
-    "observedCount": 9,
-    "unobservedCount": 15,
+    "observedCount": 10,
+    "unobservedCount": 14,
     "observedProviders": [
       "allwish",
       "animesalt",
+      "chillflix",
       "coflix",
       "moviesmod",
       "uhdmovies",
@@ -462,11 +463,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51832716304",
+        "sourceCommit": "c13a864490377c32d363b11ef47427748a7262c4",
+        "artifactId": 17866877608,
+        "artifactDigest": "sha256:64a7ffe3d469662f426e88c5bacb17fb64ec275ff0695138cd0110cf203134f2",
+        "healthStatus": "no_streams",
+        "disposition": "observation_only_historical_asset",
+        "brainLlmCalled": true,
+        "repairSkipped": false,
+        "learningLaunched": false,
+        "deterministicTransportLane": false
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "coflix",
