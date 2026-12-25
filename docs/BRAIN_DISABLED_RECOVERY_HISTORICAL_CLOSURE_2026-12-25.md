@@ -9,7 +9,7 @@ Aucune entrée ne demande de campagne Brain de masse (`brainLlmRequiredCount=0`)
 - Entrées de la file historique : 24.
 - Entrées avec observation enregistrée : 24.
 - Entrées sans observation : 0.
-- Décisions proposées : `keep_for_bounded_candidate_extraction_repair` 1, `retire_historical_asset` 23.
+- Décisions proposées : `retire_historical_asset` 24.
 - Aucune suppression effectuée ; toute décision de retrait reste une proposition opérateur.
 
 ## Décision par provider
@@ -39,7 +39,7 @@ Aucune entrée ne demande de campagne Brain de masse (`brainLlmRequiredCount=0`)
 | voiranime-homes | retire_historical_asset | run 51832718734 : transport_inconclusive_replay | provider_unreachable | non observé | provider_network_http_error | operator_review_retire_proposal_no_deletion | non requis |
 | voiranime-rip | retire_historical_asset | run 51832718712 : transport_inconclusive_replay | provider_unreachable | non observé | provider_network_http_error | operator_review_retire_proposal_no_deletion | non requis |
 | vostfree | retire_historical_asset | run 51833249466 : transport_inconclusive_replay | provider_unreachable | non observé | provider_waf_challenge | operator_review_retire_proposal_no_deletion | non requis |
-| wookafr | keep_for_bounded_candidate_extraction_repair | run 51842296618 : bounded_learning_repair | healthy | no_streams (0 flux) | timeout×2 | rerun_bounded_candidate_repair_after_extraction_fix | non requis |
+| wookafr | retire_historical_asset | run 51844798169 : bounded_learning_repair | healthy | healthy (2 flux) | timeout×2 | operator_review_retire_proposal_no_deletion | non requis |
 
 ## Sources
 
