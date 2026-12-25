@@ -39,7 +39,7 @@ Aucune entrée ne demande de campagne Brain de masse (`brainLlmRequiredCount=0`)
 | voiranime-homes | retire_historical_asset | run 51832718734 : transport_inconclusive_replay | provider_unreachable | non observé | provider_network_http_error | operator_review_retire_proposal_no_deletion | non requis |
 | voiranime-rip | retire_historical_asset | run 51832718712 : transport_inconclusive_replay | provider_unreachable | non observé | provider_network_http_error | operator_review_retire_proposal_no_deletion | non requis |
 | vostfree | retire_historical_asset | run 51833249466 : transport_inconclusive_replay | provider_unreachable | non observé | provider_waf_challenge | operator_review_retire_proposal_no_deletion | non requis |
-| wookafr | retire_historical_asset | run 51844798169 : bounded_learning_repair | healthy | healthy (2 flux) | timeout×2 | operator_review_retire_proposal_no_deletion | non requis |
+| wookafr | retire_historical_asset | run 51847602210 : bounded_learning_repair | healthy | healthy (2 flux) | timeout×2 | operator_review_retire_proposal_no_deletion | non requis |
 
 ## Sources
 
