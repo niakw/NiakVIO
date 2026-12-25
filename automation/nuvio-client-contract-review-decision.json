@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "decisionId": "nuvio-client-contract-block-2026-12-25",
+  "decidedAt": "2026-12-25",
+  "reviewDate": "2027-01-08",
+  "reviewDueAt": "2027-01-08T00:00:00Z",
+  "decision": "maintain-blocked-until-native-reader-reaudit",
+  "status": "blocked",
+  "releaseGateAllowed": false,
+  "autoAdvanceAllowed": false,
+  "nativeReaderReauditCompleted": false,
+  "auditAcceptance": "not-accepted",
+  "rationale": "The fresh read-only Nuvio checker report keeps every client in contract_review_required with auto_advance_safe=false. Hard runtime contract paths and reader-sensitive semantic files changed since the pinned audited refs, and no native reader re-audit was executed.",
+  "unlockConditions": [
+    "Run the native Nuvio reader audit on the exact client runtime and head.",
+    "Record the native result in the audited client registry and audit notes.",
+    "Advance verified_ref/contract_ref only after that audit, then regenerate a verified report."
+  ],
+  "forbiddenWhileBlocked": [
+    "advance verified_ref without native audit",
+    "advance contract_ref without native audit",
+    "advance accepted_ref with auto_advance_safe",
+    "run CORE - Finalize Accepted Release with contract_review_required"
+  ],
+  "reviewTrigger": "Refresh the fresh checker report and this decision by 2027-01-08.",
+  "sourceReport": {
+    "tool": "scripts/check_nuvio_client_upstreams.py",
+    "generatedAt": "2026-12-25T17:09:59.769924+00:00",
+    "schemaVersion": 4,
+    "readOnly": true,
+    "acceptance": false
+  },
+  "clients": {
+    "nuvio-desktop": {
+      "repository": "NuvioMedia/NuvioDesktop",
+      "branch": "Dev",
+      "status": "contract_review_required",
+      "pinnedAuditRef": "c0eb7bfa7c74820bd189a63a48ae364af8bb3058",
+      "contractRef": "c0eb7bfa7c74820bd189a63a48ae364af8bb3058",
+      "acceptedRef": "35bdb2a77ca86b4141588832a3fc3ca0c80bfc4d",
+      "observedHead": "1d282e566d35438e20906bf5e71ac8cabef03797",
+      "compareStatus": "ahead",
+      "autoAdvanceSafe": false,
+      "hardContractChangedFileCount": 26,
+      "hardContractChangedFilesDigest": "ad48d4c19eb57ded6a39f05cf96dfead0b0016d2246f0a0a96f02a8438e3fcd6",
+      "semanticSensitiveChangedFileCount": 19,
+      "semanticSensitiveChangedFilesDigest": "d52f619246d518b9f1fe31607c123e46107c1fefbc2820029813bd229bcde394",
+      "blockingReasons": [
+        "hard_contract_paths_changed",
+        "semantic_reader_changes_require_native_reaudit"
+      ],
+      "nativeReaderReauditRequired": true
+    },
+    "nuvio-mobile": {
+      "repository": "NuvioMedia/NuvioMobile",
+      "branch": "cmp-rewrite",
+      "status": "contract_review_required",
+      "pinnedAuditRef": "dd0e84704df5e4d746e28b9d6556305332ff3483",
+      "contractRef": "dd0e84704df5e4d746e28b9d6556305332ff3483",
+      "acceptedRef": "b66f7725ca08f0455e5097797253a2d7ac432f84",
+      "observedHead": "d1f88ea796741f3196017aa3026efc6de9c62970",
+      "compareStatus": "ahead",
+      "autoAdvanceSafe": false,
+      "hardContractChangedFileCount": 17,
+      "hardContractChangedFilesDigest": "46dbfa111315d11821aa12ab6b99254541840e707aa9675abe6259c01b934ede",
+      "semanticSensitiveChangedFileCount": 23,
+      "semanticSensitiveChangedFilesDigest": "fb3fdf6788ef0ed65fc8c88e9ac6da072b327d027dae54be4245b58be6430e9f",
+      "blockingReasons": [
+        "hard_contract_paths_changed",
+        "semantic_reader_changes_require_native_reaudit"
+      ],
+      "nativeReaderReauditRequired": true
+    },
+    "nuvio-tv": {
+      "repository": "NuvioMedia/NuvioTV",
+      "branch": "dev",
+      "status": "contract_review_required",
+      "pinnedAuditRef": "67bbb3c3f3be2235e3abb7fda9c4670f97df8448",
+      "contractRef": "67bbb3c3f3be2235e3abb7fda9c4670f97df8448",
+      "acceptedRef": "253eaf6d4de85932e08124ca9dc83eff060091b0",
+      "observedHead": "29184842c62eedffd60082ff250f060303b7492e",
+      "compareStatus": "ahead",
+      "autoAdvanceSafe": false,
+      "hardContractChangedFileCount": 11,
+      "hardContractChangedFilesDigest": "fedc0ddd16993e74c663b5805da6fc17af4474bde029e5aae0561072fb73e278",
+      "semanticSensitiveChangedFileCount": 100,
+      "semanticSensitiveChangedFilesDigest": "2007dccb1b8bcc91bbe3fd3ba39c5401a8c6d7782dc961313ef6268517ec53c5",
+      "blockingReasons": [
+        "hard_contract_paths_changed",
+        "semantic_reader_changes_require_native_reaudit"
+      ],
+      "nativeReaderReauditRequired": true
+    }
+  },
+  "publicationAuthority": false,
+  "mutationAuthority": false
+}
