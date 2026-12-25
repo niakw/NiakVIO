@@ -14,6 +14,11 @@ on:
         required: false
         default: "15"
         type: string
+      relay_queue:
+        description: Internal queue-wave handoff; continue the disabled recovery queue after observation
+        required: false
+        default: false
+        type: boolean
   push:
     branches: [main]
     paths:
@@ -210,6 +215,7 @@ jobs:
           echo "FIELD_DISABLED_RECOVERY_RESIDENTIAL active=true egress_attested=true"
 
       - name: Observe disabled bytes without production authority
+        id: observe_disabled_bytes
         shell: bash
         env:
           PROVIDER: ${{ steps.target.outputs.provider }}
@@ -228,6 +234,7 @@ jobs:
             --provider "$PROVIDER" \
             -- node scripts/health_check.mjs --deep
           test -s brain-disabled-recovery/health/health-results.json
+          printf 'provider=%s run=%s\n' "$PROVIDER" "$GITHUB_RUN_ID" > brain-disabled-recovery/health/observation-complete.txt
 
       - name: Clear residential exit before Brain model bootstrap
         timeout-minutes: 2
@@ -636,13 +643,17 @@ jobs:
           fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
+        # Completion credit is only created after the exact disabled bytes were
+        # actually observed; a lab that fails earlier must leave no completion
+        # artifact for the disabled recovery queue.
+        if: always() && steps.observe_disabled_bytes.outcome == 'success'
         with:
           name: brain-disabled-recovery-${{ steps.target.outputs.provider }}-${{ github.run_id }}
           path: |
             staging-disabled-recovery/candidates.json
             staging-disabled-recovery-reconstruction/candidates.json
             brain-disabled-recovery/health/health-results.json
+            brain-disabled-recovery/health/observation-complete.txt
             brain-disabled-recovery/output/
             brain-disabled-recovery/brain-llm/
           if-no-files-found: warn
@@ -654,8 +665,33 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BUDGET: ${{ inputs.budget_minutes || '15' }}
+          RELAY_QUEUE: ${{ inputs.relay_queue || 'false' }}
+          OBSERVATION_OUTCOME: ${{ steps.observe_disabled_bytes.outcome }}
         run: |
           set -euo pipefail
+          # Only the elected tail lab of a queue wave relays the next wave, and
+          # only after observation succeeded. Push/manual labs leave queue
+          # continuation to the native workflow_run trigger instead.
+          relay="$(printf '%s' "${RELAY_QUEUE:-false}" | tr '[:upper:]' '[:lower:]')"
+          if [ "$relay" != "true" ]; then
+            echo "FIELD_DISABLED_RECOVERY_QUEUE_RELAY dispatched=false reason=workflow-run-handled"
+            exit 0
+          fi
+          if [ "${OBSERVATION_OUTCOME:-}" != "success" ]; then
+            echo "FIELD_DISABLED_RECOVERY_QUEUE_RELAY dispatched=false reason=observation-not-proven"
+            exit 0
+          fi
+          queue_active="$RUNNER_TEMP/disabled-recovery-queue-active.txt"
+          : > "$queue_active"
+          for status in queued in_progress; do
+            gh run list --repo "$GITHUB_REPOSITORY" \
+              --workflow brain-disabled-recovery-queue.yml --status "$status" \
+              --limit 1 --json databaseId --jq '.[].databaseId' >> "$queue_active" || true
+          done
+          if [ -s "$queue_active" ]; then
+            echo "FIELD_DISABLED_RECOVERY_QUEUE_RELAY dispatched=false reason=queue-active"
+            exit 0
+          fi
           for attempt in 1 2 3; do
             if gh workflow run brain-disabled-recovery-queue.yml \
                  --repo "$GITHUB_REPOSITORY" --ref main \

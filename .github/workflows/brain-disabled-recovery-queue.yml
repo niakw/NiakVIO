@@ -55,13 +55,14 @@ jobs:
         env:
           TRIGGER_EVENT: ${{ github.event_name }}
           TRIGGER_TITLE: ${{ github.event.workflow_run.display_title || '' }}
+          TRIGGER_RUN_ID: ${{ github.event.workflow_run.id || '' }}
         run: |
           set -euo pipefail
           raw="$RUNNER_TEMP/disabled-recovery-artifacts.tsv"
           names="$RUNNER_TEMP/disabled-recovery-artifact-names.txt"
           completed="$RUNNER_TEMP/disabled-recovery-completed.txt"
           if ! gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
-                 --jq '.artifacts[] | [.name, .created_at] | @tsv' > "$raw"; then
+                 --jq '.artifacts[] | [.name, .created_at, (.workflow_run.id // "")] | @tsv' > "$raw"; then
             echo "FIELD_DISABLED_RECOVERY_QUEUE_ARTIFACTS available=false action=defer" >&2
             exit 1
           fi
@@ -72,13 +73,15 @@ jobs:
             scripts/provider_worker.cjs \
             scripts/canonical_media_identity.cjs)"
           echo "FIELD_DISABLED_RECOVERY_QUEUE_EPOCH since=$repair_epoch"
-          python - "$raw" "$names" "$repair_epoch" <<'PY'
+          recent_rows="$RUNNER_TEMP/disabled-recovery-recent-artifacts.tsv"
+          python - "$raw" "$names" "$recent_rows" "$repair_epoch" <<'PY'
           import sys
           from datetime import datetime
           from pathlib import Path
-          raw, output, cutoff = sys.argv[1], sys.argv[2], sys.argv[3]
+          raw, output, recent_output, cutoff = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
           threshold = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
           recent = []
+          rows = []
           for line in Path(raw).read_text(encoding="utf-8").splitlines():
               parts = line.split("\t")
               if len(parts) < 2:
@@ -89,9 +92,45 @@ jobs:
                   continue
               if created >= threshold:
                   recent.append(parts[0])
+                  run_id = parts[2].strip() if len(parts) > 2 else ""
+                  rows.append(parts[0] + "\t" + run_id)
           Path(output).write_text("\n".join(recent) + ("\n" if recent else ""), encoding="utf-8")
+          Path(recent_output).write_text("\n".join(rows) + ("\n" if rows else ""), encoding="utf-8")
           PY
-          grep -E '^brain-disabled-recovery-.+-[0-9]+$' "$names" > "$completed" || true
+          : > "$completed"
+          observed_runs="$RUNNER_TEMP/disabled-recovery-observed-runs.txt"
+          checked_runs="$RUNNER_TEMP/disabled-recovery-checked-runs.txt"
+          : > "$observed_runs"
+          : > "$checked_runs"
+          while IFS=$'\t' read -r name run_id; do
+            [ -n "$name" ] || continue
+            if ! printf '%s\n' "$name" | grep -Eq '^brain-disabled-recovery-.+-[0-9]+$'; then
+              continue
+            fi
+            case "$name" in
+              brain-disabled-recovery-queue-*) continue ;;
+            esac
+            if [[ ! "$run_id" =~ ^[0-9]+$ ]]; then
+              echo "FIELD_DISABLED_RECOVERY_QUEUE_ARTIFACT_SKIP name=$name reason=source-run-missing" >&2
+              continue
+            fi
+            if ! grep -qx "$run_id" "$checked_runs"; then
+              echo "$run_id" >> "$checked_runs"
+              if ! observation="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" \
+                    --jq '[.jobs[].steps[]? | select(.name == "Observe disabled bytes without production authority") | .conclusion] | if length == 1 and .[0] == "success" then "observed" else "unobserved" end')"; then
+                echo "FIELD_DISABLED_RECOVERY_QUEUE_OBSERVATION_QUERY_ERROR run=$run_id action=defer" >&2
+                exit 1
+              fi
+              if [ "$observation" = "observed" ]; then
+                echo "$run_id" >> "$observed_runs"
+              fi
+            fi
+            if grep -qx "$run_id" "$observed_runs"; then
+              printf '%s\n' "$name" >> "$completed"
+            else
+              echo "FIELD_DISABLED_RECOVERY_QUEUE_ARTIFACT_SKIP name=$name run=$run_id reason=observation-not-proven" >&2
+            fi
+          done < "$recent_rows"
           active_titles="$RUNNER_TEMP/disabled-recovery-active-titles.txt"
           : > "$active_titles"
           for status in queued in_progress; do
@@ -102,7 +141,20 @@ jobs:
               exit 1
             fi
           done
-          python - "$active_titles" "$completed" "$TRIGGER_EVENT" "$TRIGGER_TITLE" <<'PY'
+          if [ "$TRIGGER_EVENT" = "workflow_run" ] && [[ "${TRIGGER_RUN_ID:-}" =~ ^[0-9]+$ ]]; then
+            if ! grep -qx "$TRIGGER_RUN_ID" "$checked_runs"; then
+              echo "$TRIGGER_RUN_ID" >> "$checked_runs"
+              if ! observation="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TRIGGER_RUN_ID/jobs?per_page=100" \
+                    --jq '[.jobs[].steps[]? | select(.name == "Observe disabled bytes without production authority") | .conclusion] | if length == 1 and .[0] == "success" then "observed" else "unobserved" end')"; then
+                echo "FIELD_DISABLED_RECOVERY_QUEUE_OBSERVATION_QUERY_ERROR run=$TRIGGER_RUN_ID action=defer" >&2
+                exit 1
+              fi
+              if [ "$observation" = "observed" ]; then
+                echo "$TRIGGER_RUN_ID" >> "$observed_runs"
+              fi
+            fi
+          fi
+          python - "$active_titles" "$completed" "$TRIGGER_EVENT" "$TRIGGER_TITLE" "$observed_runs" "$TRIGGER_RUN_ID" <<'PY'
           import re
           import sys
           from pathlib import Path
@@ -110,6 +162,8 @@ jobs:
           completed = Path(sys.argv[2])
           trigger_event = sys.argv[3]
           trigger_title = sys.argv[4]
+          observed_runs = set(Path(sys.argv[5]).read_text(encoding="utf-8").split())
+          trigger_run_id = sys.argv[6].strip()
           active = set()
           for line in titles.splitlines():
               match = re.search(r"\(([^()]+)\)\s*$", line.strip())
@@ -118,7 +172,7 @@ jobs:
               provider = re.sub(r"[^a-z0-9._-]+", "-", match.group(1).strip().casefold()).strip("-")
               if provider and provider != "trigger":
                   active.add(provider)
-          if trigger_event == "workflow_run" and trigger_title:
+          if trigger_event == "workflow_run" and trigger_title and trigger_run_id in observed_runs:
               match = re.search(r"\(([^()]+)\)\s*$", trigger_title.strip())
               if match:
                   provider = re.sub(r"[^a-z0-9._-]+", "-", match.group(1).strip().casefold()).strip("-")
@@ -159,12 +213,17 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t targets < <(python -c 'import json,os; d=json.load(open(os.environ["SELECTION_FILE"], encoding="utf-8")); print("\n".join(row["provider"] for row in d["selected"]))')
-          for target in "${targets[@]}"; do
+          last_index=$(( ${#targets[@]} - 1 ))
+          for index in "${!targets[@]}"; do
+            target="${targets[$index]}"
             [ -n "$target" ] || continue
+            relay=false
+            if [ "$index" -eq "$last_index" ]; then relay=true; fi
             gh workflow run brain-disabled-recovery-lab.yml \
               --repo "$GITHUB_REPOSITORY" --ref main \
-              -f provider="$target" -f budget_minutes="$BUDGET"
-            echo "FIELD_DISABLED_RECOVERY_QUEUE_DISPATCH provider=$target production=false publication=false"
+              -f provider="$target" -f budget_minutes="$BUDGET" \
+              -f relay_queue="$relay"
+            echo "FIELD_DISABLED_RECOVERY_QUEUE_DISPATCH provider=$target production=false publication=false relay=$relay"
           done
           echo "FIELD_DISABLED_RECOVERY_QUEUE_WAVE dispatched=${#targets[@]}"
 

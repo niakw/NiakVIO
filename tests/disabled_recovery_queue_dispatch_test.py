@@ -96,4 +96,36 @@ for needle in (
     assert needle in lab, needle
 assert "publicationAuthority" not in json.dumps(report) or report["publicationAuthority"] is False
 
+# Completion credit requires a successful observation before artifact upload,
+# and the queue verifies that observation step before trusting an artifact or
+# the workflow_run trigger provider.
+assert "id: observe_disabled_bytes" in lab
+assert "observation-complete.txt" in lab
+assert "steps.observe_disabled_bytes.outcome == 'success'" in lab
+assert "OBSERVATION_OUTCOME: ${{ steps.observe_disabled_bytes.outcome }}" in lab
+assert "observation-not-proven" in lab
+for needle in (
+    "(.workflow_run.id // \"\")",
+    "disabled-recovery-recent-artifacts.tsv",
+    "Observe disabled bytes without production authority",
+    "FIELD_DISABLED_RECOVERY_QUEUE_ARTIFACT_SKIP",
+    "FIELD_DISABLED_RECOVERY_QUEUE_OBSERVATION_QUERY_ERROR",
+    "reason=observation-not-proven",
+    "reason=source-run-missing",
+    "trigger_run_id in observed_runs",
+):
+    assert needle in workflow, needle
+assert "grep -E '^brain-disabled-recovery-.+-[0-9]+$' \"$names\" > \"$completed\"" not in workflow
+
+# One elected tail lab per queued wave relays the next wave. Non-elected labs
+# and push/manual labs never create duplicate queue dispatches.
+assert "relay_queue:" in lab
+assert "reason=workflow-run-handled" in lab
+assert "reason=queue-active" in lab
+assert "-f relay_queue=\"$relay\"" in workflow
+assert "last_index=$(( ${#targets[@]} - 1 ))" in workflow
+assert 'if [ "$index" -eq "$last_index" ]; then relay=true; fi' in workflow
+assert 'case "$name" in' in workflow
+assert "brain-disabled-recovery-queue-*) continue ;;" in workflow
+
 print("Disabled recovery queue dispatch contract passed")
