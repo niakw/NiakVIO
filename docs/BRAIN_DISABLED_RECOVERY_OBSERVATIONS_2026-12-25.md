@@ -161,22 +161,38 @@ Aucun n'a produit de réparation acceptée ni de publication.
    de promotion `10_content_identity_integrity` échoue. Aucun type n'est déclaré
    prouvé pour ce provider dans ce cas.
 
-### Vérification réelle après gardes (run `51815216819`)
+### Vérifications réelles après gardes
 
-- Source : commit `0c4b964d0b93e9a111aaed335d50458d2ab7514e` sur `main`.
-- Provider : `wookafr` ; run de recovery terminé `success`.
-- Étape `Run bounded Brain Learning recovery` : `skipped`.
-- Disposition : `nextAction=cross_fixture_payload_conflict`,
-  `repairRequired=false`, `crossFixtureDuplicateDuration=true`,
+Trois runs ciblés sur `main` sont terminés `success`, avec l'étape
+`Run bounded Brain Learning recovery` sautée et l'étape
+`Prove recovery stayed non-publishing` réussie.
+
+| Run | Provider | Santé | Disposition | Suppression |
+|---|---|---|---|---|
+| `51815216819` | `wookafr` | `healthy`, 100, 2 flux, identité 0 | `cross_fixture_payload_conflict` | payload + mismatch SHA |
+| `51816152141` | `allwish` | `no_streams`, 100, 0 flux | `candidate_baseline_replay` | mismatch SHA |
+| `51816753848` | `moviesmod` | `blocked`, 30, 0 flux | `transport_inconclusive_replay` | transport + mismatch SHA |
+
+- `wookafr` : `repairRequired=false`,
+  `crossFixtureDuplicateDuration=true`,
   `guidanceSuppressedByPayloadConflict=true`,
-  `guidanceSuppressedByBaselineMismatch=true`,
-  `currentDisabledHealthHealthy=false`.
-- SHA santé : `0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e`.
-- SHA candidat Learning :
+  `guidanceSuppressedByBaselineMismatch=true` ; SHA santé
+  `0e418d356676d6a08f45831a330cfdac39ecb29e5ae82dd38d36d4f1eaaa871e` contre
+  SHA candidat
   `209124638d928ad290202679b42451a7fcc79cbfdba7c3eebc762be8cde9123a`.
-- Santé observée : `healthy`, score 100, 2 flux jouables, identité vérifiée 0.
-- L'étape `Prove recovery stayed non-publishing` est passée : aucune mutation
-  de production ni publication.
+- `allwish` : `repairRequired=false`,
+  `guidanceSuppressedByBaselineMismatch=true` ; SHA santé
+  `1a55b42d0d48d4c9915ab399bf9e3a90468a68a4767855c1a53db754e6acdcae` contre
+  SHA candidat
+  `171fbd344a9eb837d6e2e9a880a03878a06a2bfdbe8d989db6c09cb979a7db42`.
+- `moviesmod` : `repairRequired=false`, `transportInconclusive=true`,
+  `guidanceSuppressedByTransport=true`,
+  `guidanceSuppressedByBaselineMismatch=true` ; SHA santé
+  `1dd3cc8e0719e4ce65843cb334c31042b7881b3878a7270fac283b2a28e42ff8` contre
+  SHA candidat
+  `d0ff3fd08100bdf861f7dcf36cbef718712b305b08e6d6d85e80ead9f3c5dd7c`.
+- Source des runs : commit `0c4b964d0` pour `wookafr`, puis
+  `08bc7d066` pour `allwish` et `moviesmod`.
 
 Pour `wookafr`, il faut maintenant une réparation réelle du candidat avec des
 flux distincts par œuvre et une identité vérifiée, puis une nouvelle
