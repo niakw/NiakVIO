@@ -1,7 +1,7 @@
 # NiakVIO — difficulté estimée par provider
 
-Source census: `51781261299` / `71bef7fd162f66183ce2f5908d55f75054731b7f`.
-74 recensés; 13 testés à ce census; 51 FULL OK conservés; **0 nouvelle réparation fonctionnelle certifiée**.
+Source census: `51855311213` / `289f682564b4e12a9bf17db4953091855ea4cb68`.
+74 recensés; 12 testés à ce census; 51 FULL OK conservés; **0 nouvelle réparation fonctionnelle certifiée**.
 
 Note 1/10 = facile; 10/10 = complexe/bloqué. Diagnostic interne uniquement, aucune autorisation de mutation/publication.
 Les compteurs Repair sont des observations historiques, pas le nombre de tentatives indépendantes.
@@ -66,14 +66,15 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | vidlink | 1/10 | faible | FULL OK | none | monitor-only |
 | vuflix | 1/10 | faible | FULL OK | none | monitor-only |
 | webflix | 1/10 | faible | FULL OK | none | monitor-only |
-| moiflix | 6/10 | moyenne | CHAIN REACHED | provider_network_http_error×2 | player-continuation |
+| moiflix | 7/10 | moyenne | CHAIN REACHED | provider_network_http_error, provider_waf_challenge | transport-differential |
 | zone-streaming | 7/10 | moyenne | CHAIN REACHED | provider_network_zero_result×2, timeout | player-continuation |
 | aniflix-uno | 8/10 | moyenne | NO PROOF | timeout | lookup-to-player |
+| watchott | 8/10 | moyenne | ROUTE PROVEN | provider_network_http_error×2, provider_network_zero_result | backend-route-contract |
 | youtitou | 8/10 | moyenne | NO PROOF | provider_network_zero_result | lookup-to-player |
 | zone-telechargement | 8/10 | moyenne | NO PROOF | provider_network_zero_result×2 | lookup-to-player |
 | animejlprovider | 9/10 | moyenne | NO PROOF | timeout | lookup-to-player |
 | neobam | 9/10 | moyenne | NO PROOF | provider_network_zero_result×3 | lookup-to-player |
-| 1jour1film0626 | 10/10 | moyenne | NO PROOF | timeout×3 | lookup-to-player |
+| 1jour1film0626 | 10/10 | faible | HARNESS MISMATCH | timeout×2, provider_waf_challenge | transport-differential |
 | animeonsen | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 | cinetimes | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
 | dulourd | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
@@ -87,7 +88,6 @@ Les compteurs Repair sont des observations historiques, pas le nombre de tentati
 | videasy | 10/10 | moyenne | DISABLED | provider_network_exception×2 | disabled-rediscovery |
 | voirserie | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge×2 | transport-differential |
 | watch-cartoon-online | 10/10 | moyenne | NO PROOF | timeout×3 | lookup-to-player |
-| watchott | 10/10 | moyenne | PROVIDER NETWORK BLOCKED | provider_network_http_error×2, provider_network_zero_result | transport-differential |
 | waveanime | 10/10 | faible | HARNESS MISMATCH | provider_waf_challenge | transport-differential |
 
 ## Mécanismes et critères de validation
