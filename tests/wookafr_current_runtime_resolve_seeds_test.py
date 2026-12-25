@@ -16,7 +16,8 @@ from provider_patches import wookafr_current_runtime_v2 as patch
 src = patch.WRAPPER
 assert "return[pick]" not in src, "direct master playlist must not return before server seeds"
 assert "return[directPlay]" not in src, "direct play must not return before server seeds"
-assert "add(directSeed)" in src and "servers.sort" in src
+assert "add(directPlay)" in src and "servers.sort" in src
+assert "add(directSeed)" not in src
 
 with tempfile.TemporaryDirectory() as tmp:
     provider = Path(tmp) / "wookafr.js"
@@ -50,10 +51,10 @@ globalThis.fetch = async function (url, options) {
     return response(value, `<div data-smp="${smp}"></div><a href="https://www.imdb.com/title/tt0816692/">IMDb</a><h1>Interstellar</h1><p>2014</p>`, {"content-type": "text/html"});
   }
   if (path === "/wp-json/smp/v1/resolve") {
-    return response(value, JSON.stringify({ok: true, key: "k", play: "https://wookafr.boston/wp-json/smp/v1/hls?r=1&u=2", servers: [{host: "lecteurvideo.com", i: 0}]}), {"content-type": "application/json"});
+    return response(value, JSON.stringify({ok: true, key: "k", play: "https://strm1.uqload.vc/hls2/id/master.m3u8?e=1", servers: [{host: "lecteurvideo.com", i: 0}]}), {"content-type": "application/json"});
   }
-  if (path === "/wp-json/smp/v1/hls") {
-    return response(value, "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000\nhttps://cdn.example/master.m3u8\n", {"content-type": "application/vnd.apple.mpegurl", "content-length": "79"});
+  if (path === "/hls2/id/master.m3u8") {
+    return response(value, "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000\n/taunt/promo/index.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=600000\nindex-v1-a1.m3u8?e=1\n", {"content-type": "application/vnd.apple.mpegurl"});
   }
   if (path === "/wp-json/smp/v1/play") {
     return response(value, JSON.stringify({ok: true, url: "https://lecteurvideo.com/embed/abc"}), {"content-type": "application/json"});
@@ -76,6 +77,8 @@ globalThis.fetch = async function (url, options) {
     payload = json.loads(result.stdout.strip().splitlines()[-1])
     assert payload["playRequested"] is True, payload
     assert any("lecteurvideo.com/embed/abc" in url for url in payload["seeds"]), payload
-    assert any("cdn.example/master.m3u8" in url or "/wp-json/smp/v1/hls?" in url for url in payload["seeds"]), payload
+    assert any("strm1.uqload.vc/hls2/id/master.m3u8" in url for url in payload["rowUrls"]), payload
+    assert any("lecteurvideo.com/embed/abc" in url for url in payload["rowUrls"]), payload
+    assert not any("taunt/promo" in url for url in payload["seeds"] + payload["rowUrls"]), payload
 
 print("Wookafr current runtime resolve-seeds test passed")
