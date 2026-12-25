@@ -25,8 +25,13 @@ Il est volontairement en attente : aucune lecture n'est prouvée à ce jour.
 
 1. **Accès autorisé** : un compte ou une session fournis par l'opérateur. Les
    identifiants ne doivent jamais être écrits dans le dépôt, un manifest ou un
-   bundle. Ils passent uniquement par des secrets GitHub du dépôt, lus par le
-   workflow d'onboarding ou de lab concerné.
+   bundle. Ils passent uniquement par deux secrets GitHub du dépôt :
+   `HDFULL_USERNAME` et `HDFULL_PASSWORD`. Le contrôle local
+   `python3 scripts/check_hdfull_onboarding_preflight.py` vérifie l'état
+   `disabled/pending_learning`, l'intégrité SHA des octets et la seule présence
+   de ces secrets (booléens, sans valeur, sans réseau et sans login). Il reste
+   bloqué tant que les deux secrets manquent et ne donne aucune autorité
+   d'activation ou de publication.
 2. **Preuve de lecture réelle** : une observation authentifiée qui identifie le
    bon catalogue, le bon épisode (identité canonique TMDB/IMDb via
    `scripts/canonical_media_identity.cjs`), puis un média terminal lisible.

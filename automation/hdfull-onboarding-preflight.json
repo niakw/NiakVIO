@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "authority": "hdfull-onboarding-readonly-preflight-v1",
+  "provider": "hdfull",
+  "readOnly": true,
+  "networkUsed": false,
+  "loginAttempted": false,
+  "activationAllowed": false,
+  "proofAuthority": false,
+  "mutationAuthority": false,
+  "publicationAuthority": false,
+  "status": "blocked_waiting_operator_secrets",
+  "catalog": {
+    "filename": "provider-disabled/hdfull--nuvio--3a76641949ba4d9b.js",
+    "enabled": false,
+    "fileSha256": "3a76641949ba4d9b60238ee15926502e1d54c1f7e35fc8e08d6a8d012288c8de"
+  },
+  "manifest": {
+    "filename": "provider-disabled/hdfull--nuvio--3a76641949ba4d9b.js",
+    "enabled": false
+  },
+  "provenance": {
+    "checkStatus": "pending_learning",
+    "activationMode": "onboarding_pending_learning",
+    "activationEligible": false,
+    "sha256": "3a76641949ba4d9b60238ee15926502e1d54c1f7e35fc8e08d6a8d012288c8de"
+  },
+  "checks": {
+    "catalogPresent": true,
+    "manifestPresent": true,
+    "catalogEnabledFalse": true,
+    "manifestEnabledFalse": true,
+    "catalogFilenameDisabled": true,
+    "manifestFilenameDisabled": true,
+    "disabledFilePresent": true,
+    "fileShaMatchesProvenance": true,
+    "checkStatusPendingLearning": true,
+    "activationModePendingLearning": true,
+    "activationEligibleFalse": true
+  },
+  "operatorSecrets": {
+    "names": [
+      "HDFULL_USERNAME",
+      "HDFULL_PASSWORD"
+    ],
+    "present": {
+      "HDFULL_USERNAME": false,
+      "HDFULL_PASSWORD": false
+    },
+    "presentCount": 0,
+    "requiredCount": 2,
+    "missing": [
+      "HDFULL_USERNAME",
+      "HDFULL_PASSWORD"
+    ],
+    "valuesPrinted": false
+  },
+  "blockers": [
+    "operator_secret_missing:HDFULL_USERNAME",
+    "operator_secret_missing:HDFULL_PASSWORD"
+  ],
+  "nextRun": {
+    "action": "operator_adds_github_secrets_then_onboarding_quick_lab",
+    "automated": false,
+    "requiresOperatorAction": true,
+    "requiresSecrets": [
+      "HDFULL_USERNAME",
+      "HDFULL_PASSWORD"
+    ],
+    "reason": "HDFull stays behind /login; no automatic login, account creation or activation is allowed."
+  }
+}
