@@ -51,6 +51,29 @@ Il est volontairement en attente : aucune lecture n'est prouvée à ce jour.
    Le gate `CORE - Finalize Accepted Release` dépend du blocage externe Nuvio
    documenté dans `docs/NUVIO_CLIENT_CONTRACT_AUDIT_2026-12-25.md`.
 
+## Commande de test isolée et critère de sortie
+
+- **GitHub (lecture seule)** : lancer le workflow `PROVIDER - HDFull Preflight`
+  (Actions → Run workflow). Il transmet uniquement `HDFULL_USERNAME` et
+  `HDFULL_PASSWORD` au préflight, n'écrit aucun secret dans l'artefact et
+  vérifie que les fichiers de production restent identiques.
+- **Local** :
+  `python3 tests/hdfull_onboarding_preflight_test.py && python3 scripts/check_hdfull_onboarding_preflight.py`.
+- **Sans secrets** : le statut doit être `blocked_waiting_operator_secrets`
+  avec `secrets_present=0/2`, `activation_allowed=false`,
+  `login_attempted=false` et `publication_authority=false`. C'est le résultat
+  attendu aujourd'hui : HDFull reste `disabled/pending_learning`.
+- **Avec les deux secrets** : le statut passe à
+  `ready_for_operator_authorized_onboarding_lab`, mais
+  `activation_allowed=false` reste obligatoire. Le run suivant doit être un lab
+  d'observation authentifié isolé qui prouve une lecture média réelle et
+  l'identité canonique de l'œuvre ; l'activation reste une transaction séparée
+  avec les contrôles obligatoires ci-dessous.
+- **Arrêt fail-closed** : si le statut est
+  `blocked_hdfull_pending_state_invalid`, si un SHA ne correspond pas, si un
+  secret est manquant, ou si une autorité de mutation/publication est vraie,
+  arrêter et restaurer l'état `disabled/pending_learning` sans tenter de login.
+
 ## Arrêt
 
 Si l'accès authentifié ne peut pas être obtenu ou si la lecture reste nulle,

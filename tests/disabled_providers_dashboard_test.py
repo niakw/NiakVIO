@@ -36,13 +36,25 @@ queue = {row["provider"]: row for row in payload["recoveryQueue"]}
 assert "wookafr" in queue and "allwish" in queue and "moviesmod" in queue
 assert queue["wookafr"]["blocker"]["code"] == "cross_fixture_duplicate_duration"
 assert queue["wookafr"]["nextRun"]["action"] == "repair_candidate_with_distinct_identity_bound_streams"
+assert queue["wookafr"]["evidence"]["lastObservation"]["brainLlmCalled"] is True
+assert queue["wookafr"]["evidence"]["lastObservation"]["repairSkipped"] is True
 assert queue["allwish"]["blocker"]["code"] == "repair_remained_on_disabled_baseline"
 assert queue["allwish"]["nextRun"]["requiresBrainLlm"] is False
+assert queue["allwish"]["evidence"]["lastObservation"]["brainLlmCalled"] is True
+assert queue["allwish"]["evidence"]["lastObservation"]["brainGuidanceRows"] == 0
 assert queue["moviesmod"]["blocker"]["code"] == "transport_inconclusive"
 assert queue["moviesmod"]["nextRun"]["action"] == "replay_observation_with_residential_transport"
 assert queue["moviesmod"]["nextRun"]["requiresBrainLlm"] is False
 assert queue["moviesmod"]["evidence"]["lastObservation"]["runId"] == "51818921062"
+assert queue["moviesmod"]["evidence"]["lastObservation"]["brainLlmCalled"] is False
+assert queue["moviesmod"]["evidence"]["lastObservation"]["deterministicTransportLane"] is True
 assert queue["4khdhub"]["nextRun"]["action"] == "schedule_bounded_disabled_bytes_observation"
+assert queue["wookafr"]["healthStatus"] == "healthy"
+assert queue["wookafr"]["learningLaunched"] is False
+assert queue["moviesmod"]["healthStatus"] == "blocked"
+assert queue["moviesmod"]["learningLaunched"] is False
+for row in payload["currentDisabled"]:
+    assert row["learningLaunched"] is False
 for row in payload["recoveryQueue"]:
     assert row["autoAdvanceAllowed"] is False
     assert row["publicationAllowed"] is False
@@ -54,6 +66,8 @@ assert "HDFull" not in markdown or "hdfull" in markdown
 assert "| hdfull |" in markdown and "| videasy |" in markdown
 assert "operator_secrets_required" in markdown
 assert "51818921062" in markdown
+assert "| Santé |" in markdown and "| Learning |" in markdown
+assert markdown.count("non lancé") >= 26
 assert "Aucune activation, réparation ou publication" in markdown
 assert "secret" not in markdown.lower() or "operator_secrets_required" in markdown
 

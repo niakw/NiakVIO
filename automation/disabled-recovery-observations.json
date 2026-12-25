@@ -12,13 +12,16 @@
       "sourceCommit": "0c4b964d0",
       "healthStatus": "healthy",
       "disposition": "cross_fixture_payload_conflict",
-      "brainLlmCalled": false,
+      "brainLlmCalled": true,
+      "brainGuidanceRows": 1,
+      "brainAbstained": false,
       "repairSkipped": true,
       "evidence": {
         "streamsPlayable": 2,
         "identityVerifiedStreams": 0,
         "crossFixtureDuplicateDuration": true
-      }
+      },
+      "learningLaunched": false
     },
     {
       "provider": "allwish",
@@ -26,12 +29,15 @@
       "sourceCommit": "08bc7d066",
       "healthStatus": "no_streams",
       "disposition": "candidate_baseline_replay",
-      "brainLlmCalled": false,
+      "brainLlmCalled": true,
+      "brainGuidanceRows": 0,
+      "brainAbstained": true,
       "repairSkipped": true,
       "evidence": {
         "streamsPlayable": 0,
         "candidateBaselineMismatch": true
-      }
+      },
+      "learningLaunched": false
     },
     {
       "provider": "moviesmod",
@@ -39,12 +45,15 @@
       "sourceCommit": "08bc7d066",
       "healthStatus": "blocked",
       "disposition": "transport_inconclusive_replay",
-      "brainLlmCalled": false,
+      "brainLlmCalled": true,
+      "brainGuidanceRows": 1,
+      "brainAbstained": false,
       "repairSkipped": true,
       "evidence": {
         "streamsPlayable": 0,
         "transportInconclusive": true
-      }
+      },
+      "learningLaunched": false
     },
     {
       "provider": "moviesmod",
@@ -53,13 +62,16 @@
       "healthStatus": "blocked",
       "disposition": "transport_inconclusive_replay",
       "brainLlmCalled": false,
+      "brainGuidanceRows": 0,
+      "brainAbstained": true,
       "repairSkipped": true,
       "deterministicTransportLane": true,
       "evidence": {
         "streamsPlayable": 0,
         "transportInconclusive": true,
         "learningSkipped": true
-      }
+      },
+      "learningLaunched": false
     }
   ]
 }

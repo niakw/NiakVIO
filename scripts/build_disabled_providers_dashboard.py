@@ -238,6 +238,8 @@ def build_dashboard(root: Path = ROOT) -> dict[str, Any]:
                 "lastCensusStatus": queue_row.get("lastCensusStatus"),
                 "lastDominantIssue": queue_row.get("lastDominantIssue"),
             },
+            "healthStatus": observation.get("healthStatus") if observation else None,
+            "learningLaunched": bool(observation.get("learningLaunched")) if observation else False,
             "evidence": {
                 "proofStatus": proof_status,
                 "proofRunId": proof_run_id,
@@ -287,6 +289,12 @@ def build_dashboard(root: Path = ROOT) -> dict[str, Any]:
                 "laneVerdicts": list(row.get("lastLaneVerdicts") or []),
             },
             "brainLabEligible": row.get("brainLabEligible"),
+            "healthStatus": (
+                observation.get("healthStatus")
+                if observation
+                else row.get("lastCensusStatus")
+            ),
+            "learningLaunched": bool(observation.get("learningLaunched")) if observation else False,
             "evidence": {
                 "lastObservation": observation,
                 "latestDisposition": observation.get("disposition") if observation else None,
@@ -361,8 +369,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
         "",
         "## Providers désactivés actuels",
         "",
-        "| Provider | État | Preuve | Blocage | Prochain run |",
-        "|---|---|---|---|---|",
+        "| Provider | État | Preuve | Santé | Blocage | Learning | Prochain run |",
+        "|---|---|---|---|---|---|---|",
     ]
     for item in payload["currentDisabled"]:
         evidence = item["evidence"]
@@ -379,7 +387,9 @@ def render_markdown(payload: dict[str, Any]) -> str:
                     cell(item["provider"]),
                     cell(item["status"]),
                     cell(proof),
+                    cell(item.get("healthStatus") or "inconnue"),
                     cell(item["blocker"]["code"]),
+                    cell("lancé" if item["learningLaunched"] else "non lancé"),
                     cell(item["nextRun"]["action"]),
                 ]
             )
@@ -390,8 +400,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
             "",
             "## File d'observation des octets désactivés",
             "",
-            "| Provider | Statut file | Dernière observation | Blocage | Prochain run |",
-            "|---|---|---|---|---|",
+            "| Provider | Statut file | Santé | Dernière observation | Blocage | Learning | Prochain run |",
+            "|---|---|---|---|---|---|---|",
         ]
     )
     for item in payload["recoveryQueue"]:
@@ -407,8 +417,10 @@ def render_markdown(payload: dict[str, Any]) -> str:
                 [
                     cell(item["provider"]),
                     cell("éligible" if item["brainLabEligible"] else "non éligible"),
+                    cell(item.get("healthStatus") or "inconnue"),
                     cell(observed),
                     cell(item["blocker"]["code"]),
+                    cell("lancé" if item["learningLaunched"] else "non lancé"),
                     cell(item["nextRun"]["action"]),
                 ]
             )
