@@ -21,7 +21,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: niakvio-disabled-recovery-artifact-ingest-${{ github.event.workflow_run.id || inputs.run_id }}
+  group: niakvio-disabled-recovery-artifact-ingest
   cancel-in-progress: false
 
 jobs:

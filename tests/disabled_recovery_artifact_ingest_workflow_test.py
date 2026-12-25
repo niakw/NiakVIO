@@ -15,6 +15,8 @@ assert "github.event.workflow_run.head_repository.full_name == github.repository
 assert "workflow_dispatch:" in WORKFLOW and "run_id:" in WORKFLOW
 assert "contents: write" in WORKFLOW and "actions: read" in WORKFLOW
 assert "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" in WORKFLOW
+assert "group: niakvio-disabled-recovery-artifact-ingest\n" in WORKFLOW
+assert "cancel-in-progress: false" in WORKFLOW
 assert "gh api \"repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts?per_page=100\"" in WORKFLOW
 assert "sha256sum" in WORKFLOW
 assert "--expected-artifact-digest \"$ARTIFACT_DIGEST\"" in WORKFLOW
