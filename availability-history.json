@@ -1,6 +1,6 @@
 {
   "schema_version": 63,
-  "updated_at": "2026-12-25T01:22:07.865866+00:00",
+  "updated_at": "2026-12-25T01:48:06.292826+00:00",
   "providers": {
     "1jour1film0626": {
       "last_checked_at": "2026-11-16T15:15:55.700455+00:00",
@@ -1196,15 +1196,15 @@
       }
     },
     "film-a-revoir": {
-      "last_checked_at": "2026-12-24T11:49:55.767167+00:00",
-      "last_status": "no_streams",
-      "last_score": 100,
-      "last_sha256": "a1d1bd82abce3189e7a577e6e75f2500b8c07974574a2a2ad4d4a0259de8f554",
+      "last_checked_at": "2026-12-25T01:48:06.292826+00:00",
+      "last_status": "blocked",
+      "last_score": 30,
+      "last_sha256": "7be96a9fdf53a9617da1b0c567c0c4a270eab3a5769e4b45e383720ffaa107f2",
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
       "consecutive_successes": 0,
-      "consecutive_blocked": 0,
-      "consecutive_no_streams": 1,
+      "consecutive_blocked": 1,
+      "consecutive_no_streams": 0,
       "auto_disabled": false,
       "last_success_at": null,
       "hosts": [],
@@ -2453,17 +2453,17 @@
       }
     },
     "kurage": {
-      "last_checked_at": "2026-12-25T01:22:07.865866+00:00",
+      "last_checked_at": "2026-12-25T01:48:06.292826+00:00",
       "last_status": "healthy",
       "last_score": 100,
       "last_sha256": "c70fd5200cd87ad5c9bc2d80215e2fa7352fb863727ee5e92acb6ec13f0953c6",
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 2,
       "consecutive_blocked": 0,
       "consecutive_no_streams": 0,
       "auto_disabled": false,
-      "last_success_at": "2026-12-25T01:22:07.865866+00:00",
+      "last_success_at": "2026-12-25T01:48:06.292826+00:00",
       "hosts": [
         "kurage.live"
       ],
@@ -2472,14 +2472,14 @@
       ],
       "host_health": {
         "kurage.live": {
-          "last_checked_at": "2026-12-25T01:22:07.865866+00:00",
+          "last_checked_at": "2026-12-25T01:48:06.292826+00:00",
           "last_category": "playable",
           "reachable": true,
           "http_status": 206,
-          "latency_ms": 338,
+          "latency_ms": 327,
           "kind": "mp4",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 42,
+          "consecutive_successes": 43,
           "consecutive_blocked": 0
         }
       }
@@ -3938,22 +3938,20 @@
       "host_health": {}
     },
     "rivestream-app": {
-      "last_checked_at": "2026-12-25T01:22:07.865866+00:00",
-      "last_status": "healthy",
+      "last_checked_at": "2026-12-25T01:48:06.292826+00:00",
+      "last_status": "degraded",
       "last_score": 100,
       "last_sha256": "fddd2f41af5dc4b2a95da5666ddd3186ef8ad1cdde6a33b3ccd9b1319a7c17cf",
       "consecutive_hard_failures": 0,
       "hard_failure_started_at": null,
-      "consecutive_successes": 1,
+      "consecutive_successes": 0,
       "consecutive_blocked": 0,
       "consecutive_no_streams": 0,
       "auto_disabled": false,
       "last_success_at": "2026-12-25T01:22:07.865866+00:00",
-      "hosts": [
-        "ss-cf.ehgfdas.workers.dev"
-      ],
+      "hosts": [],
       "response_categories": [
-        "playable"
+        "endpoint_reachable"
       ],
       "host_health": {
         "oppai.raildock.dev": {
@@ -3968,14 +3966,14 @@
           "consecutive_blocked": 0
         },
         "ss-cf.ehgfdas.workers.dev": {
-          "last_checked_at": "2026-12-25T01:22:07.865866+00:00",
-          "last_category": "playable",
-          "reachable": true,
+          "last_checked_at": "2026-12-25T01:48:06.292826+00:00",
+          "last_category": "endpoint_reachable",
+          "reachable": false,
           "http_status": 200,
-          "latency_ms": 60,
+          "latency_ms": 32,
           "kind": "hls",
           "consecutive_hard_failures": 0,
-          "consecutive_successes": 1,
+          "consecutive_successes": 0,
           "consecutive_blocked": 0
         },
         "media.vumeto.live": {
