@@ -7,7 +7,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 
 - Providers désactivés actuels : 2.
 - Entrées dans la file d'observation des octets désactivés : 24.
-- Providers avec une observation live enregistrée : 7.
+- Providers avec une observation live enregistrée : 8.
 - Providers désactivés actuels avec preuve de lecture : 0.
 
 ## Providers désactivés actuels
@@ -36,7 +36,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 | moviesmod | éligible | blocked | non observé | run 51822928358 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
 | persianstremio | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | playimdb | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| uhdmovies | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| uhdmovies | éligible | unavailable | non observé | run 51832716331 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
 | vidfast | éligible | blocked | non observé | run 51826160064 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
 | vidlove | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | vidrock | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |

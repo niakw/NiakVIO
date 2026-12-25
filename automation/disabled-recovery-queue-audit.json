@@ -46,13 +46,14 @@
       "timeout": 1,
       "timeout×2": 2
     },
-    "observedCount": 7,
-    "unobservedCount": 17,
+    "observedCount": 8,
+    "unobservedCount": 16,
     "observedProviders": [
       "allwish",
       "animesalt",
       "coflix",
       "moviesmod",
+      "uhdmovies",
       "vidfast",
       "vostfree",
       "wookafr"
@@ -862,11 +863,22 @@
         "currentDisabledLifecycle": false
       },
       "brainLabEligible": true,
-      "observed": false,
-      "latestObservation": null,
+      "observed": true,
+      "latestObservation": {
+        "runId": "51832716331",
+        "sourceCommit": "c13a864490377c32d363b11ef47427748a7262c4",
+        "artifactId": 17867135654,
+        "artifactDigest": "sha256:42a2a7dbcfbf818db459abbd713cf6c605e1ef0708dd3f552cdccd241fb31248",
+        "healthStatus": "unavailable",
+        "disposition": "transport_inconclusive_replay",
+        "brainLlmCalled": false,
+        "repairSkipped": true,
+        "learningLaunched": false,
+        "deterministicTransportLane": true
+      },
       "classification": "historical_asset_only",
       "reasons": [],
-      "nextAction": "bounded_observation_only_or_retire"
+      "nextAction": "review_observed_history_then_retire_or_reobserve"
     },
     {
       "provider": "vidfast",
