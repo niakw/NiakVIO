@@ -294,16 +294,18 @@ def build_entry(
 
     if gate is not None and bool(gate.get("transportInconclusive")):
         brain_llm_called = bool(gate.get("brainLlmCalled"))
+    elif "brainLlmCalled" in disposition:
+        brain_llm_called = bool(disposition.get("brainLlmCalled"))
     else:
         # The transport gate runs before the Brain on non-transport runs; its
         # brainLlmCalled=false is a pre-Brain value. A non-transport disposition
         # is written by the Brain guidance step, so the Brain was called.
         brain_llm_called = True
     deterministic_transport_lane = bool(gate.get("deterministicTransportLane")) if gate else False
-    if gate is not None and "repairSkipped" in gate:
-        repair_skipped = bool(gate.get("repairSkipped"))
-    elif "repairSkipped" in disposition:
+    if "repairSkipped" in disposition:
         repair_skipped = bool(disposition.get("repairSkipped"))
+    elif gate is not None and "repairSkipped" in gate:
+        repair_skipped = bool(gate.get("repairSkipped"))
     else:
         repair_skipped = not bool(disposition.get("repairRequired"))
 

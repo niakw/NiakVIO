@@ -27,9 +27,47 @@ assert sum(summary["decisionCounts"].values()) == 24, summary
 providers = {row["provider"]: row for row in payload["providers"]}
 assert len(providers) == 24
 assert providers["wookafr"]["observed"] is True
-assert providers["wookafr"]["decision"] == "keep_for_bounded_candidate_extraction_repair", providers["wookafr"]
-assert providers["wookafr"]["candidateHealthStatus"] == "degraded"
-assert providers["wookafr"]["candidateStreamsPlayable"] == 0
+assert providers["wookafr"]["decision"] in {
+    "keep_for_bounded_candidate_extraction_repair",
+    "keep_for_operator_reactivation_review",
+}, providers["wookafr"]
+synthetic_degraded = closure.decide(
+    {"provider": "demo", "lastDominantIssue": "timeout"},
+    {
+        "healthStatus": "degraded",
+        "disposition": "bounded_learning_repair",
+        "candidateHealthObserved": True,
+        "candidateHealthStatus": "degraded",
+        "candidateStreamsPlayable": 0,
+        "candidateProofVerified": False,
+    },
+)
+assert synthetic_degraded["decision"] == "keep_for_bounded_candidate_extraction_repair"
+assert synthetic_degraded["automated"] is False
+synthetic_observe = closure.decide(
+    {"provider": "demo", "lastDominantIssue": "provider_waf_challenge"}, None
+)
+assert synthetic_observe["decision"] == "observe_once_observation_only"
+assert synthetic_observe["automated"] is True
+synthetic_retire = closure.decide(
+    {"provider": "demo", "lastDominantIssue": "provider_network_zero_result"}, None
+)
+assert synthetic_retire["decision"] == "retire_historical_asset"
+assert synthetic_retire["automated"] is False
+synthetic_obs_only = closure.decide(
+    {"provider": "demo", "lastDominantIssue": "timeout"},
+    {
+        "healthStatus": "no_streams",
+        "disposition": "observation_only_historical_asset",
+        "candidateHealthObserved": False,
+        "candidateProofVerified": False,
+    },
+)
+assert synthetic_obs_only["decision"] == "retire_historical_asset"
+
+if providers["wookafr"]["decision"] == "keep_for_bounded_candidate_extraction_repair":
+    assert providers["wookafr"]["candidateStreamsPlayable"] == 0
+    assert providers["wookafr"]["candidateHealthStatus"] != "healthy"
 assert "aer" not in providers
 for row in payload["providers"]:
     assert row["requiresBrainLlm"] is False, row

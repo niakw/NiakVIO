@@ -176,6 +176,9 @@ jobs:
             --markdown-output docs/DISABLED_RECOVERY_QUEUE_AUDIT_2026-12-25.md
           test -s automation/disabled-recovery-queue-audit.json
           test -s docs/DISABLED_RECOVERY_QUEUE_AUDIT_2026-12-25.md
+          python3 scripts/plan_disabled_recovery_historical_closure.py
+          test -s automation/disabled-recovery-historical-closure.json
+          test -s docs/BRAIN_DISABLED_RECOVERY_HISTORICAL_CLOSURE_2026-12-25.md
 
       - name: Prove automation stayed non-publishing
         if: steps.resolve.outputs.skip != 'true'
@@ -207,7 +210,9 @@ jobs:
             automation/disabled-providers-dashboard.json \
             docs/DISABLED_PROVIDERS_DASHBOARD.md \
             automation/disabled-recovery-queue-audit.json \
-            docs/DISABLED_RECOVERY_QUEUE_AUDIT_2026-12-25.md
+            docs/DISABLED_RECOVERY_QUEUE_AUDIT_2026-12-25.md \
+            automation/disabled-recovery-historical-closure.json \
+            docs/BRAIN_DISABLED_RECOVERY_HISTORICAL_CLOSURE_2026-12-25.md
           if git diff --cached --quiet; then
             echo "FIELD_DISABLED_RECOVERY_INGEST_COMMIT skipped=true reason=no-changes"
             exit 0

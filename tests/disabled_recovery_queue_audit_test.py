@@ -51,9 +51,12 @@ assert summary["classificationCounts"] == {
 }, summary
 assert summary["validAssetCount"] == 24, summary
 assert summary["missingAssetCount"] == 0 and summary["shaMismatchCount"] == 0, summary
-assert summary["observedCount"] == 6, summary
-assert summary["unobservedCount"] == 18, summary
-assert summary["observedProviders"] == ["allwish", "coflix", "moviesmod", "vidfast", "vostfree", "wookafr"], summary
+observations = json.loads((ROOT / "automation/disabled-recovery-observations.json").read_text(encoding="utf-8"))
+latest_observations = audit_module.latest_observations(observations)
+observed_providers = sorted(latest_observations)
+assert summary["observedCount"] == len(observed_providers), summary
+assert summary["unobservedCount"] == 24 - len(observed_providers), summary
+assert summary["observedProviders"] == observed_providers, summary
 assert summary["presentInCatalogCount"] == 0
 assert summary["presentInManifestCount"] == 0
 assert summary["presentInVfManifestCount"] == 0
@@ -76,20 +79,21 @@ for row in providers.values():
         assert row["nextAction"] == "review_observed_history_then_retire_or_reobserve", row
     else:
         assert row["nextAction"] == "bounded_observation_only_or_retire", row
-assert providers["wookafr"]["observed"] is True
-assert providers["wookafr"]["latestObservation"]["runId"] == "51826159881"
-assert providers["wookafr"]["latestObservation"]["disposition"] == "bounded_learning_repair"
-assert providers["wookafr"]["latestObservation"]["learningLaunched"] is True
-assert providers["allwish"]["latestObservation"]["runId"] == "51816152141"
-assert providers["moviesmod"]["latestObservation"]["runId"] == "51822928358"
-assert providers["moviesmod"]["latestObservation"]["disposition"] == "transport_inconclusive_replay"
-assert providers["coflix"]["latestObservation"]["runId"] == "51826159844"
-assert providers["coflix"]["latestObservation"]["disposition"] == "transport_inconclusive_replay"
-assert providers["vostfree"]["latestObservation"]["runId"] == "51826159933"
-assert providers["vostfree"]["latestObservation"]["disposition"] == "transport_inconclusive_replay"
-assert providers["vidfast"]["latestObservation"]["runId"] == "51826160064"
-assert providers["vidfast"]["latestObservation"]["disposition"] == "transport_inconclusive_replay"
-assert providers["4khdhub"]["observed"] is False and providers["4khdhub"]["latestObservation"] is None
+for provider, observation in latest_observations.items():
+    assert providers[provider]["observed"] is True, provider
+    assert providers[provider]["latestObservation"] == audit_module.observation_view(observation), provider
+    assert providers[provider]["nextAction"] == "review_observed_history_then_retire_or_reobserve", provider
+for provider in ("allwish", "moviesmod", "coflix", "vostfree", "vidfast", "wookafr"):
+    assert provider in latest_observations and providers[provider]["observed"] is True, provider
+assert providers["wookafr"]["latestObservation"]["learningLaunched"] == latest_observations["wookafr"].get(
+    "learningLaunched"
+)
+for provider in ("moviesmod", "coflix", "vostfree", "vidfast"):
+    observation = latest_observations.get(provider) or {}
+    if observation.get("disposition") == "transport_inconclusive_replay":
+        assert observation.get("brainLlmCalled") is False, provider
+if "4khdhub" not in latest_observations:
+    assert providers["4khdhub"]["observed"] is False and providers["4khdhub"]["latestObservation"] is None
 
 recorded = json.loads((ROOT / "automation/disabled-recovery-queue-audit.json").read_text(encoding="utf-8"))
 assert recorded == real

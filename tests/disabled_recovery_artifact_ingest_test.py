@@ -445,6 +445,56 @@ with tempfile.TemporaryDirectory() as tmp_name:
     assert candidate_entry["disposition"] == "bounded_learning_repair", candidate_entry
     assert candidate_entry["learningLaunched"] is True, candidate_entry
 
+    observation_only_fixture = json.loads(json.dumps(wookafr_fixture))
+    observation_only_fixture["disposition"] = {
+        "schemaVersion": 2,
+        "provider": "wookafr",
+        "brainGuidanceRows": 0,
+        "brainAbstained": True,
+        "transportInconclusive": False,
+        "crossFixtureDuplicateDuration": False,
+        "baselineCandidateMismatch": False,
+        "repairRequired": False,
+        "publicationAuthority": False,
+        "directMutationAuthority": False,
+        "nextAction": "observation_only_historical_asset",
+        "deterministicTransportLane": False,
+        "brainLlmCalled": False,
+        "repairSkipped": True,
+    }
+    observation_only_fixture["transportGate"] = {
+        "schemaVersion": 1,
+        "provider": "wookafr",
+        "transportInconclusive": False,
+        "brainLlmCalled": False,
+        "repairSkipped": False,
+        "proofAuthority": False,
+        "directMutationAuthority": False,
+        "publicationAuthority": False,
+    }
+    observation_only_dir = tmp / "obs-only-artifact"
+    write_artifact_dir(observation_only_dir, observation_only_fixture)
+    observation_only_observations = tmp / "obs-only-observations.json"
+    obs_only_applied = run_ingest(
+        [
+            "--artifact-dir",
+            str(observation_only_dir),
+            "--run-id",
+            "51815216821",
+            "--source-commit",
+            wookafr_fixture["provenance"]["sourceCommit"],
+            "--observations",
+            str(observation_only_observations),
+            "--apply",
+        ]
+    )
+    assert obs_only_applied.returncode == 0, obs_only_applied.stderr
+    obs_only_entry = json.loads(observation_only_observations.read_text(encoding="utf-8"))["observations"][0]
+    assert obs_only_entry["disposition"] == "observation_only_historical_asset", obs_only_entry
+    assert obs_only_entry["brainLlmCalled"] is False, obs_only_entry
+    assert obs_only_entry["repairSkipped"] is True, obs_only_entry
+    assert obs_only_entry["learningLaunched"] is False, obs_only_entry
+
     output_entry = json.loads(output_observations.read_text(encoding="utf-8"))["observations"][0]
     assert output_entry["learningLaunched"] is True, output_entry
     assert output_entry["evidence"]["learningSkipped"] is False, output_entry

@@ -24,6 +24,7 @@ assert "scripts/ingest_disabled_recovery_artifact.py" in WORKFLOW
 assert "--apply" in WORKFLOW
 assert "scripts/build_disabled_providers_dashboard.py" in WORKFLOW
 assert "scripts/audit_disabled_recovery_queue.py" in WORKFLOW
+assert "scripts/plan_disabled_recovery_historical_closure.py" in WORKFLOW
 assert "automation/disabled-recovery-observations.json" in WORKFLOW
 assert "automation/disabled-providers-dashboard.json" in WORKFLOW
 assert "docs/DISABLED_PROVIDERS_DASHBOARD.md" in WORKFLOW
@@ -47,6 +48,8 @@ for path in (
     "docs/DISABLED_PROVIDERS_DASHBOARD.md",
     "automation/disabled-recovery-queue-audit.json",
     "docs/DISABLED_RECOVERY_QUEUE_AUDIT_2026-12-25.md",
+    "automation/disabled-recovery-historical-closure.json",
+    "docs/BRAIN_DISABLED_RECOVERY_HISTORICAL_CLOSURE_2026-12-25.md",
 ):
     assert path in commit_block, path
 assert "git add" in commit_block and "git push origin HEAD:main" in commit_block
