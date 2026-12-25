@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "authority": "disabled-recovery-live-observations-v1",
+  "proofAuthority": false,
+  "mutationAuthority": false,
+  "publicationAuthority": false,
+  "sourceDocument": "docs/BRAIN_DISABLED_RECOVERY_OBSERVATIONS_2026-12-25.md",
+  "observations": [
+    {
+      "provider": "wookafr",
+      "runId": "51815216819",
+      "sourceCommit": "0c4b964d0",
+      "healthStatus": "healthy",
+      "disposition": "cross_fixture_payload_conflict",
+      "brainLlmCalled": false,
+      "repairSkipped": true,
+      "evidence": {
+        "streamsPlayable": 2,
+        "identityVerifiedStreams": 0,
+        "crossFixtureDuplicateDuration": true
+      }
+    },
+    {
+      "provider": "allwish",
+      "runId": "51816152141",
+      "sourceCommit": "08bc7d066",
+      "healthStatus": "no_streams",
+      "disposition": "candidate_baseline_replay",
+      "brainLlmCalled": false,
+      "repairSkipped": true,
+      "evidence": {
+        "streamsPlayable": 0,
+        "candidateBaselineMismatch": true
+      }
+    },
+    {
+      "provider": "moviesmod",
+      "runId": "51816753848",
+      "sourceCommit": "08bc7d066",
+      "healthStatus": "blocked",
+      "disposition": "transport_inconclusive_replay",
+      "brainLlmCalled": false,
+      "repairSkipped": true,
+      "evidence": {
+        "streamsPlayable": 0,
+        "transportInconclusive": true
+      }
+    },
+    {
+      "provider": "moviesmod",
+      "runId": "51818921062",
+      "sourceCommit": "f9bdbd609",
+      "healthStatus": "blocked",
+      "disposition": "transport_inconclusive_replay",
+      "brainLlmCalled": false,
+      "repairSkipped": true,
+      "deterministicTransportLane": true,
+      "evidence": {
+        "streamsPlayable": 0,
+        "transportInconclusive": true,
+        "learningSkipped": true
+      }
+    }
+  ]
+}
