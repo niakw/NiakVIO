@@ -7,7 +7,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 
 - Providers désactivés actuels : 2.
 - Entrées dans la file d'observation des octets désactivés : 24.
-- Providers avec une observation live enregistrée : 6.
+- Providers avec une observation live enregistrée : 7.
 - Providers désactivés actuels avec preuve de lecture : 0.
 
 ## Providers désactivés actuels
@@ -25,7 +25,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 | allwish | éligible | no_streams | non observé | run 51816152141 : candidate_baseline_replay | repair_remained_on_disabled_baseline | non lancé | diagnose_baseline_replay_before_any_learning_repair |
 | anime-ultime | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | animekai | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
-| animesalt | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
+| animesalt | éligible | provider_unreachable | non observé | run 51832716031 : transport_inconclusive_replay | transport_inconclusive | non lancé | replay_observation_with_residential_transport |
 | animesultra | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | animevostfr | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |
 | chillflix | éligible | DISABLED | non observé | aucune observation enregistrée | last_census_issue_requires_observation | non lancé | schedule_bounded_disabled_bytes_observation |

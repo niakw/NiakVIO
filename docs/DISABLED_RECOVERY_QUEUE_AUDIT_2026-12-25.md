@@ -9,7 +9,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 - `current_disabled_catalog` : 0.
 - `historical_asset_only` : 24.
 - `needs_repair_or_retire` : 0.
-- Providers observés : 6 ; non observés : 18.
+- Providers observés : 7 ; non observés : 17.
 - Actifs désactivés valides (SHA identique) : 24 ; manquants : 0 ; SHA différents : 0.
 - Présence : catalogue 0 ; manifeste global 0 ; manifeste VF 0.
 - Cycle de vie : disabled 0 ; archived 24 ; absent 0.
@@ -32,7 +32,7 @@ Aucune autorité de preuve, d'exécution, de mutation ou de publication.
 | allwish | historical_asset_only | archived | run 51816152141 : candidate_baseline_replay | provider_network_zero_result×2 | review_observed_history_then_retire_or_reobserve |
 | anime-ultime | historical_asset_only | archived | aucune | provider_network_http_error | bounded_observation_only_or_retire |
 | animekai | historical_asset_only | archived | aucune | timeout | bounded_observation_only_or_retire |
-| animesalt | historical_asset_only | archived | aucune | provider_waf_challenge | bounded_observation_only_or_retire |
+| animesalt | historical_asset_only | archived | run 51832716031 : transport_inconclusive_replay | provider_waf_challenge | review_observed_history_then_retire_or_reobserve |
 | animesultra | historical_asset_only | archived | aucune | provider_network_zero_result | bounded_observation_only_or_retire |
 | animevostfr | historical_asset_only | archived | aucune | provider_network_zero_result | bounded_observation_only_or_retire |
 | chillflix | historical_asset_only | archived | aucune | provider_waf_challenge×2 | bounded_observation_only_or_retire |

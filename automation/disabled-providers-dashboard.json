@@ -20,9 +20,10 @@
   "summary": {
     "currentDisabledCount": 2,
     "recoveryQueueCount": 24,
-    "observedProviderCount": 6,
+    "observedProviderCount": 7,
     "observedProviders": [
       "allwish",
+      "animesalt",
       "coflix",
       "moviesmod",
       "vidfast",
@@ -412,31 +413,58 @@
         ]
       },
       "brainLabEligible": true,
-      "healthStatus": "DISABLED",
+      "healthStatus": "provider_unreachable",
       "learningLaunched": false,
       "evidence": {
-        "lastObservation": null,
-        "latestDisposition": null,
+        "lastObservation": {
+          "provider": "animesalt",
+          "runId": "51832716031",
+          "sourceCommit": "c13a864490377c32d363b11ef47427748a7262c4",
+          "artifactId": 17867155498,
+          "artifactDigest": "sha256:03c613bee3eadc95092ffe993c04af2ff4ebb7a42e33079fa3f7b7040ad415fd",
+          "healthStatus": "provider_unreachable",
+          "disposition": "transport_inconclusive_replay",
+          "brainLlmCalled": false,
+          "brainGuidanceRows": 0,
+          "brainAbstained": true,
+          "repairSkipped": true,
+          "deterministicTransportLane": true,
+          "learningLaunched": false,
+          "candidateHealthObserved": false,
+          "candidateHealthStatus": "",
+          "candidateStreamsPlayable": null,
+          "candidateIdentityVerifiedStreams": null,
+          "candidateSha256": "",
+          "candidateProofVerified": false,
+          "candidateProofStatus": "not_applicable_transport",
+          "evidence": {
+            "streamsPlayable": 0,
+            "transportInconclusive": true,
+            "learningSkipped": true,
+            "learningOutputs": []
+          }
+        },
+        "latestDisposition": "transport_inconclusive_replay",
         "candidateHealthObserved": false,
-        "candidateHealthStatus": null,
+        "candidateHealthStatus": "",
         "candidateStreamsPlayable": null,
-        "candidateSha256": null,
+        "candidateSha256": "",
         "candidateProofVerified": false
       },
       "candidateHealthObserved": false,
-      "candidateHealthStatus": null,
+      "candidateHealthStatus": "",
       "candidateStreamsPlayable": null,
-      "candidateSha256": null,
+      "candidateSha256": "",
       "candidateProofVerified": false,
       "blocker": {
-        "code": "last_census_issue_requires_observation",
-        "detail": "Last census issue: provider_waf_challenge."
+        "code": "transport_inconclusive",
+        "detail": "Run 51832716031: transport status is inconclusive; adversarial Brain and repair are skipped."
       },
       "nextRun": {
-        "action": "schedule_bounded_disabled_bytes_observation",
+        "action": "replay_observation_with_residential_transport",
         "automated": true,
         "requiresBrainLlm": false,
-        "reason": "Observe transport before any Learning or repair."
+        "reason": "Repeat only the deterministic observation until transport is conclusive."
       },
       "productionExecutionAllowed": false,
       "publicationAllowed": false,
