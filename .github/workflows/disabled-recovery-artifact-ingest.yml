@@ -21,7 +21,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: niakvio-disabled-recovery-artifact-ingest
+  group: niakvio-disabled-recovery-artifact-ingest-${{ github.event.workflow_run.id || inputs.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -200,26 +200,72 @@ jobs:
         shell: bash
         env:
           RUN_ID: ${{ steps.resolve.outputs.run_id }}
+          SOURCE_SHA: ${{ steps.resolve.outputs.source_sha }}
           PROVIDER: ${{ steps.resolve.outputs.provider }}
+          ARTIFACT_ID: ${{ steps.resolve.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ steps.resolve.outputs.artifact_digest }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \
-            automation/disabled-recovery-observations.json \
-            automation/disabled-providers-dashboard.json \
-            docs/DISABLED_PROVIDERS_DASHBOARD.md \
-            automation/disabled-recovery-queue-audit.json \
-            docs/DISABLED_RECOVERY_QUEUE_AUDIT_2026-12-25.md \
-            automation/disabled-recovery-historical-closure.json \
+          output_paths=(
+            automation/disabled-recovery-observations.json
+            automation/disabled-providers-dashboard.json
+            docs/DISABLED_PROVIDERS_DASHBOARD.md
+            automation/disabled-recovery-queue-audit.json
+            docs/DISABLED_RECOVERY_QUEUE_AUDIT_2026-12-25.md
+            automation/disabled-recovery-historical-closure.json
             docs/BRAIN_DISABLED_RECOVERY_HISTORICAL_CLOSURE_2026-12-25.md
+          )
+          git add "${output_paths[@]}"
           if git diff --cached --quiet; then
             echo "FIELD_DISABLED_RECOVERY_INGEST_COMMIT skipped=true reason=no-changes"
             exit 0
           fi
           git commit -m "Automate disabled recovery artifact ingestion for ${PROVIDER} run ${RUN_ID}"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          pushed=false
+          for attempt in 1 2 3 4 5 6; do
+            if git push origin HEAD:main; then
+              pushed=true
+              break
+            fi
+            echo "FIELD_DISABLED_RECOVERY_INGEST_COMMIT retry=${attempt} reason=push-rejected"
+            git fetch origin main
+            if ! git rebase origin/main; then
+              for path in "${output_paths[@]}"; do
+                git checkout --ours -- "$path" 2>/dev/null || true
+              done
+              git add "${output_paths[@]}"
+              GIT_EDITOR=true git rebase --continue
+            fi
+            # The observation ingest is idempotent by provider+runId. Replay
+            # this run on top of the refreshed main tree, then regenerate the
+            # derived outputs so no concurrent ingestion is overwritten.
+            python3 scripts/ingest_disabled_recovery_artifact.py \
+              --artifact-zip "$RUNNER_TEMP/disabled-recovery-artifact.zip" \
+              --run-id "$RUN_ID" \
+              --source-commit "$SOURCE_SHA" \
+              --provider "$PROVIDER" \
+              --artifact-id "$ARTIFACT_ID" \
+              --artifact-digest "$ARTIFACT_DIGEST" \
+              --expected-artifact-digest "$ARTIFACT_DIGEST" \
+              --apply
+            python3 scripts/build_disabled_providers_dashboard.py
+            python3 scripts/audit_disabled_recovery_queue.py \
+              --root . \
+              --json-output automation/disabled-recovery-queue-audit.json \
+              --markdown-output docs/DISABLED_RECOVERY_QUEUE_AUDIT_2026-12-25.md
+            python3 scripts/plan_disabled_recovery_historical_closure.py
+            git add "${output_paths[@]}"
+            if ! git diff --cached --quiet; then
+              git commit --amend --no-edit
+            fi
+            sleep 2
+          done
+          if [ "$pushed" != true ]; then
+            echo "disabled recovery ingest could not push after retries" >&2
+            exit 1
+          fi
           echo "FIELD_DISABLED_RECOVERY_INGEST_COMMIT pushed=true provider=${PROVIDER} run=${RUN_ID}"
 
       - name: Skip summary

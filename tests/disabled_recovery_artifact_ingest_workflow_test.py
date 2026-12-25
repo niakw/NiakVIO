@@ -15,8 +15,11 @@ assert "github.event.workflow_run.head_repository.full_name == github.repository
 assert "workflow_dispatch:" in WORKFLOW and "run_id:" in WORKFLOW
 assert "contents: write" in WORKFLOW and "actions: read" in WORKFLOW
 assert "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" in WORKFLOW
-assert "group: niakvio-disabled-recovery-artifact-ingest\n" in WORKFLOW
+assert "group: niakvio-disabled-recovery-artifact-ingest-${{ github.event.workflow_run.id || inputs.run_id }}" in WORKFLOW
 assert "cancel-in-progress: false" in WORKFLOW
+assert "git rebase origin/main" in WORKFLOW
+assert "git checkout --ours" in WORKFLOW
+assert "--expected-artifact-digest \"$ARTIFACT_DIGEST\"" in WORKFLOW
 assert "gh api \"repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts?per_page=100\"" in WORKFLOW
 assert "sha256sum" in WORKFLOW
 assert "--expected-artifact-digest \"$ARTIFACT_DIGEST\"" in WORKFLOW
@@ -53,6 +56,8 @@ for path in (
 ):
     assert path in commit_block, path
 assert "git add" in commit_block and "git push origin HEAD:main" in commit_block
+assert "for attempt in 1 2 3 4 5 6" in commit_block
+assert "git commit --amend --no-edit" in commit_block
 assert "--expected-artifact-digest" in INGEST
 assert "artifact zip digest does not match expected digest" in INGEST
 for test_name in (
