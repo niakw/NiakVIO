@@ -480,3 +480,16 @@ ne retient comme flux immédiat que les manifestes HLS/DASH. Le run réel
 
 Le provider reste désactivé ; aucune activation, mutation de production ou
 publication automatique n'a eu lieu.
+
+### Limite vérifiée pour l'identité TV
+
+Le flux `Breaking Bad` de `strm1.uqload.vc` est jouable mais reste
+`catalogue_id_unverified` : les pages série et épisode Wookafr (tous les miroirs
+vérifiés) ne contiennent ni identifiant TMDB ni lien IMDb/TMDb exploitable, le
+badge TMDb est sans `href`, les recherches `?s=tt0903747` et `?s=1396` ne
+renvoient aucun résultat, et l'API SMP `resolve` ne fournit pas d'identifiant.
+La lane `tv` de la preuve candidate ne peut donc pas être vérifiée sans
+fabriquer une identité ou affaiblir la règle d'identité source. Un autre défaut
+réel a été corrigé dans le wrapper : un fichier de sous-titres `.vtt` servi en
+`application/octet-stream` était accepté comme flux vidéo sur `Interstellar` ;
+les réponses binaires sans type média explicite ne sont plus retenues.

@@ -20,6 +20,7 @@ assert "add(directPlay)" in src and "servers.sort" in src
 assert "add(directSeed)" not in src
 assert 'host.indexOf("uqload.")<0' in src
 assert "async function targetCrawl" in src
+assert "octet-stream" not in src, "binary non-media assets must not become streams"
 
 with tempfile.TemporaryDirectory() as tmp:
     provider = Path(tmp) / "wookafr.js"
