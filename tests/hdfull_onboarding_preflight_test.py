@@ -71,4 +71,15 @@ with tempfile.TemporaryDirectory() as tmp:
     written = json.loads(out.read_text(encoding="utf-8"))
     assert written == blocked
 
+workflow = (ROOT / ".github/workflows/provider-hdfull-preflight.yml").read_text(encoding="utf-8")
+assert "workflow_dispatch:" in workflow
+assert "HDFULL_USERNAME: ${{ secrets.HDFULL_USERNAME }}" in workflow
+assert "HDFULL_PASSWORD: ${{ secrets.HDFULL_PASSWORD }}" in workflow
+assert "permissions:\n  contents: read" in workflow
+assert "scripts/check_hdfull_onboarding_preflight.py" in workflow
+assert "activation_allowed=false" in workflow
+assert "git diff --exit-code -- manifest.json provider_catalog.json PROVENANCE.json provider-overrides.json provider-disabled" in workflow
+assert "contents: write" not in workflow
+assert "networkUsed" in workflow and "loginAttempted" in workflow
+
 print("HDFull onboarding preflight tests passed")
